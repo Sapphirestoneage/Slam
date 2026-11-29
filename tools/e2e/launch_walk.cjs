@@ -61,7 +61,7 @@ const look = () => {
 
 async function walk(browser, w, h, query, tag) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', isMobile: true, hasTouch: true });
-  await ctx.route(/cdn\.jsdelivr\.net/, r => r.fulfill({ contentType: 'application/javascript', body: stub }));
+  await ctx.route(/cdn\.jsdelivr\.net|vendor\/supabase\.js/, r => r.fulfill({ contentType: 'application/javascript', body: stub }));
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await ctx.route(/supabase\.co\//, r => r.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST205', message: "Could not find the table 'public.reports' in the schema cache" }) }));
   const page = await ctx.newPage();

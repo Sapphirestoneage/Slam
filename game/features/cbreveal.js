@@ -236,7 +236,13 @@ function cbTopMoves(c) {
    (tied to a want of the player when one matches: wants.js), want, words (its effect on the date), time (about how
    long, from the minutes of its steps; null when the move has no steps), canAdd, added, open }, or null. */
 function cbFirstMove(c) {
-  const T = cbTopMoves(c)[0];
+  /* DECISION (Nov 29 2026): when one of the top 3 moves is about a lever the player picked in What you want (for
+     example "Get out of debt" and a debt move), that move comes first. Before, the #1 move by date won even when it
+     had nothing to do with the pick, and the first screen read as "the game did not hear me". Ties keep the order
+     of the top moves. To undo: use cbTopMoves(c)[0] again. */
+  const top = cbTopMoves(c),
+    T =
+      (typeof wnMatch === "function" && top.slice(0, 3).find(x => x && x.lever && wnMatch(c, [x.lever]))) || top[0];
   if (!T) return null;
   const want = typeof wnMatch === "function" ? wnMatch(c, (T.lever ? [T.lever] : []).concat(["fi"])) : null;
   return {

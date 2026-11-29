@@ -47,7 +47,10 @@ global.require = require; // A private test can read files.
 const order = fs
   .readFileSync(GAME_DIR + "index.html", "utf8")
   .match(/<script src="([a-z0-9\/-]+\.js)(\?v=[0-9a-f]*)?"/g)
-  .map(s => s.match(/"([^"?]+)/)[1]);
+  .map(s => s.match(/"([^"?]+)/)[1])
+  /* The Supabase library (vendor/supabase.js) is left out: the tests run with no database, as they did when the page
+     loaded it from a CDN, which this list never matched. */
+  .filter(f => f !== "vendor/supabase.js");
 
 // Run one text as a classic script. Its top-level names stay in the global scope for the next script.
 const run = (code, name) => vm.runInThisContext(code, { filename: name });

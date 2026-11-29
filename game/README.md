@@ -15,12 +15,14 @@ This folder is the only copy of the game. An older copy inside Claude is retired
 | `README.md` | This page. |
 | `CODE-MAP.md` | A generated map: each file with its purpose and size, and the counts of the weak patterns. |
 | `KNOWN-WEAK.md` | Each known weak point, with the recommended repair. |
+| `MATH-GAME.md` | Each headline number: its formula, its code, the source of each constant, a worked example to redo on a calculator, and how to check it. |
+| `../DECISIONS.md` | Each judgment call of the builds, with the reason and how to undo it. Search the code for `DECISION (` to find them in place. |
 | `tests/README.md` | How the tests work, and the list of test files. |
 | `unused/README.md` | The code that nothing calls. |
 
 ## 1. The six facts you must know first
 
-1. **The game uses classic scripts.** `index.html` loads 234 script files in a fixed order (233 of the game and one bundle from outside, in `vendor/`). All functions and constants are in one global scope. There are no modules.
+1. **The game uses classic scripts.** `index.html` loads 235 script files in a fixed order (233 of the game and two bundles from outside, in `vendor/`: the retirement engine and the Supabase sign-in library, pinned at 2.119.2). All functions and constants are in one global scope. There are no modules.
 2. **Each file starts with a header.** The header gives PURPOSE, INPUT, OUTPUT and DEPENDS ON. Read the header before you read the code.
 3. **The screens are HTML text.** Each screen function returns one HTML string. `render()` puts the string in the page. One click handler reads the `data-a` attribute and calls `ACT[name]`.
 4. **A screen function calls its parts by name.** A feature file can add a row to a screen of a different file, for example to Home. It does this with a named function (a part), and the screen function calls that part. No file replaces a function of a different file. Section 6 shows the pattern.

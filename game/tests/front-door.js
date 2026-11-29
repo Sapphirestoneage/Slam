@@ -491,6 +491,25 @@
   doorSitGo("nothing");
   chk("a door that is not on the list is a plain Start", W && W.kind === "cb" && W.step === "wants" && !W.o.st);
 
+  /* Nov 29 2026: Start tapped before the game has loaded (a slow phone network). The landing stays, its buttons
+     wait, and one line says the game is on its way, so the screen is never blank. */
+  {
+    const msg = { innerHTML: "" },
+      go = { textContent: "Start", disabled: false },
+      inb = { disabled: false },
+      el0 = DOOR.el;
+    DOOR.el = {
+      querySelector: s => (s === ".door-msg" ? msg : s === ".door-go" ? go : null),
+      querySelectorAll: () => [go, inb],
+    };
+    doorWait();
+    chk(
+      "an early Start keeps the landing with a loading line, and its buttons wait",
+      /Loading your game/.test(msg.innerHTML) && go.disabled && inb.disabled && /Loading/.test(go.textContent)
+    );
+    DOOR.el = el0;
+  }
+
   suGate = suGate0;
   document.createElement = doc0.ce;
   document.body = doc0.body;

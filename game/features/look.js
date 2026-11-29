@@ -49,10 +49,10 @@ function lkHome(c, d) {
     })(),
     goal,
     hi: !plan
-      ? { none: c.high !== "yes", months: null, guess: true }
+      ? { none: c.high !== "yes", months: null, guess: true, open: lkDebtOpen(c) }
       : !hi.length
         ? /* a player of the opening who was not asked about debts yet: "nothing owed" is a Guess until setup asks */
-          { none: true, guess: lkDebtOpen(c) }
+          { none: true, guess: lkDebtOpen(c), open: lkDebtOpen(c) }
         : {
             none: false,
             months: hi.some(x => x.off == null) ? null : Math.max(...hi.map(x => x.off)),
@@ -340,7 +340,9 @@ function lkOrder(rows, sk, sec) {
 function homeStatRow(c, d) {
   const s = lkHome(c, d),
     goalV = s.goal ? (s.goal.at <= 0 ? "Ready" : esc(fmtDur(s.goal.at))) : "None yet",
-    hiV = s.hi.none ? "Now" : s.hi.months == null ? "No end yet" : dkMonth(s.hi.months);
+    /* DECISION (Nov 29 2026): before setup asks about debts the tile says "Not asked yet", never "Now". A player who
+       picked "Get out of debt" read "Now" as "you have no costly debt", a contradiction on the first Home. */
+    hiV = s.hi.open ? "Not asked yet" : s.hi.none ? "Now" : s.hi.months == null ? "No end yet" : dkMonth(s.hi.months);
   return (
     dkStatRow([
       dkTile("Free to spend", money(s.free.v), {
@@ -367,7 +369,9 @@ function homeStatRow(c, d) {
         move: { k: "hqnw", to: s.nw.real ? Math.round(s.nw.v) : null },
       }),
       dkTile("Free of costly debt", hiV, {
-        sub: (s.hi.none ? "none at 8% or more" : "at 8% or more") + (s.hi.guess ? " · Guess" : ""),
+        sub: s.hi.open
+          ? "setup asks about debts next"
+          : (s.hi.none ? "none at 8% or more" : "at 8% or more") + (s.hi.guess ? " · Guess" : ""),
         guess: !!s.hi.guess,
         act: "debtplan",
         info: "hqdebt",

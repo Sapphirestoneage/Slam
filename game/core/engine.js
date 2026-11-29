@@ -1403,6 +1403,16 @@ function yearsTo(inv, save, goal) {
   }
   return null;
 }
+/* yearsToFi(c, inv, save, from, opt): the first whole year n (0 to 80) in which money that starts at inv at age `from`,
+   grows R a year and gets `save` at each year end, reaches fiNeed(c, from + n). null when it never does. */
+function yearsToFi(c, inv, save, from, opt) {
+  if (inv >= fiNeed(c, from, opt)) return 0;
+  for (let n = 1; n <= 80; n++) {
+    inv = inv * (1 + R) + save;
+    if (inv >= fiNeed(c, from + n, opt)) return n;
+  }
+  return null;
+}
 function futureValueMonthly(m, years) {
   return m * 12 * ((Math.pow(1 + R, years) - 1) / R);
 }
@@ -1552,8 +1562,15 @@ function deriveBase(c) {
   d.rate = c.take > 0 ? Math.max(0, (c.take - c.spend) / c.take) : 0;
   d.pct = d.fi > 0 ? Math.max(0, Math.min(100, (d.nw / d.fi) * 100)) : 0;
   d.level = Math.floor(d.pct);
-  d.yrs = yearsTo(c.inv, d.save, d.fi);
+  /* DECISION (Nov 29 2026): years to FI is the first year the invested money reaches the FI number OF THAT YEAR'S AGE
+     (fiNeed at age + n), not the number for stopping today. The number shrinks with age when Social Security, a
+     pension or an expense that ends is part of the plan, because fewer bridge years are left to pay for. This is how
+     FI planners (ProjectionLab, cFIREsim, a CFP's retirement-income run) date FI. With no Social Security, pension
+     or ending expense the two ways give the same year. d.fi stays the number for stopping today; d.fiAt is the
+     number on the FI date. To undo: d.yrs = yearsTo(c.inv, d.save, d.fi). */
+  d.yrs = yearsToFi(c, c.inv, d.save, c.age);
   d.etaAge = d.yrs === null ? null : c.age + d.yrs;
+  d.fiAt = d.yrs === null ? null : fiNeed(c, c.age + d.yrs);
   const toRet = Math.max(0, c.ret - c.age);
   d.toRet = toRet;
   d.target = Math.max(1, c.age / 5);
@@ -1616,7 +1633,7 @@ function deriveBase(c) {
   ];
   /* SPARKS: what starting early is worth, against the same habits started from zero at 35 */
   if (c.age < 35 && d.yrs !== null) {
-    const late = yearsTo(0, d.save, d.fi);
+    const late = yearsToFi(c, 0, d.save, 35);
     d.sparksGain = late === null ? null : 35 + late - d.etaAge;
   } else d.sparksGain = null;
   return d;

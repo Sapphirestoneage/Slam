@@ -125,6 +125,14 @@ def years_to(inv, yearly, goal, cap=80):
     return n if n <= cap else None
 
 
+def years_to_fi(p, inv, yearly, start, cap=80):
+    """The first whole year n where fv(inv, yearly, n) reaches p.fi_need(start + n). From the closed formula of fv."""
+    for n in range(0, cap + 1):
+        if fv(inv, yearly, n) >= p.fi_need(start + n) - 1e-9:
+            return n
+    return None
+
+
 def clamp_stat(v):
     return max(8, min(20, jsround(v)))
 
@@ -348,7 +356,7 @@ def game_check(fn, x, o, ck, law):
         rate = max(0, (p.take - p.spend) / p.take) if p.take > 0 else 0
         ck('savings rate', o['rate'], rate, 1e-9)
         ck('% of the way', o['pct'], max(0, min(100, nw / fi * 100)) if fi > 0 else 0, 1e-6)
-        yrs = years_to(p.inv, save, fi)
+        yrs = years_to_fi(p, p.inv, save, p.age)  # the FI number of each year's age (decision of Nov 29 2026)
         ck('years to FI', o['yrs'], yrs, 0)
         ck('age at FI', o['etaAge'], None if yrs is None else p.age + yrs, 0)
         to_ret = max(0, p.ret_age - p.age)
@@ -368,7 +376,7 @@ def game_check(fn, x, o, ck, law):
         for k, v in o['stats']:
             ck('stat ' + k, v, mine[k], 0)
         if p.age < 35 and yrs is not None:
-            late = years_to(0, save, fi)
+            late = years_to_fi(p, 0, save, 35)
             ck('years gained by starting before 35', o['sparksGain'], None if late is None else 35 + late - (p.age + yrs), 0)
         else:
             ck('years gained by starting before 35', o['sparksGain'], None)

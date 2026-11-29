@@ -450,8 +450,12 @@
       s.hi.none
         ? /* nobody asked this player about debts yet: "nothing owed" is a Guess, greyed */
           s.hi.guess === true &&
-            /class="dknum guess" data-cbn="hqdebt"[^>]*>Now</.test(stat) &&
-            /none at 8% or more · Guess/.test(stat)
+            (s.hi.open
+              ? /* not asked yet (Nov 29 2026): "Not asked yet", never "Now", which a player in debt reads as "none" */
+                /class="dknum guess" data-cbn="hqdebt"[^>]*>Not asked yet</.test(stat) &&
+                /setup asks about debts next/.test(stat) &&
+                !/data-cbn="hqdebt"[^>]*>Now</.test(stat)
+              : /class="dknum guess" data-cbn="hqdebt"[^>]*>Now</.test(stat) && /none at 8% or more · Guess/.test(stat))
         : s.hi.months == null
           ? stat.includes(">No end yet<")
           : stat.includes(">" + dkMonth(s.hi.months) + "<") && />at 8% or more · Guess</.test(stat),

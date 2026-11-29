@@ -224,7 +224,9 @@ function spRoute(c, d) {
       const y =
         i === 6
           ? spOnTrackYears(c.inv || 0, d.save, toRet, d.fiRet)
-          : yearsTo(c.inv || 0, d.save, i === 7 ? d.coastNum : d.fi);
+          : i === 7
+            ? yearsTo(c.inv || 0, d.save, d.coastNum)
+            : yearsToFi(c, c.inv || 0, d.save, c.age);
       m = y == null || cum == null ? null : Math.max(cum, y * 12);
     }
     stops.push({ i, n: ERAS[i].n, p: ERAS[i].p, gate: ERAS[i].gate, m });
