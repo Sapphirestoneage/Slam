@@ -503,6 +503,18 @@
     })()
   );
 
+  /* Nov 29 2026: a top-3 move that matches the pick comes first (cbFirstMove). cbTopMoves is stood in for here. */
+  {
+    const top0 = cbTopMoves,
+      c = { goals: [{ n: "Get out of debt" }] },
+      mv = (key, lever) => ({ key, lever, name: key, one: "x", words: "w" });
+    cbTopMoves = () => [mv("hysa", "spending"), mv("avalanche", "interest"), mv("roth", "taxes")];
+    chk("the first move follows the pick: a debt move in the top 3 comes first", cbFirstMove(c).key === "avalanche");
+    cbTopMoves = () => [mv("hysa", "spending"), mv("roth", "taxes"), mv("k401", "taxes"), mv("avalanche", "interest")];
+    chk("only the top 3 count: a match at #4 does not jump ahead", cbFirstMove(c).key === "hysa");
+    chk("no pick: the #1 move stays first", cbFirstMove({ goals: [] }).key === "hysa");
+    cbTopMoves = top0;
+  }
   G = clone(G0);
   W = null;
   SH = null;

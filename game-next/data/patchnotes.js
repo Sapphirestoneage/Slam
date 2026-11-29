@@ -686,6 +686,17 @@ const PATCH_NOTES = [
       "Add your own milestones by taps: a baby, a home, a career break, a big spend. One counts in a what-if after you give its simulator your own number.",
     ],
   },
+  {
+    d: "2026-11-29",
+    t: "Ready to scan",
+    l: [
+      "On a slow phone connection, a tap on Start before the game has loaded now says Loading and opens the game by itself, instead of a blank screen.",
+      "The sign-in code now comes from the game's own site, so a slow outside site cannot hold up the first screen.",
+      "Before setup asks about your debts, the Home tile says Not asked yet instead of Now.",
+      "Your first move now matches what you picked at the start when one of the top moves fits it.",
+      "Your FI date now counts the years Social Security will cover for you. Fewer bridge years are left to pay for each year you wait, so for many people the date comes earlier.",
+    ],
+  },
 ];
 /* The web app reads this file as a module (js/ui/whatsnew-ui.js). A module keeps its names to itself, thus
    the list is also put on the global object. */

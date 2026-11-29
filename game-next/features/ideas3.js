@@ -352,7 +352,7 @@ igAdd({
     const part = x.v("part", 1000),
       S = x.S,
       need = Math.max(0, S - part * 12) / SWR,
-      y0 = x.d.yrs,
+      y0 = yearsTo(x.inv, x.d.save, x.d.fi) /* both sides on a flat number, so the change is like for like */,
       y1 = yearsTo(x.inv, x.d.save, need);
     return {
       big: igM(need) + " makes work optional",
@@ -869,7 +869,7 @@ igAdd({
       s = z.sc.s || 0,
       extra = x.v("extra", 500),
       y0 = x.d.yrs,
-      y1 = yearsTo(x.inv, x.d.save + extra * 12, x.d.fi);
+      y1 = yearsToFi(x.c, x.inv, x.d.save + extra * 12, x.c.age);
     return {
       big: z.all
         ? s >= 10
@@ -999,7 +999,7 @@ igAdd({
       save = x.kept > 0 ? Math.ceil(cost / x.kept) : null,
       n = Math.max(0, Math.floor((x.ret - x.age) / every)),
       y0 = x.d.yrs,
-      y1 = yearsTo(Math.max(0, x.inv), x.d.save - (cost + lost - mo * x.c.spend) / every, x.d.fi);
+      y1 = yearsToFi(x.c, Math.max(0, x.inv), x.d.save - (cost + lost - mo * x.c.spend) / every, x.c.age);
     return {
       big: igM(cost) + " each",
       cap:
