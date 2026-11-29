@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLAM the Game</title>
+<title>SLAM the Game: when could work become optional for you?</title>
+<meta name="description" content="A free money game. Tap through 2 minutes of questions and see the age work could become optional, and the moves that bring it closer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SLAM: Stress Less About Money">
+<meta property="og:title" content="SLAM the Game: when could work become optional for you?">
+<meta property="og:description" content="2 minutes, all taps, free. See your number and the moves that bring it closer.">
+<meta property="og:url" content="https://play.stresslessaboutmoney.com/game/">
+<meta property="og:image" content="https://play.stresslessaboutmoney.com/game/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The SLAM logo and the question: when could work become optional for you?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://play.stresslessaboutmoney.com/game/share.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#071030">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -52,6 +64,8 @@ button.rowbtn.okrow{border-color:var(--good)}
 .bar.ac>i{background:var(--good)}
 button{font:inherit;font-weight:700;color:var(--text);background:var(--panel2);border:2px solid var(--teal);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
 button.primary{background:var(--sap);color:#fff;border-color:var(--a3)}
+/* the marketing pass (Nov 29 2026): the next tap is the one bright thing on the screen */
+button.primary.go,button.primary.cbnext{background:linear-gradient(180deg,color-mix(in srgb,var(--sap) 78%,#fff),var(--sap));font-weight:800;box-shadow:0 0 0 3px rgba(var(--glow),.28),0 3px 0 rgba(0,0,0,.35)}
 button.ghost{border-color:var(--line);font-weight:600}
 /* a link that opens a different site, with the look of a button (features/firelink.js) */
 a.linkbtn{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-weight:600;text-decoration:none}
@@ -687,6 +701,7 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <body>
 <div class="app" id="app"></div>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
+<style>/* hello.js, hlOnb: no menus before the first number */ body:has(.hlonb) nav.tabs,body:has(.hlonb) .nvhead .rshome,body:has(.hlonb) .nvhead .nvmenu,body:has(.hlonb) .nvhead .questbtn,body:has(.hlonb) .nvhead .nvi{display:none !important}</style>
 <div id="ov"></div>
 <script src="vendor/supabase.js?v=8b47dc2b"></script>
 <script src="core/report.js?v=e950ffe0"></script>
@@ -695,7 +710,7 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <script src="features/firelink.js?v=fc984112"></script>
 <script src="account/trust.js?v=3d07f04c"></script>
 <script src="account/liveflag.js?v=d591421f"></script>
-<script src="account/door.js?v=603f5d65"></script>
+<script src="account/door.js?v=1403840b"></script>
 <script src="account/lock.js?v=1a52a1d9"></script>
 <script src="account/supa.js?v=cfa58c3f"></script>
 <script src="data/skills.js?v=aa53a193"></script>
@@ -734,7 +749,7 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <script src="core/ratios.js?v=f767fd76"></script>
 <script src="data/roles.js?v=d90d4899"></script>
 <script src="core/reportcore.js?v=6a3377b4"></script>
-<script src="core/firstnum.js?v=798fa9b5"></script>
+<script src="core/firstnum.js?v=41741de8"></script>
 <script src="core/cjcore.js?v=a4775b58"></script>
 <script src="core/coachfee.js?v=3c6c5497"></script>
 <script src="data/offer.js?v=a59732d5"></script>
@@ -829,7 +844,7 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <script src="features/paths.js?v=ae406757"></script>
 <script src="features/plan.js?v=593a2507"></script>
 <script src="features/ask3.js?v=c5de5303"></script>
-<script src="features/okay.js?v=9acbd0a7"></script>
+<script src="features/okay.js?v=3ddb1e6f"></script>
 <script src="features/quota.js?v=8912307a"></script>
 <script src="data/takeout2026.js?v=e0194656"></script>
 <script src="features/takeout.js?v=c13f3d0d"></script>
@@ -869,7 +884,7 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <script src="features/rings.js?v=ef105278"></script>
 <script src="features/quest.js?v=12215f87"></script>
 <script src="features/peers.js?v=2c804668"></script>
-<script src="data/patchnotes.js?v=1c619347"></script>
+<script src="data/patchnotes.js?v=28fdd13b"></script>
 <script src="data/toollib.js?v=cd9e1119"></script>
 <script src="features/founding.js?v=7d9e0dcd"></script>
 <script src="features/mycards.js?v=fb858b6a"></script>
@@ -901,18 +916,18 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <script src="features/guild.js?v=c96b7e81"></script>
 <script src="features/hhold.js?v=c1337c52"></script>
 <script src="features/lockset.js?v=4c29dd6d"></script>
-<script src="features/results.js?v=36e0764a"></script>
+<script src="features/results.js?v=5333e11b"></script>
 <script src="features/cbguide.js?v=d6bd9caf"></script>
-<script src="features/couldbe.js?v=5f27fb18"></script>
-<script src="features/wants.js?v=ed212aad"></script>
-<script src="features/hello.js?v=3148d875"></script>
+<script src="features/couldbe.js?v=d48374b8"></script>
+<script src="features/wants.js?v=df5ca42a"></script>
+<script src="features/hello.js?v=b2e95f6b"></script>
 <script src="features/cbtax.js?v=8507a1cb"></script>
 <script src="features/cbflex.js?v=1b5ac4d2"></script>
 <script src="features/cblater.js?v=194294f3"></script>
 <script src="features/cbmoves.js?v=9dbabd9d"></script>
 <script src="features/cbyesbut.js?v=8b5bf98e"></script>
 <script src="features/cbstack.js?v=ed6230a0"></script>
-<script src="features/cbreveal.js?v=d30a8b63"></script>
+<script src="features/cbreveal.js?v=e0ff6ad8"></script>
 <script src="features/starter.js?v=3ae6cba8"></script>
 <script src="features/waitq.js?v=7c45fdad"></script>
 <script src="features/firstweek.js?v=9634ab7f"></script>
@@ -922,7 +937,7 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <script src="features/lifeline.js?v=f40b094e"></script>
 <script src="features/book.js?v=9bfc6fad"></script>
 <script src="features/questlog.js?v=1f871118"></script>
-<script src="features/fbreport.js?v=e6fc3454"></script>
+<script src="features/fbreport.js?v=df26f7f5"></script>
 <script src="features/built.js?v=327e4756"></script>
 </body>
 </html>

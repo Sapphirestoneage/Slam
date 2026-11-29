@@ -9,9 +9,9 @@
                   email, through the sign-in screen of account/supa.js) and About you (the rounds of setup that
                   ask work, home and people, screens/ui.js SETUP).
    INPUT       The flow of couldbe.js (W.kind "cb"). doorGuest() of account/door.js. G.hlAsked.
-   OUTPUT      Functions: hlBox, hlKeep, hlName, hlAfterFirst, hlSheet. Parts of functions in other files: hlBox
-               (wnView in wants.js), hlKeep (wnLeave in wants.js), hlName (cbMake in couldbe.js), hlAfterFirst
-               (ACT.cbfirst in couldbe.js). Actions (ACT): hlabout, hlacct, hllater.
+   OUTPUT      Functions: hlOnb, hlBox, hlFriendText, hlFriendSend, hlKeep, hlName, hlAfterFirst, hlSheet. Parts of functions in other files: hlBox
+               (wnView in wants.js), hlOnb (cbSheet in couldbe.js), hlKeep (wnLeave in wants.js), hlName (cbMake in couldbe.js), hlAfterFirst
+               (ACT.cbfirst in couldbe.js). Actions (ACT): hlabout, hlacct, hllater, hlfriend.
    DEPENDS ON  core/report.js, screens/ui.js (W, G, C, head, sheet, closeSheet, save, esc), features/couldbe.js
                (cbSheet, cbNav, cbFoot, CB), account/door.js (doorGuest, doorSignIn).
    STATE       HL.name: the name typed on the first screen, until the profile is made.
@@ -39,6 +39,20 @@ function hlKeep() {
     if (box) HL.name = String(box.value || "").trim();
   } catch (e) {
     report(e, "hello.js: hlKeep");
+  }
+}
+/* Part of cbSheet() in couldbe.js. DECISION (Nov 29 2026, the marketing pass): before a new player has a number,
+   the screen shows one question and its Back, Forward and close, nothing else. A hidden marker does it: the style
+   lines "body:has(.hlonb)" in index.html hide the tab bar and the menu, Home, Where am I and "i" buttons. To undo:
+   return "". */
+function hlOnb() {
+  try {
+    return W && W.kind === "cb" && ["wants", "entry", "starter", "stok"].includes(W.step) && !cbHas(C())
+      ? `<i class="hlonb" hidden></i>`
+      : "";
+  } catch (e) {
+    report(e, "hello.js: hlOnb");
+    return "";
   }
 }
 /* Part of cbMake() in couldbe.js. The typed name goes on the new profile. base: the profile before finishSetup. */
@@ -70,13 +84,69 @@ function hlSheet() {
   return (
     head("Next", "Nice work" + nm + ". Two more things") +
     (guest
-      ? `<button class="rowbtn" data-a="hlacct" data-fid="hl:acct"><span><b>1. Save your plan with your email</b><div class="tiny muted">Free. Right now it is on this phone only. An account keeps it and opens it on any device.</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`
+      ? `<button class="rowbtn" data-a="hlacct" data-fid="hl:acct"><span><b>1. Unlock your full plan</b><div class="tiny muted">Free, with your email. Your plan, your progress and every move you make stay with you, on any device. Right now it is on this phone only.</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`
       : "") +
     `<button class="rowbtn" data-a="hlabout" data-fid="hl:about"><span><b>${guest ? "2. " : ""}Tell the game about you</b><div class="tiny muted">Your work, your home, the people in your life. All taps, about 2 minutes. Your numbers get sharper.</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>` +
-    `<button class="ghost wide" data-a="hllater">Later. Both stay on Home.</button>`
+    `<button class="rowbtn" data-a="hlfriend" data-fid="hl:friend"><span><b>${guest ? "3. " : ""}Send it to a friend</b><div class="tiny muted">${esc(hlFriendText(c).short)}</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>` +
+    (W && W.msg ? `<div class="small" role="status" data-fid="hl:msg">${esc(W.msg)}</div>` : "") +
+    `<button class="ghost wide" data-a="hllater">Later. Everything stays on Home.</button>`
   );
 }
+/* The words a player sends a friend (Nov 29 2026, the marketing pass: every result is a post). Only the age, never an
+   amount. { short: the line on the button, text: the message, url }. */
+const HL_URL = "https://play.stresslessaboutmoney.com/game/";
+function hlFriendText(c) {
+  let age = null;
+  try {
+    const d = derive(c);
+    age = d && d.etaAge != null && d.etaAge < 100 ? d.etaAge : null;
+  } catch (e) {
+    report(e, "hello.js: hlFriendText");
+  }
+  return age
+    ? {
+        short: `"Work could be optional for me at ${age}. Bet you can't beat it."`,
+        text: `SLAM says work could be optional for me at ${age}. Bet you can't beat it. 2 minutes, all taps, free:`,
+        url: HL_URL,
+      }
+    : {
+        short: `"Find out when work could be optional for you. 2 minutes."`,
+        text: "I just tried SLAM: it shows when work could be optional for you. 2 minutes, all taps, free:",
+        url: HL_URL,
+      };
+}
+/* Send: the phone's share sheet when there is one, else the words and the link go to the clipboard. */
+function hlFriendSend() {
+  const T = hlFriendText(C()),
+    done = m => {
+      if (W && W.kind === "hl") {
+        W.msg = m;
+        drawSheet();
+      } else if (typeof toast === "function") toast(m);
+    };
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      const p = navigator.share({ title: "SLAM the Game", text: T.text, url: T.url });
+      if (p && p.catch) p.catch(e => report(e, "hello.js: hlFriendSend share"));
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(T.text + " " + T.url)
+        .then(() => done("Copied. Paste it in a text to a friend."))
+        .catch(e => {
+          report(e, "hello.js: hlFriendSend copy");
+          done(T.text + " " + T.url);
+        });
+      return;
+    }
+    done(T.text + " " + T.url);
+  } catch (e) {
+    report(e, "hello.js: hlFriendSend");
+  }
+}
 Object.assign(ACT, {
+  hlfriend: () => hlFriendSend(),
   /* the sign-in screen on "Create your account"; About you stays on Home */
   hlacct: () => {
     closeSheet();

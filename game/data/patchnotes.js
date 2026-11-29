@@ -702,6 +702,8 @@ const PATCH_NOTES = [
     l: [
       "The game asks your first name on the first screen (optional), and after your first move it offers to save your plan with your email and to learn about you.",
       "A new logo: Stress Less About Money, around the circle.",
+      "A cleaner start: one question at a time, no menus until your first number, and an example of what you get.",
+      "Send it to a friend: one tap shares your age and the link, never your amounts.",
     ],
   },
 ];

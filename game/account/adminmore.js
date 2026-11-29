@@ -88,6 +88,9 @@ async function amLoad(sb) {
     /* core/firstnum.js: the table of the time to the first number. null while its database file waits. */
     const f = await sb.from("first_numbers").select("id,secs,taps,version,signed").limit(5000);
     AM.first = f.error ? null : f.data || [];
+    /* core/firstnum.js: the opens of the link (the first step of the funnel). null while its database file waits. */
+    const o = await sb.from("link_opens").select("id,ref").limit(20000);
+    AM.opens = o.error ? null : o.data || [];
   } catch (e) {
     report(e, "adminmore.js: amLoad");
     AM.ready = false;
@@ -133,11 +136,37 @@ function amFirstHTML(games) {
     T = fnStats(fnRows(AM.first, G1)),
     amber = ' style="border-color:#ffb648;color:#ffb648"',
     row = (l, s, t) => `<span>${esc(l)} <b>${esc(fnWords(s))}</b>, ${esc(String(Math.round(t * 10) / 10))} taps</span>`;
-  return `<details class="card" style="padding:0 14px"><summary>Time to first number${T.n ? ` <span class="pill"${T.late ? amber : ""}>${esc(fnWords(T.medS))}</span>` : ""}</summary><div class="tools"><p class="muted">From the first screen to the first real number (What it is), for each new player. Seconds count only while the page was in view. No personal details: seconds, taps, build version, signed in or not.</p>${
+  return amFunnelHTML(G1, T) + `<details class="card" style="padding:0 14px"><summary>Time to first number${T.n ? ` <span class="pill"${T.late ? amber : ""}>${esc(fnWords(T.medS))}</span>` : ""}</summary><div class="tools"><p class="muted">From the first screen to the first real number (What it is), for each new player. Seconds count only while the page was in view. No personal details: seconds, taps, build version, signed in or not.</p>${
     T.n
       ? `<div class="nums">${row("Median", T.medS, T.medT)}${row("Longest", T.maxS, T.maxT)}<span>Players counted <b>${T.n}</b></span><span>Took over 2 minutes <b>${T.over}</b></span></div><p${T.late ? ' style="color:#ffb648"' : ""}>Target: under 2 minutes.${T.late ? " The median is over it now." : ""}</p>`
       : `<p class="muted">No new player has reached the first number yet. Target: under 2 minutes.</p>`
   }${AM.first ? "" : `<p class="muted">Visitors with no account are not counted yet: that part waits for the database file ${esc(typeof FN_FILE === "string" ? FN_FILE : "")} (supabase/migrations). Players with an account are counted from their saved game.</p>`}</div></details>`;
+}
+/* THE FUNNEL (Nov 29 2026, the marketing pass): opened the link, reached the first number, made an account. Opens:
+   link_opens (one a device); first numbers: fnStats (T.n); accounts: the saved games of the admin page. By ref when a
+   link had one (?ref=friends). Part of amFirstHTML(). */
+function amFunnelHTML(G1, T) {
+  try {
+    const O = AM.opens,
+      acc = Object.keys(G1 || {}).length,
+      refs = {};
+    (O || []).forEach(r => (refs[r.ref || "(no ref)"] = (refs[r.ref || "(no ref)"] || 0) + 1));
+    const pct = (a, b) => (b ? " (" + Math.round((a / b) * 100) + "%)" : "");
+    return `<details class="card" style="padding:0 14px"><summary>Funnel: opened, first number, account</summary><div class="tools">${
+      O
+        ? `<div class="nums"><span>Opened the link <b>${O.length}</b></span><span>Reached the first number <b>${T.n}</b>${esc(pct(T.n, O.length))}</span><span>Made an account <b>${acc}</b>${esc(pct(acc, O.length))}</span></div>${
+            Object.keys(refs).length > 1 || !refs["(no ref)"]
+              ? `<p class="muted">By link: ${Object.keys(refs)
+                  .map(k => esc(k) + " " + refs[k])
+                  .join(", ")}</p>`
+              : ""
+          }<p class="muted">Add ?ref=a-name to a link (for example play.stresslessaboutmoney.com/game/?ref=friends) to see which link brought people.</p>`
+        : `<p class="muted">Opens wait for the database file ${esc(typeof FN_OPEN_FILE === "string" ? FN_OPEN_FILE : "")} (supabase/migrations). Accounts so far: <b>${acc}</b>.</p>`
+    }</div></details>`;
+  } catch (e) {
+    report(e, "adminmore.js: amFunnelHTML");
+    return "";
+  }
 }
 /* THE CONFIDENCE AND JOY CHECK (run CC-1, item 18): counts and averages across players. The math is cjStats() in
    core/cjcore.js. games: the saved games of the admin page (S.games). No name, no account, and no number at all
