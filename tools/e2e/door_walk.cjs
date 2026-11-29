@@ -31,7 +31,7 @@ const chk = (name, ok, info) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'F
 
 async function open(browser, signedIn, w, h, storage) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, storageState: storage, serviceWorkers: 'block' });
-  await ctx.route(/cdn\.jsdelivr\.net/, r => r.fulfill({ contentType: 'application/javascript', body: stub(signedIn) }));
+  await ctx.route(/cdn\.jsdelivr\.net|vendor\/supabase\.js/, r => r.fulfill({ contentType: 'application/javascript', body: stub(signedIn) }));
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const page = await ctx.newPage();
   const errs = [];

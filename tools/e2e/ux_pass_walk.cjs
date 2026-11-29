@@ -89,7 +89,7 @@ const ADVANCE = ['[data-a="spnext"]', '[data-a="spgo"]', '[data-a="smdone"]', '[
 
 async function open(browser, w, stubJs) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, serviceWorkers: 'block' });
-  await ctx.route(/cdn\.jsdelivr\.net/, r => (stubJs ? r.fulfill({ contentType: 'application/javascript', body: stubJs }) : r.abort()));
+  await ctx.route(/cdn\.jsdelivr\.net|vendor\/supabase\.js/, r => (stubJs ? r.fulfill({ contentType: 'application/javascript', body: stubJs }) : r.abort()));
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const page = await ctx.newPage();
   const errs = [];

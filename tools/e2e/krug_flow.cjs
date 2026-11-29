@@ -51,7 +51,7 @@ const look = page => page.evaluate(() => {
 
 async function walk(browser, P, width) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 }, serviceWorkers: 'block' });
-  await ctx.route(/cdn\.jsdelivr\.net/, r => r.fulfill({ contentType: 'application/javascript', body: stub }));
+  await ctx.route(/cdn\.jsdelivr\.net|vendor\/supabase\.js/, r => r.fulfill({ contentType: 'application/javascript', body: stub }));
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const page = await ctx.newPage();
   const errs = [];

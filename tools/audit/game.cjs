@@ -21,6 +21,8 @@ global.scrollTo = () => {};
 global.localStorage = { getItem: () => null, setItem: () => {} };
 Object.defineProperty(global, 'navigator', { value: { userAgent: '', clipboard: { writeText: () => Promise.resolve() } }, configurable: true });
 const order = fs.readFileSync(GD + 'index.html', 'utf8').match(/<script src="([a-z0-9\/-]+\.js)(\?v=[0-9a-f]*)?"/g).map(s => s.match(/"([^"?]+)/)[1]);
+/* vendor/supabase.js is left out: no database here (game/tests/harness.cjs does the same). */
+order.splice(0, order.length, ...order.filter(f => f !== 'vendor/supabase.js'));
 const log = console.log;
 console.log = () => {}; // a script that prints at load must not spoil the JSON
 for (const f of order) vm.runInThisContext(fs.readFileSync(GD + f, 'utf8'), { filename: GD + f });

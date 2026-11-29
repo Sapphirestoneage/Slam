@@ -58,7 +58,7 @@ async function walk(browser, base, side, width, steps) {
   const errors = [];
   page.on("console", m => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", e => errors.push(String(e)));
-  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ contentType: "text/javascript", body: "/* stand-in */" }));
+  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|vendor\/supabase\.js/, r => r.fulfill({ contentType: "text/javascript", body: "/* stand-in */" }));
   await page.route(/account\/liveflag\.js/, async r => {
     const body = fs
       .readFileSync(path.join(ROOT, "game/account/liveflag.js"), "utf8")

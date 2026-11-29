@@ -184,9 +184,28 @@ function doorFromDemo() {
 function doorStart() {
   DOOR.guest = true;
   if (!doorHasGame()) doorPut("slam_guest", "1");
-  doorHide();
-  if (typeof ACT !== "undefined" && typeof openSetup === "function") doorBegin();
-  else if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", doorBegin);
+  if (typeof ACT !== "undefined" && typeof openSetup === "function") {
+    doorHide();
+    doorBegin();
+  } else if (typeof window !== "undefined" && window.addEventListener) {
+    /* DECISION (Nov 29 2026): on a slow network the game scripts take up to about 10 seconds after the landing
+       shows. Before this, Start hid the landing at once and the person saw a blank page until the load ended.
+       Now the landing stays with a loading line, and the game opens by itself when the last script has loaded. */
+    doorWait();
+    window.addEventListener("load", () => {
+      doorHide();
+      doorBegin();
+    });
+  } else doorHide();
+}
+/* The landing while the game loads: the buttons wait, one line says what happens next. Report stays. */
+function doorWait() {
+  if (!DOOR.el || !DOOR.el.querySelector) return;
+  const msg = DOOR.el.querySelector(".door-msg"),
+    go = DOOR.el.querySelector(".door-go");
+  if (msg) msg.innerHTML = "Loading your game. It opens by itself in a few seconds.";
+  if (go) go.textContent = "Loading\u2026";
+  (DOOR.el.querySelectorAll ? DOOR.el.querySelectorAll("[data-door]") : []).forEach(b => (b.disabled = true));
 }
 /* Open the first question. A copy of the game of an account that is still on this device is put away first:
    it belongs to that account, and the account has its own copy. */

@@ -14,7 +14,7 @@ To turn it on:
 
 1. In the Supabase dashboard of the game's project, open Authentication and turn on passkeys (WebAuthn) for sign-in, if the project offers it. Supabase listed passkeys as beta when this was built.
 2. Set the relying party (the site) to `sapphirestoneage.github.io`, and add `https://sapphirestoneage.github.io` to the allowed origins and redirect addresses.
-3. Check the names of the passkey calls in the supabase-js version the game loads (`game/index.html` loads `@supabase/supabase-js@2`). `lkPasskeyApi()` looks for `signInWithPasskey` or `signInWithWebAuthn`, and `registerPasskey` or `addPasskey`. If Supabase named them differently, change those two lists.
+3. Check the names of the passkey calls in the supabase-js version the game loads (`game/vendor/supabase.js` is `@supabase/supabase-js` 2.119.2). `lkPasskeyApi()` looks for `signInWithPasskey` or `signInWithWebAuthn`, and `registerPasskey` or `addPasskey`. If Supabase named them differently, change those two lists.
 4. Set `PASSKEY_READY = true`, run the game steps (prettier, `node tools/game_stamp.cjs`, `python3 tools/game_codemap.py`, `npm run test:game`), and test one sign-in with a test account on the live site before telling players.
 
 No secret key is needed in the repository. The game uses only the public key that is already in `game/account/supa.js`.
