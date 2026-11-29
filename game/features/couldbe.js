@@ -1461,9 +1461,9 @@ function cbReceiptWords(R) {
     (m == null
       ? ", and the date is still open"
       : m > 0
-        ? ", " + m + " months sooner"
+        ? ", " + (typeof cbSoon === "function" ? cbSoon(m).toLowerCase() : m + " months") + " sooner"
         : m < 0
-          ? ", " + -m + " months later"
+          ? ", " + (typeof cbSoon === "function" ? cbSoon(-m).toLowerCase() : -m + " months") + " later"
           : ", at the same age")
   );
 }

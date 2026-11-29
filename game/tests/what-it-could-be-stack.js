@@ -234,7 +234,13 @@
         GLOSS[r.term] && /What has to go right/.test(GLOSS[r.term][1]) && /Backup if it doesn't/.test(GLOSS[r.term][1])
     )
   );
-  chk("months sooner is in months", /^\d+ months? sooner$/.test(top.words), top.words);
+  /* Nov 29 2026: under a year in months, a year to 3 years in years and months, then about N years */
+  chk(
+    "the change reads in months or years",
+    /^(\d+ months?|\d+ years?( \d+ months?)?|About \d+ years) sooner$/.test(top.words),
+    top.words
+  );
+  chk("cbSoon: months, years and months, about N years", cbSoon(5) === "5 months" && cbSoon(14) === "1 year 2 months" && cbSoon(299) === "About 25 years");
   X("cbmovedo", "count", top.id);
   h = ov();
   S = cbStack(c);

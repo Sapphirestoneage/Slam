@@ -140,7 +140,7 @@
       /data-fid="cb:receipt"/.test(h) &&
       /Counted\./.test(text(h)) &&
       /off your number/.test(text(h)) &&
-      /(months sooner|at the same age|date is still open)/.test(text(h))
+      /(months? sooner|years? sooner|at the same age|date is still open)/.test(text(h))
   );
   chk(
     "the receipt is the math's: the target without the step less the target with it",

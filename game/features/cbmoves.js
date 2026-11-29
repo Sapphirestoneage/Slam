@@ -54,7 +54,16 @@ function cbMoveWords(imp) {
   const m = Math.round(imp.fi);
   if (Math.abs(imp.fi) < 1 / 30.44) return "No change to the date";
   if (Math.abs(imp.fi) < 1) return stgYm(imp.fi) + (imp.fi > 0 ? " sooner" : " later");
-  return Math.abs(m) + (Math.abs(m) === 1 ? " month " : " months ") + (m > 0 ? "sooner" : "later");
+  return cbSoon(m) + (m > 0 ? " sooner" : " later");
+}
+/* DECISION (Nov 29 2026, the second panel audit): a long change reads in years, not months. "299 months sooner" read
+   as a mistake to testers; "About 25 years sooner" reads as what it is. Under a year: months. A year to 3 years: years
+   and months. 3 years or more: about N years. m: months, any sign. */
+function cbSoon(m) {
+  const a = Math.abs(Math.round(m));
+  if (a < 12) return a + (a === 1 ? " month" : " months");
+  if (a < 36) return stgYm(a);
+  return "About " + Math.round(a / 12) + " years";
 }
 /* THE LIST. Each row: { id, src (stg, lv, mu), name, one, applies, why (when it cannot apply), already, notyet (a
    soft roadblock: { block, why }), imp, months, days, words, month (dollars a month it is worth), st, risks, math,
