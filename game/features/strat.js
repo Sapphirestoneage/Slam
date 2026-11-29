@@ -115,6 +115,7 @@ function stgCards(c, all) {
 }
 const STG_SCORE = { "Under 580": 500, "580 to 669": 580, "670 to 739": 670, "740 to 799": 740, "800 or more": 800 };
 /* The low end of the credit band of the player, or null when the game does not know it. */
+/* NO CALLER IN THIS REPOSITORY. Keep this function until the owner confirms that no add-on calls it. */
 function stgCredit(c) {
   const s = stgFact(c, "score");
   return s && STG_SCORE[s] != null ? STG_SCORE[s] : null;
@@ -300,8 +301,8 @@ function stgImpact(c, F, head) {
       b = goalSim(c2, opt);
     if (a.eraAt[8] != null && b.eraAt[8] != null) out.fi = a.eraAt[8] - b.eraAt[8];
     else {
-      const y0 = yearsTo(c.inv, d.save, d.fi),
-        y1 = yearsTo(c2.inv, Math.max(0, (c2.take - c.spend + F.save) * 12), fiNeed(c2, c.age, opt));
+      const y0 = yearsToFi(c, c.inv, d.save, c.age),
+        y1 = yearsToFi(c2, c2.inv, Math.max(0, (c2.take - c.spend + F.save) * 12), c.age, opt);
       if (y0 != null && y1 != null) out.fi = (y0 - y1) * 12;
       else if (y0 == null && y1 != null) out.fiNew = y1;
     }

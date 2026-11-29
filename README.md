@@ -6,10 +6,21 @@ This repository contains two products. They share no code at run time.
 
 | Product | Folder | Read first | Tests |
 |---------|--------|-----------|-------|
-| **SLAM**, the planning tool for a coach and one household | `js/`, `css/`, `data/`, the `.html` files at the top | This file, then `DESIGN.md` and `MATH.md` | `node --test` (1,259 checks) |
-| **SLAM the Game**, a money game for one household | `game/` | `game/README.md`, then `game/KNOWN-WEAK.md` | `npm run test:game` (703 checks) |
+| **SLAM**, the planning tool for a coach and one household | `js/`, `css/`, `data/`, the `.html` files at the top | This file, then `DESIGN.md` and `MATH.md` | `node --test` (about 1,800 checks) |
+| **SLAM the Game**, a money game for one household | `game/` | `game/README.md`, then `game/MATH-GAME.md` and `game/KNOWN-WEAK.md` | `npm run test:game` (about 7,000 checks) |
 
 SLAM uses JavaScript modules. Its math is in `js/math/` and each formula has a test. SLAM the Game uses classic scripts with one global scope, and its structure is weaker. `game/KNOWN-WEAK.md` lists each weak point and the recommended repair.
+
+### For a reviewer: the first 15 minutes
+
+1. `npm ci`, then `node --test` and `npm run test:game`. Both end with 0 failed.
+2. `game/MATH-GAME.md`: each headline number of the game, its formula, the source of each constant, and a worked
+   example to redo on a calculator. `MATH.md` does the same for the web app.
+3. `node tools/audit/run.mjs`: a second engine in Python works each number out again and compares it to the dollar
+   (`docs/AUDIT.md`).
+4. `DECISIONS.md`: each judgment call, with the reason and how to undo it. `grep -rn "DECISION (" game js` finds
+   them in the code.
+5. `game/KNOWN-WEAK.md`: the weak code, honestly listed, with the repair for each.
 
 ### The documents at the top of the repository
 

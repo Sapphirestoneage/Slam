@@ -167,7 +167,7 @@ function rbData(c) {
     tracks =
       typeof TREES !== "undefined" && typeof SKILLS !== "undefined" ? Object.keys(TREES).filter(t => SKILLS[t]) : [],
     full = tracks.filter(t => nextSkill(c, t) < 0),
-    yrs = s => yearsTo(c.inv, s, d.fi),
+    yrs = s => yearsToFi(c, c.inv, s, c.age),
     ten = Math.round((c.take || 0) * 0.1) * 12;
   const branches = [
     { id: "now", n: "As you are", save: d.save, yrs: yrs(d.save) },

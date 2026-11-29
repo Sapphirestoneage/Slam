@@ -94,8 +94,8 @@
   const RB = rbData(a);
   chk("the first branch is the plan's own date", RB.branches[0].yrs === d.yrs);
   chk(
-    "$100 more a month is yearsTo with 1,200 more a year",
-    RB.branches[1].yrs === yearsTo(a.inv, d.save + 1200, d.fi)
+    "$100 more a month is yearsToFi with 1,200 more a year (the FI number of each year's age, Nov 29 2026)",
+    RB.branches[1].yrs === yearsToFi(a, a.inv, d.save + 1200, a.age)
   );
   chk("a year with no saving is one year later", d.yrs == null || RB.branches[3].yrs === d.yrs + 1);
   X("roots");

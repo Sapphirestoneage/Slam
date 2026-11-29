@@ -15,6 +15,8 @@ This folder is the only copy of the game. An older copy inside Claude is retired
 | `README.md` | This page. |
 | `CODE-MAP.md` | A generated map: each file with its purpose and size, and the counts of the weak patterns. |
 | `KNOWN-WEAK.md` | Each known weak point, with the recommended repair. |
+| `MATH-GAME.md` | Each headline number: its formula, its code, the source of each constant, a worked example to redo on a calculator, and how to check it. |
+| `../DECISIONS.md` | Each judgment call of the builds, with the reason and how to undo it. Search the code for `DECISION (` to find them in place. |
 | `tests/README.md` | How the tests work, and the list of test files. |
 | `unused/README.md` | The code that nothing calls. |
 

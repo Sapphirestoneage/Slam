@@ -31,7 +31,7 @@ igAdd({
       base = d.yrs,
       after = (() => {
         const inv = grow(x.inv, n, d.save + up * 12),
-          r = yearsTo(inv, d.save, d.fi);
+          r = yearsToFi(c, inv, d.save, c.age + n);
         return r == null ? null : n + r;
       })(),
       debt = c.debt || 0,
@@ -224,7 +224,7 @@ igAdd({
     }
     const pct = x.v("col", 0.6),
       fi2 = x.d.fi * pct,
-      y1 = x.d.yrs,
+      y1 = yearsTo(x.inv, x.d.save, x.d.fi) /* both sides on a flat number, so the change is like for like */,
       y2 = yearsTo(x.inv, x.d.save, fi2);
     return {
       big: igM(fi2) + " is enough there",
@@ -715,7 +715,7 @@ igAdd({
       d = x.d,
       delay = w => {
         const a = d.yrs,
-          b = yearsTo(x.inv, Math.max(0, d.save - cost(w) * 12), d.fi);
+          b = yearsToFi(x.c, x.inv, Math.max(0, d.save - cost(w) * 12), x.c.age);
         return a == null || b == null ? null : b - a;
       };
     return {
