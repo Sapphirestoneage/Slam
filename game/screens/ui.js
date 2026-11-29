@@ -3115,6 +3115,7 @@ const ACT = {
   },
   sharp: t => openSharp(t.dataset.v),
   sharpskip: () => {
+    if (!W) return; /* KNOWN-WEAK A12: a tap with no open sheet does nothing, never throws */
     const c = C();
     c.skip[W.q] = todayISO();
     save();
@@ -3124,6 +3125,7 @@ const ACT = {
     else closeSheet();
   },
   sharpdone: () => {
+    if (!W) return; /* KNOWN-WEAK A12 */
     const w = W,
       c = C(),
       o = w.o,
@@ -4113,6 +4115,7 @@ Object.assign(ACT, {
     drawSheet();
   },
   shuse: () => {
+    if (!W || !W.shift) return; /* KNOWN-WEAK A12 */
     const w = W,
       sh = w.shift,
       k = "n:" + sh.row;
