@@ -1640,6 +1640,7 @@ function cbEndView() {
     `<button class="primary wide go cbresgo cbnext" data-a="cbfirst">Start my first move</button>` +
     `<div class="row"><button class="ghost slim" data-a="cbgo" data-v="prev"><i class=chevl aria-hidden=true></i> Back</button></div>` +
     `<div class="tiny muted" data-fid="cb:kept">${esc(R.kept)}</div>` +
+    (typeof hlMath === "function" ? hlMath(c) : "") /* hello.js: Show the math of the result, collapsed */ +
     cbFoot()
   );
 }

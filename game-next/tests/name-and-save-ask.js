@@ -35,3 +35,10 @@
   chk("the friend message says the age, never an amount, and carries the link", /optional for me at \d+/.test(T.text) && !/\$/.test(T.text) && T.url === HL_URL);
   chk("the ref of a link is cleaned", fnRef("?ref=friends") === "friends" && fnRef("?a=1&ref=Pier57%3Cb%3E") === "Pier57b" && fnRef("") === "");
 }
+/* Show the math on the result (Nov 29 2026): the arithmetic of derive(), collapsed, with the link to MATH-GAME.md */
+{
+  const c = newChar({ age: 30, ret: 60, take: 5000, spend: 3500, inv: 40000, debt: 0, months: 3, high: "no" }),
+    m = hlMath(c);
+  chk("Show the math is collapsed and links every formula", /^<details class="math"/.test(m) && !/ open/.test(m.slice(0, 40)) && m.includes(HL_MATH_URL));
+  chk("it shows the 25 times line and the FI age of derive()", m.includes("$42,000") && m.includes("$1,050,000") && /age 49/.test(m));
+}

@@ -152,7 +152,7 @@ async function fnSend(c) {
    A coach or the admin who looks at the game of another person sends nothing. */
 /* THE OPEN OF THE LINK (Nov 29 2026, the marketing pass): one row a device in link_opens, the first time the game
    loads there, with the ref of the link (?ref=friends). The first step of the funnel on the admin page. Nothing
-   about the person. Waits quietly until the table exists (supabase/migrations/FN_OPEN_FILE, NOT APPLIED). */
+   about the person. Waits quietly until the table exists (supabase/migrations/FN_OPEN_FILE, applied on 2026-11-29). */
 const FN_OPEN_TABLE = "link_opens",
   FN_OPEN_FILE = "20261129100000_link_opens.sql";
 /* The ref of the address, cleaned: letters, numbers, - and _, at most 40. */

@@ -9,8 +9,8 @@
                   email, through the sign-in screen of account/supa.js) and About you (the rounds of setup that
                   ask work, home and people, screens/ui.js SETUP).
    INPUT       The flow of couldbe.js (W.kind "cb"). doorGuest() of account/door.js. G.hlAsked.
-   OUTPUT      Functions: hlOnb, hlBox, hlFriendText, hlFriendSend, hlKeep, hlName, hlAfterFirst, hlSheet. Parts of functions in other files: hlBox
-               (wnView in wants.js), hlOnb (cbSheet in couldbe.js), hlKeep (wnLeave in wants.js), hlName (cbMake in couldbe.js), hlAfterFirst
+   OUTPUT      Functions: hlOnb, hlMath, hlBox, hlFriendText, hlFriendSend, hlKeep, hlName, hlAfterFirst, hlSheet. Parts of functions in other files: hlBox
+               (wnView in wants.js), hlOnb (cbSheet in couldbe.js), hlMath (cbEndView in couldbe.js), hlKeep (wnLeave in wants.js), hlName (cbMake in couldbe.js), hlAfterFirst
                (ACT.cbfirst in couldbe.js). Actions (ACT): hlabout, hlacct, hllater, hlfriend.
    DEPENDS ON  core/report.js, screens/ui.js (W, G, C, head, sheet, closeSheet, save, esc), features/couldbe.js
                (cbSheet, cbNav, cbFoot, CB), account/door.js (doorGuest, doorSignIn).
@@ -91,6 +91,30 @@ function hlSheet() {
     (W && W.msg ? `<div class="small" role="status" data-fid="hl:msg">${esc(W.msg)}</div>` : "") +
     `<button class="ghost wide" data-a="hllater">Later. Everything stays on Home.</button>`
   );
+}
+/* Part of cbEndView() in couldbe.js (Nov 29 2026, the panel: "Tom will trust it because of the math page"). Show the
+   math of the result, collapsed: the numbers derive() already has, as arithmetic a player can redo, and the link to the
+   page with every formula and source. No new math. */
+const HL_MATH_URL = "https://github.com/Sapphirestoneage/Slam/blob/main/game/MATH-GAME.md";
+function hlMath(c) {
+  try {
+    const d = derive(c),
+      $ = v => money(Math.round(v)),
+      L = [
+        `Spending a year: ${$(c.spend * 12)}. Divided by the 4% withdrawal rate (25 times) = ${$(d.fiBase)}.`,
+        d.fi !== d.fiBase
+          ? `What Social Security or a pension pays for you is taken off, plus the years before it starts: FI number to stop today ${$(d.fi)}.`
+          : "",
+        d.yrs != null
+          ? `Invested ${$(c.inv)}, plus ${$(d.save)} a year, growing 7% a year after inflation, reaches the FI number of that age in ${d.yrs} ${d.yrs === 1 ? "year" : "years"}: age ${d.etaAge}${d.fiAt != null && Math.round(d.fiAt) !== Math.round(d.fi) ? ", when the number is " + $(d.fiAt) : ""}.`
+          : `At ${$(d.save)} a year saved, the invested money does not reach the FI number yet. Each move on your list changes that.`,
+        "Numbers you tapped as a range use the middle of the range, and stay a Guess until you change them.",
+      ].filter(Boolean);
+    return `<details class="math" data-fid="hl:math"><summary>Show the math</summary><div class="inner tiny stack" style="gap:4px">${L.map(x => `<div>${esc(x)}</div>`).join("")}<a class="door-link" href="${HL_MATH_URL}" target="_blank" rel="noopener">Every formula, with its source</a></div></details>`;
+  } catch (e) {
+    report(e, "hello.js: hlMath");
+    return "";
+  }
 }
 /* The words a player sends a friend (Nov 29 2026, the marketing pass: every result is a post). Only the age, never an
    amount. { short: the line on the button, text: the message, url }. */
