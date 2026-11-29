@@ -82,6 +82,7 @@ function wnView() {
     n = wp.length + own.length;
   return (
     head("First", "What do you want?") +
+    (typeof hlBox === "function" ? hlBox() : "") /* hello.js: the first name, optional (Nov 29 2026) */ +
     `<div class="small muted">Tap each one you want. You can change them later.</div>` +
     `<div class="chips wnchips" data-fid="wn:chips">${WN_LIST.map(x => `<button class="chip ${wp.includes(x.id) ? "on" : ""}" data-a="wnpick" data-v="${x.id}" aria-pressed="${wp.includes(x.id) ? "true" : "false"}">${esc(x.l)}</button>`).join("")}${own.map(o => `<button class="chip on" data-a="wnpick" data-k="own" data-v="${esc(o)}" aria-pressed="true">${esc(o)}</button>`).join("")}<button class="chip ${w.wnOwn ? "on" : ""}" data-a="wnown" aria-expanded="${w.wnOwn ? "true" : "false"}">Something else</button>${cbI("wants")}</div>` +
     (w.wnOwn ? grOwnField() : "") +
@@ -114,6 +115,7 @@ function wnBack(w) {
 function wnLeave(keep) {
   if (!W || W.kind !== "cb" || W.step !== "wants") return;
   W.o = W.o || {};
+  if (typeof hlKeep === "function") hlKeep(); /* hello.js: the typed first name */
   W.o.wants = keep ? wnPicked(W) : [];
   W.step = "entry";
   W.q = 0;

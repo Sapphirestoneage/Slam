@@ -53,7 +53,11 @@
       WN_LIST.every(x => h.includes(">" + esc(x.l) + "</button>")) &&
       /data-a="wnown"[^>]*>Something else</.test(h)
   );
-  chk("no typing: no box until Something else is tapped", !/<input/.test(h));
+  /* Nov 29 2026: the one box is the first name, optional (hello.js); no other box until Something else */
+  chk(
+    "no typing: only the optional first-name box until Something else is tapped",
+    (h.match(/<input/g) || []).length === 1 && /id="hl-name"/.test(h)
+  );
   chk(
     "the two buttons: Next: four quick taps (the one primary) and I'm not sure (ghost)",
     /class="primary wide go cbnext" data-a="wnnext">Next: four quick taps</.test(h) &&
@@ -469,6 +473,8 @@
   );
   /* the tap lands on Home: the first move is the top card, and its button puts the steps on Next Steps */
   X("cbfirst");
+  chk("after the first move, the sheet with the account and About you shows once", W && W.kind === "hl");
+  X("hllater");
   const hm = app();
   chk(
     "Start my first move lands on Home, with that move as the one next-step card, its why and about how long",
