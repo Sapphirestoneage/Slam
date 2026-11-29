@@ -1,5 +1,5 @@
 -- SLAM the Game: how many people opened the link (the marketing pass, Nov 29 2026).
--- NOT APPLIED. The owner runs this file one time in the Supabase SQL Editor. It is safe to run two times.
+-- APPLIED on 2026-11-29 (by the build, with the owner present). It is safe to run two times.
 -- It needs 20261124170000_roles_audit_coach.sql first (is_admin()).
 -- With 20261127150000_first_numbers.sql and the accounts, the admin page shows the funnel:
 -- opened the link, reached the first number, made an account.
