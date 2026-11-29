@@ -217,6 +217,7 @@ async function fbStart() {
     const cfg = await fbCfg();
     await fbFlushNow(cfg);
     if (typeof fnFlush === "function") fnFlush(); /* firstnum.js: a time to the first number that waits */
+    if (typeof fnOpen === "function") fnOpen(); /* firstnum.js: the first open of the link on this device */
     if (cfg.token && !(typeof SUPA !== "undefined" && SUPA.as)) {
       FB.fixed = await rpFixedFetch(cfg);
       if (rpFixedNew(FB.fixed, G.rpTold).length && typeof render === "function" && !SH) render();

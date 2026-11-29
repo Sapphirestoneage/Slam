@@ -1645,7 +1645,9 @@ function cbEndView() {
 }
 /* THE SHEET of the flow. */
 function cbSheet() {
-  return cbOne(cbScreen()); /* cbguide.js: exactly one control pulses, the next tap (run 14, item 1) */
+  /* cbguide.js: exactly one control pulses, the next tap (run 14, item 1). hello.js: the marker that hides the
+     menus while a new player has no number yet */
+  return cbOne(cbScreen()) + (typeof hlOnb === "function" ? hlOnb() : "");
 }
 /* The HTML of the screen the player is on. */
 function cbScreen() {

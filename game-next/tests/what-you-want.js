@@ -50,7 +50,10 @@
     WN_LIST.length === 11 &&
       WN_LIST.map(x => x.l).join("|") ===
         "Retire early|Retire on time|Get out of debt|Build a cushion|Buy a home|Travel more|Have or raise kids|Change careers or quit my job|Start a business|Give more|Just feel calm about money" &&
-      WN_LIST.every(x => h.includes(">" + esc(x.l) + "</button>")) &&
+      /* Nov 29 2026: four show first, "More goals" opens the other seven */
+      WN_LIST.filter(x => WN_TOP.includes(x.id)).every(x => h.includes(">" + esc(x.l) + "</button>")) &&
+      /data-a="wnmore"[^>]*>More goals \(7\)</.test(h) &&
+      (X("wnmore"), WN_LIST.every(x => ov().includes(">" + esc(x.l) + "</button>"))) &&
       /data-a="wnown"[^>]*>Something else</.test(h)
   );
   /* Nov 29 2026: the one box is the first name, optional (hello.js); no other box until Something else */
