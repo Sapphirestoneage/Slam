@@ -9,9 +9,9 @@
    INPUT       The open sheet (W.kind cb, W.step wants): W.wp (the ids that are picked), W.own (the names
                from "Add my own"; ACT.grown of goalrank.js writes it), W.wnOwn (the field is open),
                W.o.wants (the picks, kept until the profile is made). The profile: c.goals.
-   OUTPUT      Data: WN_LIST. Math: wnPicked, wnGoals, wnMatch, wnTagData. Views: wnView (a part of
+   OUTPUT      Data: WN_LIST, WN_TOP. Math: wnShown, wnPicked, wnGoals, wnMatch, wnTagData. Views: wnView (a part of
                cbSheet in couldbe.js), wnTags (a part of cbTop in couldbe.js), wnBack (a part of
-               cbEntryView in couldbe.js). Actions (ACT): wnpick, wnown, wnnext, wnskip, wnback.
+               cbEntryView in couldbe.js). Actions (ACT): wnpick, wnown, wnmore, wnnext, wnskip, wnback.
    DEPENDS ON  core/report.js, core/engine.js (GOAL_ONE), features/goalrank.js (grNew, grOrder,
                grOwnField, ACT.grown), features/couldbe.js (cbFoot, cbSheet, CB), screens/ui.js (head,
                esc, sheet, drawSheet).
@@ -73,6 +73,15 @@ function wnTagData(c) {
   return { show: all.slice(0, WN_TAGS), more: Math.max(0, all.length - WN_TAGS) };
 }
 
+/* DECISION (Nov 29 2026, the marketing pass): the first screen shows the four goals most people pick, and "More
+   goals" opens the other seven. Fewer choices on a first screen get more taps (the "3 things at a time" rule). A
+   goal that is picked always shows. To undo: WN_TOP = WN_LIST.map(x => x.id). */
+const WN_TOP = ["early", "debt", "cushion", "home"];
+/* The chips on the screen: all after "More goals", else the top four and each one already picked. w: the sheet. */
+function wnShown(w) {
+  const wp = (w && w.wp) || [];
+  return w && w.wnAll ? WN_LIST : WN_LIST.filter(x => WN_TOP.includes(x.id) || wp.includes(x.id));
+}
 /* ---------- THE VIEWS ---------- */
 /* Part of cbSheet() in couldbe.js. THE SCREEN: the chips, "Something else", Next and Skip. */
 function wnView() {
@@ -82,8 +91,9 @@ function wnView() {
     n = wp.length + own.length;
   return (
     head("First", "What do you want?") +
+    (typeof hlBox === "function" ? hlBox() : "") /* hello.js: the first name, optional (Nov 29 2026) */ +
     `<div class="small muted">Tap each one you want. You can change them later.</div>` +
-    `<div class="chips wnchips" data-fid="wn:chips">${WN_LIST.map(x => `<button class="chip ${wp.includes(x.id) ? "on" : ""}" data-a="wnpick" data-v="${x.id}" aria-pressed="${wp.includes(x.id) ? "true" : "false"}">${esc(x.l)}</button>`).join("")}${own.map(o => `<button class="chip on" data-a="wnpick" data-k="own" data-v="${esc(o)}" aria-pressed="true">${esc(o)}</button>`).join("")}<button class="chip ${w.wnOwn ? "on" : ""}" data-a="wnown" aria-expanded="${w.wnOwn ? "true" : "false"}">Something else</button>${cbI("wants")}</div>` +
+    `<div class="chips wnchips" data-fid="wn:chips">${wnShown(w).map(x => `<button class="chip ${wp.includes(x.id) ? "on" : ""}" data-a="wnpick" data-v="${x.id}" aria-pressed="${wp.includes(x.id) ? "true" : "false"}">${esc(x.l)}</button>`).join("")}${own.map(o => `<button class="chip on" data-a="wnpick" data-k="own" data-v="${esc(o)}" aria-pressed="true">${esc(o)}</button>`).join("")}${wnShown(w).length < WN_LIST.length ? `<button class="chip wnmore" data-a="wnmore" aria-expanded="false">More goals (${WN_LIST.length - wnShown(w).length})</button>` : ""}<button class="chip ${w.wnOwn ? "on" : ""}" data-a="wnown" aria-expanded="${w.wnOwn ? "true" : "false"}">Something else</button>${cbI("wants")}</div>` +
     (w.wnOwn ? grOwnField() : "") +
     `<button class="primary wide go cbnext" data-a="wnnext">Next: four quick taps</button>` +
     `<button class="ghost wide" data-a="wnskip">${NOT_SURE}</button>` +
@@ -114,6 +124,7 @@ function wnBack(w) {
 function wnLeave(keep) {
   if (!W || W.kind !== "cb" || W.step !== "wants") return;
   W.o = W.o || {};
+  if (typeof hlKeep === "function") hlKeep(); /* hello.js: the typed first name */
   W.o.wants = keep ? wnPicked(W) : [];
   W.step = "entry";
   W.q = 0;
@@ -129,6 +140,7 @@ Object.assign(ACT, {
   /* a chip: on or off. An own name (k own) is taken off the list. */
   wnpick: t => {
     if (!W || W.kind !== "cb" || W.step !== "wants") return;
+    if (typeof hlKeep === "function") hlKeep(); /* hello.js: the typed name stays when the screen draws again */
     const v = t.dataset.v;
     if (t.dataset.k === "own") W.own = (W.own || []).filter(x => x !== v);
     else {
@@ -142,7 +154,15 @@ Object.assign(ACT, {
   /* Something else: open or close the field "Add my own" */
   wnown: () => {
     if (!W || W.kind !== "cb" || W.step !== "wants") return;
+    if (typeof hlKeep === "function") hlKeep(); /* hello.js */
     W.wnOwn = !W.wnOwn;
+    drawSheet();
+  },
+  /* More goals: all eleven chips */
+  wnmore: () => {
+    if (!W || W.kind !== "cb" || W.step !== "wants") return;
+    if (typeof hlKeep === "function") hlKeep(); /* hello.js: the typed name stays */
+    W.wnAll = true;
     drawSheet();
   },
   wnnext: () => wnLeave(true),

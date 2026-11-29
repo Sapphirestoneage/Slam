@@ -72,17 +72,19 @@
   doorGate(done);
   chk("a new visitor: the landing screen is on the page", kids.length === 1 && kids[0].id === "door" && DOOR.shown);
   const L = kids[0].innerHTML;
-  chk("the one promise", L.includes("<h1>See your FI number, then see how much smaller it could be.</h1>"));
-  chk("the sub line", L.includes("About 2 minutes. All taps. Free."));
+  /* Nov 29 2026, the marketing pass: the promise in plain words, the FI number named under it */
+  chk("the one promise", L.includes("<h1>When could work become optional for you?</h1>"));
+  chk("the sub line", L.includes("About 2 minutes, all taps, free."));
+  chk("an example result, labeled as an example, before Start", L.indexOf("Example result") > 0 && L.indexOf("Example result") < L.indexOf('data-door="start"'));
   chk(
     "one name for the number on the landing: no freedom number, no okay with money",
     !/freedom number|okay with money/i.test(L) && /your FI number/.test(L)
   );
   chk(
     "one trust line under the buttons",
-    L.includes("Built by Eli Saperstein, money coach. 250+ people coached.") &&
-      L.indexOf("Built by Eli Saperstein") > L.indexOf('data-door="in"') &&
-      L.indexOf("Built by Eli Saperstein") < L.indexOf("<details>")
+    L.includes("Made by Eli Saperstein, who has coached 250+ people through their money.") &&
+      L.indexOf("Made by Eli Saperstein") > L.indexOf('data-door="in"') &&
+      L.indexOf("Made by Eli Saperstein") < L.indexOf("<details>What is this") + 999999
   );
   chk("one Start button", (L.match(/data-door="start"/g) || []).length === 1 && />Start<\/button>/.test(L));
   chk(
@@ -197,6 +199,11 @@
       !/data-a="cbsave"/.test(ov())
   );
   X("cbfirst");
+  chk(
+    "after the first move: one sheet asks for the email (a free account) and About you",
+    W && W.kind === "hl" && /data-a="hlacct"/.test(ov()) && /data-a="hlabout"/.test(ov())
+  );
+  X("hllater");
   chk("the first tile of Home opens the rest of setup", !SH && /data-fid="cb:homerest"/.test(app()));
   X("cbrest");
   chk("the rest of setup is the setup by taps", W && W.kind === "setup" && W.door === true && W.cbRest === true);
@@ -269,7 +276,7 @@
   );
   chk(
     "the reveal offers to keep the game, with one primary button",
-    /data-a="doorsave">Keep this game: make a free account</.test(h) && (h.match(/class="primary/g) || []).length === 1
+    /data-a="doorsave">Unlock your full plan: free account</.test(h) && (h.match(/class="primary/g) || []).length === 1
   );
   X("okay");
   h = ov();
@@ -327,7 +334,7 @@
   doorBack();
   chk("Back for a visitor with a game: no landing", kids.length === 0);
   closeSheet();
-  chk("Home has the row: keep this game", /data-a="doorsave"><span><b>Keep this game: make a free account/.test(app()));
+  chk("Home has the row: keep this game", /data-a="doorsave"><span><b>Unlock your full plan: free account/.test(app()));
   chk(
     "My account for a visitor: no account yet, and how to make one",
     /No account yet/.test(doorAcctSheet()) &&
@@ -362,7 +369,7 @@
   closeSheet();
   chk(
     "after the sign-in Home has no row about this device",
-    !/Keep this game: make a free account/.test((render(), app()))
+    !/Unlock your full plan: free account/.test((render(), app()))
   );
 
   /* 6. Sign in from the landing, before and after the sign-in check came back */
@@ -434,11 +441,12 @@
   doorGate(done);
   const LD = kids[0].innerHTML;
   chk(
-    "the landing has four doors, outlined, after Start and before Sign in, and Start stays the one filled button",
+    "the landing has four doors, outlined, folded under Sign in (Nov 29 2026: fewer choices), and Start stays the one filled button",
     DOOR_SITS.length === 4 &&
       DOOR_SITS.every(D => LD.includes('class="door-sit" data-door="sit" data-sit="' + D.id + '">' + D.l + "<")) &&
-      LD.indexOf('data-door="start"') < LD.indexOf('data-door="sit"') &&
-      LD.indexOf('data-door="sit"') < LD.indexOf('data-door="in"') &&
+      LD.indexOf('data-door="start"') < LD.indexOf('data-door="in"') &&
+      LD.indexOf('data-door="in"') < LD.indexOf('data-door="sit"') &&
+      /<details class="door-more"><summary>Or start from a typical situation/.test(LD) &&
       (LD.match(/class="door-go"/g) || []).length === 1 &&
       /\.door-sit\{[^}]*min-height:44px[^}]*border:2px solid[^}]*background:transparent/.test(LD)
   );

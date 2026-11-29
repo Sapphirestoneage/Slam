@@ -1645,7 +1645,9 @@ function cbEndView() {
 }
 /* THE SHEET of the flow. */
 function cbSheet() {
-  return cbOne(cbScreen()); /* cbguide.js: exactly one control pulses, the next tap (run 14, item 1) */
+  /* cbguide.js: exactly one control pulses, the next tap (run 14, item 1). hello.js: the marker that hides the
+     menus while a new player has no number yet */
+  return cbOne(cbScreen()) + (typeof hlOnb === "function" ? hlOnb() : "");
 }
 /* The HTML of the screen the player is on. */
 function cbScreen() {
@@ -1755,6 +1757,7 @@ function cbMake(a, wants) {
     )
   );
   base.x = { cb: { a, count: {}, off: {} } };
+  if (typeof hlName === "function") hlName(base); /* hello.js: the first name of the first screen */
   /* starter.js: the starting point of the player stays on the profile, with its quests */
   if (typeof sitBase === "function") sitBase(base, W && W.kind === "cb" && W.o ? W.o.st : null);
   /* wants.js: what the player wants becomes goals, in the shape of the card draft */
@@ -2002,6 +2005,7 @@ Object.assign(ACT, {
     CB.fwd = [];
     closeSheet();
     go("home");
+    if (typeof hlAfterFirst === "function") hlAfterFirst(); /* hello.js: the account and About you, once */
   },
   /* move in the flow: next, prev, qback (the question before), or the id of a step */
   cbgo: t => {

@@ -8,7 +8,7 @@
                version (fbVersion in features/fbreport.js). Whether an account is signed in (SUPA.uid).
    OUTPUT      Data: FN_TARGET, FN_TABLE, FN_FILE. Math: fnSecs, fnMake, fnRows, fnStats, fnWords. Parts
                of functions in other files: fnDone (finishSetupCb in couldbe.js). Device and database:
-               fnSend, fnFlush.
+               fnSend, fnFlush, fnOpen (and fnRef, FN_OPEN_TABLE, FN_OPEN_FILE: the open of the link).
    DEPENDS ON  core/report.js. In the game also: core/reportcore.js (rpId), features/fbreport.js (fbCfg,
                fbVersion), features/couldbe.js (CB), with a typeof test for each. The admin page loads this
                file for fnRows, fnStats and fnWords.
@@ -150,6 +150,39 @@ async function fnSend(c) {
 }
 /* Part of fbStart() in fbreport.js, at page load: one more try for a record that waits, one time for each visit.
    A coach or the admin who looks at the game of another person sends nothing. */
+/* THE OPEN OF THE LINK (Nov 29 2026, the marketing pass): one row a device in link_opens, the first time the game
+   loads there, with the ref of the link (?ref=friends). The first step of the funnel on the admin page. Nothing
+   about the person. Waits quietly until the table exists (supabase/migrations/FN_OPEN_FILE, NOT APPLIED). */
+const FN_OPEN_TABLE = "link_opens",
+  FN_OPEN_FILE = "20261129100000_link_opens.sql";
+/* The ref of the address, cleaned: letters, numbers, - and _, at most 40. */
+function fnRef(search) {
+  const m = /[?&]ref=([^&#]*)/.exec(String(search || ""));
+  return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) : "";
+}
+async function fnOpen() {
+  try {
+    if (typeof localStorage === "undefined" || localStorage.getItem("slam_open_sent")) return "done";
+    if (typeof SUPA === "undefined" || !SUPA.on || SUPA.as || typeof fbCfg !== "function") return "wait";
+    const cfg = await fbCfg();
+    if (!cfg.url || !cfg.key || !cfg.fetch) return "wait";
+    const id = typeof rpId === "function" ? rpId() : null;
+    if (!id) return "wait";
+    const r = await cfg.fetch(cfg.url + "/rest/v1/" + FN_OPEN_TABLE, {
+      method: "POST",
+      headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ id, ref: fnRef(typeof location !== "undefined" ? location.search : "") }),
+    });
+    if (r.ok || r.status === 409) {
+      localStorage.setItem("slam_open_sent", "1");
+      return "sent";
+    }
+    return "wait";
+  } catch (e) {
+    report(e, "firstnum.js: fnOpen");
+    return "wait";
+  }
+}
 function fnFlush() {
   try {
     if (FN.tried || typeof C !== "function" || typeof G === "undefined" || G.demo) return;

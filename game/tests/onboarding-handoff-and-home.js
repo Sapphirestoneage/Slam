@@ -150,6 +150,7 @@
 
     /* ---- A3. the button lands on Home ---- */
     X("cbfirst");
+    if (W && W.kind === "hl") X("hllater"); /* hello.js: the one sheet after the first move (Nov 29 2026) */
     h = app();
     const F = cbHomeFirst(C(), derive(C()));
     chk(

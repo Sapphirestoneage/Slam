@@ -516,7 +516,8 @@
       )
       .map(x => x.split(/[ .]/).pop())
       /* first_numbers (run CC-1, item 8) has no owner column: seconds, taps, the version, signed in or not */
-      .filter(t => !["content_packs", "app_admins", "card_library", "admin_audit", "first_numbers"].includes(t))
+      /* link_opens (Nov 29 2026) has no owner column either: a random id, the time, the ref of the link */
+      .filter(t => !["content_packs", "app_admins", "card_library", "admin_audit", "first_numbers", "link_opens"].includes(t))
       .every(t => new RegExp("delete from (public\\.)?" + t + " where").test(body))
   );
   chk(

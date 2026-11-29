@@ -223,8 +223,9 @@
   chk(
     "the reveal has the three buttons of the old last screen, in the owner's words and order, all quiet, and the image button of the results card",
     /* three buttons, the image button of run CC-1 item 12, and the small "i" of the group (run 14, item 7) */
-    (three.match(/<button(?! class="i )/g) || []).length === 4 &&
-      /data-a="cbsave">Keep my plan: make a free account<[\s\S]*data-a="cbshare">Share my card<[\s\S]*data-a="cbcardimg">Get this card as an image<[\s\S]*data-a="flag">Tell Eli what broke</.test(
+    /* Nov 29 2026: and "Send it to a friend" (hello.js), the words and the link, before the card */
+    (three.match(/<button(?! class="i )/g) || []).length === 5 &&
+      /data-a="cbsave">Keep my plan: make a free account<[\s\S]*data-a="hlfriend">Send it to a friend<[\s\S]*data-a="cbshare">Share my card<[\s\S]*data-a="cbcardimg">Get this card as an image<[\s\S]*data-a="flag">Tell Eli what broke</.test(
         three
       ) &&
       !/class="primary/.test(three) &&

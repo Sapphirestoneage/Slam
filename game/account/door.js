@@ -71,6 +71,11 @@ const DOOR_SITS = [
 function doorSitRow() {
   return `<div class="door-sits" data-fid="door:sits"><p class="door-tiny">Or start here. One tap fills in typical numbers as guesses.</p><div class="door-sitg">${DOOR_SITS.map(D => `<button type="button" class="door-sit" data-door="sit" data-sit="${D.id}">${D.l}</button>`).join("")}</div></div>`;
 }
+/* What a result looks like, on the landing (Nov 29 2026, the marketing pass: show the payoff before the first tap).
+   An example, labeled so, with made-up numbers. Part of doorHtml(). */
+function doorPeek() {
+  return `<div class="door-peek" data-fid="door:peek" aria-label="An example result"><span class="pk-l">Example result</span><span class="pk-n">Work optional at 49</span><span class="pk-s">2 years sooner with 3 moves you can start this month</span><span class="pk-bar" aria-hidden="true"><i></i></span></div>`;
+}
 /* The tap on one door: Start, and then the starting point. The starting point waits in DOOR.sit until the opening
    is open (doorBegin). */
 function doorSitGo(id) {
@@ -84,6 +89,16 @@ function doorHtml(wait) {
  #door .door-in{max-width:420px;margin:0 auto;padding:7vh 20px 20px;display:flex;flex-direction:column;gap:14px}
  #door .door-eye{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#9fb0dd);margin:0}
  #door h1{font-size:27px;line-height:1.25;margin:0}
+ #door .door-brand{display:flex;align-items:center;gap:12px}
+ #door .door-logo{display:block;width:56px;height:56px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.35);flex:none}
+ #door .door-eye span{text-transform:none;letter-spacing:0;font-size:13px}
+ #door .door-peek{border:1px solid var(--line,#3a55a0);border-radius:14px;padding:12px 14px;background:var(--panel,#13224a);display:flex;flex-direction:column;gap:4px}
+ #door .door-peek .pk-l{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#9fb0dd)}
+ #door .door-peek .pk-n{font-size:24px;font-weight:800}#door .door-peek .pk-s{font-size:14px;color:var(--muted,#9fb0dd)}
+ #door .door-peek .pk-bar{height:8px;border-radius:99px;background:var(--panel2,#0e1a3a);overflow:hidden;margin-top:4px}
+ #door .door-peek .pk-bar i{display:block;height:100%;width:62%;border-radius:99px;background:linear-gradient(90deg,#2f6bf0,#5fb0ff)}
+ #door .door-more .door-sits{padding:0 14px 14px}
+ #door .door-go{background:linear-gradient(180deg,#4d8dff,#2f6bf0) !important;border-color:#6aa3ff !important;box-shadow:0 0 0 4px rgba(77,141,255,.18),0 3px 0 rgba(0,0,0,.35) !important}
  #door .door-q{font-size:16px;line-height:1.4;margin:0;color:var(--muted,#9fb0dd)}
  #door .door-go{width:100%;min-height:64px;padding:14px;border:2px solid var(--a1,#5b8cff);border-radius:14px;background:var(--a1,#5b8cff);color:#fff;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
  #door .door-in2{width:100%;min-height:48px;padding:10px;border-radius:12px;border:2px solid var(--line,#3a55a0);background:transparent;color:inherit;font-size:16px;font-weight:600;cursor:pointer}
@@ -91,7 +106,7 @@ function doorHtml(wait) {
  #door .door-sitg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  #door .door-sit{min-height:44px;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#3a55a0);background:transparent;color:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}
  #door .door-sit:focus-visible{outline:3px solid var(--a3,#8fb0ff);outline-offset:2px}#door .door-sit:active{transform:translateY(1px)}
- @media (max-height:700px){#door .door-in{padding-top:10px;gap:8px}#door h1{font-size:25px}#door .door-sits{gap:4px}}
+ @media (max-height:700px){#door .door-in{padding-top:10px;gap:8px}#door h1{font-size:25px}#door .door-peek{padding:8px 12px}#door .door-peek .pk-n{font-size:20px}#door .door-sits{gap:4px}}
  #door .door-go:focus-visible,#door .door-in2:focus-visible,#door summary:focus-visible,#door a:focus-visible{outline:3px solid var(--a3,#8fb0ff);outline-offset:2px}
  #door .door-go:active,#door .door-in2:active{transform:translateY(1px)}
  #door details{border:2px solid var(--line,#3a55a0);border-radius:12px;background:var(--panel,#13224a)}
@@ -104,13 +119,14 @@ function doorHtml(wait) {
  #door .door-link{color:var(--a3,#8fb0ff);text-decoration:underline}
  #door .door-by{margin:0;text-align:center}#door .door-msg{min-height:18px;font-size:14px}#door .door-rep{display:flex;justify-content:flex-end}`;
   return `<style>${css}</style><div class="door-in">
- <p class="door-eye">SLAM the Game</p>
- <h1>See your FI number, then see how much smaller it could be.</h1>
- <p class="door-q">About 2 minutes. All taps. Free.</p>
+ <div class="door-brand"><img class="door-logo" src="logo-mark-144.png" width="56" height="56" alt=""><p class="door-eye">SLAM the Game<br><span>Stress Less About Money</span></p></div>
+ <h1>When could work become optional for you?</h1>
+ <p class="door-q">See your FI number and the moves that bring it closer. About 2 minutes, all taps, free.</p>
+ ${doorPeek()}
  <button type="button" class="door-go" data-door="start">Start</button>
- ${doorSitRow()}
  <button type="button" class="door-in2" data-door="in">I have an account. Sign in</button>
- <p class="door-tiny door-by">Built by Eli Saperstein, money coach. 250+ people coached.</p>
+ <details class="door-more"><summary>Or start from a typical situation</summary>${doorSitRow()}</details>
+ <p class="door-tiny door-by">Made by Eli Saperstein, who has coached 250+ people through their money.</p>
  <div class="door-msg" role="status">${wait ? "One moment. The sign-in screen is on its way." : ""}</div>
  <details><summary>What is this?</summary><div class="door-what">
  <p>A money game by a money coach. You tap your answers and it shows where you stand and one next step.</p>
