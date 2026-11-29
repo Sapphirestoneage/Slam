@@ -197,6 +197,11 @@
       !/data-a="cbsave"/.test(ov())
   );
   X("cbfirst");
+  chk(
+    "after the first move: one sheet asks for the email (a free account) and About you",
+    W && W.kind === "hl" && /data-a="hlacct"/.test(ov()) && /data-a="hlabout"/.test(ov())
+  );
+  X("hllater");
   chk("the first tile of Home opens the rest of setup", !SH && /data-fid="cb:homerest"/.test(app()));
   X("cbrest");
   chk("the rest of setup is the setup by taps", W && W.kind === "setup" && W.door === true && W.cbRest === true);

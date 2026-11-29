@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-11-29. Files: 233. Lines: 131,388. Top-level functions: 3283. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-11-29. Files: 234. Lines: 131,487. Top-level functions: 3288. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -18,7 +18,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 4 | `features/firelink.js` | 35 | 1 | 0 | 0 | The button "Start from a blank FIRE sheet": one small function for each place that shows it (the Export entry of the game, the Export entry of the web... |
 | 5 | `account/trust.js` | 375 | 15 | 2 | 0 | Trust. Three things: (1) the one line "Education and tools, not financial advice." and the link to the privacy page; (2) calm words for each answer of... |
 | 6 | `account/liveflag.js` | 113 | 10 | 0 | 0 | The ONE switch of Live Session Mode (a coaching call that fills the client's profile while the two talk) |
-| 7 | `account/door.js` | 307 | 23 | 0 | 0 | The front door. A person who arrives from the QR code or a link, with no account on this device, sees one landing screen: one promise (your FI number,... |
+| 7 | `account/door.js` | 309 | 23 | 0 | 0 | The front door. A person who arrives from the QR code or a link, with no account on this device, sees one landing screen: one promise (your FI number,... |
 | 8 | `account/lock.js` | 254 | 16 | 2 | 0 | App lock and passkeys (run Not built, groups 1 to 5, Part 10b) |
 | 9 | `account/supa.js` | 828 | 30 | 7 | 0 | Accounts on the website. Each player signs in with an email address and a password, and gets a private saved game in the Supabase database |
 | 10 | `data/skills.js` | 5,163 | 0 | 0 | 0 | Data only. The skills of the skill tree: name, group, effort, reward, and the text of each skill |
@@ -191,7 +191,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 177 | `features/rings.js` | 130 | 8 | 1 | 0 | The Rings theme (run "Money sins", Part 3): dark comedy in a cheeky hell with seven rings, one original ruler for each money sin |
 | 178 | `features/quest.js` | 788 | 29 | 8 | 0 | Quest mode (run Not built, groups 1 to 5, Part 10a) |
 | 179 | `features/peers.js` | 206 | 6 | 0 | 0 | You and people like you (run Finish everything partly built, Part 9) |
-| 180 | `data/patchnotes.js` | 704 | 0 | 0 | 0 | The patch notes: what changed, in plain words, for the person who plays |
+| 180 | `data/patchnotes.js` | 705 | 0 | 1 | 0 | The patch notes: what changed, in plain words, for the person who plays |
 | 181 | `data/toollib.js` | 94 | 0 | 1 | 0 | Data only. The standalone tool pages of the web app (the pages at the top of the repository), for the menu group "Tool library" (Batch B, phase 5): th... |
 | 182 | `features/founding.js` | 450 | 25 | 3 | 0 | Three small things for the soft launch |
 | 183 | `features/mycards.js` | 788 | 30 | 5 | 0 | Credit cards as a list of cards, not one balance |
@@ -225,26 +225,27 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 211 | `features/lockset.js` | 153 | 1 | 2 | 0 | The settings sheet of App lock and passkeys (run Not built, groups 1 to 5, Part 10b): set a PIN by taps (twice, to be sure), add this device's own loc... |
 | 212 | `features/results.js` | 582 | 23 | 6 | 0 | Results first (run Results-first Home, items 1 and 2, from Eli's playtest: "I'm giving a ton of data but getting nothing back") |
 | 213 | `features/cbguide.js` | 427 | 15 | 0 | 0 | What it is / What it could be, run 14 (Nov 27 2026): the parts that make each screen of the flow easy to follow |
-| 214 | `features/couldbe.js` | 2,161 | 76 | 11 | 0 | What it is / What it could be (run A, Nov 27 2026): the one opening of a new player |
-| 215 | `features/wants.js` | 158 | 8 | 1 | 0 | What you want (run SLAM-ONBOARD-1, Nov 27 2026): the first screen of a new player, before the four questions of What it is / What it could be |
-| 216 | `features/cbtax.js` | 462 | 10 | 8 | 0 | What it is / What it could be, Batch B phase 2a (Nov 27 2026): the way "Pay less tax on the way out" |
-| 217 | `features/cbflex.js` | 326 | 9 | 5 | 0 | What it is / What it could be, Batch B phase 2b (Nov 27 2026): the way "Bend your spending when markets fall" |
-| 218 | `features/cblater.js` | 249 | 7 | 4 | 0 | What it is / What it could be, Batch B phase 2c (Nov 27 2026): the way "Money that shows up later" |
-| 219 | `features/cbmoves.js` | 266 | 5 | 1 | 0 | What it is / What it could be, Batch B phase 2d (Nov 27 2026): the accumulation stack, the ways to get to the number sooner |
-| 220 | `features/cbyesbut.js` | 573 | 14 | 8 | 0 | What it is / What it could be, Batch B phase 3 (Nov 27 2026): the "Yes, but" card |
-| 221 | `features/cbstack.js` | 204 | 4 | 7 | 0 | What it is / What it could be, Batch B phases 2e and 2f (Nov 27 2026): the stack |
-| 222 | `features/cbreveal.js` | 687 | 20 | 16 | 0 | What it is / What it could be, Batch B, phase 4 (Nov 27 2026): the reveal, the card to share, Home, and the day after |
-| 223 | `features/starter.js` | 447 | 14 | 3 | 0 | Starter situations (run CC-1, item 10, Nov 27 2026): ten starting points for a new player, each one tap |
-| 224 | `features/waitq.js` | 193 | 9 | 0 | 0 | Questions that can wait (run CC-1, item 9, Nov 27 2026) |
-| 225 | `features/firstweek.js` | 327 | 17 | 2 | 0 | A calmer first week (Batch B, phase 5, Nov 27 2026) |
-| 226 | `features/receipt.js` | 277 | 13 | 2 | 0 | Action receipts and cliffhangers (run Results-first Home, item 3) |
-| 227 | `features/fewer.js` | 335 | 20 | 3 | 0 | Asking fewer questions (run Finish everything partly built, Part 17) |
-| 228 | `features/lifemap.js` | 279 | 11 | 7 | 0 | The life tech tree (run Results-first Home, item 4) |
-| 229 | `features/lifeline.js` | 848 | 18 | 5 | 0 | Your life timeline (run FIRE statuses and the life timeline, Part 2, Eli, 2026-11-27): "a life simulator timeline with different important milestones" |
-| 230 | `features/book.js` | 631 | 20 | 4 | 0 | The spreadsheet of the plan. Each number of the Plan batch, with its formula, in one table that the player can copy into Google Sheets or Excel, or sa... |
-| 231 | `features/questlog.js` | 549 | 30 | 7 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
-| 232 | `features/fbreport.js` | 263 | 18 | 1 | 0 | Report a bug or idea, from each screen |
-| 233 | `features/built.js` | 2,294 | 4 | 49 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 214 | `features/couldbe.js` | 2,163 | 76 | 11 | 0 | What it is / What it could be (run A, Nov 27 2026): the one opening of a new player |
+| 215 | `features/wants.js` | 160 | 8 | 1 | 0 | What you want (run SLAM-ONBOARD-1, Nov 27 2026): the first screen of a new player, before the four questions of What it is / What it could be |
+| 216 | `features/hello.js` | 92 | 5 | 3 | 0 | Two asks around the first number (Nov 29 2026, the owner: "why isn't it asking for a name and email and other demographic questions") |
+| 217 | `features/cbtax.js` | 462 | 10 | 8 | 0 | What it is / What it could be, Batch B phase 2a (Nov 27 2026): the way "Pay less tax on the way out" |
+| 218 | `features/cbflex.js` | 326 | 9 | 5 | 0 | What it is / What it could be, Batch B phase 2b (Nov 27 2026): the way "Bend your spending when markets fall" |
+| 219 | `features/cblater.js` | 249 | 7 | 4 | 0 | What it is / What it could be, Batch B phase 2c (Nov 27 2026): the way "Money that shows up later" |
+| 220 | `features/cbmoves.js` | 266 | 5 | 1 | 0 | What it is / What it could be, Batch B phase 2d (Nov 27 2026): the accumulation stack, the ways to get to the number sooner |
+| 221 | `features/cbyesbut.js` | 573 | 14 | 8 | 0 | What it is / What it could be, Batch B phase 3 (Nov 27 2026): the "Yes, but" card |
+| 222 | `features/cbstack.js` | 204 | 4 | 7 | 0 | What it is / What it could be, Batch B phases 2e and 2f (Nov 27 2026): the stack |
+| 223 | `features/cbreveal.js` | 687 | 20 | 16 | 0 | What it is / What it could be, Batch B, phase 4 (Nov 27 2026): the reveal, the card to share, Home, and the day after |
+| 224 | `features/starter.js` | 447 | 14 | 3 | 0 | Starter situations (run CC-1, item 10, Nov 27 2026): ten starting points for a new player, each one tap |
+| 225 | `features/waitq.js` | 193 | 9 | 0 | 0 | Questions that can wait (run CC-1, item 9, Nov 27 2026) |
+| 226 | `features/firstweek.js` | 327 | 17 | 2 | 0 | A calmer first week (Batch B, phase 5, Nov 27 2026) |
+| 227 | `features/receipt.js` | 277 | 13 | 2 | 0 | Action receipts and cliffhangers (run Results-first Home, item 3) |
+| 228 | `features/fewer.js` | 335 | 20 | 3 | 0 | Asking fewer questions (run Finish everything partly built, Part 17) |
+| 229 | `features/lifemap.js` | 279 | 11 | 7 | 0 | The life tech tree (run Results-first Home, item 4) |
+| 230 | `features/lifeline.js` | 848 | 18 | 5 | 0 | Your life timeline (run FIRE statuses and the life timeline, Part 2, Eli, 2026-11-27): "a life simulator timeline with different important milestones" |
+| 231 | `features/book.js` | 631 | 20 | 4 | 0 | The spreadsheet of the plan. Each number of the Plan batch, with its formula, in one table that the player can copy into Google Sheets or Excel, or sa... |
+| 232 | `features/questlog.js` | 549 | 30 | 7 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
+| 233 | `features/fbreport.js` | 263 | 18 | 1 | 0 | Report a bug or idea, from each screen |
+| 234 | `features/built.js` | 2,294 | 4 | 49 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -262,7 +263,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1130 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1133 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

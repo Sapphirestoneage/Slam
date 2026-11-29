@@ -84,6 +84,7 @@ function doorHtml(wait) {
  #door .door-in{max-width:420px;margin:0 auto;padding:7vh 20px 20px;display:flex;flex-direction:column;gap:14px}
  #door .door-eye{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#9fb0dd);margin:0}
  #door h1{font-size:27px;line-height:1.25;margin:0}
+ #door .door-logo{display:block;width:88px;height:88px;margin:0 auto -4px;border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.35)}
  #door .door-q{font-size:16px;line-height:1.4;margin:0;color:var(--muted,#9fb0dd)}
  #door .door-go{width:100%;min-height:64px;padding:14px;border:2px solid var(--a1,#5b8cff);border-radius:14px;background:var(--a1,#5b8cff);color:#fff;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
  #door .door-in2{width:100%;min-height:48px;padding:10px;border-radius:12px;border:2px solid var(--line,#3a55a0);background:transparent;color:inherit;font-size:16px;font-weight:600;cursor:pointer}
@@ -91,7 +92,7 @@ function doorHtml(wait) {
  #door .door-sitg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  #door .door-sit{min-height:44px;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#3a55a0);background:transparent;color:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}
  #door .door-sit:focus-visible{outline:3px solid var(--a3,#8fb0ff);outline-offset:2px}#door .door-sit:active{transform:translateY(1px)}
- @media (max-height:700px){#door .door-in{padding-top:10px;gap:8px}#door h1{font-size:25px}#door .door-sits{gap:4px}}
+ @media (max-height:700px){#door .door-in{padding-top:10px;gap:8px}#door h1{font-size:25px}#door .door-logo{width:64px;height:64px}#door .door-sits{gap:4px}}
  #door .door-go:focus-visible,#door .door-in2:focus-visible,#door summary:focus-visible,#door a:focus-visible{outline:3px solid var(--a3,#8fb0ff);outline-offset:2px}
  #door .door-go:active,#door .door-in2:active{transform:translateY(1px)}
  #door details{border:2px solid var(--line,#3a55a0);border-radius:12px;background:var(--panel,#13224a)}
@@ -104,6 +105,7 @@ function doorHtml(wait) {
  #door .door-link{color:var(--a3,#8fb0ff);text-decoration:underline}
  #door .door-by{margin:0;text-align:center}#door .door-msg{min-height:18px;font-size:14px}#door .door-rep{display:flex;justify-content:flex-end}`;
   return `<style>${css}</style><div class="door-in">
+ <img class="door-logo" src="logo-176.png" width="88" height="88" alt="SLAM, Stress Less About Money">
  <p class="door-eye">SLAM the Game</p>
  <h1>See your FI number, then see how much smaller it could be.</h1>
  <p class="door-q">About 2 minutes. All taps. Free.</p>
