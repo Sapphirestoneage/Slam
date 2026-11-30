@@ -48,3 +48,15 @@
   W = null;
   SH = null;
 }
+/* moves rank by days closer for the effort (cbWorth, Nov 30 2026) */
+{
+  const e5 = data_strategies_effort(5),
+    e1 = data_strategies_effort(1);
+  function data_strategies_effort(n) {
+    return (typeof STRATEGIES !== "undefined" ? STRATEGIES : []).find(S => +S.effort === n);
+  }
+  if (e5 && e1) {
+    chk("an effort-5 move needs 3 times the days of an effort-1 move", cbWorth({ src: "stg", key: e5.id, days: 300 }) === cbWorth({ src: "stg", key: e1.id, days: 100 }));
+  }
+  chk("a lever with no effort counts as 2", cbWorth({ src: "lv", key: "spend", days: 150 }) === 100);
+}
