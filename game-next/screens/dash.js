@@ -146,7 +146,9 @@ function dkBars(groups, names, o) {
           : inner;
       })
       .join("");
-    return `<svg class="dkchart dkstack" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || names.join(", "))}"><defs><pattern id="dkhatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--warn);stroke-width:2"/></pattern></defs>${o.top ? `<text x="0" y="10">${esc(o.top)}</text>` : ""}<line x1="0" x2="${W}" y1="${H - foot}" y2="${H - foot}" style="stroke:var(--line);stroke-width:1"/>${bars}</svg>`;
+    /* a chart with bars to tap is a group, not an image: an image may hold nothing focusable (WCAG, axe
+       nested-interactive; the top-tier batch, Nov 30 2026) */
+    return `<svg class="dkchart dkstack" viewBox="0 0 ${W} ${H}" role="${/role="button"/.test(bars) ? "group" : "img"}" aria-label="${esc(o.label || names.join(", "))}"><defs><pattern id="dkhatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--warn);stroke-width:2"/></pattern></defs>${o.top ? `<text x="0" y="10">${esc(o.top)}</text>` : ""}<line x1="0" x2="${W}" y1="${H - foot}" y2="${H - foot}" style="stroke:var(--line);stroke-width:1"/>${bars}</svg>`;
   }
   const W = 320,
     H = 120,

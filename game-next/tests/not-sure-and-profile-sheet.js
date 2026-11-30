@@ -14,6 +14,9 @@
                features/wants.js, features/erain.js, era/era.js, screens/smart.js, features/amounts.js,
                screens/profiles.js, screens/nav.js, features/questlog.js, index.html.
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const G0 = clone(G),
     fs = require("fs"),

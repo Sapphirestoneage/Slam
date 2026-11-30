@@ -123,7 +123,8 @@ function hlFriendText(c) {
   let age = null;
   try {
     const d = derive(c);
-    age = d && d.etaAge != null && d.etaAge < 100 ? d.etaAge : null;
+    /* the age is the hook only when it is something to share: before 67, the usual retirement age (Nov 29 2026) */
+    age = d && d.etaAge != null && d.etaAge < 67 ? d.etaAge : null;
   } catch (e) {
     report(e, "hello.js: hlFriendText");
   }

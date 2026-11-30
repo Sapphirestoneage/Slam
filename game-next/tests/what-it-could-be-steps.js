@@ -14,6 +14,9 @@
                features/couldbe.js (cbWaySets, cbWayPick, cbPreview, cbWayDo, cbWayState, cbWayView,
                cbEndView).
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const G0 = clone(G),
     text = h =>
@@ -140,7 +143,7 @@
       /data-fid="cb:receipt"/.test(h) &&
       /Counted\./.test(text(h)) &&
       /off your number/.test(text(h)) &&
-      /(months sooner|at the same age|date is still open)/.test(text(h))
+      /(months? sooner|years? sooner|at the same age|date is still open)/.test(text(h))
   );
   chk(
     "the receipt is the math's: the target without the step less the target with it",

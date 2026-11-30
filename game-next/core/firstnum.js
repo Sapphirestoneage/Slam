@@ -17,7 +17,7 @@
                no device. The seconds count only the time the page was in view. The record is kept on
                the profile (c.x.fn), so it travels with the saved game of an account, and the admin page
                reads it there. It is also sent to the table first_numbers, for visitors with no
-               account; until that table exists (supabase/migrations/, the file FN_FILE, NOT APPLIED),
+               account; until that table exists (supabase/migrations/, the file FN_FILE, applied on 2026-11-29),
                the record stays on the device and the game says nothing.
    COMPAT      One optional key on a profile: c.x.fn { id, s (seconds), t (taps), v (version), in (true
                when signed in), sent (true when the table has it) }. An old saved game has none.

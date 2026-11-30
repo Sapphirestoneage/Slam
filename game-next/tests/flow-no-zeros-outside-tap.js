@@ -20,6 +20,9 @@
                (cbEntryView, cbWhyAsk, cbWayNav, CB_UNDO), features/cbmoves.js, features/cbyesbut.js,
                index.html (the style lines).
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const fs = require("fs"),
     path = require("path"),
@@ -136,7 +139,7 @@
 
     /* ---- the countdown of the screens to the result ---- */
     [
-      ["is", 4],
+      ["is", 2] /* Nov 30 2026: What it is opens the reveal; the chart and the stack are the step-by-step way */,
       ["chart", 3],
       ["stack", 2],
       ["reveal", 1],
@@ -159,8 +162,8 @@
       X("cbgo", main);
     }
     chk(
-      T("the main button of each screen reaches the result in the 4 taps the countdown names"),
-      W.step === "end" && taps === 4,
+      T("the main button of each screen reaches the result in the 2 taps the countdown names"),
+      W.step === "end" && taps === 2,
       taps
     );
     h = look("the result");

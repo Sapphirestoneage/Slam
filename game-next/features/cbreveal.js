@@ -202,11 +202,20 @@ function cbCardPeek(K) {
 }
 /* THE TOP MOVES for Next Steps: the moves the player counted first, then the most days sooner. A move that is
    already theirs, or left out, is not a next step. [{ id, src, key, name, words, counted, added, canAdd, open }]. */
+/* DECISION (Nov 30 2026, the top-tier batch): the top moves rank by days closer for the effort, not by days alone
+   (Hormozi's value equation: the result, divided by the effort it takes). A move of effort 5 (move to a cheaper
+   city, rent out a room) needs three times the days of an effort-1 move to rank above it. Effort is the 1 to 5 of
+   data/strategies.js; a lever or a multiplier with none counts as 2. To undo: return r.days. */
+function cbWorth(r) {
+  const S = r && r.src === "stg" && typeof stgOf === "function" ? stgOf(r.key) : null,
+    e = Math.max(1, Math.min(5, (S && +S.effort) || 2));
+  return (r.days || 0) / (1 + (e - 1) * 0.5);
+}
 function cbTopMoves(c) {
   if (!cbIn(c) || !c.x.cb.rev || typeof cbMoves !== "function") return [];
   return cbMoves(c)
     .shown.filter(r => !r.already && r.how !== "did" && r.how !== "no")
-    .sort((a, b) => (b.how === "count" ? 1 : 0) - (a.how === "count" ? 1 : 0) || b.days - a.days)
+    .sort((a, b) => (b.how === "count" ? 1 : 0) - (a.how === "count" ? 1 : 0) || cbWorth(b) - cbWorth(a))
     .slice(0, CBR_TOP)
     .map(r => {
       const S = r.src === "stg" ? stgOf(r.key) : null,

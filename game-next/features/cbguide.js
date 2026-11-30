@@ -308,6 +308,8 @@ function cbLeft() {
   if (W.step === "stack") return { n: 2, to: "result" };
   /* the main button of the chart opens the list of ways, and its main button opens the reveal */
   if (W.step === "chart" && typeof cbStackView === "function") return { n: 3, to: "result" };
+  /* What it is opens the reveal, and the reveal opens the result (Nov 30 2026) */
+  if (W.step === "is" && CB_STEPS.some(s => s.id === "reveal")) return { n: 2, to: "result" };
   if (W.step === "is" && typeof cbStackView === "function") return { n: 4, to: "result" };
   if (W.step === "end" || !CB_STEPS.some(s => s.id === W.step)) return null;
   let n = 0;

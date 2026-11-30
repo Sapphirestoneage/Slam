@@ -17,6 +17,9 @@
                cbTaxBookRows), features/couldbe.js (cbParams, cbCounted, cbNumbers, cbFiling, cbChart,
                cbWays, cbWayState, cbCount), features/retire.js (retireTax).
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const G0 = clone(G),
     text = h =>
