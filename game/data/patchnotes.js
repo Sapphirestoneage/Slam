@@ -706,6 +706,15 @@ const PATCH_NOTES = [
       "Send it to a friend: one tap shares your age and the link, never your amounts.",
     ],
   },
+  {
+    d: "2026-11-30",
+    t: "Your first result, faster and brighter",
+    l: [
+      "What it could be now counts two standard things from the start: spending that eases with age, and part of Social Security. You can take either out.",
+      "Two taps from your number to your first move. The chart and each step are still there under See it step by step.",
+      "Cleaner questions, easier-to-read text, and moves ranked by how much they help for the effort they take.",
+    ],
+  },
 ];
 /* The web app reads this file as a module (js/ui/whatsnew-ui.js). A module keeps its names to itself, thus
    the list is also put on the global object. */

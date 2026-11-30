@@ -40,7 +40,7 @@ body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:1
 h1,h2,h3{font-family:var(--display);letter-spacing:.02em;margin:0;text-wrap:balance}
 h1{font-size:22px} h2{font-size:18px} h3{font-size:15px}
 .muted{color:var(--muted)} .small{font-size:14px} .tiny{font-size:12.5px} .gold{color:var(--gold)}
-.guess{opacity:.45;font-style:italic;font-weight:600}.alloc{margin:6px 0}.allocbar{height:10px;border-radius:99px;background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 10px);border:1px solid var(--line);overflow:hidden}.allocbar i{display:block;height:100%;background:var(--sap);border-radius:99px}.allocbar i.hot{background:var(--warn)}
+.guess{opacity:.72;font-style:italic;font-weight:600} /* Nov 30 2026: .45 failed contrast (WCAG 2.2 AA, 4.5:1); .72 still reads as greyed */.alloc{margin:6px 0}.allocbar{height:10px;border-radius:99px;background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 10px);border:1px solid var(--line);overflow:hidden}.allocbar i{display:block;height:100%;background:var(--sap);border-radius:99px}.allocbar i.hot{background:var(--warn)}
 .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
 .glow{color:#fff;text-shadow:0 0 14px rgba(var(--glow),.85)}
 .lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
@@ -595,7 +595,7 @@ button.rsgoal{min-height:48px;font-weight:400}.rsgoalt{display:flex;flex-directi
 button.rsroute{text-align:left;font-weight:400;cursor:pointer;width:100%}button.rsroute:hover{border-color:var(--sap)}
 .rsstrip{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:4px 0}.rsstrip i{height:12px;border-radius:6px;background:var(--line);opacity:.6}.rsstrip i.done{background:var(--good);opacity:1}.rsstrip i.here{background:var(--sap);opacity:1;box-shadow:0 0 0 2px var(--text)}
 @media (prefers-reduced-motion:no-preference){.rsstrip i.here{animation:pulse 1.6s ease-in-out infinite}}
-.rsgo{color:var(--sap);text-decoration:underline}
+.rsgo{color:color-mix(in srgb,var(--sap) 55%,#fff);text-decoration:underline} /* Nov 30 2026: contrast 4.5:1 on the dark panels */
 .rstgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rstgrid .dktile{min-height:76px;padding:8px 10px}.rstgrid .dknum{font-size:18px;overflow-wrap:anywhere}
 .rskey{display:flex;gap:14px;flex-wrap:wrap}.rsk{display:inline-block;width:18px;height:0;border-top:3px solid var(--sap);margin-right:6px;vertical-align:middle}.rsk.dot{border-top:3px dotted var(--muted)}
 .hq.rs.less2>.homerow{display:none!important}.hq.rs.less2>.homerow.rskeep{display:flex!important}
@@ -616,7 +616,7 @@ button.rsroute{text-align:left;font-weight:400;cursor:pointer;width:100%}button.
 /* run 14, the usability pass on the flow (features/cbguide.js). One pulse: on each screen of the flow only the control with the class cbnext pulses (the pulse of the game), and each other control is a little paler. A paler control still works and its words stay easy to read. */
 .cbnext{animation:pulse 1.6s ease-in-out infinite}
 .sheet:has(.cbfoot) button.go:not(.cbnext),.sheet:has(.cbfoot) .pulse:not(.cbnext),.sheet:has(.cbfoot) .chip.likely:not(.cbnext){animation:none}
-.sheet:has(.cbfoot) button:not(.cbnext){opacity:.8}.sheet:has(.cbfoot) .chip.dim:not(.cbnext){opacity:.7}
+.sheet:has(.cbfoot) button:not(.cbnext){opacity:.8}.sheet:has(.cbfoot) button:not(.cbnext) .muted{color:color-mix(in srgb,var(--muted) 70%,#fff)} /* Nov 30 2026: small grey text in a faded button keeps 4.5:1 */.sheet:has(.cbfoot) .chip.dim:not(.cbnext){opacity:.7}
 .sheet:has(.cbfoot) .cbnext button,.sheet:has(.cbfoot) button:not(.cbnext):focus-visible{opacity:1}
 .sheet:has(.cbfoot) button:not(.cbnext):disabled{opacity:.55}
 .chips.cbnext{border-radius:14px;padding:8px;margin:-8px}
@@ -764,7 +764,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="data/quizskins.js?v=b8ec1c8e"></script>
 <script src="account/gate.js?v=66e0ebe3"></script>
 <script src="screens/ui.js?v=46f0d12c"></script>
-<script src="screens/dash.js?v=10b0fec1"></script>
+<script src="screens/dash.js?v=02d96be1"></script>
 <script src="features/games.js?v=18d5c6d2"></script>
 <script src="features/games2.js?v=fde225a0"></script>
 <script src="features/goalrank.js?v=fcf5812f"></script>
@@ -888,7 +888,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/rings.js?v=ef105278"></script>
 <script src="features/quest.js?v=12215f87"></script>
 <script src="features/peers.js?v=2c804668"></script>
-<script src="data/patchnotes.js?v=28fdd13b"></script>
+<script src="data/patchnotes.js?v=d7b5477c"></script>
 <script src="data/toollib.js?v=cd9e1119"></script>
 <script src="features/founding.js?v=7d9e0dcd"></script>
 <script src="features/mycards.js?v=fb858b6a"></script>
