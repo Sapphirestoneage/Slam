@@ -701,7 +701,11 @@ body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}bod
 <body>
 <div class="app" id="app"></div>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
-<style>/* hello.js, hlOnb: no menus before the first number */ body:has(.hlonb) nav.tabs,body:has(.hlonb) .nvhead .rshome,body:has(.hlonb) .nvhead .nvmenu,body:has(.hlonb) .nvhead .questbtn,body:has(.hlonb) .nvhead .nvi{display:none !important}</style>
+<style>/* hello.js, hlOnb: no menus before the first number */ body:has(.hlonb) nav.tabs,body:has(.hlonb) .nvhead .rshome,body:has(.hlonb) .nvhead .nvmenu,body:has(.hlonb) .nvhead .questbtn,body:has(.hlonb) .nvhead .nvi{display:none !important}
+/* the top-tier batch (Nov 30 2026): a question screen before the first number shows the question, its chips and why;
+   Back is the one at the top. Hidden: the second Back and Forward row, its hint, "Tap one to keep going", the
+   "i" on the step heading and "Look up a word". */
+body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="cb:navwhy"],body:has(.hlonb) .sheet [data-fid="cb:tapone"],body:has(.hlonb) .sheet .lookup{display:none !important}</style>
 <div id="ov"></div>
 <script src="vendor/supabase.js?v=8b47dc2b"></script>
 <script src="core/report.js?v=e950ffe0"></script>
