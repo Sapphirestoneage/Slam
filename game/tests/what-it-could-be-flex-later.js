@@ -16,6 +16,9 @@
                cbNumbers, cbChart, cbWays, cbWayState, cbBook), features/ways.js (cmpReal, cmpPlan),
                core/withdraw.js (wayById, wayHistory, wayTolerance), core/engine.js (endsOf, passives).
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const G0 = clone(G),
     text = h =>

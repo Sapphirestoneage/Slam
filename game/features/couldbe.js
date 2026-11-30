@@ -868,6 +868,39 @@ function cbWayInfo(c, id) {
         : { words: "Count half as much easing. The difference stays as a cushion for care.", auto: V.set.scale < 1 },
   };
 }
+/* The ways counted from the start (Nov 30 2026): each built-in way that applies, at its careful choice (the typical
+   shape; the part of Social Security the game counts, not all of it). Marked auto, so a later screen can say so. */
+/* The line under the two numbers when they differ by what is counted: names the two ways the game counted from the
+   start while they are still its own choice (Nov 30 2026). */
+function cbAutoWords(c) {
+  const s = (c && c.x && c.x.cb) || {},
+    a = s.auto || {},
+    how = s.how || {},
+    on = ["shape", "ss"].filter(id => a[id] && (s.count || {})[id] && how[id] === "count");
+  return on.length
+    ? "Counted for you: " +
+        on.map(id => (id === "shape" ? "spending that eases with age" : "part of Social Security")).join(" and ") +
+        ". Tap See it step by step to change it."
+    : "What you counted moved it.";
+}
+const CB_AUTO = { on: true }; /* off only in tests that check counting from a clean slate */
+function cbAutoCount() {
+  if (!CB_AUTO.on) return;
+  try {
+    const c = C();
+    if (!c) return;
+    const s = cbStore(c);
+    ["shape", "ss"].forEach(id => {
+      if (s.how && s.how[id]) return; /* the player already chose */
+      if (!cbStepInfo(c, id).applies) return;
+      cbWayDo(id, "count", id === "ss" ? String(cbPartShare(c)) : "1");
+      s.auto = Object.assign({}, s.auto, { [id]: true });
+    });
+    save();
+  } catch (e) {
+    report(e, "couldbe.js: cbAutoCount");
+  }
+}
 /* The answer of a built-in way from the stack, with no chip tapped: a player who counted no Social Security counts
    all of it. */
 function cbWaySet(id, how) {
@@ -1027,7 +1060,7 @@ function cbTop(c, o) {
       ? `<div class="tiny muted cbages" data-fid="cb:ages">What it is: <span data-cba="is">${esc(age(N.is))}</span>. What it could be: <span data-cba="could">${esc(age(N.could))}</span>.</div>`
       : "") +
     (typeof wnTags === "function" ? wnTags(c) : "") /* wants.js: what the player wants, as tags */ +
-    `<div class="row between cbtopsub"><span class="tiny muted">${N.same ? "The two are equal until you count something." : N.above ? "Above What it is, because you counted " + N.raisedBy.map(k => LY_SPENDING.find(s => s.id === k).name.toLowerCase()).join(" and ") + "." : "What you counted moved it."}</span><span class="row" style="gap:6px;flex:none">${kitPill(N.st)}${cbI("top")}</span></div>`
+    `<div class="row between cbtopsub"><span class="tiny muted">${N.same ? "The two are equal until you count something." : N.above ? "Above What it is, because you counted " + N.raisedBy.map(k => LY_SPENDING.find(s => s.id === k).name.toLowerCase()).join(" and ") + "." : cbAutoWords(c)}</span><span class="row" style="gap:6px;flex:none">${kitPill(N.st)}${cbI("top")}</span></div>`
   );
 }
 /* THE ONE SHORT ANIMATION of a number that changed (the two numbers of the flow, and the top numbers of Home: run 16,
@@ -1222,7 +1255,13 @@ function cbIsView() {
         ? "This is a Guess: it stands on the ranges you tapped. Each real number you add recalculates it."
         : "",
     ]) +
-    `<button class="primary wide go cbnext" data-a="cbgo" data-v="next">See what it could be</button>` +
+    /* DECISION (Nov 30 2026): from What it is straight to the reveal (What it could be and the top 3 moves). The
+       chart and each way are one tap away under "See it step by step", not five screens in the way. To undo:
+       data-v="next" on the first button and no second one. */
+    `<button class="primary wide go cbnext" data-a="cbgo" data-v="${CB_STEPS.some(s => s.id === "reveal") ? "reveal" : "next"}">See what it could be</button>` +
+    (CB_STEPS.some(s => s.id === "reveal")
+      ? `<button class="ghost wide" data-a="cbgo" data-v="next" data-fid="cb:steps">See it step by step</button>`
+      : "") +
     (made ? `<button class="ghost wide" data-a="cbgo" data-v="entry">Change my four answers</button>` : "") +
     /* Back: the last of the four questions, with the answers as they are (a player of this flow only) */
     cbNav({ back: made ? `data-a="cbgo" data-v="entry" data-q="${CB_QS.length - 1}"` : null }) +
@@ -1789,6 +1828,11 @@ function finishSetupCb(w, o) {
       render();
       return true;
     }
+    /* DECISION (Nov 30 2026, the top-tier batch): the two standard ways count from the start, as a Guess, so What
+       it could be differs from What it is on the first view: spending that eases with age (the typical shape) and
+       part of Social Security. Before, the two numbers were equal "until you count something", and the first payoff
+       read as bad news. The player can uncount each one on its step. To undo: remove this line. */
+    cbAutoCount();
     W = { kind: "cb", step: "is", o: {} };
     CB.last = null;
     sheet(cbSheet);
@@ -2044,10 +2088,18 @@ Object.assign(ACT, {
                 ? W.step === "move"
                   ? W.from || "stack"
                   : "chart"
-                : cbStepNear(C(), W.step, -1)
+                : W.step === "reveal" && W.from === "is"
+                  ? "is" /* the reveal opened from What it is: Back goes back there (Nov 30 2026) */
+                  : cbStepNear(C(), W.step, -1)
               : v,
-        /* a move opened from the reveal (its top 3 moves): Back returns to the reveal */
-        from = id === "move" && W.step === "reveal" ? "reveal" : undefined;
+        /* a move opened from the reveal (its top 3 moves): Back returns to the reveal. The reveal opened straight
+           from What it is: Back returns to What it is */
+        from =
+          id === "move" && W.step === "reveal"
+            ? "reveal"
+            : id === "reveal" && W.step === "is"
+              ? "is"
+              : undefined;
       if (!back) cbFwdDrop(id, t.dataset.k);
       W = { kind: "cb", step: id, o: {}, id: t.dataset.k || undefined, from };
       cbAt(id);

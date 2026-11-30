@@ -12,6 +12,8 @@
                (cbOpen, cbTypical, cbTypUsed, cbTop, cbSlim, cbEndView, cbBook, openSetupCb),
                features/cbreveal.js (cbFirstMove, cbTopMoves, cbRevealView), core/paylayers.js (LY_TYP_REF).
    ========================================================================= */
+/* Nov 30 2026: counting is checked from a clean slate here (cbAutoCount off); tests/fast-path.js checks it on. */
+CB_AUTO.on = false;
 {
   const G0 = clone(G),
     text = h =>
