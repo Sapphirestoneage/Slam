@@ -16,6 +16,9 @@
                features/cbstack.js, features/cbmoves.js, features/cbyesbut.js, features/cbreveal.js,
                features/cbtax.js, features/cbflex.js, features/cblater.js, index.html (the style lines).
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const fs = require("fs"),
     path = require("path"),
@@ -173,7 +176,8 @@
     h = look(T("What it is"));
     chk(
       T("What it is: See what it could be is the pulse"),
-      /cbnext" data-a="cbgo" data-v="next">See what it could be</.test(h)
+      /cbnext" data-a="cbgo" data-v="reveal">See what it could be</.test(h) &&
+        /data-a="cbgo" data-v="next" data-fid="cb:steps">See it step by step</.test(h)
     );
     X("cbgo", "next");
     h = look(T("the chart"));

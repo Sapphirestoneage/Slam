@@ -11,6 +11,9 @@
    DEPENDS ON  tests/harness.cjs. Examines: core/paylayers.js, features/couldbe.js, account/door.js,
                screens/ui.js (ACT.start, openSetup, finishSetupBase), screens/dash.js (dkBars, stacked).
    ========================================================================= */
+/* Nov 30 2026: these checks test counting from a clean slate, so the two ways that count from the start
+   (cbAutoCount in features/couldbe.js) are off here. tests/fast-path.js checks them on. */
+CB_AUTO.on = false;
 {
   const fs = require("fs"),
     path = require("path"),

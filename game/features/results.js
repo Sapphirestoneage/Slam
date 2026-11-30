@@ -375,8 +375,15 @@ function rsMonthEnd(c, d, today) {
   today = today || todayISO();
   const t = parseISO(today),
     day = t.getDate(),
-    last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(),
-    cc = cashCal(c, d),
+    last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  /* the last day of a month has one point and no line: the card shows next month from its first day (found on
+     Nov 30 2026, when the Home chart came out empty) */
+  if (day === last) {
+    const n = new Date(t.getFullYear(), t.getMonth() + 1, 1),
+      iso = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-01";
+    return Object.assign(rsMonthEnd(c, d, iso), { next: true });
+  }
+  const cc = cashCal(c, d),
     k = calOf(c),
     days = cc.days.map(x => ({
       day: x.d,
@@ -499,7 +506,7 @@ function rsWinCard(c, d) {
 }
 function rsMonthCard(c, d) {
   const E = rsMonthEnd(c, d);
-  return `<div class="card dkcard rsq rsmonth" data-fid="rs:month"><div class="row between dkhead"><span class="dklabel">By the end of this month</span>${kitPill(E.st)}</div><b class="rsval ${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</b><div class="tiny muted">net worth on ${esc(E.lastLabel)}</div>${dkArea(E.planned, { faint: E.asIs, dots: true, fit: true, labels: [E.first, E.lastLabel], label: "Net worth to the end of the month" })}<div class="tiny muted rskey"><span><i class="rsk"></i>Planned moves happen</span><span><i class="rsk dot"></i>They don't</span></div>${mathBox(
+  return `<div class="card dkcard rsq rsmonth" data-fid="rs:month"><div class="row between dkhead"><span class="dklabel">By the end of ${E.next ? "next" : "this"} month</span>${kitPill(E.st)}</div><b class="rsval ${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</b><div class="tiny muted">net worth on ${esc(E.lastLabel)}</div>${dkArea(E.planned, { faint: E.asIs, dots: true, fit: true, labels: [E.first, E.lastLabel], label: "Net worth to the end of the month" })}<div class="tiny muted rskey"><span><i class="rsk"></i>Planned moves happen</span><span><i class="rsk dot"></i>They don't</span></div>${mathBox(
     [
       "Start: net worth today, " + money(E.asIs[0]) + ".",
       "Each day: the money in less the money out of your money calendar. Debt payments move cash to a debt, so they stay in.",

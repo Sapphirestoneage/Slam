@@ -1,6 +1,6 @@
 -- SLAM the Game: time to the first number (run CC-1, item 8).
--- NOT APPLIED. The owner runs this file one time in the Supabase SQL Editor (the same project as the game's
--- sign-in). It is safe to run two times. It needs the file 20261124170000_roles_audit_coach.sql first (is_admin()).
+-- APPLIED on 2026-11-29 (by the build, with the owner present). It is safe to run two times. Same project as the game's
+-- sign-in. It needs the file 20261124170000_roles_audit_coach.sql first (is_admin()).
 -- Until it runs, the game works as before: the record of a new player stays on the device and in the saved game
 -- of an account, and sends itself when this table exists. The admin page then counts players with an account
 -- only, and says that visitors with no account wait for this file.

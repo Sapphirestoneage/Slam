@@ -148,11 +148,11 @@
   h = amFirstHTML({});
   chk("over the target: amber, and a plain line", /ffb648/.test(h) && /The median is over it now\./.test(h));
   chk("no red and no verdict word", !/#f00|red\b|mistake|failed|behind|off track|too slow|bad/i.test(h));
-  /* the SQL file is marked NOT APPLIED and holds no personal column */
+  /* the SQL file says whether it is applied (applied on 2026-11-29) and holds no personal column */
   const sql = fs.readFileSync(path.join(GAME_DIR, "..", "supabase", "migrations", FN_FILE), "utf8");
   chk(
-    "the database file is marked NOT APPLIED",
-    /^-- NOT APPLIED\./m.test(sql) && /create table if not exists public\.first_numbers/.test(sql)
+    "the database file says it is applied, with the date",
+    /^-- APPLIED on 2026-11-29/m.test(sql) && /create table if not exists public\.first_numbers/.test(sql)
   );
   chk(
     "the table has no owner, email or device column",
