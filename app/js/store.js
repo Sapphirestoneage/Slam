@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
+// later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
+
+const KEY = 'slam_plan_v1';
+const blank = () => ({ v: 1, a: {}, st: {}, debts: [], done: {}, log: [], started: null });
+let plan = blank(), cloudSave = null, timer = null, own = null;
+const listeners = new Set();
+
+export function load(storage = globalThis.localStorage) {
+  try { const raw = storage?.getItem(KEY); if (raw) plan = { ...blank(), ...JSON.parse(raw) }; } catch { plan = blank(); }
+  return plan;
+}
+
+export const get = () => plan;
+export const onChange = fn => listeners.add(fn);
+export const useCloud = fn => { cloudSave = fn; };
+
+export function replace(next, { cloud = false } = {}) {
+  plan = { ...blank(), ...next };
+  persist(cloud);
+}
+
+export function change(fn) {
+  if (own) return; // looking at a client's plan: read only
+  fn(plan);
+  plan.at = new Date().toISOString();
+  persist(true);
+}
+
+function persist(cloud) {
+  try { globalThis.localStorage?.setItem(KEY, JSON.stringify(plan)); } catch { /* private mode: the plan still works this visit */ }
+  listeners.forEach(fn => fn(plan));
+  if (cloud && cloudSave) { clearTimeout(timer); timer = setTimeout(() => cloudSave(plan), 800); }
+}
+
+// A coach looks at a client's plan without touching their own.
+export function peek(data) { own = own ?? plan; plan = { ...blank(), ...data }; }
+export function unpeek() { if (own) { plan = own; own = null; } }
+export const peeking = () => !!own;
+
+export function reset() { plan = blank(); persist(true); }
+
+// Answers. status: guess (a tapped chip), close (typed), exact (typed and checked against a statement).
+export function answer(key, value, status) {
+  change(p => {
+    const m = /^debt:(.+):(\w+)$/.exec(key);
+    if (m) { const d = p.debts.find(x => x.id === m[1]); if (d) { d[m[2]] = value; d.st = { ...(d.st || {}), [m[2]]: status }; } return; }
+    p.a[key] = value;
+    if (status) p.st[key] = status;
+  });
+}
+
+export function statusOf(key) {
+  const m = /^debt:(.+):(\w+)$/.exec(key);
+  if (m) return plan.debts.find(x => x.id === m[1])?.st?.[m[2]] ?? null;
+  return plan.st[key] ?? null;
+}
+
+export function valueOf(key) {
+  const m = /^debt:(.+):(\w+)$/.exec(key);
+  if (m) return plan.debts.find(x => x.id === m[1])?.[m[2]];
+  return plan.a[key];
+}

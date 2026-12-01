@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
+// would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
+import { RULES, DEBT_KINDS } from './rules.js';
+import { val, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf } from './picture.js';
+import { retirement } from './retire.js';
+import { payoff } from './debt.js';
+import { money, pct, addMonths, addDays } from './fmt.js';
+
+const up25 = n => Math.ceil(n / 25) * 25;
+
+export function candidates(p, now = new Date()) {
+  const out = [], add = m => out.push(m);
+  const left = leftOver(p).v, cash = val(p, 'cash') ?? 0, debts = realDebts(p), heavy = debts.filter(isHeavy);
+  const spare = left != null && left > 0 ? left : 0;
+  const by = (gap, monthly) => (monthly > 0 ? addMonths(now, Math.max(1, Math.ceil(gap / monthly))) : null);
+
+  if (left != null && left <= 0) {
+    const x = up25(-left + 50);
+    add({ id: 'freeup', title: `Free up ${money(x)} a month`, why: `Right now ${money(-left)} more goes out than comes in. Look at Fun and Bills first: they are the easiest to move.`, date: addDays(now, 30) });
+  }
+  if (debts.length && p.a?.autopay !== 'yes')
+    add({ id: 'autopay', title: 'Put every minimum on autopay', why: `${money(debts.reduce((s, d) => s + minimumOf(d), 0))} a month. A missed payment costs a fee and hurts your credit.`, date: addDays(now, 7) });
+  const leGap = RULES.littleE - cash;
+  if (leGap > 0)
+    add({ id: 'littlee', title: `Save ${money(leGap)} more for little e`, why: `Get to ${money(RULES.littleE)} in savings so a small surprise never goes on a card.${spare ? ` At ${money(spare)} a month.` : ''}`, date: by(leGap, spare) });
+  if (p.a?.match === 'partly') add({ id: 'match', title: 'Raise your 401(k) to the full match', why: 'Ask HR what percent gets the full match and set your paycheck to it. It is an instant return.', date: addDays(now, 14) });
+  if (p.a?.match === 'unsure') add({ id: 'match', title: 'Find out if your job matches your 401(k)', why: 'One email to HR or a look at your benefits site. If it does, this jumps to the top.', date: addDays(now, 14) });
+  if (p.a?.health === 'none') add({ id: 'health', title: 'Get health coverage', why: 'One hospital stay can undo every other move. Check the marketplace, Medicaid, or your job.', date: addDays(now, 30) });
+  if (heavy.length) {
+    const plan = debtPlan(p);
+    const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
+    const at = plan.debts.find(d => d.id === first.id)?.doneAt;
+    const kind = (DEBT_KINDS[first.kind] ?? DEBT_KINDS.other).name;
+    add({ id: 'heavy', title: `Pay off the ${kind.toLowerCase()} (${pct(rateOf(first), 0)}) first`, why: `Highest rate first. Put every spare dollar${spare ? ` (${money(spare)} a month)` : ''} on it, minimums on the rest.`, date: at && spare ? addMonths(now, at) : null });
+  }
+  if ((p.a?.dependents || []).some(x => x !== 'none' && x !== 'pet') && p.a?.life !== 'yes')
+    add({ id: 'life', title: 'Get term life insurance', why: 'Someone counts on your income. Term life is usually cheap when you are young and healthy.', date: addDays(now, 30) });
+  if (p.a?.benef === 'no') add({ id: 'benef', title: 'Name beneficiaries on your accounts', why: 'Five minutes on each account site. Without it, money can get stuck in court.', date: addDays(now, 14) });
+  const be = bigE(p);
+  if (be.v != null && cash < be.v) {
+    const after = heavy.length ? null : by(be.v - Math.max(cash, RULES.littleE), spare);
+    add({ id: 'bige', title: `Build your cushion to ${money(be.v)}`, why: `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a high-yield savings account.`, date: after });
+  }
+  const ret = retirement(p);
+  if (ret.fi && !ret.onTrack && ret.gap > 0)
+    add({ id: 'invest', title: `Invest ${money(up25(ret.gap))} more a month`, why: `That gets you to your FI number (${money(ret.fi)}) by ${RULES.retireAge}. ${p.a?.match === 'getting' ? 'A Roth IRA is the usual next account.' : 'Start with a Roth IRA.'}`, date: addDays(now, 30) });
+  return out;
+}
+
+// The one debt plan every screen shows: spare money fills little e first, then goes to heavy debt, highest rate first.
+export function debtPlan(p) {
+  const left = leftOver(p).v, spare = left != null && left > 0 ? left : 0, gap = RULES.littleE - (val(p, 'cash') ?? 0);
+  return payoff(realDebts(p), { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy });
+}
+
+// After "I did this", the number that should change, so the plan stays true.
+export function numberFor(p, id) {
+  const heavy = realDebts(p).filter(isHeavy).sort((a, b) => rateOf(b) - rateOf(a))[0];
+  return { littlee: 'cash', bige: 'cash', invest: 'retire_monthly', freeup: 'spend_fun', heavy: heavy && `debt:${heavy.id}:bal` }[id] ?? null;
+}
+
+export function nextMoves(p, now = new Date(), n = 3) {
+  const open = candidates(p, now).filter(m => !p.done?.[m.id]).slice(0, n);
+  return open.length ? open : [{ id: 'payday', title: 'Check in each payday', why: 'Every move so far is done. Each payday, log what you moved and watch the dates come closer.', date: addDays(now, 14) }];
+}
