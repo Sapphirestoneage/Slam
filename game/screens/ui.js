@@ -705,6 +705,7 @@ function home() {
   if (typeof homeQuestRow === "function")
     h = homeQuestRow(h); /* questlog.js: Continue and "Where am I", under the top numbers */
   if (typeof homeRcRow === "function") h = homeRcRow(h); /* recalc.js: the row "Recalculating", when a date moved */
+  if (typeof trHomeRow === "function") h = trHomeRow(h); /* track.js: "Continue your plan: step X of 6" */
   if (typeof homeDoorRow === "function") h = homeDoorRow(h); /* okay.js: a game with no account, and how to keep it */
   if (typeof homeConfirmRow === "function") h = homeConfirmRow(h); /* supa.js: the email waits for its link */
   if (typeof homeFoundingCard === "function")
@@ -2810,6 +2811,7 @@ function afterSharpBase(c) {
     settle(c, null);
     save();
     render();
+    if (typeof trPlaced === "function" && trPlaced(c)) return; /* track.js: the finish line of the track */
     if (creditList(c).length) creditSheet();
     else
       celebrate(
@@ -2818,6 +2820,7 @@ function afterSharpBase(c) {
         "From here, eras move up on real numbers in your monthly session."
       );
   } else if (n) openSharp(n);
+  else if (typeof trNoMore === "function" && trNoMore(c)) return; /* track.js: the finish line, as far as it got */
   else {
     closeSheet();
     render();
@@ -3122,6 +3125,7 @@ const ACT = {
     const n = sharpNext(c, todayISO());
     render();
     if (n) openSharp(n);
+    else if (typeof trNoMore === "function" && trNoMore(c)) return; /* track.js: the finish line, as far as it got */
     else closeSheet();
   },
   sharpdone: () => {
@@ -5415,8 +5419,10 @@ function drawSheetBase() {
   const rep = typeof sheetReportRow === "function" ? sheetReportRow() : "";
   const body = soonDraw(SH, "ui.js: drawSheetBase"),
     /* feel.js: what an answer in this sheet moved and unlocked, a slim strip at the top */
-    rip = typeof sheetRippleRow === "function" ? sheetRippleRow(body) : "";
-  el.innerHTML = `<div class="overlay"><div class="sheet stack">${rip}${body}${foot}${rep}</div></div>`;
+    rip = typeof sheetRippleRow === "function" ? sheetRippleRow(body) : "",
+    /* track.js: the bar "Step X of 6" on each sheet of the one track to a plan */
+    trk = typeof trSheetRow === "function" ? trSheetRow() : "";
+  el.innerHTML = `<div class="overlay"><div class="sheet stack">${trk}${rip}${body}${foot}${rep}</div></div>`;
   const nw = el.querySelector ? el.querySelector(".sheet") : null;
   if (nw) nw.scrollTop = sc;
   if (nw && nw.querySelectorAll) {

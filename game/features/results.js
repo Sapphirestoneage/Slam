@@ -492,8 +492,9 @@ function rsRevealBody(c, route) {
     (route
       ? `<details class="math"><summary>Your route, stop by stop</summary><div class="inner stack">${route}</div></details>`
       : "") +
-    (guest ? `<button class="ghost wide" data-a="doorsave">Unlock your full plan: free account</button>` : "") +
-    `<button class="primary wide go" data-a="rsfirst">Start my first win</button>`
+    ((typeof trRevealEnd === "function" && trRevealEnd(c)) /* track.js: on the track, one button to step 5 */ ||
+      (guest ? `<button class="ghost wide" data-a="doorsave">Unlock your full plan: free account</button>` : "") +
+        `<button class="primary wide go" data-a="rsfirst">Start my first win</button>`)
   );
 }
 /* Home, the four cards. Worker 2 of the run can call each card by name. */

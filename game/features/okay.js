@@ -116,6 +116,8 @@ function okSheet() {
    question "Am I okay?" in place of "Getting started", and on the first page one line that says what comes. */
 function setupSheetDoor(h, w) {
   if (!w || !w.door || w.mode === "edit") return h;
+  /* track.js: no second opening on the track, and the bar "Step X of 6" names the step */
+  if (typeof trDoorSkip === "function" && trDoorSkip(w)) return h.replace("Getting started · page", "Page");
   h = h.replace("Getting started · page", "Am I okay? · page");
   /* the first page this player sees: the age page is passed over when the four questions have the age (smart.js) */
   if (w.step === (typeof smLive === "function" ? smLive(w)[0] : 0))
@@ -144,6 +146,7 @@ function finishSetupOkay() {
 function homeDoorRow(h) {
   try {
     if (G.demo || typeof doorGuest !== "function" || !doorGuest() || typeof homeRowAdd !== "function") return h;
+    if (typeof trDoorRowSkip === "function" && trDoorRowSkip()) return h; /* track.js: asked at the finish line */
     return homeRowAdd(
       h,
       `<div class="homerow rskeep"><button class="rowbtn" data-a="doorsave"><span><b>Unlock your full plan: free account</b><div class="tiny muted">Your plan, your progress and your streak, safe on any device. Right now it is on this one only.</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button></div>`

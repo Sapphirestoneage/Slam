@@ -75,6 +75,8 @@ CB_AUTO.on = false;
   );
   chk("no profile is made before the fourth answer", G.demo === true);
   X("cbset", "", "", { q: "save", i: 4 });
+  /* track.js: this test examines the flow of a player who is not on the one track (tests/one-track.js examines the track) */
+  if (C().x && C().x.tr) C().x.tr.on = false;
   h = ov();
   chk("the first number comes in 6 taps or fewer, with the tap on Start", cbTaps() <= 6 && W.step === "is", cbTaps());
   chk("the profile is the player's own now", !G.demo && G.chars.length === 1);
@@ -397,6 +399,8 @@ CB_AUTO.on = false;
   X("cbset", "", "", { q: "spend", i: 3 });
   X("cbset", "", "", { q: "inv", i: 0 });
   X("cbset", "", "", { q: "save", i: 0 });
+  /* track.js: this test examines the flow of a player who is not on the one track (tests/one-track.js examines the track) */
+  if (C().x && C().x.tr) C().x.tr.on = false;
   c = C();
   N = cbNumbers(c);
   chk(

@@ -696,6 +696,10 @@ details.math[data-ao]{border-style:solid;border-color:var(--line)}
 body:has(#ov .overlay) nav.tabs button.on{color:var(--muted);box-shadow:none}body:has(#ov .overlay) nav.tabs button.on svg{stroke:currentColor;stroke-width:1.8;filter:none}
 /* The one chevron of the game (run 16, D19): an SVG arrowhead in the color of the text. .chevl points back. No typed arrow characters. */
 .chev,.chevl{--cv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='M1.5 1.5 6.5 7l-5 5.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");display:inline-block;width:.45em;height:.8em;vertical-align:-.06em;background:currentColor;-webkit-mask:var(--cv) center/contain no-repeat;mask:var(--cv) center/contain no-repeat}.chevl{transform:scaleX(-1)}
+/* track.js: the bar "Step X of 6" of the one track to a plan */
+.trbar{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.trsegs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.trsegs i{height:6px;border-radius:99px;background:var(--ink);border:1px solid var(--line)}
+.trsegs i.done{background:var(--sap);border-color:var(--sap)}.trsegs i.on{background:var(--a3);border-color:var(--a3);box-shadow:0 0 8px rgba(var(--glow),.7)}
 </style>
 </head>
 <body>
@@ -763,7 +767,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="core/canonmath.js?v=ab4e0b0d"></script>
 <script src="data/quizskins.js?v=b8ec1c8e"></script>
 <script src="account/gate.js?v=66e0ebe3"></script>
-<script src="screens/ui.js?v=46f0d12c"></script>
+<script src="screens/ui.js?v=c9a2a417"></script>
 <script src="screens/dash.js?v=02d96be1"></script>
 <script src="features/games.js?v=18d5c6d2"></script>
 <script src="features/games2.js?v=fde225a0"></script>
@@ -807,7 +811,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/fold.js?v=a1a46dd8"></script>
 <script src="screens/nav.js?v=4af42b85"></script>
 <script src="features/home.js?v=6abaee87"></script>
-<script src="screens/tidy.js?v=a7a7677f"></script>
+<script src="screens/tidy.js?v=9480b21d"></script>
 <script src="account/addon.js?v=3c9c00fb"></script>
 <script src="features/fork.js?v=577d0d3d"></script>
 <script src="features/csp.js?v=13fbfc02"></script>
@@ -848,7 +852,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/paths.js?v=ae406757"></script>
 <script src="features/plan.js?v=593a2507"></script>
 <script src="features/ask3.js?v=c5de5303"></script>
-<script src="features/okay.js?v=3ddb1e6f"></script>
+<script src="features/okay.js?v=967447ae"></script>
 <script src="features/quota.js?v=8912307a"></script>
 <script src="data/takeout2026.js?v=e0194656"></script>
 <script src="features/takeout.js?v=c13f3d0d"></script>
@@ -920,11 +924,12 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/guild.js?v=c96b7e81"></script>
 <script src="features/hhold.js?v=c1337c52"></script>
 <script src="features/lockset.js?v=4c29dd6d"></script>
-<script src="features/results.js?v=76e52e52"></script>
+<script src="features/results.js?v=a02100e8"></script>
 <script src="features/cbguide.js?v=c02b7d67"></script>
-<script src="features/couldbe.js?v=03eee0f6"></script>
+<script src="features/couldbe.js?v=c7b4756a"></script>
 <script src="features/wants.js?v=df5ca42a"></script>
 <script src="features/hello.js?v=f10004fa"></script>
+<script src="features/track.js?v=0bcbebea"></script>
 <script src="features/cbtax.js?v=8507a1cb"></script>
 <script src="features/cbflex.js?v=1b5ac4d2"></script>
 <script src="features/cblater.js?v=194294f3"></script>
