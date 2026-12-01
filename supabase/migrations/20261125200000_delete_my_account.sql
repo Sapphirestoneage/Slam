@@ -40,6 +40,7 @@ begin
   if to_regclass('public.account_setup') is not null then execute 'delete from public.account_setup where user_id = $1' using me; end if;
   if to_regclass('public.space_members') is not null then execute 'delete from public.space_members where member = $1' using me; end if;
   if to_regclass('public.accounts') is not null then execute 'delete from public.accounts where owner = $1' using me; end if;
+  if to_regclass('public.plans') is not null then execute 'delete from public.plans where owner = $1' using me; end if;
   -- Live Session Mode (20261125210000_live_sessions.sql), if its tables exist: the transcript lines, the sessions,
   -- the tag "coaching client of this coach", and the invite links. A session has two members: it goes with either one.
   if to_regclass('public.live_lines') is not null then execute 'delete from public.live_lines where by = $1 or session in (select id from public.live_sessions where coach = $1 or client = $1)' using me; end if;
