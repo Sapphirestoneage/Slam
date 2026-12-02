@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=116cd5f0';
-import * as store from '../store.js?v=116cd5f0';
-import { steps, chipsOf, nextOpen, progress, roundMap, because } from '../flow.js?v=116cd5f0';
-import { ledger } from './ledger.js?v=116cd5f0';
-import { money } from '../math/fmt.js?v=116cd5f0';
-import { soFar } from '../math/picture.js?v=116cd5f0';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=6998e568';
+import * as store from '../store.js?v=6998e568';
+import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because } from '../flow.js?v=6998e568';
+import { ledger } from './ledger.js?v=6998e568';
+import { money } from '../math/fmt.js?v=6998e568';
+import { soFar } from '../math/picture.js?v=6998e568';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -26,6 +26,7 @@ export function ask(root, data, key, go, from, catchLine) {
   mount(root,
     bar('Am I okay?', back),
     bubbles(roundMap(p, data, key), go),
+    subtabs(subMap(p, data, key), go),
     h('main', { class: 'ask' },
       catchLine ? h('p', { class: 'tip' }, catchLine) : null,
       sf != null ? h('div', { class: 'card sofar' }, h('div', { class: 'label' }, 'So far'), h('p', { class: 'lead' }, sf >= 0 ? `About ${money(sf)} a month is left after spending.` : `About ${money(-sf)} a month more goes out than comes in.`), h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')) : null,
@@ -92,4 +93,12 @@ function bubbles(rounds, go) {
       h('span', { class: 'dot', style: `--fill:${pc}%` }, full ? '\u2713' : String(r.no)),
       h('small', {}, r.short));
   }));
+}
+
+// Under the round bubbles: one small tab per question in this round. Filled when answered; tap to go to it.
+function subtabs(subs, go) {
+  if (subs.length < 2) return null;
+  return h('nav', { class: 'subtabs', 'aria-label': 'Questions in this round' }, subs.map(s =>
+    h('button', { type: 'button', class: `sub${s.done ? ' done' : ''}${s.here ? ' here' : ''}`, 'aria-current': s.here ? 'step' : null,
+      'aria-label': `Question ${s.no}: ${s.ask}${s.done ? ' (answered)' : ''}`, title: s.ask, onclick: () => go(`q/${s.key}`) }, String(s.no))));
 }

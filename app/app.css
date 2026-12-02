@@ -215,3 +215,9 @@ a.btn.wide { display: flex; }
 .rough { margin-top: 6px; }
 .cameline + .cameline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .because { margin: 4px 0 0; font-size: .875rem; color: var(--sap2); }
+/* Sub-tabs: the questions inside the current round, under the bubbles. */
+.subtabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; max-width: 720px; margin: 8px auto 0; padding: 0 12px; }
+.sub { min-width: 32px; height: 32px; padding: 0 6px; border-radius: 8px; border: 2px solid var(--line); background: var(--panel2); color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.sub.done { background: var(--sap); border-color: var(--sap); color: #fff; }
+.sub.here { outline: 3px solid var(--sap2); outline-offset: 2px; color: var(--text); }
+.sub:hover { border-color: var(--sap2); }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=116cd5f0';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=6998e568';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -69,4 +69,10 @@ export function because(step, p, data) {
   const src = data.questions.find(q => q.id === key), picked = [].concat(p.a?.[key] ?? []);
   const names = picked.map(v => src?.options?.find(o => o[0] === v)?.[1]).filter(Boolean);
   return names.length ? `Because you picked: ${names.join(', ')}` : null;
+}
+
+// The sub-tabs: one per question in the current round, answered or not, the current one marked.
+export function subMap(p, data, key) {
+  const list = steps(p, data), here = list.find(s => s.key === key);
+  return list.filter(s => s.round === here?.round).map((s, i) => ({ key: s.key, no: i + 1, ask: s.ask, done: answered(s, p), here: s.key === key }));
 }

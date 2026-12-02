@@ -7,7 +7,7 @@ import { takeHome, leftOver, littleE, soFar } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, focusAll, CAME_FOR } from '../js/math/focus.js';
-import { steps, roundMap, because } from '../js/flow.js';
+import { steps, roundMap, subMap, because } from '../js/flow.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
@@ -122,4 +122,12 @@ test('a question opened by an earlier answer says so', () => {
   const st = steps(p, data).find(s => s.key === 'between_in');
   assert.equal(because(st, p, data), 'Because you picked: Between jobs');
   assert.equal(because(steps(p, data).find(s => s.key === 'age'), p, data), null);
+});
+
+test('sub-tabs: every question in the current round, answered ones marked, the current one here', () => {
+  const p = base(); delete p.a.spend_bills;
+  const subs = subMap(p, data, 'spend_bills');
+  assert.deepEqual(subs.map(s => s.key), ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun']);
+  assert.deepEqual(subs.map(s => s.done), [true, true, true, false, true]);
+  assert.ok(subs[3].here);
 });
