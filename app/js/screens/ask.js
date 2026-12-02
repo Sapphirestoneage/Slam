@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=6998e568';
-import * as store from '../store.js?v=6998e568';
-import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because } from '../flow.js?v=6998e568';
-import { ledger } from './ledger.js?v=6998e568';
-import { money } from '../math/fmt.js?v=6998e568';
-import { soFar } from '../math/picture.js?v=6998e568';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=721d8721';
+import * as store from '../store.js?v=721d8721';
+import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because } from '../flow.js?v=721d8721';
+import { ledger } from './ledger.js?v=721d8721';
+import { money } from '../math/fmt.js?v=721d8721';
+import { soFar } from '../math/picture.js?v=721d8721';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -85,12 +85,12 @@ function amount(step, p, done, next, sharpening) {
 
 // Little bubbles, one per round: filled as far as it is answered (a check when done), the current one ringed.
 function bubbles(rounds, go) {
-  return h('nav', { class: 'bubbles', 'aria-label': 'Rounds' }, rounds.map(r => {
-    const pc = Math.round(r.fill * 100), full = r.got === r.of;
-    return h('button', { type: 'button', class: `bub${r.here ? ' here' : ''}${full ? ' full' : ''}`, 'aria-current': r.here ? 'step' : null,
+  return h('nav', { class: 'bubbles', 'aria-label': 'Rounds' }, rounds.map((r, i) => {
+    const pc = Math.round(r.fill * 100), full = r.got === r.of, linked = i > 0 && rounds[i - 1].got === rounds[i - 1].of;
+    return h('button', { type: 'button', class: `bub${r.here ? ' here' : ''}${full ? ' full' : ''}${linked ? ' linked' : ''}`, 'aria-current': r.here ? 'step' : null,
       'aria-label': `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`, title: `${r.title}: ${r.got} of ${r.of}`,
       onclick: () => r.first && go(`q/${r.first}`) },
-      h('span', { class: 'dot', style: `--fill:${pc}%` }, full ? '\u2713' : String(r.no)),
+      h('span', { class: 'dot', style: `--fill:${pc}%` }, h('span', { class: 'core' }, full && !r.here ? '\u2713' : String(r.no))),
       h('small', {}, r.short));
   }));
 }
