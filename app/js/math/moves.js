@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=f5b7ba60';
-import { val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=f5b7ba60';
-import { retirement } from './retire.js?v=f5b7ba60';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=f5b7ba60';
-import { payoff } from './debt.js?v=f5b7ba60';
-import { money, pct, addMonths, addDays } from './fmt.js?v=f5b7ba60';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=22f8251e';
+import { val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=22f8251e';
+import { retirement } from './retire.js?v=22f8251e';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=22f8251e';
+import { payoff } from './debt.js?v=22f8251e';
+import { money, pct, addMonths, addDays } from './fmt.js?v=22f8251e';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
