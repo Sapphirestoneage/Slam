@@ -47,3 +47,16 @@ export const CARD_NAMES = {
 
 // Months until a 0% promo ends, as taps.
 export const PROMO_MONTHS = [3, 6, 9, 12, 15, 18, 21];
+
+// Rate chips that fit each kind of debt (federal student loans run about 4% to 8%; cards 20% and up).
+export const RATE_CHIPS = {
+  card: [0.2, 0.22, 0.25, 0.27, 0.29],
+  student: [0.03, 0.04, 0.05, 0.06, 0.07, 0.08],
+  car: [0.04, 0.06, 0.08, 0.1, 0.14],
+  mortgage: [0.03, 0.04, 0.05, 0.06, 0.07],
+  personal: [0.08, 0.12, 0.16, 0.2, 0.25],
+  medical: [0, 0.05, 0.1],
+  bnpl: [0, 0.1, 0.2, 0.3],
+  family: [0, 0.02, 0.05],
+};
+export const RATE_DEFAULT = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3];

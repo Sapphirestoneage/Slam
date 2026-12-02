@@ -139,3 +139,20 @@ test('a 0% promo card: heavy because of the rate after, a move to clear it befor
   const noPromo = structuredClone(p); noPromo.debts[0].promo = false; noPromo.debts[0].rate = 0.26;
   assert.ok(debtPlan(p, NOW).interest < debtPlan(noPromo, NOW).interest);
 });
+
+test('between jobs: the match waits for the next job, the first step is runway, the first move stretches cash', () => {
+  const p = structuredClone(sam);
+  p.a.work = 'between'; p.a.pay_amt = 0; delete p.a.match;
+  const steps = path(p);
+  assert.equal(steps.find(s => s.id === 'match').state, 'later');
+  assert.equal(steps[0].id, 'cover'); assert.match(steps[0].act, /last until income is back/);
+  assert.equal(nextMoves(p, NOW)[0].id, 'runway');
+});
+
+test('the path goes on track, then Quiet Quitting FI, then Coast FI, then FI, each with its number', () => {
+  const ids = path(kim).map(s => s.id);
+  assert.deepEqual(ids.slice(-4), ['invest', 'quiet', 'coast', 'fi']);
+  const r = retirement(kim);
+  assert.ok(r.quiet < r.coast && r.coast < r.fi);
+  assert.match(path(kim).find(s => s.id === 'coast').act, /\$/);
+});

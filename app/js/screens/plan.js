@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=c5e86d91';
-import * as store from '../store.js?v=c5e86d91';
-import { steps, answered, debtName, itemName } from '../flow.js?v=c5e86d91';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=c5e86d91';
-import { leftOver, netWorth, cushion, savingsRate, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=c5e86d91';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=c5e86d91';
-import { retirement } from '../math/retire.js?v=c5e86d91';
-import { path, currentStep } from '../math/path.js?v=c5e86d91';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=c5e86d91';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=c5e86d91';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=53249d62';
+import * as store from '../store.js?v=53249d62';
+import { steps, answered, debtName, itemName } from '../flow.js?v=53249d62';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=53249d62';
+import { leftOver, netWorth, cushion, savingsRate, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=53249d62';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=53249d62';
+import { retirement } from '../math/retire.js?v=53249d62';
+import { path, currentStep } from '../math/path.js?v=53249d62';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=53249d62';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=53249d62';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -45,7 +45,7 @@ export function plan(root, data, go, menu) {
         tile('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet in view', ret.fi ? `Goal: ${money(ret.fi)} invested` : '', ret.how, ret.onTrack ? 'good' : '')),
       debtCard(p, left.v),
       h('section', { class: 'card' }, h('h2', {}, 'The path'),
-        h('ol', { class: 'path' }, steps8.map(s => h('li', { class: s.state }, h('span', { class: 'dot' }), h('div', {}, h('strong', {}, s.act), h('small', {}, `${s.name}${s.state === 'skip' ? ' · doesn’t apply' : s.state === 'unknown' ? ' · needs a number' : ''}`)))))),
+        h('ol', { class: 'path' }, steps8.map(s => h('li', { class: s.state }, h('span', { class: 'dot' }), h('div', {}, h('strong', {}, s.act), h('small', {}, `${s.name}${s.state === 'skip' ? ' · doesn’t apply' : s.state === 'later' ? ' · back to this once you have a job' : s.state === 'unknown' ? ' · needs a number' : ''}`)))))),
       sharpen(p, go),
       answers(p, data, go),
       h('p', { class: 'muted small' }, 'Numbers are in today’s dollars. Returns assume 7% a year after inflation and the 4% rule. Not investment advice.')));

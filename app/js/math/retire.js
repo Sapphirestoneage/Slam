@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=c5e86d91';
-import { val, bucket, spending } from './picture.js?v=c5e86d91';
-import { money, pct, num } from './fmt.js?v=c5e86d91';
+import { RULES } from './rules.js?v=53249d62';
+import { val, bucket, spending } from './picture.js?v=53249d62';
+import { money, pct, num } from './fmt.js?v=53249d62';
 
 const g = () => (1 + RULES.realReturn) ** (1 / 12);
 
@@ -34,12 +34,17 @@ export function retirement(p) {
   const coast = fi / (1 + RULES.realReturn) ** yearsLeft;
   const need = monthlyFor(invested, fi, yearsLeft * 12);
   const onTrack = fiAge != null && fiAge <= stop;
+  // Quiet Quitting FI (Eli, Nov 3 2026): invested enough today that only the yearly minimum (a full Roth IRA, plus the
+  // match if there is a job) still gets you to FI by your age. Same formula as quietQuittingFi in js/math/foo.js.
+  const minYear = RULES.iraLimit + (val(p, 'match_amt') ?? 0) * 12, G = (1 + RULES.realReturn) ** yearsLeft;
+  const quiet = Math.max(0, (fi - (RULES.realReturn ? (minYear * (G - 1)) / RULES.realReturn : minYear * yearsLeft)) / G);
   const how = [
     `FI number: ${money(s * 12)} a year / ${pct(RULES.withdrawal)} = ${money(fi)}.`,
     `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any match) and growing ${pct(RULES.realReturn)} a year after inflation, ` +
       (n == null ? 'it does not get there within 70 years.' : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
     `Coast FI: ${money(fi)} / (1 + ${pct(RULES.realReturn)}) for each of the ${yearsLeft} years to ${stop} = ${money(coast)}.`,
     `To get there by ${stop}: ${money(need)} a month.`,
+    `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year (${money(minYear)}) gets you there by ${stop}.`,
   ].join(' ');
-  return { v: fiAge, fi, invested, monthly, fiAge, onTrack, coast, coastDone: invested >= coast, need, gap: Math.max(0, (need ?? 0) - monthly), stop, how };
+  return { v: fiAge, quiet, quietDone: invested >= quiet, fi, invested, monthly, fiAge, onTrack, coast, coastDone: invested >= coast, need, gap: Math.max(0, (need ?? 0) - monthly), stop, how };
 }
