@@ -5,6 +5,15 @@
 const KEY = 'slam_plan_v1';
 const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });
 let plan = blank(), cloudSave = null, timer = null, own = null;
+// Undo and redo: snapshots of the plan before each change (the last 50). said(label) shows a toast for a named change.
+const past = [], future = [];
+let said = () => {}, afterHistory = () => {};
+export const onSaid = fn => { said = fn; };
+export const onHistory = fn => { afterHistory = fn; };
+export const canUndo = () => past.length > 0 && !own;
+export const canRedo = () => future.length > 0 && !own;
+export function undo() { if (!canUndo()) return; future.push(JSON.stringify(plan)); plan = JSON.parse(past.pop()); persist(true); afterHistory('Undone'); }
+export function redo() { if (!canRedo()) return; past.push(JSON.stringify(plan)); plan = JSON.parse(future.pop()); persist(true); afterHistory('Redone'); }
 const listeners = new Set();
 
 export function load(storage = globalThis.localStorage) {
@@ -21,11 +30,13 @@ export function replace(next, { cloud = false } = {}) {
   persist(cloud);
 }
 
-export function change(fn) {
+export function change(fn, label = null) {
   if (own) return; // looking at a client's plan: read only
+  past.push(JSON.stringify(plan)); if (past.length > 50) past.shift(); future.length = 0;
   fn(plan);
   plan.at = new Date().toISOString();
   persist(true);
+  if (label) said(label);
 }
 
 function persist(cloud) {
@@ -39,7 +50,7 @@ export function peek(data) { own = own ?? plan; plan = { ...blank(), ...data }; 
 export function unpeek() { if (own) { plan = own; own = null; } }
 export const peeking = () => !!own;
 
-export function reset() { plan = blank(); persist(true); }
+export function reset() { change(p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, blank()); }, 'Started over'); }
 
 // Answers. status: guess (a tapped chip), close (typed), exact (typed and checked against a statement).
 export function answer(key, value, status) {

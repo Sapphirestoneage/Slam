@@ -2,14 +2,14 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=c6676d55';
-import * as store from '../store.js?v=c6676d55';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=c6676d55';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=c6676d55';
-import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=c6676d55';
-import { itemName } from '../flow.js?v=c6676d55';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=c6676d55';
-import { money } from '../math/fmt.js?v=c6676d55';
+import { h, btn, chip, status } from '../ui.js?v=7e94b54c';
+import * as store from '../store.js?v=7e94b54c';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=7e94b54c';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=7e94b54c';
+import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=7e94b54c';
+import { itemName } from '../flow.js?v=7e94b54c';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=7e94b54c';
+import { money } from '../math/fmt.js?v=7e94b54c';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -56,7 +56,8 @@ export function ledger(step, p, next) {
   };
   const picked = new Set();
   const empty = x => typeof x.bal !== 'number' && !x.inst && !x.name;
-  const removePicked = () => { store.change(pp => { pp[list] = pp[list].filter(y => !picked.has(y.id)); }); picked.clear(); picking = false; draw(); };
+  const count = n => `${n} ${isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'}`;
+  const removePicked = () => { const n = picked.size; store.change(pp => { pp[list] = pp[list].filter(y => !picked.has(y.id)); }, `Removed ${count(n)}`); picked.clear(); picking = false; draw(); };
   // Pick several kinds, then add them all. One tap picks or unpicks a kind; a double tap adds one more of it.
   const tapKind = k => {
     if (kindTimer && kindTimer.k === k) { clearTimeout(kindTimer.t); sel.set(k, Math.max(kindTimer.before, 1) + 1); kindTimer = null; draw(); return; }
@@ -67,7 +68,7 @@ export function ledger(step, p, next) {
   };
   const addPicked = () => {
     const lines = [...sel.entries()].flatMap(([k, n]) => Array.from({ length: n }, () => ({ id: `${k}${Date.now().toString(36)}${newId++}`, kind: k, st: {} })));
-    store.change(pp => { pp[list] = [...(pp[list] || []), ...lines]; pp.a[`${list}_done`] = false; });
+    store.change(pp => { pp[list] = [...(pp[list] || []), ...lines]; pp.a[`${list}_done`] = false; }, `Added ${count(lines.length)}`);
     sel.clear(); open.clear(); if (lines.length === 1) open.add(lines[0].id); draw();
   };
   const edit = (id, fn) => { store.change(pp => { const x = pp[list].find(y => y.id === id); if (x) fn(x); pp.a[`${list}_done`] = false; }); draw(); };
@@ -88,7 +89,7 @@ export function ledger(step, p, next) {
     const counter = (key, text, cls = '') => h('button', { type: 'button', class: `pill filter ${cls}${filt?.key === key ? ` ${filt.mode}` : ''}`, 'aria-pressed': filt?.key === key ? 'true' : 'false', onclick: () => tapCounter(key) }, text);
     const kinds = Object.entries(KINDS).filter(([k]) => (owner || !OWNERS_ONLY.includes(k)) && (all || TOP[list].includes(k)));
     if (ordering) {
-      wrap.replaceChildren(reorder(items, x => itemName(x, KINDS), ids => store.change(pp => { pp[list] = ids.map(id => pp[list].find(y => y.id === id)); }), () => { ordering = false; draw(); }));
+      wrap.replaceChildren(reorder(items, x => itemName(x, KINDS), ids => store.change(pp => { pp[list] = ids.map(id => pp[list].find(y => y.id === id)); }, 'New order saved'), () => { ordering = false; draw(); }));
       return;
     }
     wrap.replaceChildren(...[
@@ -135,8 +136,8 @@ export function ledger(step, p, next) {
     if (!isOpen) return h('div', { class: `item${GONE.includes(x.status) ? ' gone' : need.now.length ? ' want' : ''}` }, head);
     const gone = GONE.includes(x.status);
     return h('div', { class: 'item on' }, head, h('div', { class: 'fields' },
-      field('Status', h('div', { class: 'chips wrap' }, statusesOf(x, isDebt).map(([k, l], i) => chip(l, null, (x.status ?? statusesOf(x, isDebt)[0][0]) === k, () => edit(x.id, y => { y.status = k; if (i === 0) delete y.status; }))))),
-      !gone && hasJobs(x) ? field('Its job (optional)', jobPicker(x, (id, role) => { store.change(pp => applyJob(pp[list], id, role)); draw(); }, (id, b) => edit(id, y => { if (b) y.bucket = b; else delete y.bucket; }))) : null,
+      field('Status', h('div', { class: 'chips wrap' }, statusesOf(x, isDebt).map(([k, l], i) => chip(l, null, (x.status ?? statusesOf(x, isDebt)[0][0]) === k, () => { store.change(pp => { const y = pp[list].find(z => z.id === x.id); y.status = k; if (i === 0) delete y.status; pp.a[`${list}_done`] = false; }, `${label}: ${l.toLowerCase()}`); draw(); })))),
+      !gone && hasJobs(x) ? field('Its job (optional)', jobPicker(x, (id, role) => { store.change(pp => applyJob(pp[list], id, role), role ? `${label} is now your ${(jobName({ kind: x.kind, role }) || '').toLowerCase()}` : `${label}: job cleared`); draw(); }, (id, b) => edit(id, y => { if (b) y.bucket = b; else delete y.bucket; }))) : null,
       gone ? h('p', { class: 'muted small' }, 'This one is out of your plan now. It stays here so you can see it, or tap Remove to delete it.') : null,
       gone ? null : [
       field(isDebt ? 'How much is left' : 'Balance today', numPicker(x, 'bal', BAL[list].map(v => [v, money(v)]), '$')),
@@ -154,7 +155,7 @@ export function ledger(step, p, next) {
         NO_BIZ.includes(x.kind) ? null : h('label', { class: 'check biz' }, h('input', { type: 'checkbox', checked: x.biz ? true : null, onchange: e => edit(x.id, y => { y.biz = e.target.checked; }) }), ' For my business',
           h('small', { class: 'muted' }, ' (kept out of your personal plan, still counted in net worth)')))],
       h('div', { class: 'row' }, btn('Done with this one', () => { open.delete(x.id); draw(); }, 'primary small'),
-        btn('Remove', () => { store.change(pp => { pp[list] = pp[list].filter(y => y.id !== x.id); }); draw(); }, 'ghost small'))));
+        btn('Remove', () => { store.change(pp => { pp[list] = pp[list].filter(y => y.id !== x.id); }, `Removed ${label}`); draw(); }, 'ghost small'))));
   }
 
   // Tap a chip or type your own (a bank, a nickname).

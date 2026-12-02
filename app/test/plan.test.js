@@ -244,3 +244,17 @@ test('high-yield savings: interest a year, and a move when savings sits at under
   assert.equal(ci.low, 20000);
   assert.ok(nextMoves(p, NOW, 12).some(m => m.id === 'hysa' && /high-yield account/.test(m.title)));
 });
+
+test('undo and redo walk back and forward through changes, and a new change clears redo', async () => {
+  const store = await import('../js/store.js');
+  let said = null; store.onSaid(l => { said = l; });
+  store.change(p => { p.a.age = 30; }, 'Age set');
+  store.change(p => { p.a.age = 31; });
+  assert.equal(said, 'Age set');
+  store.undo(); assert.equal(store.get().a.age, 30);
+  store.undo(); assert.equal(store.get().a.age, undefined);
+  store.redo(); assert.equal(store.get().a.age, 30);
+  store.change(p => { p.a.age = 40; });
+  assert.equal(store.canRedo(), false);
+  store.undo(); assert.equal(store.get().a.age, 30);
+});

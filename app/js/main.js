@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=c6676d55';
-import * as auth from './auth.js?v=c6676d55';
-import { h, btn } from './ui.js?v=c6676d55';
-import { steps } from './flow.js?v=c6676d55';
-import { start } from './screens/start.js?v=c6676d55';
-import { reveal } from './screens/reveal.js?v=c6676d55';
-import { ask } from './screens/ask.js?v=c6676d55';
-import { plan } from './screens/plan.js?v=c6676d55';
-import { menu, signin, coach } from './screens/account.js?v=c6676d55';
+import * as store from './store.js?v=7e94b54c';
+import * as auth from './auth.js?v=7e94b54c';
+import { h, btn, toast, useHistory } from './ui.js?v=7e94b54c';
+import { steps } from './flow.js?v=7e94b54c';
+import { start } from './screens/start.js?v=7e94b54c';
+import { reveal } from './screens/reveal.js?v=7e94b54c';
+import { ask } from './screens/ask.js?v=7e94b54c';
+import { plan } from './screens/plan.js?v=7e94b54c';
+import { menu, signin, coach } from './screens/account.js?v=7e94b54c';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -47,11 +47,26 @@ function render() {
   }
 }
 
+// After a change, update the undo and redo buttons without redrawing the screen.
+function refreshBar() {
+  document.querySelectorAll('.ur button').forEach((b, i) => { b.disabled = !(i ? store.canRedo() : store.canUndo()); });
+}
+
 function leave() { if (store.peeking()) { store.unpeek(); viewing = null; } }
 
 async function boot() {
   store.load();
-  data = await (await fetch('data/questions.json?v=c6676d55')).json();
+  useHistory({ undo: store.undo, redo: store.redo, canUndo: store.canUndo, canRedo: store.canRedo });
+  store.onSaid(label => toast(label, store.undo));
+  store.onChange(refreshBar);
+  store.onHistory(label => { render(); label === 'Undone' ? toast('Undone', store.redo, 'Redo') : toast('Redone', store.undo); });
+  addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.target.matches?.('input, textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
+  });
+  data = await (await fetch('data/questions.json?v=7e94b54c')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();
