@@ -2,13 +2,13 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=6517baaa';
-import * as store from '../store.js?v=6517baaa';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=6517baaa';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=6517baaa';
-import { itemName } from '../flow.js?v=6517baaa';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=6517baaa';
-import { money } from '../math/fmt.js?v=6517baaa';
+import { h, btn, chip, status } from '../ui.js?v=615bf226';
+import * as store from '../store.js?v=615bf226';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=615bf226';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=615bf226';
+import { itemName } from '../flow.js?v=615bf226';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=615bf226';
+import { money } from '../math/fmt.js?v=615bf226';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -25,7 +25,7 @@ export function missing(x, isDebt) {
   const m = [];
   if (INST_BY_KIND[x.kind]?.length && !x.inst) m.push('bank');
   if (typeof x.bal !== 'number') m.push('balance');
-  if (isDebt && !NO_RATE.includes(x.kind) && (x.promo ? !x.promoEnd : typeof x.rate !== 'number')) m.push(x.promo ? 'promo end' : 'rate');
+  if (isDebt && !NO_RATE.includes(x.kind) && !x.pif && (x.promo ? !x.promoEnd : typeof x.rate !== 'number')) m.push(x.promo ? 'promo end' : 'rate');
   if (x.kind === 'card' && typeof x.fee !== 'number') m.push('annual fee');
   return m;
 }
@@ -89,11 +89,11 @@ export function ledger(step, p, next) {
     const isOpen = open.has(x.id), kind = KINDS[x.kind] ?? Object.values(KINDS).pop(), need = missing(x, isDebt);
     const same = (store.get()[list] || []).filter(y => y.kind === x.kind && !y.name && !y.inst);
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
-    const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
+    const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.pif ? 'paid in full' : x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
     const head = h('button', { class: 'ihead', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(x.id) : open.add(x.id); draw(); } },
       h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : '', x.status && !GONE.includes(x.status) ? statusName(x, isDebt) : ''].filter(Boolean).join(' · '))),
       h('span', { class: 'r' }, GONE.includes(x.status) ? statusName(x, isDebt) : [typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal)],
-        h('span', { class: 'tick' }, need.length ? `${need.length} to fill` : '\u2713 Complete'), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
+        h('span', { class: 'tick' }, need.length ? `Needs: ${need.join(', ')}` : '\u2713 Complete'), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
     if (picking) return h('label', { class: `item pick${picked.has(x.id) ? ' on' : ''}` },
       h('input', { type: 'checkbox', checked: picked.has(x.id) ? true : null, onchange: e => { e.target.checked ? picked.add(x.id) : picked.delete(x.id); draw(); } }),
       h('span', {}, h('strong', {}, label), h('small', {}, empty(x) ? 'Nothing filled in' : [x.inst, typeof x.bal === 'number' ? money(x.bal) : ''].filter(Boolean).join(' · '))));
@@ -110,7 +110,7 @@ export function ledger(step, p, next) {
       field(isDebt ? 'How much is left' : 'Balance today', numPicker(x, 'bal', BAL[list].map(v => [v, money(v)]), '$')),
       isDebt ? field('Interest rate', ratePicker(x, kind)) : null,
       isDebt && x.promo ? promoFields(x) : null,
-      isDebt && !kind.inSpending ? field('Minimum payment', numPicker(x, 'min', MINS.map(v => [v, money(v)]), '$', `Not sure? Leave it: we estimate ${money(minimumOf(x))} a month.`)) : null,
+      isDebt && !kind.inSpending && !x.pif ? field('Minimum payment', numPicker(x, 'min', MINS.map(v => [v, money(v)]), '$', `Not sure? Leave it: we estimate ${money(minimumOf(x))} a month.`)) : null,
       isDebt && kind.inSpending ? h('p', { class: 'muted small' }, 'Its payment is already in your Home spending, so it is not counted twice.') : null,
       x.kind === 'card' ? field('Annual fee', numPicker(x, 'fee', FEES.map(v => [v, v ? money(v) : 'No fee']), '$')) : null],
       h('div', { class: 'row' }, btn('Done with this one', () => { open.delete(x.id); draw(); }, 'primary small'),
@@ -127,10 +127,11 @@ export function ledger(step, p, next) {
 
   // Interest rate: a 0% promo chip, typical rates, or type it.
   function ratePicker(x, kind) {
-    const promoChip = chip('0% promo', 'Ends on a date', !!x.promo, () => edit(x.id, y => { y.promo = !y.promo; y.rate = 0; y.st = { ...(y.st || {}), rate: 'close' }; }));
+    const promoChip = chip('0% promo', 'Ends on a date', !!x.promo, () => edit(x.id, y => { y.promo = !y.promo; y.pif = false; y.rate = 0; y.st = { ...(y.st || {}), rate: 'close' }; }));
+    const pif = x.kind === 'card' ? chip('Paid in full each month', 'No interest, like a charge card', !!x.pif, () => edit(x.id, y => { y.pif = !y.pif; y.promo = false; })) : null;
     const zero = chip('0%, no interest ever', null, !x.promo && x.rate === 0, () => edit(x.id, y => { y.promo = false; y.rate = 0; y.st = { ...(y.st || {}), rate: 'close' }; }));
-    return h('div', {}, h('div', { class: 'chips wrap' }, promoChip, x.kind === 'card' ? null : zero),
-      x.promo ? null : numPicker(x, 'rate', (RATE_CHIPS[x.kind] ?? RATE_DEFAULT).map(v => [v, `${+(v * 100).toFixed(1)}%`]), '%', `Not sure? Leave it: we use ${+(kind.rate * 100).toFixed(1)}%.`, y => { y.promo = false; }));
+    return h('div', {}, h('div', { class: 'chips wrap' }, pif, promoChip, x.kind === 'card' ? null : zero),
+      x.promo || x.pif ? null : numPicker(x, 'rate', (RATE_CHIPS[x.kind] ?? RATE_DEFAULT).map(v => [v, `${+(v * 100).toFixed(1)}%`]), '%', `Not sure? Leave it: we use ${+(kind.rate * 100).toFixed(1)}%.`, y => { y.promo = false; }));
   }
 
   function promoFields(x) {
