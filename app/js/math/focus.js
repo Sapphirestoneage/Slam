@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy } from './picture.js?v=8d16545a';
-import { retirement } from './retire.js?v=8d16545a';
-import { path, currentStep } from './path.js?v=8d16545a';
-import { nextMoves, debtPlan } from './moves.js?v=8d16545a';
-import { money, num, monthYear, addMonths } from './fmt.js?v=8d16545a';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy } from './picture.js?v=116cd5f0';
+import { retirement } from './retire.js?v=116cd5f0';
+import { path, currentStep } from './path.js?v=116cd5f0';
+import { nextMoves, debtPlan } from './moves.js?v=116cd5f0';
+import { money, num, monthYear, addMonths } from './fmt.js?v=116cd5f0';
 
 export const CAME_FOR = {
   okay: 'A check on where you stand', debt: 'Getting out of debt', cushion: 'Having a cushion', work: 'Making work optional',

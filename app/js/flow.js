@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=8d16545a';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=116cd5f0';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -60,4 +60,13 @@ export function roundMap(p, data, key) {
     return { id: r.id, no: i + 1, title: r.title, short: r.short ?? r.title, first: mine[0]?.key ?? null, of: mine.length, got,
       fill: mine.length ? got / mine.length : 1, here: r.id === here };
   }).filter(r => r.of);
+}
+
+// Why a question is showing: the earlier answer that opened it ("Because you picked: Between jobs").
+export function because(step, p, data) {
+  const [key, op] = step.q.if ?? [];
+  if (!['in', 'someone'].includes(op) || key === 'debts' || key === 'accounts') return null;
+  const src = data.questions.find(q => q.id === key), picked = [].concat(p.a?.[key] ?? []);
+  const names = picked.map(v => src?.options?.find(o => o[0] === v)?.[1]).filter(Boolean);
+  return names.length ? `Because you picked: ${names.join(', ')}` : null;
 }
