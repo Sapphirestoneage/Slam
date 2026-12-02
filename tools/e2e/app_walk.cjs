@@ -13,26 +13,33 @@ const PICKS = [
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
   [/^Food/, { chip: '$400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { chip: '$200' }], [/Fun/, { chip: '$300' }],
   [/What do you owe/, { list: async page => {
-    await page.getByRole('button', { name: '+ Credit card' }).click();
-    await page.locator('.howmany .chip', { hasText: /^1$/ }).click();
-    await page.locator('.item.on details.later summary').click();
-    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
+    await page.getByRole('button', { name: '+ Credit card' }).click(); await page.waitForTimeout(350);
+    await page.getByRole('button', { name: '+ Student loan' }).click();
+    await page.getByRole('button', { name: 'Add 2 debts' }).click();
+    await page.locator('.ihead', { hasText: 'Credit card' }).click();
     await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
     await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
+    if (!(await page.locator('.item.on details.later[open]').count())) await page.locator('.item.on details.later summary').click();
+    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
-    await page.getByRole('button', { name: '+ Student loan' }).click();
-    await page.locator('.howmany .chip', { hasText: /^1$/ }).click();
+    await page.locator('.ihead', { hasText: 'Student loan' }).click();
     await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 12;
+    return 13;
   } }],
   [/autopay/, { chip: 'No' }],
   [/Where is your money/, { list: async page => {
-    await page.getByRole('button', { name: '+ Checking' }).click();
-    await page.locator('.item.on .chip', { hasText: '$500' }).click();
+    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
+    await page.getByRole('button', { name: '+ Savings' }).click();
+    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
+    for (const [name, amt] of [['Checking', '$500'], ['Savings', '$2,000']]) {
+      await page.locator('.ihead', { hasText: name }).click();
+      await page.locator('.item.on .chip', { hasText: amt }).click();
+      await page.getByRole('button', { name: 'Done with this one' }).click();
+    }
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 2;
+    return 10;
   } }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }],
 ];
