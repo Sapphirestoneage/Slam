@@ -47,9 +47,9 @@ export const ACCOUNT_KINDS = {
 
 // Statuses a line can have. gone: drops out of the math. noPayment: still owed, no payment due right now.
 export const STATUSES = {
-  card:     [['using', 'Using it'], ['idle', 'Open, not using'], ['paid', 'Paid off'], ['closed', 'Closed']],
+  card:     [['using', 'Using it'], ['paydown', 'Paying it down, not adding'], ['frozen', "Can't spend on it (frozen or maxed)"], ['idle', 'Open, not using'], ['paid', 'Paid off'], ['closed', 'Closed']],
   debt:     [['paying', 'Paying it'], ['deferred', 'Paused or deferred'], ['paid', 'Paid off']],
-  accounts: [['active', 'Active'], ['idle', 'Not using'], ['closed', 'Closed']],
+  accounts: [['active', 'Active'], ['idle', 'Not using'], ['locked', "Locked (can't reach it fast)"], ['closed', 'Closed']],
 };
 export const GONE = ['paid', 'closed'];
 

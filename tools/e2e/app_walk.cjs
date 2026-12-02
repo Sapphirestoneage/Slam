@@ -15,6 +15,7 @@ const PICKS = [
   [/What do you owe/, { list: async page => {
     await page.getByRole('button', { name: '+ Credit card' }).click();
     await page.locator('.howmany .chip', { hasText: /^1$/ }).click();
+    await page.locator('.item.on details.later summary').click();
     await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
     await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
     await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
@@ -24,15 +25,14 @@ const PICKS = [
     await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 11;
+    return 12;
   } }],
   [/autopay/, { chip: 'No' }],
   [/Where is your money/, { list: async page => {
     await page.getByRole('button', { name: '+ Checking' }).click();
-    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
     await page.locator('.item.on .chip', { hasText: '$500' }).click();
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 4;
+    return 2;
   } }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }],
 ];

@@ -179,18 +179,29 @@ test('statuses: closed and paid-off lines drop out, deferred loans owe no paymen
   assert.ok(nextMoves(p, NOW, 12).some(m => m.id === 'fee-gold' && /Gold/.test(m.title)));
   assert.equal(annualFees(p).total, 325);
   if (missing) {
-    assert.deepEqual(missing({ kind: 'card', inst: 'Chase', bal: 100, rate: 0.2, fee: 0 }, true), []);
-    assert.deepEqual(missing({ kind: 'card', bal: 100 }, true), ['bank', 'rate', 'annual fee']);
-    assert.deepEqual(missing({ kind: 'card', status: 'closed' }, true), []);
+    assert.deepEqual(missing({ kind: 'card', inst: 'Chase', bal: 100, rate: 0.2, min: 25, fee: 0 }, true), { now: [], later: [] });
+    assert.deepEqual(missing({ kind: 'card', bal: 100 }, true), { now: [], later: ['rate', 'bank', 'minimum', 'annual fee'] });
+    assert.deepEqual(missing({ kind: 'card', inst: 'Amex', bal: 0, fee: 325, status: 'idle' }, true), { now: [], later: [] });
+    assert.deepEqual(missing({ kind: 'card', status: 'closed' }, true), { now: [], later: [] });
+    assert.deepEqual(missing({ kind: 'card', inst: 'Amex', bal: 0, fee: 895 }, true), { now: [], later: [] }); // $0: no rate asked
+    assert.deepEqual(missing({ kind: 'card' }, true).now, ['balance']);
   }
 });
 
 test('a card paid in full each month needs no rate, is not heavy, adds no minimum', async () => {
   const { missing } = await import('../js/screens/ledger.js');
   const plat = { id: 'plat', kind: 'card', inst: 'Amex', name: 'Platinum', bal: 1200, fee: 895, pif: true };
-  assert.deepEqual(missing(plat, true), []);
+  assert.deepEqual(missing(plat, true), { now: [], later: [] });
   const p = structuredClone(kim); p.debts = [plat];
   assert.ok(!isHeavy(plat));
   assert.equal(minimums(p).v, 0);
   assert.ok(!nextMoves(p, NOW, 9).some(m => ['heavy', 'autopay'].includes(m.id)));
+});
+
+test('a locked account counts in net worth but not in the cushion', () => {
+  const p = structuredClone(kim);
+  const before = { nw: netWorth(p).v, cu: cushion(p).v };
+  p.accounts.push({ id: 'cd', kind: 'savings', bal: 10000, status: 'locked' });
+  assert.equal(netWorth(p).v, before.nw + 10000);
+  assert.equal(cushion(p).v, before.cu);
 });

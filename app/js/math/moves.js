@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=615bf226';
-import { val, bucket, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=615bf226';
-import { retirement } from './retire.js?v=615bf226';
-import { payoff } from './debt.js?v=615bf226';
-import { money, pct, addMonths, addDays } from './fmt.js?v=615bf226';
+import { RULES, DEBT_KINDS } from './rules.js?v=6902ad13';
+import { val, bucket, usableCash, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=6902ad13';
+import { retirement } from './retire.js?v=6902ad13';
+import { payoff } from './debt.js?v=6902ad13';
+import { money, pct, addMonths, addDays } from './fmt.js?v=6902ad13';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -13,7 +13,7 @@ const takeOut = p => { const t = takeHome(p).v, l = leftOver(p).v; return t == n
 
 export function candidates(p, now = new Date()) {
   const out = [], add = m => out.push(m);
-  const left = leftOver(p).v, cash = bucket(p, 'cash') ?? 0, debts = realDebts(p), heavy = debts.filter(isHeavy);
+  const left = leftOver(p).v, cash = usableCash(p) ?? 0, debts = realDebts(p), heavy = debts.filter(isHeavy);
   const spare = left != null && left > 0 ? left : 0;
   const by = (gap, monthly) => (monthly > 0 ? addMonths(now, Math.max(1, Math.ceil(gap / monthly))) : null);
 
@@ -66,7 +66,7 @@ export function candidates(p, now = new Date()) {
 
 // The one debt plan every screen shows: spare money fills little e first, then goes to heavy debt, highest rate first.
 export function debtPlan(p, now = new Date()) {
-  const left = leftOver(p).v, spare = left != null && left > 0 ? left : 0, gap = RULES.littleE - (bucket(p, 'cash') ?? 0);
+  const left = leftOver(p).v, spare = left != null && left > 0 ? left : 0, gap = RULES.littleE - (usableCash(p) ?? 0);
   return payoff(realDebts(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) })), { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy });
 }
 
