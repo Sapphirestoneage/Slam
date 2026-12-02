@@ -45,5 +45,13 @@ export const ACCOUNT_KINDS = {
   otheracct: { name: 'Something else',        bucket: 'invest' },
 };
 
+// Statuses a line can have. gone: drops out of the math. noPayment: still owed, no payment due right now.
+export const STATUSES = {
+  card:     [['using', 'Using it'], ['idle', 'Open, not using'], ['paid', 'Paid off'], ['closed', 'Closed']],
+  debt:     [['paying', 'Paying it'], ['deferred', 'Paused or deferred'], ['paid', 'Paid off']],
+  accounts: [['active', 'Active'], ['idle', 'Not using'], ['closed', 'Closed']],
+};
+export const GONE = ['paid', 'closed'];
+
 // Paychecks a month for each pay rhythm.
 export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1, varies: 1 };

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=21d83652';
-import { money, num } from './fmt.js?v=21d83652';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=929944cf';
+import { money, num } from './fmt.js?v=929944cf';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -12,13 +12,13 @@ const r = (v, how) => ({ v, how });
 // page is done; an empty list is a real 0.
 export function bucket(p, b) {
   if (!p.a?.accounts_done) return null;
-  return (p.accounts || []).filter(x => !x.biz && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
+  return (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
 }
 
 // Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
 // what the business is worth still counts in net worth.
 export function business(p) {
-  const has = (p.accounts || []).filter(x => x.biz), owes = (p.debts || []).filter(d => d.biz && (d.bal ?? 0) > 0);
+  const has = (p.accounts || []).filter(x => x.biz && !GONE.includes(x.status)), owes = (p.debts || []).filter(d => d.biz && (d.bal ?? 0) > 0 && !GONE.includes(d.status));
   const cash = has.reduce((s, x) => s + (x.bal ?? 0), 0), owed = owes.reduce((s, d) => s + d.bal, 0);
   return { any: has.length + owes.length > 0, cash, owed, net: cash - owed, accounts: has, debts: owes };
 }
@@ -40,6 +40,7 @@ export function spending(p) {
 
 // A debt's minimum: what the player typed, else a typical one for that kind.
 export function minimumOf(d) {
+  if (d.status === 'deferred') return 0;
   if (typeof d.min === 'number') return d.min;
   const bal = d.bal ?? 0, kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
   if (bal <= 0) return 0;
@@ -56,7 +57,7 @@ export function promoLeft(d, now = new Date()) {
 }
 export const isHeavy = d => (d.bal ?? 0) > 0 && (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr || (!!d.promo && afterRate(d) >= RULES.heavyApr));
 const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
-export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz);
+export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
 export function minimums(p) {
   const ds = realDebts(p);
@@ -103,4 +104,10 @@ export function bigE(p) {
   if ([age, s, m].includes(null)) return r(null, 'Needs age and spending.');
   const mo = age / RULES.bigEDivisor, v = mo * (s + m);
   return { v, monthsOf: mo, how: `Age ${age} / 5 = ${num(mo)} months x ${money(s + m)} a month = ${money(v)}.` };
+}
+
+// Card annual fees on open cards (personal and business), a year.
+export function annualFees(p) {
+  const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.fee ?? 0) > 0);
+  return { total: cards.reduce((s, d) => s + d.fee, 0), cards };
 }

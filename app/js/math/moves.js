@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=21d83652';
-import { val, bucket, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=21d83652';
-import { retirement } from './retire.js?v=21d83652';
-import { payoff } from './debt.js?v=21d83652';
-import { money, pct, addMonths, addDays } from './fmt.js?v=21d83652';
+import { RULES, DEBT_KINDS } from './rules.js?v=929944cf';
+import { val, bucket, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=929944cf';
+import { retirement } from './retire.js?v=929944cf';
+import { payoff } from './debt.js?v=929944cf';
+import { money, pct, addMonths, addDays } from './fmt.js?v=929944cf';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -49,6 +49,10 @@ export function candidates(p, now = new Date()) {
   if ((p.a?.dependents || []).some(x => x !== 'none' && x !== 'pet') && p.a?.life !== 'yes')
     add({ id: 'life', title: 'Get term life insurance', why: 'Someone counts on your income. Term life is usually cheap when you are young and healthy.', date: addDays(now, 30) });
   if (p.a?.benef === 'no') add({ id: 'benef', title: 'Name beneficiaries on your accounts', why: 'Five minutes on each account site. Without it, money can get stuck in court.', date: addDays(now, 14) });
+  for (const d of (p.debts || []).filter(x => x.kind === 'card' && x.status === 'idle' && (x.fee ?? 0) > 0)) {
+    const name = d.name || [d.inst, 'card'].filter(Boolean).join(' ');
+    add({ id: `fee-${d.id}`, title: `Downgrade or cancel the ${name} before its fee`, why: `It costs ${money(d.fee)} a year and you're not using it. Ask ${d.inst || 'the bank'} to switch it to a no-fee card so your credit history stays.`, date: addDays(now, 30) });
+  }
   const be = bigE(p);
   if (be.v != null && cash < be.v) {
     const after = heavy.length ? null : by(be.v - Math.max(cash, RULES.littleE), spare);
