@@ -2,13 +2,13 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=e3b585cd';
-import * as store from '../store.js?v=e3b585cd';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=e3b585cd';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS } from '../lists.js?v=e3b585cd';
-import { itemName } from '../flow.js?v=e3b585cd';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=e3b585cd';
-import { money } from '../math/fmt.js?v=e3b585cd';
+import { h, btn, chip, status } from '../ui.js?v=c5e86d91';
+import * as store from '../store.js?v=c5e86d91';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=c5e86d91';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS } from '../lists.js?v=c5e86d91';
+import { itemName } from '../flow.js?v=c5e86d91';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=c5e86d91';
+import { money } from '../math/fmt.js?v=c5e86d91';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=e3b585cd';
-import * as auth from './auth.js?v=e3b585cd';
-import { h, btn } from './ui.js?v=e3b585cd';
-import { steps } from './flow.js?v=e3b585cd';
-import { start } from './screens/start.js?v=e3b585cd';
-import { reveal } from './screens/reveal.js?v=e3b585cd';
-import { ask } from './screens/ask.js?v=e3b585cd';
-import { plan } from './screens/plan.js?v=e3b585cd';
-import { menu, signin, coach } from './screens/account.js?v=e3b585cd';
+import * as store from './store.js?v=c5e86d91';
+import * as auth from './auth.js?v=c5e86d91';
+import { h, btn } from './ui.js?v=c5e86d91';
+import { steps } from './flow.js?v=c5e86d91';
+import { start } from './screens/start.js?v=c5e86d91';
+import { reveal } from './screens/reveal.js?v=c5e86d91';
+import { ask } from './screens/ask.js?v=c5e86d91';
+import { plan } from './screens/plan.js?v=c5e86d91';
+import { menu, signin, coach } from './screens/account.js?v=c5e86d91';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -51,7 +51,7 @@ function leave() { if (store.peeking()) { store.unpeek(); viewing = null; } }
 
 async function boot() {
   store.load();
-  data = await (await fetch('data/questions.json?v=e3b585cd')).json();
+  data = await (await fetch('data/questions.json?v=c5e86d91')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();
@@ -63,4 +63,16 @@ async function boot() {
   store.useCloud(p => auth.saveMine(p, p.share !== false));
 }
 
-boot();
+// A newer version published while this page is open: offer a refresh instead of running old code.
+const RUNNING = new URL(import.meta.url).searchParams.get('v');
+async function checkVersion() {
+  try {
+    const { v } = await (await fetch('version.json', { cache: 'no-store' })).json();
+    if (RUNNING && v && v !== RUNNING && !document.querySelector('.banner.update'))
+      document.body.prepend(h('div', { class: 'banner update' }, 'A new version is ready. ', btn('Refresh', () => location.reload(), 'primary small')));
+  } catch { /* offline: keep going */ }
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+setInterval(checkVersion, 5 * 60 * 1000);
+
+boot().then(checkVersion);
