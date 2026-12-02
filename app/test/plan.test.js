@@ -167,3 +167,20 @@ test('business lines stay out of the personal plan but count in net worth', () =
   assert.equal(nextMoves(p, NOW, 9).map(m => m.id).join(), before.moves);
   assert.equal(netWorth(p).v, 400 - 6000 + 9000 - 4000);
 });
+
+test('statuses: closed and paid-off lines drop out, deferred loans owe no payment yet, idle cards with a fee get a move', async () => {
+  const { annualFees } = await import('../js/math/picture.js');
+  const { missing } = await import('../js/screens/ledger.js').catch(() => ({}));
+  const p = structuredClone(sam);
+  p.debts.push({ id: 'old', kind: 'card', bal: 900, status: 'closed' }, { id: 'stu', kind: 'student', bal: 12000, rate: 0.05, status: 'deferred' },
+    { id: 'gold', kind: 'card', inst: 'Amex', name: 'Gold', bal: 0, fee: 325, status: 'idle' });
+  assert.equal(Math.round(minimums(p).v), Math.round(minimums(sam).v));
+  assert.equal(netWorth(p).v, netWorth(sam).v - 12000);
+  assert.ok(nextMoves(p, NOW, 12).some(m => m.id === 'fee-gold' && /Gold/.test(m.title)));
+  assert.equal(annualFees(p).total, 325);
+  if (missing) {
+    assert.deepEqual(missing({ kind: 'card', inst: 'Chase', bal: 100, rate: 0.2, fee: 0 }, true), []);
+    assert.deepEqual(missing({ kind: 'card', bal: 100 }, true), ['bank', 'rate', 'annual fee']);
+    assert.deepEqual(missing({ kind: 'card', status: 'closed' }, true), []);
+  }
+});

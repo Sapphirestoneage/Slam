@@ -2,19 +2,33 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=21d83652';
-import * as store from '../store.js?v=21d83652';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=21d83652';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=21d83652';
-import { itemName } from '../flow.js?v=21d83652';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=21d83652';
-import { money } from '../math/fmt.js?v=21d83652';
+import { h, btn, chip, status } from '../ui.js?v=929944cf';
+import * as store from '../store.js?v=929944cf';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=929944cf';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=929944cf';
+import { itemName } from '../flow.js?v=929944cf';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=929944cf';
+import { money } from '../math/fmt.js?v=929944cf';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
 const TOP = { debts: ['card', 'student', 'car', 'mortgage'], accounts: ['checking', 'savings', 'k401', 'roth'] };
 const OWNERS_ONLY = ['mortgage', 'home'];
 const MANY = ['card', 'student']; // kinds people usually have several of: ask how many and add them all at once
+const FEES = [0, 95, 250, 325, 550, 695];
+const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
+const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
+const NO_RATE = ['medical', 'bnpl', 'family'];
+// What a line still needs. A paid-off or closed line needs nothing more.
+export function missing(x, isDebt) {
+  if (GONE.includes(x.status)) return [];
+  const m = [];
+  if (INST_BY_KIND[x.kind]?.length && !x.inst) m.push('bank');
+  if (typeof x.bal !== 'number') m.push('balance');
+  if (isDebt && !NO_RATE.includes(x.kind) && (x.promo ? !x.promoEnd : typeof x.rate !== 'number')) m.push(x.promo ? 'promo end' : 'rate');
+  if (x.kind === 'card' && typeof x.fee !== 'number') m.push('annual fee');
+  return m;
+}
 const open = new Set();
 let newId = 0;
 
@@ -37,9 +51,15 @@ export function ledger(step, p, next) {
     const items = store.get()[list] || [];
     const groups = new Map();
     for (const x of items) { const g = `${x.biz ? 'Business · ' : ''}${x.inst || ''}`; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
-    const ready = items.every(x => typeof x.bal === 'number');
+    const ready = items.every(x => typeof x.bal === 'number' || GONE.includes(x.status));
+    const done = items.filter(x => !missing(x, isDebt).length).length;
+    const counts = new Map();
+    for (const x of items) counts.set(statusName(x, isDebt), (counts.get(statusName(x, isDebt)) || 0) + 1);
     const kinds = Object.entries(KINDS).filter(([k]) => (owner || !OWNERS_ONLY.includes(k)) && (all || TOP[list].includes(k)));
     wrap.replaceChildren(...[
+      items.length ? h('div', { class: 'counters' },
+        h('span', { class: `pill ${done === items.length ? 'exact' : 'guess'}` }, `${done} of ${items.length} complete`),
+        [...counts.entries()].map(([k, n]) => h('span', { class: 'pill' }, `${n} ${k.toLowerCase()}`))) : null,
       [...groups.entries()].sort(([a], [b]) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b)).map(([inst, xs]) =>
         h('section', { class: 'group' },
           h('div', { class: 'ghead' }, h('strong', {}, inst === 'Business · ' ? 'Business · bank not picked yet' : inst || 'Bank not picked yet'), h('span', { class: 'muted small' }, `${xs.length} · ${money(xs.reduce((s, x) => s + (x.bal ?? 0), 0))}`)),
@@ -57,15 +77,20 @@ export function ledger(step, p, next) {
   }
 
   function item(x) {
-    const isOpen = open.has(x.id), kind = KINDS[x.kind] ?? Object.values(KINDS).pop();
+    const isOpen = open.has(x.id), kind = KINDS[x.kind] ?? Object.values(KINDS).pop(), need = missing(x, isDebt);
     const same = (store.get()[list] || []).filter(y => y.kind === x.kind && !y.name && !y.inst);
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
     const head = h('button', { class: 'ihead', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(x.id) : open.add(x.id); draw(); } },
-      h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : ''].filter(Boolean).join(' · '))),
-      h('span', { class: 'r' }, typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
-    if (!isOpen) return h('div', { class: `item${typeof x.bal === 'number' ? '' : ' want'}` }, head);
+      h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : '', x.status && !GONE.includes(x.status) ? statusName(x, isDebt) : ''].filter(Boolean).join(' · '))),
+      h('span', { class: 'r' }, GONE.includes(x.status) ? statusName(x, isDebt) : [typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal)],
+        h('span', { class: 'tick' }, need.length ? `${need.length} to fill` : '\u2713 Complete'), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
+    if (!isOpen) return h('div', { class: `item${GONE.includes(x.status) ? ' gone' : need.length ? ' want' : ''}` }, head);
+    const gone = GONE.includes(x.status);
     return h('div', { class: 'item on' }, head, h('div', { class: 'fields' },
+      field('Status', h('div', { class: 'chips wrap' }, statusesOf(x, isDebt).map(([k, l], i) => chip(l, null, (x.status ?? statusesOf(x, isDebt)[0][0]) === k, () => edit(x.id, y => { y.status = k; if (i === 0) delete y.status; }))))),
+      gone ? h('p', { class: 'muted small' }, 'This one is out of your plan now. It stays here so you can see it, or tap Remove to delete it.') : null,
+      gone ? null : [
       INST_BY_KIND[x.kind]?.length ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it')) : null,
       h('label', { class: 'check biz' }, h('input', { type: 'checkbox', checked: x.biz ? true : null, onchange: e => edit(x.id, y => { y.biz = e.target.checked; }) }), ' For my business',
         h('small', { class: 'muted' }, ' (kept out of your personal plan, still counted in net worth)')),
@@ -75,6 +100,7 @@ export function ledger(step, p, next) {
       isDebt && x.promo ? promoFields(x) : null,
       isDebt && !kind.inSpending ? field('Minimum payment', numPicker(x, 'min', MINS.map(v => [v, money(v)]), '$', `Not sure? Leave it: we estimate ${money(minimumOf(x))} a month.`)) : null,
       isDebt && kind.inSpending ? h('p', { class: 'muted small' }, 'Its payment is already in your Home spending, so it is not counted twice.') : null,
+      x.kind === 'card' ? field('Annual fee', numPicker(x, 'fee', FEES.map(v => [v, v ? money(v) : 'No fee']), '$')) : null],
       h('div', { class: 'row' }, btn('Done with this one', () => { open.delete(x.id); draw(); }, 'primary small'),
         btn('Remove', () => { store.change(pp => { pp[list] = pp[list].filter(y => y.id !== x.id); }); draw(); }, 'ghost small'))));
   }

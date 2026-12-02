@@ -146,3 +146,7 @@ input[type=month] { font: inherit; color: var(--text); background: var(--panel);
 .path .later { opacity: .6; }
 .path .later .dot { border-style: dashed; }
 .check.biz { margin: 0; color: var(--text); font-weight: 600; flex-wrap: wrap; }
+.counters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.tick { display: block; font-size: .75rem; font-weight: 700; color: var(--warn); margin-top: 2px; }
+.item:not(.want) .tick { color: var(--good); }
+.item.gone { opacity: .6; }
