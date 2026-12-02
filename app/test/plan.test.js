@@ -184,3 +184,13 @@ test('statuses: closed and paid-off lines drop out, deferred loans owe no paymen
     assert.deepEqual(missing({ kind: 'card', status: 'closed' }, true), []);
   }
 });
+
+test('a card paid in full each month needs no rate, is not heavy, adds no minimum', async () => {
+  const { missing } = await import('../js/screens/ledger.js');
+  const plat = { id: 'plat', kind: 'card', inst: 'Amex', name: 'Platinum', bal: 1200, fee: 895, pif: true };
+  assert.deepEqual(missing(plat, true), []);
+  const p = structuredClone(kim); p.debts = [plat];
+  assert.ok(!isHeavy(plat));
+  assert.equal(minimums(p).v, 0);
+  assert.ok(!nextMoves(p, NOW, 9).some(m => ['heavy', 'autopay'].includes(m.id)));
+});

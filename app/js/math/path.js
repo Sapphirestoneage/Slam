@@ -2,10 +2,10 @@
 // The SLAM path (Eli's order of operations). Each step: a plain action, the step's name, what you get, and whether it is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=6517baaa';
-import { bucket, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=6517baaa';
-import { retirement } from './retire.js?v=6517baaa';
-import { money } from './fmt.js?v=6517baaa';
+import { RULES } from './rules.js?v=615bf226';
+import { bucket, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=615bf226';
+import { retirement } from './retire.js?v=615bf226';
+import { money } from './fmt.js?v=615bf226';
 
 export function path(p) {
   const cash = bucket(p, 'cash'), left = leftOver(p).v, be = bigE(p), ret = retirement(p);

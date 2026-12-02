@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=6517baaa';
-import { val, bucket, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=6517baaa';
-import { retirement } from './retire.js?v=6517baaa';
-import { payoff } from './debt.js?v=6517baaa';
-import { money, pct, addMonths, addDays } from './fmt.js?v=6517baaa';
+import { RULES, DEBT_KINDS } from './rules.js?v=615bf226';
+import { val, bucket, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=615bf226';
+import { retirement } from './retire.js?v=615bf226';
+import { payoff } from './debt.js?v=615bf226';
+import { money, pct, addMonths, addDays } from './fmt.js?v=615bf226';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -25,7 +25,7 @@ export function candidates(p, now = new Date()) {
     const x = up25(-left + 50);
     add({ id: 'freeup', title: `Free up ${money(x)} a month`, why: `Right now ${money(-left)} more goes out than comes in. Look at Fun and Bills first: they are the easiest to move.`, date: addDays(now, 30) });
   }
-  if (debts.length && p.a?.autopay !== 'yes')
+  if (debts.some(d => minimumOf(d) > 0) && p.a?.autopay !== 'yes')
     add({ id: 'autopay', title: 'Put every minimum on autopay', why: `${money(debts.reduce((s, d) => s + minimumOf(d), 0))} a month. A missed payment costs a fee and hurts your credit.`, date: addDays(now, 7) });
   const leGap = RULES.littleE - cash;
   if (leGap > 0)
