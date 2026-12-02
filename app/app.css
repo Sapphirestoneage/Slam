@@ -154,3 +154,12 @@ input[type=month] { font: inherit; color: var(--text); background: var(--panel);
 .item.pick { display: flex; gap: 12px; align-items: center; padding: 12px 14px; cursor: pointer; min-height: 52px; }
 .item.pick input { width: 22px; height: 22px; flex: none; }
 .item.pick small { display: block; color: var(--muted); }
+.tick.ready { color: var(--sap2); }
+.tick.done { color: var(--good); }
+details.later { border-top: 1px solid var(--line); padding-top: 10px; }
+details.later[open] { display: grid; gap: 14px; }
+.pill.filter { font: inherit; font-size: .75rem; font-weight: 700; background: var(--panel); color: var(--text); cursor: pointer; min-height: 30px; }
+.pill.filter.only { background: var(--sap); border-color: var(--sap2); color: #fff; }
+.pill.filter.hide { text-decoration: line-through; opacity: .7; }
+.filtbar { margin: -4px 0 8px; }
+.hint { margin: -4px 0 8px; }

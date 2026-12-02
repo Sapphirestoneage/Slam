@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=615bf226';
-import { money, num } from './fmt.js?v=615bf226';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=6902ad13';
+import { money, num } from './fmt.js?v=6902ad13';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -13,6 +13,13 @@ const r = (v, how) => ({ v, how });
 export function bucket(p, b) {
   if (!p.a?.accounts_done) return null;
   return (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
+}
+
+// Cash you can reach this week: a locked account (a CD, a frozen account) counts in net worth, not in your cushion.
+export function usableCash(p) {
+  const c = bucket(p, 'cash');
+  if (c == null) return null;
+  return c - (p.accounts || []).filter(x => !x.biz && x.status === 'locked' && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash').reduce((s, x) => s + (x.bal ?? 0), 0);
 }
 
 // Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
@@ -92,7 +99,7 @@ export function savingsRate(p) {
 
 // Months your cash covers spending plus minimums.
 export function cushion(p) {
-  const cash = bucket(p, 'cash'), s = spending(p).v, m = minimums(p).v;
+  const cash = usableCash(p), s = spending(p).v, m = minimums(p).v;
   if ([cash, s, m].includes(null) || s + m <= 0) return r(null, 'Needs cash and spending.');
   const v = cash / (s + m);
   return r(v, `${money(cash)} cash / ${money(s + m)} going out each month = ${num(v)} months.`);
