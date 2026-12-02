@@ -177,9 +177,23 @@ details.later[open] { display: grid; gap: 14px; }
 .rank .who { flex: 1; }
 .rank .who small { display: block; color: var(--muted); }
 .barright { display: flex; gap: 6px; align-items: center; justify-self: end; }
-.ur { display: inline-flex; gap: 4px; }
-.ur .btn { min-width: 40px; padding: 4px 8px; font-size: 1.05rem; }
 .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9; display: flex; gap: 12px; align-items: center; background: var(--panel2); border: 1px solid var(--sap2); border-radius: 12px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); max-width: calc(100vw - 24px); }
 .bar > strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barright .small { white-space: nowrap; }
 .toast { min-width: min(320px, calc(100vw - 24px)); justify-content: space-between; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--sap); border-radius: 10px; padding: 2px 4px 2px 10px; background: var(--panel2); }
+.stepper .sname { font-weight: 700; font-size: .875rem; margin-right: 4px; }
+.stepper .btn { min-width: 34px; padding: 2px 8px; min-height: 34px; }
+input.count { width: 46px; min-height: 34px; padding: 2px 6px; text-align: center; }
+
+.nav { display: inline-flex; gap: 6px; align-items: center; }
+.btn.fwd { min-width: 40px; }
+.histbar { position: fixed; left: 12px; bottom: 12px; z-index: 8; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100vw - 24px); }
+.histbar .btn { background: var(--panel2); max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast { bottom: 64px; }
+main { padding-bottom: 96px; }
+.ratios li { align-items: flex-start; }
+.ratios .r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.stmt li.head span { font-weight: 800; color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; }
+.stmt li.sub span { color: var(--muted); font-size: .85rem; }
+.stmt li.total { border-top: 2px solid var(--sap2); font-size: 1.05rem; }

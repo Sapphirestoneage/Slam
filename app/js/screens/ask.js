@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=71960565';
-import * as store from '../store.js?v=71960565';
-import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=71960565';
-import { ledger } from './ledger.js?v=71960565';
-import { money } from '../math/fmt.js?v=71960565';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=f5b7ba60';
+import * as store from '../store.js?v=f5b7ba60';
+import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=f5b7ba60';
+import { ledger } from './ledger.js?v=f5b7ba60';
+import { money } from '../math/fmt.js?v=f5b7ba60';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -17,7 +17,7 @@ export function ask(root, data, key, go, from, catchLine) {
     const n = nextOpen(store.get(), data, key);
     go(n ? `q/${n.key}` : store.get().revealed ? 'plan' : 'reveal');
   };
-  const done = (v, st) => { store.answer(step.key, v, st); next(); };
+  const done = (v, st) => { store.answer(step.key, v, st, `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`); next(); };
 
   const body = step.q.type === 'ledger' ? ledger(step, p, next) : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next);
   mount(root,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=71960565';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=f5b7ba60';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -12,7 +12,7 @@ export function holds(cond, p) {
   if (key === 'accounts') return (p.accounts || []).some(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === arg && (x.bal ?? 0) > 0);
   const v = p.a[key];
   if (op === 'in') return arg.includes(v);
-  if (op === 'notin') return !arg.includes(v);
+  if (op === 'notin') return v !== undefined ? !arg.includes(v) : key.startsWith('p_') ? p.a.couple === 'yes' : true;
   if (op === 'gt') return typeof v === 'number' && v > arg;
   if (op === 'someone') return someone(v);
   return true;
@@ -28,7 +28,7 @@ export function steps(p, data) {
 
 // Chips for an amount question, scaled to a paycheck when asked ("perPay").
 export function chipsOf(step, p) {
-  const k = step.q.scale === 'perPay' ? PAYS_A_MONTH[p.a.pay_every] ?? 1 : 1;
+  const k = step.q.scale === 'perPay' ? PAYS_A_MONTH[p.a.pay_every] ?? 1 : step.q.scale === 'perPayP' ? PAYS_A_MONTH[p.a.p_pay_every] ?? 1 : 1;
   return (step.q.chips || []).map(([v, label]) => [k === 1 ? v : Math.round(v / k / 50) * 50, label]);
 }
 

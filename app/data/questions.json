@@ -71,6 +71,25 @@
    ]
   },
   {
+   "id": "couple",
+   "round": "you",
+   "type": "pick",
+   "ask": "Who is this plan for?",
+   "i": "Pick 'the two of us' if you share money with a partner. You'll add both incomes, and each debt and account can be yours, theirs, or both.",
+   "options": [
+    [
+     "no",
+     "Just me",
+     ""
+    ],
+    [
+     "yes",
+     "The two of us",
+     "Shared money with a partner"
+    ]
+   ]
+  },
+  {
    "id": "work",
    "round": "you",
    "type": "pick",
@@ -359,6 +378,201 @@
     ],
     [
      500,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "p_work",
+   "round": "income",
+   "type": "pick",
+   "ask": "How does your partner make money?",
+   "if": [
+    "couple",
+    "in",
+    [
+     "yes"
+    ]
+   ],
+   "options": [
+    [
+     "job",
+     "A job",
+     ""
+    ],
+    [
+     "gigs",
+     "A few jobs or gigs",
+     ""
+    ],
+    [
+     "self",
+     "Their own business",
+     ""
+    ],
+    [
+     "between",
+     "Between jobs",
+     ""
+    ],
+    [
+     "student",
+     "Student",
+     ""
+    ],
+    [
+     "none",
+     "No income right now",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "p_pay_every",
+   "round": "income",
+   "type": "pick",
+   "ask": "How often does your partner get paid?",
+   "if": [
+    "p_work",
+    "notin",
+    [
+     "none"
+    ]
+   ],
+   "options": [
+    [
+     "week",
+     "Every week",
+     ""
+    ],
+    [
+     "two_weeks",
+     "Every 2 weeks",
+     ""
+    ],
+    [
+     "twice",
+     "Twice a month",
+     ""
+    ],
+    [
+     "month",
+     "Once a month",
+     ""
+    ],
+    [
+     "varies",
+     "It varies",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "p_pay_amt",
+   "round": "income",
+   "type": "amount",
+   "scale": "perPayP",
+   "ask": "About how much of theirs lands each payday?",
+   "if": [
+    "p_work",
+    "notin",
+    [
+     "none"
+    ]
+   ],
+   "chips": [
+    [
+     1500,
+     ""
+    ],
+    [
+     2500,
+     ""
+    ],
+    [
+     3500,
+     ""
+    ],
+    [
+     5000,
+     ""
+    ],
+    [
+     7000,
+     ""
+    ],
+    [
+     10000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "p_retire_monthly",
+   "round": "income",
+   "type": "amount",
+   "ask": "Does any of their pay go to retirement first?",
+   "if": [
+    "p_work",
+    "in",
+    [
+     "job",
+     "gigs",
+     "self"
+    ]
+   ],
+   "chips": [
+    [
+     0,
+     "Nothing yet"
+    ],
+    [
+     100,
+     ""
+    ],
+    [
+     250,
+     ""
+    ],
+    [
+     500,
+     ""
+    ],
+    [
+     1000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "p_match_amt",
+   "round": "income",
+   "type": "amount",
+   "ask": "About how much does their job add to their 401(k) a month?",
+   "if": [
+    "p_work",
+    "in",
+    [
+     "job",
+     "gigs"
+    ]
+   ],
+   "skip": "No match, or not sure",
+   "chips": [
+    [
+     50,
+     ""
+    ],
+    [
+     100,
+     ""
+    ],
+    [
+     200,
+     ""
+    ],
+    [
+     300,
      ""
     ]
    ]

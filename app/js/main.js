@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=71960565';
-import * as auth from './auth.js?v=71960565';
-import { h, btn, toast, useHistory } from './ui.js?v=71960565';
-import { steps } from './flow.js?v=71960565';
-import { start } from './screens/start.js?v=71960565';
-import { reveal } from './screens/reveal.js?v=71960565';
-import { ask } from './screens/ask.js?v=71960565';
-import { plan } from './screens/plan.js?v=71960565';
-import { menu, signin, coach } from './screens/account.js?v=71960565';
+import * as store from './store.js?v=f5b7ba60';
+import * as auth from './auth.js?v=f5b7ba60';
+import { h, btn, toast, historyBar } from './ui.js?v=f5b7ba60';
+import { steps } from './flow.js?v=f5b7ba60';
+import { start } from './screens/start.js?v=f5b7ba60';
+import { statements } from './screens/statements.js?v=f5b7ba60';
+import { reveal } from './screens/reveal.js?v=f5b7ba60';
+import { ask } from './screens/ask.js?v=f5b7ba60';
+import { plan } from './screens/plan.js?v=f5b7ba60';
+import { menu, signin, coach } from './screens/account.js?v=f5b7ba60';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -24,6 +25,7 @@ let data = null, viewing = null;
 const go = to => { if (location.hash !== `#/${to}`) location.hash = `#/${to}`; else render(); };
 
 function render() {
+  setTimeout(refreshBar);
   const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
   const qs = new URLSearchParams(query || ''), from = qs.get('from');
   const p = store.get();
@@ -31,6 +33,7 @@ function render() {
     if (route.startsWith('q/')) return ask(root, data, decodeURIComponent(route.slice(2)), go, from, from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null);
     if (route === 'reveal' && p.started) return reveal(root, go);
     if (route === 'menu') return menu(root, go);
+    if (route === 'statements' && p.started) return statements(root, go, data);
     if (route === 'signin') return signin(root, go);
     if (route === 'coach') { leave(); return coach(root, go, r => { viewing = r; store.peek(r.data); go('plan'); }); }
     if (route === 'plan' && (p.started || store.peeking())) {
@@ -48,25 +51,22 @@ function render() {
 }
 
 // After a change, update the undo and redo buttons without redrawing the screen.
-function refreshBar() {
-  document.querySelectorAll('.ur button').forEach((b, i) => { b.disabled = !(i ? store.canRedo() : store.canUndo()); });
-}
+function refreshBar() { historyBar(store); }
 
 function leave() { if (store.peeking()) { store.unpeek(); viewing = null; } }
 
 async function boot() {
   store.load();
-  useHistory({ undo: store.undo, redo: store.redo, canUndo: store.canUndo, canRedo: store.canRedo });
-  store.onSaid(label => toast(label, store.undo));
+  store.onSaid(label => toast(label));
   store.onChange(refreshBar);
-  store.onHistory(label => { render(); label === 'Undone' ? toast('Undone', store.redo, 'Redo') : toast('Redone', store.undo); });
+  store.onHistory(label => { render(); toast(label); });
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.target.matches?.('input, textarea')) return;
     const k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
   });
-  data = await (await fetch('data/questions.json?v=71960565')).json();
+  data = await (await fetch('data/questions.json?v=f5b7ba60')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

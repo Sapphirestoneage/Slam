@@ -38,14 +38,23 @@ export const tile = (label, value, sub, how, tone = '') =>
 // Guess / Close / Exact, as a small pill.
 export const status = st => (st && st !== 'skip' ? h('span', { class: `pill ${st}` }, st === 'guess' ? 'Guess' : st === 'close' ? 'Close' : 'Exact') : null);
 
-// The top bar: a visible Back button, a title, undo and redo, and an optional right-side button.
-let hist = null;
-export const useHistory = x => { hist = x; };
-const undoRedo = () => (hist ? h('span', { class: 'ur' },
-  h('button', { type: 'button', class: 'btn ghost small', 'aria-label': 'Undo', title: 'Undo (Ctrl+Z)', disabled: hist.canUndo() ? null : true, onclick: hist.undo }, '\u21B6'),
-  h('button', { type: 'button', class: 'btn ghost small', 'aria-label': 'Redo', title: 'Redo (Ctrl+Shift+Z)', disabled: hist.canRedo() ? null : true, onclick: hist.redo }, '\u21B7')) : null);
+// The top bar is only for moving around (Don Norman: one job per control): Back and Forward go between screens.
+// Undo and Redo change your answers, so they live apart, in the bar at the bottom (historyBar).
+const canForward = () => (globalThis.navigation?.canGoForward ?? true);
 export const bar = (title, back, right = null) =>
-  h('header', { class: 'bar' }, back ? btn('Back', back, 'ghost back') : h('span'), h('strong', {}, title), h('span', { class: 'barright' }, undoRedo(), right));
+  h('header', { class: 'bar' },
+    h('span', { class: 'nav' }, back ? btn('\u2190 Back', back, 'ghost back') : null, canForward() ? btn('\u2192', () => history.forward(), 'ghost small fwd', { 'aria-label': 'Forward', title: 'Forward' }) : null),
+    h('strong', {}, title), h('span', { class: 'barright' }, right));
+
+// Undo and Redo, labeled with what they would change, fixed at the bottom of the screen.
+export function historyBar(st) {
+  document.querySelector('.histbar')?.remove();
+  const u = st.undoLabel(), r = st.redoLabel();
+  if (!u && !r) return;
+  document.body.append(h('div', { class: 'histbar' },
+    u ? btn(`\u21B6 Undo: ${u}`, st.undo, 'ghost small', { title: 'Undo (Ctrl+Z)' }) : null,
+    r ? btn(`\u21B7 Redo: ${r}`, st.redo, 'ghost small', { title: 'Redo (Ctrl+Shift+Z)' }) : null));
+}
 
 // A toast at the bottom: what just happened, with an Undo button for 10 seconds.
 let toastTimer = null;

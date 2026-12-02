@@ -16,7 +16,7 @@ const spend = (home, food, move, bills, fun) => ({ spend_home: home, spend_food:
 const accts = (cash, retire, invest) => [{ id: 'k', kind: 'checking', bal: cash }, { id: 'r', kind: 'k401', bal: retire }, { id: 'i', kind: 'brokerage', bal: invest }];
 
 // Card debt, no cushion, renting alone.
-const sam = { a: { age: 26, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'two_weeks', pay_amt: 1800, retire_monthly: 0, match: 'unsure', ...spend(1400, 500, 130, 200, 400), autopay: 'no', health: 'job', accounts_done: true, debts_done: true },
+const sam = { a: { age: 26, couple: 'no', work: 'job', dependents: ['none'], home: 'rent', pay_every: 'two_weeks', pay_amt: 1800, retire_monthly: 0, match: 'unsure', ...spend(1400, 500, 130, 200, 400), autopay: 'no', health: 'job', accounts_done: true, debts_done: true },
   accounts: accts(400, 0, 0), debts: [{ id: 'c1', kind: 'card', bal: 6000, rate: 0.27 }], done: {} };
 // No debt, saving well, on track.
 const kim = { a: { age: 31, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'twice', pay_amt: 4000, retire_monthly: 1500, match: 'getting', ...spend(2000, 700, 200, 250, 600), health: 'job', benef: 'yes', accounts_done: true, debts_done: true },
@@ -264,4 +264,33 @@ test('bank accounts: a monthly fee and a bonus in progress each get a move', () 
   p.accounts.push({ id: 'b1', kind: 'checking', inst: 'Wells Fargo', bal: 400, mfee: 10, minbal: 500 }, { id: 'b2', kind: 'hysa', inst: 'SoFi', bal: 100, bonus: 300, bonusBy: '2027-02' });
   const ms = nextMoves(p, NOW, 12).map(m => m.id);
   assert.ok(ms.includes('mfee-b1') && ms.includes('bonus-b2'), ms.join(','));
+});
+
+test('couples: both incomes, both retirement amounts, partner questions only for couples', async () => {
+  const { takeHome, savingsRate } = await import('../js/math/picture.js');
+  const p = structuredClone(sam);
+  p.a.couple = 'yes'; p.a.p_work = 'job'; p.a.p_pay_every = 'month'; p.a.p_pay_amt = 4000; p.a.p_retire_monthly = 300;
+  assert.equal(Math.round(takeHome(p).v), 3900 + 4000);
+  assert.ok(steps(p, data).some(s => s.key === 'p_pay_amt'));
+  assert.ok(!steps(sam, data).some(s => s.key.startsWith('p_')));
+  assert.match(savingsRate(p).how, /\$300/);
+});
+
+test('ratios: traditional and FIRE sets, each with a target and a source', async () => {
+  const { ratios, timesByAge } = await import('../js/math/ratios.js');
+  const t = ratios(kim, 'traditional'), f = ratios(kim, 'fire');
+  assert.ok(t.find(r => r.id === 'housing') && t.find(r => r.id === 'debt') && t.find(r => r.id === 'retire'));
+  assert.ok(f.find(r => r.id === 'fi') && f.find(r => r.id === 'years'));
+  for (const r of [...t, ...f]) { assert.ok(r.target && r.source, r.id); }
+  assert.equal(timesByAge(30), 1); assert.equal(timesByAge(35), 2); assert.equal(timesByAge(67), 10);
+  assert.equal(t.find(r => r.id === 'housing').ok, 2000 / 8000 <= 0.3);
+});
+
+test('date certainty: the card balance moves the debt-free date; a fun guess does not', async () => {
+  const { rankFor } = await import('../js/math/sharpen.js');
+  const { debtPlan } = await import('../js/math/moves.js');
+  const p = structuredClone(sam);
+  p.debts[0].st = { bal: 'guess' }; p.st = { spend_bills: 'guess' };
+  const r = rankFor(p, (q, n) => debtPlan(q, n).months, NOW);
+  assert.equal(r[0].key, 'debts:c1:bal');
 });

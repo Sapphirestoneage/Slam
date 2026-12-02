@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=71960565';
-import * as store from '../store.js?v=71960565';
-import { steps, answered, debtName, itemName } from '../flow.js?v=71960565';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=71960565';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=71960565';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=71960565';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=71960565';
-import { retirement } from '../math/retire.js?v=71960565';
-import { path, currentStep } from '../math/path.js?v=71960565';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=71960565';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=71960565';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=f5b7ba60';
+import * as store from '../store.js?v=f5b7ba60';
+import { steps, answered, debtName, itemName } from '../flow.js?v=f5b7ba60';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=f5b7ba60';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=f5b7ba60';
+import { ratios } from '../math/ratios.js?v=f5b7ba60';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=f5b7ba60';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=f5b7ba60';
+import { retirement } from '../math/retire.js?v=f5b7ba60';
+import { path, currentStep } from '../math/path.js?v=f5b7ba60';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=f5b7ba60';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=f5b7ba60';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -44,7 +45,9 @@ export function plan(root, data, go, menu) {
         tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
         tile('Net worth', money(nw.v), nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe', nw.how),
         tile('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet in view', ret.fi ? `Goal: ${money(ret.fi)} invested` : '', ret.how, ret.onTrack ? 'good' : '')),
+      ratioCard(p, go),
       flowCard(p),
+      btn('See your statements: net worth, cash flow, key dates', () => go('statements'), 'ghost wide'),
       debtCard(p, left.v),
       bizCard(p),
       h('section', { class: 'card' }, h('h2', {}, 'The path'),
@@ -83,6 +86,17 @@ function debtCard(p, left) {
 }
 
 // Guesses, ranked by how much each one can move the plan. The top three show; the rest wait behind a tap.
+// Ratios with a benchmark next to each, Traditional or FIRE (one switch, remembered).
+function ratioCard(p, go) {
+  const mode = p.mode === 'fire' ? 'fire' : 'traditional', rows = ratios(p, mode);
+  const seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'Benchmarks' },
+    [['traditional', 'Traditional'], ['fire', 'FIRE']].map(([k, l]) => h('button', { type: 'button', class: mode === k ? 'on' : '', onclick: () => { store.change(pp => { pp.mode = k; }, `Showing ${l} benchmarks`); go('plan'); } }, l)));
+  return h('section', { class: 'card' }, h('div', { class: 'mhead' }, h('h2', {}, 'Your ratios'), seg),
+    h('ul', { class: 'list ratios' }, rows.map(r => h('li', {},
+      h('div', {}, h('strong', {}, r.label), h('small', {}, `${r.target} \u00b7 ${r.source}`), math(r.how)),
+      h('div', { class: 'r' }, h('strong', {}, r.show), r.ok == null ? null : h('span', { class: `pill ${r.ok ? 'exact' : 'guess'}` }, r.ok ? 'In range' : 'Room to grow'))))));
+}
+
 // Where the money goes each month, by account: a simple flow from the paycheck through the main hub.
 function flowCard(p) {
   const f = moneyFlow(p);

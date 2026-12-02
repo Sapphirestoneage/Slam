@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=71960565';
-import { money, num } from './fmt.js?v=71960565';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=f5b7ba60';
+import { money, num } from './fmt.js?v=f5b7ba60';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -30,12 +30,23 @@ export function business(p) {
   return { any: has.length + owes.length > 0, cash, owed, net: cash - owed, accounts: has, debts: owes };
 }
 
-export function takeHome(p) {
-  const amt = val(p, 'pay_amt'), every = p.a?.pay_every;
-  if (p.a?.work === 'none') return r(0, 'No income coming in right now.');
-  if (amt == null || !every) return r(null, 'Needs your pay and how often it lands.');
+// Couples mode: two people, one plan. Partner answers use the same keys with "p_" in front.
+export const couple = p => p.a?.couple === 'yes';
+const payOf = (p, pre) => {
+  if (p.a?.[`${pre}work`] === 'none') return { v: 0, how: 'no income right now' };
+  const amt = val(p, `${pre}pay_amt`), every = p.a?.[`${pre}pay_every`];
+  if (amt == null || !every) return { v: null };
   const k = PAYS_A_MONTH[every] ?? 1;
-  return r(amt * k, `${money(amt)} a paycheck x ${num(k, 2)} paychecks a month = ${money(amt * k)}.`);
+  return { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
+};
+// Both people's amount for a key (retire_monthly, match_amt), or just yours.
+export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? val(p, `p_${k}`) ?? 0 : 0);
+
+export function takeHome(p) {
+  const me = payOf(p, ''), them = couple(p) ? payOf(p, 'p_') : { v: 0 };
+  if (me.v == null || them.v == null) return r(null, 'Needs pay and how often it lands.');
+  const v = me.v + them.v;
+  return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
 }
 
 export function spending(p) {
@@ -91,7 +102,7 @@ export function netWorth(p) {
 // Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
 // saved), out of everything you earn after taxes.
 export function savingsRate(p) {
-  const t = takeHome(p).v, left = leftOver(p).v, pre = val(p, 'retire_monthly') ?? 0, match = val(p, 'match_amt') ?? 0;
+  const t = takeHome(p).v, left = leftOver(p).v, pre = both(p, 'retire_monthly'), match = both(p, 'match_amt');
   if (t == null || left == null || t + pre <= 0) return r(null, 'Needs pay and spending.');
   const saved = pre + match + Math.max(0, left), v = saved / (t + pre + match);
   return r(v, `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%, if what is left over gets saved.`);

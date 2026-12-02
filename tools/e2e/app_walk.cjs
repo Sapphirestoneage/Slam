@@ -8,7 +8,7 @@ const OUT = process.env.WALK_OUT || null;
 
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
-  [/How old/, { chip: '25 to 29' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
+  [/How old/, { chip: '25 to 29' }], [/Who is this plan for/, { chip: 'Just me' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
   [/^Food/, { chip: '$400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { chip: '$200' }], [/Fun/, { chip: '$300' }],
@@ -19,7 +19,7 @@ const PICKS = [
     await page.locator('.ihead', { hasText: 'Credit card' }).click();
     await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
     await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
-    if (!(await page.locator('.item.on details.later[open]').count())) await page.locator('.item.on details.later summary').click();
+    await page.locator('.item.on details.later summary').click();
     await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.locator('.ihead', { hasText: 'Student loan' }).click();

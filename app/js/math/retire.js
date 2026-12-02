@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=71960565';
-import { val, bucket, spending } from './picture.js?v=71960565';
-import { money, pct, num } from './fmt.js?v=71960565';
+import { RULES } from './rules.js?v=f5b7ba60';
+import { val, bucket, both, spending } from './picture.js?v=f5b7ba60';
+import { money, pct, num } from './fmt.js?v=f5b7ba60';
 
 const g = () => (1 + RULES.realReturn) ** (1 / 12);
 
@@ -26,7 +26,7 @@ export function monthlyFor(invested, target, n) {
 export function retirement(p) {
   const age = val(p, 'age'), s = spending(p).v, ret = bucket(p, 'retire'), inv = bucket(p, 'invest');
   if ([age, s, ret, inv].includes(null)) return { v: null, how: 'Needs age, spending and what you have invested.' };
-  const monthly = (val(p, 'retire_monthly') ?? 0) + (val(p, 'match_amt') ?? 0), stop = val(p, 'retire_age') ?? RULES.retireAge;
+  const monthly = both(p, 'retire_monthly') + both(p, 'match_amt'), stop = val(p, 'retire_age') ?? RULES.retireAge;
   const invested = ret + inv, fi = (s * 12) / RULES.withdrawal;
   const n = monthsTo(invested, monthly, fi);
   const fiAge = n == null ? null : age + n / 12;
@@ -36,7 +36,7 @@ export function retirement(p) {
   const onTrack = fiAge != null && fiAge <= stop;
   // Quiet Quitting FI (Eli, Nov 3 2026): invested enough today that only the yearly minimum (a full Roth IRA, plus the
   // match if there is a job) still gets you to FI by your age. Same formula as quietQuittingFi in js/math/foo.js.
-  const minYear = RULES.iraLimit + (val(p, 'match_amt') ?? 0) * 12, G = (1 + RULES.realReturn) ** yearsLeft;
+  const minYear = RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12, G = (1 + RULES.realReturn) ** yearsLeft;
   const quiet = Math.max(0, (fi - (RULES.realReturn ? (minYear * (G - 1)) / RULES.realReturn : minYear * yearsLeft)) / G);
   const how = [
     `FI number: ${money(s * 12)} a year / ${pct(RULES.withdrawal)} = ${money(fi)}.`,

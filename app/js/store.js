@@ -6,14 +6,17 @@ const KEY = 'slam_plan_v1';
 const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });
 let plan = blank(), cloudSave = null, timer = null, own = null;
 // Undo and redo: snapshots of the plan before each change (the last 50). said(label) shows a toast for a named change.
-const past = [], future = [];
+const past = [], future = []; // each entry: { snap, label }
 let said = () => {}, afterHistory = () => {};
 export const onSaid = fn => { said = fn; };
 export const onHistory = fn => { afterHistory = fn; };
 export const canUndo = () => past.length > 0 && !own;
 export const canRedo = () => future.length > 0 && !own;
-export function undo() { if (!canUndo()) return; future.push(JSON.stringify(plan)); plan = JSON.parse(past.pop()); persist(true); afterHistory('Undone'); }
-export function redo() { if (!canRedo()) return; past.push(JSON.stringify(plan)); plan = JSON.parse(future.pop()); persist(true); afterHistory('Redone'); }
+export function undo() { if (!canUndo()) return; const e = past.pop(); future.push({ snap: JSON.stringify(plan), label: e.label }); plan = JSON.parse(e.snap); persist(true); afterHistory(`Undone: ${e.label}`); }
+export function redo() { if (!canRedo()) return; const e = future.pop(); past.push({ snap: JSON.stringify(plan), label: e.label }); plan = JSON.parse(e.snap); persist(true); afterHistory(`Redone: ${e.label}`); }
+// What Undo and Redo would change, in words, for the buttons.
+export const undoLabel = () => past[past.length - 1]?.label ?? null;
+export const redoLabel = () => future[future.length - 1]?.label ?? null;
 const listeners = new Set();
 
 export function load(storage = globalThis.localStorage) {
@@ -30,13 +33,13 @@ export function replace(next, { cloud = false } = {}) {
   persist(cloud);
 }
 
-export function change(fn, label = null) {
+export function change(fn, label = null, quiet = false) {
   if (own) return; // looking at a client's plan: read only
-  past.push(JSON.stringify(plan)); if (past.length > 50) past.shift(); future.length = 0;
+  past.push({ snap: JSON.stringify(plan), label: label || 'last change' }); if (past.length > 50) past.shift(); future.length = 0;
   fn(plan);
   plan.at = new Date().toISOString();
   persist(true);
-  if (label) said(label);
+  if (label && !quiet) said(label);
 }
 
 function persist(cloud) {
@@ -53,13 +56,13 @@ export const peeking = () => !!own;
 export function reset() { change(p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, blank()); }, 'Started over'); }
 
 // Answers. status: guess (a tapped chip), close (typed), exact (typed and checked against a statement).
-export function answer(key, value, status) {
+export function answer(key, value, status, label = null) {
   change(p => {
     const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
     if (m) { const d = (p[m[1]] || []).find(x => x.id === m[2]); if (d) { d[m[3]] = value; d.st = { ...(d.st || {}), [m[3]]: status }; } return; }
     p.a[key] = value;
     if (status) p.st[key] = status;
-  });
+  }, label, true);
 }
 
 export function statusOf(key) {

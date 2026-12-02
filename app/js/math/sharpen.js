@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=71960565';
-import { retirement } from './retire.js?v=71960565';
-import { path, currentStep } from './path.js?v=71960565';
-import { nextMoves, debtPlan } from './moves.js?v=71960565';
-import { money, months as mo } from './fmt.js?v=71960565';
+import { leftOver } from './picture.js?v=f5b7ba60';
+import { retirement } from './retire.js?v=f5b7ba60';
+import { path, currentStep } from './path.js?v=f5b7ba60';
+import { nextMoves, debtPlan } from './moves.js?v=f5b7ba60';
+import { money, months as mo } from './fmt.js?v=f5b7ba60';
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
 export function guesses(p) {
@@ -48,4 +48,14 @@ export function rankGuesses(p, now = new Date()) {
     }
     return { ...g, score, why };
   }).sort((a, b) => b.score - a.score);
+}
+
+// For one date (a metric in months, like a debt's payoff month): which guesses move it most, and by how much.
+export function rankFor(p, metric, now = new Date()) {
+  const base = metric(p, now);
+  return guesses(p).map(g => {
+    let swing = 0;
+    for (const f of [0.75, 1.25]) { const q = structuredClone(p); setOn(q, g, f); const v = metric(q, now); if (base != null && v != null) swing = Math.max(swing, Math.abs(v - base)); }
+    return { ...g, swing };
+  }).filter(g => g.swing > 0).sort((a, b) => b.swing - a.swing);
 }
