@@ -150,3 +150,7 @@ input[type=month] { font: inherit; color: var(--text); background: var(--panel);
 .tick { display: block; font-size: .75rem; font-weight: 700; color: var(--warn); margin-top: 2px; }
 .item:not(.want) .tick { color: var(--good); }
 .item.gone { opacity: .6; }
+.pickbar { margin: 0 0 8px; }
+.item.pick { display: flex; gap: 12px; align-items: center; padding: 12px 14px; cursor: pointer; min-height: 52px; }
+.item.pick input { width: 22px; height: 22px; flex: none; }
+.item.pick small { display: block; color: var(--muted); }
