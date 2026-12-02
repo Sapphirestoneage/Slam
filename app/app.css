@@ -163,3 +163,16 @@ details.later[open] { display: grid; gap: 14px; }
 .pill.filter.hide { text-decoration: line-through; opacity: .7; }
 .filtbar { margin: -4px 0 8px; }
 .hint { margin: -4px 0 8px; }
+.flowin { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.arrow { color: var(--sap2); font-weight: 800; }
+.flow { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.frow { display: flex; justify-content: space-between; gap: 8px; }
+.fbar { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; margin: 3px 0; }
+.fbar i { display: block; height: 100%; background: var(--sap); }
+.rank { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.rank li { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; touch-action: none; }
+.rank li.dragging { border-color: var(--sap); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.rank .handle { cursor: grab; font-size: 1.2rem; padding: 6px; color: var(--sap2); }
+.rank .num { font-weight: 800; min-width: 18px; }
+.rank .who { flex: 1; }
+.rank .who small { display: block; color: var(--muted); }

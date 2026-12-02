@@ -2,13 +2,14 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=28ce5cb7';
-import * as store from '../store.js?v=28ce5cb7';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=28ce5cb7';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=28ce5cb7';
-import { itemName } from '../flow.js?v=28ce5cb7';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=28ce5cb7';
-import { money } from '../math/fmt.js?v=28ce5cb7';
+import { h, btn, chip, status } from '../ui.js?v=dcf055ab';
+import * as store from '../store.js?v=dcf055ab';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=dcf055ab';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=dcf055ab';
+import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=dcf055ab';
+import { itemName } from '../flow.js?v=dcf055ab';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=dcf055ab';
+import { money } from '../math/fmt.js?v=dcf055ab';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -44,7 +45,7 @@ export function ledger(step, p, next) {
   const list = step.q.list, isDebt = list === 'debts', KINDS = isDebt ? DEBT_KINDS : ACCOUNT_KINDS;
   const owner = p.a.home === 'own';
   const wrap = h('div', { class: 'ledger' });
-  let all = false, picking = false, filt = null, tapTimer = null, kindTimer = null;
+  let all = false, picking = false, ordering = false, filt = null, tapTimer = null, kindTimer = null;
   const sel = new Map(); // kinds picked to add, with how many of each
   // Counters are filters: one tap shows only those lines, a double tap hides them, tapping the same one again clears.
   const tapCounter = key => {
@@ -84,13 +85,17 @@ export function ledger(step, p, next) {
     for (const [g, xs] of [...groups]) { const keep = xs.filter(x => shown.includes(x)); keep.length ? groups.set(g, keep) : groups.delete(g); }
     const counter = (key, text, cls = '') => h('button', { type: 'button', class: `pill filter ${cls}${filt?.key === key ? ` ${filt.mode}` : ''}`, 'aria-pressed': filt?.key === key ? 'true' : 'false', onclick: () => tapCounter(key) }, text);
     const kinds = Object.entries(KINDS).filter(([k]) => (owner || !OWNERS_ONLY.includes(k)) && (all || TOP[list].includes(k)));
+    if (ordering) {
+      wrap.replaceChildren(reorder(items, x => itemName(x, KINDS), ids => store.change(pp => { pp[list] = ids.map(id => pp[list].find(y => y.id === id)); }), () => { ordering = false; draw(); }));
+      return;
+    }
     wrap.replaceChildren(...[
       items.length > 1 ? h('div', { class: 'row pickbar' },
         picking
           ? [btn('Select empty ones', () => { items.filter(empty).forEach(x => picked.add(x.id)); draw(); }, 'ghost small'),
              btn(picked.size ? `Remove (${picked.size})` : 'Remove', removePicked, 'primary small', { disabled: picked.size ? null : true }),
              btn('Cancel', () => { picking = false; picked.clear(); draw(); }, 'link')]
-          : btn('Select to remove', () => { picking = true; open.clear(); draw(); }, 'ghost small')) : null,
+          : [btn('Select to remove', () => { picking = true; open.clear(); draw(); }, 'ghost small'), btn('Reorder', () => { ordering = true; open.clear(); draw(); }, 'ghost small')]) : null,
       items.length ? h('div', { class: 'counters' },
         counter('ready', `${readyN} of ${items.length} ready`, readyN === items.length ? 'exact' : 'guess'),
         counter('done', `${done} fully complete`),
@@ -119,7 +124,7 @@ export function ledger(step, p, next) {
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.pif ? 'paid in full' : x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
     const head = h('button', { class: 'ihead', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(x.id) : open.add(x.id); draw(); } },
-      h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : '', x.status && !GONE.includes(x.status) ? statusName(x, isDebt) : ''].filter(Boolean).join(' · '))),
+      h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : '', x.status && !GONE.includes(x.status) ? statusName(x, isDebt) : '', jobName(x) ? `\u2605 ${jobName(x)}` : ''].filter(Boolean).join(' · '))),
       h('span', { class: 'r' }, GONE.includes(x.status) ? statusName(x, isDebt) : [typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal)],
         h('span', { class: `tick${need.now.length ? '' : need.later.length ? ' ready' : ' done'}` }, tag), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
     if (picking) return h('label', { class: `item pick${picked.has(x.id) ? ' on' : ''}` },
@@ -129,6 +134,7 @@ export function ledger(step, p, next) {
     const gone = GONE.includes(x.status);
     return h('div', { class: 'item on' }, head, h('div', { class: 'fields' },
       field('Status', h('div', { class: 'chips wrap' }, statusesOf(x, isDebt).map(([k, l], i) => chip(l, null, (x.status ?? statusesOf(x, isDebt)[0][0]) === k, () => edit(x.id, y => { y.status = k; if (i === 0) delete y.status; }))))),
+      !gone && hasJobs(x) ? field('Its job (optional)', jobPicker(x, (id, role) => { store.change(pp => applyJob(pp[list], id, role)); draw(); }, (id, b) => edit(id, y => { if (b) y.bucket = b; else delete y.bucket; }))) : null,
       gone ? h('p', { class: 'muted small' }, 'This one is out of your plan now. It stays here so you can see it, or tap Remove to delete it.') : null,
       gone ? null : [
       field(isDebt ? 'How much is left' : 'Balance today', numPicker(x, 'bal', BAL[list].map(v => [v, money(v)]), '$')),

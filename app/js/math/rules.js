@@ -53,5 +53,14 @@ export const STATUSES = {
 };
 export const GONE = ['paid', 'closed'];
 
+// Jobs a line can have (Eli, Dec 2 2026). One main hub and one main card at most. The list order is the ranking.
+export const JOBS = {
+  accounts: [['hub', 'Main hub', 'Pay lands here, bills come out'], ['spend', 'Everyday spending', 'Day-to-day buying'], ['save', 'Savings bucket', 'Little e, big e or a goal'], ['backup', 'Backup', 'Open, kept just in case']],
+  card: [['main', 'Main card', 'Everyday buying'], ['bills', 'Bills card', 'Subscriptions and bills'], ['backup', 'Backup', 'Kept open, rarely used']],
+};
+export const ONE_ONLY = ['hub', 'main'];
+export const BUCKETS = [['littlee', 'Little e'], ['bige', 'Big e'], ['goal', 'A goal']];
+export const JOB_KINDS = ['checking', 'savings', 'cashhome', 'card'];
+
 // Paychecks a month for each pay rhythm.
 export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1, varies: 1 };
