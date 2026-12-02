@@ -234,3 +234,13 @@ test('only one main hub and one main card', async () => {
   applyJob(xs, 'b', 'hub');
   assert.deepEqual(xs.map(x => x.role ?? null), [null, 'hub', 'save']);
 });
+
+test('high-yield savings: interest a year, and a move when savings sits at under 1%', async () => {
+  const { cashInterest } = await import('../js/math/picture.js');
+  const p = structuredClone(kim);
+  p.accounts = [{ id: 'chk', kind: 'checking', bal: 3000, role: 'hub' }, { id: 'sv', kind: 'savings', bal: 20000, apy: 0.0001 }, { id: 'hy', kind: 'hysa', bal: 10000, apy: 0.04 }, ...p.accounts.slice(1)];
+  const ci = cashInterest(p);
+  assert.ok(Math.abs(ci.v - (2 + 400)) < 1e-6);
+  assert.equal(ci.low, 20000);
+  assert.ok(nextMoves(p, NOW, 12).some(m => m.id === 'hysa' && /high-yield account/.test(m.title)));
+});

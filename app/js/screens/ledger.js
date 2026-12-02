@@ -2,18 +2,19 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=dcf055ab';
-import * as store from '../store.js?v=dcf055ab';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=dcf055ab';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=dcf055ab';
-import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=dcf055ab';
-import { itemName } from '../flow.js?v=dcf055ab';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=dcf055ab';
-import { money } from '../math/fmt.js?v=dcf055ab';
+import { h, btn, chip, status } from '../ui.js?v=c6676d55';
+import * as store from '../store.js?v=c6676d55';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=c6676d55';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=c6676d55';
+import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=c6676d55';
+import { itemName } from '../flow.js?v=c6676d55';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=c6676d55';
+import { money } from '../math/fmt.js?v=c6676d55';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
-const TOP = { debts: ['card', 'student', 'car', 'mortgage'], accounts: ['checking', 'savings', 'k401', 'roth'] };
+const TOP = { debts: ['card', 'student', 'car', 'mortgage'], accounts: ['checking', 'savings', 'hysa', 'k401', 'roth'] };
+const EARNS = ['savings', 'hysa', 'checking'];
 const OWNERS_ONLY = ['mortgage', 'home'];
 const FEES = [0, 95, 250, 325, 550, 695];
 const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
@@ -32,6 +33,7 @@ export function missing(x, isDebt) {
   if (carries && (x.promo ? !x.promoEnd : typeof x.rate !== 'number')) out.later.push(x.promo ? 'promo end' : 'rate');
   if (INST_BY_KIND[x.kind]?.length && !x.inst) out.later.push('bank');
   if (isDebt && carries && !x.promo && typeof x.min !== 'number' && !(DEBT_KINDS[x.kind] ?? {}).inSpending) out.later.push('minimum');
+  if (x.kind === 'hysa' && typeof x.apy !== 'number') out.later.push('interest rate');
   if (x.kind === 'card' && typeof x.fee !== 'number') out.later.push('annual fee (assumed $0)');
   if (x.kind === 'card' && !x.pif && typeof x.limit !== 'number') out.later.push('credit limit'); // charge cards have no preset limit
   return out;
@@ -139,6 +141,7 @@ export function ledger(step, p, next) {
       gone ? null : [
       field(isDebt ? 'How much is left' : 'Balance today', numPicker(x, 'bal', BAL[list].map(v => [v, money(v)]), '$')),
       isDebt ? field('Interest rate', ratePicker(x, kind)) : null,
+      EARNS.includes(x.kind) ? field('Interest rate it pays (APY)', numPicker(x, 'apy', APY_CHIPS.map(v => [v, `${+(v * 100).toFixed(2)}%`]), '%', 'On the account page or app, often listed as APY.')) : null,
       isDebt && x.promo ? promoFields(x) : null,
       isDebt && kind.inSpending ? h('p', { class: 'muted small' }, 'Its payment is already in your Home spending, so it is not counted twice.') : null,
       h('details', { class: 'later', open: need.later.length && !need.now.length ? true : null },

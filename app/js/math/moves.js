@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=dcf055ab';
-import { val, bucket, usableCash, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=dcf055ab';
-import { retirement } from './retire.js?v=dcf055ab';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=dcf055ab';
-import { payoff } from './debt.js?v=dcf055ab';
-import { money, pct, addMonths, addDays } from './fmt.js?v=dcf055ab';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=c6676d55';
+import { val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=c6676d55';
+import { retirement } from './retire.js?v=c6676d55';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=c6676d55';
+import { payoff } from './debt.js?v=c6676d55';
+import { money, pct, addMonths, addDays } from './fmt.js?v=c6676d55';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -59,6 +59,9 @@ export function candidates(p, now = new Date()) {
     const name = d.name || [d.inst, 'card'].filter(Boolean).join(' ');
     add({ id: `fee-${d.id}`, title: `Downgrade or cancel the ${name} before its fee`, why: `It costs ${money(d.fee)} a year and you're not using it. Ask ${d.inst || 'the bank'} to switch it to a no-fee card so your credit history stays.`, date: addDays(now, 30) });
   }
+  const ci = cashInterest(p), hysa = (p.accounts || []).find(x => x.kind === 'hysa' && !GONE_.includes(x.status));
+  if (ci.low >= 2000 && (!hysa || (hysa.apy ?? 0.035) > 0.01))
+    add({ id: 'hysa', title: hysa ? `Move ${money(ci.low)} of savings into your high-yield account` : `Move ${money(ci.low)} into a high-yield savings account`, why: `${money(ci.low)} sits in accounts paying under 1%. A high-yield account pays far more for the same safety. Keep your hub floor in checking.`, date: addDays(now, 14) });
   const be = bigE(p);
   if (be.v != null && cash < be.v) {
     const after = heavy.length ? null : by(be.v - Math.max(cash, RULES.littleE), spare);
