@@ -3,7 +3,7 @@
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
 import { RULES } from './rules.js';
-import { val, spending } from './picture.js';
+import { val, bucket, spending } from './picture.js';
 import { money, pct, num } from './fmt.js';
 
 const g = () => (1 + RULES.realReturn) ** (1 / 12);
@@ -24,22 +24,22 @@ export function monthlyFor(invested, target, n) {
 }
 
 export function retirement(p) {
-  const age = val(p, 'age'), s = spending(p).v, ret = val(p, 'retire'), inv = val(p, 'invest');
+  const age = val(p, 'age'), s = spending(p).v, ret = bucket(p, 'retire'), inv = bucket(p, 'invest');
   if ([age, s, ret, inv].includes(null)) return { v: null, how: 'Needs age, spending and what you have invested.' };
-  const monthly = val(p, 'retire_monthly') ?? 0;
+  const monthly = (val(p, 'retire_monthly') ?? 0) + (val(p, 'match_amt') ?? 0), stop = val(p, 'retire_age') ?? RULES.retireAge;
   const invested = ret + inv, fi = (s * 12) / RULES.withdrawal;
   const n = monthsTo(invested, monthly, fi);
   const fiAge = n == null ? null : age + n / 12;
-  const yearsLeft = Math.max(0, RULES.retireAge - age);
+  const yearsLeft = Math.max(0, stop - age);
   const coast = fi / (1 + RULES.realReturn) ** yearsLeft;
   const need = monthlyFor(invested, fi, yearsLeft * 12);
-  const onTrack = fiAge != null && fiAge <= RULES.retireAge;
+  const onTrack = fiAge != null && fiAge <= stop;
   const how = [
     `FI number: ${money(s * 12)} a year / ${pct(RULES.withdrawal)} = ${money(fi)}.`,
-    `Starting at ${money(invested)}, adding ${money(monthly)} a month and growing ${pct(RULES.realReturn)} a year after inflation, ` +
+    `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any match) and growing ${pct(RULES.realReturn)} a year after inflation, ` +
       (n == null ? 'it does not get there within 70 years.' : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
-    `Coast FI: ${money(fi)} / (1 + ${pct(RULES.realReturn)}) for each of the ${yearsLeft} years to ${RULES.retireAge} = ${money(coast)}.`,
-    `To get there by ${RULES.retireAge}: ${money(need)} a month.`,
+    `Coast FI: ${money(fi)} / (1 + ${pct(RULES.realReturn)}) for each of the ${yearsLeft} years to ${stop} = ${money(coast)}.`,
+    `To get there by ${stop}: ${money(need)} a month.`,
   ].join(' ');
-  return { v: fiAge, fi, invested, monthly, fiAge, onTrack, coast, coastDone: invested >= coast, need, gap: Math.max(0, (need ?? 0) - monthly), how };
+  return { v: fiAge, fi, invested, monthly, fiAge, onTrack, coast, coastDone: invested >= coast, need, gap: Math.max(0, (need ?? 0) - monthly), stop, how };
 }

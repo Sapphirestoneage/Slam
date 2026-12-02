@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, PAYS_A_MONTH } from './rules.js';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js';
 import { money, num } from './fmt.js';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
 const r = (v, how) => ({ v, how });
+
+// What sits in one bucket (cash, retire, invest, home), added up from the accounts list. null until the accounts
+// page is done; an empty list is a real 0.
+export function bucket(p, b) {
+  if (!p.a?.accounts_done) return null;
+  return (p.accounts || []).filter(x => (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
+}
 
 export function takeHome(p) {
   const amt = val(p, 'pay_amt'), every = p.a?.pay_every;
@@ -32,14 +39,15 @@ export function minimumOf(d) {
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
 export const rateOf = d => (typeof d.rate === 'number' ? d.rate : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
-export const isHeavy = d => (d.bal ?? 0) > 0 && ((DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr);
+export const isHeavy = d => (d.bal ?? 0) > 0 && (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr);
+const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0);
 
 export function minimums(p) {
   const ds = realDebts(p);
   if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
-  const v = ds.reduce((s, d) => s + minimumOf(d), 0);
-  return r(v, ds.length ? `${ds.map(d => `${money(minimumOf(d))} ${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}`).join(' + ')} = ${money(v)} a month.` : 'No debt payments.');
+  const c = ds.filter(counted), v = c.reduce((s, d) => s + minimumOf(d), 0);
+  return r(v, c.length ? `${c.map(d => `${money(minimumOf(d))} ${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}`).join(' + ')} = ${money(v)} a month.` : ds.length ? 'Your mortgage payment is already in Home spending.' : 'No debt payments.');
 }
 
 export function leftOver(p) {
@@ -50,16 +58,25 @@ export function leftOver(p) {
 }
 
 export function netWorth(p) {
-  const cash = val(p, 'cash'), ret = val(p, 'retire'), inv = val(p, 'invest');
-  if ([cash, ret, inv].includes(null)) return r(null, 'Needs cash, retirement and other investments.');
+  const cash = bucket(p, 'cash'), ret = bucket(p, 'retire'), inv = bucket(p, 'invest'), home = bucket(p, 'home');
+  if (cash == null) return r(null, 'Needs your accounts.');
   const owe = realDebts(p).reduce((s, d) => s + d.bal, 0);
-  const v = cash + ret + inv - owe;
-  return r(v, `${money(cash)} cash + ${money(ret)} retirement + ${money(inv)} other investments - ${money(owe)} owed = ${money(v)}.`);
+  const v = cash + ret + inv + home - owe;
+  return r(v, `${money(cash)} cash + ${money(ret)} retirement + ${money(inv)} other investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} owed = ${money(v)}.`);
+}
+
+// Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
+// saved), out of everything you earn after taxes.
+export function savingsRate(p) {
+  const t = takeHome(p).v, left = leftOver(p).v, pre = val(p, 'retire_monthly') ?? 0, match = val(p, 'match_amt') ?? 0;
+  if (t == null || left == null || t + pre <= 0) return r(null, 'Needs pay and spending.');
+  const saved = pre + match + Math.max(0, left), v = saved / (t + pre + match);
+  return r(v, `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%, if what is left over gets saved.`);
 }
 
 // Months your cash covers spending plus minimums.
 export function cushion(p) {
-  const cash = val(p, 'cash'), s = spending(p).v, m = minimums(p).v;
+  const cash = bucket(p, 'cash'), s = spending(p).v, m = minimums(p).v;
   if ([cash, s, m].includes(null) || s + m <= 0) return r(null, 'Needs cash and spending.');
   const v = cash / (s + m);
   return r(v, `${money(cash)} cash / ${money(s + m)} going out each month = ${num(v)} months.`);

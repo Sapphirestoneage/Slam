@@ -3,12 +3,12 @@
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
 import { RULES } from './rules.js';
-import { val, leftOver, realDebts, isHeavy, bigE } from './picture.js';
+import { bucket, leftOver, realDebts, isHeavy, bigE } from './picture.js';
 import { retirement } from './retire.js';
 import { money } from './fmt.js';
 
 export function path(p) {
-  const cash = val(p, 'cash'), left = leftOver(p).v, be = bigE(p), ret = retirement(p);
+  const cash = bucket(p, 'cash'), left = leftOver(p).v, be = bigE(p), ret = retirement(p);
   const debts = realDebts(p), heavy = debts.filter(isHeavy);
   const known = v => v !== null && v !== undefined;
   const match = p.a?.match;
@@ -23,7 +23,7 @@ export function path(p) {
       done: debts.some(d => d.bal == null) ? null : heavy.length === 0 },
     { id: 'bige', act: be.v == null ? 'Build your big cushion' : `Build your big cushion to ${money(be.v)}`, name: 'Big e (Rule of 5)', get: 'Losing a job becomes a plan, not a panic.',
       done: known(cash) && known(be.v) ? cash >= be.v : null },
-    { id: 'invest', act: 'Invest enough to retire on time', name: 'On track', get: `Work becomes optional by ${RULES.retireAge}.`,
+    { id: 'invest', act: 'Invest enough to retire on time', name: 'On track', get: `Work becomes optional by ${ret.stop ?? RULES.retireAge}.`,
       done: known(ret.v) || ret.fi ? ret.onTrack : null },
     { id: 'coast', act: 'Reach Coast FI', name: 'Coast FI', get: 'You could stop saving for retirement and still get there.',
       done: ret.fi ? ret.coastDone : null },

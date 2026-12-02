@@ -3,7 +3,7 @@
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
 
 const KEY = 'slam_plan_v1';
-const blank = () => ({ v: 1, a: {}, st: {}, debts: [], done: {}, log: [], started: null });
+const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });
 let plan = blank(), cloudSave = null, timer = null, own = null;
 const listeners = new Set();
 
@@ -44,21 +44,21 @@ export function reset() { plan = blank(); persist(true); }
 // Answers. status: guess (a tapped chip), close (typed), exact (typed and checked against a statement).
 export function answer(key, value, status) {
   change(p => {
-    const m = /^debt:(.+):(\w+)$/.exec(key);
-    if (m) { const d = p.debts.find(x => x.id === m[1]); if (d) { d[m[2]] = value; d.st = { ...(d.st || {}), [m[2]]: status }; } return; }
+    const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
+    if (m) { const d = (p[m[1]] || []).find(x => x.id === m[2]); if (d) { d[m[3]] = value; d.st = { ...(d.st || {}), [m[3]]: status }; } return; }
     p.a[key] = value;
     if (status) p.st[key] = status;
   });
 }
 
 export function statusOf(key) {
-  const m = /^debt:(.+):(\w+)$/.exec(key);
-  if (m) return plan.debts.find(x => x.id === m[1])?.st?.[m[2]] ?? null;
+  const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
+  if (m) return (plan[m[1]] || []).find(x => x.id === m[2])?.st?.[m[3]] ?? null;
   return plan.st[key] ?? null;
 }
 
 export function valueOf(key) {
-  const m = /^debt:(.+):(\w+)$/.exec(key);
-  if (m) return plan.debts.find(x => x.id === m[1])?.[m[2]];
+  const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
+  if (m) return (plan[m[1]] || []).find(x => x.id === m[2])?.[m[3]];
   return plan.a[key];
 }

@@ -3,26 +3,29 @@
 // comes from math/.
 import { h, btn, tile, status, bar, mount, math } from '../ui.js';
 import * as store from '../store.js';
-import { steps, answered, debtName } from '../flow.js';
-import { leftOver, netWorth, cushion, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js';
+import { steps, answered, debtName, itemName } from '../flow.js';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js';
+import { leftOver, netWorth, cushion, savingsRate, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js';
+import { rankGuesses, guesses } from '../math/sharpen.js';
 import { retirement } from '../math/retire.js';
 import { path, currentStep } from '../math/path.js';
 import { nextMoves, debtPlan, numberFor } from '../math/moves.js';
 import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js';
 
 export function sureness(p, data) {
-  const list = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type));
-  const st = list.map(s => store.statusOf(s.key));
-  const guesses = list.filter((s, i) => st[i] === 'guess');
-  const word = guesses.length ? 'Rough' : st.every(x => x === 'exact' || x === 'skip') ? 'Exact' : 'Close';
-  return { word, guesses };
+  const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
+  const items = [...(p.debts || []), ...(p.accounts || [])].flatMap(x => Object.values(x.st || {}));
+  const all = [...typed, ...items];
+  const word = guesses(p).length ? 'Rough' : all.every(x => x === 'exact' || x === 'skip') ? 'Exact' : 'Close';
+  return { word };
 }
 
 export function plan(root, data, go, menu) {
+  DATA = data;
   const p = store.get(), now = new Date();
   const missing = steps(p, data).filter(s => !answered(s, p));
   if (missing.length) return go(`q/${missing[0].key}`);
-  const left = leftOver(p), nw = netWorth(p), cu = cushion(p), ret = retirement(p);
+  const left = leftOver(p), nw = netWorth(p), cu = cushion(p), ret = retirement(p), sr = savingsRate(p);
   const steps8 = path(p), cur = currentStep(steps8), moves = nextMoves(p, now), sure = sureness(p, data);
   const at = steps8.indexOf(cur) + 1;
 
@@ -36,23 +39,24 @@ export function plan(root, data, go, menu) {
       h('section', {}, h('h2', {}, 'Your next 3 moves'), h('ol', { class: 'moves' }, moves.map((m, i) => moveCard(m, i)))),
       h('section', { class: 'tiles' },
         tile('Left over each month', money(left.v), left.v > 0 ? 'Free to put to work' : 'Needs attention', left.how, left.v > 0 ? 'good' : 'warn'),
+        tile('Savings rate', pct(sr.v), 'If what is left over gets saved', sr.how),
         tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
         tile('Net worth', money(nw.v), nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe', nw.how),
         tile('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet in view', ret.fi ? `Goal: ${money(ret.fi)} invested` : '', ret.how, ret.onTrack ? 'good' : '')),
       debtCard(p, left.v),
       h('section', { class: 'card' }, h('h2', {}, 'The path'),
         h('ol', { class: 'path' }, steps8.map(s => h('li', { class: s.state }, h('span', { class: 'dot' }), h('div', {}, h('strong', {}, s.act), h('small', {}, `${s.name}${s.state === 'skip' ? ' · doesn’t apply' : s.state === 'unknown' ? ' · needs a number' : ''}`)))))),
-      sharpen(sure, go),
+      sharpen(p, go),
       answers(p, data, go),
       h('p', { class: 'muted small' }, 'Numbers are in today’s dollars. Returns assume 7% a year after inflation and the 4% rule. Not investment advice.')));
 
   function moveCard(m, i) {
     const mark = how => { store.change(pp => { pp.done[m.id] = how; pp.log.push({ at: new Date().toISOString(), move: m.id, how }); });
       const k = how === 'done' && numberFor(store.get(), m.id);
-      go(k ? `q/${k}?from=plan` : 'plan');
+      go(k ? `q/${k}?from=done&m=${m.id}` : 'plan');
     };
     return h('li', { class: `move${i === 0 ? ' pulse' : ''}` },
-      h('div', { class: 'mhead' }, h('strong', {}, m.title), h('span', { class: 'pill date' }, m.date ? `by ${dayMonth(m.date)}` : 'after move 1')),
+      h('div', { class: 'mhead' }, h('strong', {}, m.title), h('span', { class: 'pill date' }, m.date ? `by ${when(m.date)}` : 'after move 1')),
       h('p', {}, m.why),
       m.id === 'payday' ? null : h('div', { class: 'row' }, btn('I did this', () => mark('done'), 'primary small'), btn('Doesn’t apply to me', () => mark('na'), 'ghost small')));
   }
@@ -68,19 +72,31 @@ function debtCard(p, left) {
   const order = [...ds].sort((a, b) => rateOf(b) - rateOf(a));
   return h('section', { class: 'card' }, h('h2', {}, 'Your debts, in payoff order'),
     h('ul', { class: 'list' }, order.map(d => h('li', {},
-      h('div', {}, h('strong', {}, cap(debtName(p, d))), h('small', {}, `${pct(rateOf(d), 1)} · ${money(minimumOf(d))} a month${isHeavy(d) ? ' · heavy' : ''}`)),
+      h('div', {}, h('strong', {}, cap(debtName(p, d))), h('small', {}, `${[d.inst, pct(rateOf(d), 1), d.kind === 'mortgage' ? 'in Home spending' : `${money(minimumOf(d))} a month`].filter(Boolean).join(' · ')}${isHeavy(d) ? ' · heavy' : ''}`)),
       h('div', { class: 'r' }, h('strong', {}, money(d.bal)), h('small', {}, when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))))),
     math(`Highest rate first. Each debt gets its minimum; once little e is full, ${money(Math.max(0, left ?? 0))} a month extra goes to the heavy debts in order, and each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`));
 }
 
-function sharpen(sure, go) {
-  if (!sure.guesses.length) return null;
-  return h('details', { class: 'card' }, h('summary', {}, `Make it sharper: ${sure.guesses.length} numbers are guesses`),
-    h('ul', { class: 'list' }, sure.guesses.map(s => h('li', {}, h('span', {}, s.ask), btn('Sharpen', () => go(`q/${s.key}?from=plan`), 'ghost small')))));
+// Guesses, ranked by how much each one can move the plan. The top three show; the rest wait behind a tap.
+function sharpen(p, go) {
+  const ranked = rankGuesses(p);
+  if (!ranked.length) return null;
+  const label = g => (g.item ? `${g.field === 'rate' ? 'Rate on' : 'Balance of'} ${itemName(g.item, g.path[0] === 'debts' ? DEBT_KINDS : ACCOUNT_KINDS)}` : steps(p, DATA).find(s => s.key === g.key)?.ask ?? g.key);
+  const to = g => (g.item ? `q/${g.path[0]}?from=plan` : `q/${g.key}?from=plan`);
+  const row = g => h('li', {}, h('div', {}, h('strong', {}, label(g)), h('small', {}, g.why)), btn('Make it exact', () => go(to(g)), 'ghost small'));
+  const top = ranked.filter(g => g.score > 0).slice(0, 3), rest = ranked.filter(g => !top.includes(g));
+  return h('section', { class: 'card' }, h('h2', {}, top.length ? 'Make these exact first' : 'Your guesses'),
+    h('p', { class: 'muted small' }, top.length ? 'Guesses are fine. These are the ones that can change your plan, so they are worth looking up.' : 'None of your guesses changes the plan much. They can stay guesses.'),
+    h('ul', { class: 'list' }, top.map(row)),
+    rest.length ? h('details', {}, h('summary', {}, `${rest.length} more guesses that barely move it`), h('ul', { class: 'list' }, rest.map(row))) : null);
 }
+
+const when = d => (d.getFullYear() === new Date().getFullYear() ? dayMonth(d) : monthYear(d));
+let DATA = null;
 
 function answers(p, data, go) {
   const show = s => {
+    if (s.q.type === 'ledger') { const xs = p[s.q.list] || []; return xs.length ? `${xs.length} added` : 'None'; }
     const v = store.valueOf(s.key);
     if (s.q.type === 'rate') return v == null ? '-' : pct(v, 2);
     if (s.q.type === 'amount') return v == null ? 'Estimated' : s.q.unit === 'years' ? String(v) : money(v);

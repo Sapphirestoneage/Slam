@@ -14,7 +14,7 @@ export function menu(root, go) {
             h('div', { class: 'row' }, btn('Sign out', async () => { await auth.signOut(); go('menu'); }, 'ghost')))
         : h('section', { class: 'card' }, h('h2', {}, 'Save your plan'), h('p', { class: 'muted' }, 'Right now it lives in this browser. An account keeps it on every device and lets your coach see it.'), btn('Make a free account or sign in', () => go('signin'), 'primary wide')),
       auth.A.coach ? btn('My clients', () => go('coach'), 'primary wide') : null,
-      btn('Start over', () => { if (confirm('Clear every answer on this device?')) { store.reset(); go('start'); } }, 'ghost wide')));
+      startOver(go)));
 }
 
 export function signin(root, go) {
@@ -49,4 +49,13 @@ export async function coach(root, go, open) {
     h('main', { class: 'menu' }, rows.length ? h('ul', { class: 'list card' }, rows.map(r => h('li', {},
       h('div', {}, h('strong', {}, r.data?.email || 'A player'), h('small', {}, `Updated ${new Date(r.updated_at).toLocaleDateString()}`)),
       btn('Open', () => open(r), 'ghost small')))) : h('p', { class: 'muted' }, 'No one has shared a plan with you yet.')));
+}
+
+// Two taps, no pop-up: the first asks, the second clears.
+function startOver(go) {
+  const b = btn('Start over', () => {
+    if (b.dataset.sure) { store.reset(); go('start'); return; }
+    b.dataset.sure = '1'; b.textContent = 'Tap again to clear every answer on this device';
+  }, 'ghost wide');
+  return b;
 }

@@ -3,25 +3,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { takeHome, leftOver, netWorth, cushion, minimums } from '../js/math/picture.js';
+import { takeHome, leftOver, netWorth, cushion, minimums, isHeavy, savingsRate } from '../js/math/picture.js';
+import { rankGuesses } from '../js/math/sharpen.js';
 import { retirement } from '../js/math/retire.js';
 import { path, currentStep } from '../js/math/path.js';
 import { nextMoves } from '../js/math/moves.js';
-import { steps, answered, nextOpen, syncDebts, holds } from '../js/flow.js';
+import { steps, answered, nextOpen, holds } from '../js/flow.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
 const spend = (home, food, move, bills, fun) => ({ spend_home: home, spend_food: food, spend_move: move, spend_bills: bills, spend_fun: fun });
+const accts = (cash, retire, invest) => [{ id: 'k', kind: 'checking', bal: cash }, { id: 'r', kind: 'k401', bal: retire }, { id: 'i', kind: 'brokerage', bal: invest }];
 
 // Card debt, no cushion, renting alone.
-const sam = { a: { age: 26, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'two_weeks', pay_amt: 1800, retire_monthly: 0, match: 'unsure', ...spend(1400, 500, 130, 200, 400), autopay: 'no', cash: 400, retire: 0, invest: 0, filing: 'single', health: 'job' },
-  debts: [{ id: 'c1', kind: 'card', bal: 6000, rate: 0.27 }], done: {} };
+const sam = { a: { age: 26, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'two_weeks', pay_amt: 1800, retire_monthly: 0, match: 'unsure', ...spend(1400, 500, 130, 200, 400), autopay: 'no', health: 'job', accounts_done: true, debts_done: true },
+  accounts: accts(400, 0, 0), debts: [{ id: 'c1', kind: 'card', bal: 6000, rate: 0.27 }], done: {} };
 // No debt, saving well, on track.
-const kim = { a: { age: 31, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'twice', pay_amt: 4000, retire_monthly: 1500, match: 'getting', ...spend(2000, 700, 200, 250, 600), cash: 30000, retire: 120000, invest: 40000, filing: 'single', health: 'job', benef: 'yes' },
-  debts: [], done: {} };
+const kim = { a: { age: 31, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'twice', pay_amt: 4000, retire_monthly: 1500, match: 'getting', ...spend(2000, 700, 200, 250, 600), health: 'job', benef: 'yes', accounts_done: true, debts_done: true },
+  accounts: accts(30000, 120000, 40000), debts: [], done: {} };
 // Spending more than comes in, a kid, no life insurance.
-const lee = { a: { age: 38, work: 'gigs', dependents: ['kids'], home: 'rent', pay_every: 'month', pay_amt: 3200, retire_monthly: 0, match: 'none', ...spend(1600, 900, 400, 300, 300), autopay: 'yes', cash: 1500, retire: 3000, invest: 0, filing: 'hoh', health: 'gov', life: 'no', benef: 'no' },
-  debts: [{ id: 's1', kind: 'student', bal: 18000, rate: 0.055 }], done: {} };
+const lee = { a: { age: 38, work: 'gigs', dependents: ['kids'], home: 'rent', pay_every: 'month', pay_amt: 3200, retire_monthly: 0, match: 'none', ...spend(1600, 900, 400, 300, 300), autopay: 'yes', health: 'gov', life: 'no', benef: 'no', accounts_done: true, debts_done: true },
+  accounts: accts(1500, 3000, 0), debts: [{ id: 's1', kind: 'student', bal: 18000, rate: 0.055 }], done: {} };
 
 test('Sam: the numbers', () => {
   assert.equal(Math.round(takeHome(sam).v), 3900);
@@ -64,27 +66,63 @@ test('Every move has a title and a reason, never an empty one', () => {
 });
 
 test('flow: conditions hide what does not apply', () => {
-  const p = { a: { work: 'none' }, debts: [] };
+  const p = { a: { work: 'none' }, debts: [], accounts: [] };
   const keys = steps(p, data).map(s => s.key);
-  assert.ok(!keys.includes('pay_amt') && !keys.includes('match') && !keys.includes('autopay'));
+  assert.ok(!keys.includes('pay_amt') && !keys.includes('match') && !keys.includes('autopay') && !keys.includes('benef'));
   assert.ok(holds(['dependents', 'someone'], { a: { dependents: ['kids'] } }));
   assert.ok(!holds(['dependents', 'someone'], { a: { dependents: ['none'] } }));
+  assert.ok(holds(['accounts', 'has', 'retire'], { a: {}, accounts: [{ kind: 'roth', bal: 10 }] }));
+  assert.ok(!holds(['accounts', 'has', 'retire'], { a: {}, accounts: [{ kind: 'roth', bal: 0 }] }));
 });
 
-test('flow: two cards become two sets of questions, kept together', () => {
-  const p = { a: {}, debts: [] };
-  syncDebts(p, ['card', 'student'], { card: 2 });
-  assert.equal(p.debts.length, 3);
-  const debtKeys = steps(p, data).filter(s => s.debt).map(s => s.key);
-  assert.equal(debtKeys.length, 9);
-  assert.match(debtKeys[0], /:bal$/); assert.match(debtKeys[1], /:rate$/); assert.match(debtKeys[2], /:min$/);
-  syncDebts(p, ['student']);
-  assert.equal(p.debts.length, 1);
-});
-
-test('flow: a full person has nothing left to ask', () => {
+test('flow: a list page is answered once the player says it is done, even when empty', () => {
   const p = structuredClone(sam);
-  p.a.debt_kinds = ['card'];
-  p.debts[0].min = null; p.debts[0].st = { min: 'skip' };
+  p.a.retire_age = 60;
   assert.equal(nextOpen(p, data), null, steps(p, data).filter(s => !answered(s, p)).map(s => s.key).join(','));
+  p.a.debts_done = false;
+  assert.equal(nextOpen(p, data).key, 'debts');
+});
+
+test('a mortgage counts in what you owe but its payment is not counted twice', () => {
+  const p = structuredClone(kim);
+  p.a.home = 'own';
+  p.debts = [{ id: 'm', kind: 'mortgage', bal: 300000, rate: 0.065 }];
+  p.accounts.push({ id: 'h', kind: 'home', bal: 400000 });
+  assert.equal(minimums(p).v, 0);
+  assert.equal(netWorth(p).v, 30000 + 120000 + 40000 + 400000 - 300000);
+  assert.ok(!isHeavy(p.debts[0]));
+});
+
+test('0% debts are not heavy; 8% and up and payday loans are', () => {
+  assert.ok(!isHeavy({ kind: 'medical', bal: 900 }));
+  assert.ok(!isHeavy({ kind: 'bnpl', bal: 400 }));
+  assert.ok(isHeavy({ kind: 'card', bal: 900 }));
+  assert.ok(isHeavy({ kind: 'payday', bal: 300 }));
+  assert.ok(isHeavy({ kind: 'student', bal: 9000, rate: 0.09 }));
+});
+
+test('savings rate counts what goes in before pay lands, the match, and what is left', () => {
+  const p = structuredClone(kim);
+  p.a.match_amt = 300;
+  const r = savingsRate(p).v;
+  const t = 8000, left = t - 3750;
+  assert.ok(Math.abs(r - (1500 + 300 + left) / (t + 1500 + 300)) < 1e-9, savingsRate(p).how);
+});
+
+test('guesses that can change the plan rank first; ones that barely move it rank last', () => {
+  const p = structuredClone(sam);
+  p.debts[0].st = { bal: 'guess' };
+  p.st = { spend_bills: 'guess', pay_amt: 'guess' };
+  p.accounts[0].st = { bal: 'guess' };
+  const r = rankGuesses(p, NOW);
+  assert.equal(r.length, 4);
+  assert.ok(r[0].score >= r[r.length - 1].score);
+  assert.ok(['a:pay_amt', 'pay_amt', 'debts:c1:bal'].includes(r[0].key), r.map(g => `${g.key} ${g.score.toFixed(1)}`).join(' | '));
+  assert.ok(r.every(g => g.why.length > 10));
+});
+
+test('people not earning are not told to invest more', () => {
+  const p = structuredClone(lee);
+  p.a.work = 'between';
+  assert.ok(!nextMoves(p, NOW, 9).some(m => m.id === 'invest'));
 });

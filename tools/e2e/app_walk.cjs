@@ -10,12 +10,29 @@ const OUT = process.env.WALK_OUT || null;
 const PICKS = [
   [/How old/, { chip: '25 to 29' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
-  [/retirement before/, { chip: 'Nothing yet' }], [/match/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
+  [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
   [/^Food/, { chip: '$400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { chip: '$200' }], [/Fun/, { chip: '$300' }],
-  [/Which of these do you owe/, { chip: 'Credit card', next: true }], [/How much is left/, { type: '6000' }],
-  [/interest rate/, { type: '27' }], [/minimum payment/, { chip: 'Not sure, estimate it' }], [/autopay/, { chip: 'No' }],
-  [/^Cash/, { chip: 'Close to nothing' }], [/^Retirement accounts/, { chip: 'None yet' }], [/Other investments/, { chip: 'None' }],
-  [/file taxes/, { chip: 'Single' }], [/health insurance/, { chip: 'Through my job' }],
+  [/What do you owe/, { list: async page => {
+    await page.getByRole('button', { name: '+ Credit card' }).click();
+    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
+    await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
+    await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
+    await page.getByRole('button', { name: 'Done with this one' }).click();
+    await page.getByRole('button', { name: '+ Student loan' }).click();
+    await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
+    await page.getByRole('button', { name: 'Done with this one' }).click();
+    await page.getByRole('button', { name: 'Done, next' }).click();
+    return 9;
+  } }],
+  [/autopay/, { chip: 'No' }],
+  [/Where is your money/, { list: async page => {
+    await page.getByRole('button', { name: '+ Checking' }).click();
+    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
+    await page.locator('.item.on .chip', { hasText: '$500' }).click();
+    await page.getByRole('button', { name: 'Done, next' }).click();
+    return 4;
+  } }],
+  [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }],
 ];
 
 (async () => {
@@ -29,12 +46,17 @@ const PICKS = [
   let taps = 1, screens = 0;
   for (; screens < 40; screens++) {
     await page.waitForTimeout(120);
+    if (/#\/reveal/.test(page.url())) {
+      if (OUT) { await page.waitForTimeout(3200); await page.screenshot({ path: `${OUT}/reveal.png` }); }
+      await page.getByRole('button', { name: 'See my 3 moves' }).click(); taps++;
+    }
     if (/#\/plan/.test(page.url())) break;
     const q = (await page.locator('main.ask h1').textContent()).trim();
     const hit = PICKS.find(([re]) => re.test(q));
     if (!hit) throw new Error(`No answer for: ${q}`);
     const a = hit[1];
     if (OUT && screens < 3) await page.screenshot({ path: `${OUT}/q${screens}.png` });
+    if (a.list) { if (OUT) await page.screenshot({ path: `${OUT}/list${screens}.png`, fullPage: true }); taps += await a.list(page); continue; }
     if (a.chip) { await page.getByRole('button', { name: a.chip, exact: false }).first().click(); taps++; }
     if (a.type) { await page.fill('input.num', a.type); await page.getByRole('button', { name: 'Use this' }).click(); taps += 2; }
     if (a.next) { await page.getByRole('button', { name: 'Next' }).click(); taps++; }
@@ -43,6 +65,8 @@ const PICKS = [
   const moves = await page.locator('.move strong').allTextContents();
   if (OUT) await page.screenshot({ path: `${OUT}/plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'I did this' }).first().click();
+  await page.waitForTimeout(150);
+  if (!/#\/plan/.test(page.url())) await page.getByRole('button', { name: 'Back to my plan' }).click();
   const after = await page.locator('.move strong').allTextContents();
   await page.setViewportSize({ width: 1280, height: 900 });
   if (OUT) await page.screenshot({ path: `${OUT}/plan-1280.png`, fullPage: true });

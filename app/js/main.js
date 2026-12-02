@@ -5,20 +5,31 @@ import * as auth from './auth.js';
 import { h, btn } from './ui.js';
 import { steps } from './flow.js';
 import { start } from './screens/start.js';
+import { reveal } from './screens/reveal.js';
 import { ask } from './screens/ask.js';
 import { plan } from './screens/plan.js';
 import { menu, signin, coach } from './screens/account.js';
 
 const root = document.getElementById('app');
+// After "I did this": the line that asks for the new number, so the plan stays true.
+const CATCH = {
+  littlee: 'Nice. You moved money into savings. Update the balance so the plan can see it.',
+  bige: 'Nice. Your cushion grew. Update the balance so the plan can see it.',
+  heavy: 'Nice. You paid down debt. Update what is left so the dates move.',
+  invest: 'Nice. Update how much goes to retirement each month.',
+  freeup: 'Nice. Update your Fun and everything else number to what it is now.',
+  any: 'Nice. Update this number so your plan stays true.',
+};
 let data = null, viewing = null;
 const go = to => { if (location.hash !== `#/${to}`) location.hash = `#/${to}`; else render(); };
 
 function render() {
   const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
-  const from = new URLSearchParams(query || '').get('from');
+  const qs = new URLSearchParams(query || ''), from = qs.get('from');
   const p = store.get();
   try {
-    if (route.startsWith('q/')) return ask(root, data, decodeURIComponent(route.slice(2)), go, from);
+    if (route.startsWith('q/')) return ask(root, data, decodeURIComponent(route.slice(2)), go, from, from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null);
+    if (route === 'reveal' && p.started) return reveal(root, go);
     if (route === 'menu') return menu(root, go);
     if (route === 'signin') return signin(root, go);
     if (route === 'coach') { leave(); return coach(root, go, r => { viewing = r; store.peek(r.data); go('plan'); }); }
