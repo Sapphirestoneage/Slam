@@ -2,13 +2,13 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=53249d62';
-import * as store from '../store.js?v=53249d62';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=53249d62';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=53249d62';
-import { itemName } from '../flow.js?v=53249d62';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=53249d62';
-import { money } from '../math/fmt.js?v=53249d62';
+import { h, btn, chip, status } from '../ui.js?v=21d83652';
+import * as store from '../store.js?v=21d83652';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=21d83652';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=21d83652';
+import { itemName } from '../flow.js?v=21d83652';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=21d83652';
+import { money } from '../math/fmt.js?v=21d83652';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -36,13 +36,13 @@ export function ledger(step, p, next) {
   function draw() {
     const items = store.get()[list] || [];
     const groups = new Map();
-    for (const x of items) { const g = x.inst || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+    for (const x of items) { const g = `${x.biz ? 'Business · ' : ''}${x.inst || ''}`; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
     const ready = items.every(x => typeof x.bal === 'number');
     const kinds = Object.entries(KINDS).filter(([k]) => (owner || !OWNERS_ONLY.includes(k)) && (all || TOP[list].includes(k)));
     wrap.replaceChildren(...[
       [...groups.entries()].sort(([a], [b]) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b)).map(([inst, xs]) =>
         h('section', { class: 'group' },
-          h('div', { class: 'ghead' }, h('strong', {}, inst || 'Bank not picked yet'), h('span', { class: 'muted small' }, `${xs.length} · ${money(xs.reduce((s, x) => s + (x.bal ?? 0), 0))}`)),
+          h('div', { class: 'ghead' }, h('strong', {}, inst === 'Business · ' ? 'Business · bank not picked yet' : inst || 'Bank not picked yet'), h('span', { class: 'muted small' }, `${xs.length} · ${money(xs.reduce((s, x) => s + (x.bal ?? 0), 0))}`)),
           xs.map(item))),
       nudge(items),
       h('div', { class: 'label' }, items.length ? 'Add another' : 'Tap to add'),
@@ -62,11 +62,13 @@ export function ledger(step, p, next) {
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
     const head = h('button', { class: 'ihead', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(x.id) : open.add(x.id); draw(); } },
-      h('span', {}, h('strong', {}, label), h('small', {}, x.name || x.inst ? kind.name : kind.sub || '')),
+      h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : ''].filter(Boolean).join(' · '))),
       h('span', { class: 'r' }, typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
     if (!isOpen) return h('div', { class: `item${typeof x.bal === 'number' ? '' : ' want'}` }, head);
     return h('div', { class: 'item on' }, head, h('div', { class: 'fields' },
       INST_BY_KIND[x.kind]?.length ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it')) : null,
+      h('label', { class: 'check biz' }, h('input', { type: 'checkbox', checked: x.biz ? true : null, onchange: e => edit(x.id, y => { y.biz = e.target.checked; }) }), ' For my business',
+        h('small', { class: 'muted' }, ' (kept out of your personal plan, still counted in net worth)')),
       field('Nickname (optional)', pickText(x, 'name', x.kind === 'card' ? CARD_NAMES[x.inst] || [] : [], isDebt ? 'Like "Sapphire" or "Mom"' : 'Like "Emergency fund"')),
       field(isDebt ? 'How much is left' : 'Balance today', numPicker(x, 'bal', BAL[list].map(v => [v, money(v)]), '$')),
       isDebt ? field('Interest rate', ratePicker(x, kind)) : null,

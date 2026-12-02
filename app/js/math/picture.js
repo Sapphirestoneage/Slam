@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=53249d62';
-import { money, num } from './fmt.js?v=53249d62';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=21d83652';
+import { money, num } from './fmt.js?v=21d83652';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -12,7 +12,15 @@ const r = (v, how) => ({ v, how });
 // page is done; an empty list is a real 0.
 export function bucket(p, b) {
   if (!p.a?.accounts_done) return null;
-  return (p.accounts || []).filter(x => (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
+  return (p.accounts || []).filter(x => !x.biz && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
+}
+
+// Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
+// what the business is worth still counts in net worth.
+export function business(p) {
+  const has = (p.accounts || []).filter(x => x.biz), owes = (p.debts || []).filter(d => d.biz && (d.bal ?? 0) > 0);
+  const cash = has.reduce((s, x) => s + (x.bal ?? 0), 0), owed = owes.reduce((s, d) => s + d.bal, 0);
+  return { any: has.length + owes.length > 0, cash, owed, net: cash - owed, accounts: has, debts: owes };
 }
 
 export function takeHome(p) {
@@ -48,7 +56,7 @@ export function promoLeft(d, now = new Date()) {
 }
 export const isHeavy = d => (d.bal ?? 0) > 0 && (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr || (!!d.promo && afterRate(d) >= RULES.heavyApr));
 const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
-export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0);
+export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz);
 
 export function minimums(p) {
   const ds = realDebts(p);
@@ -67,9 +75,9 @@ export function leftOver(p) {
 export function netWorth(p) {
   const cash = bucket(p, 'cash'), ret = bucket(p, 'retire'), inv = bucket(p, 'invest'), home = bucket(p, 'home');
   if (cash == null) return r(null, 'Needs your accounts.');
-  const owe = realDebts(p).reduce((s, d) => s + d.bal, 0);
-  const v = cash + ret + inv + home - owe;
-  return r(v, `${money(cash)} cash + ${money(ret)} retirement + ${money(inv)} other investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} owed = ${money(v)}.`);
+  const owe = realDebts(p).reduce((s, d) => s + d.bal, 0), biz = business(p);
+  const v = cash + ret + inv + home - owe + biz.net;
+  return r(v, `${money(cash)} cash + ${money(ret)} retirement + ${money(inv)} other investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} owed${biz.any ? ` + ${money(biz.net)} your business (${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)` : ''} = ${money(v)}.`);
 }
 
 // Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
