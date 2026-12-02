@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Onboarding: why they came, how money feels, between jobs, the deductible behind little e. Made-up people only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { takeHome, leftOver, littleE } from '../js/math/picture.js';
+import { path } from '../js/math/path.js';
+import { nextMoves, candidates } from '../js/math/moves.js';
+import { focus, CAME_FOR } from '../js/math/focus.js';
+import { steps } from '../js/flow.js';
+
+const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
+const NOW = new Date(2026, 11, 1);
+const base = () => ({ a: { why: 'okay', feel: '3', age: 30, couple: 'no', work: 'job', dependents: ['none'], home: 'rent', pay_every: 'month', pay_amt: 4000,
+  retire_monthly: 0, match: 'none', spend_home: 1500, spend_food: 500, spend_move: 100, spend_bills: 200, spend_fun: 300, autopay: 'yes', health: 'job',
+  deductible: 1000, retire_age: 60, accounts_done: true, debts_done: true }, accounts: [{ id: 'k', kind: 'checking', bal: 300 }], debts: [], done: {} });
+const keys = p => steps(p, data).map(s => s.key);
+
+test('onboarding opens with why you came and how money feels, before any number', () => {
+  assert.deepEqual(keys(base()).slice(0, 3), ['why', 'feel', 'age']);
+  assert.equal(Object.keys(CAME_FOR).length, data.questions.find(q => q.id === 'why').options.length);
+});
+
+test('between jobs: no payday questions; asks what comes in, when the job starts, and what it pays', () => {
+  const p = base(); p.a.work = 'between';
+  const k = keys(p);
+  assert.ok(!k.includes('pay_every') && !k.includes('pay_amt'));
+  assert.ok(['between_in', 'next_when', 'next_pay'].every(x => k.includes(x)));
+  assert.ok(!keys(base()).includes('between_in'));
+  p.a.between_in = 1200;
+  assert.equal(takeHome(p).v, 1200);
+});
+
+test('a partner between jobs gets the same, and their pay counts in take-home', () => {
+  const p = base(); p.a.couple = 'yes'; p.a.p_work = 'between';
+  const k = keys(p);
+  assert.ok(k.includes('p_between_in') && !k.includes('p_pay_amt'));
+  p.a.p_between_in = 900;
+  assert.equal(takeHome(p).v, 4900);
+});
+
+test('runway measures the gap to the next job, counting money still coming in', () => {
+  const p = base(); Object.assign(p.a, { work: 'between', between_in: 600, next_when: 'm6', next_pay: 3500 });
+  p.accounts[0].bal = 7800; // drain is 2600 - 600 = 2000 a month: 3.9 months of cash
+  const m = nextMoves(p, NOW)[0];
+  assert.equal(m.id, 'runway');
+  assert.match(m.title, /Find \$4,200 to bridge/); // (6 - 3.9) x 2000 = 4,200
+  assert.match(m.why, /Once it starts, about \$900 a month is left over/);
+  p.debts = [{ id: 'c', kind: 'card', bal: 2000, rate: 0.26, inst: 'Citi' }];
+  assert.match(candidates(p, NOW).find(x => x.id === 'heavy').title, /on its minimum for now/);
+  p.debts = [];
+  p.a.between_in = 0; assert.ok(candidates(p, NOW).some(x => x.id === 'benefits')); p.a.between_in = 600;
+  p.a.why = 'job';
+  assert.equal(focus(p, NOW).line, 'Your cash lasts about 3.9 months, and the next job is about 6 months away. Move 1 finds the $4,200 in between.');
+  p.a.next_when = 'm3';
+  assert.match(nextMoves(p, NOW)[0].title, /covers the gap/);
+});
+
+test('little e is $1,000, or the highest deductible if smaller', () => {
+  const p = base();
+  assert.equal(littleE(p), 1000);
+  p.a.deductible = 500; assert.equal(littleE(p), 500);
+  assert.match(path(p).find(s => s.id === 'littlee').act, /\$500/);
+  assert.match(candidates(p, NOW).find(m => m.id === 'littlee').title, /\$200 more/);
+  p.a.deductible = 5000; assert.equal(littleE(p), 1000);
+  p.a.deductible = 0; assert.equal(littleE(p), 1000);
+  delete p.a.deductible; assert.equal(littleE(p), 1000);
+});
+
+test('the plan opens with the answer to why you came', () => {
+  const p = base();
+  for (const why of Object.keys(CAME_FOR)) { p.a.why = why; const f = focus(p, NOW); assert.ok(f.line.length > 10, why); assert.equal(f.came, CAME_FOR[why]); }
+  p.a.why = 'debt'; p.debts = [{ id: 'c', kind: 'card', bal: 3000, rate: 0.24 }];
+  assert.match(focus(p, NOW).line, /^Debt free by \w+ \d{4}/);
+  p.debts.push({ id: 's', kind: 'student', bal: 20000, rate: 0.05 });
+  assert.match(focus(p, NOW).line, /^High-interest debt gone by \w+ \d{4}\. All of it by \w+ \d{4}/);
+  p.debts.pop();
+  p.a.why = 'together'; assert.match(focus(p, NOW).line, /The two of us/);
+  p.a.why = 'goal'; assert.match(focus(p, NOW).line, new RegExp(`\\$${leftOver(p).v.toLocaleString('en-US')}`));
+  p.a.why = 'stress'; assert.match(focus(p, NOW).line, /^One thing this week: /);
+  delete p.a.why; assert.equal(focus(p, NOW), null);
+});

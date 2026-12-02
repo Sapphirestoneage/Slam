@@ -2,13 +2,13 @@
 // The SLAM path (Eli's order of operations). Each step: a plain action, the step's name, what you get, and whether it is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=22f8251e';
-import { bucket, usableCash, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=22f8251e';
-import { retirement } from './retire.js?v=22f8251e';
-import { money } from './fmt.js?v=22f8251e';
+import { RULES } from './rules.js?v=1dc21258';
+import { littleE, bucket, usableCash, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=1dc21258';
+import { retirement } from './retire.js?v=1dc21258';
+import { money } from './fmt.js?v=1dc21258';
 
 export function path(p) {
-  const cash = usableCash(p), left = leftOver(p).v, be = bigE(p), ret = retirement(p);
+  const le = littleE(p), cash = usableCash(p), left = leftOver(p).v, be = bigE(p), ret = retirement(p);
   const debts = realDebts(p), heavy = debts.filter(isHeavy);
   const known = v => v !== null && v !== undefined;
   const match = p.a?.match, earning = ['job', 'gigs', 'self'].includes(p.a?.work), job = ['job', 'gigs'].includes(p.a?.work);
@@ -17,8 +17,8 @@ export function path(p) {
     earning || left > 0
       ? { id: 'cover', act: 'Spend less than you bring in', name: 'Money in, money out', get: 'Every month ends with something left.', done: known(left) ? left > 0 : null }
       : { id: 'cover', act: 'Make your cash last until income is back', name: 'Runway', get: 'You know how many months you have, and how to stretch them.', done: false },
-    { id: 'littlee', act: `Save ${money(RULES.littleE)} for small surprises`, name: 'Little e', get: 'A flat tire stops being a crisis.',
-      done: known(cash) ? cash >= RULES.littleE : null },
+    { id: 'littlee', act: `Save ${money(le)} for small surprises`, name: 'Little e', get: 'A flat tire stops being a crisis.',
+      done: known(cash) ? cash >= le : null },
     { id: 'match', act: 'Get your full 401(k) match', name: 'Free money', get: 'Your job adds money every paycheck.',
       done: !job ? 'later' : !match ? null : match === 'getting' ? true : match === 'none' ? 'skip' : false },
     { id: 'heavy', act: 'Pay off high-interest debt', name: 'Heavy debt (8% and up)', get: 'Your money stops working for the bank.',

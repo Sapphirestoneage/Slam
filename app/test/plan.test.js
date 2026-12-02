@@ -16,7 +16,7 @@ const spend = (home, food, move, bills, fun) => ({ spend_home: home, spend_food:
 const accts = (cash, retire, invest) => [{ id: 'k', kind: 'checking', bal: cash }, { id: 'r', kind: 'k401', bal: retire }, { id: 'i', kind: 'brokerage', bal: invest }];
 
 // Card debt, no cushion, renting alone.
-const sam = { a: { age: 26, couple: 'no', work: 'job', dependents: ['none'], home: 'rent', pay_every: 'two_weeks', pay_amt: 1800, retire_monthly: 0, match: 'unsure', ...spend(1400, 500, 130, 200, 400), autopay: 'no', health: 'job', accounts_done: true, debts_done: true },
+const sam = { a: { why: 'okay', feel: '3', deductible: 1000, age: 26, couple: 'no', work: 'job', dependents: ['none'], home: 'rent', pay_every: 'two_weeks', pay_amt: 1800, retire_monthly: 0, match: 'unsure', ...spend(1400, 500, 130, 200, 400), autopay: 'no', health: 'job', accounts_done: true, debts_done: true },
   accounts: accts(400, 0, 0), debts: [{ id: 'c1', kind: 'card', bal: 6000, rate: 0.27 }], done: {} };
 // No debt, saving well, on track.
 const kim = { a: { age: 31, work: 'job', dependents: ['none'], home: 'rent', pay_every: 'twice', pay_amt: 4000, retire_monthly: 1500, match: 'getting', ...spend(2000, 700, 200, 250, 600), health: 'job', benef: 'yes', accounts_done: true, debts_done: true },
@@ -142,7 +142,7 @@ test('a 0% promo card: heavy because of the rate after, a move to clear it befor
 
 test('between jobs: the match waits for the next job, the first step is runway, the first move stretches cash', () => {
   const p = structuredClone(sam);
-  p.a.work = 'between'; p.a.pay_amt = 0; delete p.a.match;
+  p.a.work = 'between'; p.a.between_in = 0; delete p.a.match;
   const steps = path(p);
   assert.equal(steps.find(s => s.id === 'match').state, 'later');
   assert.equal(steps[0].id, 'cover'); assert.match(steps[0].act, /last until income is back/);

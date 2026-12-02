@@ -3,7 +3,7 @@
   {
    "id": "you",
    "title": "About you",
-   "caption": "Four taps. No numbers yet."
+   "caption": "A few taps. No numbers yet."
   },
   {
    "id": "income",
@@ -32,6 +32,89 @@
   }
  ],
  "questions": [
+  {
+   "id": "why",
+   "round": "you",
+   "type": "pick",
+   "ask": "What brought you here today?",
+   "i": "Your plan opens with the answer to this. Pick the one on your mind most.",
+   "options": [
+    [
+     "okay",
+     "Am I okay?",
+     "A check on where I stand"
+    ],
+    [
+     "debt",
+     "Getting out of debt",
+     ""
+    ],
+    [
+     "cushion",
+     "Having a cushion",
+     "Savings for when things go wrong"
+    ],
+    [
+     "work",
+     "Making work optional",
+     "Retiring early, or just on time"
+    ],
+    [
+     "job",
+     "A job change",
+     "Laid off, quitting, or starting something"
+    ],
+    [
+     "goal",
+     "Something big coming up",
+     "A home, a wedding, a baby, a car"
+    ],
+    [
+     "together",
+     "Getting on the same page",
+     "With a partner"
+    ],
+    [
+     "stress",
+     "Money stresses me out",
+     "Not sure where to start"
+    ]
+   ]
+  },
+  {
+   "id": "feel",
+   "round": "you",
+   "type": "pick",
+   "ask": "How do you feel about money right now?",
+   "i": "No right answer. We ask again later so you can see it change.",
+   "options": [
+    [
+     "1",
+     "Scared",
+     ""
+    ],
+    [
+     "2",
+     "Worried",
+     ""
+    ],
+    [
+     "3",
+     "Getting by",
+     ""
+    ],
+    [
+     "4",
+     "Okay",
+     ""
+    ],
+    [
+     "5",
+     "Confident",
+     ""
+    ]
+   ]
+  },
   {
    "id": "age",
    "round": "you",
@@ -193,7 +276,8 @@
     "work",
     "notin",
     [
-     "none"
+     "none",
+     "between"
     ]
    ],
    "options": [
@@ -234,7 +318,8 @@
     "work",
     "notin",
     [
-     "none"
+     "none",
+     "between"
     ]
    ],
    "i": "Take-home pay: what actually arrives, after taxes and anything taken out for retirement or health insurance. If it varies, think of a typical month.",
@@ -261,6 +346,115 @@
     ],
     [
      10000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "between_in",
+   "round": "income",
+   "type": "amount",
+   "if": [
+    "work",
+    "in",
+    [
+     "between"
+    ]
+   ],
+   "ask": "What comes in each month while you look?",
+   "i": "Unemployment, side gigs, anything that lands in your bank, after taxes. Nothing is a fine answer.",
+   "chips": [
+    [
+     0,
+     "Nothing"
+    ],
+    [
+     800,
+     ""
+    ],
+    [
+     1500,
+     ""
+    ],
+    [
+     2200,
+     ""
+    ],
+    [
+     3000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "next_when",
+   "round": "income",
+   "type": "pick",
+   "if": [
+    "work",
+    "in",
+    [
+     "between"
+    ]
+   ],
+   "ask": "When do you think the next job starts?",
+   "i": "A best guess. It sets how long your cash needs to last.",
+   "options": [
+    [
+     "m1",
+     "Within a month",
+     ""
+    ],
+    [
+     "m3",
+     "In 2 to 3 months",
+     ""
+    ],
+    [
+     "m6",
+     "In 4 to 6 months",
+     ""
+    ],
+    [
+     "long",
+     "Longer, or no idea yet",
+     "We'll plan for 9 months"
+    ]
+   ]
+  },
+  {
+   "id": "next_pay",
+   "round": "income",
+   "type": "amount",
+   "if": [
+    "work",
+    "in",
+    [
+     "between"
+    ]
+   ],
+   "ask": "About how much will the next job bring in a month?",
+   "i": "Take-home, after taxes. One number is enough; you can change it once you know.",
+   "skip": "Not sure yet",
+   "chips": [
+    [
+     2500,
+     ""
+    ],
+    [
+     3500,
+     ""
+    ],
+    [
+     4500,
+     ""
+    ],
+    [
+     6000,
+     ""
+    ],
+    [
+     8000,
      ""
     ]
    ]
@@ -436,7 +630,8 @@
     "p_work",
     "notin",
     [
-     "none"
+     "none",
+     "between"
     ]
    ],
    "options": [
@@ -477,7 +672,8 @@
     "p_work",
     "notin",
     [
-     "none"
+     "none",
+     "between"
     ]
    ],
    "chips": [
@@ -503,6 +699,42 @@
     ],
     [
      10000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "p_between_in",
+   "round": "income",
+   "type": "amount",
+   "if": [
+    "p_work",
+    "in",
+    [
+     "between"
+    ]
+   ],
+   "ask": "What comes in for them each month while they look?",
+   "i": "Unemployment, side gigs, anything that lands, after taxes.",
+   "chips": [
+    [
+     0,
+     "Nothing"
+    ],
+    [
+     800,
+     ""
+    ],
+    [
+     1500,
+     ""
+    ],
+    [
+     2200,
+     ""
+    ],
+    [
+     3000,
      ""
     ]
    ]
@@ -838,6 +1070,40 @@
     [
      "none",
      "No coverage",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "deductible",
+   "round": "protect",
+   "type": "amount",
+   "ask": "What's your highest deductible?",
+   "i": "The most you'd pay before insurance kicks in: health, car, or renters, whichever is biggest. It sets little e: $1,000, or this if it's smaller.",
+   "skip": "Not sure",
+   "chips": [
+    [
+     0,
+     "No deductibles"
+    ],
+    [
+     250,
+     ""
+    ],
+    [
+     500,
+     ""
+    ],
+    [
+     1000,
+     ""
+    ],
+    [
+     2000,
+     ""
+    ],
+    [
+     5000,
      ""
     ]
    ]
