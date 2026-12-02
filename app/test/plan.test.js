@@ -258,3 +258,10 @@ test('undo and redo walk back and forward through changes, and a new change clea
   assert.equal(store.canRedo(), false);
   store.undo(); assert.equal(store.get().a.age, 30);
 });
+
+test('bank accounts: a monthly fee and a bonus in progress each get a move', () => {
+  const p = structuredClone(kim);
+  p.accounts.push({ id: 'b1', kind: 'checking', inst: 'Wells Fargo', bal: 400, mfee: 10, minbal: 500 }, { id: 'b2', kind: 'hysa', inst: 'SoFi', bal: 100, bonus: 300, bonusBy: '2027-02' });
+  const ms = nextMoves(p, NOW, 12).map(m => m.id);
+  assert.ok(ms.includes('mfee-b1') && ms.includes('bonus-b2'), ms.join(','));
+});

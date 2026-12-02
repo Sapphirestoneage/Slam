@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=7e94b54c';
-import * as store from '../store.js?v=7e94b54c';
-import { steps, answered, debtName, itemName } from '../flow.js?v=7e94b54c';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=7e94b54c';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=7e94b54c';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=7e94b54c';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=7e94b54c';
-import { retirement } from '../math/retire.js?v=7e94b54c';
-import { path, currentStep } from '../math/path.js?v=7e94b54c';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=7e94b54c';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=7e94b54c';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=71960565';
+import * as store from '../store.js?v=71960565';
+import { steps, answered, debtName, itemName } from '../flow.js?v=71960565';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=71960565';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=71960565';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=71960565';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=71960565';
+import { retirement } from '../math/retire.js?v=71960565';
+import { path, currentStep } from '../math/path.js?v=71960565';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=71960565';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=71960565';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));

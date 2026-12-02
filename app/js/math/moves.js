@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=7e94b54c';
-import { val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=7e94b54c';
-import { retirement } from './retire.js?v=7e94b54c';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=7e94b54c';
-import { payoff } from './debt.js?v=7e94b54c';
-import { money, pct, addMonths, addDays } from './fmt.js?v=7e94b54c';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=71960565';
+import { val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=71960565';
+import { retirement } from './retire.js?v=71960565';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=71960565';
+import { payoff } from './debt.js?v=71960565';
+import { money, pct, addMonths, addDays } from './fmt.js?v=71960565';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -62,6 +62,15 @@ export function candidates(p, now = new Date()) {
   const ci = cashInterest(p), hysa = (p.accounts || []).find(x => x.kind === 'hysa' && !GONE_.includes(x.status));
   if (ci.low >= 2000 && (!hysa || (hysa.apy ?? 0.035) > 0.01))
     add({ id: 'hysa', title: hysa ? `Move ${money(ci.low)} of savings into your high-yield account` : `Move ${money(ci.low)} into a high-yield savings account`, why: `${money(ci.low)} sits in accounts paying under 1%. A high-yield account pays far more for the same safety. Keep your hub floor in checking.`, date: addDays(now, 14) });
+  for (const x of (p.accounts || []).filter(a => !GONE_.includes(a.status))) {
+    const name = x.name || [x.inst, x.kind === 'hysa' ? 'high-yield savings' : x.kind].filter(Boolean).join(' ');
+    if ((x.bonus ?? 0) > 0 && x.bonusBy) {
+      const [y, m] = x.bonusBy.split('-').map(Number), due = new Date(y, m - 1, 1);
+      if (due > now) add({ id: `bonus-${x.id}`, title: `Finish the ${money(x.bonus)} bonus at ${name}`, why: `Meet the deposit or activity requirement before ${due.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}, then note when it pays out.`, date: due });
+    }
+    if ((x.mfee ?? 0) > 0 && (!x.minbal || (x.bal ?? 0) < x.minbal))
+      add({ id: `mfee-${x.id}`, title: `Stop the ${money(x.mfee)} monthly fee at ${name}`, why: `That's ${money(x.mfee * 12)} a year.${x.minbal ? ` Keeping ${money(x.minbal)} in it waives the fee.` : ' Ask how to waive it, or move to a no-fee account.'}`, date: addDays(now, 14) });
+  }
   const be = bigE(p);
   if (be.v != null && cash < be.v) {
     const after = heavy.length ? null : by(be.v - Math.max(cash, RULES.littleE), spare);
