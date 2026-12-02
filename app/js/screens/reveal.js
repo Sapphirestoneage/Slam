@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=71960565';
-import * as store from '../store.js?v=71960565';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=71960565';
-import { retirement } from '../math/retire.js?v=71960565';
-import { path, currentStep } from '../math/path.js?v=71960565';
-import { money, pct } from '../math/fmt.js?v=71960565';
+import { h, btn, mount } from '../ui.js?v=f5b7ba60';
+import * as store from '../store.js?v=f5b7ba60';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=f5b7ba60';
+import { retirement } from '../math/retire.js?v=f5b7ba60';
+import { path, currentStep } from '../math/path.js?v=f5b7ba60';
+import { money, pct } from '../math/fmt.js?v=f5b7ba60';
 
 export function reveal(root, go) {
   const p = store.get(), left = leftOver(p).v, nw = netWorth(p).v, sr = savingsRate(p).v, ret = retirement(p);
@@ -14,7 +14,7 @@ export function reveal(root, go) {
   mount(root, h('main', { class: 'reveal' },
     h('div', { class: 'label' }, "Here's where you stand"),
     stat('Left over each month', money(left), left > 0 ? 'Yours to put to work' : 'The first thing to fix, and it is fixable', 0),
-    stat('Savings rate', pct(sr), 'The US average is about 5%. FIRE folks aim for 25% and up.', 1),
+    stat('Savings rate', pct(sr), p.mode === 'fire' ? 'FIRE aims for 50% and up: about 17 years to work optional.' : 'The usual guideline is 20% or more. The US average is about 5%.', 1),
     stat('Net worth', money(nw), nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe', 2),
     stat('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not in view yet', ret.fiAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view', 3),
     h('div', { class: 'rstat', style: 'animation-delay:2.9s' },
