@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=f5b7ba60';
-import * as auth from './auth.js?v=f5b7ba60';
-import { h, btn, toast, historyBar } from './ui.js?v=f5b7ba60';
-import { steps } from './flow.js?v=f5b7ba60';
-import { start } from './screens/start.js?v=f5b7ba60';
-import { statements } from './screens/statements.js?v=f5b7ba60';
-import { reveal } from './screens/reveal.js?v=f5b7ba60';
-import { ask } from './screens/ask.js?v=f5b7ba60';
-import { plan } from './screens/plan.js?v=f5b7ba60';
-import { menu, signin, coach } from './screens/account.js?v=f5b7ba60';
+import * as store from './store.js?v=22f8251e';
+import * as auth from './auth.js?v=22f8251e';
+import { h, btn, toast, historyBar } from './ui.js?v=22f8251e';
+import { steps } from './flow.js?v=22f8251e';
+import { start } from './screens/start.js?v=22f8251e';
+import { statements } from './screens/statements.js?v=22f8251e';
+import { reveal } from './screens/reveal.js?v=22f8251e';
+import { ask } from './screens/ask.js?v=22f8251e';
+import { plan } from './screens/plan.js?v=22f8251e';
+import { menu, signin, coach } from './screens/account.js?v=22f8251e';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -66,7 +66,7 @@ async function boot() {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
   });
-  data = await (await fetch('data/questions.json?v=f5b7ba60')).json();
+  data = await (await fetch('data/questions.json?v=22f8251e')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();
@@ -80,9 +80,13 @@ async function boot() {
 
 // A newer version published while this page is open: offer a refresh instead of running old code.
 const RUNNING = new URL(import.meta.url).searchParams.get('v');
-async function checkVersion() {
+async function checkVersion(onOpen = false) {
   try {
     const { v } = await (await fetch('version.json', { cache: 'no-store' })).json();
+    // Just opened on an old copy: load the new one once, before anyone taps anything.
+    if (onOpen && RUNNING && v && v !== RUNNING && sessionStorage.getItem('slam-reloaded') !== v) {
+      sessionStorage.setItem('slam-reloaded', v); location.reload(); return;
+    }
     if (RUNNING && v && v !== RUNNING && !document.querySelector('.banner.update'))
       document.body.prepend(h('div', { class: 'banner update' }, 'A new version is ready. ', btn('Refresh', () => location.reload(), 'primary small')));
   } catch { /* offline: keep going */ }
@@ -90,4 +94,4 @@ async function checkVersion() {
 addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 setInterval(checkVersion, 5 * 60 * 1000);
 
-boot().then(checkVersion);
+boot().then(() => checkVersion(true));

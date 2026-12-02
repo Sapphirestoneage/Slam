@@ -2,14 +2,14 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=f5b7ba60';
-import * as store from '../store.js?v=f5b7ba60';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=f5b7ba60';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=f5b7ba60';
-import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=f5b7ba60';
-import { itemName } from '../flow.js?v=f5b7ba60';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=f5b7ba60';
-import { money } from '../math/fmt.js?v=f5b7ba60';
+import { h, btn, chip, status } from '../ui.js?v=22f8251e';
+import * as store from '../store.js?v=22f8251e';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=22f8251e';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=22f8251e';
+import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=22f8251e';
+import { itemName } from '../flow.js?v=22f8251e';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=22f8251e';
+import { money } from '../math/fmt.js?v=22f8251e';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -52,7 +52,7 @@ export function ledger(step, p, next) {
   const wrap = h('div', { class: 'ledger' });
   let all = false, picking = false, ordering = false, filt = null;
   const sel = new Map(); // kinds picked to add, with how many of each
-  // Counters are filters: one tap shows only those lines, a double tap hides them, tapping the same one again clears.
+  // Counters are filters: tap once to show only those lines, again to hide them, a third time to clear.
   // Counters are filters. Each tap moves one step: show only those, then hide those, then show all again.
   const tapCounter = key => {
     filt = filt?.key !== key ? { key, mode: 'only' } : filt.mode === 'only' ? { key, mode: 'hide' } : null;
@@ -62,7 +62,7 @@ export function ledger(step, p, next) {
   const empty = x => typeof x.bal !== 'number' && !x.inst && !x.name;
   const count = n => `${n} ${isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'}`;
   const removePicked = () => { const n = picked.size; store.change(pp => { pp[list] = pp[list].filter(y => !picked.has(y.id)); }, `Removed ${count(n)}`); picked.clear(); picking = false; draw(); };
-  // Pick several kinds, then add them all. One tap picks or unpicks a kind; a double tap adds one more of it.
+  // Pick several kinds, then add them all. Tap a kind to pick 1, then use the stepper (or type a number) for more.
   // Pick kinds to add: tap to pick one, then - and + (or type) for how many.
   const setKind = (k, n) => { n = Math.max(0, Math.min(30, Math.round(n) || 0)); n ? sel.set(k, n) : sel.delete(k); draw(); };
   const addPicked = () => {
