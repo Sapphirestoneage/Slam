@@ -2,13 +2,13 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=929944cf';
-import * as store from '../store.js?v=929944cf';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=929944cf';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=929944cf';
-import { itemName } from '../flow.js?v=929944cf';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=929944cf';
-import { money } from '../math/fmt.js?v=929944cf';
+import { h, btn, chip, status } from '../ui.js?v=6517baaa';
+import * as store from '../store.js?v=6517baaa';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=6517baaa';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=6517baaa';
+import { itemName } from '../flow.js?v=6517baaa';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=6517baaa';
+import { money } from '../math/fmt.js?v=6517baaa';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -38,7 +38,10 @@ export function ledger(step, p, next) {
   const list = step.q.list, isDebt = list === 'debts', KINDS = isDebt ? DEBT_KINDS : ACCOUNT_KINDS;
   const owner = p.a.home === 'own';
   const wrap = h('div', { class: 'ledger' });
-  let all = false, asking = null;
+  let all = false, asking = null, picking = false;
+  const picked = new Set();
+  const empty = x => typeof x.bal !== 'number' && !x.inst && !x.name;
+  const removePicked = () => { store.change(pp => { pp[list] = pp[list].filter(y => !picked.has(y.id)); }); picked.clear(); picking = false; draw(); };
   const addLines = (k, n) => {
     const ids = Array.from({ length: n }, () => `${k}${Date.now().toString(36)}${newId++}`);
     store.change(pp => { pp[list] = [...(pp[list] || []), ...ids.map(id => ({ id, kind: k, st: {} }))]; pp.a[`${list}_done`] = false; });
@@ -57,6 +60,12 @@ export function ledger(step, p, next) {
     for (const x of items) counts.set(statusName(x, isDebt), (counts.get(statusName(x, isDebt)) || 0) + 1);
     const kinds = Object.entries(KINDS).filter(([k]) => (owner || !OWNERS_ONLY.includes(k)) && (all || TOP[list].includes(k)));
     wrap.replaceChildren(...[
+      items.length > 1 ? h('div', { class: 'row pickbar' },
+        picking
+          ? [btn('Select empty ones', () => { items.filter(empty).forEach(x => picked.add(x.id)); draw(); }, 'ghost small'),
+             btn(picked.size ? `Remove (${picked.size})` : 'Remove', removePicked, 'primary small', { disabled: picked.size ? null : true }),
+             btn('Cancel', () => { picking = false; picked.clear(); draw(); }, 'link')]
+          : btn('Select to remove', () => { picking = true; open.clear(); draw(); }, 'ghost small')) : null,
       items.length ? h('div', { class: 'counters' },
         h('span', { class: `pill ${done === items.length ? 'exact' : 'guess'}` }, `${done} of ${items.length} complete`),
         [...counts.entries()].map(([k, n]) => h('span', { class: 'pill' }, `${n} ${k.toLowerCase()}`))) : null,
@@ -85,6 +94,9 @@ export function ledger(step, p, next) {
       h('span', {}, h('strong', {}, label), h('small', {}, [x.name || x.inst ? kind.name : kind.sub || '', x.biz ? 'Business' : '', x.status && !GONE.includes(x.status) ? statusName(x, isDebt) : ''].filter(Boolean).join(' · '))),
       h('span', { class: 'r' }, GONE.includes(x.status) ? statusName(x, isDebt) : [typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal)],
         h('span', { class: 'tick' }, need.length ? `${need.length} to fill` : '\u2713 Complete'), h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')));
+    if (picking) return h('label', { class: `item pick${picked.has(x.id) ? ' on' : ''}` },
+      h('input', { type: 'checkbox', checked: picked.has(x.id) ? true : null, onchange: e => { e.target.checked ? picked.add(x.id) : picked.delete(x.id); draw(); } }),
+      h('span', {}, h('strong', {}, label), h('small', {}, empty(x) ? 'Nothing filled in' : [x.inst, typeof x.bal === 'number' ? money(x.bal) : ''].filter(Boolean).join(' · '))));
     if (!isOpen) return h('div', { class: `item${GONE.includes(x.status) ? ' gone' : need.length ? ' want' : ''}` }, head);
     const gone = GONE.includes(x.status);
     return h('div', { class: 'item on' }, head, h('div', { class: 'fields' },

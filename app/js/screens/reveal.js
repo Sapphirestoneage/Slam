@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=929944cf';
-import * as store from '../store.js?v=929944cf';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=929944cf';
-import { retirement } from '../math/retire.js?v=929944cf';
-import { path, currentStep } from '../math/path.js?v=929944cf';
-import { money, pct } from '../math/fmt.js?v=929944cf';
+import { h, btn, mount } from '../ui.js?v=6517baaa';
+import * as store from '../store.js?v=6517baaa';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=6517baaa';
+import { retirement } from '../math/retire.js?v=6517baaa';
+import { path, currentStep } from '../math/path.js?v=6517baaa';
+import { money, pct } from '../math/fmt.js?v=6517baaa';
 
 export function reveal(root, go) {
   const p = store.get(), left = leftOver(p).v, nw = netWorth(p).v, sr = savingsRate(p).v, ret = retirement(p);
