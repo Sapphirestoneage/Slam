@@ -18,7 +18,8 @@ export const INST_BY_KIND = {
   family: [],
   other: [],
   checking: BANKS,
-  savings: [...ONLINE, ...BANKS.slice(0, 4)],
+  savings: BANKS,
+  hysa: ONLINE,
   cashhome: [],
   k401: ['Fidelity', 'Vanguard', 'Empower', 'Schwab', 'Principal', 'Voya', 'TIAA', 'ADP'],
   ira: BROKERS,
@@ -60,3 +61,6 @@ export const RATE_CHIPS = {
   family: [0, 0.02, 0.05],
 };
 export const RATE_DEFAULT = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3];
+
+// Interest a savings account pays (APY), as taps. Regular savings often pays close to nothing.
+export const APY_CHIPS = [0.0001, 0.005, 0.02, 0.035, 0.04, 0.045];

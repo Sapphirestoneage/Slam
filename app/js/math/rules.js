@@ -33,7 +33,8 @@ export const DEBT_KINDS = {
 // Account kinds and which bucket each one counts in: cash (cushion), retire, invest, or home (net worth only).
 export const ACCOUNT_KINDS = {
   checking:  { name: 'Checking',              bucket: 'cash' },
-  savings:   { name: 'Savings',               bucket: 'cash', sub: 'Regular or high-yield' },
+  savings:   { name: 'Savings',               bucket: 'cash', sub: 'A regular savings account' },
+  hysa:      { name: 'High-yield savings',    bucket: 'cash', sub: 'Online savings that pays more' },
   cashhome:  { name: 'Cash on hand',          bucket: 'cash' },
   k401:      { name: '401(k) or 403(b)',      bucket: 'retire' },
   ira:       { name: 'Traditional IRA',       bucket: 'retire' },
@@ -60,7 +61,7 @@ export const JOBS = {
 };
 export const ONE_ONLY = ['hub', 'main'];
 export const BUCKETS = [['littlee', 'Little e'], ['bige', 'Big e'], ['goal', 'A goal']];
-export const JOB_KINDS = ['checking', 'savings', 'cashhome', 'card'];
+export const JOB_KINDS = ['checking', 'savings', 'hysa', 'cashhome', 'card'];
 
 // Paychecks a month for each pay rhythm.
 export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1, varies: 1 };

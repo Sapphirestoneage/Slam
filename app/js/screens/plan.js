@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=dcf055ab';
-import * as store from '../store.js?v=dcf055ab';
-import { steps, answered, debtName, itemName } from '../flow.js?v=dcf055ab';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=dcf055ab';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=dcf055ab';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=dcf055ab';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=dcf055ab';
-import { retirement } from '../math/retire.js?v=dcf055ab';
-import { path, currentStep } from '../math/path.js?v=dcf055ab';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=dcf055ab';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=dcf055ab';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=c6676d55';
+import * as store from '../store.js?v=c6676d55';
+import { steps, answered, debtName, itemName } from '../flow.js?v=c6676d55';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=c6676d55';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=c6676d55';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=c6676d55';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=c6676d55';
+import { retirement } from '../math/retire.js?v=c6676d55';
+import { path, currentStep } from '../math/path.js?v=c6676d55';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=c6676d55';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=c6676d55';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -95,6 +95,7 @@ function flowCard(p) {
       h('div', { class: 'fbar' }, h('i', { style: `width:${Math.min(100, (100 * o.amt) / f.inflow)}%` })),
       h('small', { class: 'muted' }, `via ${o.via}`)))),
     buf.v ? h('p', { class: 'muted small' }, `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces${buf.short ? ` (${money(buf.short)} short now)` : ' (covered)'}.`) : null,
+    cashInterest(p).v > 0 ? h('p', { class: 'muted small' }, `Your cash earns about ${money(cashInterest(p).v)} a year in interest.`) : null,
     buf.v ? math(buf.how) : h('p', { class: 'muted small' }, 'Tip: mark your main checking as "Main hub" in What you have to see the flow by account.'));
 }
 

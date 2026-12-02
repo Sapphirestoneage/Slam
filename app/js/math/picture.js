@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=dcf055ab';
-import { money, num } from './fmt.js?v=dcf055ab';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=c6676d55';
+import { money, num } from './fmt.js?v=c6676d55';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -126,4 +126,11 @@ export function utilization(p) {
   if (!cards.length) return r(null, 'Needs at least one credit limit.');
   const bal = cards.reduce((s, d) => s + (d.bal ?? 0), 0), lim = cards.reduce((s, d) => s + d.limit, 0), v = bal / lim;
   return { v, cards: cards.length, how: `${money(bal)} on cards / ${money(lim)} in limits = ${(v * 100).toFixed(0)}% used, across ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}.` };
+}
+
+// What your cash earns a year at the rates typed in (APY), and how much sits at under 1%.
+export function cashInterest(p) {
+  const xs = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number');
+  const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0), low = xs.filter(x => (x.apy ?? 0) < 0.01 && x.role !== 'hub').reduce((s, x) => s + x.bal, 0);
+  return { v: year, low, how: `${xs.map(x => `${money(x.bal)} x ${((x.apy ?? 0) * 100).toFixed(2)}%`).join(' + ') || 'No cash accounts'} = ${money(year)} a year.` };
 }
