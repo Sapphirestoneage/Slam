@@ -197,3 +197,8 @@ main { padding-bottom: 96px; }
 .stmt li.head span { font-weight: 800; color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; }
 .stmt li.sub span { color: var(--muted); font-size: .85rem; }
 .stmt li.total { border-top: 2px solid var(--sap2); font-size: 1.05rem; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+a.btn.wide { display: flex; }
+.lead { font-size: 1.125rem; line-height: 1.45; margin: 6px 0 0; }
+.card.came { border-color: var(--sap); }
+.reveal .save small { display: block; text-align: center; }

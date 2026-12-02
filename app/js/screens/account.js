@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, mount } from '../ui.js?v=22f8251e';
-import * as store from '../store.js?v=22f8251e';
-import * as auth from '../auth.js?v=22f8251e';
+import { h, btn, bar, mount } from '../ui.js?v=1dc21258';
+import * as store from '../store.js?v=1dc21258';
+import * as auth from '../auth.js?v=1dc21258';
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user, p = store.get();

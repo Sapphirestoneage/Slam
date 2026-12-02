@@ -33,9 +33,11 @@ export function replace(next, { cloud = false } = {}) {
   persist(cloud);
 }
 
-export function change(fn, label = null, quiet = false) {
+export function change(fn, label = null, quiet = false, history = true) {
   if (own) return; // looking at a client's plan: read only
-  past.push({ snap: JSON.stringify(plan), label: label || 'last change' }); if (past.length > 50) past.shift(); future.length = 0;
+  if (history) past.push({ snap: JSON.stringify(plan), label: label || 'last change' });
+  if (past.length > 50) past.shift();
+  if (history) future.length = 0;
   fn(plan);
   plan.at = new Date().toISOString();
   persist(true);
@@ -62,6 +64,8 @@ export function answer(key, value, status, label = null) {
     if (m) { const d = (p[m[1]] || []).find(x => x.id === m[2]); if (d) { d[m[3]] = value; d.st = { ...(d.st || {}), [m[3]]: status }; } return; }
     p.a[key] = value;
     if (status) p.st[key] = status;
+    // How money feels is a measure over time: keep each answer with its date.
+    if (key === 'feel') p.feels = [...(p.feels || []), { v: value, at: new Date().toISOString() }];
   }, label, true);
 }
 

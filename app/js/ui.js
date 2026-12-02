@@ -49,6 +49,8 @@ export const bar = (title, back, right = null) =>
 // Undo and Redo, labeled with what they would change, fixed at the bottom of the screen.
 export function historyBar(st) {
   document.querySelector('.histbar')?.remove();
+  // The reveal is a moment, not a workspace: nothing covers its button.
+  if (/^#\/reveal/.test(location.hash)) { document.querySelector('.toast')?.remove(); return; }
   const u = st.undoLabel(), r = st.redoLabel();
   if (!u && !r) return;
   document.body.append(h('div', { class: 'histbar' },

@@ -8,6 +8,7 @@ const OUT = process.env.WALK_OUT || null;
 
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
+  [/brought you here/, { chip: 'Getting out of debt' }], [/feel about money/, { chip: 'Getting by' }],
   [/How old/, { chip: '25 to 29' }], [/Who is this plan for/, { chip: 'Just me' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
@@ -41,7 +42,7 @@ const PICKS = [
     await page.getByRole('button', { name: 'Done, next' }).click();
     return 10;
   } }],
-  [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }],
+  [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }], [/highest deductible/, { chip: '$500' }],
 ];
 
 (async () => {
@@ -57,6 +58,7 @@ const PICKS = [
     await page.waitForTimeout(120);
     if (/#\/reveal/.test(page.url())) {
       if (OUT) { await page.waitForTimeout(3200); await page.screenshot({ path: `${OUT}/reveal.png` }); }
+      if (!(await page.getByRole('button', { name: 'Save my plan' }).count())) errors.push('reveal: no Save my plan');
       await page.getByRole('button', { name: 'See my 3 moves' }).click(); taps++;
     }
     if (/#\/plan/.test(page.url())) break;
@@ -72,6 +74,8 @@ const PICKS = [
   }
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();
+  const came = await page.locator('.card.came').textContent().catch(() => '');
+  if (!/You came for: Getting out of debt/.test(came)) errors.push(`plan: no "you came for" line (${came})`);
   if (OUT) await page.screenshot({ path: `${OUT}/plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'I did this' }).first().click();
   await page.waitForTimeout(150);
@@ -81,6 +85,6 @@ const PICKS = [
   if (OUT) await page.screenshot({ path: `${OUT}/plan-1280.png`, fullPage: true });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await browser.close();
-  console.log(JSON.stringify({ screens, taps, moves, after, sideScroll: wide, errors }, null, 1));
+  console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));
   if (errors.length || wide || moves.length !== 3 || after[0] === moves[0]) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });

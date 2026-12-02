@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=22f8251e';
-import * as store from '../store.js?v=22f8251e';
-import { steps, answered, debtName, itemName } from '../flow.js?v=22f8251e';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=22f8251e';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=22f8251e';
-import { ratios } from '../math/ratios.js?v=22f8251e';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=22f8251e';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=22f8251e';
-import { retirement } from '../math/retire.js?v=22f8251e';
-import { path, currentStep } from '../math/path.js?v=22f8251e';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=22f8251e';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=22f8251e';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=1dc21258';
+import * as store from '../store.js?v=1dc21258';
+import { steps, answered, debtName, itemName } from '../flow.js?v=1dc21258';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=1dc21258';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=1dc21258';
+import { ratios } from '../math/ratios.js?v=1dc21258';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=1dc21258';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=1dc21258';
+import { retirement } from '../math/retire.js?v=1dc21258';
+import { path, currentStep } from '../math/path.js?v=1dc21258';
+import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=1dc21258';
+import { focus } from '../math/focus.js?v=1dc21258';
+import * as auth from '../auth.js?v=1dc21258';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=1dc21258';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -29,20 +31,21 @@ export function plan(root, data, go, menu) {
   if (missing.length) return go(`q/${missing[0].key}`);
   const left = leftOver(p), nw = netWorth(p), cu = cushion(p), ret = retirement(p), sr = savingsRate(p);
   const steps8 = path(p), cur = currentStep(steps8), moves = nextMoves(p, now), sure = sureness(p, data);
-  const at = steps8.indexOf(cur) + 1;
+  const at = steps8.indexOf(cur) + 1, f = focus(p, now), rw = candidates(p, now).find(m => m.id === 'runway');
 
   mount(root,
     bar('Your plan', null, btn('Menu', menu, 'ghost')),
     h('main', { class: 'plan' },
+      f ? h('section', { class: 'card came' }, h('div', { class: 'label' }, `You came for: ${f.came}`), h('p', { class: 'lead' }, f.line)) : null,
       h('section', { class: 'hero' },
         h('div', { class: 'label' }, `Am I okay? · ${sure.word} plan`),
         h('h1', {}, cur ? `You're on step ${at} of ${steps8.length}: ${cur.act.toLowerCase()}.` : 'Every step is done. Work is a choice.'),
         cur ? h('p', { class: 'muted' }, cur.get) : null),
-      h('section', {}, h('h2', {}, 'Your next 3 moves'), h('ol', { class: 'moves' }, moves.map((m, i) => moveCard(m, i)))),
+      h('section', {}, h('h2', {}, moves.length === 3 ? 'Your next 3 moves' : moves.length === 1 ? 'Your next move' : `Your next ${moves.length} moves`), h('ol', { class: 'moves' }, moves.map((m, i) => moveCard(m, i)))),
       h('section', { class: 'tiles' },
         tile('Left over each month', money(left.v), left.v > 0 ? 'Free to put to work' : 'Needs attention', left.how, left.v > 0 ? 'good' : 'warn'),
         tile('Savings rate', pct(sr.v), 'If what is left over gets saved', sr.how),
-        tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
+        rw ? tile('Your cash lasts', `${num(rw.last)} mo`, 'Counting what still comes in', rw.why) : tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
         tile('Net worth', money(nw.v), nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe', nw.how),
         tile('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet in view', ret.fi ? `Goal: ${money(ret.fi)} invested` : '', ret.how, ret.onTrack ? 'good' : '')),
       ratioCard(p, go),
@@ -54,7 +57,18 @@ export function plan(root, data, go, menu) {
         h('ol', { class: 'path' }, steps8.map(s => h('li', { class: s.state }, h('span', { class: 'dot' }), h('div', {}, h('strong', {}, s.act), h('small', {}, `${s.name}${s.state === 'skip' ? ' · doesn’t apply' : s.state === 'later' ? ' · back to this once you have a job' : s.state === 'unknown' ? ' · needs a number' : ''}`)))))),
       sharpen(p, go),
       answers(p, data, go),
+      keep(),
       h('p', { class: 'muted small' }, 'Numbers are in today’s dollars. Returns assume 7% a year after inflation and the 4% rule. Not investment advice.')));
+
+  // Keep the plan, and a person to look at it with you.
+  function keep() {
+    const mail = `mailto:stresslessaboutmoney@gmail.com?subject=${encodeURIComponent('Can we look at my SLAM plan together?')}`;
+    return h('section', { class: 'card keep' },
+      auth.A.user ? null : h('div', {}, h('h2', {}, 'Save your plan'), h('p', { class: 'muted' }, 'Right now it lives only in this browser. A free account keeps it on every device.'), btn('Save my plan', () => go('signin'), 'primary wide')),
+      h('h2', {}, 'Want a coach to look at it with you?'),
+      h('p', { class: 'muted' }, auth.A.user ? 'Your saved plan can be shared with your coach from the menu.' : 'Save it first, then your coach can open the same plan.'),
+      h('a', { class: 'btn ghost wide', href: mail }, 'Talk it through with a coach'));
+  }
 
   function moveCard(m, i) {
     const mark = how => { store.change(pp => { pp.done[m.id] = how; pp.log.push({ at: new Date().toISOString(), move: m.id, how }); }, `${how === 'done' ? 'Done' : 'Doesn\u2019t apply'}: ${m.title}`);

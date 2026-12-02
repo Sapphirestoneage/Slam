@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=22f8251e';
-import { money, num } from './fmt.js?v=22f8251e';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=1dc21258';
+import { money, num } from './fmt.js?v=1dc21258';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -34,6 +34,10 @@ export function business(p) {
 export const couple = p => p.a?.couple === 'yes';
 const payOf = (p, pre) => {
   if (p.a?.[`${pre}work`] === 'none') return { v: 0, how: 'no income right now' };
+  if (p.a?.[`${pre}work`] === 'between') {
+    const v = val(p, `${pre}between_in`);
+    return v == null ? { v: null } : { v, how: `${money(v)} a month coming in while looking` };
+  }
   const amt = val(p, `${pre}pay_amt`), every = p.a?.[`${pre}pay_every`];
   if (amt == null || !every) return { v: null };
   const k = PAYS_A_MONTH[every] ?? 1;
@@ -48,6 +52,16 @@ export function takeHome(p) {
   const v = me.v + them.v;
   return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
 }
+
+// Little e: $1,000, or the highest deductible if that is smaller (Eli, Nov 3 2026). "No deductibles" keeps $1,000,
+// since little e also covers the plumbing-type surprises.
+export function littleE(p) {
+  const d = val(p, 'deductible');
+  return d != null && d > 0 ? Math.min(RULES.littleE, d) : RULES.littleE;
+}
+
+// Between jobs: the months until the next job is expected to start.
+export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
 
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
