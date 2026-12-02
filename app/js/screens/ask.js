@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=ed15f39d';
-import * as store from '../store.js?v=ed15f39d';
-import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=ed15f39d';
-import { ledger } from './ledger.js?v=ed15f39d';
-import { money } from '../math/fmt.js?v=ed15f39d';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=611a6741';
+import * as store from '../store.js?v=611a6741';
+import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=611a6741';
+import { ledger } from './ledger.js?v=611a6741';
+import { money } from '../math/fmt.js?v=611a6741';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -55,11 +55,14 @@ function amount(step, p, done) {
   const show = v => (isRate ? `${+(v * 100).toFixed(2)}%` : step.q.unit === 'years' ? String(v) : money(v));
   const input = h('input', { type: 'text', inputmode: 'decimal', class: 'num', placeholder: isRate ? '6.66' : '0', 'aria-label': 'Type the number' });
   if (typeof cur === 'number' && !(step.q.chips || []).some(([v]) => v === cur)) input.value = isRate ? +(cur * 100).toFixed(2) : cur;
-  const exact = h('input', { type: 'checkbox', id: 'exact' });
+  let sure = 'close';
+  const seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' });
+  const drawSeg = () => seg.replaceChildren(...['guess', 'close', 'exact'].map(st => h('button', { type: 'button', class: sure === st ? 'on' : '', onclick: () => { sure = st; drawSeg(); } }, st[0].toUpperCase() + st.slice(1))));
+  drawSeg();
   const use = () => {
     const n = parseFloat(String(input.value).replace(/[$,%\s]/g, ''));
     if (!Number.isFinite(n) || n < 0) { input.focus(); input.classList.add('want'); return; }
-    done(isRate ? n / 100 : n, exact.checked ? 'exact' : 'close');
+    done(isRate ? n / 100 : n, sure);
   };
   input.addEventListener('keydown', e => { if (e.key === 'Enter') use(); });
   return h('div', {},
@@ -68,5 +71,5 @@ function amount(step, p, done) {
     h('div', { class: 'typed' },
       h('label', { class: 'label' }, 'Know the number? Type it'),
       h('div', { class: 'row' }, h('span', { class: 'unit' }, isRate ? '%' : step.q.unit === 'years' ? '' : '$'), input, btn('Use this', use, 'primary')),
-      step.q.unit === 'years' ? null : h('label', { class: 'check' }, exact, ' I checked this on a statement')));
+      step.q.unit === 'years' ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)));
 }

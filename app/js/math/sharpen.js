@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=ed15f39d';
-import { retirement } from './retire.js?v=ed15f39d';
-import { path, currentStep } from './path.js?v=ed15f39d';
-import { nextMoves, debtPlan } from './moves.js?v=ed15f39d';
-import { money, months as mo } from './fmt.js?v=ed15f39d';
+import { leftOver } from './picture.js?v=611a6741';
+import { retirement } from './retire.js?v=611a6741';
+import { path, currentStep } from './path.js?v=611a6741';
+import { nextMoves, debtPlan } from './moves.js?v=611a6741';
+import { money, months as mo } from './fmt.js?v=611a6741';
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
 export function guesses(p) {
@@ -23,7 +23,7 @@ const setOn = (q, g, f) => {
 
 function snapshot(p, now) {
   const r = retirement(p);
-  return { step: currentStep(path(p))?.id, first: nextMoves(p, now)[0]?.id, debtFree: debtPlan(p).months, fiAge: r.fiAge, left: leftOver(p).v };
+  return { step: currentStep(path(p))?.id, first: nextMoves(p, now)[0]?.id, debtFree: debtPlan(p, now).months, fiAge: r.fiAge, left: leftOver(p).v };
 }
 
 export function rankGuesses(p, now = new Date()) {

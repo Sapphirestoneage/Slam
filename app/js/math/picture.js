@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=ed15f39d';
-import { money, num } from './fmt.js?v=ed15f39d';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=611a6741';
+import { money, num } from './fmt.js?v=611a6741';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -39,7 +39,14 @@ export function minimumOf(d) {
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
 export const rateOf = d => (typeof d.rate === 'number' ? d.rate : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
-export const isHeavy = d => (d.bal ?? 0) > 0 && (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr);
+// A 0% promo: how many months are left, and the rate after it ends (typed, else typical for the kind).
+export const afterRate = d => (typeof d.after === 'number' ? d.after : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
+export function promoLeft(d, now = new Date()) {
+  if (!d.promo || !d.promoEnd) return 0;
+  const [y, m] = d.promoEnd.split('-').map(Number);
+  return Math.max(0, (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth()));
+}
+export const isHeavy = d => (d.bal ?? 0) > 0 && (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr || (!!d.promo && afterRate(d) >= RULES.heavyApr));
 const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0);
 

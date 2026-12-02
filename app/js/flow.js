@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=ed15f39d';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=611a6741';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -23,7 +23,7 @@ export const itemName = (x, kinds) => x.name || [x.inst, (kinds[x.kind] ?? Objec
 export const debtName = (p, d) => itemName(d, DEBT_KINDS);
 
 export function steps(p, data) {
-  return data.questions.filter(q => holds(q.if, p)).map(q => ({ key: q.id, q, round: q.round, ask: q.ask }));
+  return data.questions.filter(q => holds(q.if, p)).map(q => ({ key: q.id, q, round: q.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
 }
 
 // Chips for an amount question, scaled to a paycheck when asked ("perPay").

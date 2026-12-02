@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Tap lists for the debt and account pages: which banks fit each kind, and the nicknames people use for each bank's
+// cards. Plain data; edit freely. "Other" is always there as a typed box.
+
+const BANKS = ['Chase', 'Bank of America', 'Wells Fargo', 'Capital One', 'Citi', 'US Bank', 'PNC', 'TD Bank'];
+const ONLINE = ['Ally', 'Marcus', 'SoFi', 'Discover', 'American Express', 'Capital One', 'Wealthfront', 'Chime'];
+const BROKERS = ['Fidelity', 'Vanguard', 'Schwab', 'Robinhood', 'E*Trade', 'M1'];
+
+export const INST_BY_KIND = {
+  card: ['Chase', 'Amex', 'Capital One', 'Citi', 'Discover', 'Bank of America', 'Wells Fargo', 'US Bank', 'Barclays', 'Synchrony', 'Apple Card'],
+  student: ['Federal (studentaid.gov)', 'Nelnet', 'MOHELA', 'Aidvantage', 'EdFinancial', 'Sallie Mae', 'SoFi', 'Earnest'],
+  car: ['Ally', 'Capital One', 'Chase', 'Toyota Financial', 'Honda Financial', 'Ford Credit', 'A credit union'],
+  mortgage: ['Rocket Mortgage', 'Chase', 'Wells Fargo', 'Bank of America', 'Mr. Cooper', 'A credit union'],
+  personal: ['SoFi', 'LightStream', 'Upstart', 'Discover', 'Marcus', 'Best Egg', 'A credit union'],
+  payday: ['A store', 'An app (Dave, Brigit, EarnIn)'],
+  medical: ['A hospital', 'A doctor', 'CareCredit'],
+  bnpl: ['Affirm', 'Klarna', 'Afterpay', 'PayPal Pay in 4', 'Zip'],
+  family: [],
+  other: [],
+  checking: BANKS,
+  savings: [...ONLINE, ...BANKS.slice(0, 4)],
+  cashhome: [],
+  k401: ['Fidelity', 'Vanguard', 'Empower', 'Schwab', 'Principal', 'Voya', 'TIAA', 'ADP'],
+  ira: BROKERS,
+  roth: BROKERS,
+  hsa: ['HealthEquity', 'Fidelity', 'HSA Bank', 'Optum', 'Lively'],
+  brokerage: BROKERS,
+  crypto: ['Coinbase', 'Kraken', 'Robinhood', 'Cash App', 'A wallet'],
+  home: [],
+  otheracct: [],
+};
+
+// Card nicknames by issuer: the short name people actually say.
+export const CARD_NAMES = {
+  Chase: ['Sapphire', 'Freedom', 'Ink', 'Amazon', 'United', 'Southwest', 'Marriott'],
+  Amex: ['Gold', 'Platinum', 'Blue Cash', 'Green', 'Delta', 'Hilton'],
+  'Capital One': ['Venture', 'Quicksilver', 'Savor', 'Platinum'],
+  Citi: ['Double Cash', 'Custom Cash', 'Premier', 'AAdvantage', 'Costco'],
+  Discover: ['Discover it'],
+  'Bank of America': ['Customized Cash', 'Travel Rewards', 'Unlimited Cash'],
+  'Wells Fargo': ['Active Cash', 'Autograph', 'Reflect'],
+  'US Bank': ['Altitude', 'Cash+'],
+  Barclays: ['AAdvantage', 'JetBlue'],
+  Synchrony: ['Store card', 'PayPal', 'Amazon Store'],
+  'Apple Card': ['Apple Card'],
+};
+
+// Months until a 0% promo ends, as taps.
+export const PROMO_MONTHS = [3, 6, 9, 12, 15, 18, 21];
