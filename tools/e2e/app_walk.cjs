@@ -8,7 +8,7 @@ const OUT = process.env.WALK_OUT || null;
 
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
-  [/brought you here/, { chip: 'Getting out of debt' }], [/feel about money/, { chip: 'Getting by' }],
+  [/brought you here/, { chips: ['Getting out of debt', 'Having a cushion'], next: true }], [/feel about money/, { chip: 'Getting by' }],
   [/How old/, { chip: '25 to 29' }], [/Who is this plan for/, { chip: 'Just me' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
@@ -68,6 +68,7 @@ const PICKS = [
     const a = hit[1];
     if (OUT && screens < 3) await page.screenshot({ path: `${OUT}/q${screens}.png` });
     if (a.list) { if (OUT) await page.screenshot({ path: `${OUT}/list${screens}.png`, fullPage: true }); taps += await a.list(page); continue; }
+    if (a.chips) for (const c of a.chips) { await page.getByRole('button', { name: c, exact: false }).first().click(); taps++; }
     if (a.chip) { await page.getByRole('button', { name: a.chip, exact: false }).first().click(); taps++; }
     if (a.type) { await page.fill('input.num', a.type); await page.getByRole('button', { name: 'Use this' }).click(); taps += 2; }
     if (a.next) { await page.getByRole('button', { name: 'Next' }).click(); taps++; }
@@ -75,7 +76,7 @@ const PICKS = [
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();
   const came = await page.locator('.card.came').textContent().catch(() => '');
-  if (!/You came for: Getting out of debt/.test(came)) errors.push(`plan: no "you came for" line (${came})`);
+  if (!/You came for: Getting out of debt.*You came for: Having a cushion/.test(came)) errors.push(`plan: no "you came for" line (${came})`);
   if (OUT) await page.screenshot({ path: `${OUT}/plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'I did this' }).first().click();
   await page.waitForTimeout(150);
