@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=6902ad13';
-import * as store from '../store.js?v=6902ad13';
-import { steps, answered, debtName, itemName } from '../flow.js?v=6902ad13';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=6902ad13';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=6902ad13';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=6902ad13';
-import { retirement } from '../math/retire.js?v=6902ad13';
-import { path, currentStep } from '../math/path.js?v=6902ad13';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=6902ad13';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=6902ad13';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=a1089fcb';
+import * as store from '../store.js?v=a1089fcb';
+import { steps, answered, debtName, itemName } from '../flow.js?v=a1089fcb';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=a1089fcb';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=a1089fcb';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=a1089fcb';
+import { retirement } from '../math/retire.js?v=a1089fcb';
+import { path, currentStep } from '../math/path.js?v=a1089fcb';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=a1089fcb';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=a1089fcb';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -75,6 +75,7 @@ function debtCard(p, left) {
     h('ul', { class: 'list' }, order.map(d => h('li', {},
       h('div', {}, h('strong', {}, cap(debtName(p, d))), h('small', {}, `${[d.inst, pct(rateOf(d), 1), d.kind === 'mortgage' ? 'in Home spending' : `${money(minimumOf(d))} a month`].filter(Boolean).join(' · ')}${isHeavy(d) ? ' · heavy' : ''}`)),
       h('div', { class: 'r' }, h('strong', {}, money(d.bal)), h('small', {}, when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))))),
+    utilization(p).v != null ? h('p', { class: 'muted small' }, `Credit used: ${pct(utilization(p).v)} of your limits${utilization(p).v > 0.3 ? '. Under 30% helps your score.' : '.'}`) : null,
     annualFees(p).total ? h('p', { class: 'muted small' }, `Card annual fees: ${money(annualFees(p).total)} a year across ${annualFees(p).cards.length} ${annualFees(p).cards.length === 1 ? 'card' : 'cards'}.`) : null,
     math(`Highest rate first. Each debt gets its minimum; once little e is full, ${money(Math.max(0, left ?? 0))} a month extra goes to the heavy debts in order, and each payment that frees up rolls to the next. Total interest: ${money(plan.interest)}.`));
 }

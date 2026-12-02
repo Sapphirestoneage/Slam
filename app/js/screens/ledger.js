@@ -2,13 +2,13 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=6902ad13';
-import * as store from '../store.js?v=6902ad13';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=6902ad13';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=6902ad13';
-import { itemName } from '../flow.js?v=6902ad13';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=6902ad13';
-import { money } from '../math/fmt.js?v=6902ad13';
+import { h, btn, chip, status } from '../ui.js?v=a1089fcb';
+import * as store from '../store.js?v=a1089fcb';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=a1089fcb';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=a1089fcb';
+import { itemName } from '../flow.js?v=a1089fcb';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=a1089fcb';
+import { money } from '../math/fmt.js?v=a1089fcb';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -19,6 +19,8 @@ const FEES = [0, 95, 250, 325, 550, 695];
 const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
 const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
 const NO_RATE = ['medical', 'bnpl', 'family'];
+const NO_BIZ = ['student', 'mortgage', 'medical', 'family', 'payday', 'k401', 'ira', 'roth', 'hsa', 'home', 'cashhome']; // only personal
+const LIMITS = [1000, 5000, 10000, 20000, 35000];
 // What a line still needs, ranked. now: only the balance (the plan can't guess it). later: everything with a fair
 // stand-in (a blank rate uses the typical one, a blank minimum is estimated) plus bank and fee. Paid off or closed:
 // nothing. A $0 balance needs no rate or minimum at all.
@@ -30,7 +32,8 @@ export function missing(x, isDebt) {
   if (carries && (x.promo ? !x.promoEnd : typeof x.rate !== 'number')) out.later.push(x.promo ? 'promo end' : 'rate');
   if (INST_BY_KIND[x.kind]?.length && !x.inst) out.later.push('bank');
   if (isDebt && carries && !x.promo && typeof x.min !== 'number' && !(DEBT_KINDS[x.kind] ?? {}).inSpending) out.later.push('minimum');
-  if (x.kind === 'card' && typeof x.fee !== 'number') out.later.push('annual fee');
+  if (x.kind === 'card' && typeof x.fee !== 'number') out.later.push('annual fee (assumed $0)');
+  if (x.kind === 'card' && !x.pif && typeof x.limit !== 'number') out.later.push('credit limit'); // charge cards have no preset limit
   return out;
 }
 const open = new Set();
@@ -105,7 +108,7 @@ export function ledger(step, p, next) {
 
   function item(x) {
     const isOpen = open.has(x.id), kind = KINDS[x.kind] ?? Object.values(KINDS).pop(), need = missing(x, isDebt);
-    const tag = need.now.length ? `Needs: ${need.now.join(', ')}` : need.later.length ? `Ready · later: ${need.later.join(', ')}` : '\u2713 Complete';
+    const tag = need.now.length ? `Needs: ${need.now.join(', ')}` : need.later.length ? `Ready · to confirm: ${need.later.join(', ')}` : '\u2713 Complete';
     const same = (store.get()[list] || []).filter(y => y.kind === x.kind && !y.name && !y.inst);
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.pif ? 'paid in full' : x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
@@ -127,12 +130,13 @@ export function ledger(step, p, next) {
       isDebt && x.promo ? promoFields(x) : null,
       isDebt && kind.inSpending ? h('p', { class: 'muted small' }, 'Its payment is already in your Home spending, so it is not counted twice.') : null,
       h('details', { class: 'later', open: need.later.length && !need.now.length ? true : null },
-        h('summary', {}, `More details, fill in later${need.later.length ? ` (${need.later.length} open)` : ''}`),
+        h('summary', {}, `More details, confirm later${need.later.length ? ` (${need.later.length} open)` : ''}`),
         INST_BY_KIND[x.kind]?.length ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it')) : null,
         field('Nickname (optional)', pickText(x, 'name', x.kind === 'card' ? CARD_NAMES[x.inst] || [] : [], isDebt ? 'Like "Sapphire" or "Mom"' : 'Like "Emergency fund"')),
         isDebt && !kind.inSpending && !x.pif ? field('Minimum payment', numPicker(x, 'min', MINS.map(v => [v, money(v)]), '$', `Not sure? Leave it: we estimate ${money(minimumOf(x))} a month.`)) : null,
-        x.kind === 'card' ? field('Annual fee', numPicker(x, 'fee', FEES.map(v => [v, v ? money(v) : 'No fee']), '$')) : null,
-        h('label', { class: 'check biz' }, h('input', { type: 'checkbox', checked: x.biz ? true : null, onchange: e => edit(x.id, y => { y.biz = e.target.checked; }) }), ' For my business',
+        x.kind === 'card' ? field('Annual fee', numPicker(x, 'fee', FEES.map(v => [v, v ? money(v) : 'No fee']), '$', 'Leave it: we count no fee until you confirm.')) : null,
+        x.kind === 'card' ? field('Credit limit', numPicker(x, 'limit', LIMITS.map(v => [v, money(v)]), '$', 'Shows how much of your limits you use (it affects your credit score).')) : null,
+        NO_BIZ.includes(x.kind) ? null : h('label', { class: 'check biz' }, h('input', { type: 'checkbox', checked: x.biz ? true : null, onchange: e => edit(x.id, y => { y.biz = e.target.checked; }) }), ' For my business',
           h('small', { class: 'muted' }, ' (kept out of your personal plan, still counted in net worth)')))],
       h('div', { class: 'row' }, btn('Done with this one', () => { open.delete(x.id); draw(); }, 'primary small'),
         btn('Remove', () => { store.change(pp => { pp[list] = pp[list].filter(y => y.id !== x.id); }); draw(); }, 'ghost small'))));

@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=6902ad13';
-import { val, bucket, spending } from './picture.js?v=6902ad13';
-import { money, pct, num } from './fmt.js?v=6902ad13';
+import { RULES } from './rules.js?v=a1089fcb';
+import { val, bucket, spending } from './picture.js?v=a1089fcb';
+import { money, pct, num } from './fmt.js?v=a1089fcb';
 
 const g = () => (1 + RULES.realReturn) ** (1 / 12);
 
