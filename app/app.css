@@ -141,3 +141,5 @@ details.math p { font-size: .85rem; color: var(--muted); }
 .seg.mini button { min-height: 36px; padding: 0 10px; font-size: .8rem; }
 .fields .sub { display: grid; gap: 14px; padding-left: 12px; border-left: 3px solid var(--sap2); }
 input[type=month] { font: inherit; color: var(--text); background: var(--panel); border: 2px solid var(--line); border-radius: 10px; min-height: 44px; padding: 6px 10px; color-scheme: dark; }
+.btn.add.on { border-style: solid; border-color: var(--sap); background: var(--panel2); }
+.howmany { background: var(--panel2); border: 1px solid var(--sap); border-radius: var(--r); padding: 10px 12px; margin-bottom: 8px; }

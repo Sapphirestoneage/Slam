@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
-// its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the last 4 for a card,
-// the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
+// its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=611a6741';
-import * as store from '../store.js?v=611a6741';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=611a6741';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS } from '../lists.js?v=611a6741';
-import { itemName } from '../flow.js?v=611a6741';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=611a6741';
-import { money } from '../math/fmt.js?v=611a6741';
+import { h, btn, chip, status } from '../ui.js?v=e3b585cd';
+import * as store from '../store.js?v=e3b585cd';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=e3b585cd';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS } from '../lists.js?v=e3b585cd';
+import { itemName } from '../flow.js?v=e3b585cd';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=e3b585cd';
+import { money } from '../math/fmt.js?v=e3b585cd';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
 const RATES = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3];
 const TOP = { debts: ['card', 'student', 'car', 'mortgage'], accounts: ['checking', 'savings', 'k401', 'roth'] };
 const OWNERS_ONLY = ['mortgage', 'home'];
+const MANY = ['card', 'student']; // kinds people usually have several of: ask how many and add them all at once
 const open = new Set();
 let newId = 0;
 
@@ -25,7 +25,12 @@ export function ledger(step, p, next) {
   const list = step.q.list, isDebt = list === 'debts', KINDS = isDebt ? DEBT_KINDS : ACCOUNT_KINDS;
   const owner = p.a.home === 'own';
   const wrap = h('div', { class: 'ledger' });
-  let all = false;
+  let all = false, asking = null;
+  const addLines = (k, n) => {
+    const ids = Array.from({ length: n }, () => `${k}${Date.now().toString(36)}${newId++}`);
+    store.change(pp => { pp[list] = [...(pp[list] || []), ...ids.map(id => ({ id, kind: k, st: {} }))]; pp.a[`${list}_done`] = false; });
+    asking = null; open.clear(); open.add(ids[0]); draw();
+  };
   const edit = (id, fn) => { store.change(pp => { const x = pp[list].find(y => y.id === id); if (x) fn(x); pp.a[`${list}_done`] = false; }); draw(); };
   const set = (id, f, v, st) => edit(id, x => { x[f] = v; x.st = { ...(x.st || {}), [f]: st }; });
 
@@ -43,10 +48,10 @@ export function ledger(step, p, next) {
       nudge(items),
       h('div', { class: 'label' }, items.length ? 'Add another' : 'Tap to add'),
       h('div', { class: 'adds' }, kinds.map(([k, v]) => btn(`+ ${v.name}`, () => {
-        const id = `${k}${Date.now().toString(36)}${newId++}`;
-        store.change(pp => { pp[list] = [...(pp[list] || []), { id, kind: k, st: {} }]; pp.a[`${list}_done`] = false; });
-        open.clear(); open.add(id); draw();
-      }, 'ghost small add')), all ? null : btn('More kinds', () => { all = true; draw(); }, 'link')),
+        if (MANY.includes(k)) { asking = asking === k ? null : k; draw(); } else addLines(k, 1);
+      }, `ghost small add${asking === k ? ' on' : ''}`)), all ? null : btn('More kinds', () => { all = true; draw(); }, 'link')),
+      asking ? h('div', { class: 'howmany' }, h('div', { class: 'label' }, `How many ${KINDS[asking].name.toLowerCase()}s${items.some(x => x.kind === asking) ? ' to add' : ''}?`),
+        h('div', { class: 'chips wrap' }, [1, 2, 3, 4, 5, 6, 8, 10].map(n => chip(String(n), null, false, () => addLines(asking, n))))) : null,
       items.length
         ? btn(ready ? 'Done, next' : 'Add a balance to each one first', () => { store.change(pp => { pp.a[`${list}_done`] = true; }); next(); }, 'primary wide', { disabled: ready ? null : true })
         : btn(step.q.none, () => { store.change(pp => { pp[list] = []; pp.a[`${list}_done`] = true; }); next(); }, 'ghost wide')].flat(2).filter(Boolean));
@@ -54,7 +59,8 @@ export function ledger(step, p, next) {
 
   function item(x) {
     const isOpen = open.has(x.id), kind = KINDS[x.kind] ?? Object.values(KINDS).pop();
-    const label = [itemName(x, KINDS), x.last4 ? `...${x.last4}` : ''].filter(Boolean).join(' ');
+    const same = (store.get()[list] || []).filter(y => y.kind === x.kind && !y.name && !y.inst);
+    const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate = isDebt && typeof x.bal === 'number' ? ` · ${x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` : '';
     const head = h('button', { class: 'ihead', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(x.id) : open.add(x.id); draw(); } },
       h('span', {}, h('strong', {}, label), h('small', {}, x.name || x.inst ? kind.name : kind.sub || '')),
@@ -63,7 +69,6 @@ export function ledger(step, p, next) {
     return h('div', { class: 'item on' }, head, h('div', { class: 'fields' },
       INST_BY_KIND[x.kind]?.length ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it')) : null,
       field('Nickname (optional)', pickText(x, 'name', x.kind === 'card' ? CARD_NAMES[x.inst] || [] : [], isDebt ? 'Like "Sapphire" or "Mom"' : 'Like "Emergency fund"')),
-      x.kind === 'card' ? field('Last 4 digits (optional)', h('input', { type: 'text', inputmode: 'numeric', maxlength: 4, class: 'num', value: x.last4 || '', placeholder: '1234', onchange: e => edit(x.id, y => { y.last4 = e.target.value.replace(/\D/g, '').slice(0, 4); }) })) : null,
       field(isDebt ? 'How much is left' : 'Balance today', numPicker(x, 'bal', BAL[list].map(v => [v, money(v)]), '$')),
       isDebt ? field('Interest rate', ratePicker(x, kind)) : null,
       isDebt && x.promo ? promoFields(x) : null,

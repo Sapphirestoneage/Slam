@@ -14,15 +14,17 @@ const PICKS = [
   [/^Food/, { chip: '$400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { chip: '$200' }], [/Fun/, { chip: '$300' }],
   [/What do you owe/, { list: async page => {
     await page.getByRole('button', { name: '+ Credit card' }).click();
+    await page.locator('.howmany .chip', { hasText: /^1$/ }).click();
     await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
     await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
     await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.getByRole('button', { name: '+ Student loan' }).click();
+    await page.locator('.howmany .chip', { hasText: /^1$/ }).click();
     await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 9;
+    return 11;
   } }],
   [/autopay/, { chip: 'No' }],
   [/Where is your money/, { list: async page => {
