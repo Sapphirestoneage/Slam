@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=6902ad13';
-import { money, num } from './fmt.js?v=6902ad13';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=a1089fcb';
+import { money, num } from './fmt.js?v=a1089fcb';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -117,4 +117,13 @@ export function bigE(p) {
 export function annualFees(p) {
   const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.fee ?? 0) > 0);
   return { total: cards.reduce((s, d) => s + d.fee, 0), cards };
+}
+
+// How much of your card limits you use (credit utilization): open cards with a limit typed in. Under 30% is the usual
+// line; under 10% scores best.
+export function utilization(p) {
+  const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.limit ?? 0) > 0);
+  if (!cards.length) return r(null, 'Needs at least one credit limit.');
+  const bal = cards.reduce((s, d) => s + (d.bal ?? 0), 0), lim = cards.reduce((s, d) => s + d.limit, 0), v = bal / lim;
+  return { v, cards: cards.length, how: `${money(bal)} on cards / ${money(lim)} in limits = ${(v * 100).toFixed(0)}% used, across ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}.` };
 }
