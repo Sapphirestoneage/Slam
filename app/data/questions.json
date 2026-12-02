@@ -3,32 +3,38 @@
   {
    "id": "you",
    "title": "About you",
-   "caption": "A few taps. No numbers yet."
+   "caption": "A few taps. No numbers yet.",
+   "short": "You"
   },
   {
    "id": "income",
    "title": "Money coming in",
-   "caption": "What lands in your bank, after taxes."
+   "caption": "What lands in your bank, after taxes.",
+   "short": "Income"
   },
   {
    "id": "spend",
    "title": "Money going out",
-   "caption": "Rough is fine. Tap the closest."
+   "caption": "Rough is fine. Tap the closest.",
+   "short": "Spending"
   },
   {
    "id": "debt",
    "title": "What you owe",
-   "caption": "Each debt on one page. Same bank goes together."
+   "caption": "Each debt on one page. Same bank goes together.",
+   "short": "Owe"
   },
   {
    "id": "have",
    "title": "What you have",
-   "caption": "Each account on one page. Rough balances are fine."
+   "caption": "Each account on one page. Rough balances are fine.",
+   "short": "Have"
   },
   {
    "id": "protect",
    "title": "Your future and protection",
-   "caption": "When you want the choice to stop working, and what keeps one bad day from undoing the rest."
+   "caption": "When you want the choice to stop working, and what keeps one bad day from undoing the rest.",
+   "short": "Future"
   }
  ],
  "questions": [

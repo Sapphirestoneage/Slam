@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=eac3467c';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=037aa29a';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -50,4 +50,14 @@ export function progress(p, data, key) {
   const r = rounds.findIndex(x => x.id === step?.round);
   const inRound = list.filter(s => s.round === step?.round);
   return { round: rounds[r], roundNo: r + 1, rounds: rounds.length, at: inRound.indexOf(step) + 1, of: inRound.length, left: list.filter(s => !answered(s, p)).length };
+}
+
+// The round bubbles: one per round, filled by how much of it is answered. Tapping one opens its first question.
+export function roundMap(p, data, key) {
+  const list = steps(p, data), here = list.find(s => s.key === key)?.round;
+  return data.rounds.map((r, i) => {
+    const mine = list.filter(s => s.round === r.id), got = mine.filter(s => answered(s, p)).length;
+    return { id: r.id, no: i + 1, title: r.title, short: r.short ?? r.title, first: mine[0]?.key ?? null, of: mine.length, got,
+      fill: mine.length ? got / mine.length : 1, here: r.id === here };
+  }).filter(r => r.of);
 }
