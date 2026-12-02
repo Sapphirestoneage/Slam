@@ -10,6 +10,7 @@ export const RULES = {
   heavyApr: 0.08,        // heavy debt: 8% APR or more (Eli, Nov 3 2026), plus payday-type loans. 0% debts are not heavy.
   cardMinPct: 0.01,      // card minimum: 1% of the balance plus a month of interest, at least $25 (common issuer formula).
   cardMinFloor: 25,
+  iraLimit: 7500,        // 2026 IRA limit (data/reference-2026.json, IRS Notice 2025-67). Quiet Quitting FI's yearly minimum.
   maxMonths: 70 * 12,    // projections stop after 70 years.
 };
 

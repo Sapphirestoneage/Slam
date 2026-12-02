@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=c5e86d91';
-import { val, bucket, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=c5e86d91';
-import { retirement } from './retire.js?v=c5e86d91';
-import { payoff } from './debt.js?v=c5e86d91';
-import { money, pct, addMonths, addDays } from './fmt.js?v=c5e86d91';
+import { RULES, DEBT_KINDS } from './rules.js?v=53249d62';
+import { val, bucket, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=53249d62';
+import { retirement } from './retire.js?v=53249d62';
+import { payoff } from './debt.js?v=53249d62';
+import { money, pct, addMonths, addDays } from './fmt.js?v=53249d62';
 
 const up25 = n => Math.ceil(n / 25) * 25;
+// What goes out each month: spending plus debt minimums (take-home minus what is left over).
+const takeOut = p => { const t = takeHome(p).v, l = leftOver(p).v; return t == null || l == null ? null : t - l; };
 
 export function candidates(p, now = new Date()) {
   const out = [], add = m => out.push(m);
@@ -15,7 +17,11 @@ export function candidates(p, now = new Date()) {
   const spare = left != null && left > 0 ? left : 0;
   const by = (gap, monthly) => (monthly > 0 ? addMonths(now, Math.max(1, Math.ceil(gap / monthly))) : null);
 
-  if (left != null && left <= 0) {
+  const earning = ['job', 'gigs', 'self'].includes(p.a?.work), outgo = takeOut(p);
+  if (left != null && left <= 0 && !earning && outgo) {
+    const now1 = cash / outgo, trimmed = cash / Math.max(1, outgo - 200), weeks = Math.round((trimmed - now1) * 4.3);
+    add({ id: 'runway', title: `Stretch your cash: about ${Math.floor(now1 * 10) / 10} months now`, why: `At today's spending your cash lasts about ${Math.floor(now1 * 10) / 10} months. Trimming ${money(200)} a month from Fun and Bills adds about ${weeks} ${weeks === 1 ? 'week' : 'weeks'}. If you haven't, check unemployment benefits too.`, date: addDays(now, 7) });
+  } else if (left != null && left <= 0) {
     const x = up25(-left + 50);
     add({ id: 'freeup', title: `Free up ${money(x)} a month`, why: `Right now ${money(-left)} more goes out than comes in. Look at Fun and Bills first: they are the easiest to move.`, date: addDays(now, 30) });
   }
@@ -63,7 +69,7 @@ export function debtPlan(p, now = new Date()) {
 // After "I did this", the number that should change, so the plan stays true.
 export function numberFor(p, id) {
   const heavy = realDebts(p).filter(isHeavy).sort((a, b) => rateOf(b) - rateOf(a))[0];
-  return { littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
+  return { littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', runway: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
 }
 
 export function nextMoves(p, now = new Date(), n = 3) {

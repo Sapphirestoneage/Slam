@@ -52,3 +52,12 @@ test('big e matches the Rule of 5', () => {
   const p = { a: { age: 30, spend_home: 1500, spend_food: 500, spend_move: 300, spend_bills: 200, spend_fun: 500 }, debts: [] };
   near(bigE(p).v, oldAssets.ruleOf5({ age: 30, spending: 3000 }).value, 1e-9);
 });
+
+test('Quiet Quitting FI matches quietQuittingFi', async () => {
+  const { quietQuittingFi } = await import('../../js/math/foo.js');
+  const { retirement } = await import('../js/math/retire.js');
+  const p = { a: { age: 28, retire_age: 60, spend_home: 1500, spend_food: 500, spend_move: 300, spend_bills: 200, spend_fun: 500, retire_monthly: 0, accounts_done: true }, accounts: [{ kind: 'roth', bal: 20000 }], debts: [] };
+  const r = retirement(p);
+  const was = quietQuittingFi({ fiNumber: r.fi, realReturn: RULES.realReturn, age: 28, fiAge: 60, yearlyMinimum: RULES.iraLimit }).value;
+  near(r.quiet, was, 1e-9);
+});
