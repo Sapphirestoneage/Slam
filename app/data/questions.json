@@ -41,9 +41,9 @@
   {
    "id": "why",
    "round": "you",
-   "type": "pick",
+   "type": "multi",
    "ask": "What brought you here today?",
-   "i": "Your plan opens with the answer to this. Pick the one on your mind most.",
+   "i": "Pick everything on your mind. Your plan opens with the answer to each one, in the order you picked them.",
    "options": [
     [
      "okay",
@@ -85,7 +85,8 @@
      "Money stresses me out",
      "Not sure where to start"
     ]
-   ]
+   ],
+   "sub": "Pick all that apply, then Next."
   },
   {
    "id": "feel",

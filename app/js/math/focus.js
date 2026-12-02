@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy } from './picture.js?v=037aa29a';
-import { retirement } from './retire.js?v=037aa29a';
-import { path, currentStep } from './path.js?v=037aa29a';
-import { nextMoves, debtPlan } from './moves.js?v=037aa29a';
-import { money, num, monthYear, addMonths } from './fmt.js?v=037aa29a';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy } from './picture.js?v=8d16545a';
+import { retirement } from './retire.js?v=8d16545a';
+import { path, currentStep } from './path.js?v=8d16545a';
+import { nextMoves, debtPlan } from './moves.js?v=8d16545a';
+import { money, num, monthYear, addMonths } from './fmt.js?v=8d16545a';
 
 export const CAME_FOR = {
   okay: 'A check on where you stand', debt: 'Getting out of debt', cushion: 'Having a cushion', work: 'Making work optional',
   job: 'A job change', goal: 'Something big coming up', together: 'Getting on the same page', stress: 'A place to start',
 };
 
-export function focus(p, now = new Date()) {
-  const why = p.a?.why;
+// Every reason they picked, in the order picked, each with its own line. (An older single answer still works.)
+export function focusAll(p, now = new Date()) {
+  const picked = [].concat(p.a?.why ?? []).filter(w => CAME_FOR[w]);
+  return picked.map(why => focus(p, now, why));
+}
+
+export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
   if (!CAME_FOR[why]) return null;
   const left = leftOver(p).v, cu = cushion(p).v, step = currentStep(path(p)), first = nextMoves(p, now, 1)[0];
   const next = step ? ` Next: ${step.act.toLowerCase()}.` : '';
@@ -36,7 +41,7 @@ export function focus(p, now = new Date()) {
       return say(`Your cash lasts about ${mo(first.last)}, and the next job is about ${mo(first.until)} away. ${first.short > 0 ? `Move 1 finds the ${money(first.short)} in between.` : 'That covers the gap.'}`);
     }
     if (cu == null) return say(`Your cushion needs your accounts to measure.${next}`);
-    return say(`Your cash covers about ${num(cu)} months without pay.${be.v != null ? ` Big e for you is ${num(be.monthsOf)} months, ${money(be.v)}.` : ''}`);
+    return say(`Your cash covers about ${num(cu)} ${num(cu) === '1' ? 'month' : 'months'} without pay.${be.v != null ? ` Big e for you is ${num(be.monthsOf)} months, ${money(be.v)}.` : ''}`);
   }
   if (why === 'work') {
     const ret = retirement(p);

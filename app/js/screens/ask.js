@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=037aa29a';
-import * as store from '../store.js?v=037aa29a';
-import { steps, chipsOf, nextOpen, progress, roundMap } from '../flow.js?v=037aa29a';
-import { ledger } from './ledger.js?v=037aa29a';
-import { money } from '../math/fmt.js?v=037aa29a';
-import { soFar } from '../math/picture.js?v=037aa29a';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=8d16545a';
+import * as store from '../store.js?v=8d16545a';
+import { steps, chipsOf, nextOpen, progress, roundMap } from '../flow.js?v=8d16545a';
+import { ledger } from './ledger.js?v=8d16545a';
+import { money } from '../math/fmt.js?v=8d16545a';
+import { soFar } from '../math/picture.js?v=8d16545a';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -38,7 +38,7 @@ export function ask(root, data, key, go, from, catchLine) {
 
 function pick(step, p, done) {
   // A likely answer from an earlier one (picked "Getting on the same page" → "The two of us") starts highlighted.
-  const cur = p.a[step.key] ?? Object.entries(step.q.suggest ?? {}).map(([k, m]) => m[p.a[k]]).find(Boolean);
+  const cur = p.a[step.key] ?? Object.entries(step.q.suggest ?? {}).map(([k, m]) => [].concat(p.a[k] ?? []).map(v => m[v]).find(Boolean)).find(Boolean);
   return h('div', { class: 'chips col' }, step.q.options.map(([v, label, sub]) => chip(label, sub, cur === v, () => done(v))));
 }
 

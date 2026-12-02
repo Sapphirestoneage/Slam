@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=037aa29a';
-import * as store from '../store.js?v=037aa29a';
-import { steps, answered, debtName, itemName } from '../flow.js?v=037aa29a';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=037aa29a';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=037aa29a';
-import { ratios } from '../math/ratios.js?v=037aa29a';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=037aa29a';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=037aa29a';
-import { retirement } from '../math/retire.js?v=037aa29a';
-import { path, currentStep } from '../math/path.js?v=037aa29a';
-import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=037aa29a';
-import { focus } from '../math/focus.js?v=037aa29a';
-import * as auth from '../auth.js?v=037aa29a';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=037aa29a';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=8d16545a';
+import * as store from '../store.js?v=8d16545a';
+import { steps, answered, debtName, itemName } from '../flow.js?v=8d16545a';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=8d16545a';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=8d16545a';
+import { ratios } from '../math/ratios.js?v=8d16545a';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=8d16545a';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=8d16545a';
+import { retirement } from '../math/retire.js?v=8d16545a';
+import { path, currentStep } from '../math/path.js?v=8d16545a';
+import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=8d16545a';
+import { focusAll } from '../math/focus.js?v=8d16545a';
+import * as auth from '../auth.js?v=8d16545a';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=8d16545a';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -31,12 +31,12 @@ export function plan(root, data, go, menu) {
   if (missing.length) return go(`q/${missing[0].key}`);
   const left = leftOver(p), nw = netWorth(p), cu = cushion(p), ret = retirement(p), sr = savingsRate(p);
   const steps8 = path(p), cur = currentStep(steps8), moves = nextMoves(p, now), sure = sureness(p, data);
-  const at = steps8.indexOf(cur) + 1, f = focus(p, now), rw = candidates(p, now).find(m => m.id === 'runway');
+  const at = steps8.indexOf(cur) + 1, f = focusAll(p, now), rw = candidates(p, now).find(m => m.id === 'runway');
 
   mount(root,
     bar('Your plan', null, btn('Menu', menu, 'ghost')),
     h('main', { class: 'plan' },
-      f ? h('section', { class: 'card came' }, h('div', { class: 'label' }, `You came for: ${f.came}`), h('p', { class: 'lead' }, f.line)) : null,
+      f.length ? h('section', { class: 'card came' }, f.map(x => h('div', { class: 'cameline' }, h('div', { class: 'label' }, `You came for: ${x.came}`), h('p', { class: 'lead' }, x.line)))) : null,
       h('section', { class: 'hero' },
         h('div', { class: 'label' }, `Am I okay? · ${sure.word} plan`),
         h('h1', {}, cur ? `You're on step ${at} of ${steps8.length}: ${cur.act.toLowerCase()}.` : 'Every step is done. Work is a choice.'),

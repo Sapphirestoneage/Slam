@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { takeHome, leftOver, littleE, soFar } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
-import { focus, CAME_FOR } from '../js/math/focus.js';
+import { focus, focusAll, CAME_FOR } from '../js/math/focus.js';
 import { steps, roundMap } from '../js/flow.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
@@ -106,4 +106,13 @@ test('round bubbles: one per round, filled by what is answered, each opening its
   assert.equal(sp.fill, 3 / 5); assert.ok(sp.here); assert.equal(sp.first, 'spend_home');
   assert.equal(r.find(x => x.id === 'you').fill, 1);
   assert.equal(r.find(x => x.id === 'debt').fill, 0);
+});
+
+test('pick more than one reason: each gets its own line, in the order picked', () => {
+  const p = base(); p.a.why = ['cushion', 'work'];
+  const all = focusAll(p, NOW);
+  assert.deepEqual(all.map(x => x.why), ['cushion', 'work']);
+  assert.ok(all.every(x => x.line.length > 10));
+  assert.equal(data.questions.find(q => q.id === 'why').type, 'multi');
+  p.a.why = 'debt'; assert.equal(focusAll(p, NOW).length, 1);
 });
