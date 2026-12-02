@@ -2,14 +2,15 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=1dc21258';
-import * as store from '../store.js?v=1dc21258';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=1dc21258';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=1dc21258';
-import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=1dc21258';
-import { itemName } from '../flow.js?v=1dc21258';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=1dc21258';
-import { money } from '../math/fmt.js?v=1dc21258';
+import { h, btn, chip, status } from '../ui.js?v=eac3467c';
+import * as store from '../store.js?v=eac3467c';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=eac3467c';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=eac3467c';
+import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=eac3467c';
+import { itemName } from '../flow.js?v=eac3467c';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=eac3467c';
+import { money } from '../math/fmt.js?v=eac3467c';
+import { rough } from './rough.js?v=eac3467c';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -120,7 +121,7 @@ export function ledger(step, p, next) {
       sel.size ? (n => btn(`Add ${n} ${isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'}`, addPicked, 'primary wide pulse'))([...sel.values()].reduce((a, b) => a + b, 0)) : null,
       sel.size ? null : items.length
         ? btn(ready ? 'Done, next' : 'Fill in what each one needs first', () => { store.change(pp => { pp.a[`${list}_done`] = true; }); next(); }, 'primary wide', { disabled: ready ? null : true })
-        : btn(step.q.none, () => { store.change(pp => { pp[list] = []; pp.a[`${list}_done`] = true; }); next(); }, 'ghost wide')].flat(2).filter(Boolean));
+        : [btn(step.q.none, () => { store.change(pp => { pp[list] = []; pp.a[`${list}_done`] = true; }); next(); }, 'ghost wide'), rough(list, next)]].flat(2).filter(Boolean));
   }
 
   function item(x) {

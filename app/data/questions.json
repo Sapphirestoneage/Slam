@@ -170,7 +170,12 @@
      "The two of us",
      "Shared money with a partner"
     ]
-   ]
+   ],
+   "suggest": {
+    "why": {
+     "together": "yes"
+    }
+   }
   },
   {
    "id": "work",
@@ -960,7 +965,8 @@
      1200,
      ""
     ]
-   ]
+   ],
+   "sub": "Shopping, going out, hobbies, gifts, the rest."
   },
   {
    "id": "debts",
