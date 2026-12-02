@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=1dc21258';
-import { littleE, MONTHS_TO_JOB, val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=1dc21258';
-import { retirement } from './retire.js?v=1dc21258';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=1dc21258';
-import { payoff } from './debt.js?v=1dc21258';
-import { money, pct, addMonths, addDays } from './fmt.js?v=1dc21258';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=eac3467c';
+import { littleE, MONTHS_TO_JOB, val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=eac3467c';
+import { retirement } from './retire.js?v=eac3467c';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=eac3467c';
+import { payoff } from './debt.js?v=eac3467c';
+import { money, pct, addMonths, addDays } from './fmt.js?v=eac3467c';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -45,7 +45,9 @@ export function candidates(p, now = new Date()) {
     const name = d.name || [d.inst, (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name.toLowerCase()].filter(Boolean).join(' ');
     add({ id: `promo-${d.id}`, title: `Pay ${money(need)} a month on the ${name}`, why: `Its 0% ends in ${left} ${left === 1 ? 'month' : 'months'}. At ${money(need)} a month it's gone before the rate jumps to ${pct(afterRate(d), 0)}.`, date: addMonths(now, left) });
   }
-  if (heavy.length) {
+  if (debts.some(d => d.rough))
+    add({ id: 'rough-debts', title: 'List each debt instead of one rough total', why: 'Each debt has its own rate, and the highest rate gets paid first. One total can only guess which that is. A few minutes, and every date gets sharper.', date: addDays(now, 7) });
+  if (heavy.length && !heavy.some(d => d.rough)) {
     const plan = debtPlan(p, now);
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
     const at = plan.debts.find(d => d.id === first.id)?.doneAt;
@@ -64,7 +66,7 @@ export function candidates(p, now = new Date()) {
   const ci = cashInterest(p), hysa = (p.accounts || []).find(x => x.kind === 'hysa' && !GONE_.includes(x.status));
   // Leave a month of what goes out (the hub floor when known) in checking; move the rest.
   const floor = buf.v ?? outgo ?? 0, move = Math.floor((ci.low - floor) / 100) * 100;
-  if (move >= 2000 && (!hysa || (hysa.apy ?? 0.035) > 0.01))
+  if (move >= 2000 && !(p.accounts || []).some(a => a.rough) && (!hysa || (hysa.apy ?? 0.035) > 0.01))
     add({ id: 'hysa', title: hysa ? `Move ${money(move)} of savings into your high-yield account` : `Move ${money(move)} into a high-yield savings account`, why: `${money(ci.low)} sits in accounts paying under 1%. A high-yield account pays far more for the same safety. Keep ${money(floor)} in checking so nothing bounces.`, date: addDays(now, 14) });
   for (const x of (p.accounts || []).filter(a => !GONE_.includes(a.status))) {
     const name = x.name || [x.inst, x.kind === 'hysa' ? 'high-yield savings' : x.kind].filter(Boolean).join(' ');
@@ -113,7 +115,7 @@ export function debtPlan(p, now = new Date()) {
 // After "I did this", the number that should change, so the plan stays true.
 export function numberFor(p, id) {
   const heavy = realDebts(p).filter(isHeavy).sort((a, b) => rateOf(b) - rateOf(a))[0];
-  return { buffer: 'accounts', littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', runway: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
+  return { 'rough-debts': 'debts', buffer: 'accounts', littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', runway: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
 }
 
 export function nextMoves(p, now = new Date(), n = 3) {

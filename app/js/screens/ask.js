@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=1dc21258';
-import * as store from '../store.js?v=1dc21258';
-import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=1dc21258';
-import { ledger } from './ledger.js?v=1dc21258';
-import { money } from '../math/fmt.js?v=1dc21258';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=eac3467c';
+import * as store from '../store.js?v=eac3467c';
+import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=eac3467c';
+import { ledger } from './ledger.js?v=eac3467c';
+import { money } from '../math/fmt.js?v=eac3467c';
+import { soFar } from '../math/picture.js?v=eac3467c';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -19,20 +20,25 @@ export function ask(root, data, key, go, from, catchLine) {
   };
   const done = (v, st) => { store.answer(step.key, v, st, `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`); next(); };
 
-  const body = step.q.type === 'ledger' ? ledger(step, p, next) : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next);
+  const body = step.q.type === 'ledger' ? ledger(step, p, next) : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
+  // Half-way, a first number: what is left after spending, before debts.
+  const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
   mount(root,
-    bar(`Step ${pr.roundNo} of ${pr.rounds}`, back, h('span', { class: 'muted small' }, `${pr.left} left`)),
+    bar('Am I okay?', back),
     h('div', { class: 'meter', role: 'progressbar', 'aria-valuenow': pr.roundNo, 'aria-valuemax': pr.rounds }, h('i', { style: `width:${(100 * (pr.roundNo - 1 + pr.at / pr.of)) / pr.rounds}%` })),
     h('main', { class: 'ask' },
       catchLine ? h('p', { class: 'tip' }, catchLine) : null,
+      sf != null ? h('div', { class: 'card sofar' }, h('div', { class: 'label' }, 'So far'), h('p', { class: 'lead' }, sf >= 0 ? `About ${money(sf)} a month is left after spending.` : `About ${money(-sf)} a month more goes out than comes in.`), h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')) : null,
       h('div', { class: 'label' }, `${pr.round.title} · ${pr.at} of ${pr.of}`),
       h('div', { class: 'qrow' }, h('h1', {}, step.ask), info(step.q.i)),
+      step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
       h('p', { class: 'foot' }, btn(from === 'plan' ? 'Back to my plan' : "Stop here, I'll come back", () => go(store.get().started ? 'plan' : 'start'), 'link'))));
 }
 
 function pick(step, p, done) {
-  const cur = p.a[step.key];
+  // A likely answer from an earlier one (picked "Getting on the same page" → "The two of us") starts highlighted.
+  const cur = p.a[step.key] ?? Object.entries(step.q.suggest ?? {}).map(([k, m]) => m[p.a[k]]).find(Boolean);
   return h('div', { class: 'chips col' }, step.q.options.map(([v, label, sub]) => chip(label, sub, cur === v, () => done(v))));
 }
 
@@ -50,7 +56,7 @@ function multi(step, p, done) {
 }
 
 // Amounts and rates: chips are a guess, a typed number is close, typed and checked is exact.
-function amount(step, p, done) {
+function amount(step, p, done, next, sharpening) {
   const isRate = step.q.type === 'rate', cur = p.a[step.key];
   const show = v => (isRate ? `${+(v * 100).toFixed(2)}%` : step.q.unit === 'years' ? String(v) : money(v));
   const input = h('input', { type: 'text', inputmode: 'decimal', class: 'num', placeholder: isRate ? '6.66' : '0', 'aria-label': 'Type the number' });
@@ -71,5 +77,6 @@ function amount(step, p, done) {
     h('div', { class: 'typed' },
       h('label', { class: 'label' }, 'Know the number? Type it'),
       h('div', { class: 'row' }, h('span', { class: 'unit' }, isRate ? '%' : step.q.unit === 'years' ? '' : '$'), input, btn('Use this', use, 'primary')),
-      step.q.unit === 'years' ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)));
+      // Typing a number counts as close. Exact is for sharpening, from the plan, when the statement is open.
+      step.q.unit === 'years' || !sharpening ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)));
 }

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=1dc21258';
-import * as auth from './auth.js?v=1dc21258';
-import { h, btn, toast, historyBar } from './ui.js?v=1dc21258';
-import { steps } from './flow.js?v=1dc21258';
-import { start } from './screens/start.js?v=1dc21258';
-import { statements } from './screens/statements.js?v=1dc21258';
-import { reveal } from './screens/reveal.js?v=1dc21258';
-import { ask } from './screens/ask.js?v=1dc21258';
-import { plan } from './screens/plan.js?v=1dc21258';
-import { menu, signin, coach } from './screens/account.js?v=1dc21258';
+import * as store from './store.js?v=eac3467c';
+import * as auth from './auth.js?v=eac3467c';
+import { h, btn, toast, historyBar } from './ui.js?v=eac3467c';
+import { steps } from './flow.js?v=eac3467c';
+import { start } from './screens/start.js?v=eac3467c';
+import { statements } from './screens/statements.js?v=eac3467c';
+import { reveal } from './screens/reveal.js?v=eac3467c';
+import { ask } from './screens/ask.js?v=eac3467c';
+import { plan } from './screens/plan.js?v=eac3467c';
+import { menu, signin, coach } from './screens/account.js?v=eac3467c';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -66,7 +66,7 @@ async function boot() {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
   });
-  data = await (await fetch('data/questions.json?v=1dc21258')).json();
+  data = await (await fetch('data/questions.json?v=eac3467c')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

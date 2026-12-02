@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=1dc21258';
-import * as store from '../store.js?v=1dc21258';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=1dc21258';
-import { retirement } from '../math/retire.js?v=1dc21258';
-import { candidates } from '../math/moves.js?v=1dc21258';
-import { path, currentStep } from '../math/path.js?v=1dc21258';
-import { focus } from '../math/focus.js?v=1dc21258';
-import * as auth from '../auth.js?v=1dc21258';
-import { money, pct } from '../math/fmt.js?v=1dc21258';
+import { h, btn, mount } from '../ui.js?v=eac3467c';
+import * as store from '../store.js?v=eac3467c';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=eac3467c';
+import { retirement } from '../math/retire.js?v=eac3467c';
+import { candidates } from '../math/moves.js?v=eac3467c';
+import { path, currentStep } from '../math/path.js?v=eac3467c';
+import { focus } from '../math/focus.js?v=eac3467c';
+import * as auth from '../auth.js?v=eac3467c';
+import { money, pct } from '../math/fmt.js?v=eac3467c';
 
 export function reveal(root, go) {
   const p = store.get(), left = leftOver(p).v, nw = netWorth(p).v, sr = savingsRate(p).v, ret = retirement(p);
@@ -19,7 +19,7 @@ export function reveal(root, go) {
     h('div', { class: 'label' }, "Here's where you stand"),
     f ? h('div', { class: 'rstat came', style: 'animation-delay:0s' }, h('div', { class: 'label' }, `You came for: ${f.came}`), h('p', { class: 'lead' }, f.line)) : null,
     stat('Left over each month', money(left), left > 0 ? 'Yours to put to work' : rw ? 'Paid from your cash until income is back' : 'The first thing to fix, and it is fixable', 0),
-    rw ? stat('Your cash lasts', `About ${rw.last} months`, rw.until ? `The next job is about ${rw.until} ${rw.until === 1 ? 'month' : 'months'} away` : 'At today\u2019s spending', 1) : stat('Savings rate', pct(sr), p.mode === 'fire' ? 'FIRE aims for 50% and up: about 17 years to work optional.' : 'The usual guideline is 20% or more. The US average is about 5%.', 1),
+    rw ? stat('Your cash lasts', `About ${rw.last} months`, rw.until ? `The next job is about ${rw.until} ${rw.until === 1 ? 'month' : 'months'} away` : 'At today\u2019s spending', 1) : stat('Savings rate, if you save what\u2019s left', pct(sr), p.mode === 'fire' ? 'FIRE aims for 50% and up: about 17 years to work optional.' : 'The usual guideline is 20% or more. The US average is about 5%.', 1),
     stat('Net worth', money(nw), nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe', 2),
     stat('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not in view yet', ret.fiAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view', 3),
     h('div', { class: 'rstat', style: 'animation-delay:2.9s' },

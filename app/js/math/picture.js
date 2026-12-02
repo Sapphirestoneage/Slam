@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=1dc21258';
-import { money, num } from './fmt.js?v=1dc21258';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=eac3467c';
+import { money, num } from './fmt.js?v=eac3467c';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -62,6 +62,12 @@ export function littleE(p) {
 
 // Between jobs: the months until the next job is expected to start.
 export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
+
+// Before the debts page: take-home minus spending, the first number a person sees mid-way.
+export function soFar(p) {
+  const t = takeHome(p).v, s = spending(p).v;
+  return t == null || s == null ? null : t - s;
+}
 
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));

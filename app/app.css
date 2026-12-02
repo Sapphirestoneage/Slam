@@ -202,3 +202,6 @@ a.btn.wide { display: flex; }
 .lead { font-size: 1.125rem; line-height: 1.45; margin: 6px 0 0; }
 .card.came { border-color: var(--sap); }
 .reveal .save small { display: block; text-align: center; }
+.qsub { margin: 4px 0 12px; }
+.card.sofar { margin-bottom: 14px; }
+.rough { margin-top: 6px; }
