@@ -44,11 +44,5 @@ export const ACCOUNT_KINDS = {
   otheracct: { name: 'Something else',        bucket: 'invest' },
 };
 
-// Institutions to tap, so nobody types a bank name. "Other" lets them type one.
-export const INSTITUTIONS = {
-  debts: ['Chase', 'Capital One', 'Amex', 'Citi', 'Discover', 'Bank of America', 'Wells Fargo', 'Synchrony', 'Navient', 'Nelnet', 'Sallie Mae', 'Affirm', 'Klarna'],
-  accounts: ['Chase', 'Bank of America', 'Wells Fargo', 'Capital One', 'Ally', 'Marcus', 'SoFi', 'Fidelity', 'Vanguard', 'Schwab', 'Robinhood', 'Betterment', 'Wealthfront', 'Coinbase'],
-};
-
 // Paychecks a month for each pay rhythm.
 export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1, varies: 1 };

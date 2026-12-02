@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=ed15f39d';
-import { val, bucket, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf } from './picture.js?v=ed15f39d';
-import { retirement } from './retire.js?v=ed15f39d';
-import { payoff } from './debt.js?v=ed15f39d';
-import { money, pct, addMonths, addDays } from './fmt.js?v=ed15f39d';
+import { RULES, DEBT_KINDS } from './rules.js?v=e3b585cd';
+import { val, bucket, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=e3b585cd';
+import { retirement } from './retire.js?v=e3b585cd';
+import { payoff } from './debt.js?v=e3b585cd';
+import { money, pct, addMonths, addDays } from './fmt.js?v=e3b585cd';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 
@@ -27,8 +27,14 @@ export function candidates(p, now = new Date()) {
   if (p.a?.match === 'partly') add({ id: 'match', title: 'Raise your 401(k) to the full match', why: 'Ask HR what percent gets the full match and set your paycheck to it. It is an instant return.', date: addDays(now, 14) });
   if (p.a?.match === 'unsure') add({ id: 'match', title: 'Find out if your job matches your 401(k)', why: 'One email to HR or a look at your benefits site. If it does, this jumps to the top.', date: addDays(now, 14) });
   if (p.a?.health === 'none') add({ id: 'health', title: 'Get health coverage', why: 'One hospital stay can undo every other move. Check the marketplace, Medicaid, or your job.', date: addDays(now, 30) });
+  for (const d of debts.filter(x => x.promo && afterRate(x) >= RULES.heavyApr && promoLeft(x, now) > 0)) {
+    const left = promoLeft(d, now), need = up25(d.bal / left);
+    if (need <= minimumOf(d)) continue;
+    const name = d.name || [d.inst, (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name.toLowerCase()].filter(Boolean).join(' ');
+    add({ id: `promo-${d.id}`, title: `Pay ${money(need)} a month on the ${name}`, why: `Its 0% ends in ${left} ${left === 1 ? 'month' : 'months'}. At ${money(need)} a month it's gone before the rate jumps to ${pct(afterRate(d), 0)}.`, date: addMonths(now, left) });
+  }
   if (heavy.length) {
-    const plan = debtPlan(p);
+    const plan = debtPlan(p, now);
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
     const at = plan.debts.find(d => d.id === first.id)?.doneAt;
     const label = first.name || [first.inst, (DEBT_KINDS[first.kind] ?? DEBT_KINDS.other).name.toLowerCase()].filter(Boolean).join(' ');
@@ -49,9 +55,9 @@ export function candidates(p, now = new Date()) {
 }
 
 // The one debt plan every screen shows: spare money fills little e first, then goes to heavy debt, highest rate first.
-export function debtPlan(p) {
+export function debtPlan(p, now = new Date()) {
   const left = leftOver(p).v, spare = left != null && left > 0 ? left : 0, gap = RULES.littleE - (bucket(p, 'cash') ?? 0);
-  return payoff(realDebts(p), { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy });
+  return payoff(realDebts(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) })), { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy });
 }
 
 // After "I did this", the number that should change, so the plan stays true.

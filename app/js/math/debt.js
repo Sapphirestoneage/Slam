@@ -2,13 +2,15 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=ed15f39d';
-import { minimumOf, rateOf } from './picture.js?v=ed15f39d';
+import { RULES } from './rules.js?v=e3b585cd';
+import { minimumOf, rateOf, afterRate } from './picture.js?v=e3b585cd';
 
 // debts: [{ id, bal, rate, min }]. extra: a month. delay: months before the extra starts (filling little e first).
 // heavyOnly: the extra only goes to debts that pass that test (Eli's rule: the surplus goes to heavy debt first).
 export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonths = RULES.maxMonths } = {}) {
-  const list = debts.filter(d => d.bal > 0).map(d => ({ id: d.id, left: d.bal, rate: rateOf(d), pay: minimumOf(d), takesExtra: heavyOnly ? heavyOnly(d) : true, doneAt: null, interest: 0 }));
+  // A 0% promo (promoMonths set by the caller) charges its own rate until it ends, then the rate after; it lines up
+  // by the rate after, so it gets paid before the jump.
+  const list = debts.filter(d => d.bal > 0).map(d => ({ id: d.id, left: d.bal, now: rateOf(d), rate: d.promo ? afterRate(d) : rateOf(d), promo: d.promoMonths ?? 0, pay: minimumOf(d), takesExtra: heavyOnly ? heavyOnly(d) : true, doneAt: null, interest: 0 }));
   list.sort((a, b) => b.rate - a.rate);
   let month = 0, interest = 0;
   while (list.some(d => d.left > 0.005) && month < maxMonths) {
@@ -17,7 +19,7 @@ export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonth
     for (const d of list) if (d.left <= 0.005 && d.takesExtra) pool += d.pay;
     for (const d of list) {
       if (d.left <= 0.005) continue;
-      const i = (d.left * d.rate) / 12;
+      const i = (d.left * (month <= d.promo ? d.now : d.rate)) / 12;
       d.interest += i; interest += i; d.left += i;
       const pay = Math.min(d.left, d.pay);
       d.left -= pay;

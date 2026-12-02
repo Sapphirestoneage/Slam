@@ -367,8 +367,8 @@
    "id": "spend_home",
    "round": "spend",
    "type": "amount",
-   "ask": "Home: rent or mortgage, plus utilities",
-   "i": "Everything it costs to live where you live: rent or mortgage, electric, gas, water, renters insurance.",
+   "ask": "Home: rent plus utilities",
+   "i": "Everything it costs to live where you live: the rent or mortgage, electric, gas, water, and home or renters insurance.",
    "chips": [
     [
      0,
@@ -394,7 +394,12 @@
      3000,
      ""
     ]
-   ]
+   ],
+   "askKey": "home",
+   "askBy": {
+    "own": "Home: mortgage, property tax, insurance and utilities",
+    "free": "Home: utilities and anything you chip in"
+   }
   },
   {
    "id": "spend_food",

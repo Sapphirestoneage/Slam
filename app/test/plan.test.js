@@ -126,3 +126,16 @@ test('people not earning are not told to invest more', () => {
   p.a.work = 'between';
   assert.ok(!nextMoves(p, NOW, 9).some(m => m.id === 'invest'));
 });
+
+test('a 0% promo card: heavy because of the rate after, a move to clear it before it ends, payoff charges 0% first', async () => {
+  const { debtPlan } = await import('../js/math/moves.js');
+  const p = structuredClone(sam);
+  p.debts = [{ id: 'z', kind: 'card', inst: 'Chase', name: 'Freedom', bal: 3000, rate: 0, promo: true, promoEnd: '2027-06', after: 0.26 }];
+  assert.ok(isHeavy(p.debts[0]));
+  const m = nextMoves(p, NOW, 9).find(x => x.id === 'promo-z');
+  assert.ok(m, nextMoves(p, NOW, 9).map(x => x.id).join(','));
+  assert.match(m.title, /Freedom/);
+  assert.equal(m.date.getMonth(), 5); // June 2027: when the 0% ends
+  const noPromo = structuredClone(p); noPromo.debts[0].promo = false; noPromo.debts[0].rate = 0.26;
+  assert.ok(debtPlan(p, NOW).interest < debtPlan(noPromo, NOW).interest);
+});
