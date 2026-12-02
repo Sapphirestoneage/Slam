@@ -38,8 +38,22 @@ export const tile = (label, value, sub, how, tone = '') =>
 // Guess / Close / Exact, as a small pill.
 export const status = st => (st && st !== 'skip' ? h('span', { class: `pill ${st}` }, st === 'guess' ? 'Guess' : st === 'close' ? 'Close' : 'Exact') : null);
 
-// The top bar: a visible Back button, a title, and an optional right-side button.
+// The top bar: a visible Back button, a title, undo and redo, and an optional right-side button.
+let hist = null;
+export const useHistory = x => { hist = x; };
+const undoRedo = () => (hist ? h('span', { class: 'ur' },
+  h('button', { type: 'button', class: 'btn ghost small', 'aria-label': 'Undo', title: 'Undo (Ctrl+Z)', disabled: hist.canUndo() ? null : true, onclick: hist.undo }, '\u21B6'),
+  h('button', { type: 'button', class: 'btn ghost small', 'aria-label': 'Redo', title: 'Redo (Ctrl+Shift+Z)', disabled: hist.canRedo() ? null : true, onclick: hist.redo }, '\u21B7')) : null);
 export const bar = (title, back, right = null) =>
-  h('header', { class: 'bar' }, back ? btn('Back', back, 'ghost back') : h('span'), h('strong', {}, title), right || h('span'));
+  h('header', { class: 'bar' }, back ? btn('Back', back, 'ghost back') : h('span'), h('strong', {}, title), h('span', { class: 'barright' }, undoRedo(), right));
+
+// A toast at the bottom: what just happened, with an Undo button for 10 seconds.
+let toastTimer = null;
+export function toast(msg, undo, label = 'Undo') {
+  document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
+  const t = h('div', { class: 'toast', role: 'status' }, h('span', {}, msg), undo ? btn(label, () => { t.remove(); undo(); }, 'ghost small') : null);
+  document.body.append(t);
+  toastTimer = setTimeout(() => t.remove(), 10000);
+}
 
 export function mount(root, ...kids) { root.replaceChildren(...kids.flat()); window.scrollTo?.(0, 0); }
