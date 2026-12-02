@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=53249d62';
-import * as store from '../store.js?v=53249d62';
-import { steps, answered, debtName, itemName } from '../flow.js?v=53249d62';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=53249d62';
-import { leftOver, netWorth, cushion, savingsRate, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=53249d62';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=53249d62';
-import { retirement } from '../math/retire.js?v=53249d62';
-import { path, currentStep } from '../math/path.js?v=53249d62';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=53249d62';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=53249d62';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=21d83652';
+import * as store from '../store.js?v=21d83652';
+import { steps, answered, debtName, itemName } from '../flow.js?v=21d83652';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=21d83652';
+import { leftOver, netWorth, cushion, savingsRate, business, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=21d83652';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=21d83652';
+import { retirement } from '../math/retire.js?v=21d83652';
+import { path, currentStep } from '../math/path.js?v=21d83652';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=21d83652';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=21d83652';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -44,6 +44,7 @@ export function plan(root, data, go, menu) {
         tile('Net worth', money(nw.v), nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe', nw.how),
         tile('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet in view', ret.fi ? `Goal: ${money(ret.fi)} invested` : '', ret.how, ret.onTrack ? 'good' : '')),
       debtCard(p, left.v),
+      bizCard(p),
       h('section', { class: 'card' }, h('h2', {}, 'The path'),
         h('ol', { class: 'path' }, steps8.map(s => h('li', { class: s.state }, h('span', { class: 'dot' }), h('div', {}, h('strong', {}, s.act), h('small', {}, `${s.name}${s.state === 'skip' ? ' · doesn’t apply' : s.state === 'later' ? ' · back to this once you have a job' : s.state === 'unknown' ? ' · needs a number' : ''}`)))))),
       sharpen(p, go),
@@ -78,6 +79,15 @@ function debtCard(p, left) {
 }
 
 // Guesses, ranked by how much each one can move the plan. The top three show; the rest wait behind a tap.
+function bizCard(p) {
+  const b = business(p);
+  if (!b.any) return null;
+  const line = (x, kinds, sign) => h('li', {}, h('span', {}, itemName(x, kinds)), h('strong', { class: 'r' }, `${sign}${money(x.bal)}`));
+  return h('section', { class: 'card' }, h('h2', {}, `Your business: ${money(b.net)}`),
+    h('p', { class: 'muted small' }, 'The business pays these, so they stay out of your cushion, minimums and moves. What it is worth is in your net worth.'),
+    h('ul', { class: 'list' }, b.accounts.map(x => line(x, ACCOUNT_KINDS, '')), b.debts.map(x => line(x, DEBT_KINDS, '-'))));
+}
+
 function sharpen(p, go) {
   const ranked = rankGuesses(p);
   if (!ranked.length) return null;

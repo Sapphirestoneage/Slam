@@ -156,3 +156,14 @@ test('the path goes on track, then Quiet Quitting FI, then Coast FI, then FI, ea
   assert.ok(r.quiet < r.coast && r.coast < r.fi);
   assert.match(path(kim).find(s => s.id === 'coast').act, /\$/);
 });
+
+test('business lines stay out of the personal plan but count in net worth', () => {
+  const p = structuredClone(sam);
+  const before = { mins: minimums(p).v, moves: nextMoves(p, NOW, 9).map(m => m.id).join(), cushion: cushion(p).v };
+  p.debts.push({ id: 'ink', kind: 'card', inst: 'Chase', name: 'Ink', bal: 4000, rate: 0.24, biz: true });
+  p.accounts.push({ id: 'bc', kind: 'checking', inst: 'Chase', bal: 9000, biz: true });
+  assert.equal(minimums(p).v, before.mins);
+  assert.equal(cushion(p).v, before.cushion);
+  assert.equal(nextMoves(p, NOW, 9).map(m => m.id).join(), before.moves);
+  assert.equal(netWorth(p).v, 400 - 6000 + 9000 - 4000);
+});
