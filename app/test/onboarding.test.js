@@ -7,7 +7,7 @@ import { takeHome, leftOver, littleE, soFar } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, CAME_FOR } from '../js/math/focus.js';
-import { steps } from '../js/flow.js';
+import { steps, roundMap } from '../js/flow.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
@@ -96,4 +96,14 @@ test('a rough total of debt asks to be listed out, and never picks a "first" deb
 
 test('picking "Getting on the same page" suggests "The two of us"', () => {
   assert.deepEqual(data.questions.find(q => q.id === 'couple').suggest, { why: { together: 'yes' } });
+});
+
+test('round bubbles: one per round, filled by what is answered, each opening its first question', () => {
+  const p = base(); delete p.a.spend_fun; delete p.a.spend_bills; p.a.debts_done = false;
+  const r = roundMap(p, data, 'spend_bills');
+  assert.deepEqual(r.map(x => x.short), ['You', 'Income', 'Spending', 'Owe', 'Have', 'Future']);
+  const sp = r.find(x => x.id === 'spend');
+  assert.equal(sp.fill, 3 / 5); assert.ok(sp.here); assert.equal(sp.first, 'spend_home');
+  assert.equal(r.find(x => x.id === 'you').fill, 1);
+  assert.equal(r.find(x => x.id === 'debt').fill, 0);
 });

@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=eac3467c';
-import * as store from '../store.js?v=eac3467c';
-import { steps, answered, debtName, itemName } from '../flow.js?v=eac3467c';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=eac3467c';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=eac3467c';
-import { ratios } from '../math/ratios.js?v=eac3467c';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=eac3467c';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=eac3467c';
-import { retirement } from '../math/retire.js?v=eac3467c';
-import { path, currentStep } from '../math/path.js?v=eac3467c';
-import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=eac3467c';
-import { focus } from '../math/focus.js?v=eac3467c';
-import * as auth from '../auth.js?v=eac3467c';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=eac3467c';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=037aa29a';
+import * as store from '../store.js?v=037aa29a';
+import { steps, answered, debtName, itemName } from '../flow.js?v=037aa29a';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=037aa29a';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=037aa29a';
+import { ratios } from '../math/ratios.js?v=037aa29a';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=037aa29a';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=037aa29a';
+import { retirement } from '../math/retire.js?v=037aa29a';
+import { path, currentStep } from '../math/path.js?v=037aa29a';
+import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=037aa29a';
+import { focus } from '../math/focus.js?v=037aa29a';
+import * as auth from '../auth.js?v=037aa29a';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=037aa29a';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));

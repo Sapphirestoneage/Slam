@@ -2,10 +2,10 @@
 // The ratios a planner looks at, each with a benchmark range and where it comes from. Two sets: Traditional (the usual
 // personal-finance rules of thumb) and FIRE (financial independence, retire early). Words stay neutral: "In range"
 // or "Room to grow", never a verdict.
-import { val, takeHome, leftOver, savingsRate, cushion, netWorth, utilization, minimums, both, realDebts } from './picture.js?v=eac3467c';
-import { DEBT_KINDS } from './rules.js?v=eac3467c';
-import { retirement } from './retire.js?v=eac3467c';
-import { money, pct, num } from './fmt.js?v=eac3467c';
+import { val, takeHome, leftOver, savingsRate, cushion, netWorth, utilization, minimums, both, realDebts } from './picture.js?v=037aa29a';
+import { DEBT_KINDS } from './rules.js?v=037aa29a';
+import { retirement } from './retire.js?v=037aa29a';
+import { money, pct, num } from './fmt.js?v=037aa29a';
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
 const BY_AGE = [[22, 0], [30, 1], [40, 3], [50, 6], [60, 8], [67, 10]];

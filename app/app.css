@@ -31,8 +31,16 @@ p { margin: 6px 0; }
 /* Top bar and progress */
 .bar { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 16px; background: var(--ink); border-bottom: 1px solid var(--line); }
 .bar > :last-child { justify-self: end; }
-.meter { height: 6px; background: var(--panel2); }
-.meter i { display: block; height: 100%; background: var(--good); transition: width .3s; }
+/* Round bubbles: each fills from the bottom as its questions get answered; tap one to go to that round. */
+.bubbles { display: flex; justify-content: center; gap: 4px; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
+.bub { flex: 1 1 0; max-width: 96px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 2px; color: var(--muted); font: inherit; cursor: pointer; }
+.bub .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .875rem; color: var(--text);
+  border: 2px solid var(--line); background: linear-gradient(to top, var(--sap) var(--fill), var(--panel2) var(--fill)); transition: background .3s; }
+.bub.full .dot { background: var(--good); border-color: var(--good); color: var(--ink); }
+.bub.here .dot { outline: 3px solid var(--sap2); outline-offset: 2px; }
+.bub.here small { color: var(--text); font-weight: 700; }
+.bub small { font-size: .7rem; line-height: 1.1; }
+.bub:hover .dot { border-color: var(--sap2); }
 .banner { background: var(--panel2); border-bottom: 1px solid var(--warn); padding: 8px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* Questions */

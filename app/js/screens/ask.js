@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=eac3467c';
-import * as store from '../store.js?v=eac3467c';
-import { steps, chipsOf, nextOpen, progress } from '../flow.js?v=eac3467c';
-import { ledger } from './ledger.js?v=eac3467c';
-import { money } from '../math/fmt.js?v=eac3467c';
-import { soFar } from '../math/picture.js?v=eac3467c';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=037aa29a';
+import * as store from '../store.js?v=037aa29a';
+import { steps, chipsOf, nextOpen, progress, roundMap } from '../flow.js?v=037aa29a';
+import { ledger } from './ledger.js?v=037aa29a';
+import { money } from '../math/fmt.js?v=037aa29a';
+import { soFar } from '../math/picture.js?v=037aa29a';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -25,7 +25,7 @@ export function ask(root, data, key, go, from, catchLine) {
   const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
   mount(root,
     bar('Am I okay?', back),
-    h('div', { class: 'meter', role: 'progressbar', 'aria-valuenow': pr.roundNo, 'aria-valuemax': pr.rounds }, h('i', { style: `width:${(100 * (pr.roundNo - 1 + pr.at / pr.of)) / pr.rounds}%` })),
+    bubbles(roundMap(p, data, key), go),
     h('main', { class: 'ask' },
       catchLine ? h('p', { class: 'tip' }, catchLine) : null,
       sf != null ? h('div', { class: 'card sofar' }, h('div', { class: 'label' }, 'So far'), h('p', { class: 'lead' }, sf >= 0 ? `About ${money(sf)} a month is left after spending.` : `About ${money(-sf)} a month more goes out than comes in.`), h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')) : null,
@@ -79,4 +79,16 @@ function amount(step, p, done, next, sharpening) {
       h('div', { class: 'row' }, h('span', { class: 'unit' }, isRate ? '%' : step.q.unit === 'years' ? '' : '$'), input, btn('Use this', use, 'primary')),
       // Typing a number counts as close. Exact is for sharpening, from the plan, when the statement is open.
       step.q.unit === 'years' || !sharpening ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)));
+}
+
+// Little bubbles, one per round: filled as far as it is answered (a check when done), the current one ringed.
+function bubbles(rounds, go) {
+  return h('nav', { class: 'bubbles', 'aria-label': 'Rounds' }, rounds.map(r => {
+    const pc = Math.round(r.fill * 100), full = r.got === r.of;
+    return h('button', { type: 'button', class: `bub${r.here ? ' here' : ''}${full ? ' full' : ''}`, 'aria-current': r.here ? 'step' : null,
+      'aria-label': `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`, title: `${r.title}: ${r.got} of ${r.of}`,
+      onclick: () => r.first && go(`q/${r.first}`) },
+      h('span', { class: 'dot', style: `--fill:${pc}%` }, full ? '\u2713' : String(r.no)),
+      h('small', {}, r.short));
+  }));
 }
