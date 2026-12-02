@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js';
-import { val, bucket, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf } from './picture.js';
-import { retirement } from './retire.js';
-import { payoff } from './debt.js';
-import { money, pct, addMonths, addDays } from './fmt.js';
+import { RULES, DEBT_KINDS } from './rules.js?v=ed15f39d';
+import { val, bucket, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf } from './picture.js?v=ed15f39d';
+import { retirement } from './retire.js?v=ed15f39d';
+import { payoff } from './debt.js?v=ed15f39d';
+import { money, pct, addMonths, addDays } from './fmt.js?v=ed15f39d';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 

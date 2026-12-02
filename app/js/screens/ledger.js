@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One page for a whole list (debts or accounts): tap a kind to add one, tap a line to open it, give it a name and a
 // bank, and the page groups by bank. Chips are a guess; a typed number is close; "I checked" makes it exact.
-import { h, btn, chip, status } from '../ui.js';
-import * as store from '../store.js';
-import { DEBT_KINDS, ACCOUNT_KINDS, INSTITUTIONS } from '../math/rules.js';
-import { itemName } from '../flow.js';
-import { minimumOf, rateOf } from '../math/picture.js';
-import { money } from '../math/fmt.js';
+import { h, btn, chip, status } from '../ui.js?v=ed15f39d';
+import * as store from '../store.js?v=ed15f39d';
+import { DEBT_KINDS, ACCOUNT_KINDS, INSTITUTIONS } from '../math/rules.js?v=ed15f39d';
+import { itemName } from '../flow.js?v=ed15f39d';
+import { minimumOf, rateOf } from '../math/picture.js?v=ed15f39d';
+import { money } from '../math/fmt.js?v=ed15f39d';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const RATES = [0, 0.05, 0.1, 0.2, 0.25, 0.3];
