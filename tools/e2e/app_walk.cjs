@@ -35,7 +35,7 @@ const PICKS = [
     await page.getByRole('button', { name: 'Add 2 accounts' }).click();
     for (const [name, amt] of [['Checking', '$500'], ['Savings', '$2,000']]) {
       await page.locator('.ihead', { hasText: name }).click();
-      await page.locator('.item.on .chip', { hasText: amt }).click();
+      await page.locator('.item.on .chip', { hasText: amt }).first().click();
       await page.getByRole('button', { name: 'Done with this one' }).click();
     }
     await page.getByRole('button', { name: 'Done, next' }).click();
