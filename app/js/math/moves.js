@@ -2,7 +2,7 @@
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
 import { RULES, DEBT_KINDS } from './rules.js';
-import { val, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf } from './picture.js';
+import { val, bucket, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf } from './picture.js';
 import { retirement } from './retire.js';
 import { payoff } from './debt.js';
 import { money, pct, addMonths, addDays } from './fmt.js';
@@ -11,7 +11,7 @@ const up25 = n => Math.ceil(n / 25) * 25;
 
 export function candidates(p, now = new Date()) {
   const out = [], add = m => out.push(m);
-  const left = leftOver(p).v, cash = val(p, 'cash') ?? 0, debts = realDebts(p), heavy = debts.filter(isHeavy);
+  const left = leftOver(p).v, cash = bucket(p, 'cash') ?? 0, debts = realDebts(p), heavy = debts.filter(isHeavy);
   const spare = left != null && left > 0 ? left : 0;
   const by = (gap, monthly) => (monthly > 0 ? addMonths(now, Math.max(1, Math.ceil(gap / monthly))) : null);
 
@@ -31,8 +31,8 @@ export function candidates(p, now = new Date()) {
     const plan = debtPlan(p);
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
     const at = plan.debts.find(d => d.id === first.id)?.doneAt;
-    const kind = (DEBT_KINDS[first.kind] ?? DEBT_KINDS.other).name;
-    add({ id: 'heavy', title: `Pay off the ${kind.toLowerCase()} (${pct(rateOf(first), 0)}) first`, why: `Highest rate first. Put every spare dollar${spare ? ` (${money(spare)} a month)` : ''} on it, minimums on the rest.`, date: at && spare ? addMonths(now, at) : null });
+    const label = first.name || [first.inst, (DEBT_KINDS[first.kind] ?? DEBT_KINDS.other).name.toLowerCase()].filter(Boolean).join(' ');
+    add({ id: 'heavy', title: `Pay off the ${label} (${pct(rateOf(first), 0)}) first`, why: `Highest rate first. Put every spare dollar${spare ? ` (${money(spare)} a month)` : ''} on it, minimums on the rest.`, date: at && spare ? addMonths(now, at) : null });
   }
   if ((p.a?.dependents || []).some(x => x !== 'none' && x !== 'pet') && p.a?.life !== 'yes')
     add({ id: 'life', title: 'Get term life insurance', why: 'Someone counts on your income. Term life is usually cheap when you are young and healthy.', date: addDays(now, 30) });
@@ -43,21 +43,21 @@ export function candidates(p, now = new Date()) {
     add({ id: 'bige', title: `Build your cushion to ${money(be.v)}`, why: `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a high-yield savings account.`, date: after });
   }
   const ret = retirement(p);
-  if (ret.fi && !ret.onTrack && ret.gap > 0)
-    add({ id: 'invest', title: `Invest ${money(up25(ret.gap))} more a month`, why: `That gets you to your FI number (${money(ret.fi)}) by ${RULES.retireAge}. ${p.a?.match === 'getting' ? 'A Roth IRA is the usual next account.' : 'Start with a Roth IRA.'}`, date: addDays(now, 30) });
+  if (ret.fi && !ret.onTrack && ret.gap > 0 && !['between', 'student', 'none'].includes(p.a?.work))
+    add({ id: 'invest', title: `Invest ${money(up25(ret.gap))} more a month`, why: `That gets you to your FI number (${money(ret.fi)}) by ${ret.stop ?? RULES.retireAge}. ${p.a?.match === 'getting' ? 'A Roth IRA is the usual next account.' : 'Start with a Roth IRA.'}`, date: addDays(now, 30) });
   return out;
 }
 
 // The one debt plan every screen shows: spare money fills little e first, then goes to heavy debt, highest rate first.
 export function debtPlan(p) {
-  const left = leftOver(p).v, spare = left != null && left > 0 ? left : 0, gap = RULES.littleE - (val(p, 'cash') ?? 0);
+  const left = leftOver(p).v, spare = left != null && left > 0 ? left : 0, gap = RULES.littleE - (bucket(p, 'cash') ?? 0);
   return payoff(realDebts(p), { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy });
 }
 
 // After "I did this", the number that should change, so the plan stays true.
 export function numberFor(p, id) {
   const heavy = realDebts(p).filter(isHeavy).sort((a, b) => rateOf(b) - rateOf(a))[0];
-  return { littlee: 'cash', bige: 'cash', invest: 'retire_monthly', freeup: 'spend_fun', heavy: heavy && `debt:${heavy.id}:bal` }[id] ?? null;
+  return { littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
 }
 
 export function nextMoves(p, now = new Date(), n = 3) {

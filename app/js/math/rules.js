@@ -7,23 +7,47 @@ export const RULES = {
   retireAge: 65,         // the age "on track" is measured against until the player picks their own.
   littleE: 1000,         // little e: $1,000 for small emergencies (Eli, Nov 3 2026; RULES.littleE in js/registry/assumptions.js).
   bigEDivisor: 5,        // Rule of 5: age / 5 = months of spending for big e (Eli, Nov 5 2026).
-  heavyApr: 0.08,        // heavy debt: 8% APR or more, or a heavy kind below (Eli, Nov 3 2026).
+  heavyApr: 0.08,        // heavy debt: 8% APR or more (Eli, Nov 3 2026), plus payday-type loans. 0% debts are not heavy.
   cardMinPct: 0.01,      // card minimum: 1% of the balance plus a month of interest, at least $25 (common issuer formula).
   cardMinFloor: 25,
   maxMonths: 70 * 12,    // projections stop after 70 years.
 };
 
-// Debt kinds. heavy: counts as heavy debt at any rate. rate: a typical APR to start from. minPct: a typical minimum as
-// a share of the balance when the player does not know it (cards use the formula above instead).
+// Debt kinds. heavy: heavy at any rate (payday-type loans). rate: a typical APR to start from. minPct: a typical
+// minimum as a share of the balance when the player does not know it (cards use the formula above). inSpending: the
+// payment is already in a spending group (a mortgage is in Home), so it is not added again.
 export const DEBT_KINDS = {
-  card:     { name: 'Credit card',   heavy: true,  rate: 0.24,  minPct: null },
-  student:  { name: 'Student loan',  heavy: false, rate: 0.065, minPct: 0.011 },
-  car:      { name: 'Car loan',      heavy: false, rate: 0.08,  minPct: 0.02 },
-  personal: { name: 'Personal loan', heavy: true,  rate: 0.14,  minPct: 0.03 },
-  medical:  { name: 'Medical bill',  heavy: true,  rate: 0,     minPct: 0.04 },
-  bnpl:     { name: 'Buy now, pay later', heavy: true, rate: 0, minPct: 0.25 },
-  family:   { name: 'Money owed to family or friends', heavy: false, rate: 0, minPct: 0.03 },
-  other:    { name: 'Other debt',    heavy: false, rate: 0.1,   minPct: 0.03 },
+  card:     { name: 'Credit card',   rate: 0.24,  minPct: null },
+  student:  { name: 'Student loan',  rate: 0.065, minPct: 0.011 },
+  car:      { name: 'Car loan',      rate: 0.08,  minPct: 0.02 },
+  mortgage: { name: 'Mortgage',      rate: 0.065, minPct: 0.006, inSpending: true },
+  personal: { name: 'Personal loan', rate: 0.14,  minPct: 0.03 },
+  payday:   { name: 'Payday or cash advance', heavy: true, rate: 3.0, minPct: 0.5 },
+  medical:  { name: 'Medical bill',  rate: 0,     minPct: 0.04 },
+  bnpl:     { name: 'Buy now, pay later', rate: 0, minPct: 0.25 },
+  family:   { name: 'Family or friends', rate: 0, minPct: 0.03 },
+  other:    { name: 'Other debt',    rate: 0.1,   minPct: 0.03 },
+};
+
+// Account kinds and which bucket each one counts in: cash (cushion), retire, invest, or home (net worth only).
+export const ACCOUNT_KINDS = {
+  checking:  { name: 'Checking',              bucket: 'cash' },
+  savings:   { name: 'Savings',               bucket: 'cash', sub: 'Regular or high-yield' },
+  cashhome:  { name: 'Cash on hand',          bucket: 'cash' },
+  k401:      { name: '401(k) or 403(b)',      bucket: 'retire' },
+  ira:       { name: 'Traditional IRA',       bucket: 'retire' },
+  roth:      { name: 'Roth IRA',              bucket: 'retire' },
+  hsa:       { name: 'HSA',                   bucket: 'invest', sub: 'Health savings account' },
+  brokerage: { name: 'Brokerage',             bucket: 'invest', sub: 'Stocks and funds outside retirement' },
+  crypto:    { name: 'Crypto',                bucket: 'invest' },
+  home:      { name: 'Home value',            bucket: 'home', sub: 'What it would sell for' },
+  otheracct: { name: 'Something else',        bucket: 'invest' },
+};
+
+// Institutions to tap, so nobody types a bank name. "Other" lets them type one.
+export const INSTITUTIONS = {
+  debts: ['Chase', 'Capital One', 'Amex', 'Citi', 'Discover', 'Bank of America', 'Wells Fargo', 'Synchrony', 'Navient', 'Nelnet', 'Sallie Mae', 'Affirm', 'Klarna'],
+  accounts: ['Chase', 'Bank of America', 'Wells Fargo', 'Capital One', 'Ally', 'Marcus', 'SoFi', 'Fidelity', 'Vanguard', 'Schwab', 'Robinhood', 'Betterment', 'Wealthfront', 'Coinbase'],
 };
 
 // Paychecks a month for each pay rhythm.
