@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=a1089fcb';
-import * as store from '../store.js?v=a1089fcb';
-import { steps, answered, debtName, itemName } from '../flow.js?v=a1089fcb';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=a1089fcb';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=a1089fcb';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=a1089fcb';
-import { retirement } from '../math/retire.js?v=a1089fcb';
-import { path, currentStep } from '../math/path.js?v=a1089fcb';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=a1089fcb';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=a1089fcb';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=28ce5cb7';
+import * as store from '../store.js?v=28ce5cb7';
+import { steps, answered, debtName, itemName } from '../flow.js?v=28ce5cb7';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=28ce5cb7';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=28ce5cb7';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=28ce5cb7';
+import { retirement } from '../math/retire.js?v=28ce5cb7';
+import { path, currentStep } from '../math/path.js?v=28ce5cb7';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=28ce5cb7';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=28ce5cb7';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));

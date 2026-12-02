@@ -2,19 +2,18 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=a1089fcb';
-import * as store from '../store.js?v=a1089fcb';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=a1089fcb';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=a1089fcb';
-import { itemName } from '../flow.js?v=a1089fcb';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=a1089fcb';
-import { money } from '../math/fmt.js?v=a1089fcb';
+import { h, btn, chip, status } from '../ui.js?v=28ce5cb7';
+import * as store from '../store.js?v=28ce5cb7';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=28ce5cb7';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=28ce5cb7';
+import { itemName } from '../flow.js?v=28ce5cb7';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=28ce5cb7';
+import { money } from '../math/fmt.js?v=28ce5cb7';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
 const TOP = { debts: ['card', 'student', 'car', 'mortgage'], accounts: ['checking', 'savings', 'k401', 'roth'] };
 const OWNERS_ONLY = ['mortgage', 'home'];
-const MANY = ['card', 'student']; // kinds people usually have several of: ask how many and add them all at once
 const FEES = [0, 95, 250, 325, 550, 695];
 const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
 const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
@@ -45,7 +44,8 @@ export function ledger(step, p, next) {
   const list = step.q.list, isDebt = list === 'debts', KINDS = isDebt ? DEBT_KINDS : ACCOUNT_KINDS;
   const owner = p.a.home === 'own';
   const wrap = h('div', { class: 'ledger' });
-  let all = false, asking = null, picking = false, filt = null, tapTimer = null;
+  let all = false, picking = false, filt = null, tapTimer = null, kindTimer = null;
+  const sel = new Map(); // kinds picked to add, with how many of each
   // Counters are filters: one tap shows only those lines, a double tap hides them, tapping the same one again clears.
   const tapCounter = key => {
     if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; filt = { key, mode: 'hide' }; draw(); return; }
@@ -54,10 +54,18 @@ export function ledger(step, p, next) {
   const picked = new Set();
   const empty = x => typeof x.bal !== 'number' && !x.inst && !x.name;
   const removePicked = () => { store.change(pp => { pp[list] = pp[list].filter(y => !picked.has(y.id)); }); picked.clear(); picking = false; draw(); };
-  const addLines = (k, n) => {
-    const ids = Array.from({ length: n }, () => `${k}${Date.now().toString(36)}${newId++}`);
-    store.change(pp => { pp[list] = [...(pp[list] || []), ...ids.map(id => ({ id, kind: k, st: {} }))]; pp.a[`${list}_done`] = false; });
-    asking = null; open.clear(); open.add(ids[0]); draw();
+  // Pick several kinds, then add them all. One tap picks or unpicks a kind; a double tap adds one more of it.
+  const tapKind = k => {
+    if (kindTimer && kindTimer.k === k) { clearTimeout(kindTimer.t); sel.set(k, Math.max(kindTimer.before, 1) + 1); kindTimer = null; draw(); return; }
+    if (kindTimer) { clearTimeout(kindTimer.t); kindTimer = null; }
+    const before = sel.get(k) || 0;
+    sel.set(k, before ? 0 : 1); if (!sel.get(k)) sel.delete(k); draw();
+    kindTimer = { k, before, t: setTimeout(() => { kindTimer = null; }, 300) };
+  };
+  const addPicked = () => {
+    const lines = [...sel.entries()].flatMap(([k, n]) => Array.from({ length: n }, () => ({ id: `${k}${Date.now().toString(36)}${newId++}`, kind: k, st: {} })));
+    store.change(pp => { pp[list] = [...(pp[list] || []), ...lines]; pp.a[`${list}_done`] = false; });
+    sel.clear(); open.clear(); if (lines.length === 1) open.add(lines[0].id); draw();
   };
   const edit = (id, fn) => { store.change(pp => { const x = pp[list].find(y => y.id === id); if (x) fn(x); pp.a[`${list}_done`] = false; }); draw(); };
   const set = (id, f, v, st) => edit(id, x => { x[f] = v; x.st = { ...(x.st || {}), [f]: st }; });
@@ -95,13 +103,11 @@ export function ledger(step, p, next) {
           h('div', { class: 'ghead' }, h('strong', {}, inst === 'Business · ' ? 'Business · bank not picked yet' : inst || 'Bank not picked yet'), h('span', { class: 'muted small' }, `${xs.length} · ${money(xs.reduce((s, x) => s + (x.bal ?? 0), 0))}`)),
           xs.map(item))),
       nudge(items),
-      h('div', { class: 'label' }, items.length ? 'Add another' : 'Tap to add'),
-      h('div', { class: 'adds' }, kinds.map(([k, v]) => btn(`+ ${v.name}`, () => {
-        if (MANY.includes(k)) { asking = asking === k ? null : k; draw(); } else addLines(k, 1);
-      }, `ghost small add${asking === k ? ' on' : ''}`)), all ? null : btn('More kinds', () => { all = true; draw(); }, 'link')),
-      asking ? h('div', { class: 'howmany' }, h('div', { class: 'label' }, `How many ${KINDS[asking].name.toLowerCase()}s${items.some(x => x.kind === asking) ? ' to add' : ''}?`),
-        h('div', { class: 'chips wrap' }, [1, 2, 3, 4, 5, 6, 8, 10].map(n => chip(String(n), null, false, () => addLines(asking, n))))) : null,
-      items.length
+      h('div', { class: 'label' }, `${items.length ? 'Add more' : 'Pick every kind you have'}: tap to pick, double-tap for more than one`),
+      h('div', { class: 'adds' }, kinds.map(([k, v]) => h('button', { type: 'button', class: `btn ghost small add${sel.get(k) ? ' on' : ''}`, 'aria-pressed': sel.get(k) ? 'true' : 'false', onclick: () => tapKind(k) },
+        `${sel.get(k) ? '\u2713 ' : '+ '}${v.name}${sel.get(k) > 1 ? ` \u00d7${sel.get(k)}` : ''}`)), all ? null : btn('More kinds', () => { all = true; draw(); }, 'link')),
+      sel.size ? (n => btn(`Add ${n} ${isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'}`, addPicked, 'primary wide pulse'))([...sel.values()].reduce((a, b) => a + b, 0)) : null,
+      sel.size ? null : items.length
         ? btn(ready ? 'Done, next' : 'Fill in what each one needs first', () => { store.change(pp => { pp.a[`${list}_done`] = true; }); next(); }, 'primary wide', { disabled: ready ? null : true })
         : btn(step.q.none, () => { store.change(pp => { pp[list] = []; pp.a[`${list}_done`] = true; }); next(); }, 'ghost wide')].flat(2).filter(Boolean));
   }
