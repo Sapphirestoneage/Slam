@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS } from './rules.js?v=28ce5cb7';
-import { val, bucket, usableCash, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=28ce5cb7';
-import { retirement } from './retire.js?v=28ce5cb7';
-import { payoff } from './debt.js?v=28ce5cb7';
-import { money, pct, addMonths, addDays } from './fmt.js?v=28ce5cb7';
+import { RULES, DEBT_KINDS } from './rules.js?v=dcf055ab';
+import { val, bucket, usableCash, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=dcf055ab';
+import { retirement } from './retire.js?v=dcf055ab';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=dcf055ab';
+import { payoff } from './debt.js?v=dcf055ab';
+import { money, pct, addMonths, addDays } from './fmt.js?v=dcf055ab';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -27,9 +28,14 @@ export function candidates(p, now = new Date()) {
   }
   if (debts.some(d => minimumOf(d) > 0) && p.a?.autopay !== 'yes')
     add({ id: 'autopay', title: 'Put every minimum on autopay', why: `${money(debts.reduce((s, d) => s + minimumOf(d), 0))} a month. A missed payment costs a fee and hurts your credit.`, date: addDays(now, 7) });
+  const buf = hubBuffer(p);
+  if (buf.v && buf.short > 0)
+    add({ id: 'buffer', title: `Keep ${money(buf.v)} in ${labelOf(buf.hub)}`, why: `That's a month of the bills that come out of it, so nothing bounces. It has ${money(buf.hub.bal ?? 0)} now.`, date: addDays(now, 14) });
+  const hubName = withJob(p, 'accounts', 'hub') ? labelOf(withJob(p, 'accounts', 'hub')) : null;
+  const fromTo = bucket => { const s = saveFor(p, bucket); return hubName && s ? ` Move it from ${hubName} to ${labelOf(s)}.` : s ? ` Keep it in ${labelOf(s)}.` : ''; };
   const leGap = RULES.littleE - cash;
   if (leGap > 0)
-    add({ id: 'littlee', title: `Save ${money(leGap)} more for little e`, why: `Get to ${money(RULES.littleE)} in savings so a small surprise never goes on a card.${spare ? ` At ${money(spare)} a month.` : ''}`, date: by(leGap, spare) });
+    add({ id: 'littlee', title: `Save ${money(leGap)} more for little e`, why: `Get to ${money(RULES.littleE)} in savings so a small surprise never goes on a card.${spare ? ` At ${money(spare)} a month.` : ''}${fromTo('littlee')}`, date: by(leGap, spare) });
   if (p.a?.match === 'partly') add({ id: 'match', title: 'Raise your 401(k) to the full match', why: 'Ask HR what percent gets the full match and set your paycheck to it. It is an instant return.', date: addDays(now, 14) });
   if (p.a?.match === 'unsure') add({ id: 'match', title: 'Find out if your job matches your 401(k)', why: 'One email to HR or a look at your benefits site. If it does, this jumps to the top.', date: addDays(now, 14) });
   if (p.a?.health === 'none') add({ id: 'health', title: 'Get health coverage', why: 'One hospital stay can undo every other move. Check the marketplace, Medicaid, or your job.', date: addDays(now, 30) });
@@ -56,7 +62,7 @@ export function candidates(p, now = new Date()) {
   const be = bigE(p);
   if (be.v != null && cash < be.v) {
     const after = heavy.length ? null : by(be.v - Math.max(cash, RULES.littleE), spare);
-    add({ id: 'bige', title: `Build your cushion to ${money(be.v)}`, why: `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a high-yield savings account.`, date: after });
+    add({ id: 'bige', title: `Build your cushion to ${money(be.v)}`, why: `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a high-yield savings account.${fromTo('bige')}`, date: after });
   }
   const ret = retirement(p);
   if (ret.fi && !ret.onTrack && ret.gap > 0 && !['between', 'student', 'none'].includes(p.a?.work))
@@ -73,7 +79,7 @@ export function debtPlan(p, now = new Date()) {
 // After "I did this", the number that should change, so the plan stays true.
 export function numberFor(p, id) {
   const heavy = realDebts(p).filter(isHeavy).sort((a, b) => rateOf(b) - rateOf(a))[0];
-  return { littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', runway: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
+  return { buffer: 'accounts', littlee: 'accounts', bige: 'accounts', invest: 'retire_monthly', freeup: 'spend_fun', runway: 'spend_fun', heavy: heavy && 'debts' }[id] ?? null;
 }
 
 export function nextMoves(p, now = new Date(), n = 3) {

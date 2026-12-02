@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=28ce5cb7';
-import * as store from '../store.js?v=28ce5cb7';
-import { steps, answered, debtName, itemName } from '../flow.js?v=28ce5cb7';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=28ce5cb7';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=28ce5cb7';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=28ce5cb7';
-import { retirement } from '../math/retire.js?v=28ce5cb7';
-import { path, currentStep } from '../math/path.js?v=28ce5cb7';
-import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=28ce5cb7';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=28ce5cb7';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=dcf055ab';
+import * as store from '../store.js?v=dcf055ab';
+import { steps, answered, debtName, itemName } from '../flow.js?v=dcf055ab';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=dcf055ab';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, realDebts, rateOf, minimumOf, isHeavy } from '../math/picture.js?v=dcf055ab';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=dcf055ab';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=dcf055ab';
+import { retirement } from '../math/retire.js?v=dcf055ab';
+import { path, currentStep } from '../math/path.js?v=dcf055ab';
+import { nextMoves, debtPlan, numberFor } from '../math/moves.js?v=dcf055ab';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=dcf055ab';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -43,6 +44,7 @@ export function plan(root, data, go, menu) {
         tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
         tile('Net worth', money(nw.v), nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe', nw.how),
         tile('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet in view', ret.fi ? `Goal: ${money(ret.fi)} invested` : '', ret.how, ret.onTrack ? 'good' : '')),
+      flowCard(p),
       debtCard(p, left.v),
       bizCard(p),
       h('section', { class: 'card' }, h('h2', {}, 'The path'),
@@ -81,6 +83,21 @@ function debtCard(p, left) {
 }
 
 // Guesses, ranked by how much each one can move the plan. The top three show; the rest wait behind a tap.
+// Where the money goes each month, by account: a simple flow from the paycheck through the main hub.
+function flowCard(p) {
+  const f = moneyFlow(p);
+  if (!f) return null;
+  const buf = hubBuffer(p);
+  return h('section', { class: 'card' }, h('h2', {}, 'Where your money goes each month'),
+    h('div', { class: 'flowin' }, h('strong', {}, `Paycheck ${money(f.inflow)}`), h('span', { class: 'arrow' }, '\u2192'), h('strong', {}, f.hub)),
+    h('ul', { class: 'flow' }, f.outs.map(o => h('li', {},
+      h('div', { class: 'frow' }, h('span', {}, o.label), h('strong', {}, money(o.amt))),
+      h('div', { class: 'fbar' }, h('i', { style: `width:${Math.min(100, (100 * o.amt) / f.inflow)}%` })),
+      h('small', { class: 'muted' }, `via ${o.via}`)))),
+    buf.v ? h('p', { class: 'muted small' }, `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces${buf.short ? ` (${money(buf.short)} short now)` : ' (covered)'}.`) : null,
+    buf.v ? math(buf.how) : h('p', { class: 'muted small' }, 'Tip: mark your main checking as "Main hub" in What you have to see the flow by account.'));
+}
+
 function bizCard(p) {
   const b = business(p);
   if (!b.any) return null;

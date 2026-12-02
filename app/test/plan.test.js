@@ -212,3 +212,25 @@ test('credit utilization: balance over limits on open cards', async () => {
   assert.ok(Math.abs(utilization(p).v - 2500 / 15000) < 1e-9);
   assert.equal(utilization({ debts: [] }).v, null);
 });
+
+test('jobs: the hub buffer, the money flow, and moves that name the accounts', async () => {
+  const { moneyFlow, hubBuffer } = await import('../js/math/flow.js');
+  const p = structuredClone(sam);
+  p.accounts = [{ id: 'chk', kind: 'checking', inst: 'Chase', bal: 300, role: 'hub' }, { id: 'sv', kind: 'savings', inst: 'Ally', bal: 100, role: 'save', bucket: 'littlee' }];
+  p.debts[0].role = 'main'; p.debts[0].inst = 'Chase'; p.debts[0].name = 'Sapphire';
+  const b = hubBuffer(p);
+  assert.equal(Math.round(b.v), Math.round(1400 + 200 + minimums(p).v));
+  const ids = nextMoves(p, NOW, 9);
+  assert.ok(ids.some(m => m.id === 'buffer' && /Chase Checking/.test(m.title)), ids.map(m => m.title).join(' | '));
+  assert.match(ids.find(m => m.id === 'littlee').why, /from Chase Checking to Ally Savings/);
+  const f = moneyFlow(p);
+  assert.equal(f.hub, 'Chase Checking');
+  assert.equal(f.outs.find(o => /Food/.test(o.label)).via, 'Sapphire');
+});
+
+test('only one main hub and one main card', async () => {
+  const { applyJob } = await import('../js/screens/jobs.js');
+  const xs = [{ id: 'a', role: 'hub' }, { id: 'b' }, { id: 'c', role: 'save' }];
+  applyJob(xs, 'b', 'hub');
+  assert.deepEqual(xs.map(x => x.role ?? null), [null, 'hub', 'save']);
+});

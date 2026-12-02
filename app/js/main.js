@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=28ce5cb7';
-import * as auth from './auth.js?v=28ce5cb7';
-import { h, btn } from './ui.js?v=28ce5cb7';
-import { steps } from './flow.js?v=28ce5cb7';
-import { start } from './screens/start.js?v=28ce5cb7';
-import { reveal } from './screens/reveal.js?v=28ce5cb7';
-import { ask } from './screens/ask.js?v=28ce5cb7';
-import { plan } from './screens/plan.js?v=28ce5cb7';
-import { menu, signin, coach } from './screens/account.js?v=28ce5cb7';
+import * as store from './store.js?v=dcf055ab';
+import * as auth from './auth.js?v=dcf055ab';
+import { h, btn } from './ui.js?v=dcf055ab';
+import { steps } from './flow.js?v=dcf055ab';
+import { start } from './screens/start.js?v=dcf055ab';
+import { reveal } from './screens/reveal.js?v=dcf055ab';
+import { ask } from './screens/ask.js?v=dcf055ab';
+import { plan } from './screens/plan.js?v=dcf055ab';
+import { menu, signin, coach } from './screens/account.js?v=dcf055ab';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -51,7 +51,7 @@ function leave() { if (store.peeking()) { store.unpeek(); viewing = null; } }
 
 async function boot() {
   store.load();
-  data = await (await fetch('data/questions.json?v=28ce5cb7')).json();
+  data = await (await fetch('data/questions.json?v=dcf055ab')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();
