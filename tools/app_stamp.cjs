@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const APP = path.join(__dirname, '..', 'app');
 const walk = d => fs.readdirSync(d).flatMap(f => (fs.statSync(path.join(d, f)).isDirectory() ? walk(path.join(d, f)) : [path.join(d, f)]));
-const files = walk(APP).filter(f => /\.(js|html|css|json)$/.test(f) && !f.includes(`${path.sep}test${path.sep}`));
+const files = walk(APP).filter(f => /\.(js|html|css|json)$/.test(f) && !f.includes(`${path.sep}test${path.sep}`) && !f.endsWith('version.json'));
 const strip = s => s.replace(/(\.(?:js|css|json))\?v=[\w]+/g, '$1');
 const hash = crypto.createHash('sha1');
 for (const f of files.sort()) hash.update(strip(fs.readFileSync(f, 'utf8')));
@@ -17,4 +17,5 @@ for (const f of files.filter(x => /\.(js|html)$/.test(x))) {
     .replace(/(fetch\('data\/questions\.json)'/g, `$1?v=${v}'`);
   if (after !== before) { fs.writeFileSync(f, after); changed++; }
 }
+fs.writeFileSync(path.join(APP, 'version.json'), JSON.stringify({ v }) + '\n');
 console.log(`app version ${v}: ${changed} files stamped`);

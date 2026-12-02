@@ -43,7 +43,7 @@ test('data files hold data, not code', () => {
 
 test('every app link carries the same version stamp (run node tools/app_stamp.cjs)', () => {
   const links = code.filter(f => !f.includes('/test/')).flatMap(f => [...readFileSync(f, 'utf8').matchAll(/(?:from\s*['"]|src="|href="|fetch\(['"])(\.{0,2}\/?[\w/.-]+\.(?:json|css|js))(\?v=\w+)?/g)])
-    .filter(m => !/vendor|game\//.test(m[1]));
+    .filter(m => !/vendor|game\/|version\.json/.test(m[1])); // version.json is read fresh on purpose
   const stamps = new Set(links.map(m => m[2] || 'none'));
   assert.equal(stamps.size, 1, `mixed stamps: ${[...stamps].join(', ')}`);
   assert.ok(!stamps.has('none'), 'a link has no version stamp');
