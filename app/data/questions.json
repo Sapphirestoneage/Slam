@@ -373,7 +373,7 @@
      "between"
     ]
    ],
-   "ask": "What comes in each month while you look?",
+   "ask": "Since you're between jobs: what comes in each month?",
    "i": "Unemployment, side gigs, anything that lands in your bank, after taxes. Nothing is a fine answer.",
    "chips": [
     [
@@ -396,7 +396,8 @@
      3000,
      ""
     ]
-   ]
+   ],
+   "sub": "Unemployment, side gigs, help from family. After taxes. Nothing is a fine answer."
   },
   {
    "id": "next_when",
@@ -409,7 +410,7 @@
      "between"
     ]
    ],
-   "ask": "When do you think the next job starts?",
+   "ask": "When do you think your next job starts?",
    "i": "A best guess. It sets how long your cash needs to last.",
    "options": [
     [
@@ -726,7 +727,7 @@
      "between"
     ]
    ],
-   "ask": "What comes in for them each month while they look?",
+   "ask": "Since your partner is between jobs: what comes in for them each month?",
    "i": "Unemployment, side gigs, anything that lands, after taxes.",
    "chips": [
     [

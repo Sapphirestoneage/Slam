@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=8d16545a';
-import * as store from '../store.js?v=8d16545a';
-import { steps, chipsOf, nextOpen, progress, roundMap } from '../flow.js?v=8d16545a';
-import { ledger } from './ledger.js?v=8d16545a';
-import { money } from '../math/fmt.js?v=8d16545a';
-import { soFar } from '../math/picture.js?v=8d16545a';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=116cd5f0';
+import * as store from '../store.js?v=116cd5f0';
+import { steps, chipsOf, nextOpen, progress, roundMap, because } from '../flow.js?v=116cd5f0';
+import { ledger } from './ledger.js?v=116cd5f0';
+import { money } from '../math/fmt.js?v=116cd5f0';
+import { soFar } from '../math/picture.js?v=116cd5f0';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -30,6 +30,7 @@ export function ask(root, data, key, go, from, catchLine) {
       catchLine ? h('p', { class: 'tip' }, catchLine) : null,
       sf != null ? h('div', { class: 'card sofar' }, h('div', { class: 'label' }, 'So far'), h('p', { class: 'lead' }, sf >= 0 ? `About ${money(sf)} a month is left after spending.` : `About ${money(-sf)} a month more goes out than comes in.`), h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')) : null,
       h('div', { class: 'label' }, `${pr.round.title} · ${pr.at} of ${pr.of}`),
+      (why => why ? h('p', { class: 'because' }, why, ' \u00b7 ', btn('Change', () => go(`q/${step.q.if[0]}`), 'link')) : null)(because(step, p, data)),
       h('div', { class: 'qrow' }, h('h1', {}, step.ask), info(step.q.i)),
       step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
