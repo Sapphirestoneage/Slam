@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
+// check-in. Every number comes from math/outlook.js; this file lays them out.
+import { h, btn, chip, math } from '../ui.js?v=b2dd94c0';
+import * as store from '../store.js?v=b2dd94c0';
+import { lineChart } from '../chart.js?v=b2dd94c0';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS, FEELS, feelCheck } from '../math/outlook.js?v=b2dd94c0';
+import { returnOf, drawOf } from '../math/retire.js?v=b2dd94c0';
+import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=b2dd94c0';
+
+const k = v => (Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v));
+const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
+let tab = 'growth';
+
+export function overTime(p, now = new Date()) {
+  const g = growth(p), dc = debtCurve(p, now), dates = keyDates(p, now).filter(d => d.m != null).sort((a, b) => a.m - b.m);
+  const tabs = [g && ['growth', 'Growth'], dc && ['debt', 'Debt payoff'], dates.length && ['dates', 'Milestones']].filter(Boolean);
+  if (!tabs.length) return null;
+  if (!tabs.some(([t]) => t === tab)) tab = tabs[0][0];
+  const body = h('div', {}), seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'Chart' });
+  const draw = () => {
+    seg.replaceChildren(...tabs.map(([t, l]) => h('button', { type: 'button', class: tab === t ? 'on' : '', onclick: () => { tab = t; draw(); } }, l)));
+    body.replaceChildren(...[
+      tab === 'growth' ? [lineChart({ title: 'Invested money by age', xs: g.ages, ys: g.vals, xLabel: a => `Age ${a}`, yLabel: k,
+        target: { y: g.fi, label: `FI: ${k(g.fi)}` }, tip: i => `Age ${g.ages[i]}: ${money(g.vals[i])}` }),
+        h('p', { class: 'muted small' }, g.fiAge ? `At today's pace you cross the FI line around age ${Math.round(g.fiAge)}.` : 'At today’s pace the line stays under FI. The What if below shows what moves it.')]
+      : tab === 'debt' ? [lineChart({ title: 'What you owe, month by month', xs: dc.months, ys: dc.vals, xLabel: m => monthYear(addMonths(now, m)), yLabel: k,
+        tip: i => `${monthYear(addMonths(now, dc.months[i]))}: ${money(dc.vals[i])}` }),
+        h('p', { class: 'muted small' }, dc.done != null ? `Down to $0 by ${monthYear(addMonths(now, dc.done))}.` : 'At today’s payments it doesn’t reach $0. Move 1 changes that.')]
+      : h('ol', { class: 'tl' }, dates.map(d => h('li', {}, h('strong', {}, d.label), h('span', {}, `${monthYear(addMonths(now, d.m))} · in ${span(d.m)}`))))].flat());
+  };
+  draw();
+  return h('section', { class: 'card p1' }, h('h2', {}, 'Your money over time'), seg, body);
+}
+
+// What if: nothing here is saved unless you keep the assumptions. Sliders redraw only the results.
+let w = {};
+export function whatIfCard(p, again, now = new Date()) {
+  const base = outlook(p, now), out = h('div', {});
+  const age = p.a.age ?? 30, stop0 = p.a.retire_age ?? 65;
+  const row = (label, a, b, fmt) => h('li', {}, h('span', {}, label), h('strong', {}, a === b ? fmt(a) : `${fmt(a)} → ${fmt(b)}`));
+  const date = m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
+  const redraw = () => {
+    const q = whatIf(p, w), after = outlook(q, now);
+    out.replaceChildren(h('ul', { class: 'list stmt' },
+      row('Left over each month', base.left, after.left, money),
+      base.heavyFree != null && base.heavyFree !== base.debtFree ? row('High-interest debt gone', base.heavyFree, after.heavyFree, date) : null,
+      base.debtFree != null || after.debtFree != null ? row('Debt free', base.debtFree, after.debtFree, date) : null,
+      row('Work optional', base.fiAge, after.fiAge, v => (v == null ? 'not in view' : `age ${Math.round(v)}`)),
+      row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v)))));
+  };
+  const slider = (label, key, min, max, step, start, fmt) => {
+    const show = h('strong', {}, fmt(w[key] ?? start));
+    const input = h('input', { type: 'range', min, max, step, value: w[key] ?? start, 'aria-label': label,
+      oninput: e => { w[key] = +e.target.value; show.textContent = fmt(w[key]); redraw(); } });
+    return h('label', { class: 'slide' }, h('span', { class: 'srow' }, h('span', {}, label), show), input);
+  };
+  const presets = (label, list, key, cur) => {
+    const chips = h('div', { class: 'chips wrap' });
+    const draw = () => chips.replaceChildren(...list.map(([v, l]) => chip(l, null, (w[key] ?? cur) === v, () => { w[key] = v; draw(); redraw(); })));
+    draw();
+    return h('div', { class: 'pre' }, h('span', { class: 'muted small' }, label), chips);
+  };
+  redraw();
+  // Collapsed until opened: a tap on the title shows the sliders.
+  return h('details', { class: 'card whatif', open: Object.keys(w).length ? true : null }, h('summary', {}, h('h2', {}, 'What if \u25b8'), h('span', { class: 'muted small' }, 'Spend less, earn more, retire sooner: see every date move')),
+    h('p', { class: 'muted small' }, 'Try it. Nothing changes in your plan unless you keep it. Money freed up goes where your plan sends it: heavy debt first, then investing.'),
+    slider('Spend less each month', 'spend', 0, 1000, 50, 0, money),
+    slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
+    slider('Work optional by age', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v => `age ${v}`),
+    presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
+    presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p)),
+    out,
+    h('div', { class: 'row' },
+      btn('Keep this return and withdrawal rate', () => { store.change(pp => { pp.assume = { ...pp.assume, ...(w.realReturn && { realReturn: w.realReturn }), ...(w.withdrawal && { withdrawal: w.withdrawal }) }; }, `Assumptions: ${pct(w.realReturn ?? returnOf(p))} return, ${pct(w.withdrawal ?? drawOf(p), 1)} withdrawal`); w = {}; again(); }, 'ghost small'),
+      btn('Reset', () => { w = {}; again(); }, 'link')),
+    math(`Today's plan uses a ${pct(returnOf(p))} return after inflation and a ${pct(drawOf(p), 1)} withdrawal rate. A higher return or withdrawal rate makes every date sooner and the plan less sure.`));
+}
+
+// The money feeling comes back after 30 days. One tap; the change shows once there are two answers.
+export function feelCard(p, again, now = new Date()) {
+  const f = feelCheck(p, now);
+  if (!f.due && !f.moved) return null;
+  return h('section', { class: 'card' },
+    f.due ? [h('h2', {}, 'It’s been a month. How do you feel about money now?'),
+      h('div', { class: 'chips wrap' }, FEELS.map((l, i) => chip(l, null, false, () => { store.answer('feel', String(i + 1), null, 'how money feels'); again(); })))] : null,
+    f.moved ? h('p', { class: 'lead' }, `You started at "${f.from}". Now: "${f.to}".`) : null);
+}
+
+// Each move's date, one tap into Google Calendar (all day, with the why).
+export function calLink(m) {
+  if (!m.date) return null;
+  const d = x => x.toISOString().slice(0, 10).replace(/-/g, ''), end = new Date(m.date.getTime() + 864e5);
+  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(m.title)}&dates=${d(m.date)}/${d(end)}&details=${encodeURIComponent(`${m.why}\n\nhttps://play.stresslessaboutmoney.com/app/`)}`;
+  return h('a', { class: 'btn ghost small', href: url, target: '_blank', rel: 'noopener' }, 'Add to calendar');
+}

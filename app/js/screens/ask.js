@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=721d8721';
-import * as store from '../store.js?v=721d8721';
-import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because } from '../flow.js?v=721d8721';
-import { ledger } from './ledger.js?v=721d8721';
-import { money } from '../math/fmt.js?v=721d8721';
-import { soFar } from '../math/picture.js?v=721d8721';
+import { h, btn, chip, info, bar, mount } from '../ui.js?v=b2dd94c0';
+import * as store from '../store.js?v=b2dd94c0';
+import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because } from '../flow.js?v=b2dd94c0';
+import { ledger } from './ledger.js?v=b2dd94c0';
+import { money } from '../math/fmt.js?v=b2dd94c0';
+import { soFar } from '../math/picture.js?v=b2dd94c0';
 
 export function ask(root, data, key, go, from, catchLine) {
   const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
@@ -73,8 +73,16 @@ function amount(step, p, done, next, sharpening) {
     done(isRate ? n / 100 : n, sure);
   };
   input.addEventListener('keydown', e => { if (e.key === 'Enter') use(); });
+  // A range chip (age 25 to 29) opens its exact numbers: one more tap makes it exact, or keep the middle.
+  const grid = h('div', { class: 'chips grid' });
+  const ranges = () => grid.replaceChildren(...chipsOf(step, p).map(([v, label, range]) => chip(label || show(v), label && step.q.unit !== 'years' ? show(v) : null, cur === v || (range && cur >= range[0] && cur <= range[1]),
+    () => (range ? exact(range, v) : done(v, 'guess')))));
+  const exact = ([lo, hi], mid) => grid.replaceChildren(
+    ...Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(n => chip(String(n), null, cur === n, () => done(n, 'exact'))),
+    chip('Somewhere in there', null, false, () => done(mid, 'guess')), chip('\u2190 Other ages', null, false, ranges));
+  ranges();
   return h('div', {},
-    h('div', { class: 'chips grid' }, chipsOf(step, p).map(([v, label]) => chip(label || show(v), label && step.q.unit !== 'years' ? show(v) : null, cur === v, () => done(v, 'guess')))),
+    grid,
     step.q.skip ? btn(step.q.skip, () => done(null, 'skip'), 'ghost wide') : null,
     h('div', { class: 'typed' },
       h('label', { class: 'label' }, 'Know the number? Type it'),
@@ -99,6 +107,6 @@ function bubbles(rounds, go) {
 function subtabs(subs, go) {
   if (subs.length < 2) return null;
   return h('nav', { class: 'subtabs', 'aria-label': 'Questions in this round' }, subs.map(s =>
-    h('button', { type: 'button', class: `sub${s.done ? ' done' : ''}${s.here ? ' here' : ''}`, 'aria-current': s.here ? 'step' : null,
+    h('button', { type: 'button', class: `qtab${s.done ? ' done' : ''}${s.here ? ' here' : ''}`, 'aria-current': s.here ? 'step' : null,
       'aria-label': `Question ${s.no}: ${s.ask}${s.done ? ' (answered)' : ''}`, title: s.ask, onclick: () => go(`q/${s.key}`) }, String(s.no))));
 }

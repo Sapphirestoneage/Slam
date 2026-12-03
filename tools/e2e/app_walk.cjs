@@ -9,7 +9,7 @@ const OUT = process.env.WALK_OUT || null;
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
   [/brought you here/, { chips: ['Getting out of debt', 'Having a cushion'], next: true }], [/feel about money/, { chip: 'Getting by' }],
-  [/How old/, { chip: '25 to 29' }], [/Who is this plan for/, { chip: 'Just me' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
+  [/How old/, { chips: ['25 to 29', '27'] }], [/Who is this plan for/, { chip: 'Just me' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
   [/^Food/, { chip: '$400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { chip: '$200' }], [/Fun/, { chip: '$300' }],
