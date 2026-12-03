@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=721d8721';
-import { money, num } from './fmt.js?v=721d8721';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=b2dd94c0';
+import { money, num } from './fmt.js?v=b2dd94c0';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -49,7 +49,7 @@ export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? val(p, `p_${k}`) ?
 export function takeHome(p) {
   const me = payOf(p, ''), them = couple(p) ? payOf(p, 'p_') : { v: 0 };
   if (me.v == null || them.v == null) return r(null, 'Needs pay and how often it lands.');
-  const v = me.v + them.v;
+  const v = me.v + them.v + (p.a?.adj_in ?? 0); // adj_in: a What if, never saved
   return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
 }
 
@@ -72,7 +72,7 @@ export function soFar(p) {
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
   if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
-  const v = parts.reduce((s, x) => s + x, 0);
+  const v = parts.reduce((s, x) => s + x, 0) + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
   return r(v, `${parts.map(money).join(' + ')} = ${money(v)} a month.`);
 }
 

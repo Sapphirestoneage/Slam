@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=721d8721';
-import * as store from '../store.js?v=721d8721';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=721d8721';
-import { retirement } from '../math/retire.js?v=721d8721';
-import { candidates } from '../math/moves.js?v=721d8721';
-import { path, currentStep } from '../math/path.js?v=721d8721';
-import { focusAll } from '../math/focus.js?v=721d8721';
-import * as auth from '../auth.js?v=721d8721';
-import { money, pct } from '../math/fmt.js?v=721d8721';
+import { h, btn, mount } from '../ui.js?v=b2dd94c0';
+import * as store from '../store.js?v=b2dd94c0';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=b2dd94c0';
+import { retirement } from '../math/retire.js?v=b2dd94c0';
+import { candidates } from '../math/moves.js?v=b2dd94c0';
+import { path, currentStep } from '../math/path.js?v=b2dd94c0';
+import { safety } from '../math/outlook.js?v=b2dd94c0';
+import { focusAll } from '../math/focus.js?v=b2dd94c0';
+import * as auth from '../auth.js?v=b2dd94c0';
+import { money, pct } from '../math/fmt.js?v=b2dd94c0';
 
 export function reveal(root, go) {
   const p = store.get(), left = leftOver(p).v, nw = netWorth(p).v, sr = savingsRate(p).v, ret = retirement(p);
@@ -22,6 +23,7 @@ export function reveal(root, go) {
     rw ? stat('Your cash lasts', `About ${rw.last} months`, rw.until ? `The next job is about ${rw.until} ${rw.until === 1 ? 'month' : 'months'} away` : 'At today\u2019s spending', 1) : stat('Savings rate, if you save what\u2019s left', pct(sr), p.mode === 'fire' ? 'FIRE aims for 50% and up: about 17 years to work optional.' : 'The usual guideline is 20% or more. The US average is about 5%.', 1),
     stat('Net worth', money(nw), nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe', 2),
     stat('Work optional', ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not in view yet', ret.fiAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view', 3),
+    (net => net.of ? stat('Safety net', `${net.have} of ${net.of} in place`, net.items.filter(i => !i.ok).map(i => i.label).slice(0, 2).join(', ').replace(/^(.)/, 'Still open: $1') || 'All of it', 4) : null)(safety(p)),
     h('div', { class: 'rstat', style: 'animation-delay:2.9s' },
       h('h1', {}, done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
       cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,

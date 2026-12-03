@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=721d8721';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=b2dd94c0';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -29,7 +29,7 @@ export function steps(p, data) {
 // Chips for an amount question, scaled to a paycheck when asked ("perPay").
 export function chipsOf(step, p) {
   const k = step.q.scale === 'perPay' ? PAYS_A_MONTH[p.a.pay_every] ?? 1 : step.q.scale === 'perPayP' ? PAYS_A_MONTH[p.a.p_pay_every] ?? 1 : 1;
-  return (step.q.chips || []).map(([v, label]) => [k === 1 ? v : Math.round(v / k / 50) * 50, label]);
+  return (step.q.chips || []).map(([v, label, range]) => [k === 1 ? v : Math.round(v / k / 50) * 50, label, range]);
 }
 
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.
