@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=9a787dbd';
-import { val, bucket, both, spending } from './picture.js?v=9a787dbd';
-import { money, pct, num } from './fmt.js?v=9a787dbd';
+import { RETIRE_SPEND, RULES } from './rules.js?v=6b823cb3';
+import { val, bucket, both, spending } from './picture.js?v=6b823cb3';
+import { money, pct, num } from './fmt.js?v=6b823cb3';
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
 export const returnOf = p => p?.assume?.realReturn ?? RULES.realReturn;
@@ -13,26 +13,37 @@ const g = (r = RULES.realReturn) => (1 + r) ** (1 / 12);
 
 // Months until invested reaches target: each month it grows, then the month's investing goes in.
 export function monthsTo(invested, monthly, target, r = RULES.realReturn) {
-  let b = invested, n = 0;
+  let b = invested,
+    n = 0;
   const G = g(r);
-  while (b < target && n < RULES.maxMonths) { b = b * G + monthly; n += 1; }
+  while (b < target && n < RULES.maxMonths) {
+    b = b * G + monthly;
+    n += 1;
+  }
   return b >= target ? n : null;
 }
 
 // The monthly amount that reaches target in n months.
 export function monthlyFor(invested, target, n, r = RULES.realReturn) {
   if (n <= 0) return null;
-  const G = g(r), grown = invested * G ** n;
+  const G = g(r),
+    grown = invested * G ** n;
   if (grown >= target) return 0;
   return ((target - grown) * (G - 1)) / (G ** n - 1);
 }
 
 export function retirement(p) {
-  const age = val(p, 'age'), s = spending(p).v == null ? null : Math.round(spending(p).v * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)), ret = bucket(p, 'retire'), inv = bucket(p, 'invest');
+  const age = val(p, 'age'),
+    s = spending(p).v == null ? null : Math.round(spending(p).v * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)),
+    ret = bucket(p, 'retire'),
+    inv = bucket(p, 'invest');
   if ([age, s, ret, inv].includes(null)) return { v: null, how: 'Needs age, spending and what you have invested.' };
-  const R = returnOf(p), W = drawOf(p);
-  const monthly = both(p, 'retire_monthly') + both(p, 'match_amt') + (p.a?.adj_invest ?? 0), stop = val(p, 'retire_age') ?? RULES.retireAge;
-  const invested = ret + inv, fi = (s * 12) / W;
+  const R = returnOf(p),
+    W = drawOf(p);
+  const monthly = both(p, 'retire_monthly') + both(p, 'match_amt') + (p.a?.adj_invest ?? 0),
+    stop = val(p, 'retire_age') ?? RULES.retireAge;
+  const invested = ret + inv,
+    fi = (s * 12) / W;
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
@@ -41,15 +52,38 @@ export function retirement(p) {
   const onTrack = fiAge != null && fiAge <= stop;
   // Quiet Quitting FI (Eli, Nov 3 2026): invested enough today that only the yearly minimum (a full Roth IRA, plus the
   // match if there is a job) still gets you to FI by your age. Same formula as quietQuittingFi in js/math/foo.js.
-  const minYear = RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12, G = (1 + R) ** yearsLeft;
+  const minYear = RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12,
+    G = (1 + R) ** yearsLeft;
   const quiet = Math.max(0, (fi - (R ? (minYear * (G - 1)) / R : minYear * yearsLeft)) / G);
   const how = [
-    `FI number: ${money(s * 12)} a year${p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : ''} / ${pct(W)} = ${money(fi)}.`,
-    `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any match) and growing ${pct(R)} a year after inflation, ` +
-      (n == null ? 'it does not get there within 70 years.' : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
+    `FI number: ${money(s * 12)} a year` +
+      (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +
+      ' ' +
+      `/ ${pct(W)} = ${money(fi)}.`,
+    `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any ` +
+      `match) and growing ${pct(R)} a year after inflation, ` +
+      (n == null
+        ? 'it does not get there within 70 years.'
+        : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
     `Coast FI: ${money(fi)} / (1 + ${pct(R)}) for each of the ${yearsLeft} years to ${stop} = ${money(coast)}.`,
     `To get there by ${stop}: ${money(need)} a month.`,
-    `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year (${money(minYear)}) gets you there by ${stop}.`,
+    `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year ` +
+      `(${money(minYear)}) gets you there by ${stop}.`,
   ].join(' ');
-  return { v: fiAge, quiet, quietDone: invested >= quiet, fi, invested, monthly, fiAge, onTrack, coast, coastDone: invested >= coast, need, gap: Math.max(0, (need ?? 0) - monthly), stop, how };
+  return {
+    v: fiAge,
+    quiet,
+    quietDone: invested >= quiet,
+    fi,
+    invested,
+    monthly,
+    fiAge,
+    onTrack,
+    coast,
+    coastDone: invested >= coast,
+    need,
+    gap: Math.max(0, (need ?? 0) - monthly),
+    stop,
+    how,
+  };
 }

@@ -13,71 +13,165 @@ export function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-export const btn = (label, onclick, kind = 'primary', attrs = {}) => h('button', { class: `btn ${kind}`, type: 'button', onclick, ...attrs }, label);
+export const btn = (label, onclick, kind = 'primary', attrs = {}) =>
+  h('button', { class: `btn ${kind}`, type: 'button', onclick, ...attrs }, label);
 
 // A chip: a big tap target with an optional second line. on: it is picked.
 export const chip = (label, sub, on, onclick) =>
-  h('button', { class: `chip${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick }, h('span', {}, label), sub ? h('small', {}, sub) : null);
+  h(
+    'button',
+    { class: `chip${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick },
+    h('span', {}, label),
+    sub ? h('small', {}, sub) : null
+  );
 
 // The "i": a round button that opens one plain line under the title.
 export function info(text) {
   if (!text) return null;
   const line = h('p', { class: 'iline', hidden: true }, text);
   const b = h('button', { class: 'i', type: 'button', 'aria-label': 'What is this?', 'aria-expanded': 'false' }, 'i');
-  b.onclick = () => { line.hidden = !line.hidden; b.setAttribute('aria-expanded', String(!line.hidden)); };
+  b.onclick = () => {
+    line.hidden = !line.hidden;
+    b.setAttribute('aria-expanded', String(!line.hidden));
+  };
   return [b, line];
 }
 
 // "Show the math", collapsed.
-export const math = how => (how ? h('details', { class: 'math' }, h('summary', {}, 'Show the math'), h('p', {}, how)) : null);
+export const math = how =>
+  how ? h('details', { class: 'math' }, h('summary', {}, 'Show the math'), h('p', {}, how)) : null;
 
 // A stat tile: a small label, the big number, a line under it.
 export const tile = (label, value, sub, how, tone = '') =>
-  h('div', { class: `tile ${tone}` }, h('div', { class: 'label' }, label), h('div', { class: 'big' }, value), sub ? h('div', { class: 'sub' }, sub) : null, math(how));
+  h(
+    'div',
+    { class: `tile ${tone}` },
+    h('div', { class: 'label' }, label),
+    h('div', { class: 'big' }, value),
+    sub ? h('div', { class: 'sub' }, sub) : null,
+    math(how)
+  );
 
 // Guess / Close / Exact, as a small pill.
-export const status = st => (st && st !== 'skip' ? h('span', { class: `pill ${st}` }, st === 'guess' ? 'Guess' : st === 'close' ? 'Close' : 'Exact') : null);
+export const status = st =>
+  st && st !== 'skip'
+    ? h('span', { class: `pill ${st}` }, st === 'guess' ? 'Guess' : st === 'close' ? 'Close' : 'Exact')
+    : null;
 
 // The top bar is only for moving around (Don Norman: one job per control): Back and Forward go between screens.
 // Undo and Redo change your answers, so they live apart, in the bar at the bottom (historyBar).
-const canForward = () => (globalThis.navigation?.canGoForward ?? true);
+const canForward = () => globalThis.navigation?.canGoForward ?? true;
 export const bar = (title, back, right = null) =>
-  h('header', { class: 'bar' },
-    h('span', { class: 'nav' }, back ? btn('\u2190 Back', back, 'ghost back') : null, canForward() ? btn('\u2192', () => history.forward(), 'ghost small fwd', { 'aria-label': 'Forward', title: 'Forward' }) : null),
-    h('strong', {}, title), h('span', { class: 'barright' }, right));
+  h(
+    'header',
+    { class: 'bar' },
+    h(
+      'span',
+      { class: 'nav' },
+      back ? btn('\u2190 Back', back, 'ghost back') : null,
+      canForward()
+        ? btn('\u2192', () => history.forward(), 'ghost small fwd', {
+            'aria-label': 'Forward',
+            title: 'Forward',
+          })
+        : null
+    ),
+    h('strong', {}, title),
+    h('span', { class: 'barright' }, right)
+  );
 
 // The tabs: the same five places on every screen after onboarding, with the one you are on marked.
-export const TABS = [['plan', 'Plan'], ['checkin', 'Check-in'], ['sims', 'What if'], ['skills', 'Skills'], ['menu', 'More']];
-export const tabs = (on, go) => h('header', { class: 'bar tabbar' }, h('nav', { 'aria-label': 'Main' },
-  TABS.map(([to, label]) => h('button', { type: 'button', class: on === to ? 'on' : '', 'aria-current': on === to ? 'page' : null, onclick: () => { document.querySelector('.toast')?.remove(); go(to); } }, label))));
+export const TABS = [
+  ['plan', 'Plan'],
+  ['checkin', 'Check-in'],
+  ['sims', 'What if'],
+  ['skills', 'Skills'],
+  ['menu', 'More'],
+];
+export const tabs = (on, go) =>
+  h(
+    'header',
+    { class: 'bar tabbar' },
+    h(
+      'nav',
+      { 'aria-label': 'Main' },
+      TABS.map(([to, label]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: on === to ? 'on' : '',
+            'aria-current': on === to ? 'page' : null,
+            onclick: () => {
+              document.querySelector('.toast')?.remove();
+              go(to);
+            },
+          },
+          label
+        )
+      )
+    )
+  );
 
 // Undo and Redo, labeled with what they would change, fixed at the bottom of the screen.
 export function historyBar(st) {
   document.querySelector('.histbar')?.remove();
   // The reveal is a moment, not a workspace: nothing covers its button.
-  if (/^#\/reveal/.test(location.hash)) { document.querySelector('.toast')?.remove(); return; }
+  if (/^#\/reveal/.test(location.hash)) {
+    document.querySelector('.toast')?.remove();
+    return;
+  }
   // One-tap questions go back with Back; Undo lives where there is real editing (the plan and the list pages).
   if (/^#\/(q\/(?!debts|accounts)|sims|skills|menu|statements)/.test(location.hash)) return;
-  const u = st.undoLabel(), r = st.redoLabel();
+  const u = st.undoLabel(),
+    r = st.redoLabel();
   if (!u && !r) return;
-  document.body.append(h('div', { class: 'histbar' },
-    u ? btn(`\u21B6 Undo: ${u}`, st.undo, 'ghost small', { title: 'Undo (Ctrl+Z)' }) : null,
-    r ? btn(`\u21B7 Redo: ${r}`, st.redo, 'ghost small', { title: 'Redo (Ctrl+Shift+Z)' }) : null));
+  document.body.append(
+    h(
+      'div',
+      { class: 'histbar' },
+      u ? btn(`\u21B6 Undo: ${u}`, st.undo, 'ghost small', { title: 'Undo (Ctrl+Z)' }) : null,
+      r ? btn(`\u21B7 Redo: ${r}`, st.redo, 'ghost small', { title: 'Redo (Ctrl+Shift+Z)' }) : null
+    )
+  );
 }
 
 // A toast at the bottom: what just happened, with an Undo button for 10 seconds.
 let toastTimer = null;
 export function toast(msg, undo, label = 'Undo') {
-  document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
-  const t = h('div', { class: 'toast', role: 'status' }, h('span', {}, msg), undo ? btn(label, () => { t.remove(); undo(); }, 'ghost small') : null);
+  document.querySelector('.toast')?.remove();
+  clearTimeout(toastTimer);
+  const t = h(
+    'div',
+    { class: 'toast', role: 'status' },
+    h('span', {}, msg),
+    undo
+      ? btn(
+          label,
+          () => {
+            t.remove();
+            undo();
+          },
+          'ghost small'
+        )
+      : null
+  );
   document.body.append(t);
   toastTimer = setTimeout(() => t.remove(), 10000);
 }
 
 // A data file kept as a classic script by the game (it sets one global): load it once, when first needed.
 const loaded = {};
-export const loadGlobal = (src, name) => (loaded[src] ??= new Promise((ok, no) => {
-  const s = document.createElement('script'); s.src = src; s.onload = () => ok(window[name]); s.onerror = no; document.head.append(s);
-}));
+export const loadGlobal = (src, name) =>
+  (loaded[src] ??= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => ok(window[name]);
+    s.onerror = no;
+    document.head.append(s);
+  }));
 
-export function mount(root, ...kids) { root.replaceChildren(...kids.flat()); window.scrollTo?.(0, 0); }
+export function mount(root, ...kids) {
+  root.replaceChildren(...kids.flat());
+  window.scrollTo?.(0, 0);
+}

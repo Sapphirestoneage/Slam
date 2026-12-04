@@ -1,0 +1,184 @@
+# The SLAM app: start here
+
+The SLAM app asks a person about their money with taps, then shows a plan: where they stand, the next 3 moves with
+dates, and the path to work being optional. It runs in a browser. It has no build step and no framework.
+
+Live site: https://play.stresslessaboutmoney.com/app/
+
+This page is for a developer who is new to the code. Read sections 1 to 4 first. They take ten minutes.
+
+## 1. Run it
+
+From the top folder of the repository:
+
+```
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000/app/. Your answers stay in that browser. Sign-in needs the internet; the rest does not.
+
+## 2. Test it, format it, stamp it
+
+```
+npm install            # one time: gets the formatter
+npm run format:app     # short lines, one style, then the version stamp (section 9)
+npm run test:app       # the tests (about 85, a few seconds)
+```
+
+Run the last two before you commit. The tests also check the limits of section 9.
+
+## 3. The five ideas the whole app is built on
+
+1. **One plan object.** Everything a person told us is in one object, called `p` in the code. `js/store.js` keeps it,
+   saves it, and gives Undo. Section 5 lists what is in it.
+2. **Questions are data.** `data/questions.json` is the list of questions. `js/flow.js` reads it and decides which
+   question comes next. To add a question you edit the data file, not a screen.
+3. **Math is apart from screens.** Files in `js/math/` take the plan and return numbers and words. They never touch
+   the page. Files in `js/screens/` show what the math returns. They never calculate.
+4. **Every number can show its math.** A math function returns `{ v, how }`: the value, and one sentence that says
+   how it was worked out. The screens show `how` under "Show the math".
+5. **Screens are built with one helper, `h`.** `h('p', { class: 'muted' }, 'Hello')` makes `<p class="muted">Hello</p>`.
+   The first part is the tag, the second its attributes, the rest what goes inside. `js/ui.js` has it, with the
+   button, the chip and the other parts every screen uses.
+
+## 4. What happens when someone taps
+
+1. The address changes, for example to `#/q/age` or `#/plan`.
+2. `js/main.js` reads the address and calls the screen for it (`render`).
+3. The screen reads the plan with `store.get()`, asks the math for numbers, and draws.
+4. A tap that changes an answer calls `store.change(...)` or `store.answer(...)`. The store saves the plan in the
+   browser at once, and to the account a second later if the person is signed in.
+5. The screen calls `go('...')` to move on, and step 1 starts again.
+
+## 5. The plan object (`p`)
+
+| Part | What it holds |
+|------|---------------|
+| `p.a` | The answers, by question id. `p.a.age`, `p.a.pay_amt`, `p.a.why`. |
+| `p.st` | How sure each answer is: `guess`, `close` or `exact`. |
+| `p.when` | The day each answer last changed. The audit uses it. |
+| `p.debts`, `p.accounts` | The lists. Each line has `id`, `kind`, `bal` (the balance), and more when filled in. |
+| `p.done` | Moves the person marked done or "doesn't apply". |
+| `p.history` | One snapshot for each monthly check-in. |
+| `p.feels` | Each answer to "How do you feel about money?", with its date. |
+| `p.skills`, `p.sims`, `p.quiz` | Skills done, the last answers of each simulator, the quiz results. |
+| `p.assume`, `p.mode` | The return and withdrawal rate the person chose, and Traditional or FIRE benchmarks. |
+| `p.started`, `p.revealed` | When they began, and whether they have seen the reveal. |
+
+## 6. The short names you will see
+
+| Name | Meaning |
+|------|---------|
+| `p` | The plan (section 5). In a function given to `store.change`, `pp` is the plan being changed. |
+| `q` | A changed copy of the plan, for a "what if". The saved plan is never touched. |
+| `x` | One line of a list (a debt or an account), or the answers of one simulator. |
+| `d` | One debt. |
+| `h` | The helper that builds a piece of the page (section 3, idea 5). |
+| `go` | Move to another screen: `go('plan')`. |
+| `now` | Today's date. Passed in so a test can pick the day. |
+| `v`, `how` | A value and the sentence that explains it (section 3, idea 4). |
+
+## 7. Where things are
+
+**Start and shared parts**
+
+| File | What it does |
+|------|--------------|
+| `index.html` | The one page. It loads the styles and `js/main.js`. |
+| `app.css`, `more.css` | The styles: the questions and the plan, then the screens after onboarding. |
+| `js/main.js` | Starts the app and picks the screen for each address. |
+| `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
+| `js/flow.js` | Which question comes next, and the progress bubbles. |
+| `js/ui.js` | The parts every screen uses: `h`, button, chip, tabs, toast. |
+| `js/auth.js` | Sign-in and saving to the account (Supabase). |
+| `js/chart.js` | One small line chart. |
+| `js/lists.js` | Tap lists: banks, card names, rate chips. |
+| `data/questions.json` | Every question, as data. |
+| `data/sims.json` | Every simulator's title and inputs, as data. |
+
+**Math (`js/math/`): takes the plan, returns numbers and words**
+
+| File | What it works out |
+|------|-------------------|
+| `js/math/rules.js` | Every assumption in one place, with its source. Change a number here and every screen follows. |
+| `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
+| `js/math/debt.js` | Debt payoff month by month, highest rate first. |
+| `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
+| `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
+| `js/math/moves.js` | The next 3 moves, each with a date. |
+| `js/math/focus.js` | The line that answers "What brought you here today?". |
+| `js/math/flow.js` | Where the money goes each month, by account. |
+| `js/math/sharpen.js` | Which guesses to make exact first. |
+| `js/math/ratios.js` | Every ratio, with its benchmark and source. |
+| `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
+| `js/math/sims.js` | The twelve simulators. |
+| `js/math/levels.js` | Your level, and the skills that fit your step. |
+| `js/math/audit.js` | Is every number still current, and "is this card right for me". |
+| `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
+
+**Screens (`js/screens/`): show what the math returns**
+
+| File | What it shows |
+|------|---------------|
+| `js/screens/start.js` | The front door. |
+| `js/screens/ask.js` | One question per screen. |
+| `js/screens/ledger.js` | The page for a whole list (debts or accounts): add, remove, filter. |
+| `js/screens/ledger-line.js` | One line of that list, and what it still needs. |
+| `js/screens/ledger-fields.js` | The pickers a line is made of: a number, a rate, a bank. |
+| `js/screens/jobs.js` | The job of each account (main hub, backup) and the Reorder view. |
+| `js/screens/rough.js` | "Rough total for now". |
+| `js/screens/reveal.js` | The reveal after the last question. |
+| `js/screens/plan.js` | The plan: why you came, your step, the moves, the tiles, the path. |
+| `js/screens/plan-cards.js` | The other cards of the plan: debts, ratios, money flow, your answers. |
+| `js/screens/outlook.js` | The charts, the What if sliders, Level 2 "Sharpen your plan". |
+| `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
+| `js/screens/skills.js` | Your level and the skill tree. |
+| `js/screens/more.js` | All ratios, the quizzes, the card vault. |
+| `js/screens/statements.js` | Net worth, cash flow, key dates. |
+| `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |
+
+Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree
+(`game/data/skills.js`), the card library (`game/data/cards2026.js`), and the quiz engine with its quizzes
+(`js/math/quizcore.js`, `js/quiz/skins/`). The app loads them only when their screen is opened.
+
+## 8. How to add things
+
+**A question.** Add one object to `data/questions.json`:
+
+```
+{
+  "id": "pets",
+  "round": "you",
+  "type": "pick",
+  "ask": "Do you have pets?",
+  "options": [["no", "No", ""], ["yes", "Yes", "They count on you too"]]
+}
+```
+
+- `type` is `pick` (one tap), `multi` (several taps), `amount` (a number, with `chips` to tap), `rate`, or `ledger`.
+- `"if": ["work", "in", ["gigs", "self"]]` shows the question only for those answers to `work`.
+- `"level": 2` makes it a sharpening question, asked from the plan.
+- Read the answer in the math with `p.a.pets`, or `val(p, 'pets')` for a number.
+
+**A simulator.** Two steps, and a test checks that both exist:
+
+1. Add its title and inputs to `data/sims.json`.
+2. Add a function with the same id to `RUN` in `js/math/sims.js`. It gets the plan and the tapped answers, and
+   returns `{ rows, line, how }`, plus `q` (a changed copy of the plan) when the screen should compare plans.
+
+**A ratio.** Add one `row(...)` to the list in `js/math/ratios.js`: its name, the value, the target, the source.
+
+**A screen.** Write a function in `js/screens/` that takes `(root, go)` and calls `mount(root, ...)`. Add its address
+to `render` in `js/main.js`. Add a button somewhere that calls `go('your-address')`.
+
+**A test.** Copy one from `test/`. Each makes up a person, runs the math, and checks the answer.
+
+## 9. The rules (the tests enforce them)
+
+- The app's own code stays under 10,000 lines. No script is over 400 lines. No line is over 140 characters.
+- This page names every script. Add a row in section 7 when you add a file.
+- Math lives in `js/math/` with a test. Screens never calculate.
+- The words never judge, and no number is shown in a warning color.
+- Every link to a script or style ends in `?v=` and a version. `node tools/app_stamp.cjs` writes it. The stamp is how
+  a browser knows to fetch the new files after an update.
+- Never commit a real person's numbers. The tests use made-up people.

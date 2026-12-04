@@ -7,8 +7,29 @@ const ONLINE = ['Ally', 'Marcus', 'SoFi', 'Discover', 'American Express', 'Capit
 const BROKERS = ['Fidelity', 'Vanguard', 'Schwab', 'Robinhood', 'E*Trade', 'M1'];
 
 export const INST_BY_KIND = {
-  card: ['Chase', 'Amex', 'Capital One', 'Citi', 'Discover', 'Bank of America', 'Wells Fargo', 'US Bank', 'Barclays', 'Synchrony', 'Apple Card'],
-  student: ['Federal (studentaid.gov)', 'Nelnet', 'MOHELA', 'Aidvantage', 'EdFinancial', 'Sallie Mae', 'SoFi', 'Earnest'],
+  card: [
+    'Chase',
+    'Amex',
+    'Capital One',
+    'Citi',
+    'Discover',
+    'Bank of America',
+    'Wells Fargo',
+    'US Bank',
+    'Barclays',
+    'Synchrony',
+    'Apple Card',
+  ],
+  student: [
+    'Federal (studentaid.gov)',
+    'Nelnet',
+    'MOHELA',
+    'Aidvantage',
+    'EdFinancial',
+    'Sallie Mae',
+    'SoFi',
+    'Earnest',
+  ],
   car: ['Ally', 'Capital One', 'Chase', 'Toyota Financial', 'Honda Financial', 'Ford Credit', 'A credit union'],
   mortgage: ['Rocket Mortgage', 'Chase', 'Wells Fargo', 'Bank of America', 'Mr. Cooper', 'A credit union'],
   personal: ['SoFi', 'LightStream', 'Upstart', 'Discover', 'Marcus', 'Best Egg', 'A credit union'],

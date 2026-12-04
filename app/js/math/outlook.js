@@ -1,35 +1,72 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, littleE, bigE, realDebts, isHeavy, leftOver, netWorth } from './picture.js?v=9a787dbd';
-import { retirement, returnOf } from './retire.js?v=9a787dbd';
-import { debtPlan, nextMoves } from './moves.js?v=9a787dbd';
-import { labelOf } from './flow.js?v=9a787dbd';
+import {
+  val,
+  bucket,
+  usableCash,
+  littleE,
+  bigE,
+  realDebts,
+  isHeavy,
+  leftOver,
+  netWorth,
+} from './picture.js?v=6b823cb3';
+import { retirement, returnOf } from './retire.js?v=6b823cb3';
+import { debtPlan, nextMoves } from './moves.js?v=6b823cb3';
+import { labelOf } from './flow.js?v=6b823cb3';
 
 const monthsUntil = (d, now) => (d ? Math.max(0, Math.round((d - now) / 2.63e9)) : null);
 
-// Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure about?").
+// Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
+// about?").
 export function keyDates(p, now = new Date()) {
-  const plan = debtPlan(p, now), debts = realDebts(p).filter(d => !d.pif), ret = retirement(p);
+  const plan = debtPlan(p, now),
+    debts = realDebts(p).filter(d => !d.pif),
+    ret = retirement(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const moveAt = id => (q, n) => monthsUntil(nextMoves(q, n, 9).find(m => m.id === id)?.date, n);
-  const fiAt = q => { const r = retirement(q); return r.fiAge == null ? null : Math.round((r.fiAge - q.a.age) * 12); };
+  const fiAt = q => {
+    const r = retirement(q);
+    return r.fiAge == null ? null : Math.round((r.fiAge - q.a.age) * 12);
+  };
   return [
-    ...debts.map(d => ({ id: d.id, label: `${labelOf(d)} paid off`, m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null, metric: debtAt(d.id) })),
-    debts.length ? { id: 'debtfree', label: 'Debt free', m: plan.months, metric: (q, n) => debtPlan(q, n).months } : null,
-    ...['littlee', 'bige'].map(id => ({ id, label: id === 'littlee' ? 'Little e full' : 'Big e full', m: moveAt(id)(p, now), metric: moveAt(id) })).filter(d => d.m != null),
+    ...debts.map(d => ({
+      id: d.id,
+      label: `${labelOf(d)} paid off`,
+      m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null,
+      metric: debtAt(d.id),
+    })),
+    debts.length
+      ? { id: 'debtfree', label: 'Debt free', m: plan.months, metric: (q, n) => debtPlan(q, n).months }
+      : null,
+    ...['littlee', 'bige']
+      .map(id => ({
+        id,
+        label: id === 'littlee' ? 'Little e full' : 'Big e full',
+        m: moveAt(id)(p, now),
+        metric: moveAt(id),
+      }))
+      .filter(d => d.m != null),
     ret.fiAge != null ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p), metric: fiAt } : null,
   ].filter(Boolean);
 }
 
 // Invested money by year at today's pace, to a little past FI (or the age you want work optional), at most age 90.
 export function growth(p) {
-  const ret = retirement(p), age = val(p, 'age');
+  const ret = retirement(p),
+    age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
-  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5), G = (1 + returnOf(p)) ** (1 / 12);
-  const ages = [], vals = [];
+  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5),
+    G = (1 + returnOf(p)) ** (1 / 12);
+  const ages = [],
+    vals = [];
   let b = ret.invested;
-  for (let a = Math.floor(age); a <= end; a += 1) { ages.push(a); vals.push(Math.round(b)); for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly; }
+  for (let a = Math.floor(age); a <= end; a += 1) {
+    ages.push(a);
+    vals.push(Math.round(b));
+    for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
+  }
   return { ages, vals, fi: ret.fi, fiAge: ret.fiAge };
 }
 
@@ -38,47 +75,89 @@ export function debtCurve(p, now = new Date()) {
   const plan = debtPlan(p, now);
   if (!plan.owed || plan.owed[0] <= 0) return null;
   const step = Math.max(1, Math.ceil(plan.owed.length / 60));
-  const months = [], vals = [];
-  plan.owed.forEach((v, i) => { if (i % step === 0 || i === plan.owed.length - 1) { months.push(i); vals.push(Math.round(v)); } });
+  const months = [],
+    vals = [];
+  plan.owed.forEach((v, i) => {
+    if (i % step === 0 || i === plan.owed.length - 1) {
+      months.push(i);
+      vals.push(Math.round(v));
+    }
+  });
   return { months, vals, done: plan.months };
 }
 
 // What if: spend less, earn more, a different age or return. The difference goes where the plan sends spare money:
 // heavy debt first while there is any, otherwise investing. Returns a changed copy; the saved plan is never touched.
 export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null, withdrawal = null } = {}) {
-  const q = structuredClone(p), extra = spend + earn;
+  const q = structuredClone(p),
+    extra = spend + earn;
   q.a.adj_out = -spend;
   if (realDebts(p).some(isHeavy)) q.a.adj_in = earn;
-  else { q.a.adj_in = -spend; q.a.adj_invest = extra; } // to investing: left over stays the same
+  else {
+    q.a.adj_in = -spend;
+    q.a.adj_invest = extra;
+  } // to investing: left over stays the same
   if (stop != null) q.a.retire_age = stop;
-  q.assume = { ...p.assume, ...(realReturn != null && { realReturn }), ...(withdrawal != null && { withdrawal }) };
+  q.assume = {
+    ...p.assume,
+    ...(realReturn != null && { realReturn }),
+    ...(withdrawal != null && { withdrawal }),
+  };
   return q;
 }
 
 // The numbers What if compares, before and after.
 export function outlook(p, now = new Date()) {
-  const ret = retirement(p), plan = debtPlan(p, now);
-  const heavy = new Set(realDebts(p).filter(isHeavy).map(d => d.id)), hm = plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt);
-  return { left: leftOver(p).v, fiAge: ret.fiAge, fi: ret.fi, debtFree: realDebts(p).length ? plan.months : null, onTrack: ret.onTrack,
-    heavyFree: hm.length && hm.every(m => m != null) ? Math.max(...hm) : null };
+  const ret = retirement(p),
+    plan = debtPlan(p, now);
+  const heavy = new Set(
+      realDebts(p)
+        .filter(isHeavy)
+        .map(d => d.id)
+    ),
+    hm = plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt);
+  return {
+    left: leftOver(p).v,
+    fiAge: ret.fiAge,
+    fi: ret.fi,
+    debtFree: realDebts(p).length ? plan.months : null,
+    onTrack: ret.onTrack,
+    heavyFree: hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
+  };
 }
 
 // Assumption presets Eli uses to show how much they matter (Nov 2026).
-export const RETURNS = [[0.06, '6%'], [0.07, '7%'], [0.08, '8%'], [0.12, '12% (hopeful)']];
-export const WITHDRAWALS = [[0.04, '4%'], [0.047, '4.7%'], [0.052, '5.2%']];
+export const RETURNS = [
+  [0.06, '6%'],
+  [0.07, '7%'],
+  [0.08, '8%'],
+  [0.12, '12% (hopeful)'],
+];
+export const WITHDRAWALS = [
+  [0.04, '4%'],
+  [0.047, '4.7%'],
+  [0.052, '5.2%'],
+];
 
 // Safety net: the protections that apply to this person, and how many are in place.
 export function safety(p) {
-  const cash = usableCash(p), be = bigE(p).v, debts = realDebts(p), a = p.a ?? {};
+  const cash = usableCash(p),
+    be = bigE(p).v,
+    debts = realDebts(p),
+    a = p.a ?? {};
   const items = [
     ['Health coverage', a.health ? a.health !== 'none' : null],
     ['Little e saved', cash == null ? null : cash >= littleE(p)],
     ['Big e saved', cash == null || be == null ? null : cash >= be],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,
     debts.length ? ['No high-interest debt', !debts.some(isHeavy)] : null,
-    [].concat(a.dependents ?? []).some(x => !['none', 'pet'].includes(x)) ? ['Life insurance', a.life ? a.life !== 'no' : null] : null,
+    [].concat(a.dependents ?? []).some(x => !['none', 'pet'].includes(x))
+      ? ['Life insurance', a.life ? a.life !== 'no' : null]
+      : null,
     bucket(p, 'retire') > 0 ? ['Beneficiaries named', a.benef ? a.benef === 'yes' : null] : null,
-  ].filter(Boolean).map(([label, ok]) => ({ label, ok }));
+  ]
+    .filter(Boolean)
+    .map(([label, ok]) => ({ label, ok }));
   return { have: items.filter(i => i.ok).length, of: items.length, items };
 }
 
@@ -87,17 +166,40 @@ export const FEELS = ['Scared', 'Worried', 'Getting by', 'Okay', 'Confident'];
 export function feelCheck(p, now = new Date()) {
   const log = p.feels ?? [];
   if (!log.length) return { due: false };
-  const last = log[log.length - 1], first = log[0];
-  return { due: now - new Date(last.at) > 30 * 864e5, from: FEELS[first.v - 1], to: FEELS[last.v - 1], moved: log.length > 1 && first.v !== last.v };
+  const last = log[log.length - 1],
+    first = log[0];
+  return {
+    due: now - new Date(last.at) > 30 * 864e5,
+    from: FEELS[first.v - 1],
+    to: FEELS[last.v - 1],
+    moved: log.length > 1 && first.v !== last.v,
+  };
 }
 
 // The monthly check-in: a snapshot each time, and what moved since the one before.
 export function snapshot(p, now = new Date()) {
-  return { at: now.toISOString().slice(0, 10), nw: netWorth(p).v, cash: usableCash(p), inv: (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
-    owe: realDebts(p).reduce((t, d) => t + d.bal, 0) };
+  return {
+    at: now.toISOString().slice(0, 10),
+    nw: netWorth(p).v,
+    cash: usableCash(p),
+    inv: (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
+    owe: realDebts(p).reduce((t, d) => t + d.bal, 0),
+  };
 }
 export function checkin(p, now = new Date()) {
-  const h = p.history ?? [], last = h[h.length - 1], prev = h[h.length - 2], days = last ? Math.floor((now - new Date(last.at)) / 864e5) : null;
-  const moved = last && prev ? { since: prev.at, nw: last.nw - prev.nw, owe: last.owe - prev.owe, cash: last.cash - prev.cash, inv: last.inv - prev.inv } : null;
+  const h = p.history ?? [],
+    last = h[h.length - 1],
+    prev = h[h.length - 2],
+    days = last ? Math.floor((now - new Date(last.at)) / 864e5) : null;
+  const moved =
+    last && prev
+      ? {
+          since: prev.at,
+          nw: last.nw - prev.nw,
+          owe: last.owe - prev.owe,
+          cash: last.cash - prev.cash,
+          inv: last.inv - prev.inv,
+        }
+      : null;
   return { count: h.length, days, due: days == null || days >= 30, moved, history: h };
 }

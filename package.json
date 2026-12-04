@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test",
     "serve": "python3 -m http.server 8000",
-    "test:game": "node game/tests/run.cjs"
+    "test:game": "node game/tests/run.cjs",
+    "test:app": "node --test app/test/*.test.js",
+    "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
