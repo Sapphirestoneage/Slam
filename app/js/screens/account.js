@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=4fdc7f3d';
-import * as store from '../store.js?v=4fdc7f3d';
-import * as auth from '../auth.js?v=4fdc7f3d';
-import { brief } from '../math/levels.js?v=4fdc7f3d';
-import { focusAll } from '../math/focus.js?v=4fdc7f3d';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=9a787dbd';
+import * as store from '../store.js?v=9a787dbd';
+import * as auth from '../auth.js?v=9a787dbd';
+import { brief } from '../math/levels.js?v=9a787dbd';
+import { focusAll } from '../math/focus.js?v=9a787dbd';
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user, p = store.get();
@@ -15,9 +15,12 @@ export function menu(root, go) {
             h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: p.share !== false ? true : null, onchange: e => { store.change(pp => { pp.share = e.target.checked; }); auth.saveMine(store.get(), e.target.checked); } }), ' Share my plan with my coach'),
             h('div', { class: 'row' }, btn('Sign out', async () => { await auth.signOut(); go('menu'); }, 'ghost')))
         : h('section', { class: 'card' }, h('h2', {}, 'Save your plan'), h('p', { class: 'muted' }, 'Right now it lives in this browser. An account keeps it on every device and lets your coach see it.'), btn('Make a free account or sign in', () => go('signin'), 'primary wide')),
-      auth.A.coach ? btn('My clients', () => go('coach'), 'primary wide') : null,
-      p.revealed ? btn('Statements: net worth, cash flow, key dates', () => go('statements'), 'ghost wide') : null,
-      h('a', { class: 'btn ghost wide', href: '../game/' }, 'More tools: simulators, quizzes, card vault (SLAM the Game)'),
+      auth.A.coach ? btn(auth.A.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients', () => go('coach'), 'primary wide') : null,
+      p.revealed ? h('div', { class: 'simlist' }, [['statements', 'Statements', 'Net worth, cash flow, key dates'], ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
+        ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'], ['cards', 'Card vault', 'Is this card right for me?']]
+        .map(([to, t, sub]) => h('button', { type: 'button', class: 'chip', onclick: () => go(to) }, h('span', {}, t), h('small', {}, sub)))) : null,
+      auth.A.admin ? h('a', { class: 'btn ghost wide', href: '../game/admin.html' }, 'Admin page: coaches, card library, reports') : null,
+      h('a', { class: 'btn ghost wide', href: '../game/' }, 'The original SLAM the Game'),
       startOver(go)));
 }
 

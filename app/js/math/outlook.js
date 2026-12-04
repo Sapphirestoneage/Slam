@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, littleE, bigE, realDebts, isHeavy, leftOver, netWorth } from './picture.js?v=4fdc7f3d';
-import { retirement, returnOf } from './retire.js?v=4fdc7f3d';
-import { debtPlan, nextMoves } from './moves.js?v=4fdc7f3d';
-import { labelOf } from './flow.js?v=4fdc7f3d';
+import { val, bucket, usableCash, littleE, bigE, realDebts, isHeavy, leftOver, netWorth } from './picture.js?v=9a787dbd';
+import { retirement, returnOf } from './retire.js?v=9a787dbd';
+import { debtPlan, nextMoves } from './moves.js?v=9a787dbd';
+import { labelOf } from './flow.js?v=9a787dbd';
 
 const monthsUntil = (d, now) => (d ? Math.max(0, Math.round((d - now) / 2.63e9)) : null);
 

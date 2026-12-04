@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount } from '../ui.js?v=4fdc7f3d';
-import * as store from '../store.js?v=4fdc7f3d';
-import { lineChart } from '../chart.js?v=4fdc7f3d';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=4fdc7f3d';
-import { runSim } from '../math/sims.js?v=4fdc7f3d';
-import { realDebts } from '../math/picture.js?v=4fdc7f3d';
-import { level } from '../math/levels.js?v=4fdc7f3d';
-import { labelOf } from '../math/flow.js?v=4fdc7f3d';
-import { GONE } from '../math/rules.js?v=4fdc7f3d';
-import { money, pct, dayMonth } from '../math/fmt.js?v=4fdc7f3d';
-import { compare, whatIfCard } from './outlook.js?v=4fdc7f3d';
+import { h, btn, chip, math, tabs, mount } from '../ui.js?v=9a787dbd';
+import * as store from '../store.js?v=9a787dbd';
+import { lineChart } from '../chart.js?v=9a787dbd';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=9a787dbd';
+import { audit, HOW } from '../math/audit.js?v=9a787dbd';
+import { runSim } from '../math/sims.js?v=9a787dbd';
+import { realDebts } from '../math/picture.js?v=9a787dbd';
+import { level } from '../math/levels.js?v=9a787dbd';
+import { labelOf } from '../math/flow.js?v=9a787dbd';
+import { GONE } from '../math/rules.js?v=9a787dbd';
+import { money, pct, dayMonth } from '../math/fmt.js?v=9a787dbd';
+import { compare, whatIfCard } from './outlook.js?v=9a787dbd';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -24,7 +25,7 @@ export function checkinCard(p, go, now = new Date()) {
     btn(c.due ? 'Start' : 'Do it now', () => go('checkin'), c.due ? 'primary small' : 'ghost small'));
 }
 
-export function checkinScreen(root, go, now = new Date()) {
+export function checkinScreen(root, go, data, now = new Date()) {
   const p = store.get(), c = checkin(p, now), f = feelCheck(p, now), edits = {}, lines = [...(p.accounts ?? []), ...(p.debts ?? [])].filter(x => !GONE.includes(x.status));
   let feel = null;
   const feels = h('div', { class: 'chips wrap' });
@@ -32,13 +33,16 @@ export function checkinScreen(root, go, now = new Date()) {
   drawFeels();
   const save = () => {
     store.change(pp => {
-      for (const x of [...(pp.accounts ?? []), ...(pp.debts ?? [])]) if (edits[x.id] != null && edits[x.id] !== x.bal) { x.bal = edits[x.id]; x.st = { ...x.st, bal: 'close' }; }
+      for (const x of [...(pp.accounts ?? []), ...(pp.debts ?? [])].filter(y => !GONE.includes(y.status))) {
+        if (edits[x.id] != null && edits[x.id] !== x.bal) { x.bal = edits[x.id]; x.st = { ...x.st, bal: 'close' }; }
+        x.at = now.toISOString().slice(0, 10); // looked at today, changed or not
+      }
       if (feel) { pp.a.feel = String(feel); pp.feels = [...(pp.feels ?? []), { v: String(feel), at: now.toISOString() }]; }
       pp.history = [...(pp.history ?? []), snapshot(pp, now)].slice(-60);
     }, 'Monthly check-in');
     go('checkin');
   };
-  const m = c.moved, L = level(p), hist = c.history;
+  const m = c.moved, L = level(p), hist = c.history, au = audit(p, data, now);
   mount(root, tabs('checkin', go), h('main', { class: 'plan' },
     m ? h('section', { class: 'card came' }, h('div', { class: 'label' }, `Since ${day(m.since)}`),
       h('p', { class: 'lead' }, `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. Invested is ${signed(m.inv)}.`),
@@ -52,12 +56,18 @@ export function checkinScreen(root, go, now = new Date()) {
         h('span', { class: 'row' }, h('span', { class: 'unit' }, '$'), h('input', { id: `ck-${x.id}`, class: 'num', type: 'text', inputmode: 'decimal', value: x.bal ?? '',
           oninput: e => { const n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); edits[x.id] = Number.isFinite(n) && n >= 0 ? n : null; } }))))),
       h('h2', {}, 'How do you feel about money right now?'), feels,
-      btn('Save check-in', save, 'primary wide'))));
+      btn('Save check-in', save, 'primary wide')),
+    // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
+    h('details', { class: 'card', open: au.todo.length && c.days === 0 ? true : null },
+      h('summary', {}, h('strong', {}, `Is everything up to date? ${au.ok} of ${au.of} \u25b8`), h('small', { class: 'muted' }, au.todo.length ? `${au.of - au.ok} to look at` : 'All current')),
+      h('p', { class: 'muted small' }, HOW),
+      h('ul', { class: 'list' }, au.todo.map(i => h('li', { class: 'skill' }, h('div', {}, h('strong', {}, i.label), h('small', { class: 'muted' }, i.note)),
+        i.to ? btn(i.state === 'stale' ? 'Update' : 'Fix', () => go(i.to), 'ghost small') : null))))));
 }
 
 // The simulators. One list, then one screen each: tap the answers, the result redraws.
 let SIMS = null;
-const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=4fdc7f3d')).json()).sims);
+const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=9a787dbd')).json()).sims);
 const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) }[i.f] ?? String(v));
 
 export async function sims(root, go, id, now = new Date()) {
