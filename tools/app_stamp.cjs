@@ -14,7 +14,7 @@ for (const f of files.filter(x => /\.(js|html)$/.test(x))) {
   const after = strip(before)
     .replace(/((?:from|import)\s*\(?\s*['"]\.{1,2}\/[^'"]+?\.js)(['"])/g, `$1?v=${v}$2`)
     .replace(/((?:src|href)="(?:js\/main\.js|app\.css))"/g, `$1?v=${v}"`)
-    .replace(/(fetch\('data\/questions\.json)'/g, `$1?v=${v}'`);
+    .replace(/(fetch\('data\/\w+\.json)'/g, `$1?v=${v}'`);
   if (after !== before) { fs.writeFileSync(f, after); changed++; }
 }
 fs.writeFileSync(path.join(APP, 'version.json'), JSON.stringify({ v }) + '\n');

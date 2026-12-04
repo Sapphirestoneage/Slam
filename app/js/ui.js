@@ -46,13 +46,18 @@ export const bar = (title, back, right = null) =>
     h('span', { class: 'nav' }, back ? btn('\u2190 Back', back, 'ghost back') : null, canForward() ? btn('\u2192', () => history.forward(), 'ghost small fwd', { 'aria-label': 'Forward', title: 'Forward' }) : null),
     h('strong', {}, title), h('span', { class: 'barright' }, right));
 
+// The tabs: the same five places on every screen after onboarding, with the one you are on marked.
+export const TABS = [['plan', 'Plan'], ['checkin', 'Check-in'], ['sims', 'What if'], ['skills', 'Skills'], ['menu', 'More']];
+export const tabs = (on, go) => h('header', { class: 'bar tabbar' }, h('nav', { 'aria-label': 'Main' },
+  TABS.map(([to, label]) => h('button', { type: 'button', class: on === to ? 'on' : '', 'aria-current': on === to ? 'page' : null, onclick: () => { document.querySelector('.toast')?.remove(); go(to); } }, label))));
+
 // Undo and Redo, labeled with what they would change, fixed at the bottom of the screen.
 export function historyBar(st) {
   document.querySelector('.histbar')?.remove();
   // The reveal is a moment, not a workspace: nothing covers its button.
   if (/^#\/reveal/.test(location.hash)) { document.querySelector('.toast')?.remove(); return; }
   // One-tap questions go back with Back; Undo lives where there is real editing (the plan and the list pages).
-  if (/^#\/q\/(?!debts|accounts)/.test(location.hash)) return;
+  if (/^#\/(q\/(?!debts|accounts)|sims|skills|menu|statements)/.test(location.hash)) return;
   const u = st.undoLabel(), r = st.redoLabel();
   if (!u && !r) return;
   document.body.append(h('div', { class: 'histbar' },

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, mount } from '../ui.js?v=1551202c';
-import * as store from '../store.js?v=1551202c';
-import * as auth from '../auth.js?v=1551202c';
-import { brief } from '../math/levels.js?v=1551202c';
-import { focusAll } from '../math/focus.js?v=1551202c';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=4fdc7f3d';
+import * as store from '../store.js?v=4fdc7f3d';
+import * as auth from '../auth.js?v=4fdc7f3d';
+import { brief } from '../math/levels.js?v=4fdc7f3d';
+import { focusAll } from '../math/focus.js?v=4fdc7f3d';
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user, p = store.get();
-  mount(root, bar('Menu', () => go('plan')),
+  mount(root, p.revealed ? tabs('menu', go) : bar('Menu', () => go('plan')),
     h('main', { class: 'menu' },
       signedIn
         ? h('section', { class: 'card' }, h('div', { class: 'label' }, 'Signed in'), h('p', {}, auth.A.user.email),
@@ -16,7 +16,7 @@ export function menu(root, go) {
             h('div', { class: 'row' }, btn('Sign out', async () => { await auth.signOut(); go('menu'); }, 'ghost')))
         : h('section', { class: 'card' }, h('h2', {}, 'Save your plan'), h('p', { class: 'muted' }, 'Right now it lives in this browser. An account keeps it on every device and lets your coach see it.'), btn('Make a free account or sign in', () => go('signin'), 'primary wide')),
       auth.A.coach ? btn('My clients', () => go('coach'), 'primary wide') : null,
-      p.started ? btn('Skill tree', () => go('skills'), 'ghost wide') : null,
+      p.revealed ? btn('Statements: net worth, cash flow, key dates', () => go('statements'), 'ghost wide') : null,
       h('a', { class: 'btn ghost wide', href: '../game/' }, 'More tools: simulators, quizzes, card vault (SLAM the Game)'),
       startOver(go)));
 }

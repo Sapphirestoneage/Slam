@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, littleE, bigE, realDebts, isHeavy, leftOver } from './picture.js?v=1551202c';
-import { retirement, returnOf } from './retire.js?v=1551202c';
-import { debtPlan, nextMoves } from './moves.js?v=1551202c';
-import { labelOf } from './flow.js?v=1551202c';
+import { val, bucket, usableCash, littleE, bigE, realDebts, isHeavy, leftOver, netWorth } from './picture.js?v=4fdc7f3d';
+import { retirement, returnOf } from './retire.js?v=4fdc7f3d';
+import { debtPlan, nextMoves } from './moves.js?v=4fdc7f3d';
+import { labelOf } from './flow.js?v=4fdc7f3d';
 
 const monthsUntil = (d, now) => (d ? Math.max(0, Math.round((d - now) / 2.63e9)) : null);
 
@@ -89,4 +89,15 @@ export function feelCheck(p, now = new Date()) {
   if (!log.length) return { due: false };
   const last = log[log.length - 1], first = log[0];
   return { due: now - new Date(last.at) > 30 * 864e5, from: FEELS[first.v - 1], to: FEELS[last.v - 1], moved: log.length > 1 && first.v !== last.v };
+}
+
+// The monthly check-in: a snapshot each time, and what moved since the one before.
+export function snapshot(p, now = new Date()) {
+  return { at: now.toISOString().slice(0, 10), nw: netWorth(p).v, cash: usableCash(p), inv: (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
+    owe: realDebts(p).reduce((t, d) => t + d.bal, 0) };
+}
+export function checkin(p, now = new Date()) {
+  const h = p.history ?? [], last = h[h.length - 1], prev = h[h.length - 2], days = last ? Math.floor((now - new Date(last.at)) / 864e5) : null;
+  const moved = last && prev ? { since: prev.at, nw: last.nw - prev.nw, owe: last.owe - prev.owe, cash: last.cash - prev.cash, inv: last.inv - prev.inv } : null;
+  return { count: h.length, days, due: days == null || days >= 30, moved, history: h };
 }

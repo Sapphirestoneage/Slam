@@ -68,3 +68,16 @@ export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month
 
 // Level 2: spending once work is optional, compared with today.
 export const RETIRE_SPEND = { less30: 0.7, less15: 0.85, same: 1, more15: 1.15 };
+
+// Simulators: the typical costs they assume, each with where it comes from. Shown in "Show the math".
+export const SIM = {
+  propTax: 0.011,   // US median effective property tax, about 1.1% of value a year (Tax Foundation, 2024)
+  insure: 0.005,    // home insurance, about 0.5% of value a year (NAIC averages)
+  maintain: 0.01,   // the 1% rule of thumb for upkeep
+  pmi: 0.005,       // PMI under 20% down, about 0.5% of the loan a year (Urban Institute range 0.2 to 1.5%)
+  buyCost: 0.03, sellCost: 0.06, // closing costs to buy, agent and closing costs to sell (typical ranges)
+  homeUp: 0.03, rentUp: 0.03,    // home values and rents rising about 3% a year (long-run, with inflation)
+  inflation: 0.02,  // Eli's planning number, added to the after-inflation return when a loan's rate is in play
+  sideTax: 0.25,    // set aside from side income for tax (self-employment 15.3% plus income tax, rounded)
+  workHours: 40 * 52 / 12, // a full-time month
+};
