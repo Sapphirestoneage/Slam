@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=3e8f9aab';
-import * as store from '../store.js?v=3e8f9aab';
-import { lineChart } from '../chart.js?v=3e8f9aab';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS, FEELS, feelCheck } from '../math/outlook.js?v=3e8f9aab';
-import { returnOf, drawOf } from '../math/retire.js?v=3e8f9aab';
-import { steps, answered } from '../flow.js?v=3e8f9aab';
-import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=3e8f9aab';
+import { h, btn, chip, math } from '../ui.js?v=1551202c';
+import * as store from '../store.js?v=1551202c';
+import { lineChart } from '../chart.js?v=1551202c';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS, FEELS, feelCheck } from '../math/outlook.js?v=1551202c';
+import { returnOf, drawOf } from '../math/retire.js?v=1551202c';
+import { steps, answered } from '../flow.js?v=1551202c';
+import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=1551202c';
 
 const k = v => (Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v));
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);

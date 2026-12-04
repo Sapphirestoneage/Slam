@@ -62,6 +62,13 @@ export async function saveMine(plan, share) {
   return r.error?.message ?? null;
 }
 
+// Admin: how many browsers reached each step (no answers, no accounts). Empty for everyone else.
+export async function funnel() {
+  const q = await A.sb.from('app_steps').select('session,step').limit(5000);
+  const by = {}; for (const r of q.data ?? []) (by[r.step] ??= new Set()).add(r.session);
+  return Object.entries(by).map(([step, set]) => [step, set.size]).sort((a, b) => b[1] - a[1]);
+}
+
 // Coach: every plan shared with me (the database only returns those).
 export async function shared() {
   const q = await A.sb.from('plans').select('owner,data,updated_at').neq('owner', A.user.id).order('updated_at', { ascending: false });

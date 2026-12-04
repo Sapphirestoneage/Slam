@@ -1,22 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=3e8f9aab';
-import * as store from '../store.js?v=3e8f9aab';
-import { steps, answered, debtName, itemName } from '../flow.js?v=3e8f9aab';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=3e8f9aab';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy, savedNow, slowLeft } from '../math/picture.js?v=3e8f9aab';
-import { ratios } from '../math/ratios.js?v=3e8f9aab';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=3e8f9aab';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=3e8f9aab';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=3e8f9aab';
-import { path, currentStep } from '../math/path.js?v=3e8f9aab';
-import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=3e8f9aab';
-import { focusAll } from '../math/focus.js?v=3e8f9aab';
-import { safety } from '../math/outlook.js?v=3e8f9aab';
-import { overTime, whatIfCard, feelCard, calLink, sharpenCard } from './outlook.js?v=3e8f9aab';
-import * as auth from '../auth.js?v=3e8f9aab';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=3e8f9aab';
+import { h, btn, tile, status, bar, mount, math } from '../ui.js?v=1551202c';
+import * as store from '../store.js?v=1551202c';
+import { steps, answered, debtName, itemName } from '../flow.js?v=1551202c';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=1551202c';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy, savedNow, slowLeft } from '../math/picture.js?v=1551202c';
+import { ratios } from '../math/ratios.js?v=1551202c';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=1551202c';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=1551202c';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=1551202c';
+import { path, currentStep } from '../math/path.js?v=1551202c';
+import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=1551202c';
+import { focusAll } from '../math/focus.js?v=1551202c';
+import { levelCard } from './skills.js?v=1551202c';
+import { safety } from '../math/outlook.js?v=1551202c';
+import { overTime, whatIfCard, feelCard, calLink, sharpenCard } from './outlook.js?v=1551202c';
+import * as auth from '../auth.js?v=1551202c';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=1551202c';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -44,6 +45,7 @@ export function plan(root, data, go, menu) {
         h('h1', {}, cur ? `You're on step ${at} of ${steps8.length}: ${cur.act.toLowerCase()}.` : 'Every step is done. Work is a choice.'),
         cur ? h('p', { class: 'muted' }, cur.get) : null),
       h('section', { class: 'mv' }, h('h2', {}, moves.length === 3 ? 'Your next 3 moves' : moves.length === 1 ? 'Your next move' : `Your next ${moves.length} moves`), h('ol', { class: 'moves' }, moves.map((m, i) => moveCard(m, i)))),
+      levelCard(p, go),
       sharpenCard(p, data, go, now),
       h('section', { class: 'tiles' },
         tile('Left over each month', money(left.v), left.v > 0 ? 'Free to put to work' : 'Needs attention', left.how, left.v > 0 ? 'good' : 'warn'),
