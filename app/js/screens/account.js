@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, mount } from '../ui.js?v=3e8f9aab';
-import * as store from '../store.js?v=3e8f9aab';
-import * as auth from '../auth.js?v=3e8f9aab';
+import { h, btn, bar, mount } from '../ui.js?v=1551202c';
+import * as store from '../store.js?v=1551202c';
+import * as auth from '../auth.js?v=1551202c';
+import { brief } from '../math/levels.js?v=1551202c';
+import { focusAll } from '../math/focus.js?v=1551202c';
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user, p = store.get();
@@ -14,6 +16,8 @@ export function menu(root, go) {
             h('div', { class: 'row' }, btn('Sign out', async () => { await auth.signOut(); go('menu'); }, 'ghost')))
         : h('section', { class: 'card' }, h('h2', {}, 'Save your plan'), h('p', { class: 'muted' }, 'Right now it lives in this browser. An account keeps it on every device and lets your coach see it.'), btn('Make a free account or sign in', () => go('signin'), 'primary wide')),
       auth.A.coach ? btn('My clients', () => go('coach'), 'primary wide') : null,
+      p.started ? btn('Skill tree', () => go('skills'), 'ghost wide') : null,
+      h('a', { class: 'btn ghost wide', href: '../game/' }, 'More tools: simulators, quizzes, card vault (SLAM the Game)'),
       startOver(go)));
 }
 
@@ -44,11 +48,14 @@ export function signin(root, go) {
 
 export async function coach(root, go, open) {
   mount(root, bar('My clients', () => go('menu')), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
-  const rows = await auth.shared();
+  const [rows, steps] = await Promise.all([auth.shared(), auth.funnel()]);
+  const line = d => { try { const b = brief(d), f = focusAll(d)[0]; return [b.level, b.feel && `Feels: ${b.feel}`, f && `Came for: ${f.came}`].filter(Boolean).join(' \u00b7 '); } catch { return ''; } };
   mount(root, bar('My clients', () => go('menu')),
     h('main', { class: 'menu' }, rows.length ? h('ul', { class: 'list card' }, rows.map(r => h('li', {},
-      h('div', {}, h('strong', {}, r.data?.email || 'A player'), h('small', {}, `Updated ${new Date(r.updated_at).toLocaleDateString()}`)),
-      btn('Open', () => open(r), 'ghost small')))) : h('p', { class: 'muted' }, 'No one has shared a plan with you yet.')));
+      h('div', {}, h('strong', {}, r.data?.email || 'A player'), h('small', {}, line(r.data)), h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`)),
+      btn('Open', () => open(r), 'ghost small')))) : h('p', { class: 'muted' }, 'No one has shared a plan with you yet.'),
+      steps.length ? h('details', { class: 'card' }, h('summary', {}, h('strong', {}, 'Where people stop \u25b8'), h('span', { class: 'muted small' }, ' Browsers that reached each step')),
+        h('ul', { class: 'list stmt' }, steps.map(([s, n]) => h('li', {}, h('span', {}, s.replace('q:', 'Question: ')), h('strong', {}, String(n)))))) : null));
 }
 
 // Two taps, no pop-up: the first asks, the second clears.
