@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=b2dd94c0';
-import { val, bucket, both, spending } from './picture.js?v=b2dd94c0';
-import { money, pct, num } from './fmt.js?v=b2dd94c0';
+import { RETIRE_SPEND, RULES } from './rules.js?v=3e8f9aab';
+import { val, bucket, both, spending } from './picture.js?v=3e8f9aab';
+import { money, pct, num } from './fmt.js?v=3e8f9aab';
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
 export const returnOf = p => p?.assume?.realReturn ?? RULES.realReturn;
@@ -28,7 +28,7 @@ export function monthlyFor(invested, target, n, r = RULES.realReturn) {
 }
 
 export function retirement(p) {
-  const age = val(p, 'age'), s = spending(p).v, ret = bucket(p, 'retire'), inv = bucket(p, 'invest');
+  const age = val(p, 'age'), s = spending(p).v == null ? null : Math.round(spending(p).v * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)), ret = bucket(p, 'retire'), inv = bucket(p, 'invest');
   if ([age, s, ret, inv].includes(null)) return { v: null, how: 'Needs age, spending and what you have invested.' };
   const R = returnOf(p), W = drawOf(p);
   const monthly = both(p, 'retire_monthly') + both(p, 'match_amt') + (p.a?.adj_invest ?? 0), stop = val(p, 'retire_age') ?? RULES.retireAge;
@@ -44,7 +44,7 @@ export function retirement(p) {
   const minYear = RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12, G = (1 + R) ** yearsLeft;
   const quiet = Math.max(0, (fi - (R ? (minYear * (G - 1)) / R : minYear * yearsLeft)) / G);
   const how = [
-    `FI number: ${money(s * 12)} a year / ${pct(W)} = ${money(fi)}.`,
+    `FI number: ${money(s * 12)} a year${p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : ''} / ${pct(W)} = ${money(fi)}.`,
     `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any match) and growing ${pct(R)} a year after inflation, ` +
       (n == null ? 'it does not get there within 70 years.' : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
     `Coast FI: ${money(fi)} / (1 + ${pct(R)}) for each of the ${yearsLeft} years to ${stop} = ${money(coast)}.`,

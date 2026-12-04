@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=b2dd94c0';
-import * as auth from './auth.js?v=b2dd94c0';
-import { h, btn, toast, historyBar } from './ui.js?v=b2dd94c0';
-import { steps } from './flow.js?v=b2dd94c0';
-import { start } from './screens/start.js?v=b2dd94c0';
-import { statements } from './screens/statements.js?v=b2dd94c0';
-import { reveal } from './screens/reveal.js?v=b2dd94c0';
-import { ask } from './screens/ask.js?v=b2dd94c0';
-import { plan } from './screens/plan.js?v=b2dd94c0';
-import { menu, signin, coach } from './screens/account.js?v=b2dd94c0';
+import * as store from './store.js?v=3e8f9aab';
+import * as auth from './auth.js?v=3e8f9aab';
+import { h, btn, toast, historyBar } from './ui.js?v=3e8f9aab';
+import { steps } from './flow.js?v=3e8f9aab';
+import { start } from './screens/start.js?v=3e8f9aab';
+import { statements } from './screens/statements.js?v=3e8f9aab';
+import { reveal } from './screens/reveal.js?v=3e8f9aab';
+import { ask } from './screens/ask.js?v=3e8f9aab';
+import { plan } from './screens/plan.js?v=3e8f9aab';
+import { menu, signin, coach } from './screens/account.js?v=3e8f9aab';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -29,6 +29,7 @@ function render() {
   const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
   const qs = new URLSearchParams(query || ''), from = qs.get('from');
   const p = store.get();
+  if (/^(q\/|reveal|plan|signin|statements)/.test(route)) auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
   try {
     if (route.startsWith('q/')) return ask(root, data, decodeURIComponent(route.slice(2)), go, from, from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null);
     if (route === 'reveal' && p.started) return reveal(root, go);
@@ -66,7 +67,7 @@ async function boot() {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
   });
-  data = await (await fetch('data/questions.json?v=b2dd94c0')).json();
+  data = await (await fetch('data/questions.json?v=3e8f9aab')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();
@@ -75,7 +76,9 @@ async function boot() {
     const local = store.get();
     if (mine?.data?.at && (!local.at || mine.data.at > local.at)) { store.replace(mine.data); render(); }
   }
-  store.useCloud(p => auth.saveMine(p, p.share !== false));
+  // Save to the account after each change; if it fails, say so once (the plan is still in this browser).
+  let warned = false;
+  store.useCloud(async p => { if ((await auth.saveMine(p, p.share !== false)) && !warned) { warned = true; toast('Couldn\u2019t save to your account just now. It\u2019s still here in this browser.'); } });
 }
 
 // A newer version published while this page is open: offer a refresh instead of running old code.

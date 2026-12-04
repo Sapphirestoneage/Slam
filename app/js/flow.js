@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=b2dd94c0';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=3e8f9aab';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -22,9 +22,17 @@ export function holds(cond, p) {
 export const itemName = (x, kinds) => x.name || [x.inst, (kinds[x.kind] ?? Object.values(kinds).pop()).name].filter(Boolean).join(' ');
 export const debtName = (p, d) => itemName(d, DEBT_KINDS);
 
-export function steps(p, data) {
-  return data.questions.filter(q => holds(q.if, p)).map(q => ({ key: q.id, q, round: q.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
+// Level 1 is onboarding, in order. Level 2 (sharpening) is ordered by what they told us in Level 1: anything tied to
+// why they came goes first (in the order they picked their reasons), with follow-up questions kept right after the question that opened them.
+export function steps(p, data, level = 1) {
+  const list = data.questions.filter(q => (q.level ?? 1) === level && holds(q.if, p))
+    .map(q => ({ key: q.id, q, round: q.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
+  if (level === 1) return list;
+  const why = [].concat(p.a?.why ?? []), head = s => list.find(x => x.key === s.q.if?.[0]) ?? s;
+  const rank = s => (why.includes(head(s).q.boost) ? why.indexOf(head(s).q.boost) : 50) * 100 + list.indexOf(head(s));
+  return list.map((s, i) => [rank(s), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
+export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
 
 // Chips for an amount question, scaled to a paycheck when asked ("perPay").
 export function chipsOf(step, p) {
@@ -46,7 +54,7 @@ export function nextOpen(p, data, afterKey = null) {
 }
 
 export function progress(p, data, key) {
-  const rounds = data.rounds, list = steps(p, data), step = list.find(s => s.key === key);
+  const rounds = data.rounds, list = steps(p, data, levelOf(data, key)), step = list.find(s => s.key === key);
   const r = rounds.findIndex(x => x.id === step?.round);
   const inRound = list.filter(s => s.round === step?.round);
   return { round: rounds[r], roundNo: r + 1, rounds: rounds.length, at: inRound.indexOf(step) + 1, of: inRound.length, left: list.filter(s => !answered(s, p)).length };
@@ -54,8 +62,9 @@ export function progress(p, data, key) {
 
 // The round bubbles: one per round, filled by how much of it is answered. Tapping one opens its first question.
 export function roundMap(p, data, key) {
+  if (levelOf(data, key) !== 1) return [];
   const list = steps(p, data), here = list.find(s => s.key === key)?.round;
-  return data.rounds.map((r, i) => {
+  return data.rounds.filter(r => !r.level).map((r, i) => {
     const mine = list.filter(s => s.round === r.id), got = mine.filter(s => answered(s, p)).length;
     return { id: r.id, no: i + 1, title: r.title, short: r.short ?? r.title, first: mine[0]?.key ?? null, of: mine.length, got,
       fill: mine.length ? got / mine.length : 1, here: r.id === here };
@@ -73,6 +82,6 @@ export function because(step, p, data) {
 
 // The sub-tabs: one per question in the current round, answered or not, the current one marked.
 export function subMap(p, data, key) {
-  const list = steps(p, data), here = list.find(s => s.key === key);
+  const list = steps(p, data, levelOf(data, key)), here = list.find(s => s.key === key);
   return list.filter(s => s.round === here?.round).map((s, i) => ({ key: s.key, no: i + 1, ask: s.ask, done: answered(s, p), here: s.key === key }));
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { h, btn, mount } from '../ui.js?v=b2dd94c0';
-import * as store from '../store.js?v=b2dd94c0';
+import { h, btn, mount } from '../ui.js?v=3e8f9aab';
+import * as store from '../store.js?v=3e8f9aab';
 
 export function start(root, go, first) {
   mount(root, h('main', { class: 'start' },
@@ -10,5 +10,6 @@ export function start(root, go, first) {
     h('h1', {}, 'Am I okay with money?'),
     h('p', { class: 'muted' }, 'Answer by tapping. In about 5 minutes you get where you stand and your next 3 moves, each with a date.'),
     btn('Find out', () => { store.change(p => { p.started = p.started || new Date().toISOString(); }, null, true, false); go(`q/${first}`); }, 'primary wide pulse'),
-    h('p', { class: 'small muted' }, 'No bank logins. Rough numbers are fine. ', btn('I have an account', () => go('signin'), 'link'))));
+    h('p', { class: 'small muted' }, 'No bank logins. Rough numbers are fine. ', btn('I have an account', () => go('signin'), 'link')),
+    h('p', { class: 'small muted trust' }, 'Your answers stay in this browser. If you save a free account, only you can see your plan, plus a coach if you choose to share it.')));
 }

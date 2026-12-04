@@ -263,3 +263,6 @@ a.btn.wide { display: flex; }
 details.whatif > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 details.whatif > summary::-webkit-details-marker { display: none; }
 details.whatif[open] > summary h2 { margin-bottom: 4px; }
+.card.l2 { border-color: var(--sap2); }
+.l2list { margin: 8px 0 12px; padding-left: 20px; display: grid; gap: 8px; }
+.l2list li span { display: block; font-weight: 600; }
