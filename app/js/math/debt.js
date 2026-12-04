@@ -2,17 +2,30 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=9a787dbd';
-import { minimumOf, rateOf, afterRate } from './picture.js?v=9a787dbd';
+import { RULES } from './rules.js?v=6b823cb3';
+import { minimumOf, rateOf, afterRate } from './picture.js?v=6b823cb3';
 
 // debts: [{ id, bal, rate, min }]. extra: a month. delay: months before the extra starts (filling little e first).
 // heavyOnly: the extra only goes to debts that pass that test (Eli's rule: the surplus goes to heavy debt first).
 export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonths = RULES.maxMonths } = {}) {
   // A 0% promo (promoMonths set by the caller) charges its own rate until it ends, then the rate after; it lines up
   // by the rate after, so it gets paid before the jump.
-  const list = debts.filter(d => d.bal > 0 && !d.pif).map(d => ({ id: d.id, left: d.bal, now: rateOf(d), rate: d.promo ? afterRate(d) : rateOf(d), promo: d.promoMonths ?? 0, pay: minimumOf(d), takesExtra: heavyOnly ? heavyOnly(d) : true, doneAt: null, interest: 0 }));
+  const list = debts
+    .filter(d => d.bal > 0 && !d.pif)
+    .map(d => ({
+      id: d.id,
+      left: d.bal,
+      now: rateOf(d),
+      rate: d.promo ? afterRate(d) : rateOf(d),
+      promo: d.promoMonths ?? 0,
+      pay: minimumOf(d),
+      takesExtra: heavyOnly ? heavyOnly(d) : true,
+      doneAt: null,
+      interest: 0,
+    }));
   list.sort((a, b) => b.rate - a.rate);
-  let month = 0, interest = 0;
+  let month = 0,
+    interest = 0;
   const owed = [list.reduce((t, d) => t + d.left, 0)]; // total owed after each month, for the payoff chart
   while (list.some(d => d.left > 0.005) && month < maxMonths) {
     month += 1;
@@ -21,7 +34,9 @@ export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonth
     for (const d of list) {
       if (d.left <= 0.005) continue;
       const i = (d.left * (month <= d.promo ? d.now : d.rate)) / 12;
-      d.interest += i; interest += i; d.left += i;
+      d.interest += i;
+      interest += i;
+      d.left += i;
       const pay = Math.min(d.left, d.pay);
       d.left -= pay;
       if (d.takesExtra) pool += d.pay - pay;
@@ -29,11 +44,17 @@ export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonth
     for (const d of list) {
       if (d.left <= 0.005 || pool <= 0 || !d.takesExtra) continue;
       const pay = Math.min(d.left, pool);
-      d.left -= pay; pool -= pay;
+      d.left -= pay;
+      pool -= pay;
     }
     for (const d of list) if (d.left <= 0.005 && d.doneAt === null) d.doneAt = month;
     owed.push(list.reduce((t, d) => t + Math.max(0, d.left), 0));
   }
   const done = list.every(d => d.left <= 0.005);
-  return { months: done ? month : null, interest, owed, debts: list.map(({ id, doneAt, interest: i, rate }) => ({ id, doneAt, interest: i, rate })) };
+  return {
+    months: done ? month : null,
+    interest,
+    owed,
+    debts: list.map(({ id, doneAt, interest: i, rate }) => ({ id, doneAt, interest: i, rate })),
+  };
 }

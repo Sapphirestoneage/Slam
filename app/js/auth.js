@@ -18,7 +18,8 @@ export async function start() {
 
 // Where people stop: the first time this browser reaches each step. No numbers, no answers, no account:
 // a random session id and the step's name. Only the admin can read these.
-const SEEN = 'slam_steps', pending = [];
+const SEEN = 'slam_steps',
+  pending = [];
 export function step(name) {
   try {
     const seen = JSON.parse(localStorage.getItem(SEEN) || '{"s":"","n":[]}');
@@ -28,9 +29,20 @@ export function step(name) {
     localStorage.setItem(SEEN, JSON.stringify(seen));
     pending.push({ session: seen.s, step: name.slice(0, 40) });
     flush();
-  } catch { /* storage blocked (private mode): skip counting */ }
+  } catch {
+    /* storage blocked (private mode): skip counting */
+  }
 }
-function flush() { if (A.sb && pending.length) A.sb.from('app_steps').insert(pending.splice(0)).then(() => {}, () => {}); }
+function flush() {
+  if (A.sb && pending.length)
+    A.sb
+      .from('app_steps')
+      .insert(pending.splice(0))
+      .then(
+        () => {},
+        () => {}
+      );
+}
 
 async function isCoach() {
   const q = await A.sb.from('coaches').select('user_id').eq('user_id', A.user.id);
@@ -39,14 +51,20 @@ async function isCoach() {
 }
 
 export async function signIn(email, password, isNew) {
-  const r = isNew ? await A.sb.auth.signUp({ email, password }) : await A.sb.auth.signInWithPassword({ email, password });
+  const r = isNew
+    ? await A.sb.auth.signUp({ email, password })
+    : await A.sb.auth.signInWithPassword({ email, password });
   if (r.error) return r.error.message;
   A.user = r.data.user ?? r.data.session?.user ?? null;
   if (A.user) A.coach = await isCoach();
   return A.user ? null : 'Check your email for the link, then sign in.';
 }
 
-export async function signOut() { await A.sb?.auth.signOut(); A.user = null; A.coach = false; }
+export async function signOut() {
+  await A.sb?.auth.signOut();
+  A.user = null;
+  A.coach = false;
+}
 
 export async function loadMine() {
   if (!A.user) return null;
@@ -56,7 +74,11 @@ export async function loadMine() {
 
 export async function saveMine(plan, share) {
   if (!A.user) return;
-  const row = { owner: A.user.id, data: { ...plan, email: A.user.email }, updated_at: new Date().toISOString() };
+  const row = {
+    owner: A.user.id,
+    data: { ...plan, email: A.user.email },
+    updated_at: new Date().toISOString(),
+  };
   if (share != null) row.share_with_coach = share;
   const r = await A.sb.from('plans').upsert(row);
   if (!r.error) step('saved');
@@ -66,12 +88,19 @@ export async function saveMine(plan, share) {
 // Admin: how many browsers reached each step (no answers, no accounts). Empty for everyone else.
 export async function funnel() {
   const q = await A.sb.from('app_steps').select('session,step').limit(5000);
-  const by = {}; for (const r of q.data ?? []) (by[r.step] ??= new Set()).add(r.session);
-  return Object.entries(by).map(([step, set]) => [step, set.size]).sort((a, b) => b[1] - a[1]);
+  const by = {};
+  for (const r of q.data ?? []) (by[r.step] ??= new Set()).add(r.session);
+  return Object.entries(by)
+    .map(([step, set]) => [step, set.size])
+    .sort((a, b) => b[1] - a[1]);
 }
 
 // Coach: every plan shared with me (the database only returns those).
 export async function shared() {
-  const q = await A.sb.from('plans').select('owner,data,updated_at').neq('owner', A.user.id).order('updated_at', { ascending: false });
+  const q = await A.sb
+    .from('plans')
+    .select('owner,data,updated_at')
+    .neq('owner', A.user.id)
+    .order('updated_at', { ascending: false });
   return q.error ? [] : q.data;
 }

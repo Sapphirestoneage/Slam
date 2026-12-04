@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=9a787dbd';
-import * as auth from './auth.js?v=9a787dbd';
-import { h, btn, toast, historyBar } from './ui.js?v=9a787dbd';
-import { steps } from './flow.js?v=9a787dbd';
-import { start } from './screens/start.js?v=9a787dbd';
-import { statements } from './screens/statements.js?v=9a787dbd';
-import { skills } from './screens/skills.js?v=9a787dbd';
-import { checkinScreen, sims } from './screens/recur.js?v=9a787dbd';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=9a787dbd';
-import { reveal } from './screens/reveal.js?v=9a787dbd';
-import { ask } from './screens/ask.js?v=9a787dbd';
-import { plan } from './screens/plan.js?v=9a787dbd';
-import { menu, signin, coach } from './screens/account.js?v=9a787dbd';
+import * as store from './store.js?v=6b823cb3';
+import * as auth from './auth.js?v=6b823cb3';
+import { h, btn, toast, historyBar } from './ui.js?v=6b823cb3';
+import { steps } from './flow.js?v=6b823cb3';
+import { start } from './screens/start.js?v=6b823cb3';
+import { statements } from './screens/statements.js?v=6b823cb3';
+import { skills } from './screens/skills.js?v=6b823cb3';
+import { checkinScreen, sims } from './screens/recur.js?v=6b823cb3';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=6b823cb3';
+import { reveal } from './screens/reveal.js?v=6b823cb3';
+import { ask } from './screens/ask.js?v=6b823cb3';
+import { plan } from './screens/plan.js?v=6b823cb3';
+import { menu, signin, coach } from './screens/account.js?v=6b823cb3';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -24,17 +24,31 @@ const CATCH = {
   freeup: 'Nice. Update your Fun and everything else number to what it is now.',
   any: 'Nice. Update this number so your plan stays true.',
 };
-let data = null, viewing = null;
-const go = to => { if (location.hash !== `#/${to}`) location.hash = `#/${to}`; else render(); };
+let data = null,
+  viewing = null;
+const go = to => {
+  if (location.hash !== `#/${to}`) location.hash = `#/${to}`;
+  else render();
+};
 
 function render() {
   setTimeout(refreshBar);
   const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
-  const qs = new URLSearchParams(query || ''), from = qs.get('from');
+  const qs = new URLSearchParams(query || ''),
+    from = qs.get('from');
   const p = store.get();
-  if (/^(q\/|reveal|plan|signin|statements|checkin|sims|skills|ratios|quiz|cards)/.test(route)) auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
+  if (/^(q\/|reveal|plan|signin|statements|checkin|sims|skills|ratios|quiz|cards)/.test(route))
+    auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
   try {
-    if (route.startsWith('q/')) return ask(root, data, decodeURIComponent(route.slice(2)), go, from, from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null);
+    if (route.startsWith('q/'))
+      return ask(
+        root,
+        data,
+        decodeURIComponent(route.slice(2)),
+        go,
+        from,
+        from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null
+      );
     if (route === 'reveal' && p.started) return reveal(root, go);
     if (route === 'menu') return menu(root, go);
     if (route === 'statements' && p.started) return statements(root, go, data);
@@ -45,10 +59,25 @@ function render() {
     if (route === 'checkin' && p.revealed) return checkinScreen(root, go, data);
     if (route.startsWith('sims') && p.revealed) return sims(root, go, route.split('/')[1]);
     if (route === 'signin') return signin(root, go);
-    if (route === 'coach') { leave(); return coach(root, go, r => { viewing = r; store.peek(r.data); go('plan'); }); }
+    if (route === 'coach') {
+      leave();
+      return coach(root, go, r => {
+        viewing = r;
+        store.peek(r.data);
+        go('plan');
+      });
+    }
     if (route === 'plan' && (p.started || store.peeking())) {
       plan(root, data, go, () => go('menu'));
-      if (store.peeking()) root.prepend(h('div', { class: 'banner' }, `Looking at ${viewing?.data?.email || 'a client'}'s plan (read only) `, btn('Back to my clients', () => go('coach'), 'ghost small')));
+      if (store.peeking())
+        root.prepend(
+          h(
+            'div',
+            { class: 'banner' },
+            `Looking at ${viewing?.data?.email || 'a client'}'s plan (read only) `,
+            btn('Back to my clients', () => go('coach'), 'ghost small')
+          )
+        );
       return;
     }
     leave();
@@ -56,38 +85,69 @@ function render() {
     return start(root, go, steps(p, data)[0].key);
   } catch (e) {
     console.error(e);
-    root.replaceChildren(h('main', { class: 'start' }, h('h1', {}, 'Something broke on this screen.'), h('p', { class: 'muted' }, 'Your answers are safe.'), btn('Go to my plan', () => go('plan'))));
+    root.replaceChildren(
+      h(
+        'main',
+        { class: 'start' },
+        h('h1', {}, 'Something broke on this screen.'),
+        h('p', { class: 'muted' }, 'Your answers are safe.'),
+        btn('Go to my plan', () => go('plan'))
+      )
+    );
   }
 }
 
 // After a change, update the undo and redo buttons without redrawing the screen.
-function refreshBar() { historyBar(store); }
+function refreshBar() {
+  historyBar(store);
+}
 
-function leave() { if (store.peeking()) { store.unpeek(); viewing = null; } }
+function leave() {
+  if (store.peeking()) {
+    store.unpeek();
+    viewing = null;
+  }
+}
 
 async function boot() {
   store.load();
   store.onSaid(label => toast(label));
   store.onChange(refreshBar);
-  store.onHistory(label => { render(); toast(label); });
+  store.onHistory(label => {
+    render();
+    toast(label);
+  });
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.target.matches?.('input, textarea')) return;
     const k = e.key.toLowerCase();
-    if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
-    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
+    if (k === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      store.undo();
+    } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+      e.preventDefault();
+      store.redo();
+    }
   });
-  data = await (await fetch('data/questions.json?v=9a787dbd')).json();
+  data = await (await fetch('data/questions.json?v=6b823cb3')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();
   if (auth.A.user) {
     const mine = await auth.loadMine();
     const local = store.get();
-    if (mine?.data?.at && (!local.at || mine.data.at > local.at)) { store.replace(mine.data); render(); }
+    if (mine?.data?.at && (!local.at || mine.data.at > local.at)) {
+      store.replace(mine.data);
+      render();
+    }
   }
   // Save to the account after each change; if it fails, say so once (the plan is still in this browser).
   let warned = false;
-  store.useCloud(async p => { if ((await auth.saveMine(p, p.share !== false)) && !warned) { warned = true; toast('Couldn\u2019t save to your account just now. It\u2019s still here in this browser.'); } });
+  store.useCloud(async p => {
+    if ((await auth.saveMine(p, p.share !== false)) && !warned) {
+      warned = true;
+      toast('Couldn\u2019t save to your account just now. It\u2019s still here in this browser.');
+    }
+  });
 }
 
 // A newer version published while this page is open: offer a refresh instead of running old code.
@@ -97,13 +157,26 @@ async function checkVersion(onOpen = false) {
     const { v } = await (await fetch('version.json', { cache: 'no-store' })).json();
     // Just opened on an old copy: load the new one once, before anyone taps anything.
     if (onOpen && RUNNING && v && v !== RUNNING && sessionStorage.getItem('slam-reloaded') !== v) {
-      sessionStorage.setItem('slam-reloaded', v); location.reload(); return;
+      sessionStorage.setItem('slam-reloaded', v);
+      location.reload();
+      return;
     }
     if (RUNNING && v && v !== RUNNING && !document.querySelector('.banner.update'))
-      document.body.prepend(h('div', { class: 'banner update' }, 'A new version is ready. ', btn('Refresh', () => location.reload(), 'primary small')));
-  } catch { /* offline: keep going */ }
+      document.body.prepend(
+        h(
+          'div',
+          { class: 'banner update' },
+          'A new version is ready. ',
+          btn('Refresh', () => location.reload(), 'primary small')
+        )
+      );
+  } catch {
+    /* offline: keep going */
+  }
 }
-addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkVersion();
+});
 setInterval(checkVersion, 5 * 60 * 1000);
 
 boot().then(() => checkVersion(true));

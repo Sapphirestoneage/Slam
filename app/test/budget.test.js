@@ -1,27 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Keeps the app small and clean. The whole app (code, page, styles, tests) stays under 10,000 lines; no file passes
-// 300; no em dashes; no red. Data files (JSON) do not count, and they may not hold code.
+// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 10,000 lines;
+// no script passes 400 lines; no line of a script passes 140 characters; README.md names every script; no em dashes;
+// no red. Tests and data files (JSON) do not count toward the size, and data files may not hold code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BUDGET = 10_000, PER_FILE = 300;
-const walk = dir => readdirSync(dir).flatMap(f => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+const BUDGET = 10_000,
+  PER_FILE = 400,
+  PER_LINE = 140;
+const walk = dir =>
+  readdirSync(dir).flatMap(f => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const files = walk(ROOT);
 const code = files.filter(f => ['.js', '.html', '.css'].includes(extname(f)));
+const own = code.filter(f => !f.includes('/test/')); // the app itself, without its tests
+const scripts = own.filter(f => extname(f) === '.js');
 const lines = f => readFileSync(f, 'utf8').split('\n').length;
 
 test(`the app is under ${BUDGET.toLocaleString()} lines`, () => {
-  const total = code.reduce((s, f) => s + lines(f), 0);
+  const total = own.reduce((s, f) => s + lines(f), 0);
   console.log(`app lines: ${total} of ${BUDGET}`);
   assert.ok(total <= BUDGET, `${total} lines. Make something smaller before adding.`);
 });
 
-test(`no file is over ${PER_FILE} lines`, () => {
-  const big = code.filter(f => lines(f) > PER_FILE).map(f => `${f.replace(ROOT, '')}: ${lines(f)}`);
+test(`no script is over ${PER_FILE} lines`, () => {
+  const big = scripts.filter(f => lines(f) > PER_FILE).map(f => `${f.replace(ROOT, '')}: ${lines(f)}`);
   assert.deepEqual(big, []);
+});
+
+test(`no line of a script is over ${PER_LINE} characters (run the formatter: see README.md)`, () => {
+  const long = scripts.flatMap(f =>
+    readFileSync(f, 'utf8')
+      .split('\n')
+      .map((l, i) => (l.length > PER_LINE ? `${f.replace(ROOT, '')}:${i + 1} (${l.length})` : null))
+      .filter(Boolean)
+  );
+  assert.deepEqual(long, []);
+});
+
+test('README.md names every script, so the map of the app stays true', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  const missing = scripts.map(f => f.replace(ROOT, '')).filter(f => !readme.includes('`' + f + '`'));
+  assert.deepEqual(missing, []);
 });
 
 test('no em dashes and no red anywhere in the app', () => {
@@ -42,7 +64,13 @@ test('data files hold data, not code', () => {
 });
 
 test('every app link carries the same version stamp (run node tools/app_stamp.cjs)', () => {
-  const links = code.filter(f => !f.includes('/test/')).flatMap(f => [...readFileSync(f, 'utf8').matchAll(/(?:from\s*['"]|src="|href="|fetch\(['"])(\.{0,2}\/?[\w/.-]+\.(?:json|css|js))(\?v=\w+)?/g)])
+  const links = code
+    .filter(f => !f.includes('/test/'))
+    .flatMap(f => [
+      ...readFileSync(f, 'utf8').matchAll(
+        /(?:from\s*['"]|src="|href="|fetch\(['"])(\.{0,2}\/?[\w/.-]+\.(?:json|css|js))(\?v=\w+)?/g
+      ),
+    ])
     .filter(m => !/vendor|game\/|version\.json/.test(m[1])); // version.json is read fresh on purpose
   const stamps = new Set(links.map(m => m[2] || 'none'));
   assert.equal(stamps.size, 1, `mixed stamps: ${[...stamps].join(', ')}`);

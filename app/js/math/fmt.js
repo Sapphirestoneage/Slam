@@ -18,6 +18,7 @@ export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day
 export const months = n => {
   if (n == null) return '?';
   if (n < 12) return `${n} ${n === 1 ? 'month' : 'months'}`;
-  const y = Math.floor(n / 12), m = n % 12;
+  const y = Math.floor(n / 12),
+    m = n % 12;
   return `${y} ${y === 1 ? 'year' : 'years'}${m ? ` ${m} ${m === 1 ? 'month' : 'months'}` : ''}`;
 };

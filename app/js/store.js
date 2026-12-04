@@ -4,29 +4,59 @@
 
 const KEY = 'slam_plan_v1';
 const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });
-let plan = blank(), cloudSave = null, timer = null, own = null;
+let plan = blank(),
+  cloudSave = null,
+  timer = null,
+  own = null;
 // Undo and redo: snapshots of the plan before each change (the last 50). said(label) shows a toast for a named change.
-const past = [], future = []; // each entry: { snap, label }
-let said = () => {}, afterHistory = () => {};
-export const onSaid = fn => { said = fn; };
-export const onHistory = fn => { afterHistory = fn; };
+const past = [],
+  future = []; // each entry: { snap, label }
+let said = () => {},
+  afterHistory = () => {};
+export const onSaid = fn => {
+  said = fn;
+};
+export const onHistory = fn => {
+  afterHistory = fn;
+};
 export const canUndo = () => past.length > 0 && !own;
 export const canRedo = () => future.length > 0 && !own;
-export function undo() { if (!canUndo()) return; const e = past.pop(); future.push({ snap: JSON.stringify(plan), label: e.label }); plan = JSON.parse(e.snap); persist(true); afterHistory(`Undone: ${e.label}`); }
-export function redo() { if (!canRedo()) return; const e = future.pop(); past.push({ snap: JSON.stringify(plan), label: e.label }); plan = JSON.parse(e.snap); persist(true); afterHistory(`Redone: ${e.label}`); }
+export function undo() {
+  if (!canUndo()) return;
+  const e = past.pop();
+  future.push({ snap: JSON.stringify(plan), label: e.label });
+  plan = JSON.parse(e.snap);
+  persist(true);
+  afterHistory(`Undone: ${e.label}`);
+}
+export function redo() {
+  if (!canRedo()) return;
+  const e = future.pop();
+  past.push({ snap: JSON.stringify(plan), label: e.label });
+  plan = JSON.parse(e.snap);
+  persist(true);
+  afterHistory(`Redone: ${e.label}`);
+}
 // What Undo and Redo would change, in words, for the buttons.
 export const undoLabel = () => past[past.length - 1]?.label ?? null;
 export const redoLabel = () => future[future.length - 1]?.label ?? null;
 const listeners = new Set();
 
 export function load(storage = globalThis.localStorage) {
-  try { const raw = storage?.getItem(KEY); if (raw) plan = { ...blank(), ...JSON.parse(raw) }; } catch { plan = blank(); }
+  try {
+    const raw = storage?.getItem(KEY);
+    if (raw) plan = { ...blank(), ...JSON.parse(raw) };
+  } catch {
+    plan = blank();
+  }
   return plan;
 }
 
 export const get = () => plan;
 export const onChange = fn => listeners.add(fn);
-export const useCloud = fn => { cloudSave = fn; };
+export const useCloud = fn => {
+  cloudSave = fn;
+};
 
 export function replace(next, { cloud = false } = {}) {
   plan = { ...blank(), ...next };
@@ -48,33 +78,69 @@ export function change(fn, label = null, quiet = false, history = true) {
 
 // For the audit: remember the day each answer and each balance last changed.
 function stamp(was, day) {
-  for (const k of Object.keys(plan.a ?? {})) if (JSON.stringify(plan.a[k]) !== JSON.stringify(was.a?.[k])) (plan.when ??= {})[k] = day;
-  for (const list of ['debts', 'accounts']) for (const x of plan[list] ?? []) { const o = (was[list] ?? []).find(y => y.id === x.id); if (!o || o.bal !== x.bal) x.at = day; }
+  for (const k of Object.keys(plan.a ?? {}))
+    if (JSON.stringify(plan.a[k]) !== JSON.stringify(was.a?.[k])) (plan.when ??= {})[k] = day;
+  for (const list of ['debts', 'accounts'])
+    for (const x of plan[list] ?? []) {
+      const o = (was[list] ?? []).find(y => y.id === x.id);
+      if (!o || o.bal !== x.bal) x.at = day;
+    }
 }
 
 function persist(cloud) {
-  try { globalThis.localStorage?.setItem(KEY, JSON.stringify(plan)); } catch { /* private mode: the plan still works this visit */ }
+  try {
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(plan));
+  } catch {
+    /* private mode: the plan still works this visit */
+  }
   listeners.forEach(fn => fn(plan));
-  if (cloud && cloudSave) { clearTimeout(timer); timer = setTimeout(() => cloudSave(plan), 800); }
+  if (cloud && cloudSave) {
+    clearTimeout(timer);
+    timer = setTimeout(() => cloudSave(plan), 800);
+  }
 }
 
 // A coach looks at a client's plan without touching their own.
-export function peek(data) { own = own ?? plan; plan = { ...blank(), ...data }; }
-export function unpeek() { if (own) { plan = own; own = null; } }
+export function peek(data) {
+  own = own ?? plan;
+  plan = { ...blank(), ...data };
+}
+export function unpeek() {
+  if (own) {
+    plan = own;
+    own = null;
+  }
+}
 export const peeking = () => !!own;
 
-export function reset() { change(p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, blank()); }, 'Started over'); }
+export function reset() {
+  change(p => {
+    for (const k of Object.keys(p)) delete p[k];
+    Object.assign(p, blank());
+  }, 'Started over');
+}
 
 // Answers. status: guess (a tapped chip), close (typed), exact (typed and checked against a statement).
 export function answer(key, value, status, label = null) {
-  change(p => {
-    const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
-    if (m) { const d = (p[m[1]] || []).find(x => x.id === m[2]); if (d) { d[m[3]] = value; d.st = { ...(d.st || {}), [m[3]]: status }; } return; }
-    p.a[key] = value;
-    if (status) p.st[key] = status;
-    // How money feels is a measure over time: keep each answer with its date.
-    if (key === 'feel') p.feels = [...(p.feels || []), { v: value, at: new Date().toISOString() }];
-  }, label, true);
+  change(
+    p => {
+      const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
+      if (m) {
+        const d = (p[m[1]] || []).find(x => x.id === m[2]);
+        if (d) {
+          d[m[3]] = value;
+          d.st = { ...(d.st || {}), [m[3]]: status };
+        }
+        return;
+      }
+      p.a[key] = value;
+      if (status) p.st[key] = status;
+      // How money feels is a measure over time: keep each answer with its date.
+      if (key === 'feel') p.feels = [...(p.feels || []), { v: value, at: new Date().toISOString() }];
+    },
+    label,
+    true
+  );
 }
 
 export function statusOf(key) {

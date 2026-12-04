@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=9a787dbd';
-import { money, num } from './fmt.js?v=9a787dbd';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=6b823cb3';
+import { money, num, monthYear, addMonths } from './fmt.js?v=6b823cb3';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -12,21 +12,30 @@ const r = (v, how) => ({ v, how });
 // page is done; an empty list is a real 0.
 export function bucket(p, b) {
   if (!p.a?.accounts_done) return null;
-  return (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b).reduce((s, x) => s + (x.bal ?? 0), 0);
+  return (p.accounts || [])
+    .filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b)
+    .reduce((s, x) => s + (x.bal ?? 0), 0);
 }
 
 // Cash you can reach this week: a locked account (a CD, a frozen account) counts in net worth, not in your cushion.
 export function usableCash(p) {
   const c = bucket(p, 'cash');
   if (c == null) return null;
-  return c - (p.accounts || []).filter(x => !x.biz && x.status === 'locked' && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash').reduce((s, x) => s + (x.bal ?? 0), 0);
+  return (
+    c -
+    (p.accounts || [])
+      .filter(x => !x.biz && x.status === 'locked' && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash')
+      .reduce((s, x) => s + (x.bal ?? 0), 0)
+  );
 }
 
 // Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
 // what the business is worth still counts in net worth.
 export function business(p) {
-  const has = (p.accounts || []).filter(x => x.biz && !GONE.includes(x.status)), owes = (p.debts || []).filter(d => d.biz && (d.bal ?? 0) > 0 && !GONE.includes(d.status));
-  const cash = has.reduce((s, x) => s + (x.bal ?? 0), 0), owed = owes.reduce((s, d) => s + d.bal, 0);
+  const has = (p.accounts || []).filter(x => x.biz && !GONE.includes(x.status)),
+    owes = (p.debts || []).filter(d => d.biz && (d.bal ?? 0) > 0 && !GONE.includes(d.status));
+  const cash = has.reduce((s, x) => s + (x.bal ?? 0), 0),
+    owed = owes.reduce((s, d) => s + d.bal, 0);
   return { any: has.length + owes.length > 0, cash, owed, net: cash - owed, accounts: has, debts: owes };
 }
 
@@ -38,16 +47,18 @@ const payOf = (p, pre) => {
     const v = val(p, `${pre}between_in`);
     return v == null ? { v: null } : { v, how: `${money(v)} a month coming in while looking` };
   }
-  const amt = val(p, `${pre}pay_amt`), every = p.a?.[`${pre}pay_every`];
+  const amt = val(p, `${pre}pay_amt`),
+    every = p.a?.[`${pre}pay_every`];
   if (amt == null || !every) return { v: null };
   const k = PAYS_A_MONTH[every] ?? 1;
   return { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
 };
 // Both people's amount for a key (retire_monthly, match_amt), or just yours.
-export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? val(p, `p_${k}`) ?? 0 : 0);
+export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? (val(p, `p_${k}`) ?? 0) : 0);
 
 export function takeHome(p) {
-  const me = payOf(p, ''), them = couple(p) ? payOf(p, 'p_') : { v: 0 };
+  const me = payOf(p, ''),
+    them = couple(p) ? payOf(p, 'p_') : { v: 0 };
   if (me.v == null || them.v == null) return r(null, 'Needs pay and how often it lands.');
   const v = me.v + them.v + (p.a?.adj_in ?? 0); // adj_in: a What if, never saved
   return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
@@ -65,7 +76,8 @@ export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
 
 // Before the debts page: take-home minus spending, the first number a person sees mid-way.
 export function soFar(p) {
-  const t = takeHome(p).v, s = spending(p).v;
+  const t = takeHome(p).v,
+    s = spending(p).v;
   return t == null || s == null ? null : t - s;
 }
 
@@ -73,18 +85,27 @@ export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
   if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
   // Level 2: costs that come once or twice a year, spread over twelve months.
-  const yearly = val(p, 'yearly'), y12 = yearly ? Math.round(yearly / 12) : 0;
+  const yearly = val(p, 'yearly'),
+    y12 = yearly ? Math.round(yearly / 12) : 0;
   const v = parts.reduce((s, x) => s + x, 0) + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
-  return r(v, `${[...parts, ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month${y12 ? ` (${money(yearly)} a year of once-in-a-while costs / 12)` : ''}.`);
+  return r(
+    v,
+    `${[...parts, ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month` +
+      (y12 ? ` (${money(yearly)} a year of once-in-a-while costs / 12)` : '') +
+      '.'
+  );
 }
 
 // A debt's minimum: what the player typed, else a typical one for that kind.
 export function minimumOf(d) {
-  if (d.status === 'deferred' || d.pif) return 0; // a card paid in full each month: that spending is already in the groups
+  // A card paid in full each month: that spending is already in the groups
+  if (d.status === 'deferred' || d.pif) return 0;
   if (typeof d.min === 'number') return d.min;
-  const bal = d.bal ?? 0, kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
+  const bal = d.bal ?? 0,
+    kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
   if (bal <= 0) return 0;
-  if (d.kind === 'card') return Math.min(bal, Math.max(RULES.cardMinFloor, bal * RULES.cardMinPct + bal * rateOf(d) / 12));
+  if (d.kind === 'card')
+    return Math.min(bal, Math.max(RULES.cardMinFloor, bal * RULES.cardMinPct + (bal * rateOf(d)) / 12));
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
 export const rateOf = d => (typeof d.rate === 'number' ? d.rate : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
@@ -95,58 +116,107 @@ export function promoLeft(d, now = new Date()) {
   const [y, m] = d.promoEnd.split('-').map(Number);
   return Math.max(0, (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth()));
 }
-export const isHeavy = d => (d.bal ?? 0) > 0 && !d.pif && (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr || (!!d.promo && afterRate(d) >= RULES.heavyApr));
+export const isHeavy = d =>
+  (d.bal ?? 0) > 0 &&
+  !d.pif &&
+  (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr || (!!d.promo && afterRate(d) >= RULES.heavyApr));
 const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
 export function minimums(p) {
   const ds = realDebts(p);
   if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
-  const c = ds.filter(counted), v = c.reduce((s, d) => s + minimumOf(d), 0);
-  return r(v, c.length ? `${c.map(d => `${money(minimumOf(d))} ${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}`).join(' + ')} = ${money(v)} a month.` : ds.length ? 'Your mortgage payment is already in Home spending.' : 'No debt payments.');
+  const c = ds.filter(counted),
+    v = c.reduce((s, d) => s + minimumOf(d), 0);
+  return r(
+    v,
+    c.length
+      ? `${c.map(d => `${money(minimumOf(d))} ${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}`).join(' + ')} ` +
+          `= ${money(v)} a month.`
+      : ds.length
+        ? 'Your mortgage payment is already in Home spending.'
+        : 'No debt payments.'
+  );
 }
 
 export function leftOver(p) {
-  const t = takeHome(p).v, s = spending(p).v, m = minimums(p).v;
+  const t = takeHome(p).v,
+    s = spending(p).v,
+    m = minimums(p).v;
   if ([t, s, m].includes(null)) return r(null, 'Needs pay, spending and debts.');
   const v = t - s - m;
   return r(v, `${money(t)} take-home - ${money(s)} spending - ${money(m)} debt minimums = ${money(v)} a month.`);
 }
 
 export function netWorth(p) {
-  const cash = bucket(p, 'cash'), ret = bucket(p, 'retire'), inv = bucket(p, 'invest'), home = bucket(p, 'home');
+  const cash = bucket(p, 'cash'),
+    ret = bucket(p, 'retire'),
+    inv = bucket(p, 'invest'),
+    home = bucket(p, 'home');
   if (cash == null) return r(null, 'Needs your accounts.');
-  const owe = realDebts(p).reduce((s, d) => s + d.bal, 0), biz = business(p);
+  const owe = realDebts(p).reduce((s, d) => s + d.bal, 0),
+    biz = business(p);
   const v = cash + ret + inv + home - owe + biz.net;
-  return r(v, `${money(cash)} cash + ${money(ret)} retirement + ${money(inv)} other investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} owed${biz.any ? ` + ${money(biz.net)} your business (${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)` : ''} = ${money(v)}.`);
+  return r(
+    v,
+    `${money(cash)} cash + ${money(ret)} retirement + ${money(inv)} other ` +
+      `investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} ` +
+      'owed' +
+      (biz.any
+        ? ` + ${money(biz.net)} your business (${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)`
+        : '') +
+      ` = ${money(v)}.`
+  );
 }
 
 // Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
 // saved), out of everything you earn after taxes.
 export function savingsRate(p) {
-  const t = takeHome(p).v, left = leftOver(p).v, pre = both(p, 'retire_monthly'), match = both(p, 'match_amt');
+  const t = takeHome(p).v,
+    left = leftOver(p).v,
+    pre = both(p, 'retire_monthly'),
+    match = both(p, 'match_amt');
   if (t == null || left == null || t + pre <= 0) return r(null, 'Needs pay and spending.');
-  const saved = pre + match + Math.max(0, left), v = saved / (t + pre + match);
-  return r(v, `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%, if what is left over gets saved.`);
+  const saved = pre + match + Math.max(0, left),
+    v = saved / (t + pre + match);
+  return r(
+    v,
+    `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left ` +
+      `over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ` +
+      `${(v * 100).toFixed(0)}%, if what is left over gets saved.`
+  );
 }
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.
 export function savedNow(p) {
-  const t = takeHome(p).v, sn = val(p, 'save_now'), pre = both(p, 'retire_monthly'), match = both(p, 'match_amt');
+  const t = takeHome(p).v,
+    sn = val(p, 'save_now'),
+    pre = both(p, 'retire_monthly'),
+    match = both(p, 'match_amt');
   if (sn == null || t == null || t + pre <= 0) return r(null, 'Needs what you put away each month.');
   const v = (pre + match + sn) / (t + pre + match);
-  return r(v, `(${money(pre)} to retirement + ${money(match)} match + ${money(sn)} you put away) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%.`);
+  return r(
+    v,
+    `(${money(pre)} to retirement + ${money(match)} match + ${money(sn)} you put away) / ` +
+      `(${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%.`
+  );
 }
 
 // Level 2: what is left in a slow month, for income that varies.
 export function slowLeft(p) {
-  const slow = val(p, 'slow_month'), s = spending(p).v, m = minimums(p).v;
-  return slow == null || s == null ? r(null, '') : r(slow - s - (m ?? 0), `${money(slow)} in a slow month - ${money(s)} spending - ${money(m ?? 0)} minimums.`);
+  const slow = val(p, 'slow_month'),
+    s = spending(p).v,
+    m = minimums(p).v;
+  return slow == null || s == null
+    ? r(null, '')
+    : r(slow - s - (m ?? 0), `${money(slow)} in a slow month - ${money(s)} spending - ${money(m ?? 0)} minimums.`);
 }
 
 // Months your cash covers spending plus minimums.
 export function cushion(p) {
-  const cash = usableCash(p), s = spending(p).v, m = minimums(p).v;
+  const cash = usableCash(p),
+    s = spending(p).v,
+    m = minimums(p).v;
   if ([cash, s, m].includes(null) || s + m <= 0) return r(null, 'Needs cash and spending.');
   const v = cash / (s + m);
   return r(v, `${money(cash)} cash / ${money(s + m)} going out each month = ${num(v)} months.`);
@@ -154,10 +224,17 @@ export function cushion(p) {
 
 // Big e target (Rule of 5): age / 5 months of what goes out each month.
 export function bigE(p) {
-  const age = val(p, 'age'), s = spending(p).v, m = minimums(p).v;
+  const age = val(p, 'age'),
+    s = spending(p).v,
+    m = minimums(p).v;
   if ([age, s, m].includes(null)) return r(null, 'Needs age and spending.');
-  const mo = age / RULES.bigEDivisor, v = mo * (s + m);
-  return { v, monthsOf: mo, how: `Age ${age} / 5 = ${num(mo)} months x ${money(s + m)} a month = ${money(v)}.` };
+  const mo = age / RULES.bigEDivisor,
+    v = mo * (s + m);
+  return {
+    v,
+    monthsOf: mo,
+    how: `Age ${age} / 5 = ${num(mo)} months x ${money(s + m)} a month = ${money(v)}.`,
+  };
 }
 
 // Card annual fees on open cards (personal and business), a year.
@@ -171,13 +248,59 @@ export function annualFees(p) {
 export function utilization(p) {
   const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.limit ?? 0) > 0);
   if (!cards.length) return r(null, 'Needs at least one credit limit.');
-  const bal = cards.reduce((s, d) => s + (d.bal ?? 0), 0), lim = cards.reduce((s, d) => s + d.limit, 0), v = bal / lim;
-  return { v, cards: cards.length, how: `${money(bal)} on cards / ${money(lim)} in limits = ${(v * 100).toFixed(0)}% used, across ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}.` };
+  const bal = cards.reduce((s, d) => s + (d.bal ?? 0), 0),
+    lim = cards.reduce((s, d) => s + d.limit, 0),
+    v = bal / lim;
+  return {
+    v,
+    cards: cards.length,
+    how:
+      `${money(bal)} on cards / ${money(lim)} in limits = ${(v * 100).toFixed(0)}% used, ` +
+      `across ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}.`,
+  };
 }
 
 // What your cash earns a year at the rates typed in (APY), and how much sits at under 1%.
 export function cashInterest(p) {
-  const xs = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number');
-  const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0), low = xs.filter(x => (x.apy ?? 0) < 0.01 && x.role !== 'hub').reduce((s, x) => s + x.bal, 0);
-  return { v: year, low, how: `${xs.map(x => `${money(x.bal)} x ${((x.apy ?? 0) * 100).toFixed(2)}%`).join(' + ') || 'No cash accounts'} = ${money(year)} a year.` };
+  const xs = (p.accounts || []).filter(
+    x =>
+      !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number'
+  );
+  const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
+    low = xs.filter(x => (x.apy ?? 0) < 0.01 && x.role !== 'hub').reduce((s, x) => s + x.bal, 0);
+  return {
+    v: year,
+    low,
+    how:
+      `${xs.map(x => `${money(x.bal)} x ${((x.apy ?? 0) * 100).toFixed(2)}%`).join(' + ') || 'No cash accounts'} ` +
+      `= ${money(year)} a year.`,
+  };
+}
+
+// Level 2: one goal (a home, a wedding...) as a monthly amount.
+export const GOALS = {
+  home: 'a home',
+  wedding: 'the wedding',
+  baby: 'a baby',
+  car: 'a car',
+  travel: 'the trip',
+  school: 'school',
+  other: 'your goal',
+};
+export function goalPlan(p, now = new Date()) {
+  const kind = p.a?.goal_kind,
+    cost = val(p, 'goal_amt'),
+    years = { y1: 1, y2: 2, y3: 3, y5: 5 }[p.a?.goal_when];
+  if (!GOALS[kind] || cost == null || !years) return null;
+  const months = years * 12,
+    monthly = Math.ceil(cost / months / 10) * 10,
+    left = leftOver(p).v;
+  return {
+    name: GOALS[kind],
+    cost,
+    months,
+    monthly,
+    by: monthYear(addMonths(now, months)),
+    fits: left != null && monthly <= left,
+  };
 }

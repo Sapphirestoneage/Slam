@@ -1,61 +1,97 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=9a787dbd';
-import { retirement } from './retire.js?v=9a787dbd';
-import { path, currentStep } from './path.js?v=9a787dbd';
-import { nextMoves, debtPlan } from './moves.js?v=9a787dbd';
-import { money, months as mo } from './fmt.js?v=9a787dbd';
+import { leftOver } from './picture.js?v=6b823cb3';
+import { retirement } from './retire.js?v=6b823cb3';
+import { path, currentStep } from './path.js?v=6b823cb3';
+import { nextMoves, debtPlan } from './moves.js?v=6b823cb3';
+import { money, months as mo } from './fmt.js?v=6b823cb3';
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
 export function guesses(p) {
   const out = [];
-  for (const [k, st] of Object.entries(p.st || {})) if (st === 'guess' && typeof p.a[k] === 'number') out.push({ key: k, path: ['a', k] });
-  for (const [list, field] of [['debts', 'bal'], ['debts', 'rate'], ['accounts', 'bal']])
-    for (const x of p[list] || []) if (x.st?.[field] === 'guess' && typeof x[field] === 'number') out.push({ key: `${list}:${x.id}:${field}`, path: [list, x.id, field], item: x, field });
+  for (const [k, st] of Object.entries(p.st || {}))
+    if (st === 'guess' && typeof p.a[k] === 'number') out.push({ key: k, path: ['a', k] });
+  for (const [list, field] of [
+    ['debts', 'bal'],
+    ['debts', 'rate'],
+    ['accounts', 'bal'],
+  ])
+    for (const x of p[list] || [])
+      if (x.st?.[field] === 'guess' && typeof x[field] === 'number')
+        out.push({ key: `${list}:${x.id}:${field}`, path: [list, x.id, field], item: x, field });
   return out;
 }
 
 const setOn = (q, g, f) => {
   if (g.path[0] === 'a') q.a[g.path[1]] = q.a[g.path[1]] * f || (f > 1 ? 1 : 0);
-  else { const x = q[g.path[0]].find(y => y.id === g.path[1]); x[g.path[2]] = x[g.path[2]] ? x[g.path[2]] * f : f > 1 ? (g.field === 'rate' ? 0.05 : 500) : 0; }
+  else {
+    const x = q[g.path[0]].find(y => y.id === g.path[1]);
+    x[g.path[2]] = x[g.path[2]] ? x[g.path[2]] * f : f > 1 ? (g.field === 'rate' ? 0.05 : 500) : 0;
+  }
 };
 
 function snapshot(p, now) {
   const r = retirement(p);
-  return { step: currentStep(path(p))?.id, first: nextMoves(p, now)[0]?.id, debtFree: debtPlan(p, now).months, fiAge: r.fiAge, left: leftOver(p).v };
+  return {
+    step: currentStep(path(p))?.id,
+    first: nextMoves(p, now)[0]?.id,
+    debtFree: debtPlan(p, now).months,
+    fiAge: r.fiAge,
+    left: leftOver(p).v,
+  };
 }
 
 export function rankGuesses(p, now = new Date()) {
   const base = snapshot(p, now);
-  return guesses(p).map(g => {
-    let score = 0, why = 'It barely moves your plan. A guess is fine here.';
-    for (const f of [0.75, 1.25]) {
-      const q = structuredClone(p); setOn(q, g, f);
-      const s = snapshot(q, now);
-      const dDebt = base.debtFree != null && s.debtFree != null ? Math.abs(s.debtFree - base.debtFree) : 0;
-      const dFi = base.fiAge != null && s.fiAge != null ? Math.abs(s.fiAge - base.fiAge) : 0;
-      const dLeft = base.left != null && s.left != null ? Math.abs(s.left - base.left) : 0;
-      const sc = (s.step !== base.step ? 100 : 0) + (s.first !== base.first ? 50 : 0) + dDebt * 2 + dFi * 5 + dLeft / 50;
-      if (sc > score) {
-        score = sc;
-        why = s.step !== base.step ? 'It can change which step you are on.'
-          : s.first !== base.first ? 'It can change your first move.'
-          : dDebt >= 2 ? `It can move your debt-free date by ${mo(Math.round(dDebt))}.`
-          : dFi >= 1 ? `It can move your work-optional age by ${Math.round(dFi)} years.`
-          : dLeft >= 50 ? `It can change what's left each month by ${money(dLeft)}.` : why;
+  return guesses(p)
+    .map(g => {
+      let score = 0,
+        why = 'It barely moves your plan. A guess is fine here.';
+      for (const f of [0.75, 1.25]) {
+        const q = structuredClone(p);
+        setOn(q, g, f);
+        const s = snapshot(q, now);
+        const dDebt = base.debtFree != null && s.debtFree != null ? Math.abs(s.debtFree - base.debtFree) : 0;
+        const dFi = base.fiAge != null && s.fiAge != null ? Math.abs(s.fiAge - base.fiAge) : 0;
+        const dLeft = base.left != null && s.left != null ? Math.abs(s.left - base.left) : 0;
+        const sc =
+          (s.step !== base.step ? 100 : 0) + (s.first !== base.first ? 50 : 0) + dDebt * 2 + dFi * 5 + dLeft / 50;
+        if (sc > score) {
+          score = sc;
+          why =
+            s.step !== base.step
+              ? 'It can change which step you are on.'
+              : s.first !== base.first
+                ? 'It can change your first move.'
+                : dDebt >= 2
+                  ? `It can move your debt-free date by ${mo(Math.round(dDebt))}.`
+                  : dFi >= 1
+                    ? `It can move your work-optional age by ${Math.round(dFi)} years.`
+                    : dLeft >= 50
+                      ? `It can change what's left each month by ${money(dLeft)}.`
+                      : why;
+        }
       }
-    }
-    return { ...g, score, why };
-  }).sort((a, b) => b.score - a.score);
+      return { ...g, score, why };
+    })
+    .sort((a, b) => b.score - a.score);
 }
 
 // For one date (a metric in months, like a debt's payoff month): which guesses move it most, and by how much.
 export function rankFor(p, metric, now = new Date()) {
   const base = metric(p, now);
-  return guesses(p).map(g => {
-    let swing = 0;
-    for (const f of [0.75, 1.25]) { const q = structuredClone(p); setOn(q, g, f); const v = metric(q, now); if (base != null && v != null) swing = Math.max(swing, Math.abs(v - base)); }
-    return { ...g, swing };
-  }).filter(g => g.swing > 0).sort((a, b) => b.swing - a.swing);
+  return guesses(p)
+    .map(g => {
+      let swing = 0;
+      for (const f of [0.75, 1.25]) {
+        const q = structuredClone(p);
+        setOn(q, g, f);
+        const v = metric(q, now);
+        if (base != null && v != null) swing = Math.max(swing, Math.abs(v - base));
+      }
+      return { ...g, swing };
+    })
+    .filter(g => g.swing > 0)
+    .sort((a, b) => b.swing - a.swing);
 }

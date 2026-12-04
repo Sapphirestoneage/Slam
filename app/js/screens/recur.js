@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount } from '../ui.js?v=9a787dbd';
-import * as store from '../store.js?v=9a787dbd';
-import { lineChart } from '../chart.js?v=9a787dbd';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=9a787dbd';
-import { audit, HOW } from '../math/audit.js?v=9a787dbd';
-import { runSim } from '../math/sims.js?v=9a787dbd';
-import { realDebts } from '../math/picture.js?v=9a787dbd';
-import { level } from '../math/levels.js?v=9a787dbd';
-import { labelOf } from '../math/flow.js?v=9a787dbd';
-import { GONE } from '../math/rules.js?v=9a787dbd';
-import { money, pct, dayMonth } from '../math/fmt.js?v=9a787dbd';
-import { compare, whatIfCard } from './outlook.js?v=9a787dbd';
+import { h, btn, chip, math, tabs, mount } from '../ui.js?v=6b823cb3';
+import * as store from '../store.js?v=6b823cb3';
+import { lineChart } from '../chart.js?v=6b823cb3';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=6b823cb3';
+import { audit, HOW } from '../math/audit.js?v=6b823cb3';
+import { runSim } from '../math/sims.js?v=6b823cb3';
+import { realDebts } from '../math/picture.js?v=6b823cb3';
+import { level } from '../math/levels.js?v=6b823cb3';
+import { labelOf } from '../math/flow.js?v=6b823cb3';
+import { GONE } from '../math/rules.js?v=6b823cb3';
+import { money, pct, dayMonth } from '../math/fmt.js?v=6b823cb3';
+import { compare, whatIfCard } from './outlook.js?v=6b823cb3';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -20,86 +20,284 @@ const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
 // On the plan: one slim line that says when the next check-in is.
 export function checkinCard(p, go, now = new Date()) {
   const c = checkin(p, now);
-  return h('section', { class: `card slim${c.due ? ' due' : ''}` },
-    h('div', {}, h('strong', {}, c.due ? 'Time for your monthly check-in' : `Next check-in in ${30 - c.days} days`), h('small', { class: 'muted' }, 'New balances, one minute. See what moved.')),
-    btn(c.due ? 'Start' : 'Do it now', () => go('checkin'), c.due ? 'primary small' : 'ghost small'));
+  return h(
+    'section',
+    { class: `card slim${c.due ? ' due' : ''}` },
+    h(
+      'div',
+      {},
+      h('strong', {}, c.due ? 'Time for your monthly check-in' : `Next check-in in ${30 - c.days} days`),
+      h('small', { class: 'muted' }, 'New balances, one minute. See what moved.')
+    ),
+    btn(c.due ? 'Start' : 'Do it now', () => go('checkin'), c.due ? 'primary small' : 'ghost small')
+  );
 }
 
 export function checkinScreen(root, go, data, now = new Date()) {
-  const p = store.get(), c = checkin(p, now), f = feelCheck(p, now), edits = {}, lines = [...(p.accounts ?? []), ...(p.debts ?? [])].filter(x => !GONE.includes(x.status));
+  const p = store.get(),
+    c = checkin(p, now),
+    f = feelCheck(p, now),
+    edits = {},
+    lines = [...(p.accounts ?? []), ...(p.debts ?? [])].filter(x => !GONE.includes(x.status));
   let feel = null;
   const feels = h('div', { class: 'chips wrap' });
-  const drawFeels = () => feels.replaceChildren(...FEELS.map((l, i) => chip(l, null, feel === i + 1, () => { feel = i + 1; drawFeels(); })));
+  const drawFeels = () =>
+    feels.replaceChildren(
+      ...FEELS.map((l, i) =>
+        chip(l, null, feel === i + 1, () => {
+          feel = i + 1;
+          drawFeels();
+        })
+      )
+    );
   drawFeels();
   const save = () => {
     store.change(pp => {
       for (const x of [...(pp.accounts ?? []), ...(pp.debts ?? [])].filter(y => !GONE.includes(y.status))) {
-        if (edits[x.id] != null && edits[x.id] !== x.bal) { x.bal = edits[x.id]; x.st = { ...x.st, bal: 'close' }; }
+        if (edits[x.id] != null && edits[x.id] !== x.bal) {
+          x.bal = edits[x.id];
+          x.st = { ...x.st, bal: 'close' };
+        }
         x.at = now.toISOString().slice(0, 10); // looked at today, changed or not
       }
-      if (feel) { pp.a.feel = String(feel); pp.feels = [...(pp.feels ?? []), { v: String(feel), at: now.toISOString() }]; }
+      if (feel) {
+        pp.a.feel = String(feel);
+        pp.feels = [...(pp.feels ?? []), { v: String(feel), at: now.toISOString() }];
+      }
       pp.history = [...(pp.history ?? []), snapshot(pp, now)].slice(-60);
     }, 'Monthly check-in');
     go('checkin');
   };
-  const m = c.moved, L = level(p), hist = c.history, au = audit(p, data, now);
-  mount(root, tabs('checkin', go), h('main', { class: 'plan' },
-    m ? h('section', { class: 'card came' }, h('div', { class: 'label' }, `Since ${day(m.since)}`),
-      h('p', { class: 'lead' }, `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. Invested is ${signed(m.inv)}.`),
-      h('p', { class: 'muted small' }, `Level ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`)) : null,
-    hist.length > 1 ? h('section', { class: 'card' }, h('h2', {}, 'Net worth, check-in by check-in'),
-      lineChart({ title: 'Net worth at each check-in', xs: hist.map((_, i) => i), ys: hist.map(s => s.nw ?? 0), xLabel: i => day(hist[i].at), yLabel: money, tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}` })) : null,
-    h(c.days === 0 ? 'details' : 'section', { class: 'card' }, c.days === 0 ? h('summary', {}, h('strong', {}, 'Checked in today. Update again \u25b8')) : null,
-      h('div', { class: 'label' }, c.days == null ? 'Your first check-in' : c.days === 0 ? 'Today' : `Last check-in ${c.days} ${c.days === 1 ? 'day' : 'days'} ago`),
-      h('h2', {}, 'What are the balances now?'), h('p', { class: 'muted small' }, 'Change only the ones that moved. Rough is fine.'),
-      h('ul', { class: 'list ck' }, lines.map(x => h('li', {}, h('label', { for: `ck-${x.id}` }, labelOf(x)),
-        h('span', { class: 'row' }, h('span', { class: 'unit' }, '$'), h('input', { id: `ck-${x.id}`, class: 'num', type: 'text', inputmode: 'decimal', value: x.bal ?? '',
-          oninput: e => { const n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); edits[x.id] = Number.isFinite(n) && n >= 0 ? n : null; } }))))),
-      h('h2', {}, 'How do you feel about money right now?'), feels,
-      btn('Save check-in', save, 'primary wide')),
-    // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
-    h('details', { class: 'card', open: au.todo.length && c.days === 0 ? true : null },
-      h('summary', {}, h('strong', {}, `Is everything up to date? ${au.ok} of ${au.of} \u25b8`), h('small', { class: 'muted' }, au.todo.length ? `${au.of - au.ok} to look at` : 'All current')),
-      h('p', { class: 'muted small' }, HOW),
-      h('ul', { class: 'list' }, au.todo.map(i => h('li', { class: 'skill' }, h('div', {}, h('strong', {}, i.label), h('small', { class: 'muted' }, i.note)),
-        i.to ? btn(i.state === 'stale' ? 'Update' : 'Fix', () => go(i.to), 'ghost small') : null))))));
+  const m = c.moved,
+    L = level(p),
+    hist = c.history,
+    au = audit(p, data, now);
+  mount(
+    root,
+    tabs('checkin', go),
+    h(
+      'main',
+      { class: 'plan' },
+      m
+        ? h(
+            'section',
+            { class: 'card came' },
+            h('div', { class: 'label' }, `Since ${day(m.since)}`),
+            h(
+              'p',
+              { class: 'lead' },
+              `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. ` +
+                `Invested is ${signed(m.inv)}.`
+            ),
+            h(
+              'p',
+              { class: 'muted small' },
+              `Level ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`
+            )
+          )
+        : null,
+      hist.length > 1
+        ? h(
+            'section',
+            { class: 'card' },
+            h('h2', {}, 'Net worth, check-in by check-in'),
+            lineChart({
+              title: 'Net worth at each check-in',
+              xs: hist.map((_, i) => i),
+              ys: hist.map(s => s.nw ?? 0),
+              xLabel: i => day(hist[i].at),
+              yLabel: money,
+              tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}`,
+            })
+          )
+        : null,
+      h(
+        c.days === 0 ? 'details' : 'section',
+        { class: 'card' },
+        c.days === 0 ? h('summary', {}, h('strong', {}, 'Checked in today. Update again \u25b8')) : null,
+        h(
+          'div',
+          { class: 'label' },
+          c.days == null
+            ? 'Your first check-in'
+            : c.days === 0
+              ? 'Today'
+              : `Last check-in ${c.days} ${c.days === 1 ? 'day' : 'days'} ago`
+        ),
+        h('h2', {}, 'What are the balances now?'),
+        h('p', { class: 'muted small' }, 'Change only the ones that moved. Rough is fine.'),
+        h(
+          'ul',
+          { class: 'list ck' },
+          lines.map(x =>
+            h(
+              'li',
+              {},
+              h('label', { for: `ck-${x.id}` }, labelOf(x)),
+              h(
+                'span',
+                { class: 'row' },
+                h('span', { class: 'unit' }, '$'),
+                h('input', {
+                  id: `ck-${x.id}`,
+                  class: 'num',
+                  type: 'text',
+                  inputmode: 'decimal',
+                  value: x.bal ?? '',
+                  oninput: e => {
+                    const n = parseFloat(String(e.target.value).replace(/[$,\s]/g, ''));
+                    edits[x.id] = Number.isFinite(n) && n >= 0 ? n : null;
+                  },
+                })
+              )
+            )
+          )
+        ),
+        h('h2', {}, 'How do you feel about money right now?'),
+        feels,
+        btn('Save check-in', save, 'primary wide')
+      ),
+      // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
+      h(
+        'details',
+        { class: 'card', open: au.todo.length && c.days === 0 ? true : null },
+        h(
+          'summary',
+          {},
+          h('strong', {}, `Is everything up to date? ${au.ok} of ${au.of} \u25b8`),
+          h('small', { class: 'muted' }, au.todo.length ? `${au.of - au.ok} to look at` : 'All current')
+        ),
+        h('p', { class: 'muted small' }, HOW),
+        h(
+          'ul',
+          { class: 'list' },
+          au.todo.map(i =>
+            h(
+              'li',
+              { class: 'skill' },
+              h('div', {}, h('strong', {}, i.label), h('small', { class: 'muted' }, i.note)),
+              i.to ? btn(i.state === 'stale' ? 'Update' : 'Fix', () => go(i.to), 'ghost small') : null
+            )
+          )
+        )
+      )
+    )
+  );
 }
 
 // The simulators. One list, then one screen each: tap the answers, the result redraws.
 let SIMS = null;
-const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=9a787dbd')).json()).sims);
-const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) }[i.f] ?? String(v));
+const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=6b823cb3')).json()).sims);
+const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) })[i.f] ?? String(v);
 
 export async function sims(root, go, id, now = new Date()) {
-  const list = await loadSims(), p = store.get(), sim = list.find(s => s.id === id);
+  const list = await loadSims(),
+    p = store.get(),
+    sim = list.find(s => s.id === id);
   if (!sim) {
     const groups = [...new Set(list.map(s => s.group))];
-    return mount(root, tabs('sims', go), h('main', { class: 'plan' },
-      h('p', { class: 'muted' }, 'Try a decision before you make it. Nothing here changes your plan.'),
-      groups.map(g => h('section', { class: 'card' }, h('div', { class: 'label' }, g), h('div', { class: 'simlist' }, list.filter(s => s.group === g).map(s =>
-        h('button', { type: 'button', class: 'chip', onclick: () => go(`sims/${s.id}`) }, h('span', {}, s.title), h('small', {}, s.sub)))))),
-      whatIfCard(p, () => go('sims'), now)));
+    return mount(
+      root,
+      tabs('sims', go),
+      h(
+        'main',
+        { class: 'plan' },
+        h('p', { class: 'muted' }, 'Try a decision before you make it. Nothing here changes your plan.'),
+        groups.map(g =>
+          h(
+            'section',
+            { class: 'card' },
+            h('div', { class: 'label' }, g),
+            h(
+              'div',
+              { class: 'simlist' },
+              list
+                .filter(s => s.group === g)
+                .map(s =>
+                  h(
+                    'button',
+                    { type: 'button', class: 'chip', onclick: () => go(`sims/${s.id}`) },
+                    h('span', {}, s.title),
+                    h('small', {}, s.sub)
+                  )
+                )
+            )
+          )
+        ),
+        whatIfCard(p, () => go('sims'), now)
+      )
+    );
   }
-  const x = { ...(p.sims?.[id] ?? {}) }, out = h('div', {}), base = outlook(p, now), debts = realDebts(p);
+  const x = { ...(p.sims?.[id] ?? {}) },
+    out = h('div', {}),
+    base = outlook(p, now),
+    debts = realDebts(p);
   const draw = () => {
     const r = runSim(p, sim, x, now);
-    out.replaceChildren(h('section', { class: 'card came' }, h('p', { class: 'lead' }, r.line),
-      h('ul', { class: 'list stmt' }, r.rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))),
-      r.q ? [h('div', { class: 'label' }, 'Your plan, today → with this'), compare(base, outlook(r.q, now), now),
-        outlook(r.q, now).left < 0 ? h('p', { class: 'muted small' }, 'That is more than what is left over each month, so something else would have to give.') : null] : null,
-      math(r.how)));
+    out.replaceChildren(
+      h(
+        'section',
+        { class: 'card came' },
+        h('p', { class: 'lead' }, r.line),
+        h(
+          'ul',
+          { class: 'list stmt' },
+          r.rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))
+        ),
+        r.q
+          ? [
+              h('div', { class: 'label' }, 'Your plan, today → with this'),
+              compare(base, outlook(r.q, now), now),
+              outlook(r.q, now).left < 0
+                ? h(
+                    'p',
+                    { class: 'muted small' },
+                    'That is more than what is left over each month, so something else would have to give.'
+                  )
+                : null,
+            ]
+          : null,
+        math(r.how)
+      )
+    );
   };
   const input = i => {
-    const opts = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts, row = h('div', { class: 'chips wrap' });
+    const opts = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts,
+      row = h('div', { class: 'chips wrap' });
     if (!opts.length) return null;
-    const paint = () => row.replaceChildren(...opts.map(([v, l]) => chip(l || show(i, v), null, (x[i.k] ?? i.d ?? opts[0][0]) === v, () => {
-      x[i.k] = v; store.change(pp => { (pp.sims ??= {})[id] = { ...x }; }, null, true, false); paint(); draw();
-    })));
+    const paint = () =>
+      row.replaceChildren(
+        ...opts.map(([v, l]) =>
+          chip(l || show(i, v), null, (x[i.k] ?? i.d ?? opts[0][0]) === v, () => {
+            x[i.k] = v;
+            store.change(
+              pp => {
+                (pp.sims ??= {})[id] = { ...x };
+              },
+              null,
+              true,
+              false
+            );
+            paint();
+            draw();
+          })
+        )
+      );
     paint();
     return h('div', { class: 'pre' }, h('div', { class: 'label' }, i.label), row);
   };
   draw();
-  mount(root, tabs('sims', go), h('main', { class: 'plan' },
-    btn('← All simulators', () => go('sims'), 'ghost small'), h('h1', {}, sim.title), h('p', { class: 'muted' }, sim.sub),
-    h('section', { class: 'card' }, sim.inputs.map(input)), out));
+  mount(
+    root,
+    tabs('sims', go),
+    h(
+      'main',
+      { class: 'plan' },
+      btn('← All simulators', () => go('sims'), 'ghost small'),
+      h('h1', {}, sim.title),
+      h('p', { class: 'muted' }, sim.sub),
+      h('section', { class: 'card' }, sim.inputs.map(input)),
+      out
+    )
+  );
 }

@@ -7,13 +7,41 @@ import { retirement } from '../js/math/retire.js';
 import { leftOver, takeHome, spending } from '../js/math/picture.js';
 
 const NOW = new Date(2026, 11, 1);
-const base = () => ({ a: { age: 30, couple: 'no', work: 'job', dependents: ['none'], home: 'rent', pay_every: 'month', pay_amt: 5000,
-  retire_monthly: 300, match: 'yes', match_amt: 150, spend_home: 1500, spend_food: 500, spend_move: 200, spend_bills: 200, spend_fun: 400,
-  autopay: 'yes', health: 'job', retire_age: 60, accounts_done: true, debts_done: true }, accounts: [{ id: 'c', kind: 'checking', bal: 3000 }, { id: 'k', kind: 'k401', bal: 40000 }],
-  debts: [{ id: 'v', kind: 'card', bal: 24000, rate: 0.24 }], done: {} });
+const base = () => ({
+  a: {
+    age: 30,
+    couple: 'no',
+    work: 'job',
+    dependents: ['none'],
+    home: 'rent',
+    pay_every: 'month',
+    pay_amt: 5000,
+    retire_monthly: 300,
+    match: 'yes',
+    match_amt: 150,
+    spend_home: 1500,
+    spend_food: 500,
+    spend_move: 200,
+    spend_bills: 200,
+    spend_fun: 400,
+    autopay: 'yes',
+    health: 'job',
+    retire_age: 60,
+    accounts_done: true,
+    debts_done: true,
+  },
+  accounts: [
+    { id: 'c', kind: 'checking', bal: 3000 },
+    { id: 'k', kind: 'k401', bal: 40000 },
+  ],
+  debts: [{ id: 'v', kind: 'card', bal: 24000, rate: 0.24 }],
+  done: {},
+});
 
 test('growth starts at what is invested today and crosses the FI line at the FI age', () => {
-  const p = base(), g = growth(p), r = retirement(p);
+  const p = base(),
+    g = growth(p),
+    r = retirement(p);
   assert.equal(g.vals[0], 40000);
   assert.equal(g.ages[0], 30);
   const cross = g.ages[g.vals.findIndex(v => v >= g.fi)];
@@ -33,7 +61,9 @@ test('key dates come from the same math the plan uses', () => {
 });
 
 test('What if never touches the saved plan, and spare money goes to heavy debt first', () => {
-  const p = base(), before = outlook(p, NOW), q = whatIf(p, { spend: 300, earn: 200 });
+  const p = base(),
+    before = outlook(p, NOW),
+    q = whatIf(p, { spend: 300, earn: 200 });
   assert.equal(p.a.adj_out, undefined);
   assert.equal(spending(q).v, spending(p).v - 300);
   assert.equal(leftOver(q).v, leftOver(p).v + 500);
@@ -43,7 +73,8 @@ test('What if never touches the saved plan, and spare money goes to heavy debt f
 });
 
 test('with no heavy debt, What if sends the difference to investing', () => {
-  const p = base(); p.debts = [];
+  const p = base();
+  p.debts = [];
   const q = whatIf(p, { earn: 500 });
   assert.equal(leftOver(q).v, leftOver(p).v); // not double counted
   assert.equal(takeHome(q).v, takeHome(p).v);
@@ -52,7 +83,8 @@ test('with no heavy debt, What if sends the difference to investing', () => {
 });
 
 test('assumptions: a higher return and withdrawal rate bring FI sooner; kept ones apply everywhere', () => {
-  const p = base(), r0 = retirement(p);
+  const p = base(),
+    r0 = retirement(p);
   const q = whatIf(p, { realReturn: 0.08, withdrawal: 0.047 });
   assert.ok(retirement(q).fiAge < r0.fiAge);
   p.assume = { withdrawal: 0.05 };
@@ -60,10 +92,22 @@ test('assumptions: a higher return and withdrawal rate bring FI sooner; kept one
 });
 
 test('safety net counts only what applies to you', () => {
-  const p = base(), s = safety(p);
-  assert.deepEqual(s.items.map(i => i.label), ['Health coverage', 'Little e saved', 'Big e saved', 'Minimums on autopay', 'No high-interest debt', 'Beneficiaries named']);
+  const p = base(),
+    s = safety(p);
+  assert.deepEqual(
+    s.items.map(i => i.label),
+    [
+      'Health coverage',
+      'Little e saved',
+      'Big e saved',
+      'Minimums on autopay',
+      'No high-interest debt',
+      'Beneficiaries named',
+    ]
+  );
   assert.equal(s.have, 3); // health, little e, autopay
-  p.a.dependents = ['kids']; p.a.life = 'no';
+  p.a.dependents = ['kids'];
+  p.a.life = 'no';
   assert.equal(safety(p).items.find(i => i.label === 'Life insurance').ok, false);
 });
 
