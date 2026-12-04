@@ -74,4 +74,10 @@ export function toast(msg, undo, label = 'Undo') {
   toastTimer = setTimeout(() => t.remove(), 10000);
 }
 
+// A data file kept as a classic script by the game (it sets one global): load it once, when first needed.
+const loaded = {};
+export const loadGlobal = (src, name) => (loaded[src] ??= new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = src; s.onload = () => ok(window[name]); s.onerror = no; document.head.append(s);
+}));
+
 export function mount(root, ...kids) { root.replaceChildren(...kids.flat()); window.scrollTo?.(0, 0); }

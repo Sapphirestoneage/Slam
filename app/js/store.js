@@ -35,13 +35,21 @@ export function replace(next, { cloud = false } = {}) {
 
 export function change(fn, label = null, quiet = false, history = true) {
   if (own) return; // looking at a client's plan: read only
-  if (history) past.push({ snap: JSON.stringify(plan), label: label || 'last change' });
+  const before = JSON.stringify(plan);
+  if (history) past.push({ snap: before, label: label || 'last change' });
   if (past.length > 50) past.shift();
   if (history) future.length = 0;
   fn(plan);
   plan.at = new Date().toISOString();
+  stamp(JSON.parse(before), plan.at.slice(0, 10));
   persist(true);
   if (label && !quiet) said(label);
+}
+
+// For the audit: remember the day each answer and each balance last changed.
+function stamp(was, day) {
+  for (const k of Object.keys(plan.a ?? {})) if (JSON.stringify(plan.a[k]) !== JSON.stringify(was.a?.[k])) (plan.when ??= {})[k] = day;
+  for (const list of ['debts', 'accounts']) for (const x of plan[list] ?? []) { const o = (was[list] ?? []).find(y => y.id === x.id); if (!o || o.bal !== x.bal) x.at = day; }
 }
 
 function persist(cloud) {

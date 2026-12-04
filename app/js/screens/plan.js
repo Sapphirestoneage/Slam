@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, status, tabs, mount, math } from '../ui.js?v=4fdc7f3d';
-import * as store from '../store.js?v=4fdc7f3d';
-import { steps, answered, debtName, itemName } from '../flow.js?v=4fdc7f3d';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=4fdc7f3d';
-import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy, savedNow, slowLeft } from '../math/picture.js?v=4fdc7f3d';
-import { ratios } from '../math/ratios.js?v=4fdc7f3d';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=4fdc7f3d';
-import { rankGuesses, guesses } from '../math/sharpen.js?v=4fdc7f3d';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=4fdc7f3d';
-import { path, currentStep } from '../math/path.js?v=4fdc7f3d';
-import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=4fdc7f3d';
-import { focusAll } from '../math/focus.js?v=4fdc7f3d';
-import { levelCard } from './skills.js?v=4fdc7f3d';
-import { safety } from '../math/outlook.js?v=4fdc7f3d';
-import { checkinCard } from './recur.js?v=4fdc7f3d';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=4fdc7f3d';
-import * as auth from '../auth.js?v=4fdc7f3d';
-import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=4fdc7f3d';
+import { h, btn, tile, status, tabs, mount, math } from '../ui.js?v=9a787dbd';
+import * as store from '../store.js?v=9a787dbd';
+import { steps, answered, debtName, itemName } from '../flow.js?v=9a787dbd';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=9a787dbd';
+import { leftOver, netWorth, cushion, savingsRate, business, annualFees, utilization, cashInterest, realDebts, rateOf, minimumOf, isHeavy, savedNow, slowLeft } from '../math/picture.js?v=9a787dbd';
+import { ratios } from '../math/ratios.js?v=9a787dbd';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=9a787dbd';
+import { rankGuesses, guesses } from '../math/sharpen.js?v=9a787dbd';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=9a787dbd';
+import { path, currentStep } from '../math/path.js?v=9a787dbd';
+import { nextMoves, candidates, debtPlan, numberFor } from '../math/moves.js?v=9a787dbd';
+import { focusAll } from '../math/focus.js?v=9a787dbd';
+import { levelCard } from './skills.js?v=9a787dbd';
+import { safety } from '../math/outlook.js?v=9a787dbd';
+import { ratioRows } from './more.js?v=9a787dbd';
+import { checkinCard } from './recur.js?v=9a787dbd';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=9a787dbd';
+import * as auth from '../auth.js?v=9a787dbd';
+import { money, num, pct, dayMonth, monthYear, addMonths } from '../math/fmt.js?v=9a787dbd';
 
 export function sureness(p, data) {
   const typed = steps(p, data).filter(s => ['amount', 'rate'].includes(s.q.type)).map(s => store.statusOf(s.key));
@@ -116,10 +117,8 @@ function ratioCard(p, go) {
   const mode = p.mode === 'fire' ? 'fire' : 'traditional', rows = ratios(p, mode);
   const seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'Benchmarks' },
     [['traditional', 'Traditional'], ['fire', 'FIRE']].map(([k, l]) => h('button', { type: 'button', class: mode === k ? 'on' : '', onclick: () => { store.change(pp => { pp.mode = k; }, `Showing ${l} benchmarks`); go('plan'); } }, l)));
-  return h('section', { class: 'card' }, h('div', { class: 'mhead' }, h('h2', {}, 'Your ratios'), seg),
-    h('ul', { class: 'list ratios' }, rows.map(r => h('li', {},
-      h('div', {}, h('strong', {}, r.label), h('small', {}, `${r.target} \u00b7 ${r.source}`), math(r.how)),
-      h('div', { class: 'r' }, h('strong', {}, r.show), r.ok == null ? null : h('span', { class: `pill ${r.ok ? 'exact' : 'guess'}` }, r.ok ? 'In range' : 'Room to grow'))))));
+  return h('section', { class: 'card' }, h('div', { class: 'mhead' }, h('h2', {}, 'Your ratios'), seg), ratioRows(rows.slice(0, 4)),
+    btn(`See all ${rows.length} ratios`, () => go('ratios'), 'ghost small'));
 }
 
 // Where the money goes each month, by account: a simple flow from the paycheck through the main hub.

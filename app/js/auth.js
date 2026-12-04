@@ -34,7 +34,8 @@ function flush() { if (A.sb && pending.length) A.sb.from('app_steps').insert(pen
 
 async function isCoach() {
   const q = await A.sb.from('coaches').select('user_id').eq('user_id', A.user.id);
-  return !q.error && q.data.length > 0;
+  A.admin = (await A.sb.rpc('is_admin')).data === true;
+  return A.admin || (!q.error && q.data.length > 0);
 }
 
 export async function signIn(email, password, isNew) {

@@ -2,15 +2,15 @@
 // One page for a whole list (debts or accounts). Lines group by bank; tap one to edit it. Each line asks only what fits
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn, chip, status } from '../ui.js?v=4fdc7f3d';
-import * as store from '../store.js?v=4fdc7f3d';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=4fdc7f3d';
-import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=4fdc7f3d';
-import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=4fdc7f3d';
-import { itemName } from '../flow.js?v=4fdc7f3d';
-import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=4fdc7f3d';
-import { money } from '../math/fmt.js?v=4fdc7f3d';
-import { rough } from './rough.js?v=4fdc7f3d';
+import { h, btn, chip, status } from '../ui.js?v=9a787dbd';
+import * as store from '../store.js?v=9a787dbd';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES, GONE } from '../math/rules.js?v=9a787dbd';
+import { INST_BY_KIND, CARD_NAMES, PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=9a787dbd';
+import { hasJobs, jobName, jobPicker, applyJob, reorder } from './jobs.js?v=9a787dbd';
+import { itemName } from '../flow.js?v=9a787dbd';
+import { minimumOf, rateOf, afterRate } from '../math/picture.js?v=9a787dbd';
+import { money } from '../math/fmt.js?v=9a787dbd';
+import { rough } from './rough.js?v=9a787dbd';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];

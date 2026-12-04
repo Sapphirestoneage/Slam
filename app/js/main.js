@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=4fdc7f3d';
-import * as auth from './auth.js?v=4fdc7f3d';
-import { h, btn, toast, historyBar } from './ui.js?v=4fdc7f3d';
-import { steps } from './flow.js?v=4fdc7f3d';
-import { start } from './screens/start.js?v=4fdc7f3d';
-import { statements } from './screens/statements.js?v=4fdc7f3d';
-import { skills } from './screens/skills.js?v=4fdc7f3d';
-import { checkinScreen, sims } from './screens/recur.js?v=4fdc7f3d';
-import { reveal } from './screens/reveal.js?v=4fdc7f3d';
-import { ask } from './screens/ask.js?v=4fdc7f3d';
-import { plan } from './screens/plan.js?v=4fdc7f3d';
-import { menu, signin, coach } from './screens/account.js?v=4fdc7f3d';
+import * as store from './store.js?v=9a787dbd';
+import * as auth from './auth.js?v=9a787dbd';
+import { h, btn, toast, historyBar } from './ui.js?v=9a787dbd';
+import { steps } from './flow.js?v=9a787dbd';
+import { start } from './screens/start.js?v=9a787dbd';
+import { statements } from './screens/statements.js?v=9a787dbd';
+import { skills } from './screens/skills.js?v=9a787dbd';
+import { checkinScreen, sims } from './screens/recur.js?v=9a787dbd';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=9a787dbd';
+import { reveal } from './screens/reveal.js?v=9a787dbd';
+import { ask } from './screens/ask.js?v=9a787dbd';
+import { plan } from './screens/plan.js?v=9a787dbd';
+import { menu, signin, coach } from './screens/account.js?v=9a787dbd';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -31,14 +32,17 @@ function render() {
   const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
   const qs = new URLSearchParams(query || ''), from = qs.get('from');
   const p = store.get();
-  if (/^(q\/|reveal|plan|signin|statements|checkin|sims|skills)/.test(route)) auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
+  if (/^(q\/|reveal|plan|signin|statements|checkin|sims|skills|ratios|quiz|cards)/.test(route)) auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
   try {
     if (route.startsWith('q/')) return ask(root, data, decodeURIComponent(route.slice(2)), go, from, from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null);
     if (route === 'reveal' && p.started) return reveal(root, go);
     if (route === 'menu') return menu(root, go);
     if (route === 'statements' && p.started) return statements(root, go, data);
     if (route === 'skills' && p.started) return skills(root, go);
-    if (route === 'checkin' && p.revealed) return checkinScreen(root, go);
+    if (route === 'ratios' && p.revealed) return ratiosScreen(root, go);
+    if (route.startsWith('quiz') && p.revealed) return quiz(root, go, route.split('/')[1]);
+    if (route === 'cards' && p.revealed) return cards(root, go);
+    if (route === 'checkin' && p.revealed) return checkinScreen(root, go, data);
     if (route.startsWith('sims') && p.revealed) return sims(root, go, route.split('/')[1]);
     if (route === 'signin') return signin(root, go);
     if (route === 'coach') { leave(); return coach(root, go, r => { viewing = r; store.peek(r.data); go('plan'); }); }
@@ -72,7 +76,7 @@ async function boot() {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
     else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
   });
-  data = await (await fetch('data/questions.json?v=4fdc7f3d')).json();
+  data = await (await fetch('data/questions.json?v=9a787dbd')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

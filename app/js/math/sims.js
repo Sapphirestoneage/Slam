@@ -2,12 +2,12 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=4fdc7f3d';
-import { val, bucket, usableCash, takeHome, spending, minimums, leftOver, realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=4fdc7f3d';
-import { retirement, returnOf } from './retire.js?v=4fdc7f3d';
-import { payoff } from './debt.js?v=4fdc7f3d';
-import { labelOf } from './flow.js?v=4fdc7f3d';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=4fdc7f3d';
+import { RULES, SIM } from './rules.js?v=9a787dbd';
+import { val, bucket, usableCash, takeHome, spending, minimums, leftOver, realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=9a787dbd';
+import { retirement, returnOf } from './retire.js?v=9a787dbd';
+import { payoff } from './debt.js?v=9a787dbd';
+import { labelOf } from './flow.js?v=9a787dbd';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=9a787dbd';
 
 const copy = p => { const q = structuredClone(p); q.a ??= {}; return q; };
 const pmt = (loan, rate, n) => (rate ? (loan * rate / 12) / (1 - (1 + rate / 12) ** -n) : loan / n);

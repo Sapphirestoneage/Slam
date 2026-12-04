@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, tabs, mount } from '../ui.js?v=4fdc7f3d';
-import * as store from '../store.js?v=4fdc7f3d';
-import { level, skillsFor } from '../math/levels.js?v=4fdc7f3d';
+import { h, btn, tabs, mount, loadGlobal } from '../ui.js?v=9a787dbd';
+import * as store from '../store.js?v=9a787dbd';
+import { level, skillsFor } from '../math/levels.js?v=9a787dbd';
 
-let tree = null;
-export const loadTree = () => (tree ??= new Promise((ok, no) => {
-  const s = document.createElement('script'); s.src = '../game/data/skills.js'; s.onload = () => ok(window.SKILLS); s.onerror = no; document.head.append(s);
-}));
+export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 
 const row = (s, again) => h('li', { class: 'skill' },
   h('div', {}, h('strong', {}, s.name), h('p', { class: 'muted small' }, s.how), h('small', { class: 'muted' }, `Done when: ${s.proof}`)),

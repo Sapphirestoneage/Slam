@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The three statements (net worth, monthly cash flow, key dates) and "which date do you want to be more sure about?",
 // which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=4fdc7f3d';
-import * as store from '../store.js?v=4fdc7f3d';
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from '../math/rules.js?v=4fdc7f3d';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=4fdc7f3d';
-import { keyDates } from '../math/outlook.js?v=4fdc7f3d';
-import { rankFor } from '../math/sharpen.js?v=4fdc7f3d';
-import { steps } from '../flow.js?v=4fdc7f3d';
-import { labelOf } from '../math/flow.js?v=4fdc7f3d';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=4fdc7f3d';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=9a787dbd';
+import * as store from '../store.js?v=9a787dbd';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from '../math/rules.js?v=9a787dbd';
+import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=9a787dbd';
+import { keyDates } from '../math/outlook.js?v=9a787dbd';
+import { rankFor } from '../math/sharpen.js?v=9a787dbd';
+import { steps } from '../flow.js?v=9a787dbd';
+import { labelOf } from '../math/flow.js?v=9a787dbd';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=9a787dbd';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -19,6 +19,9 @@ export function statements(root, go, data) {
   const accts = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && typeof x.bal === 'number');
   const debts = realDebts(p), biz = business(p), nw = netWorth(p);
   const groups = [['cash', 'Cash'], ['retire', 'Retirement'], ['invest', 'Investments'], ['home', 'Home']];
+  // The shape of it: each kind of thing you have, and what you owe, as bars on one scale.
+  const sum = xs => xs.reduce((t, x) => t + x.bal, 0), shape = [...groups.map(([b, name]) => [name, sum(accts.filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b))]), ['Owed', sum(debts)]].filter(x => x[1] > 0);
+  const top = Math.max(1, ...shape.map(x => x[1]));
   const when = m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
   const dates = keyDates(p, now);
   const chosen = dates.find(d => d.id === picked);
@@ -26,6 +29,7 @@ export function statements(root, go, data) {
 
   mount(root, bar('Your statements', () => go('plan')), h('main', { class: 'plan' },
     h('section', { class: 'card' }, h('h2', {}, 'Net worth'),
+      h('ul', { class: 'flow' }, shape.map(([l, v]) => h('li', {}, h('div', { class: 'frow' }, h('span', {}, l), h('strong', {}, money(v))), h('div', { class: 'fbar' }, h('i', { style: `width:${Math.round((100 * v) / top)}%` }))))),
       h('ul', { class: 'list stmt' },
         h('li', { class: 'head' }, h('span', {}, 'What you have')),
         groups.map(([b, name]) => { const xs = accts.filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b); return xs.length ? [h('li', { class: 'sub' }, h('span', {}, name)), xs.map(x => line(labelOf(x), x.bal))] : null; }),
