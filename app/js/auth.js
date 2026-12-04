@@ -12,8 +12,25 @@ export async function start() {
   const { data } = await A.sb.auth.getSession();
   A.user = data.session?.user ?? null;
   if (A.user) A.coach = await isCoach();
+  flush();
   return A;
 }
+
+// Where people stop: the first time this browser reaches each step. No numbers, no answers, no account:
+// a random session id and the step's name. Only the admin can read these.
+const SEEN = 'slam_steps', pending = [];
+export function step(name) {
+  try {
+    const seen = JSON.parse(localStorage.getItem(SEEN) || '{"s":"","n":[]}');
+    seen.s ||= crypto.randomUUID().slice(0, 18);
+    if (seen.n.includes(name)) return;
+    seen.n.push(name);
+    localStorage.setItem(SEEN, JSON.stringify(seen));
+    pending.push({ session: seen.s, step: name.slice(0, 40) });
+    flush();
+  } catch { /* storage blocked (private mode): skip counting */ }
+}
+function flush() { if (A.sb && pending.length) A.sb.from('app_steps').insert(pending.splice(0)).then(() => {}, () => {}); }
 
 async function isCoach() {
   const q = await A.sb.from('coaches').select('user_id').eq('user_id', A.user.id);
@@ -40,7 +57,9 @@ export async function saveMine(plan, share) {
   if (!A.user) return;
   const row = { owner: A.user.id, data: { ...plan, email: A.user.email }, updated_at: new Date().toISOString() };
   if (share != null) row.share_with_coach = share;
-  await A.sb.from('plans').upsert(row);
+  const r = await A.sb.from('plans').upsert(row);
+  if (!r.error) step('saved');
+  return r.error?.message ?? null;
 }
 
 // Coach: every plan shared with me (the database only returns those).

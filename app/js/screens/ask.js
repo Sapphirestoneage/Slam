@@ -1,20 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount } from '../ui.js?v=b2dd94c0';
-import * as store from '../store.js?v=b2dd94c0';
-import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because } from '../flow.js?v=b2dd94c0';
-import { ledger } from './ledger.js?v=b2dd94c0';
-import { money } from '../math/fmt.js?v=b2dd94c0';
-import { soFar } from '../math/picture.js?v=b2dd94c0';
+import { h, btn, chip, info, bar, mount, toast } from '../ui.js?v=3e8f9aab';
+import * as store from '../store.js?v=3e8f9aab';
+import { steps, chipsOf, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=3e8f9aab';
+import { ledger } from './ledger.js?v=3e8f9aab';
+import { money } from '../math/fmt.js?v=3e8f9aab';
+import { sharpened } from './outlook.js?v=3e8f9aab';
+import { soFar } from '../math/picture.js?v=3e8f9aab';
 
 export function ask(root, data, key, go, from, catchLine) {
-  const p = store.get(), list = steps(p, data), step = list.find(s => s.key === key);
+  const level = levelOf(data, key), p = store.get(), list = steps(p, data, level), step = list.find(s => s.key === key);
   if (!step) return go('plan');
   const i = list.indexOf(step), pr = progress(p, data, key);
   from = from === 'done' ? 'plan' : from;
-  const back = () => (from === 'plan' ? go('plan') : i > 0 ? go(`q/${list[i - 1].key}`) : go('start'));
+  const back = () => (from === 'plan' || (level === 2 && i === 0) ? go('plan') : i > 0 ? go(`q/${list[i - 1].key}?from=${level === 2 ? 'l2' : ''}`) : go('start'));
   const next = () => {
     if (from === 'plan') return go('plan');
+    // Level 2 runs through its own questions, then back to the plan showing what got sharper.
+    if (level === 2) {
+      const l2 = steps(store.get(), data, 2), at = l2.findIndex(s => s.key === key);
+      const n = [...l2.slice(at + 1), ...l2.slice(0, Math.max(0, at))].find(s => !answered(s, store.get()));
+      if (n) return go(`q/${n.key}?from=l2`);
+      go('plan'); return toast(sharpened(store.get()), null);
+    }
     const n = nextOpen(store.get(), data, key);
     go(n ? `q/${n.key}` : store.get().revealed ? 'plan' : 'reveal');
   };
@@ -35,7 +43,7 @@ export function ask(root, data, key, go, from, catchLine) {
       h('div', { class: 'qrow' }, h('h1', {}, step.ask), info(step.q.i)),
       step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
-      h('p', { class: 'foot' }, btn(from === 'plan' ? 'Back to my plan' : "Stop here, I'll come back", () => go(store.get().started ? 'plan' : 'start'), 'link'))));
+      h('p', { class: 'foot' }, btn(from === 'plan' || level === 2 ? 'Back to my plan' : "Stop here, I'll come back", () => go(store.get().started ? 'plan' : 'start'), 'link'))));
 }
 
 function pick(step, p, done) {

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy } from './picture.js?v=b2dd94c0';
-import { retirement } from './retire.js?v=b2dd94c0';
-import { path, currentStep } from './path.js?v=b2dd94c0';
-import { nextMoves, debtPlan } from './moves.js?v=b2dd94c0';
-import { money, num, monthYear, addMonths } from './fmt.js?v=b2dd94c0';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy } from './picture.js?v=3e8f9aab';
+import { retirement } from './retire.js?v=3e8f9aab';
+import { path, currentStep } from './path.js?v=3e8f9aab';
+import { nextMoves, debtPlan, goalPlan } from './moves.js?v=3e8f9aab';
+import { money, num, monthYear, addMonths } from './fmt.js?v=3e8f9aab';
 
 export const CAME_FOR = {
   okay: 'A check on where you stand', debt: 'Getting out of debt', cushion: 'Having a cushion', work: 'Making work optional',
@@ -47,6 +47,8 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
     const ret = retirement(p);
     return say(ret.fiAge ? `Work becomes optional around age ${Math.round(ret.fiAge)}, at ${money(ret.fi)} invested.${next}` : `Work optional isn't in view yet. Each step on your path brings it closer.${next}`);
   }
+  const gp = goalPlan(p, now);
+  if (why === 'goal' && gp) return say(`${gp.name.charAt(0).toUpperCase()}${gp.name.slice(1)}: ${money(gp.monthly)} a month gets you ${money(gp.cost)} by ${gp.by}. ${gp.fits ? `You have ${money(left)} left over, so it fits.` : `That's more than the ${money(Math.max(0, left ?? 0))} left over now.`}`);
   if (why === 'goal') return say(left > 0 ? `${money(left)} a month is free for it. Your cushion steps come first, so a surprise doesn't land on the goal.` : `Right now nothing is left over each month, so the first move makes room for it.`);
   if (why === 'together') return couple(p)
     ? say(`Together you bring in ${money(takeHome(p).v)} a month and keep ${money(left)}. One plan, both of you in it.`)

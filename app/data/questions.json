@@ -35,6 +35,12 @@
    "title": "Your future and protection",
    "caption": "When you want the choice to stop working, and what keeps one bad day from undoing the rest.",
    "short": "Future"
+  },
+  {
+   "id": "sharpen",
+   "title": "Sharpen your plan",
+   "short": "Sharpen",
+   "level": 2
   }
  ],
  "questions": [
@@ -1198,6 +1204,294 @@
     [
      "no",
      "No, or not sure",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "ret_spend",
+   "level": 2,
+   "round": "sharpen",
+   "type": "pick",
+   "boost": "work",
+   "moves": "Your work-optional date",
+   "ask": "Once work is optional, what will you spend compared to now?",
+   "askKey": "home",
+   "askBy": {
+    "own": "Once work is optional, what will you spend compared to now? (The mortgage may be paid off by then.)"
+   },
+   "i": "Your FI number is built on this. Right now the plan assumes the same as today.",
+   "options": [
+    [
+     "less30",
+     "Much less",
+     "Home paid off, no commute, kids grown"
+    ],
+    [
+     "less15",
+     "A bit less",
+     ""
+    ],
+    [
+     "same",
+     "About the same",
+     ""
+    ],
+    [
+     "more15",
+     "More",
+     "Travel, hobbies, health care"
+    ]
+   ]
+  },
+  {
+   "id": "yearly",
+   "level": 2,
+   "round": "sharpen",
+   "type": "amount",
+   "unit": "year",
+   "moves": "What's left over each month",
+   "ask": "About how much a year goes to things that don't come every month?",
+   "sub": "Car insurance, gifts, travel, yearly subscriptions, the vet, repairs.",
+   "i": "Spread over 12 months and added to your spending, so left over is real.",
+   "skip": "Not sure",
+   "chips": [
+    [
+     1000,
+     ""
+    ],
+    [
+     2500,
+     ""
+    ],
+    [
+     5000,
+     ""
+    ],
+    [
+     8000,
+     ""
+    ],
+    [
+     12000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "save_now",
+   "level": 2,
+   "round": "sharpen",
+   "type": "amount",
+   "moves": "Your real savings rate",
+   "ask": "Outside your retirement plan, how much do you actually put away each month?",
+   "sub": "Into savings or investing. What really happens, not what could.",
+   "i": "Your plan shows what you could save. This shows what you do.",
+   "chips": [
+    [
+     0,
+     "Nothing yet"
+    ],
+    [
+     100,
+     ""
+    ],
+    [
+     250,
+     ""
+    ],
+    [
+     500,
+     ""
+    ],
+    [
+     1000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "slow_month",
+   "level": 2,
+   "round": "sharpen",
+   "type": "amount",
+   "if": [
+    "work",
+    "in",
+    [
+     "gigs",
+     "self"
+    ]
+   ],
+   "moves": "How big your cushion should be",
+   "ask": "In a slow month, what comes in?",
+   "sub": "After taxes. Your take-home answer is a typical month; this is a low one.",
+   "i": "With income that moves around, the plan checks the slow months, not just the typical ones.",
+   "skip": "Not sure",
+   "chips": [
+    [
+     1000,
+     ""
+    ],
+    [
+     2000,
+     ""
+    ],
+    [
+     3000,
+     ""
+    ],
+    [
+     4500,
+     ""
+    ],
+    [
+     6000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "goal_kind",
+   "level": 2,
+   "round": "sharpen",
+   "type": "pick",
+   "boost": "goal",
+   "moves": "A dated step for it",
+   "ask": "Anything big coming up in the next few years?",
+   "i": "Pick the biggest one. It becomes a monthly amount and a date on your plan.",
+   "options": [
+    [
+     "home",
+     "A home",
+     ""
+    ],
+    [
+     "wedding",
+     "A wedding",
+     ""
+    ],
+    [
+     "baby",
+     "A baby",
+     ""
+    ],
+    [
+     "car",
+     "A car",
+     ""
+    ],
+    [
+     "travel",
+     "A big trip",
+     ""
+    ],
+    [
+     "school",
+     "School",
+     ""
+    ],
+    [
+     "other",
+     "Something else",
+     ""
+    ],
+    [
+     "none",
+     "Nothing big",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "goal_amt",
+   "level": 2,
+   "round": "sharpen",
+   "type": "amount",
+   "if": [
+    "goal_kind",
+    "in",
+    [
+     "home",
+     "wedding",
+     "baby",
+     "car",
+     "travel",
+     "school",
+     "other"
+    ]
+   ],
+   "moves": "A dated step for it",
+   "ask": "About how much will it cost?",
+   "askKey": "goal_kind",
+   "askBy": {
+    "home": "About how much for the down payment and closing?",
+    "wedding": "About how much will the wedding cost you?",
+    "baby": "About how much for the first year?"
+   },
+   "skip": "Not sure",
+   "chips": [
+    [
+     3000,
+     ""
+    ],
+    [
+     8000,
+     ""
+    ],
+    [
+     15000,
+     ""
+    ],
+    [
+     30000,
+     ""
+    ],
+    [
+     60000,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "goal_when",
+   "level": 2,
+   "round": "sharpen",
+   "type": "pick",
+   "if": [
+    "goal_kind",
+    "in",
+    [
+     "home",
+     "wedding",
+     "baby",
+     "car",
+     "travel",
+     "school",
+     "other"
+    ]
+   ],
+   "moves": "A dated step for it",
+   "ask": "When?",
+   "options": [
+    [
+     "y1",
+     "Within a year",
+     ""
+    ],
+    [
+     "y2",
+     "In about 2 years",
+     ""
+    ],
+    [
+     "y3",
+     "In about 3 years",
+     ""
+    ],
+    [
+     "y5",
+     "In about 5 years",
      ""
     ]
    ]

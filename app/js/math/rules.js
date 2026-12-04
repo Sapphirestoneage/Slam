@@ -65,3 +65,6 @@ export const JOB_KINDS = ['checking', 'savings', 'hysa', 'cashhome', 'card'];
 
 // Paychecks a month for each pay rhythm.
 export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1, varies: 1 };
+
+// Level 2: spending once work is optional, compared with today.
+export const RETIRE_SPEND = { less30: 0.7, less15: 0.85, same: 1, more15: 1.15 };

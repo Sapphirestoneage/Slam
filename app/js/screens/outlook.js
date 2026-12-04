@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=b2dd94c0';
-import * as store from '../store.js?v=b2dd94c0';
-import { lineChart } from '../chart.js?v=b2dd94c0';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS, FEELS, feelCheck } from '../math/outlook.js?v=b2dd94c0';
-import { returnOf, drawOf } from '../math/retire.js?v=b2dd94c0';
-import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=b2dd94c0';
+import { h, btn, chip, math } from '../ui.js?v=3e8f9aab';
+import * as store from '../store.js?v=3e8f9aab';
+import { lineChart } from '../chart.js?v=3e8f9aab';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS, FEELS, feelCheck } from '../math/outlook.js?v=3e8f9aab';
+import { returnOf, drawOf } from '../math/retire.js?v=3e8f9aab';
+import { steps, answered } from '../flow.js?v=3e8f9aab';
+import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=3e8f9aab';
 
 const k = v => (Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v));
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
@@ -93,4 +94,31 @@ export function calLink(m) {
   const d = x => x.toISOString().slice(0, 10).replace(/-/g, ''), end = new Date(m.date.getTime() + 864e5);
   const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(m.title)}&dates=${d(m.date)}/${d(end)}&details=${encodeURIComponent(`${m.why}\n\nhttps://play.stresslessaboutmoney.com/app/`)}`;
   return h('a', { class: 'btn ghost small', href: url, target: '_blank', rel: 'noopener' }, 'Add to calendar');
+}
+
+// Level 2, on the plan: the sharpening questions picked from Level 1 answers, with what each one changes.
+const BASE = 'slam_l2_base';
+export function sharpenCard(p, data, go, now = new Date()) {
+  const l2 = steps(p, data, 2), open = l2.filter(s => !answered(s, p)), done = l2.length - open.length;
+  if (!l2.length) return null;
+  const begin = key => { try { sessionStorage.setItem(BASE, JSON.stringify(outlook(p, now))); } catch { /* fine without the before/after */ } go(`q/${key}?from=l2`); };
+  return h('section', { class: 'card l2' },
+    h('div', { class: 'label' }, `Level 2 · ${done} of ${l2.length} done`),
+    h('h2', {}, open.length ? 'Sharpen your plan' : 'Your plan is sharpened'),
+    open.length
+      ? [h('p', { class: 'muted small' }, `${open.length === 1 ? 'One quick question' : `${open.length} quick questions`}, picked from your answers. Each one makes a date or number more true to you.`),
+        h('ol', { class: 'l2list' }, open.slice(0, 3).map(s => h('li', {}, h('span', {}, s.ask), h('small', { class: 'muted' }, `Sharpens: ${s.q.moves}`)))),
+        btn(done ? 'Keep going' : 'Start', () => begin(open[0].key), 'primary wide')]
+      : [h('p', { class: 'muted small' }, 'Change an answer:'),
+        h('div', { class: 'chips wrap' }, l2.filter(s => s.q.if?.[0] !== 'goal_kind').map(s => btn(s.q.moves, () => go(`q/${s.key}?from=plan`), 'ghost small')))]);
+}
+
+// After the last Level 2 answer: what changed, in one line.
+export function sharpened(p, now = new Date()) {
+  let before = null;
+  try { before = JSON.parse(sessionStorage.getItem(BASE)); sessionStorage.removeItem(BASE); } catch { /* no before */ }
+  const after = outlook(p, now), bits = [];
+  if (before && Math.round(before.fiAge ?? 0) !== Math.round(after.fiAge ?? 0)) bits.push(`work optional ${before.fiAge ? `age ${Math.round(before.fiAge)}` : 'not in view'} → ${after.fiAge ? `age ${Math.round(after.fiAge)}` : 'not in view'}`);
+  if (before && before.left !== after.left) bits.push(`left over ${money(before.left)} → ${money(after.left)}`);
+  return `Your plan is sharper${bits.length ? `: ${bits.join(', ')}` : ''}.`;
 }

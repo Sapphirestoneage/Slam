@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=b2dd94c0';
-import { money, num } from './fmt.js?v=b2dd94c0';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=3e8f9aab';
+import { money, num } from './fmt.js?v=3e8f9aab';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -72,8 +72,10 @@ export function soFar(p) {
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
   if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
-  const v = parts.reduce((s, x) => s + x, 0) + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
-  return r(v, `${parts.map(money).join(' + ')} = ${money(v)} a month.`);
+  // Level 2: costs that come once or twice a year, spread over twelve months.
+  const yearly = val(p, 'yearly'), y12 = yearly ? Math.round(yearly / 12) : 0;
+  const v = parts.reduce((s, x) => s + x, 0) + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
+  return r(v, `${[...parts, ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month${y12 ? ` (${money(yearly)} a year of once-in-a-while costs / 12)` : ''}.`);
 }
 
 // A debt's minimum: what the player typed, else a typical one for that kind.
@@ -126,6 +128,20 @@ export function savingsRate(p) {
   if (t == null || left == null || t + pre <= 0) return r(null, 'Needs pay and spending.');
   const saved = pre + match + Math.max(0, left), v = saved / (t + pre + match);
   return r(v, `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%, if what is left over gets saved.`);
+}
+
+// Level 2: what actually gets saved today (not just what could be), when they told us.
+export function savedNow(p) {
+  const t = takeHome(p).v, sn = val(p, 'save_now'), pre = both(p, 'retire_monthly'), match = both(p, 'match_amt');
+  if (sn == null || t == null || t + pre <= 0) return r(null, 'Needs what you put away each month.');
+  const v = (pre + match + sn) / (t + pre + match);
+  return r(v, `(${money(pre)} to retirement + ${money(match)} match + ${money(sn)} you put away) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ${(v * 100).toFixed(0)}%.`);
+}
+
+// Level 2: what is left in a slow month, for income that varies.
+export function slowLeft(p) {
+  const slow = val(p, 'slow_month'), s = spending(p).v, m = minimums(p).v;
+  return slow == null || s == null ? r(null, '') : r(slow - s - (m ?? 0), `${money(slow)} in a slow month - ${money(s)} spending - ${money(m ?? 0)} minimums.`);
 }
 
 // Months your cash covers spending plus minimums.

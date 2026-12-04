@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=b2dd94c0';
-import { littleE, MONTHS_TO_JOB, val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=b2dd94c0';
-import { retirement } from './retire.js?v=b2dd94c0';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=b2dd94c0';
-import { payoff } from './debt.js?v=b2dd94c0';
-import { money, pct, addMonths, addDays } from './fmt.js?v=b2dd94c0';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=3e8f9aab';
+import { littleE, MONTHS_TO_JOB, val, bucket, usableCash, cashInterest, takeHome, leftOver, realDebts, isHeavy, bigE, minimumOf, rateOf, afterRate, promoLeft } from './picture.js?v=3e8f9aab';
+import { retirement } from './retire.js?v=3e8f9aab';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=3e8f9aab';
+import { payoff } from './debt.js?v=3e8f9aab';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=3e8f9aab';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -47,6 +47,9 @@ export function candidates(p, now = new Date()) {
   }
   if (debts.some(d => d.rough))
     add({ id: 'rough-debts', title: 'List each debt instead of one rough total', why: 'Each debt has its own rate, and the highest rate gets paid first. One total can only guess which that is. A few minutes, and every date gets sharper.', date: addDays(now, 7) });
+  // Level 2: a goal with a cost and a year becomes a monthly amount, set aside on its own.
+  const goal = goalPlan(p);
+  if (goal) add({ id: 'goal', title: `Set aside ${money(goal.monthly)} a month for ${goal.name}`, why: `${money(goal.cost)} by ${goal.by}: that's ${goal.months} months. ${goal.fits ? 'It fits in what is left over.' : `It's more than the ${money(Math.max(0, left ?? 0))} left over now, so the date or the cost may need to move.`} Keep it in its own savings account so it doesn't get spent.`, date: addDays(now, 14) });
   if (heavy.length && !heavy.some(d => d.rough)) {
     const plan = debtPlan(p, now);
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
@@ -90,6 +93,15 @@ export function candidates(p, now = new Date()) {
 }
 
 // The one debt plan every screen shows: spare money fills little e first, then goes to heavy debt, highest rate first.
+// Level 2: one goal (a home, a wedding...) as a monthly amount.
+export const GOALS = { home: 'a home', wedding: 'the wedding', baby: 'a baby', car: 'a car', travel: 'the trip', school: 'school', other: 'your goal' };
+export function goalPlan(p, now = new Date()) {
+  const kind = p.a?.goal_kind, cost = val(p, 'goal_amt'), years = { y1: 1, y2: 2, y3: 3, y5: 5 }[p.a?.goal_when];
+  if (!GOALS[kind] || cost == null || !years) return null;
+  const months = years * 12, monthly = Math.ceil(cost / months / 10) * 10, left = leftOver(p).v;
+  return { name: GOALS[kind], cost, months, monthly, by: monthYear(addMonths(now, months)), fits: left != null && monthly <= left };
+}
+
 // Not earning: how long cash lasts. Between jobs with an expected start, it measures the gap to that job.
 export function runway(p, cash, outgo, now = new Date()) {
   // What drains the cash each month: everything going out minus anything still coming in.
