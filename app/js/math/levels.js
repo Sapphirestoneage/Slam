@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Levels and skills, from the game, on the app's plan. Your level is your place on the path; the skills offered are
 // the ones from the skill tree (game/data/skills.js, the one copy) that fit the step you are on. Pure.
-import { path, currentStep } from './path.js?v=1551202c';
+import { path, currentStep } from './path.js?v=4fdc7f3d';
 
 // Which skill groups fit each step of the path.
 export const SKILLS_FOR = {
@@ -12,8 +12,8 @@ export const SKILLS_FOR = {
 };
 
 export function level(p) {
-  const steps = path(p).filter(s => s.state !== 'skip' && s.state !== 'later'), done = steps.filter(s => s.state === 'done').length, cur = currentStep(steps);
-  return { no: Math.min(done + 1, steps.length), of: steps.length, name: cur?.name ?? 'Financial independence', act: cur?.act ?? null, step: cur?.id ?? 'fi',
+  const steps = path(p), cur = currentStep(steps);
+  return { no: cur ? steps.indexOf(cur) + 1 : steps.length, of: steps.length, name: cur?.name ?? 'Financial independence', act: cur?.act ?? null, step: cur?.id ?? 'fi',
     skills: Object.keys(p.skills ?? {}).length };
 }
 

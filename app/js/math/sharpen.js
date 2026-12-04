@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=1551202c';
-import { retirement } from './retire.js?v=1551202c';
-import { path, currentStep } from './path.js?v=1551202c';
-import { nextMoves, debtPlan } from './moves.js?v=1551202c';
-import { money, months as mo } from './fmt.js?v=1551202c';
+import { leftOver } from './picture.js?v=4fdc7f3d';
+import { retirement } from './retire.js?v=4fdc7f3d';
+import { path, currentStep } from './path.js?v=4fdc7f3d';
+import { nextMoves, debtPlan } from './moves.js?v=4fdc7f3d';
+import { money, months as mo } from './fmt.js?v=4fdc7f3d';
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
 export function guesses(p) {

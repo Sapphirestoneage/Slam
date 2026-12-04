@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=1551202c';
-import * as store from '../store.js?v=1551202c';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=1551202c';
-import { retirement } from '../math/retire.js?v=1551202c';
-import { candidates } from '../math/moves.js?v=1551202c';
-import { path, currentStep } from '../math/path.js?v=1551202c';
-import { safety } from '../math/outlook.js?v=1551202c';
-import { focusAll } from '../math/focus.js?v=1551202c';
-import * as auth from '../auth.js?v=1551202c';
-import { money, pct } from '../math/fmt.js?v=1551202c';
+import { h, btn, mount } from '../ui.js?v=4fdc7f3d';
+import * as store from '../store.js?v=4fdc7f3d';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=4fdc7f3d';
+import { retirement } from '../math/retire.js?v=4fdc7f3d';
+import { candidates } from '../math/moves.js?v=4fdc7f3d';
+import { path, currentStep } from '../math/path.js?v=4fdc7f3d';
+import { safety, snapshot } from '../math/outlook.js?v=4fdc7f3d';
+import { focusAll } from '../math/focus.js?v=4fdc7f3d';
+import * as auth from '../auth.js?v=4fdc7f3d';
+import { money, pct } from '../math/fmt.js?v=4fdc7f3d';
 
 export function reveal(root, go) {
   const p = store.get(), left = leftOver(p).v, nw = netWorth(p).v, sr = savingsRate(p).v, ret = retirement(p);
@@ -27,8 +27,8 @@ export function reveal(root, go) {
     h('div', { class: 'rstat', style: 'animation-delay:2.9s' },
       h('h1', {}, done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
       cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
-      btn('See my 3 moves', () => { store.change(pp => { pp.revealed = true; }); go('plan'); }, 'primary wide pulse'),
+      btn('See my 3 moves', () => { store.change(pp => { pp.revealed = true; pp.history ??= [snapshot(pp)]; }); go('plan'); }, 'primary wide pulse'),
       signedIn ? null : h('div', { class: 'save' },
-        btn('Save my plan', () => { store.change(pp => { pp.revealed = true; }); go('signin'); }, 'ghost wide'),
+        btn('Save my plan', () => { store.change(pp => { pp.revealed = true; pp.history ??= [snapshot(pp)]; }); go('signin'); }, 'ghost wide'),
         h('small', { class: 'muted' }, 'Right now it lives only in this browser. A free account keeps it on every device.')))));
 }

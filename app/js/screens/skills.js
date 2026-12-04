@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, bar, mount } from '../ui.js?v=1551202c';
-import * as store from '../store.js?v=1551202c';
-import { level, skillsFor } from '../math/levels.js?v=1551202c';
+import { h, btn, tabs, mount } from '../ui.js?v=4fdc7f3d';
+import * as store from '../store.js?v=4fdc7f3d';
+import { level, skillsFor } from '../math/levels.js?v=4fdc7f3d';
 
 let tree = null;
 export const loadTree = () => (tree ??= new Promise((ok, no) => {
@@ -26,10 +26,10 @@ export function levelCard(p, go) {
 
 // The whole tree: every group, collapsed, with what is done.
 export async function skills(root, go) {
-  mount(root, bar('Skill tree', () => go('plan')), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, tabs('skills', go), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
   const S = await loadTree().catch(() => null), did = store.get().skills ?? {};
-  if (!S) return mount(root, bar('Skill tree', () => go('plan')), h('main', {}, h('p', { class: 'muted' }, 'The skill tree needs a connection.')));
-  mount(root, bar('Skill tree', () => go('plan')), h('main', { class: 'menu' }, Object.entries(S).map(([g, grp]) => {
+  if (!S) return mount(root, tabs('skills', go), h('main', {}, h('p', { class: 'muted' }, 'The skill tree needs a connection.')));
+  mount(root, tabs('skills', go), h('main', { class: 'menu' }, Object.entries(S).map(([g, grp]) => {
     const n = grp.skills.filter((_, i) => did[`${g}:${i}`]).length;
     return h('details', { class: 'card' }, h('summary', {}, h('strong', {}, grp.name), h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length} ▸`)),
       h('ul', { class: 'list' }, grp.skills.map(([name, how, proof], i) => did[`${g}:${i}`]

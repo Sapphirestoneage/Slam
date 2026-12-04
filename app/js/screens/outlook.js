@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=1551202c';
-import * as store from '../store.js?v=1551202c';
-import { lineChart } from '../chart.js?v=1551202c';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS, FEELS, feelCheck } from '../math/outlook.js?v=1551202c';
-import { returnOf, drawOf } from '../math/retire.js?v=1551202c';
-import { steps, answered } from '../flow.js?v=1551202c';
-import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=1551202c';
+import { h, btn, chip, math } from '../ui.js?v=4fdc7f3d';
+import * as store from '../store.js?v=4fdc7f3d';
+import { lineChart } from '../chart.js?v=4fdc7f3d';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=4fdc7f3d';
+import { returnOf, drawOf } from '../math/retire.js?v=4fdc7f3d';
+import { steps, answered } from '../flow.js?v=4fdc7f3d';
+import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=4fdc7f3d';
 
 const k = v => (Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v));
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
@@ -34,22 +34,24 @@ export function overTime(p, now = new Date()) {
   return h('section', { class: 'card p1' }, h('h2', {}, 'Your money over time'), seg, body);
 }
 
+// Today's plan next to a changed one: only the rows that matter, each as before \u2192 after.
+export function compare(base, after, now = new Date()) {
+  const row = (label, a, b, fmt) => h('li', {}, h('span', {}, label), h('strong', {}, a === b ? fmt(a) : `${fmt(a)} \u2192 ${fmt(b)}`));
+  const date = m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
+  return h('ul', { class: 'list stmt' },
+    row('Left over each month', base.left, after.left, money),
+    base.heavyFree != null && base.heavyFree !== base.debtFree ? row('High-interest debt gone', base.heavyFree, after.heavyFree, date) : null,
+    base.debtFree != null || after.debtFree != null ? row('Debt free', base.debtFree, after.debtFree, date) : null,
+    row('Work optional', base.fiAge, after.fiAge, v => (v == null ? 'not in view' : `age ${Math.round(v)}`)),
+    row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v))));
+}
+
 // What if: nothing here is saved unless you keep the assumptions. Sliders redraw only the results.
 let w = {};
 export function whatIfCard(p, again, now = new Date()) {
   const base = outlook(p, now), out = h('div', {});
   const age = p.a.age ?? 30, stop0 = p.a.retire_age ?? 65;
-  const row = (label, a, b, fmt) => h('li', {}, h('span', {}, label), h('strong', {}, a === b ? fmt(a) : `${fmt(a)} → ${fmt(b)}`));
-  const date = m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
-  const redraw = () => {
-    const q = whatIf(p, w), after = outlook(q, now);
-    out.replaceChildren(h('ul', { class: 'list stmt' },
-      row('Left over each month', base.left, after.left, money),
-      base.heavyFree != null && base.heavyFree !== base.debtFree ? row('High-interest debt gone', base.heavyFree, after.heavyFree, date) : null,
-      base.debtFree != null || after.debtFree != null ? row('Debt free', base.debtFree, after.debtFree, date) : null,
-      row('Work optional', base.fiAge, after.fiAge, v => (v == null ? 'not in view' : `age ${Math.round(v)}`)),
-      row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v)))));
-  };
+  const redraw = () => out.replaceChildren(compare(base, outlook(whatIf(p, w), now), now));
   const slider = (label, key, min, max, step, start, fmt) => {
     const show = h('strong', {}, fmt(w[key] ?? start));
     const input = h('input', { type: 'range', min, max, step, value: w[key] ?? start, 'aria-label': label,
@@ -64,7 +66,7 @@ export function whatIfCard(p, again, now = new Date()) {
   };
   redraw();
   // Collapsed until opened: a tap on the title shows the sliders.
-  return h('details', { class: 'card whatif', open: Object.keys(w).length ? true : null }, h('summary', {}, h('h2', {}, 'What if \u25b8'), h('span', { class: 'muted small' }, 'Spend less, earn more, retire sooner: see every date move')),
+  return h('details', { class: 'card whatif', open: Object.keys(w).length ? true : null }, h('summary', {}, h('h2', {}, 'Quick sliders \u25b8'), h('span', { class: 'muted small' }, 'Spend less, earn more, retire sooner: see every date move')),
     h('p', { class: 'muted small' }, 'Try it. Nothing changes in your plan unless you keep it. Money freed up goes where your plan sends it: heavy debt first, then investing.'),
     slider('Spend less each month', 'spend', 0, 1000, 50, 0, money),
     slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
@@ -76,16 +78,6 @@ export function whatIfCard(p, again, now = new Date()) {
       btn('Keep this return and withdrawal rate', () => { store.change(pp => { pp.assume = { ...pp.assume, ...(w.realReturn && { realReturn: w.realReturn }), ...(w.withdrawal && { withdrawal: w.withdrawal }) }; }, `Assumptions: ${pct(w.realReturn ?? returnOf(p))} return, ${pct(w.withdrawal ?? drawOf(p), 1)} withdrawal`); w = {}; again(); }, 'ghost small'),
       btn('Reset', () => { w = {}; again(); }, 'link')),
     math(`Today's plan uses a ${pct(returnOf(p))} return after inflation and a ${pct(drawOf(p), 1)} withdrawal rate. A higher return or withdrawal rate makes every date sooner and the plan less sure.`));
-}
-
-// The money feeling comes back after 30 days. One tap; the change shows once there are two answers.
-export function feelCard(p, again, now = new Date()) {
-  const f = feelCheck(p, now);
-  if (!f.due && !f.moved) return null;
-  return h('section', { class: 'card' },
-    f.due ? [h('h2', {}, 'It’s been a month. How do you feel about money now?'),
-      h('div', { class: 'chips wrap' }, FEELS.map((l, i) => chip(l, null, false, () => { store.answer('feel', String(i + 1), null, 'how money feels'); again(); })))] : null,
-    f.moved ? h('p', { class: 'lead' }, `You started at "${f.from}". Now: "${f.to}".`) : null);
 }
 
 // Each move's date, one tap into Google Calendar (all day, with the why).
