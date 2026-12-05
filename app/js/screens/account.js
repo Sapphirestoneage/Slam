@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=1fbe8b77';
-import * as store from '../store.js?v=1fbe8b77';
-import * as auth from '../auth.js?v=1fbe8b77';
-import { brief } from '../math/levels.js?v=1fbe8b77';
-import { focusAll } from '../math/focus.js?v=1fbe8b77';
+import { h, btn, bar, tabs, mount, download } from '../ui.js?v=0d852c00';
+import { sheet } from '../math/coach.js?v=0d852c00';
+import * as store from '../store.js?v=0d852c00';
+import * as auth from '../auth.js?v=0d852c00';
+import { brief } from '../math/levels.js?v=0d852c00';
+import { focusAll } from '../math/focus.js?v=0d852c00';
 
-export function menu(root, go) {
+export function menu(root, go, data) {
   const signedIn = !!auth.A.user,
     p = store.get();
   mount(
@@ -91,7 +92,11 @@ export function menu(root, go) {
       auth.A.admin
         ? h('a', { class: 'btn ghost wide', href: '../game/admin.html' }, 'Admin page: coaches, card library, reports')
         : null,
+      p.revealed
+        ? btn('Download my plan as a sheet', () => download('slam-plan.csv', sheet(p, data)), 'ghost wide')
+        : null,
       h('a', { class: 'btn ghost wide', href: '../game/' }, 'The original SLAM the Game'),
+      h('a', { class: 'btn link', href: '../game/privacy.html' }, 'What is kept, and how to delete it'),
       startOver(go)
     )
   );
@@ -212,7 +217,12 @@ export async function coach(root, go, open) {
                   h('small', {}, line(r.data)),
                   h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`)
                 ),
-                btn('Open', () => open(r), 'ghost small')
+                h(
+                  'div',
+                  { class: 'row' },
+                  btn('Session', () => open(r, 'session'), 'primary small'),
+                  btn('Plan', () => open(r), 'ghost small')
+                )
               )
             )
           )

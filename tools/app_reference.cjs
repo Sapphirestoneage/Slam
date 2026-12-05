@@ -37,6 +37,10 @@ function build(d) {
       trustFund: pick(ss.trustFund, ['year', 'payable']),
       taxation: pick(ss.taxation, ['single', 'joint', 'rate1', 'rate2']),
     },
+    // Federal student loan plans: the poverty line, IBR, RAP, and the standard 10 years.
+    loans: {
+      ...pick(d.studentLoans, ['poverty', 'ibr', 'rap', 'standardYears', 'pslfPayments', 'idrForgivenessTaxed']),
+    },
     // A month of the benchmark health plan at age 40, before any help with the price (the marketplace's plan year).
     health: { us: d.cliff.aca.benchmarkUs, NY: d.cliff.aca.benchmark40.NY, planYear: d.cliff.aca.planYear },
   };

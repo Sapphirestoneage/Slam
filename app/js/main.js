@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=1fbe8b77';
-import * as auth from './auth.js?v=1fbe8b77';
-import { h, btn, toast, historyBar } from './ui.js?v=1fbe8b77';
-import { steps } from './flow.js?v=1fbe8b77';
-import { start } from './screens/start.js?v=1fbe8b77';
-import { statements } from './screens/statements.js?v=1fbe8b77';
-import { later } from './screens/later.js?v=1fbe8b77';
-import { actual } from './screens/actual.js?v=1fbe8b77';
-import { skills } from './screens/skills.js?v=1fbe8b77';
-import { checkinScreen, sims } from './screens/recur.js?v=1fbe8b77';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=1fbe8b77';
-import { reveal } from './screens/reveal.js?v=1fbe8b77';
-import { ask } from './screens/ask.js?v=1fbe8b77';
-import { plan } from './screens/plan.js?v=1fbe8b77';
-import { menu, signin, coach } from './screens/account.js?v=1fbe8b77';
+import * as store from './store.js?v=0d852c00';
+import * as auth from './auth.js?v=0d852c00';
+import { h, btn, toast, historyBar } from './ui.js?v=0d852c00';
+import { steps } from './flow.js?v=0d852c00';
+import { start } from './screens/start.js?v=0d852c00';
+import { statements } from './screens/statements.js?v=0d852c00';
+import { later } from './screens/later.js?v=0d852c00';
+import { session } from './screens/session.js?v=0d852c00';
+import { actual } from './screens/actual.js?v=0d852c00';
+import { skills } from './screens/skills.js?v=0d852c00';
+import { checkinScreen, sims } from './screens/recur.js?v=0d852c00';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=0d852c00';
+import { reveal } from './screens/reveal.js?v=0d852c00';
+import { ask } from './screens/ask.js?v=0d852c00';
+import { plan } from './screens/plan.js?v=0d852c00';
+import { menu, signin, coach } from './screens/account.js?v=0d852c00';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -52,7 +53,7 @@ function render() {
         from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null
       );
     if (route === 'reveal' && p.started) return reveal(root, go);
-    if (route === 'menu') return menu(root, go);
+    if (route === 'menu') return menu(root, go, data);
     if (route === 'statements' && p.started) return statements(root, go, data);
     if (route === 'skills' && p.started) return skills(root, go);
     if (route === 'ratios' && p.revealed) return ratiosScreen(root, go);
@@ -65,12 +66,13 @@ function render() {
     if (route === 'signin') return signin(root, go);
     if (route === 'coach') {
       leave();
-      return coach(root, go, r => {
+      return coach(root, go, (r, to = 'plan') => {
         viewing = r;
         store.peek(r.data);
-        go('plan');
+        go(to);
       });
     }
+    if (route === 'session' && viewing && store.peeking()) return session(root, go, data, viewing);
     if (route === 'plan' && (p.started || store.peeking())) {
       plan(root, data, go, () => go('menu'));
       if (store.peeking())
@@ -132,7 +134,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=1fbe8b77')).json();
+  data = await (await fetch('data/questions.json?v=0d852c00')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

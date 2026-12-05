@@ -12,15 +12,15 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=1fbe8b77';
-import { retirement, returnOf } from './retire.js?v=1fbe8b77';
-import { debtPlan } from './moves.js?v=1fbe8b77';
-import { labelOf } from './flow.js?v=1fbe8b77';
-import { forecast } from './forecast.js?v=1fbe8b77';
-import { rangeFor } from './sharpen.js?v=1fbe8b77';
-import { taxes } from './tax.js?v=1fbe8b77';
-import { RULES } from './rules.js?v=1fbe8b77';
-import { money } from './fmt.js?v=1fbe8b77';
+} from './picture.js?v=0d852c00';
+import { retirement, returnOf } from './retire.js?v=0d852c00';
+import { debtPlan } from './moves.js?v=0d852c00';
+import { labelOf } from './flow.js?v=0d852c00';
+import { forecast } from './forecast.js?v=0d852c00';
+import { rangeFor } from './sharpen.js?v=0d852c00';
+import { taxes } from './tax.js?v=0d852c00';
+import { RULES } from './rules.js?v=0d852c00';
+import { money } from './fmt.js?v=0d852c00';
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").

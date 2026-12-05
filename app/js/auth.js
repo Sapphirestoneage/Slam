@@ -104,3 +104,20 @@ export async function shared() {
     .order('updated_at', { ascending: false });
   return q.error ? [] : q.data;
 }
+
+// Coach: my notes and homework for one client. They live in the coach's own rows (the game's coach_notes table):
+// the client cannot read them, so homework reaches the client in the recap. kind: 'note', or 'quest' for homework.
+export async function notes(client) {
+  const q = await A.sb
+    .from('coach_notes')
+    .select('id,at,kind,body')
+    .eq('client', client)
+    .in('kind', ['note', 'quest'])
+    .order('at', { ascending: false });
+  return q.error ? [] : q.data;
+}
+export async function addNote(kind, client, body) {
+  const q = await A.sb.from('coach_notes').insert({ kind, client, body: body.slice(0, 600) });
+  return q.error?.message ?? null;
+}
+export const dropNote = async id => (await A.sb.from('coach_notes').delete().eq('id', id)).error?.message ?? null;

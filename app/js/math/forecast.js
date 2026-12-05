@@ -3,7 +3,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=1fbe8b77';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=0d852c00';
 import {
   val,
   usableCash,
@@ -14,12 +14,12 @@ import {
   realDebts,
   isHeavy,
   minimumOf,
-  goalPlan,
+  goalPlans,
   MONTHS_TO_JOB,
-} from './picture.js?v=1fbe8b77';
-import { retirement, returnOf, drawOf } from './retire.js?v=1fbe8b77';
-import { debtPlan } from './moves.js?v=1fbe8b77';
-import { EFFECTS } from './sims.js?v=1fbe8b77';
+} from './picture.js?v=0d852c00';
+import { retirement, returnOf, drawOf } from './retire.js?v=0d852c00';
+import { debtPlan } from './moves.js?v=0d852c00';
+import { EFFECTS } from './sims.js?v=0d852c00';
 
 // Whole months from now to the first of a month written as "2027-06".
 const monthsUntil = (yearMonth, now) => {
@@ -42,9 +42,8 @@ export function timeline(p, now = new Date()) {
   for (const s of p.stretches ?? []) {
     for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) add(monthsUntil(s.start, now), e);
   }
-  // A goal with a cost and a date (Level 2) is set aside each month until then.
-  const goal = goalPlan(p, now);
-  if (goal) add(0, { months: goal.months, spend: goal.monthly });
+  // Each goal with a cost and a date is set aside each month until then.
+  for (const goal of goalPlans(p, now)) add(0, { months: goal.months, spend: goal.monthly });
   // Between jobs: the pay of the next job starts when it is expected to.
   const nextPay = val(p, 'next_pay');
   if (p.a?.work === 'between' && nextPay != null) {

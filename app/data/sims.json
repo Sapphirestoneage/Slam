@@ -267,6 +267,49 @@
       ]
     },
     {
+      "id": "loans",
+      "title": "Student loan plans",
+      "sub": "Standard, IBR and RAP, side by side",
+      "group": "Money moves",
+      "inputs": [
+        {
+          "k": "first",
+          "label": "When you first borrowed",
+          "opts": [["new", "July 2014 or later"], ["old", "Before July 2014"]],
+          "d": "new"
+        },
+        {
+          "k": "pslf",
+          "label": "Public service job (government or nonprofit)",
+          "opts": [[0, "No"], [1, "Yes"]],
+          "d": 0
+        }
+      ]
+    },
+    {
+      "id": "refi",
+      "title": "Refinance a debt",
+      "sub": "A new rate and a new length",
+      "group": "Money moves",
+      "inputs": [
+        {"k": "debt", "label": "Which debt", "opts": "debts", "d": null},
+        {
+          "k": "rate",
+          "label": "New rate",
+          "opts": [[0.04, ""], [0.05, ""], [0.06, ""], [0.07, ""], [0.08, ""], [0.1, ""]],
+          "d": 0.06,
+          "f": "pct"
+        },
+        {
+          "k": "years",
+          "label": "Years",
+          "opts": [[3, ""], [5, ""], [7, ""], [10, ""], [15, ""], [20, ""]],
+          "d": 10,
+          "f": "n"
+        }
+      ]
+    },
+    {
       "id": "fees",
       "title": "What a fee costs",
       "sub": "On your investments, by the time work stops",

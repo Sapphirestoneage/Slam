@@ -683,6 +683,20 @@
       ]
     },
     {
+      "id": "p_stop",
+      "level": 3,
+      "round": "tax",
+      "type": "pick",
+      "if": ["p_work", "notin", ["none", "between", "student"]],
+      "moves": "Your money after work stops",
+      "ask": "When work is optional for you, does your partner keep working?",
+      "options": [
+        ["same", "We stop together", ""],
+        ["y5", "About 5 more years", ""],
+        ["y10", "About 10 more years", ""]
+      ]
+    },
+    {
       "level": 3,
       "round": "tax",
       "id": "p_ss_pia",

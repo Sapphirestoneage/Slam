@@ -122,7 +122,8 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
-| `js/math/sims-money.js` | Two more simulators: which debt first, and what a fee costs. |
+| `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
+| `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
 | `js/math/audit.js` | Is every number still current, and "is this card right for me". |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
@@ -148,6 +149,8 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/statements.js` | Net worth, cash flow, key dates. |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
 | `js/screens/actual.js` | Pick a bank or card file, see a real month next to the plan. |
+| `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
+| `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree
@@ -195,3 +198,16 @@ to `render` in `js/main.js`. Add a button somewhere that calls `go('your-address
 - Every link to a script or style ends in `?v=` and a version. `node tools/app_stamp.cjs` writes it. The stamp is how
   a browser knows to fetch the new files after an update.
 - Never commit a real person's numbers. The tests use made-up people.
+## 10. Once a year: the new tax numbers
+
+Each fall the IRS and Social Security publish next year's numbers. Until they are in, the audit on the check-in
+screen tells people the numbers are for the old year (`js/math/audit.js`).
+
+1. Update `data/reference-2026.json` (or its new-year copy): brackets, the standard deduction, the 401(k), IRA and
+   HSA limits, the Social Security wage base and bend points, the Child Tax Credit and earned income credit rows,
+   the benchmark health plan prices. Each number keeps its source and the date it was read.
+2. `node tools/app_reference.cjs` writes `js/math/ref.js`, `data/history.json` and `data/places.json`.
+3. `npm run format:app`, then `npm run test:app`. The tests compare the app's tax math with the older math in
+   `js/math`, so a number changed in one place and not the other fails.
+4. Ask a planner or a CPA to read the tax card and the After work stops screen for one real household.
+

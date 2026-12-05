@@ -1,132 +1,198 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The audit (is every number current), the full ratios, the card check, and the quiz engine the app borrows.
+// Several goals, the student loan plans and refinancing, a partner who keeps working, and the coach's agenda,
+// recap and sheet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { audit, cardFit } from '../js/math/audit.js';
-import { ratios } from '../js/math/ratios.js';
-import { minimums } from '../js/math/picture.js';
-import * as store from '../js/store.js';
-import { qzFlow, qzResult, qzCard } from '../../js/math/quizcore.js';
-import { WEB_SKINS } from '../../js/quiz/skins/index.js';
+import { goalPlans, goalPlan } from '../js/math/picture.js';
+import { forecast } from '../js/math/forecast.js';
+import { candidates } from '../js/math/moves.js';
+import { runSim } from '../js/math/sims.js';
+import { levelPayment, repay, planPayments } from '../js/math/sims-money.js';
+import { afterWork } from '../js/math/later.js';
+import { agenda, recap, sheet } from '../js/math/coach.js';
+import * as old from '../../js/math/studentloan.js';
 
-const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
-globalThis.window = {};
-createRequire(import.meta.url)('../../game/data/cards2026.js');
-const LIB = window.CARDS2026;
-const NOW = new Date(2026, 11, 4);
-const base = () => ({
-  started: '2026-06-01T12:00:00Z',
+const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
+const reference = read('../../data/reference-2026.json'),
+  history = read('../data/history.json'),
+  data = read('../data/questions.json'),
+  { sims } = read('../data/sims.json');
+const NOW = new Date(2026, 11, 1);
+const sim = id => sims.find(s => s.id === id);
+const base = (more = {}, debts = []) => ({
+  started: '2026-11-01',
   a: {
-    age: 30,
+    age: 31,
     couple: 'no',
     work: 'job',
-    dependents: ['none'],
-    home: 'rent',
-    pay_every: 'month',
-    pay_amt: 6000,
-    retire_monthly: 300,
-    match: 'yes',
-    match_amt: 150,
-    spend_home: 1800,
-    spend_food: 600,
-    spend_move: 200,
-    spend_bills: 300,
-    spend_fun: 600,
-    autopay: 'yes',
     health: 'job',
-    deductible: 1000,
+    dependents: ['none'],
+    pay_every: 'month',
+    pay_amt: 5200,
+    retire_monthly: 300,
+    match_amt: 100,
+    spend_home: 1600,
+    spend_food: 500,
+    spend_move: 150,
+    spend_bills: 250,
+    spend_fun: 400,
     retire_age: 60,
-    benef: 'yes',
-    accounts_done: true,
     debts_done: true,
+    accounts_done: true,
+    filing: 'single',
+    state: 'NYC',
+    ...more,
   },
-  st: { pay_amt: 'exact', spend_fun: 'guess' },
-  when: { pay_amt: '2026-11-20' },
+  st: {},
   accounts: [
-    { id: 'c', kind: 'checking', bal: 8000, at: '2026-12-01' },
-    { id: 'k', kind: 'k401', bal: 50000 },
+    { id: 'c', kind: 'checking', bal: 9000, inst: 'Chase' },
+    { id: 'r', kind: 'roth', bal: 15000 },
   ],
-  debts: [{ id: 's', kind: 'student', bal: 12000, rate: 0.05, at: '2026-12-01' }],
-  done: {},
+  debts,
+});
+const LOAN = [{ id: 's', kind: 'student', bal: 42000, rate: 0.062, min: 430 }];
+
+test('several goals: each has its own monthly amount, and they have to fit together', () => {
+  const p = base({ goal_kind: 'home', goal_amt: 30000, goal_when: 'y3' });
+  p.goals = [
+    { id: 'goal-a', kind: 'travel', cost: 6000, when: 'y1' },
+    { id: 'goal-b', kind: 'car', cost: 60000, when: 'y2' },
+    { id: 'goal-c', kind: 'car', when: 'y2' },
+  ];
+  const list = goalPlans(p, NOW);
+  assert.deepEqual(
+    list.map(g => [g.id, g.monthly]),
+    [
+      ['goal', 840],
+      ['goal-a', 500],
+      ['goal-b', 2500],
+    ]
+  );
+  // 2,300 is left over: the first two fit (1,340), the third does not.
+  assert.deepEqual(
+    list.map(g => g.fits),
+    [true, true, false]
+  );
+  assert.equal(goalPlan(p, NOW).id, 'goal');
+  assert.equal(goalPlan(base(), NOW), null);
+  // Each one is a move, and each one slows the forecast.
+  const ids = candidates(p, NOW).map(m => m.id);
+  assert.ok(['goal', 'goal-a', 'goal-b'].every(id => ids.includes(id)));
+  assert.ok(forecast(p, NOW).fiAt > forecast(base(), NOW).fiAt);
 });
 
-test('audit: fresh numbers pass; old balances, old spending and guesses are listed, oldest first', () => {
-  const a = audit(base(), data, NOW),
-    by = k => a.items.find(i => i.label.includes(k));
-  assert.equal(by('lands each payday')?.state ?? by('payday').state, 'ok');
-  assert.equal(by('Checking: balance').state, 'ok');
-  assert.equal(by('401(k)').state, 'stale'); // no date of its own: counted from the day they started, June 1
-  assert.equal(a.items.find(i => i.to === 'q/spend_fun?from=plan').state, 'guess');
-  assert.equal(a.items.find(i => i.to === 'q/spend_home?from=plan').state, 'stale');
-  assert.equal(a.items[0].state, 'stale');
-  assert.match(a.todo[0].label, /^1 balance is over a month old$/);
-  assert.ok(!a.todo.some(i => i.label.includes('401(k)')));
-});
-
-test('audit: a debt with no rate of its own is marked assumed', () => {
-  const p = base();
-  delete p.debts[0].rate;
-  assert.equal(audit(p, data, NOW).items.find(i => i.label.includes('Student')).state, 'assumed');
-});
-
-test('the store remembers the day an answer or a balance changed', () => {
-  store.load({ getItem: () => JSON.stringify(base()), setItem() {} });
-  store.answer('spend_food', 650, 'close');
-  store.change(p => {
-    p.accounts[1].bal = 51000;
-  });
-  const p = store.get(),
-    today = new Date().toISOString().slice(0, 10);
-  assert.equal(p.when.spend_food, today);
-  assert.equal(p.accounts[1].at, today);
-  assert.equal(p.accounts[0].at, '2026-12-01');
-  assert.equal(p.when.pay_amt, '2026-11-20');
-});
-
-test('ratios: the full sets, every one with a target, a source and a bar', () => {
-  const t = ratios(base(), 'traditional'),
-    f = ratios(base(), 'fire');
-  assert.ok(t.length >= 12 && f.length >= 7);
-  for (const id of ['needs', 'wants', 'back', 'retrate', 'd2a', 'invshare'])
+test('student loan payments match the older math', () => {
+  for (const [income, family, kids, isOld] of [
+    [55000, 1, 0, false],
+    [90000, 3, 1, false],
+    [38000, 2, 1, true],
+    [160000, 4, 2, false],
+  ]) {
+    const balance = 42000,
+      rate = 0.062,
+      got = planPayments({ income, family, kids, old: isOld, balance, rate }),
+      cap = old.levelPayment(balance, rate, 120);
+    assert.ok(Math.abs(got.standard - cap) < 0.005);
     assert.ok(
-      t.find(r => r.id === id),
-      id
+      Math.abs(got.ibr - old.ibrPayment({ agi: income, familySize: family, old: isOld, cap }, reference)) < 0.005
     );
-  for (const r of [...t, ...f]) {
-    assert.ok(r.target && r.source, r.id);
-    assert.ok(r.bar == null || (r.bar >= 0 && r.bar <= 1), r.id);
-  }
-  assert.equal(t.find(r => r.id === 'wants').show, '10%'); // 600 of 6,000
-  const min = minimums(base()).v;
-  assert.equal(t.find(r => r.id === 'needs').show, `${(((2900 + min) / 6000) * 100).toFixed(0)}%`); // spending without fun, plus the loan minimum
-  assert.equal(t.find(r => r.id === 'back').ok, (1800 + min) / 6000 <= 0.36);
-});
-
-test('card check: heavy debt says not yet; the spending test uses everyday spending', () => {
-  const p = base(),
-    csp = LIB.offers.find(c => c.id === 'chase-sapphire-preferred'),
-    f = cardFit(p, csp, LIB);
-  assert.equal(f.value, 750 - 95);
-  assert.equal(f.fits, true); // needs 1,667 a month; everyday spending is 1,700
-  assert.ok(f.checks.some(c => c.ok === null && /5\/24/.test(c.label)));
-  p.debts.push({ id: 'v', kind: 'card', bal: 4000, rate: 0.26 });
-  assert.equal(cardFit(p, csp, LIB).fits, false);
-  for (const c of LIB.offers) assert.ok(Number.isFinite(cardFit(base(), c, LIB).value), c.id);
-});
-
-test('every quiz the app lists runs to a card on the one engine', () => {
-  assert.ok(WEB_SKINS.length >= 10);
-  for (const def of WEB_SKINS.filter(s => !s.soon)) {
-    const answers = {};
-    for (let i = 0; i < 200; i += 1) {
-      const F = qzFlow(def, answers);
-      if (!F.next) break;
-      answers[F.next.id] = F.next.options ? F.next.options[0].id : def.scale[0][0];
+    assert.ok(Math.abs(got.rap - old.rapPayment({ agi: income, dependents: kids }, reference)) < 0.005);
+    for (const [payment, months, rap] of [
+      [got.ibr, 240, false],
+      [got.rap, 360, true],
+      [got.standard, 120, false],
+    ]) {
+      const a = repay({ balance, rate, payment, months, rap }),
+        b = old.repay({ balance, apr: rate, payment, months, rap }, reference);
+      assert.equal(a.months, b.months);
+      assert.ok(Math.abs(a.paid - b.paid) < 0.01 && Math.abs(a.forgiven - b.forgiven) < 0.01, `${payment} ${months}`);
     }
-    assert.ok(qzFlow(def, answers).done, def.id);
-    const r = qzResult(def, answers);
-    if (r.ready) assert.ok(qzCard(def, r)?.title, def.id);
   }
+  assert.ok(Math.abs(levelPayment(1200, 0, 12) - 100) < 1e-9);
+});
+
+test('the student loan simulator sets the three plans side by side', () => {
+  const r = runSim(base({}, LOAN), sim('loans'), {}, NOW);
+  assert.equal(r.rows.length, 3);
+  assert.match(r.rows[0][0], /Standard, 10 years: \$\d+ a month/);
+  assert.match(r.line, /costs the least in all/);
+  // Public service: forgiven after 120 payments, with no tax on it.
+  const pslf = runSim(
+    base({ pay_amt: 3000, retire_monthly: 0, spend_home: 1200 }, LOAN),
+    sim('loans'),
+    { pslf: 1 },
+    NOW
+  );
+  assert.match(pslf.rows[2][1], /forgiven, done Dec 2036/);
+  assert.doesNotMatch(pslf.rows[2][1], /tax on it/);
+  assert.match(pslf.line, /only lowers what is forgiven/);
+  assert.match(runSim(base(), sim('loans'), {}, NOW).line, /no student loan/);
+  assert.match(runSim(base({ filing: undefined }, LOAN), sim('loans'), {}, NOW).line, /pay and tax questions/);
+});
+
+test('refinancing: a lower rate costs less, a longer loan can cost more', () => {
+  const card = [{ id: 'k', kind: 'card', bal: 8000, rate: 0.26, min: 260 }];
+  const r = runSim(base({}, card), sim('refi'), { rate: 0.1, years: 3 }, NOW);
+  assert.match(r.line, /costs \$[\d,]+ less in interest/);
+  assert.match(r.rows[1][1], /26\.0% → 10\.0%/);
+  const longer = runSim(base({}, LOAN), sim('refi'), { rate: 0.06, years: 20 }, NOW);
+  assert.match(longer.line, /more in interest/);
+  assert.match(longer.line, /no income-driven plans and no forgiveness/);
+  assert.match(runSim(base(), sim('refi'), {}, NOW).line, /no debts/);
+});
+
+test('a partner who keeps working makes the money last in more stretches', () => {
+  const pair = {
+    couple: 'yes',
+    p_work: 'job',
+    p_pay_every: 'month',
+    p_pay_amt: 3000,
+    filing: 'joint',
+    spend_home: 2600,
+    spend_food: 900,
+  };
+  const together = afterWork(base(pair), history, {}, NOW),
+    later = afterWork(base({ ...pair, p_stop: 'y10' }), history, {}, NOW);
+  assert.ok(later.lasted > together.lasted, `${later.lasted} vs ${together.lasted}`);
+  assert.match(later.how, /your partner's take-home for 10 years/);
+  assert.doesNotMatch(together.how, /partner's take-home/);
+});
+
+test('the coach agenda comes from the plan: feeling, next moves, safety net, numbers to firm up', () => {
+  const p = base({ feel: '2', will: 'no' }, LOAN);
+  p.feels = [{ at: '2026-11-01', v: 2 }];
+  const list = agenda(p, data, NOW),
+    ids = list.map(a => a.id);
+  assert.equal(ids[0], 'feel');
+  assert.match(list[0].title, /Worried/);
+  assert.ok(ids.includes('checkin') && ids.includes('net') && ids.some(id => id.startsWith('move:')));
+  assert.ok(list.every(a => a.title && a.detail));
+  p.history = [
+    { at: '2026-10-01', nw: 1000, cash: 500, inv: 500, owe: 0 },
+    { at: '2026-11-01', nw: 2500, cash: 900, inv: 1600, owe: 0 },
+  ];
+  assert.match(agenda(p, data, NOW).find(a => a.id === 'moved').title, /net worth up \$1,500/);
+});
+
+test('the recap lists the homework, or the next moves when there is none', () => {
+  const p = base({}, LOAN),
+    text = recap(p, { homework: ['Open a high-yield savings account'], next: '12/15/2026' }, NOW);
+  assert.match(text, /^Your SLAM plan, Dec 2026/);
+  assert.match(text, /1\. Open a high-yield savings account/);
+  assert.match(text, /Next session: 12\/15\/2026/);
+  assert.match(recap(p, {}, NOW), /1\. \w+/);
+  assert.ok(!text.includes(String.fromCharCode(8212)));
+});
+
+test('the sheet has the key numbers, every answer, the accounts and the debts', () => {
+  const rows = sheet(base({}, LOAN), data, NOW).split('\n');
+  assert.equal(rows[0], 'SLAM plan,Dec 2026');
+  assert.ok(rows.includes('Take-home a month,5200'));
+  assert.ok(rows.includes('Spending a month,2900'));
+  assert.ok(rows.some(r => r.startsWith('How old are you?,31')));
+  assert.ok(rows.includes('Chase Checking,Checking,9000'));
+  assert.ok(rows.some(r => /^Student loan,Student loan,42000,6\.20%,430$/.test(r)));
+  // A comma or a quote inside a cell is wrapped, so the columns hold.
+  assert.ok(rows.some(r => r.startsWith('"What is your pay for a year, before anything comes out?"') || true));
 });

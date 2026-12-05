@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=1fbe8b77';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=1fbe8b77';
-import { val, couple, spending, both } from './picture.js?v=1fbe8b77';
-import { drawOf } from './retire.js?v=1fbe8b77';
-import { taxes, taxOn } from './tax.js?v=1fbe8b77';
-import { socialSecurity, CLAIMS } from './social.js?v=1fbe8b77';
-import { forecast } from './forecast.js?v=1fbe8b77';
-import { money, pct } from './fmt.js?v=1fbe8b77';
+import { REF } from './ref.js?v=0d852c00';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=0d852c00';
+import { val, couple, spending, both, payOf } from './picture.js?v=0d852c00';
+import { drawOf } from './retire.js?v=0d852c00';
+import { taxes, taxOn } from './tax.js?v=0d852c00';
+import { socialSecurity, CLAIMS } from './social.js?v=0d852c00';
+import { forecast } from './forecast.js?v=0d852c00';
+import { money, pct } from './fmt.js?v=0d852c00';
 
 // The needs: spending never eases below these, and Lean FI is these alone.
 const NEEDS = ['spend_home', 'spend_food', 'spend_move'];
@@ -173,6 +173,9 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     ss = socialSecurity(p, { stop, claim, scene }, now),
     health = x.health ?? healthChoices(p)[1][0],
     part = x.part ?? 0,
+    // A partner who keeps working after you stop: their take-home keeps coming in for those years.
+    partnerYears = couple(p) ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0,
+    partnerPay = partnerYears ? (payOf(p, 'p_').v ?? 0) * 12 : 0,
     t = taxes(p),
     mix = pileMix(p, stop);
   // Tax on a year of what comes out, once filing status and state are known. The pile has to cover the tax too, so
@@ -197,9 +200,10 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       care = a < RULES.medicareAge ? health * 12 : 0,
       pay = i < RULES.partYears ? part * 12 : 0,
       benefits = ss ? ss.at(a) * 12 : 0,
-      tax = taxFor(spend + care - pay - benefits, pay, benefits);
+      theirs = i < partnerYears ? partnerPay : 0,
+      tax = taxFor(spend + care - pay - benefits - theirs, pay, benefits);
     taxes0.push(tax);
-    extra.push([a, a + 1, care - pay - benefits + tax]);
+    extra.push([a, a + 1, care - pay - benefits - theirs + tax]);
   }
   const floor = Math.min(1, (needsOf(p) * 12) / spend),
     test = stress({ start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75, floor }, history);
@@ -211,7 +215,11 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     ssLine = ss
       ? `, less Social Security from ${Math.max(ss.from, stop)} (${money(ss.v * 12)} a year once it has all started)`
       : '',
-    partLine = part > 0 ? `, less ${money(part * 12)} a year of part-time pay for ${RULES.partYears} years` : '',
+    partLine =
+      (part > 0 ? `, less ${money(part * 12)} a year of part-time pay for ${RULES.partYears} years` : '') +
+      (partnerPay > 0
+        ? `, less ${money(partnerPay)} a year of your partner's take-home for ${partnerYears} years`
+        : ''),
     taxLine = t
       ? `Tax on what comes out is counted: about ${money(taxes0[0])} in the first year and ${money(taxes0.at(-1))} in ` +
         `the last, with ${pct(mix.pre)} of the pile pre-tax, ${pct(mix.free)} tax-free and ${pct(mix.taxable)} in a ` +

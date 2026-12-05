@@ -3,10 +3,10 @@
 // from pay, the age each one starts, a spouse's top-up, and three ways the future could go (as promised, the cut
 // the trustees project, or nothing). Same formulas as js/math/socialsecurity.js (checked in
 // app/test/later.test.js). Not counted: a survivor's benefit, and the limit on pay while claiming early. Pure.
-import { REF } from './ref.js?v=1fbe8b77';
-import { val, couple, payOf } from './picture.js?v=1fbe8b77';
-import { taxes } from './tax.js?v=1fbe8b77';
-import { money, pct } from './fmt.js?v=1fbe8b77';
+import { REF } from './ref.js?v=0d852c00';
+import { val, couple, payOf } from './picture.js?v=0d852c00';
+import { taxes } from './tax.js?v=0d852c00';
+import { money, pct } from './fmt.js?v=0d852c00';
 
 export const CLAIMS = [
   [62, 'At 62'],
@@ -81,7 +81,9 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
       birthYear = now.getFullYear() - theirAge,
       told = val(p, `${pre}ss_pia`),
       // Both stop at the same time: a partner of another age stops at their own age then.
-      full = told ?? fullBenefit(t.gross * part(pre), stop + theirAge - age);
+      // A partner who keeps working after you stop adds those years to their record.
+      more = pre ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0,
+      full = told ?? fullBenefit(t.gross * part(pre), stop + theirAge - age + more);
     return {
       who: pre ? 'Your partner' : 'You',
       told: told != null,

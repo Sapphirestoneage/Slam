@@ -168,3 +168,19 @@ select:focus-visible {
   outline: 3px solid var(--sap2);
   outline-offset: 2px;
 }
+/* A box to type a note in (the coach's session screen). */
+textarea {
+  flex: 1;
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  resize: vertical;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--sap2);
+  outline-offset: 2px;
+}

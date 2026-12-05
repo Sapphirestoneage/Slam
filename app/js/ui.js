@@ -175,3 +175,10 @@ export function mount(root, ...kids) {
   root.replaceChildren(...kids.flat());
   window.scrollTo?.(0, 0);
 }
+
+// Hand the person a file made on this device (a sheet of their plan).
+export function download(name, text, type = 'text/csv') {
+  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click();
+  URL.revokeObjectURL(a.href);
+}

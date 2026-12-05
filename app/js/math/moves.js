@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=1fbe8b77';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=0d852c00';
 import {
-  goalPlan,
+  goalPlans,
   littleE,
   MONTHS_TO_JOB,
   val,
@@ -18,11 +18,11 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=1fbe8b77';
-import { retirement } from './retire.js?v=1fbe8b77';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=1fbe8b77';
-import { payoff } from './debt.js?v=1fbe8b77';
-import { money, pct, addMonths, addDays } from './fmt.js?v=1fbe8b77';
+} from './picture.js?v=0d852c00';
+import { retirement } from './retire.js?v=0d852c00';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=0d852c00';
+import { payoff } from './debt.js?v=0d852c00';
+import { money, pct, addMonths, addDays } from './fmt.js?v=0d852c00';
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
@@ -146,17 +146,17 @@ export function candidates(p, now = new Date()) {
         'guess which that is. A few minutes, and every date gets sharper.',
       date: addDays(now, 7),
     });
-  // Level 2: a goal with a cost and a year becomes a monthly amount, set aside on its own.
-  const goal = goalPlan(p);
-  if (goal)
+  // Each goal with a cost and a year becomes a monthly amount, set aside on its own.
+  for (const goal of goalPlans(p, now))
     add({
-      id: 'goal',
+      id: goal.id,
       title: `Set aside ${money(goal.monthly)} a month for ${goal.name}`,
       why:
         `${money(goal.cost)} by ${goal.by}: that's ${goal.months} months. ` +
         (goal.fits
           ? 'It fits in what is left over. '
-          : `It's more than the ${money(Math.max(0, left ?? 0))} left over now, so the date or the cost may need to move. `) +
+          : `With your goals together it's more than the ${money(Math.max(0, left ?? 0))} left over now, ` +
+            `so a date or a cost may need to move. `) +
         `Keep it in its own savings account so it doesn't get spent.`,
       date: addDays(now, 14),
     });
