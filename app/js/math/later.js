@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=0d852c00';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=0d852c00';
-import { val, couple, spending, both, payOf } from './picture.js?v=0d852c00';
-import { drawOf } from './retire.js?v=0d852c00';
-import { taxes, taxOn } from './tax.js?v=0d852c00';
-import { socialSecurity, CLAIMS } from './social.js?v=0d852c00';
-import { forecast } from './forecast.js?v=0d852c00';
-import { money, pct } from './fmt.js?v=0d852c00';
+import { REF } from './ref.js?v=432b4369';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=432b4369';
+import { val, couple, spending, both, payOf } from './picture.js?v=432b4369';
+import { drawOf } from './retire.js?v=432b4369';
+import { taxes, taxOn } from './tax.js?v=432b4369';
+import { socialSecurity, CLAIMS } from './social.js?v=432b4369';
+import { forecast } from './forecast.js?v=432b4369';
+import { money, pct } from './fmt.js?v=432b4369';
 
 // The needs: spending never eases below these, and Lean FI is these alone.
 const NEEDS = ['spend_home', 'spend_food', 'spend_move'];
@@ -181,13 +181,15 @@ export function afterWork(p, history, x = {}, now = new Date()) {
   // Tax on a year of what comes out, once filing status and state are known. The pile has to cover the tax too, so
   // the amount is found by going round a few times: take out more, owe a little more, until it settles.
   const where = t && { filing: t.filing, place: t.facts.place, stateRate: t.facts.stateRate, wages: false },
-    taxFor = (cash, pay, benefits) => {
+    taxFor = (cash, pay, benefits, at) => {
       if (!where || cash <= 0) return 0;
-      const alone = taxOn({ ...where, gross: pay }).total;
+      // at: your age that year. From 65 the deductions are larger (one of them only through a set year).
+      const then = { ...where, age: at, partnerAge: t.facts.partnerAge == null ? null : t.facts.partnerAge + at - age },
+        alone = taxOn({ ...then, gross: pay, year: now.getFullYear() + at - age }).total;
       let out = cash;
       for (let i = 0; i < 8; i += 1) {
         const income = { gross: pay + mix.pre * out, gains: mix.taxable * out * RULES.gainShare, benefits };
-        out = cash + taxOn({ ...where, ...income }).total - alone;
+        out = cash + taxOn({ ...then, ...income, year: now.getFullYear() + at - age }).total - alone;
       }
       return out - cash;
     };
@@ -201,7 +203,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       pay = i < RULES.partYears ? part * 12 : 0,
       benefits = ss ? ss.at(a) * 12 : 0,
       theirs = i < partnerYears ? partnerPay : 0,
-      tax = taxFor(spend + care - pay - benefits - theirs, pay, benefits);
+      tax = taxFor(spend + care - pay - benefits - theirs, pay, benefits, a);
     taxes0.push(tax);
     extra.push([a, a + 1, care - pay - benefits - theirs + tax]);
   }

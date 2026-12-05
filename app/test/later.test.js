@@ -223,6 +223,15 @@ test('tax on what comes out: a pre-tax pile owes it, a Roth pile does not', () =
   assert.match(early.how, /not counted until the pay and tax questions/);
 });
 
+test('tax on what comes out is lower from 65, with the larger deductions', () => {
+  const p = base();
+  p.accounts = [{ id: 'k', kind: 'k401', bal: 50000 }];
+  const young = afterWork(p, history, { health: 0, scene: 'none' }, NOW);
+  // The same person starting at 66: the first year already has the deduction at 65.
+  const older = afterWork({ ...p, a: { ...p.a, age: 66, retire_age: 66 } }, history, { health: 0, scene: 'none' }, NOW);
+  assert.ok(older.taxFirst < young.taxFirst, `${older.taxFirst} vs ${young.taxFirst}`);
+});
+
 test('the claim table runs the same plan at 62, 67 and 70', () => {
   const rows = claimTable(base(), history, {}, NOW);
   assert.deepEqual(

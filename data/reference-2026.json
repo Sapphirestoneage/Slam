@@ -458,6 +458,43 @@
       "reportOver": 20,
       "unreportedPenalty": 0.5
     },
+    "seniorExtra": {
+      "single": 2050,
+      "married": 1650,
+      "age": 65,
+      "source": "The extra standard deduction at 65 for tax year 2026: $2,050 for a single filer or head of household, $1,650 for each spouse on a joint return (IRS Rev. Proc. 2025-32). Read through a web search on Dec 5 2026 (irs.gov does not open from the build machine): Kiplinger, 'IRS Updates 2026 Tax Deduction for People Age 65 and Older', and the same figures at NerdWallet and ThinkAdvisor. The extra amount for blindness is not counted."
+    },
+    "seniorBonus": {
+      "amount": 6000,
+      "phaseOutSingle": 75000,
+      "phaseOutJoint": 150000,
+      "phaseOutRate": 0.06,
+      "age": 65,
+      "through": 2028,
+      "source": "The added deduction for people 65 and older in the 2025 tax law (One Big Beautiful Bill Act): $6,000 a person, for tax years 2025 through 2028, whether or not they itemize, less 6% of modified adjusted gross income over $75,000 ($150,000 on a joint return). Read through a web search on Dec 5 2026: IRS Publication 6142 and the IRS page 'Check your eligibility for the new enhanced deduction for seniors' (the amount, the years, the two income lines), AARP and SoFi (the 6% rate)."
+    },
+    "saversCredit": {
+      "maxContribution": 2000,
+      "rates": [0.5, 0.2, 0.1],
+      "joint": [48500, 52500, 80500],
+      "head": [36375, 39375, 60375],
+      "single": [24250, 26250, 40250],
+      "source": "The saver's credit (retirement savings contributions credit, IRC 25B) for tax year 2026: 50%, 20% or 10% of up to $2,000 a person put into a retirement account, by adjusted gross income. The income lines are from IRS Notice 2025-67 (Nov 13 2025). Read through a web search on Dec 5 2026: Ascensus, 'IRS Releases 2026 Cost-of-Living Adjusted Retirement Savings Limitations' (all nine lines), Credit Karma and Fidelity (the 50% lines). The credit cannot be more than the income tax."
+    },
+    "careCredit": {
+      "top": 0.5,
+      "middle": 0.35,
+      "floor": 0.2,
+      "firstOver": 15000,
+      "secondOverSingle": 75000,
+      "secondOverJoint": 150000,
+      "stepSingle": 2000,
+      "stepJoint": 4000,
+      "expensesOne": 3000,
+      "expensesTwo": 6000,
+      "ageUnder": 13,
+      "source": "The child and dependent care credit (IRC 21) from tax year 2026, after the 2025 tax law: 50% of care costs up to $3,000 for one child under 13 or $6,000 for two or more. The rate falls 1 point for each $2,000 (or part) of adjusted gross income over $15,000 until it is 35%, then 1 point for each $2,000 ($4,000 on a joint return) over $75,000 ($150,000 joint) until it is 20%. Read through a web search on Dec 5 2026: the IRS page 'One Big Beautiful Bill provisions' (50%, the $3,000 and $6,000 limits), Mercer, 'Big Beautiful Bill permanently enhances dependent care benefits' (the income lines), CCH key facts. The credit cannot be more than the income tax."
+    },
     "ctc": {
       "perChild": 2200,
       "otherDependent": 500,

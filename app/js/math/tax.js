@@ -4,12 +4,11 @@
 // know what the next dollar is taxed at, to compare pre-tax with Roth, and to tax what comes out after work stops.
 // The numbers come from ref.js. Same formulas as federalTax, fica, stateTax and childTaxCredit in
 // js/math/income.js and eitcOf in js/math/cliff.js (checked in app/test/tax.test.js). Pure.
-// Not counted: the child care credit, the saver's credit, the larger deduction at 65, and the tax on investment
-// income at very high pay.
-import { REF } from './ref.js?v=0d852c00';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=0d852c00';
-import { RETIRE_SPEND } from './rules.js?v=0d852c00';
-import { money, pct } from './fmt.js?v=0d852c00';
+// Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
+import { REF } from './ref.js?v=432b4369';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=432b4369';
+import { RETIRE_SPEND } from './rules.js?v=432b4369';
+import { money, pct } from './fmt.js?v=432b4369';
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 
@@ -60,10 +59,32 @@ function earnedCredit({ kids, earned, income, joint, age }) {
   return Math.max(0, grown - (Math.max(0, Math.max(earned, income) - fade) * most) / (end - fade));
 }
 
+// The child and dependent care credit: a share of what care costs so you can work, for children under 13. The
+// share starts at 50% and steps down as income rises, in two stretches, to 20%.
+function careCredit({ care, careKids, income, earned, joint }) {
+  const c = REF.tax.care;
+  if (!(care > 0) || !(careKids > 0) || earned <= 0) return 0;
+  const first = Math.min(c.top - c.middle, Math.ceil(Math.max(0, income - c.firstOver) / c.stepSingle) / 100),
+    over = Math.max(0, income - (joint ? c.secondOverJoint : c.secondOverSingle)),
+    second = Math.min(c.middle - c.floor, Math.ceil(over / (joint ? c.stepJoint : c.stepSingle)) / 100);
+  return (c.top - first - second) * Math.min(care, careKids > 1 ? c.expensesTwo : c.expensesOne, earned);
+}
+
+// The saver's credit: 50%, 20% or 10% of up to $2,000 a person put into a retirement account, at lower incomes.
+function saverCredit({ saved, savers, income, filing }) {
+  const c = REF.tax.saver,
+    lines = c[filing] ?? c.single,
+    rate = c.rates[lines.findIndex(top => income <= top)] ?? 0;
+  return rate * Math.min(saved, c.maxContribution * savers);
+}
+
 // A year's tax. gross: pay before anything comes out. pretax: what goes to a pre-tax 401(k) or HSA.
 // place: 'NY', 'NYC', 'none', or 'other' with stateRate. wages: false for income with no payroll tax (withdrawals).
 // benefits: Social Security in the year. gains: long-term gains, taxed by their own lines on top of the rest.
 // loanInterest, propertyTax, mortgageInterest, giving: a year of each, for the deductions. kids: children under 17.
+// care, careKids: a year of child care costs and how many children under 13 it is for. saved, savers: what goes
+// into retirement accounts in the year and how many people it is from. age, partnerAge and year: for the larger
+// deductions at 65 (one of them ends after a set year).
 export function taxOn({
   gross,
   pretax = 0,
@@ -80,7 +101,13 @@ export function taxOn({
   giving = 0,
   kids = 0,
   others = 0,
+  care = 0,
+  careKids = 0,
+  saved = 0,
+  savers = 1,
   age = null,
+  partnerAge = null,
+  year = REF.year,
 }) {
   const t = REF.tax,
     joint = filing === 'joint',
@@ -113,13 +140,21 @@ export function taxOn({
 
   // The larger of the standard deduction (plus a little giving, allowed without itemizing) and the itemized list:
   // state and local tax up to the cap, mortgage interest, and giving past a small floor.
-  const standard = t.standardDeduction[filing] + Math.min(giving, t.giving.noItemize[filing]),
+  // At 65: a larger standard deduction, and through a set year an added deduction that fades at higher income.
+  const seniors = [age, joint ? partnerAge : null].filter(a => a != null && a >= t.seniorExtra.age).length,
+    extra65 = seniors * (joint ? t.seniorExtra.married : t.seniorExtra.single),
+    over65 = Math.max(0, agi - (joint ? t.seniorBonus.phaseOutJoint : t.seniorBonus.phaseOutSingle)),
+    bonus65 =
+      year <= t.seniorBonus.through
+        ? seniors * Math.max(0, t.seniorBonus.amount - t.seniorBonus.phaseOutRate * over65)
+        : 0;
+  const standard = t.standardDeduction[filing] + extra65 + Math.min(giving, t.giving.noItemize[filing]),
     listed =
       Math.min(t.saltCap, state.tax + city.tax + propertyTax) +
       mortgageInterest +
       Math.max(0, giving - t.giving.floor * agi),
     itemized = listed > standard,
-    deduction = Math.max(standard, listed);
+    deduction = Math.max(standard, listed) + bonus65;
 
   // Pay, withdrawals and taxed benefits go through the brackets. Gains sit on top with their own three rates.
   const ordinary = Math.max(0, agi - gains - deduction),
@@ -130,12 +165,16 @@ export function taxOn({
     gainsTax = at15 * 0.15 + (gainsTaxed - at0 - at15) * 0.2,
     before = fed.tax + gainsTax;
 
+  // Credits that can only lower the income tax come first (care, then saving), then the ones that can pay back.
   const earned = wages ? gross : 0,
-    child = kids || others ? childCredit({ kids, others, income: agi, incomeTax: before, earned, joint }) : 0,
+    careBack = Math.min(before, careCredit({ care, careKids, income: agi, earned, joint })),
+    saverBack = Math.min(before - careBack, saverCredit({ saved, savers, income: agi, filing })),
+    owed = before - careBack - saverBack,
+    child = kids || others ? childCredit({ kids, others, income: agi, incomeTax: owed, earned, joint }) : 0,
     earnedBack = earnedCredit({ kids, earned, income: agi, joint, age }),
     stateBack = place === 'NY' || place === 'NYC' ? earnedBack * t.eitc.nyShare : 0;
   const payroll = socialSecurity + medicare + extraMedicare,
-    federal = before - child - earnedBack,
+    federal = owed - child - earnedBack,
     stateTax = state.tax + city.tax - stateBack,
     total = federal + payroll + stateTax;
   return {
@@ -150,8 +189,8 @@ export function taxOn({
     effective: gross > 0 ? total / gross : 0,
     stateBefore: state.tax + city.tax,
     // earned: the federal earned income credit and New York's share on top of it.
-    credits: { child, earned: earnedBack + stateBack },
-    deduction: { itemized, amount: deduction, standard, loanInterest: loanOff },
+    credits: { child, earned: earnedBack + stateBack, care: careBack, saver: saverBack },
+    deduction: { itemized, amount: deduction, standard, loanInterest: loanOff, at65: extra65 + bonus65 },
     benefitsTaxed: taxedBenefits,
   };
 }
@@ -185,6 +224,11 @@ export function taxFacts(p) {
     mortgageInterest: interest('mortgage'),
     propertyTax: val(p, 'prop_tax') ?? 0,
     giving: val(p, 'giving_year') ?? 0,
+    care: val(p, 'care_year') ?? 0,
+    careKids: val(p, 'care_kids') ?? 0,
+    saved: both(p, 'retire_monthly') * 12,
+    savers: a.couple === 'yes' ? 2 : 1,
+    partnerAge: a.couple === 'yes' ? (val(p, 'p_age') ?? val(p, 'age')) : null,
   };
 }
 
@@ -218,6 +262,8 @@ export function taxes(p) {
     credits = [
       t.credits.child > 0 && `Child Tax Credit ${money(t.credits.child)}`,
       t.credits.earned > 0 && `earned income credit ${money(t.credits.earned)}`,
+      t.credits.care > 0 && `child care credit ${money(t.credits.care)}`,
+      t.credits.saver > 0 && `saver's credit ${money(t.credits.saver)}`,
     ].filter(Boolean);
   return {
     ...t,
@@ -232,10 +278,10 @@ export function taxes(p) {
       `${told == null ? 'Estimated gross pay' : 'Gross pay'} ${money(gross)} a year. ` +
       `${d.itemized ? 'Itemized deductions' : 'The standard deduction'}: ${money(d.amount)}` +
       `${d.loanInterest > 0 ? `, plus ${money(d.loanInterest)} of student loan interest` : ''}. ` +
-      `Federal income tax ${money(t.federalBefore)}${credits.length ? `, less ${credits.join(' and ')}` : ''}. ` +
+      `Federal income tax ${money(t.federalBefore)}${credits.length ? `, less ${credits.join(', ')}` : ''}. ` +
       `Social Security and Medicare ${money(t.payroll)}, state and city ${money(t.state)}: ${money(t.total)} in all, ` +
       `${pct(t.effective)} of pay. The next dollar of pay is taxed at ${pct(t.marginal, 1)} (income tax). ` +
-      `For ${REF.year}. The child care credit and the saver's credit are not counted.`,
+      `For ${REF.year}.`,
   };
 }
 

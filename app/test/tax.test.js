@@ -185,6 +185,62 @@ test('deductions: student loan interest comes off first, a home and giving can b
   );
 });
 
+test('the child care credit: 50% at the lowest incomes, stepping down to 35% and then 20%', () => {
+  const credit = o => taxOn({ care: 20000, careKids: 2, ...o }).credits.care;
+  // 40,000 single: 13 steps of $2,000 over 15,000, so 37% of the $3,000 limit for one child.
+  near(credit({ gross: 40000, careKids: 1 }), 0.37 * 3000, 'one child at 40,000');
+  // 180,000 joint: 35%, then 8 steps of $4,000 over 150,000, so 27% of $6,000.
+  near(credit({ gross: 180000, filing: 'joint' }), 0.27 * 6000, 'two children at 180,000 joint');
+  near(credit({ gross: 300000 }), 0.2 * 6000, 'the floor');
+  near(credit({ gross: 60000, care: 2000 }), 0.35 * 2000, 'the cost itself when it is under the limit');
+  // It can only lower the income tax, and it needs pay from work.
+  assert.equal(credit({ gross: 14000 }), 0);
+  assert.equal(credit({ gross: 60000, wages: false }), 0);
+  assert.equal(taxOn({ gross: 60000 }).credits.care, 0);
+});
+
+test("the saver's credit: 50%, 20% or 10% of up to $2,000 a person, by income", () => {
+  const credit = o => taxOn({ saved: 6000, ...o }).credits.saver;
+  near(credit({ gross: 26000 }), 0.2 * 2000, 'single at 26,000');
+  near(credit({ gross: 40000 }), 0.1 * 2000, 'single at 40,000');
+  assert.equal(credit({ gross: 41000 }), 0);
+  near(credit({ gross: 50000, filing: 'joint', savers: 2 }), 0.2 * 4000, 'joint at 50,000');
+  near(credit({ gross: 36000, filing: 'head' }), 0.5 * 2000, 'head of household at 36,000');
+  // Never more than the income tax: 24,000 single leaves 7,900 taxed at 10%.
+  near(credit({ gross: 24000 }), 790, 'limited by the tax');
+  assert.equal(taxOn({ gross: 26000 }).credits.saver, 0);
+});
+
+test('at 65 the standard deduction is larger, and through 2028 there is an added deduction', () => {
+  const t = reference.tax,
+    at = o => taxOn({ gross: 50000, wages: false, ...o }).deduction;
+  assert.equal(at({ age: 64 }).amount, t.standardDeduction.single);
+  assert.equal(at({ age: 67 }).amount, t.standardDeduction.single + 2050 + 6000);
+  assert.equal(at({ age: 67, year: 2029 }).amount, t.standardDeduction.single + 2050);
+  // A couple, both 65 or older, at 200,000: each added deduction loses 6% of the 50,000 over the line.
+  const pair = at({ gross: 200000, filing: 'joint', age: 66, partnerAge: 70 });
+  assert.equal(pair.amount, t.standardDeduction.joint + 2 * 1650 + 2 * 3000);
+  assert.equal(at({ gross: 200000, filing: 'joint', age: 66, partnerAge: 60 }).at65, 1650 + 3000);
+  assert.equal(at({ gross: 300000, filing: 'joint', age: 66, partnerAge: 70 }).at65, 2 * 1650);
+});
+
+test('the plan picks up child care and retirement saving for the credits', () => {
+  const p = base({
+    dependents: ['kids'],
+    kids_n: 1,
+    care_year: 12000,
+    care_kids: 1,
+    filing: 'head',
+    pay_amt: 2800,
+    spend_home: 1200,
+  });
+  const t = taxes(p);
+  assert.equal(t.facts.care, 12000);
+  assert.equal(t.facts.saved, 3600);
+  assert.ok(t.credits.care > 0);
+  assert.match(t.how, /child care credit/);
+});
+
 test('Social Security: none of it is taxed at low income, up to 85% at high income', () => {
   assert.equal(benefitsTaxed(24000, 10000, 'single'), 0);
   // Provisional income 30,000: half of the 5,000 over the first line.

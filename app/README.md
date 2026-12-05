@@ -118,7 +118,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/accounts.js` | Pre-tax or Roth, and which account the next dollar goes to, by tax saved. |
 | `js/math/later.js` | After work stops: the test against market history, tax on what comes out, the kinds of FI. |
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
-| `js/math/actual.js` | Plan versus what happened: sorts a bank file's rows into the spending groups. |
+| `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
@@ -148,7 +148,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/statements.js` | Net worth, cash flow, key dates. |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
-| `js/screens/actual.js` | Pick a bank or card file, see a real month next to the plan. |
+| `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |

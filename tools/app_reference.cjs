@@ -16,6 +16,10 @@ function build(d) {
     tax: {
       ...pick(t, ['standardDeduction', 'brackets', 'socialSecurityWageBase', 'socialSecurityRate', 'medicareRate']),
       ...pick(t, ['additionalMedicareRate', 'additionalMedicareOver', 'selfEmployedBase', 'saltCap', 'ctc']),
+      seniorExtra: pick(t.seniorExtra, ['single', 'married', 'age']),
+      seniorBonus: pick(t.seniorBonus, ['amount', 'phaseOutSingle', 'phaseOutJoint', 'phaseOutRate', 'through']),
+      saver: pick(t.saversCredit, ['maxContribution', 'rates', 'joint', 'head', 'single']),
+      care: (({ source, ...rest }) => rest)(t.careCredit),
       giving: { noItemize: t.charity.nonItemizer, floor: t.charity.floor },
       loanInterest: pick(d.studentLoans.interestDeduction, ['max', 'singleFrom', 'singleTo', 'jointFrom', 'jointTo']),
       // Earned income credit rows: [children, pay where it tops out, the most, fade starts (single, joint), ends].
@@ -61,7 +65,7 @@ function history(h) {
   };
 }
 // Words in a bank's description and the spending group they point to, in the order they are tried. A category
-// not named here lands in "Fun and everything else". skip: a paycheck, a transfer or a card payment, not spending.
+// not named here lands in "Fun and everything else". pay, transfer and debt are not spending.
 const GROUP_OF = {
   spend_home: ['Rent or mortgage', 'Electric, gas, water', 'Renters or home insurance'],
   spend_food: ['Groceries', 'Dining out', 'Coffee and snacks', 'Work lunches'],
@@ -69,7 +73,9 @@ const GROUP_OF = {
   spend_bills: ['Internet', 'Phone', 'Streaming', 'Music', 'Apps and cloud', 'Memberships', 'News', 'Gym or fitness'],
 };
 function places(d) {
-  const groupOf = w => (w.kind ? 'skip' : Object.keys(GROUP_OF).find(g => GROUP_OF[g].includes(w.category)));
+  // A word with a kind is not spending: 'pay' (a paycheck), 'transfer', or 'debt' (a card or loan payment).
+  const KIND = { paycheck: 'pay', transfer: 'transfer', debt: 'debt' };
+  const groupOf = w => (w.kind ? KIND[w.kind] : Object.keys(GROUP_OF).find(g => GROUP_OF[g].includes(w.category)));
   return {
     about: 'Words in a bank description and the spending group they point to. Written by tools/app_reference.cjs.',
     source: d.merchantWords.source,
