@@ -31,7 +31,8 @@
       "caption": "When you want the choice to stop working, and what keeps one bad day from undoing the rest.",
       "short": "Future"
     },
-    {"id": "sharpen", "title": "Sharpen your plan", "short": "Sharpen", "level": 2}
+    {"id": "sharpen", "title": "Sharpen your plan", "short": "Sharpen", "level": 2},
+    {"id": "tax", "title": "Pay and taxes", "short": "Taxes", "level": 3}
   ],
   "questions": [
     {
@@ -513,6 +514,95 @@
         ["y2", "In about 2 years", ""],
         ["y3", "In about 3 years", ""],
         ["y5", "In about 5 years", ""]
+      ]
+    },
+    {
+      "id": "filing",
+      "level": 3,
+      "round": "tax",
+      "type": "pick",
+      "moves": "What you keep of each dollar",
+      "suggest": {"couple": {"yes": "joint"}},
+      "ask": "How do you file your taxes?",
+      "i": "It sets your tax brackets and your standard deduction.",
+      "options": [
+        ["single", "Single", ""],
+        ["joint", "Married, filing together", ""],
+        ["head", "Head of household", "Unmarried, with a child or relative you support"]
+      ]
+    },
+    {
+      "id": "state",
+      "level": 3,
+      "round": "tax",
+      "type": "pick",
+      "moves": "What you keep of each dollar",
+      "ask": "Where do you pay state income tax?",
+      "i": "New York and New York City use their real brackets. For another state you pick its rate.",
+      "options": [
+        ["NYC", "New York City", "State and city tax"],
+        ["NY", "New York State", "Outside the city"],
+        [
+          "none",
+          "A state with no income tax",
+          "Texas, Florida, Washington, Nevada, Tennessee and four more"
+        ],
+        ["other", "Another state", ""]
+      ]
+    },
+    {
+      "id": "state_rate",
+      "level": 3,
+      "round": "tax",
+      "type": "rate",
+      "if": ["state", "in", ["other"]],
+      "moves": "What you keep of each dollar",
+      "ask": "About what is your state's income tax rate?",
+      "sub": "The rate on your top dollars. Your state's tax page shows it.",
+      "chips": [[0.03, ""], [0.04, ""], [0.05, ""], [0.06, ""], [0.08, ""]]
+    },
+    {
+      "id": "gross",
+      "level": 3,
+      "round": "tax",
+      "type": "amount",
+      "moves": "Your tax rate, and ratios lenders use",
+      "ask": "What is your pay for a year, before anything comes out?",
+      "askKey": "couple",
+      "askBy": {"yes": "What is your pay for a year, the two of you together, before anything comes out?"},
+      "sub": "On a pay stub it is gross pay. An offer letter says it too.",
+      "i": "If you skip this, it is worked back from your take-home.",
+      "skip": "Estimate it from my take-home",
+      "chips": [[40000, ""], [60000, ""], [80000, ""], [110000, ""], [150000, ""], [220000, ""]]
+    },
+    {
+      "id": "roth_split",
+      "level": 3,
+      "round": "tax",
+      "type": "pick",
+      "if": ["retire_monthly", "gt", 0],
+      "moves": "Pre-tax or Roth",
+      "ask": "The money that goes to retirement from your pay: how does it go in?",
+      "i": "Pre-tax lowers your tax now. Roth is taxed now and comes out tax free.",
+      "options": [
+        ["pretax", "Before tax", "Traditional"],
+        ["roth", "Roth", "After tax"],
+        ["both", "Some of each", ""],
+        ["unsure", "Not sure", "Counted as before tax for now"]
+      ]
+    },
+    {
+      "id": "hsa_ok",
+      "level": 3,
+      "round": "tax",
+      "type": "pick",
+      "moves": "Which account comes next",
+      "ask": "Does your health plan come with a health savings account (HSA)?",
+      "i": "Only high-deductible plans do. It is the one account with no tax going in or coming out.",
+      "options": [
+        ["yes", "Yes", ""],
+        ["no", "No", ""],
+        ["unsure", "Not sure", "Your plan papers say \"HSA eligible\""]
       ]
     }
   ]

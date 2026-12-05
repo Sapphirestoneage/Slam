@@ -13,6 +13,15 @@ export const RULES = {
   cardMinFloor: 25,
   iraLimit: 7500, // 2026 IRA limit (data/reference-2026.json, IRS Notice 2025-67). Quiet Quitting FI's yearly minimum.
   maxMonths: 70 * 12, // projections stop after 70 years.
+  // Life after work stops (js/math/later.js).
+  planToAge: 95, // the money is tested out to 95: longer than most lives, the usual planning age.
+  medicareAge: 65, // Medicare starts at 65 (medicare.gov). Before that, health insurance is yours to buy.
+  // Guardrails, after Guyton and Klinger (Journal of Financial Planning, 2006), kept simple: when the share you
+  // take drifts 20% above where it started, spend 10% less; 20% below, spend 10% more.
+  guardBand: 0.2,
+  guardStep: 0.1,
+  guardFloor: 0.7, // guardrails never take spending below 70% of normal. SLAM's own floor, so a cut stays livable.
+  flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
 };
 
 // Debt kinds. heavy: heavy at any rate (payday-type loans). rate: a typical APR to start from. minPct: a typical

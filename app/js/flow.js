@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=62a6307b';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=b6b6a220';
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -23,6 +23,9 @@ export function holds(cond, p) {
 export const itemName = (x, kinds) =>
   x.name || [x.inst, (kinds[x.kind] ?? Object.values(kinds).pop()).name].filter(Boolean).join(' ');
 export const debtName = (p, d) => itemName(d, DEBT_KINDS);
+
+// The levels after onboarding, in order: 2 (sharpen), 3 (pay and taxes), and so on.
+export const laterLevels = data => [...new Set(data.questions.map(q => q.level ?? 1))].filter(l => l > 1).sort();
 
 // Level 1 is onboarding, in order. Level 2 (sharpening) is ordered by what they told us in Level 1: anything tied to
 // why they came goes first (in the order they picked their reasons), with follow-up questions kept right after the

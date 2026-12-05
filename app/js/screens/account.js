@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=62a6307b';
-import * as store from '../store.js?v=62a6307b';
-import * as auth from '../auth.js?v=62a6307b';
-import { brief } from '../math/levels.js?v=62a6307b';
-import { focusAll } from '../math/focus.js?v=62a6307b';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=b6b6a220';
+import * as store from '../store.js?v=b6b6a220';
+import * as auth from '../auth.js?v=b6b6a220';
+import { brief } from '../math/levels.js?v=b6b6a220';
+import { focusAll } from '../math/focus.js?v=b6b6a220';
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user,
@@ -74,6 +74,7 @@ export function menu(root, go) {
             [
               ['statements', 'Statements', 'Net worth, cash flow, key dates'],
               ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
+              ['later', 'After work stops', 'Social Security, health insurance, and a test against history'],
               ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'],
               ['cards', 'Card vault', 'Is this card right for me?'],
             ].map(([to, t, sub]) =>

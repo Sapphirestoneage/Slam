@@ -96,6 +96,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
 | `data/questions.json` | Every question, as data. |
 | `data/sims.json` | Every simulator's title and inputs, as data. |
+| `data/history.json` | Each year's market return after inflation since 1871. Written by `node tools/app_reference.cjs`. |
 
 **Math (`js/math/`): takes the plan, returns numbers and words**
 
@@ -112,6 +113,9 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
 | `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. |
+| `js/math/tax.js` | Taxes for a year, gross pay from take-home, pre-tax or Roth, and which account comes next. |
+| `js/math/later.js` | After work stops: Social Security, health insurance before 65, and the test against market history. |
+| `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
@@ -131,12 +135,13 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/rough.js` | "Rough total for now". |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | The plan: why you came, your step, the moves, the tiles, the path. |
-| `js/screens/plan-cards.js` | The other cards of the plan: debts, ratios, money flow, your answers. |
+| `js/screens/plan-cards.js` | The other cards of the plan: debts, ratios, taxes, money flow, your answers. |
 | `js/screens/outlook.js` | The charts, the What if sliders, Level 2 "Sharpen your plan". |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
 | `js/screens/skills.js` | Your level and the skill tree. |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/statements.js` | Net worth, cash flow, key dates. |
+| `js/screens/later.js` | After work stops: the test against history, with its choices. |
 | `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree

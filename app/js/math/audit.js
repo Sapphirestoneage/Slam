@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // Also the card math: is this card right for me. Pure.
-import { steps, answered } from '../flow.js?v=62a6307b';
-import { labelOf } from './flow.js?v=62a6307b';
-import { GONE, DEBT_KINDS } from './rules.js?v=62a6307b';
-import { val, realDebts, isHeavy, spending } from './picture.js?v=62a6307b';
-import { money } from './fmt.js?v=62a6307b';
+import { steps, answered, laterLevels } from '../flow.js?v=b6b6a220';
+import { labelOf } from './flow.js?v=b6b6a220';
+import { GONE, DEBT_KINDS } from './rules.js?v=b6b6a220';
+import { val, realDebts, isHeavy, spending } from './picture.js?v=b6b6a220';
+import { money } from './fmt.js?v=b6b6a220';
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
 export const HOW =
@@ -59,7 +59,9 @@ export function audit(p, data, now = new Date()) {
         noRate ? 'The rate is a typical one for this kind of debt. Add yours.' : null
       );
     }
-  const open = steps(p, data, 2).filter(s => !answered(s, p)).length;
+  const open = laterLevels(data)
+    .flatMap(l => steps(p, data, l))
+    .filter(s => !answered(s, p)).length;
   if (open)
     items.push({
       label: `${open} sharpening ${open === 1 ? 'question' : 'questions'} still open`,

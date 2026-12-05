@@ -11,12 +11,12 @@ import {
   isHeavy,
   leftOver,
   netWorth,
-} from './picture.js?v=62a6307b';
-import { retirement, returnOf } from './retire.js?v=62a6307b';
-import { debtPlan } from './moves.js?v=62a6307b';
-import { labelOf } from './flow.js?v=62a6307b';
-import { forecast } from './forecast.js?v=62a6307b';
-import { rangeFor } from './sharpen.js?v=62a6307b';
+} from './picture.js?v=b6b6a220';
+import { retirement, returnOf } from './retire.js?v=b6b6a220';
+import { debtPlan } from './moves.js?v=b6b6a220';
+import { labelOf } from './flow.js?v=b6b6a220';
+import { forecast } from './forecast.js?v=b6b6a220';
+import { rangeFor } from './sharpen.js?v=b6b6a220';
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
