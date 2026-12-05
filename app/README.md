@@ -124,6 +124,8 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/sims.js` | The twelve simulators. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
+| `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
+| `js/math/joy.js` | Joy per dollar: joy per $100 and per hour of work, from the person's own taps. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
 | `js/math/audit.js` | Is every number still current, and "is this card right for me". |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
@@ -151,6 +153,8 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
+| `js/screens/export.js` | Export: the .xlsx with live formulas, a CSV file, text to paste, print. |
+| `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
 | `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree

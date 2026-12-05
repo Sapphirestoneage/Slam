@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount, download } from '../ui.js?v=432b4369';
-import { sheet } from '../math/coach.js?v=432b4369';
-import * as store from '../store.js?v=432b4369';
-import * as auth from '../auth.js?v=432b4369';
-import { brief } from '../math/levels.js?v=432b4369';
-import { focusAll } from '../math/focus.js?v=432b4369';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=d699842d';
+import * as store from '../store.js?v=d699842d';
+import * as auth from '../auth.js?v=d699842d';
+import { brief } from '../math/levels.js?v=d699842d';
+import { focusAll } from '../math/focus.js?v=d699842d';
 
-export function menu(root, go, data) {
+export function menu(root, go) {
   const signedIn = !!auth.A.user,
     p = store.get();
   mount(
@@ -77,6 +76,8 @@ export function menu(root, go, data) {
               ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
               ['later', 'After work stops', 'Social Security, health insurance, and a test against history'],
               ['actual', 'Teach your plan with real months', 'Each bank or card file you add makes it know more'],
+              ['joy', 'Joy per dollar', 'Where the money and the joy line up'],
+              ['export', 'Export', 'A spreadsheet with live formulas, a CSV file, or paper'],
               ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'],
               ['cards', 'Card vault', 'Is this card right for me?'],
             ].map(([to, t, sub]) =>
@@ -91,9 +92,6 @@ export function menu(root, go, data) {
         : null,
       auth.A.admin
         ? h('a', { class: 'btn ghost wide', href: '../game/admin.html' }, 'Admin page: coaches, card library, reports')
-        : null,
-      p.revealed
-        ? btn('Download my plan as a sheet', () => download('slam-plan.csv', sheet(p, data)), 'ghost wide')
         : null,
       h('a', { class: 'btn ghost wide', href: '../game/' }, 'The original SLAM the Game'),
       h('a', { class: 'btn link', href: '../game/privacy.html' }, 'What is kept, and how to delete it'),

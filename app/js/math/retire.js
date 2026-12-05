@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=432b4369';
-import { val, bucket, both, spending } from './picture.js?v=432b4369';
-import { money, pct, num } from './fmt.js?v=432b4369';
+import { RETIRE_SPEND, RULES } from './rules.js?v=d699842d';
+import { val, bucket, both, spending } from './picture.js?v=d699842d';
+import { money, pct, num } from './fmt.js?v=d699842d';
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
 export const returnOf = p => p?.assume?.realReturn ?? RULES.realReturn;

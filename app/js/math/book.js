@@ -1,0 +1,289 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The plan as a spreadsheet. Lays the plan out as rows: a number the person gave is a plain value they can change,
+// and a number worked out from others is a live formula on those cells, so the file keeps working after it leaves
+// the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
+// tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
+// share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=d699842d';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=d699842d';
+import { returnOf, drawOf } from './retire.js?v=d699842d';
+import { forecast } from './forecast.js?v=d699842d';
+import { taxes } from './tax.js?v=d699842d';
+import { learned, GROUPS } from './actual.js?v=d699842d';
+import { joy } from './joy.js?v=d699842d';
+import { itemName } from '../flow.js?v=d699842d';
+import { labelOf } from './flow.js?v=d699842d';
+
+const NEEDS = ['spend_home', 'spend_food', 'spend_move'];
+const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
+
+// test: the result of afterWork (js/math/later.js) when the screen has it, for the rows about life after work.
+export function book(p, { test = null } = {}, now = new Date()) {
+  const rows = [],
+    at = {};
+  // The header is row 1 of the tab, so the row just added is at rows.length + 1. Values sit in column C.
+  const add = (key, row) => {
+    rows.push(row);
+    if (key) at[key] = `C${rows.length + 1}`;
+  };
+  const section = name => add(null, { section: name }),
+    input = (key, label, v, note) => add(key, { label, v: v ?? 0, note }),
+    carried = (key, label, v, note) => add(key, { label, v, carried: true, note }),
+    calc = (key, label, f, v, words, note) => add(key, { label, f: `=${f}`, v, words, note }),
+    range = keys => (keys.length ? `SUM(${at[keys[0]]}:${at[keys.at(-1)]})` : '0');
+
+  // ---- A month of money
+  const a = p.a ?? {},
+    home = takeHome(p).v ?? 0,
+    spend = spending(p).v ?? 0,
+    owed = minimums(p).v ?? 0,
+    ret = both(p, 'retire_monthly'),
+    match = both(p, 'match_amt'),
+    left = home - spend - owed;
+  section('A month of money');
+  input('home', 'Take-home pay', home);
+  for (const [k, name] of GROUPS) input(k, name, val(p, k));
+  input('yearly', 'Costs that come once or twice a year (a year of them)', val(p, 'yearly'));
+  calc(
+    'spend',
+    'Spending a month',
+    `${range(GROUPS.map(g => g[0]))}+ROUND(${at.yearly}/12,0)`,
+    spend - (a.adj_out ?? 0),
+    'The five groups, plus a twelfth of the yearly costs'
+  );
+  input('owed', 'Debt payments a month', owed, 'The minimums of the debts below.');
+  calc(
+    'left',
+    'Left over a month',
+    `${at.home}-${at.spend}-${at.owed}`,
+    left,
+    'Take-home less spending less debt payments'
+  );
+  input('ret', 'Retirement, taken from pay', ret);
+  input('match', 'Employer match', match);
+  calc(
+    'rate',
+    'Savings rate',
+    `(${at.ret}+${at.match}+MAX(0,${at.left}))/(${at.home}+${at.ret}+${at.match})`,
+    home + ret + match > 0 ? (ret + match + Math.max(0, left)) / (home + ret + match) : 0,
+    'What is saved, out of take-home plus what goes to retirement'
+  );
+
+  // ---- What you own and owe
+  const live = list => (p[list] ?? []).filter(x => !x.biz && !GONE.includes(x.status)),
+    accounts = live('accounts'),
+    debts = realDebts(p).filter(d => !d.biz),
+    own = accounts.reduce((n, x) => n + (x.bal ?? 0), 0),
+    owe = debts.reduce((n, d) => n + d.bal, 0),
+    biz = business(p);
+  section('What you own');
+  accounts.forEach((x, i) => input(`acct${i}`, itemName(x, ACCOUNT_KINDS), x.bal ?? 0, ACCOUNT_KINDS[x.kind]?.name));
+  calc('own', 'All you own', range(accounts.map((_, i) => `acct${i}`)), own, 'The accounts above, added up');
+  section('What you owe');
+  debts.forEach((d, i) => input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name));
+  calc('owe', 'All you owe', range(debts.map((_, i) => `debt${i}`)), owe, 'The debts above, added up');
+  if (biz.any)
+    carried('biz', 'Your business, what it has less what it owes', biz.net, 'From the business lines in the app.');
+  calc(
+    'worth',
+    'Net worth',
+    `${at.own}-${at.owe}${biz.any ? `+${at.biz}` : ''}`,
+    own - owe + (biz.any ? biz.net : 0),
+    'Own less owe'
+  );
+
+  // ---- When work is optional
+  const age = val(p, 'age') ?? 0,
+    stop = val(p, 'retire_age') ?? RULES.retireAge,
+    factor = RETIRE_SPEND[a.ret_spend] ?? 1,
+    draw = drawOf(p),
+    grow = returnOf(p),
+    invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
+    after = spend * 12 * factor,
+    fat = Math.max(RULES.fatFi, p.later?.fat ?? RULES.fatFi),
+    n = Math.max(0, stop - age) * 12,
+    g = (1 + grow / 12) ** n,
+    fc = forecast(p, now);
+  section('When work is optional');
+  input('age', 'Your age', age);
+  input('stop', 'The age you would like work to be optional', stop);
+  input('factor', 'Spending after work stops, as a share of now', factor);
+  input('draw', 'The share of your investments you take each year', draw, '4% is the classic rule.');
+  input('grow', 'Growth a year, after inflation', grow);
+  input('fat', 'Fat FI, as a share of what you spend now', fat);
+  carried('invested', 'Invested now', invested, 'Your retirement and investing accounts above.');
+  calc(
+    'after',
+    'Spending a year after work stops',
+    `${at.spend}*12*${at.factor}`,
+    after,
+    'A year of spending, times the share'
+  );
+  calc(
+    'fi',
+    'FI number',
+    `${at.after}/${at.draw}`,
+    draw ? after / draw : 0,
+    'A year of spending divided by the share you take'
+  );
+  calc(
+    'way',
+    'Share of the way there',
+    `${at.invested}/${at.fi}`,
+    after ? (invested * draw) / after : 0,
+    'Invested now over the FI number'
+  );
+  calc(
+    'lean',
+    'Lean FI number',
+    `(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}`,
+    draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
+    'Home, food and getting around only'
+  );
+  calc(
+    'fatfi',
+    'Fat FI number',
+    `${at.fi}*${at.fat}`,
+    draw ? (after / draw) * fat : 0,
+    'The FI number times the Fat FI share'
+  );
+  calc(
+    'pace',
+    'Invested at that age, at today’s pace',
+    `FV(${at.grow}/12,MAX(0,${at.stop}-${at.age})*12,-(${at.ret}+${at.match}),-${at.invested})`,
+    grow ? invested * g + ((ret + match) * (g - 1)) / (grow / 12) : invested + (ret + match) * n,
+    'What you have, plus what goes to retirement each month, growing month by month'
+  );
+  if (fc?.fiAge != null)
+    carried(
+      'fiAge',
+      'Work optional at about this age, on your plan',
+      Math.round(fc.fiAge * 10) / 10,
+      'Worked out month by month in the app: left-over money follows your path and freed debt payments join in. ' +
+        'A spreadsheet cannot follow that, so this is a value.'
+    );
+
+  // ---- Taxes
+  const t = taxes(p);
+  if (t) {
+    const note = 'From the tax tables in the app.';
+    section('Taxes for the year');
+    add('gross', {
+      label: t.estimated ? 'Pay before tax (estimated from take-home)' : 'Pay before tax',
+      v: t.gross,
+      carried: t.estimated,
+    });
+    carried('fed', 'Federal income tax, before credits', t.federalBefore, note);
+    carried('credits', 'Credits', -(t.federalBefore - t.federal + t.stateBefore - t.state), note);
+    carried('payroll', 'Social Security and Medicare', t.payroll, note);
+    carried('state', 'State and city', t.stateBefore, note);
+    calc('tax', 'Tax in all', `SUM(${at.fed}:${at.state})`, t.total, 'The four lines above');
+    calc(
+      'taxshare',
+      'Tax as a share of pay',
+      `${at.tax}/${at.gross}`,
+      t.gross ? t.total / t.gross : 0,
+      'Tax over pay before tax'
+    );
+  }
+
+  // ---- After work stops
+  if (test) {
+    const note = 'From the replay of market history in the app.';
+    section('After work stops');
+    carried('pile', `The pile at ${test.stop}`, test.start, 'A year of spending divided by the share you take.');
+    carried('lasted', `Stretches of history where the money lasted to ${RULES.planToAge}`, test.lasted, note);
+    carried('runs', 'Stretches tried', test.runs, note);
+    calc('odds', 'Share that lasted', `${at.lasted}/${at.runs}`, test.lasted / test.runs, 'Lasted over tried');
+    if (test.ss)
+      carried(
+        'ss',
+        'Social Security a month, once it has all started',
+        test.ss.v,
+        'An estimate. ssa.gov has your real number.'
+      );
+    if (test.taxFirst != null) carried('taxout', 'Tax on what you take out, first year', test.taxFirst, note);
+  }
+
+  // ---- Joy per dollar
+  const j = joy(p);
+  if (j.ready) {
+    section('Joy per dollar');
+    for (const l of j.groups.filter(x => x.joy != null)) {
+      input(`joy_${l.id}`, `${l.name}: joy, 1 to 5`, l.joy);
+      calc(
+        `per_${l.id}`,
+        `${l.name}: joy per $100`,
+        `${at[`joy_${l.id}`]}/(${at[l.id]}/100)`,
+        l.per100,
+        'The joy tap over the hundreds of dollars a month'
+      );
+    }
+  }
+
+  // ---- Tabs of plain values
+  const tabs = [];
+  if (fc?.ages?.length)
+    tabs.push({
+      name: 'Over time',
+      title: 'Your investments by age, on your plan',
+      note: 'Worked out month by month in the app, in today’s dollars. Values, not formulas.',
+      cols: ['Age', 'Invested'],
+      table: fc.ages.map((x, i) => [x, fc.vals[i]]),
+    });
+  const know = learned(p);
+  if (know)
+    tabs.push({
+      name: 'Real months',
+      title: 'What your bank files show, month by month',
+      note: 'Each month as the files gave it (a part of a month is a part). The first column is the year and month.',
+      cols: ['Month', ...GROUPS.map(g => g[1]), 'Pay', 'Card and loan payments'],
+      table: Object.entries(p.months)
+        .sort(([x], [y]) => x.localeCompare(y))
+        .map(([ym, m]) => [Number(ym.replace('-', '')), ...GROUPS.map(([k]) => m.g[k]), m.pay, m.debt]),
+    });
+
+  // ---- The FIRE sheet tab: one row for each year, live on its own inputs.
+  const method = METHOD[p.later?.way ?? 'steady'] ?? ['flex', 'Ease off after a down year'],
+    ready = age > 0 && spend > 0 && bucket(p, 'retire') != null;
+  const fire = ready
+    ? {
+        year: now.getFullYear(),
+        age,
+        stopAge: Math.max(age, Math.round(fc?.fiAge ?? stop)),
+        lastAge: RULES.planToAge,
+        income: home * 12,
+        incomeLabel: 'Take-home pay a year',
+        spending: spend * 12,
+        spendingAfter: after,
+        invested,
+        contributions: [
+          { label: 'Retirement, from pay', amount: ret * 12 },
+          { label: 'Employer match', amount: match * 12 },
+          { label: 'Left over, invested', amount: Math.max(0, left) * 12 },
+        ].filter(c => c.amount > 0),
+        realReturn: grow,
+        safeRate: draw,
+        other: test?.ss ? test.ss.v * 12 : 0,
+        otherAge: test?.ss ? Math.max(test.ss.from, test.stop) : stop,
+        otherLabel: 'Social Security a year (an estimate)',
+        method: { id: method[0], name: method[1] },
+        rate: draw,
+        app: null,
+        carried: [],
+      }
+    : { needs: ['your age', 'what you spend', 'your accounts'] };
+  return { at: now.toISOString(), fire, rows, tabs, cells: at };
+}
+
+// The rows as text with tabs, to paste into any spreadsheet at cell A1: section, name, value. The formulas point at
+// column C by row, so the header line keeps every row where its formula expects it.
+export function bookText(data) {
+  const clean = v => (v == null ? '' : String(v).replace(/[\t\r\n]+/g, ' '));
+  return [
+    ['Section', 'Name', 'Value'],
+    ...data.rows.map(r => (r.section !== undefined ? [r.section, '', ''] : ['', r.label, r.f ?? r.v])),
+  ]
+    .map(r => r.map(clean).join('\t'))
+    .join('\n');
+}

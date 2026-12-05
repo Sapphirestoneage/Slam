@@ -5,10 +5,10 @@
 // The numbers come from ref.js. Same formulas as federalTax, fica, stateTax and childTaxCredit in
 // js/math/income.js and eitcOf in js/math/cliff.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=432b4369';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=432b4369';
-import { RETIRE_SPEND } from './rules.js?v=432b4369';
-import { money, pct } from './fmt.js?v=432b4369';
+import { REF } from './ref.js?v=d699842d';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=d699842d';
+import { RETIRE_SPEND } from './rules.js?v=d699842d';
+import { money, pct } from './fmt.js?v=d699842d';
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 
