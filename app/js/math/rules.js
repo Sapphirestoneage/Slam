@@ -36,6 +36,9 @@ export const RULES = {
   exactDays: 85, // about three months of rows make an average exact; one month makes it close.
   offerGap: 25, // the plan is offered a real number when it is off by more than $25 and
   offerShare: 0.1, // more than 10%.
+  // Joy per dollar (js/math/joy.js).
+  joyLoved: 4, // a joy tap of 4 or 5 counts as money on things you love.
+  joyBills: 12, // up to 12 repeating bills from the bank files can be rated.
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
