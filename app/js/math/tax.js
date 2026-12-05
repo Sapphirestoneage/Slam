@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Taxes, kept light: federal income tax, Social Security and Medicare, and state tax (New York and New York City by
-// their brackets, any other state by one rate the person picks). Enough to know what the next dollar is taxed at,
-// to compare pre-tax with Roth, and to say which account comes next. The numbers come from ref.js. Same formulas as
-// federalTax, fica and stateTax in js/math/income.js (checked in app/test/tax.test.js). Pure.
-import { REF } from './ref.js?v=16177591';
-import { val, both, takeHome, spending } from './picture.js?v=16177591';
-import { path } from './path.js?v=16177591';
-import { RETIRE_SPEND } from './rules.js?v=16177591';
-import { money, pct } from './fmt.js?v=16177591';
+// Taxes for a year: federal income tax with its main deductions and credits, Social Security and Medicare, and
+// state tax (New York and New York City by their brackets, any other state by one rate the person picks). Enough to
+// know what the next dollar is taxed at, to compare pre-tax with Roth, and to tax what comes out after work stops.
+// The numbers come from ref.js. Same formulas as federalTax, fica, stateTax and childTaxCredit in
+// js/math/income.js and eitcOf in js/math/cliff.js (checked in app/test/tax.test.js). Pure.
+// Not counted: the child care credit, the saver's credit, the larger deduction at 65, and the tax on investment
+// income at very high pay.
+import { REF } from './ref.js?v=1fbe8b77';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=1fbe8b77';
+import { RETIRE_SPEND } from './rules.js?v=1fbe8b77';
+import { money, pct } from './fmt.js?v=1fbe8b77';
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 
@@ -25,8 +27,43 @@ function byBrackets(taxable, brackets) {
   return { tax, marginal };
 }
 
+// The part of a year's Social Security that counts as income (IRS Publication 915). other: all other income.
+export function benefitsTaxed(benefits, other, filing) {
+  const [line1, line2] = REF.socialSecurity.taxation[filing === 'joint' ? 'joint' : 'single'],
+    { rate1, rate2 } = REF.socialSecurity.taxation,
+    provisional = other + benefits / 2,
+    first = Math.min(rate1 * benefits, rate1 * Math.max(0, Math.min(provisional, line2) - line1));
+  return provisional <= line2 ? first : Math.min(rate2 * benefits, rate2 * (provisional - line2) + first);
+}
+
+// Child Tax Credit: so much a child under 17, fading out at high income. What the income tax cannot use comes back
+// as a refund, up to a cap, at 15% of pay over a floor. Same rule as childTaxCredit in js/math/income.js.
+function childCredit({ kids, others, income, incomeTax, earned, joint }) {
+  const c = REF.tax.ctc,
+    most = kids * c.perChild + others * c.otherDependent,
+    cut = Math.ceil(Math.max(0, income - (joint ? c.phaseOutJoint : c.phaseOutSingle)) / 1000) * c.phaseOutPer1000,
+    credit = Math.max(0, most - cut),
+    used = Math.min(credit, Math.max(0, incomeTax)),
+    back = Math.min(credit - used, kids * c.refundableMax, c.refundableRate * Math.max(0, earned - c.earnedFloor));
+  return used + Math.max(0, back);
+}
+
+// Earned income credit: grows with pay to a top, then fades. Without children it is for ages 25 to 64.
+// Same rule as eitcOf in js/math/cliff.js.
+function earnedCredit({ kids, earned, income, joint, age }) {
+  const e = REF.tax.eitc,
+    [, topAt, most, fadeSingle, fadeJoint, endSingle, endJoint] = e.rows[Math.min(3, kids)],
+    fade = joint ? fadeJoint : fadeSingle,
+    end = joint ? endJoint : endSingle;
+  if (earned <= 0 || (kids === 0 && age != null && (age < e.childlessAgeMin || age > e.childlessAgeMax))) return 0;
+  const grown = Math.min(most, (earned * most) / topAt);
+  return Math.max(0, grown - (Math.max(0, Math.max(earned, income) - fade) * most) / (end - fade));
+}
+
 // A year's tax. gross: pay before anything comes out. pretax: what goes to a pre-tax 401(k) or HSA.
 // place: 'NY', 'NYC', 'none', or 'other' with stateRate. wages: false for income with no payroll tax (withdrawals).
+// benefits: Social Security in the year. gains: long-term gains, taxed by their own lines on top of the rest.
+// loanInterest, propertyTax, mortgageInterest, giving: a year of each, for the deductions. kids: children under 17.
 export function taxOn({
   gross,
   pretax = 0,
@@ -35,36 +72,87 @@ export function taxOn({
   stateRate = 0,
   selfEmployed = false,
   wages = true,
+  benefits = 0,
+  gains = 0,
+  loanInterest = 0,
+  propertyTax = 0,
+  mortgageInterest = 0,
+  giving = 0,
+  kids = 0,
+  others = 0,
+  age = null,
 }) {
   const t = REF.tax,
+    joint = filing === 'joint',
     base = selfEmployed ? gross * t.selfEmployedBase : gross,
     times = selfEmployed ? 2 : 1;
   const socialSecurity = wages ? Math.min(base, t.socialSecurityWageBase) * t.socialSecurityRate * times : 0,
     medicare = wages ? base * t.medicareRate * times : 0,
     extraMedicare = wages ? Math.max(0, base - t.additionalMedicareOver[filing]) * t.additionalMedicareRate : 0;
   const halfSelfEmployed = selfEmployed ? (socialSecurity + medicare) / 2 : 0;
-  const income = gross - pretax,
-    fed = byBrackets(Math.max(0, income - halfSelfEmployed - t.standardDeduction[filing]), t.brackets[filing]);
+
+  // Student loan interest comes off income whether or not you itemize, up to a cap, fading out at higher income.
+  const li = t.loanInterest,
+    [from, to] = joint ? [li.jointFrom, li.jointTo] : [li.singleFrom, li.singleTo],
+    kept = Math.min(1, Math.max(0, (to - (gross - pretax)) / (to - from))),
+    loanOff = Math.min(loanInterest, li.max) * kept;
+  const income = gross - pretax - loanOff,
+    taxedBenefits = benefitsTaxed(benefits, income - halfSelfEmployed + gains, filing),
+    agi = income - halfSelfEmployed + gains + taxedBenefits;
+
+  // State and city first: what you pay them is one of the federal deductions. Neither taxes Social Security here.
   let state = { tax: 0, marginal: 0 },
     city = { tax: 0, marginal: 0 };
   if (place === 'NY' || place === 'NYC') {
-    const taxable = Math.max(0, income - t.NY.standardDeduction[filing]);
+    const taxable = Math.max(0, income + gains - t.NY.standardDeduction[filing]);
     state = byBrackets(taxable, t.NY.brackets[filing]);
     if (place === 'NYC') city = byBrackets(taxable, t.NYC.brackets[filing]);
   } else if (place === 'other') {
-    state = { tax: Math.max(0, income - t.standardDeduction[filing]) * stateRate, marginal: stateRate };
+    state = { tax: Math.max(0, income + gains - t.standardDeduction[filing]) * stateRate, marginal: stateRate };
   }
+
+  // The larger of the standard deduction (plus a little giving, allowed without itemizing) and the itemized list:
+  // state and local tax up to the cap, mortgage interest, and giving past a small floor.
+  const standard = t.standardDeduction[filing] + Math.min(giving, t.giving.noItemize[filing]),
+    listed =
+      Math.min(t.saltCap, state.tax + city.tax + propertyTax) +
+      mortgageInterest +
+      Math.max(0, giving - t.giving.floor * agi),
+    itemized = listed > standard,
+    deduction = Math.max(standard, listed);
+
+  // Pay, withdrawals and taxed benefits go through the brackets. Gains sit on top with their own three rates.
+  const ordinary = Math.max(0, agi - gains - deduction),
+    fed = byBrackets(ordinary, t.brackets[filing]),
+    gainsTaxed = Math.max(0, Math.min(gains, agi - deduction)),
+    at0 = Math.max(0, Math.min(gainsTaxed, t.gains.zeroTo[filing] - ordinary)),
+    at15 = Math.max(0, Math.min(gainsTaxed - at0, t.gains.fifteenTo[filing] - ordinary - at0)),
+    gainsTax = at15 * 0.15 + (gainsTaxed - at0 - at15) * 0.2,
+    before = fed.tax + gainsTax;
+
+  const earned = wages ? gross : 0,
+    child = kids || others ? childCredit({ kids, others, income: agi, incomeTax: before, earned, joint }) : 0,
+    earnedBack = earnedCredit({ kids, earned, income: agi, joint, age }),
+    stateBack = place === 'NY' || place === 'NYC' ? earnedBack * t.eitc.nyShare : 0;
   const payroll = socialSecurity + medicare + extraMedicare,
-    total = fed.tax + payroll + state.tax + city.tax;
+    federal = before - child - earnedBack,
+    stateTax = state.tax + city.tax - stateBack,
+    total = federal + payroll + stateTax;
   return {
-    federal: fed.tax,
+    federal,
+    federalBefore: before,
     payroll,
-    state: state.tax + city.tax,
+    state: stateTax,
     total,
     takeHome: gross - pretax - total,
     // The income tax rate on the next dollar (federal plus state and city). Payroll tax is the same either way.
     marginal: fed.marginal + state.marginal + city.marginal,
     effective: gross > 0 ? total / gross : 0,
+    stateBefore: state.tax + city.tax,
+    // earned: the federal earned income credit and New York's share on top of it.
+    credits: { child, earned: earnedBack + stateBack },
+    deduction: { itemized, amount: deduction, standard, loanInterest: loanOff },
+    benefitsTaxed: taxedBenefits,
   };
 }
 
@@ -80,42 +168,74 @@ export function grossFor(takeHomeYear, opts) {
   return Math.round((low + high) / 2);
 }
 
+// What the plan knows that changes the tax: who they are, where, and the deductions and credits they can use.
+// Interest is a year at today's balance and rate, from the debts already in the plan.
+export function taxFacts(p) {
+  const a = p.a ?? {},
+    interest = kind =>
+      (p.debts ?? []).filter(d => d.kind === kind && d.bal > 0).reduce((n, d) => n + d.bal * rateOf(d), 0);
+  return {
+    filing: a.filing,
+    place: a.state,
+    stateRate: a.state_rate ?? 0,
+    selfEmployed: ['self', 'gigs'].includes(a.work),
+    age: val(p, 'age'),
+    kids: [].concat(a.dependents ?? []).includes('kids') ? (val(p, 'kids_n') ?? 0) : 0,
+    loanInterest: interest('student'),
+    mortgageInterest: interest('mortgage'),
+    propertyTax: val(p, 'prop_tax') ?? 0,
+    giving: val(p, 'giving_year') ?? 0,
+  };
+}
+
 // The household's tax picture, once filing status and state are answered (Level 3). Gross pay is their answer, or
 // worked back from take-home and marked as an estimate. Returns null until then.
 export function taxes(p) {
   const a = p.a ?? {},
     home = takeHome(p).v;
   if (!a.filing || !a.state || home == null || home <= 0) return null;
-  // Retirement money taken out of pay counts as pre-tax unless they said it goes in as Roth (half if both).
+  // Retirement money taken out of pay counts as pre-tax unless they said it goes in as Roth (half if both). Money
+  // put in an HSA from pay is pre-tax too.
   const share = { roth: 0, both: 0.5 }[a.roth_split] ?? 1,
-    pretax = both(p, 'retire_monthly') * 12 * share;
-  const opts = {
-    pretax,
-    filing: a.filing,
-    place: a.state,
-    stateRate: a.state_rate ?? 0,
-    selfEmployed: ['self', 'gigs'].includes(a.work),
-  };
+    hsa = a.hsa_ok === 'yes' ? (val(p, 'hsa_put') ?? 0) : 0,
+    pretax = both(p, 'retire_monthly') * 12 * share + hsa;
+  const facts = taxFacts(p),
+    opts = { ...facts, pretax };
   const told = val(p, 'gross'),
     // What lands in the bank is after the Roth part too, so that is added back before working out gross.
     gross = told ?? grossFor(home * 12 + both(p, 'retire_monthly') * 12 * (1 - share), opts),
     t = taxOn({ ...opts, gross });
-  // In retirement: the same spending, taken from pre-tax accounts, taxed with no payroll tax.
+  // In retirement: the same spending, taken from pre-tax accounts, taxed with no payroll tax and no children at home.
   const laterIncome = (spending(p).v ?? 0) * (RETIRE_SPEND[a.ret_spend] ?? 1) * 12,
-    later = taxOn({ gross: laterIncome, filing: a.filing, place: a.state, stateRate: a.state_rate ?? 0, wages: false });
+    later = taxOn({
+      gross: laterIncome,
+      filing: facts.filing,
+      place: facts.place,
+      stateRate: facts.stateRate,
+      wages: false,
+    });
+  const d = t.deduction,
+    credits = [
+      t.credits.child > 0 && `Child Tax Credit ${money(t.credits.child)}`,
+      t.credits.earned > 0 && `earned income credit ${money(t.credits.earned)}`,
+    ].filter(Boolean);
   return {
     ...t,
     gross,
     estimated: told == null,
     pretax,
     filing: a.filing,
+    facts,
     laterMarginal: later.marginal,
     v: t.total,
     how:
-      `${told == null ? 'Estimated gross pay' : 'Gross pay'} ${money(gross)} a year. Federal income tax ${money(t.federal)}, ` +
+      `${told == null ? 'Estimated gross pay' : 'Gross pay'} ${money(gross)} a year. ` +
+      `${d.itemized ? 'Itemized deductions' : 'The standard deduction'}: ${money(d.amount)}` +
+      `${d.loanInterest > 0 ? `, plus ${money(d.loanInterest)} of student loan interest` : ''}. ` +
+      `Federal income tax ${money(t.federalBefore)}${credits.length ? `, less ${credits.join(' and ')}` : ''}. ` +
       `Social Security and Medicare ${money(t.payroll)}, state and city ${money(t.state)}: ${money(t.total)} in all, ` +
       `${pct(t.effective)} of pay. The next dollar of pay is taxed at ${pct(t.marginal, 1)} (income tax). ` +
-      `For ${REF.year}, with the standard deduction. Credits and other deductions are not counted.`,
+      `For ${REF.year}. The child care credit and the saver's credit are not counted.`,
   };
 }
 
@@ -133,77 +253,4 @@ export function payRows(p) {
     retire > 0 && ['Retirement, taken from pay', -retire],
     Math.abs(rest) >= 1 && ['The rest (benefits, insurance, tax differences)', -rest],
   ].filter(Boolean);
-}
-
-// Pre-tax or Roth: the rate you save at now against the rate you would pay on the way out.
-export function rothLean(p) {
-  const t = taxes(p);
-  if (!t) return null;
-  const lean = t.marginal > t.laterMarginal + 0.005 ? 'pretax' : t.marginal < t.laterMarginal - 0.005 ? 'roth' : 'even';
-  return {
-    lean,
-    now: t.marginal,
-    later: t.laterMarginal,
-    line:
-      lean === 'pretax'
-        ? `Pre-tax leans ahead: you skip ${pct(t.marginal, 1)} now and would pay about ${pct(t.laterMarginal, 1)} later.`
-        : lean === 'roth'
-          ? `Roth leans ahead: you pay ${pct(t.marginal, 1)} now and would pay about ${pct(t.laterMarginal, 1)} later.`
-          : `It is close: about ${pct(t.marginal, 1)} now and later. Roth keeps more choices open.`,
-  };
-}
-
-// Where the next dollar of investing goes, in order, with this year's room in each. Starts once the path reaches
-// investing (little e, heavy debt and big e come first).
-export function nextDollar(p) {
-  const t = taxes(p);
-  if (!t) return null;
-  const a = p.a ?? {},
-    age = val(p, 'age') ?? 30,
-    two = a.couple === 'yes' ? 2 : 1,
-    L = REF.limits,
-    lean = rothLean(p);
-  const family = two === 2 || [].concat(a.dependents ?? []).includes('kids'),
-    hsa = (family ? L.hsa.family : L.hsa.self) + (age >= 55 ? L.hsa.catchUp55 : 0),
-    ira = (L.ira.base + (age >= 50 ? L.ira.catchUp50 : 0)) * two,
-    k401 = L.k401.base + (age >= 60 && age <= 63 ? L.k401.catchUp60to63 : age >= 50 ? L.k401.catchUp50 : 0),
-    put = both(p, 'retire_monthly') * 12,
-    rothLimit = L.rothIncome[t.filing === 'joint' ? 'joint' : 'single'],
-    overRoth = t.gross > rothLimit;
-  const kind = lean.lean === 'pretax' ? 'pre-tax' : 'Roth';
-  const steps = [
-    ['partly', 'unsure'].includes(a.match) && [
-      'match',
-      'Get the full employer match',
-      null,
-      'It is part of your pay. Nothing else returns this much.',
-    ],
-    a.hsa_ok === 'yes' && [
-      'hsa',
-      'Health savings account (HSA)',
-      hsa,
-      'No tax going in, growing, or coming out for health costs.',
-    ],
-    [
-      'ira',
-      overRoth
-        ? 'IRA (Roth through the "backdoor")'
-        : lean.lean === 'pretax'
-          ? 'Roth IRA, or pre-tax in your plan at work'
-          : 'Roth IRA',
-      ira,
-      overRoth
-        ? `Your pay is past the Roth IRA limit (${money(rothLimit)}). Ask a tax pro about the backdoor.`
-        : lean.line,
-    ],
-    a.work === 'job' && [
-      'k401',
-      `Your plan at work, ${kind}`,
-      Math.max(0, k401 - put),
-      `Up to ${money(k401)} a year. You put in ${money(put)} now.`,
-    ],
-    ['brokerage', 'A regular investing account', null, 'No limit, no lock. For money past the accounts above.'],
-  ].filter(Boolean);
-  const started = ['done', 'now'].includes(path(p).find(s => s.id === 'invest')?.state);
-  return { started, steps: steps.map(([id, label, room, note]) => ({ id, label, room, note })) };
 }

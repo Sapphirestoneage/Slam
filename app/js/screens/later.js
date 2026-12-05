@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, tabs, mount, math } from '../ui.js?v=16177591';
-import * as store from '../store.js?v=16177591';
-import { lineChart } from '../chart.js?v=16177591';
-import { afterWork, kinds, healthChoices, CLAIMS, WAYS, MIXES, PARTS } from '../math/later.js?v=16177591';
-import { WITHDRAWALS } from '../math/outlook.js?v=16177591';
-import { RULES } from '../math/rules.js?v=16177591';
-import { short, money, pct } from '../math/fmt.js?v=16177591';
+import { h, btn, chip, tabs, mount, math } from '../ui.js?v=1fbe8b77';
+import * as store from '../store.js?v=1fbe8b77';
+import { lineChart } from '../chart.js?v=1fbe8b77';
+import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=1fbe8b77';
+import { CLAIMS, SCENES } from '../math/social.js?v=1fbe8b77';
+import { WITHDRAWALS } from '../math/outlook.js?v=1fbe8b77';
+import { RULES } from '../math/rules.js?v=1fbe8b77';
+import { short, money, pct } from '../math/fmt.js?v=1fbe8b77';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=16177591')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=1fbe8b77')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -59,7 +60,7 @@ export async function later(root, go, now = new Date()) {
             ? h(
                 'li',
                 {},
-                h('span', {}, `Social Security from ${Math.max(r.claim, r.stop)}`),
+                h('span', {}, `Social Security from ${Math.max(r.ss.from, r.stop)}`),
                 h('strong', {}, `${money(r.ss.v)} a month`)
               )
             : null,
@@ -70,10 +71,14 @@ export async function later(root, go, now = new Date()) {
                 h('span', {}, `Health insurance until ${RULES.medicareAge}`),
                 h('strong', {}, r.health > 0 ? `${money(r.health)} a month` : 'In your spending')
               )
-            : null
+            : null,
+          r.taxFirst == null
+            ? null
+            : h('li', {}, h('span', {}, 'Tax on what you take out, first year'), h('strong', {}, money(r.taxFirst)))
         ),
         math(r.ss ? `${r.how} ${r.ss.how}` : r.how)
-      )
+      ),
+      claimCard(claimTable(p, history, x, now), r.claim)
     );
   };
   const pick = (label, key, list, start, note = null) => {
@@ -130,7 +135,7 @@ export async function later(root, go, now = new Date()) {
               'way',
               WAYS,
               'steady',
-              'Guardrails: spend 10% less when the pile runs low, 10% more when it runs ahead.'
+              'Guardrails: spend 10% less when the pile runs low, 10% more when it runs ahead. Never below your needs.'
             ),
             pick(
               'How much you start with',
@@ -140,13 +145,16 @@ export async function later(root, go, now = new Date()) {
             ),
             pick('The mix, with the rest in bonds', 'stocks', MIXES, 0.75),
             pick(`Part-time pay a month, for the first ${RULES.partYears} years`, 'part', PARTS, 0),
-            first.ss || x.claim === 0
-              ? pick('Social Security starts', 'claim', CLAIMS, 67, 'Waiting pays more each month, for life.')
+            first.ss || x.scene === 'none'
+              ? [
+                  pick('Social Security starts', 'claim', CLAIMS, 67, 'Waiting pays more each month, for life.'),
+                  pick('How much of it to count', 'scene', SCENES, 'full'),
+                ]
               : h(
                   'div',
                   { class: 'pre' },
-                  h('div', { class: 'label' }, 'Social Security'),
-                  h('p', { class: 'muted' }, 'Not counted yet. It needs your pay before tax.'),
+                  h('div', { class: 'label' }, 'Social Security and tax'),
+                  h('p', { class: 'muted' }, 'Not counted yet. They need your pay before tax.'),
                   btn('Answer the pay and tax questions', () => go('q/filing?from=plan'), 'ghost small')
                 ),
             first.healthYears > 0
@@ -160,31 +168,85 @@ export async function later(root, go, now = new Date()) {
               : null
           )
         : null,
-      kindsCard(p, x.part || 1000, now)
+      kindsCard(p, x, now)
     )
   );
 }
 
-// The kinds of FI, smallest number first, each with the age the plan reaches it.
-function kindsCard(p, part, now) {
-  const list = kinds(p, part, now);
-  if (!list) return null;
+// The same test at each age Social Security could start.
+function claimCard(rows, on) {
+  if (!rows.length) return null;
   return h(
     'section',
     { class: 'card' },
-    h('h2', {}, 'The kinds of FI'),
+    h('h2', {}, 'When to start Social Security'),
     h(
       'ul',
       { class: 'list' },
-      list.map(k =>
+      rows.map(r =>
         h(
           'li',
-          {},
-          h('div', {}, h('strong', {}, `${k.name}: ${money(k.number)}`), h('small', {}, k.note)),
-          h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
+          { class: r.claim === on ? 'on' : '' },
+          h(
+            'div',
+            {},
+            h('strong', {}, `At ${r.claim}: ${money(r.monthly)} a month`),
+            h('small', {}, `${money(r.total)} in all by ${RULES.planToAge}`)
+          ),
+          h('span', { class: 'r' }, `Lasted ${r.lasted} of ${r.runs}`)
         )
       )
     ),
-    h('p', { class: 'muted small' }, 'The age is when your plan gets there if every left-over dollar follows the path.')
+    h('p', { class: 'muted small' }, 'Same plan, same choices above. Only the starting age changes.')
   );
+}
+
+// The kinds of FI, smallest number first, each with the age the plan reaches it. Fat FI is theirs to set.
+function kindsCard(p, x, now) {
+  const box = h('section', { class: 'card' });
+  const draw = () => {
+    const list = kinds(p, { part: x.part || 1000, fat: x.fat }, now);
+    if (!list) return box.replaceChildren();
+    box.replaceChildren(
+      h('h2', {}, 'The kinds of FI'),
+      h(
+        'ul',
+        { class: 'list' },
+        list.map(k =>
+          h(
+            'li',
+            {},
+            h('div', {}, h('strong', {}, `${k.name}: ${money(k.number)}`), h('small', {}, k.note)),
+            h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
+          )
+        )
+      ),
+      h('div', { class: 'label' }, 'Fat FI, as a share of what you spend now'),
+      h(
+        'div',
+        { class: 'chips wrap' },
+        FATS.map(([v, l]) =>
+          chip(l, null, (x.fat ?? 1.5) === v, () => {
+            x.fat = v;
+            store.change(
+              pp => {
+                pp.later = { ...x };
+              },
+              null,
+              true,
+              false
+            );
+            draw();
+          })
+        )
+      ),
+      h(
+        'p',
+        { class: 'muted small' },
+        'The age is when your plan gets there if every left-over dollar follows the path.'
+      )
+    );
+  };
+  draw();
+  return box;
 }

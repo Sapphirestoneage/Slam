@@ -16,11 +16,11 @@ import {
   minimums,
   both,
   realDebts,
-} from './picture.js?v=16177591';
-import { DEBT_KINDS } from './rules.js?v=16177591';
-import { retirement } from './retire.js?v=16177591';
-import { taxes } from './tax.js?v=16177591';
-import { money, pct, num } from './fmt.js?v=16177591';
+} from './picture.js?v=1fbe8b77';
+import { DEBT_KINDS } from './rules.js?v=1fbe8b77';
+import { retirement } from './retire.js?v=1fbe8b77';
+import { taxes } from './tax.js?v=1fbe8b77';
+import { money, pct, num } from './fmt.js?v=1fbe8b77';
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
 const BY_AGE = [

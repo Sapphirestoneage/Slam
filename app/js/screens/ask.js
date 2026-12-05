@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount, toast } from '../ui.js?v=16177591';
-import * as store from '../store.js?v=16177591';
+import { h, btn, chip, info, bar, mount, toast } from '../ui.js?v=1fbe8b77';
+import * as store from '../store.js?v=1fbe8b77';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=16177591';
-import { ledger } from './ledger.js?v=16177591';
-import { money } from '../math/fmt.js?v=16177591';
-import { sharpened } from './outlook.js?v=16177591';
-import { soFar } from '../math/picture.js?v=16177591';
+} from '../flow.js?v=1fbe8b77';
+import { ledger } from './ledger.js?v=1fbe8b77';
+import { money } from '../math/fmt.js?v=1fbe8b77';
+import { sharpened } from './outlook.js?v=1fbe8b77';
+import { soFar } from '../math/picture.js?v=1fbe8b77';
 
 export function ask(root, data, key, go, from, catchLine) {
   const level = levelOf(data, key),
@@ -158,7 +158,9 @@ function multi(step, p, done) {
 function amount(step, p, done, next, sharpening) {
   const isRate = step.q.type === 'rate',
     cur = p.a[step.key];
-  const show = v => (isRate ? `${+(v * 100).toFixed(2)}%` : step.q.unit === 'years' ? String(v) : money(v));
+  // A plain number, with no $ in front: an age, or how many.
+  const plain = ['years', 'count'].includes(step.q.unit);
+  const show = v => (isRate ? `${+(v * 100).toFixed(2)}%` : plain ? String(v) : money(v));
   const input = h('input', {
     type: 'text',
     inputmode: 'decimal',
@@ -234,14 +236,12 @@ function amount(step, p, done, next, sharpening) {
       h(
         'div',
         { class: 'row' },
-        h('span', { class: 'unit' }, isRate ? '%' : step.q.unit === 'years' ? '' : '$'),
+        h('span', { class: 'unit' }, isRate ? '%' : plain ? '' : '$'),
         input,
         btn('Use this', use, 'primary')
       ),
       // Typing a number counts as close. Exact is for sharpening, from the plan, when the statement is open.
-      step.q.unit === 'years' || !sharpening
-        ? null
-        : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)
+      plain || !sharpening ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)
     )
   );
 }

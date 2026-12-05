@@ -15,7 +15,11 @@ function build(d) {
     year: d.year,
     tax: {
       ...pick(t, ['standardDeduction', 'brackets', 'socialSecurityWageBase', 'socialSecurityRate', 'medicareRate']),
-      ...pick(t, ['additionalMedicareRate', 'additionalMedicareOver', 'selfEmployedBase']),
+      ...pick(t, ['additionalMedicareRate', 'additionalMedicareOver', 'selfEmployedBase', 'saltCap', 'ctc']),
+      giving: { noItemize: t.charity.nonItemizer, floor: t.charity.floor },
+      loanInterest: pick(d.studentLoans.interestDeduction, ['max', 'singleFrom', 'singleTo', 'jointFrom', 'jointTo']),
+      // Earned income credit rows: [children, pay where it tops out, the most, fade starts (single, joint), ends].
+      eitc: pick(d.cliff.eitc, ['rows', 'childlessAgeMin', 'childlessAgeMax', 'nyShare']),
       gains: pick(t.capitalGains, ['zeroTo', 'fifteenTo']),
       NY: pick(t.state.NY, ['standardDeduction', 'brackets']),
       NYC: { brackets: t.local.NYC.brackets },
@@ -29,7 +33,9 @@ function build(d) {
     socialSecurity: {
       ...pick(ss, ['bendPoint1', 'bendPoint2', 'piaRate1', 'piaRate2', 'piaRate3', 'awi2024', 'computationYears']),
       ...pick(ss, ['careerStartAge', 'earliestAge', 'latestAge', 'earlyFirst36', 'earlyBeyond', 'delayedPerYear', 'fra']),
+      ...pick(ss, ['spousalShare', 'spousalFirst36', 'spousalBeyond']),
       trustFund: pick(ss.trustFund, ['year', 'payable']),
+      taxation: pick(ss.taxation, ['single', 'joint', 'rate1', 'rate2']),
     },
     // A month of the benchmark health plan at age 40, before any help with the price (the marketplace's plan year).
     health: { us: d.cliff.aca.benchmarkUs, NY: d.cliff.aca.benchmark40.NY, planYear: d.cliff.aca.planYear },

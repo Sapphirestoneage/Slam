@@ -114,8 +114,10 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
 | `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. |
-| `js/math/tax.js` | Taxes for a year, gross pay from take-home, pre-tax or Roth, and which account comes next. |
-| `js/math/later.js` | After work stops: Social Security, health insurance before 65, and the test against market history. |
+| `js/math/tax.js` | Taxes for a year, with deductions and credits. Gross pay from take-home. |
+| `js/math/accounts.js` | Pre-tax or Roth, and which account the next dollar goes to, by tax saved. |
+| `js/math/later.js` | After work stops: the test against market history, tax on what comes out, the kinds of FI. |
+| `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Plan versus what happened: sorts a bank file's rows into the spending groups. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |

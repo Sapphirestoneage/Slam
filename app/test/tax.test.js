@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { REF } from '../js/math/ref.js';
-import { taxOn, grossFor, taxes, rothLean, nextDollar, payRows } from '../js/math/tax.js';
-import { federalTax, fica, stateTax } from '../../js/math/income.js';
+import { taxOn, grossFor, taxes, payRows, benefitsTaxed } from '../js/math/tax.js';
+import { rothLean, nextDollar } from '../js/math/accounts.js';
+import { federalTax, fica, stateTax, childTaxCredit } from '../../js/math/income.js';
+import { eitcOf } from '../../js/math/cliff.js';
 import { ratios } from '../js/math/ratios.js';
 import { runSim, mine } from '../js/math/sims.js';
 import { steps, laterLevels } from '../js/flow.js';
@@ -60,9 +62,11 @@ test('taxOn matches the older income math, for each filing status and place', ()
             st = stateTax({ gross, pretax, filingStatus, place: PLACE[place] }, reference),
             got = taxOn({ gross, pretax, filing, place, selfEmployed }),
             tag = `${filing} ${place} ${gross} ${selfEmployed}`;
-          near(got.federal, fed.value, `federal ${tag}`);
+          // With high state tax the itemized list beats the standard deduction, and the tax is lower than the older math.
+          if (got.deduction.itemized) assert.ok(got.federalBefore < fed.value, `itemized ${tag}`);
+          else near(got.federalBefore, fed.value, `federal ${tag}`);
           near(got.payroll, pay.value, `payroll ${tag}`);
-          near(got.state, st.state + st.local, `state ${tag}`);
+          near(got.stateBefore, st.state + st.local, `state ${tag}`);
         }
 });
 
@@ -99,14 +103,117 @@ test('pre-tax or Roth leans by the rate now against the rate later', () => {
   assert.ok(!(high.line + low.line).includes(String.fromCharCode(8212)));
 });
 
-test('the next dollar: match first, HSA only when they can, plan at work only with a job', () => {
+test('the next dollar follows the tax: match, then the most tax saved first', () => {
   const ids = p => nextDollar(p).steps.map(s => s.id);
-  assert.deepEqual(ids(base({ hsa_ok: 'yes' })), ['match', 'hsa', 'ira', 'k401', 'brokerage']);
-  assert.deepEqual(ids(base({ match: 'yes', work: 'self' })), ['ira', 'brokerage']);
+  // Pre-tax leans ahead here (a higher rate now than later), so the plan at work comes before the Roth IRA.
+  assert.equal(rothLean(base()).lean, 'pretax');
+  assert.deepEqual(ids(base({ hsa_ok: 'yes' })), ['match', 'hsa', 'k401', 'ira', 'brokerage']);
+  // When Roth leans ahead, the Roth IRA comes first and the plan at work follows as Roth.
+  const low = base({ pay_amt: 2600, retire_monthly: 100, spend_home: 1900, state: 'none', match: 'yes' });
+  assert.notEqual(rothLean(low).lean, 'pretax');
+  assert.deepEqual(ids(low), ['ira', 'k401', 'brokerage']);
+  assert.match(nextDollar(low).steps[1].label, /Roth/);
+  // Working for yourself: a solo plan in place of the plan at work.
+  assert.match(nextDollar(base({ match: 'yes', work: 'self' })).steps.find(s => s.id === 'k401').label, /Solo/);
   const k = nextDollar(base()).steps.find(s => s.id === 'k401');
   assert.equal(k.room, REF.limits.k401.base - 3600);
   const over = nextDollar(base({ gross: 400000 })).steps.find(s => s.id === 'ira');
   assert.match(over.label, /backdoor/);
+});
+
+test('children under 17 bring the Child Tax Credit, the same as the older math', () => {
+  const c = reference.tax.ctc;
+  for (const [gross, kids, filing] of [
+    [90000, 2, 'joint'],
+    [30000, 3, 'head'],
+    [420000, 1, 'joint'],
+    [230000, 2, 'single'],
+  ]) {
+    const got = taxOn({ gross, filing, kids, age: 40 }),
+      old = childTaxCredit(
+        { kids, magi: gross, incomeTax: got.federalBefore, earned: gross, joint: filing === 'joint' },
+        reference
+      );
+    near(got.credits.child, old.total, `child credit ${gross} ${kids} ${filing}`);
+  }
+  assert.equal(taxOn({ gross: 90000, filing: 'joint', kids: 2 }).credits.child, 2 * c.perChild);
+  assert.equal(taxOn({ gross: 90000, filing: 'joint' }).credits.child, 0);
+});
+
+test('lower pay brings the earned income credit, the same as the older math, with New York adding its share', () => {
+  for (const [gross, kids, filing, age] of [
+    [15000, 0, 'single', 30],
+    [15000, 0, 'single', 22],
+    [28000, 1, 'head', 35],
+    [45000, 2, 'joint', 35],
+    [70000, 3, 'joint', 35],
+  ]) {
+    const joint = filing === 'joint',
+      old = eitcOf({ kids, joint, age, state: 'NY', earned: gross, magi: gross }, reference),
+      got = taxOn({ gross, filing, kids, age, place: 'NY' });
+    near(got.credits.earned, old.total, `earned credit ${gross} ${kids} ${filing} ${age}`);
+  }
+  assert.ok(taxOn({ gross: 28000, filing: 'head', kids: 1, age: 35 }).credits.earned > 3000);
+  assert.equal(taxOn({ gross: 15000, age: 22 }).credits.earned, 0);
+});
+
+test('deductions: student loan interest comes off first, a home and giving can beat the standard deduction', () => {
+  const plain = taxOn({ gross: 80000 }),
+    loan = taxOn({ gross: 80000, loanInterest: 4000 });
+  assert.equal(loan.deduction.loanInterest, reference.studentLoans.interestDeduction.max);
+  near(plain.federalBefore - loan.federalBefore, 2500 * 0.22, 'loan interest at 22%');
+  assert.equal(taxOn({ gross: 150000, loanInterest: 4000 }).deduction.loanInterest, 0);
+  const owner = taxOn({
+    gross: 160000,
+    filing: 'joint',
+    place: 'NY',
+    propertyTax: 12000,
+    mortgageInterest: 18000,
+    giving: 5000,
+  });
+  assert.equal(owner.deduction.itemized, true);
+  assert.ok(owner.deduction.amount > reference.tax.standardDeduction.joint);
+  // State and local tax stops counting at the cap.
+  const capped = taxOn({ gross: 400000, filing: 'joint', place: 'NYC', propertyTax: 30000 });
+  near(capped.deduction.amount, reference.tax.saltCap, 'capped');
+  // A little giving counts even with the standard deduction.
+  const giver = taxOn({ gross: 60000, giving: 3000 });
+  assert.equal(giver.deduction.itemized, false);
+  assert.equal(
+    giver.deduction.amount,
+    reference.tax.standardDeduction.single + reference.tax.charity.nonItemizer.single
+  );
+});
+
+test('Social Security: none of it is taxed at low income, up to 85% at high income', () => {
+  assert.equal(benefitsTaxed(24000, 10000, 'single'), 0);
+  // Provisional income 30,000: half of the 5,000 over the first line.
+  assert.equal(benefitsTaxed(24000, 18000, 'single'), 2500);
+  assert.equal(benefitsTaxed(24000, 200000, 'single'), 24000 * 0.85);
+  assert.ok(benefitsTaxed(24000, 30000, 'joint') < benefitsTaxed(24000, 30000, 'single'));
+  const t = taxOn({ gross: 40000, benefits: 30000, wages: false });
+  assert.ok(t.benefitsTaxed > 0 && t.payroll === 0);
+});
+
+test('long-term gains are taxed at 0% in the low brackets and 15% above', () => {
+  const low = taxOn({ gross: 20000, gains: 20000, wages: false }),
+    onlyPay = taxOn({ gross: 20000, wages: false });
+  near(low.federalBefore, onlyPay.federalBefore, 'gains at 0%');
+  const mid = taxOn({ gross: 100000, gains: 20000, wages: false });
+  near(mid.federalBefore - taxOn({ gross: 100000, wages: false }).federalBefore, 20000 * 0.15, 'gains at 15%');
+});
+
+test('the plan picks up kids, loans, a home and giving on its own', () => {
+  const p = base({ dependents: ['kids'], kids_n: 2, filing: 'head', giving_year: 500 });
+  p.debts = [{ id: 's', kind: 'student', bal: 20000, rate: 0.06, min: 200 }];
+  const t = taxes(p);
+  assert.equal(t.facts.kids, 2);
+  assert.equal(t.facts.loanInterest, 1200);
+  assert.ok(t.credits.child > 0);
+  assert.match(t.how, /Child Tax Credit/);
+  assert.match(t.how, /student loan interest/);
+  // The same take-home needs less gross pay when credits pay part of the tax.
+  assert.ok(t.gross < taxes(base({ filing: 'head' })).gross);
 });
 
 test('pay rows run from pay before tax down to take-home', () => {

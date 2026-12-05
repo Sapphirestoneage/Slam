@@ -48,13 +48,18 @@ const TWO = [
   { id: 'small', kind: 'personal', bal: 1500, rate: 0.11, min: 60 },
 ];
 
-test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat is half again', () => {
-  const k = Object.fromEntries(kinds(base(), 1000, NOW).map(x => [x.id, x]));
-  assert.equal(k.lean.number, (2500 * 12) / 0.04);
+test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat is half again or more', () => {
+  const k = Object.fromEntries(kinds(base(), { part: 1000 }, NOW).map(x => [x.id, x]));
+  // Lean is home, food and getting around: 2,250 a month.
+  assert.equal(k.lean.number, (2250 * 12) / 0.04);
   assert.equal(k.fi.number, (2900 * 12) / 0.04);
   assert.equal(k.barista.number, ((2900 - 1000) * 12) / 0.04);
   assert.equal(k.fat.number, (2900 * 12 * RULES.fatFi) / 0.04);
-  assert.ok(k.barista.age <= k.lean.age && k.lean.age <= k.fi.age && k.fi.age <= k.fat.age);
+  assert.ok(k.barista.age <= k.fi.age && k.lean.age <= k.fi.age && k.fi.age <= k.fat.age);
+  // Fat FI is theirs to set, never under 150%.
+  const fat = v => kinds(base(), { fat: v }, NOW).find(x => x.id === 'fat').number;
+  assert.equal(fat(2), (2900 * 12 * 2) / 0.04);
+  assert.equal(fat(1.2), fat(RULES.fatFi));
   assert.equal(kinds({ a: {} }), null);
 });
 

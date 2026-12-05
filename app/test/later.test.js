@@ -5,11 +5,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { benefit, socialSecurity, stress, afterWork, healthChoices, WAYS } from '../js/math/later.js';
+import { stress, afterWork, claimTable, pileMix, healthChoices, WAYS } from '../js/math/later.js';
+import { benefit, socialSecurity, spouseTopUp, SCENES } from '../js/math/social.js';
 import { taxes } from '../js/math/tax.js';
 import { REF } from '../js/math/ref.js';
 import { RULES } from '../js/math/rules.js';
-import { aimeFromPay, piaOf, claimFactor, fullRetirementMonths } from '../../js/math/socialsecurity.js';
+import {
+  aimeFromPay,
+  piaOf,
+  claimFactor,
+  fullRetirementMonths,
+  spousalExcess,
+  spousalFactor,
+} from '../../js/math/socialsecurity.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const reference = read('../../data/reference-2026.json'),
@@ -66,13 +74,57 @@ test('Social Security matches the older math at every claim age', () => {
 });
 
 test('waiting to claim pays more, and it needs the pay questions', () => {
-  const at = c => socialSecurity(base(), 60, c, NOW).v;
+  const at = claim => socialSecurity(base(), { stop: 60, claim }, NOW).v;
   assert.ok(at(62) < at(67) && at(67) < at(70));
-  assert.equal(socialSecurity(base({ filing: undefined }), 60, 67, NOW), null);
-  assert.equal(socialSecurity(base(), 60, 0, NOW), null);
-  // A couple: two records of half the pay each.
-  const one = benefit({ gross: taxes(base(PAIR)).gross / 2, stop: 60, claim: 67, birthYear: 1995 }).v;
-  assert.ok(Math.abs(socialSecurity(base(PAIR), 60, 67, NOW).v - one * 2) < 0.01);
+  assert.equal(socialSecurity(base({ filing: undefined }), { stop: 60 }, NOW), null);
+  assert.equal(socialSecurity(base(), { stop: 60, scene: 'none' }, NOW), null);
+  assert.deepEqual(
+    SCENES.map(x => x[0]),
+    ['full', 'cut', 'none']
+  );
+});
+
+test('the statement number is used when they have it', () => {
+  const told = socialSecurity(base({ ss_pia: 3000 }), { stop: 60, claim: 67 }, NOW);
+  assert.equal(told.people[0].full, 3000);
+  assert.equal(told.v, 3000);
+  assert.match(told.how, /from the statement/);
+  assert.match(socialSecurity(base(), { stop: 60 }, NOW).how, /estimated from pay/);
+});
+
+test('the cut scene pays the trustees share from 2034 on', () => {
+  const full = socialSecurity(base({ ss_pia: 3000 }), { stop: 60, claim: 67 }, NOW),
+    cut = socialSecurity(base({ ss_pia: 3000 }), { stop: 60, claim: 67, scene: 'cut' }, NOW),
+    share = reference.socialSecurity.trustFund.payable;
+  // Age 31 in 2026: 67 comes in 2062, past the year the cut starts.
+  assert.equal(cut.at(67), full.at(67) * share);
+  assert.equal(full.at(66), 0);
+  // Someone already 62 gets it whole until 2034, then the share.
+  const old = socialSecurity(base({ age: 62, ss_pia: 3000 }), { stop: 62, claim: 62, scene: 'cut' }, NOW);
+  assert.ok(old.at(63) > old.at(71));
+  assert.ok(Math.abs(old.at(71) / old.at(63) - share) < 1e-9);
+});
+
+test('a couple: each on their own record and age, with a spouse top-up for the lower one, as in the older math', () => {
+  const ss = reference.socialSecurity,
+    p = base({ ...PAIR, ss_pia: 3200, p_ss_pia: 900, p_age: 28 }),
+    r = socialSecurity(p, { stop: 60, claim: 67 }, NOW),
+    [me, them] = r.people;
+  assert.equal(me.from, 67);
+  // A partner three years younger reaches 67 when you are 70.
+  assert.equal(them.from, 70);
+  assert.equal(me.topUp, 0);
+  const old = spousalExcess(900, 3200, ss) * spousalFactor(67 * 12, fullRetirementMonths(1998, ss), ss);
+  assert.ok(Math.abs(them.topUp - old) < 0.01, `${them.topUp} vs ${old}`);
+  assert.equal(them.topUp, spouseTopUp(900, 3200, 67, 1998));
+  assert.equal(r.at(68), me.own);
+  assert.ok(Math.abs(r.at(70) - (me.own + them.own + them.topUp)) < 1e-9);
+  assert.equal(r.v, r.at(70));
+  // A top-up that starts early is smaller.
+  assert.ok(spouseTopUp(900, 3200, 62, 1998) < spouseTopUp(900, 3200, 67, 1998));
+  // Without statements, pay before tax is split by what each brings home.
+  const est = socialSecurity(base(PAIR), { stop: 60, claim: 67 }, NOW);
+  assert.ok(est.people[0].full > est.people[1].full);
 });
 
 test('the stress test: the classic 4% over 30 years lasts in most stretches, 8% in few', () => {
@@ -110,7 +162,10 @@ test('easing off and guardrails spend less in hard stretches and last at least a
     guard = stress({ ...o, way: 'guard' }, history);
   assert.ok(flex.lasted >= steady.lasted && guard.lasted >= steady.lasted);
   assert.equal(flex.low, 1 - RULES.flexCut);
-  assert.ok(guard.low >= RULES.guardFloor - 1e-9 && guard.low < 1);
+  assert.ok(guard.low < 1);
+  // With a floor, easing stops there.
+  assert.ok(stress({ ...o, way: 'guard', floor: 0.8 }, history).low >= 0.8 - 1e-9);
+  assert.equal(stress({ ...o, spend: 90000, way: 'flex', floor: 0.95 }, history).low, 0.95);
   assert.deepEqual(
     WAYS.map(w => w[0]),
     ['steady', 'guard', 'flex']
@@ -126,7 +181,7 @@ test('extra years of cost lower the odds, income raises them', () => {
   assert.ok(ss.lasted > plain.lasted);
 });
 
-test('the plan test: the pile is spending over the rate, health until 65, Social Security from the claim age', () => {
+test('the plan test: the pile is spending over the rate, with health, Social Security and tax counted', () => {
   const p = base(),
     r = afterWork(p, history, {}, NOW);
   assert.equal(r.spend, 2900 * 12);
@@ -137,12 +192,46 @@ test('the plan test: the pile is spending over the rate, health until 65, Social
   assert.ok(r.ss.v > 0);
   assert.match(r.how, /health insurance until 65/);
   assert.match(r.how, /Social Security from 67/);
-  const none = afterWork(p, history, { claim: 0, health: 0 }, NOW);
+  // Easing never goes below home, food and getting around: 2,250 of 2,900.
+  assert.ok(Math.abs(r.floor - 2250 / 2900) < 1e-9);
+  const none = afterWork(p, history, { scene: 'none', health: 0 }, NOW);
   assert.equal(none.ss, null);
   assert.doesNotMatch(none.how, /health insurance|Social Security/);
-  // A smaller pile (a higher rate) lasts in fewer stretches.
+  // A smaller pile (a higher rate) lasts in fewer stretches. So does a cut to Social Security.
   assert.ok(afterWork(p, history, { draw: 0.052 }, NOW).lasted <= r.lasted);
+  assert.ok(afterWork(p, history, { scene: 'cut' }, NOW).lasted <= r.lasted);
   assert.equal(afterWork({ a: {} }, history, {}, NOW), null);
+});
+
+test('tax on what comes out: a pre-tax pile owes it, a Roth pile does not', () => {
+  const pre = base(),
+    roth = base({ roth_split: 'roth' });
+  pre.accounts = [{ id: 'k', kind: 'k401', bal: 50000 }];
+  roth.accounts = [{ id: 'r', kind: 'roth', bal: 50000 }];
+  roth.a.match_amt = 0;
+  assert.deepEqual(pileMix(roth, 50), { pre: 0, free: 1, taxable: 0 });
+  assert.ok(pileMix(pre, 50).pre === 1);
+  const a = afterWork(pre, history, { health: 0, scene: 'none' }, NOW),
+    b = afterWork(roth, history, { health: 0, scene: 'none' }, NOW);
+  assert.ok(a.taxFirst > 500, String(a.taxFirst));
+  assert.equal(b.taxFirst, 0);
+  assert.ok(a.lasted <= b.lasted);
+  assert.match(a.how, /Tax on what comes out is counted/);
+  // Before the tax questions, it says so and counts none.
+  const early = afterWork(base({ filing: undefined }), history, {}, NOW);
+  assert.equal(early.taxFirst, null);
+  assert.match(early.how, /not counted until the pay and tax questions/);
+});
+
+test('the claim table runs the same plan at 62, 67 and 70', () => {
+  const rows = claimTable(base(), history, {}, NOW);
+  assert.deepEqual(
+    rows.map(r => r.claim),
+    [62, 67, 70]
+  );
+  assert.ok(rows[0].monthly < rows[1].monthly && rows[1].monthly < rows[2].monthly);
+  assert.ok(rows.every(r => r.runs > 0 && r.total > 0));
+  assert.deepEqual(claimTable(base({ filing: undefined }), history, {}, NOW), []);
 });
 
 test('health insurance: the benchmark for the state is the start, unless it is already in spending', () => {

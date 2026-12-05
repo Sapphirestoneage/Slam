@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Two more simulators about where money goes: the order to pay debts in, and what a fee costs. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=16177591';
-import { val, bucket, both, realDebts } from './picture.js?v=16177591';
-import { returnOf } from './retire.js?v=16177591';
-import { payoff } from './debt.js?v=16177591';
-import { labelOf } from './flow.js?v=16177591';
-import { money, pct, months, monthYear, addMonths } from './fmt.js?v=16177591';
+import { RULES } from './rules.js?v=1fbe8b77';
+import { val, bucket, both, realDebts } from './picture.js?v=1fbe8b77';
+import { returnOf } from './retire.js?v=1fbe8b77';
+import { payoff } from './debt.js?v=1fbe8b77';
+import { labelOf } from './flow.js?v=1fbe8b77';
+import { money, pct, months, monthYear, addMonths } from './fmt.js?v=1fbe8b77';
 
 export const MONEY = {
   // Highest rate first (the avalanche) against smallest balance first (the snowball), with the same extra.

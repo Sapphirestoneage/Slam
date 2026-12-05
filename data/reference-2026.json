@@ -3818,6 +3818,13 @@
       "year": 2034,
       "payable": 0.83,
       "source": "The 2026 OASDI Trustees Report (released June 9 2026): the combined OASI and DI trust fund reserves are projected to be depleted in 2034, when continuing income pays about 83% of scheduled benefits (ssa.gov/oact/tr/2026/II_E_conclu.html; SSA press release June 9 2026). The retirement fund alone (OASI) runs out in late 2032, at 78%"
+    },
+    "taxation": {
+      "single": [25000, 34000],
+      "joint": [32000, 44000],
+      "rate1": 0.5,
+      "rate2": 0.85,
+      "source": "Internal Revenue Code section 86; IRS Publication 915 (Social Security and Equivalent Railroad Retirement Benefits), worksheet 1. Provisional income is other income plus half the benefits. Up to the first line none of the benefit is taxed, between the lines up to 50%, past the second up to 85%. The lines are set in the law and do not rise with inflation. Head of household uses the single lines. Added Dec 5 2026 from the statute, not re-read on irs.gov (it does not open from the build machine)."
     }
   },
   "retirementPhases": {

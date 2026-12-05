@@ -48,6 +48,44 @@ export const REF = {
       head: 200000,
     },
     selfEmployedBase: 0.9235,
+    saltCap: 40400,
+    ctc: {
+      perChild: 2200,
+      otherDependent: 500,
+      refundableMax: 1700,
+      earnedFloor: 2500,
+      refundableRate: 0.15,
+      phaseOutSingle: 200000,
+      phaseOutJoint: 400000,
+      phaseOutPer1000: 50,
+      ageUnder: 17,
+    },
+    giving: {
+      noItemize: {
+        single: 1000,
+        joint: 2000,
+        head: 1000,
+      },
+      floor: 0.005,
+    },
+    loanInterest: {
+      max: 2500,
+      singleFrom: 85000,
+      singleTo: 100000,
+      jointFrom: 175000,
+      jointTo: 205000,
+    },
+    eitc: {
+      rows: [
+        [0, 8680, 664, 10860, 18140, 19540, 26820],
+        [1, 13020, 4427, 23890, 31160, 51593, 58863],
+        [2, 18290, 7316, 23890, 31160, 58629, 65899],
+        [3, 18290, 8231, 23890, 31160, 62974, 70224],
+      ],
+      childlessAgeMin: 25,
+      childlessAgeMax: 64,
+      nyShare: 0.3,
+    },
     gains: {
       zeroTo: {
         single: 49450,
@@ -174,9 +212,18 @@ export const REF = {
       [1959, 802],
       [1960, 804],
     ],
+    spousalShare: 0.5,
+    spousalFirst36: 0.006944444444444444,
+    spousalBeyond: 0.004166666666666667,
     trustFund: {
       year: 2034,
       payable: 0.83,
+    },
+    taxation: {
+      single: [25000, 34000],
+      joint: [32000, 44000],
+      rate1: 0.5,
+      rate2: 0.85,
     },
   },
   health: {

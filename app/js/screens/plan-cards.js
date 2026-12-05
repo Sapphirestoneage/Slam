@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, what to make
 // exact, and your answers. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, status, math } from '../ui.js?v=16177591';
-import * as store from '../store.js?v=16177591';
-import { steps, debtName, itemName } from '../flow.js?v=16177591';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=16177591';
+import { h, btn, status, math } from '../ui.js?v=1fbe8b77';
+import * as store from '../store.js?v=1fbe8b77';
+import { steps, debtName, itemName } from '../flow.js?v=1fbe8b77';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=1fbe8b77';
 import {
   business,
   annualFees,
@@ -14,14 +14,15 @@ import {
   rateOf,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=16177591';
-import { ratios } from '../math/ratios.js?v=16177591';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=16177591';
-import { rankGuesses } from '../math/sharpen.js?v=16177591';
-import { debtPlan } from '../math/moves.js?v=16177591';
-import { taxes, rothLean, nextDollar } from '../math/tax.js?v=16177591';
-import { ratioRows } from './more.js?v=16177591';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=16177591';
+} from '../math/picture.js?v=1fbe8b77';
+import { ratios } from '../math/ratios.js?v=1fbe8b77';
+import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=1fbe8b77';
+import { rankGuesses } from '../math/sharpen.js?v=1fbe8b77';
+import { debtPlan } from '../math/moves.js?v=1fbe8b77';
+import { taxes } from '../math/tax.js?v=1fbe8b77';
+import { rothLean, nextDollar } from '../math/accounts.js?v=1fbe8b77';
+import { ratioRows } from './more.js?v=1fbe8b77';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=1fbe8b77';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -147,9 +148,11 @@ export function taxCard(p, go) {
       'ul',
       { class: 'list stmt' },
       line(t.estimated ? 'Pay before tax (estimated)' : 'Pay before tax', t.gross),
-      line('Federal income tax', -t.federal),
+      line('Federal income tax', -t.federalBefore),
+      t.credits.child > 0 ? line('Child Tax Credit', t.credits.child) : null,
+      t.credits.earned > 0 ? line('Earned income credit', t.credits.earned) : null,
       line('Social Security and Medicare', -t.payroll),
-      line('State and city', -t.state),
+      line('State and city', -t.stateBefore),
       line('Kept after tax', t.gross - t.total, 'total')
     ),
     math(t.how),
@@ -157,7 +160,7 @@ export function taxCard(p, go) {
     h('div', { class: 'label' }, 'Pre-tax or Roth'),
     h('p', {}, lean.line),
     btn('Try it with my numbers', () => go('sims/roth'), 'ghost small'),
-    h('div', { class: 'label' }, 'Where the next dollar of investing goes'),
+    h('div', { class: 'label' }, 'Where the next dollar of investing goes, by tax saved'),
     next.started ? null : h('p', { class: 'muted' }, 'This starts once your path reaches investing.'),
     h(
       'ul',
