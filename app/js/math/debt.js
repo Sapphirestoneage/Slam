@@ -2,12 +2,16 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=1275ea8b';
-import { minimumOf, rateOf, afterRate } from './picture.js?v=1275ea8b';
+import { RULES } from './rules.js?v=16177591';
+import { minimumOf, rateOf, afterRate } from './picture.js?v=16177591';
 
 // debts: [{ id, bal, rate, min }]. extra: a month. delay: months before the extra starts (filling little e first).
+// smallestFirst: the snowball order.
 // heavyOnly: the extra only goes to debts that pass that test (Eli's rule: the surplus goes to heavy debt first).
-export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonths = RULES.maxMonths } = {}) {
+export function payoff(
+  debts,
+  { extra = 0, delay = 0, heavyOnly = null, smallestFirst = false, maxMonths = RULES.maxMonths } = {}
+) {
   // A 0% promo (promoMonths set by the caller) charges its own rate until it ends, then the rate after; it lines up
   // by the rate after, so it gets paid before the jump.
   const list = debts
@@ -23,7 +27,8 @@ export function payoff(debts, { extra = 0, delay = 0, heavyOnly = null, maxMonth
       doneAt: null,
       interest: 0,
     }));
-  list.sort((a, b) => b.rate - a.rate);
+  // The line the extra follows: highest rate first, or (the snowball) smallest balance first.
+  list.sort((a, b) => (smallestFirst ? a.left - b.left : b.rate - a.rate));
   let month = 0,
     interest = 0;
   const owed = [list.reduce((t, d) => t + d.left, 0)]; // total owed after each month, for the payoff chart

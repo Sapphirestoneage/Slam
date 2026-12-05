@@ -22,6 +22,13 @@ export const RULES = {
   guardStep: 0.1,
   guardFloor: 0.7, // guardrails never take spending below 70% of normal. SLAM's own floor, so a cut stays livable.
   flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
+  partYears: 10, // part-time pay after work stops is counted for ten years.
+  // The kinds of FI. Lean: the needs only (home, food, getting around, bills). Fat: half again today's spending.
+  // The FIRE community uses these names loosely; these lines are SLAM's.
+  fatFi: 1.5,
+  // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
+  lifeTimes: 10,
+  indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
 };
 
 // Debt kinds. heavy: heavy at any rate (payday-type loans). rate: a typical APR to start from. minPct: a typical

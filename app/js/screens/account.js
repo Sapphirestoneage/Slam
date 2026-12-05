@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=1275ea8b';
-import * as store from '../store.js?v=1275ea8b';
-import * as auth from '../auth.js?v=1275ea8b';
-import { brief } from '../math/levels.js?v=1275ea8b';
-import { focusAll } from '../math/focus.js?v=1275ea8b';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=16177591';
+import * as store from '../store.js?v=16177591';
+import * as auth from '../auth.js?v=16177591';
+import { brief } from '../math/levels.js?v=16177591';
+import { focusAll } from '../math/focus.js?v=16177591';
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user,

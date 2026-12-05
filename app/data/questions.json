@@ -32,7 +32,8 @@
       "short": "Future"
     },
     {"id": "sharpen", "title": "Sharpen your plan", "short": "Sharpen", "level": 2},
-    {"id": "tax", "title": "Pay and taxes", "short": "Taxes", "level": 3}
+    {"id": "tax", "title": "Pay and taxes", "short": "Taxes", "level": 3},
+    {"id": "papers", "title": "Protection and papers", "short": "Papers", "level": 4}
   ],
   "questions": [
     {
@@ -604,6 +605,54 @@
         ["no", "No", ""],
         ["unsure", "Not sure", "Your plan papers say \"HSA eligible\""]
       ]
+    },
+    {
+      "id": "will",
+      "level": 4,
+      "round": "papers",
+      "type": "pick",
+      "moves": "Your safety net",
+      "ask": "Do you have a will?",
+      "i": "A will says who gets what and who would raise your kids. Without one, your state decides.",
+      "options": [["yes", "Yes", ""], ["old", "Yes, but it's out of date", ""], ["no", "No", ""]]
+    },
+    {
+      "id": "proxy",
+      "level": 4,
+      "round": "papers",
+      "type": "pick",
+      "moves": "Your safety net",
+      "ask": "Have you named someone to decide for you if you can't?",
+      "sub": "A health care proxy and a power of attorney.",
+      "i": "Two short papers: one person for medical choices, one for money. Hospitals and banks ask for them.",
+      "options": [["yes", "Yes, both", ""], ["some", "One of them", ""], ["no", "No", ""]]
+    },
+    {
+      "id": "disability",
+      "level": 4,
+      "round": "papers",
+      "type": "pick",
+      "if": ["work", "notin", ["none", "between"]],
+      "moves": "Your safety net",
+      "ask": "If you couldn't work for a year, would insurance pay part of your income?",
+      "i": "Long-term disability insurance, often a benefit at work. It usually pays about 60% of pay.",
+      "options": [
+        ["yes", "Yes", ""],
+        ["short", "Only for a few months", ""],
+        ["no", "No", ""],
+        ["unsure", "Not sure", "Your benefits site lists it"]
+      ]
+    },
+    {
+      "id": "life_amt",
+      "level": 4,
+      "round": "papers",
+      "type": "amount",
+      "if": ["life", "in", ["yes", "work"]],
+      "moves": "Your safety net",
+      "ask": "About how much life insurance do you have?",
+      "sub": "The amount it pays out. All policies together.",
+      "chips": [[100000, ""], [250000, ""], [500000, ""], [1000000, ""]]
     }
   ]
 }

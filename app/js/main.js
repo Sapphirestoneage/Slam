@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=1275ea8b';
-import * as auth from './auth.js?v=1275ea8b';
-import { h, btn, toast, historyBar } from './ui.js?v=1275ea8b';
-import { steps } from './flow.js?v=1275ea8b';
-import { start } from './screens/start.js?v=1275ea8b';
-import { statements } from './screens/statements.js?v=1275ea8b';
-import { later } from './screens/later.js?v=1275ea8b';
-import { actual } from './screens/actual.js?v=1275ea8b';
-import { skills } from './screens/skills.js?v=1275ea8b';
-import { checkinScreen, sims } from './screens/recur.js?v=1275ea8b';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=1275ea8b';
-import { reveal } from './screens/reveal.js?v=1275ea8b';
-import { ask } from './screens/ask.js?v=1275ea8b';
-import { plan } from './screens/plan.js?v=1275ea8b';
-import { menu, signin, coach } from './screens/account.js?v=1275ea8b';
+import * as store from './store.js?v=16177591';
+import * as auth from './auth.js?v=16177591';
+import { h, btn, toast, historyBar } from './ui.js?v=16177591';
+import { steps } from './flow.js?v=16177591';
+import { start } from './screens/start.js?v=16177591';
+import { statements } from './screens/statements.js?v=16177591';
+import { later } from './screens/later.js?v=16177591';
+import { actual } from './screens/actual.js?v=16177591';
+import { skills } from './screens/skills.js?v=16177591';
+import { checkinScreen, sims } from './screens/recur.js?v=16177591';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=16177591';
+import { reveal } from './screens/reveal.js?v=16177591';
+import { ask } from './screens/ask.js?v=16177591';
+import { plan } from './screens/plan.js?v=16177591';
+import { menu, signin, coach } from './screens/account.js?v=16177591';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -132,7 +132,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=1275ea8b')).json();
+  data = await (await fetch('data/questions.json?v=16177591')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

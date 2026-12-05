@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, tabs, mount, math } from '../ui.js?v=1275ea8b';
-import * as store from '../store.js?v=1275ea8b';
-import { lineChart } from '../chart.js?v=1275ea8b';
-import { afterWork, healthChoices, CLAIMS, WAYS, MIXES } from '../math/later.js?v=1275ea8b';
-import { WITHDRAWALS } from '../math/outlook.js?v=1275ea8b';
-import { RULES } from '../math/rules.js?v=1275ea8b';
-import { short, money, pct } from '../math/fmt.js?v=1275ea8b';
+import { h, btn, chip, tabs, mount, math } from '../ui.js?v=16177591';
+import * as store from '../store.js?v=16177591';
+import { lineChart } from '../chart.js?v=16177591';
+import { afterWork, kinds, healthChoices, CLAIMS, WAYS, MIXES, PARTS } from '../math/later.js?v=16177591';
+import { WITHDRAWALS } from '../math/outlook.js?v=16177591';
+import { RULES } from '../math/rules.js?v=16177591';
+import { short, money, pct } from '../math/fmt.js?v=16177591';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=1275ea8b')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=16177591')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -139,6 +139,7 @@ export async function later(root, go, now = new Date()) {
               first.draw
             ),
             pick('The mix, with the rest in bonds', 'stocks', MIXES, 0.75),
+            pick(`Part-time pay a month, for the first ${RULES.partYears} years`, 'part', PARTS, 0),
             first.ss || x.claim === 0
               ? pick('Social Security starts', 'claim', CLAIMS, 67, 'Waiting pays more each month, for life.')
               : h(
@@ -158,7 +159,32 @@ export async function later(root, go, now = new Date()) {
                 )
               : null
           )
-        : null
+        : null,
+      kindsCard(p, x.part || 1000, now)
     )
+  );
+}
+
+// The kinds of FI, smallest number first, each with the age the plan reaches it.
+function kindsCard(p, part, now) {
+  const list = kinds(p, part, now);
+  if (!list) return null;
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, 'The kinds of FI'),
+    h(
+      'ul',
+      { class: 'list' },
+      list.map(k =>
+        h(
+          'li',
+          {},
+          h('div', {}, h('strong', {}, `${k.name}: ${money(k.number)}`), h('small', {}, k.note)),
+          h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
+        )
+      )
+    ),
+    h('p', { class: 'muted small' }, 'The age is when your plan gets there if every left-over dollar follows the path.')
   );
 }
