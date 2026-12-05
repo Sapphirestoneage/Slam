@@ -16,10 +16,11 @@ import {
   minimums,
   both,
   realDebts,
-} from './picture.js?v=62a6307b';
-import { DEBT_KINDS } from './rules.js?v=62a6307b';
-import { retirement } from './retire.js?v=62a6307b';
-import { money, pct, num } from './fmt.js?v=62a6307b';
+} from './picture.js?v=b6b6a220';
+import { DEBT_KINDS } from './rules.js?v=b6b6a220';
+import { retirement } from './retire.js?v=b6b6a220';
+import { taxes } from './tax.js?v=b6b6a220';
+import { money, pct, num } from './fmt.js?v=b6b6a220';
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
 const BY_AGE = [
@@ -72,6 +73,11 @@ export function ratios(p, mode = 'traditional') {
   const of = (x, y) => (y && x != null ? x / y : null),
     housing = of(home, t),
     dti = of(debtPay, t);
+  // Lenders and HUD measure on pay before tax. Once the tax questions are answered these two rows do too.
+  const tx = taxes(p),
+    pay = tx ? tx.gross / 12 : t,
+    payName = tx ? 'pay before tax' : 'take-home',
+    onGross = tx ? '' : ' (on gross pay; this uses take-home)';
   const util =
     ut.v == null
       ? []
@@ -254,12 +260,12 @@ export function ratios(p, mode = 'traditional') {
     row(
       'housing',
       'Housing',
-      housing,
-      pct(housing),
-      housing <= 0.3,
+      of(home, pay),
+      pct(of(home, pay)),
+      of(home, pay) <= 0.3,
       '30% of income or less',
-      'HUD cost-burden line (on gross pay; this uses take-home)',
-      `${money(home)} / ${money(t)} take-home.`,
+      `HUD cost-burden line${onGross}`,
+      `${money(home)} / ${money(pay)} ${payName}.`,
       0.3
     ),
     row(
@@ -276,12 +282,12 @@ export function ratios(p, mode = 'traditional') {
     row(
       'back',
       'Housing plus debt payments',
-      of((home ?? 0) + (debtPay ?? 0), t),
-      pct(of((home ?? 0) + (debtPay ?? 0), t)),
-      of((home ?? 0) + (debtPay ?? 0), t) <= 0.36,
+      of((home ?? 0) + (debtPay ?? 0), pay),
+      pct(of((home ?? 0) + (debtPay ?? 0), pay)),
+      of((home ?? 0) + (debtPay ?? 0), pay) <= 0.36,
       '36% of income or less',
-      'The 28/36 rule lenders use (on gross pay; this uses take-home)',
-      `(${money(home)} + ${money(debtPay)}) / ${money(t)} take-home.`,
+      `The 28/36 rule lenders use${onGross}`,
+      `(${money(home)} + ${money(debtPay)}) / ${money(pay)} ${payName}.`,
       0.36
     ),
     row(

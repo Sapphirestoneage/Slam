@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// After work stops: Social Security matches the older math, the stress test replays history the way it says, and
+// the plan's own test counts health insurance and Social Security.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { benefit, socialSecurity, stress, afterWork, healthChoices, WAYS } from '../js/math/later.js';
+import { taxes } from '../js/math/tax.js';
+import { REF } from '../js/math/ref.js';
+import { RULES } from '../js/math/rules.js';
+import { aimeFromPay, piaOf, claimFactor, fullRetirementMonths } from '../../js/math/socialsecurity.js';
+
+const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
+const reference = read('../../data/reference-2026.json'),
+  history = read('../data/history.json');
+const NOW = new Date(2026, 11, 1);
+const PAIR = { couple: 'yes', p_work: 'job', p_pay_every: 'month', p_pay_amt: 4000 };
+const base = (more = {}) => ({
+  a: {
+    age: 31,
+    couple: 'no',
+    work: 'job',
+    health: 'job',
+    pay_every: 'month',
+    pay_amt: 5200,
+    retire_monthly: 300,
+    match_amt: 100,
+    spend_home: 1600,
+    spend_food: 500,
+    spend_move: 150,
+    spend_bills: 250,
+    spend_fun: 400,
+    retire_age: 60,
+    debts_done: true,
+    accounts_done: true,
+    filing: 'single',
+    state: 'NYC',
+    ...more,
+  },
+  accounts: [
+    { id: 'c', kind: 'checking', bal: 9000 },
+    { id: 'r', kind: 'roth', bal: 15000 },
+  ],
+  debts: [],
+});
+
+test('history.json is exactly the slimmed history file', () => {
+  const tool = createRequire(import.meta.url)('../../tools/app_reference.cjs');
+  assert.deepEqual(history, tool.history(read('../../data/history-returns.json')));
+  assert.equal(history.stocks.length, history.bonds.length);
+});
+
+test('Social Security matches the older math at every claim age', () => {
+  const ss = reference.socialSecurity;
+  for (const gross of [30000, 90000, 400000])
+    for (const stop of [40, 55, 67])
+      for (const claim of [62, 65, 67, 70])
+        for (const birthYear of [1958, 1995]) {
+          const old =
+            piaOf(aimeFromPay({ grossYear: gross, stopAge: stop }, ss, reference.tax.socialSecurityWageBase).aime, ss) *
+            claimFactor(claim * 12, fullRetirementMonths(birthYear, ss), ss);
+          const got = benefit({ gross, stop, claim, birthYear }).v;
+          assert.ok(Math.abs(got - old) < 0.01, `${gross} ${stop} ${claim} ${birthYear}: ${got} vs ${old}`);
+        }
+});
+
+test('waiting to claim pays more, and it needs the pay questions', () => {
+  const at = c => socialSecurity(base(), 60, c, NOW).v;
+  assert.ok(at(62) < at(67) && at(67) < at(70));
+  assert.equal(socialSecurity(base({ filing: undefined }), 60, 67, NOW), null);
+  assert.equal(socialSecurity(base(), 60, 0, NOW), null);
+  // A couple: two records of half the pay each.
+  const one = benefit({ gross: taxes(base(PAIR)).gross / 2, stop: 60, claim: 67, birthYear: 1995 }).v;
+  assert.ok(Math.abs(socialSecurity(base(PAIR), 60, 67, NOW).v - one * 2) < 0.01);
+});
+
+test('the stress test: the classic 4% over 30 years lasts in most stretches, 8% in few', () => {
+  const classic = stress({ start: 1e6, spend: 40000, age: 65, stocks: 0.5 }, history);
+  assert.equal(classic.runs, history.stocks.length - 30 + 1);
+  assert.ok(classic.share > 0.9 && classic.share < 1, String(classic.share));
+  assert.equal(classic.ages[0], 65);
+  assert.equal(classic.ages.at(-1), RULES.planToAge);
+  assert.equal(classic.median.length, 31);
+  assert.equal(classic.low, 1);
+  const hot = stress({ start: 1e6, spend: 80000, age: 65, stocks: 0.5 }, history);
+  assert.ok(hot.share < 0.4);
+  assert.ok(hot.worst.outAge > 65 && hot.worst.outAge < 95);
+  assert.equal(hot.worst.pile.at(-1), 0);
+});
+
+test('one stretch by hand: the pile pays first, then grows by that year', () => {
+  const two = { first: 2000, stocks: [0.1, -0.2, 0.05], bonds: [0, 0, 0] };
+  const r = stress({ start: 1000, spend: 100, age: RULES.planToAge - 2, stocks: 1 }, two);
+  assert.equal(r.runs, 2);
+  // From 2000: (1000 - 100) x 1.1 = 990, then (990 - 100) x 0.8 = 712.
+  assert.deepEqual(r.median.length, 3);
+  const first = stress({ start: 1000, spend: 100, age: RULES.planToAge - 3, stocks: 1 }, two);
+  assert.equal(first.runs, 1);
+  assert.deepEqual(
+    first.worst.pile.map(v => Math.round(v * 100) / 100),
+    [1000, 990, 712, 642.6]
+  );
+});
+
+test('easing off and guardrails spend less in hard stretches and last at least as often', () => {
+  const o = { start: 1e6, spend: 50000, age: 60, stocks: 0.75 };
+  const steady = stress(o, history),
+    flex = stress({ ...o, way: 'flex' }, history),
+    guard = stress({ ...o, way: 'guard' }, history);
+  assert.ok(flex.lasted >= steady.lasted && guard.lasted >= steady.lasted);
+  assert.equal(flex.low, 1 - RULES.flexCut);
+  assert.ok(guard.low >= RULES.guardFloor - 1e-9 && guard.low < 1);
+  assert.deepEqual(
+    WAYS.map(w => w[0]),
+    ['steady', 'guard', 'flex']
+  );
+});
+
+test('extra years of cost lower the odds, income raises them', () => {
+  const o = { start: 870000, spend: 34800, age: 46 };
+  const plain = stress(o, history),
+    health = stress({ ...o, extra: [[46, 65, 12000]] }, history),
+    ss = stress({ ...o, extra: [[67, Infinity, -24000]] }, history);
+  assert.ok(health.lasted < plain.lasted);
+  assert.ok(ss.lasted > plain.lasted);
+});
+
+test('the plan test: the pile is spending over the rate, health until 65, Social Security from the claim age', () => {
+  const p = base(),
+    r = afterWork(p, history, {}, NOW);
+  assert.equal(r.spend, 2900 * 12);
+  assert.equal(r.start, r.spend / 0.04);
+  assert.ok(r.stop >= 31 && r.stop < 65);
+  assert.equal(r.health, REF.health.NY);
+  assert.equal(r.healthYears, 65 - r.stop);
+  assert.ok(r.ss.v > 0);
+  assert.match(r.how, /health insurance until 65/);
+  assert.match(r.how, /Social Security from 67/);
+  const none = afterWork(p, history, { claim: 0, health: 0 }, NOW);
+  assert.equal(none.ss, null);
+  assert.doesNotMatch(none.how, /health insurance|Social Security/);
+  // A smaller pile (a higher rate) lasts in fewer stretches.
+  assert.ok(afterWork(p, history, { draw: 0.052 }, NOW).lasted <= r.lasted);
+  assert.equal(afterWork({ a: {} }, history, {}, NOW), null);
+});
+
+test('health insurance: the benchmark for the state is the start, unless it is already in spending', () => {
+  assert.equal(healthChoices(base())[1][0], REF.health.NY);
+  assert.equal(healthChoices(base({ state: 'none' }))[1][0], REF.health.us);
+  assert.equal(healthChoices(base(PAIR))[1][0], REF.health.NY * 2);
+  assert.equal(healthChoices(base({ health: 'market' }))[1][0], 0);
+});

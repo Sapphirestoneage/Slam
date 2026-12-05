@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount, toast } from '../ui.js?v=62a6307b';
-import * as store from '../store.js?v=62a6307b';
+import { h, btn, chip, info, bar, mount, toast } from '../ui.js?v=b6b6a220';
+import * as store from '../store.js?v=b6b6a220';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=62a6307b';
-import { ledger } from './ledger.js?v=62a6307b';
-import { money } from '../math/fmt.js?v=62a6307b';
-import { sharpened } from './outlook.js?v=62a6307b';
-import { soFar } from '../math/picture.js?v=62a6307b';
+} from '../flow.js?v=b6b6a220';
+import { ledger } from './ledger.js?v=b6b6a220';
+import { money } from '../math/fmt.js?v=b6b6a220';
+import { sharpened } from './outlook.js?v=b6b6a220';
+import { soFar } from '../math/picture.js?v=b6b6a220';
 
 export function ask(root, data, key, go, from, catchLine) {
   const level = levelOf(data, key),
@@ -28,16 +28,16 @@ export function ask(root, data, key, go, from, catchLine) {
     pr = progress(p, data, key);
   from = from === 'done' ? 'plan' : from;
   const back = () =>
-    from === 'plan' || (level === 2 && i === 0)
+    from === 'plan' || (level > 1 && i === 0)
       ? go('plan')
       : i > 0
-        ? go(`q/${list[i - 1].key}?from=${level === 2 ? 'l2' : ''}`)
+        ? go(`q/${list[i - 1].key}?from=${level > 1 ? 'l2' : ''}`)
         : go('start');
   const next = () => {
     if (from === 'plan') return go('plan');
-    // Level 2 runs through its own questions, then back to the plan showing what got sharper.
-    if (level === 2) {
-      const l2 = steps(store.get(), data, 2),
+    // A later level runs through its own questions, then back to the plan showing what got sharper.
+    if (level > 1) {
+      const l2 = steps(store.get(), data, level),
         at = l2.findIndex(s => s.key === key);
       const n = [...l2.slice(at + 1), ...l2.slice(0, Math.max(0, at))].find(s => !answered(s, store.get()));
       if (n) return go(`q/${n.key}?from=l2`);
@@ -100,7 +100,7 @@ export function ask(root, data, key, go, from, catchLine) {
         'p',
         { class: 'foot' },
         btn(
-          from === 'plan' || level === 2 ? 'Back to my plan' : "Stop here, I'll come back",
+          from === 'plan' || level > 1 ? 'Back to my plan' : "Stop here, I'll come back",
           () => go(store.get().started ? 'plan' : 'start'),
           'link'
         )

@@ -6,6 +6,9 @@ export const money = n => {
   const s = '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
   return n < 0 ? '-' + s : s;
 };
+// Money for a chart's axis: $870k, $2.5M.
+export const short = v =>
+  Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v);
 export const pct = (n, d = 0) => (n == null ? '?' : (n * 100).toFixed(d) + '%');
 export const num = (n, d = 1) => (n == null ? '?' : Number(n.toFixed(d)).toLocaleString('en-US'));
 

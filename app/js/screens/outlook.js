@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=62a6307b';
-import * as store from '../store.js?v=62a6307b';
-import { lineChart } from '../chart.js?v=62a6307b';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=62a6307b';
-import { returnOf, drawOf } from '../math/retire.js?v=62a6307b';
-import { rangeFor } from '../math/sharpen.js?v=62a6307b';
-import { steps, answered } from '../flow.js?v=62a6307b';
-import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=62a6307b';
+import { h, btn, chip, math } from '../ui.js?v=b6b6a220';
+import * as store from '../store.js?v=b6b6a220';
+import { lineChart } from '../chart.js?v=b6b6a220';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=b6b6a220';
+import { returnOf, drawOf } from '../math/retire.js?v=b6b6a220';
+import { rangeFor } from '../math/sharpen.js?v=b6b6a220';
+import { steps, answered, laterLevels } from '../flow.js?v=b6b6a220';
+import { short, money, pct, monthYear, addMonths } from '../math/fmt.js?v=b6b6a220';
 
-const k = v => (Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v));
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
 
@@ -65,9 +64,9 @@ export function overTime(p, now = new Date()) {
                 ys2: g.vals,
                 names: ['Following your plan', 'At today\u2019s pace'],
                 xLabel: a => `Age ${a}`,
-                yLabel: k,
+                yLabel: short,
                 cap: g.fi * 1.6,
-                target: { y: g.fi, label: `FI: ${k(g.fi)}` },
+                target: { y: g.fi, label: `FI: ${short(g.fi)}` },
                 tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
               }),
               h(
@@ -88,7 +87,7 @@ export function overTime(p, now = new Date()) {
                   xs: dc.months,
                   ys: dc.vals,
                   xLabel: m => monthYear(addMonths(now, m)),
-                  yLabel: k,
+                  yLabel: short,
                   tip: i => `${monthYear(addMonths(now, dc.months[i]))}: ${money(dc.vals[i])}`,
                 }),
                 h(
@@ -253,13 +252,20 @@ export function calLink(m) {
   return h('a', { class: 'btn ghost small', href: url, target: '_blank', rel: 'noopener' }, 'Add to calendar');
 }
 
-// Level 2, on the plan: the sharpening questions picked from Level 1 answers, with what each one changes.
+// The levels after onboarding, on the plan: the first one with questions still open, with what each question
+// changes. Level 2 sharpens the plan; Level 3 is pay and taxes. When all are done, the answers can be changed.
 const BASE = 'slam_l2_base';
 export function sharpenCard(p, data, go, now = new Date()) {
-  const l2 = steps(p, data, 2),
-    open = l2.filter(s => !answered(s, p)),
-    done = l2.length - open.length;
-  if (!l2.length) return null;
+  const levels = laterLevels(data).map(level => {
+    const list = steps(p, data, level);
+    return {
+      level,
+      list,
+      open: list.filter(s => !answered(s, p)),
+      title: data.rounds.find(r => r.level === level)?.title,
+    };
+  });
+  const cur = levels.find(l => l.open.length);
   const begin = key => {
     try {
       sessionStorage.setItem(BASE, JSON.stringify(outlook(p, now)));
@@ -268,38 +274,40 @@ export function sharpenCard(p, data, go, now = new Date()) {
     }
     go(`q/${key}?from=l2`);
   };
+  if (!cur) {
+    const all = levels.flatMap(l => l.list).filter(s => !['goal_kind', 'state'].includes(s.q.if?.[0]));
+    return h(
+      'details',
+      { class: 'card l2' },
+      h(
+        'summary',
+        {},
+        h('strong', {}, 'Your plan is sharpened \u25b8'),
+        h('small', { class: 'muted' }, 'Change an answer')
+      ),
+      h(
+        'div',
+        { class: 'chips wrap' },
+        all.map(s => btn(s.ask, () => go(`q/${s.key}?from=plan`), 'ghost small'))
+      )
+    );
+  }
+  const done = cur.list.length - cur.open.length,
+    count = cur.open.length === 1 ? 'One quick question' : `${cur.open.length} quick questions`;
   return h(
     'section',
     { class: 'card l2' },
-    h('div', { class: 'label' }, `Level 2 · ${done} of ${l2.length} done`),
-    h('h2', {}, open.length ? 'Sharpen your plan' : 'Your plan is sharpened'),
-    open.length
-      ? [
-          h(
-            'p',
-            { class: 'muted small' },
-            `${open.length === 1 ? 'One quick question' : `${open.length} quick questions`}, picked ` +
-              `from your answers. Each one makes a date or number more true to you.`
-          ),
-          h(
-            'ol',
-            { class: 'l2list' },
-            open
-              .slice(0, 3)
-              .map(s => h('li', {}, h('span', {}, s.ask), h('small', { class: 'muted' }, `Sharpens: ${s.q.moves}`)))
-          ),
-          btn(done ? 'Keep going' : 'Start', () => begin(open[0].key), 'primary wide'),
-        ]
-      : [
-          h('p', { class: 'muted small' }, 'Change an answer:'),
-          h(
-            'div',
-            { class: 'chips wrap' },
-            l2
-              .filter(s => s.q.if?.[0] !== 'goal_kind')
-              .map(s => btn(s.q.moves, () => go(`q/${s.key}?from=plan`), 'ghost small'))
-          ),
-        ]
+    h('div', { class: 'label' }, `Level ${cur.level} \u00b7 ${done} of ${cur.list.length} done`),
+    h('h2', {}, cur.title),
+    h('p', { class: 'muted small' }, `${count}. Each one makes a date or number more true to you.`),
+    h(
+      'ol',
+      { class: 'l2list' },
+      cur.open
+        .slice(0, 3)
+        .map(s => h('li', {}, h('span', {}, s.ask), h('small', { class: 'muted' }, `Sharpens: ${s.q.moves}`)))
+    ),
+    btn(done ? 'Keep going' : 'Start', () => begin(cur.open[0].key), 'primary wide')
   );
 }
 

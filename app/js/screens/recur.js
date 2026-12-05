@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount } from '../ui.js?v=62a6307b';
-import * as store from '../store.js?v=62a6307b';
-import { lineChart } from '../chart.js?v=62a6307b';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=62a6307b';
-import { audit, HOW } from '../math/audit.js?v=62a6307b';
-import { forecast, monthOf } from '../math/forecast.js?v=62a6307b';
-import { runSim, EFFECTS } from '../math/sims.js?v=62a6307b';
-import { realDebts } from '../math/picture.js?v=62a6307b';
-import { level } from '../math/levels.js?v=62a6307b';
-import { labelOf } from '../math/flow.js?v=62a6307b';
-import { GONE } from '../math/rules.js?v=62a6307b';
-import { money, pct, dayMonth } from '../math/fmt.js?v=62a6307b';
-import { compare, whatIfCard } from './outlook.js?v=62a6307b';
+import { h, btn, chip, math, tabs, mount } from '../ui.js?v=b6b6a220';
+import * as store from '../store.js?v=b6b6a220';
+import { lineChart } from '../chart.js?v=b6b6a220';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=b6b6a220';
+import { audit, HOW } from '../math/audit.js?v=b6b6a220';
+import { forecast, monthOf } from '../math/forecast.js?v=b6b6a220';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=b6b6a220';
+import { realDebts } from '../math/picture.js?v=b6b6a220';
+import { level } from '../math/levels.js?v=b6b6a220';
+import { labelOf } from '../math/flow.js?v=b6b6a220';
+import { GONE } from '../math/rules.js?v=b6b6a220';
+import { money, pct, dayMonth } from '../math/fmt.js?v=b6b6a220';
+import { compare, whatIfCard } from './outlook.js?v=b6b6a220';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -196,7 +196,7 @@ const WHEN = [
 
 // The simulators. One list, then one screen each: tap the answers, the result redraws.
 let SIMS = null;
-const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=62a6307b')).json()).sims);
+const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=b6b6a220')).json()).sims);
 const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) })[i.f] ?? String(v);
 
 export async function sims(root, go, id, now = new Date()) {
@@ -237,7 +237,8 @@ export async function sims(root, go, id, now = new Date()) {
       )
     );
   }
-  const x = { ...(p.sims?.[id] ?? {}) },
+  const own = mine(p, sim),
+    x = { ...(p.sims?.[id] ?? {}) },
     out = h('div', {}),
     base = outlook(p, now),
     debts = realDebts(p);
@@ -314,13 +315,17 @@ export async function sims(root, go, id, now = new Date()) {
   };
   if (canSave) paintWhen();
   const input = i => {
-    const opts = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts,
+    const yours = own[i.k],
+      listed = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts,
+      // A number from your own plan gets its own chip when it is not one of the usual choices.
+      opts =
+        yours != null && !listed.some(o => o[0] === yours) ? [[yours, `Yours: ${pct(yours, 1)}`], ...listed] : listed,
       row = h('div', { class: 'chips wrap' });
     if (!opts.length) return null;
     const paint = () =>
       row.replaceChildren(
         ...opts.map(([v, l]) =>
-          chip(l || show(i, v), null, (x[i.k] ?? i.d ?? opts[0][0]) === v, () => {
+          chip(l || show(i, v), null, (x[i.k] ?? yours ?? i.d ?? opts[0][0]) === v, () => {
             x[i.k] = v;
             store.change(
               pp => {

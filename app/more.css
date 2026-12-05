@@ -127,3 +127,14 @@ summary small,
 .clegend i.second {
   border-top: 2px dashed var(--muted);
 }
+details.card > .label {
+  margin-top: 16px;
+}
+/* Groups of choices stacked in one card: room between them, and the note sits under its chips. */
+.pre + .pre {
+  margin-top: 14px;
+}
+.pre > small {
+  display: block;
+  margin-top: 4px;
+}

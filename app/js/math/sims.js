@@ -2,7 +2,7 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=62a6307b';
+import { RULES, SIM } from './rules.js?v=b6b6a220';
 import {
   val,
   usableCash,
@@ -13,11 +13,12 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=62a6307b';
-import { retirement, returnOf } from './retire.js?v=62a6307b';
-import { payoff } from './debt.js?v=62a6307b';
-import { labelOf } from './flow.js?v=62a6307b';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=62a6307b';
+} from './picture.js?v=b6b6a220';
+import { retirement, returnOf } from './retire.js?v=b6b6a220';
+import { payoff } from './debt.js?v=b6b6a220';
+import { taxes } from './tax.js?v=b6b6a220';
+import { labelOf } from './flow.js?v=b6b6a220';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=b6b6a220';
 
 const copy = p => {
   const q = structuredClone(p);
@@ -373,8 +374,15 @@ export const EFFECTS = {
   },
 };
 
-// Run one simulator with the saved answers, the defaults filling the rest.
+// Answers the plan already knows, used before a simulator's own defaults: your tax rates for pre-tax or Roth.
+export function mine(p, sim) {
+  const t = sim.id === 'roth' ? taxes(p) : null;
+  return t ? { now: t.marginal, later: t.laterMarginal } : {};
+}
+
+// Run one simulator with the saved answers, then the plan's own, then the defaults.
 export function runSim(p, sim, x = {}, now = new Date()) {
-  const full = Object.fromEntries(sim.inputs.map(i => [i.k, x[i.k] ?? i.d]));
+  const own = mine(p, sim),
+    full = Object.fromEntries(sim.inputs.map(i => [i.k, x[i.k] ?? own[i.k] ?? i.d]));
   return { x: full, ...RUN[sim.id](p, full, now) };
 }
