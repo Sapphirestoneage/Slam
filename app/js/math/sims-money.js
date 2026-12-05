@@ -1,12 +1,64 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Two more simulators about where money goes: the order to pay debts in, and what a fee costs. Each takes the plan
+// More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
+// plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=1fbe8b77';
-import { val, bucket, both, realDebts } from './picture.js?v=1fbe8b77';
-import { returnOf } from './retire.js?v=1fbe8b77';
-import { payoff } from './debt.js?v=1fbe8b77';
-import { labelOf } from './flow.js?v=1fbe8b77';
-import { money, pct, months, monthYear, addMonths } from './fmt.js?v=1fbe8b77';
+import { RULES } from './rules.js?v=0d852c00';
+import { REF } from './ref.js?v=0d852c00';
+import { taxes, taxOn } from './tax.js?v=0d852c00';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf } from './picture.js?v=0d852c00';
+import { returnOf } from './retire.js?v=0d852c00';
+import { payoff } from './debt.js?v=0d852c00';
+import { labelOf } from './flow.js?v=0d852c00';
+import { money, pct, months, monthYear, addMonths } from './fmt.js?v=0d852c00';
+
+// A level payment that clears an amount at a yearly rate over so many months.
+export const levelPayment = (amount, rate, n) =>
+  rate ? (amount * rate) / 12 / (1 - (1 + rate / 12) ** -n) : amount / n;
+
+// A federal student loan, month by month at one payment for up to so many months. Interest is simple: what a
+// payment leaves unpaid waits beside the principal. On RAP that unpaid interest is waived, and a payment that
+// takes less than $50 off the principal gets up to $50 more taken off. What is left at the end is forgiven.
+// Same rules as repay in js/math/studentloan.js.
+export function repay({ balance, rate, payment, months, rap = false }) {
+  const match = REF.loans.rap.principalMatch;
+  let owed = balance,
+    waiting = 0,
+    paid = 0,
+    n = 0;
+  while (owed + waiting > 0.005 && n < months) {
+    n += 1;
+    const interest = (owed * rate) / 12,
+      pay = Math.min(payment, owed + waiting + interest);
+    paid += pay;
+    if (rap) {
+      const toInterest = Math.min(pay, interest),
+        toOwed = pay - toInterest;
+      owed = Math.max(0, owed - toOwed - (toOwed < match ? Math.min(match, toInterest) : 0));
+    } else {
+      waiting += interest;
+      const toInterest = Math.min(pay, waiting);
+      waiting -= toInterest;
+      owed = Math.max(0, owed - (pay - toInterest));
+    }
+  }
+  return { months: n, paid, forgiven: owed + waiting > 0.005 ? owed + waiting : 0 };
+}
+
+// The payments the income-driven plans ask for. income: pay for the year less pre-tax saving.
+export function planPayments({ income, family, kids, old, balance, rate }) {
+  const L = REF.loans,
+    poverty = L.poverty.base + L.poverty.perPerson * Math.max(0, family - 1),
+    standard = levelPayment(balance, rate, L.standardYears * 12),
+    share = old ? L.ibr.oldPct : L.ibr.newPct,
+    band = L.rap.bands.reduce((r, [over, x]) => (income > over ? x : r), 0);
+  return {
+    standard,
+    // IBR: a share of income over 150% of the poverty line, never more than the standard payment.
+    ibr: Math.min(standard, Math.max(0, share * (income - L.ibr.povertyMultiple * poverty)) / 12),
+    // RAP: a share of all income by band, less $50 a child, never under $10.
+    rap: Math.max(L.rap.minimum, (income * band) / 12 - L.rap.perDependent * kids),
+  };
+}
 
 export const MONEY = {
   // Highest rate first (the avalanche) against smallest balance first (the snowball), with the same extra.
@@ -76,6 +128,104 @@ export const MONEY = {
         `${money(have)} invested today plus ${money(monthly)} a month, growing ${pct(returnOf(p))} a year after ` +
         `inflation, less the fee each year, for ${Math.round(n / 12)} years. Fund fees (expense ratios) and an ` +
         `advisor's yearly fee add together.`,
+    };
+  },
+  // Federal student loans: the standard plan, IBR and RAP side by side, and with forgiveness for public service.
+  loans(p, x, now = new Date()) {
+    const ds = realDebts(p).filter(d => d.kind === 'student'),
+      balance = ds.reduce((n, d) => n + d.bal, 0),
+      t = taxes(p);
+    if (!balance) return { rows: [], line: 'There is no student loan in your plan.', how: '' };
+    if (!t)
+      return {
+        rows: [],
+        line: 'These plans go by your pay before tax. Answer the pay and tax questions first.',
+        how: '',
+      };
+    const rate = ds.reduce((n, d) => n + d.bal * rateOf(d), 0) / balance,
+      kids = t.facts.kids,
+      old = x.first === 'old',
+      L = REF.loans,
+      pay = planPayments({
+        income: t.gross - t.pretax,
+        family: 1 + (couple(p) ? 1 : 0) + kids,
+        kids,
+        old,
+        balance,
+        rate,
+      }),
+      idr = (old ? L.ibr.oldYears : L.ibr.newYears) * 12,
+      // Forgiveness outside public service counts as income. The tax is what it adds to this year's federal tax.
+      taxOf = forgiven =>
+        x.pslf || !L.idrForgivenessTaxed || !forgiven
+          ? 0
+          : taxOn({ ...t.facts, pretax: t.pretax, gross: t.gross + forgiven }).federal - t.federal;
+    const plan = (name, payment, months, rap = false) => {
+      const r = repay({
+        balance,
+        rate,
+        payment,
+        months: x.pslf && months > L.standardYears * 12 ? L.pslfPayments : months,
+        rap,
+      });
+      return { name, payment, ...r, tax: taxOf(r.forgiven) };
+    };
+    const plans = [
+      plan('Standard, 10 years', pay.standard, L.standardYears * 12),
+      plan(`IBR, ${idr / 12} years`, pay.ibr, idr),
+      plan('RAP, 30 years', pay.rap, L.rap.years * 12, true),
+    ];
+    const least = plans.reduce((a, b) => (b.paid + b.tax < a.paid + a.tax ? b : a)),
+      lowest = plans.reduce((a, b) => (b.payment < a.payment ? b : a));
+    return {
+      rows: plans.map(r => [
+        `${r.name}: ${money(r.payment)} a month`,
+        `${money(r.paid)} paid` +
+          (r.forgiven ? `, ${money(r.forgiven)} forgiven${r.tax ? `, about ${money(r.tax)} tax on it` : ''}` : '') +
+          `, done ${monthYear(addMonths(now, r.months))}`,
+      ]),
+      line:
+        `${least.name.split(',')[0]} costs the least in all: ${money(least.paid + least.tax)}. ` +
+        (lowest === least
+          ? ''
+          : `${lowest.name.split(',')[0]} has the lowest payment now: ${money(lowest.payment)} a month. `) +
+        (x.pslf ? 'On public service forgiveness, paying extra only lowers what is forgiven.' : ''),
+      how:
+        `${money(balance)} of student loans at ${pct(rate, 1)}, taken as federal. Income ${money(t.gross - t.pretax)} ` +
+        `(pay before tax less pre-tax saving), held where it is today. IBR: ${pct(old ? L.ibr.oldPct : L.ibr.newPct)} of income over ` +
+        `150% of the poverty line. RAP: a share of all income by band, less $${L.rap.perDependent} a child. ` +
+        `Public service forgives what is left after ${L.pslfPayments} payments, tax-free. Private loans have none of these plans.`,
+    };
+  },
+  // One debt at a new rate and a new length.
+  refi(p, x, now = new Date()) {
+    const d = realDebts(p).find(z => z.id === x.debt) ?? realDebts(p)[0];
+    if (!d) return { rows: [], line: 'You have no debts to refinance.', how: '' };
+    const was = payoff([d]),
+      n = x.years * 12,
+      payment = levelPayment(d.bal, x.rate, n),
+      interest = payment * n - d.bal,
+      when = m => (m == null ? 'not in view' : monthYear(addMonths(now, m))),
+      saved = was.months == null ? null : was.interest - interest;
+    return {
+      rows: [
+        ['Payment a month', `${money(minimumOf(d))} → ${money(payment)}`],
+        ['Rate', `${pct(rateOf(d), 1)} → ${pct(x.rate, 1)}`],
+        ['Paid off', `${when(was.months)} → ${when(n)}`],
+        ['Interest from here', `${was.months == null ? 'no end' : money(was.interest)} → ${money(interest)}`],
+      ],
+      line:
+        (saved == null
+          ? 'At the minimum this debt never ends. The new loan does.'
+          : saved >= 0
+            ? `The new loan costs ${money(saved)} less in interest.`
+            : `The new loan costs ${money(-saved)} more in interest: the lower payment buys time, not savings.`) +
+        (d.kind === 'student'
+          ? ' Refinancing a federal student loan makes it private: no income-driven plans and no forgiveness.'
+          : ''),
+      how:
+        `${money(d.bal)} of ${labelOf(d)}. Now: the payment you make today until it is gone. New: a level payment at ` +
+        `${pct(x.rate, 1)} for ${x.years} years. Fees to refinance are not counted.`,
     };
   },
 };

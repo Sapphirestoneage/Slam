@@ -6,10 +6,10 @@
 // js/math/income.js and eitcOf in js/math/cliff.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the child care credit, the saver's credit, the larger deduction at 65, and the tax on investment
 // income at very high pay.
-import { REF } from './ref.js?v=1fbe8b77';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=1fbe8b77';
-import { RETIRE_SPEND } from './rules.js?v=1fbe8b77';
-import { money, pct } from './fmt.js?v=1fbe8b77';
+import { REF } from './ref.js?v=0d852c00';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=0d852c00';
+import { RETIRE_SPEND } from './rules.js?v=0d852c00';
+import { money, pct } from './fmt.js?v=0d852c00';
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 

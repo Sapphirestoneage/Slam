@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
+// Notes and homework are the coach's own rows; the client gets the homework in the recap.
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=0d852c00';
+import * as auth from '../auth.js?v=0d852c00';
+import { agenda, recap, sheet } from '../math/coach.js?v=0d852c00';
+import { nextMoves } from '../math/moves.js?v=0d852c00';
+import { calLink } from './outlook.js?v=0d852c00';
+
+const WHEN = [
+  [14, 'In 2 weeks'],
+  [30, 'In a month'],
+  [90, 'In 3 months'],
+];
+
+// client: the shared plan row { owner, data }. data: the questions (for the audit and the sheet).
+export async function session(root, go, data, client, now = new Date()) {
+  const p = client.data,
+    who = p.email || 'A client';
+  let rows = await auth.notes(client.owner),
+    next = null;
+  const save = async (kind, body) => {
+    if (!body.trim()) return;
+    const err = await auth.addNote(kind, client.owner, body.trim());
+    if (err) return toast(`That did not save: ${err}`);
+    rows = await auth.notes(client.owner);
+    draw();
+  };
+  const drop = async id => {
+    await auth.dropNote(id);
+    rows = await auth.notes(client.owner);
+    draw();
+  };
+  const typed = (label, kind) => {
+    const box = h('textarea', { rows: 2, placeholder: label, 'aria-label': label });
+    return h(
+      'div',
+      { class: 'row' },
+      box,
+      btn('Save', () => save(kind, box.value), 'primary')
+    );
+  };
+  const listOf = kind =>
+    h(
+      'ul',
+      { class: 'list' },
+      rows
+        .filter(r => r.kind === kind)
+        .map(r =>
+          h(
+            'li',
+            {},
+            h('div', {}, h('span', {}, r.body), h('small', { class: 'muted' }, new Date(r.at).toLocaleDateString())),
+            btn('Remove', () => drop(r.id), 'ghost small')
+          )
+        )
+    );
+  const day = n => new Date(now.getTime() + n * 864e5);
+  function draw() {
+    const homework = rows.filter(r => r.kind === 'quest').map(r => r.body),
+      has = body => rows.some(r => r.body === body);
+    mount(
+      root,
+      bar(`Session: ${who}`, () => go('coach')),
+      h(
+        'main',
+        { class: 'plan' },
+        btn('See their plan', () => go('plan'), 'ghost small noprint'),
+        h(
+          'section',
+          { class: 'card' },
+          h('h2', {}, 'Agenda, from their plan'),
+          h(
+            'ul',
+            { class: 'list' },
+            agenda(p, data, now).map(a =>
+              h(
+                'li',
+                {},
+                h('div', {}, h('strong', {}, a.title), h('small', {}, a.detail)),
+                has(`Talked about: ${a.title}`)
+                  ? h('span', { class: 'r muted' }, 'Noted')
+                  : btn('Covered', () => save('note', `Talked about: ${a.title}`), 'ghost small noprint')
+              )
+            )
+          )
+        ),
+        h(
+          'section',
+          { class: 'card' },
+          h('h2', {}, 'Homework'),
+          h('p', { class: 'muted small noprint' }, 'Tap a next move from their plan, or type your own.'),
+          h(
+            'div',
+            { class: 'chips wrap noprint' },
+            nextMoves(p, now).map(m =>
+              chip(m.title, null, has(m.title), () => (has(m.title) ? null : save('quest', m.title)))
+            )
+          ),
+          listOf('quest'),
+          h('div', { class: 'noprint' }, typed('Something else to do before next time', 'quest'))
+        ),
+        h(
+          'section',
+          { class: 'card noprint' },
+          h('h2', {}, 'Notes, only you see these'),
+          typed('A note from this session', 'note'),
+          listOf('note')
+        ),
+        h(
+          'section',
+          { class: 'card noprint' },
+          h('h2', {}, 'After the session'),
+          h('div', { class: 'label' }, 'Next session'),
+          h(
+            'div',
+            { class: 'chips wrap' },
+            WHEN.map(([n, l]) =>
+              chip(l, null, next === n, () => {
+                next = n;
+                draw();
+              })
+            )
+          ),
+          next
+            ? calLink({
+                title: `SLAM session with ${who}`,
+                why: homework.join('\n') || 'Check in on the plan.',
+                date: day(next),
+              })
+            : null,
+          btn(
+            'Copy the recap for an email',
+            async () => {
+              const text = recap(p, { homework, next: next ? day(next).toLocaleDateString() : null }, now);
+              await navigator.clipboard?.writeText(text);
+              toast('Recap copied. Paste it into an email.');
+            },
+            'primary wide'
+          ),
+          btn('Print this page', () => window.print(), 'ghost wide'),
+          btn('Download their plan as a sheet', () => download('slam-plan.csv', sheet(p, data, now)), 'ghost wide')
+        )
+      )
+    );
+  }
+  draw();
+}

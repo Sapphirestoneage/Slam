@@ -2,11 +2,12 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=1fbe8b77';
-import { labelOf } from './flow.js?v=1fbe8b77';
-import { GONE, DEBT_KINDS } from './rules.js?v=1fbe8b77';
-import { val, realDebts, isHeavy, spending } from './picture.js?v=1fbe8b77';
-import { money } from './fmt.js?v=1fbe8b77';
+import { steps, answered, laterLevels } from '../flow.js?v=0d852c00';
+import { labelOf } from './flow.js?v=0d852c00';
+import { GONE, DEBT_KINDS } from './rules.js?v=0d852c00';
+import { REF } from './ref.js?v=0d852c00';
+import { val, realDebts, isHeavy, spending } from './picture.js?v=0d852c00';
+import { money } from './fmt.js?v=0d852c00';
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
 export const HOW =
@@ -69,6 +70,15 @@ export function audit(p, data, now = new Date()) {
       age: null,
       state: 'assumed',
       note: 'The plan uses a stand-in until you answer.',
+    });
+  // The tax tables and limits are for one year. Past it, say so until they are updated (README: once a year).
+  if (now.getFullYear() > REF.year)
+    items.push({
+      label: `Tax brackets and limits are for ${REF.year}`,
+      to: 'plan',
+      age: null,
+      state: 'assumed',
+      note: `The ${now.getFullYear()} numbers are not in yet. Rates and limits move a little each year.`,
     });
   // Old balances are one job, not many: the check-in refreshes them all at once.
   const old = items.filter(i => i.state === 'stale' && i.label.endsWith(': balance'));

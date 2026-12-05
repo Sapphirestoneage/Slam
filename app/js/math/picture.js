@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=1fbe8b77';
-import { money, num, monthYear, addMonths } from './fmt.js?v=1fbe8b77';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0d852c00';
+import { money, num, monthYear, addMonths } from './fmt.js?v=0d852c00';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -288,20 +288,30 @@ export const GOALS = {
   school: 'school',
   other: 'your goal',
 };
-export function goalPlan(p, now = new Date()) {
-  const kind = p.a?.goal_kind,
-    cost = val(p, 'goal_amt'),
-    years = { y1: 1, y2: 2, y3: 3, y5: 5 }[p.a?.goal_when];
-  if (!GOALS[kind] || cost == null || !years) return null;
-  const months = years * 12,
-    monthly = Math.ceil(cost / months / 10) * 10,
-    left = leftOver(p).v;
-  return {
-    name: GOALS[kind],
-    cost,
-    months,
-    monthly,
-    by: monthYear(addMonths(now, months)),
-    fits: left != null && monthly <= left,
-  };
+const GOAL_YEARS = { y1: 1, y2: 2, y3: 3, y5: 5 };
+// Every goal with a cost and a date: the one from the sharpening questions, then any added on the plan
+// (p.goals: [{ id, kind, cost, when }]). Each becomes a monthly amount. fits: this goal and the ones before it
+// fit in what is left over.
+export function goalPlans(p, now = new Date()) {
+  const left = leftOver(p).v,
+    first = { id: 'goal', kind: p.a?.goal_kind, cost: val(p, 'goal_amt'), when: p.a?.goal_when };
+  let used = 0;
+  return [first, ...(p.goals ?? [])]
+    .filter(g => GOALS[g.kind] && g.cost != null && GOAL_YEARS[g.when])
+    .map(g => {
+      const months = GOAL_YEARS[g.when] * 12,
+        monthly = Math.ceil(g.cost / months / 10) * 10;
+      used += monthly;
+      return {
+        id: g.id,
+        name: GOALS[g.kind],
+        cost: g.cost,
+        months,
+        monthly,
+        by: monthYear(addMonths(now, months)),
+        fits: left != null && used <= left,
+      };
+    });
 }
+// The first goal (the one the plan talks about most).
+export const goalPlan = (p, now = new Date()) => goalPlans(p, now)[0] ?? null;
