@@ -1,22 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Life after work stops: a Social Security estimate, health insurance before Medicare, and a stress test that
-// replays every stretch of market history since 1871 against the plan. Everything is in today's dollars (the
-// history file's returns are already after inflation). Same Social Security formulas as js/math/socialsecurity.js
-// (checked in app/test/later.test.js). Pure: the history is handed in.
-import { REF } from './ref.js?v=16177591';
-import { RULES, RETIRE_SPEND } from './rules.js?v=16177591';
-import { val, couple, spending } from './picture.js?v=16177591';
-import { drawOf } from './retire.js?v=16177591';
-import { taxes } from './tax.js?v=16177591';
-import { forecast } from './forecast.js?v=16177591';
-import { money, pct } from './fmt.js?v=16177591';
+// Life after work stops: a stress test that replays every stretch of market history since 1871 against the plan,
+// with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
+// of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
+// after inflation). Pure: the history is handed in.
+import { REF } from './ref.js?v=1fbe8b77';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=1fbe8b77';
+import { val, couple, spending, both } from './picture.js?v=1fbe8b77';
+import { drawOf } from './retire.js?v=1fbe8b77';
+import { taxes, taxOn } from './tax.js?v=1fbe8b77';
+import { socialSecurity, CLAIMS } from './social.js?v=1fbe8b77';
+import { forecast } from './forecast.js?v=1fbe8b77';
+import { money, pct } from './fmt.js?v=1fbe8b77';
 
-export const CLAIMS = [
-  [62, 'At 62'],
-  [67, 'At 67'],
-  [70, 'At 70'],
-  [0, 'Leave it out'],
-];
+// The needs: spending never eases below these, and Lean FI is these alone.
+const NEEDS = ['spend_home', 'spend_food', 'spend_move'];
+const needsOf = p => NEEDS.reduce((n, k) => n + (val(p, k) ?? 0), 0);
+
 export const WAYS = [
   ['steady', 'The same every year'],
   ['guard', 'Guardrails'],
@@ -28,58 +27,9 @@ export const MIXES = [
   [0.6, '60% stocks'],
 ];
 
-// Full retirement age in months, from the birth year (Social Security's table).
-function fullAge(birthYear) {
-  let out = REF.socialSecurity.fra[0][1];
-  for (const [from, m] of REF.socialSecurity.fra) if (birthYear >= from) out = m;
-  return out;
-}
-
-// One person's benefit a month. gross: today's pay for a year. stop: the age work stops. claim: the age it starts.
-// The rule: today's pay every year from 22 to the stop age, the best 35 years averaged (short careers count zeros).
-export function benefit({ gross, stop, claim, birthYear }) {
-  const ss = REF.socialSecurity,
-    years = Math.max(0, Math.min(ss.computationYears, stop - ss.careerStartAge)),
-    aime = (Math.min(gross, REF.tax.socialSecurityWageBase) * years) / ss.computationYears / 12;
-  const b1 = ss.bendPoint1,
-    b2 = ss.bendPoint2,
-    full =
-      ss.piaRate1 * Math.min(aime, b1) +
-      ss.piaRate2 * Math.max(0, Math.min(aime, b2) - b1) +
-      ss.piaRate3 * Math.max(0, aime - b2);
-  const fra = fullAge(birthYear),
-    at = Math.min(Math.max(claim, ss.earliestAge), ss.latestAge) * 12,
-    early = fra - at;
-  const factor =
-    early <= 0
-      ? 1 + (ss.delayedPerYear / 12) * -early
-      : 1 - Math.min(early, 36) * ss.earlyFirst36 - Math.max(0, early - 36) * ss.earlyBeyond;
-  return { full, factor, v: full * factor, years };
-}
-
-// The household's Social Security a month at a claim age, from the pay the tax questions gave. A couple's pay is
-// split evenly between the two (each has their own record). null until the tax questions are answered.
-export function socialSecurity(p, stop, claim, now = new Date()) {
-  const t = taxes(p),
-    age = val(p, 'age');
-  if (!t || age == null || !claim) return null;
-  const two = couple(p) ? 2 : 1,
-    one = benefit({ gross: t.gross / two, stop, claim, birthYear: now.getFullYear() - age });
-  const v = one.v * two;
-  return {
-    v,
-    how:
-      `Social Security: ${money(t.gross / two)} a year of pay${two === 2 ? ' each' : ''} from 22 to ${Math.round(stop)}, ` +
-      `the best 35 years averaged, gives ${money(one.full * two)} a month at full retirement age. ` +
-      `Starting at ${claim} that is ${pct(one.factor)} of it: ${money(v)} a month. ` +
-      `If the law does not change, benefits drop to about ${pct(REF.socialSecurity.trustFund.payable)} ` +
-      `from ${REF.socialSecurity.trustFund.year}. Your statement at ssa.gov has your real number.`,
-  };
-}
-
 // One stretch of history. needs[i]: what the plan takes from the pile in year i before any easing (spending plus
 // health, less Social Security). core[i]: the part of it that can flex. Returns the pile at the start of each year.
-function run({ start, needs, core, way, stocks }, history, from) {
+function run({ start, needs, core, way, stocks, floor }, history, from) {
   const pile = [start],
     rate0 = needs[0] / start;
   let b = start,
@@ -90,12 +40,12 @@ function run({ start, needs, core, way, stocks }, history, from) {
     const grew = stocks * history.stocks[from + i] + (1 - stocks) * history.bonds[from + i];
     if (way === 'guard' && i > 0 && b > 0) {
       const rate = (needs[i] - core[i] * (1 - ease)) / b;
-      if (rate > rate0 * (1 + RULES.guardBand)) ease = Math.max(RULES.guardFloor, ease * (1 - RULES.guardStep));
+      if (rate > rate0 * (1 + RULES.guardBand)) ease = Math.max(floor, ease * (1 - RULES.guardStep));
       else if (rate < rate0 * (1 - RULES.guardBand)) ease = Math.min(1, ease * (1 + RULES.guardStep));
     }
     if (way === 'flex') {
       const last = i ? stocks * history.stocks[from + i - 1] + (1 - stocks) * history.bonds[from + i - 1] : 0;
-      ease = last < 0 ? 1 - RULES.flexCut : 1;
+      ease = last < 0 ? Math.max(floor, 1 - RULES.flexCut) : 1;
     }
     low = Math.min(low, ease);
     b = (b - Math.max(0, needs[i] - core[i] * (1 - ease))) * (1 + grew);
@@ -110,8 +60,9 @@ const middle = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 // Replay every starting year in the history that has enough years after it.
 // start: the pile. spend: a year of spending. age: when work stops. extra: [[fromAge, toAge, amount a year]] added
-// to (or, negative, taken off) what the pile has to cover. way and stocks: see WAYS and MIXES.
-export function stress({ start, spend, age, extra = [], way = 'steady', stocks = 0.75 }, history) {
+// to (or, negative, taken off) what the pile has to cover. way and stocks: see WAYS and MIXES. floor: the share of
+// spending that easing never goes below (the needs).
+export function stress({ start, spend, age, extra = [], way = 'steady', stocks = 0.75, floor = 0 }, history) {
   const n = Math.max(1, RULES.planToAge - Math.round(age)),
     ages = Array.from({ length: n + 1 }, (_, i) => Math.round(age) + i),
     core = Array.from({ length: n }, () => spend),
@@ -121,7 +72,7 @@ export function stress({ start, spend, age, extra = [], way = 'steady', stocks =
   const last = history.stocks.length - n,
     runs = [];
   for (let from = 0; from <= last; from += 1) {
-    runs.push({ year: history.first + from, ...run({ start, needs, core, way, stocks }, history, from) });
+    runs.push({ year: history.first + from, ...run({ start, needs, core, way, stocks, floor }, history, from) });
   }
   if (!runs.length || !(start > 0)) return null;
   const lasted = runs.filter(r => r.out == null).length,
@@ -147,24 +98,26 @@ export const PARTS = [
   [3000, '$3,000'],
 ];
 
+export const FATS = [1.5, 1.75, 2, 2.5, 3].map(v => [v, pct(v)]);
+
 // The kinds of FI: each one's number, and the age the plan's own forecast reaches it. part: part-time pay a month
-// for Barista FI (the pile only has to cover the rest).
-export function kinds(p, part = 1000, now = new Date()) {
+// for Barista FI (the pile only has to cover the rest). fat: Fat FI as a share of today's spending, 150% or more.
+export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date()) {
   const fc = forecast(p, now),
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
   const draw = drawOf(p),
     year = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12,
-    needs = ['spend_home', 'spend_food', 'spend_move', 'spend_bills'].reduce((n, k) => n + (val(p, k) ?? 0), 0) * 12,
+    big = Math.max(RULES.fatFi, fat),
     ageAt = target => {
       const i = fc.vals.findIndex(v => v >= target);
       return i < 0 ? null : Math.round(fc.ages[i]);
     };
   return [
-    ['lean', 'Lean FI', needs / draw, 'Your needs only: home, food, getting around, bills.'],
+    ['lean', 'Lean FI', (needsOf(p) * 12) / draw, 'Your needs only: home, food, getting around.'],
     ['barista', 'Barista FI', Math.max(0, year - part * 12) / draw, `With ${money(part)} a month from part-time work.`],
     ['fi', 'FI', year / draw, 'Everything you spend now.'],
-    ['fat', 'Fat FI', (year * RULES.fatFi) / draw, `${pct(RULES.fatFi)} of what you spend now.`],
+    ['fat', 'Fat FI', (year * big) / draw, `${pct(big)} of what you spend now.`],
   ]
     .map(([id, name, number, note]) => ({ id, name, number, note, age: ageAt(number) }))
     .sort((a, b) => a.number - b.number);
@@ -184,8 +137,28 @@ export function healthChoices(p) {
   return own ? [list[1], list[0], ...list.slice(2)] : list;
 }
 
-// The plan's own test: the pile and age the forecast reaches, spending as planned, Social Security and health
-// insurance counted. x: the choices on the screen (draw, way, stocks, claim, health a month).
+// What the pile is made of when work stops: the share that is pre-tax (taxed coming out), tax-free (Roth, HSA) and
+// in a regular investing account. Today's balances plus what goes in each year until then, by kind.
+export function pileMix(p, stop) {
+  const kindOf = k => ({ k401: 'pre', ira: 'pre', roth: 'free', hsa: 'free' })[k] ?? 'taxable',
+    sums = { pre: 0, free: 0, taxable: 0 };
+  for (const x of p.accounts ?? []) {
+    if (['retire', 'invest'].includes(ACCOUNT_KINDS[x.kind]?.bucket)) sums[kindOf(x.kind)] += x.bal ?? 0;
+  }
+  const years = Math.max(0, stop - (val(p, 'age') ?? stop)),
+    rothShare = { roth: 1, both: 0.5 }[p.a?.roth_split] ?? 0,
+    put = both(p, 'retire_monthly') * 12 * years;
+  sums.pre += put * (1 - rothShare) + both(p, 'match_amt') * 12 * years;
+  sums.free += put * rothShare;
+  const all = sums.pre + sums.free + sums.taxable;
+  return all > 0
+    ? { pre: sums.pre / all, free: sums.free / all, taxable: sums.taxable / all }
+    : { pre: 1, free: 0, taxable: 0 };
+}
+
+// The plan's own test: the pile and age the forecast reaches, spending as planned, with health insurance,
+// part-time pay, Social Security and tax counted year by year. x: the choices on the screen (draw, way, stocks,
+// claim, scene, health a month, part-time pay a month).
 export function afterWork(p, history, x = {}, now = new Date()) {
   const fc = forecast(p, now),
     monthly = spending(p).v,
@@ -196,22 +169,54 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     start = spend / draw,
     stop = Math.max(age, Math.round(fc.fiAge ?? val(p, 'retire_age') ?? RULES.retireAge)),
     claim = x.claim ?? 67,
-    ss = socialSecurity(p, stop, claim, now),
-    health = x.health ?? healthChoices(p)[1][0];
-  const part = x.part ?? 0,
-    extra = [
-      part > 0 && [stop, stop + RULES.partYears, -part * 12],
-      stop < RULES.medicareAge && health > 0 && [stop, RULES.medicareAge, health * 12],
-      ss && [Math.max(claim, stop), Infinity, -ss.v * 12],
-    ].filter(Boolean);
-  const test = stress({ start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75 }, history);
+    scene = x.scene ?? 'full',
+    ss = socialSecurity(p, { stop, claim, scene }, now),
+    health = x.health ?? healthChoices(p)[1][0],
+    part = x.part ?? 0,
+    t = taxes(p),
+    mix = pileMix(p, stop);
+  // Tax on a year of what comes out, once filing status and state are known. The pile has to cover the tax too, so
+  // the amount is found by going round a few times: take out more, owe a little more, until it settles.
+  const where = t && { filing: t.filing, place: t.facts.place, stateRate: t.facts.stateRate, wages: false },
+    taxFor = (cash, pay, benefits) => {
+      if (!where || cash <= 0) return 0;
+      const alone = taxOn({ ...where, gross: pay }).total;
+      let out = cash;
+      for (let i = 0; i < 8; i += 1) {
+        const income = { gross: pay + mix.pre * out, gains: mix.taxable * out * RULES.gainShare, benefits };
+        out = cash + taxOn({ ...where, ...income }).total - alone;
+      }
+      return out - cash;
+    };
+  // Year by year: what the pile has to cover on top of spending (health, tax) or is spared (part-time pay, benefits).
+  const years = Math.max(1, RULES.planToAge - stop),
+    extra = [],
+    taxes0 = [];
+  for (let i = 0; i < years; i += 1) {
+    const a = stop + i,
+      care = a < RULES.medicareAge ? health * 12 : 0,
+      pay = i < RULES.partYears ? part * 12 : 0,
+      benefits = ss ? ss.at(a) * 12 : 0,
+      tax = taxFor(spend + care - pay - benefits, pay, benefits);
+    taxes0.push(tax);
+    extra.push([a, a + 1, care - pay - benefits + tax]);
+  }
+  const floor = Math.min(1, (needsOf(p) * 12) / spend),
+    test = stress({ start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75, floor }, history);
   if (!test) return null;
   const healthLine =
       stop < RULES.medicareAge && health > 0
         ? `, plus ${money(health * 12)} a year of health insurance until ${RULES.medicareAge}`
         : '',
-    ssLine = ss ? `, less ${money(ss.v * 12)} a year of Social Security from ${Math.max(claim, stop)}` : '',
-    partLine = part > 0 ? `, less ${money(part * 12)} a year of part-time pay for ${RULES.partYears} years` : '';
+    ssLine = ss
+      ? `, less Social Security from ${Math.max(ss.from, stop)} (${money(ss.v * 12)} a year once it has all started)`
+      : '',
+    partLine = part > 0 ? `, less ${money(part * 12)} a year of part-time pay for ${RULES.partYears} years` : '',
+    taxLine = t
+      ? `Tax on what comes out is counted: about ${money(taxes0[0])} in the first year and ${money(taxes0.at(-1))} in ` +
+        `the last, with ${pct(mix.pre)} of the pile pre-tax, ${pct(mix.free)} tax-free and ${pct(mix.taxable)} in a ` +
+        `regular investing account (half of that counted as growth). `
+      : 'Tax on what you take out is not counted until the pay and tax questions are answered. ';
   return {
     ...test,
     start,
@@ -219,8 +224,12 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     stop,
     draw,
     claim,
+    scene,
     health,
     part,
+    floor,
+    mix,
+    taxFirst: t ? taxes0[0] : null,
     healthYears: Math.max(0, RULES.medicareAge - stop),
     ss,
     v: test.share,
@@ -228,7 +237,18 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       `Start with ${money(start)} at ${stop} (${money(spend)} a year / ${pct(draw, 1)}). Each year the pile pays for ` +
       `spending${healthLine}${partLine}${ssLine}, then grows by ` +
       `what the market did that year. Tried from every starting year ${test.first} to ${test.lastYear}, to age ` +
-      `${RULES.planToAge}. Returns are after inflation (Shiller). Tax on what you take out and fees are not counted. ` +
-      `The past is not a promise.`,
+      `${RULES.planToAge}. Returns are after inflation (Shiller). ${taxLine}Easing never takes spending below your ` +
+      `needs (${pct(floor)} of it). Fees are not counted. The past is not a promise.`,
   };
+}
+
+// The same test at each age Social Security could start, side by side.
+export function claimTable(p, history, x = {}, now = new Date()) {
+  return CLAIMS.map(([claim]) => {
+    const r = afterWork(p, history, { ...x, claim }, now);
+    if (!r?.ss) return null;
+    let total = 0;
+    for (let a = r.stop; a < RULES.planToAge; a += 1) total += r.ss.at(a) * 12;
+    return { claim, monthly: r.ss.v, lasted: r.lasted, runs: r.runs, total };
+  }).filter(Boolean);
 }

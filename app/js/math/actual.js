@@ -2,8 +2,8 @@
 // Plan versus what happened. Takes the rows of a bank or card file (already read into date, description, amount),
 // sorts each one into a spending group by the words in its description, and sets a month of real spending next to
 // the plan. Only the totals are kept; the rows never leave the screen. Pure.
-import { val, spending } from './picture.js?v=16177591';
-import { money, monthYear } from './fmt.js?v=16177591';
+import { val, spending } from './picture.js?v=1fbe8b77';
+import { money, monthYear } from './fmt.js?v=1fbe8b77';
 
 export const GROUPS = [
   ['spend_home', 'Home'],

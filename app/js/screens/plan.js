@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The plan: where you stand, your next 3 moves with dates, and the path. Views never calculate: every number here
 // comes from math/.
-import { h, btn, tile, tabs, mount } from '../ui.js?v=16177591';
-import * as store from '../store.js?v=16177591';
-import { steps, answered } from '../flow.js?v=16177591';
-import { leftOver, netWorth, cushion, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=16177591';
-import { guesses } from '../math/sharpen.js?v=16177591';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=16177591';
-import { path, currentStep } from '../math/path.js?v=16177591';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=16177591';
-import { focusAll } from '../math/focus.js?v=16177591';
-import { levelCard } from './skills.js?v=16177591';
-import { safety, outlook, fiRange } from '../math/outlook.js?v=16177591';
-import { checkinCard } from './recur.js?v=16177591';
-import { overTime, calLink, sharpenCard, lifeCard } from './outlook.js?v=16177591';
-import * as auth from '../auth.js?v=16177591';
-import { taxCard, debtCard, ratioCard, flowCard, bizCard, sharpen, answers } from './plan-cards.js?v=16177591';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=16177591';
+import { h, btn, tile, tabs, mount } from '../ui.js?v=1fbe8b77';
+import * as store from '../store.js?v=1fbe8b77';
+import { steps, answered } from '../flow.js?v=1fbe8b77';
+import { leftOver, netWorth, cushion, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=1fbe8b77';
+import { guesses } from '../math/sharpen.js?v=1fbe8b77';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=1fbe8b77';
+import { path, currentStep } from '../math/path.js?v=1fbe8b77';
+import { nextMoves, candidates, numberFor } from '../math/moves.js?v=1fbe8b77';
+import { focusAll } from '../math/focus.js?v=1fbe8b77';
+import { levelCard } from './skills.js?v=1fbe8b77';
+import { safety, outlook, fiRange } from '../math/outlook.js?v=1fbe8b77';
+import { checkinCard } from './recur.js?v=1fbe8b77';
+import { overTime, calLink, sharpenCard, lifeCard } from './outlook.js?v=1fbe8b77';
+import * as auth from '../auth.js?v=1fbe8b77';
+import { taxCard, debtCard, ratioCard, flowCard, bizCard, sharpen, answers } from './plan-cards.js?v=1fbe8b77';
+import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=1fbe8b77';
 
 export function sureness(p, data) {
   const typed = steps(p, data)

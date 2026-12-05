@@ -17,14 +17,17 @@ export const RULES = {
   planToAge: 95, // the money is tested out to 95: longer than most lives, the usual planning age.
   medicareAge: 65, // Medicare starts at 65 (medicare.gov). Before that, health insurance is yours to buy.
   // Guardrails, after Guyton and Klinger (Journal of Financial Planning, 2006), kept simple: when the share you
-  // take drifts 20% above where it started, spend 10% less; 20% below, spend 10% more.
+  // take drifts 20% above where it started, spend 10% less; 20% below, spend 10% more. Spending never goes below
+  // the needs: home, food and getting around (Eli, Dec 5 2026).
   guardBand: 0.2,
   guardStep: 0.1,
-  guardFloor: 0.7, // guardrails never take spending below 70% of normal. SLAM's own floor, so a cut stays livable.
   flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
+  // What comes out of a regular investing account is part growth (taxed) and part your own money back. Half and
+  // half is a middle guess.
+  gainShare: 0.5,
   partYears: 10, // part-time pay after work stops is counted for ten years.
-  // The kinds of FI. Lean: the needs only (home, food, getting around, bills). Fat: half again today's spending.
-  // The FIRE community uses these names loosely; these lines are SLAM's.
+  // The kinds of FI. Lean: the needs only (home, food, getting around: Eli, Dec 5 2026). Fat: at least half again
+  // today's spending, and the person can set it higher.
   fatFi: 1.5,
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,

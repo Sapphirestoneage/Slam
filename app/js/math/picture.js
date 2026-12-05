@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=16177591';
-import { money, num, monthYear, addMonths } from './fmt.js?v=16177591';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=1fbe8b77';
+import { money, num, monthYear, addMonths } from './fmt.js?v=1fbe8b77';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -41,7 +41,8 @@ export function business(p) {
 
 // Couples mode: two people, one plan. Partner answers use the same keys with "p_" in front.
 export const couple = p => p.a?.couple === 'yes';
-const payOf = (p, pre) => {
+// One person's pay a month. pre: '' for you, 'p_' for a partner.
+export const payOf = (p, pre) => {
   if (p.a?.[`${pre}work`] === 'none') return { v: 0, how: 'no income right now' };
   if (p.a?.[`${pre}work`] === 'between') {
     const v = val(p, `${pre}between_in`);
