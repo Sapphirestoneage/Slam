@@ -3,13 +3,13 @@
 // replays every stretch of market history since 1871 against the plan. Everything is in today's dollars (the
 // history file's returns are already after inflation). Same Social Security formulas as js/math/socialsecurity.js
 // (checked in app/test/later.test.js). Pure: the history is handed in.
-import { REF } from './ref.js?v=b6b6a220';
-import { RULES, RETIRE_SPEND } from './rules.js?v=b6b6a220';
-import { val, couple, spending } from './picture.js?v=b6b6a220';
-import { drawOf } from './retire.js?v=b6b6a220';
-import { taxes } from './tax.js?v=b6b6a220';
-import { forecast } from './forecast.js?v=b6b6a220';
-import { money, pct } from './fmt.js?v=b6b6a220';
+import { REF } from './ref.js?v=1275ea8b';
+import { RULES, RETIRE_SPEND } from './rules.js?v=1275ea8b';
+import { val, couple, spending } from './picture.js?v=1275ea8b';
+import { drawOf } from './retire.js?v=1275ea8b';
+import { taxes } from './tax.js?v=1275ea8b';
+import { forecast } from './forecast.js?v=1275ea8b';
+import { money, pct } from './fmt.js?v=1275ea8b';
 
 export const CLAIMS = [
   [62, 'At 62'],

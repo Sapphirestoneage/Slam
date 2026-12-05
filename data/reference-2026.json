@@ -3053,7 +3053,17 @@
           "credit card payment",
           "card payment",
           "epay",
-          "card services"
+          "card services",
+          "loan payment",
+          "loan pmt",
+          "student loan",
+          "student ln",
+          "nelnet",
+          "navient",
+          "mohela",
+          "aidvantage",
+          "sallie mae",
+          "auto loan"
         ],
         "kind": "debt"
       },

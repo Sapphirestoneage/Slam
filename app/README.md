@@ -97,6 +97,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `data/questions.json` | Every question, as data. |
 | `data/sims.json` | Every simulator's title and inputs, as data. |
 | `data/history.json` | Each year's market return after inflation since 1871. Written by `node tools/app_reference.cjs`. |
+| `data/places.json` | Words in a bank description and the spending group they point to. Written by the same tool. |
 
 **Math (`js/math/`): takes the plan, returns numbers and words**
 
@@ -115,6 +116,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. |
 | `js/math/tax.js` | Taxes for a year, gross pay from take-home, pre-tax or Roth, and which account comes next. |
 | `js/math/later.js` | After work stops: Social Security, health insurance before 65, and the test against market history. |
+| `js/math/actual.js` | Plan versus what happened: sorts a bank file's rows into the spending groups. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
@@ -142,6 +144,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/statements.js` | Net worth, cash flow, key dates. |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
+| `js/screens/actual.js` | Pick a bank or card file, see a real month next to the plan. |
 | `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree

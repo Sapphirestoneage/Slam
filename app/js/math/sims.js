@@ -2,7 +2,7 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=b6b6a220';
+import { RULES, SIM } from './rules.js?v=1275ea8b';
 import {
   val,
   usableCash,
@@ -13,12 +13,12 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=b6b6a220';
-import { retirement, returnOf } from './retire.js?v=b6b6a220';
-import { payoff } from './debt.js?v=b6b6a220';
-import { taxes } from './tax.js?v=b6b6a220';
-import { labelOf } from './flow.js?v=b6b6a220';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=b6b6a220';
+} from './picture.js?v=1275ea8b';
+import { retirement, returnOf } from './retire.js?v=1275ea8b';
+import { payoff } from './debt.js?v=1275ea8b';
+import { taxes } from './tax.js?v=1275ea8b';
+import { labelOf } from './flow.js?v=1275ea8b';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=1275ea8b';
 
 const copy = p => {
   const q = structuredClone(p);

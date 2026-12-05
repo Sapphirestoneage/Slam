@@ -50,11 +50,28 @@ function history(h) {
     bonds: h.years.map(y => y.bonds),
   };
 }
-module.exports = { build, history };
+// Words in a bank's description and the spending group they point to, in the order they are tried. A category
+// not named here lands in "Fun and everything else". skip: a paycheck, a transfer or a card payment, not spending.
+const GROUP_OF = {
+  spend_home: ['Rent or mortgage', 'Electric, gas, water', 'Renters or home insurance'],
+  spend_food: ['Groceries', 'Dining out', 'Coffee and snacks', 'Work lunches'],
+  spend_move: ['Transit', 'Rideshare', 'Gas or charging', 'Tolls and parking', 'Car maintenance, registration'],
+  spend_bills: ['Internet', 'Phone', 'Streaming', 'Music', 'Apps and cloud', 'Memberships', 'News', 'Gym or fitness'],
+};
+function places(d) {
+  const groupOf = w => (w.kind ? 'skip' : Object.keys(GROUP_OF).find(g => GROUP_OF[g].includes(w.category)));
+  return {
+    about: 'Words in a bank description and the spending group they point to. Written by tools/app_reference.cjs.',
+    source: d.merchantWords.source,
+    words: d.merchantWords.words.flatMap(w => (groupOf(w) ? w.words.map(x => [x, groupOf(w)]) : [])),
+  };
+}
+module.exports = { build, history, places };
 if (require.main === module) {
   const out = path.join(__dirname, '../app/js/math/ref.js');
   fs.writeFileSync(out, `${header}export const REF = ${JSON.stringify(build(src), null, 2)};\n`);
   console.log(`wrote ${path.relative(process.cwd(), out)} for ${src.year}`);
   const past = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/history-returns.json'), 'utf8'));
   fs.writeFileSync(path.join(__dirname, '../app/data/history.json'), `${JSON.stringify(history(past))}\n`);
+  fs.writeFileSync(path.join(__dirname, '../app/data/places.json'), `${JSON.stringify(places(src))}\n`);
 }
