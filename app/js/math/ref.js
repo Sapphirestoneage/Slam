@@ -60,6 +60,38 @@ export const REF = {
       phaseOutPer1000: 50,
       ageUnder: 17,
     },
+    seniorExtra: {
+      single: 2050,
+      married: 1650,
+      age: 65,
+    },
+    seniorBonus: {
+      amount: 6000,
+      phaseOutSingle: 75000,
+      phaseOutJoint: 150000,
+      phaseOutRate: 0.06,
+      through: 2028,
+    },
+    saver: {
+      maxContribution: 2000,
+      rates: [0.5, 0.2, 0.1],
+      joint: [48500, 52500, 80500],
+      head: [36375, 39375, 60375],
+      single: [24250, 26250, 40250],
+    },
+    care: {
+      top: 0.5,
+      middle: 0.35,
+      floor: 0.2,
+      firstOver: 15000,
+      secondOverSingle: 75000,
+      secondOverJoint: 150000,
+      stepSingle: 2000,
+      stepJoint: 4000,
+      expensesOne: 3000,
+      expensesTwo: 6000,
+      ageUnder: 13,
+    },
     giving: {
       noItemize: {
         single: 1000,

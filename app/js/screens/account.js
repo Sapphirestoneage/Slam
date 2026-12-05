@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount, download } from '../ui.js?v=0d852c00';
-import { sheet } from '../math/coach.js?v=0d852c00';
-import * as store from '../store.js?v=0d852c00';
-import * as auth from '../auth.js?v=0d852c00';
-import { brief } from '../math/levels.js?v=0d852c00';
-import { focusAll } from '../math/focus.js?v=0d852c00';
+import { h, btn, bar, tabs, mount, download } from '../ui.js?v=432b4369';
+import { sheet } from '../math/coach.js?v=432b4369';
+import * as store from '../store.js?v=432b4369';
+import * as auth from '../auth.js?v=432b4369';
+import { brief } from '../math/levels.js?v=432b4369';
+import { focusAll } from '../math/focus.js?v=432b4369';
 
 export function menu(root, go, data) {
   const signedIn = !!auth.A.user,
@@ -76,7 +76,7 @@ export function menu(root, go, data) {
               ['statements', 'Statements', 'Net worth, cash flow, key dates'],
               ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
               ['later', 'After work stops', 'Social Security, health insurance, and a test against history'],
-              ['actual', 'Plan versus what happened', 'Pick a bank or card file and see a real month'],
+              ['actual', 'Teach your plan with real months', 'Each bank or card file you add makes it know more'],
               ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'],
               ['cards', 'Card vault', 'Is this card right for me?'],
             ].map(([to, t, sub]) =>

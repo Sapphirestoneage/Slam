@@ -630,6 +630,28 @@
       "chips": [[0, "None"], [1, ""], [2, ""], [3, ""], [4, "4 or more"]]
     },
     {
+      "id": "care_year",
+      "level": 3,
+      "round": "tax",
+      "type": "amount",
+      "if": ["dependents", "has", "kids"],
+      "moves": "Your tax credits",
+      "ask": "About how much do you pay for child care in a year, so you can work?",
+      "sub": "For kids under 13. Daycare, after-school care, day camp, a sitter.",
+      "chips": [[0, "Nothing"], [3000, ""], [6000, ""], [12000, ""], [20000, ""]]
+    },
+    {
+      "id": "care_kids",
+      "level": 3,
+      "round": "tax",
+      "type": "amount",
+      "unit": "count",
+      "if": ["care_year", "gt", 0],
+      "moves": "Your tax credits",
+      "ask": "How many kids under 13 is that for?",
+      "chips": [[1, ""], [2, "2 or more"]]
+    },
+    {
       "level": 3,
       "round": "tax",
       "id": "prop_tax",

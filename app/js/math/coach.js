@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=0d852c00';
-import { labelOf } from './flow.js?v=0d852c00';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=0d852c00';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=0d852c00';
-import { nextMoves } from './moves.js?v=0d852c00';
-import { audit } from './audit.js?v=0d852c00';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=0d852c00';
-import { brief } from './levels.js?v=0d852c00';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=0d852c00';
+import { steps, laterLevels, itemName } from '../flow.js?v=432b4369';
+import { labelOf } from './flow.js?v=432b4369';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=432b4369';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=432b4369';
+import { nextMoves } from './moves.js?v=432b4369';
+import { audit } from './audit.js?v=432b4369';
+import { learned } from './actual.js?v=432b4369';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=432b4369';
+import { brief } from './levels.js?v=432b4369';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=432b4369';
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
 export function agenda(p, data, now = new Date()) {
@@ -47,6 +48,13 @@ export function agenda(p, data, now = new Date()) {
       'fi',
       `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
       'Is that the age they want? What would move it?'
+    );
+  const offers = learned(p)?.offers ?? [];
+  if (offers.length)
+    add(
+      'files',
+      `Their bank files differ from the plan in ${offers.length} ${offers.length === 1 ? 'place' : 'places'}`,
+      offers.map(o => o.line).join(' ')
     );
   const gaps = safety(p).items.filter(i => i.ok === false);
   if (gaps.length) add('net', `Safety net: ${gaps.length} to set up`, `Not yet: ${gaps.map(g => g.label).join(', ')}.`);

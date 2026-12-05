@@ -29,6 +29,13 @@ export const RULES = {
   // The kinds of FI. Lean: the needs only (home, food, getting around: Eli, Dec 5 2026). Fat: at least half again
   // today's spending, and the person can set it higher.
   fatFi: 1.5,
+  // Learning from bank files (js/math/actual.js). SLAM's own lines.
+  repeatSpread: 0.15, // a bill repeats when its months are within 15% of each other.
+  monthsKept: 24, // two years of monthly totals are kept.
+  placesKept: 60, // for each upload, what the 60 biggest places got each month is kept, to spot repeats.
+  exactDays: 85, // about three months of rows make an average exact; one month makes it close.
+  offerGap: 25, // the plan is offered a real number when it is off by more than $25 and
+  offerShare: 0.1, // more than 10%.
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).

@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=0d852c00';
-import * as auth from './auth.js?v=0d852c00';
-import { h, btn, toast, historyBar } from './ui.js?v=0d852c00';
-import { steps } from './flow.js?v=0d852c00';
-import { start } from './screens/start.js?v=0d852c00';
-import { statements } from './screens/statements.js?v=0d852c00';
-import { later } from './screens/later.js?v=0d852c00';
-import { session } from './screens/session.js?v=0d852c00';
-import { actual } from './screens/actual.js?v=0d852c00';
-import { skills } from './screens/skills.js?v=0d852c00';
-import { checkinScreen, sims } from './screens/recur.js?v=0d852c00';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=0d852c00';
-import { reveal } from './screens/reveal.js?v=0d852c00';
-import { ask } from './screens/ask.js?v=0d852c00';
-import { plan } from './screens/plan.js?v=0d852c00';
-import { menu, signin, coach } from './screens/account.js?v=0d852c00';
+import * as store from './store.js?v=432b4369';
+import * as auth from './auth.js?v=432b4369';
+import { h, btn, toast, historyBar } from './ui.js?v=432b4369';
+import { steps } from './flow.js?v=432b4369';
+import { start } from './screens/start.js?v=432b4369';
+import { statements } from './screens/statements.js?v=432b4369';
+import { later } from './screens/later.js?v=432b4369';
+import { session } from './screens/session.js?v=432b4369';
+import { actual } from './screens/actual.js?v=432b4369';
+import { skills } from './screens/skills.js?v=432b4369';
+import { checkinScreen, sims } from './screens/recur.js?v=432b4369';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=432b4369';
+import { reveal } from './screens/reveal.js?v=432b4369';
+import { ask } from './screens/ask.js?v=432b4369';
+import { plan } from './screens/plan.js?v=432b4369';
+import { menu, signin, coach } from './screens/account.js?v=432b4369';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -134,7 +134,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=0d852c00')).json();
+  data = await (await fetch('data/questions.json?v=432b4369')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

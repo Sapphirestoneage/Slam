@@ -3,10 +3,10 @@
 // from pay, the age each one starts, a spouse's top-up, and three ways the future could go (as promised, the cut
 // the trustees project, or nothing). Same formulas as js/math/socialsecurity.js (checked in
 // app/test/later.test.js). Not counted: a survivor's benefit, and the limit on pay while claiming early. Pure.
-import { REF } from './ref.js?v=0d852c00';
-import { val, couple, payOf } from './picture.js?v=0d852c00';
-import { taxes } from './tax.js?v=0d852c00';
-import { money, pct } from './fmt.js?v=0d852c00';
+import { REF } from './ref.js?v=432b4369';
+import { val, couple, payOf } from './picture.js?v=432b4369';
+import { taxes } from './tax.js?v=432b4369';
+import { money, pct } from './fmt.js?v=432b4369';
 
 export const CLAIMS = [
   [62, 'At 62'],

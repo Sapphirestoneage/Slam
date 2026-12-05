@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount } from '../ui.js?v=0d852c00';
-import * as store from '../store.js?v=0d852c00';
-import { lineChart } from '../chart.js?v=0d852c00';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=0d852c00';
-import { audit, HOW } from '../math/audit.js?v=0d852c00';
-import { forecast, monthOf } from '../math/forecast.js?v=0d852c00';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=0d852c00';
-import { realDebts } from '../math/picture.js?v=0d852c00';
-import { level } from '../math/levels.js?v=0d852c00';
-import { labelOf } from '../math/flow.js?v=0d852c00';
-import { GONE } from '../math/rules.js?v=0d852c00';
-import { money, pct, dayMonth } from '../math/fmt.js?v=0d852c00';
-import { compare, whatIfCard } from './outlook.js?v=0d852c00';
+import { h, btn, chip, math, tabs, mount } from '../ui.js?v=432b4369';
+import * as store from '../store.js?v=432b4369';
+import { lineChart } from '../chart.js?v=432b4369';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=432b4369';
+import { audit, HOW } from '../math/audit.js?v=432b4369';
+import { forecast, monthOf } from '../math/forecast.js?v=432b4369';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=432b4369';
+import { realDebts } from '../math/picture.js?v=432b4369';
+import { level } from '../math/levels.js?v=432b4369';
+import { labelOf } from '../math/flow.js?v=432b4369';
+import { GONE } from '../math/rules.js?v=432b4369';
+import { money, pct, dayMonth } from '../math/fmt.js?v=432b4369';
+import { compare, whatIfCard } from './outlook.js?v=432b4369';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -156,7 +156,8 @@ export function checkinScreen(root, go, data, now = new Date()) {
         ),
         h('h2', {}, 'How do you feel about money right now?'),
         feels,
-        btn('Save check-in', save, 'primary wide')
+        btn('Save check-in', save, 'primary wide'),
+        btn('Add this month\u2019s bank file, so the plan learns', () => go('actual'), 'ghost wide')
       ),
       // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
       h(
@@ -196,7 +197,7 @@ const WHEN = [
 
 // The simulators. One list, then one screen each: tap the answers, the result redraws.
 let SIMS = null;
-const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=0d852c00')).json()).sims);
+const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=432b4369')).json()).sims);
 const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) })[i.f] ?? String(v);
 
 export async function sims(root, go, id, now = new Date()) {
