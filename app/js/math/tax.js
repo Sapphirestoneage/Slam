@@ -3,11 +3,11 @@
 // their brackets, any other state by one rate the person picks). Enough to know what the next dollar is taxed at,
 // to compare pre-tax with Roth, and to say which account comes next. The numbers come from ref.js. Same formulas as
 // federalTax, fica and stateTax in js/math/income.js (checked in app/test/tax.test.js). Pure.
-import { REF } from './ref.js?v=1275ea8b';
-import { val, both, takeHome, spending } from './picture.js?v=1275ea8b';
-import { path } from './path.js?v=1275ea8b';
-import { RETIRE_SPEND } from './rules.js?v=1275ea8b';
-import { money, pct } from './fmt.js?v=1275ea8b';
+import { REF } from './ref.js?v=16177591';
+import { val, both, takeHome, spending } from './picture.js?v=16177591';
+import { path } from './path.js?v=16177591';
+import { RETIRE_SPEND } from './rules.js?v=16177591';
+import { money, pct } from './fmt.js?v=16177591';
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=1275ea8b';
-import { val, takeHome, leftOver, minimums } from './picture.js?v=1275ea8b';
-import { money } from './fmt.js?v=1275ea8b';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=16177591';
+import { val, takeHome, leftOver, minimums } from './picture.js?v=16177591';
+import { money } from './fmt.js?v=16177591';
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
 export const labelOf = x =>

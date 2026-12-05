@@ -120,6 +120,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
+| `js/math/sims-money.js` | Two more simulators: which debt first, and what a fee costs. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
 | `js/math/audit.js` | Is every number still current, and "is this card right for me". |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |

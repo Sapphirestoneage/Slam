@@ -252,6 +252,41 @@
       ]
     },
     {
+      "id": "order",
+      "title": "Which debt first",
+      "sub": "Highest rate first, or smallest first",
+      "group": "Money moves",
+      "inputs": [
+        {
+          "k": "extra",
+          "label": "Extra a month",
+          "opts": [[100, ""], [250, ""], [500, ""], [1000, ""]],
+          "d": 250,
+          "f": "money"
+        }
+      ]
+    },
+    {
+      "id": "fees",
+      "title": "What a fee costs",
+      "sub": "On your investments, by the time work stops",
+      "group": "Money moves",
+      "inputs": [
+        {
+          "k": "fee",
+          "label": "The fee a year",
+          "opts": [
+            [0.0005, "0.05% (index fund)"],
+            [0.005, "0.5%"],
+            [0.01, "1% (many advisors)"],
+            [0.015, "1.5%"]
+          ],
+          "d": 0.01,
+          "f": "pct"
+        }
+      ]
+    },
+    {
       "id": "roth",
       "title": "Pre-tax or Roth",
       "sub": "For this year's retirement money",

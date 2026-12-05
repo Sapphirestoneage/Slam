@@ -11,12 +11,16 @@ import {
   isHeavy,
   leftOver,
   netWorth,
-} from './picture.js?v=1275ea8b';
-import { retirement, returnOf } from './retire.js?v=1275ea8b';
-import { debtPlan } from './moves.js?v=1275ea8b';
-import { labelOf } from './flow.js?v=1275ea8b';
-import { forecast } from './forecast.js?v=1275ea8b';
-import { rangeFor } from './sharpen.js?v=1275ea8b';
+  takeHome,
+} from './picture.js?v=16177591';
+import { retirement, returnOf } from './retire.js?v=16177591';
+import { debtPlan } from './moves.js?v=16177591';
+import { labelOf } from './flow.js?v=16177591';
+import { forecast } from './forecast.js?v=16177591';
+import { rangeFor } from './sharpen.js?v=16177591';
+import { taxes } from './tax.js?v=16177591';
+import { RULES } from './rules.js?v=16177591';
+import { money } from './fmt.js?v=16177591';
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
@@ -154,6 +158,9 @@ export function safety(p) {
     be = bigE(p).v,
     debts = realDebts(p),
     a = p.a ?? {};
+  // A year of pay: before tax when the tax questions are answered, else take-home.
+  const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
+    need = pay * RULES.lifeTimes;
   const items = [
     ['Health coverage', a.health ? a.health !== 'none' : null],
     ['Little e saved', cash == null ? null : cash >= littleE(p)],
@@ -164,6 +171,13 @@ export function safety(p) {
       ? ['Life insurance', a.life ? a.life !== 'no' : null]
       : null,
     bucket(p, 'retire') > 0 ? ['Beneficiaries named', a.benef ? a.benef === 'yes' : null] : null,
+    // From the protection questions (Level 4). Each shows once it is answered.
+    a.life_amt != null && pay
+      ? [`Life insurance of ${RULES.lifeTimes} times your pay (${money(need)})`, a.life_amt >= need]
+      : null,
+    a.disability ? ['Income covered if you cannot work', a.disability === 'yes'] : null,
+    a.will ? ['A will, up to date', a.will === 'yes'] : null,
+    a.proxy ? ['Health care proxy and power of attorney', a.proxy === 'yes'] : null,
   ]
     .filter(Boolean)
     .map(([label, ok]) => ({ label, ok }));

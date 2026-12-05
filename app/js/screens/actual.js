@@ -2,17 +2,17 @@
 // Plan versus what happened: pick a file from the bank or card (CSV), see a real month next to the plan, move any
 // place that landed in the wrong group, and take the real numbers into the plan with one tap. The file is read on
 // this device. Only the totals are kept (p.actual) and the groups picked for places (p.places).
-import { h, btn, tabs, mount, math, toast } from '../ui.js?v=1275ea8b';
-import * as store from '../store.js?v=1275ea8b';
-import { sortOut, outAsMinus, versus, GROUPS, SKIP } from '../math/actual.js?v=1275ea8b';
-import { money } from '../math/fmt.js?v=1275ea8b';
+import { h, btn, tabs, mount, math, toast } from '../ui.js?v=16177591';
+import * as store from '../store.js?v=16177591';
+import { sortOut, outAsMinus, versus, GROUPS, SKIP } from '../math/actual.js?v=16177591';
+import { money } from '../math/fmt.js?v=16177591';
 
 let WORDS = null,
   rows = null; // the rows of the files picked this visit; never saved
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=1275ea8b')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=16177591')).json()).words);
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=1275ea8b'),
+  const csv = await import('../../../js/import/csv.js?v=16177591'),
     all = [];
   for (const f of files) {
     const table = csv.parseCsv(await f.text());

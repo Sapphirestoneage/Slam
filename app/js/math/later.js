@@ -3,13 +3,13 @@
 // replays every stretch of market history since 1871 against the plan. Everything is in today's dollars (the
 // history file's returns are already after inflation). Same Social Security formulas as js/math/socialsecurity.js
 // (checked in app/test/later.test.js). Pure: the history is handed in.
-import { REF } from './ref.js?v=1275ea8b';
-import { RULES, RETIRE_SPEND } from './rules.js?v=1275ea8b';
-import { val, couple, spending } from './picture.js?v=1275ea8b';
-import { drawOf } from './retire.js?v=1275ea8b';
-import { taxes } from './tax.js?v=1275ea8b';
-import { forecast } from './forecast.js?v=1275ea8b';
-import { money, pct } from './fmt.js?v=1275ea8b';
+import { REF } from './ref.js?v=16177591';
+import { RULES, RETIRE_SPEND } from './rules.js?v=16177591';
+import { val, couple, spending } from './picture.js?v=16177591';
+import { drawOf } from './retire.js?v=16177591';
+import { taxes } from './tax.js?v=16177591';
+import { forecast } from './forecast.js?v=16177591';
+import { money, pct } from './fmt.js?v=16177591';
 
 export const CLAIMS = [
   [62, 'At 62'],
@@ -140,6 +140,36 @@ export function stress({ start, spend, age, extra = [], way = 'steady', stocks =
   };
 }
 
+export const PARTS = [
+  [0, 'None'],
+  [1000, '$1,000'],
+  [2000, '$2,000'],
+  [3000, '$3,000'],
+];
+
+// The kinds of FI: each one's number, and the age the plan's own forecast reaches it. part: part-time pay a month
+// for Barista FI (the pile only has to cover the rest).
+export function kinds(p, part = 1000, now = new Date()) {
+  const fc = forecast(p, now),
+    monthly = spending(p).v;
+  if (!fc || monthly == null) return null;
+  const draw = drawOf(p),
+    year = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12,
+    needs = ['spend_home', 'spend_food', 'spend_move', 'spend_bills'].reduce((n, k) => n + (val(p, k) ?? 0), 0) * 12,
+    ageAt = target => {
+      const i = fc.vals.findIndex(v => v >= target);
+      return i < 0 ? null : Math.round(fc.ages[i]);
+    };
+  return [
+    ['lean', 'Lean FI', needs / draw, 'Your needs only: home, food, getting around, bills.'],
+    ['barista', 'Barista FI', Math.max(0, year - part * 12) / draw, `With ${money(part)} a month from part-time work.`],
+    ['fi', 'FI', year / draw, 'Everything you spend now.'],
+    ['fat', 'Fat FI', (year * RULES.fatFi) / draw, `${pct(RULES.fatFi)} of what you spend now.`],
+  ]
+    .map(([id, name, number, note]) => ({ id, name, number, note, age: ageAt(number) }))
+    .sort((a, b) => a.number - b.number);
+}
+
 // What a month of health insurance costs before Medicare: the choices, with the benchmark plan for their state
 // second (the default). Someone who already buys their own has it in their spending, so the default is nothing.
 export function healthChoices(p) {
@@ -168,17 +198,20 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     claim = x.claim ?? 67,
     ss = socialSecurity(p, stop, claim, now),
     health = x.health ?? healthChoices(p)[1][0];
-  const extra = [
-    stop < RULES.medicareAge && health > 0 && [stop, RULES.medicareAge, health * 12],
-    ss && [Math.max(claim, stop), Infinity, -ss.v * 12],
-  ].filter(Boolean);
+  const part = x.part ?? 0,
+    extra = [
+      part > 0 && [stop, stop + RULES.partYears, -part * 12],
+      stop < RULES.medicareAge && health > 0 && [stop, RULES.medicareAge, health * 12],
+      ss && [Math.max(claim, stop), Infinity, -ss.v * 12],
+    ].filter(Boolean);
   const test = stress({ start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75 }, history);
   if (!test) return null;
   const healthLine =
       stop < RULES.medicareAge && health > 0
         ? `, plus ${money(health * 12)} a year of health insurance until ${RULES.medicareAge}`
         : '',
-    ssLine = ss ? `, less ${money(ss.v * 12)} a year of Social Security from ${Math.max(claim, stop)}` : '';
+    ssLine = ss ? `, less ${money(ss.v * 12)} a year of Social Security from ${Math.max(claim, stop)}` : '',
+    partLine = part > 0 ? `, less ${money(part * 12)} a year of part-time pay for ${RULES.partYears} years` : '';
   return {
     ...test,
     start,
@@ -187,12 +220,13 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     draw,
     claim,
     health,
+    part,
     healthYears: Math.max(0, RULES.medicareAge - stop),
     ss,
     v: test.share,
     how:
       `Start with ${money(start)} at ${stop} (${money(spend)} a year / ${pct(draw, 1)}). Each year the pile pays for ` +
-      `spending${healthLine}${ssLine}, then grows by ` +
+      `spending${healthLine}${partLine}${ssLine}, then grows by ` +
       `what the market did that year. Tried from every starting year ${test.first} to ${test.lastYear}, to age ` +
       `${RULES.planToAge}. Returns are after inflation (Shiller). Tax on what you take out and fees are not counted. ` +
       `The past is not a promise.`,
