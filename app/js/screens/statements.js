@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The three statements (net worth, monthly cash flow, key dates) and "which date do you want to be more sure about?",
 // which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=b6b6a220';
-import * as store from '../store.js?v=b6b6a220';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=b6b6a220';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=b6b6a220';
-import { payRows } from '../math/tax.js?v=b6b6a220';
-import { keyDates } from '../math/outlook.js?v=b6b6a220';
-import { rankFor } from '../math/sharpen.js?v=b6b6a220';
-import { steps } from '../flow.js?v=b6b6a220';
-import { labelOf } from '../math/flow.js?v=b6b6a220';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=b6b6a220';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=1275ea8b';
+import * as store from '../store.js?v=1275ea8b';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=1275ea8b';
+import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=1275ea8b';
+import { payRows } from '../math/tax.js?v=1275ea8b';
+import { keyDates } from '../math/outlook.js?v=1275ea8b';
+import { rankFor } from '../math/sharpen.js?v=1275ea8b';
+import { steps } from '../flow.js?v=1275ea8b';
+import { labelOf } from '../math/flow.js?v=1275ea8b';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=1275ea8b';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -98,7 +98,8 @@ export function statements(root, go, data) {
           line('Debt minimums', -(minimums(p).v ?? 0)),
           line('Left over', leftOver(p).v, 'total')
         ),
-        math(leftOver(p).how)
+        math(leftOver(p).how),
+        btn('Check it against a real month', () => go('actual'), 'ghost small')
       ),
       h(
         'section',

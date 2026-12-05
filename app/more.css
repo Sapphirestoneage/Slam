@@ -138,3 +138,33 @@ details.card > .label {
   display: block;
   margin-top: 4px;
 }
+/* Plan versus what happened: two bars for each group (what happened, then the plan, quieter). */
+.hide {
+  display: none;
+}
+.list li.vs {
+  display: block;
+}
+.vs .vtop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fbar.plan i {
+  background: var(--muted);
+  opacity: 0.55;
+}
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  max-width: 48%;
+}
+select:focus-visible {
+  outline: 3px solid var(--sap2);
+  outline-offset: 2px;
+}
