@@ -105,3 +105,25 @@ summary small,
 .skill small {
   display: block;
 }
+/* A second line on a chart: dashed and quiet. The legend under it says which is which. */
+.chart .cline.second {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+}
+.clegend {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.clegend i {
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--sap2);
+}
+.clegend i.second {
+  border-top: 2px dashed var(--muted);
+}

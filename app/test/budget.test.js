@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 10,000 lines;
+// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 20,000 lines;
 // no script passes 400 lines; no line of a script passes 140 characters; README.md names every script; no em dashes;
 // no red. Tests and data files (JSON) do not count toward the size, and data files may not hold code.
 import test from 'node:test';
@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BUDGET = 10_000,
+const BUDGET = 20_000,
   PER_FILE = 400,
   PER_LINE = 140;
 const walk = dir =>

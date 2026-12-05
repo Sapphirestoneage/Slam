@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=6b823cb3';
-import * as auth from './auth.js?v=6b823cb3';
-import { h, btn, toast, historyBar } from './ui.js?v=6b823cb3';
-import { steps } from './flow.js?v=6b823cb3';
-import { start } from './screens/start.js?v=6b823cb3';
-import { statements } from './screens/statements.js?v=6b823cb3';
-import { skills } from './screens/skills.js?v=6b823cb3';
-import { checkinScreen, sims } from './screens/recur.js?v=6b823cb3';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=6b823cb3';
-import { reveal } from './screens/reveal.js?v=6b823cb3';
-import { ask } from './screens/ask.js?v=6b823cb3';
-import { plan } from './screens/plan.js?v=6b823cb3';
-import { menu, signin, coach } from './screens/account.js?v=6b823cb3';
+import * as store from './store.js?v=62a6307b';
+import * as auth from './auth.js?v=62a6307b';
+import { h, btn, toast, historyBar } from './ui.js?v=62a6307b';
+import { steps } from './flow.js?v=62a6307b';
+import { start } from './screens/start.js?v=62a6307b';
+import { statements } from './screens/statements.js?v=62a6307b';
+import { skills } from './screens/skills.js?v=62a6307b';
+import { checkinScreen, sims } from './screens/recur.js?v=62a6307b';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=62a6307b';
+import { reveal } from './screens/reveal.js?v=62a6307b';
+import { ask } from './screens/ask.js?v=62a6307b';
+import { plan } from './screens/plan.js?v=62a6307b';
+import { menu, signin, coach } from './screens/account.js?v=62a6307b';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -128,7 +128,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=6b823cb3')).json();
+  data = await (await fetch('data/questions.json?v=62a6307b')).json();
   addEventListener('hashchange', render);
   render();
   await auth.start();

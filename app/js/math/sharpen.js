@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=6b823cb3';
-import { retirement } from './retire.js?v=6b823cb3';
-import { path, currentStep } from './path.js?v=6b823cb3';
-import { nextMoves, debtPlan } from './moves.js?v=6b823cb3';
-import { money, months as mo } from './fmt.js?v=6b823cb3';
+import { leftOver } from './picture.js?v=62a6307b';
+import { retirement } from './retire.js?v=62a6307b';
+import { path, currentStep } from './path.js?v=62a6307b';
+import { nextMoves, debtPlan } from './moves.js?v=62a6307b';
+import { money, months as mo } from './fmt.js?v=62a6307b';
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
 export function guesses(p) {
@@ -94,4 +94,23 @@ export function rankFor(p, metric, now = new Date()) {
     })
     .filter(g => g.swing > 0)
     .sort((a, b) => b.swing - a.swing);
+}
+
+// How sure a number is: each guess is tried 25% lower and 25% higher, and the swings are added the way independent
+// errors add (the square root of the sum of squares). No guesses left means the range closes onto the number.
+export function rangeFor(p, metric, now = new Date()) {
+  const base = metric(p, now);
+  if (base == null) return null;
+  let below = 0,
+    above = 0;
+  for (const g of guesses(p)) {
+    const moved = [0.75, 1.25].map(f => {
+      const q = structuredClone(p);
+      setOn(q, g, f);
+      return (metric(q, now) ?? base) - base;
+    });
+    below += Math.min(0, ...moved) ** 2;
+    above += Math.max(0, ...moved) ** 2;
+  }
+  return { base, low: base - Math.sqrt(below), high: base + Math.sqrt(above), guesses: guesses(p).length };
 }

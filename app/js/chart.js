@@ -9,9 +9,11 @@ function s(tag, attrs = {}, ...kids) {
   return el;
 }
 
+// cap (optional): the highest value the chart shows; a line that passes it runs along the top.
+// ys2 (optional): a second series on the same axis, drawn dashed; names: [first, second] for the legend.
 // xs: numbers; ys: numbers; xLabel(x) and yLabel(y) format; target: { y, label } draws a dashed line; tip(i) the
 // readout.
-export function lineChart({ xs, ys, xLabel, yLabel, target = null, tip, title }) {
+export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel, yLabel, target = null, tip, title }) {
   const W = 340,
     H = 170,
     L = 48,
@@ -19,12 +21,13 @@ export function lineChart({ xs, ys, xLabel, yLabel, target = null, tip, title })
     T = 14,
     B = 24;
   const min = Math.min(0, ...ys),
-    max = (Math.max(...ys, target?.y ?? 0) - min) * 1.05 + min || 1,
+    top = Math.max(...ys, ...(ys2 ?? []), target?.y ?? 0),
+    max = (Math.min(top, cap ?? top) - min) * 1.05 + min || 1,
     x0 = xs[0],
     x1 = xs[xs.length - 1] || 1;
   const X = x => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R),
-    Y = y => T + (1 - (y - min) / (max - min)) * (H - T - B);
-  const d = xs.map((x, i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join('');
+    Y = y => T + (1 - (Math.min(y, max) - min) / (max - min)) * (H - T - B);
+  const pathOf = vals => xs.map((x, i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join('');
   const readout = s('text', { class: 'ctip', x: W - R, y: 10, 'text-anchor': 'end' }, '');
   const dot = s('circle', { class: 'cdot', r: 4.5, cx: -10, cy: -10 });
   const band = (W - L - R) / Math.max(1, xs.length - 1);
@@ -49,7 +52,8 @@ export function lineChart({ xs, ys, xLabel, yLabel, target = null, tip, title })
           s('text', { class: 'caxis', x: L + 4, y: Y(target.y) - 5 }, target.label),
         ]
       : null,
-    s('path', { class: 'cline', d }),
+    ys2 ? s('path', { class: 'cline second', d: pathOf(ys2) }) : null,
+    s('path', { class: 'cline', d: pathOf(ys) }),
     s('text', { class: 'caxis', x: L, y: H - 6 }, xLabel(x0)),
     s('text', { class: 'caxis', x: W - R, y: H - 6, 'text-anchor': 'end' }, xLabel(x1)),
     dot,
@@ -62,5 +66,12 @@ export function lineChart({ xs, ys, xLabel, yLabel, target = null, tip, title })
     show(Math.max(0, Math.min(xs.length - 1, Math.round((x - L) / band))));
   });
   show(xs.length - 1);
-  return svg;
+  if (!ys2 || !names) return svg;
+  // Two series: a legend says which line is which (solid and dashed, so it never depends on color).
+  const wrap = document.createElement('div'),
+    legend = document.createElement('div');
+  legend.className = 'clegend';
+  legend.innerHTML = `<span><i></i>${names[0]}</span><span><i class="second"></i>${names[1]}</span>`;
+  wrap.append(svg, legend);
+  return wrap;
 }

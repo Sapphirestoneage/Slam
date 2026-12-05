@@ -2,7 +2,7 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=6b823cb3';
+import { RULES, SIM } from './rules.js?v=62a6307b';
 import {
   val,
   usableCash,
@@ -13,11 +13,11 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=6b823cb3';
-import { retirement, returnOf } from './retire.js?v=6b823cb3';
-import { payoff } from './debt.js?v=6b823cb3';
-import { labelOf } from './flow.js?v=6b823cb3';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=6b823cb3';
+} from './picture.js?v=62a6307b';
+import { retirement, returnOf } from './retire.js?v=62a6307b';
+import { payoff } from './debt.js?v=62a6307b';
+import { labelOf } from './flow.js?v=62a6307b';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=62a6307b';
 
 const copy = p => {
   const q = structuredClone(p);
@@ -345,6 +345,31 @@ export const RUN = {
         `Spending${x.trim ? ` trimmed ${pct(x.trim)}` : ''} plus minimums, minus ` +
         `${pct(x.benefit)} of your take-home from unemployment. Cash you can reach: ${money(cash)}.`,
     };
+  },
+};
+
+// What each life change does to the months ahead, so it can be saved into the plan as a stretch of time
+// (math/forecast.js reads these). One effect: { after, months, income, spend, invest, once, pause }.
+// months: null means from then on. Money is a month, in today's dollars.
+export const EFFECTS = {
+  spend: (p, x) => [{ once: x.amount }],
+  break: (p, x) => [
+    { months: x.months, income: -(takeHome(p).v ?? 0), pause: true },
+    { after: x.months, months: null, income: x.back * (takeHome(p).v ?? 0) },
+  ],
+  job: (p, x) => [{ months: null, income: x.pay, invest: x.match }],
+  side: (p, x) => [{ months: null, income: ((x.hours * 52) / 12) * x.rate * (1 - SIM.sideTax) }],
+  kid: (p, x) => [
+    { months: 60, spend: x.care },
+    { months: 216, spend: x.cost },
+  ],
+  city: (p, x) => {
+    const other = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0);
+    return [{ once: x.move }, { months: null, income: x.pay, spend: x.rent + Math.round(x.other * other) }];
+  },
+  car: (p, x) => {
+    const n = { l48: 48, l72: 72 }[x.how];
+    return n ? [{ months: n, spend: pmt(x.price, x.rate, n) }] : [{ once: x.price }];
   },
 };
 
