@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=6b823cb3';
-import { retirement } from './retire.js?v=6b823cb3';
-import { path, currentStep } from './path.js?v=6b823cb3';
-import { nextMoves, debtPlan } from './moves.js?v=6b823cb3';
-import { money, num, monthYear, addMonths } from './fmt.js?v=6b823cb3';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=62a6307b';
+import { retirement } from './retire.js?v=62a6307b';
+import { forecast } from './forecast.js?v=62a6307b';
+import { path, currentStep } from './path.js?v=62a6307b';
+import { nextMoves, debtPlan } from './moves.js?v=62a6307b';
+import { money, num, monthYear, addMonths } from './fmt.js?v=62a6307b';
 
 export const CAME_FOR = {
   okay: 'A check on where you stand',
@@ -66,10 +67,13 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
     );
   }
   if (why === 'work') {
-    const ret = retirement(p);
+    const ret = retirement(p),
+      fc = forecast(p, now);
     return say(
-      ret.fiAge
-        ? `Work becomes optional around age ${Math.round(ret.fiAge)}, at ${money(ret.fi)} invested.${next}`
+      fc?.fiAge
+        ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
+            (ret.fiAge ? ` At today's pace: age ${Math.round(ret.fiAge)}.` : '') +
+            next
         : `Work optional isn't in view yet. Each step on your path brings it closer.${next}`
     );
   }

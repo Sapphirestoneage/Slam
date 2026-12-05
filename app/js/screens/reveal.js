@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=6b823cb3';
-import * as store from '../store.js?v=6b823cb3';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=6b823cb3';
-import { retirement } from '../math/retire.js?v=6b823cb3';
-import { candidates } from '../math/moves.js?v=6b823cb3';
-import { path, currentStep } from '../math/path.js?v=6b823cb3';
-import { safety, snapshot } from '../math/outlook.js?v=6b823cb3';
-import { focusAll } from '../math/focus.js?v=6b823cb3';
-import * as auth from '../auth.js?v=6b823cb3';
-import { money, pct } from '../math/fmt.js?v=6b823cb3';
+import { h, btn, mount } from '../ui.js?v=62a6307b';
+import * as store from '../store.js?v=62a6307b';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=62a6307b';
+import { retirement } from '../math/retire.js?v=62a6307b';
+import { candidates } from '../math/moves.js?v=62a6307b';
+import { path, currentStep } from '../math/path.js?v=62a6307b';
+import { safety, snapshot, outlook } from '../math/outlook.js?v=62a6307b';
+import { focusAll } from '../math/focus.js?v=62a6307b';
+import * as auth from '../auth.js?v=62a6307b';
+import { money, pct } from '../math/fmt.js?v=62a6307b';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -17,6 +17,7 @@ export function reveal(root, go) {
     nw = netWorth(p).v,
     sr = savingsRate(p).v,
     ret = retirement(p);
+  const planAge = outlook(p).planAge;
   const f = focusAll(p),
     signedIn = !!auth.A.user,
     rw = candidates(p).find(m => m.id === 'runway');
@@ -74,9 +75,9 @@ export function reveal(root, go) {
           ),
       stat('Net worth', money(nw), nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe', 2),
       stat(
-        'Work optional',
-        ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not in view yet',
-        ret.fiAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view',
+        'Work optional, if you follow your plan',
+        planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet',
+        planAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view',
         3
       ),
       (net =>

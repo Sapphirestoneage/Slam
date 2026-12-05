@@ -11,12 +11,12 @@ import {
   isHeavy,
   leftOver,
   netWorth,
-} from './picture.js?v=6b823cb3';
-import { retirement, returnOf } from './retire.js?v=6b823cb3';
-import { debtPlan, nextMoves } from './moves.js?v=6b823cb3';
-import { labelOf } from './flow.js?v=6b823cb3';
-
-const monthsUntil = (d, now) => (d ? Math.max(0, Math.round((d - now) / 2.63e9)) : null);
+} from './picture.js?v=62a6307b';
+import { retirement, returnOf } from './retire.js?v=62a6307b';
+import { debtPlan } from './moves.js?v=62a6307b';
+import { labelOf } from './flow.js?v=62a6307b';
+import { forecast } from './forecast.js?v=62a6307b';
+import { rangeFor } from './sharpen.js?v=62a6307b';
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
@@ -25,11 +25,7 @@ export function keyDates(p, now = new Date()) {
     debts = realDebts(p).filter(d => !d.pif),
     ret = retirement(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
-  const moveAt = id => (q, n) => monthsUntil(nextMoves(q, n, 9).find(m => m.id === id)?.date, n);
-  const fiAt = q => {
-    const r = retirement(q);
-    return r.fiAge == null ? null : Math.round((r.fiAge - q.a.age) * 12);
-  };
+  const fiAt = (q, n) => forecast(q, n)?.fiAt ?? null;
   return [
     ...debts.map(d => ({
       id: d.id,
@@ -40,20 +36,22 @@ export function keyDates(p, now = new Date()) {
     debts.length
       ? { id: 'debtfree', label: 'Debt free', m: plan.months, metric: (q, n) => debtPlan(q, n).months }
       : null,
-    ...['littlee', 'bige']
-      .map(id => ({
-        id,
-        label: id === 'littlee' ? 'Little e full' : 'Big e full',
-        m: moveAt(id)(p, now),
-        metric: moveAt(id),
-      }))
-      .filter(d => d.m != null),
-    ret.fiAge != null ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p), metric: fiAt } : null,
+    ...[
+      ['littlee', 'Little e full', 'littleAt'],
+      ['bige', 'Big e full', 'bigAt'],
+    ]
+      .map(([id, label, key]) => {
+        const metric = (q, n) => forecast(q, n)?.[key] ?? null;
+        return { id, label, m: metric(p, now), metric };
+      })
+      .filter(d => d.m),
+    ret.fi != null ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
   ].filter(Boolean);
 }
 
-// Invested money by year at today's pace, to a little past FI (or the age you want work optional), at most age 90.
-export function growth(p) {
+// Invested money by year, two ways: at today's pace (vals) and following the whole plan (plan). To a little past
+// FI (or the age you want work optional), at most age 90.
+export function growth(p, now = new Date()) {
   const ret = retirement(p),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
@@ -67,7 +65,8 @@ export function growth(p) {
     vals.push(Math.round(b));
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
-  return { ages, vals, fi: ret.fi, fiAge: ret.fiAge };
+  const fc = forecast(p, now);
+  return { ages, vals, plan: ages.map((_, i) => fc.vals[i] ?? null), fi: fc.fi, fiAge: ret.fiAge, planAge: fc.fiAge };
 }
 
 // Total owed each month on the payoff plan (sampled so a long plan stays a light chart).
@@ -116,14 +115,24 @@ export function outlook(p, now = new Date()) {
         .map(d => d.id)
     ),
     hm = plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt);
+  const fc = forecast(p, now);
   return {
     left: leftOver(p).v,
     fiAge: ret.fiAge,
-    fi: ret.fi,
+    planAge: fc?.fiAge ?? null,
+    fi: fc?.fi ?? ret.fi,
     debtFree: realDebts(p).length ? plan.months : null,
     onTrack: ret.onTrack,
     heavyFree: hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
   };
+}
+
+// How sure the work-optional age is: the range the guesses allow. null when there is no age or nothing is a guess.
+export function fiRange(p, now = new Date()) {
+  const age = val(p, 'age'),
+    r = rangeFor(p, (q, n) => forecast(q, n)?.fiAt ?? null, now);
+  if (!r || age == null || Math.round(r.high - r.low) < 12) return null;
+  return { low: Math.round(age + r.low / 12), high: Math.round(age + r.high / 12) };
 }
 
 // Assumption presets Eli uses to show how much they matter (Nov 2026).

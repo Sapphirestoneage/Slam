@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=6b823cb3';
-import * as store from '../store.js?v=6b823cb3';
-import { lineChart } from '../chart.js?v=6b823cb3';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=6b823cb3';
-import { returnOf, drawOf } from '../math/retire.js?v=6b823cb3';
-import { steps, answered } from '../flow.js?v=6b823cb3';
-import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=6b823cb3';
+import { h, btn, chip, math } from '../ui.js?v=62a6307b';
+import * as store from '../store.js?v=62a6307b';
+import { lineChart } from '../chart.js?v=62a6307b';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=62a6307b';
+import { returnOf, drawOf } from '../math/retire.js?v=62a6307b';
+import { rangeFor } from '../math/sharpen.js?v=62a6307b';
+import { steps, answered } from '../flow.js?v=62a6307b';
+import { money, num, pct, monthYear, addMonths } from '../math/fmt.js?v=62a6307b';
 
 const k = v => (Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v));
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
 
 export function overTime(p, now = new Date()) {
-  const g = growth(p),
+  const g = growth(p, now),
     dc = debtCurve(p, now),
     dates = keyDates(p, now)
       .filter(d => d.m != null)
@@ -28,6 +29,14 @@ export function overTime(p, now = new Date()) {
   if (!tabs.some(([t]) => t === tab)) tab = tabs[0][0];
   const body = h('div', {}),
     seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'Chart' });
+  // How sure each date is: the range the guesses allow. Worked out only when the Milestones tab is opened.
+  const could = d => {
+    const r = rangeFor(p, d.metric, now);
+    if (!r || Math.round(r.high) - Math.round(r.low) < 2) return null;
+    const from = monthYear(addMonths(now, Math.max(0, Math.round(r.low)))),
+      to = monthYear(addMonths(now, Math.round(r.high)));
+    return h('small', { class: 'muted' }, `Your guesses put it between ${from} and ${to}.`);
+  };
   const draw = () => {
     seg.replaceChildren(
       ...tabs.map(([t, l]) =>
@@ -52,18 +61,24 @@ export function overTime(p, now = new Date()) {
               lineChart({
                 title: 'Invested money by age',
                 xs: g.ages,
-                ys: g.vals,
+                ys: g.plan,
+                ys2: g.vals,
+                names: ['Following your plan', 'At today\u2019s pace'],
                 xLabel: a => `Age ${a}`,
                 yLabel: k,
+                cap: g.fi * 1.6,
                 target: { y: g.fi, label: `FI: ${k(g.fi)}` },
-                tip: i => `Age ${g.ages[i]}: ${money(g.vals[i])}`,
+                tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
               }),
               h(
                 'p',
                 { class: 'muted small' },
-                g.fiAge
-                  ? `At today's pace you cross the FI line around age ${Math.round(g.fiAge)}.`
-                  : 'At today’s pace the line stays under FI. The What if below shows what moves it.'
+                g.planAge
+                  ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
+                      (g.fiAge
+                        ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
+                        : '. Today\u2019s pace alone does not get there.')
+                  : 'The line stays under FI for now. The What if tab shows what moves it.'
               ),
             ]
           : tab === 'debt'
@@ -92,7 +107,8 @@ export function overTime(p, now = new Date()) {
                     'li',
                     {},
                     h('strong', {}, d.label),
-                    h('span', {}, `${monthYear(addMonths(now, d.m))} · in ${span(d.m)}`)
+                    h('span', {}, `${monthYear(addMonths(now, d.m))} · in ${span(d.m)}`),
+                    could(d)
                   )
                 )
               ),
@@ -102,6 +118,8 @@ export function overTime(p, now = new Date()) {
   draw();
   return h('section', { class: 'card p1' }, h('h2', {}, 'Your money over time'), seg, body);
 }
+
+const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
 // Today's plan next to a changed one: only the rows that matter, each as before \u2192 after.
 export function compare(base, after, now = new Date()) {
@@ -116,7 +134,8 @@ export function compare(base, after, now = new Date()) {
       ? row('High-interest debt gone', base.heavyFree, after.heavyFree, date)
       : null,
     base.debtFree != null || after.debtFree != null ? row('Debt free', base.debtFree, after.debtFree, date) : null,
-    row('Work optional', base.fiAge, after.fiAge, v => (v == null ? 'not in view' : `age ${Math.round(v)}`)),
+    row('Work optional, following your plan', base.planAge, after.planAge, ageOf),
+    row('Work optional, at today\u2019s pace', base.fiAge, after.fiAge, ageOf),
     row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v)))
   );
 }
@@ -284,8 +303,6 @@ export function sharpenCard(p, data, go, now = new Date()) {
   );
 }
 
-const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
-
 // After the last Level 2 answer: what changed, in one line.
 export function sharpened(p, now = new Date()) {
   let before = null;
@@ -297,8 +314,46 @@ export function sharpened(p, now = new Date()) {
   }
   const after = outlook(p, now),
     bits = [];
-  if (before && Math.round(before.fiAge ?? 0) !== Math.round(after.fiAge ?? 0))
-    bits.push(`work optional ${ageOf(before.fiAge)} → ${ageOf(after.fiAge)}`);
+  if (before && Math.round(before.planAge ?? 0) !== Math.round(after.planAge ?? 0))
+    bits.push(`work optional ${ageOf(before.planAge)} → ${ageOf(after.planAge)}`);
   if (before && before.left !== after.left) bits.push(`left over ${money(before.left)} → ${money(after.left)}`);
   return `Your plan is sharper${bits.length ? `: ${bits.join(', ')}` : ''}.`;
+}
+
+// Life ahead: the changes saved into the plan (a kid, a break, a move). Each covers its own stretch of months and
+// is counted in the forecast. Added from the What if tab.
+export function lifeCard(p, go) {
+  const list = p.stretches ?? [];
+  const remove = s => () => {
+    store.change(pp => {
+      pp.stretches = (pp.stretches ?? []).filter(x => x.id !== s.id);
+    }, `Removed from your plan: ${s.title}`);
+    go('plan');
+  };
+  const starts = s => monthYear(new Date(`${s.start}-15T12:00:00`));
+  return h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'label' }, 'Life ahead'),
+    list.length
+      ? h(
+          'ul',
+          { class: 'list' },
+          list.map(s =>
+            h(
+              'li',
+              { class: 'skill' },
+              h(
+                'div',
+                {},
+                h('strong', {}, s.title),
+                h('small', { class: 'muted' }, `From ${starts(s)}. Counted in your dates.`)
+              ),
+              btn('Remove', remove(s), 'ghost small')
+            )
+          )
+        )
+      : h('p', { class: 'muted small' }, 'A kid, a move, time off: try one, then add it so your dates count it.'),
+    btn(list.length ? 'Add another' : 'Try a life change', () => go('sims'), 'ghost small')
+  );
 }

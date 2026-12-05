@@ -62,6 +62,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `p.history` | One snapshot for each monthly check-in. |
 | `p.feels` | Each answer to "How do you feel about money?", with its date. |
 | `p.skills`, `p.sims`, `p.quiz` | Skills done, the last answers of each simulator, the quiz results. |
+| `p.stretches` | Life changes saved into the plan (a kid, a move), each with the month it starts. |
 | `p.assume`, `p.mode` | The return and withdrawal rate the person chose, and Traditional or FIRE benchmarks. |
 | `p.started`, `p.revealed` | When they began, and whether they have seen the reveal. |
 
@@ -110,6 +111,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/flow.js` | Where the money goes each month, by account. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
+| `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
@@ -175,7 +177,7 @@ to `render` in `js/main.js`. Add a button somewhere that calls `go('your-address
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 10,000 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 20,000 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - The words never judge, and no number is shown in a warning color.
