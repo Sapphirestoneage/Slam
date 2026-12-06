@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, info, bar, mount, toast } from '../ui.js?v=d699842d';
-import * as store from '../store.js?v=d699842d';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=9ab51ac6';
+import * as store from '../store.js?v=9ab51ac6';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=d699842d';
-import { ledger } from './ledger.js?v=d699842d';
-import { money } from '../math/fmt.js?v=d699842d';
-import { sharpened } from './outlook.js?v=d699842d';
-import { soFar } from '../math/picture.js?v=d699842d';
+} from '../flow.js?v=9ab51ac6';
+import { ledger } from './ledger.js?v=9ab51ac6';
+import { money } from '../math/fmt.js?v=9ab51ac6';
+import { sharpened } from './outlook.js?v=9ab51ac6';
+import { soFar } from '../math/picture.js?v=9ab51ac6';
 
 export function ask(root, data, key, go, from, catchLine) {
   const level = levelOf(data, key),
@@ -58,11 +58,30 @@ export function ask(root, data, key, go, from, catchLine) {
       : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
   // Half-way, a first number: what is left after spending, before debts.
   const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
+  // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
+  const tray = subtabs(subMap(p, data, key), go),
+    spot = `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}`;
+  if (tray) tray.hidden = true;
+  const where = tray
+    ? h(
+        'button',
+        {
+          type: 'button',
+          class: 'where',
+          'aria-expanded': 'false',
+          onclick: () => {
+            tray.hidden = !tray.hidden;
+            where.setAttribute('aria-expanded', String(!tray.hidden));
+          },
+        },
+        spot
+      )
+    : h('div', { class: 'label' }, spot);
+  const help = step.q.i ? h('p', { class: 'iline', hidden: true }, step.q.i) : null;
   mount(
     root,
     bar('Am I okay?', back),
-    bubbles(roundMap(p, data, key), go),
-    subtabs(subMap(p, data, key), go),
+    rounds(roundMap(p, data, key), go),
     h(
       'main',
       { class: 'ask' },
@@ -82,7 +101,8 @@ export function ask(root, data, key, go, from, catchLine) {
             h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')
           )
         : null,
-      h('div', { class: 'label' }, `${pr.round.title} · ${pr.at} of ${pr.of}`),
+      where,
+      tray,
       (why =>
         why
           ? h(
@@ -93,7 +113,8 @@ export function ask(root, data, key, go, from, catchLine) {
               btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
             )
           : null)(because(step, p, data)),
-      h('div', { class: 'qrow' }, h('h1', {}, step.ask), info(step.q.i)),
+      h('h1', {}, step.ask),
+      help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
       step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
       h(
@@ -229,10 +250,11 @@ function amount(step, p, done, next, sharpening) {
     {},
     grid,
     step.q.skip ? btn(step.q.skip, () => done(null, 'skip'), 'ghost wide') : null,
+    // Chips first. The box to type in opens on its own when there is something typed, or when sharpening.
     h(
-      'div',
-      { class: 'typed' },
-      h('label', { class: 'label' }, 'Know the number? Type it'),
+      'details',
+      { class: 'typed', open: sharpening || input.value !== '' || !chipsOf(step, p).length ? true : null },
+      h('summary', {}, 'Know the number? Type it'),
       h(
         'div',
         { class: 'row' },
@@ -246,37 +268,32 @@ function amount(step, p, done, next, sharpening) {
   );
 }
 
-// Little bubbles, one per round: filled as far as it is answered (a check when done), the current one ringed.
-function bubbles(rounds, go) {
+// One slim bar for the rounds: a segment each, filled as far as that round is answered (mint when all of it is),
+// the one you are in marked. Tap a segment to go to that round's first question.
+function rounds(list, go) {
+  if (!list.length) return null;
   return h(
     'nav',
-    { class: 'bubbles', 'aria-label': 'Rounds' },
-    rounds.map((r, i) => {
-      const pc = Math.round(r.fill * 100),
-        full = r.got === r.of,
-        linked = i > 0 && rounds[i - 1].got === rounds[i - 1].of;
-      return h(
+    { class: 'rounds', 'aria-label': 'Rounds' },
+    list.map(r =>
+      h(
         'button',
         {
           type: 'button',
-          class: `bub${r.here ? ' here' : ''}${full ? ' full' : ''}${linked ? ' linked' : ''}`,
+          class: `round${r.here ? ' here' : ''}${r.got === r.of ? ' full' : ''}`,
           'aria-current': r.here ? 'step' : null,
           'aria-label': `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`,
           title: `${r.title}: ${r.got} of ${r.of}`,
           onclick: () => r.first && go(`q/${r.first}`),
         },
-        h(
-          'span',
-          { class: 'dot', style: `--fill:${pc}%` },
-          h('span', { class: 'core' }, full && !r.here ? '\u2713' : String(r.no))
-        ),
+        h('span', { class: 'track' }, h('i', { style: `width:${Math.round(r.fill * 100)}%` })),
         h('small', {}, r.short)
-      );
-    })
+      )
+    )
   );
 }
 
-// Under the round bubbles: one small tab per question in this round. Filled when answered; tap to go to it.
+// One small tab per question in this round. Filled when answered; tap to go to it.
 function subtabs(subs, go) {
   if (subs.length < 2) return null;
   return h(

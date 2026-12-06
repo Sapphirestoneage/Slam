@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=d699842d';
-import * as store from '../store.js?v=d699842d';
-import { lineChart } from '../chart.js?v=d699842d';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=d699842d';
-import { returnOf, drawOf } from '../math/retire.js?v=d699842d';
-import { rangeFor } from '../math/sharpen.js?v=d699842d';
-import { steps, answered, laterLevels } from '../flow.js?v=d699842d';
-import { short, money, pct, monthYear, addMonths } from '../math/fmt.js?v=d699842d';
+import { h, btn, chip, math } from '../ui.js?v=9ab51ac6';
+import * as store from '../store.js?v=9ab51ac6';
+import { lineChart } from '../chart.js?v=9ab51ac6';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=9ab51ac6';
+import { returnOf, drawOf } from '../math/retire.js?v=9ab51ac6';
+import { rangeFor } from '../math/sharpen.js?v=9ab51ac6';
+import { steps, answered, laterLevels } from '../flow.js?v=9ab51ac6';
+import { short, money, pct, monthYear, addMonths } from '../math/fmt.js?v=9ab51ac6';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -255,7 +255,8 @@ export function calLink(m) {
 // The levels after onboarding, on the plan: the first one with questions still open, with what each question
 // changes. Level 2 sharpens the plan; Level 3 is pay and taxes. When all are done, the answers can be changed.
 const BASE = 'slam_l2_base';
-export function sharpenCard(p, data, go, now = new Date()) {
+// slim: one row with one button (Today).
+export function sharpenCard(p, data, go, now = new Date(), slim = false) {
   const levels = laterLevels(data).map(level => {
     const list = steps(p, data, level);
     return {
@@ -274,6 +275,7 @@ export function sharpenCard(p, data, go, now = new Date()) {
     }
     go(`q/${key}?from=l2`);
   };
+  if (!cur && slim) return null;
   if (!cur) {
     const all = levels.flatMap(l => l.list).filter(s => !['goal_kind', 'state'].includes(s.q.if?.[0]));
     return h(
@@ -294,6 +296,18 @@ export function sharpenCard(p, data, go, now = new Date()) {
   }
   const done = cur.list.length - cur.open.length,
     count = cur.open.length === 1 ? 'One quick question' : `${cur.open.length} quick questions`;
+  if (slim)
+    return h(
+      'section',
+      { class: 'card slim' },
+      h(
+        'div',
+        {},
+        h('strong', {}, `Level ${cur.level}: ${cur.title}`),
+        h('small', { class: 'muted' }, `${count}. Each one makes a date or number more true to you.`)
+      ),
+      btn(done ? 'Keep going' : 'Start', () => begin(cur.open[0].key), 'ghost small')
+    );
   return h(
     'section',
     { class: 'card l2' },

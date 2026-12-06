@@ -80,38 +80,56 @@ export const bar = (title, back, right = null) =>
     h('span', { class: 'barright' }, right)
   );
 
-// The tabs: the same five places on every screen after onboarding, with the one you are on marked.
+// The tabs: the same five places on every screen after onboarding, with the one you are on marked. On a phone they
+// sit at the bottom, under the thumb; on a wide screen they are a rail down the left side (see shell.css).
+// Each tab: where it goes, its name, and its icon as one line drawing (the "d" of an SVG path on a 24 by 24 grid).
 export const TABS = [
-  ['plan', 'Plan'],
-  ['checkin', 'Check-in'],
-  ['sims', 'What if'],
-  ['skills', 'Skills'],
-  ['menu', 'More'],
+  ['plan', 'Today', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
+  ['path', 'Path', 'M3 20h5v-5h5v-5h5V5h3'],
+  [
+    'sims',
+    'What if',
+    'M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+  ],
+  ['skills', 'Learn', 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2c2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14'],
+  ['menu', 'Tools', 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'],
 ];
+const SVG = 'http://www.w3.org/2000/svg';
+export function icon(d) {
+  const svg = document.createElementNS(SVG, 'svg'),
+    line = document.createElementNS(SVG, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  line.setAttribute('d', d);
+  svg.append(line);
+  return svg;
+}
 export const tabs = (on, go) =>
   h(
-    'header',
-    { class: 'bar tabbar' },
-    h(
-      'nav',
-      { 'aria-label': 'Main' },
-      TABS.map(([to, label]) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: on === to ? 'on' : '',
-            'aria-current': on === to ? 'page' : null,
-            onclick: () => {
-              document.querySelector('.toast')?.remove();
-              go(to);
-            },
+    'nav',
+    { class: 'tabbar', 'aria-label': 'Main' },
+    h('strong', { class: 'brand' }, 'SLAM'),
+    TABS.map(([to, label, d]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: on === to ? 'on' : '',
+          'aria-current': on === to ? 'page' : null,
+          onclick: () => {
+            document.querySelector('.toast')?.remove();
+            go(to);
           },
-          label
-        )
+        },
+        icon(d),
+        h('span', {}, label)
       )
     )
   );
+
+// Wide enough for the desk layout: the rail on the left and cards side by side.
+export const WIDE = '(min-width: 1100px)';
+export const isWide = () => globalThis.matchMedia?.(WIDE).matches ?? false;
 
 // Undo and Redo, labeled with what they would change, fixed at the bottom of the screen.
 export function historyBar(st) {
@@ -172,7 +190,13 @@ export const loadGlobal = (src, name) =>
   }));
 
 export function mount(root, ...kids) {
-  root.replaceChildren(...kids.flat());
+  const list = kids.flat();
+  root.replaceChildren(...list);
+  // The page makes room for the tabs (bottom on a phone, left on a wide screen) only on screens that have them.
+  document.body.classList.toggle(
+    'tabbed',
+    list.some(k => k?.classList?.contains('tabbar'))
+  );
   window.scrollTo?.(0, 0);
 }
 

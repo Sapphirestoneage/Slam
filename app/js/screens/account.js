@@ -1,65 +1,104 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=d699842d';
-import * as store from '../store.js?v=d699842d';
-import * as auth from '../auth.js?v=d699842d';
-import { brief } from '../math/levels.js?v=d699842d';
-import { focusAll } from '../math/focus.js?v=d699842d';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=9ab51ac6';
+import * as store from '../store.js?v=9ab51ac6';
+import * as auth from '../auth.js?v=9ab51ac6';
+import { brief } from '../math/levels.js?v=9ab51ac6';
+import { focusAll } from '../math/focus.js?v=9ab51ac6';
+
+// Tools: everything that is not a daily screen, in three piles, with the account on top and the small print last.
+const PILES = [
+  [
+    'Look closer',
+    [
+      ['statements', 'Statements', 'Net worth, cash flow, key dates'],
+      ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
+      ['joy', 'Joy per dollar', 'Where the money and the joy line up'],
+    ],
+  ],
+  [
+    'Test an idea',
+    [
+      ['later', 'After work stops', 'Social Security, health insurance, a test against history'],
+      ['cards', 'Card vault', 'Is this card right for me?'],
+      ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'],
+    ],
+  ],
+  [
+    'Feed the plan, take it out',
+    [
+      ['actual', 'Bank and card files', 'Each one you add makes the plan know more'],
+      ['checkin', 'Monthly check-in', 'New balances, one minute'],
+      ['export', 'Export', 'A spreadsheet with live formulas, a CSV file, or paper'],
+    ],
+  ],
+];
+const COACH_MAIL = `mailto:stresslessaboutmoney@gmail.com?subject=${encodeURIComponent('Can we look at my SLAM plan together?')}`;
 
 export function menu(root, go) {
   const signedIn = !!auth.A.user,
     p = store.get();
+  const account = signedIn
+    ? h(
+        'details',
+        { class: 'card fold' },
+        h('summary', {}, `Signed in: ${auth.A.user.email}`),
+        h(
+          'label',
+          { class: 'check' },
+          h('input', {
+            type: 'checkbox',
+            checked: p.share !== false ? true : null,
+            onchange: e => {
+              store.change(pp => {
+                pp.share = e.target.checked;
+              });
+              auth.saveMine(store.get(), e.target.checked);
+            },
+          }),
+          ' Share my plan with my coach'
+        ),
+        btn(
+          'Sign out',
+          async () => {
+            await auth.signOut();
+            go('menu');
+          },
+          'ghost small'
+        )
+      )
+    : h(
+        'section',
+        { class: 'card slim' },
+        h(
+          'div',
+          {},
+          h('strong', {}, 'Save your plan'),
+          h('small', { class: 'muted' }, 'It lives in this browser. An account keeps it on every device.')
+        ),
+        btn('Save', () => go('signin'), 'primary small')
+      );
+  const pile = ([title, list]) =>
+    h(
+      'section',
+      { class: 'pile' },
+      h('div', { class: 'label' }, title),
+      h(
+        'div',
+        { class: 'simlist' },
+        list.map(([to, t, sub]) =>
+          h('button', { type: 'button', class: 'chip', onclick: () => go(to) }, h('span', {}, t), h('small', {}, sub))
+        )
+      )
+    );
   mount(
     root,
     p.revealed ? tabs('menu', go) : bar('Menu', () => go('plan')),
     h(
       'main',
       { class: 'menu' },
-      signedIn
-        ? h(
-            'section',
-            { class: 'card' },
-            h('div', { class: 'label' }, 'Signed in'),
-            h('p', {}, auth.A.user.email),
-            h(
-              'label',
-              { class: 'check' },
-              h('input', {
-                type: 'checkbox',
-                checked: p.share !== false ? true : null,
-                onchange: e => {
-                  store.change(pp => {
-                    pp.share = e.target.checked;
-                  });
-                  auth.saveMine(store.get(), e.target.checked);
-                },
-              }),
-              ' Share my plan with my coach'
-            ),
-            h(
-              'div',
-              { class: 'row' },
-              btn(
-                'Sign out',
-                async () => {
-                  await auth.signOut();
-                  go('menu');
-                },
-                'ghost'
-              )
-            )
-          )
-        : h(
-            'section',
-            { class: 'card' },
-            h('h2', {}, 'Save your plan'),
-            h(
-              'p',
-              { class: 'muted' },
-              'Right now it lives in this browser. An account keeps it on every device and lets your coach see it.'
-            ),
-            btn('Make a free account or sign in', () => go('signin'), 'primary wide')
-          ),
+      p.revealed ? h('h1', {}, 'Tools') : null,
+      account,
       auth.A.coach
         ? btn(
             auth.A.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients',
@@ -67,37 +106,37 @@ export function menu(root, go) {
             'primary wide'
           )
         : null,
-      p.revealed
-        ? h(
-            'div',
-            { class: 'simlist' },
-            [
-              ['statements', 'Statements', 'Net worth, cash flow, key dates'],
-              ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
-              ['later', 'After work stops', 'Social Security, health insurance, and a test against history'],
-              ['actual', 'Teach your plan with real months', 'Each bank or card file you add makes it know more'],
-              ['joy', 'Joy per dollar', 'Where the money and the joy line up'],
-              ['export', 'Export', 'A spreadsheet with live formulas, a CSV file, or paper'],
-              ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'],
-              ['cards', 'Card vault', 'Is this card right for me?'],
-            ].map(([to, t, sub]) =>
-              h(
-                'button',
-                { type: 'button', class: 'chip', onclick: () => go(to) },
-                h('span', {}, t),
-                h('small', {}, sub)
-              )
-            )
-          )
-        : null,
-      auth.A.admin
-        ? h('a', { class: 'btn ghost wide', href: '../game/admin.html' }, 'Admin page: coaches, card library, reports')
-        : null,
-      h('a', { class: 'btn ghost wide', href: '../game/' }, 'The original SLAM the Game'),
-      h('a', { class: 'btn link', href: '../game/privacy.html' }, 'What is kept, and how to delete it'),
-      startOver(go)
+      p.revealed ? PILES.map(pile) : null,
+      h(
+        'section',
+        { class: 'pile' },
+        h('div', { class: 'label' }, 'With a person, or on paper'),
+        h(
+          'div',
+          { class: 'row' },
+          h('a', { class: 'btn ghost small', href: COACH_MAIL }, 'Talk it through with a coach'),
+          p.revealed ? btn('Print or save as PDF', () => printPlan(go), 'ghost small noprint') : null
+        )
+      ),
+      h(
+        'p',
+        { class: 'smalllinks' },
+        h('a', { href: '../game/privacy.html' }, 'What is kept, and how to delete it'),
+        h('a', { href: '../game/' }, 'The original SLAM the Game'),
+        auth.A.admin ? h('a', { href: '../game/admin.html' }, 'Admin page') : null,
+        startOver(go)
+      )
     )
   );
+}
+
+// Paper wants the plan itself: open Today with its folds open, then the print window.
+function printPlan(go) {
+  go('plan');
+  setTimeout(() => {
+    document.querySelectorAll('main.today details:not(.math)').forEach(d => (d.open = true));
+    window.print();
+  }, 300);
 }
 
 export function signin(root, go) {
@@ -249,6 +288,7 @@ export async function coach(root, go, open) {
 }
 
 // Two taps, no pop-up: the first asks, the second clears.
+// Start over is rare and cannot be taken back, so it is a small link that asks twice.
 function startOver(go) {
   const b = btn(
     'Start over',
@@ -261,7 +301,7 @@ function startOver(go) {
       b.dataset.sure = '1';
       b.textContent = 'Tap again to clear every answer on this device';
     },
-    'ghost wide'
+    'link'
   );
   return b;
 }

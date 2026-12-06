@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes and homework are the coach's own rows; the client gets the homework in the recap.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=d699842d';
-import * as auth from '../auth.js?v=d699842d';
-import { agenda, recap, sheet } from '../math/coach.js?v=d699842d';
-import { nextMoves } from '../math/moves.js?v=d699842d';
-import { calLink } from './outlook.js?v=d699842d';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=9ab51ac6';
+import * as auth from '../auth.js?v=9ab51ac6';
+import { agenda, recap, sheet } from '../math/coach.js?v=9ab51ac6';
+import { nextMoves } from '../math/moves.js?v=9ab51ac6';
+import { calLink } from './outlook.js?v=9ab51ac6';
 
 const WHEN = [
   [14, 'In 2 weeks'],
