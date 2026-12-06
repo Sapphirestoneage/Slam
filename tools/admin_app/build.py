@@ -496,43 +496,33 @@ delete from public.reg_ideas
 where id = {{this.params.id}}::uuid;
 """, False)
 
-# ---------------- Publish ----------------
-pd = "PublishDesk"
-AFTER = ".then(() => Promise.all([getReleases.run(), getChanges.run(), getHistory.run()]))"
-pub_model = "{{ { releases: %s, changes: %s, history: %s } }}" % (
-    NUL % ("getReleases", "getReleases"), ARR % ("getChanges", "getChanges"), ARR % ("getHistory", "getHistory"))
-page("Publish", "publish", gsid("page:Publish"), [
-    custom(pd, 0, 64, 1, 79, pub_model, {
-        "onPublish": "{{publishDraft.run(%s)%s%s}}" % (P(pd), AFTER, FAIL),
-        "onSetLive": "{{setLiveRelease.run(%s)%s%s}}" % (P(pd), AFTER, FAIL),
-        "onRestore": "{{restoreDraft.run(%s)%s%s}}" % (P(pd), AFTER, FAIL),
+# ---------------- History (the latest is always live; save points and undo) ----------------
+hd = "HistoryDesk"
+AFTER = ".then(() => Promise.all([getSavePoints.run(), getHistory.run()]))"
+hist_model = "{{ { releases: %s, history: %s } }}" % (
+    NUL % ("getSavePoints", "getSavePoints"), ARR % ("getHistory", "getHistory"))
+page("History", "history", gsid("page:History"), [
+    custom(hd, 0, 64, 1, 79, hist_model, {
+        "onSavePoint": "{{addSavePoint.run(%s)%s%s}}" % (P(hd), AFTER, FAIL),
+        "onGoBack": "{{goBackToSavePoint.run(%s)%s%s}}" % (P(hd), AFTER, FAIL),
     }),
-], ["getReleases", "getChanges", "getHistory"])
-query("Publish", "getReleases", """
-select id, made_at, note, is_live
+], ["getSavePoints", "getHistory"])
+query("History", "getSavePoints", """
+select id, made_at, note, auto, is_live
 from public.reg_releases
 order by id desc
 limit 50;
 """, True)
-query("Publish", "getChanges", """
-select tbl, row_id, col, was, is_now
-from public.reg_changes()
-order by tbl, row_id, col
-limit 500;
-""", True)
-query("Publish", "getHistory", """
+query("History", "getHistory", """
 select at, tbl, row_id, col, was, is_now
 from public.reg_history
 order by id desc
 limit 200;
 """, True)
-query("Publish", "publishDraft", """
+query("History", "addSavePoint", """
 select public.reg_publish({{this.params.note}}::text) as id;
 """, False)
-query("Publish", "setLiveRelease", """
-select public.reg_set_live({{this.params.id}}::bigint) as id;
-""", False)
-query("Publish", "restoreDraft", """
+query("History", "goBackToSavePoint", """
 select public.reg_restore_draft({{this.params.id}}::bigint) as id;
 """, False)
 
@@ -545,7 +535,7 @@ app["pages"] = [
     {"id": "Layout", "isDefault": False},
     {"id": "Charts", "isDefault": False},
     {"id": "Ideas", "isDefault": False},
-    {"id": "Publish", "isDefault": False},
+    {"id": "History", "isDefault": False},
 ]
 dump(os.path.join(REPO, "application.json"), app)
 dump(os.path.join(REPO, "datasources", DS + ".json"), {
