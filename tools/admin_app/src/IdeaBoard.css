@@ -1,0 +1,13 @@
+.top .help { margin: 0; }
+.addbox { display: flex; gap: 8px; width: min(520px, 100%); }
+.addbox .box { flex: 1; min-width: 0; }
+.cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px; min-height: 0; }
+.col { min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.colhead { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.list { flex: 1; list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: 6px; min-height: 60px; overflow: auto; }
+.idea { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; cursor: grab; display: flex; flex-direction: column; gap: 6px; }
+.idea:hover { border-color: var(--a3); }
+.idea .ititle { font-weight: 600; }
+.idea .sub { font-size: 12px; color: var(--muted); }
+.idea .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.dropped { padding: 0 12px 12px; }

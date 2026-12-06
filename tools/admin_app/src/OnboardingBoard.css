@@ -1,0 +1,18 @@
+.top { flex-direction: row; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.top .help { margin: 0; }
+.count { background: var(--sap); color: #fff; font-weight: 700; border-radius: 999px; padding: 3px 12px; }
+.cols { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px; min-height: 0; }
+.col { min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; }
+.colhead { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.list { flex: 1; list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
+.card { display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 40px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 8px; cursor: grab; }
+.card:hover { border-color: var(--a3); }
+.card .num { width: 24px; text-align: right; font-weight: 700; color: var(--a3); flex: none; }
+#lib .card .num { display: none; }
+.card .txt { flex: 1; min-width: 0; }
+.card .lbl { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .btn.small { flex: none; }
+.dropzone-empty { color: var(--muted); text-align: center; padding: 18px; border: 1px dashed var(--line); border-radius: 8px; }

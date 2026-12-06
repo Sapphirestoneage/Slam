@@ -1,0 +1,8 @@
+#filters .btn { min-height: 28px; padding: 2px 10px; font-size: 13px; }
+#list { flex: 1; padding: 6px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 38px; border-radius: 8px;
+  border: 1px solid transparent; cursor: pointer; }
+.row:hover { background: var(--hl); }
+.row.sel { background: var(--panel2); border-color: var(--sap); }
+.row.off .name { color: var(--muted); text-decoration: line-through; }
+.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
