@@ -884,9 +884,12 @@ const MENU_GROUPS = [
   ["coach", "🧑‍🏫", "Coach", ["session"], "coach"],
   ["admin", "🛠️", "Admin", ["built", "testkit", "thinkaloud"], "admin"],
 ];
-/* The rows a player may see: no add-on row that is off, no row of a role the account does not have. */
+/* The rows a player may see: no add-on row that is off, no row of a role the account does not have, no row of
+   a module that is off in the live layout. */
 function menuItems(r) {
-  return MENU.filter(m => (!m[4] || adOn(m[4])) && (typeof roMenuOk !== "function" || roMenuOk(m[1], r)));
+  const rows = MENU.filter(m => (!m[4] || adOn(m[4])) && (typeof roMenuOk !== "function" || roMenuOk(m[1], r)));
+  /* account/layout.js: no row of a module that the owner turned off in the admin app */
+  return typeof layMenu === "function" ? layMenu(rows) : rows;
 }
 /* The groups with their rows. A row that no group names goes to "Tools and calculators". Empty groups go. */
 function menuGroups(items, r) {

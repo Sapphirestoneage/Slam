@@ -176,6 +176,8 @@ CB_AUTO.on = false;
       .replace(',"first":"era"', "")
       /* run CC-1, item 8: only the entry shows What it is, so only its profile has the time to the first number */
       .replace(/,"fn":\{[^}]*\}/, "")
+      /* track.js: the step of the track follows the screens the player saw, not the answers */
+      .replace(/,?"tr":\{[^}]*\}/, "")
       /* the trail of the open sheets (questlog.js): the taps went through the flow, the demo player is on Home */
       .replace(/,"quest":\{"st":\{\},"off":\{\}\},"trail":\[[^\]]*\]/, "");
   chk(
