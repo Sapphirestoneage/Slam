@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=d699842d';
-import { val, bucket, both, spending } from './picture.js?v=d699842d';
-import { money, pct, num } from './fmt.js?v=d699842d';
+import { RETIRE_SPEND, RULES } from './rules.js?v=9ab51ac6';
+import { val, bucket, both, spending } from './picture.js?v=9ab51ac6';
+import { money, pct, num } from './fmt.js?v=9ab51ac6';
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
 export const returnOf = p => p?.assume?.realReturn ?? RULES.realReturn;
@@ -32,6 +32,18 @@ export function monthlyFor(invested, target, n, r = RULES.realReturn) {
   return ((target - grown) * (G - 1)) / (G ** n - 1);
 }
 
+// Coast FI with this many years to go: invested this much, it grows to the FI number with nothing more added.
+export const coastNeed = (p, fi, years) => fi / (1 + returnOf(p)) ** years;
+
+// Quiet Quitting FI (Eli, Nov 3 2026): invested enough that only the yearly minimum (a full Roth IRA each, plus the
+// match if there is a job) still gets you to FI by your age. Same formula as quietQuittingFi in js/math/foo.js.
+export const quietYear = p => RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12;
+export function quietNeed(p, fi, years) {
+  const R = returnOf(p),
+    G = (1 + R) ** years;
+  return Math.max(0, (fi - (R ? (quietYear(p) * (G - 1)) / R : quietYear(p) * years)) / G);
+}
+
 export function retirement(p) {
   const age = val(p, 'age'),
     s = spending(p).v == null ? null : Math.round(spending(p).v * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)),
@@ -47,14 +59,11 @@ export function retirement(p) {
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
-  const coast = fi / (1 + R) ** yearsLeft;
   const need = monthlyFor(invested, fi, yearsLeft * 12, R);
   const onTrack = fiAge != null && fiAge <= stop;
-  // Quiet Quitting FI (Eli, Nov 3 2026): invested enough today that only the yearly minimum (a full Roth IRA, plus the
-  // match if there is a job) still gets you to FI by your age. Same formula as quietQuittingFi in js/math/foo.js.
-  const minYear = RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12,
-    G = (1 + R) ** yearsLeft;
-  const quiet = Math.max(0, (fi - (R ? (minYear * (G - 1)) / R : minYear * yearsLeft)) / G);
+  const coast = coastNeed(p, fi, yearsLeft),
+    quiet = quietNeed(p, fi, yearsLeft),
+    minYear = quietYear(p);
   const how = [
     `FI number: ${money(s * 12)} a year` +
       (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +

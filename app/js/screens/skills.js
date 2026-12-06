@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, tabs, mount, loadGlobal } from '../ui.js?v=d699842d';
-import * as store from '../store.js?v=d699842d';
-import { level, skillsFor } from '../math/levels.js?v=d699842d';
+import { h, btn, tabs, mount, loadGlobal } from '../ui.js?v=9ab51ac6';
+import * as store from '../store.js?v=9ab51ac6';
+import { level, skillsFor } from '../math/levels.js?v=9ab51ac6';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 
@@ -29,30 +29,12 @@ const row = (s, again) =>
     )
   );
 
-// On the plan: your level and the next three skills.
-export function levelCard(p, go) {
-  const L = level(p),
-    list = h('ul', { class: 'list' }, h('li', { class: 'muted' }, 'Loading skills...'));
-  const draw = S => list.replaceChildren(...skillsFor(store.get(), S).map(s => row(s, () => go('plan'))));
-  loadTree().then(draw, () =>
-    list.replaceChildren(h('li', { class: 'muted' }, 'Skills need a connection. Try again in a bit.'))
-  );
-  return h(
-    'section',
-    { class: 'card lvl' },
-    h('div', { class: 'label' }, `Level ${L.no} of ${L.of} · ${L.skills} ${L.skills === 1 ? 'skill' : 'skills'} done`),
-    h('h2', {}, L.name),
-    h('p', { class: 'muted small' }, 'Skills that move this step:'),
-    list,
-    btn('See the whole skill tree', () => go('skills'), 'ghost small')
-  );
-}
-
-// The whole tree: every group, collapsed, with what is done.
+// Learn: your level, the skills for the step you are on, then the whole tree with every group closed.
 export async function skills(root, go) {
   mount(root, tabs('skills', go), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
   const S = await loadTree().catch(() => null),
-    did = store.get().skills ?? {};
+    did = store.get().skills ?? {},
+    L = level(store.get());
   if (!S)
     return mount(
       root,
@@ -65,16 +47,34 @@ export async function skills(root, go) {
     h(
       'main',
       { class: 'menu' },
+      h(
+        'div',
+        { class: 'label' },
+        `Level ${L.no} of ${L.of} \u00b7 ${L.skills} ${L.skills === 1 ? 'skill' : 'skills'} done`
+      ),
+      h('h1', {}, L.name),
+      // First, the three skills that move the step you are on. Then the whole tree, each group closed.
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, 'Skills that move your step'),
+        h(
+          'ul',
+          { class: 'list' },
+          skillsFor(store.get(), S).map(s => row(s, () => go('skills')))
+        )
+      ),
+      h('h2', { class: 'more' }, 'The whole skill tree'),
       Object.entries(S).map(([g, grp]) => {
         const n = grp.skills.filter((_, i) => did[`${g}:${i}`]).length;
         return h(
           'details',
-          { class: 'card' },
+          { class: 'card fold' },
           h(
             'summary',
             {},
             h('strong', {}, grp.name),
-            h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length} ▸`)
+            h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length}`)
           ),
           h(
             'ul',

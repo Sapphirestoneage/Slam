@@ -1,4 +1,5 @@
-// The MVP app (app/): a new person taps from Start to a finished plan on a phone, then marks move 1 done.
+// The MVP app (app/): a new person taps from Start to a finished plan on a phone, marks move 1 done, then visits
+// the Path and Tools tabs, and the desk layout at 1280 wide.
 // Serve the repository (python3 -m http.server 8537), then: node tools/e2e/app_walk.cjs
 // Env: SLAM_URL (default http://localhost:8537), WALK_OUT (a folder for screenshots).
 let chromium;
@@ -70,20 +71,38 @@ const PICKS = [
     if (a.list) { if (OUT) await page.screenshot({ path: `${OUT}/list${screens}.png`, fullPage: true }); taps += await a.list(page); continue; }
     if (a.chips) for (const c of a.chips) { await page.getByRole('button', { name: c, exact: false }).first().click(); taps++; }
     if (a.chip) { await page.getByRole('button', { name: a.chip, exact: false }).first().click(); taps++; }
-    if (a.type) { await page.fill('input.num', a.type); await page.getByRole('button', { name: 'Use this' }).click(); taps += 2; }
+    if (a.type) { if (!(await page.locator('input.num').isVisible())) await page.locator('details.typed summary').click(); await page.fill('input.num', a.type); await page.getByRole('button', { name: 'Use this' }).click(); taps += 2; }
     if (a.next) { await page.getByRole('button', { name: 'Next' }).click(); taps++; }
   }
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();
   const came = await page.locator('.card.came').textContent().catch(() => '');
-  if (!/You came for: Getting out of debt.*You came for: Having a cushion/.test(came)) errors.push(`plan: no "you came for" line (${came})`);
+  if (!/You came for: getting out of debt, having a cushion/.test(came)) errors.push(`today: no "you came for" line (${came})`);
+  // Today is short: the answer, one move showing, four numbers. The tabs sit at the bottom of a phone.
+  const today = await page.evaluate(() => ({
+    tall: document.documentElement.scrollHeight, tiles: document.querySelectorAll('.tiles.four .tile').length,
+    showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length,
+    tabs: [...document.querySelectorAll('.tabbar button')].map(b => b.textContent), tabsAt: Math.round(innerHeight - document.querySelector('.tabbar').getBoundingClientRect().bottom),
+  }));
+  if (today.tiles !== 4 || today.showing !== 1 || today.tabsAt !== 0 || today.tall > 2400 || today.tabs.join() !== 'Today,Path,What if,Learn,Tools') errors.push(`today: ${JSON.stringify(today)}`);
   if (OUT) await page.screenshot({ path: `${OUT}/plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'I did this' }).first().click();
   await page.waitForTimeout(150);
   if (!/#\/plan/.test(page.url())) await page.getByRole('button', { name: 'Back to my plan' }).click();
   const after = await page.locator('.move strong').allTextContents();
+  // The path: nine steps, the one you are on open. Tools: three piles. Then back to Today.
+  await page.locator('.tabbar button', { hasText: 'Path' }).click(); await page.waitForSelector('.step');
+  const path = await page.evaluate(() => ({ steps: document.querySelectorAll('.step').length, open: document.querySelectorAll('.step[open]').length, now: document.querySelectorAll('.step.now[open] .move').length }));
+  if (path.steps !== 9 || path.open !== 1 || path.now !== 1) errors.push(`path: ${JSON.stringify(path)}`);
+  if (OUT) await page.screenshot({ path: `${OUT}/path.png`, fullPage: true });
+  await page.locator('.tabbar button', { hasText: 'Tools' }).click(); await page.waitForSelector('.pile');
+  if ((await page.locator('.pile .chip').count()) !== 9) errors.push('tools: not 9 tools in the piles');
+  await page.locator('.tabbar button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.setViewportSize({ width: 1280, height: 900 });
   if (OUT) await page.screenshot({ path: `${OUT}/plan-1280.png`, fullPage: true });
+  await page.waitForSelector('.deskrow');
+  const desk = await page.evaluate(() => ({ rail: Math.round(document.querySelector('.tabbar').getBoundingClientRect().width), showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length }));
+  if (desk.rail !== 208 || desk.showing !== after.length) errors.push(`desk: ${JSON.stringify(desk)}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await browser.close();
   console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));

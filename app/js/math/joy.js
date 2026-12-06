@@ -3,10 +3,10 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. Same formulas as enJoy in game/core/enough.js. No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Pure.
-import { SIM, RULES } from './rules.js?v=d699842d';
-import { val, takeHome } from './picture.js?v=d699842d';
-import { GROUPS, repeatsOf } from './actual.js?v=d699842d';
-import { money } from './fmt.js?v=d699842d';
+import { SIM, RULES } from './rules.js?v=9ab51ac6';
+import { val, takeHome } from './picture.js?v=9ab51ac6';
+import { GROUPS, repeatsOf } from './actual.js?v=9ab51ac6';
+import { money } from './fmt.js?v=9ab51ac6';
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
 

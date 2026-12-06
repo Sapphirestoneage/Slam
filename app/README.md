@@ -86,11 +86,11 @@ Run the last two before you commit. The tests also check the limits of section 9
 | File | What it does |
 |------|--------------|
 | `index.html` | The one page. It loads the styles and `js/main.js`. |
-| `app.css`, `more.css` | The styles: the questions and the plan, then the screens after onboarding. |
+| `app.css`, `more.css`, `shell.css` | The styles: the questions and the cards, the screens after onboarding, then the shell (the tabs, Today, the path, Tools). |
 | `js/main.js` | Starts the app and picks the screen for each address. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
-| `js/flow.js` | Which question comes next, and the progress bubbles. |
-| `js/ui.js` | The parts every screen uses: `h`, button, chip, tabs, toast. |
+| `js/flow.js` | Which question comes next, and the progress bar of rounds. |
+| `js/ui.js` | The parts every screen uses: `h`, button, chip, the tabs and their icons, toast. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/chart.js` | One small line chart. |
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
@@ -108,6 +108,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
 | `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
+| `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
 | `js/math/flow.js` | Where the money goes each month, by account. |
@@ -142,11 +143,12 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/jobs.js` | The job of each account (main hub, backup) and the Reorder view. |
 | `js/screens/rough.js` | "Rough total for now". |
 | `js/screens/reveal.js` | The reveal after the last question. |
-| `js/screens/plan.js` | The plan: why you came, your step, the moves, the tiles, the path. |
-| `js/screens/plan-cards.js` | The other cards of the plan: debts, ratios, taxes, money flow, your answers. |
+| `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
+| `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
+| `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, your answers. |
 | `js/screens/outlook.js` | The charts, the What if sliders, Level 2 "Sharpen your plan". |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
-| `js/screens/skills.js` | Your level and the skill tree. |
+| `js/screens/skills.js` | The Learn tab: the skill tree. |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/statements.js` | Net worth, cash flow, key dates. |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
@@ -155,7 +157,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/export.js` | Export: the .xlsx with live formulas, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
-| `js/screens/account.js` | The More tab, sign-in, and the coach's list of clients. |
+| `js/screens/account.js` | The Tools tab, sign-in, and the coach's list of clients. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree
 (`game/data/skills.js`), the card library (`game/data/cards2026.js`), and the quiz engine with its quizzes

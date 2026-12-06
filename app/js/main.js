@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=d699842d';
-import * as auth from './auth.js?v=d699842d';
-import { h, btn, toast, historyBar } from './ui.js?v=d699842d';
-import { steps } from './flow.js?v=d699842d';
-import { start } from './screens/start.js?v=d699842d';
-import { statements } from './screens/statements.js?v=d699842d';
-import { later } from './screens/later.js?v=d699842d';
-import { session } from './screens/session.js?v=d699842d';
-import { exportScreen } from './screens/export.js?v=d699842d';
-import { joyScreen } from './screens/joy.js?v=d699842d';
-import { actual } from './screens/actual.js?v=d699842d';
-import { skills } from './screens/skills.js?v=d699842d';
-import { checkinScreen, sims } from './screens/recur.js?v=d699842d';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=d699842d';
-import { reveal } from './screens/reveal.js?v=d699842d';
-import { ask } from './screens/ask.js?v=d699842d';
-import { plan } from './screens/plan.js?v=d699842d';
-import { menu, signin, coach } from './screens/account.js?v=d699842d';
+import * as store from './store.js?v=9ab51ac6';
+import * as auth from './auth.js?v=9ab51ac6';
+import { h, btn, toast, historyBar, WIDE } from './ui.js?v=9ab51ac6';
+import { steps } from './flow.js?v=9ab51ac6';
+import { start } from './screens/start.js?v=9ab51ac6';
+import { statements } from './screens/statements.js?v=9ab51ac6';
+import { later } from './screens/later.js?v=9ab51ac6';
+import { session } from './screens/session.js?v=9ab51ac6';
+import { exportScreen } from './screens/export.js?v=9ab51ac6';
+import { joyScreen } from './screens/joy.js?v=9ab51ac6';
+import { actual } from './screens/actual.js?v=9ab51ac6';
+import { skills } from './screens/skills.js?v=9ab51ac6';
+import { checkinScreen, sims } from './screens/recur.js?v=9ab51ac6';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=9ab51ac6';
+import { reveal } from './screens/reveal.js?v=9ab51ac6';
+import { ask } from './screens/ask.js?v=9ab51ac6';
+import { plan } from './screens/plan.js?v=9ab51ac6';
+import { pathScreen } from './screens/path.js?v=9ab51ac6';
+import { menu, signin, coach } from './screens/account.js?v=9ab51ac6';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -42,7 +43,11 @@ function render() {
   const qs = new URLSearchParams(query || ''),
     from = qs.get('from');
   const p = store.get();
-  if (/^(q\/|reveal|plan|signin|statements|checkin|sims|skills|ratios|later|actual|export|joy|quiz|cards)/.test(route))
+  if (
+    /^(q\/|reveal|plan|path|signin|statements|checkin|sims|skills|ratios|later|actual|export|joy|quiz|cards)/.test(
+      route
+    )
+  )
     auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
   try {
     if (route.startsWith('q/'))
@@ -57,6 +62,7 @@ function render() {
     if (route === 'reveal' && p.started) return reveal(root, go);
     if (route === 'menu') return menu(root, go);
     if (route === 'statements' && p.started) return statements(root, go, data);
+    if (route === 'path' && p.revealed) return pathScreen(root, data, go);
     if (route === 'skills' && p.started) return skills(root, go);
     if (route === 'ratios' && p.revealed) return ratiosScreen(root, go);
     if (route === 'later' && p.revealed) return later(root, go);
@@ -78,7 +84,7 @@ function render() {
     }
     if (route === 'session' && viewing && store.peeking()) return session(root, go, data, viewing);
     if (route === 'plan' && (p.started || store.peeking())) {
-      plan(root, data, go, () => go('menu'));
+      plan(root, data, go);
       if (store.peeking())
         root.prepend(
           h(
@@ -138,8 +144,10 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=d699842d')).json();
+  data = await (await fetch('data/questions.json?v=9ab51ac6')).json();
   addEventListener('hashchange', render);
+  // Crossing between phone and desk width redraws the screen, so each gets its own layout.
+  matchMedia(WIDE).addEventListener('change', render);
   render();
   await auth.start();
   if (auth.A.user) {
