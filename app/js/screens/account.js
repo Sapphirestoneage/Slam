@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=9ab51ac6';
-import * as store from '../store.js?v=9ab51ac6';
-import * as auth from '../auth.js?v=9ab51ac6';
-import { brief } from '../math/levels.js?v=9ab51ac6';
-import { focusAll } from '../math/focus.js?v=9ab51ac6';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=877bc4d2';
+import * as store from '../store.js?v=877bc4d2';
+import * as auth from '../auth.js?v=877bc4d2';
+import { withDevice } from '../math/actual.js?v=877bc4d2';
+import { brief } from '../math/levels.js?v=877bc4d2';
+import { focusAll } from '../math/focus.js?v=877bc4d2';
 
 // Tools: everything that is not a daily screen, in three piles, with the account on top and the small print last.
 const PILES = [
@@ -57,6 +58,22 @@ export function menu(root, go) {
             },
           }),
           ' Share my plan with my coach'
+        ),
+        // The names of places from bank files are personal: off unless the person turns it on.
+        h(
+          'label',
+          { class: 'check' },
+          h('input', {
+            type: 'checkbox',
+            checked: p.sharePlaces ? true : null,
+            onchange: e => {
+              store.change(pp => {
+                pp.sharePlaces = e.target.checked;
+              });
+              auth.saveMine(store.get());
+            },
+          }),
+          ' Also save the names of places from my bank files (my coach can then see them)'
         ),
         btn(
           'Sign out',
@@ -163,7 +180,7 @@ export function signin(root, go) {
     }
     const mine = await auth.loadMine();
     if (mine?.data?.a && Object.keys(mine.data.a).length && !Object.keys(store.get().a).length)
-      store.replace(mine.data);
+      store.replace(withDevice(mine.data, store.get()));
     else await auth.saveMine(store.get(), store.get().share !== false);
     go('plan');
   };

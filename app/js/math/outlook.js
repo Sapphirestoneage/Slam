@@ -12,15 +12,15 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=9ab51ac6';
-import { retirement, returnOf } from './retire.js?v=9ab51ac6';
-import { debtPlan } from './moves.js?v=9ab51ac6';
-import { labelOf } from './flow.js?v=9ab51ac6';
-import { forecast } from './forecast.js?v=9ab51ac6';
-import { rangeFor } from './sharpen.js?v=9ab51ac6';
-import { taxes } from './tax.js?v=9ab51ac6';
-import { RULES } from './rules.js?v=9ab51ac6';
-import { money } from './fmt.js?v=9ab51ac6';
+} from './picture.js?v=877bc4d2';
+import { retirement, returnOf } from './retire.js?v=877bc4d2';
+import { debtPlan } from './moves.js?v=877bc4d2';
+import { labelOf } from './flow.js?v=877bc4d2';
+import { forecast } from './forecast.js?v=877bc4d2';
+import { rangeFor } from './sharpen.js?v=877bc4d2';
+import { taxes } from './tax.js?v=877bc4d2';
+import { RULES } from './rules.js?v=877bc4d2';
+import { money } from './fmt.js?v=877bc4d2';
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
@@ -124,6 +124,8 @@ export function outlook(p, now = new Date()) {
     left: leftOver(p).v,
     fiAge: ret.fiAge,
     planAge: fc?.fiAge ?? null,
+    // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.
+    solo: fc?.solo?.age != null && (fc.fiAge == null || fc.solo.age < Math.floor(fc.fiAge)) ? fc.solo : null,
     fi: fc?.fi ?? ret.fi,
     debtFree: realDebts(p).length ? plan.months : null,
     onTrack: ret.onTrack,

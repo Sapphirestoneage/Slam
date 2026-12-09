@@ -2,11 +2,12 @@
 // Social Security for the household, in today's dollars: each person's benefit from their statement or estimated
 // from pay, the age each one starts, a spouse's top-up, and three ways the future could go (as promised, the cut
 // the trustees project, or nothing). Same formulas as js/math/socialsecurity.js (checked in
-// app/test/later.test.js). Not counted: a survivor's benefit, and the limit on pay while claiming early. Pure.
-import { REF } from './ref.js?v=9ab51ac6';
-import { val, couple, payOf } from './picture.js?v=9ab51ac6';
-import { taxes } from './tax.js?v=9ab51ac6';
-import { money, pct } from './fmt.js?v=9ab51ac6';
+// app/test/later.test.js). Also what one of a couple keeps when the other dies, and the limit on pay while a
+// benefit has started before full retirement age. Pure.
+import { REF } from './ref.js?v=877bc4d2';
+import { val, couple, payOf } from './picture.js?v=877bc4d2';
+import { taxes } from './tax.js?v=877bc4d2';
+import { money, pct } from './fmt.js?v=877bc4d2';
 
 export const CLAIMS = [
   [62, 'At 62'],
@@ -89,6 +90,10 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
       told: told != null,
       full,
       own: full * claimShare(claim, birthYear),
+      factor: claimShare(claim, birthYear),
+      // This person's pay for a year before tax, and your age when they reach full retirement age.
+      gross: t.gross * part(pre),
+      fullFrom: fullAge(birthYear) / 12 + age - theirAge,
       birthYear,
       // Your age when this person reaches the claim age.
       from: claim + age - theirAge,
@@ -109,6 +114,10 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
         (sum, x) => sum + (yourAge >= x.from ? x.own : 0) + (x.topUp && yourAge >= x.topUpFrom ? x.topUp : 0),
         0
       ) * cut(yourAge);
+  // When one of a couple dies, the other keeps the larger of the two benefits, not both. What the one who died
+  // was getting counts, and never less than 82.5% of their full benefit when they started early (SSA's floor).
+  const left = dead => Math.max(dead.own, dead.factor < 1 ? REF.socialSecurity.survivorFloor * dead.full : 0),
+    survivor = two ? people.map((me, i) => ({ who: me.who, keeps: Math.max(me.own, left(people[1 - i])) })) : null;
   const last = Math.max(...people.map(x => x.from)),
     line = x =>
       `${x.who}: ${money(x.full)} a month at full retirement age (${x.told ? 'from the statement' : 'estimated from pay'}), ` +
@@ -118,12 +127,32 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
     from: Math.min(...people.map(x => x.from)),
     people,
     at,
+    // What is left a month when one dies, for each of the two who could be left. alone: the smaller of them.
+    survivor,
+    alone: survivor ? Math.min(...survivor.map(x => x.keeps)) : null,
     how:
       `Social Security. ${people.map(line).join(' ')} ` +
       (scene === 'cut'
         ? `Counted at ${pct(fund.payable)} from ${fund.year}, what the trustees project if nothing changes. `
         : '') +
       `An estimate uses today's pay every year from 22 until work stops, the best 35 years averaged. ` +
-      `A survivor's benefit is not counted. Your statement at ssa.gov has your real number.`,
+      (survivor
+        ? `When one of you dies the other keeps the larger benefit, not both: ` +
+          `${survivor.map(x => `${x.who === 'You' ? 'you' : 'your partner'} alone ${money(x.keeps)}`).join(', ')} a month. ` +
+          `The test above counts both of you living. `
+        : '') +
+      `Your statement at ssa.gov has your real number.`,
   };
+}
+
+// The limit on pay while a benefit has started before full retirement age: $1 of that person's own benefit is
+// held back for every $2 they earn over the line. ss: what socialSecurity returns. earned: a year of pay before
+// tax for each person, in the order of ss.people. Returns a year of benefits held back when you are yourAge.
+// What is held back raises the benefit at full retirement age; that is not counted, so this leans careful.
+export function heldBack(ss, yourAge, earned) {
+  const rule = REF.socialSecurity.earningsTest;
+  return ss.people.reduce((sum, x, i) => {
+    const started = yourAge >= x.from && yourAge < x.fullFrom;
+    return sum + (started ? Math.min(x.own * 12, Math.max(0, (earned[i] ?? 0) - rule.exempt) * rule.held) : 0);
+  }, 0);
 }

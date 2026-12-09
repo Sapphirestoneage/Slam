@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
-// Notes and homework are the coach's own rows; the client gets the homework in the recap.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=9ab51ac6';
-import * as auth from '../auth.js?v=9ab51ac6';
-import { agenda, recap, sheet } from '../math/coach.js?v=9ab51ac6';
-import { nextMoves } from '../math/moves.js?v=9ab51ac6';
-import { calLink } from './outlook.js?v=9ab51ac6';
+// Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
+// goes in the recap too.
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=877bc4d2';
+import * as auth from '../auth.js?v=877bc4d2';
+import { agenda, recap, sheet } from '../math/coach.js?v=877bc4d2';
+import { nextMoves } from '../math/moves.js?v=877bc4d2';
+import { calLink } from './outlook.js?v=877bc4d2';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -26,8 +27,8 @@ export async function session(root, go, data, client, now = new Date()) {
     rows = await auth.notes(client.owner);
     draw();
   };
-  const drop = async id => {
-    await auth.dropNote(id);
+  const drop = async (id, hw) => {
+    await auth.dropNote(id, hw);
     rows = await auth.notes(client.owner);
     draw();
   };
@@ -50,8 +51,19 @@ export async function session(root, go, data, client, now = new Date()) {
           h(
             'li',
             {},
-            h('div', {}, h('span', {}, r.body), h('small', { class: 'muted' }, new Date(r.at).toLocaleDateString())),
-            btn('Remove', () => drop(r.id), 'ghost small')
+            h(
+              'div',
+              {},
+              h('span', {}, r.body),
+              h(
+                'small',
+                { class: r.done_at ? 'good' : 'muted' },
+                r.done_at
+                  ? `Done ${new Date(r.done_at).toLocaleDateString()}`
+                  : new Date(r.at).toLocaleDateString() + (r.hw ? ' \u00b7 showing in their app' : '')
+              )
+            ),
+            btn('Remove', () => drop(r.id, r.hw), 'ghost small')
           )
         )
     );

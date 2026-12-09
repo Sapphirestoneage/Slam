@@ -18,7 +18,7 @@ export const RULES = {
   medicareAge: 65, // Medicare starts at 65 (medicare.gov). Before that, health insurance is yours to buy.
   // Guardrails, after Guyton and Klinger (Journal of Financial Planning, 2006), kept simple: when the share you
   // take drifts 20% above where it started, spend 10% less; 20% below, spend 10% more. Spending never goes below
-  // the needs: home, food and getting around (Eli, Dec 5 2026).
+  // the needs (NEEDS below).
   guardBand: 0.2,
   guardStep: 0.1,
   flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
@@ -26,10 +26,13 @@ export const RULES = {
   // half is a middle guess.
   gainShare: 0.5,
   partYears: 10, // part-time pay after work stops is counted for ten years.
-  // The kinds of FI. Lean: the needs only (home, food, getting around: Eli, Dec 5 2026). Fat: at least half again
+  // The kinds of FI. Lean: the needs only (NEEDS below). Fat: at least half again
   // today's spending, and the person can set it higher.
   fatFi: 1.5,
   // Learning from bank files (js/math/actual.js). SLAM's own lines.
+  yearMonths: 12, // months of files before once-a-year costs are looked for
+  yearlyTimes: 2, // a cost is "once a year" when it shows in no more than 2 of every 12 months
+  yearlyMin: 100, // and comes to at least $100 a year
   repeatSpread: 0.15, // a bill repeats when its months are within 15% of each other.
   monthsKept: 24, // two years of monthly totals are kept.
   placesKept: 60, // for each upload, what the 60 biggest places got each month is kept, to spot repeats.
@@ -124,6 +127,11 @@ export const JOB_KINDS = ['checking', 'savings', 'hysa', 'cashhome', 'card'];
 
 // Paychecks a month for each pay rhythm.
 export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1, varies: 1 };
+
+// The needs: what a hard stretch never cuts into, and all that Lean FI covers. Home, food and getting around
+// (Eli, Dec 5 2026), plus bills (Dec 8 2026): the phone, power and internet do not stop in a bad market, and a
+// floor without them makes the stress test look safer than it is. Fun and everything else is the part that eases.
+export const NEEDS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills'];
 
 // Level 2: spending once work is optional, compared with today.
 export const RETIRE_SPEND = { less30: 0.7, less15: 0.85, same: 1, more15: 1.15 };

@@ -2,14 +2,14 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=9ab51ac6';
-import { REF } from './ref.js?v=9ab51ac6';
-import { taxes, taxOn } from './tax.js?v=9ab51ac6';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf } from './picture.js?v=9ab51ac6';
-import { returnOf } from './retire.js?v=9ab51ac6';
-import { payoff } from './debt.js?v=9ab51ac6';
-import { labelOf } from './flow.js?v=9ab51ac6';
-import { money, pct, months, monthYear, addMonths } from './fmt.js?v=9ab51ac6';
+import { RULES } from './rules.js?v=877bc4d2';
+import { REF } from './ref.js?v=877bc4d2';
+import { taxes, taxOn } from './tax.js?v=877bc4d2';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal } from './picture.js?v=877bc4d2';
+import { returnOf } from './retire.js?v=877bc4d2';
+import { payoff } from './debt.js?v=877bc4d2';
+import { labelOf } from './flow.js?v=877bc4d2';
+import { money, pct, months, monthYear, addMonths } from './fmt.js?v=877bc4d2';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
@@ -132,10 +132,20 @@ export const MONEY = {
   },
   // Federal student loans: the standard plan, IBR and RAP side by side, and with forgiveness for public service.
   loans(p, x, now = new Date()) {
-    const ds = realDebts(p).filter(d => d.kind === 'student'),
+    const all = realDebts(p).filter(d => d.kind === 'student'),
+      ds = all.filter(isFederal),
       balance = ds.reduce((n, d) => n + d.bal, 0),
+      // Private student loans are left out: none of these plans apply to them.
+      away = all.reduce((n, d) => n + d.bal, 0) - balance,
       t = taxes(p);
-    if (!balance) return { rows: [], line: 'There is no student loan in your plan.', how: '' };
+    if (!balance)
+      return {
+        rows: [],
+        line: away
+          ? 'Your student loans are private. These plans are for federal loans. Try "Refinance a debt" instead.'
+          : 'There is no student loan in your plan.',
+        how: '',
+      };
     if (!t)
       return {
         rows: [],
@@ -189,9 +199,10 @@ export const MONEY = {
         (lowest === least
           ? ''
           : `${lowest.name.split(',')[0]} has the lowest payment now: ${money(lowest.payment)} a month. `) +
-        (x.pslf ? 'On public service forgiveness, paying extra only lowers what is forgiven.' : ''),
+        (x.pslf ? 'On public service forgiveness, paying extra only lowers what is forgiven. ' : '') +
+        (away ? `Your ${money(away)} of private student loans is not in this: none of these plans apply to it.` : ''),
       how:
-        `${money(balance)} of student loans at ${pct(rate, 1)}, taken as federal. Income ${money(t.gross - t.pretax)} ` +
+        `${money(balance)} of federal student loans at ${pct(rate, 1)}. Income ${money(t.gross - t.pretax)} ` +
         `(pay before tax less pre-tax saving), held where it is today. IBR: ${pct(old ? L.ibr.oldPct : L.ibr.newPct)} of income over ` +
         `150% of the poverty line. RAP: a share of all income by band, less $${L.rap.perDependent} a child. ` +
         `Public service forgives what is left after ${L.pslfPayments} payments, tax-free. Private loans have none of these plans.`,
@@ -220,7 +231,7 @@ export const MONEY = {
           : saved >= 0
             ? `The new loan costs ${money(saved)} less in interest.`
             : `The new loan costs ${money(-saved)} more in interest: the lower payment buys time, not savings.`) +
-        (d.kind === 'student'
+        (isFederal(d)
           ? ' Refinancing a federal student loan makes it private: no income-driven plans and no forgiveness.'
           : ''),
       how:

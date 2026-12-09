@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Joy per dollar: tap how much joy each part of your spending brings, and see where the money and the joy line up.
 // The taps are kept with the plan (p.joy). Nothing here changes the plan's numbers.
-import { h, btn, chip, tabs, mount, math } from '../ui.js?v=9ab51ac6';
-import * as store from '../store.js?v=9ab51ac6';
-import { joy, JOYS } from '../math/joy.js?v=9ab51ac6';
-import { money, num, pct } from '../math/fmt.js?v=9ab51ac6';
+import { h, btn, chip, tabs, mount, math } from '../ui.js?v=877bc4d2';
+import * as store from '../store.js?v=877bc4d2';
+import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=877bc4d2';
+import { money, num, pct } from '../math/fmt.js?v=877bc4d2';
 
 export function joyScreen(root, go) {
   const p = store.get(),
@@ -14,6 +14,80 @@ export function joyScreen(root, go) {
     store.change(pp => void ((pp.joy ??= {})[id] = v), null, true, false);
     again();
   };
+  const e = enough(p);
+  const place = (id, step) => {
+    store.change(pp => void ((pp.curve ??= {})[id] = step), null, true, false);
+    again();
+  };
+  // The fulfillment curve: one row a line, four steps to tap.
+  const step = l =>
+    h(
+      'li',
+      { class: 'vs' },
+      h('strong', {}, l.name),
+      h('small', { class: 'muted' }, ` ${money(l.amt)} a month`),
+      h(
+        'div',
+        { class: 'chips steps4' },
+        STEPS.map(([id, label]) => chip(label, null, l.at === id, () => place(l.id, id)))
+      )
+    );
+  const curve = !e.open
+    ? h(
+        'section',
+        { class: 'card slim' },
+        h(
+          'div',
+          {},
+          h('strong', {}, 'Your fulfillment curve and Enough number'),
+          h(
+            'small',
+            { class: 'muted' },
+            `Opens with three months of bank or card files, so it is built on real spending. You have ${e.months}.`
+          )
+        ),
+        btn('Add a file', () => go('actual'), 'ghost small')
+      )
+    : h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, 'Your fulfillment curve'),
+        h(
+          'p',
+          { class: 'muted' },
+          'Where does each part sit for you? Past enough means more of it no longer adds to your life. Only you can say.'
+        ),
+        e.ready
+          ? [
+              h(
+                'div',
+                { class: 'stepfill', role: 'img', 'aria-label': `${pct(e.meter)} still adds to your life` },
+                h('i', { style: `width:${Math.round(e.meter * 100)}%` })
+              ),
+              h(
+                'p',
+                { class: 'figure' },
+                `${pct(e.meter)} of what you placed still adds to the life you want. ${money(e.past)} a month is past enough.`
+              ),
+              e.number == null
+                ? null
+                : h(
+                    'ul',
+                    { class: 'list stmt' },
+                    h('li', {}, h('span', {}, 'Your Enough number'), h('strong', {}, money(e.number))),
+                    h('li', {}, h('span', {}, 'Your FI number today'), h('strong', {}, money(e.fi))),
+                    h(
+                      'li',
+                      {},
+                      h('span', {}, 'The plan reaches Enough'),
+                      h('strong', {}, e.age == null ? 'Not yet in view' : `about age ${Math.round(e.age)}`)
+                    )
+                  ),
+              math(e.how),
+            ]
+          : null,
+        h('ul', { class: 'list' }, e.lines.map(step))
+      );
   const line = l =>
     h(
       'li',
@@ -68,6 +142,7 @@ export function joyScreen(root, go) {
           )
         : null,
       h('section', { class: 'card' }, h('h2', {}, 'Your spending'), h('ul', { class: 'list' }, j.groups.map(line))),
+      curve,
       j.bills.length
         ? h(
             'section',
