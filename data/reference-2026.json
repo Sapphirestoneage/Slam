@@ -3540,6 +3540,12 @@
       },
       "benchmarkUs": 703
     },
+    "acaAgeCurve": {
+      "from": 21,
+      "ratios": [1.0, 1.0, 1.0, 1.0, 1.004, 1.024, 1.048, 1.087, 1.119, 1.135, 1.159, 1.183, 1.198, 1.214, 1.222, 1.23, 1.238, 1.246, 1.262, 1.278, 1.302, 1.325, 1.357, 1.397, 1.444, 1.5, 1.563, 1.635, 1.706, 1.786, 1.865, 1.952, 2.04, 2.135, 2.23, 2.333, 2.437, 2.548, 2.603, 2.714, 2.81, 2.873, 2.952, 3.0],
+      "noAgeRating": ["NY", "VT"],
+      "source": "The federal default standard age curve for adults (45 CFR 147.102): the price of a marketplace plan at each age from 21 to 64 and older, against the price at 21. It applies in every state that has not set its own curve. New York and Vermont do not price by age at all (1:1). Alabama, DC, Massachusetts, Minnesota, New Jersey, Oregon and Utah have their own curves, not held here. Read Dec 8 2026 from CMS, 'State Specific Age Curve Variations' (cms.gov/files/document/statespecagecrv042517pdf), and the 1:1 states from KFF, Individual Market Rating Reforms."
+    },
     "eitc": {
       "rows": [[0, 8680, 664, 10860, 18140, 19540, 26820], [1, 13020, 4427, 23890, 31160, 51593, 58863], [2, 18290, 7316, 23890, 31160, 58629, 65899], [3, 18290, 8231, 23890, 31160, 62974, 70224]],
       "childlessAgeMin": 25,
@@ -3862,6 +3868,11 @@
       "rate1": 0.5,
       "rate2": 0.85,
       "source": "Internal Revenue Code section 86; IRS Publication 915 (Social Security and Equivalent Railroad Retirement Benefits), worksheet 1. Provisional income is other income plus half the benefits. Up to the first line none of the benefit is taxed, between the lines up to 50%, past the second up to 85%. The lines are set in the law and do not rise with inflation. Head of household uses the single lines. Added Dec 5 2026 from the statute, not re-read on irs.gov (it does not open from the build machine)."
+    },
+    "earningsTest": {
+      "exempt": 24480,
+      "held": 0.5,
+      "source": "The retirement earnings test for 2026: someone who has started benefits and is under full retirement age for the whole year has $1 held back for every $2 earned over $24,480. In the year full retirement age is reached the line is $65,160 and $1 for every $3 (not held here). What is held back raises the benefit at full retirement age. Read Dec 8 2026 from ssa.gov/oact/cola/rtea.html and ssa.gov/benefits/retirement/planner/whileworking.html."
     }
   },
   "retirementPhases": {

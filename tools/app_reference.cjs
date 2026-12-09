@@ -37,16 +37,23 @@ function build(d) {
     socialSecurity: {
       ...pick(ss, ['bendPoint1', 'bendPoint2', 'piaRate1', 'piaRate2', 'piaRate3', 'awi2024', 'computationYears']),
       ...pick(ss, ['careerStartAge', 'earliestAge', 'latestAge', 'earlyFirst36', 'earlyBeyond', 'delayedPerYear', 'fra']),
-      ...pick(ss, ['spousalShare', 'spousalFirst36', 'spousalBeyond']),
+      ...pick(ss, ['spousalShare', 'spousalFirst36', 'spousalBeyond', 'survivorFloor']),
       trustFund: pick(ss.trustFund, ['year', 'payable']),
       taxation: pick(ss.taxation, ['single', 'joint', 'rate1', 'rate2']),
+      earningsTest: pick(ss.earningsTest, ['exempt', 'held']),
     },
     // Federal student loan plans: the poverty line, IBR, RAP, and the standard 10 years.
     loans: {
       ...pick(d.studentLoans, ['poverty', 'ibr', 'rap', 'standardYears', 'pslfPayments', 'idrForgivenessTaxed']),
     },
     // A month of the benchmark health plan at age 40, before any help with the price (the marketplace's plan year).
-    health: { us: d.cliff.aca.benchmarkUs, NY: d.cliff.aca.benchmark40.NY, planYear: d.cliff.aca.planYear },
+    // How that price rises with age (the federal curve, from age 21), and where it does not rise at all.
+    health: {
+      us: d.cliff.aca.benchmarkUs,
+      NY: d.cliff.aca.benchmark40.NY,
+      planYear: d.cliff.aca.planYear,
+      curve: pick(d.cliff.acaAgeCurve, ['from', 'ratios', 'noAgeRating']),
+    },
   };
 }
 

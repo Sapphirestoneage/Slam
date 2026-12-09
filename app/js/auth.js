@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, their coach (when shared) and the admin read it. The two keys below are public by design.
+import { forAccount } from './math/actual.js?v=877bc4d2';
+
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
 
@@ -76,7 +78,8 @@ export async function saveMine(plan, share) {
   if (!A.user) return;
   const row = {
     owner: A.user.id,
-    data: { ...plan, email: A.user.email },
+    // The names of places from bank files stay on the device unless the person shares them (math/actual.js).
+    data: { ...forAccount(plan), email: A.user.email },
     updated_at: new Date().toISOString(),
   };
   if (share != null) row.share_with_coach = share;
@@ -105,8 +108,15 @@ export async function shared() {
   return q.error ? [] : q.data;
 }
 
-// Coach: my notes and homework for one client. They live in the coach's own rows (the game's coach_notes table):
-// the client cannot read them, so homework reaches the client in the recap. kind: 'note', or 'quest' for homework.
+// Coach: my notes and homework for one client. Notes are the coach's own rows (the game's coach_notes table): the
+// client cannot read them. Homework has its own table (homework) that the client can read and tick off in their
+// app. Until that table is in the database (supabase/migrations/20261208200000_homework.sql) homework stays in
+// coach_notes, as kind 'quest', and reaches the client in the recap.
+let homeworkTable = null; // null: not looked for yet
+async function hasHomework() {
+  homeworkTable ??= !(await A.sb.from('homework').select('id').limit(1)).error;
+  return homeworkTable;
+}
 export async function notes(client) {
   const q = await A.sb
     .from('coach_notes')
@@ -114,10 +124,38 @@ export async function notes(client) {
     .eq('client', client)
     .in('kind', ['note', 'quest'])
     .order('at', { ascending: false });
-  return q.error ? [] : q.data;
+  const hw = (await hasHomework())
+    ? await A.sb.from('homework').select('id,at,body,done_at').eq('client', client).order('at', { ascending: false })
+    : null;
+  // Homework from its own table reads like the older rows, with hw: true and the day it was ticked off.
+  return [...(q.data ?? []), ...(hw?.data ?? []).map(r => ({ ...r, kind: 'quest', hw: true }))];
 }
 export async function addNote(kind, client, body) {
-  const q = await A.sb.from('coach_notes').insert({ kind, client, body: body.slice(0, 600) });
+  const text = body.slice(0, 600),
+    q =
+      kind === 'quest' && (await hasHomework())
+        ? await A.sb.from('homework').insert({ client, body: text })
+        : await A.sb.from('coach_notes').insert({ kind, client, body: text });
   return q.error?.message ?? null;
 }
-export const dropNote = async id => (await A.sb.from('coach_notes').delete().eq('id', id)).error?.message ?? null;
+export const dropNote = async (id, hw = false) =>
+  (
+    await A.sb
+      .from(hw ? 'homework' : 'coach_notes')
+      .delete()
+      .eq('id', id)
+  ).error?.message ?? null;
+
+// Client: what my coach asked me to do, newest first, and ticking one off. Empty when signed out or there is none.
+export async function myHomework() {
+  if (!A.user || !(await hasHomework())) return [];
+  const q = await A.sb
+    .from('homework')
+    .select('id,at,body,done_at')
+    .eq('client', A.user.id)
+    .order('at', { ascending: false })
+    .limit(20);
+  return q.error ? [] : q.data;
+}
+export const tickHomework = async id =>
+  (await A.sb.from('homework').update({ done_at: new Date().toISOString() }).eq('id', id)).error?.message ?? null;

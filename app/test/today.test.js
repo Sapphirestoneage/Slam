@@ -113,3 +113,28 @@ test('a step that does not apply, or waits for a job, says so and carries no dat
   assert.equal(m.whenText, 'Once you have a job');
   assert.equal(m.when, null);
 });
+
+test('a partner who keeps working lets you stop sooner, and the forecast says at what age', () => {
+  const two = base();
+  Object.assign(two.a, {
+    couple: 'yes',
+    p_age: 30,
+    p_work: 'job',
+    p_pay_every: 'month',
+    p_pay_amt: 4000,
+    p_stop: 'same',
+  });
+  assert.equal(forecast(two, NOW).solo, undefined, 'stopping together: one age for both');
+  two.a.p_stop = 'y10';
+  const fc = forecast(two, NOW),
+    r = retirement(two);
+  assert.equal(fc.solo.years, 10);
+  assert.equal(fc.solo.theirs, 48000);
+  // Their take-home covers all of the spending here, so the pile only has to grow to the FI number in ten years.
+  assert.ok(Math.abs(fc.solo.target - coastNeed(two, fc.fi, 10)) < 1e-6);
+  assert.ok(fc.solo.age < fc.fiAge, 'sooner than stopping together');
+  assert.ok(r.fi > 0);
+  // Take-home that covers only part of it: the pile covers the rest for those years, so the target is higher.
+  two.a.p_pay_amt = 1000;
+  assert.ok(forecast(two, NOW).solo.target > fc.solo.target);
+});

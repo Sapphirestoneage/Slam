@@ -321,6 +321,22 @@ h2.more {
   margin: 28px 0 4px;
 }
 
+/* The four steps of the fulfillment curve: two by two on a phone, one row when there is room. Always level. */
+.chips.steps4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.chips.steps4 .chip {
+  width: 100%;
+  justify-content: center;
+}
+@media (min-width: 600px) {
+  .chips.steps4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* Tools */
 .pile .label {
   margin-bottom: 8px;

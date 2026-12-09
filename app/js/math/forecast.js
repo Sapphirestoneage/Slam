@@ -3,7 +3,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=9ab51ac6';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=877bc4d2';
 import {
   val,
   usableCash,
@@ -16,10 +16,12 @@ import {
   minimumOf,
   goalPlans,
   MONTHS_TO_JOB,
-} from './picture.js?v=9ab51ac6';
-import { retirement, returnOf, drawOf } from './retire.js?v=9ab51ac6';
-import { debtPlan } from './moves.js?v=9ab51ac6';
-import { EFFECTS } from './sims.js?v=9ab51ac6';
+  couple,
+  payOf,
+} from './picture.js?v=877bc4d2';
+import { retirement, returnOf, drawOf } from './retire.js?v=877bc4d2';
+import { debtPlan } from './moves.js?v=877bc4d2';
+import { EFFECTS } from './sims.js?v=877bc4d2';
 
 // Whole months from now to the first of a month written as "2027-06".
 const monthsUntil = (yearMonth, now) => {
@@ -110,5 +112,17 @@ export function forecast(p, now = new Date()) {
     invested = Math.max(0, invested) * growth + (paused ? 0 : toRetirement);
   }
   out.fiAge = out.fiAt == null ? null : age + out.fiAt / 12;
+  // A partner who keeps working after you stop (5 or 10 more years): you can stop sooner. The pile has to cover
+  // only what their take-home does not for those years, and still grow to the FI number by the end of them.
+  const years = couple(p) ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0;
+  if (years) {
+    const R = returnOf(p),
+      G = (1 + R) ** years,
+      theirs = (payOf(p, 'p_').v ?? 0) * 12,
+      draw = Math.max(0, fi * drawOf(p) - theirs),
+      target = (fi + (R ? (draw * (G - 1)) / R : draw * years)) / G,
+      i = out.vals.findIndex(v => v >= target);
+    out.solo = { years, theirs, target, age: i < 0 ? null : out.ages[i] };
+  }
   return out;
 }

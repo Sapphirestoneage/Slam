@@ -2,23 +2,23 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide } from '../ui.js?v=9ab51ac6';
-import * as store from '../store.js?v=9ab51ac6';
-import { steps, answered } from '../flow.js?v=9ab51ac6';
-import { leftOver, netWorth, cushion } from '../math/picture.js?v=9ab51ac6';
-import { guesses } from '../math/sharpen.js?v=9ab51ac6';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=9ab51ac6';
-import { standing } from '../math/today.js?v=9ab51ac6';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=9ab51ac6';
-import { focusAll } from '../math/focus.js?v=9ab51ac6';
-import { level } from '../math/levels.js?v=9ab51ac6';
-import { outlook, fiRange } from '../math/outlook.js?v=9ab51ac6';
-import { checkinCard } from './recur.js?v=9ab51ac6';
-import { goalsCard } from './goals.js?v=9ab51ac6';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=9ab51ac6';
-import * as auth from '../auth.js?v=9ab51ac6';
-import { debtCard, flowCard } from './plan-cards.js?v=9ab51ac6';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=9ab51ac6';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=877bc4d2';
+import * as store from '../store.js?v=877bc4d2';
+import { steps, answered } from '../flow.js?v=877bc4d2';
+import { leftOver, netWorth, cushion } from '../math/picture.js?v=877bc4d2';
+import { guesses } from '../math/sharpen.js?v=877bc4d2';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=877bc4d2';
+import { standing } from '../math/today.js?v=877bc4d2';
+import { nextMoves, candidates, numberFor } from '../math/moves.js?v=877bc4d2';
+import { focusAll } from '../math/focus.js?v=877bc4d2';
+import { level } from '../math/levels.js?v=877bc4d2';
+import { outlook, fiRange } from '../math/outlook.js?v=877bc4d2';
+import { checkinCard } from './recur.js?v=877bc4d2';
+import { goalsCard } from './goals.js?v=877bc4d2';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=877bc4d2';
+import * as auth from '../auth.js?v=877bc4d2';
+import { debtCard, flowCard } from './plan-cards.js?v=877bc4d2';
+import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=877bc4d2';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -101,11 +101,11 @@ export function plan(root, data, go) {
               debtCard(p, leftOver(p).v),
               goalsCard(p, go, () => plan(root, data, go))
             ),
-            jobs(p, data, go, now)
+            h('div', {}, coachCard(), jobs(p, data, go, now))
           ),
           foot
         )
-      : h('main', { class: 'today' }, hero, move, tiles(p, now), why, jobs(p, data, go, now), foot)
+      : h('main', { class: 'today' }, hero, move, coachCard(), tiles(p, now), why, jobs(p, data, go, now), foot)
   );
 }
 
@@ -158,16 +158,22 @@ function tiles(p, now) {
     tile(
       'Work optional',
       look.planAge ? `Age ${Math.round(look.planAge)}` : 'Not yet',
-      range
-        ? `Likely ${range.low} to ${range.high}`
-        : ret.fiAge
-          ? `Today’s pace: age ${Math.round(ret.fiAge)}`
-          : look.fi
-            ? `Goal: ${money(look.fi)} invested`
-            : '',
+      look.solo
+        ? `You: age ${look.solo.age}, if your partner works ${look.solo.years} more years`
+        : range
+          ? `Likely ${range.low} to ${range.high}`
+          : ret.fiAge
+            ? `Today’s pace: age ${Math.round(ret.fiAge)}`
+            : look.fi
+              ? `Goal: ${money(look.fi)} invested`
+              : '',
       'Following your plan: every left-over dollar goes where the path says (little e, heavy debt, big e, then ' +
         `investing), toward ${money(look.fi)} invested. Today’s pace counts only what already goes to retirement. ` +
-        ret.how,
+        ret.how +
+        (look.solo
+          ? ` If your partner keeps working ${look.solo.years} more years, their take-home (${money(look.solo.theirs)} a ` +
+            `year) covers part of your spending, so ${money(look.solo.target)} invested is enough for you to stop.`
+          : ''),
       look.planAge && look.planAge <= ret.stop ? 'good' : ''
     ),
     tile(
@@ -177,6 +183,36 @@ function tiles(p, now) {
       nw.how
     )
   );
+}
+
+// What your coach asked you to do before next time. It loads after the screen is up, and stays empty (and takes
+// no room) when there is none, when signed out, or while a coach is looking at a client's plan.
+function coachCard() {
+  const box = h('div', { class: 'jobs coach' });
+  const fill = async () => {
+    const open = (await auth.myHomework()).filter(r => !r.done_at);
+    box.replaceChildren(
+      ...(open.length ? [h('h2', {}, 'From your coach')] : []),
+      ...open.map(r =>
+        h(
+          'section',
+          { class: 'card slim' },
+          h('div', {}, h('strong', {}, r.body), h('small', { class: 'muted' }, `Given ${dayMonth(new Date(r.at))}`)),
+          btn(
+            'I did this',
+            async () => {
+              const err = await auth.tickHomework(r.id);
+              toast(err ? `That did not save: ${err}` : 'Done. Your coach can see it.');
+              fill();
+            },
+            'primary small'
+          )
+        )
+      )
+    );
+  };
+  if (auth.A.user && !store.peeking()) fill();
+  return box;
 }
 
 // Small jobs that keep the plan true. Each is one slim row with one button.

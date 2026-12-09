@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { goalPlans, goalPlan } from '../js/math/picture.js';
+import { goalPlans, goalPlan, isFederal } from '../js/math/picture.js';
 import { forecast } from '../js/math/forecast.js';
 import { candidates } from '../js/math/moves.js';
 import { runSim } from '../js/math/sims.js';
@@ -129,6 +129,23 @@ test('the student loan simulator sets the three plans side by side', () => {
   assert.match(pslf.line, /only lowers what is forgiven/);
   assert.match(runSim(base(), sim('loans'), {}, NOW).line, /no student loan/);
   assert.match(runSim(base({ filing: undefined }, LOAN), sim('loans'), {}, NOW).line, /pay and tax questions/);
+});
+
+test('a private student loan is left out of the federal plans, by a tap or by its lender', () => {
+  const loan = more => [{ ...LOAN[0], ...more }];
+  assert.equal(isFederal(LOAN[0]), true, 'federal unless said otherwise');
+  assert.equal(isFederal(loan({ inst: 'Sallie Mae' })[0]), false, 'a private lender');
+  assert.equal(isFederal(loan({ inst: 'Sallie Mae', fed: true })[0]), true, 'the tap wins');
+  assert.equal(isFederal({ kind: 'card', bal: 100 }), false);
+  assert.match(runSim(base({}, loan({ fed: false })), sim('loans'), {}, NOW).line, /Your student loans are private/);
+  // One of each: only the federal one is run through the plans, and the line says what was left out.
+  const mixed = [...LOAN, { id: 'pv', kind: 'student', bal: 12000, rate: 0.09, min: 150, fed: false }],
+    r = runSim(base({}, mixed), sim('loans'), {}, NOW);
+  assert.deepEqual(r.rows, runSim(base({}, LOAN), sim('loans'), {}, NOW).rows);
+  assert.match(r.line, /Your \$12,000 of private student loans is not in this/);
+  // Refinancing a private loan loses nothing, so it carries no warning.
+  const refi = runSim(base({}, loan({ fed: false })), sim('refi'), { rate: 0.04, years: 10 }, NOW);
+  assert.doesNotMatch(refi.line, /makes it private/);
 });
 
 test('refinancing: a lower rate costs less, a longer loan can cost more', () => {

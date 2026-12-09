@@ -2,21 +2,22 @@
 // Teach the plan with real months: pick a file from the bank or card (CSV) and it adds to what the plan knows.
 // The screen shows what has been learned so far, offers to bring the plan up to date one tap at a time, and says
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
-// kept with the plan (p.months, p.repeats, p.paySeen), and the groups picked for places (p.places).
-import { h, btn, tabs, mount, math, toast } from '../ui.js?v=9ab51ac6';
-import * as store from '../store.js?v=9ab51ac6';
-import { lineChart } from '../chart.js?v=9ab51ac6';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=9ab51ac6';
-import { money, short, monthYear } from '../math/fmt.js?v=9ab51ac6';
+// kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
+// (p.places) stay on this device unless the person shares them (forAccount in math/actual.js).
+import { h, btn, tabs, mount, math, toast } from '../ui.js?v=877bc4d2';
+import * as store from '../store.js?v=877bc4d2';
+import { lineChart } from '../chart.js?v=877bc4d2';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=877bc4d2';
+import { money, short, monthYear } from '../math/fmt.js?v=877bc4d2';
 
 let WORDS = null,
   rows = null; // the rows of the files picked this visit; never saved
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=9ab51ac6')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=877bc4d2')).json()).words);
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=9ab51ac6'),
+  const csv = await import('../../../js/import/csv.js?v=877bc4d2'),
     all = [];
   for (const f of files) {
     const table = csv.parseCsv(await f.text());
@@ -114,8 +115,8 @@ export async function actual(root, go) {
         h(
           'p',
           { class: 'muted small' },
-          'The file is read on this device. Kept with your plan: monthly totals, what each place got each month, ' +
-            'your paycheck. Never the rows.'
+          'The file is read on this device, and the rows are never kept. Monthly totals and your paycheck are kept ' +
+            'with your plan. The names of places stay on this device unless you turn on sharing them, in Tools.'
         )
       ),
       know

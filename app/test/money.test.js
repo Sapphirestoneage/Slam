@@ -50,8 +50,8 @@ const TWO = [
 
 test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat is half again or more', () => {
   const k = Object.fromEntries(kinds(base(), { part: 1000 }, NOW).map(x => [x.id, x]));
-  // Lean is home, food and getting around: 2,250 a month.
-  assert.equal(k.lean.number, (2250 * 12) / 0.04);
+  // Lean is the needs (home, food, getting around, bills): 2,500 a month.
+  assert.equal(k.lean.number, (2500 * 12) / 0.04);
   assert.equal(k.fi.number, (2900 * 12) / 0.04);
   assert.equal(k.barista.number, ((2900 - 1000) * 12) / 0.04);
   assert.equal(k.fat.number, (2900 * 12 * RULES.fatFi) / 0.04);

@@ -5,8 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { stress, afterWork, claimTable, pileMix, healthChoices, WAYS } from '../js/math/later.js';
-import { benefit, socialSecurity, spouseTopUp, SCENES } from '../js/math/social.js';
+import { stress, afterWork, claimTable, pileMix, healthChoices, benchmarkAt, WAYS } from '../js/math/later.js';
+import { benefit, socialSecurity, spouseTopUp, heldBack, SCENES } from '../js/math/social.js';
 import { taxes } from '../js/math/tax.js';
 import { REF } from '../js/math/ref.js';
 import { RULES } from '../js/math/rules.js';
@@ -189,11 +189,16 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
   assert.ok(r.stop >= 31 && r.stop < 65);
   assert.equal(r.health, REF.health.NY);
   assert.equal(r.healthYears, 65 - r.stop);
+  assert.match(
+    r.how,
+    new RegExp(
+      `health insurance until Medicare at 65 \\(\\$${(REF.health.NY * 12).toLocaleString('en-US')} in the first year\\)`
+    )
+  );
   assert.ok(r.ss.v > 0);
-  assert.match(r.how, /health insurance until 65/);
   assert.match(r.how, /Social Security from 67/);
-  // Easing never goes below home, food and getting around: 2,250 of 2,900.
-  assert.ok(Math.abs(r.floor - 2250 / 2900) < 1e-9);
+  // Easing never goes below the needs (home, food, getting around, bills): 2,500 of 2,900.
+  assert.ok(Math.abs(r.floor - 2500 / 2900) < 1e-9);
   const none = afterWork(p, history, { scene: 'none', health: 0 }, NOW);
   assert.equal(none.ss, null);
   assert.doesNotMatch(none.how, /health insurance|Social Security/);
@@ -244,8 +249,66 @@ test('the claim table runs the same plan at 62, 67 and 70', () => {
 });
 
 test('health insurance: the benchmark for the state is the start, unless it is already in spending', () => {
-  assert.equal(healthChoices(base())[1][0], REF.health.NY);
-  assert.equal(healthChoices(base({ state: 'none' }))[1][0], REF.health.us);
-  assert.equal(healthChoices(base(PAIR))[1][0], REF.health.NY * 2);
-  assert.equal(healthChoices(base({ health: 'market' }))[1][0], 0);
+  assert.equal(healthChoices(base(), 55)[1][0], REF.health.NY);
+  assert.equal(healthChoices(base({ state: 'none' }), 40)[1][0], REF.health.us);
+  assert.equal(healthChoices(base(PAIR), 55)[1][0], REF.health.NY * 2);
+  assert.equal(healthChoices(base({ health: 'market' }), 55)[1][0], 0);
+});
+
+test('outside New York the price rises with age along the federal curve; in New York it does not', () => {
+  const ratios = REF.health.curve.ratios,
+    at = age => ratios[age - REF.health.curve.from];
+  assert.equal(ratios.length, 44);
+  assert.deepEqual([at(21), at(40), at(60), at(64)], [1, 1.278, 2.714, 3]);
+  const away = base({ state: 'none' });
+  assert.equal(benchmarkAt(away, 40), REF.health.us);
+  assert.ok(Math.abs(benchmarkAt(away, 60) - (REF.health.us * 2.714) / 1.278) < 1e-9, 'about double by 60');
+  assert.equal(benchmarkAt(away, 65), 0, 'Medicare from 65');
+  assert.equal(benchmarkAt(base(), 60), REF.health.NY, 'New York does not price by age');
+  // A partner four years older leaves the plan four years sooner.
+  const pair = base({ ...PAIR, state: 'none', p_age: 35 });
+  assert.ok(Math.abs(benchmarkAt(pair, 62) - (REF.health.us * at(62)) / 1.278) < 1e-9, 'only you are under 65');
+  // In the test, each year before 65 is priced at that year's age: the last year costs more than the first.
+  const r = afterWork(away, history, {}, NOW);
+  assert.match(r.how, /the price moves with age/);
+  assert.doesNotMatch(afterWork(base(), history, {}, NOW).how, /the price moves with age/);
+  assert.ok(r.lasted <= afterWork(base({ state: 'none' }), history, { health: 0 }, NOW).lasted);
+});
+
+test('a survivor keeps the larger benefit, and waiting to claim raises what is left', () => {
+  const p = base({ ...PAIR, ss_pia: 3000, p_ss_pia: 1200 }),
+    at = claim => socialSecurity(p, { stop: 62, claim }, NOW);
+  const s67 = at(67),
+    [you, partner] = s67.survivor;
+  assert.equal(you.keeps, 3000, 'you keep your own, the larger one');
+  assert.equal(partner.keeps, 3000, 'your partner steps up to yours');
+  assert.equal(s67.alone, 3000);
+  assert.ok(s67.alone < s67.v, 'one benefit is less than the two together');
+  assert.ok(at(70).alone > s67.alone && s67.alone > at(62).alone, 'waiting raises what the survivor keeps');
+  // Claimed early, the one who is left gets at least 82.5% of the full benefit of the one who died.
+  assert.ok(Math.abs(at(62).survivor[1].keeps - 0.825 * 3000) < 1e-9);
+  assert.match(s67.how, /keeps the larger benefit, not both/);
+  assert.equal(socialSecurity(base({ ss_pia: 2000 }), { stop: 62, claim: 67 }, NOW).survivor, null);
+  assert.equal(claimTable(p, history, {}, NOW).find(r => r.claim === 67).alone, 3000);
+});
+
+test('pay over the limit holds back a benefit started before full retirement age', () => {
+  const p = base({ ss_pia: 2000 }),
+    ss = socialSecurity(p, { stop: 55, claim: 62 }, NOW),
+    line = REF.socialSecurity.earningsTest.exempt;
+  assert.equal(line, 24480);
+  assert.equal(heldBack(ss, 63, [line]), 0, 'at the line nothing is held');
+  assert.equal(heldBack(ss, 63, [line + 10000]), 5000, '$1 for every $2 over it');
+  assert.equal(heldBack(ss, 63, [500000]), ss.people[0].own * 12, 'never more than the benefit');
+  assert.equal(heldBack(ss, 61, [60000]), 0, 'not before it has started');
+  assert.equal(heldBack(ss, 67, [60000]), 0, 'not from full retirement age');
+  // In the plan's test: part-time pay of $3,000 a month while claiming at 62 holds some back and says so.
+  const rich = base({ age: 60, ss_pia: 2000 });
+  rich.accounts[1].bal = 2000000;
+  const early = afterWork(rich, history, { claim: 62, part: 3000 }, NOW);
+  assert.equal(early.stop, 60);
+  // $36,000 a year of pay is $11,520 over the line: $5,760 held in each of the five years from 62 to 66.
+  assert.equal(early.held, 5 * 5760);
+  assert.match(early.how, /\$28,800 of benefits is held back/);
+  assert.equal(afterWork(base(), history, { claim: 67, part: 3000 }, NOW).held, 0);
 });

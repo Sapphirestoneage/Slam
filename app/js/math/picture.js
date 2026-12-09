@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=9ab51ac6';
-import { money, num, monthYear, addMonths } from './fmt.js?v=9ab51ac6';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=877bc4d2';
+import { money, num, monthYear, addMonths } from './fmt.js?v=877bc4d2';
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
@@ -122,6 +122,11 @@ export const isHeavy = d =>
   !d.pif &&
   (!!(DEBT_KINDS[d.kind] ?? {}).heavy || rateOf(d) >= RULES.heavyApr || (!!d.promo && afterRate(d) >= RULES.heavyApr));
 const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
+// A student loan is federal unless the person says it is private, or it sits with a lender that only makes private
+// loans. Income-driven plans and forgiveness are for federal loans only.
+const PRIVATE_LENDERS = ['Sallie Mae', 'SoFi', 'Earnest'];
+export const isFederal = d => d.kind === 'student' && (d.fed ?? !PRIVATE_LENDERS.includes(d.inst));
+
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
 export function minimums(p) {
