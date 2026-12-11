@@ -30,7 +30,7 @@
 ## Data and questions
 
 - Never commit real client data. Private fixtures stay in `fixtures/*.local.json` (git-ignored).
-- Questions from a prompt go in `QUESTIONS.md` and in the list at the end of the run.
+- Questions from a prompt go in `QUESTIONS.md` (under "New", then `node tools/questions.mjs` files them by month) and in the list at the end of the run.
 
 ## SLAM the Game (the folder `game/`)
 
