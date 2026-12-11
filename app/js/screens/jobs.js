@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Jobs and ranking for accounts and cards: which one is the main hub, the main card, a savings bucket, a backup; and
 // a Reorder view where lines are dragged (or nudged with the arrows) into rank order.
-import { h, btn, chip } from '../ui.js?v=277bc89c';
-import { JOBS, ONE_ONLY, BUCKETS, JOB_KINDS } from '../math/rules.js?v=277bc89c';
+import { h, btn, chip } from '../ui.js?v=bf8711a5';
+import { JOBS, ONE_ONLY, BUCKETS, JOB_KINDS } from '../math/rules.js?v=bf8711a5';
 
 export const hasJobs = x => JOB_KINDS.includes(x.kind);
 export const jobName = x => (JOBS[x.kind === 'card' ? 'card' : 'accounts'].find(([k]) => k === x.role) ?? [])[1];

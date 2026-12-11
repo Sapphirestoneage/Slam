@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, their coach (when shared) and the admin read it. The two keys below are public by design.
-import { forAccount } from './math/actual.js?v=277bc89c';
+import { forAccount } from './math/actual.js?v=bf8711a5';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';

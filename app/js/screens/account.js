@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=277bc89c';
-import * as store from '../store.js?v=277bc89c';
-import * as auth from '../auth.js?v=277bc89c';
-import { withDevice } from '../math/actual.js?v=277bc89c';
-import { brief } from '../math/levels.js?v=277bc89c';
-import { focusAll } from '../math/focus.js?v=277bc89c';
+import { h, btn, bar, tabs, mount } from '../ui.js?v=bf8711a5';
+import * as store from '../store.js?v=bf8711a5';
+import * as auth from '../auth.js?v=bf8711a5';
+import { withDevice } from '../math/actual.js?v=bf8711a5';
+import { brief } from '../math/levels.js?v=bf8711a5';
+import { focusAll } from '../math/focus.js?v=bf8711a5';
 
 // Tools: everything that is not a daily screen, in three piles, with the account on top and the small print last.
 const PILES = [
