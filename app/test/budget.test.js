@@ -30,13 +30,17 @@ test(`no script is over ${PER_FILE} lines`, () => {
   assert.deepEqual(big, []);
 });
 
+// The shared core (js/math/shared) is a copy of files of js/math, made by tools/app_engine.mjs and kept as it is
+// there, long lines and all: app/test/engine.test.js checks the copies instead.
 test(`no line of a script is over ${PER_LINE} characters (run the formatter: see README.md)`, () => {
-  const long = scripts.flatMap(f =>
-    readFileSync(f, 'utf8')
-      .split('\n')
-      .map((l, i) => (l.length > PER_LINE ? `${f.replace(ROOT, '')}:${i + 1} (${l.length})` : null))
-      .filter(Boolean)
-  );
+  const long = scripts
+    .filter(f => !f.includes('/math/shared/'))
+    .flatMap(f =>
+      readFileSync(f, 'utf8')
+        .split('\n')
+        .map((l, i) => (l.length > PER_LINE ? `${f.replace(ROOT, '')}:${i + 1} (${l.length})` : null))
+        .filter(Boolean)
+    );
   assert.deepEqual(long, []);
 });
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "Rough total for now": one number instead of every line, so nobody gets stuck on the list page. It becomes one line,
 // marked a guess, that the plan asks to split up later.
-import { h, btn, chip } from '../ui.js?v=877bc4d2';
-import * as store from '../store.js?v=877bc4d2';
-import { money } from '../math/fmt.js?v=877bc4d2';
+import { h, btn, chip } from '../ui.js?v=a0a48e74';
+import * as store from '../store.js?v=a0a48e74';
+import { money } from '../math/fmt.js?v=a0a48e74';
 
 const CHIPS = { debts: [2000, 5000, 10000, 25000, 50000], accounts: [500, 2000, 5000, 15000, 40000] };
 

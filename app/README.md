@@ -108,6 +108,9 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
 | `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
+| `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
+| `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
+| `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
 | `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |

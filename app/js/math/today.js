@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=877bc4d2';
-import { forecast } from './forecast.js?v=877bc4d2';
-import { outlook } from './outlook.js?v=877bc4d2';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=877bc4d2';
-import { littleE, usableCash, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=877bc4d2';
-import { addMonths, monthYear, money, num } from './fmt.js?v=877bc4d2';
-import { candidates } from './moves.js?v=877bc4d2';
+import { path, currentStep } from './path.js?v=a0a48e74';
+import { forecast } from './forecast.js?v=a0a48e74';
+import { outlook } from './outlook.js?v=a0a48e74';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=a0a48e74';
+import { littleE, usableCash, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=a0a48e74';
+import { addMonths, monthYear, money, num } from './fmt.js?v=a0a48e74';
+import { candidates } from './moves.js?v=a0a48e74';
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
 export const HAVE = {

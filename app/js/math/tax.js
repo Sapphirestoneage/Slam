@@ -2,29 +2,17 @@
 // Taxes for a year: federal income tax with its main deductions and credits, Social Security and Medicare, and
 // state tax (New York and New York City by their brackets, any other state by one rate the person picks). Enough to
 // know what the next dollar is taxed at, to compare pre-tax with Roth, and to tax what comes out after work stops.
-// The numbers come from ref.js. Same formulas as federalTax, fica, stateTax and childTaxCredit in
-// js/math/income.js and eitcOf in js/math/cliff.js (checked in app/test/tax.test.js). Pure.
+// The numbers come from ref.js. Brackets, the Child Tax Credit and the earned income credit are the shared core's
+// own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
+// js/math/income.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=877bc4d2';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=877bc4d2';
-import { RETIRE_SPEND } from './rules.js?v=877bc4d2';
-import { money, pct } from './fmt.js?v=877bc4d2';
+import { REF } from './ref.js?v=a0a48e74';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=a0a48e74';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=a0a48e74';
+import { RETIRE_SPEND } from './rules.js?v=a0a48e74';
+import { money, pct } from './fmt.js?v=a0a48e74';
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
-
-// Tax on an amount by brackets: [[from, rate], ...]. Returns the tax and the rate on the last dollar.
-function byBrackets(taxable, brackets) {
-  let tax = 0,
-    marginal = brackets[0][1];
-  brackets.forEach(([from, rate], i) => {
-    const to = brackets[i + 1]?.[0] ?? Infinity;
-    if (taxable > from) {
-      tax += (Math.min(taxable, to) - from) * rate;
-      marginal = rate;
-    }
-  });
-  return { tax, marginal };
-}
 
 // The part of a year's Social Security that counts as income (IRS Publication 915). other: all other income.
 export function benefitsTaxed(benefits, other, filing) {
@@ -35,29 +23,13 @@ export function benefitsTaxed(benefits, other, filing) {
   return provisional <= line2 ? first : Math.min(rate2 * benefits, rate2 * (provisional - line2) + first);
 }
 
-// Child Tax Credit: so much a child under 17, fading out at high income. What the income tax cannot use comes back
-// as a refund, up to a cap, at 15% of pay over a floor. Same rule as childTaxCredit in js/math/income.js.
-function childCredit({ kids, others, income, incomeTax, earned, joint }) {
-  const c = REF.tax.ctc,
-    most = kids * c.perChild + others * c.otherDependent,
-    cut = Math.ceil(Math.max(0, income - (joint ? c.phaseOutJoint : c.phaseOutSingle)) / 1000) * c.phaseOutPer1000,
-    credit = Math.max(0, most - cut),
-    used = Math.min(credit, Math.max(0, incomeTax)),
-    back = Math.min(credit - used, kids * c.refundableMax, c.refundableRate * Math.max(0, earned - c.earnedFloor));
-  return used + Math.max(0, back);
-}
-
-// Earned income credit: grows with pay to a top, then fades. Without children it is for ages 25 to 64.
-// Same rule as eitcOf in js/math/cliff.js.
-function earnedCredit({ kids, earned, income, joint, age }) {
-  const e = REF.tax.eitc,
-    [, topAt, most, fadeSingle, fadeJoint, endSingle, endJoint] = e.rows[Math.min(3, kids)],
-    fade = joint ? fadeJoint : fadeSingle,
-    end = joint ? endJoint : endSingle;
-  if (earned <= 0 || (kids === 0 && age != null && (age < e.childlessAgeMin || age > e.childlessAgeMax))) return 0;
-  const grown = Math.min(most, (earned * most) / topAt);
-  return Math.max(0, grown - (Math.max(0, Math.max(earned, income) - fade) * most) / (end - fade));
-}
+// The Child Tax Credit and the earned income credit come from the shared core (shared/taxcore.js): one function each
+// for the web app, the game and this app. These two lines only hand them this app's numbers.
+const SHARED_REF = { tax: REF.tax, cliff: { eitc: REF.tax.eitc } };
+const childCredit = ({ kids, others, income, incomeTax, earned, joint }) =>
+  childTaxCredit({ kids, others, magi: income, incomeTax, earned, joint }, SHARED_REF).total;
+const earnedCredit = ({ kids, earned, income, joint, age }) =>
+  eitcOf({ kids, joint, age: age ?? null, state: null, earned, magi: income }, SHARED_REF).federal;
 
 // The child and dependent care credit: a share of what care costs so you can work, for children under 13. The
 // share starts at 50% and steps down as income rises, in two stretches, to 20%.
