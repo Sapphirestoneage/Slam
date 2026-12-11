@@ -1,0 +1,184 @@
+# The plan, key by key
+
+Made by `node tools/app_plan.mjs` from `js/types.js`, `data/questions.json` and the code. Do not edit by hand:
+change `js/types.js` (what a key holds) and run the tool. `test/plan.dict.test.js` fails when this file is old.
+
+The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it and every change goes through
+`store.change`. This file says what is on it.
+
+## The plan
+
+| Key | What it holds | Written by | Read by |
+| --- | --- | --- | --- |
+| `v` (always there) | The version of this shape. 1. | none | none |
+| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `screens/actual.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/recur.js`, `screens/rough.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/focus.js`, `math/forecast.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/retire.js`, `math/sharpen.js`, `math/social.js`, `math/tax.js`, `screens/ask.js`, `screens/outlook.js`, `screens/statements.js` |
+| `st` (always there) | How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'. | `screens/actual.js`, `screens/ledger-fields.js`, `store.js` | `flow.js`, `math/audit.js`, `math/coach.js`, `math/sharpen.js` |
+| `debts` (always there) | What you owe. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
+| `accounts` (always there) | What you have. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
+| `done` (always there) | The moves marked, by move id: 'done' or 'na' (does not apply). | `screens/plan.js` | `math/moves.js` |
+| `log` (always there) | Each time a move was marked, in order. | `screens/plan.js` | none |
+| `started` (always there) | When the first question was answered (a date and time). | `screens/start.js` | `main.js`, `math/audit.js` |
+| `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | none |
+| `when` | The day each answer last changed, by question id. For the audit. | `store.js` | `math/audit.js` |
+| `revealed` | The plan has been shown once: the tabs are open from then on. | `screens/reveal.js` | `main.js`, `screens/account.js` |
+| `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | `screens/plan-cards.js` | `screens/reveal.js` |
+| `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
+| `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/outlook.js` |
+| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
+| `assume` | The person's own return and withdrawal rates. | `screens/outlook.js` | `math/outlook.js`, `math/retire.js` |
+| `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
+| `sims` | The last choices in each simulator, by simulator id. | `screens/recur.js` | none |
+| `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |
+| `later` | The choices on "After work stops". | `screens/later.js`, `screens/ledger-line.js` | `math/book.js`, `screens/export.js` |
+| `goals` | Goals beyond the first one. | `screens/goals.js` | `math/picture.js` |
+| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/outlook.js`, `screens/actual.js` |
+| `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/joy.js`, `screens/actual.js` |
+| `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/actual.js`, `screens/actual.js` | none |
+| `paySeen` | The paycheck the files showed. | `math/actual.js` | `screens/actual.js` |
+| `learnedAt` | When a file was last added. | `math/actual.js` | none |
+| `joy` | Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device). | `math/actual.js`, `screens/joy.js` | `math/joy.js` |
+| `curve` | The step each line sits on, by group or 'place:name': 'survival', 'comforts', 'luxuries' or 'past'. | `math/actual.js`, `screens/joy.js` | `math/joy.js` |
+| `share` | Share the plan with the coach. On unless turned off. | `screens/account.js` | `main.js` |
+| `sharePlaces` | Also save the names of places to the account. Off unless turned on. | `screens/account.js` | `math/actual.js` |
+| `email` | Set on the saved copy only, so a coach's list can show who it is. | none | `screens/session.js` |
+
+## One debt (`debts`)
+
+| Key | What it holds |
+| --- | --- |
+| `id` | Made when the row is added. |
+| `kind` | One of DEBT_KINDS in math/rules.js: card, student, car, mortgage, personal, payday, medical, bnpl, family, other. |
+| `bal` | What is owed today. |
+| `rate` | The interest rate, as a share (0.24 is 24%). |
+| `min` | The payment each month. |
+| `inst` | The bank or company. |
+| `name` | A nickname ("Sapphire"). |
+| `pif` | A card paid in full each month: it is not a debt to pay off. |
+| `fee` | A card's yearly fee. |
+| `fed` | A student loan: true federal, false private. Not set: federal unless the lender is private. |
+| `own` | In a couple: 'me', 'partner' or 'both'. |
+| `limit` | A card's credit limit. |
+| `rough` | The balance is a guess. |
+| `promo` | A 0% promo rate is on. |
+| `promoEnd` | The month the promo ends ('2027-03'). |
+| `promoRate` | The rate after the promo. |
+| `at` | The day the balance last changed (store.js sets it). |
+| `status` | One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number. |
+| `biz` | It belongs to the business: shown apart, left out of the personal numbers. |
+| `st` | How sure each number is: 'rough', 'close', 'exact' or 'skip', by field. |
+
+## One account (`accounts`)
+
+| Key | What it holds |
+| --- | --- |
+| `id` | Made when the row is added. |
+| `kind` | One of ACCOUNT_KINDS in math/rules.js: checking, savings, hysa, cashhome, k401, ira, roth, hsa, brokerage, crypto, home, otheracct. |
+| `bal` | What is in it today. |
+| `inst` | The bank or company. |
+| `name` | A nickname. |
+| `apy` | What savings earn a year, as a share (0.04). |
+| `apyPromo` | A higher starting rate, and |
+| `apyEnd` | the month it ends. |
+| `bonus` | A sign-up bonus still to earn, and |
+| `bonusBy` | the day to earn it by. |
+| `mfee` | A monthly fee, and |
+| `minbal` | the balance that waives it. |
+| `rough` | The balance is a guess. |
+| `at` | The day the balance last changed (store.js sets it). |
+| `own` | In a couple: 'me', 'partner' or 'both'. |
+| `status` | One of STATUSES in math/rules.js. 'closed' takes it out; 'locked' is cash you cannot reach. |
+| `role` | The job the account does, one of JOBS in math/rules.js (where pay lands, the bills, the cushion). |
+| `biz` | It belongs to the business: shown apart, left out of the personal numbers. |
+| `st` | How sure each number is, by field. |
+
+## After work stops (`later`)
+
+| Key | What it holds |
+| --- | --- |
+| `way` | How the money is taken: 'steady', 'guard' (guardrails) or 'flex' (ease after a down year). |
+| `draw` | The share of the pile taken in the first year (0.04). |
+| `stocks` | The share in stocks (0.75). |
+| `claim` | The age Social Security starts: 62, 67 or 70. |
+| `scene` | Social Security's future: 'full', 'cut' or 'none'. |
+| `health` | Health insurance a month before 65. |
+| `part` | Part-time pay a month after work stops. |
+| `fat` | Fat FI, as a multiple of today's spending (1.5 and up). |
+
+## One month from bank files (`months`)
+
+| Key | What it holds |
+| --- | --- |
+| `g` | Spending by group (spend_home, spend_food, spend_move, spend_bills, spend_fun). |
+| `pay` | Paychecks in the month. |
+| `debt` | Card and loan payments (left out of spending). |
+| `left` | Transfers and the rest left out of spending. |
+| `rows` | How many rows the files had for the month. |
+| `days` | How many days of the month the files cover. |
+
+## The answers (`a`)
+
+One key for each question. The level is when the app asks it: 1 is the first run, 2 to 4 come later.
+
+| Key | Level | Round | The question | Kind | Read by |
+| --- | --- | --- | --- | --- | --- |
+| `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/focus.js` |
+| `feel` | 1 | About you | How do you feel about money right now? | pick | `math/coach.js`, `screens/recur.js`, `store.js` |
+| `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `screens/outlook.js` |
+| `couple` | 1 | About you | Who is this plan for? | pick | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/picture.js`, `math/retire.js`, `math/tax.js`, `screens/ledger-line.js` |
+| `work` | 1 | About you | How do you make money right now? | pick | `math/accounts.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/path.js`, `math/tax.js` |
+| `dependents` | 1 | About you | Does anyone count on your money? | multi | `math/accounts.js`, `math/moves.js`, `math/outlook.js`, `math/tax.js` |
+| `home` | 1 | About you | Where do you live? | pick | `math/book.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/statements.js` |
+| `pay_every` | 1 | Money coming in | How often do you get paid? | pick | `flow.js`, `math/actual.js` |
+| `pay_amt` | 1 | Money coming in | About how much lands in your bank each payday? | amount | `math/actual.js` |
+| `between_in` | 1 | Money coming in | Since you're between jobs: what comes in each month? | amount | `math/moves.js` |
+| `next_when` | 1 | Money coming in | When do you think your next job starts? | pick | `math/forecast.js`, `math/moves.js` |
+| `next_pay` | 1 | Money coming in | About how much will the next job bring in a month? | amount | `math/forecast.js`, `math/moves.js` |
+| `retire_monthly` | 1 | Money coming in | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/tax.js` |
+| `match` | 1 | Money coming in | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/moves.js`, `math/path.js` |
+| `match_amt` | 1 | Money coming in | About how much does your job add a month? | amount | `math/book.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js` |
+| `p_work` | 1 | Money coming in | How does your partner make money? | pick | none |
+| `p_pay_every` | 1 | Money coming in | How often does your partner get paid? | pick | `flow.js` |
+| `p_pay_amt` | 1 | Money coming in | About how much of theirs lands each payday? | amount | none |
+| `p_between_in` | 1 | Money coming in | Since your partner is between jobs: what comes in for them each month? | amount | none |
+| `p_retire_monthly` | 1 | Money coming in | Does any of their pay go to retirement first? | amount | none |
+| `p_match_amt` | 1 | Money coming in | About how much does their job add to their 401(k) a month? | amount | none |
+| `spend_home` | 1 | Money going out | Home: rent plus utilities | amount | `math/actual.js`, `math/audit.js`, `math/flow.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `math/sims.js`, `screens/statements.js` |
+| `spend_food` | 1 | Money going out | Food: groceries and eating out | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
+| `spend_move` | 1 | Money going out | Getting around | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
+| `spend_bills` | 1 | Money going out | Bills and subscriptions | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
+| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `screens/statements.js` |
+| `debts` | 1 | What you owe | What do you owe? | ledger | `flow.js`, `math/audit.js`, `math/coach.js`, `math/flow.js`, `math/moves.js`, `math/sharpen.js`, `screens/ask.js`, `screens/ledger.js`, `screens/plan-cards.js`, `screens/recur.js`, `screens/rough.js`, `store.js` |
+| `autopay` | 1 | What you owe | Are your minimums on autopay? | pick | `math/moves.js`, `math/outlook.js` |
+| `accounts` | 1 | What you have | Where is your money? | ledger | `flow.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/flow.js`, `math/moves.js`, `math/sharpen.js`, `screens/jobs.js`, `screens/ledger.js`, `store.js` |
+| `retire_age` | 1 | Your future and protection | When would you like work to be optional? | amount (years) | `math/book.js`, `math/later.js`, `math/outlook.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js`, `screens/outlook.js` |
+| `health` | 1 | Your future and protection | Do you have health insurance? | pick | `math/later.js`, `math/moves.js`, `math/outlook.js`, `screens/later.js` |
+| `deductible` | 1 | Your future and protection | What's your highest deductible? | amount | `math/picture.js` |
+| `life` | 1 | Your future and protection | Do you have life insurance? | pick | `math/moves.js`, `math/outlook.js` |
+| `benef` | 1 | Your future and protection | Did you name who gets your accounts? | pick | `math/moves.js`, `math/outlook.js` |
+| `ret_spend` | 2 | Sharpen your plan | Once work is optional, what will you spend compared to now? | pick | `math/book.js`, `math/forecast.js`, `math/later.js`, `math/retire.js`, `math/tax.js` |
+| `yearly` | 2 | Sharpen your plan | About how much a year goes to things that don't come every month? | amount (year) | `math/actual.js`, `math/book.js`, `math/picture.js` |
+| `save_now` | 2 | Sharpen your plan | Outside your retirement plan, how much do you actually put away each month? | amount | `math/picture.js` |
+| `slow_month` | 2 | Sharpen your plan | In a slow month, what comes in? | amount | `math/picture.js` |
+| `goal_kind` | 2 | Sharpen your plan | Anything big coming up in the next few years? | pick | `math/picture.js`, `screens/outlook.js` |
+| `goal_amt` | 2 | Sharpen your plan | About how much will it cost? | amount | `math/picture.js` |
+| `goal_when` | 2 | Sharpen your plan | When? | pick | `math/picture.js` |
+| `filing` | 3 | Pay, taxes and Social Security | How do you file your taxes? | pick | `math/tax.js` |
+| `state` | 3 | Pay, taxes and Social Security | Where do you pay state income tax? | pick | `math/audit.js`, `math/book.js`, `math/later.js`, `math/tax.js`, `screens/outlook.js` |
+| `state_rate` | 3 | Pay, taxes and Social Security | About what is your state's income tax rate? | rate | `math/tax.js` |
+| `gross` | 3 | Pay, taxes and Social Security | What is your pay for a year, before anything comes out? | amount | `math/book.js`, `math/tax.js` |
+| `roth_split` | 3 | Pay, taxes and Social Security | The money that goes to retirement from your pay: how does it go in? | pick | `math/later.js`, `math/tax.js` |
+| `hsa_ok` | 3 | Pay, taxes and Social Security | Does your health plan come with a health savings account (HSA)? | pick | `math/accounts.js`, `math/tax.js` |
+| `hsa_put` | 3 | Pay, taxes and Social Security | About how much goes into your HSA in a year? | amount | `math/accounts.js`, `math/tax.js` |
+| `kids_n` | 3 | Pay, taxes and Social Security | How many of your kids are under 17? | amount (count) | `math/tax.js` |
+| `care_year` | 3 | Pay, taxes and Social Security | About how much do you pay for child care in a year, so you can work? | amount | `math/tax.js` |
+| `care_kids` | 3 | Pay, taxes and Social Security | How many kids under 13 is that for? | amount (count) | `math/tax.js` |
+| `prop_tax` | 3 | Pay, taxes and Social Security | About how much is your property tax for a year? | amount | `math/tax.js` |
+| `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/tax.js` |
+| `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | none |
+| `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/later.js`, `math/tax.js` |
+| `p_stop` | 3 | Pay, taxes and Social Security | When work is optional for you, does your partner keep working? | pick | `math/forecast.js`, `math/later.js`, `math/social.js` |
+| `p_ss_pia` | 3 | Pay, taxes and Social Security | And what does your partner's Social Security statement say, a month? | amount | none |
+| `will` | 4 | Protection and papers | Do you have a will? | pick | `math/outlook.js` |
+| `proxy` | 4 | Protection and papers | Have you named someone to decide for you if you can't? | pick | `math/outlook.js` |
+| `disability` | 4 | Protection and papers | If you couldn't work for a year, would insurance pay part of your income? | pick | `math/outlook.js` |
+| `life_amt` | 4 | Protection and papers | About how much life insurance do you have? | amount | `math/outlook.js` |

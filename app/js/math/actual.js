@@ -3,9 +3,10 @@
 // sorted into spending groups by the words in their descriptions. Each calendar month they cover is kept as
 // totals (p.months), so every upload adds to what is known: a truer average month, the bills that repeat, the
 // paycheck, and where the plan and real life differ. The rows themselves are never kept. Pure.
-import { RULES } from './rules.js?v=877bc4d2';
-import { val, spending } from './picture.js?v=877bc4d2';
-import { money, monthYear } from './fmt.js?v=877bc4d2';
+import { RULES } from './rules.js?v=8e3f6c67';
+import { val, spending } from './picture.js?v=8e3f6c67';
+import { money, monthYear } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const GROUPS = [
   ['spend_home', 'Home'],
@@ -144,11 +145,12 @@ function payOf(pays) {
 
 // Add an upload to what the plan already knows. A month in the new files takes the place of the same month kept
 // before (so pick a month's files together); other months stay. The newest 24 months are kept.
+/** @param {Plan} p */
 export function remember(p, got) {
   const months = { ...(p.months ?? {}), ...got.byMonth },
     keep = Object.keys(months).sort().slice(-RULES.monthsKept),
     fresh = Object.keys(got.byMonth),
-    seen = {};
+    seen = /** @type {Plan['seen']} */ ({});
   p.months = Object.fromEntries(keep.map(k => [k, months[k]]));
   // Places: drop what was kept for the months being replaced or let go, then add what these files show.
   for (const [name, x] of Object.entries(p.seen ?? {})) {
@@ -197,6 +199,7 @@ export function yearlyOf(seen = {}, monthCount = 0, days = 0) {
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 // Everything the files have taught the plan so far, and where it differs from the plan. null before any upload.
+/** @param {Plan} p */
 export function learned(p) {
   const keys = Object.keys(p.months ?? {}).sort();
   if (!keys.length) return null;
@@ -295,6 +298,7 @@ export function learned(p) {
 }
 
 // The plan next to what happened, a month.
+/** @param {Plan} p */
 export function versus(p) {
   const got = learned(p);
   if (!got) return null;
@@ -337,6 +341,7 @@ const named = o => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => k.
 const unnamed = o => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => !k.startsWith('place:')));
 
 // The plan as it is saved to the account: without the names, unless p.sharePlaces is on.
+/** @param {Plan} p */
 export function forAccount(p) {
   if (p.sharePlaces) return p;
   const out = { ...p };

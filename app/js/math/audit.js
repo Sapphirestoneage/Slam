@@ -2,20 +2,22 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=877bc4d2';
-import { labelOf } from './flow.js?v=877bc4d2';
-import { GONE, DEBT_KINDS } from './rules.js?v=877bc4d2';
-import { REF } from './ref.js?v=877bc4d2';
-import { val, realDebts, isHeavy, spending } from './picture.js?v=877bc4d2';
-import { money } from './fmt.js?v=877bc4d2';
+import { steps, answered, laterLevels } from '../flow.js?v=8e3f6c67';
+import { labelOf } from './flow.js?v=8e3f6c67';
+import { GONE, DEBT_KINDS } from './rules.js?v=8e3f6c67';
+import { REF } from './ref.js?v=8e3f6c67';
+import { val, realDebts, isHeavy, spending } from './picture.js?v=8e3f6c67';
+import { money } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
 export const HOW =
   `Balances: every month (the check-in does it). Pay and spending: twice a year, or when ` +
   `they change. Everything else: once a year.`;
 const days = (iso, now) =>
-  iso ? Math.max(0, Math.floor((now - new Date(`${String(iso).slice(0, 10)}T12:00:00`)) / 864e5)) : null;
+  iso ? Math.max(0, Math.floor((now - new Date(`${String(iso).slice(0, 10)}T12:00:00`).getTime()) / 864e5)) : null;
 
+/** @param {Plan} p */
 export function audit(p, data, now = new Date()) {
   const since = p.started,
     items = [];
@@ -44,10 +46,10 @@ export function audit(p, data, now = new Date()) {
       /^(p_)?(pay_amt|spend_|between_in)/.test(s.key) ? STALE.flow : STALE.other,
       p.st?.[s.key]
     );
-  for (const [list, isDebt] of [
+  for (const [list, isDebt] of /** @type {[string, boolean][]} */ ([
     ['accounts', false],
     ['debts', true],
-  ])
+  ]))
     for (const x of (p[list] ?? []).filter(y => !GONE.includes(y.status))) {
       const kind = DEBT_KINDS[x.kind] ?? {},
         noRate = isDebt && (x.bal ?? 0) > 0 && !kind.inSpending && !x.pif && typeof x.rate !== 'number';
@@ -89,6 +91,7 @@ export function audit(p, data, now = new Date()) {
     todo.unshift({
       label: `${old.length} ${old.length === 1 ? 'balance is' : 'balances are'} over a month old`,
       to: null,
+      age: null,
       state: 'stale',
       note: 'The check-in refreshes them all at once.',
     });
@@ -96,6 +99,7 @@ export function audit(p, data, now = new Date()) {
 }
 
 // Is this card right for me? Each check is plain: true, false, or null (something to look up yourself).
+/** @param {Plan} p */
 export function cardFit(p, card, lib) {
   const unit = lib.units[card.unit] ?? { v: 0.01, n: 'points' },
     bonus = Math.round((card.amt ?? 0) * unit.v),

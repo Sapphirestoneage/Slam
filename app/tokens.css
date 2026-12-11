@@ -1,0 +1,35 @@
+/* SLAM app, tokens.css. The few values the whole look is made of. Every other style sheet reads these by name, so a
+   color or a corner changes in one place. A test (test/styles.test.js) stops a color written anywhere else.
+   Dark sapphire. One accent for things you can tap, mint for progress, amber for "needs attention", and no
+   alarm color at all. */
+:root {
+  /* Surfaces, from the page up to a raised part */
+  --ink: #050b24; /* the page */
+  --panel: #0a1638; /* a card */
+  --panel2: #0f1f4d; /* a part inside a card, a box to type in */
+  --line: #233f8f; /* the border of something you can tap or type in */
+  --edge: #16245a; /* the quiet border of a card you cannot tap */
+
+  /* Words */
+  --text: #eef3ff;
+  --muted: #9bb0ea; /* quiet words: a note, a label */
+  --on-fill: #fff; /* words on a filled button */
+
+  /* Meaning */
+  --sap: #3f6dff; /* things you can tap */
+  --sap2: #7d9cff; /* the lighter sapphire: a link, the edge of a filled button */
+  --fill: #3560f0; /* behind white words: 5.1 to 1 */
+  --good: #63e0c0; /* progress, done */
+  --warn: #ffb648; /* needs attention */
+
+  /* Corners */
+  --r: 12px; /* a card, a button */
+  --r-m: 10px; /* a part inside a card */
+  --r-s: 6px; /* a small part: a tip, a tab of the tray */
+  --r-xs: 4px; /* a bar, a mark */
+  --pill: 999px; /* fully round ends */
+
+  /* Small words. Body text is 1rem (16px); headings set their own size where they are used. */
+  --t-s: 0.875rem; /* a note under something */
+  --t-xs: 0.75rem; /* a label in capitals */
+}

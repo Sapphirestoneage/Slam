@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=877bc4d2';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=8e3f6c67';
+/** @typedef {import('./types.js').Plan} Plan */
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
@@ -23,6 +24,7 @@ export function holds(cond, p) {
 // A debt or account's display name: what the player called it, else the institution and kind.
 export const itemName = (x, kinds) =>
   x.name || [x.inst, (kinds[x.kind] ?? Object.values(kinds).pop()).name].filter(Boolean).join(' ');
+/** @param {Plan} p */
 export const debtName = (p, d) => itemName(d, DEBT_KINDS);
 
 // The levels after onboarding, in order: 2 (sharpen), 3 (pay and taxes), and so on.
@@ -31,6 +33,7 @@ export const laterLevels = data => [...new Set(data.questions.map(q => q.level ?
 // Level 1 is onboarding, in order. Level 2 (sharpening) is ordered by what they told us in Level 1: anything tied to
 // why they came goes first (in the order they picked their reasons), with follow-up questions kept right after the
 // question that opened them.
+/** @param {Plan} p */
 export function steps(p, data, level = 1) {
   const list = data.questions
     .filter(q => (q.level ?? 1) === level && holds(q.if, p))
@@ -64,12 +67,14 @@ export function answered(step, p) {
   return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';
 }
 
+/** @param {Plan} p */
 export function nextOpen(p, data, afterKey = null) {
   const list = steps(p, data);
   const from = afterKey ? list.findIndex(s => s.key === afterKey) + 1 : 0;
   return list.slice(from).find(s => !answered(s, p)) ?? list.slice(0, from).find(s => !answered(s, p)) ?? null;
 }
 
+/** @param {Plan} p */
 export function progress(p, data, key) {
   const rounds = data.rounds,
     list = steps(p, data, levelOf(data, key)),
@@ -87,6 +92,7 @@ export function progress(p, data, key) {
 }
 
 // The round bubbles: one per round, filled by how much of it is answered. Tapping one opens its first question.
+/** @param {Plan} p */
 export function roundMap(p, data, key) {
   if (levelOf(data, key) !== 1) return [];
   const list = steps(p, data),
@@ -122,6 +128,7 @@ export function because(step, p, data) {
 }
 
 // The sub-tabs: one per question in the current round, answered or not, the current one marked.
+/** @param {Plan} p */
 export function subMap(p, data, key) {
   const list = steps(p, data, levelOf(data, key)),
     here = list.find(s => s.key === key);

@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=877bc4d2';
-import { forecast } from './forecast.js?v=877bc4d2';
-import { outlook } from './outlook.js?v=877bc4d2';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=877bc4d2';
-import { littleE, usableCash, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=877bc4d2';
-import { addMonths, monthYear, money, num } from './fmt.js?v=877bc4d2';
-import { candidates } from './moves.js?v=877bc4d2';
+import { path, currentStep } from './path.js?v=8e3f6c67';
+import { forecast } from './forecast.js?v=8e3f6c67';
+import { outlook } from './outlook.js?v=8e3f6c67';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=8e3f6c67';
+import { littleE, usableCash, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=8e3f6c67';
+import { addMonths, monthYear, money, num } from './fmt.js?v=8e3f6c67';
+import { candidates } from './moves.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
 export const HAVE = {
@@ -23,6 +24,7 @@ export const HAVE = {
 };
 
 // The answer to "Am I okay?" in one line, and where you are on the path.
+/** @param {Plan} p */
 export function standing(p, now = new Date()) {
   const steps = path(p),
     cur = currentStep(steps),
@@ -34,6 +36,7 @@ export function standing(p, now = new Date()) {
 
 // Before the first step is done there is nothing to point to yet, so the answer is the plain fact of this month:
 // how long the cash lasts, or how much more goes out than comes in.
+/** @param {Plan} p */
 function firstLine(p, cur, now) {
   const left = leftOver(p).v,
     runway = candidates(p, now).find(m => m.id === 'runway');
@@ -49,6 +52,7 @@ const STATE_WORD = { done: 'Done', skip: 'Doesn’t apply', later: 'Once you hav
 
 // Each step of the path with: have and need (when it is an amount you are filling), share (0 to 1), figure (the
 // words for it), when (a date) or age, and whenText (what the row says).
+/** @param {Plan} p */
 export function pathView(p, now = new Date()) {
   const steps = path(p),
     fc = forecast(p, now),

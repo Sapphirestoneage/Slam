@@ -11,8 +11,10 @@ let plan = blank(),
 // Undo and redo: snapshots of the plan before each change (the last 50). said(label) shows a toast for a named change.
 const past = [],
   future = []; // each entry: { snap, label }
-let said = () => {},
-  afterHistory = () => {};
+/** @type {(label?: string) => void} */
+let said = () => {};
+/** @type {(label?: string) => void} */
+let afterHistory = () => {};
 export const onSaid = fn => {
   said = fn;
 };

@@ -2,7 +2,7 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=877bc4d2';
+import { RULES, SIM } from './rules.js?v=8e3f6c67';
 import {
   val,
   usableCash,
@@ -13,14 +13,16 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=877bc4d2';
-import { retirement, returnOf } from './retire.js?v=877bc4d2';
-import { payoff } from './debt.js?v=877bc4d2';
-import { MONEY } from './sims-money.js?v=877bc4d2';
-import { taxes } from './tax.js?v=877bc4d2';
-import { labelOf } from './flow.js?v=877bc4d2';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=877bc4d2';
+} from './picture.js?v=8e3f6c67';
+import { retirement, returnOf } from './retire.js?v=8e3f6c67';
+import { payoff } from './debt.js?v=8e3f6c67';
+import { MONEY } from './sims-money.js?v=8e3f6c67';
+import { taxes } from './tax.js?v=8e3f6c67';
+import { labelOf } from './flow.js?v=8e3f6c67';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
+/** @param {Plan} p */
 const copy = p => {
   const q = structuredClone(p);
   q.a ??= {};
@@ -28,7 +30,9 @@ const copy = p => {
 };
 const pmt = (loan, rate, n) => (rate ? (loan * rate) / 12 / (1 - (1 + rate / 12) ** -n) : loan / n);
 const fv = (amount, years, r) => amount * (1 + r) ** Math.max(0, years);
+/** @param {Plan} p */
 const yearsLeft = p => Math.max(0, (val(p, 'retire_age') ?? RULES.retireAge) - (val(p, 'age') ?? 30));
+/** @param {Plan} p */
 const stopAge = p => val(p, 'retire_age') ?? RULES.retireAge;
 
 // Money a month: more or less coming in, more or less going out. Spare money goes where the plan sends it
@@ -59,11 +63,13 @@ function once(
     }
   return q;
 }
+/** @param {Plan} p */
 const instead = (p, amount) => [
   `Invested until age ${stopAge(p)} instead`,
   money(fv(amount, yearsLeft(p), returnOf(p))),
 ];
 // The most (of the values tried) that still gets you there by your age, when today's plan does.
+/** @param {Plan} p */
 const most = (p, vals, make) =>
   retirement(p).onTrack ? (vals.filter(v => retirement(make(v)).onTrack).pop() ?? null) : null;
 
@@ -377,12 +383,14 @@ export const EFFECTS = {
 };
 
 // Answers the plan already knows, used before a simulator's own defaults: your tax rates for pre-tax or Roth.
+/** @param {Plan} p */
 export function mine(p, sim) {
   const t = sim.id === 'roth' ? taxes(p) : null;
   return t ? { now: t.marginal, later: t.laterMarginal } : {};
 }
 
 // Run one simulator with the saved answers, then the plan's own, then the defaults.
+/** @param {Plan} p */
 export function runSim(p, sim, x = {}, now = new Date()) {
   const own = mine(p, sim),
     full = Object.fromEntries(sim.inputs.map(i => [i.k, x[i.k] ?? own[i.k] ?? i.d]));

@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=877bc4d2';
-import { money, num, monthYear, addMonths } from './fmt.js?v=877bc4d2';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=8e3f6c67';
+import { money, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
+/** @param {Plan} p */
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
 const r = (v, how) => ({ v, how });
 
 // What sits in one bucket (cash, retire, invest, home), added up from the accounts list. null until the accounts
 // page is done; an empty list is a real 0.
+/** @param {Plan} p */
 export function bucket(p, b) {
   if (!p.a?.accounts_done) return null;
   return (p.accounts || [])
@@ -18,6 +21,7 @@ export function bucket(p, b) {
 }
 
 // Cash you can reach this week: a locked account (a CD, a frozen account) counts in net worth, not in your cushion.
+/** @param {Plan} p */
 export function usableCash(p) {
   const c = bucket(p, 'cash');
   if (c == null) return null;
@@ -31,6 +35,7 @@ export function usableCash(p) {
 
 // Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
 // what the business is worth still counts in net worth.
+/** @param {Plan} p */
 export function business(p) {
   const has = (p.accounts || []).filter(x => x.biz && !GONE.includes(x.status)),
     owes = (p.debts || []).filter(d => d.biz && (d.bal ?? 0) > 0 && !GONE.includes(d.status));
@@ -40,8 +45,10 @@ export function business(p) {
 }
 
 // Couples mode: two people, one plan. Partner answers use the same keys with "p_" in front.
+/** @param {Plan} p */
 export const couple = p => p.a?.couple === 'yes';
 // One person's pay a month. pre: '' for you, 'p_' for a partner.
+/** @param {Plan} p */
 export const payOf = (p, pre) => {
   if (p.a?.[`${pre}work`] === 'none') return { v: 0, how: 'no income right now' };
   if (p.a?.[`${pre}work`] === 'between') {
@@ -55,8 +62,10 @@ export const payOf = (p, pre) => {
   return { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
 };
 // Both people's amount for a key (retire_monthly, match_amt), or just yours.
+/** @param {Plan} p */
 export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? (val(p, `p_${k}`) ?? 0) : 0);
 
+/** @param {Plan} p */
 export function takeHome(p) {
   const me = payOf(p, ''),
     them = couple(p) ? payOf(p, 'p_') : { v: 0 };
@@ -67,6 +76,7 @@ export function takeHome(p) {
 
 // Little e: $1,000, or the highest deductible if that is smaller (Eli, Nov 3 2026). "No deductibles" keeps $1,000,
 // since little e also covers the plumbing-type surprises.
+/** @param {Plan} p */
 export function littleE(p) {
   const d = val(p, 'deductible');
   return d != null && d > 0 ? Math.min(RULES.littleE, d) : RULES.littleE;
@@ -76,12 +86,14 @@ export function littleE(p) {
 export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
 
 // Before the debts page: take-home minus spending, the first number a person sees mid-way.
+/** @param {Plan} p */
 export function soFar(p) {
   const t = takeHome(p).v,
     s = spending(p).v;
   return t == null || s == null ? null : t - s;
 }
 
+/** @param {Plan} p */
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
   if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
@@ -127,8 +139,10 @@ const counted = d => !(DEBT_KINDS[d.kind] ?? {}).inSpending;
 const PRIVATE_LENDERS = ['Sallie Mae', 'SoFi', 'Earnest'];
 export const isFederal = d => d.kind === 'student' && (d.fed ?? !PRIVATE_LENDERS.includes(d.inst));
 
+/** @param {Plan} p */
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
+/** @param {Plan} p */
 export function minimums(p) {
   const ds = realDebts(p);
   if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
@@ -145,6 +159,7 @@ export function minimums(p) {
   );
 }
 
+/** @param {Plan} p */
 export function leftOver(p) {
   const t = takeHome(p).v,
     s = spending(p).v,
@@ -154,6 +169,7 @@ export function leftOver(p) {
   return r(v, `${money(t)} take-home - ${money(s)} spending - ${money(m)} debt minimums = ${money(v)} a month.`);
 }
 
+/** @param {Plan} p */
 export function netWorth(p) {
   const cash = bucket(p, 'cash'),
     ret = bucket(p, 'retire'),
@@ -177,6 +193,7 @@ export function netWorth(p) {
 
 // Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
 // saved), out of everything you earn after taxes.
+/** @param {Plan} p */
 export function savingsRate(p) {
   const t = takeHome(p).v,
     left = leftOver(p).v,
@@ -194,6 +211,7 @@ export function savingsRate(p) {
 }
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.
+/** @param {Plan} p */
 export function savedNow(p) {
   const t = takeHome(p).v,
     sn = val(p, 'save_now'),
@@ -209,6 +227,7 @@ export function savedNow(p) {
 }
 
 // Level 2: what is left in a slow month, for income that varies.
+/** @param {Plan} p */
 export function slowLeft(p) {
   const slow = val(p, 'slow_month'),
     s = spending(p).v,
@@ -219,6 +238,7 @@ export function slowLeft(p) {
 }
 
 // Months your cash covers spending plus minimums.
+/** @param {Plan} p */
 export function cushion(p) {
   const cash = usableCash(p),
     s = spending(p).v,
@@ -229,6 +249,7 @@ export function cushion(p) {
 }
 
 // Big e target (Rule of 5): age / 5 months of what goes out each month.
+/** @param {Plan} p */
 export function bigE(p) {
   const age = val(p, 'age'),
     s = spending(p).v,
@@ -244,6 +265,7 @@ export function bigE(p) {
 }
 
 // Card annual fees on open cards (personal and business), a year.
+/** @param {Plan} p */
 export function annualFees(p) {
   const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.fee ?? 0) > 0);
   return { total: cards.reduce((s, d) => s + d.fee, 0), cards };
@@ -251,6 +273,7 @@ export function annualFees(p) {
 
 // How much of your card limits you use (credit utilization): open cards with a limit typed in. Under 30% is the usual
 // line; under 10% scores best.
+/** @param {Plan} p */
 export function utilization(p) {
   const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.limit ?? 0) > 0);
   if (!cards.length) return r(null, 'Needs at least one credit limit.');
@@ -267,6 +290,7 @@ export function utilization(p) {
 }
 
 // What your cash earns a year at the rates typed in (APY), and how much sits at under 1%.
+/** @param {Plan} p */
 export function cashInterest(p) {
   const xs = (p.accounts || []).filter(
     x =>
@@ -297,6 +321,7 @@ const GOAL_YEARS = { y1: 1, y2: 2, y3: 3, y5: 5 };
 // Every goal with a cost and a date: the one from the sharpening questions, then any added on the plan
 // (p.goals: [{ id, kind, cost, when }]). Each becomes a monthly amount. fits: this goal and the ones before it
 // fit in what is left over.
+/** @param {Plan} p */
 export function goalPlans(p, now = new Date()) {
   const left = leftOver(p).v,
     first = { id: 'goal', kind: p.a?.goal_kind, cost: val(p, 'goal_amt'), when: p.a?.goal_when };
@@ -319,4 +344,5 @@ export function goalPlans(p, now = new Date()) {
     });
 }
 // The first goal (the one the plan talks about most).
+/** @param {Plan} p */
 export const goalPlan = (p, now = new Date()) => goalPlans(p, now)[0] ?? null;

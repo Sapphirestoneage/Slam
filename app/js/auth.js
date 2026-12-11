@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, their coach (when shared) and the admin read it. The two keys below are public by design.
-import { forAccount } from './math/actual.js?v=877bc4d2';
+import { forAccount } from './math/actual.js?v=8e3f6c67';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
 
 export const A = { sb: null, user: null, coach: false };
 
+// The sign-in library (the game's copy) is fetched once the first screen is up, not ahead of it.
+const library = () =>
+  globalThis.supabase?.createClient || typeof document === 'undefined'
+    ? Promise.resolve()
+    : new Promise(done => {
+        const tag = document.createElement('script');
+        tag.src = '../game/vendor/supabase.js';
+        tag.onload = tag.onerror = () => done();
+        document.head.append(tag);
+      });
+
 export async function start() {
+  await library();
   if (!globalThis.supabase?.createClient) return A; // the library did not load: the app still works, saved here only
   A.sb = globalThis.supabase.createClient(URL, KEY);
   const { data } = await A.sb.auth.getSession();

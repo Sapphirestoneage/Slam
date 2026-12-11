@@ -3,7 +3,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=877bc4d2';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=8e3f6c67';
 import {
   val,
   usableCash,
@@ -18,10 +18,11 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=877bc4d2';
-import { retirement, returnOf, drawOf } from './retire.js?v=877bc4d2';
-import { debtPlan } from './moves.js?v=877bc4d2';
-import { EFFECTS } from './sims.js?v=877bc4d2';
+} from './picture.js?v=8e3f6c67';
+import { retirement, returnOf, drawOf } from './retire.js?v=8e3f6c67';
+import { debtPlan } from './moves.js?v=8e3f6c67';
+import { EFFECTS } from './sims.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
 const monthsUntil = (yearMonth, now) => {
@@ -35,6 +36,7 @@ export const monthOf = (now, monthsAhead) => {
 
 // Everything that changes the months ahead, as one list: { from, to, income, spend, invest, once, pause }.
 // from and to are months from now; to is Infinity when the change is for good.
+/** @param {Plan} p */
 export function timeline(p, now = new Date()) {
   const out = [];
   const add = (start, e) => {
@@ -54,6 +56,7 @@ export function timeline(p, now = new Date()) {
   return out;
 }
 
+/** @param {Plan} p */
 export function forecast(p, now = new Date()) {
   const ret = retirement(p),
     age = val(p, 'age');

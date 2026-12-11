@@ -1,6 +1,8 @@
-/* The shell and the everyday screens: the tabs (bottom of a phone, a rail down the left of a wide screen), Today,
-   the path, Tools, and the slim rounds bar on a question. Loaded after app.css and more.css. */
-
+/* SLAM app, shell.css. What sits around every screen and changes with the device: the tabs, the desk layout from 1100 wide, paper.
+   This file is last, so it wins a tie with the two before it.
+   In this file: The tabs, The desk, Paper. */
+/* ==== The tabs ====
+   ui.js tabs(): five places, at the bottom of a phone. The page leaves room for them. */
 /* The tabs: five places, always there after onboarding. On a phone they sit under the thumb. */
 .tabbar {
   position: fixed;
@@ -28,11 +30,11 @@
   gap: 2px;
   padding: 4px 2px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--r-m);
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -47,7 +49,7 @@
   stroke-linejoin: round;
 }
 .tabbar button.on {
-  color: #fff;
+  color: var(--on-fill);
   background: var(--panel2);
   border-color: var(--line);
 }
@@ -75,391 +77,8 @@ body.tabbed .histbar {
 body.tabbed .toast {
   bottom: calc(128px + env(safe-area-inset-bottom));
 }
-
-/* A fold: a part that stays closed until asked for. The arrow says it opens. */
-.fold > summary,
-.step > summary,
-.then > summary,
-.came > summary,
-details.typed > summary {
-  list-style: none;
-  gap: 10px;
-}
-.fold > summary::after,
-.step > summary::after,
-.then > summary::after,
-.came > summary::after,
-details.typed > summary::after {
-  content: '\25be';
-  margin-left: auto;
-  color: var(--sap2);
-  transition: transform 0.15s;
-}
-.fold[open] > summary::after,
-.step[open] > summary::after,
-.then[open] > summary::after,
-.came[open] > summary::after,
-details.typed[open] > summary::after {
-  transform: rotate(180deg);
-}
-.fold,
-.came {
-  margin: 10px 0;
-  border-color: var(--line);
-}
-.fold > .card,
-.fold > .tiles {
-  margin-top: 10px;
-}
-.fold > .card {
-  border: 0;
-  padding: 0;
-  background: none;
-}
-
-/* Today */
-.today .hero h1 {
-  font-size: 1.7rem;
-  margin: 4px 0 14px;
-}
-.today section,
-.pathpage section {
-  margin: 18px 0;
-}
-.segs {
-  display: flex;
-  gap: 4px;
-}
-.segs i {
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--panel2);
-  border: 1px solid var(--line);
-}
-.segs i.done {
-  background: var(--good);
-  border-color: var(--good);
-}
-.segs i.now {
-  background: var(--sap2);
-  border-color: var(--sap2);
-}
-.segs i.unknown {
-  border-color: var(--warn);
-}
-.segs i.skip,
-.segs i.later {
-  opacity: 0.45;
-}
-.steprow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-}
-.steprow .btn {
-  flex: none;
-}
-.move.first {
-  border-color: var(--sap);
-}
-.moves.from2 {
-  counter-reset: m 1;
-  margin-top: 10px;
-}
-.then > summary {
-  margin-top: 8px;
-  padding: 0 12px;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel2);
-  font-size: 0.9rem;
-}
-.tiles.four {
-  grid-template-columns: repeat(2, 1fr);
-}
-/* Tiles in a row stay level: the number on one line, "Show the math" along the bottom. */
-.tiles.four .tile {
-  display: flex;
-  flex-direction: column;
-}
-.tiles.four .tile details.math {
-  margin-top: auto;
-  padding-top: 6px;
-}
-.came > summary {
-  font-weight: 600;
-}
-.came .cameline {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--edge);
-}
-.jobs h2 {
-  margin: 22px 0 0;
-}
-.jobs .card.slim {
-  margin: 8px 0;
-}
-.card.slim > div {
-  min-width: 0;
-}
-.card.slim .btn {
-  flex: none;
-  min-width: 76px;
-}
-
-/* The path: one line down the left, a mark per step. */
-.steps {
-  display: grid;
-  gap: 8px;
-}
-.step {
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  border-radius: var(--r);
-}
-.step > summary {
-  padding: 10px 14px;
-  min-height: 56px;
-  align-items: center;
-}
-.step .mark {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--line);
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-.step .what {
-  min-width: 0;
-  flex: 1;
-}
-.step .what small {
-  display: block;
-  color: var(--muted);
-  font-weight: 500;
-}
-.step .when {
-  flex: none;
-  max-width: 34%;
-  text-align: right;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-.step > summary::after {
-  margin-left: 0;
-}
-.step.done .mark {
-  background: var(--good);
-  border-color: var(--good);
-  color: var(--ink);
-}
-.step.done .what strong {
-  color: var(--muted);
-  font-weight: 600;
-}
-.step.now {
-  border-color: var(--sap);
-}
-.step.now .mark {
-  background: var(--fill);
-  border-color: var(--sap2);
-  color: #fff;
-}
-.step.now .when {
-  color: var(--text);
-}
-.step.unknown .mark {
-  border-color: var(--warn);
-}
-.step.skip > summary,
-.step.later > summary {
-  opacity: 0.6;
-}
-.step .body {
-  padding: 0 14px 14px;
-  border-top: 1px solid var(--edge);
-}
-.step .body > * {
-  margin-top: 12px;
-}
-.step .body > .muted {
-  margin-bottom: 0;
-}
-.stepfill {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.stepfill i {
-  display: block;
-  height: 100%;
-  background: var(--good);
-}
-.figure {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  margin-top: 6px !important;
-}
-/* Inside a fold the title is already on the fold. */
-.fold > .card > h2 {
-  display: none;
-}
-h2.more {
-  margin: 28px 0 4px;
-}
-
-/* The four steps of the fulfillment curve: two by two on a phone, one row when there is room. Always level. */
-.chips.steps4 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.chips.steps4 .chip {
-  width: 100%;
-  justify-content: center;
-}
-@media (min-width: 600px) {
-  .chips.steps4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* Tools */
-.pile .label {
-  margin-bottom: 8px;
-}
-.menu .pile {
-  margin: 22px 0;
-}
-.smalllinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 28px;
-  font-size: 0.875rem;
-}
-.smalllinks a {
-  color: var(--sap2);
-  font-weight: 600;
-  padding: 4px 0;
-}
-.smalllinks .btn.link {
-  color: var(--muted);
-  padding: 4px 0;
-}
-
-/* A question: one slim bar for the rounds, and the spot you are at. */
-.rounds {
-  display: flex;
-  gap: 6px;
-  max-width: 720px;
-  margin: 6px auto 0;
-  padding: 0 16px;
-}
-.round {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 44px;
-  display: grid;
-  align-content: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
-}
-.round .track {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.round .track i {
-  display: block;
-  height: 100%;
-  background: var(--sap2);
-}
-.round.full .track i {
-  background: var(--good);
-}
-.round.here .track {
-  border-color: var(--text);
-  box-shadow: 0 0 0 2px rgba(125, 156, 255, 0.35);
-}
-.round small {
-  font-size: 0.7rem;
-  line-height: 1.1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.round.here small {
-  color: var(--text);
-  font-weight: 700;
-}
-.round:hover .track {
-  border-color: var(--sap2);
-}
-.where {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.where::after {
-  content: '\25be';
-  color: var(--sap2);
-}
-.where[aria-expanded='true']::after {
-  transform: rotate(180deg);
-}
-.ask .subtabs {
-  margin: 8px 0 0;
-}
-.ask .subtabs[hidden] {
-  display: none;
-}
-details.typed > summary {
-  width: fit-content;
-  padding: 0 12px;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel2);
-  font-size: 0.9rem;
-}
-details.typed[open] > summary {
-  margin-bottom: 10px;
-}
-
+/* ==== The desk ====
+   From 1100 wide the tabs are a rail down the left and Today spreads out. */
 /* The desk: from 1100 wide the tabs are a rail on the left and Today spreads out. */
 @media (min-width: 900px) {
   main.today {
@@ -487,7 +106,7 @@ details.typed[open] > summary {
   .tabbar .brand {
     display: block;
     padding: 0 12px 18px;
-    font-size: 0.9rem;
+    font-size: var(--t-s);
     letter-spacing: 0.14em;
     color: var(--muted);
   }
@@ -539,7 +158,52 @@ details.typed[open] > summary {
     margin-top: 0;
   }
 }
-
+/* ==== Paper ====
+   One page to print or save as a PDF: light paper, no buttons. */
+/* One page to print or save as PDF: the plan only, light paper. */
+@media print {
+  html {
+    font-size: 12px;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .chart {
+    max-height: 220px;
+  }
+  .bar,
+  .histbar,
+  .toast,
+  .banner,
+  button,
+  .btn,
+  .noprint,
+  .whatif,
+  .seg,
+  details.math {
+    display: none !important;
+  }
+  .card,
+  .tile,
+  .hero {
+    break-inside: avoid;
+    border-color: #bbb !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .muted,
+  small {
+    color: #333 !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none;
+  }
+  .tiles {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
 @media print {
   .tabbar {
     display: none !important;

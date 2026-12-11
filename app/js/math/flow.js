@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=877bc4d2';
-import { val, takeHome, leftOver, minimums } from './picture.js?v=877bc4d2';
-import { money } from './fmt.js?v=877bc4d2';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=8e3f6c67';
+import { val, takeHome, leftOver, minimums } from './picture.js?v=8e3f6c67';
+import { money } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
 export const labelOf = x =>
   x.name || [x.inst, ((ACCOUNT_KINDS[x.kind] ?? DEBT_KINDS[x.kind]) || {}).name].filter(Boolean).join(' ');
+/** @param {Plan} p */
 export const withJob = (p, list, job) => live(p[list]).find(x => x.role === job) ?? null;
+/** @param {Plan} p */
 export function saveFor(p, bucket) {
   const saves = live(p.accounts).filter(x => x.role === 'save');
   return saves.find(x => x.bucket === bucket) ?? saves[0] ?? live(p.accounts).find(x => x.kind === 'savings') ?? null;
 }
 
+/** @param {Plan} p */
 export function hubBuffer(p) {
   const hub = withJob(p, 'accounts', 'hub'),
     home = val(p, 'spend_home'),
@@ -31,6 +35,7 @@ export function hubBuffer(p) {
   };
 }
 
+/** @param {Plan} p */
 export function moneyFlow(p) {
   const t = takeHome(p).v,
     left = leftOver(p).v;

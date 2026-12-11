@@ -2,12 +2,15 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=877bc4d2';
-import { val, bucket, both, spending } from './picture.js?v=877bc4d2';
-import { money, pct, num } from './fmt.js?v=877bc4d2';
+import { RETIRE_SPEND, RULES } from './rules.js?v=8e3f6c67';
+import { val, bucket, both, spending } from './picture.js?v=8e3f6c67';
+import { money, pct, num } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
+/** @param {Plan} p */
 export const returnOf = p => p?.assume?.realReturn ?? RULES.realReturn;
+/** @param {Plan} p */
 export const drawOf = p => p?.assume?.withdrawal ?? RULES.withdrawal;
 const g = (r = RULES.realReturn) => (1 + r) ** (1 / 12);
 
@@ -33,17 +36,21 @@ export function monthlyFor(invested, target, n, r = RULES.realReturn) {
 }
 
 // Coast FI with this many years to go: invested this much, it grows to the FI number with nothing more added.
+/** @param {Plan} p */
 export const coastNeed = (p, fi, years) => fi / (1 + returnOf(p)) ** years;
 
 // Quiet Quitting FI (Eli, Nov 3 2026): invested enough that only the yearly minimum (a full Roth IRA each, plus the
 // match if there is a job) still gets you to FI by your age. Same formula as quietQuittingFi in js/math/foo.js.
+/** @param {Plan} p */
 export const quietYear = p => RULES.iraLimit * (p.a?.couple === 'yes' ? 2 : 1) + both(p, 'match_amt') * 12;
+/** @param {Plan} p */
 export function quietNeed(p, fi, years) {
   const R = returnOf(p),
     G = (1 + R) ** years;
   return Math.max(0, (fi - (R ? (quietYear(p) * (G - 1)) / R : quietYear(p) * years)) / G);
 }
 
+/** @param {Plan} p */
 export function retirement(p) {
   const age = val(p, 'age'),
     s = spending(p).v == null ? null : Math.round(spending(p).v * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)),

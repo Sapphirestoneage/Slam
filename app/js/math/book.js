@@ -4,19 +4,21 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=877bc4d2';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=877bc4d2';
-import { returnOf, drawOf } from './retire.js?v=877bc4d2';
-import { forecast } from './forecast.js?v=877bc4d2';
-import { taxes } from './tax.js?v=877bc4d2';
-import { learned, GROUPS } from './actual.js?v=877bc4d2';
-import { joy } from './joy.js?v=877bc4d2';
-import { itemName } from '../flow.js?v=877bc4d2';
-import { labelOf } from './flow.js?v=877bc4d2';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=8e3f6c67';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=8e3f6c67';
+import { returnOf, drawOf } from './retire.js?v=8e3f6c67';
+import { forecast } from './forecast.js?v=8e3f6c67';
+import { taxes } from './tax.js?v=8e3f6c67';
+import { learned, GROUPS } from './actual.js?v=8e3f6c67';
+import { joy } from './joy.js?v=8e3f6c67';
+import { itemName } from '../flow.js?v=8e3f6c67';
+import { labelOf } from './flow.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
 
 // test: the result of afterWork (js/math/later.js) when the screen has it, for the rows about life after work.
+/** @param {Plan} p */
 export function book(p, { test = null } = {}, now = new Date()) {
   const rows = [],
     at = {};

@@ -3,16 +3,18 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=877bc4d2';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=877bc4d2';
-import { val, couple, spending, both, payOf } from './picture.js?v=877bc4d2';
-import { drawOf } from './retire.js?v=877bc4d2';
-import { taxes, taxOn } from './tax.js?v=877bc4d2';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=877bc4d2';
-import { forecast } from './forecast.js?v=877bc4d2';
-import { money, pct } from './fmt.js?v=877bc4d2';
+import { REF } from './ref.js?v=8e3f6c67';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=8e3f6c67';
+import { val, couple, spending, both, payOf } from './picture.js?v=8e3f6c67';
+import { drawOf } from './retire.js?v=8e3f6c67';
+import { taxes, taxOn } from './tax.js?v=8e3f6c67';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=8e3f6c67';
+import { forecast } from './forecast.js?v=8e3f6c67';
+import { money, pct } from './fmt.js?v=8e3f6c67';
+/** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.
+/** @param {Plan} p */
 const needsOf = p => NEEDS.reduce((n, k) => n + (val(p, k) ?? 0), 0);
 
 export const WAYS = [
@@ -101,6 +103,7 @@ export const FATS = [1.5, 1.75, 2, 2.5, 3].map(v => [v, pct(v)]);
 
 // The kinds of FI: each one's number, and the age the plan's own forecast reaches it. part: part-time pay a month
 // for Barista FI (the pile only has to cover the rest). fat: Fat FI as a share of today's spending, 150% or more.
+/** @param {Plan} p */
 export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date()) {
   const fc = forecast(p, now),
     monthly = spending(p).v;
@@ -118,7 +121,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date
     ['fi', 'FI', year / draw, 'Everything you spend now.'],
     ['fat', 'Fat FI', (year * big) / draw, `${pct(big)} of what you spend now.`],
   ]
-    .map(([id, name, number, note]) => ({ id, name, number, note, age: ageAt(number) }))
+    .map(([id, name, number, note]) => ({ id, name, number: Number(number), note, age: ageAt(number) }))
     .sort((a, b) => a.number - b.number);
 }
 
@@ -127,8 +130,10 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date
 // own age and leaves the plan at 65.
 const CURVE = REF.health.curve,
   curveAt = age => CURVE.ratios[Math.max(0, Math.min(CURVE.ratios.length - 1, Math.round(age) - CURVE.from))];
+/** @param {Plan} p */
 const placeOf = p => (['NY', 'NYC'].includes(p.a?.state) ? 'NY' : 'us');
 // The household's benchmark price a month when you are yourAge.
+/** @param {Plan} p */
 export function benchmarkAt(p, yourAge) {
   const place = placeOf(p),
     flat = CURVE.noAgeRating.includes(place),
@@ -141,6 +146,7 @@ export function benchmarkAt(p, yourAge) {
 
 // What a month of health insurance costs when work stops: the choices, with the benchmark plan for their state and
 // age second (the default). Someone who already buys their own has it in their spending, so the default is nothing.
+/** @param {Plan} p */
 export function healthChoices(p, stop = val(p, 'age') ?? 40) {
   const bench = Math.round(benchmarkAt(p, stop)),
     own = p.a?.health === 'market';
@@ -154,6 +160,7 @@ export function healthChoices(p, stop = val(p, 'age') ?? 40) {
 
 // What the pile is made of when work stops: the share that is pre-tax (taxed coming out), tax-free (Roth, HSA) and
 // in a regular investing account. Today's balances plus what goes in each year until then, by kind.
+/** @param {Plan} p */
 export function pileMix(p, stop) {
   const kindOf = k => ({ k401: 'pre', ira: 'pre', roth: 'free', hsa: 'free' })[k] ?? 'taxable',
     sums = { pre: 0, free: 0, taxable: 0 };
@@ -174,6 +181,7 @@ export function pileMix(p, stop) {
 // The plan's own test: the pile and age the forecast reaches, spending as planned, with health insurance,
 // part-time pay, Social Security and tax counted year by year. x: the choices on the screen (draw, way, stocks,
 // claim, scene, health a month, part-time pay a month).
+/** @param {Plan} p */
 export function afterWork(p, history, x = {}, now = new Date()) {
   const fc = forecast(p, now),
     monthly = spending(p).v,
@@ -289,6 +297,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
 }
 
 // The same test at each age Social Security could start, side by side.
+/** @param {Plan} p */
 export function claimTable(p, history, x = {}, now = new Date()) {
   return CLAIMS.map(([claim]) => {
     const r = afterWork(p, history, { ...x, claim }, now);
