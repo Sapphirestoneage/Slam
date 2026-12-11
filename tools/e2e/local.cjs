@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const ROOT = path.join(__dirname, '..', '..');
+// SLAM_ROOT serves another copy of the repository (an older checkout, to compare it with this one).
+const ROOT = process.env.SLAM_ROOT ? path.resolve(process.env.SLAM_ROOT) : path.join(__dirname, '..', '..');
 const TYPES = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   json: 'application/json; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', ico: 'image/x-icon', csv: 'text/csv; charset=utf-8',

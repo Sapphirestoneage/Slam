@@ -12,15 +12,15 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=d48aae24';
-import { retirement, returnOf } from './retire.js?v=d48aae24';
-import { debtPlan } from './moves.js?v=d48aae24';
-import { labelOf } from './flow.js?v=d48aae24';
-import { forecast } from './forecast.js?v=d48aae24';
-import { rangeFor } from './sharpen.js?v=d48aae24';
-import { taxes } from './tax.js?v=d48aae24';
-import { RULES } from './rules.js?v=d48aae24';
-import { money } from './fmt.js?v=d48aae24';
+} from './picture.js?v=277bc89c';
+import { retirement, returnOf } from './retire.js?v=277bc89c';
+import { debtPlan } from './moves.js?v=277bc89c';
+import { labelOf } from './flow.js?v=277bc89c';
+import { forecast } from './forecast.js?v=277bc89c';
+import { rangeFor } from './sharpen.js?v=277bc89c';
+import { taxes } from './tax.js?v=277bc89c';
+import { RULES } from './rules.js?v=277bc89c';
+import { money } from './fmt.js?v=277bc89c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure

@@ -1,0 +1,824 @@
+/* SLAM app, base.css. The parts every screen is built from. Read tokens.css first (the colors and corners), then this file.
+   Order in the page: tokens.css, base.css, screens.css, shell.css. A later file wins a tie, so a screen can adjust
+   a part, and the shell (tabs, desk, paper) can adjust a screen.
+   In this file: The page and its words, Buttons, Things to tap: chips, the "i" for an explanation, a segmented switch, Boxes to type in, and their rows, Pills, Cards and tiles, Lists of rows, Folds, Bars and meters, Charts and timelines, The frame around a screen. */
+/* ==== The page and its words ====
+   The background, the column of content, headings, quiet text, labels, a tip box, and the one helper that hides a part. */
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--text);
+  font:
+    16px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 96px; /* room at the bottom for the Undo bar */
+}
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin: 6px 0 10px;
+}
+h2 {
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+}
+p {
+  margin: 6px 0;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: var(--t-s);
+}
+.label {
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 650;
+}
+.tip {
+  background: var(--panel2);
+  border-left: 3px solid var(--good);
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+}
+.hint {
+  margin: -4px 0 8px;
+}
+.lead {
+  font-size: 1.125rem;
+  line-height: 1.45;
+  margin: 6px 0 0;
+}
+/* Plan versus what happened: two bars for each group (what happened, then the plan, quieter). */
+/* Hides a part until a tap shows it. It always wins, whatever else the part is. */
+.hide {
+  display: none !important;
+}
+/* ==== Buttons ====
+   ui.js btn(). Primary is filled, ghost is outlined, link looks like a link. Every button looks like one. */
+.btn {
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--r-m);
+  cursor: pointer;
+  border: 2px solid var(--sap);
+}
+.btn.primary {
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--sap2);
+}
+.btn.ghost {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--line);
+}
+.btn.link {
+  background: none;
+  border: 0;
+  min-height: 0;
+  padding: 4px;
+  color: var(--sap2);
+  text-decoration: underline;
+  font-weight: 600;
+}
+.btn.small {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: var(--t-s);
+}
+.btn.wide {
+  display: block;
+  width: 100%;
+  margin: 14px 0 4px;
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn:focus-visible,
+.chip:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--sap2);
+  outline-offset: 2px;
+}
+.pulse {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(63, 109, 255, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(63, 109, 255, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--sap2);
+  }
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+a.btn.wide {
+  display: flex;
+}
+/* ==== Things to tap: chips, the "i" for an explanation, a segmented switch ====
+   ui.js chip() and info(). A chip is one answer. A seg is two or three choices in a row. */
+.i {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: none;
+  color: var(--muted);
+  font:
+    italic 700 15px Georgia,
+    serif;
+  cursor: pointer;
+}
+.iline {
+  background: var(--panel2);
+  border-left: 3px solid var(--sap2);
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+}
+.chips {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.chips.grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.chip {
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  min-height: 52px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.chip span {
+  font-weight: 700;
+}
+.chip small {
+  color: var(--muted);
+}
+.chip:hover {
+  border-color: var(--sap2);
+}
+.chip.on {
+  border-color: var(--sap);
+  background: var(--panel2);
+  box-shadow: inset 4px 0 0 var(--sap);
+}
+.seg {
+  display: flex;
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+.seg button {
+  flex: 1;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  background: var(--panel);
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.chips.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.chips.wrap .chip {
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.seg.mini {
+  display: inline-flex;
+  border-width: 1px;
+}
+.seg.mini button {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+}
+/* ==== Boxes to type in, and their rows ====
+   Every box has a border you can see. A row keeps a box level with what sits next to it. */
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.unit {
+  font-weight: 700;
+  color: var(--muted);
+}
+input[type='text'],
+input[type='email'],
+input[type='password'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+input.num {
+  width: 140px;
+  font-variant-numeric: tabular-nums;
+}
+input.want {
+  border-color: var(--warn);
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+}
+.form {
+  display: grid;
+  gap: 8px;
+}
+.msg {
+  color: var(--warn);
+  min-height: 1.4em;
+}
+.field .label {
+  margin-bottom: 6px;
+}
+.field input[type='text']:not(.num) {
+  width: 100%;
+}
+input[type='month'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  min-height: 44px;
+  padding: 6px 10px;
+  color-scheme: dark;
+}
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  min-height: 44px;
+  padding: 6px 10px;
+  max-width: 48%;
+}
+select:focus-visible {
+  outline: 3px solid var(--sap2);
+  outline-offset: 2px;
+}
+/* A box to type a note in (the coach's session screen). */
+textarea {
+  flex: 1;
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 10px;
+  resize: vertical;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--sap2);
+  outline-offset: 2px;
+}
+/* ==== Pills ====
+   A small rounded word: a date, or how sure a number is (ui.js status()). */
+.pill {
+  display: inline-block;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.pill.date {
+  border-color: var(--good);
+  color: var(--good);
+}
+.pill.guess {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.pill.close {
+  border-color: var(--sap2);
+  color: var(--sap2);
+}
+.pill.exact {
+  border-color: var(--good);
+  color: var(--good);
+}
+/* ==== Cards and tiles ====
+   A card is a box of content. A slim card is one line with a button. A tile is one number (ui.js tile()). */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.tiles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
+  main.plan {
+    max-width: 980px;
+  }
+  .tiles {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .tiles > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+.tile,
+.card,
+.move {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  padding: 12px 14px;
+}
+.tile .big {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0;
+}
+.tile .sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tile.good .big {
+  color: var(--good);
+}
+.tile.warn {
+  border-color: var(--warn);
+}
+.tile.warn .big {
+  color: var(--warn);
+}
+.card.slim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.card.slim small {
+  display: block;
+}
+.card.slim.due {
+  border-color: var(--good);
+}
+details.card > summary {
+  cursor: pointer;
+}
+details.card > .label {
+  margin-top: 16px;
+}
+.tiles.four {
+  grid-template-columns: repeat(2, 1fr);
+}
+/* Tiles in a row stay level: the number on one line, "Show the math" along the bottom. */
+.tiles.four .tile {
+  display: flex;
+  flex-direction: column;
+}
+.tiles.four .tile details.math {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.card.slim > div {
+  min-width: 0;
+}
+.card.slim .btn {
+  flex: none;
+  min-width: 76px;
+}
+.card.l2 {
+  border-color: var(--sap2);
+}
+.l2list {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.l2list li span {
+  display: block;
+  font-weight: 600;
+}
+/* ==== Lists of rows ====
+   A row with a name on the left and a number on the right; the statement rows build on it. */
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.list li:first-child {
+  border-top: 0;
+}
+.list li small {
+  display: block;
+  color: var(--muted);
+}
+.list .r {
+  text-align: right;
+  flex: none;
+}
+.stmt li.head span {
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+}
+.stmt li.sub span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.stmt li.total {
+  border-top: 2px solid var(--sap2);
+  font-size: 1.05rem;
+}
+.list li.vs {
+  display: block;
+}
+/* ==== Folds ====
+   A part that stays closed until asked for (a details element). The arrow says it opens. "Show the math" is the smallest one (ui.js math()). */
+details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+details.math {
+  margin-top: 6px;
+}
+details.math summary {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--sap2);
+  min-height: 24px;
+}
+details.math p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+summary small,
+.skill small {
+  display: block;
+}
+/* A fold: a part that stays closed until asked for. The arrow says it opens. */
+.fold > summary,
+.step > summary,
+.then > summary,
+.came > summary,
+details.typed > summary {
+  list-style: none;
+  gap: 10px;
+}
+.fold > summary::after,
+.step > summary::after,
+.then > summary::after,
+.came > summary::after,
+details.typed > summary::after {
+  content: '\25be';
+  margin-left: auto;
+  color: var(--sap2);
+  transition: transform 0.15s;
+}
+.fold[open] > summary::after,
+.step[open] > summary::after,
+.then[open] > summary::after,
+.came[open] > summary::after,
+details.typed[open] > summary::after {
+  transform: rotate(180deg);
+}
+.fold,
+.came {
+  margin: 10px 0;
+  border-color: var(--line);
+}
+.fold > .card,
+.fold > .tiles {
+  margin-top: 10px;
+}
+.fold > .card {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+/* Inside a fold the title is already on the fold. */
+.fold > .card > h2 {
+  display: none;
+}
+h2.more {
+  margin: 28px 0 4px;
+}
+/* ==== Bars and meters ====
+   A bar filled to a share: a ratio against its benchmark, money in against money out, a step on the curve. */
+.fbar {
+  height: 8px;
+  background: var(--panel2);
+  border-radius: var(--r-xs);
+  overflow: hidden;
+  margin: 3px 0;
+}
+.fbar i {
+  display: block;
+  height: 100%;
+  background: var(--sap);
+}
+/* A ratio's bar: filled to where you are; the line in the middle is the benchmark. */
+.meter {
+  position: relative;
+  height: 8px;
+  margin: 6px 0 4px;
+  border-radius: 99px;
+  background: var(--panel2);
+  overflow: hidden;
+  max-width: 260px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sap2);
+}
+.meter::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+.fbar.plan i {
+  background: var(--muted);
+  opacity: 0.55;
+}
+.stepfill {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.stepfill i {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+.figure {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 6px !important;
+}
+/* ==== Charts and timelines ====
+   chart.js draws one line (or two) over a quiet grid. A timeline is a list with a dot per date. */
+/* Charts: one series, a 2px line, a quiet grid, a dashed target. */
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 8px 0 4px;
+  touch-action: pan-y;
+}
+.chart .cline {
+  fill: none;
+  stroke: var(--sap2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart .cgrid {
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.chart .ctarget {
+  stroke: var(--good);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.chart .caxis {
+  fill: var(--muted);
+  font-size: 10px;
+}
+.chart .ctip {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.chart .cdot {
+  fill: var(--sap2);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.tl {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--line);
+}
+.tl li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 14px 6px;
+}
+.tl li::before {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sap2);
+  border: 2px solid var(--ink);
+}
+.tl span {
+  color: var(--muted);
+  font-size: var(--t-s);
+}
+/* A second line on a chart: dashed and quiet. The legend under it says which is which. */
+.chart .cline.second {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+}
+.clegend {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.clegend i {
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--sap2);
+}
+.clegend i.second {
+  border-top: 2px dashed var(--muted);
+}
+/* ==== The frame around a screen ====
+   The top bar with Back, a banner, the toast after a change, the Undo and Redo bar. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.bar > :last-child {
+  justify-self: end;
+}
+.banner {
+  background: var(--panel2);
+  border-bottom: 1px solid var(--warn);
+  padding: 8px 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.foot {
+  margin-top: 24px;
+  text-align: center;
+}
+.barright {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: end;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 64px; /* above the Undo bar */
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel2);
+  border: 1px solid var(--sap2);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  min-width: min(320px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+}
+.bar > strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barright .small {
+  white-space: nowrap;
+}
+.nav {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.btn.fwd {
+  min-width: 40px;
+}
+.histbar {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 8;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 24px);
+}
+.histbar .btn {
+  background: var(--panel2);
+  max-width: 46vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

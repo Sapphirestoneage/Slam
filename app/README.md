@@ -95,7 +95,10 @@ The parts you will meet most:
 | File | What it does |
 |------|--------------|
 | `index.html` | The one page. It loads the styles and `js/main.js`, and names the files the first screen needs (the stamp tool writes that list). |
-| `app.css`, `more.css`, `shell.css` | The styles: the questions and the cards, the screens after onboarding, then the shell (the tabs, Today, the path, Tools). |
+| `tokens.css` | The colors, corners and small text sizes, by name. Every other style sheet reads these. |
+| `base.css` | The parts every screen is built from: buttons, chips, boxes to type in, pills, cards and tiles, lists, folds, bars, charts, the frame. |
+| `screens.css` | Rules that belong to one screen, under the name of its file in `js/screens/`. |
+| `shell.css` | What sits around every screen: the tabs, the desk layout from 1100 wide, paper. |
 | `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
@@ -206,6 +209,13 @@ Three things are borrowed from the rest of the repository, so there is one copy 
 **A screen.** Write a function in `js/screens/` that takes `(root, go)` and calls `mount(root, ...)`. In `js/main.js`,
 add its file to the table `S` and its address to `screen`. Add a button somewhere that calls `go('your-address')`.
 
+**A style.** The four style sheets load in the order `tokens.css`, `base.css`, `screens.css`, `shell.css`, and a
+later file wins a tie. Look in `base.css` first: the part may exist (a card, a slim card, a tile, a fold, a pill). A
+rule for one screen goes in `screens.css` under that screen's heading. A color is never written in a rule: add a
+token to `tokens.css` and use `var(--name)`. To see what a change did, take pictures before and after:
+`node tools/e2e/app_shots.cjs /tmp/before`, change, `node tools/e2e/app_shots.cjs /tmp/after`, then
+`node tools/e2e/app_shots.cjs --compare /tmp/before /tmp/after` lists the screens that moved.
+
 **A test.** Copy one from `test/`. Each makes up a person, runs the math, and checks the answer.
 
 ## 9. The rules (the tests enforce them)
@@ -213,6 +223,8 @@ add its file to the table `S` and its address to `screen`. Add a button somewher
 - The app's own code stays under 20,000 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
+- A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class
+  nothing uses fails the tests).
 - Every key of the plan is in `js/types.js`, and `PLAN.md` is current. The math, the store and the flow pass the
   type check (`npm run check:app`). `jsconfig.json` and `stamped.d.ts` are for the editor and the check only.
 - The words never judge, and no number is shown in a warning color.
