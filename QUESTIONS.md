@@ -37,11 +37,10 @@ it files the paragraph under its month and adds its line below.
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (8)
+### December 2026: open (7)
 
 | # | What it is about |
 |---|---|
-| [676](docs/questions/2026-12.md#q676) | The eight clean-up moves you said "All" to (Dec 11 2026). What I chose, and five things for your yes or no. |
 | [674](docs/questions/2026-12.md#q674) | SLAM app, the redesign you said go to (Dec 6 2026). What I chose, for your yes or no. |
 | [673](docs/questions/2026-12.md#q673) | SLAM app, Export and joy per dollar (Dec 5 2026). What I chose, for your yes or no. |
 | [672](docs/questions/2026-12.md#q672) | SLAM app, the three tax items and learning from files (Dec 5 2026). What I chose, for your yes or no. |
@@ -49,6 +48,12 @@ Newest month first. The number opens the full text.
 | [670](docs/questions/2026-12.md#q670) | SLAM app, your Dec 5 corrections, built. What I read into them, for your yes or no. |
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
+
+### December 2026: answered in part (1)
+
+| # | What it is about |
+|---|---|
+| [676](docs/questions/2026-12.md#q676) | The eight clean-up moves you said "All" to (Dec 11 2026). What I chose, and five things for your yes or no. |
 
 ### December 2026: answered (1)
 

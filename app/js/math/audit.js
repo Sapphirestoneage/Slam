@@ -2,12 +2,12 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=bf8711a5';
-import { labelOf } from './flow.js?v=bf8711a5';
-import { GONE, DEBT_KINDS } from './rules.js?v=bf8711a5';
-import { REF } from './ref.js?v=bf8711a5';
-import { val, realDebts, isHeavy, spending } from './picture.js?v=bf8711a5';
-import { money } from './fmt.js?v=bf8711a5';
+import { steps, answered, laterLevels } from '../flow.js?v=8e3f6c67';
+import { labelOf } from './flow.js?v=8e3f6c67';
+import { GONE, DEBT_KINDS } from './rules.js?v=8e3f6c67';
+import { REF } from './ref.js?v=8e3f6c67';
+import { val, realDebts, isHeavy, spending } from './picture.js?v=8e3f6c67';
+import { money } from './fmt.js?v=8e3f6c67';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };

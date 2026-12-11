@@ -33,7 +33,7 @@ import { ageOf } from './metrics.js';
 import { lenderKind } from './lender.js';
 import { myShare } from './spending.js';
 import { extraAdults } from '../registry/couples.js';
-import { bpRules, bpFpl, bpApplicable, bpBenchmark, bpCoverage } from './benefitsplan.js';
+import { bpRules, bpFpl, bpApplicable, bpCoverage } from './benefitsplan.js';
 
 export const CLIFF_STATUS = ['Getting it', 'Might qualify', 'Not on it'];
 export const CLIFF_PROGRAMS = [
@@ -127,7 +127,6 @@ export function snapBenefit(H, ref, { gross = H.gross, earned = H.earned } = {})
 
 // ---------- Health coverage: one chain (js/math/benefitsplan.js) ----------
 export const applicablePct = (ratio, ref) => bpApplicable(ratio, bpRules(ref));
-export const benchmarkOf = (H, ref) => bpBenchmark(H, bpRules(ref));
 export const healthAt = (H, ref, magi) => bpCoverage(H, bpRules(ref), magi);
 // New York's children's coverage: what it costs a month for all the children at this MAGI (null over 400%: full price,
 // not priced here).

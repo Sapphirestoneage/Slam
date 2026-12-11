@@ -4,7 +4,7 @@ Written by `node tools/reach.mjs`. Run it again after a change; do not edit this
 It follows every page's scripts and every import. **It removes nothing.** Each list says what would be safe to remove
 and what needs a look first.
 
-The older web app is the 87 pages at the root and the 337 files (55,106 lines) in `js/`.
+The older web app is the 87 pages at the root and the 337 files (55,097 lines) in `js/`.
 A page reaches 330 of those files.
 
 ## 1. Code that no page reaches
@@ -18,8 +18,8 @@ None.
 
 ### Only tests reach it (3 files, 174 lines)
 
-Tested, but no page uses it. Either a feature that was never wired to a page, or one whose page is gone. Removing
-one means removing its test too.
+No page uses these. Read each before removing it: a file here can be a helper that the tests themselves stand on
+(the check of the demo's answers, the check that the spec and the code agree), and then it is doing its job.
 
 | File | Lines |
 |---|---|
@@ -49,43 +49,36 @@ from outside the site (an email, a post) does not show here. Check before removi
 
 None.
 
-## 3. Names in `js/math` that only a test calls (37 names in 28 files)
+## 3. Names in `js/math` that only a test calls (23 names in 19 files)
 
 An exported function or table that no page, no tool, no part of the game and no part of the SLAM app uses, and that
-its own file does not use either. The math registry may still list it (a listing is not a use). Each is either a
-formula built ahead of its screen, or one whose screen is gone. Removing one means removing its test and its line in
-`js/registry/math.js`.
+its own file does not use either. The math registry may still list it (a listing is not a use). Read each before
+removing it. On 2026-12-11 each one was read: five plain leftovers were removed, and the ones that stay are a
+numbered formula of the spec (`bonusMonths`, `prepaidLeft`, `irregularSetAside`, `estimateVsActual`), a rule the
+owner set (`RC_MUST`), a check that tests lean on (`qzCheck`, `surplusIn`, `mappedFields`, `CE_CATEGORIES`,
+`axisScores`, `applicablePct`), a piece built ahead of its screen, or a line inside one of the game's copies.
 
-- `js/math/askrank.js`: `AR_SOURCE` (no test either)
 - `js/math/calendar.js`: `bonusMonths`
 - `js/math/changes.js`: `surplusIn`
-- `js/math/cliff.js`: `applicablePct`, `benchmarkOf` (no test either)
-- `js/math/coachfee.js`: `CO_SOURCES` (no test either)
+- `js/math/cliff.js`: `applicablePct`
 - `js/math/estate.js`: `ES_FORM` (no test either)
-- `js/math/frameworks-plan.js`: `fwFilingKey`
-- `js/math/gig.js`: `gigProfitFlat`
-- `js/math/homebuy.js`: `HB_SOURCE`
-- `js/math/household.js`: `SPLIT_HOW_WORDS` (no test either), `generalRow` (no test either), `splitWords` (no test either)
 - `js/math/identity.js`: `axisScores`
 - `js/math/jobs.js`: `jobTop`
 - `js/math/layers.js`: `STABILITY` (no test either)
 - `js/math/library.js`: `mappedFields`
-- `js/math/ownpath.js`: `OP_COURTS` (no test either), `OP_PATHS` (no test either)
+- `js/math/ownpath.js`: `OP_COURTS` (no test either)
 - `js/math/picture.js`: `debtWordsOf`
 - `js/math/priors.js`: `CE_CATEGORIES`, `shareOf`
 - `js/math/projection.js`: `eventsFromProposed`
 - `js/math/proposed.js`: `shortfallOwed`
-- `js/math/quick.js`: `QC_CUT_SOURCE` (no test either)
 - `js/math/quizcore.js`: `qzRoute`, `qzCheck`
 - `js/math/ratios.js`: `RA_REVOLVING` (no test either)
 - `js/math/recalc.js`: `RC_MUST`
-- `js/math/shiftpnl.js`: `COST_KEYS` (no test either)
 - `js/math/sins.js`: `snTopTwo`
 - `js/math/socialsecurity.js`: `estimateRule` (no test either)
-- `js/math/spending.js`: `prepaidLeft`, `peopleSharing`, `irregularSetAside`, `estimateVsActual`
-- `js/math/trip.js`: `TP_RULES_SOURCE` (no test either)
+- `js/math/spending.js`: `prepaidLeft`, `irregularSetAside`, `estimateVsActual`
 
-Apart from these, 316 names are exported but used only inside their own file. Nothing is dead there: the
+Apart from these, 297 names are exported but used only inside their own file. Nothing is dead there: the
 word `export` is extra, and it lets the tests reach them.
 
 ## 4. Data files no code names (0)

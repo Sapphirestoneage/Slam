@@ -38,7 +38,7 @@ test('Housing % uses your share, with your roommates, like the surplus does', ()
 });
 
 // About you › Home and shared bills: every Budget line follows it unless the line says otherwise.
-import { withHome, peopleSharing, sharedBillsOf, splitWaysOf } from '../js/math/spending.js';
+import { withHome, sharedBillsOf, splitWaysOf } from '../js/math/spending.js';
 import { migrate } from '../js/records.js';
 const share = (line, profile) => myShare(withHome(line, profile), { roommates: profile.roommates ?? 0 }).value;
 const whole = (line, profile) => wholeBill(withHome(line, profile), { roommates: profile.roommates ?? 0 }).value;
@@ -66,7 +66,6 @@ test('Split N ways (you included) overrides the roommates; a partner splits when
   assert.equal(share(rentLine, { household: 'Couple', moneyStyle: 'Joint', ...whole3 }), 3000, 'Joint: one budget, nothing to split');
   assert.equal(share(rentLine, { household: 'Couple', moneyStyle: 'Mix', splitMine: 0.6, ...whole3 }), 1800);
   assert.equal(whole({ ...rentLine, amount: 1800 }, { household: 'Couple', splitMine: 0.6, shared: { rent: true }, sharedAs: { rent: 'Your share' } }), 3000);
-  assert.equal(peopleSharing({ roommates: 1, household: 'Couple', moneyStyle: 'Mix' }), 3);
 });
 
 // Batch 5 (E): per-bill My share / Whole bill, the Split N ways count (you included), the roommate defaults, the migration.

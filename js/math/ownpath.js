@@ -149,7 +149,6 @@ export function opPlanCheckOf(answers = {}) {
 // federal credit: qualified expenses (not the ones an employer paid back) up to the 2026 maximum, shrinking on a
 // straight line between the phase-out start and end of modified AGI; up to `refundable` of it can come back even with
 // no tax owed, the rest only lowers tax (rules: ref.adoptionCredit). Not a promise of the credit: the IRS rules decide.
-export const OP_PATHS = ['ivf', 'surrogacy', 'adoption', 'foster'];
 export function opAdoptionCreditOf({ expenses = null, magi = null } = {}, rules) {
   if (!has(expenses)) return { ready: false };
   const base = Math.min(pos(Number(expenses)), rules.max);

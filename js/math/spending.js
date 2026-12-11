@@ -123,8 +123,6 @@ export function withHome(line, profile = {}) {
 // Batch 15 (item 2): in a couples mode that keeps money apart (Dating to Married separate) with no money style typed,
 // the partner splits too.
 export const partnerSplits = profile => profile.household === 'Couple' && (['Separate', 'Mix'].includes(profile.moneyStyle) || (profile.moneyStyle == null && !!MODES[modeOf(profile)]?.split));
-// The people splitting a shared bill, you included (the same count as splitWaysOf; kept for older readers).
-export const peopleSharing = profile => splitWaysOf(profile);
 
 // How many ways a shared bill is split: Split by when typed, else you plus each roommate (R033).
 export const splitOf = (line, roommates = 0) => line.splitBy ?? line.values?.splitBy ?? ((line.whoPays ?? line.values?.whoPays) === 'Split' ? roommates + 1 : 1);

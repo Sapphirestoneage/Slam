@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as F from '../js/math/frameworks.js';
-import { fwFooNext, fwZeroLines, fwFilingKey, fwBabyInputs } from '../js/math/frameworks-plan.js';
+import { fwFooNext, fwZeroLines, fwBabyInputs } from '../js/math/frameworks-plan.js';
 import { spendDownPayment } from '../js/math/withdraw.js';
 import { TP_RULES } from '../js/math/trip.js';
 import { ORDER } from '../js/registry/foo.js';
@@ -97,7 +97,6 @@ test('0% tax: the standard deduction, then gains inside the 0% band; the plan\'s
   assert.deepEqual([over.over, over.gainRoom], [10000, 39450]);
   assert.equal(F.fwZeroTax({ std: 16100, gainTop: 49450 }).incomeAtZero, 65550);
   assert.equal(F.fwZeroTax({}).ready, false);
-  assert.equal(fwFilingKey({ profile: { filingStatus: 'Married jointly' } }), 'joint');
 });
 
 test('Your Money or Your Life: the nine steps in order, and the steps built here', () => {

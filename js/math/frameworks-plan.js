@@ -3,7 +3,7 @@
 // numbers (metrics, the FOO, the tax tables) and hands them to the framework math, so nothing is worked out a second
 // way. The game has its own reader for the same functions (game/features/canon.js).
 import { metrics } from './metrics.js';
-import { kidsOf, defaultFilingStatus } from './income.js';
+import { kidsOf } from './income.js';
 import { GAIN_BANDS } from './lifetime.js';
 import { ownPlanPerson } from '../registry/couples.js';
 import { FW_FOO_KIND, fwNextDollar } from './frameworks.js';
@@ -43,8 +43,4 @@ export const FW_FILING = [['single', 'Single'], ['joint', 'Married, filing toget
 export function fwZeroLines(ref, key = 'single') {
   const std = ref?.tax?.standardDeduction?.[key] ?? null, band = GAIN_BANDS[key] ?? null;
   return { std, gainTop: band ? band[0] : null };
-}
-export function fwFilingKey(doc) {
-  const f = doc?.profile?.filingStatus ?? defaultFilingStatus(doc?.profile || {});
-  return /jointly/i.test(f) ? 'joint' : /head/i.test(f) ? 'head' : 'single';
 }

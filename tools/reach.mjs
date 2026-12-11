@@ -91,9 +91,8 @@ const orphans = pages.filter(p => {
 
 // ---- 3. what js/math hands out that no code outside the tests takes
 // A name counts as taken when another file imports it by name from this file, reaches it through a namespace import
-// (import * as x ... x.name), or hands it on (export ... from). The game has no imports: its copy of a file
-// (game/core/<name>.js) puts the names in the one global scope, so there any other game script that has the word
-// counts. The SLAM app's copies (app/js/math/shared) are followed the same way as the original.
+// (import * as x ... x.name), or hands it on (export ... from). The game has no imports: a copy of a file puts its
+// names in the one global scope, so there any other game script that has the word counts. The SLAM app's copies (app/js/math/shared) are followed the same way as the original.
 const mathFiles = code.filter(f => rel(f).startsWith('js/math/'));
 const appCode = walk(join(ROOT, 'app', 'js')).filter(f => f.endsWith('.js'));
 const gameCode = walk(join(ROOT, 'game')).filter(f => f.endsWith('.js') && !/[\\/](tests|vendor|unused)[\\/]/.test(f));
@@ -117,12 +116,19 @@ for (const f of mathFiles) {
   const own = read(f);
   const names = [...own.matchAll(/^export (?:async )?(?:function\*?|const|let|class) (\w+)/gm)].map(m => m[1]);
   const base = rel(f).split('/').pop();
-  const gameCopy = join(ROOT, 'game', 'core', base), appCopy = join(ROOT, 'app', 'js', 'math', 'shared', base);
+  const appCopy = join(ROOT, 'app', 'js', 'math', 'shared', base);
   for (const n of names) {
     const word = new RegExp(`\\b${n}\\b`);
-    let taken = modules.some(g => g !== f && !rel(g).startsWith('js/registry/') && takes(g, f, n));
+    // The math registry lists every name; a listing is not a use. Every other file counts.
+    let taken = modules.some(g => g !== f && rel(g) !== 'js/registry/math.js' && takes(g, f, n));
     if (!taken && existsSync(appCopy)) taken = appCode.some(g => g !== appCopy && takes(g, appCopy, n));
-    if (!taken && existsSync(gameCopy)) taken = gameCode.some(g => g !== gameCopy && word.test(read(g)));
+    // In the game a copy can carry another name (gig.js becomes core/gigcore.js) or sit inside a larger copy, so
+    // look for the name itself: a game script that has the word and does not define it is a caller.
+    if (!taken) {
+      const defines = new RegExp(`(?:function\\*?|const|let|var|class)\\s+${n}\\b`);
+      const holders = gameCode.filter(g => word.test(read(g)));
+      if (holders.some(g => defines.test(read(g)))) taken = holders.some(g => !defines.test(read(g)));
+    }
     if (taken) continue;
     const inside = (own.replace(/\/\/.*$/gm, '').match(new RegExp(`\\b${n}\\b`, 'g')) || []).length > 1;
     const tested = tests.some(t => word.test(read(t)));
@@ -168,8 +174,8 @@ ${table(out.noPage.nothing)}
 
 ### Only tests reach it (${out.noPage.tests.length} files, ${total(out.noPage.tests).toLocaleString('en-US')} lines)
 
-Tested, but no page uses it. Either a feature that was never wired to a page, or one whose page is gone. Removing
-one means removing its test too.
+No page uses these. Read each before removing it: a file here can be a helper that the tests themselves stand on
+(the check of the demo's answers, the check that the spec and the code agree), and then it is doing its job.
 
 ${table(out.noPage.tests)}
 
@@ -193,9 +199,11 @@ ${out.orphans.length ? out.orphans.map(p => `- \`${p}\``).join('\n') : 'None.'}
 ## 3. Names in \`js/math\` that only a test calls (${noCaller.length} names in ${Object.keys(byFile).length} files)
 
 An exported function or table that no page, no tool, no part of the game and no part of the SLAM app uses, and that
-its own file does not use either. The math registry may still list it (a listing is not a use). Each is either a
-formula built ahead of its screen, or one whose screen is gone. Removing one means removing its test and its line in
-\`js/registry/math.js\`.
+its own file does not use either. The math registry may still list it (a listing is not a use). Read each before
+removing it. On 2026-12-11 each one was read: five plain leftovers were removed, and the ones that stay are a
+numbered formula of the spec (\`bonusMonths\`, \`prepaidLeft\`, \`irregularSetAside\`, \`estimateVsActual\`), a rule the
+owner set (\`RC_MUST\`), a check that tests lean on (\`qzCheck\`, \`surplusIn\`, \`mappedFields\`, \`CE_CATEGORIES\`,
+\`axisScores\`, \`applicablePct\`), a piece built ahead of its screen, or a line inside one of the game's copies.
 
 ${Object.entries(byFile).map(([f, es]) => `- \`${f}\`: ${es.map(e => `\`${e.name}\`${e.tested ? '' : ' (no test either)'}`).join(', ')}`).join('\n') || 'None.'}
 

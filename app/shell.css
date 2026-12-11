@@ -106,7 +106,7 @@ body.tabbed .toast {
   .tabbar .brand {
     display: block;
     padding: 0 12px 18px;
-    font-size: 0.9rem;
+    font-size: var(--t-s);
     letter-spacing: 0.14em;
     color: var(--muted);
   }

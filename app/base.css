@@ -243,7 +243,7 @@ a.btn.wide {
 .seg.mini button {
   min-height: 36px;
   padding: 0 10px;
-  font-size: 0.8rem;
+  font-size: var(--t-s);
 }
 /* ==== Boxes to type in, and their rows ====
    Every box has a border you can see. A row keeps a box level with what sits next to it. */
@@ -404,7 +404,7 @@ textarea:focus-visible {
   margin: 2px 0;
 }
 .tile .sub {
-  font-size: 0.85rem;
+  font-size: var(--t-s);
   color: var(--muted);
 }
 .tile.good .big {
@@ -502,7 +502,7 @@ details.card > .label {
 }
 .stmt li.sub span {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--t-s);
 }
 .stmt li.total {
   border-top: 2px solid var(--sap2);
@@ -525,12 +525,12 @@ details.math {
 }
 details.math summary {
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: var(--t-s);
   color: var(--sap2);
   min-height: 24px;
 }
 details.math p {
-  font-size: 0.85rem;
+  font-size: var(--t-s);
   color: var(--muted);
 }
 summary small,
@@ -722,7 +722,7 @@ h2.more {
 .clegend {
   display: flex;
   gap: 16px;
-  font-size: 0.8rem;
+  font-size: var(--t-s);
   color: var(--muted);
 }
 .clegend i {
