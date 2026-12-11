@@ -1,7 +1,6 @@
 # What Appsmith's free plan can do on our Supabase
 
-Research for issue #11. Checked 11 December 2026 against Appsmith's and Supabase's own pages. Nothing here was tested
-hands-on. Items marked "Not confirmed" are gaps in the docs, not guesses.
+Issue #11. Checked 11 December 2026 against Appsmith's and Supabase's own pages. Read from docs, not tested hands-on.
 
 ## Short answer
 
@@ -24,22 +23,18 @@ the direct database address.
 - Use session mode (port 5432), not transaction mode (port 6543). Transaction mode does not support prepared
   statements, and Appsmith turns prepared statements on by default.
   https://docs.appsmith.com/connect-data/reference/query-settings
-- Not confirmed: whether Appsmith Cloud can reach IPv6 hosts at all. Its two published outbound addresses are both
-  IPv4 (18.223.74.85 and 3.131.104.27), so assume it cannot.
+- Not confirmed: whether Appsmith Cloud can reach IPv6. Its outbound IPs (18.223.74.85, 3.131.104.27) are IPv4.
 - IP allowlist: Appsmith says cloud users must allow those two addresses on the database. Supabase network
   restrictions are off by default (all IPs can connect), so nothing to do unless we turn them on. If we do, they cover
   the pooler too, so add both addresses. Not confirmed: which Supabase plans get network restrictions.
   https://supabase.com/docs/guides/platform/network-restrictions
 - REST option: Appsmith's REST API datasource can call Supabase's REST API with a key in the `apikey` header. A secret
   key skips all row level security, and Supabase rejects secret keys sent from a browser. Appsmith says its server
-  adds credentials and they never reach the browser, so this should work, but it is not confirmed by either vendor and
-  not tested.
+  adds credentials and they never reach the browser, so this should work, but neither vendor confirms it.
   https://supabase.com/docs/guides/getting-started/api-keys
   https://docs.appsmith.com/product/security
-- Pick: Postgres through the session pooler. It is the path both vendors document, and the table widget's save
-  examples are written in SQL.
-- Not confirmed: how row level security treats the `postgres` user over this connection. Treat the Appsmith login as
-  full access to the data until checked.
+- Pick: Postgres through the session pooler. Both vendors document it and the table save examples are in SQL.
+- Not confirmed: how row level security treats the `postgres` user here. Assume full access to the data.
 
 ## 2. Reordering rows
 
@@ -86,8 +81,7 @@ the direct database address.
   https://docs.appsmith.com/advanced-concepts/audit-logs
 - Supabase free does not fill the gap: no automatic backups and 1 day of log retention.
   https://supabase.com/pricing
-- So history must be a table of our own in Supabase. My suggestion (not from the docs): fill it with a database
-  trigger so every change is recorded no matter which tool made it.
+- So history must be our own table in Supabase. Suggestion (mine, not the docs): fill it with a database trigger.
 
 ## 5. Free plan limits that matter
 
