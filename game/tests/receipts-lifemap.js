@@ -251,7 +251,7 @@
   }
   chk(
     "the click handler keeps the numbers before a move, when no sheet is open",
-    /rcpTapStart\(\)/.test(src("screens/ui.js")) &&
+    /rcpTapStart\(\)/.test(src("screens/ui-start.js")) &&
       /if \(typeof SH !== "undefined" && SH\) return;/.test(String(rcpTapStart))
   );
 

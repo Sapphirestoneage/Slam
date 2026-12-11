@@ -200,7 +200,8 @@ const KNOWN = {
   // Nov 26 2026: the short label of Eli's round rule ($30k / $90k), round on purpose
   'js/solo/canon.js': 1, 'js/solo/return.js': 1, 'js/solo/quick.js': 5, 'js/solo/gig.js': 1, 'game/features/dep.js': 1, 'game/features/ideas5.js': 2,
   // the formatters themselves (each one asks Rough numbers first), and the cents of the game's price tags
-  'game/screens/ui.js': 4,
+  // (game/screens/ui.js was cut into parts on Dec 11 2026: the two formatters stayed in it, the price tags moved)
+  'game/screens/ui.js': 2, 'game/screens/ui-livefixes.js': 1, 'game/screens/ui-time.js': 1,
   // the short money of the game's new look ($10k, $1.2M), which hands over to money() while Rough numbers is on
   'game/features/look.js': 3,
   // text that leaves the screen: the pre-session intake, the test drive script, the extras' limit sentence
@@ -218,7 +219,7 @@ test('every screen\'s money goes through the one formatter (Rough numbers reache
   assert.deepEqual(over, []);
   // the formatters ask Rough numbers first: the web's money(), the game's money(), signed() and m$()
   assert.match(read('js/format.js'), /if \(ROUGH && !exact\) return enRough\(/);
-  const ui = read('game/screens/ui.js'), eng = read('game/core/engine.js');
+  const ui = read('game/screens/ui.js'), eng = read('game/core/engine-time.js'); // m$ was in core/engine.js until Dec 11 2026
   assert.match(ui, /const money = n =>\s+roughOn\(\) \? enRough\(n\)/);
   assert.match(ui, /const signed = n =>\s+roughOn\(\)/);
   assert.match(eng, /const m\$ = n =>\s+typeof roughOn === "function" && roughOn\(\)/);

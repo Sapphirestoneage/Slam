@@ -111,10 +111,10 @@ CB_AUTO.on = false;
   let c = arrive({ age: 2, spend: 0, inv: 7, save: 4, cush: "Longer than 6 months", debts: [], tax: "yes" });
   chk("and the game shows that late era too", derive(c).era === R.era, derive(c).era + " " + R.era);
 
-  /* ---- 3. the same demo math with no game around it: engine.js, the copy, erain.js ---- */
+  /* ---- 3. the same demo math with no game around it: the engine (all its parts), the copy, erain.js ---- */
   const ctx = vm.createContext({ console });
   vm.runInContext(
-    ["core/engine.js", "era/gamecopy.js", "features/erain.js"].map(read).join("\n") +
+    [...ENGINE_FILES, "era/gamecopy.js", "features/erain.js"].map(read).join("\n") +
       "\n;globalThis.OUT = A => { const r = erResult(A); return { era: r.era, name: r.name, next: r.next && r.next.t, labels: CB_QS.map(Q => CB_RNG[Q.id].map((x, i) => cbLab(Q.id, i))) }; };",
     ctx
   );

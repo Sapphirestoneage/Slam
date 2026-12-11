@@ -69,6 +69,10 @@ const order = fs
      loaded it from a CDN, which this list never matched. */
   .filter(f => f !== "vendor/supabase.js");
 
+// The engine is core/engine.js and its parts (core/engine-map.js and the others), in the load order. A test that
+// runs the engine alone, with no screen, reads this list.
+global.ENGINE_FILES = order.filter(f => /^core\/engine(-[a-z]+)?\.js$/.test(f));
+
 // Run one text as a classic script. Its top-level names stay in the global scope for the next script.
 const run = (code, name) => vm.runInThisContext(code, { filename: name });
 

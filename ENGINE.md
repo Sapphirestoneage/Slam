@@ -61,8 +61,8 @@ a file with no imports, let the engine file call it, and add it to `SHARED`.
 
 ## Only in one program
 
-- **The game's own engine** (`game/core/engine.js`, `metrics.js`, `engine2.js`): the game's profile, its steps and
-  its screens' numbers. It is hand written and has no source in `js/math`.
+- **The game's own engine** (`game/core/engine.js` and its 13 parts, `metrics.js`, `engine2.js`): the game's
+  profile, its steps and its screens' numbers. It is hand written and has no source in `js/math`.
 - **The SLAM app's plan math** (`picture.js`, `path.js`, `moves.js`, `forecast.js`, `later.js`, `actual.js` and the
   rest of `app/js/math`): the plan object of the app and what its screens show. `app/README.md` names each file.
 
