@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=a0a48e74';
-import { labelOf } from './flow.js?v=a0a48e74';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=a0a48e74';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=a0a48e74';
-import { nextMoves } from './moves.js?v=a0a48e74';
-import { audit } from './audit.js?v=a0a48e74';
-import { learned } from './actual.js?v=a0a48e74';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=a0a48e74';
-import { brief } from './levels.js?v=a0a48e74';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=a0a48e74';
+import { steps, laterLevels, itemName } from '../flow.js?v=c00c4af7';
+import { labelOf } from './flow.js?v=c00c4af7';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=c00c4af7';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=c00c4af7';
+import { nextMoves } from './moves.js?v=c00c4af7';
+import { audit } from './audit.js?v=c00c4af7';
+import { learned } from './actual.js?v=c00c4af7';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=c00c4af7';
+import { brief } from './levels.js?v=c00c4af7';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
+/** @param {Plan} p */
 export function agenda(p, data, now = new Date()) {
   const items = [],
     add = (id, title, detail) => items.push({ id, title, detail });
@@ -72,6 +74,7 @@ export function agenda(p, data, now = new Date()) {
 }
 
 // A recap to paste into an email after the session.
+/** @param {Plan} p */
 export function recap(p, { homework = [], next = null } = {}, now = new Date()) {
   const b = brief(p),
     look = outlook(p, now),
@@ -98,6 +101,7 @@ const cell = v => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 // The plan as a sheet: key numbers, every answer with how sure it is, accounts and debts.
+/** @param {Plan} p */
 export function sheet(p, data, now = new Date()) {
   const rows = [['SLAM plan', monthYear(now)], [], ['Key numbers', 'Value']],
     look = outlook(p, now),

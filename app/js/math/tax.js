@@ -6,11 +6,12 @@
 // own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
 // js/math/income.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=a0a48e74';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=a0a48e74';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=a0a48e74';
-import { RETIRE_SPEND } from './rules.js?v=a0a48e74';
-import { money, pct } from './fmt.js?v=a0a48e74';
+import { REF } from './ref.js?v=c00c4af7';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=c00c4af7';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=c00c4af7';
+import { RETIRE_SPEND } from './rules.js?v=c00c4af7';
+import { money, pct } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 
@@ -181,6 +182,7 @@ export function grossFor(takeHomeYear, opts) {
 
 // What the plan knows that changes the tax: who they are, where, and the deductions and credits they can use.
 // Interest is a year at today's balance and rate, from the debts already in the plan.
+/** @param {Plan} p */
 export function taxFacts(p) {
   const a = p.a ?? {},
     interest = kind =>
@@ -206,6 +208,7 @@ export function taxFacts(p) {
 
 // The household's tax picture, once filing status and state are answered (Level 3). Gross pay is their answer, or
 // worked back from take-home and marked as an estimate. Returns null until then.
+/** @param {Plan} p */
 export function taxes(p) {
   const a = p.a ?? {},
     home = takeHome(p).v;
@@ -259,6 +262,7 @@ export function taxes(p) {
 
 // A month of pay, from before tax down to take-home, for the cash flow statement. When gross pay is their own
 // answer, whatever tax and retirement do not explain shows as its own line (benefits, insurance, credits).
+/** @param {Plan} p */
 export function payRows(p) {
   const t = taxes(p);
   if (!t) return null;

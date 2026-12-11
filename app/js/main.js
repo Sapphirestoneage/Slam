@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=a0a48e74';
-import { withDevice } from './math/actual.js?v=a0a48e74';
-import * as auth from './auth.js?v=a0a48e74';
-import { h, btn, toast, historyBar, WIDE } from './ui.js?v=a0a48e74';
-import { steps } from './flow.js?v=a0a48e74';
-import { start } from './screens/start.js?v=a0a48e74';
-import { statements } from './screens/statements.js?v=a0a48e74';
-import { later } from './screens/later.js?v=a0a48e74';
-import { session } from './screens/session.js?v=a0a48e74';
-import { exportScreen } from './screens/export.js?v=a0a48e74';
-import { joyScreen } from './screens/joy.js?v=a0a48e74';
-import { actual } from './screens/actual.js?v=a0a48e74';
-import { skills } from './screens/skills.js?v=a0a48e74';
-import { checkinScreen, sims } from './screens/recur.js?v=a0a48e74';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=a0a48e74';
-import { reveal } from './screens/reveal.js?v=a0a48e74';
-import { ask } from './screens/ask.js?v=a0a48e74';
-import { plan } from './screens/plan.js?v=a0a48e74';
-import { pathScreen } from './screens/path.js?v=a0a48e74';
-import { menu, signin, coach } from './screens/account.js?v=a0a48e74';
+import * as store from './store.js?v=c00c4af7';
+import { withDevice } from './math/actual.js?v=c00c4af7';
+import * as auth from './auth.js?v=c00c4af7';
+import { h, btn, toast, historyBar, WIDE } from './ui.js?v=c00c4af7';
+import { steps } from './flow.js?v=c00c4af7';
+import { start } from './screens/start.js?v=c00c4af7';
+import { statements } from './screens/statements.js?v=c00c4af7';
+import { later } from './screens/later.js?v=c00c4af7';
+import { session } from './screens/session.js?v=c00c4af7';
+import { exportScreen } from './screens/export.js?v=c00c4af7';
+import { joyScreen } from './screens/joy.js?v=c00c4af7';
+import { actual } from './screens/actual.js?v=c00c4af7';
+import { skills } from './screens/skills.js?v=c00c4af7';
+import { checkinScreen, sims } from './screens/recur.js?v=c00c4af7';
+import { ratiosScreen, quiz, cards } from './screens/more.js?v=c00c4af7';
+import { reveal } from './screens/reveal.js?v=c00c4af7';
+import { ask } from './screens/ask.js?v=c00c4af7';
+import { plan } from './screens/plan.js?v=c00c4af7';
+import { pathScreen } from './screens/path.js?v=c00c4af7';
+import { menu, signin, coach } from './screens/account.js?v=c00c4af7';
 
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -145,7 +145,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=a0a48e74')).json();
+  data = await (await fetch('data/questions.json?v=c00c4af7')).json();
   addEventListener('hashchange', render);
   // Crossing between phone and desk width redraws the screen, so each gets its own layout.
   matchMedia(WIDE).addEventListener('change', render);

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Levels and skills, from the game, on the app's plan. Your level is your place on the path; the skills offered are
 // the ones from the skill tree (game/data/skills.js, the one copy) that fit the step you are on. Pure.
-import { path, currentStep } from './path.js?v=a0a48e74';
+import { path, currentStep } from './path.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 // Which skill groups fit each step of the path.
 export const SKILLS_FOR = {
@@ -16,6 +17,7 @@ export const SKILLS_FOR = {
   fi: ['withdrawal-decumulation', 'the-long-game', 'pre-retirement-design'],
 };
 
+/** @param {Plan} p */
 export function level(p) {
   const steps = path(p),
     cur = currentStep(steps);
@@ -30,6 +32,7 @@ export function level(p) {
 }
 
 // The next few skills for the step you are on: first the ones not done, in the tree's own order.
+/** @param {Plan} p */
 export function skillsFor(p, SKILLS, n = 3) {
   const did = p.skills ?? {},
     out = [];
@@ -47,6 +50,7 @@ export function skillsFor(p, SKILLS, n = 3) {
 }
 
 // One line a coach reads for each client.
+/** @param {Plan} p */
 export function brief(p) {
   const L = level(p),
     feel = p.feels?.length

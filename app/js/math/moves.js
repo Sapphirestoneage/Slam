@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=a0a48e74';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=c00c4af7';
 import {
   goalPlans,
   littleE,
@@ -18,20 +18,23 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=a0a48e74';
-import { retirement } from './retire.js?v=a0a48e74';
-import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=a0a48e74';
-import { payoff } from './debt.js?v=a0a48e74';
-import { money, pct, addMonths, addDays } from './fmt.js?v=a0a48e74';
+} from './picture.js?v=c00c4af7';
+import { retirement } from './retire.js?v=c00c4af7';
+import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=c00c4af7';
+import { payoff } from './debt.js?v=c00c4af7';
+import { money, pct, addMonths, addDays } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
+/** @param {Plan} p */
 const takeOut = p => {
   const t = takeHome(p).v,
     l = leftOver(p).v;
   return t == null || l == null ? null : t - l;
 };
 
+/** @param {Plan} p */
 export function candidates(p, now = new Date()) {
   const out = [],
     add = m => out.push(m);
@@ -282,6 +285,7 @@ export function candidates(p, now = new Date()) {
 
 // The one debt plan every screen shows: spare money fills little e first, then goes to heavy debt, highest rate first.
 // Not earning: how long cash lasts. Between jobs with an expected start, it measures the gap to that job.
+/** @param {Plan} p */
 export function runway(p, cash, outgo, now = new Date()) {
   // What drains the cash each month: everything going out minus anything still coming in.
   const drain = Math.max(1, outgo - (takeHome(p).v ?? 0));
@@ -334,6 +338,7 @@ export function runway(p, cash, outgo, now = new Date()) {
   };
 }
 
+/** @param {Plan} p */
 export function debtPlan(p, now = new Date()) {
   const left = leftOver(p).v,
     spare = left != null && left > 0 ? left : 0,
@@ -345,6 +350,7 @@ export function debtPlan(p, now = new Date()) {
 }
 
 // After "I did this", the number that should change, so the plan stays true.
+/** @param {Plan} p */
 export function numberFor(p, id) {
   const heavy = realDebts(p)
     .filter(isHeavy)
@@ -363,6 +369,7 @@ export function numberFor(p, id) {
   );
 }
 
+/** @param {Plan} p */
 export function nextMoves(p, now = new Date(), n = 3) {
   const open = candidates(p, now)
     .filter(m => !p.done?.[m.id])

@@ -12,18 +12,20 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=a0a48e74';
-import { retirement, returnOf } from './retire.js?v=a0a48e74';
-import { debtPlan } from './moves.js?v=a0a48e74';
-import { labelOf } from './flow.js?v=a0a48e74';
-import { forecast } from './forecast.js?v=a0a48e74';
-import { rangeFor } from './sharpen.js?v=a0a48e74';
-import { taxes } from './tax.js?v=a0a48e74';
-import { RULES } from './rules.js?v=a0a48e74';
-import { money } from './fmt.js?v=a0a48e74';
+} from './picture.js?v=c00c4af7';
+import { retirement, returnOf } from './retire.js?v=c00c4af7';
+import { debtPlan } from './moves.js?v=c00c4af7';
+import { labelOf } from './flow.js?v=c00c4af7';
+import { forecast } from './forecast.js?v=c00c4af7';
+import { rangeFor } from './sharpen.js?v=c00c4af7';
+import { taxes } from './tax.js?v=c00c4af7';
+import { RULES } from './rules.js?v=c00c4af7';
+import { money } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
+/** @param {Plan} p */
 export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
     debts = realDebts(p).filter(d => !d.pif),
@@ -55,6 +57,7 @@ export function keyDates(p, now = new Date()) {
 
 // Invested money by year, two ways: at today's pace (vals) and following the whole plan (plan). To a little past
 // FI (or the age you want work optional), at most age 90.
+/** @param {Plan} p */
 export function growth(p, now = new Date()) {
   const ret = retirement(p),
     age = val(p, 'age');
@@ -74,6 +77,7 @@ export function growth(p, now = new Date()) {
 }
 
 // Total owed each month on the payoff plan (sampled so a long plan stays a light chart).
+/** @param {Plan} p */
 export function debtCurve(p, now = new Date()) {
   const plan = debtPlan(p, now);
   if (!plan.owed || plan.owed[0] <= 0) return null;
@@ -91,6 +95,7 @@ export function debtCurve(p, now = new Date()) {
 
 // What if: spend less, earn more, a different age or return. The difference goes where the plan sends spare money:
 // heavy debt first while there is any, otherwise investing. Returns a changed copy; the saved plan is never touched.
+/** @param {Plan} p */
 export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null, withdrawal = null } = {}) {
   const q = structuredClone(p),
     extra = spend + earn;
@@ -110,6 +115,7 @@ export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null,
 }
 
 // The numbers What if compares, before and after.
+/** @param {Plan} p */
 export function outlook(p, now = new Date()) {
   const ret = retirement(p),
     plan = debtPlan(p, now);
@@ -134,6 +140,7 @@ export function outlook(p, now = new Date()) {
 }
 
 // How sure the work-optional age is: the range the guesses allow. null when there is no age or nothing is a guess.
+/** @param {Plan} p */
 export function fiRange(p, now = new Date()) {
   const age = val(p, 'age'),
     r = rangeFor(p, (q, n) => forecast(q, n)?.fiAt ?? null, now);
@@ -155,6 +162,7 @@ export const WITHDRAWALS = [
 ];
 
 // Safety net: the protections that apply to this person, and how many are in place.
+/** @param {Plan} p */
 export function safety(p) {
   const cash = usableCash(p),
     be = bigE(p).v,
@@ -188,13 +196,14 @@ export function safety(p) {
 
 // The money feeling comes back after 30 days; the change is shown from the first answer to the latest.
 export const FEELS = ['Scared', 'Worried', 'Getting by', 'Okay', 'Confident'];
+/** @param {Plan} p */
 export function feelCheck(p, now = new Date()) {
   const log = p.feels ?? [];
   if (!log.length) return { due: false };
   const last = log[log.length - 1],
     first = log[0];
   return {
-    due: now - new Date(last.at) > 30 * 864e5,
+    due: now.getTime() - new Date(last.at).getTime() > 30 * 864e5,
     from: FEELS[first.v - 1],
     to: FEELS[last.v - 1],
     moved: log.length > 1 && first.v !== last.v,
@@ -202,6 +211,7 @@ export function feelCheck(p, now = new Date()) {
 }
 
 // The monthly check-in: a snapshot each time, and what moved since the one before.
+/** @param {Plan} p */
 export function snapshot(p, now = new Date()) {
   return {
     at: now.toISOString().slice(0, 10),
@@ -211,11 +221,12 @@ export function snapshot(p, now = new Date()) {
     owe: realDebts(p).reduce((t, d) => t + d.bal, 0),
   };
 }
+/** @param {Plan} p */
 export function checkin(p, now = new Date()) {
   const h = p.history ?? [],
     last = h[h.length - 1],
     prev = h[h.length - 2],
-    days = last ? Math.floor((now - new Date(last.at)) / 864e5) : null;
+    days = last ? Math.floor((now.getTime() - new Date(last.at).getTime()) / 864e5) : null;
   const moved =
     last && prev
       ? {

@@ -4,7 +4,7 @@
 // the trustees project, or nothing). The rules are the shared core's own functions (shared/socialsecurity.js).
 // Also what one of a couple keeps when the other dies, and the limit on pay while a benefit has started before
 // full retirement age. Pure.
-import { REF } from './ref.js?v=a0a48e74';
+import { REF } from './ref.js?v=c00c4af7';
 import {
   fullRetirementMonths,
   piaOf,
@@ -12,10 +12,11 @@ import {
   spousalExcess,
   spousalFactor,
   aimeFromPay,
-} from './shared/socialsecurity.js?v=a0a48e74';
-import { val, couple, payOf } from './picture.js?v=a0a48e74';
-import { taxes } from './tax.js?v=a0a48e74';
-import { money, pct } from './fmt.js?v=a0a48e74';
+} from './shared/socialsecurity.js?v=c00c4af7';
+import { val, couple, payOf } from './picture.js?v=c00c4af7';
+import { taxes } from './tax.js?v=c00c4af7';
+import { money, pct } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 export const CLAIMS = [
   [62, 'At 62'],
@@ -58,6 +59,7 @@ export const spouseTopUp = (own, other, startAge, birthYear) =>
 
 // The household's benefits. stop: your age when work stops. claim: the age each person starts. scene: see SCENES.
 // Returns null until the pay and tax questions are answered. at(yourAge): a month of benefits when you are that age.
+/** @param {Plan} p */
 export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = new Date()) {
   const t = taxes(p),
     age = val(p, 'age');
@@ -87,6 +89,9 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
       birthYear,
       // Your age when this person reaches the claim age.
       from: claim + age - theirAge,
+      // A spouse's top-up a month and your age when it starts (set below, for a couple).
+      topUp: 0,
+      topUpFrom: null,
     };
   });
   if (two) {

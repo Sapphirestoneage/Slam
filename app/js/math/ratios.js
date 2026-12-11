@@ -16,11 +16,12 @@ import {
   minimums,
   both,
   realDebts,
-} from './picture.js?v=a0a48e74';
-import { DEBT_KINDS } from './rules.js?v=a0a48e74';
-import { retirement } from './retire.js?v=a0a48e74';
-import { taxes } from './tax.js?v=a0a48e74';
-import { money, pct, num } from './fmt.js?v=a0a48e74';
+} from './picture.js?v=c00c4af7';
+import { DEBT_KINDS } from './rules.js?v=c00c4af7';
+import { retirement } from './retire.js?v=c00c4af7';
+import { taxes } from './tax.js?v=c00c4af7';
+import { money, pct, num } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
 const BY_AGE = [
@@ -56,6 +57,7 @@ const row = (id, label, v, show, ok, target, source, how, goal = null) => ({
 });
 const RULE = 'Common planner guideline';
 
+/** @param {Plan} p */
 export function ratios(p, mode = 'traditional') {
   const t = takeHome(p).v,
     age = val(p, 'age'),

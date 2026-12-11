@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=a0a48e74';
-import { retirement } from './retire.js?v=a0a48e74';
-import { path, currentStep } from './path.js?v=a0a48e74';
-import { nextMoves, debtPlan } from './moves.js?v=a0a48e74';
-import { money, months as mo } from './fmt.js?v=a0a48e74';
+import { leftOver } from './picture.js?v=c00c4af7';
+import { retirement } from './retire.js?v=c00c4af7';
+import { path, currentStep } from './path.js?v=c00c4af7';
+import { nextMoves, debtPlan } from './moves.js?v=c00c4af7';
+import { money, months as mo } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
+/** @param {Plan} p */
 export function guesses(p) {
   const out = [];
   for (const [k, st] of Object.entries(p.st || {}))
@@ -31,6 +33,7 @@ const setOn = (q, g, f) => {
   }
 };
 
+/** @param {Plan} p */
 function snapshot(p, now) {
   const r = retirement(p);
   return {
@@ -42,6 +45,7 @@ function snapshot(p, now) {
   };
 }
 
+/** @param {Plan} p */
 export function rankGuesses(p, now = new Date()) {
   const base = snapshot(p, now);
   return guesses(p)
@@ -79,6 +83,7 @@ export function rankGuesses(p, now = new Date()) {
 }
 
 // For one date (a metric in months, like a debt's payoff month): which guesses move it most, and by how much.
+/** @param {Plan} p */
 export function rankFor(p, metric, now = new Date()) {
   const base = metric(p, now);
   return guesses(p)
@@ -98,6 +103,7 @@ export function rankFor(p, metric, now = new Date()) {
 
 // How sure a number is: each guess is tried 25% lower and 25% higher, and the swings are added the way independent
 // errors add (the square root of the sum of squares). No guesses left means the range closes onto the number.
+/** @param {Plan} p */
 export function rangeFor(p, metric, now = new Date()) {
   const base = metric(p, now);
   if (base == null) return null;

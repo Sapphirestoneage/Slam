@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The shape of the plan: every key on the one plan object (store.js), what it holds and who changes it.
+// This file has no code that runs. It is read three ways:
+//   1. by people: this is the dictionary. PLAN.md is made from it (node tools/app_plan.mjs) and adds, for each key,
+//      the files that write it and the files that read it;
+//   2. by the editor: a math file that starts with "// @ts-check" and names a function's plan as {Plan} gets a wavy
+//      line under a key that is not here (a typo), with no build step (jsconfig.json);
+//   3. by a test: app/test/plan.dict.test.js fails when the code writes a key that is not in this file.
+// To add a key: add its line here, then run node tools/app_plan.mjs.
+
+/**
+ * One debt on the Owe list.
+ * @typedef {object} Debt
+ * @property {string} id Made when the row is added.
+ * @property {string} kind One of DEBT_KINDS in math/rules.js: card, student, car, mortgage, personal, payday, medical, bnpl, family, other.
+ * @property {number} [bal] What is owed today.
+ * @property {number} [rate] The interest rate, as a share (0.24 is 24%).
+ * @property {number} [min] The payment each month.
+ * @property {string} [inst] The bank or company.
+ * @property {string} [name] A nickname ("Sapphire").
+ * @property {boolean} [pif] A card paid in full each month: it is not a debt to pay off.
+ * @property {number} [fee] A card's yearly fee.
+ * @property {boolean} [fed] A student loan: true federal, false private. Not set: federal unless the lender is private.
+ * @property {string} [own] In a couple: 'me', 'partner' or 'both'.
+ * @property {number} [limit] A card's credit limit.
+ * @property {boolean} [rough] The balance is a guess.
+ * @property {boolean} [promo] A 0% promo rate is on.
+ * @property {string} [promoEnd] The month the promo ends ('2027-03').
+ * @property {number} [promoRate] The rate after the promo.
+ * @property {string} [at] The day the balance last changed (store.js sets it).
+ * @property {string} [status] One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number.
+ * @property {boolean} [biz] It belongs to the business: shown apart, left out of the personal numbers.
+ * @property {Record<string, string>} [st] How sure each number is: 'rough', 'close', 'exact' or 'skip', by field.
+ */
+
+/**
+ * One account on the Have list.
+ * @typedef {object} Account
+ * @property {string} id Made when the row is added.
+ * @property {string} kind One of ACCOUNT_KINDS in math/rules.js: checking, savings, hysa, cashhome, k401, ira, roth,
+ *   hsa, brokerage, crypto, home, otheracct.
+ * @property {number} [bal] What is in it today.
+ * @property {string} [inst] The bank or company.
+ * @property {string} [name] A nickname.
+ * @property {number} [apy] What savings earn a year, as a share (0.04).
+ * @property {number} [apyPromo] A higher starting rate, and
+ * @property {string} [apyEnd] the month it ends.
+ * @property {number} [bonus] A sign-up bonus still to earn, and
+ * @property {string} [bonusBy] the day to earn it by.
+ * @property {number} [mfee] A monthly fee, and
+ * @property {number} [minbal] the balance that waives it.
+ * @property {boolean} [rough] The balance is a guess.
+ * @property {string} [at] The day the balance last changed (store.js sets it).
+ * @property {string} [own] In a couple: 'me', 'partner' or 'both'.
+ * @property {string} [status] One of STATUSES in math/rules.js. 'closed' takes it out; 'locked' is cash you cannot reach.
+ * @property {string} [role] The job the account does, one of JOBS in math/rules.js (where pay lands, the bills, the cushion).
+ * @property {boolean} [biz] It belongs to the business: shown apart, left out of the personal numbers.
+ * @property {Record<string, string>} [st] How sure each number is, by field.
+ */
+
+/**
+ * The choices on the "After work stops" screen.
+ * @typedef {object} Later
+ * @property {string} [way] How the money is taken: 'steady', 'guard' (guardrails) or 'flex' (ease after a down year).
+ * @property {number} [draw] The share of the pile taken in the first year (0.04).
+ * @property {number} [stocks] The share in stocks (0.75).
+ * @property {number} [claim] The age Social Security starts: 62, 67 or 70.
+ * @property {string} [scene] Social Security's future: 'full', 'cut' or 'none'.
+ * @property {number} [health] Health insurance a month before 65.
+ * @property {number} [part] Part-time pay a month after work stops.
+ * @property {number} [fat] Fat FI, as a multiple of today's spending (1.5 and up).
+ */
+
+/**
+ * A month learned from bank and card files. Totals only: no rows and no names.
+ * @typedef {object} Month
+ * @property {Record<string, number>} g Spending by group (spend_home, spend_food, spend_move, spend_bills, spend_fun).
+ * @property {number} pay Paychecks in the month.
+ * @property {number} debt Card and loan payments (left out of spending).
+ * @property {number} left Transfers and the rest left out of spending.
+ * @property {number} rows How many rows the files had for the month.
+ * @property {number} [days] How many days of the month the files cover.
+ */
+
+/**
+ * The plan. One object, saved on every change (store.js): in the browser at once, to the account a second later.
+ * @typedef {object} Plan
+ * @property {number} v The version of this shape. 1.
+ * @property {Record<string, any>} a The answers, by question id (data/questions.json). PLAN.md lists each one.
+ * @property {Record<string, string>} st How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'.
+ * @property {Debt[]} debts What you owe.
+ * @property {Account[]} accounts What you have.
+ * @property {Record<string, string>} done The moves marked, by move id: 'done' or 'na' (does not apply).
+ * @property {{at: string, move: string, how: string}[]} log Each time a move was marked, in order.
+ * @property {string|null} started When the first question was answered (a date and time).
+ * @property {string} [at] When the plan last changed (a date and time). store.js sets it on every change.
+ * @property {Record<string, string>} [when] The day each answer last changed, by question id. For the audit.
+ * @property {boolean} [revealed] The plan has been shown once: the tabs are open from then on.
+ * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
+ * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
+ * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
+ * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
+ * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
+ * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.
+ * @property {Record<string, object>} [sims] The last choices in each simulator, by simulator id.
+ * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
+ * @property {Later} [later] The choices on "After work stops".
+ * @property {{id: string, kind: string, cost: number, when: string}[]} [goals] Goals beyond the first one.
+ * @property {Record<string, Month>} [months] What bank files showed, by month ('2026-11'). At most 24.
+ * @property {Record<string, {g: string, m: Record<string, number>}>} [seen] DEVICE ONLY unless shared. What each place
+ *   got each month, by place name. Not saved to the account unless sharePlaces is on.
+ * @property {Record<string, string>} [places] DEVICE ONLY unless shared. The group the person picked for a place.
+ * @property {{amount: number, every: string|null}} [paySeen] The paycheck the files showed.
+ * @property {string} [learnedAt] When a file was last added.
+ * @property {Record<string, number>} [joy] Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device).
+ * @property {Record<string, string>} [curve] The step each line sits on, by group or 'place:name': 'survival',
+ *   'comforts', 'luxuries' or 'past'.
+ * @property {boolean} [share] Share the plan with the coach. On unless turned off.
+ * @property {boolean} [sharePlaces] Also save the names of places to the account. Off unless turned on.
+ * @property {string} [email] Set on the saved copy only, so a coach's list can show who it is.
+ */
+
+export {};

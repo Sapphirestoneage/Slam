@@ -3,18 +3,20 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. The sums are the shared core's own functions (shared/enough.js). No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Also the fulfillment curve and the Enough number (enough, at the end). Pure.
-import { SIM, RULES } from './rules.js?v=a0a48e74';
-import { val, takeHome } from './picture.js?v=a0a48e74';
-import { GROUPS, repeatsOf, learned } from './actual.js?v=a0a48e74';
-import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=a0a48e74';
-import { forecast } from './forecast.js?v=a0a48e74';
-import { retirement } from './retire.js?v=a0a48e74';
-import { money, pct } from './fmt.js?v=a0a48e74';
+import { SIM, RULES } from './rules.js?v=c00c4af7';
+import { val, takeHome } from './picture.js?v=c00c4af7';
+import { GROUPS, repeatsOf, learned } from './actual.js?v=c00c4af7';
+import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=c00c4af7';
+import { forecast } from './forecast.js?v=c00c4af7';
+import { retirement } from './retire.js?v=c00c4af7';
+import { money, pct } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
 
 // What can be rated: the five spending groups, then the bills that repeat in their bank files (the biggest first).
 // A bill sits inside its group's money, so it is rated on its own and never added to the totals twice.
+/** @param {Plan} p */
 export function joyLines(p) {
   const groups = GROUPS.map(([k, name]) => ({ id: k, name, amt: val(p, k) ?? 0, kind: 'group' })),
     bills = repeatsOf(p.seen)
@@ -24,6 +26,7 @@ export function joyLines(p) {
 }
 
 // Take-home for an hour of work, counting a full-time month. null when there is no pay.
+/** @param {Plan} p */
 export const hourly = p => {
   const pay = takeHome(p).v;
   return pay > 0 ? pay / SIM.workHours : null;
@@ -50,6 +53,7 @@ const read = (lines, wage) => {
 
 // Everything the screen shows. ready: at least one group has a tap. groups and bills stay in their own order (so
 // a row does not move under a finger); ranked is the rated groups, most joy per $100 first.
+/** @param {Plan} p */
 export function joy(p) {
   const all = joyLines(p),
     wage = hourly(p),
@@ -91,6 +95,7 @@ export const STEPS = EN_CURVE;
 
 // What can be placed: each bill that repeats in the bank files, and the rest of each spending group around them
 // (so no dollar is on the curve twice).
+/** @param {Plan} p */
 export function curveLines(p) {
   const bills = repeatsOf(p.seen).slice(0, RULES.joyBills),
     held = k => bills.filter(b => b.group === k).reduce((n, b) => n + b.amount, 0);
@@ -110,6 +115,7 @@ export function curveLines(p) {
 // lines would be guesses). ready: at least one line is placed. meter: the share of the placed money that still adds
 // to the life you want. number: the FI number for the life without what is past enough, and the age the plan
 // reaches it.
+/** @param {Plan} p */
 export function enough(p, now = new Date()) {
   const know = learned(p);
   if (!know || know.days < RULES.exactDays) return { open: false, ready: false, months: know?.months ?? 0 };

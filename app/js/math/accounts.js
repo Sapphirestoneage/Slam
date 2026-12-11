@@ -2,13 +2,15 @@
 // Which account the next dollar of investing goes to. The order follows the tax: the match first (it is pay), then
 // each account by the tax a dollar skips now less the tax it meets later. So the order changes with the person's
 // own rates. Pure.
-import { REF } from './ref.js?v=a0a48e74';
-import { val, both } from './picture.js?v=a0a48e74';
-import { path } from './path.js?v=a0a48e74';
-import { taxes } from './tax.js?v=a0a48e74';
-import { money, pct } from './fmt.js?v=a0a48e74';
+import { REF } from './ref.js?v=c00c4af7';
+import { val, both } from './picture.js?v=c00c4af7';
+import { path } from './path.js?v=c00c4af7';
+import { taxes } from './tax.js?v=c00c4af7';
+import { money, pct } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 // Pre-tax or Roth: the rate you save at now against the rate you would pay on the way out.
+/** @param {Plan} p */
 export function rothLean(p) {
   const t = taxes(p);
   if (!t) return null;
@@ -28,6 +30,7 @@ export function rothLean(p) {
 
 // The accounts in order, with this year's room in each and what a dollar there saves in tax. Starts once the path
 // reaches investing (little e, heavy debt and big e come first).
+/** @param {Plan} p */
 export function nextDollar(p) {
   const t = taxes(p);
   if (!t) return null;

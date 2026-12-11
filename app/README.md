@@ -22,7 +22,8 @@ Open http://localhost:8000/app/. Your answers stay in that browser. Sign-in need
 ```
 npm install            # one time: gets the formatter
 npm run format:app     # short lines, one style, then the version stamp (section 9)
-npm run test:app       # the tests (about 85, a few seconds)
+npm run test:app       # the tests (about 175, under a minute)
+npm run check:app      # the type check alone: a key of the plan that is misspelled or not in the dictionary
 ```
 
 Run the last two before you commit. The tests also check the limits of section 9.
@@ -52,19 +53,27 @@ Run the last two before you commit. The tests also check the limits of section 9
 
 ## 5. The plan object (`p`)
 
+Everything the app knows about one household is one object, the plan. Two files describe it, and a test keeps both
+true to the code:
+
+- **`PLAN.md`** is the dictionary to read: every key of the plan, what it holds, which files write it and which read
+  it, then every answer (`p.a`) with its question. It is written by `node tools/app_plan.mjs`. Do not edit it by hand.
+- **`js/types.js`** is the same dictionary for your editor. Type `p.` in a math file and it lists the keys, each with
+  its description. A key that is misspelled, or not in the dictionary, gets a wavy line.
+
+The parts you will meet most:
+
 | Part | What it holds |
 |------|---------------|
 | `p.a` | The answers, by question id. `p.a.age`, `p.a.pay_amt`, `p.a.why`. |
-| `p.st` | How sure each answer is: `guess`, `close` or `exact`. |
-| `p.when` | The day each answer last changed. The audit uses it. |
+| `p.st` | How sure each answer is: `rough`, `close`, `exact` or `skip`. |
 | `p.debts`, `p.accounts` | The lists. Each line has `id`, `kind`, `bal` (the balance), and more when filled in. |
 | `p.done` | Moves the person marked done or "doesn't apply". |
 | `p.history` | One snapshot for each monthly check-in. |
-| `p.feels` | Each answer to "How do you feel about money?", with its date. |
-| `p.skills`, `p.sims`, `p.quiz` | Skills done, the last answers of each simulator, the quiz results. |
-| `p.stretches` | Life changes saved into the plan (a kid, a move), each with the month it starts. |
-| `p.assume`, `p.mode` | The return and withdrawal rate the person chose, and Traditional or FIRE benchmarks. |
-| `p.started`, `p.revealed` | When they began, and whether they have seen the reveal. |
+| `p.months`, `p.seen` | What the bank files showed: each month's totals, and each place by month. |
+
+**To add a key to the plan:** write it in `js/types.js` (name, type, one line on what it holds), use it, then run
+`node tools/app_plan.mjs`. The tests fail when the code writes a key that the dictionary does not have.
 
 ## 6. The short names you will see
 
@@ -89,6 +98,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 | `app.css`, `more.css`, `shell.css` | The styles: the questions and the cards, the screens after onboarding, then the shell (the tabs, Today, the path, Tools). |
 | `js/main.js` | Starts the app and picks the screen for each address. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
+| `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
 | `js/ui.js` | The parts every screen uses: `h`, button, chip, the tabs and their icons, toast. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
@@ -203,6 +213,8 @@ to `render` in `js/main.js`. Add a button somewhere that calls `go('your-address
 - The app's own code stays under 20,000 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
+- Every key of the plan is in `js/types.js`, and `PLAN.md` is current. The math, the store and the flow pass the
+  type check (`npm run check:app`). `jsconfig.json` and `stamped.d.ts` are for the editor and the check only.
 - The words never judge, and no number is shown in a warning color.
 - Every link to a script or style ends in `?v=` and a version. `node tools/app_stamp.cjs` writes it. The stamp is how
   a browser knows to fetch the new files after an update.

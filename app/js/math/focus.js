@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=a0a48e74';
-import { retirement } from './retire.js?v=a0a48e74';
-import { forecast } from './forecast.js?v=a0a48e74';
-import { path, currentStep } from './path.js?v=a0a48e74';
-import { nextMoves, debtPlan } from './moves.js?v=a0a48e74';
-import { money, num, monthYear, addMonths } from './fmt.js?v=a0a48e74';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=c00c4af7';
+import { retirement } from './retire.js?v=c00c4af7';
+import { forecast } from './forecast.js?v=c00c4af7';
+import { path, currentStep } from './path.js?v=c00c4af7';
+import { nextMoves, debtPlan } from './moves.js?v=c00c4af7';
+import { money, num, monthYear, addMonths } from './fmt.js?v=c00c4af7';
+/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
 
 export const CAME_FOR = {
   okay: 'A check on where you stand',
@@ -20,11 +21,13 @@ export const CAME_FOR = {
 };
 
 // Every reason they picked, in the order picked, each with its own line. (An older single answer still works.)
+/** @param {Plan} p */
 export function focusAll(p, now = new Date()) {
   const picked = [].concat(p.a?.why ?? []).filter(w => CAME_FOR[w]);
   return picked.map(why => focus(p, now, why));
 }
 
+/** @param {Plan} p */
 export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
   if (!CAME_FOR[why]) return null;
   const left = leftOver(p).v,

@@ -9,13 +9,15 @@
     "serve": "python3 -m http.server 8000",
     "test:game": "node game/tests/run.cjs",
     "test:app": "node --test app/test/*.test.js",
+    "check:app": "node tools/app_check.mjs",
     "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
     "echarts": "^5.5.1",
     "exceljs": "4.4.0",
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "typescript": "^5.9.3"
   },
   "license": "AGPL-3.0-only"
 }
