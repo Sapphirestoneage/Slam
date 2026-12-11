@@ -1,0 +1,49 @@
+// What a walk needs to run with no set-up: the repository served on a free port, and a local copy of the chart
+// library for machines that cannot reach its CDN. Use: const { base, ECHARTS } = require('./local.cjs');
+//   const BASE = await base(8767);   // SLAM_URL when set, a server already on that port, or one started here
+// The server started here stops with the script (it does not keep the script alive).
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..', '..');
+const TYPES = {
+  html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
+  json: 'application/json; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', ico: 'image/x-icon', csv: 'text/csv; charset=utf-8',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8',
+};
+
+// The chart library the older app loads from a CDN (index.html names the version; package.json holds the same one).
+const ECHARTS = process.env.ECHARTS || path.join(ROOT, 'node_modules', 'echarts', 'dist', 'echarts.min.js');
+
+// Does something already answer on this port? (A server the person started by hand.)
+const answers = port => new Promise(done => {
+  const req = http.get({ host: '127.0.0.1', port, path: '/', timeout: 800 }, res => { res.resume(); done(true); });
+  req.on('error', () => done(false));
+  req.on('timeout', () => { req.destroy(); done(false); });
+});
+
+// Serve the repository's files, read-only, on a free port. Gives back the address.
+function serve() {
+  const server = http.createServer((req, res) => {
+    let file = path.normalize(path.join(ROOT, decodeURIComponent(req.url.split('?')[0].split('#')[0])));
+    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    fs.readFile(file, (err, data) => {
+      if (err) { res.writeHead(404); return res.end('Not found'); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.end(data);
+    });
+  });
+  return new Promise(done => server.listen(0, '127.0.0.1', () => { server.unref(); done(`http://127.0.0.1:${server.address().port}`); }));
+}
+
+// The address a walk should open: SLAM_URL when set, else a server already running on the usual port, else one
+// started here.
+async function base(usualPort) {
+  if (process.env.SLAM_URL) return process.env.SLAM_URL;
+  if (usualPort && (await answers(usualPort))) return `http://localhost:${usualPort}`;
+  return serve();
+}
+
+module.exports = { base, serve, ECHARTS, ROOT };

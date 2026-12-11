@@ -1,5 +1,6 @@
 // The layout checker: the owner's repeat design complaints (DESIGN.md) as checks that fail.
-// Serve the app (python3 -m http.server 8767), then: node tools/e2e/layout.cjs
+// Run: node tools/e2e/layout.cjs   (it serves the repository itself; a server already on port 8767 is used when
+// there is one, and SLAM_URL names another address)
 // Visits every screen in walkthrough.cjs at 1440, 1280 and 390 wide, light and dark, for the Demo client and for a
 // brand-new client made through the UI and Fast Track (batch 46: its Home before and after an age, the plan from an
 // age), opens Details panels on the list screens, and runs nine checks:
@@ -16,8 +17,8 @@
 //   cramped  (batch 19) at least 6px between the controls of two adjacent rows
 // Writes layout.json, report.md and up to 3 screenshots per check to LAYOUT_OUT (default: <tmp>/slam-layout, never the
 // repo). Exit code 1 when any check fails. Env: SLAM_URL (default http://localhost:8767); LAYOUT_OFFLINE=1 or 0 forces
-// the stand-ins for the blocked CDN and fonts on or off (default: on when the local ECharts file exists); ECHARTS: the
-// local echarts.min.js; LAYOUT_QUICK=1 runs 1440 light only. While fixing: LAYOUT_ROUTES=budget,debt (part of the
+// the stand-ins for the blocked CDN and fonts on or off (default: on when the local ECharts file exists, which npm
+// install puts in node_modules); ECHARTS: another echarts.min.js; LAYOUT_QUICK=1 runs 1440 light only. While fixing: LAYOUT_ROUTES=budget,debt (part of the
 // route), LAYOUT_WIDTHS=1280,390, LAYOUT_THEMES=light, LAYOUT_CLIENTS=New narrow the run.
 const fs = require('fs');
 const os = require('os');
@@ -25,9 +26,10 @@ const path = require('path');
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch { ({ chromium } = require('playwright')); }
 
-const BASE = process.env.SLAM_URL || 'http://localhost:8767';
+const local = require('./local.cjs');
+let BASE = process.env.SLAM_URL || 'http://localhost:8767'; // run directly, main() asks local.cjs for the address
 const OUT = process.env.LAYOUT_OUT || path.join(os.tmpdir(), 'slam-layout');
-const ECHARTS = process.env.ECHARTS || '/tmp/claude-0/-home-claude/5ae6d13c-3802-502b-b29a-86ed1541b542/scratchpad/ut/node_modules/echarts/dist/echarts.min.js';
+const ECHARTS = local.ECHARTS; // node_modules/echarts (npm install), or the file ECHARTS names
 const OFFLINE = process.env.LAYOUT_OFFLINE ? process.env.LAYOUT_OFFLINE === '1' : fs.existsSync(ECHARTS);
 const QUICK = process.env.LAYOUT_QUICK === '1';
 // The same screens as the walkthrough, read from it so the two lists never drift.
@@ -813,6 +815,7 @@ async function runStart(browser) {
 module.exports = { scan, landing, ROUTES, CHECKS, STILL, fastTrack, START_ROUTES };
 if (require.main === module) (async () => {
   const t0 = Date.now();
+  BASE = await local.base(8767);
   fs.mkdirSync(OUT, { recursive: true });
   for (const f of fs.readdirSync(OUT)) if (/^(level|clipped|overflow|covered|askable|column|sticky|unlabeled|cramped)-\d+\.png$/.test(f)) fs.unlinkSync(path.join(OUT, f));
   console.log(`Layout check: ${ROUTES.length} screens x ${WIDTHS.join('/')} x ${THEMES.join('/')} x ${CLIENTS.length} clients${OFFLINE ? ' (CDN and fonts stood in)' : ''}`);

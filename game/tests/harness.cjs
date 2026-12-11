@@ -43,6 +43,23 @@ global.localStorage = { getItem: () => null, setItem: () => {} };
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };
 global.require = require; // A private test can read files.
 
+// A test that depends on the day pins the clock: pinClock("2026-11-20T15:00:00Z"). From that line on, new Date()
+// and Date.now() give that moment, for the test and for the game scripts. Each test file runs in its own process,
+// so the real clock does not need to be put back.
+global.pinClock = at => {
+  const Real = Date,
+    t = new Real(at).getTime();
+  global.Date = class extends Real {
+    constructor(...a) {
+      if (a.length) super(...a);
+      else super(t);
+    }
+    static now() {
+      return t;
+    }
+  };
+};
+
 // The script list comes from index.html, so the tests always use the real load order.
 const order = fs
   .readFileSync(GAME_DIR + "index.html", "utf8")

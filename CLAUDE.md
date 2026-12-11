@@ -1,6 +1,8 @@
 # Working on SLAM
 
 - No pull requests. When a piece of work is done, run `node --test`, then commit and push straight to `main`. The owner does not review PRs; every change stays undoable through git history.
+- `npm test` is the same full run, several files at a time. While working, `npm run test:quick` (about a minute) leaves out the slow spreadsheet round trips named in `test/slow.json`. It is never the check before a commit.
+- The walks in `tools/e2e` that use `local.cjs` (`layout.cjs`, `app_walk.cjs`) serve the repository themselves and stand in for the chart CDN from `node_modules`, so they run with no set-up and no network.
 
 ## House rules
 

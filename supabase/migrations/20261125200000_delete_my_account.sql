@@ -52,6 +52,9 @@ begin
   if to_regclass('public.guild_invites') is not null then execute 'delete from public.guild_invites where made_by = $1 or used_by = $1' using me; end if;
   if to_regclass('public.guild_members') is not null then execute 'delete from public.guild_members where user_id = $1' using me; end if;
   if to_regclass('public.guilds') is not null then execute 'delete from public.guilds where made_by = $1' using me; end if;
+  -- Homework a coach gave in the SLAM app (20261208200000_homework.sql), if its table exists: what this person was
+  -- given, and what this person gave as a coach. (Its foreign keys to auth.users also cascade.)
+  if to_regclass('public.homework') is not null then execute 'delete from public.homework where coach = $1 or client = $1' using me; end if;
   update admin_audit set actor_email = null where actor = me;
   update admin_audit set target_email = null where target = me;
   insert into admin_audit (actor, role, action) values (me, 'player', 'account_self_delete');

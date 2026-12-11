@@ -4,7 +4,8 @@
   "type": "module",
   "description": "SLAM (Stress Less About Money): coach-operated financial planning. Static site, no build step.",
   "scripts": {
-    "test": "node --test",
+    "test": "node tools/test_run.mjs",
+    "test:quick": "node tools/test_run.mjs --quick",
     "serve": "python3 -m http.server 8000",
     "test:game": "node game/tests/run.cjs",
     "test:app": "node --test app/test/*.test.js",
@@ -12,6 +13,7 @@
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
+    "echarts": "^5.5.1",
     "exceljs": "4.4.0",
     "prettier": "3.10.1"
   },

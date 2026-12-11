@@ -632,6 +632,11 @@
   });
   CP.sb = { rpc: async () => ({ error: null }) };
   CP.session = { user: { email: "dana@example.com" } };
+  /* The card reads the clock of the device (Date.now()). The invites of this test are made on the test clock, so
+     the card must read the same clock. Without this, the test fails from 7 days after the start of the test clock:
+     each invite then shows as Expired. */
+  const deviceNow = Date.now;
+  Date.now = () => clock.t;
   let card = lcCard();
   chk(
     "on: the button Start session with a new client, as the primary button",
@@ -681,6 +686,7 @@
     "an invite whose client signed up has the way into the room",
     card.includes("./session.html?s=") && card.includes("Open the room")
   );
+  Date.now = deviceNow;
   const mail = decodeURIComponent(lcMail("Jo", "https://example.test/game/session.html?invite=abc", "Dana"));
   chk(
     "the email draft has the link, the line about the laptop, one time and 7 days, text only",

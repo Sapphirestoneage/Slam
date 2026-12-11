@@ -1,10 +1,12 @@
 // The MVP app (app/): a new person taps from Start to a finished plan on a phone, marks move 1 done, then visits
 // the Path and Tools tabs, and the desk layout at 1280 wide.
-// Serve the repository (python3 -m http.server 8537), then: node tools/e2e/app_walk.cjs
+// Run: node tools/e2e/app_walk.cjs   (it serves the repository itself; a server already on port 8537 is used when
+// there is one)
 // Env: SLAM_URL (default http://localhost:8537), WALK_OUT (a folder for screenshots).
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch { ({ chromium } = require('playwright')); }
-const BASE = process.env.SLAM_URL || 'http://localhost:8537';
+const local = require('./local.cjs');
+let BASE;
 const OUT = process.env.WALK_OUT || null;
 
 // What the person taps, by the question's words: a chip label, or a typed number.
@@ -47,6 +49,7 @@ const PICKS = [
 ];
 
 (async () => {
+  BASE = await local.base(8537);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
