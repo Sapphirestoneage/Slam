@@ -8,7 +8,7 @@ import { retirement, coastNeed, quietNeed } from './retire.js?v=c00c4af7';
 import { littleE, usableCash, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=c00c4af7';
 import { addMonths, monthYear, money, num } from './fmt.js?v=c00c4af7';
 import { candidates } from './moves.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
 export const HAVE = {

@@ -12,7 +12,8 @@ let changed = 0;
 for (const f of files.filter(x => /\.(js|html)$/.test(x))) {
   const before = fs.readFileSync(f, 'utf8');
   const after = strip(before)
-    .replace(/((?:from|import)\s*\(?\s*['"]\.{1,2}\/[^'"]+?\.js)(['"])/g, `$1?v=${v}$2`)
+    // Not the type imports in comments ({import('../types.js').Plan}): the editor has to find that file.
+    .replace(/((?<!\{)(?:from|import)\s*\(?\s*['"]\.{1,2}\/[^'"]+?\.js)(['"])/g, `$1?v=${v}$2`)
     .replace(/((?:src|href)="(?:js\/main\.js|\w+\.css))"/g, `$1?v=${v}"`)
     .replace(/(fetch\('data\/\w+\.json)'/g, `$1?v=${v}'`);
   if (after !== before) { fs.writeFileSync(f, after); changed++; }

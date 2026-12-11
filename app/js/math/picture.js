@@ -3,7 +3,7 @@
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
 import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=c00c4af7';
 import { money, num, monthYear, addMonths } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
 /** @param {Plan} p */

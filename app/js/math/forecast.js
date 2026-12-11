@@ -22,7 +22,7 @@ import {
 import { retirement, returnOf, drawOf } from './retire.js?v=c00c4af7';
 import { debtPlan } from './moves.js?v=c00c4af7';
 import { EFFECTS } from './sims.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
 const monthsUntil = (yearMonth, now) => {

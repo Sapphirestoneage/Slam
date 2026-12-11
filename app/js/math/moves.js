@@ -23,7 +23,7 @@ import { retirement } from './retire.js?v=c00c4af7';
 import { hubBuffer, saveFor, labelOf, withJob } from './flow.js?v=c00c4af7';
 import { payoff } from './debt.js?v=c00c4af7';
 import { money, pct, addMonths, addDays } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).

@@ -13,7 +13,7 @@ import { learned, GROUPS } from './actual.js?v=c00c4af7';
 import { joy } from './joy.js?v=c00c4af7';
 import { itemName } from '../flow.js?v=c00c4af7';
 import { labelOf } from './flow.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
 

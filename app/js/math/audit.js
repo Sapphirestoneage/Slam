@@ -8,7 +8,7 @@ import { GONE, DEBT_KINDS } from './rules.js?v=c00c4af7';
 import { REF } from './ref.js?v=c00c4af7';
 import { val, realDebts, isHeavy, spending } from './picture.js?v=c00c4af7';
 import { money } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
 export const HOW =

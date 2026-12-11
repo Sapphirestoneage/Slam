@@ -4,7 +4,7 @@
 import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=c00c4af7';
 import { val, takeHome, leftOver, minimums } from './picture.js?v=c00c4af7';
 import { money } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
 export const labelOf = x =>

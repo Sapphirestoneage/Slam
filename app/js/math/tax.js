@@ -11,7 +11,7 @@ import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=c00c4a
 import { val, both, takeHome, spending, rateOf } from './picture.js?v=c00c4af7';
 import { RETIRE_SPEND } from './rules.js?v=c00c4af7';
 import { money, pct } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
 

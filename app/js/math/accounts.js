@@ -7,7 +7,7 @@ import { val, both } from './picture.js?v=c00c4af7';
 import { path } from './path.js?v=c00c4af7';
 import { taxes } from './tax.js?v=c00c4af7';
 import { money, pct } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // Pre-tax or Roth: the rate you save at now against the rate you would pay on the way out.
 /** @param {Plan} p */

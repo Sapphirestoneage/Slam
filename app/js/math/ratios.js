@@ -21,7 +21,7 @@ import { DEBT_KINDS } from './rules.js?v=c00c4af7';
 import { retirement } from './retire.js?v=c00c4af7';
 import { taxes } from './tax.js?v=c00c4af7';
 import { money, pct, num } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
 const BY_AGE = [

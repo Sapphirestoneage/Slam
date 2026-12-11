@@ -7,7 +7,7 @@ import { forecast } from './forecast.js?v=c00c4af7';
 import { path, currentStep } from './path.js?v=c00c4af7';
 import { nextMoves, debtPlan } from './moves.js?v=c00c4af7';
 import { money, num, monthYear, addMonths } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
   okay: 'A check on where you stand',

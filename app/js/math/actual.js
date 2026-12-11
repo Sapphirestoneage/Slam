@@ -6,7 +6,7 @@
 import { RULES } from './rules.js?v=c00c4af7';
 import { val, spending } from './picture.js?v=c00c4af7';
 import { money, monthYear } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const GROUPS = [
   ['spend_home', 'Home'],

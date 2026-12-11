@@ -20,7 +20,7 @@ import { MONEY } from './sims-money.js?v=c00c4af7';
 import { taxes } from './tax.js?v=c00c4af7';
 import { labelOf } from './flow.js?v=c00c4af7';
 import { money, pct, num, monthYear, addMonths } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
 const copy = p => {

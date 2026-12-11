@@ -11,7 +11,7 @@ import { taxes, taxOn } from './tax.js?v=c00c4af7';
 import { socialSecurity, heldBack, CLAIMS } from './social.js?v=c00c4af7';
 import { forecast } from './forecast.js?v=c00c4af7';
 import { money, pct } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.
 /** @param {Plan} p */

@@ -5,7 +5,7 @@
 import { RETIRE_SPEND, RULES } from './rules.js?v=c00c4af7';
 import { val, bucket, both, spending } from './picture.js?v=c00c4af7';
 import { money, pct, num } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
 /** @param {Plan} p */

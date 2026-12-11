@@ -7,7 +7,7 @@ import { RULES } from './rules.js?v=c00c4af7';
 import { littleE, usableCash, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=c00c4af7';
 import { retirement } from './retire.js?v=c00c4af7';
 import { money } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
 export function path(p) {

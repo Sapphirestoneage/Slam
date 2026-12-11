@@ -6,7 +6,7 @@ import { retirement } from './retire.js?v=c00c4af7';
 import { path, currentStep } from './path.js?v=c00c4af7';
 import { nextMoves, debtPlan } from './moves.js?v=c00c4af7';
 import { money, months as mo } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
 /** @param {Plan} p */

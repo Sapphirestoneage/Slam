@@ -2,7 +2,7 @@
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
 import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=c00c4af7';
-/** @typedef {import('./types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('./types.js').Plan} Plan */
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 

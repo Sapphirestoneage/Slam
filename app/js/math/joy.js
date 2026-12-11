@@ -10,7 +10,7 @@ import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=c00c4af
 import { forecast } from './forecast.js?v=c00c4af7';
 import { retirement } from './retire.js?v=c00c4af7';
 import { money, pct } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
 

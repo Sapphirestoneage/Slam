@@ -21,7 +21,7 @@ import { rangeFor } from './sharpen.js?v=c00c4af7';
 import { taxes } from './tax.js?v=c00c4af7';
 import { RULES } from './rules.js?v=c00c4af7';
 import { money } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").

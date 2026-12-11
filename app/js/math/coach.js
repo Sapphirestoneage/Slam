@@ -11,7 +11,7 @@ import { learned } from './actual.js?v=c00c4af7';
 import { safety, checkin, outlook, feelCheck } from './outlook.js?v=c00c4af7';
 import { brief } from './levels.js?v=c00c4af7';
 import { money, pct, monthYear, addMonths } from './fmt.js?v=c00c4af7';
-/** @typedef {import('../types.js?v=c00c4af7').Plan} Plan */
+/** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
 /** @param {Plan} p */
