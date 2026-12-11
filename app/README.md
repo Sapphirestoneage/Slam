@@ -45,7 +45,7 @@ Run the last two before you commit. The tests also check the limits of section 9
 ## 4. What happens when someone taps
 
 1. The address changes, for example to `#/q/age` or `#/plan`.
-2. `js/main.js` reads the address and calls the screen for it (`render`).
+2. `js/main.js` reads the address, fetches that screen's file if this is its first use, and draws it (`render`).
 3. The screen reads the plan with `store.get()`, asks the math for numbers, and draws.
 4. A tap that changes an answer calls `store.change(...)` or `store.answer(...)`. The store saves the plan in the
    browser at once, and to the account a second later if the person is signed in.
@@ -94,9 +94,9 @@ The parts you will meet most:
 
 | File | What it does |
 |------|--------------|
-| `index.html` | The one page. It loads the styles and `js/main.js`. |
+| `index.html` | The one page. It loads the styles and `js/main.js`, and names the files the first screen needs (the stamp tool writes that list). |
 | `app.css`, `more.css`, `shell.css` | The styles: the questions and the cards, the screens after onboarding, then the shell (the tabs, Today, the path, Tools). |
-| `js/main.js` | Starts the app and picks the screen for each address. |
+| `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
@@ -203,8 +203,8 @@ Three things are borrowed from the rest of the repository, so there is one copy 
 
 **A ratio.** Add one `row(...)` to the list in `js/math/ratios.js`: its name, the value, the target, the source.
 
-**A screen.** Write a function in `js/screens/` that takes `(root, go)` and calls `mount(root, ...)`. Add its address
-to `render` in `js/main.js`. Add a button somewhere that calls `go('your-address')`.
+**A screen.** Write a function in `js/screens/` that takes `(root, go)` and calls `mount(root, ...)`. In `js/main.js`,
+add its file to the table `S` and its address to `screen`. Add a button somewhere that calls `go('your-address')`.
 
 **A test.** Copy one from `test/`. Each makes up a person, runs the math, and checks the answer.
 

@@ -10,6 +10,7 @@
     "test:game": "node game/tests/run.cjs",
     "test:app": "node --test app/test/*.test.js",
     "check:app": "node tools/app_check.mjs",
+    "load": "node tools/e2e/load.cjs",
     "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs"
   },
   "devDependencies": {

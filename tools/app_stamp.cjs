@@ -18,5 +18,20 @@ for (const f of files.filter(x => /\.(js|html)$/.test(x))) {
     .replace(/(fetch\('data\/\w+\.json)'/g, `$1?v=${v}'`);
   if (after !== before) { fs.writeFileSync(f, after); changed++; }
 }
+// The files a first visit needs, named in index.html so the browser fetches them side by side instead of finding
+// them one import at a time: everything main.js imports up front, plus the Start screen, plus the questions.
+const imports = (file, lazy) => [...strip(fs.readFileSync(file, 'utf8')).matchAll(lazy ? /import\(\s*'(\.[^']+\.js)'/g : /^(?:import|export)[^'"]*?from\s*'(\.[^']+\.js)'/gm)]
+  .map(m => path.join(path.dirname(file), m[1]));
+const first = new Set();
+const reach = file => { if (first.has(file)) return; first.add(file); imports(file).forEach(reach); };
+reach(path.join(APP, 'js', 'main.js'));
+reach(path.join(APP, 'js', 'screens', 'start.js'));
+const links = [...first].map(f => path.relative(APP, f).split(path.sep).join('/')).filter(f => f !== 'js/main.js').sort()
+  .map(f => `<link rel="modulepreload" href="${f}?v=${v}">`);
+links.push(`<link rel="preload" as="fetch" crossorigin href="data/questions.json?v=${v}">`);
+const page = path.join(APP, 'index.html'), html = fs.readFileSync(page, 'utf8');
+const block = /<!-- preload: written by tools\/app_stamp\.cjs -->[\s\S]*?<!-- \/preload -->/;
+if (!block.test(html)) throw new Error('app/index.html: the preload block is missing');
+fs.writeFileSync(page, html.replace(block, `<!-- preload: written by tools/app_stamp.cjs -->\n${links.join('\n')}\n<!-- /preload -->`));
 fs.writeFileSync(path.join(APP, 'version.json'), JSON.stringify({ v }) + '\n');
-console.log(`app version ${v}: ${changed} files stamped`);
+console.log(`app version ${v}: ${changed} files stamped, ${links.length} files named for the first screen`);

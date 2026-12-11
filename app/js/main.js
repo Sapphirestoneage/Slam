@@ -1,26 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=c00c4af7';
-import { withDevice } from './math/actual.js?v=c00c4af7';
-import * as auth from './auth.js?v=c00c4af7';
-import { h, btn, toast, historyBar, WIDE } from './ui.js?v=c00c4af7';
-import { steps } from './flow.js?v=c00c4af7';
-import { start } from './screens/start.js?v=c00c4af7';
-import { statements } from './screens/statements.js?v=c00c4af7';
-import { later } from './screens/later.js?v=c00c4af7';
-import { session } from './screens/session.js?v=c00c4af7';
-import { exportScreen } from './screens/export.js?v=c00c4af7';
-import { joyScreen } from './screens/joy.js?v=c00c4af7';
-import { actual } from './screens/actual.js?v=c00c4af7';
-import { skills } from './screens/skills.js?v=c00c4af7';
-import { checkinScreen, sims } from './screens/recur.js?v=c00c4af7';
-import { ratiosScreen, quiz, cards } from './screens/more.js?v=c00c4af7';
-import { reveal } from './screens/reveal.js?v=c00c4af7';
-import { ask } from './screens/ask.js?v=c00c4af7';
-import { plan } from './screens/plan.js?v=c00c4af7';
-import { pathScreen } from './screens/path.js?v=c00c4af7';
-import { menu, signin, coach } from './screens/account.js?v=c00c4af7';
+import * as store from './store.js?v=d48aae24';
+import { withDevice } from './math/actual.js?v=d48aae24';
+import * as auth from './auth.js?v=d48aae24';
+import { h, btn, toast, historyBar, WIDE } from './ui.js?v=d48aae24';
+import { steps } from './flow.js?v=d48aae24';
 
+// Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
+// first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
+const S = {
+  start: () => import('./screens/start.js?v=d48aae24'),
+  statements: () => import('./screens/statements.js?v=d48aae24'),
+  later: () => import('./screens/later.js?v=d48aae24'),
+  session: () => import('./screens/session.js?v=d48aae24'),
+  export: () => import('./screens/export.js?v=d48aae24'),
+  joy: () => import('./screens/joy.js?v=d48aae24'),
+  actual: () => import('./screens/actual.js?v=d48aae24'),
+  skills: () => import('./screens/skills.js?v=d48aae24'),
+  recur: () => import('./screens/recur.js?v=d48aae24'),
+  more: () => import('./screens/more.js?v=d48aae24'),
+  reveal: () => import('./screens/reveal.js?v=d48aae24'),
+  ask: () => import('./screens/ask.js?v=d48aae24'),
+  plan: () => import('./screens/plan.js?v=d48aae24'),
+  path: () => import('./screens/path.js?v=d48aae24'),
+  account: () => import('./screens/account.js?v=d48aae24'),
+};
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
 const CATCH = {
@@ -38,54 +42,48 @@ const go = to => {
   else render();
 };
 
-function render() {
-  setTimeout(refreshBar);
-  const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
-  const qs = new URLSearchParams(query || ''),
-    from = qs.get('from');
-  const p = store.get();
-  if (
-    /^(q\/|reveal|plan|path|signin|statements|checkin|sims|skills|ratios|later|actual|export|joy|quiz|cards)/.test(
-      route
-    )
-  )
-    auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
-  try {
-    if (route.startsWith('q/'))
-      return ask(
-        root,
-        data,
-        decodeURIComponent(route.slice(2)),
-        go,
-        from,
-        from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null
-      );
-    if (route === 'reveal' && p.started) return reveal(root, go);
-    if (route === 'menu') return menu(root, go);
-    if (route === 'statements' && p.started) return statements(root, go, data);
-    if (route === 'path' && p.revealed) return pathScreen(root, data, go);
-    if (route === 'skills' && p.started) return skills(root, go);
-    if (route === 'ratios' && p.revealed) return ratiosScreen(root, go);
-    if (route === 'later' && p.revealed) return later(root, go);
-    if (route === 'actual' && p.revealed) return actual(root, go);
-    if (route === 'export' && p.revealed) return exportScreen(root, go, data);
-    if (route === 'joy' && p.revealed) return joyScreen(root, go);
-    if (route.startsWith('quiz') && p.revealed) return quiz(root, go, route.split('/')[1]);
-    if (route === 'cards' && p.revealed) return cards(root, go);
-    if (route === 'checkin' && p.revealed) return checkinScreen(root, go, data);
-    if (route.startsWith('sims') && p.revealed) return sims(root, go, route.split('/')[1]);
-    if (route === 'signin') return signin(root, go);
-    if (route === 'coach') {
+// Which screen a route opens. Gives back the function that draws it, once its file is in.
+async function screen(route, qs, p) {
+  const from = qs.get('from'),
+    part = route.split('/')[1];
+  // Fetch one screen file (S), then hand back the call that draws from it.
+  const open = async (file, draw) => {
+    const m = await S[file]();
+    return () => draw(m);
+  };
+  if (route.startsWith('q/')) {
+    const note = from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null;
+    return open('ask', m => m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note));
+  }
+  if (route === 'reveal' && p.started) return open('reveal', m => m.reveal(root, go));
+  if (route === 'menu') return open('account', m => m.menu(root, go));
+  if (route === 'statements' && p.started) return open('statements', m => m.statements(root, go, data));
+  if (route === 'path' && p.revealed) return open('path', m => m.pathScreen(root, data, go));
+  if (route === 'skills' && p.started) return open('skills', m => m.skills(root, go));
+  if (route === 'ratios' && p.revealed) return open('more', m => m.ratiosScreen(root, go));
+  if (route === 'later' && p.revealed) return open('later', m => m.later(root, go));
+  if (route === 'actual' && p.revealed) return open('actual', m => m.actual(root, go));
+  if (route === 'export' && p.revealed) return open('export', m => m.exportScreen(root, go, data));
+  if (route === 'joy' && p.revealed) return open('joy', m => m.joyScreen(root, go));
+  if (route.startsWith('quiz') && p.revealed) return open('more', m => m.quiz(root, go, part));
+  if (route === 'cards' && p.revealed) return open('more', m => m.cards(root, go));
+  if (route === 'checkin' && p.revealed) return open('recur', m => m.checkinScreen(root, go, data));
+  if (route.startsWith('sims') && p.revealed) return open('recur', m => m.sims(root, go, part));
+  if (route === 'signin') return open('account', m => m.signin(root, go));
+  if (route === 'coach')
+    return open('account', m => {
       leave();
-      return coach(root, go, (r, to = 'plan') => {
+      m.coach(root, go, (r, to = 'plan') => {
         viewing = r;
         store.peek(r.data);
         go(to);
       });
-    }
-    if (route === 'session' && viewing && store.peeking()) return session(root, go, data, viewing);
-    if (route === 'plan' && (p.started || store.peeking())) {
-      plan(root, data, go);
+    });
+  if (route === 'session' && viewing && store.peeking())
+    return open('session', m => m.session(root, go, data, viewing));
+  if (route === 'plan' && (p.started || store.peeking()))
+    return open('plan', m => {
+      m.plan(root, data, go);
       if (store.peeking())
         root.prepend(
           h(
@@ -95,11 +93,53 @@ function render() {
             btn('Back to my clients', () => go('coach'), 'ghost small')
           )
         );
-      return;
-    }
+    });
+  if (p.started && route !== 'start')
+    return () => {
+      leave();
+      go('plan');
+    };
+  return open('start', m => {
     leave();
-    if (p.started && route !== 'start') return go('plan');
-    return start(root, go, steps(p, data)[0].key);
+    m.start(root, go, steps(p, data)[0].key);
+  });
+}
+
+// Draw the screen the address names. A screen's file can take a moment the first time, so each call takes a number:
+// when a newer call has started by the time the file is in, the older one steps aside.
+let turn = 0;
+async function render() {
+  const mine = ++turn;
+  setTimeout(refreshBar);
+  const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
+  const qs = new URLSearchParams(query || '');
+  const p = store.get();
+  if (
+    /^(q\/|reveal|plan|path|signin|statements|checkin|sims|skills|ratios|later|actual|export|joy|quiz|cards)/.test(
+      route
+    )
+  )
+    auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
+  let draw;
+  try {
+    draw = await screen(route, qs, p);
+  } catch (e) {
+    // The file did not arrive (the connection dropped). Nothing is lost: the answers are saved in this browser.
+    console.error(e);
+    if (mine !== turn) return;
+    return root.replaceChildren(
+      h(
+        'main',
+        { class: 'start' },
+        h('h1', {}, 'This screen did not load.'),
+        h('p', { class: 'muted' }, 'Your answers are safe. Check your connection, then try again.'),
+        btn('Try again', () => location.reload())
+      )
+    );
+  }
+  if (mine !== turn) return;
+  try {
+    draw();
   } catch (e) {
     console.error(e);
     root.replaceChildren(
@@ -112,6 +152,14 @@ function render() {
       )
     );
   }
+}
+
+// Fetch every other screen while the person reads the first one. A file that fails here is asked for again when
+// its screen is opened.
+function warm() {
+  const all = () => Object.values(S).forEach(load => load().catch(() => {}));
+  if ('requestIdleCallback' in globalThis) requestIdleCallback(all, { timeout: 4000 });
+  else setTimeout(all, 1500);
 }
 
 // After a change, update the undo and redo buttons without redrawing the screen.
@@ -145,11 +193,12 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=c00c4af7')).json();
+  data = await (await fetch('data/questions.json?v=d48aae24')).json();
   addEventListener('hashchange', render);
   // Crossing between phone and desk width redraws the screen, so each gets its own layout.
   matchMedia(WIDE).addEventListener('change', render);
-  render();
+  await render();
+  warm();
   await auth.start();
   if (auth.A.user) {
     const mine = await auth.loadMine();

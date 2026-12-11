@@ -5,6 +5,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..', '..');
 const TYPES = {
@@ -31,7 +32,13 @@ function serve() {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404); return res.end('Not found'); }
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      const head = { 'Content-Type': TYPES[path.extname(file).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store' };
+      // Text goes out gzipped when the browser takes it, as the live host sends it (it matters for load.cjs).
+      if (/text|json|svg/.test(head['Content-Type']) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+        head['Content-Encoding'] = 'gzip';
+        data = zlib.gzipSync(data, { level: 6 });
+      }
+      res.writeHead(200, head);
       res.end(data);
     });
   });

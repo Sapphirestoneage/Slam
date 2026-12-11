@@ -2,23 +2,23 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=c00c4af7';
-import * as store from '../store.js?v=c00c4af7';
-import { steps, answered } from '../flow.js?v=c00c4af7';
-import { leftOver, netWorth, cushion } from '../math/picture.js?v=c00c4af7';
-import { guesses } from '../math/sharpen.js?v=c00c4af7';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=c00c4af7';
-import { standing } from '../math/today.js?v=c00c4af7';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=c00c4af7';
-import { focusAll } from '../math/focus.js?v=c00c4af7';
-import { level } from '../math/levels.js?v=c00c4af7';
-import { outlook, fiRange } from '../math/outlook.js?v=c00c4af7';
-import { checkinCard } from './recur.js?v=c00c4af7';
-import { goalsCard } from './goals.js?v=c00c4af7';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=c00c4af7';
-import * as auth from '../auth.js?v=c00c4af7';
-import { debtCard, flowCard } from './plan-cards.js?v=c00c4af7';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=c00c4af7';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=d48aae24';
+import * as store from '../store.js?v=d48aae24';
+import { steps, answered } from '../flow.js?v=d48aae24';
+import { leftOver, netWorth, cushion } from '../math/picture.js?v=d48aae24';
+import { guesses } from '../math/sharpen.js?v=d48aae24';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=d48aae24';
+import { standing } from '../math/today.js?v=d48aae24';
+import { nextMoves, candidates, numberFor } from '../math/moves.js?v=d48aae24';
+import { focusAll } from '../math/focus.js?v=d48aae24';
+import { level } from '../math/levels.js?v=d48aae24';
+import { outlook, fiRange } from '../math/outlook.js?v=d48aae24';
+import { checkinCard } from './recur.js?v=d48aae24';
+import { goalsCard } from './goals.js?v=d48aae24';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=d48aae24';
+import * as auth from '../auth.js?v=d48aae24';
+import { debtCard, flowCard } from './plan-cards.js?v=d48aae24';
+import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=d48aae24';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
