@@ -2,14 +2,14 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=0bcd3a58';
-import { REF } from './ref.js?v=0bcd3a58';
-import { taxes, taxOn } from './tax.js?v=0bcd3a58';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal } from './picture.js?v=0bcd3a58';
-import { returnOf } from './retire.js?v=0bcd3a58';
-import { payoff } from './debt.js?v=0bcd3a58';
-import { labelOf } from './flow.js?v=0bcd3a58';
-import { money, pct, months, monthYear, addMonths } from './fmt.js?v=0bcd3a58';
+import { RULES } from './rules.js?v=e549db0b';
+import { REF } from './ref.js?v=e549db0b';
+import { taxes, taxOn } from './tax.js?v=e549db0b';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=e549db0b';
+import { returnOf } from './retire.js?v=e549db0b';
+import { payoff } from './debt.js?v=e549db0b';
+import { labelOf } from './flow.js?v=e549db0b';
+import { money, pct, months, monthYear, addMonths } from './fmt.js?v=e549db0b';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
@@ -237,6 +237,30 @@ export const MONEY = {
       how:
         `${money(d.bal)} of ${labelOf(d)}. Now: the payment you make today until it is gone. New: a level payment at ` +
         `${pct(x.rate, 1)} for ${x.years} years. Fees to refinance are not counted.`,
+    };
+  },
+  // Shared costs between two people, three ways: equal, by income, and by income with unpaid work at home counted.
+  split(p, x) {
+    const mine = x.mine || (takeHome(p).v ?? 0),
+      share = mine + x.theirs ? mine / (mine + x.theirs) : 0.5,
+      work = ((x.hours * 52) / 12) * x.rate,
+      labor = Math.max(0, Math.min(x.shared, (x.shared + work) * share - work)),
+      row = (name, v) => [name, `You ${money(v)}, them ${money(x.shared - v)}`];
+    return {
+      rows: [
+        row('Equal: half each', x.shared / 2),
+        row('By income', x.shared * share),
+        row('By income and work at home', labor),
+      ],
+      line:
+        `You bring in ${pct(share)} of the money. By income you pay ${money(x.shared * share)} of the ${money(x.shared)}. ` +
+        (work
+          ? `With your ${x.hours} extra hours a week at home counted, ${money(labor)}.`
+          : 'Pick the hours to count work at home.'),
+      how:
+        `Equal: ${money(x.shared)} / 2. By income: your take-home ${money(mine)} out of ${money(mine + x.theirs)} together. ` +
+        `Work at home: ${x.hours} hours a week x 52 / 12 x ${money(x.rate)} an hour = ${money(work)} a month, added to what ` +
+        `the home costs, shared by income, and then taken off your side because you already gave it in time.`,
     };
   },
 };

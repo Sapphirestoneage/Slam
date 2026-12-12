@@ -2,7 +2,7 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=0bcd3a58';
+import { RULES, SIM } from './rules.js?v=e549db0b';
 import {
   val,
   usableCash,
@@ -13,13 +13,13 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=0bcd3a58';
-import { retirement, returnOf } from './retire.js?v=0bcd3a58';
-import { payoff } from './debt.js?v=0bcd3a58';
-import { MONEY } from './sims-money.js?v=0bcd3a58';
-import { taxes } from './tax.js?v=0bcd3a58';
-import { labelOf } from './flow.js?v=0bcd3a58';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=0bcd3a58';
+} from './picture.js?v=e549db0b';
+import { retirement, returnOf } from './retire.js?v=e549db0b';
+import { payoff } from './debt.js?v=e549db0b';
+import { MONEY } from './sims-money.js?v=e549db0b';
+import { taxes } from './tax.js?v=e549db0b';
+import { labelOf } from './flow.js?v=e549db0b';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=e549db0b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

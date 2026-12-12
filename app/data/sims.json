@@ -357,6 +357,49 @@
           "f": "pct"
         }
       ]
+    },
+    {
+      "id": "split",
+      "title": "Split shared costs",
+      "sub": "Equal, by income, or with work at home counted",
+      "group": "Home and life",
+      "inputs": [
+        {
+          "k": "shared",
+          "label": "Shared costs a month",
+          "opts": [[1000, ""], [1500, ""], [2000, ""], [3000, ""], [4000, ""], [6000, ""]],
+          "d": 2000,
+          "f": "money"
+        },
+        {
+          "k": "mine",
+          "label": "What you bring home a month",
+          "opts": [[0, "From my plan"], [2000, ""], [3000, ""], [4000, ""], [6000, ""], [8000, ""]],
+          "d": 0,
+          "f": "money"
+        },
+        {
+          "k": "theirs",
+          "label": "What they bring home a month",
+          "opts": [[0, ""], [2000, ""], [3000, ""], [4000, ""], [6000, ""], [8000, ""]],
+          "d": 3000,
+          "f": "money"
+        },
+        {
+          "k": "hours",
+          "label": "Extra hours a week you do at home",
+          "opts": [[0, ""], [5, ""], [10, ""], [20, ""], [30, ""]],
+          "d": 0,
+          "f": "n"
+        },
+        {
+          "k": "rate",
+          "label": "What an hour of that work is worth",
+          "opts": [[15, ""], [20, ""], [25, ""], [35, ""]],
+          "d": 20,
+          "f": "money"
+        }
+      ]
     }
   ]
 }

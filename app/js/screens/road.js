@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The road (ticket 23): the nine steps in a line, done ones filled in, a "you are here" marker and the expected
 // date under each. Tapping a step opens it. Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=0bcd3a58';
-import * as store from '../store.js?v=0bcd3a58';
-import { beside } from '../math/path.js?v=0bcd3a58';
+import { h, btn } from '../ui.js?v=e549db0b';
+import * as store from '../store.js?v=e549db0b';
+import { beside } from '../math/path.js?v=e549db0b';
 
 /** steps: what math/today.js pathView returns. open(step, i): what a tap on a step does. */
 export function road(steps, open) {
