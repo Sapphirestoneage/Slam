@@ -136,6 +136,10 @@ export const MENU = {
     ['../game/privacy.html', 'What is kept, and how to delete it'],
     ['../game/', 'The original SLAM the Game'],
   ],
+  foot: [
+    ['https://github.com/Sapphirestoneage/Slam', 'SLAM is free and open source: see the code'],
+    ['mailto:stresslessaboutmoney@gmail.com', 'Questions: stresslessaboutmoney@gmail.com'],
+  ],
 };
 // Two of the five places are also tabs of the L, so the menu and the rail name them once.
 const IN_L = ['path', 'sims'];
@@ -147,7 +151,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=4196b584')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=f7e7d2e9')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -200,6 +204,7 @@ function menuGroups(leave) {
           ].map(line)
         )
       : null,
+    h('p', { class: 'mfoot' }, MENU.foot.map(line)),
   ];
 }
 // The Menu button: three bars and the word, top left of every screen. It opens the panel from the left. A tap

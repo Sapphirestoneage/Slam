@@ -115,6 +115,16 @@ summary:focus-visible {
 .mgroup {
   border-top: 1px solid var(--edge);
 }
+.mfoot {
+  margin: 0;
+  padding: 10px 8px;
+  border-top: 1px solid var(--edge);
+  font-size: var(--t-s);
+}
+.mfoot a {
+  display: block;
+  padding: 6px 0;
+}
 .mgroup > summary {
   min-height: 44px;
   padding: 0 8px;
