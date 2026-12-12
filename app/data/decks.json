@@ -339,20 +339,20 @@
         },
         {
           "id": "net",
-          "title": "Your net, with family help counted at half",
+          "title": "Your net, with family help",
           "calc": "safety",
           "lines": {
             "none": "This needs your cash and your spending.",
-            "ask": "If family could help in an emergency, tell the plan how much. It counts at half, because it is a promise and not cash in hand.",
-            "ok": "With family help counted at half, your net covers {months} months. Your own cash covers {own}."
+            "ask": "If family could help in an emergency, tell the plan how much, and how sure it is. It counts in full, at half or at a quarter, because it is a promise and not cash in hand.",
+            "ok": "With family help counted {as}, your net covers {months} months. Your own cash covers {own}."
           },
-          "how": "{out} goes out each month, minimums included. Family help counts at half.",
+          "how": "{out} goes out each month, minimums included. Family help counts {as}: in full when you can count on it, at half when it is probable, at a quarter when it is only if things got bad.",
           "layer": "What the world controls",
           "to": "q/family_help?from=plan",
           "go": "Tell the plan about family help",
           "rows": [
             ["Your own cash", "{cash}: {own} months"],
-            ["Family help, counted at half", "{counted}", "counted"],
+            ["Family help, counted {as}", "{counted}", "counted"],
             ["Together", "{all}: {months} months", "counted"]
           ]
         },
@@ -1010,15 +1010,15 @@
           "calc": "safety",
           "lines": {
             "none": "This needs your cash and your spending.",
-            "ask": "If family could help in an emergency, tell the plan how much. It counts at half, because it is a promise and not cash in hand.",
-            "ok": "With family help counted at half, your net covers {months} months. Your own cash covers {own}."
+            "ask": "If family could help in an emergency, tell the plan how much, and how sure it is. It counts in full, at half or at a quarter, because it is a promise and not cash in hand.",
+            "ok": "With family help counted {as}, your net covers {months} months. Your own cash covers {own}."
           },
-          "how": "{out} goes out each month, minimums included. Family help counts at half.",
+          "how": "{out} goes out each month, minimums included. Family help counts {as}: in full when you can count on it, at half when it is probable, at a quarter when it is only if things got bad.",
           "to": "q/family_help?from=plan",
           "go": "Tell the plan about family help",
           "rows": [
             ["Your own cash", "{cash}: {own} months"],
-            ["Family help, counted at half", "{counted}", "counted"],
+            ["Family help, counted {as}", "{counted}", "counted"],
             ["Together", "{all}: {months} months", "counted"]
           ]
         }

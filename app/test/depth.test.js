@@ -237,7 +237,7 @@ test('what a monthly amount becomes, and the permission meter that never says a 
       for (const q of [p, tight]) assert.match(runSim(q, sim('afford'), { amount, how }, NOW).line, /^Yes/);
 });
 
-test('two plans, Lean to Fat, and family help counted at half', () => {
+test('two plans, Lean to Fat, and family help counted by how sure it is', () => {
   const p = plan({}, [CARD, LOAN]);
   const two = cardOf(p, 'plans', 'two');
   assert.match(two.text, /^Money first: highest rate first/);
@@ -258,6 +258,16 @@ test('two plans, Lean to Fat, and family help counted at half', () => {
     ['Together', '$9,000: 2.8 months'],
   ]);
   assert.equal(net.text, 'With family help counted at half, your net covers 2.8 months. Your own cash covers 2.2.');
+  // Three taps (Eli, Dec 12 2026): "I can count on it" counts in full, "Only if things got bad" at a quarter.
+  p.a.family_sure = 'sure';
+  assert.deepEqual(cardOf(p, 'plans', 'net').rows[1], ['Family help, counted in full', '$4,000']);
+  p.a.family_sure = 'bad';
+  assert.deepEqual(cardOf(p, 'plans', 'net').rows[1], ['Family help, counted at a quarter', '$1,000']);
+  assert.match(cardOf(p, 'plans', 'net').text, /^With family help counted at a quarter, your net covers 2\.5 months/);
+  // The question about how sure comes right after the amount, and only when there is an amount.
+  assert.ok(steps(p, data, 3).some(s => s.key === 'family_sure'));
+  p.a.family_help = 0;
+  assert.ok(!steps(p, data, 3).some(s => s.key === 'family_sure'));
 });
 
 // ---- Part 7: depth ----

@@ -211,7 +211,8 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `giving_on` | 3 | Pay, taxes and Social Security | Keep giving in view beside your road? | pick | `math/path.js`, `math/picture.js`, `screens/road.js` |
 | `rent_day` | 3 | Pay, taxes and Social Security | What day of the month does your rent or mortgage leave? | pick | `math/keep.js` |
 | `min_day` | 3 | Pay, taxes and Social Security | Around what day do most of your debt payments leave? | pick | `math/keep.js` |
-| `family_help` | 3 | Pay, taxes and Social Security | If you were in real trouble, about how much could family help with? | amount | `math/decks.js`, `math/depth.js` |
+| `family_help` | 3 | Pay, taxes and Social Security | If you were in real trouble, about how much could family help with? | amount | `math/depth.js` |
+| `family_sure` | 3 | Pay, taxes and Social Security | How sure is that help? | pick | `math/depth.js` |
 | `forks` | 3 | Pay, taxes and Social Security | What is weighing on you right now? | multi | `math/todo.js` |
 | `bandwidth` | 3 | Pay, taxes and Social Security | How much can you take on right now? | pick | `math/todo.js` |
 | `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/depth.js`, `math/path.js`, `math/picture.js`, `math/tax.js` |

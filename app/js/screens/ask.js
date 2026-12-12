@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=8647f871';
-import * as store from '../store.js?v=8647f871';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=8647f871';
-import { ledger } from './ledger.js?v=8647f871';
-import { sharpened } from './outlook.js?v=8647f871';
-import { amount } from './amount.js?v=8647f871';
-import { totalLink } from './total.js?v=8647f871';
-import { sourceList } from './sources.js?v=8647f871';
-import { roughPlan, typicalOf } from '../math/rough.js?v=8647f871';
-import { terms } from '../terms.js?v=8647f871';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=bba4e7c5';
+import * as store from '../store.js?v=bba4e7c5';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=bba4e7c5';
+import { ledger } from './ledger.js?v=bba4e7c5';
+import { sharpened } from './outlook.js?v=bba4e7c5';
+import { amount } from './amount.js?v=bba4e7c5';
+import { totalLink } from './total.js?v=bba4e7c5';
+import { sourceList } from './sources.js?v=bba4e7c5';
+import { roughPlan, typicalOf } from '../math/rough.js?v=bba4e7c5';
+import { terms } from '../terms.js?v=bba4e7c5';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -31,7 +31,9 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         ? go(`q/${list[i - 1].key}?from=${level > 1 ? 'l2' : ''}`)
         : go('start');
   const next = () => {
-    if (from === 'plan') return go(home);
+    // One question from the plan, then back; a question with a follow-up (family help: how sure) asks that first.
+    const then = step.q.then && steps(store.get(), data, levelOf(data, step.q.then)).find(s => s.key === step.q.then);
+    if (from === 'plan') return go(then ? `q/${then.key}?from=${home}` : home);
     // A later level runs through its own questions, then back to the plan showing what got sharper.
     if (level > 1) {
       const l2 = steps(store.get(), data, level),

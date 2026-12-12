@@ -3,18 +3,18 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES, RETIRE_SPEND } from './rules.js?v=8647f871';
-import { REF } from './ref.js?v=8647f871';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=8647f871';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=8647f871';
-import { drawOf } from './retire.js?v=8647f871';
-import { taxes } from './tax.js?v=8647f871';
-import { kinds } from './later.js?v=8647f871';
-import { joy, trueWage } from './joy.js?v=8647f871';
-import { ratios } from './ratios.js?v=8647f871';
-import { investments } from './keep.js?v=8647f871';
-import { MONEY } from './sims-money.js?v=8647f871';
-import { money, pct, num } from './fmt.js?v=8647f871';
+import { RULES, RETIRE_SPEND } from './rules.js?v=bba4e7c5';
+import { REF } from './ref.js?v=bba4e7c5';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=bba4e7c5';
+import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=bba4e7c5';
+import { drawOf } from './retire.js?v=bba4e7c5';
+import { taxes } from './tax.js?v=bba4e7c5';
+import { kinds } from './later.js?v=bba4e7c5';
+import { joy, trueWage } from './joy.js?v=bba4e7c5';
+import { ratios } from './ratios.js?v=bba4e7c5';
+import { investments } from './keep.js?v=bba4e7c5';
+import { MONEY } from './sims-money.js?v=bba4e7c5';
+import { money, pct, num } from './fmt.js?v=bba4e7c5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -45,6 +45,16 @@ export function moreRatios(p) {
   ];
 }
 
+// Help family could give, counted by how sure it is (RULES.familyPart): in full, at half until the person says, or
+// at a quarter.
+/** @param {Plan} p */
+export function familyHelp(p) {
+  const help = val(p, 'family_help'),
+    part = RULES.familyPart[p.a?.family_sure] ?? RULES.familyPart.probably;
+  const as = { 1: 'in full', 0.5: 'at half', 0.25: 'at a quarter' }[part];
+  return { help, part, as, counted: help == null ? null : help * part };
+}
+
 export const CALCS = {
   // Lean to Fat: the sizes of life work could become optional at (later.js works them out).
   fats(p, now) {
@@ -61,16 +71,16 @@ export const CALCS = {
       trim = j.ready && j.least ? [['Joy first trims first', `${j.least.label}, ${money(j.least.amt)} a month`]] : [];
     return { state: j.ready ? 'joy' : 'plain', rows: [...o.rows.slice(0, 4), ...keep, ...trim], order: o.line };
   },
-  // The safety net, with help family could give counted at half.
+  // The safety net, with help family could give counted by how sure it is.
   safety(p) {
     const cash = usableCash(p),
       out = (spending(p).v ?? 0) + (minimums(p).v ?? 0),
-      help = val(p, 'family_help'),
-      counted = help == null ? null : help * RULES.familyHaircut;
+      { help, counted, as } = familyHelp(p);
     if (cash == null || !out) return { state: 'none' };
     const all = cash + (counted ?? 0);
     return {
       state: help == null ? 'ask' : 'ok',
+      as,
       ...each(money, { cash, out, help, counted, all: counted == null ? null : all }),
       ...each(num, { own: cash / out, months: all / out }),
     };

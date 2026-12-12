@@ -2,22 +2,22 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, rail, mount, math, status } from '../ui.js?v=8647f871';
-import { library, leversCard, loadDecks } from './decks.js?v=8647f871';
-import * as store from '../store.js?v=8647f871';
-import { peopleCard, linkCard } from './together.js?v=8647f871';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=8647f871';
-import { leftOver } from '../math/picture.js?v=8647f871';
-import { money } from '../math/fmt.js?v=8647f871';
-import { trueWage } from '../math/joy.js?v=8647f871';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=8647f871';
-import { goalsCard } from './goals.js?v=8647f871';
-import { lifeView } from './life.js?v=8647f871';
-import { lifeCard } from './outlook.js?v=8647f871';
-import { overTime } from './charts.js?v=8647f871';
-import { tasksCard, calendarCard, passCard } from './keep.js?v=8647f871';
-import { setup } from './setup.js?v=8647f871';
-import { accountCard } from './account.js?v=8647f871';
+import { h, btn, rail, mount, math, status } from '../ui.js?v=bba4e7c5';
+import { library, leversCard, loadDecks } from './decks.js?v=bba4e7c5';
+import * as store from '../store.js?v=bba4e7c5';
+import { peopleCard, linkCard } from './together.js?v=bba4e7c5';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=bba4e7c5';
+import { leftOver } from '../math/picture.js?v=bba4e7c5';
+import { money } from '../math/fmt.js?v=bba4e7c5';
+import { trueWage } from '../math/joy.js?v=bba4e7c5';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=bba4e7c5';
+import { goalsCard } from './goals.js?v=bba4e7c5';
+import { lifeView } from './life.js?v=bba4e7c5';
+import { lifeCard } from './outlook.js?v=bba4e7c5';
+import { overTime } from './charts.js?v=bba4e7c5';
+import { tasksCard, calendarCard, passCard } from './keep.js?v=bba4e7c5';
+import { setup } from './setup.js?v=bba4e7c5';
+import { accountCard } from './account.js?v=bba4e7c5';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>

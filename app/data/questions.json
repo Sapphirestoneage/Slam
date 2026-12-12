@@ -1081,9 +1081,25 @@
       "level": 3,
       "if": ["family_help", "told"],
       "ask": "If you were in real trouble, about how much could family help with?",
-      "i": "The plan counts this at half in your safety net: it is a promise, not cash in hand. Leave it at $0 if there is none.",
+      "i": "Next you say how sure it is, and the plan counts it in full, at half or at a quarter in your safety net: it is a promise, not cash in hand. Leave it at $0 if there is none.",
       "skip": "Not sure",
+      "then": "family_sure",
       "chips": [[0, ""], [500, ""], [1000, ""], [2500, ""], [5000, ""], [10000, ""]]
+    },
+    {
+      "id": "family_sure",
+      "short": "Family help, how sure",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["family_help", "gt", 0],
+      "ask": "How sure is that help?",
+      "i": "A promise is not cash in hand, so the plan counts it by how sure it is. Until you pick, it counts at half.",
+      "options": [
+        ["sure", "I can count on it", "Counts in full"],
+        ["probably", "Probably", "Counts at half"],
+        ["bad", "Only if things got bad", "Counts at a quarter"]
+      ]
     },
     {
       "id": "forks",

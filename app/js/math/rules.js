@@ -50,8 +50,9 @@ export const RULES = {
   joyBills: 12, // up to 12 repeating bills from the bank files can be rated.
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,
-  // Help family could give in an emergency counts at half: it is a promise, not cash in hand (SLAM's own line).
-  familyHaircut: 0.5,
+  // Help family could give in an emergency is a promise, not cash in hand, so it counts by how sure it is: in full,
+  // at half (until the person says) or at a quarter (Eli, Dec 12 2026).
+  familyPart: { sure: 1, probably: 0.5, bad: 0.25 },
   // Spending after work stops, in three stretches (Michael Stein, The Prosperous Retirement): the share of the
   // first years' spending in each. A planner's rule of thumb; SLAM's own shares.
   phases: [
