@@ -140,6 +140,7 @@ The parts you will meet most:
 | `js/math/income.js` | Income as a list of sources: what each brings in a month, which ones stop and when, the main work state. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
+| `js/math/safe.js` | Safe to spend: what is left in each spending category this month (from the money log and bank files), the one number for the plan page, what going over moves, and covering it from another category. |
 | `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. Finds the age the plan gets there, with the health part counted for that age. |
 | `js/math/tax.js` | Taxes for a year, with deductions and credits. Gross pay from take-home. |
 | `js/math/accounts.js` | Pre-tax or Roth, and which account the next dollar goes to, by tax saved. |

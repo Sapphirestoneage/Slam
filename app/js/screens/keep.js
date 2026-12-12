@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=9417c95d';
-import * as store from '../store.js?v=9417c95d';
+import { h, btn, chip, math } from '../ui.js?v=c7849f99';
+import * as store from '../store.js?v=c7849f99';
 import {
   places,
   logMove,
@@ -14,9 +14,11 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=9417c95d';
-import { tasksBy } from '../math/todo.js?v=9417c95d';
-import { money, pct, dayMonth } from '../math/fmt.js?v=9417c95d';
+} from '../math/keep.js?v=c7849f99';
+import { tasksBy } from '../math/todo.js?v=c7849f99';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=c7849f99';
+import { GROUPS } from '../math/actual.js?v=c7849f99';
+import { money, pct, dayMonth } from '../math/fmt.js?v=c7849f99';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -29,7 +31,7 @@ let draft = null;
 export function logCard(p, again, now = new Date()) {
   const log = moneyLog(p, now),
     all = places(p),
-    d = (draft ??= { what: null, from: null, to: null });
+    d = (draft ??= { what: null, from: null, to: null, g: null });
   const pick = (key, list) =>
     h(
       'div',
@@ -47,6 +49,7 @@ export function logCard(p, again, now = new Date()) {
       amt: +amt.value.replace(/[$,\s]/g, ''),
       from: d.what === 'in' ? 'in' : d.from,
       to: d.what === 'out' ? 'out' : d.to,
+      g: d.what === 'out' ? d.g : null,
     };
     if (!(move.amt > 0) || !move.from || !move.to) return;
     store.change(
@@ -74,13 +77,23 @@ export function logCard(p, again, now = new Date()) {
         { class: 'chips wrap' },
         WHAT.map(([k, l]) =>
           chip(l, null, d.what === k, () => {
-            draft = { what: k, from: null, to: null };
+            draft = { what: k, from: null, to: null, g: null };
             again();
           })
         )
       ),
       d.what && d.what !== 'in' ? [h('div', { class: 'label' }, 'From'), pick('from', all)] : null,
       d.what && d.what !== 'out' ? [h('div', { class: 'label' }, 'To'), pick('to', all)] : null,
+      // Money that went out: one tap for what it was for, so it comes off that category's amount this month.
+      d.what === 'out'
+        ? [
+            h('div', { class: 'label' }, 'What was it for?'),
+            pick(
+              'g',
+              GROUPS.map(([id, name]) => ({ id, name }))
+            ),
+          ]
+        : null,
       d.what
         ? h('div', { class: 'row' }, h('span', {}, 'How much? $'), amt, btn('Log it', save, 'primary small'))
         : null
@@ -237,6 +250,52 @@ export function calendarCard(p, go, again, now = new Date()) {
       btn('Day debts are paid', () => go('q/min_day?from=tasks'), 'ghost small')
     ),
     math(c.how)
+  );
+}
+
+// On Money out: what is left in each category this month, and what happens when one goes over (math/safe.js).
+// A category that went over shows the route and a button for each category it can be covered from.
+export function leftCard(p, go, again, now = new Date()) {
+  const s = safeToSpend(p, now);
+  if (!s) return null;
+  const cover = c => () => {
+    store.change(pp => coverFrom(pp, c, now), 'Covered. Nothing on your plan moves.');
+    again();
+  };
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, 'Left this month'),
+    h('p', { class: 'muted small' }, `Safe to spend: ${s.value}. ${s.sub}.`),
+    h(
+      'ul',
+      { class: 'list' },
+      s.rows.map(r =>
+        h(
+          'li',
+          { class: r.over ? 'vs' : null },
+          h('span', {}, r.line),
+          r.over
+            ? [
+                h('small', { class: 'muted' }, r.route),
+                h(
+                  'div',
+                  { class: 'chips wrap' },
+                  r.covers.map(c => btn(c.label, cover(c), 'ghost small'))
+                ),
+              ]
+            : null
+        )
+      )
+    ),
+    h('p', { class: 'small' }, s.holdLine),
+    h(
+      'div',
+      { class: 'row wrap' },
+      btn('Log spending', () => go('statements'), 'primary small'),
+      btn('Bring in a bank file', () => go('actual'), 'ghost small')
+    ),
+    math(s.how)
   );
 }
 

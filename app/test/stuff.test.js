@@ -76,12 +76,12 @@ test('Show the math: every main number comes with how it was worked out', () => 
   assert.ok(rows.some(x => x.label === 'Left over each month'));
 });
 
-test('the four numbers: free to spend, net worth, the debt-free date, the time to the next goal', async () => {
+test('the four numbers: safe to spend, net worth, the debt-free date, the time to the next goal', async () => {
   const { fourNumbers } = await import('../js/math/today.js');
   const four = fourNumbers(plan(), new Date('2026-12-12T12:00:00'));
   assert.deepEqual(
     four.map(x => x.label),
-    ['Free to spend this month', 'Net worth', 'Debt-free date', 'Time to your next goal']
+    ['Safe to spend this month', 'Net worth', 'Debt-free date', 'Time to your next goal']
   );
   // What came in ($3,650), less needs ($1,750: home, food at the amount given, getting around), less bills ($100),
   // less debt payments ($60), less what the plan sets aside (all $1,440 that is left over) = $300 for wants.
@@ -90,8 +90,9 @@ test('the four numbers: free to spend, net worth, the debt-free date, the time t
     four[0].how,
     /\$3,650 came in - \$1,750 needs \(home, food, getting around\) - \$100 bills .* - \$60 debt payments - \$1,440 your plan/
   );
-  assert.match(four[0].how, /This is for wants: fun and everything else\.$/);
-  assert.match(four[0].sub, /^For wants, after needs, bills/);
+  assert.match(four[0].how, /This is for wants: fun and everything else\. Nothing is logged yet this month, so /);
+  // Nothing is logged yet this month, so it shows the full amount, with the days to go (the 12th of 31).
+  assert.equal(four[0].sub, 'Nothing logged yet this month. 19 days to go');
   assert.match(four[2].value, /^[A-Z][a-z]{2} 20\d\d$/);
   assert.match(four[3].value, /^\d+ (weeks|years)$/);
   assert.ok(four.every(x => x.sub));

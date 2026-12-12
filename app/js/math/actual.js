@@ -3,9 +3,9 @@
 // sorted into spending groups by the words in their descriptions. Each calendar month they cover is kept as
 // totals (p.months), so every upload adds to what is known: a truer average month, the bills that repeat, the
 // paycheck, and where the plan and real life differ. The rows themselves are never kept. Pure.
-import { RULES } from './rules.js?v=9417c95d';
-import { val, spending } from './picture.js?v=9417c95d';
-import { money, monthYear } from './fmt.js?v=9417c95d';
+import { RULES } from './rules.js?v=c7849f99';
+import { val, spending } from './picture.js?v=c7849f99';
+import { money, monthYear } from './fmt.js?v=c7849f99';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const GROUPS = [
@@ -103,6 +103,8 @@ export function sortOut(rows, words, mine = {}) {
       start = Math.max(first, Date.UTC(y, mo - 1, 1)),
       end = Math.min(last, Date.UTC(y, mo, 0));
     m.days = Math.round((end - start) / DAY) + 1;
+    // The last day of the month the files reach (math/safe.js adds spending logged after it).
+    m.to = new Date(end).toISOString().slice(0, 10);
     // A refund for something bought in an earlier month cannot take a group below nothing.
     for (const k of Object.keys(m.g)) m.g[k] = Math.max(0, cents(m.g[k]));
     Object.assign(m, { pay: cents(m.pay), debt: cents(m.debt), left: cents(m.left) });

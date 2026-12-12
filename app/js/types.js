@@ -83,6 +83,7 @@
  * @property {number} left Transfers and the rest left out of spending.
  * @property {number} rows How many rows the files had for the month.
  * @property {number} [days] How many days of the month the files cover.
+ * @property {string} [to] The last day of the month the files reach ('2026-12-09').
  */
 
 /**
@@ -135,8 +136,11 @@
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
  * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
  *   see: which session, the day it started, and what was ticked by hand.
- * @property {{id: string, at: string, amt: number, from: string, to: string}[]} [flows] The money log: each move, from
- *   where to where (an account or debt id, 'in' for money coming in, 'out' for money spent). Newest first.
+ * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string}[]} [flows] The money log: each
+ *   move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
+ *   spending group it was for in g). Newest first.
+ * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
+ *   moved from one spending group's amount to another's, for this month only (math/safe.js).
  * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
  * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
  * @property {({w: Record<string, number>, stretches: object[]}|null)[]} [scen] Sim 1, 2 and 3: what each tries on top

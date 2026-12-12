@@ -33,7 +33,8 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `stop` | The last question answered (its id): how far the person got. No value. | `store.js` | none |
 | `todos` | To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the stage it is at, who added it, and what it is waiting on with a day to check back. | `math/scen.js`, `screens/setup.js` | `math/coach.js`, `math/todo.js` |
 | `session` | The session checklist both people see: which session, the day it started, and what was ticked by hand. | `screens/session.js`, `screens/setup.js` | `math/coach.js` |
-| `flows` | The money log: each move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent). Newest first. | `math/keep.js` | none |
+| `flows` | The money log: each move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the spending group it was for in g). Newest first. | `math/keep.js` | `math/safe.js` |
+| `covers` | This month's covers ('2026-12'): money moved from one spending group's amount to another's, for this month only (math/safe.js). | `math/safe.js` | none |
 | `ticks` | Deck cards ticked "I did this", by deck and card id, with the day. | `math/decks.js` | none |
 | `quotes` | The person's own number in place of a typical one on a deck card. | `math/decks.js` | `math/after.js` |
 | `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js` | none |
@@ -45,7 +46,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |
 | `later` | The choices on "After work stops". | `screens/later.js`, `screens/ledger-line.js` | `math/after.js`, `math/audit.js`, `math/book.js`, `screens/export.js` |
 | `goals` | Goals beyond the first one. | `screens/goals.js` | `math/audit.js`, `math/picture.js` |
-| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/life.js`, `math/outlook.js`, `screens/actual.js` |
+| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/life.js`, `math/outlook.js`, `math/safe.js`, `screens/actual.js` |
 | `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/joy.js`, `screens/actual.js` |
 | `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/actual.js`, `screens/actual.js` | none |
 | `paySeen` | The paycheck the files showed. | `math/actual.js` | `screens/actual.js` |
@@ -131,6 +132,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `left` | Transfers and the rest left out of spending. |
 | `rows` | How many rows the files had for the month. |
 | `days` | How many days of the month the files cover. |
+| `to` | The last day of the month the files reach ('2026-12-09'). |
 
 ## The answers (`a`)
 
@@ -175,10 +177,10 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `spend_total` | 1 | Money going out | All together, about how much goes out in a month? | amount | `math/guess.js`, `math/keep.js`, `math/picture.js`, `math/rough.js` |
 | `spend_home` | 1 | Money going out | Home: rent plus utilities | amount | `math/actual.js`, `math/audit.js`, `math/decks.js`, `math/edges.js`, `math/flow.js`, `math/keep.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `math/sims.js`, `screens/statements.js` |
 | `own_place` | 1 | Money going out | What would a place of your own cost a month? | amount | `math/edges.js` |
-| `spend_food` | 1 | Money going out | Food: groceries and eating out | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
-| `spend_move` | 1 | Money going out | Getting around | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
+| `spend_food` | 1 | Money going out | Food: groceries and eating out | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `math/safe.js`, `screens/statements.js` |
+| `spend_move` | 1 | Money going out | Getting around | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `math/safe.js`, `screens/statements.js` |
 | `spend_bills` | 1 | Money going out | Bills and subscriptions | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
-| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/depth.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/today.js`, `screens/statements.js` |
+| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/depth.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/safe.js`, `screens/statements.js` |
 | `support_amt` | 1 | Money going out | How much goes to your parent or relative each month? | amount | `math/edges.js`, `math/picture.js`, `math/stuff.js` |
 | `support_how` | 1 | Money going out | Is that steady, or as needed? | pick | `math/edges.js` |
 | `support_grow` | 1 | Money going out | Do you expect it to grow? | pick | `math/edges.js` |

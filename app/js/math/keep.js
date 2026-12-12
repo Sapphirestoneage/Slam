@@ -2,17 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=9417c95d';
-import { retirement, returnOf } from './retire.js?v=9417c95d';
-import { labelOf, withJob } from './flow.js?v=9417c95d';
-import { val, takeHome, spending, minimums } from './picture.js?v=9417c95d';
-import { standing } from './today.js?v=9417c95d';
-import { versus, GROUPS } from './actual.js?v=9417c95d';
-import { said } from './audit.js?v=9417c95d';
-import { holds } from '../flow.js?v=9417c95d';
-import { REF } from './ref.js?v=9417c95d';
-import { snapshot } from './outlook.js?v=9417c95d';
-import { money, pct, dayMonth } from './fmt.js?v=9417c95d';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=c7849f99';
+import { retirement, returnOf } from './retire.js?v=c7849f99';
+import { labelOf, withJob } from './flow.js?v=c7849f99';
+import { val, takeHome, spending, minimums } from './picture.js?v=c7849f99';
+import { standing } from './today.js?v=c7849f99';
+import { versus, GROUPS } from './actual.js?v=c7849f99';
+import { said } from './audit.js?v=c7849f99';
+import { holds } from '../flow.js?v=c7849f99';
+import { REF } from './ref.js?v=c7849f99';
+import { snapshot } from './outlook.js?v=c7849f99';
+import { money, pct, dayMonth } from './fmt.js?v=c7849f99';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -32,13 +32,16 @@ function touch(p, id, amt, leaving) {
   const bal = Math.round(((x.bal ?? 0) + (leaving === owed ? amt : -amt)) * 100) / 100;
   x.bal = owed ? Math.max(0, bal) : bal;
 }
+const GROUP_NAME = Object.fromEntries(GROUPS);
 // Log one move and change the balances it touches. Changes the plan it is given (store.change calls it).
 /** @param {Plan} p */
-export function logMove(p, { amt, from, to, at }) {
+export function logMove(p, { amt, from, to, at, g }) {
   if (!(amt > 0) || from === to) return;
   touch(p, from, amt, true);
   touch(p, to, amt, false);
-  p.flows = [{ id: `f${Date.now().toString(36)}`, at, amt, from, to }, ...(p.flows ?? [])].slice(0, 200);
+  // g: the spending group, for money that went out (math/safe.js counts it against that group's amount).
+  const move = { id: `f${Date.now().toString(36)}`, at, amt, from, to, ...(to === 'out' && g ? { g } : {}) };
+  p.flows = [move, ...(p.flows ?? [])].slice(0, 200);
 }
 // Take a logged move back: the balances go back too.
 /** @param {Plan} p */
@@ -63,7 +66,7 @@ export function moneyLog(p, now = new Date()) {
       f.from === 'in'
         ? `In: ${money(f.amt)} to ${name(f.to)}`
         : f.to === 'out'
-          ? `Out: ${money(f.amt)} from ${name(f.from)}`
+          ? `Out: ${money(f.amt)} from ${name(f.from)}${f.g ? `, ${GROUP_NAME[f.g].toLowerCase()}` : ''}`
           : `Moved: ${money(f.amt)} from ${name(f.from)} to ${name(f.to)}`,
   }));
   const sum = k => rows.filter(r => r.kind === k && r.at.startsWith(month)).reduce((s, r) => s + r.amt, 0);
