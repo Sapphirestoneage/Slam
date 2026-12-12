@@ -15,6 +15,7 @@
 //            the top, the bottom, and with each long list part way up the screen)
 //   unlabeled (batch 19) a button with no words has a name and a hover tip, and a picture everyone reads the same way
 //   cramped  (batch 19) at least 6px between the controls of two adjacent rows
+// A screen that takes over LAYOUT_LIMIT seconds (default 90) is listed under "Ran out of time" and the run carries on.
 // Writes layout.json, report.md and up to 3 screenshots per check to LAYOUT_OUT (default: <tmp>/slam-layout, never the
 // repo). Exit code 1 when any check fails. Env: SLAM_URL (default http://localhost:8767); LAYOUT_OFFLINE=1 or 0 forces
 // the stand-ins for the blocked CDN and fonts on or off (default: on when the local ECharts file exists, which npm
@@ -48,6 +49,34 @@ const CLIENTS = process.env.LAYOUT_CLIENTS ? process.env.LAYOUT_CLIENTS.split(',
 const CHECKS = ['level', 'clipped', 'overflow', 'covered', 'askable', 'column', 'sticky', 'unlabeled', 'cramped'];
 const STILL = ['level', 'clipped', 'overflow', 'column', 'unlabeled', 'cramped']; // what a scan of a screen at rest runs
 const SHOTS_PER_CHECK = 3;
+
+// One screen gets this long (LAYOUT_LIMIT, in seconds). Past it the screen is listed under "Ran out of time" and the
+// run carries on with the next one, so the checker never hangs. Three in a row: the rest of that pass is skipped.
+const LIMIT = Number(process.env.LAYOUT_LIMIT || 90) * 1000;
+const timedOut = [];
+function limit(label, fn, ms = LIMIT) {
+  let timer;
+  const late = new Promise(res => { timer = setTimeout(() => res('late'), ms); });
+  const work = fn().then(() => 'ok');
+  work.catch(() => {}); // a late failure of work that was given up on is not news
+  return Promise.race([work, late]).then(r => {
+    clearTimeout(timer);
+    if (r === 'late') { timedOut.push(label); console.log(`    ran out of time (${ms / 1000} s): ${label}`); }
+    return r === 'ok';
+  }, e => { clearTimeout(timer); throw e; });
+}
+// A screen that ran out of time may have left its tab stuck: carry on in a new tab of the same browser session.
+async function reopen(page, url, width, theme) {
+  const next = await page.context().newPage();
+  page.close().catch(() => {});
+  next.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  next.setDefaultTimeout(15000);
+  await next.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
+  await next.emulateMedia({ colorScheme: theme });
+  await next.goto(url, { waitUntil: 'load' }); await next.waitForTimeout(500);
+  return next;
+}
+const ROW = 3;
 
 const failures = [];
 const ignored = { clippedWithTitle: 0, srOnly: 0, coveredByPopover: 0 };
@@ -663,24 +692,35 @@ async function fixedBill(page) {
 }
 
 async function runClient(page, client) {
+  const home = `${BASE}/#/home/session`;
   for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
     for (const theme of THEMES) {
       console.log(`  ${client} at ${width} ${theme}...`);
-      await page.goto(`${BASE}/#/home/session`, { waitUntil: 'load' }); await settle(page, 500);
-      await setTheme(page, theme);
+      let row = 0;
+      const again = async () => { row++; await limit(`${client} ${width} ${theme}: a new tab`, async () => { page = await reopen(page, home, width, theme); await setTheme(page, theme); }).catch(() => {}); };
+      const up = await limit(`${client} ${width} ${theme}: opening Home`, async () => {
+        await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
+        await page.goto(home, { waitUntil: 'load' }); await settle(page, 500);
+        await setTheme(page, theme);
+      }).catch(e => { errors.push(`${client} Home ${width} ${theme}: ${e.message.split('\n')[0]}`); return true; });
+      if (!up) await again();
       for (const route of ROUTES) {
         if (ONLY && !ONLY.some(o => route.includes(o))) continue;
+        if (row >= ROW) { timedOut.push(`${client} ${route} ${width} ${theme}: skipped, ${ROW} screens in a row ran out of time`); continue; }
         const meta = { route, width, theme, client };
-        try {
-          await go(page, route);
-          await scanHere(page, meta, [...STILL, 'covered', 'sticky']);
-          await details(page, meta);
-          if (width === 1440 && theme === 'light') { await go(page, route); await askable(page, meta); }
-        } catch (e) { errors.push(`${client} ${route} ${width} ${theme}: ${e.message.split('\n')[0]}`); }
+        const ok = await limit(`${client} ${route} ${width} ${theme}`, async () => {
+          try {
+            await go(page, route);
+            await scanHere(page, meta, [...STILL, 'covered', 'sticky']);
+            await details(page, meta);
+            if (width === 1440 && theme === 'light') { await go(page, route); await askable(page, meta); }
+          } catch (e) { errors.push(`${client} ${route} ${width} ${theme}: ${e.message.split('\n')[0]}`); }
+        });
+        if (ok) row = 0; else await again();
       }
     }
   }
+  return page;
 }
 
 // The self-serve journey (start.html): a new person answers the five questions, then every screen is scanned at each
@@ -708,15 +748,15 @@ async function runStart(browser) {
     for (const r of START_ROUTES) {
       if (ONLY && !ONLY.some(o => r.includes(o))) continue;
       const meta = { route: `start.html#/${r}`, width, theme, client: 'Start' };
-      try {
+      await limit(`Start ${r} ${width} ${theme}`, async () => { try {
         await page.goto(`${BASE}/start.html#/${r}`, { waitUntil: 'load' }); await page.reload({ waitUntil: 'load' }); await settle(page, 500);
         await scanHere(page, meta, [...STILL, 'covered', 'sticky']);
         const n = await page.evaluate(() => { let k = 0; document.querySelectorAll('main details:not([open])').forEach(d => { d.open = true; k++; }); return k; });
         if (n) { await settle(page, 200); await scanHere(page, { ...meta, state: 'every fold open' }, STILL); }
-      } catch (e) { errors.push(`Start ${r} ${width} ${theme}: ${e.message.split('\n')[0]}`); }
+      } catch (e) { errors.push(`Start ${r} ${width} ${theme}: ${e.message.split('\n')[0]}`); } });
     }
     // the standalone pages (js/solo): each is one page, scanned filled in
-    if (!ONLY || ONLY.some(o => 'solo debt'.includes(o))) try {
+    if (!ONLY || ONLY.some(o => 'solo debt'.includes(o))) await limit(`Start, the standalone pages ${width} ${theme}`, async () => { try {
       const solo = await ctx.newPage(); solo.on('pageerror', e => errors.push(`Solo: ${String(e).slice(0, 200)}`));
       await solo.setViewportSize({ width, height: width < 600 ? 844 : 1000 }); await solo.emulateMedia({ colorScheme: theme });
       await solo.goto(`${BASE}/debt.html`, { waitUntil: 'load' }); await settle(solo, 500);
@@ -772,9 +812,9 @@ async function runStart(browser) {
       await scanHere(solo, { route: 'pro.html', width, theme, client: 'Start', state: 'sheet' }, STILL);
       await solo.evaluate(() => localStorage.removeItem('slam.account'));
       await solo.close();
-    } catch (e) { errors.push(`Solo debt ${width} ${theme}: ${e.message.split('\n')[0]}`); }
+    } catch (e) { errors.push(`Solo debt ${width} ${theme}: ${e.message.split('\n')[0]}`); } }, LIMIT * 4);
     // the card plan (cards.html) has its own walk, so a miss on another standalone page never skips it
-    if (!ONLY || ONLY.some(o => 'solo cards'.includes(o))) try {
+    if (!ONLY || ONLY.some(o => 'solo cards'.includes(o))) await limit(`Start, cards.html ${width} ${theme}`, async () => { try {
       const solo = await ctx.newPage(); solo.on('pageerror', e => errors.push(`Cards: ${String(e).slice(0, 200)}`));
       await solo.setViewportSize({ width, height: width < 600 ? 844 : 1000 }); await solo.emulateMedia({ colorScheme: theme });
       // on an empty plan, then with a card held, answers tapped and every fold open
@@ -785,15 +825,18 @@ async function runStart(browser) {
       for (let i = 0; i < 16; i++) { const f = solo.locator('details.cp-fold:not([open]) > summary').first(); if (!(await f.count())) break; await f.click(); await settle(solo, 60); }
       await settle(solo, 300); await scanHere(solo, { route: 'cards.html', width, theme, client: 'Start', state: 'filled, every fold open' }, [...STILL, 'covered', 'sticky']);
       await solo.close();
-    } catch (e) { errors.push(`Cards ${width} ${theme}: ${e.message.split('\n')[0]}`); }
+    } catch (e) { errors.push(`Cards ${width} ${theme}: ${e.message.split('\n')[0]}`); } });
     // the small calculators (Run 5 canon pack) and the three plan pages (afford, cost, student): empty, then on a plan
     // carried in the address (made-up numbers: two cards, a student loan), every fold open
     if (!ONLY || ONLY.some(o => 'solo calc'.includes(o))) try {
-      const solo = await ctx.newPage(); solo.on('pageerror', e => errors.push(`Calc: ${String(e).slice(0, 200)}`));
+      let solo = await ctx.newPage(); solo.on('pageerror', e => errors.push(`Calc: ${String(e).slice(0, 200)}`));
+      let row = 0;
       solo.setDefaultTimeout(10000); // a miss shows in seconds, not after 30 s per control
       console.log(`  Calc pages at ${width} ${theme} (${CALC_PAGES.length})...`);
       await solo.setViewportSize({ width, height: width < 600 ? 844 : 1000 }); await solo.emulateMedia({ colorScheme: theme });
       for (const t of CALC_PAGES) {
+        if (row >= ROW) { timedOut.push(`Calc ${t}.html ${width} ${theme}: skipped, ${ROW} pages in a row ran out of time`); continue; }
+        const ok = await limit(`Calc ${t}.html ${width} ${theme}`, async () => {
         await solo.goto(`${BASE}/${t}.html`, { waitUntil: 'load' }); await solo.waitForSelector('#answer, #steps'); await settle(solo, 250);
         await scanHere(solo, { route: `${t}.html`, width, theme, client: 'Start' }, STILL);
         await solo.goto(`${BASE}/${t}.html#/d/${CALC_PLAN}`, { waitUntil: 'load' }); await solo.reload({ waitUntil: 'load' }); await solo.waitForSelector('#answer, #steps'); await settle(solo, 250);
@@ -804,8 +847,10 @@ async function runStart(browser) {
         const first = solo.locator('#main .st-box input').first(); if (await first.count() && !(await first.inputValue())) { await solo.locator('#main .st-box + .st-chips .st-chip').nth(2).click({ timeout: 3000 }).catch(() => {}); await settle(solo, 80); }
         for (let i = 0; i < 6; i++) { const f = solo.locator('details.st-fold:not([open]) > summary').first(); if (!(await f.count())) break; await f.click(); await settle(solo, 40); }
         await settle(solo, 200); await scanHere(solo, { route: `${t}.html`, width, theme, client: 'Start', state: 'on a plan, folds open' }, [...STILL, 'covered', 'sticky']);
+        });
+        if (ok) row = 0; else { row++; solo = await reopen(solo, `${BASE}/years.html`, width, theme); solo.setDefaultTimeout(10000); }
       }
-      await solo.close();
+      solo.close().catch(() => {});
     } catch (e) { errors.push(`Calc ${width} ${theme}: ${e.message.split('\n')[0]}`); }
   }
   await ctx.close();
@@ -824,19 +869,22 @@ if (require.main === module) (async () => {
   if (CLIENTS.includes('Demo')) {
     const { ctx, page } = await newContext(browser);
     const demo = page.locator('button', { hasText: /example numbers|Demo/i }).first();
+    page.setDefaultTimeout(15000);
     await demo.click({ timeout: 4000 }); await settle(page, 400);
     for (const r of ['#/cash-flow/budget', '#/net-worth/debt']) { // the "Example numbers loaded" toast is still up: what does it sit on?
       await page.evaluate(h => { location.hash = h; }, r); await settle(page, 300);
       await record(page, { route: r, width: 1440, theme: 'light', client: 'Demo', state: 'just after loading the Demo' }, await page.evaluate(scan, { checks: ['covered'], where: 'while the load toast is up' }));
     }
     await runClient(page, 'Demo');
-    await ctx.close();
+    ctx.close().catch(() => {});
   }
-  if (CLIENTS.includes('Start')) await runStart(browser);
+  if (CLIENTS.includes('Start')) await runStart(browser).catch(e => errors.push(`start: ${e.message.split('\n')[0]}`));
   // A brand-new client: Home > New client > name > Create, then Fast Track with simple numbers.
   if (CLIENTS.includes('New')) {
     const { ctx, page } = await newContext(browser);
-    try {
+    page.setDefaultTimeout(15000);
+    let made = false;
+    await limit('New: making the client and Fast Track', async () => { try {
       await page.locator('button', { hasText: /^New client$/ }).first().click({ timeout: 4000 }); await settle(page, 250);
       await page.locator('.new-client-pop input').fill('Layout Test');
       await scanHere(page, { route: 'New client box', width: 1440, theme: 'light', client: 'New' }, ['level', 'clipped', 'covered', 'unlabeled']);
@@ -855,15 +903,17 @@ if (require.main === module) (async () => {
         await fastTrack(page, { width, theme: 'light', client: 'New' }, { finish: width === WIDTHS[WIDTHS.length - 1] });
       }
       await fixedBill(page).catch(e => errors.push(`fixed bill setup: ${e.message.split('\n')[0]}`));
-      await runClient(page, 'New');
-    } catch (e) { errors.push(`new client: ${e.message.split('\n')[0]}`); }
-    await ctx.close();
+      made = true;
+    } catch (e) { errors.push(`new client: ${e.message.split('\n')[0]}`); } }, LIMIT * 6);
+    if (made) await runClient(page, 'New');
+    ctx.close().catch(() => {});
   }
   // Batch 51: a client with shift rows (the dancer persona, through Import): Cash flow › Income with What a shift really
   // pays closed and open, and (batch 60) its Tips and shifts open with the kinds of night, at every width and theme.
   if (CLIENTS.includes('Shift')) {
     const { ctx, page } = await newContext(browser);
-    try {
+    page.setDefaultTimeout(15000);
+    await limit('Shift: the client with shift rows', async () => { try {
       await go(page, '#/tools/data'); await settle(page, 600);
       const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.locator('button', { hasText: /^Import$/ }).first().click()]);
       await chooser.setFiles(path.join(__dirname, '..', '..', 'fixtures', 'personas', 'dancer.json')); await settle(page, 1200);
@@ -887,10 +937,10 @@ if (require.main === module) (async () => {
           await page.keyboard.press('Escape').catch(() => {}); await settle(page, 200);
         }
       }
-    } catch (e) { errors.push(`shift client: ${e.message.split('\n')[0]}`); }
-    await ctx.close();
+    } catch (e) { errors.push(`shift client: ${e.message.split('\n')[0]}`); } }, LIMIT * 6);
+    ctx.close().catch(() => {});
   }
-  await browser.close();
+  await limit('closing the browser', () => browser.close(), 20000);
   const secs = Math.round((Date.now() - t0) / 1000);
 
   // Dedupe by check + route + selector: one line per distinct failure, with where else it showed.
@@ -902,11 +952,12 @@ if (require.main === module) (async () => {
     distinct.set(k, d);
   }
   const counts = Object.fromEntries(CHECKS.map(c => [c, { raw: failures.filter(f => f.check === c).length, distinct: [...distinct.values()].filter(f => f.check === c).length }]));
-  fs.writeFileSync(path.join(OUT, 'layout.json'), JSON.stringify({ when: new Date().toISOString(), base: BASE, seconds: secs, counts, ignored, errors, failures, distinct: [...distinct.values()], screenshots: shots }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'layout.json'), JSON.stringify({ when: new Date().toISOString(), base: BASE, seconds: secs, counts, ignored, errors, timedOut, failures, distinct: [...distinct.values()], screenshots: shots }, null, 1));
   const md = [`# Layout check`, '', `${new Date().toISOString().slice(0, 16)} · ${secs} s · ${ROUTES.length} screens at ${WIDTHS.join(', ')} wide, ${THEMES.join(' and ')}, Demo and a new client. Rules: DESIGN.md.`, '',
     '| Check | Failures | Distinct (route + selector) |', '|---|---|---|', ...CHECKS.map(c => `| ${c} | ${counts[c].raw} | ${counts[c].distinct} |`), '',
     `Ignored: ${ignored.clippedWithTitle} cut-off items that show their full text in a title or tip; ${ignored.srOnly} screen-reader-only labels (1px on purpose); ${ignored.coveredByPopover} spots under an open popover (a popover covers the page by design).`, ''];
   if (errors.length) md.push('## Could not run', '', ...errors.slice(0, 20).map(e => `- ${e}`), '');
+  if (timedOut.length) md.push(`## Ran out of time (${timedOut.length}, the limit is ${LIMIT / 1000} s a screen)`, '', ...timedOut.map(e => `- ${e}`), '');
   for (const c of CHECKS) {
     const list = [...distinct.values()].filter(f => f.check === c);
     if (!list.length) continue;
@@ -918,6 +969,7 @@ if (require.main === module) (async () => {
   fs.writeFileSync(path.join(OUT, 'report.md'), md.join('\n'));
   const total = failures.length;
   console.log(`\n${CHECKS.map(c => `${c}: ${counts[c].raw} (${counts[c].distinct} distinct)`).join(' · ')}`);
+  if (timedOut.length) console.log(`Ran out of time (${timedOut.length}):\n${timedOut.map(t => `  ${t}`).join('\n')}`);
   console.log(`Report: ${path.join(OUT, 'report.md')} · ${secs} s`);
-  process.exit(total || errors.length ? 1 : 0);
+  process.exit(total || errors.length || timedOut.length ? 1 : 0);
 })();
