@@ -1,0 +1,243 @@
+<title>SLAM plan page layouts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A throwaway mock-up of the SLAM plan page in three layouts: an L with tabs down the left and along the bottom, a bottom bar only, and a left side only. Switch between layouts and between laptop and phone sizes. Dark sapphire, made-up example numbers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* PROTOTYPE, throw away. Question: does the L layout feel right for the plan page?
+   Layout idea: the four main things never move; only the tabs around them change per layout.
+   Colors are the app's own tokens (app/tokens.css). One dark look on purpose, like the app. */
+:root{
+  color-scheme:dark;
+  --ink:#050b24; --panel:#0a1638; --panel2:#0f1f4d; --line:#233f8f; --edge:#16245a;
+  --text:#eef3ff; --muted:#9bb0ea; --on-fill:#fff;
+  --sap:#3f6dff; --sap2:#7d9cff; --fill:#3560f0; --good:#63e0c0; --warn:#ffb648;
+  --tool:#fff7dc; --tool-ink:#2a2205; --tool-line:#c9a227;
+  --r:12px; --r-m:10px; --r-s:6px;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:14px}
+.intro h1{font-family:var(--display);font-size:1.35rem;font-weight:700;text-wrap:balance}
+.intro p{color:var(--muted);max-width:62ch;margin-top:4px}
+
+/* The prototype's own controls. Cream on purpose so they do not read as part of the design. */
+.tool{background:var(--tool);color:var(--tool-ink);border:2px solid var(--tool-line);border-radius:var(--r);padding:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tool .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tool .lab{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.tool button{background:#fff;border:2px solid var(--tool-line);border-radius:8px;padding:7px 12px;font-weight:600;color:var(--tool-ink)}
+.tool button[aria-pressed="true"]{background:var(--tool-ink);color:#fff;border-color:var(--tool-ink)}
+.tool .name{font-family:var(--display);font-weight:700;min-width:11ch}
+.note{color:var(--muted);font-size:.9rem}
+
+.stage{overflow:hidden;border-radius:var(--r)}
+.frame{transform-origin:top left;background:var(--ink);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;position:relative}
+.frame.laptop{width:1100px;height:700px}
+.frame.phone{width:390px;height:780px}
+.frame.A.laptop{grid-template:"top top" auto "rail main" 1fr "rail bottom" auto / 200px 1fr}
+.frame.B.laptop{grid-template:"top" auto "main" 1fr "bottom" auto / 1fr}
+.frame.C.laptop{grid-template:"top top" auto "rail main" 1fr / 220px 1fr}
+.frame.phone{grid-template:"top" auto "main" 1fr "bottom" auto / 1fr}
+.frame.C.phone{grid-template:"top" auto "main" 1fr / 1fr}
+
+.top{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--edge);background:var(--panel)}
+.brand{font-family:var(--display);font-weight:700;letter-spacing:.04em}
+.eg{font-size:.75rem;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 10px}
+.rail{grid-area:rail;background:var(--panel);border-right:1px solid var(--edge);padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.bottom{grid-area:bottom;background:var(--panel);border-top:1px solid var(--edge);padding:10px 12px;display:flex;gap:8px;align-items:center}
+.phone .bottom{gap:6px;padding:8px}
+.cap{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 2px 0}
+.bottom .cap{margin:0 6px 0 2px;white-space:nowrap}
+.tab{background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--r-m);padding:10px 12px;text-align:left;font-weight:500}
+.tab:hover{border-color:var(--sap2)}
+.tab[aria-pressed="true"]{background:var(--fill);border-color:var(--sap2);color:var(--on-fill)}
+.bottom .tab{flex:1;text-align:center;min-width:0}
+.phone .bottom .tab{padding:9px 4px;font-size:.8rem}
+.menu{background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--r-m);padding:6px 12px;font-weight:600}
+
+.main{grid-area:main;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+.rough{font-size:.85rem;color:var(--muted);border:1px solid var(--edge);border-left:3px solid var(--warn);border-radius:var(--r-s);padding:7px 10px}
+.rough button{background:none;border:0;border-bottom:1px solid var(--sap2);color:var(--sap2);padding:0}
+.answer{font-family:var(--display);font-size:1.7rem;font-weight:700;line-height:1.15;text-wrap:balance}
+.phone .answer{font-size:1.35rem}
+.answer em{font-style:normal;color:var(--good)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone .two{grid-template-columns:1fr}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:var(--r);padding:14px;display:grid;gap:10px;min-width:0}
+.card h3{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.road{display:flex;align-items:center;gap:0}
+.road i{flex:1;height:3px;background:var(--line)}
+.road i.done{background:var(--good)}
+.road b{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--ink);flex:none}
+.road b.done{background:var(--good);border-color:var(--good)}
+.road b.here{width:22px;height:22px;border-color:var(--warn);background:var(--warn);box-shadow:0 0 0 4px rgba(255,182,72,.2)}
+.step{font-family:var(--display);font-size:1.1rem;font-weight:600}
+.sub{color:var(--muted);font-size:.88rem}
+.todo{display:grid;gap:8px}
+.item{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--r-m);padding:9px 10px;text-align:left;width:100%}
+.size{flex:none;font-size:.7rem;font-weight:600;border:1px solid var(--sap2);color:var(--sap2);border-radius:999px;padding:2px 8px;white-space:nowrap;margin-top:1px}
+.item .when{color:var(--muted);font-size:.82rem}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.phone .nums{grid-template-columns:1fr 1fr}
+.num{background:var(--panel);border:1px solid var(--edge);border-radius:var(--r);padding:12px;min-width:0}
+.num .v{font-family:var(--display);font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.num .k{font-size:.78rem;color:var(--muted)}
+.keep{font-size:.88rem;color:var(--muted)}
+.keep b{color:var(--good);font-weight:600}
+.open{background:var(--panel);border:1.5px solid var(--sap2);border-radius:var(--r);padding:14px;display:grid;gap:8px}
+.open .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.open h2{font-family:var(--display);font-size:1.05rem}
+.open ul{margin:0;padding-left:18px;color:var(--muted)}
+.close{background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--r-s);padding:4px 10px}
+.phone .bottom .tab{min-height:54px}
+.sheet{position:absolute;left:0;right:0;bottom:72px;background:var(--panel);border-top:2px solid var(--sap2);border-radius:var(--r) var(--r) 0 0;padding:12px;display:grid;gap:8px;box-shadow:0 -12px 30px rgba(0,0,0,.5)}
+.C.phone .sheet{bottom:auto;top:48px;border-top:0;border-bottom:2px solid var(--sap2);border-radius:0 0 var(--r) var(--r)}
+.ask{background:var(--panel);border:1px solid var(--edge);border-radius:var(--r);padding:14px}
+.ask h2{font-family:var(--display);font-size:1rem;margin-bottom:6px}
+.ask ol{margin:0;padding-left:20px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.tab,.item{transition:border-color .12s,background .12s}}
+</style>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Which layout feels right for your plan page?</h1>
+    <p>The middle is the same in all three: your answer, your place on the road, your next things to do, and four numbers. Only the tabs around it change. Tap any tab to see how it opens. All numbers are made up.</p>
+  </div>
+
+  <div class="tool" role="group" aria-label="Mock-up controls">
+    <div class="grp">
+      <span class="lab">Layout</span>
+      <button id="prev" aria-label="Previous layout">&larr;</button>
+      <span class="name" id="vname"></span>
+      <button id="next" aria-label="Next layout">&rarr;</button>
+    </div>
+    <div class="grp">
+      <span class="lab">Size</span>
+      <button id="dl" aria-pressed="false">Laptop</button>
+      <button id="dp" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+  <p class="note" id="vnote"></p>
+
+  <div class="stage" id="stage"><div class="frame" id="frame"></div></div>
+
+  <div class="ask">
+    <h2>What to tell me</h2>
+    <ol>
+      <li>Which layout, A, B or C? Or a mix, like "the left side from A with the bottom bar from B".</li>
+      <li>Anything in the wrong group, or a tab you would rename.</li>
+      <li>Anything in the middle you would move up, down, or out.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const STUFF = ['The road','Money in','Money out','What you owe','What you have','Goals and life'];
+const DO = ['What if','Charts','Show the math','Share'];
+const INFO = {
+  'The road':['Step 4 of 9: Pay off heavy debt','Next: Big e, 5 months of spending','Tap a step to see what it is and what to do'],
+  'Money in':['Job at a clinic: $3,900 a month after tax','Tutoring: about $300 a month, it varies','Tax rate: 19% of your pay','On paper $32 an hour. Real hourly wage: $21'],
+  'Money out':['About $3,560 a month (guess)','$2,900 identified, $660 not yet accounted for','Home $1,450 · Food $520 · Getting around $310'],
+  'What you owe':['Store card: $1,150 at 27%','Visa: $4,300 at 24%','Student loan: $11,200 at 5.5%'],
+  'What you have':['Checking: $1,900','Savings: $1,000 (little e is full)','401(k): $5,550'],
+  'Goals and life':['Debt-free: can Mar 2028, want Dec 2027','A trip to Japan: can around mid 2029','Drag to rank. Moving one shows what it costs the others'],
+  'What if':['Main plan, plus up to 3 sims','Try: a raise, a move, paying $150 more a month'],
+  'Charts':['Growth over time','Where your money goes','Milestone timeline','Debt payoff'],
+  'Show the math':['Every number opens to how it was worked out','Return 7%, withdrawal 4%. Tap to change'],
+  'Share':['Make a read-only link','Dollar amounts and account names are off unless you turn them on']
+};
+const V = {
+  A:{name:'A · The L',note:'A: your stuff down the left, things to do along the bottom. On a phone the left side folds into a "My money" button.'},
+  B:{name:'B · Bottom bar',note:'B: one bar along the bottom, like Rocket Money. Fewer tabs showing, the rest sit behind "My money" and "More".'},
+  C:{name:'C · Left side',note:'C: everything down the left in two groups. On a phone it sits behind a Menu button at the top.'}
+};
+let v='A', dev=(innerWidth<760?'phone':'laptop'), open=null, sheet=null;
+try{const s=JSON.parse(localStorage.getItem('slam-proto')||'{}'); if(V[s.v]) v=s.v; if(s.dev) dev=s.dev;}catch(e){}
+
+const tab=(t)=>`<button class="tab" data-tab="${t}" aria-pressed="${open===t}">${t}</button>`;
+const opener=(label,key)=>`<button class="tab" data-sheet="${key}" aria-pressed="${sheet===key}">${label}</button>`;
+
+function middle(){
+  const o = open ? `<div class="open"><div class="hd"><h2>${open}</h2><button class="close" data-close>Close</button></div><ul>${INFO[open].map(x=>`<li>${x}</li>`).join('')}</ul></div>` : '';
+  return `<div class="main">
+    <div class="rough">This is a rough plan. 3 numbers would sharpen it most: <button>rent</button>, <button>card rate</button>, <button>take-home pay</button>.</div>
+    <div class="answer">You can be debt-free by <em>March 2028</em>.</div>
+    ${o}
+    <div class="two">
+      <div class="card"><h3>Where you are</h3>
+        <div class="road"><b class="done"></b><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="done"></i><b class="here"></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></div>
+        <div><div class="step">Step 4 of 9: Pay off heavy debt</div><div class="sub">Little e and your match are done. Big e is next, around mid 2028.</div></div>
+        <div class="keep">Keep doing this: <b>you get your full employer match</b>, and <b>your Visa is on autopay</b>.</div>
+      </div>
+      <div class="card"><h3>Your next things to do</h3>
+        <div class="todo">
+          <button class="item"><span class="size">2 minutes</span><span>Turn on autopay for the store card<br><span class="when">this week</span></span></button>
+          <button class="item"><span class="size">1 hour</span><span>Open a high-yield savings account and move $200 in<br><span class="when">this week</span></span></button>
+          <button class="item"><span class="size">A few weeks</span><span>Pay off the store card<br><span class="when">paid off by June 2027</span></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="nums">
+      <div class="num"><div class="v">$640</div><div class="k">Free to spend this month</div></div>
+      <div class="num"><div class="v">-$8,200</div><div class="k">Net worth. Zero is your first milestone</div></div>
+      <div class="num"><div class="v">Mar 2028</div><div class="k">Debt-free date</div></div>
+      <div class="num"><div class="v">27 weeks</div><div class="k">To your next goal: store card paid</div></div>
+    </div>
+  </div>`;
+}
+function build(){
+  const L = dev==='laptop';
+  let rail='', bottom='', extra='', topBtn='';
+  if(v==='A'){
+    if(L){ rail=`<div class="rail"><div class="cap">Your stuff</div>${STUFF.map(tab).join('')}</div>`;
+           bottom=`<div class="bottom"><span class="cap">Things to do</span>${DO.map(tab).join('')}</div>`; }
+    else { bottom=`<div class="bottom">${opener('My money','stuff')}${DO.map(t=>tab(t)).join('')}</div>`; }
+  }
+  if(v==='B'){
+    const bar=['The road','What if','Charts'];
+    bottom=`<div class="bottom">${opener('My money','money')}${bar.map(tab).join('')}${opener('More','more')}</div>`;
+  }
+  if(v==='C'){
+    if(L) rail=`<div class="rail"><div class="cap">Your stuff</div>${STUFF.map(tab).join('')}<div class="cap">Things to do</div>${DO.map(tab).join('')}</div>`;
+    else topBtn=`<button class="menu" data-sheet="all" aria-pressed="${sheet==='all'}">Menu</button>`;
+  }
+  const lists={stuff:STUFF, money:STUFF.slice(1), more:['Show the math','Share'], all:[...STUFF,...DO]};
+  if(sheet) extra=`<div class="sheet">${lists[sheet].map(tab).join('')}</div>`;
+  return `<div class="top"><span class="brand">SLAM</span><span class="eg">Example numbers</span>${topBtn}</div>${rail}${middle()}${bottom}${extra}`;
+}
+function fit(){
+  const f=document.getElementById('frame'), st=document.getElementById('stage');
+  const W=dev==='laptop'?1100:390, H=dev==='laptop'?700:780;
+  const s=Math.min(1, st.clientWidth/W);
+  f.style.transform=`scale(${s})`; st.style.height=(H*s)+'px';
+  st.style.width = (dev==='phone' ? Math.min(390, st.parentElement.clientWidth)+'px' : '');
+}
+function render(){
+  const f=document.getElementById('frame');
+  f.className=`frame ${v} ${dev}`; f.innerHTML=build();
+  document.getElementById('vname').textContent=V[v].name;
+  document.getElementById('vnote').textContent=V[v].note;
+  document.getElementById('dl').setAttribute('aria-pressed',dev==='laptop');
+  document.getElementById('dp').setAttribute('aria-pressed',dev==='phone');
+  try{localStorage.setItem('slam-proto',JSON.stringify({v,dev}))}catch(e){}
+  fit();
+}
+const keys=Object.keys(V);
+const step=(d)=>{v=keys[(keys.indexOf(v)+d+keys.length)%keys.length];open=null;sheet=null;render()};
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+document.getElementById('dl').onclick=()=>{dev='laptop';sheet=null;render()};
+document.getElementById('dp').onclick=()=>{dev='phone';sheet=null;render()};
+document.getElementById('frame').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.tab){open=open===b.dataset.tab?null:b.dataset.tab;sheet=null;render()}
+  else if(b.dataset.sheet){sheet=sheet===b.dataset.sheet?null:b.dataset.sheet;render()}
+  else if('close' in b.dataset){open=null;render()}
+});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return; if(e.key==='ArrowLeft')step(-1); if(e.key==='ArrowRight')step(1)});
+addEventListener('resize',fit);
+render();
+</script>
