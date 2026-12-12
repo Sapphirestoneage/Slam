@@ -66,6 +66,8 @@ row security, and the rules above are what the database enforces.
 | The AI pass: the coach of an ended session or the admin only, size caps, 6 an hour and 20 a day | Someone else's transcript being sent; a runaway bill | `test/doors.test.js`, `game/tests/live-ai-pass.js` |
 | GitHub actions pinned to exact commits, read-only rights for the test run, installs from the lock file with no install scripts | A changed action or package running with the repository's rights | `test/workflows.test.js` |
 | No secret in the repository | A key left in a file or in the history | Scanned on 12 December 2026: every file, and every line added in all 985 commits. Nothing found. `game/tests/live-ai-pass.js` rescans the files on each run |
+| The tests have no network, and every browser walk asks the network for this machine only | A test run adding rows to the live database (one did until 12 December 2026: 219 of the 221 rows of `reports`) | `test/no-live-writes.test.js`, `game/tests/think-aloud-tester-drives.js` |
+| A lint inside the tests (`eslint.config.mjs`) | A name that does not exist, eval, a key written twice | `test/lint.test.js` |
 | The backup is encrypted with AES-256 before it is written | A backup file read by a stranger | `tools/backup.sh` refuses a short passphrase |
 
 What the checks do not prove:
