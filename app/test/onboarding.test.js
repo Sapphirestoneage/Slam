@@ -224,14 +224,14 @@ test("three quick checks come right after the taps about you, and each takes I d
     );
 });
 
-test("I don't know becomes one small thing to find out, and a debt that is behind comes first", () => {
+test("I don't know becomes one small thing to find out, and a debt that is past due comes first", () => {
   const p = base();
   p.a.health = 'idk';
   p.a.behind = 'idk';
   const titles = checkMoves(p, new Date(2026, 11, 11)).map(m => m.title);
-  assert.deepEqual(titles, ['Check your credit report for anything behind', 'Find out if you have health coverage']);
+  assert.deepEqual(titles, ['Check your credit report for anything past due', 'Find out if you have health coverage']);
   p.a.behind = 'yes';
-  assert.equal(checkMoves(p)[0].title, 'Call about the debt that is behind');
+  assert.equal(checkMoves(p)[0].title, 'Call about the debt that is past due');
   p.a.behind = 'no';
   p.a.health = 'job';
   assert.equal(checkMoves(p).length, 0);

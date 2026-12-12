@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The moves that come from the three quick checks at the start (health coverage, a debt that is behind, how long the
+// The moves that come from the three quick checks at the start (health coverage, a debt that is past due, how long the
 // bills are covered). "I don't know" is an answer here: it becomes one small thing to find out, never a dead end.
-import { addDays } from './fmt.js?v=807b42cd';
+import { addDays } from './fmt.js?v=7b4edf3f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -10,7 +10,7 @@ export function checkMoves(p, now = new Date()) {
   if (p.a?.behind === 'yes')
     out.push({
       id: 'behind',
-      title: 'Call about the debt that is behind',
+      title: 'Call about the debt that is past due',
       why:
         'Ask what it takes to be up to date and whether they offer a payment plan. ' +
         'Lenders say yes more often than people expect, and it stops the fees.',
@@ -19,7 +19,7 @@ export function checkMoves(p, now = new Date()) {
   if (p.a?.behind === 'idk')
     out.push({
       id: 'behind',
-      title: 'Check your credit report for anything behind',
+      title: 'Check your credit report for anything past due',
       why:
         'It is free at annualcreditreport.com and does not touch your score. ' +
         'It lists every account and whether a payment is late or in collections.',

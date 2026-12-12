@@ -129,7 +129,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `dependents` | 1 | About you | Does anyone count on your money? | multi | `math/accounts.js`, `math/moves.js`, `math/outlook.js`, `math/tax.js` |
 | `home` | 1 | About you | Where do you live? | pick | `math/book.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/statements.js` |
 | `health` | 1 | Three quick checks | Do you have health insurance? | pick | `math/checks.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `screens/later.js` |
-| `behind` | 1 | Three quick checks | Is any debt behind or in collections? | pick | `math/checks.js` |
+| `behind` | 1 | Three quick checks | Is any debt past due or in collections? | pick | `math/checks.js` |
 | `cover` | 1 | Three quick checks | If your income stopped today, how long could you cover your bills? | pick | `math/path.js` |
 | `pay_every` | 1 | Money coming in | How often do you get paid? | pick | `flow.js`, `math/actual.js` |
 | `pay_amt` | 1 | Money coming in | About how much lands in your bank each payday? | amount | `math/actual.js` |

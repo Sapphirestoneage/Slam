@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { h, chip } from '../ui.js?v=807b42cd';
-import * as store from '../store.js?v=807b42cd';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=807b42cd';
-import { itemName } from '../flow.js?v=807b42cd';
-import { afterRate } from '../math/picture.js?v=807b42cd';
-import { money } from '../math/fmt.js?v=807b42cd';
+import { h, chip } from '../ui.js?v=7b4edf3f';
+import * as store from '../store.js?v=7b4edf3f';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=7b4edf3f';
+import { itemName } from '../flow.js?v=7b4edf3f';
+import { afterRate } from '../math/picture.js?v=7b4edf3f';
+import { money } from '../math/fmt.js?v=7b4edf3f';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],

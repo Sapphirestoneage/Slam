@@ -160,8 +160,8 @@
       "id": "behind",
       "round": "checks",
       "type": "pick",
-      "ask": "Is any debt behind or in collections?",
-      "i": "Behind means a payment is late. In collections means a lender handed the debt to a company that calls or writes to you about it. Either one comes first in a plan, before saving or investing.",
+      "ask": "Is any debt past due or in collections?",
+      "i": "Past due means a payment is late. In collections means a lender handed the debt to a company that calls or writes to you about it. Either one comes first in a plan, before saving or investing.",
       "options": [
         ["no", "No, I'm up to date", ""],
         ["yes", "Yes", "A late payment, or a debt in collections"],
