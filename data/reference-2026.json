@@ -552,10 +552,10 @@
       "source": "Medigap Plan G for a 65-year-old, a month: MoneyGeek about $220, an Iowa rate guide median $201, medicaresupplement.com $165.85, KFF $164 (2023). The middle, rounded, is $190. Read through a web search on Dec 12 2026. The price depends a lot on the state, the company and smoking"
     },
     "pocket": {
-      "v": 180,
-      "asOf": "2016",
-      "shown": "KFF: services out of pocket, without long-term care. The newest figure there is",
-      "source": "KFF, How Much Do Medicare Beneficiaries Spend Out of Pocket on Health Care? (Nov 2019, from 2016 data, traditional Medicare): $3,166 a year on services, of which about $1,014 is long-term care. The rest, about $2,150 a year, is $180 a month (SLAM's subtraction). In 2016 dollars: QUESTIONS 681 asks whether to raise it. Read through a web search on Dec 12 2026"
+      "v": 271,
+      "asOf": "2023",
+      "shown": "MedPAC: people on traditional Medicare paid about $3,250 a year out of pocket for care, premiums not counted",
+      "source": "MedPAC, Health Care Spending and the Medicare Program: A Data Book, July 2026 (published July 16 2026), section 3: in 2023, people on traditional Medicare paid about 16 percent of their health care costs out of pocket, an average of $3,250 per beneficiary, not including supplemental insurance premiums (from CMS's Medicare Current Beneficiary Survey). $3,250 / 12 = $271 a month, rounded. It replaces $180 a month from 2016 KFF data (Eli, answer to 681, Dec 12 2026). An average over people with and without a supplement, so it leans high for someone who also pays for Plan G. Read through a web search on Dec 12 2026; medpac.gov was not opened from the build"
     },
     "care": {
       "v": 74400,

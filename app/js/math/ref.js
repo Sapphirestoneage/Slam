@@ -355,9 +355,10 @@ export const REF = {
         shown: 'Medigap Plan G at 65: the middle of four published averages ($165 to $220)',
       },
       pocket: {
-        v: 180,
-        asOf: '2016',
-        shown: 'KFF: services out of pocket, without long-term care. The newest figure there is',
+        v: 271,
+        asOf: '2023',
+        shown:
+          'MedPAC: people on traditional Medicare paid about $3,250 a year out of pocket for care, premiums not counted',
       },
       care: {
         v: 74400,

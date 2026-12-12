@@ -4,11 +4,11 @@
 //  2. What the coach sees of someone who has not turned coach on (the people on a plan are in math/income.js).
 //  3. The read-only copy a share link shows: only what the person switched on is in it.
 //  4. The changes the admin made to the questions, laid over the questions the app ships with.
-import { pathView, fourNumbers } from './today.js?v=a509fdc4';
-import { thingsToDo } from './todo.js?v=a509fdc4';
-import { milestones } from './life.js?v=a509fdc4';
-import { realDebts } from './picture.js?v=a509fdc4';
-import { money } from './fmt.js?v=a509fdc4';
+import { pathView, fourNumbers } from './today.js?v=c953a4b1';
+import { thingsToDo } from './todo.js?v=c953a4b1';
+import { milestones } from './life.js?v=c953a4b1';
+import { realDebts } from './picture.js?v=c953a4b1';
+import { money } from './fmt.js?v=c953a4b1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LISTS = ['debts', 'accounts', 'sources', 'goals'];

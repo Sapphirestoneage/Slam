@@ -245,11 +245,11 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
   assert.ok(afterWork(p, history, { scene: 'cut' }, NOW).lasted <= r.lasted);
   assert.equal(afterWork({ a: {} }, history, {}, NOW), null);
   // The second line (Eli, Dec 12 2026): from 65 the pile also pays for Medicare, a supplement and out of pocket,
-  // $612 a month each person, and everyday spending eases to 80% from 75 and 70% from 85. Long-term care at the end
+  // $703 a month each person, and everyday spending eases to 80% from 75 and 70% from 85. Long-term care at the end
   // is a what-if that can only make it harder.
-  assert.equal(Math.round(r.medicare), 612);
+  assert.equal(Math.round(r.medicare), 703);
   assert.match(r.how, /everyday spending \(all of it, 80% from 75, 70% from 85\)/);
-  assert.match(r.how, /plus Medicare, a supplement and out-of-pocket costs from 65 \(\$612 a month each person\)/);
+  assert.match(r.how, /plus Medicare, a supplement and out-of-pocket costs from 65 \(\$703 a month each person\)/);
   const cared = afterWork(p, history, { care: 4 }, NOW);
   assert.equal(cared.care, 4);
   assert.match(cared.how, /plus 4 years of long-term care at the end \(\$74,400 a year\)/);
@@ -258,7 +258,7 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
   // A person's own number moves it. The pile is the FI number, so a dearer supplement makes the pile to reach
   // bigger: the extra cost for a year over the 4% taken each year.
   const dear = afterWork({ ...p, quotes: { 'after.supplement': 900 } }, history, {}, NOW);
-  assert.equal(Math.round(dear.medicare), 1322);
+  assert.equal(Math.round(dear.medicare), 1413);
   near(dear.start - r.start, ((900 - REF.health.later.supplement.v) * 12) / 0.04);
 });
 
@@ -285,6 +285,8 @@ test('tax on what comes out: a pre-tax pile owes it, a Roth pile does not', () =
 test('tax on what comes out is lower from 65, with the larger deductions', () => {
   const p = base();
   p.accounts = [{ id: 'k', kind: 'k401', bal: 50000 }];
+  // Medicare costs set to nothing, so both take the same amount out and only the deduction differs.
+  p.quotes = Object.fromEntries(['partB', 'partD', 'supplement', 'pocket'].map(k => [`after.${k}`, 0]));
   const young = afterWork(p, history, { health: 0, scene: 'none' }, NOW);
   // The same person starting at 66: the first year already has the deduction at 65.
   const older = afterWork({ ...p, a: { ...p.a, age: 66, retire_age: 66 } }, history, { health: 0, scene: 'none' }, NOW);

@@ -169,8 +169,10 @@ test('a partner who keeps working makes the money last in more stretches', () =>
     spend_home: 2600,
     spend_food: 900,
   };
-  const together = afterWork(base(pair), history, {}, NOW),
-    later = afterWork(base({ ...pair, p_stop: 'y10' }), history, {}, NOW);
+  // At 4% the pile (with its health part) lasts in every stretch of history either way, so this takes 5% a year
+  // to leave room for the difference to show.
+  const together = afterWork(base(pair), history, { draw: 0.05 }, NOW),
+    later = afterWork(base({ ...pair, p_stop: 'y10' }), history, { draw: 0.05 }, NOW);
   assert.ok(later.lasted > together.lasted, `${later.lasted} vs ${together.lasted}`);
   assert.match(later.how, /your partner's take-home for 10 years/);
   assert.doesNotMatch(together.how, /partner's take-home/);
