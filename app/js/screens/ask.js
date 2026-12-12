@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=92e06c3d';
-import * as store from '../store.js?v=92e06c3d';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=e17d38e7';
+import * as store from '../store.js?v=e17d38e7';
 import {
   steps,
   chipsOf,
@@ -12,15 +12,15 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=92e06c3d';
-import { ledger } from './ledger.js?v=92e06c3d';
-import { money } from '../math/fmt.js?v=92e06c3d';
-import { sharpened } from './outlook.js?v=92e06c3d';
-import { amount } from './amount.js?v=92e06c3d';
-import { totalLink } from './total.js?v=92e06c3d';
-import { sourceList } from './sources.js?v=92e06c3d';
-import { roughPlan, typicalOf } from '../math/rough.js?v=92e06c3d';
-import { terms } from '../terms.js?v=92e06c3d';
+} from '../flow.js?v=e17d38e7';
+import { ledger } from './ledger.js?v=e17d38e7';
+import { money } from '../math/fmt.js?v=e17d38e7';
+import { sharpened } from './outlook.js?v=e17d38e7';
+import { amount } from './amount.js?v=e17d38e7';
+import { totalLink } from './total.js?v=e17d38e7';
+import { sourceList } from './sources.js?v=e17d38e7';
+import { roughPlan, typicalOf } from '../math/rough.js?v=e17d38e7';
+import { terms } from '../terms.js?v=e17d38e7';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -47,8 +47,10 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         at = l2.findIndex(s => s.key === key);
       const n = [...l2.slice(at + 1), ...l2.slice(0, Math.max(0, at))].find(s => !answered(s, store.get()));
       if (n) return go(`q/${n.key}?from=l2`);
-      go('plan');
-      return toast(sharpened(store.get()), null);
+      // A short set asked from one page of the plan (the real hourly wage, from Money in) goes back to that page.
+      const to = data.rounds.find(r => r.id === step.round)?.back;
+      go(to ?? 'plan');
+      return to ? null : toast(sharpened(store.get()), null);
     }
     const n = nextOpen(store.get(), data, key);
     go(n ? `q/${n.key}` : store.get().revealed ? 'plan' : 'reveal');

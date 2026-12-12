@@ -11,7 +11,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | Key | What it holds | Written by | Read by |
 | --- | --- | --- | --- |
 | `v` (always there) | The version of this shape. 1. | none | none |
-| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `math/income.js`, `screens/actual.js`, `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/plan.js`, `screens/recur.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/checks.js`, `math/coach.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/guess.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sharpen.js`, `math/social.js`, `math/stuff.js`, `math/tax.js`, `screens/amount.js`, `screens/ask.js`, `screens/outlook.js`, `screens/sources.js`, `screens/statements.js`, `screens/total.js` |
+| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `math/income.js`, `screens/actual.js`, `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/plan.js`, `screens/recur.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/checks.js`, `math/coach.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/guess.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sharpen.js`, `math/social.js`, `math/stuff.js`, `math/tax.js`, `screens/amount.js`, `screens/ask.js`, `screens/outlook.js`, `screens/sections.js`, `screens/sources.js`, `screens/statements.js`, `screens/total.js` |
 | `st` (always there) | How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'. | `math/guess.js`, `math/income.js`, `screens/actual.js`, `screens/ask.js`, `screens/ledger-fields.js`, `store.js` | `flow.js`, `math/audit.js`, `math/coach.js`, `math/sharpen.js`, `math/stuff.js` |
 | `debts` (always there) | What you owe. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
 | `accounts` (always there) | What you have. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/stuff.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
@@ -126,7 +126,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | --- | --- | --- | --- | --- | --- |
 | `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/focus.js`, `screens/plan.js` |
 | `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `screens/outlook.js` |
-| `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/sources.js` |
+| `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/sections.js`, `screens/sources.js` |
 | `school_done` | 1 | About you | When do you expect to finish school? | pick | `math/edges.js` |
 | `school_covers` | 1 | About you | Who covers your costs right now? | multi | none |
 | `pay_every` | 1 | About you | How often do you get paid? | pick | `flow.js`, `math/actual.js`, `math/edges.js`, `math/rough.js` |
@@ -163,7 +163,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `spend_food` | 1 | Money going out | Food: groceries and eating out | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
 | `spend_move` | 1 | Money going out | Getting around | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
 | `spend_bills` | 1 | Money going out | Bills and subscriptions | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
-| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `screens/statements.js` |
+| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/today.js`, `screens/statements.js` |
 | `support_amt` | 1 | Money going out | How much goes to your parent or relative each month? | amount | `math/edges.js`, `math/picture.js`, `math/stuff.js` |
 | `support_how` | 1 | Money going out | Is that steady, or as needed? | pick | `math/edges.js` |
 | `support_grow` | 1 | Money going out | Do you expect it to grow? | pick | `math/edges.js` |
@@ -203,3 +203,6 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `proxy` | 4 | Protection and papers | Have you named someone to decide for you if you can't? | pick | `math/outlook.js` |
 | `disability` | 4 | Protection and papers | If you couldn't work for a year, would insurance pay part of your income? | pick | `math/outlook.js` |
 | `life_amt` | 4 | Protection and papers | About how much life insurance do you have? | amount | `math/outlook.js` |
+| `work_hours` | 5 | Your real hourly wage | In a usual week, how many hours do you really work? | amount (count) | `math/joy.js` |
+| `commute` | 5 | Your real hourly wage | How many hours a week go to getting to work and back? | amount (count) | `math/joy.js` |
+| `work_costs` | 5 | Your real hourly wage | What does working cost you each month? | amount | `math/joy.js` |

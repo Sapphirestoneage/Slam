@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=92e06c3d';
-import { forecast } from './forecast.js?v=92e06c3d';
-import { outlook } from './outlook.js?v=92e06c3d';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=92e06c3d';
-import { littleE, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=92e06c3d';
-import { ladder } from './flow.js?v=92e06c3d';
-import { addMonths, monthYear, money } from './fmt.js?v=92e06c3d';
-import { candidates } from './moves.js?v=92e06c3d';
+import { path, currentStep } from './path.js?v=e17d38e7';
+import { forecast } from './forecast.js?v=e17d38e7';
+import { outlook, keyDates } from './outlook.js?v=e17d38e7';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=e17d38e7';
+import { littleE, bigE, leftOver, realDebts, isHeavy, val, netWorth, goalPlans } from './picture.js?v=e17d38e7';
+import { ladder } from './flow.js?v=e17d38e7';
+import { addMonths, monthYear, money } from './fmt.js?v=e17d38e7';
+import { candidates, debtPlan } from './moves.js?v=e17d38e7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -112,4 +112,69 @@ export function pathView(p, now = new Date()) {
               : ''),
     };
   });
+}
+
+// The four numbers of the plan page (ticket 21): free to spend this month, net worth, the debt-free date, and the
+// time to the next goal. Each has its value in words, a line under it, and its math.
+/** @param {Plan} p */
+export function fourNumbers(p, now = new Date()) {
+  const left = leftOver(p),
+    fun = val(p, 'spend_fun'),
+    nw = netWorth(p),
+    debts = realDebts(p),
+    months = debts.length ? debtPlan(p, now).months : null;
+  // Free to spend: the fun-and-everything-else money, less whatever the month is short. Needs, minimums and what
+  // the plan saves are set aside before it. With no fun amount yet (a rough total), what is left over stands in.
+  const short = Math.min(0, left.v ?? 0),
+    free =
+      fun == null
+        ? { label: 'Left over each month', value: left.v == null ? 'Not yet' : money(left.v), how: left.how }
+        : {
+            label: 'Free to spend this month',
+            value: money(Math.max(0, fun + short)),
+            how:
+              `${money(fun)} for fun and everything else` +
+              (short < 0 ? ` - ${money(-short)} the month is short = ${money(Math.max(0, fun + short))}` : '') +
+              '. Your needs, your minimums and what your plan saves are set aside before this.',
+          };
+  // The next goal: the nearest date ahead among the steps of the road, being debt-free, and your own goals.
+  const ahead = [
+    ...keyDates(p, now).filter(d => ['littlee', 'bige', 'debtfree', 'fi'].includes(d.id)),
+    ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.months })),
+  ]
+    .filter(d => d.m > 0)
+    .sort((a, b) => a.m - b.m)[0];
+  const span = m => (m < 24 ? `${Math.round((m * 52) / 12)} weeks` : `${Math.round(m / 12)} years`);
+  return [
+    {
+      ...free,
+      sub: free.value === '$0' ? 'The month is short right now' : 'After needs, minimums and your plan',
+      tone: (left.v ?? 0) > 0 ? 'good' : 'warn',
+    },
+    {
+      label: 'Net worth',
+      value: nw.v == null ? 'Not yet' : money(nw.v),
+      sub: nw.v < 0 ? 'Zero is your first milestone' : 'What you have minus what you owe',
+      how: nw.how,
+    },
+    {
+      label: 'Debt-free date',
+      value: !debts.length ? 'No debt' : months == null ? 'Not in view' : monthYear(addMonths(now, months)),
+      sub: !debts.length
+        ? 'Nothing owed that counts here'
+        : (left.v ?? 0) > 0
+          ? 'Following your plan'
+          : 'On minimums for now',
+      how: debts.length
+        ? `Every debt on its minimum, and what is left over each month (${money(Math.max(0, left.v ?? 0))}) on the ` +
+          'heaviest one first.'
+        : '',
+    },
+    {
+      label: 'Time to your next goal',
+      value: ahead ? span(ahead.m) : 'Not yet',
+      sub: ahead ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}` : 'It shows once your numbers are in',
+      how: ahead ? 'The nearest date ahead among the steps of your road, being debt-free and your own goals.' : '',
+    },
+  ];
 }

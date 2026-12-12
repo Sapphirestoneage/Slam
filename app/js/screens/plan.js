@@ -2,25 +2,26 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=92e06c3d';
-import * as store from '../store.js?v=92e06c3d';
-import { terms } from '../terms.js?v=92e06c3d';
-import { steps, answered } from '../flow.js?v=92e06c3d';
-import { leftOver, netWorth, cushion } from '../math/picture.js?v=92e06c3d';
-import { guesses } from '../math/sharpen.js?v=92e06c3d';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=92e06c3d';
-import { standing } from '../math/today.js?v=92e06c3d';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=92e06c3d';
-import { focusAll } from '../math/focus.js?v=92e06c3d';
-import { level } from '../math/levels.js?v=92e06c3d';
-import { outlook, fiRange } from '../math/outlook.js?v=92e06c3d';
-import { checkinCard } from './recur.js?v=92e06c3d';
-import { audit } from '../math/audit.js?v=92e06c3d';
-import { goalsCard } from './goals.js?v=92e06c3d';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=92e06c3d';
-import * as auth from '../auth.js?v=92e06c3d';
-import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=92e06c3d';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=92e06c3d';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=e17d38e7';
+import * as store from '../store.js?v=e17d38e7';
+import { terms } from '../terms.js?v=e17d38e7';
+import { steps, answered } from '../flow.js?v=e17d38e7';
+import { leftOver } from '../math/picture.js?v=e17d38e7';
+import { roughLine } from '../math/rough.js?v=e17d38e7';
+import { guesses } from '../math/sharpen.js?v=e17d38e7';
+import { returnOf, drawOf } from '../math/retire.js?v=e17d38e7';
+import { standing, fourNumbers } from '../math/today.js?v=e17d38e7';
+import { labelOf } from '../math/flow.js?v=e17d38e7';
+import { nextMoves, numberFor } from '../math/moves.js?v=e17d38e7';
+import { focusAll } from '../math/focus.js?v=e17d38e7';
+import { level } from '../math/levels.js?v=e17d38e7';
+import { checkinCard } from './recur.js?v=e17d38e7';
+import { audit } from '../math/audit.js?v=e17d38e7';
+import { goalsCard } from './goals.js?v=e17d38e7';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=e17d38e7';
+import * as auth from '../auth.js?v=e17d38e7';
+import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=e17d38e7';
+import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=e17d38e7';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -45,11 +46,13 @@ export function plan(root, data, go) {
     sure = sureness(p, data),
     came = focusAll(p, now);
 
+  // The one sentence that answers what they came for (ticket 21), or where they stand when they named nothing.
   const hero = h(
     'section',
     { class: 'hero' },
-    h('div', { class: 'label' }, `Am I okay? · ${sure.says}`),
-    h('h1', {}, st.line),
+    h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
+    h('h1', {}, came[0] ? terms(came[0].head) : st.line),
+    came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
     stepBar(st, go)
   );
   // One move on a phone, with the rest a tap away. All of them on the desk.
@@ -107,6 +110,7 @@ export function plan(root, data, go) {
       ? h(
           'main',
           { class: 'today desk' },
+          roughBar(p, data, go, now),
           hero,
           tiles(p, now),
           h('div', { class: 'deskrow' }, overTime(p, now), move),
@@ -127,6 +131,7 @@ export function plan(root, data, go) {
       : h(
           'main',
           { class: 'today' },
+          roughBar(p, data, go, now),
           hero,
           move,
           coachCard(),
@@ -163,55 +168,29 @@ function stepBar(st, go) {
   );
 }
 
-// The four numbers a person checks first. 2 by 2 on a phone, 4 across on the desk.
-function tiles(p, now) {
-  const left = leftOver(p),
-    nw = netWorth(p),
-    cu = cushion(p),
-    ret = retirement(p),
-    look = outlook(p, now),
-    range = fiRange(p, now),
-    rw = candidates(p, now).find(m => m.id === 'runway');
-  return h(
+// The four numbers of the plan page (ticket 21). 2 by 2 on a phone, 4 across on the desk.
+const tiles = (p, now) =>
+  h(
     'section',
     { class: 'tiles four' },
-    tile(
-      'Left over each month',
-      money(left.v),
-      left.v > 0 ? 'Free to put to work' : 'Needs attention',
-      left.how,
-      left.v > 0 ? 'good' : 'warn'
-    ),
-    rw
-      ? tile(rw.tile.label, `${rw.tile.n} mo`, rw.tile.sub, rw.why)
-      : tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
-    tile(
-      'Work optional',
-      look.planAge ? `Age ${Math.round(look.planAge)}` : 'Not yet',
-      look.solo
-        ? `You: age ${look.solo.age}, if your partner works ${look.solo.years} more years`
-        : range
-          ? `Likely ${range.low} to ${range.high}`
-          : ret.fiAge
-            ? `Today’s pace: age ${Math.round(ret.fiAge)}`
-            : look.fi
-              ? `Goal: ${money(look.fi)} invested`
-              : '',
-      'Following your plan: every left-over dollar goes where the path says (little e, heavy debt, big e, then ' +
-        `investing), toward ${money(look.fi)} invested. Today’s pace counts only what already goes to retirement. ` +
-        ret.how +
-        (look.solo
-          ? ` If your partner keeps working ${look.solo.years} more years, their take-home (${money(look.solo.theirs)} a ` +
-            `year) covers part of your spending, so ${money(look.solo.target)} invested is enough for you to stop.`
-          : ''),
-      look.planAge && look.planAge <= ret.stop ? 'good' : ''
-    ),
-    tile(
-      'Net worth',
-      money(nw.v),
-      nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe',
-      nw.how
-    )
+    fourNumbers(p, now).map(n => tile(n.label, n.value, n.sub, n.how, n.tone))
+  );
+
+// While numbers are still guesses: one line saying so, with the three that would sharpen the plan most, tappable.
+function roughBar(p, data, go, now) {
+  const rl = roughLine(p, now);
+  if (!rl) return null;
+  // Each guess by its short name: a line of a list ("Visa rate"), or the question's own short label.
+  const name = g =>
+    g.item
+      ? `${labelOf(g.item)} ${g.field === 'rate' ? 'rate' : 'balance'}`
+      : (data.questions.find(q => q.id === g.key)?.short ?? g.key);
+  const to = g => (g.item ? `q/${g.path[0]}?from=plan&open=${g.item.id}` : `q/${g.key}?from=plan`);
+  return h(
+    'section',
+    { class: 'roughbar' },
+    h('span', {}, rl.line),
+    rl.top.map(g => btn(name(g), () => go(to(g)), 'ghost small', { title: g.why }))
   );
 }
 

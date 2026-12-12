@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=92e06c3d';
-import { retirement, paceLine } from './retire.js?v=92e06c3d';
-import { forecast } from './forecast.js?v=92e06c3d';
-import { path, currentStep } from './path.js?v=92e06c3d';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=92e06c3d';
-import { money, num, monthYear, addMonths } from './fmt.js?v=92e06c3d';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=e17d38e7';
+import { retirement, paceLine } from './retire.js?v=e17d38e7';
+import { forecast } from './forecast.js?v=e17d38e7';
+import { path, currentStep } from './path.js?v=e17d38e7';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=e17d38e7';
+import { money, num, monthYear, addMonths } from './fmt.js?v=e17d38e7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -65,7 +65,11 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     step = currentStep(path(p)),
     first = nextMoves(p, now, 1)[0];
   const next = step ? ` Next: ${step.act.toLowerCase()}.` : '';
-  const say = line => ({ why, came: CAME_FOR[why], line });
+  // head: the one sentence that answers it (the plan page leads with it). rest: what follows.
+  const say = line => {
+    const [head, ...rest] = line.split(/(?<=[.!?]) /);
+    return { why, came: CAME_FOR[why], line, head, rest: rest.join(' ') };
+  };
   if (why === 'debt') {
     const debts = realDebts(p);
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);

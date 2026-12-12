@@ -2,15 +2,16 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=92e06c3d';
-import * as store from '../store.js?v=92e06c3d';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=92e06c3d';
-import { leftOver } from '../math/picture.js?v=92e06c3d';
-import { money } from '../math/fmt.js?v=92e06c3d';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=92e06c3d';
-import { goalsCard } from './goals.js?v=92e06c3d';
-import { overTime, lifeCard } from './outlook.js?v=92e06c3d';
-import { accountCard } from './account.js?v=92e06c3d';
+import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=e17d38e7';
+import * as store from '../store.js?v=e17d38e7';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=e17d38e7';
+import { leftOver } from '../math/picture.js?v=e17d38e7';
+import { money } from '../math/fmt.js?v=e17d38e7';
+import { trueWage } from '../math/joy.js?v=e17d38e7';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=e17d38e7';
+import { goalsCard } from './goals.js?v=e17d38e7';
+import { overTime, lifeCard } from './outlook.js?v=e17d38e7';
+import { accountCard } from './account.js?v=e17d38e7';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -40,6 +41,30 @@ const link = (label, sub, to, go) =>
     btn('Open', () => go(to), 'ghost small', { 'aria-label': `Open: ${label}` })
   );
 
+// The real hourly wage (ticket 21): three taps, then one sentence with its math. Change opens the first tap again.
+function wageCard(p, go) {
+  const w = trueWage(p),
+    can = ['job', 'gigs', 'self'].includes(p.a?.work);
+  if (!can) return null;
+  return w
+    ? h(
+        'section',
+        { class: 'card' },
+        h('div', { class: 'label' }, 'Your real hourly wage'),
+        h('p', {}, w.line),
+        math(w.how),
+        btn('Change', () => go('q/work_hours?from=l2'), 'ghost small', {
+          'aria-label': 'Change: your real hourly wage',
+        })
+      )
+    : link(
+        'Your real hourly wage',
+        'Three taps: your hours, your commute, what work costs',
+        'q/work_hours?from=l2',
+        go
+      );
+}
+
 const PAGES = {
   in: (p, go) => {
     const m = moneyIn(p);
@@ -51,7 +76,8 @@ const PAGES = {
         list(m.rows, go),
         btn('Add a source', () => go('q/sources?from=plan'), 'ghost small')
       ),
-      taxCard(p, go),
+      wageCard(p, go),
+      taxCard(p, go) ?? link('Your tax rate', 'Two taps: how you file and where you live', 'q/filing?from=l2', go),
     ];
   },
   out: (p, go) => {

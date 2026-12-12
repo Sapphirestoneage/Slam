@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=92e06c3d';
-import { labelOf } from './flow.js?v=92e06c3d';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=92e06c3d';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=92e06c3d';
-import { nextMoves } from './moves.js?v=92e06c3d';
-import { audit } from './audit.js?v=92e06c3d';
-import { learned } from './actual.js?v=92e06c3d';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=92e06c3d';
-import { brief } from './levels.js?v=92e06c3d';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=92e06c3d';
+import { steps, laterLevels, itemName } from '../flow.js?v=e17d38e7';
+import { labelOf } from './flow.js?v=e17d38e7';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=e17d38e7';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=e17d38e7';
+import { nextMoves } from './moves.js?v=e17d38e7';
+import { audit } from './audit.js?v=e17d38e7';
+import { learned } from './actual.js?v=e17d38e7';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=e17d38e7';
+import { brief } from './levels.js?v=e17d38e7';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=e17d38e7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.

@@ -45,7 +45,8 @@
     },
     {"id": "sharpen", "title": "Sharpen your plan", "short": "Sharpen", "level": 2},
     {"id": "tax", "title": "Pay, taxes and Social Security", "short": "Taxes", "level": 3},
-    {"id": "papers", "title": "Protection and papers", "short": "Papers", "level": 4}
+    {"id": "papers", "title": "Protection and papers", "short": "Papers", "level": 4},
+    {"id": "wage", "title": "Your real hourly wage", "short": "Wage", "level": 5, "back": "in"}
   ],
   "questions": [
     {
@@ -1110,6 +1111,49 @@
       "sub": "The amount it pays out. All policies together.",
       "chips": [[100000, ""], [250000, ""], [500000, ""], [1000000, ""]],
       "exactChips": true
+    },
+    {
+      "level": 5,
+      "round": "wage",
+      "id": "work_hours",
+      "short": "Hours worked weekly",
+      "type": "amount",
+      "if": ["work", "in", ["job", "gigs", "self"]],
+      "moves": "Your real hourly wage",
+      "ask": "In a usual week, how many hours do you really work?",
+      "sub": "Count the late nights and the weekend email, not only the hours on paper.",
+      "i": "Your real hourly wage is what you keep, divided by all the time work takes.",
+      "chips": [[20, ""], [30, ""], [40, ""], [45, ""], [50, ""], [60, ""]],
+      "exactChips": true,
+      "unit": "count"
+    },
+    {
+      "level": 5,
+      "round": "wage",
+      "id": "commute",
+      "short": "Commute weekly",
+      "type": "amount",
+      "if": ["work", "in", ["job", "gigs", "self"]],
+      "moves": "Your real hourly wage",
+      "ask": "How many hours a week go to getting to work and back?",
+      "sub": "Both ways, all week. Getting ready counts if it is only for work.",
+      "i": "Time on the way to work is time work takes, so it counts in your real hourly wage.",
+      "chips": [[0, "I work from home"], [2, ""], [5, ""], [8, ""], [10, ""], [15, ""]],
+      "exactChips": true,
+      "unit": "count"
+    },
+    {
+      "level": 5,
+      "round": "wage",
+      "id": "work_costs",
+      "short": "What work costs",
+      "type": "amount",
+      "if": ["work", "in", ["job", "gigs", "self"]],
+      "moves": "Your real hourly wage",
+      "ask": "What does working cost you each month?",
+      "sub": "Commuting, work clothes, lunches out, childcare you only need because of work.",
+      "i": "These come out of your pay before it is really yours, so they come off your real hourly wage.",
+      "chips": [[0, "Nothing much"], [100, ""], [250, ""], [500, ""], [1000, ""], [2000, ""]]
     }
   ]
 }

@@ -941,3 +941,16 @@ details.whatif[open] > summary h2 {
   white-space: nowrap;
   font-weight: 600;
 }
+/* The rough-plan line at the top of Today: one sentence, then the numbers that would sharpen the plan most. */
+.roughbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+  color: var(--muted);
+  font-size: var(--t-s);
+}

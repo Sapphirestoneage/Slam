@@ -93,7 +93,7 @@ test('a 1% fee takes a real share by the time work stops; the index fund fee tak
 });
 
 test('Level 4 asks about protection and papers, and the answers show in the safety net', () => {
-  assert.deepEqual(laterLevels(data), [2, 3, 4]);
+  assert.deepEqual(laterLevels(data), [2, 3, 4, 5]); // 5: the three taps of the real hourly wage, asked from Money in
   const keys = p => steps(p, data, 4).map(s => s.key);
   assert.deepEqual(keys(base()), ['will', 'proxy', 'disability']);
   assert.ok(keys(base({ life: 'work' })).includes('life_amt'));
