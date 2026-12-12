@@ -3,11 +3,11 @@
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group, with how sure it is. Also the card math: is this
 // card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=f8fbb9c4';
-import { labelOf, MONTHS_FOR } from './flow.js?v=f8fbb9c4';
-import { sourceChecks, sourceName, monthly } from './income.js?v=f8fbb9c4';
-import { GONE, DEBT_KINDS } from './rules.js?v=f8fbb9c4';
-import { REF } from './ref.js?v=f8fbb9c4';
+import { steps, answered, laterLevels } from '../flow.js?v=e57e765f';
+import { labelOf, MONTHS_FOR } from './flow.js?v=e57e765f';
+import { sourceChecks, sourceName, monthly } from './income.js?v=e57e765f';
+import { GONE, DEBT_KINDS } from './rules.js?v=e57e765f';
+import { REF } from './ref.js?v=e57e765f';
 import {
   val,
   realDebts,
@@ -18,9 +18,9 @@ import {
   rateAssumed,
   minimumOf,
   promoLeft,
-} from './picture.js?v=f8fbb9c4';
-import { takeHome, business, GOALS } from './picture.js?v=f8fbb9c4';
-import { money, pct, num } from './fmt.js?v=f8fbb9c4';
+} from './picture.js?v=e57e765f';
+import { takeHome, business, GOALS } from './picture.js?v=e57e765f';
+import { money, pct, num } from './fmt.js?v=e57e765f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
