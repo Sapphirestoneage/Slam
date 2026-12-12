@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=d24ad8a2';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=7fe92f3c';
 import {
   val,
   usableCash,
@@ -19,11 +19,11 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=d24ad8a2';
-import { ladder } from './flow.js?v=d24ad8a2';
-import { retirement, returnOf, drawOf } from './retire.js?v=d24ad8a2';
-import { debtPlan } from './moves.js?v=d24ad8a2';
-import { EFFECTS } from './sims.js?v=d24ad8a2';
+} from './picture.js?v=7fe92f3c';
+import { ladder } from './flow.js?v=7fe92f3c';
+import { retirement, returnOf, drawOf } from './retire.js?v=7fe92f3c';
+import { debtPlan } from './moves.js?v=7fe92f3c';
+import { EFFECTS } from './sims.js?v=7fe92f3c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".

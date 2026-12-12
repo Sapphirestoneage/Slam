@@ -117,6 +117,10 @@ test('the real hourly wage: three taps, on paper against real, with the idea cre
   // Own take-home: $1,500 x 26 / 12 + $400 = $3,650. Real: ($3,650 - $250) / (50 hours x 52 / 12).
   assert.equal(Math.round(w.real * 100), Math.round((3400 / ((50 * 52) / 12)) * 100));
   assert.ok(w.paper > w.real);
+  // On paper is pay before tax over the hours the person says, with no 40-hour cap: more hours, a lower wage.
+  assert.match(w.how, /\(45 hours a week x/);
+  const long = trueWage({ ...p, a: { ...p.a, work_hours: 60 } });
+  assert.equal(Math.round(long.paper * 100), Math.round(((w.paper * 45) / 60) * 100));
   assert.match(w.line, /^Your job pays \$\d+ an hour on paper\. Your real hourly wage is \$16\.$/);
   assert.match(w.how, /Vicki Robin and Joe Dominguez/);
   assert.ok(hourly(p) < before); // joy per hour of work now counts all the time work takes
