@@ -64,7 +64,7 @@ test('between jobs, the answer is how long the cash lasts', () => {
   // One sentence with both numbers: with what still comes in, and if that stops (Dec 11 audit).
   assert.match(
     st.line,
-    /^With \$800 still coming in, your cash lasts about [\d.]+ months\. If that stops, about [\d.]+\.$/
+    /^Without the \$800 coming in, your cash covers about [\d.]+ months\. While it keeps coming, about [\d.]+\.$/
   );
 });
 

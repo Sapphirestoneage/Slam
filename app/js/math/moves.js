@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=0480f93b';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=e873d619';
 import {
   goalPlans,
   val,
@@ -16,12 +16,12 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=0480f93b';
-import { retirement } from './retire.js?v=0480f93b';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=0480f93b';
-import { payoff } from './debt.js?v=0480f93b';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=0480f93b';
-import { checkMoves } from './checks.js?v=0480f93b';
+} from './picture.js?v=e873d619';
+import { retirement } from './retire.js?v=e873d619';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=e873d619';
+import { payoff } from './debt.js?v=e873d619';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=e873d619';
+import { checkMoves } from './checks.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -95,7 +95,12 @@ export function candidates(p, now = new Date()) {
   const hubName = withJob(p, 'accounts', 'hub') ? labelOf(withJob(p, 'accounts', 'hub')) : null;
   const fromTo = bucket => {
     const s = saveFor(p, bucket);
-    return hubName && s ? ` Move it from ${hubName} to ${labelOf(s)}.` : s ? ` Keep it in ${labelOf(s)}.` : '';
+    // Never out of a hub that is short of its own buffer.
+    return hubName && s && !(ld.buffer.gap > 0)
+      ? ` Move it from ${hubName} to ${labelOf(s)}.`
+      : s
+        ? ` Keep it in ${labelOf(s)}.`
+        : '';
   };
   const leGap = ld.littlee.gap;
   if (leGap > 0 && !ld.hold)

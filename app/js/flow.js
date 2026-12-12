@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=0480f93b';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=e873d619';
+import { REF } from './math/ref.js?v=e873d619';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
@@ -49,6 +50,13 @@ export function steps(p, data, level = 1) {
     .map(x => x[2]);
 }
 export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
+
+// Chips for an amount by the week (unemployment): the question's own, then the most New York pays in a week, read
+// from the reference file. These are amounts, not ranges: a tap saves as Close.
+export const weekChipsOf = step => [
+  ...(step.q.weekChips ?? []),
+  [REF.limits.unemploymentWeekNY, 'The most New York pays'],
+];
 
 // Chips for an amount question, scaled to a paycheck when asked ("perPay").
 export function chipsOf(step, p) {

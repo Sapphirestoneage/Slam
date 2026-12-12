@@ -110,7 +110,8 @@
         "divisorHigh": 26,
         "divisorLow": 25,
         "minWeekly": 143,
-        "minWeeklyLow": 100
+        "minWeeklyLow": 100,
+        "note": "The most New York unemployment pays in a week: $869 since October 2025 (was $504). Source: NYS Department of Labor, Maximum Benefit Rate page (dol.ny.gov/mbr) and the Governor's announcement of Oct 8 2025; checked Dec 12 2026. The law ties it to half the state's average weekly wage from October 2026, and no new figure had been published when checked. The SLAM app's week chip for unemployment reads maxWeekly."
       }
     },
     "leave": {

@@ -57,7 +57,10 @@ const PICKS = [
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/supabase|Failed to load resource/i.test(m.text())) errors.push(m.text()); });
   await page.goto(`${BASE}/app/`);
+  if (await page.locator('.menubtn').count()) errors.push('the Menu shows on Start, before the plan has been shown');
   await page.getByRole('button', { name: 'Find out' }).click();
+  await page.waitForTimeout(200);
+  if (await page.locator('.menubtn').count()) errors.push('the Menu shows on a question, before the plan has been shown');
   let taps = 1, screens = 0;
   for (; screens < 40; screens++) {
     await page.waitForTimeout(120);

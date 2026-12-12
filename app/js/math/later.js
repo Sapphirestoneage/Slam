@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=0480f93b';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=0480f93b';
-import { val, couple, spending, both, payOf } from './picture.js?v=0480f93b';
-import { drawOf } from './retire.js?v=0480f93b';
-import { taxes, taxOn } from './tax.js?v=0480f93b';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=0480f93b';
-import { forecast } from './forecast.js?v=0480f93b';
-import { money, pct } from './fmt.js?v=0480f93b';
+import { REF } from './ref.js?v=e873d619';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=e873d619';
+import { val, couple, spending, both, payOf } from './picture.js?v=e873d619';
+import { drawOf } from './retire.js?v=e873d619';
+import { taxes, taxOn } from './tax.js?v=e873d619';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=e873d619';
+import { forecast } from './forecast.js?v=e873d619';
+import { money, pct } from './fmt.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.

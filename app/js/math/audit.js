@@ -3,10 +3,10 @@
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group, with how sure it is. Also the card math: is this
 // card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=0480f93b';
-import { labelOf } from './flow.js?v=0480f93b';
-import { GONE, DEBT_KINDS } from './rules.js?v=0480f93b';
-import { REF } from './ref.js?v=0480f93b';
+import { steps, answered, laterLevels } from '../flow.js?v=e873d619';
+import { labelOf, MONTHS_FOR } from './flow.js?v=e873d619';
+import { GONE, DEBT_KINDS } from './rules.js?v=e873d619';
+import { REF } from './ref.js?v=e873d619';
 import {
   val,
   realDebts,
@@ -17,9 +17,9 @@ import {
   rateAssumed,
   minimumOf,
   promoLeft,
-} from './picture.js?v=0480f93b';
-import { takeHome, business, GOALS } from './picture.js?v=0480f93b';
-import { money, pct, num } from './fmt.js?v=0480f93b';
+} from './picture.js?v=e873d619';
+import { takeHome, business, GOALS } from './picture.js?v=e873d619';
+import { money, pct, num } from './fmt.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -124,6 +124,17 @@ export function audit(p, data, now = new Date()) {
       state: 'stale',
       note: 'The check-in refreshes them all at once.',
     });
+  // Between jobs with money coming in, and how long it keeps coming is not known: the first thing to check, since
+  // how long the cash lasts rests on it.
+  if (steps(p, data, 1).some(x => x.key === 'between_for') && !MONTHS_FOR[p.a?.between_for])
+    todo.unshift({
+      .../** @type {any} */ ({ first: true }),
+      label: 'How long will that keep coming in?',
+      to: 'q/between_for?from=plan',
+      age: null,
+      state: 'assumed',
+      note: 'Not known yet, so your plan counts it for as long as your cash lasts. A best guess sharpens that.',
+    });
   return { items, ok: items.filter(i => i.state === 'ok').length, of: items.length, todo };
 }
 
@@ -150,7 +161,9 @@ const PLACE = {
   retire_age: 'later',
   behind: 'owe',
 };
-const PLACED = /^(p_)?(retire_monthly|match|match_amt|ss_pia|stop)$|^roth_split$/;
+// What goes to retirement from pay, and the job's match, are part of the pay (item 678 c).
+const PAY = /^(p_)?(retire_monthly|match|match_amt)$/,
+  LATER = /^(p_)?(ss_pia|stop)$/;
 const SURE = ['guess', 'close', 'exact'];
 const sureOf = st => (SURE.includes(st) ? st : null);
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -174,7 +187,8 @@ export function profile(p, data, now = new Date()) {
     const text = said(s.q, a[s.key]),
       skip = p.st?.[s.key] === 'skip';
     return {
-      label: s.ask,
+      label: s.q.short ?? s.ask, // two to four plain words; the question itself shows on Change
+      ask: s.ask,
       value: text ?? (skip ? (s.q.skip ?? 'Skipped') : 'Not answered yet'),
       sure: text ? sureOf(p.st?.[s.key]) : null,
       help: null,
@@ -202,11 +216,20 @@ export function profile(p, data, now = new Date()) {
             kind.inSpending || x.pif
               ? null
               : `minimum ${money(minimumOf(x))} a month${typeof x.min === 'number' ? '' : ' assumed'}`,
+            x.biz ? (x.payer === 'me' ? 'You pay it for now' : 'The business pays it') : null,
           ].filter(Boolean);
-    // Two lines of one kind with no name: number them, the way the list itself does.
-    const same = (p[list] ?? []).filter(y => y.kind === x.kind && !y.name && !y.inst);
+    // Two lines of one kind with no name: number them, the way the list itself does. Business lines count on their
+    // own ("Business card #1"), so a personal card never shares a number with one.
+    const same = (p[list] ?? []).filter(y => y.kind === x.kind && !y.name && !y.inst && !y.biz === !x.biz),
+      bare = !x.name && !x.inst,
+      name =
+        bare && x.biz
+          ? `Business ${labelOf(x)
+              .replace(/^Credit /, '')
+              .toLowerCase()}`
+          : labelOf(x);
     return {
-      label: labelOf(x) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : ''),
+      label: name + (bare && (same.length > 1 || x.biz) ? ` #${same.indexOf(x) + 1}` : ''),
       value: typeof x.bal === 'number' ? money(x.bal) : 'No balance yet',
       sure: sureOf(x.st?.bal),
       help: parts.join(' · ') || null,
@@ -217,7 +240,9 @@ export function profile(p, data, now = new Date()) {
   };
   for (const s of [1, ...laterLevels(data)].flatMap(l => steps(p, data, l))) {
     if (s.q.type !== 'ledger') {
-      const g = PLACE[s.key] ?? (PLACED.test(s.key) ? 'later' : /^goal_|^save_now$/.test(s.key) ? 'goals' : null);
+      const g =
+        PLACE[s.key] ??
+        (PAY.test(s.key) ? 'tax' : LATER.test(s.key) ? 'later' : /^goal_|^save_now$/.test(s.key) ? 'goals' : null);
       // A round added later with no place of its own lands in Protection and papers, so nothing told is left off.
       (rows[g ?? BY_ROUND[s.round] ?? s.round] ?? rows.safe).push(fromQ(s));
       continue;

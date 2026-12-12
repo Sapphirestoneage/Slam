@@ -2,23 +2,24 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=0480f93b';
-import * as store from '../store.js?v=0480f93b';
-import { steps, answered } from '../flow.js?v=0480f93b';
-import { leftOver, netWorth, cushion } from '../math/picture.js?v=0480f93b';
-import { guesses } from '../math/sharpen.js?v=0480f93b';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=0480f93b';
-import { standing } from '../math/today.js?v=0480f93b';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=0480f93b';
-import { focusAll } from '../math/focus.js?v=0480f93b';
-import { level } from '../math/levels.js?v=0480f93b';
-import { outlook, fiRange } from '../math/outlook.js?v=0480f93b';
-import { checkinCard } from './recur.js?v=0480f93b';
-import { goalsCard } from './goals.js?v=0480f93b';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=0480f93b';
-import * as auth from '../auth.js?v=0480f93b';
-import { debtCard, flowCard } from './plan-cards.js?v=0480f93b';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=0480f93b';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=e873d619';
+import * as store from '../store.js?v=e873d619';
+import { steps, answered } from '../flow.js?v=e873d619';
+import { leftOver, netWorth, cushion } from '../math/picture.js?v=e873d619';
+import { guesses } from '../math/sharpen.js?v=e873d619';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=e873d619';
+import { standing } from '../math/today.js?v=e873d619';
+import { nextMoves, candidates, numberFor } from '../math/moves.js?v=e873d619';
+import { focusAll } from '../math/focus.js?v=e873d619';
+import { level } from '../math/levels.js?v=e873d619';
+import { outlook, fiRange } from '../math/outlook.js?v=e873d619';
+import { checkinCard } from './recur.js?v=e873d619';
+import { audit } from '../math/audit.js?v=e873d619';
+import { goalsCard } from './goals.js?v=e873d619';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=e873d619';
+import * as auth from '../auth.js?v=e873d619';
+import { debtCard, flowCard } from './plan-cards.js?v=e873d619';
+import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=e873d619';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -153,7 +154,7 @@ function tiles(p, now) {
       left.v > 0 ? 'good' : 'warn'
     ),
     rw
-      ? tile('Your cash lasts', `${num(rw.last)} mo`, 'Counting what still comes in', rw.why)
+      ? tile(rw.tile.label, `${rw.tile.n} mo`, rw.tile.sub, rw.why)
       : tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
     tile(
       'Work optional',
@@ -217,7 +218,8 @@ function coachCard() {
 
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
-  const L = level(p);
+  const L = level(p),
+    first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
       'section',
@@ -229,6 +231,7 @@ function jobs(p, data, go, now) {
     'div',
     { class: 'jobs' },
     h('h2', {}, 'When you have two minutes'),
+    first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
     checkinCard(p, go, now),
     sharpenCard(p, data, go, now, true),
     row('Add a bank or card file', 'Each one teaches your plan what a real month looks like.', 'Add', 'actual'),

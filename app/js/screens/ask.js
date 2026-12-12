@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=0480f93b';
-import * as store from '../store.js?v=0480f93b';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=e873d619';
+import * as store from '../store.js?v=e873d619';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=0480f93b';
-import { ledger } from './ledger.js?v=0480f93b';
-import { money } from '../math/fmt.js?v=0480f93b';
-import { sharpened } from './outlook.js?v=0480f93b';
-import { soFar, perMonth } from '../math/picture.js?v=0480f93b';
+} from '../flow.js?v=e873d619';
+import { ledger } from './ledger.js?v=e873d619';
+import { money } from '../math/fmt.js?v=e873d619';
+import { sharpened } from './outlook.js?v=e873d619';
+import { soFar, perMonth } from '../math/picture.js?v=e873d619';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -261,12 +261,12 @@ function amount(step, p, done, next, sharpening) {
   const grid = h('div', { class: 'chips grid' });
   const ranges = () =>
     grid.replaceChildren(
-      ...(per === 'week' ? step.q.weekChips : chipsOf(step, p)).map(([v, label, range]) =>
+      ...(per === 'week' ? weekChipsOf(step) : chipsOf(step, p)).map(([v, label, range]) =>
         chip(
           label || show(v),
           label && step.q.unit !== 'years' ? show(v) : null,
           (per === 'month' && cur === v) || (range && cur >= range[0] && cur <= range[1]),
-          () => (range ? exact(range, v) : done(perMonth(v, per), 'guess'))
+          () => (range ? exact(range, v) : done(perMonth(v, per), per === 'week' ? 'close' : 'guess'))
         )
       )
     );

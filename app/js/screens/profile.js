@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Profile: everything the person has told the app, on one page, each line with a Change button. The rows come from
 // math/audit.js (profile); this file only draws them. The account (save, share, sign out) and Export are at the bottom.
-import { h, btn, bar, tabs, mount, status } from '../ui.js?v=0480f93b';
-import * as store from '../store.js?v=0480f93b';
-import { profile } from '../math/audit.js?v=0480f93b';
-import { accountCard, startOver } from './account.js?v=0480f93b';
+import { h, btn, bar, tabs, mount, status } from '../ui.js?v=e873d619';
+import * as store from '../store.js?v=e873d619';
+import { profile } from '../math/audit.js?v=e873d619';
+import { accountCard, startOver } from './account.js?v=e873d619';
 
 // Which groups are open stays while the person goes off to change a line and comes back.
 const open = new Set();
@@ -28,7 +28,7 @@ export function profileScreen(root, data, go, now = new Date()) {
     h(
       'li',
       {},
-      h('div', { class: 'what' }, h('span', {}, r.label), r.help ? h('small', {}, r.help) : null),
+      h('div', { class: 'what', title: r.ask ?? null }, h('span', {}, r.label), r.help ? h('small', {}, r.help) : null),
       h('strong', { class: 'val' }, r.value),
       h('span', { class: 'sure' }, status(r.sure)),
       btn(r.open ? 'Answer' : 'Change', () => go(r.to), 'ghost small')

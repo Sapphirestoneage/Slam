@@ -214,6 +214,7 @@ export const REF = {
       single: 153000,
       joint: 242000,
     },
+    unemploymentWeekNY: 869,
   },
   socialSecurity: {
     bendPoint1: 1286,

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=0480f93b';
-import { retirement, paceLine } from './retire.js?v=0480f93b';
-import { forecast } from './forecast.js?v=0480f93b';
-import { path, currentStep } from './path.js?v=0480f93b';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=0480f93b';
-import { money, num, monthYear, addMonths } from './fmt.js?v=0480f93b';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=e873d619';
+import { retirement, paceLine } from './retire.js?v=e873d619';
+import { forecast } from './forecast.js?v=e873d619';
+import { path, currentStep } from './path.js?v=e873d619';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=e873d619';
+import { money, num, monthYear, addMonths } from './fmt.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -65,7 +65,7 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
     if (why === 'job' && first?.until) {
       const mo = n => `${n} ${n === 1 ? 'month' : 'months'}`;
       return say(
-        `Your cash lasts about ${mo(first.last)}, and the next job is about ${mo(first.until)} ` +
+        `Your cash lasts ${first.n} months, and the next job is about ${mo(first.until)} ` +
           `away. ${first.short > 0 ? `Move 1 finds the ${money(first.short)} in between.` : 'That covers the gap.'}`
       );
     }

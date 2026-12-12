@@ -16,11 +16,12 @@ import {
   minimums,
   both,
   realDebts,
-} from './picture.js?v=0480f93b';
-import { DEBT_KINDS } from './rules.js?v=0480f93b';
-import { retirement } from './retire.js?v=0480f93b';
-import { taxes } from './tax.js?v=0480f93b';
-import { money, pct, num } from './fmt.js?v=0480f93b';
+  mineToPay,
+} from './picture.js?v=e873d619';
+import { DEBT_KINDS } from './rules.js?v=e873d619';
+import { retirement } from './retire.js?v=e873d619';
+import { taxes } from './tax.js?v=e873d619';
+import { money, pct, num } from './fmt.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -89,7 +90,7 @@ function allRatios(p, mode) {
     match = both(p, 'match_amt'),
     yearPay = next != null ? (next + pre) * 12 : t == null ? null : (t + pre) * 12;
   const debts = realDebts(p),
-    debtPay = debts.filter(d => !(DEBT_KINDS[d.kind] ?? {}).inSpending).length ? minimums(p).v : 0;
+    debtPay = [...debts, ...mineToPay(p)].some(d => !(DEBT_KINDS[d.kind] ?? {}).inSpending) ? minimums(p).v : 0;
   const of = (x, y) => (y && x != null ? x / y : null),
     dti = of(debtPay, t);
   // Lenders and HUD measure on pay before tax. Once the tax questions are answered these two rows do too.

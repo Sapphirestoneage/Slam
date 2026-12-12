@@ -37,12 +37,10 @@ it files the paragraph under its month and adds its line below.
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (9)
+### December 2026: open (7)
 
 | # | What it is about |
 |---|---|
-| [678](docs/questions/2026-12.md#q678) | SLAM app: the phone bar, the Menu and the Profile page, and the Dec 11 fixes on the new fixture (Dec 12 2026). |
-| [677](docs/questions/2026-12.md#q677) | SLAM app, the Dec 11 audit of your own plan: ten fixes, and the calls I made on the way (Dec 12 2026). |
 | [674](docs/questions/2026-12.md#q674) | SLAM app, the redesign you said go to (Dec 6 2026). What I chose, for your yes or no. |
 | [673](docs/questions/2026-12.md#q673) | SLAM app, Export and joy per dollar (Dec 5 2026). What I chose, for your yes or no. |
 | [672](docs/questions/2026-12.md#q672) | SLAM app, the three tax items and learning from files (Dec 5 2026). What I chose, for your yes or no. |
@@ -51,10 +49,12 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered (2)
+### December 2026: answered (4)
 
 | # | What it is about |
 |---|---|
+| [678](docs/questions/2026-12.md#q678) | SLAM app: the phone bar, the Menu and the Profile page, and the Dec 11 fixes on the new fixture (Dec 12 2026). |
+| [677](docs/questions/2026-12.md#q677) | SLAM app, the Dec 11 audit of your own plan: ten fixes, and the calls I made on the way (Dec 12 2026). |
 | [676](docs/questions/2026-12.md#q676) | The eight clean-up moves you said "All" to (Dec 11 2026). What I chose, and five things for your yes or no. |
 | [675](docs/questions/2026-12.md#q675) | SLAM app, the open questions, answered by Claude at Eli's word ("answer all these yourself", Dec 8 2026). |
 

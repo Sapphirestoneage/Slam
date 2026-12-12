@@ -30,6 +30,7 @@
  * @property {string} [at] The day the balance last changed (store.js sets it).
  * @property {string} [status] One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number.
  * @property {boolean} [biz] It belongs to the business: shown apart, left out of the personal numbers.
+ * @property {string} [payer] A business debt only. 'me': the person pays it for now, so its minimum is in their month.
  * @property {string} [role] The job a card does, one of JOBS.card in math/rules.js: 'main', 'bills' or 'backup'.
  * @property {Record<string, string>} [st] How sure each number is: 'rough', 'close', 'exact' or 'skip', by field.
  */

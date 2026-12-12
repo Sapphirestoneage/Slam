@@ -33,6 +33,8 @@ function build(d) {
       ira: pick(d.limits.ira, ['base', 'catchUp50']),
       hsa: pick(d.limits.hsa, ['self', 'family', 'catchUp55']),
       rothIncome: pick(d.limits.rothIncome, ['single', 'joint']),
+      // The most New York unemployment pays in a week: the top chip on "what comes in" by the week.
+      unemploymentWeekNY: d.limits.unemployment.NY.maxWeekly,
     },
     socialSecurity: {
       ...pick(ss, ['bendPoint1', 'bendPoint2', 'piaRate1', 'piaRate2', 'piaRate3', 'awi2024', 'computationYears']),

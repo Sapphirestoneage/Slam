@@ -128,7 +128,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=0480f93b')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=e873d619')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -221,19 +221,22 @@ function openMenu() {
   document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'true');
   panel.querySelector('button')?.focus();
 }
+// Hidden until the plan has been shown once, like the tabs: before that there is one thing to do, the questions.
 const menuBtn = () =>
-  h(
-    'button',
-    {
-      class: 'btn ghost small menubtn',
-      type: 'button',
-      'aria-haspopup': 'dialog',
-      'aria-expanded': 'false',
-      onclick: openMenu,
-    },
-    icon('M4 6h16M4 12h16M4 18h16'),
-    'Menu'
-  );
+  nav.who().revealed
+    ? h(
+        'button',
+        {
+          class: 'btn ghost small menubtn',
+          type: 'button',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': 'false',
+          onclick: openMenu,
+        },
+        icon('M4 6h16M4 12h16M4 18h16'),
+        'Menu'
+      )
+    : null;
 const SVG = 'http://www.w3.org/2000/svg';
 export function icon(d) {
   const svg = document.createElementNS(SVG, 'svg'),
@@ -336,8 +339,9 @@ export const loadGlobal = (src, name) =>
 
 export function mount(root, ...kids) {
   const list = kids.flat();
-  // Every screen has the Menu button: in its own top bar, or in a slim one when the screen has none.
-  if (!list.some(k => k?.classList?.contains('bar')))
+  // Once the plan has been shown, every screen has the Menu button: in its own top bar, or in a slim one when the
+  // screen has none.
+  if (nav.who().revealed && !list.some(k => k?.classList?.contains('bar')))
     list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
   root.replaceChildren(...list);
   // The page makes room for the tabs (bottom on a phone, left on a wide screen) only on screens that have them.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0480f93b';
-import { money, num, monthYear, addMonths } from './fmt.js?v=0480f93b';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=e873d619';
+import { money, num, monthYear, addMonths } from './fmt.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -149,17 +149,23 @@ export const isFederal = d => d.kind === 'student' && (d.fed ?? !PRIVATE_LENDERS
 /** @param {Plan} p */
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
+// A business debt the person pays from their own pocket for now ("Who pays it right now?": Me). Its minimum is part
+// of the personal month; its balance stays on the business side of net worth.
+/** @param {Plan} p */
+export const mineToPay = p =>
+  (p.debts || []).filter(d => d.biz && d.payer === 'me' && (d.bal ?? 0) > 0 && !d.pif && !GONE.includes(d.status));
+
 /** @param {Plan} p */
 export function minimums(p) {
   const ds = realDebts(p);
   if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
-  const c = ds.filter(counted),
-    v = c.reduce((s, d) => s + minimumOf(d), 0);
+  const c = [...ds, ...mineToPay(p)].filter(counted),
+    v = c.reduce((s, d) => s + minimumOf(d), 0),
+    name = d => `${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}${d.biz ? ' (the business owes it, you pay it)' : ''}`;
   return r(
     v,
     c.length
-      ? `${c.map(d => `${money(minimumOf(d))} ${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}`).join(' + ')} ` +
-          `= ${money(v)} a month.`
+      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month.`
       : ds.length
         ? 'Your mortgage payment is already in Home spending.'
         : 'No debt payments.'

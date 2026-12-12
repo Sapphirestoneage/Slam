@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { leftOver, netWorth, perMonth, rateAssumed, minimumOf } from '../js/math/picture.js';
+import { leftOver, netWorth, perMonth, rateAssumed, minimumOf, minimums, mineToPay } from '../js/math/picture.js';
 import { payoff } from '../js/math/debt.js';
 import { candidates, nextMoves, debtPlan } from '../js/math/moves.js';
 import { ladder, runway } from '../js/math/flow.js';
@@ -17,10 +17,11 @@ import { paceLine } from '../js/math/retire.js';
 import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
 import { MENU, TABS } from '../js/ui.js';
-import { steps, laterLevels } from '../js/flow.js';
+import { steps, laterLevels, weekChipsOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
+const reference = JSON.parse(readFileSync(new URL('../../data/reference-2026.json', import.meta.url), 'utf8'));
 const between = () => ({
   v: 1,
   a: {
@@ -96,12 +97,12 @@ test('2. the promo move asks only for money there is, and names the card', () =>
   assert.match(candidates(q, NOW).find(x => x.id === 'promo-promo').title, /^Pay \$1,400 a month on the Amazon$/);
 });
 
-test('3. one cash ladder: buffer, then little e, then big e; a dollar counts once', () => {
+test('3. one cash ladder, by account: the hub fills its buffer, the rest fills little e, then big e', () => {
   const p = between(),
     ld = ladder(p);
   assert.equal(Math.round(ld.buffer.need), 2066); // home + bills + debt minimums: a month out of the hub
-  assert.equal(ld.buffer.have, 2000);
-  assert.equal(ld.littlee.have, 0);
+  assert.equal(ld.buffer.have, 1000); // only what sits in the hub
+  assert.equal(ld.littlee.have, 1000); // the savings account
   assert.ok(ld.hold);
   const st = path(p);
   assert.equal(st.find(s => s.id === 'cover').state, 'now');
@@ -109,28 +110,61 @@ test('3. one cash ladder: buffer, then little e, then big e; a dollar counts onc
   assert.ok(safety(p).items.some(i => /on hold: your cash is your runway/.test(i.label) && i.ok === null));
   const ids = candidates(p, NOW).map(m => m.id);
   assert.ok(!ids.includes('buffer') && !ids.includes('littlee'), ids.join());
-  // With a job, the same cash fills the buffer before little e counts as done.
+  // Earning, $1,000 in the hub and $1,000 in savings: little e is done, the buffer is short, and no move takes
+  // money out of the hub.
   const q = between();
   Object.assign(q.a, { work: 'job', pay_every: 'month', pay_amt: 5000 });
   const l2 = ladder(q);
-  assert.ok(!l2.hold && l2.littlee.done === false);
-  assert.equal(path(q).find(s => s.id === 'littlee').state, 'now');
-  q.accounts[1].bal = 4000;
-  assert.ok(ladder(q).littlee.done);
-  assert.equal(ladder(q).bige.have, ladder(q).littlee.have + (5000 - ladder(q).buffer.need - 1000));
+  assert.ok(!l2.hold && l2.littlee.done === true && l2.buffer.done === false);
+  assert.equal(l2.buffer.gap, 1066);
+  assert.equal(path(q).find(s => s.id === 'littlee').state, 'done');
+  assert.ok(safety(q).items.some(i => i.label === 'Little e saved' && i.ok === true));
+  const moves = candidates(q, NOW);
+  assert.match(moves.find(m => m.id === 'buffer').title, /^Keep \$2,066 in Checking$/);
+  assert.ok(!moves.some(m => m.id === 'littlee'));
+  assert.ok(!moves.some(m => /Move it from Checking/.test(m.why)), 'a short hub is never the source of a move');
+  // A dollar counts once: what the hub holds above its buffer goes on to little e and big e.
+  q.accounts[0].bal = 3000;
+  const l3 = ladder(q);
+  assert.equal(l3.buffer.have, 2066);
+  assert.equal(l3.bige.have, 1000 + (3000 - 2066));
+  assert.equal(l3.buffer.have + l3.bige.have, 4000);
+  assert.match(
+    candidates(q, NOW).find(m => m.id === 'bige').why,
+    /Move it from Checking to Savings|Keep it in Savings/
+  );
+  // No hub set: no buffer and no buffer move; all cash goes to little e, then big e.
+  delete q.accounts[0].role;
+  const l4 = ladder(q);
+  assert.deepEqual([l4.buffer.need, l4.buffer.gap, l4.bige.have], [0, 0, 4000]);
+  assert.ok(!candidates(q, NOW).some(m => m.id === 'buffer'));
 });
 
 test('4. how long cash lasts is one sentence with both numbers, and knows when the money stops', () => {
   const p = between(),
     rw = candidates(p, NOW).find(m => m.id === 'runway');
-  assert.equal(rw.line, 'With $3,000 still coming in, your cash lasts about 30.3 months. If that stops, about 0.7.');
+  // "How long will that keep coming in" is not answered: the number that does not depend on it leads, and a
+  // runway is never told as more than 24 months (the sum says 30.3).
+  const both = 'Without the $3,000 coming in, your cash covers about 0.7 months. While it keeps coming, more than 24.';
+  assert.equal(rw.line, both);
+  assert.equal(rw.title, 'Without that money, your cash covers about 0.7 months');
+  assert.match(rw.why, /^With \$3,000 still coming in, it lasts more than 24 months\./);
+  assert.deepEqual([rw.tile.label, rw.tile.n], ['Without that money', '0.7']);
   assert.ok(!/weeks/.test(rw.why), 'no count of weeks: trimming the $66 stops the drain');
   p.a.why = ['cushion'];
-  assert.match(focus(p, NOW).line, /^With \$3,000 still coming in, your cash lasts about 30\.3 months\. If that stops/);
+  assert.ok(focus(p, NOW).line.startsWith(both));
+  p.a.between_for = 'unsure';
+  assert.equal(candidates(p, NOW).find(m => m.id === 'runway').title, rw.title);
+  // Unanswered or "not sure": the first thing to check, on Today and on Profile.
+  assert.equal(audit(p, data, NOW).todo[0].to, 'q/between_for?from=plan');
+  delete p.a.between_for;
+  assert.equal(audit(p, data, NOW).todo[0].label, 'How long will that keep coming in?');
   p.a.between_for = 'm3';
   const r3 = runway(p, 2000, 3066, NOW);
   assert.equal(r3.last, 3.6); // 3 months at $66, then the $1,802 left at $3,066 a month
   assert.match(r3.line, /^With \$3,000 coming in for 3 months, your cash lasts about 3\.6 months/);
+  assert.equal(r3.title, 'Stretch your cash: about 3.6 months now');
+  assert.notEqual(audit(p, data, NOW).todo[0]?.to, 'q/between_for?from=plan');
   const keys = steps(p, data).map(s => s.key);
   assert.ok(keys.indexOf('between_for') === keys.indexOf('between_in') + 1);
   p.a.between_in = 0;
@@ -141,7 +175,15 @@ test('5. unemployment by the week is kept as a month', () => {
   assert.equal(Math.round(perMonth(450, 'week')), 1950);
   assert.equal(perMonth(3000, 'month'), 3000);
   const q = data.questions.find(x => x.id === 'between_in');
-  assert.ok(q.per && q.weekChips.length);
+  assert.ok(q.per);
+  // The week chips: $300, $500, $700 and the most New York pays, read from the reference file.
+  const chips = weekChipsOf({ q });
+  assert.deepEqual(
+    chips.map(c => c[0]),
+    [0, 300, 500, 700, 869]
+  );
+  assert.equal(chips.at(-1)[0], reference.limits.unemployment.NY.maxWeekly);
+  assert.match(reference.limits.unemployment.NY.note, /Department of Labor.*2026/);
 });
 
 test('6. free up: the real gap in the title, the rounded aim in the why', () => {
@@ -208,6 +250,35 @@ test('10. small ones: net worth sign, an assumed rate shown and sharpened, three
   assert.ok(labels.some(l => /the rate after the 0% ends/.test(l)));
 });
 
+test('10b. a business debt you pay yourself: its minimum is in your month, its balance stays with the business', () => {
+  const p = between(),
+    before = {
+      min: minimums(p).v,
+      left: leftOver(p).v,
+      nw: netWorth(p).v,
+      rw: candidates(p, NOW).find(m => m.id === 'runway'),
+    };
+  assert.ok(!mineToPay(p).length, 'the business pays its own debts unless told');
+  p.debts.find(d => d.id === 'b5000').payer = 'me';
+  const due = minimumOf(p.debts.find(d => d.id === 'b5000'));
+  assert.ok(due > 0);
+  assert.equal(minimums(p).v, before.min + due);
+  assert.match(minimums(p).how, /the business owes it, you pay it/);
+  assert.ok(Math.abs(leftOver(p).v - (before.left - due)) < 0.01);
+  assert.equal(netWorth(p).v, before.nw);
+  assert.ok(candidates(p, NOW).find(m => m.id === 'runway').stops < before.rw.stops + 0.01);
+  // It is not one of the personal debts the plan pays down, and the debt payments ratio counts its minimum.
+  assert.ok(!debtPlan(p, NOW).debts.some(d => d.id === 'b5000'));
+  const only = between();
+  only.debts = only.debts.filter(d => d.biz);
+  Object.assign(only.a, { work: 'job', pay_every: 'm', pay_amt: 4000 });
+  const dti = q => ratios(q, NOW).find(r => r.id === 'debt');
+  assert.equal(dti(only).v, 0);
+  only.debts[0].payer = 'me';
+  assert.ok(dti(only).v > 0);
+  assert.match(profile(p, data, NOW).groups.find(x => x.id === 'biz').rows[0].help, /You pay it for now$/);
+});
+
 test('11. Profile: every answer in its group, the business apart, assumed numbers said, things to check on top', () => {
   const p = between(),
     pr = profile(p, data, NOW),
@@ -239,6 +310,26 @@ test('11. Profile: every answer in its group, the business apart, assumed number
     ['$5,000', '$2,000', '$500']
   );
   assert.ok(!g('owe').rows.some(r => /open=b/.test(r.to)));
+  // Business cards are numbered on their own, and each says who pays it.
+  assert.deepEqual(
+    g('biz').rows.map(r => r.label),
+    ['Business card #1', 'Business card #2', 'Business card #3']
+  );
+  assert.match(g('biz').rows[0].help, /The business pays it$/);
+  // Every line has a short label of two to four plain words; the question itself is kept for Change.
+  for (const q of data.questions) {
+    const n = (q.short ?? '').split(' ').length;
+    assert.ok(n >= 2 && n <= 4, `${q.id}: a short label of 2 to 4 words`);
+  }
+  const ageRow = g('you').rows.find(r => r.to === 'q/age?from=profile');
+  assert.deepEqual([ageRow.label, ageRow.ask], ['Your age', 'How old are you?']);
+  // What goes to retirement from pay, and the match, sit with the pay.
+  const working = between();
+  Object.assign(working.a, { work: 'job', pay_every: 'm', pay_amt: 4000, retire_monthly: 200, match: 'yes' });
+  const tax = profile(working, data, NOW)
+    .groups.find(x => x.id === 'tax')
+    .rows.map(r => r.to);
+  for (const k of ['retire_monthly', 'match']) assert.ok(tax.includes(`q/${k}?from=profile`), k);
   // A rate or a minimum nobody typed says so, next to the number.
   const [promo, norate] = g('owe').rows;
   assert.equal(promo.label, 'Credit card #1');

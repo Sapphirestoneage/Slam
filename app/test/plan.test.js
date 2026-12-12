@@ -380,7 +380,10 @@ test('jobs: the hub buffer, the money flow, and moves that name the accounts', a
     ids.some(m => m.id === 'buffer' && /Chase Checking/.test(m.title)),
     ids.map(m => m.title).join(' | ')
   );
-  assert.match(ids.find(m => m.id === 'littlee').why, /from Chase Checking to Ally Savings/);
+  // The hub is short of its buffer, so no move takes money out of it.
+  assert.match(ids.find(m => m.id === 'littlee').why, /Keep it in Ally Savings\.$/);
+  p.accounts[0].bal = Math.ceil(b.v);
+  assert.match(nextMoves(p, NOW, 9).find(m => m.id === 'littlee').why, /from Chase Checking to Ally Savings/);
   const f = moneyFlow(p);
   assert.equal(f.hub, 'Chase Checking');
   assert.equal(f.outs.find(o => /Food/.test(o.label)).via, 'Sapphire');

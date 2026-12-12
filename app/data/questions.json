@@ -44,6 +44,7 @@
   "questions": [
     {
       "id": "why",
+      "short": "Why you came",
       "round": "you",
       "type": "multi",
       "ask": "What brought you here today?",
@@ -62,6 +63,7 @@
     },
     {
       "id": "feel",
+      "short": "How money feels",
       "round": "you",
       "type": "pick",
       "ask": "How do you feel about money right now?",
@@ -76,6 +78,7 @@
     },
     {
       "id": "age",
+      "short": "Your age",
       "round": "you",
       "type": "amount",
       "unit": "years",
@@ -93,6 +96,7 @@
     },
     {
       "id": "couple",
+      "short": "Who it covers",
       "round": "you",
       "type": "pick",
       "ask": "Who is this plan for?",
@@ -102,6 +106,7 @@
     },
     {
       "id": "work",
+      "short": "How you earn",
       "round": "you",
       "type": "pick",
       "ask": "How do you make money right now?",
@@ -117,6 +122,7 @@
     },
     {
       "id": "dependents",
+      "short": "Who you support",
       "round": "you",
       "type": "multi",
       "ask": "Does anyone count on your money?",
@@ -131,6 +137,7 @@
     },
     {
       "id": "home",
+      "short": "Where you live",
       "round": "you",
       "type": "pick",
       "ask": "Where do you live?",
@@ -143,6 +150,7 @@
     },
     {
       "id": "health",
+      "short": "Health insurance",
       "round": "checks",
       "type": "pick",
       "ask": "Do you have health insurance?",
@@ -158,6 +166,7 @@
     },
     {
       "id": "behind",
+      "short": "Debt past due",
       "round": "checks",
       "type": "pick",
       "ask": "Is any debt past due or in collections?",
@@ -171,6 +180,7 @@
     },
     {
       "id": "cover",
+      "short": "Bills covered for",
       "round": "checks",
       "type": "pick",
       "ask": "If your income stopped today, how long could you cover your bills?",
@@ -185,6 +195,7 @@
     },
     {
       "id": "pay_every",
+      "short": "How often paid",
       "round": "income",
       "type": "pick",
       "ask": "How often do you get paid?",
@@ -200,6 +211,7 @@
     },
     {
       "id": "pay_amt",
+      "short": "Pay each payday",
       "round": "income",
       "type": "amount",
       "scale": "perPay",
@@ -210,6 +222,7 @@
     },
     {
       "id": "between_in",
+      "short": "Coming in now",
       "round": "income",
       "type": "amount",
       "if": ["work", "in", ["between"]],
@@ -218,10 +231,11 @@
       "chips": [[0, "Nothing"], [800, ""], [1500, ""], [2200, ""], [3000, ""]],
       "sub": "Unemployment, side gigs, help from family. After taxes. Nothing is a fine answer.",
       "per": true,
-      "weekChips": [[0, "Nothing"], [200, ""], [350, ""], [500, ""], [700, ""]]
+      "weekChips": [[0, "Nothing"], [300, ""], [500, ""], [700, ""]]
     },
     {
       "id": "between_for",
+      "short": "How long it lasts",
       "round": "income",
       "type": "pick",
       "if": [["work", "in", ["between"]], ["between_in", "gt", 0]],
@@ -236,6 +250,7 @@
     },
     {
       "id": "next_when",
+      "short": "Next job starts",
       "round": "income",
       "type": "pick",
       "if": ["work", "in", ["between"]],
@@ -250,6 +265,7 @@
     },
     {
       "id": "next_pay",
+      "short": "Next job's pay",
       "round": "income",
       "type": "amount",
       "if": ["work", "in", ["between"]],
@@ -260,6 +276,7 @@
     },
     {
       "id": "retire_monthly",
+      "short": "Retirement from pay",
       "round": "income",
       "type": "amount",
       "ask": "Does money go to retirement before your pay lands?",
@@ -269,6 +286,7 @@
     },
     {
       "id": "match",
+      "short": "Job's 401(k) match",
       "round": "income",
       "type": "pick",
       "ask": "Does your job match what you put in a 401(k)?",
@@ -283,6 +301,7 @@
     },
     {
       "id": "match_amt",
+      "short": "Match each month",
       "round": "income",
       "type": "amount",
       "ask": "About how much does your job add a month?",
@@ -293,6 +312,7 @@
     },
     {
       "id": "p_work",
+      "short": "How partner earns",
       "round": "income",
       "type": "pick",
       "ask": "How does your partner make money?",
@@ -309,6 +329,7 @@
     },
     {
       "id": "p_pay_every",
+      "short": "How often partner paid",
       "round": "income",
       "type": "pick",
       "ask": "How often does your partner get paid?",
@@ -324,6 +345,7 @@
     },
     {
       "id": "p_pay_amt",
+      "short": "Partner's payday amount",
       "round": "income",
       "type": "amount",
       "scale": "perPayP",
@@ -334,6 +356,7 @@
     },
     {
       "id": "p_between_in",
+      "short": "Partner, coming in",
       "round": "income",
       "type": "amount",
       "if": ["p_work", "in", ["between"]],
@@ -343,6 +366,7 @@
     },
     {
       "id": "p_retire_monthly",
+      "short": "Partner's retirement from pay",
       "round": "income",
       "type": "amount",
       "ask": "Does any of their pay go to retirement first?",
@@ -352,6 +376,7 @@
     },
     {
       "id": "p_match_amt",
+      "short": "Partner's job match",
       "round": "income",
       "type": "amount",
       "ask": "About how much does their job add to their 401(k) a month?",
@@ -362,6 +387,7 @@
     },
     {
       "id": "spend_home",
+      "short": "Rent and utilities",
       "round": "spend",
       "type": "amount",
       "ask": "Home: rent plus utilities",
@@ -375,6 +401,7 @@
     },
     {
       "id": "spend_food",
+      "short": "Groceries and eating out",
       "round": "spend",
       "type": "amount",
       "ask": "Food: groceries and eating out",
@@ -383,6 +410,7 @@
     },
     {
       "id": "spend_move",
+      "short": "Getting around",
       "round": "spend",
       "type": "amount",
       "ask": "Getting around",
@@ -391,6 +419,7 @@
     },
     {
       "id": "spend_bills",
+      "short": "Bills and subscriptions",
       "round": "spend",
       "type": "amount",
       "ask": "Bills and subscriptions",
@@ -399,6 +428,7 @@
     },
     {
       "id": "spend_fun",
+      "short": "Fun and the rest",
       "round": "spend",
       "type": "amount",
       "ask": "Fun and everything else",
@@ -408,6 +438,7 @@
     },
     {
       "id": "debts",
+      "short": "What you owe",
       "round": "debt",
       "type": "ledger",
       "list": "debts",
@@ -417,6 +448,7 @@
     },
     {
       "id": "autopay",
+      "short": "Minimums on autopay",
       "round": "debt",
       "type": "pick",
       "ask": "Are your minimums on autopay?",
@@ -426,6 +458,7 @@
     },
     {
       "id": "accounts",
+      "short": "What you have",
       "round": "have",
       "type": "ledger",
       "list": "accounts",
@@ -435,6 +468,7 @@
     },
     {
       "id": "retire_age",
+      "short": "Work optional at",
       "round": "protect",
       "type": "amount",
       "unit": "years",
@@ -444,6 +478,7 @@
     },
     {
       "id": "deductible",
+      "short": "Highest deductible",
       "round": "protect",
       "type": "amount",
       "ask": "What's your highest deductible?",
@@ -453,6 +488,7 @@
     },
     {
       "id": "life",
+      "short": "Life insurance",
       "round": "protect",
       "type": "pick",
       "ask": "Do you have life insurance?",
@@ -462,6 +498,7 @@
     },
     {
       "id": "benef",
+      "short": "Who gets accounts",
       "round": "protect",
       "type": "pick",
       "ask": "Did you name who gets your accounts?",
@@ -471,6 +508,7 @@
     },
     {
       "id": "ret_spend",
+      "short": "Spending after work",
       "level": 2,
       "round": "sharpen",
       "type": "pick",
@@ -491,6 +529,7 @@
     },
     {
       "id": "yearly",
+      "short": "Once-a-year costs",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -504,6 +543,7 @@
     },
     {
       "id": "save_now",
+      "short": "Put away monthly",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -515,6 +555,7 @@
     },
     {
       "id": "slow_month",
+      "short": "A slow month",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -528,6 +569,7 @@
     },
     {
       "id": "goal_kind",
+      "short": "Big thing coming",
       "level": 2,
       "round": "sharpen",
       "type": "pick",
@@ -548,6 +590,7 @@
     },
     {
       "id": "goal_amt",
+      "short": "What it costs",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -565,6 +608,7 @@
     },
     {
       "id": "goal_when",
+      "short": "When it comes",
       "level": 2,
       "round": "sharpen",
       "type": "pick",
@@ -580,6 +624,7 @@
     },
     {
       "id": "filing",
+      "short": "How you file",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -595,6 +640,7 @@
     },
     {
       "id": "state",
+      "short": "State for taxes",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -614,6 +660,7 @@
     },
     {
       "id": "state_rate",
+      "short": "State tax rate",
       "level": 3,
       "round": "tax",
       "type": "rate",
@@ -625,6 +672,7 @@
     },
     {
       "id": "gross",
+      "short": "Pay before taxes",
       "level": 3,
       "round": "tax",
       "type": "amount",
@@ -639,6 +687,7 @@
     },
     {
       "id": "roth_split",
+      "short": "Roth or before tax",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -655,6 +704,7 @@
     },
     {
       "id": "hsa_ok",
+      "short": "HSA with plan",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -671,6 +721,7 @@
       "level": 3,
       "round": "tax",
       "id": "hsa_put",
+      "short": "Into HSA yearly",
       "type": "amount",
       "if": ["hsa_ok", "in", ["yes"]],
       "moves": "What you keep of each dollar",
@@ -682,6 +733,7 @@
       "level": 3,
       "round": "tax",
       "id": "kids_n",
+      "short": "Kids under 17",
       "type": "amount",
       "unit": "count",
       "if": ["dependents", "has", "kids"],
@@ -692,6 +744,7 @@
     },
     {
       "id": "care_year",
+      "short": "Child care yearly",
       "level": 3,
       "round": "tax",
       "type": "amount",
@@ -703,6 +756,7 @@
     },
     {
       "id": "care_kids",
+      "short": "Kids in care",
       "level": 3,
       "round": "tax",
       "type": "amount",
@@ -716,6 +770,7 @@
       "level": 3,
       "round": "tax",
       "id": "prop_tax",
+      "short": "Property tax yearly",
       "type": "amount",
       "if": ["home", "in", ["own"]],
       "moves": "Your deductions",
@@ -727,6 +782,7 @@
       "level": 3,
       "round": "tax",
       "id": "giving_year",
+      "short": "Giving each year",
       "type": "amount",
       "moves": "Your deductions",
       "ask": "About how much do you give in a year?",
@@ -738,6 +794,7 @@
       "level": 3,
       "round": "tax",
       "id": "ss_pia",
+      "short": "Social Security monthly",
       "type": "amount",
       "moves": "Your money after work stops",
       "ask": "What does Social Security say you will get a month at full retirement age?",
@@ -750,6 +807,7 @@
       "level": 3,
       "round": "tax",
       "id": "p_age",
+      "short": "Partner's age",
       "type": "amount",
       "unit": "years",
       "if": ["couple", "in", ["yes"]],
@@ -767,6 +825,7 @@
     },
     {
       "id": "p_stop",
+      "short": "Partner keeps working",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -783,6 +842,7 @@
       "level": 3,
       "round": "tax",
       "id": "p_ss_pia",
+      "short": "Partner's Social Security",
       "type": "amount",
       "if": ["couple", "in", ["yes"]],
       "moves": "Your money after work stops",
@@ -793,6 +853,7 @@
     },
     {
       "id": "will",
+      "short": "A will",
       "level": 4,
       "round": "papers",
       "type": "pick",
@@ -803,6 +864,7 @@
     },
     {
       "id": "proxy",
+      "short": "Someone to decide",
       "level": 4,
       "round": "papers",
       "type": "pick",
@@ -814,6 +876,7 @@
     },
     {
       "id": "disability",
+      "short": "Disability insurance",
       "level": 4,
       "round": "papers",
       "type": "pick",
@@ -830,6 +893,7 @@
     },
     {
       "id": "life_amt",
+      "short": "Life insurance amount",
       "level": 4,
       "round": "papers",
       "type": "amount",

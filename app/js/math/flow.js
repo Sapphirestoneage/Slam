@@ -2,9 +2,9 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=0480f93b';
-import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=0480f93b';
-import { money, addDays } from './fmt.js?v=0480f93b';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=e873d619';
+import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=e873d619';
+import { money, addDays } from './fmt.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -70,29 +70,40 @@ export function moneyFlow(p) {
   return { inflow: t, hub: hubName, outs };
 }
 
-// The one cash ladder: usable cash is split once, in order: the hub buffer, little e, then the rest of big e (big e
-// counts little e as its first part). Path, safety net and moves all read it, so a dollar is counted once. hold: no
-// income and more going out than coming in, so the cash is the runway and little e and the buffer wait.
+// The one cash ladder: usable cash is split once, by where it sits. Cash in the hub fills the hub buffer. Cash in
+// every other account, and what the hub holds above its buffer, fills little e and then the rest of big e (big e
+// counts little e as its first part). No hub set: no buffer, all cash goes to little e and big e. Path, safety net and
+// moves all read it, so a dollar is counted once and no move takes money out of a hub that is short.
+// hold: no income and more going out than coming in, so the cash is the runway and little e and the buffer wait.
 /** @param {Plan} p */
 export function ladder(p) {
   const cash = usableCash(p),
     buf = hubBuffer(p),
     be = bigE(p).v,
     left = leftOver(p).v;
-  let rest = cash ?? 0;
-  const take = need => {
-    const have = Math.min(rest, need);
+  const need = buf.v ?? 0,
+    inHub = buf.hub && buf.hub.status !== 'locked' ? Math.max(0, Math.min(cash ?? 0, buf.hub.bal ?? 0)) : 0,
+    kept = Math.min(inHub, need);
+  let rest = (cash ?? 0) - kept;
+  const take = want => {
+    const have = Math.min(rest, want);
     rest -= have;
-    return { need, have, gap: need - have, done: cash == null ? null : have >= need };
+    return { need: want, have, gap: want - have, done: cash == null ? null : have >= want };
   };
-  const buffer = take(buf.v ?? 0),
-    littlee = take(littleE(p)),
+  const littlee = take(littleE(p)),
     top = take(be == null ? 0 : Math.max(0, be - littlee.need)),
     big = littlee.have + top.have;
   return {
     cash,
     hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0),
-    buffer: { ...buffer, hub: buf.hub, how: buf.how },
+    buffer: {
+      need,
+      have: kept,
+      gap: need - kept,
+      done: cash == null ? null : kept >= need,
+      hub: buf.hub,
+      how: buf.how,
+    },
     littlee,
     bige: {
       need: be,
@@ -120,12 +131,21 @@ export function runway(p, cash, outgo, now = new Date()) {
     drain = Math.max(1, outgo - inc),
     k = (p.a?.work === 'between' && MONTHS_FOR[p.a?.between_for]) || Infinity;
   const last = lasts(cash, drain, outgo, k),
-    stops = cash / Math.max(1, outgo);
-  const line =
-    inc > 0
-      ? `With ${money(inc)} ${k < Infinity ? 'coming in for ' + mos(k) : 'still coming in'}, your cash lasts about ` +
-        `${r1(last)} months. If that stops, about ${r1(stops)}.`
-      : `Your cash lasts about ${r1(last)} months.`;
+    stops = cash / Math.max(1, outgo),
+    // How long that money keeps coming is not known (not asked yet, or "not sure"): lead with the number that does
+    // not depend on it. And a runway is never told as more than two years.
+    open = inc > 0 && k === Infinity,
+    say = n => (n > 24 ? 'more than 24' : `about ${r1(n)}`),
+    bare = `Without that money, your cash covers about ${mos(r1(stops))}`;
+  const line = !inc
+    ? `Your cash lasts ${say(last)} months.`
+    : open
+      ? `Without the ${money(inc)} coming in, your cash covers about ${mos(r1(stops))}. While it keeps coming, ` +
+        `${say(last)}.`
+      : `With ${money(inc)} coming in for ${mos(k)}, your cash lasts ${say(last)} months. ` +
+        `If that stops, about ${r1(stops)}.`;
+  // In a move's why, under a title that already gave the short number.
+  const whyLine = open ? `With ${money(inc)} still coming in, it lasts ${say(last)} months.` : line;
   // Trimming $200 a month: how many weeks it adds. When the drain is under twice that, trimming all of it stops it.
   const weeks =
     drain <= 400 && k === Infinity
@@ -143,7 +163,28 @@ export function runway(p, cash, outgo, now = new Date()) {
         ? ` Once it starts, about ${money(next - outgo)} a month is left over.`
         : ` Even once it starts, ${money(outgo - next)} more goes out than comes in, so the plan trims spending too.`
       : '';
-  const base = { last: r1(last), stops: r1(stops), line, id: 'runway', date: addDays(now, 7) };
+  // The one number for a tile, with its label: the short one when the long one rests on an unknown.
+  const tile = open
+    ? {
+        label: 'Without that money',
+        n: String(r1(stops)),
+        sub: `${say(last).replace(/^./, c => c.toUpperCase())} months while it keeps coming`,
+      }
+    : {
+        label: 'Your cash lasts',
+        n: last > 24 ? '24+' : String(r1(last)),
+        sub: inc ? 'Counting what still comes in' : "At today's spending",
+      };
+  const base = {
+    last: r1(last),
+    stops: r1(stops),
+    n: say(last),
+    open,
+    tile,
+    line,
+    id: 'runway',
+    date: addDays(now, 7),
+  };
   if (until) {
     const short = up25(Math.max(0, drain * Math.min(until, k) + outgo * Math.max(0, until - k) - cash));
     return short > 0
@@ -160,13 +201,15 @@ export function runway(p, cash, outgo, now = new Date()) {
           ...base,
           until,
           short,
-          title: `Your cash covers the gap: about ${r1(last)} months`,
-          why: `${line} You expect the next job in about ${mos(until)}, so the gap is covered.${afterLine}`,
+          title: open
+            ? 'Your cash covers the gap while that money keeps coming'
+            : `Your cash covers the gap: ${say(last)} months`,
+          why: `${line} You expect the next job in about ${mos(until)}.${afterLine}`,
         };
   }
   return {
     ...base,
-    title: `Stretch your cash: about ${r1(last)} months now`,
-    why: `${line} ${trim}${inc > 0 ? '' : " If you haven't, check unemployment benefits too."}${afterLine}`,
+    title: open ? bare : `Stretch your cash: ${say(last)} months now`,
+    why: `${whyLine} ${trim}${inc > 0 ? '' : " If you haven't, check unemployment benefits too."}${afterLine}`,
   };
 }

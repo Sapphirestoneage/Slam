@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=0480f93b';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=e873d619';
 import {
   val,
   usableCash,
@@ -19,11 +19,11 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=0480f93b';
-import { ladder } from './flow.js?v=0480f93b';
-import { retirement, returnOf, drawOf } from './retire.js?v=0480f93b';
-import { debtPlan } from './moves.js?v=0480f93b';
-import { EFFECTS } from './sims.js?v=0480f93b';
+} from './picture.js?v=e873d619';
+import { ladder } from './flow.js?v=e873d619';
+import { retirement, returnOf, drawOf } from './retire.js?v=e873d619';
+import { debtPlan } from './moves.js?v=e873d619';
+import { EFFECTS } from './sims.js?v=e873d619';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -79,11 +79,13 @@ export function forecast(p, now = new Date()) {
   // A change in spending that lasts for good changes the FI number too.
   const lasting = changes.filter(e => e.to === Infinity).reduce((sum, e) => sum + (e.spend ?? 0), 0);
   const fi = ret.fi + (lasting * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12) / drawOf(p);
-  // The hub buffer is filled first, so little e and big e sit on top of it (one ladder: a dollar counts once).
-  const floor = ladder(p).buffer.need,
-    little = floor + littleE(p),
-    big = floor + (bigE(p).v ?? 0);
-  let cash = usableCash(p) ?? 0,
+  // The cash ladder: the hub keeps its buffer (kept), and the rest (cash) is what little e and big e are counted
+  // from. Spare money tops the buffer up first.
+  const ld = ladder(p),
+    little = littleE(p),
+    big = bigE(p).v ?? 0;
+  let kept = ld.buffer.have,
+    cash = (usableCash(p) ?? 0) - kept,
     invested = ret.invested;
   const out = { fi, paceAge: ret.fiAge, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [] };
   const lastMonth = Math.min(RULES.maxMonths, Math.round((90 - age) * 12));
@@ -107,11 +109,21 @@ export function forecast(p, now = new Date()) {
     }
     // Where this month's free money goes, in the order of the path. A shortfall comes out of cash, then investments.
     if (free < 0) cash += free;
-    else if (cash < little) cash += free;
+    else if (kept < ld.buffer.need) {
+      const top = Math.min(free, ld.buffer.need - kept);
+      kept += top;
+      cash += free - top;
+    } else if (cash < little) cash += free;
     else if (m < heavyGone)
       free = 0; // to the heavy debt: already counted in the payoff plan
     else if (cash < big) cash += free;
     else invested += free;
+    // Short: the hub's buffer goes next, then investments.
+    if (cash < 0 && kept > 0) {
+      const from = Math.min(kept, -cash);
+      kept -= from;
+      cash += from;
+    }
     if (cash < 0) {
       invested += cash;
       cash = 0;

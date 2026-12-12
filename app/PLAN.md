@@ -65,6 +65,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `at` | The day the balance last changed (store.js sets it). |
 | `status` | One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number. |
 | `biz` | It belongs to the business: shown apart, left out of the personal numbers. |
+| `payer` | A business debt only. 'me': the person pays it for now, so its minimum is in their month. |
 | `role` | The job a card does, one of JOBS.card in math/rules.js: 'main', 'bills' or 'backup'. |
 | `st` | How sure each number is: 'rough', 'close', 'exact' or 'skip', by field. |
 
@@ -135,7 +136,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `pay_every` | 1 | Money coming in | How often do you get paid? | pick | `flow.js`, `math/actual.js` |
 | `pay_amt` | 1 | Money coming in | About how much lands in your bank each payday? | amount | `math/actual.js` |
 | `between_in` | 1 | Money coming in | Since you're between jobs: what comes in each month? | amount | `math/moves.js` |
-| `between_for` | 1 | Money coming in | How long will that keep coming in? | pick | `math/flow.js` |
+| `between_for` | 1 | Money coming in | How long will that keep coming in? | pick | `math/audit.js`, `math/flow.js` |
 | `next_when` | 1 | Money coming in | When do you think your next job starts? | pick | `math/flow.js`, `math/forecast.js` |
 | `next_pay` | 1 | Money coming in | About how much will the next job bring in a month? | amount | `math/flow.js`, `math/forecast.js`, `math/ratios.js` |
 | `retire_monthly` | 1 | Money coming in | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/tax.js` |
