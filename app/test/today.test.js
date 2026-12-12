@@ -103,8 +103,11 @@ test('each step of the path says where it stands: a share filled, a date or an a
 test('Quiet Quitting and Coast FI use the same formulas as the retirement math', () => {
   const p = base(),
     r = retirement(p);
-  assert.equal(coastNeed(p, r.fi, r.stop - p.a.age), r.coast);
-  assert.equal(quietNeed(p, r.fi, r.stop - p.a.age), r.quiet);
+  // Coast FI: the number for stopping at 65, and the years to 65. Quiet Quitting FI: the number for the age wanted,
+  // and the years to it (Eli, answer to 683).
+  assert.equal(r.coastAge, 65);
+  assert.equal(coastNeed(p, r.coastFi, 65 - p.a.age), r.coast);
+  assert.equal(quietNeed(p, r.fiStop, r.stop - p.a.age), r.quiet);
   assert.ok(quietNeed(p, r.fi, 5) > quietNeed(p, r.fi, 25), 'fewer years to go needs more invested');
 });
 

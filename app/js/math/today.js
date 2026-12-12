@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=718365ee';
-import { forecast } from './forecast.js?v=718365ee';
-import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=718365ee';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=718365ee';
+import { path, currentStep } from './path.js?v=415671e9';
+import { forecast } from './forecast.js?v=415671e9';
+import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=415671e9';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=415671e9';
 import {
   littleE,
   bigE,
@@ -15,12 +15,12 @@ import {
   isHeavy,
   val,
   netWorth,
-} from './picture.js?v=718365ee';
-import { ladder } from './flow.js?v=718365ee';
-import { safeToSpend, nextGoal } from './safe.js?v=718365ee';
-import { addMonths, monthYear, money } from './fmt.js?v=718365ee';
-import { candidates, debtPlan } from './moves.js?v=718365ee';
-import { RULES } from './rules.js?v=718365ee';
+} from './picture.js?v=415671e9';
+import { ladder } from './flow.js?v=415671e9';
+import { safeToSpend, nextGoal } from './safe.js?v=415671e9';
+import { addMonths, monthYear, money } from './fmt.js?v=415671e9';
+import { candidates, debtPlan } from './moves.js?v=415671e9';
+import { RULES } from './rules.js?v=415671e9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -99,8 +99,17 @@ export function pathView(p, now = new Date()) {
       ret.need == null
         ? {}
         : { have: ret.monthly, need: ret.need, figure: `${money(ret.monthly)} of ${money(ret.need)} a month` },
-    quiet: ret.fi ? { have: ret.invested, need: ret.quiet, age: ageWhen(a => quietNeed(p, ret.fi, yearsLeft(a))) } : {},
-    coast: ret.fi ? { have: ret.invested, need: ret.coast, age: ageWhen(a => coastNeed(p, ret.fi, yearsLeft(a))) } : {},
+    // Quiet Quitting FI is measured to the age the person wants, Coast FI to 65, each on the number for that age.
+    quiet: ret.fi
+      ? { have: ret.invested, need: ret.quiet, age: ageWhen(a => quietNeed(p, ret.fiStop, yearsLeft(a))) }
+      : {},
+    coast: ret.fi
+      ? {
+          have: ret.invested,
+          need: ret.coast,
+          age: ageWhen(a => coastNeed(p, ret.coastFi, Math.max(0, ret.coastAge - a))),
+        }
+      : {},
     fi: ret.fi ? { have: ret.invested, need: ret.fi, age: fc?.fiAge ?? null } : {},
   };
   return steps.map(s => {

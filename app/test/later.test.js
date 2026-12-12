@@ -306,6 +306,36 @@ test('one FI number: the health part is for the age the plan really gets there, 
   near(sf.hp.v, ((REF.health.later.partB.v + REF.health.later.partD.v + REF.health.later.pocket.v) * 12) / 0.04);
 });
 
+test('stopping at an age uses the number for that age; Coast FI uses the number for 65 (Eli, answer to 683)', () => {
+  // Single, 31, New York, $2,900 a month: $870,000 for everyday life at any age.
+  const at = age => retirement(base({ retire_age: age }), NOW),
+    r45 = at(45),
+    r65 = at(65);
+  // The main number and "work optional" do not move with the age wanted.
+  assert.equal(r45.fi, r65.fi);
+  assert.equal(r45.planAge, r65.planAge);
+  // Stopping at 45: $870,000 + $39,762 (from 65, marked down 20 years) + $141,604 (20 years of cover, marked down)
+  // = $1,051,366. Stopping at 65: $870,000 + $153,867 = $1,023,867.
+  assert.equal(Math.round(r45.fiStop), 1051366);
+  assert.equal(Math.round(r65.fiStop), 1023867);
+  // The monthly amount gets what is invested ($15,000) to that number by that age: 14 years, or 34.
+  const G = 1.07 ** (1 / 12),
+    monthly = (target, months) => ((target - 15000 * G ** months) * (G - 1)) / (G ** months - 1);
+  near(r45.need, monthly(1051366.4124775, 14 * 12));
+  near(r65.need, monthly(1023867, 34 * 12));
+  assert.match(r45.how, /the number for stopping at 45 is \$1,051,366 \(your own cover is counted from that age\)/);
+  // Coast FI is the same whatever age is wanted: the number for 65, grown for the 34 years to 65.
+  // $1,023,867 / 1.07^34 = $102,611.
+  assert.equal(r45.coast, r65.coast);
+  near(r65.coast, 1023867 / 1.07 ** 34);
+  assert.equal(Math.round(r65.coast), 102611);
+  assert.match(r65.how, /Coast FI: the number for stopping at 65 is \$1,023,867\. .* the 34 years to 65 = \$102,611\./);
+  // Someone already past 65 has no years to grow and no markdown.
+  const old = retirement(base({ age: 67, retire_age: 70 }), NOW);
+  near(old.coast, old.coastFi);
+  near(old.coastFi, old.fiEveryday + 153867);
+});
+
 test('the plan test: the pile is spending over the rate, with health, Social Security and tax counted', () => {
   const p = base(),
     r = afterWork(p, history, {}, NOW);

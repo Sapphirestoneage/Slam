@@ -212,7 +212,7 @@ test('8. work optional: one age when they agree, growth alone said plainly, reti
   assert.match(line, /work becomes optional around age 64,/);
   assert.match(
     line,
-    /Nothing is going in right now, so today's pace is growth alone: age 67\. Stopping at 45 needs \$1,801/
+    /Nothing is going in right now, so today's pace is growth alone: age 67\. Stopping at 45 needs \$1,874/
   );
   assert.ok(!/At today's pace/.test(line));
   const ret = { monthly: 0, need: 900, stop: 50, fiAge: 60.2 };

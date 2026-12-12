@@ -103,7 +103,8 @@ test('Quiet Quitting FI matches quietQuittingFi', async () => {
   };
   const r = retirement(p);
   const was = quietQuittingFi({
-    fiNumber: r.fi,
+    // The number for stopping at 60, the age wanted (Eli, answer to 683).
+    fiNumber: r.fiStop,
     realReturn: RULES.realReturn,
     age: 28,
     fiAge: 60,

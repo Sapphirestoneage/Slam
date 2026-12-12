@@ -2,12 +2,12 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=718365ee';
-import { val, bucket, both, spending } from './picture.js?v=718365ee';
-import { money, pct, num } from './fmt.js?v=718365ee';
-import { fiSay } from './after.js?v=718365ee';
+import { RETIRE_SPEND, RULES } from './rules.js?v=415671e9';
+import { val, bucket, both, spending } from './picture.js?v=415671e9';
+import { money, pct, num } from './fmt.js?v=415671e9';
+import { fiSay, healthPile } from './after.js?v=415671e9';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=718365ee';
+import { forecast } from './forecast.js?v=415671e9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -102,10 +102,19 @@ export function retirement(p, now = new Date()) {
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
-  const need = monthlyFor(invested, fi, yearsLeft * 12, R);
+  // The FI number for stopping at a given age (Eli, answer to 683). "Stopping at 45 needs $X a month" and Quiet
+  // Quitting FI are about the age the person wants, so they use the number for that age: someone who really stops
+  // at 45 buys their own cover from 45. Coast FI is about the usual age, 65, so it uses the number for 65 and the
+  // years until then. The main FI number and "work optional" stay on the age the plan really reaches.
+  const numberAt = at => fiEveryday + healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v,
+    fiStop = numberAt(stop),
+    coastAge = RULES.retireAge,
+    coastFi = numberAt(coastAge),
+    coastYears = Math.max(0, coastAge - age);
+  const need = monthlyFor(invested, fiStop, yearsLeft * 12, R);
   const onTrack = fiAge != null && fiAge <= stop;
-  const coast = coastNeed(p, fi, yearsLeft),
-    quiet = quietNeed(p, fi, yearsLeft),
+  const coast = coastNeed(p, coastFi, coastYears),
+    quiet = quietNeed(p, fiStop, yearsLeft),
     minYear = quietYear(p);
   const how = [
     `FI number: ${money(s * 12)} a year` +
@@ -118,10 +127,12 @@ export function retirement(p, now = new Date()) {
       (n == null
         ? 'it does not get there within 70 years.'
         : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
-    `Coast FI: ${money(fi)} / (1 + ${pct(R)}) for each of the ${yearsLeft} years to ${stop} = ${money(coast)}.`,
-    `To get there by ${stop}: ${money(need)} a month.`,
+    `Coast FI: the number for stopping at ${coastAge} is ${money(coastFi)}. ${money(coastFi)} / (1 + ${pct(R)}) for ` +
+      `each of the ${num(coastYears)} years to ${coastAge} = ${money(coast)}.`,
+    `To stop at ${stop}: the number for stopping at ${stop} is ${money(fiStop)} (your own cover is counted from ` +
+      `that age). Getting there by ${stop} takes ${money(need)} a month.`,
     `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year ` +
-      `(${money(minYear)}) gets you there by ${stop}.`,
+      `(${money(minYear)}) gets you to ${money(fiStop)} by ${stop}.`,
   ].join(' ');
   return {
     v: fiAge,
@@ -132,6 +143,9 @@ export function retirement(p, now = new Date()) {
     fiHealth: hp.v,
     fiSay: fiSay(fiEveryday, hp.v),
     planAge: fc.fiAge,
+    fiStop,
+    coastFi,
+    coastAge,
     invested,
     monthly,
     fiAge,
