@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
+// the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
+// on Change goes.
+import { money, pct, num } from './fmt.js?v=92e06c3d';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=92e06c3d';
+import {
+  val,
+  couple,
+  takeHome,
+  spending,
+  minimums,
+  leftOver,
+  netWorth,
+  cushion,
+  bigE,
+  savingsRate,
+  business,
+} from './picture.js?v=92e06c3d';
+import { sources, sourceName, monthly } from './income.js?v=92e06c3d';
+import { fill, fillSay, TOTAL } from './guess.js?v=92e06c3d';
+import { GROUPS } from './actual.js?v=92e06c3d';
+import { labelOf } from './flow.js?v=92e06c3d';
+import { retirement } from './retire.js?v=92e06c3d';
+import { taxes } from './tax.js?v=92e06c3d';
+/** @typedef {import('../types.js').Plan} Plan */
+
+const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
+// What the lines add up to against a rough total, in words, or null when no rough total was given.
+const rough = (p, list, sum) => {
+  const f = fill(val(p, TOTAL[list]), sum);
+  return f ? fillSay(f) : null;
+};
+
+// Money in: each paycheck and each other source, as an amount a month.
+/** @param {Plan} p */
+export function moneyIn(p) {
+  const rows = [];
+  for (const [pre, who] of couple(p)
+    ? [
+        ['', 'Your'],
+        ['p_', 'Your partner’s'],
+      ]
+    : [['', 'Your']]) {
+    const amt = val(p, `${pre}pay_amt`),
+      every = p.a?.[`${pre}pay_every`];
+    if (amt != null && every)
+      rows.push({
+        label: `${who} paycheck`,
+        v: amt * (PAYS_A_MONTH[every] ?? 1),
+        sub: EVERY[every] ? `${money(amt)} ${EVERY[every]}, after tax` : 'A typical month, after tax',
+        to: `q/${pre}pay_amt?from=plan`,
+      });
+  }
+  for (const s of sources(p))
+    rows.push({
+      label: sourceName(s),
+      v: monthly(s),
+      sub: monthly(s) == null ? 'Needs its amount' : s.direct ? 'Paid straight to the school' : '',
+      to: s.old ? 'q/between_in?from=plan' : `q/sources?from=plan&open=${s.id}`,
+    });
+  const total = takeHome(p);
+  return {
+    rows,
+    total,
+    rough: rough(
+      p,
+      'in',
+      rows.reduce((t, x) => t + (x.v ?? 0), 0)
+    ),
+  };
+}
+
+// Money out: the five groups, what goes to family, once-a-year costs spread over the year, and debt minimums.
+/** @param {Plan} p */
+export function moneyOut(p) {
+  /** @type {any[]} */
+  const rows = GROUPS.map(([k, label]) => ({ label, v: val(p, k), st: p.st?.[k], to: `q/${k}?from=plan` }));
+  const sup = [].concat(p.a?.dependents ?? []).includes('parent') ? val(p, 'support_amt') : null;
+  if (sup)
+    rows.push({ label: 'To a parent or relative', v: sup, st: p.st?.support_amt, to: 'q/support_amt?from=plan' });
+  if (val(p, 'yearly'))
+    rows.push({ label: 'Once-a-year costs, a month', v: Math.round(val(p, 'yearly') / 12), to: 'q/yearly?from=plan' });
+  const said = rows.reduce((t, x) => t + (x.v ?? 0), 0),
+    min = minimums(p);
+  return { rows, total: spending(p), min, left: leftOver(p), rough: rough(p, 'out', said) };
+}
+
+// What you have, by kind, with net worth under it.
+/** @param {Plan} p */
+export function have(p) {
+  const mine = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && typeof x.bal === 'number');
+  const groups = [
+    ['cash', 'Cash'],
+    ['retire', 'Retirement'],
+    ['invest', 'Investments'],
+    ['home', 'Home'],
+  ]
+    .map(([b, name]) => {
+      const rows = mine
+        .filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b)
+        .map(x => ({ label: x.rough ? 'Not yet accounted for' : labelOf(x), v: x.bal, st: x.st?.bal }));
+      return { name, rows, sum: rows.reduce((t, x) => t + x.v, 0) };
+    })
+    .filter(g => g.rows.length);
+  return { groups, biz: business(p), total: netWorth(p) };
+}
+
+// Show the math: every main number of the plan, in words, with how it was worked out.
+/** @param {Plan} p */
+export function allMath(p) {
+  const ret = retirement(p),
+    tax = taxes(p),
+    big = bigE(p),
+    row = (label, x, show = money) => (x?.v == null ? null : { label, value: show(x.v), how: x.how });
+  return [
+    row('Comes in each month', takeHome(p)),
+    row('Goes out each month', spending(p)),
+    row('Debt minimums each month', minimums(p)),
+    row('Left over each month', leftOver(p)),
+    row('Net worth', netWorth(p)),
+    row('Cushion', cushion(p), v => `${num(v)} months`),
+    row('Big e, the full cushion', big),
+    row('Savings rate', savingsRate(p), v => pct(v)),
+    tax
+      ? { label: 'Taxes a year', value: `${money(tax.total)}, ${pct(tax.effective)} of your pay`, how: tax.how }
+      : null,
+    ret?.how
+      ? { label: 'Work optional', value: ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet', how: ret.how }
+      : null,
+  ].filter(Boolean);
+}

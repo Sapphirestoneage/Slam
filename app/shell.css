@@ -167,6 +167,14 @@ summary:focus-visible {
   border-color: var(--line);
   background: var(--panel2);
 }
+/* The two arms of the L: a small name, then its lines. Always open. */
+.marm {
+  border-top: 1px solid var(--edge);
+  padding-top: 8px;
+}
+.marm > .label {
+  padding: 0 8px 6px;
+}
 .mlist.places {
   padding-bottom: 12px;
 }
@@ -230,32 +238,71 @@ body.tabbed .toast {
   body.tabbed #app {
     margin-left: 208px;
   }
-  /* The rail is the menu here: its groups show under the five places, and the Menu button rests. */
+  /* The L (ticket 28). The rail is the menu here: "your stuff" sits under Today, "things to do" runs along the
+     bottom of the page, and the Menu button rests. The road and What if are tabs of the L, so their own two
+     buttons rest too. */
   .tabbar {
     overflow-y: auto;
   }
+  .tabbar > button.inl {
+    display: none;
+  }
   .railmenu {
-    display: block;
-    margin-top: 12px;
+    display: contents;
+  }
+  .tabbar > button {
+    order: 3;
+  }
+  .tabbar > button:first-of-type {
+    order: 1;
+  }
+  .railmenu .stuff {
+    order: 2;
+  }
+  .railmenu .mgroup {
+    order: 4;
+  }
+  .railmenu .todo {
+    position: fixed;
+    left: 208px;
+    right: 0;
+    bottom: 0;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 28px;
+    background: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .railmenu .todo .mlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+  }
+  .railmenu .todo .mlist > button {
+    min-height: 40px;
+    padding: 6px 16px;
   }
   body.tabbed .menubtn,
   body.tabbed .bar.slim {
     display: none;
   }
   body.tabbed main {
-    padding-bottom: 96px;
+    padding-bottom: 150px;
   }
   body.tabbed .histbar {
     left: 220px;
-    bottom: 12px;
+    bottom: 68px;
   }
   body.tabbed .toast {
     left: calc(50% + 104px);
-    bottom: 64px;
+    bottom: 120px;
   }
   main.today.desk {
     max-width: 1140px;
-    padding: 24px 28px 96px;
+    padding: 24px 28px 150px;
   }
   .deskrow {
     display: grid;

@@ -130,6 +130,7 @@ The parts you will meet most:
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
+| `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
 | `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. |
@@ -160,6 +161,7 @@ The parts you will meet most:
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. |
+| `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
 | `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |

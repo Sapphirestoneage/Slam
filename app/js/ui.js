@@ -82,7 +82,8 @@ export const bar = (title, back, right = null) =>
   );
 
 // The tabs: the same five places on every screen after onboarding, with the one you are on marked. On a phone they
-// sit at the bottom, under the thumb; on a wide screen they are a rail down the left side (see shell.css).
+// sit at the bottom, under the thumb; on a wide screen they are the rail down the left side, with the L (see
+// shell.css): "your stuff" under Today, "things to do" along the bottom of the page.
 // Each tab: where it goes, its name, and its icon as one line drawing (the "d" of an SVG path on a 24 by 24 grid).
 export const TABS = [
   ['plan', 'Today', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
@@ -95,14 +96,29 @@ export const TABS = [
   ['skills', 'Learn', 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2c2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14'],
   ['profile', 'Profile', 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 20c0-3.5 3.6-6 8-6s8 2.5 8 6'],
 ];
-// The menu: everything that is not one of the five places. On a phone it is a panel behind the Menu button; on a
-// wide screen the same groups sit in the rail under the five places. Each line: where it goes (a screen, a link, or
-// print) and its name. Calculators also holds every simulator of data/sims.json, by its own group.
+// The menu is the L of the plan (ticket 28): "your stuff" down the left and "things to do" along the bottom on a wide
+// screen, and the same two lists behind the Menu button on a phone. Each line: where it goes (a screen, a link, or
+// print) and its name. "More tools" holds everything else, closed until tapped.
 export const MENU = {
-  calc: [['later', 'After work stops']],
+  stuff: [
+    ['path', 'The road'],
+    ['in', 'Money in'],
+    ['out', 'Money out'],
+    ['owe', 'What you owe'],
+    ['have', 'What you have'],
+    ['life', 'Goals and life'],
+    ['ratios', 'My ratios'],
+  ],
+  todo: [
+    ['sims', 'What if'],
+    ['calc', 'Calculators'],
+    ['charts', 'Charts'],
+    ['math', 'Show the math'],
+    ['share', 'Share'],
+  ],
   more: [
     ['statements', 'Statements'],
-    ['ratios', 'All your ratios'],
+    ['later', 'After work stops'],
     ['joy', 'Joy per dollar'],
     ['cards', 'Card vault'],
     ['quiz', 'Quizzes'],
@@ -121,6 +137,8 @@ export const MENU = {
     ['../game/', 'The original SLAM the Game'],
   ],
 };
+// Two of the five places are also tabs of the L, so the menu and the rail name them once.
+const IN_L = ['path', 'sims'];
 // Who is looking: main.js sets it once the account is known. { revealed, coach, admin }
 export const nav = { who: () => ({}) };
 const goTo = to => {
@@ -129,7 +147,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=e57e765f')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=92e06c3d')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -138,27 +156,35 @@ function printPlan() {
     window.print();
   }, 300);
 }
-// The groups of the menu, each closed until tapped. leave(to): what a tap on a line does.
+// The groups of the menu. The two arms of the L are open; the rest is closed until tapped. leave(to): what a tap on
+// a line does.
 function menuGroups(leave) {
-  const who = nav.who();
+  const who = nav.who(),
+    here = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
   const line = ([to, name]) =>
     /[.:]/.test(to)
       ? h('a', { href: to }, name)
-      : h('button', { type: 'button', onclick: () => (to === 'print' ? leave(printPlan) : leave(to)) }, name);
-  const group = (name, kids, attrs = {}) =>
-    h('details', { class: 'mgroup', ...attrs }, h('summary', {}, name), h('div', { class: 'mlist' }, kids));
-  // The simulators come from their data file the first time Calculators is opened.
-  const calcs = group('Calculators', MENU.calc.map(line), {
-    ontoggle: async () => {
-      const box = calcs.lastChild;
-      if (box.querySelector('details')) return;
-      const by = new Map();
-      for (const s of await loadSims()) by.set(s.group, [...(by.get(s.group) ?? []), [`sims/${s.id}`, s.title]]);
-      box.prepend(...[...by].map(([g, list]) => group(g, list.map(line))));
-    },
-  });
+      : h(
+          'button',
+          {
+            type: 'button',
+            class: here === to ? 'on' : '',
+            onclick: () => (to === 'print' ? leave(printPlan) : leave(to)),
+          },
+          name
+        );
+  const group = (name, kids) =>
+    h('details', { class: 'mgroup' }, h('summary', {}, name), h('div', { class: 'mlist' }, kids));
+  const arm = (cls, name, lines) =>
+    h(
+      'div',
+      { class: `marm ${cls}` },
+      h('div', { class: 'label' }, name),
+      h('div', { class: 'mlist' }, lines.map(line))
+    );
   return [
-    who.revealed ? calcs : null,
+    who.revealed ? arm('stuff', 'Your stuff', MENU.stuff) : null,
+    who.revealed ? arm('todo', 'Things to do', MENU.todo) : null,
     group('More tools', [...(who.revealed ? MENU.more : []), ...MENU.open].map(line)),
     who.coach
       ? group(
@@ -205,7 +231,7 @@ function openMenu() {
         ? h(
             'div',
             { class: 'mlist places' },
-            TABS.map(([to, name, d]) =>
+            TABS.filter(t => !IN_L.includes(t[0])).map(([to, name, d]) =>
               h(
                 'button',
                 { type: 'button', class: here === to ? 'on' : '', onclick: () => leave(to) },
@@ -258,7 +284,7 @@ export const tabs = (on, go) =>
         'button',
         {
           type: 'button',
-          class: on === to ? 'on' : '',
+          class: `${on === to ? 'on' : ''}${IN_L.includes(to) ? ' inl' : ''}`,
           'aria-current': on === to ? 'page' : null,
           onclick: () => {
             document.querySelector('.toast')?.remove();

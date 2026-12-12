@@ -927,3 +927,17 @@ details.whatif[open] > summary h2 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ==== The pages of the L (screens/sections.js) ==== */
+.sect .card.total .big {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.sect .skill .amt {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 600;
+}

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=e57e765f';
-import { edgeLines } from '../math/edges.js?v=e57e765f';
-import { terms } from '../terms.js?v=e57e765f';
-import * as store from '../store.js?v=e57e765f';
-import { steps, debtName, itemName } from '../flow.js?v=e57e765f';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=e57e765f';
+import { h, btn, math } from '../ui.js?v=92e06c3d';
+import { edgeLines } from '../math/edges.js?v=92e06c3d';
+import { terms } from '../terms.js?v=92e06c3d';
+import * as store from '../store.js?v=92e06c3d';
+import { steps, debtName, itemName } from '../flow.js?v=92e06c3d';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=92e06c3d';
 import {
   business,
   annualFees,
@@ -17,15 +17,15 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=e57e765f';
-import { ratios } from '../math/ratios.js?v=e57e765f';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=e57e765f';
-import { rankGuesses } from '../math/sharpen.js?v=e57e765f';
-import { debtPlan } from '../math/moves.js?v=e57e765f';
-import { taxes } from '../math/tax.js?v=e57e765f';
-import { rothLean, nextDollar } from '../math/accounts.js?v=e57e765f';
-import { ratioRows } from './more.js?v=e57e765f';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=e57e765f';
+} from '../math/picture.js?v=92e06c3d';
+import { ratios } from '../math/ratios.js?v=92e06c3d';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=92e06c3d';
+import { rankGuesses } from '../math/sharpen.js?v=92e06c3d';
+import { debtPlan } from '../math/moves.js?v=92e06c3d';
+import { taxes } from '../math/tax.js?v=92e06c3d';
+import { rothLean, nextDollar } from '../math/accounts.js?v=92e06c3d';
+import { ratioRows } from './more.js?v=92e06c3d';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=92e06c3d';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 

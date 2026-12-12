@@ -4,20 +4,20 @@
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
 // kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
 // (p.places) stay on this device unless the person shares them (forAccount in math/actual.js).
-import { h, btn, tabs, mount, math, toast } from '../ui.js?v=e57e765f';
-import * as store from '../store.js?v=e57e765f';
-import { lineChart } from '../chart.js?v=e57e765f';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=e57e765f';
-import { money, short, monthYear } from '../math/fmt.js?v=e57e765f';
+import { h, btn, tabs, mount, math, toast } from '../ui.js?v=92e06c3d';
+import * as store from '../store.js?v=92e06c3d';
+import { lineChart } from '../chart.js?v=92e06c3d';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=92e06c3d';
+import { money, short, monthYear } from '../math/fmt.js?v=92e06c3d';
 
 let WORDS = null,
   rows = null; // the rows of the files picked this visit; never saved
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=e57e765f')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=92e06c3d')).json()).words);
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=e57e765f'),
+  const csv = await import('../../../js/import/csv.js?v=92e06c3d'),
     all = [];
   for (const f of files) {
     const table = csv.parseCsv(await f.text());

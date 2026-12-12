@@ -123,14 +123,28 @@ const PICKS = [
   if (prof.groups < 8 || prof.open) errors.push(`profile: ${JSON.stringify(prof)}`);
   await page.locator('.menubtn').click(); await page.waitForSelector('.panel');
   const menu = await page.evaluate(() => ({ open: document.querySelectorAll('.panel details[open]').length, tools: document.querySelectorAll('.panel .mlist:not(.places) > :is(button, a)').length }));
-  if (menu.open || menu.tools < 13) errors.push(`menu: ${JSON.stringify(menu)}`);
+  menu.arms = await page.locator('.panel .marm .mlist > button').allTextContents();
+  if (menu.open || menu.tools < 23 || menu.arms.length !== 12) errors.push(`menu: ${JSON.stringify(menu)}`);
   await page.keyboard.press('Escape'); await page.waitForSelector('.panel', { state: 'detached' });
+  // The L (ticket 28): every tab of "your stuff" and "things to do" opens its page from the menu.
+  for (const name of menu.arms) {
+    await page.locator('.menubtn').first().click(); await page.waitForSelector('.panel');
+    await page.locator('.panel .marm .mlist > button', { hasText: name }).click(); await page.waitForSelector('.panel', { state: 'detached' });
+    await page.waitForTimeout(250);
+    if (!(await page.locator('main').count()) || /#\/plan/.test(page.url())) errors.push(`the L: ${name} did not open (${page.url()})`);
+  }
+  await page.locator('.menubtn').first().click(); await page.locator('.panel .mlist.places > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.locator('.tabbar > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.setViewportSize({ width: 1280, height: 900 });
   if (OUT) await page.screenshot({ path: `${OUT}/plan-1280.png`, fullPage: true });
   await page.waitForSelector('.deskrow');
-  const desk = await page.evaluate(() => ({ rail: Math.round(document.querySelector('.tabbar').getBoundingClientRect().width), showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length }));
-  if (desk.rail !== 208 || desk.showing !== after.length) errors.push(`desk: ${JSON.stringify(desk)}`);
+  const desk = await page.evaluate(() => {
+    const todo = document.querySelector('.tabbar .marm.todo').getBoundingClientRect(), stuff = document.querySelector('.tabbar .marm.stuff').getBoundingClientRect();
+    return { rail: Math.round(document.querySelector('.tabbar').getBoundingClientRect().width), showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length,
+      // The L on a laptop: "your stuff" is in the rail, "things to do" runs along the bottom, right of the rail.
+      l: stuff.right <= 208 && todo.left === 208 && Math.round(todo.bottom) === innerHeight };
+  });
+  if (desk.rail !== 208 || desk.showing !== after.length || !desk.l) errors.push(`desk: ${JSON.stringify(desk)}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await browser.close();
   console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));
