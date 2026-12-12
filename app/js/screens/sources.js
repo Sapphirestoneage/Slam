@@ -2,9 +2,9 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=aa5521ce';
-import * as store from '../store.js?v=aa5521ce';
-import { money } from '../math/fmt.js?v=aa5521ce';
+import { h, btn, chip } from '../ui.js?v=eb1b9d9f';
+import * as store from '../store.js?v=eb1b9d9f';
+import { money } from '../math/fmt.js?v=eb1b9d9f';
 import {
   SOURCE_KINDS,
   SCHOOL,
@@ -15,9 +15,9 @@ import {
   monthly,
   sourceName,
   whoseTaps,
-} from '../math/income.js?v=aa5521ce';
-import { takeHome } from '../math/picture.js?v=aa5521ce';
-import { amount } from './amount.js?v=aa5521ce';
+} from '../math/income.js?v=eb1b9d9f';
+import { takeHome } from '../math/picture.js?v=eb1b9d9f';
+import { amount } from './amount.js?v=eb1b9d9f';
 
 const CHIPS = [
   [500, ''],

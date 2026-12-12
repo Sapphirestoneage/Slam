@@ -1,36 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=aa5521ce';
-import { setGlossary } from './terms.js?v=aa5521ce';
-import { withDevice } from './math/actual.js?v=aa5521ce';
-import * as auth from './auth.js?v=aa5521ce';
-import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=aa5521ce';
-import { steps } from './flow.js?v=aa5521ce';
+import * as store from './store.js?v=eb1b9d9f';
+import { setGlossary } from './terms.js?v=eb1b9d9f';
+import { withDevice } from './math/actual.js?v=eb1b9d9f';
+import * as auth from './auth.js?v=eb1b9d9f';
+import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=eb1b9d9f';
+import { steps } from './flow.js?v=eb1b9d9f';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=aa5521ce'),
-  statements: () => import('./screens/statements.js?v=aa5521ce'),
-  later: () => import('./screens/later.js?v=aa5521ce'),
-  session: () => import('./screens/session.js?v=aa5521ce'),
-  export: () => import('./screens/export.js?v=aa5521ce'),
-  joy: () => import('./screens/joy.js?v=aa5521ce'),
-  actual: () => import('./screens/actual.js?v=aa5521ce'),
-  skills: () => import('./screens/skills.js?v=aa5521ce'),
-  recur: () => import('./screens/recur.js?v=aa5521ce'),
-  more: () => import('./screens/more.js?v=aa5521ce'),
-  reveal: () => import('./screens/reveal.js?v=aa5521ce'),
-  ask: () => import('./screens/ask.js?v=aa5521ce'),
-  plan: () => import('./screens/plan.js?v=aa5521ce'),
-  path: () => import('./screens/path.js?v=aa5521ce'),
-  account: () => import('./screens/account.js?v=aa5521ce'),
-  profile: () => import('./screens/profile.js?v=aa5521ce'),
-  glossary: () => import('./screens/glossary.js?v=aa5521ce'),
-  sections: () => import('./screens/sections.js?v=aa5521ce'),
-  together: () => import('./screens/together.js?v=aa5521ce'),
-  decks: () => import('./screens/decks.js?v=aa5521ce'),
-  editor: () => import('./screens/editor.js?v=aa5521ce'),
+  start: () => import('./screens/start.js?v=eb1b9d9f'),
+  statements: () => import('./screens/statements.js?v=eb1b9d9f'),
+  later: () => import('./screens/later.js?v=eb1b9d9f'),
+  session: () => import('./screens/session.js?v=eb1b9d9f'),
+  export: () => import('./screens/export.js?v=eb1b9d9f'),
+  joy: () => import('./screens/joy.js?v=eb1b9d9f'),
+  actual: () => import('./screens/actual.js?v=eb1b9d9f'),
+  skills: () => import('./screens/skills.js?v=eb1b9d9f'),
+  recur: () => import('./screens/recur.js?v=eb1b9d9f'),
+  more: () => import('./screens/more.js?v=eb1b9d9f'),
+  reveal: () => import('./screens/reveal.js?v=eb1b9d9f'),
+  ask: () => import('./screens/ask.js?v=eb1b9d9f'),
+  plan: () => import('./screens/plan.js?v=eb1b9d9f'),
+  path: () => import('./screens/path.js?v=eb1b9d9f'),
+  account: () => import('./screens/account.js?v=eb1b9d9f'),
+  profile: () => import('./screens/profile.js?v=eb1b9d9f'),
+  glossary: () => import('./screens/glossary.js?v=eb1b9d9f'),
+  sections: () => import('./screens/sections.js?v=eb1b9d9f'),
+  together: () => import('./screens/together.js?v=eb1b9d9f'),
+  decks: () => import('./screens/decks.js?v=eb1b9d9f'),
+  editor: () => import('./screens/editor.js?v=eb1b9d9f'),
 };
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
@@ -220,10 +220,10 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=aa5521ce')).json();
+  data = await (await fetch('data/questions.json?v=eb1b9d9f')).json();
   // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
   setGlossary(
-    await fetch('data/glossary.json?v=aa5521ce')
+    await fetch('data/glossary.json?v=eb1b9d9f')
       .then(r => r.json())
       .catch(() => null)
   );
@@ -259,7 +259,7 @@ async function boot() {
 // The questions with the admin's changes laid over the ones the app ships with (math/together.js). With no change,
 // or no way to reach the database and no copy kept, the shipped questions stand.
 let shipped = null;
-const mathOf = () => import('./math/together.js?v=aa5521ce');
+const mathOf = () => import('./math/together.js?v=eb1b9d9f');
 async function loadEdits() {
   const list = await auth.edits();
   shipped ??= data;

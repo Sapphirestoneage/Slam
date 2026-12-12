@@ -59,6 +59,18 @@ test('no em dashes and no red anywhere in the app', () => {
   }
 });
 
+// SPARKS is a name, not an acronym (Eli, Dec 12 2026): no file spells its letters out or says what they stand for.
+test('SPARKS is a name: nothing in the app expands its letters', () => {
+  for (const f of files) {
+    if (f.endsWith('budget.test.js')) continue;
+    const s = readFileSync(f, 'utf8');
+    assert.ok(
+      !/S\.\s?P\.\s?A\.\s?R\.\s?K\.\s?S|SPARKS (stands for|means|is short for)|SPARKS \(/i.test(s),
+      `SPARKS spelled out in ${f}`
+    );
+  }
+});
+
 test('data files hold data, not code', () => {
   for (const f of files.filter(x => extname(x) === '.json')) {
     const s = readFileSync(f, 'utf8');

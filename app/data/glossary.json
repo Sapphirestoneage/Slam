@@ -224,6 +224,11 @@
       "say": "When what you have invested would grow to enough by retirement age with nothing more added. From then on, work only has to cover today."
     },
     {
+      "id": "sparks",
+      "term": "SPARKS",
+      "say": "The name for what opens once you reach Coast FI: your investments can get you to FI without adding more, so your time can go all in on your thing. One check each year keeps it true."
+    },
+    {
       "id": "work-optional",
       "term": "Work optional",
       "say": "The age at which your investments could cover your spending. Another way to say financial independence."

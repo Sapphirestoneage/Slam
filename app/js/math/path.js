@@ -3,12 +3,12 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=aa5521ce';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=aa5521ce';
-import { ladder } from './flow.js?v=aa5521ce';
-import { retirement } from './retire.js?v=aa5521ce';
-import { money } from './fmt.js?v=aa5521ce';
-import { soloWork } from './income.js?v=aa5521ce';
+import { RULES } from './rules.js?v=eb1b9d9f';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=eb1b9d9f';
+import { ladder } from './flow.js?v=eb1b9d9f';
+import { retirement } from './retire.js?v=eb1b9d9f';
+import { money } from './fmt.js?v=eb1b9d9f';
+import { soloWork } from './income.js?v=eb1b9d9f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -126,9 +126,10 @@ export function path(p) {
 export const currentStep = steps =>
   steps.find(s => s.state === 'now') ?? steps.find(s => s.state === 'unknown') ?? null;
 
-// Beside the road (ticket 23). SPARKS opens once Coast FI is reached: go all in on your thing, with one check each
-// year, the Roth IRA top-up. It has no finish line. Giving is a switch, off until the person turns it on, and
-// there to turn on once no heavy debt is left. On, what is given counts as money going out (spending in picture.js).
+// Beside the road (ticket 23). SPARKS is a name, not an acronym: never spell out its letters. It opens once Coast FI
+// is reached: go all in on your thing, with one check each year, the Roth IRA top-up. It has no finish line. Giving
+// is a switch, off until the person turns it on, and there to turn on once no heavy debt is left. On, what is given
+// counts as money going out (spending in picture.js).
 /** @param {Plan} p */
 export function beside(p, now = new Date()) {
   const steps = path(p),

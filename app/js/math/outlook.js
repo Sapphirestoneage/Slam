@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=aa5521ce';
-import { retirement, returnOf, drawOf } from './retire.js?v=aa5521ce';
-import { debtPlan } from './moves.js?v=aa5521ce';
-import { labelOf, ladder } from './flow.js?v=aa5521ce';
-import { forecast } from './forecast.js?v=aa5521ce';
-import { rangeFor } from './sharpen.js?v=aa5521ce';
-import { taxes } from './tax.js?v=aa5521ce';
-import { RULES } from './rules.js?v=aa5521ce';
-import { money, pct } from './fmt.js?v=aa5521ce';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=eb1b9d9f';
+import { retirement, returnOf, drawOf } from './retire.js?v=eb1b9d9f';
+import { debtPlan } from './moves.js?v=eb1b9d9f';
+import { labelOf, ladder } from './flow.js?v=eb1b9d9f';
+import { forecast } from './forecast.js?v=eb1b9d9f';
+import { rangeFor } from './sharpen.js?v=eb1b9d9f';
+import { taxes } from './tax.js?v=eb1b9d9f';
+import { RULES } from './rules.js?v=eb1b9d9f';
+import { money, pct } from './fmt.js?v=eb1b9d9f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
