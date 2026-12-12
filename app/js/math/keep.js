@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Between sessions: the money log (what came in, went out, or moved, from where to where) and the investments
-// statement. A logged move changes the balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=fec26a7b';
-import { retirement, returnOf } from './retire.js?v=fec26a7b';
-import { labelOf } from './flow.js?v=fec26a7b';
-import { money, pct } from './fmt.js?v=fec26a7b';
+// Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
+// statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the balances it touches, so the ledger and the log never tell two stories.
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=532d91e9';
+import { retirement, returnOf } from './retire.js?v=532d91e9';
+import { labelOf } from './flow.js?v=532d91e9';
+import { standing } from './today.js?v=532d91e9';
+import { snapshot } from './outlook.js?v=532d91e9';
+import { money, pct, dayMonth } from './fmt.js?v=532d91e9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -81,5 +83,36 @@ export function investments(p) {
     how:
       `${money(total)} invested. ${money(going)} a month goes in, the match included. The plan assumes ` +
       `${pct(returnOf(p))} a year after inflation, so about ${money(total * returnOf(p))} of growth this year.`,
+  };
+}
+
+// "Here's where you're up to", for someone coming back: the step, what has been done, when the last check-in was,
+// and what changed since then (today's balances next to the ones saved at that check-in, logged moves included).
+/** @param {Plan} p */
+export function upTo(p, now = new Date()) {
+  const st = standing(p, now),
+    done = Object.values(p.done ?? {}).filter(v => v === 'done').length,
+    last = (p.history ?? []).at(-1),
+    live = snapshot(p, now),
+    days = last ? Math.floor((now.getTime() - new Date(last.at).getTime()) / 864e5) : null;
+  const say = (label, d) => (Math.round(d) === 0 ? null : `${label} ${d > 0 ? 'up' : 'down'} ${money(Math.abs(d))}`);
+  const moved = last
+    ? [
+        say('net worth', live.nw - last.nw),
+        say('what you owe', live.owe - last.owe),
+        say('cash', live.cash - last.cash),
+        say('invested', live.inv - last.inv),
+      ].filter(Boolean)
+    : [];
+  const day = last && dayMonth(new Date(`${last.at}T12:00:00`));
+  return {
+    step: st.cur ? `Step ${st.at} of ${st.of}: ${st.next}` : 'All 9 steps done',
+    done: done ? `${done} ${done === 1 ? 'thing' : 'things'} done so far.` : 'Nothing ticked off yet.',
+    last:
+      days == null
+        ? 'No check-in yet: the first one takes a minute.'
+        : `Last check-in: ${days ? `${days} days ago` : 'today'}.`,
+    since: !last ? null : moved.length ? `Since ${day}: ${moved.join(', ')}.` : `Nothing has moved since ${day}.`,
+    due: days == null || days >= 30,
   };
 }

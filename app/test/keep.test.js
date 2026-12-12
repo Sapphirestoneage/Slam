@@ -3,8 +3,9 @@
 // investments statement adds up to what the plan already counts as invested.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { places, logMove, unlog, moneyLog, investments } from '../js/math/keep.js';
+import { places, logMove, unlog, moneyLog, investments, upTo } from '../js/math/keep.js';
 import { retirement } from '../js/math/retire.js';
+import { snapshot } from '../js/math/outlook.js';
 
 const NOW = new Date('2026-12-12T12:00:00Z');
 const plan = () => ({
@@ -97,4 +98,23 @@ test('the investments statement: only invested accounts, shares add to 1, the to
   assert.equal(s.going, retirement(p).monthly);
   assert.match(s.how, /^\$8,000 invested\. \$200 a month goes in/);
   assert.equal(investments({ ...p, accounts: p.accounts.slice(0, 2) }), null);
+});
+
+test("here's where you're up to: no check-in yet, then what moved since the last one, logged moves included", () => {
+  const p = plan();
+  p.done = { a: 'done', b: 'later' };
+  const first = upTo(p, NOW);
+  assert.match(first.step, /^Step \d of 9: /);
+  assert.equal(first.done, '1 thing done so far.');
+  assert.equal(first.since, null);
+  assert.equal(first.due, true);
+  assert.match(first.last, /^No check-in yet/);
+  p.history = [snapshot(p, new Date('2026-12-02T12:00:00Z'))];
+  assert.equal(upTo(p, NOW).since, 'Nothing has moved since Dec 2.');
+  assert.equal(upTo(p, NOW).last, 'Last check-in: 10 days ago.');
+  assert.equal(upTo(p, NOW).due, false);
+  logMove(p, { amt: 300, from: 'chk', to: 'card', at: '2026-12-10' }); // cash down 300, owed down 300: net worth the same
+  assert.equal(upTo(p, NOW).since, 'Since Dec 2: what you owe down $300, cash down $300.');
+  logMove(p, { amt: 1000, from: 'in', to: 'chk', at: '2026-12-11' });
+  assert.equal(upTo(p, NOW).since, 'Since Dec 2: net worth up $1,000, what you owe down $300, cash up $700.');
 });

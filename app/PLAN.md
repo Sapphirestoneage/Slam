@@ -16,7 +16,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `debts` (always there) | What you owe. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/keep.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `math/todo.js`, `math/together.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
 | `accounts` (always there) | What you have. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/keep.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/stuff.js`, `math/together.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
 | `sources` (always there) | What comes in besides the main paycheck: one line for each source (math/income.js). | `math/income.js`, `screens/sources.js` | `math/audit.js` |
-| `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/moves.js`, `math/path.js`, `math/todo.js` |
+| `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/keep.js`, `math/moves.js`, `math/path.js`, `math/todo.js` |
 | `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/coach.js`, `math/moves.js` |
 | `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `screens/profile.js` |
 | `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js` |
@@ -24,7 +24,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `revealed` | The plan has been shown once: the tabs are open from then on. | `screens/reveal.js` | `main.js`, `screens/profile.js` |
 | `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | none | `screens/reveal.js` |
 | `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
-| `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/outlook.js` |
+| `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/keep.js`, `math/outlook.js` |
 | `life` | The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank order, and the view last picked. | `screens/life.js` | `math/life.js` |
 | `filled` | What someone else entered (a coach, or a file started for the person), by question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'. | `math/together.js`, `screens/profile.js`, `store.js` | none |
 | `people` | The people on the plan beyond the person and a partner. | `screens/together.js` | `math/income.js` |
