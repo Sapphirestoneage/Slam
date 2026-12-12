@@ -4,10 +4,10 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=c7849f99';
-import { RULES, RETIRE_SPEND } from './rules.js?v=c7849f99';
-import { val, couple, spending } from './picture.js?v=c7849f99';
-import { money, pct, short, num } from './fmt.js?v=c7849f99';
+import { REF } from './ref.js?v=718365ee';
+import { RULES, RETIRE_SPEND } from './rules.js?v=718365ee';
+import { val, couple, spending } from './picture.js?v=718365ee';
+import { money, pct, short, num } from './fmt.js?v=718365ee';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -68,21 +68,30 @@ export const ownCover = (p, stop) =>
 //   From 65, for life: a year of Medicare costs divided by the share taken each year, for each person. That money
 //   is needed at 65, not on the day work stops, so it is marked down by the plan's own return for each year it has
 //   to grow until that person is 65. At 65 or older there is no markdown.
-//   Before 65: your own cover, each month counted once, from the month work stops until Medicare. Nothing when
-//   work stops at 65 or later, when you already buy your own (it is in your spending), or with cover: false
-//   (part-time work that pays for it, on Barista FI).
+//   Before 65: your own cover, from the month work stops until Medicare. It is marked down the same way (Eli,
+//   answer to 683): the first year of cover is paid right away, the second has a year to grow, the third two, so
+//   each year of cover is divided by (1 + the plan's return) once for each year it waits. Nothing when work stops
+//   at 65 or later, when you already buy your own (it is in your spending), or with cover: false (part-time work
+//   that pays for it, on Barista FI).
 // x: draw (the share taken each year), grow (the plan's return), from (an age), own (your own cover a month in
 // the first year, when one was picked). Returns m => the health part when work stops m months after `from`.
 /** @param {Plan} p @param {{ draw: number, grow?: number, from: number, own?: number, cover?: boolean }} x */
 export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover = true }) {
   const one = draw ? (medicareMonth(p) * 12) / draw : 0,
     // The benchmark price for the household, month by month, until everyone is on Medicare. after[k]: all the
-    // months from k on, added up.
+    // months from k on, added up at full price. down[k]: the same months for someone who stops in month k, each
+    // year of them marked down for the years it waits (the first 12 months not at all, the next 12 by one year).
     bench = [];
   for (let k = 0, b; from + k / 12 < RULES.planToAge && (b = benchmarkAt(p, from + k / 12 + 1e-9)) > 0; k += 1)
     bench.push(b);
-  const after = [...bench, 0];
-  for (let k = bench.length - 1; k >= 0; k -= 1) after[k] += after[k + 1];
+  const n = bench.length,
+    after = [...bench, 0],
+    down = Array(n + 1).fill(0);
+  for (let k = n - 1; k >= 0; k -= 1) after[k] += after[k + 1];
+  for (let k = n - 1; k >= 0; k -= 1) {
+    const next = Math.min(n, k + 12);
+    down[k] = after[k] - after[next] + down[next] / (1 + grow);
+  }
   return (m = 0) => {
     const at = from + m / 12,
       ages = agesAt(p, at),
@@ -90,8 +99,21 @@ export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover 
       // The price in the first month is the one picked, else the benchmark then; later months move with the benchmark.
       first = m < bench.length ? (own ?? p.later?.health ?? (p.a?.health === 'market' ? 0 : Math.round(bench[m]))) : 0,
       months = cover && first > 0 ? bench.length - m : 0,
-      bridge = months > 0 ? (first * after[m]) / bench[m] : 0;
-    return { v: lasting + bridge, lasting, bridge, months, full: one * ages.length, at, first, people: ages.length };
+      scale = months > 0 ? first / bench[m] : 0,
+      bridge = months > 0 ? scale * down[m] : 0,
+      // The same months at full price, for the math in words.
+      bridgeFull = months > 0 ? scale * after[m] : 0;
+    return {
+      v: lasting + bridge,
+      lasting,
+      bridge,
+      bridgeFull,
+      months,
+      full: one * ages.length,
+      at,
+      first,
+      people: ages.length,
+    };
   };
 }
 // The same for one age, with the math in words.
@@ -109,7 +131,8 @@ export function healthPile(p, x) {
       : '.') +
     (h.bridge > 0
       ? ` Before ${RULES.medicareAge}, your own cover for the ${num(years)} ${years === 1 ? 'year' : 'years'} from ` +
-        `${num(x.at)}: ${money(h.bridge)}, each month counted once.`
+        `${num(x.at)}: ${money(h.bridgeFull)} at full price. Each year of it is marked down the same way for the ` +
+        `years it waits, so ${money(h.bridge)} is enough on the day work stops.`
       : '');
   return { ...h, how };
 }

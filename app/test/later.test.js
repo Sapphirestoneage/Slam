@@ -204,21 +204,42 @@ test('the health part of the FI number, worked by hand: stopping at 45 and at 65
   assert.equal(Math.round(late.v), 153867);
   // Older than 65 is the same: no markdown either.
   near(H({ at: 70 }).v, late.v);
+  assert.equal(H({ at: 70 }).bridge, 0);
 
   // STOPPING AT 45, single, in New York. The $153,867 is needed in 20 years. Growing 7% a year it becomes
   // 1.07^20 = 3.8697 times as much, so $153,867 / 3.8697 = $39,762 is enough on the day work stops.
   const early = H({ at: 45 });
   near(1.07 ** 20, 3.869684462809);
   assert.equal(Math.round(early.lasting), 39762);
-  // Your own cover from 45 to 65: 240 months at the New York benchmark plan, $1,041 a month, each month counted
-  // once: $249,840.
+  // Your own cover from 45 to 65: 240 months at the New York benchmark plan, $1,041 a month. At full price that is
+  // $249,840, or $12,492 a year for 20 years.
   assert.equal(REF.health.NY, 1041);
   assert.equal(early.months, 240);
-  assert.equal(Math.round(early.bridge), 249840);
-  // Together $289,602. Counted the old way (no markdown, a supplement added) it was $460,707.
-  assert.equal(Math.round(early.v), 289602);
+  assert.equal(Math.round(early.bridgeFull), 249840);
+  // Each year of cover is marked down for the years it waits (Eli, answer to 683). The first year is paid right
+  // away: $12,492. The second waits a year: $12,492 / 1.07 = $11,675. The third: $12,492 / 1.07^2 = $10,911. The
+  // twentieth waits 19 years: $12,492 / 1.07^19 = $3,454. All 20 added up:
+  // $12,492 x (1 - 1 / 1.07^20) / (1 - 1 / 1.07) = $12,492 x 11.3356 = $141,604.
+  let byYear = 0;
+  for (let year = 0; year < 20; year += 1) byYear += 12492 / 1.07 ** year;
+  near((1 - 1 / 1.07 ** 20) / (1 - 1 / 1.07), 11.335595242702);
+  assert.equal(Math.round(12492 / 1.07), 11675);
+  assert.equal(Math.round(12492 / 1.07 ** 19), 3454);
+  near(early.bridge, byYear);
+  assert.equal(Math.round(early.bridge), 141604);
+  // Together $39,762 + $141,604 = $181,366. With the cover at full price it was $289,602, and counted the first
+  // way (no markdown at all, a supplement added) it was $460,707.
+  assert.equal(Math.round(early.v), 181366);
   assert.match(early.how, /\$153,867, needed at 65\. Growing 7% a year for the 20 years from 45, \$39,762 is enough/);
-  assert.match(early.how, /your own cover for the 20 years from 45: \$249,840, each month counted once\.$/);
+  assert.match(
+    early.how,
+    /your own cover for the 20 years from 45: \$249,840 at full price\. Each year of it is marked/
+  );
+  assert.match(early.how, /so \$141,604 is enough on the day work stops\.$/);
+  // A part of a year works the same way: stopping at 64 and a half, the six months are paid right away, in full.
+  const half = H({ at: 64.5 });
+  assert.equal(half.months, 6);
+  near(half.bridge, 6 * 1041);
 
   // Two people the same age: both parts double here (New York prices each person the same).
   const two = healthPile(base({ couple: 'yes', p_age: 31 }), { draw: 0.04, grow: 0.07, at: 45 });
@@ -234,8 +255,10 @@ test('the health part of the FI number, worked by hand: stopping at 45 and at 65
   const covered = H({ at: 45, cover: false });
   assert.equal(covered.bridge, 0);
   near(covered.v, early.lasting);
-  // A price picked on After work stops replaces the benchmark: $500 a month for the 240 months.
-  near(H({ at: 45, own: 500 }).bridge, 500 * 240);
+  // A price picked on After work stops replaces the benchmark: $500 a month for the 240 months, marked down the
+  // same way ($6,000 a year x 11.3356).
+  near(H({ at: 45, own: 500 }).bridgeFull, 500 * 240);
+  near(H({ at: 45, own: 500 }).bridge, (6000 * (1 - 1 / 1.07 ** 20)) / (1 - 1 / 1.07));
   // Their own number for a Medicare cost replaces the typical one. A supplement is added only at their own price.
   const q = base();
   q.quotes = { 'after.pocket': L.pocket.v + 100 };

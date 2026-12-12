@@ -4,7 +4,7 @@
 // the trustees project, or nothing). The rules are the shared core's own functions (shared/socialsecurity.js).
 // Also what one of a couple keeps when the other dies, and the limit on pay while a benefit has started before
 // full retirement age. Pure.
-import { REF } from './ref.js?v=c7849f99';
+import { REF } from './ref.js?v=718365ee';
 import {
   fullRetirementMonths,
   piaOf,
@@ -12,10 +12,10 @@ import {
   spousalExcess,
   spousalFactor,
   aimeFromPay,
-} from './shared/socialsecurity.js?v=c7849f99';
-import { val, couple, payOf } from './picture.js?v=c7849f99';
-import { taxes } from './tax.js?v=c7849f99';
-import { money, pct } from './fmt.js?v=c7849f99';
+} from './shared/socialsecurity.js?v=718365ee';
+import { val, couple, payOf } from './picture.js?v=718365ee';
+import { taxes } from './tax.js?v=718365ee';
+import { money, pct } from './fmt.js?v=718365ee';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CLAIMS = [

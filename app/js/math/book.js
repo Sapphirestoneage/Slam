@@ -4,16 +4,16 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=c7849f99';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=c7849f99';
-import { healthPile } from './after.js?v=c7849f99';
-import { returnOf, drawOf } from './retire.js?v=c7849f99';
-import { forecast } from './forecast.js?v=c7849f99';
-import { taxes } from './tax.js?v=c7849f99';
-import { learned, GROUPS } from './actual.js?v=c7849f99';
-import { joy } from './joy.js?v=c7849f99';
-import { itemName } from '../flow.js?v=c7849f99';
-import { labelOf } from './flow.js?v=c7849f99';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=718365ee';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=718365ee';
+import { healthPile } from './after.js?v=718365ee';
+import { returnOf, drawOf } from './retire.js?v=718365ee';
+import { forecast } from './forecast.js?v=718365ee';
+import { taxes } from './tax.js?v=718365ee';
+import { learned, GROUPS } from './actual.js?v=718365ee';
+import { joy } from './joy.js?v=718365ee';
+import { itemName } from '../flow.js?v=718365ee';
+import { labelOf } from './flow.js?v=718365ee';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -164,7 +164,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   );
   carried(
     'coveryear',
-    `Your own cover a year before ${M}, on average`,
+    `Your own cover a year before ${M}, on average, marked down for the years it waits`,
     hp.months ? hp.bridge / (hp.months / 12) : 0,
     'The benchmark plan where you live, or the price you picked. Nothing when you already buy your own.'
   );
@@ -177,7 +177,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
       `+${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
     hp.v,
     `From ${M}: a year of it over the share you take, marked down for the years it grows until ${M}. ` +
-      `Before ${M}: your own cover, each year once`
+      `Before ${M}: your own cover, each year marked down for the years it waits`
   );
   calc(
     'fi',
