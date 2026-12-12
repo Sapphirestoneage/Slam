@@ -11,6 +11,7 @@
     "test:app": "node --test app/test/*.test.js",
     "check:app": "node tools/app_check.mjs",
     "load": "node tools/e2e/load.cjs",
+    "taint": "node tools/game_walk/walk.cjs --dir game --out /tmp/slam-taint.json --seeds 1-14 --steps 150 --states tools/game_walk/states --taint 1",
     "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs"
   },
   "devDependencies": {

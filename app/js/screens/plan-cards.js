@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, what to make
 // exact, and your answers. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, status, math } from '../ui.js?v=2b119371';
-import * as store from '../store.js?v=2b119371';
-import { steps, debtName, itemName } from '../flow.js?v=2b119371';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=2b119371';
+import { h, btn, status, math } from '../ui.js?v=89977548';
+import * as store from '../store.js?v=89977548';
+import { steps, debtName, itemName } from '../flow.js?v=89977548';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=89977548';
 import {
   business,
   annualFees,
@@ -15,15 +15,15 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=2b119371';
-import { ratios } from '../math/ratios.js?v=2b119371';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=2b119371';
-import { rankGuesses } from '../math/sharpen.js?v=2b119371';
-import { debtPlan } from '../math/moves.js?v=2b119371';
-import { taxes } from '../math/tax.js?v=2b119371';
-import { rothLean, nextDollar } from '../math/accounts.js?v=2b119371';
-import { ratioRows } from './more.js?v=2b119371';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=2b119371';
+} from '../math/picture.js?v=89977548';
+import { ratios } from '../math/ratios.js?v=89977548';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=89977548';
+import { rankGuesses } from '../math/sharpen.js?v=89977548';
+import { debtPlan } from '../math/moves.js?v=89977548';
+import { taxes } from '../math/tax.js?v=89977548';
+import { rothLean, nextDollar } from '../math/accounts.js?v=89977548';
+import { ratioRows } from './more.js?v=89977548';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=89977548';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 

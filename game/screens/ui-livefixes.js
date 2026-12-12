@@ -154,7 +154,7 @@ function flowSheetBase() {
     pk = (k, opts) => {
       const hot = !o[k] && !pkHot;
       if (hot) pkHot = true;
-      return `<div class="chips">${opts.map((x, i) => `<button class="chip ${o[k] === x[0] ? "on" : hot && i === 0 ? "likely" : ""}" data-a="fset" data-k="${k}" data-v="${x[0]}">${esc(x[1])}</button>`).join("")}</div>`;
+      return `<div class="chips">${opts.map((x, i) => `<button class="chip ${o[k] === x[0] ? "on" : hot && i === 0 ? "likely" : ""}" data-a="fset" data-k="${esc(k)}" data-v="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div>`;
     };
   let pkHot = false;
   if (!o.t)

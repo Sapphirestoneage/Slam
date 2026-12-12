@@ -91,7 +91,7 @@ function findSheet() {
       return (
         head("Find your era · " + (w.step + 1) + " of " + FIND.length, f[0]) +
         bar((w.step / FIND.length) * 100) +
-        `<div class="stack">${f[2].map(x => `<button class="rowbtn" data-a="fset" data-k="${f[1]}" data-v="${x}"><span>${x}</span></button>`).join("")}</div>`
+        `<div class="stack">${f[2].map(x => `<button class="rowbtn" data-a="fset" data-k="${esc(f[1])}" data-v="${esc(x)}"><span>${esc(x)}</span></button>`).join("")}</div>`
       );
     }
     const ch = findChar(w.o),

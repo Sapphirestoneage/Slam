@@ -71,7 +71,14 @@ export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel
   const wrap = document.createElement('div'),
     legend = document.createElement('div');
   legend.className = 'clegend';
-  legend.innerHTML = `<span><i></i>${names[0]}</span><span><i class="second"></i>${names[1]}</span>`;
+  // Built as elements, so a name is always shown as words and never read as HTML.
+  names.slice(0, 2).forEach((name, i) => {
+    const item = document.createElement('span'),
+      mark = document.createElement('i');
+    if (i) mark.className = 'second';
+    item.append(mark, name);
+    legend.append(item);
+  });
   wrap.append(svg, legend);
   return wrap;
 }
