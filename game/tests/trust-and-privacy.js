@@ -527,8 +527,17 @@
       /When you finish setup:/.test(page) &&
       TU_GAME_KEYS.test(SU_REF)
   );
+  const tuGoesWithAccount = t => {
+    const all = fs
+        .readdirSync(GAME_DIR + "../supabase/migrations")
+        .map(f => fs.readFileSync(GAME_DIR + "../supabase/migrations/" + f, "utf8"))
+        .join("\n"),
+      made = all.match(new RegExp("create table if not exists (?:public\\.)?" + t + " \\(([\\s\\S]*?)\\n\\);")),
+      ties = made ? made[1].match(/references (?:auth\.users|public\.plans)\([a-z_]+\)[^,\n]*/g) || [] : [];
+    return ties.length > 0 && ties.every(x => /on delete (cascade|set null)/.test(x));
+  };
   chk(
-    "each table that a database file makes is named in the function, or holds no row of a player",
+    "each table that a database file makes is named in the function, holds no row of a player, or goes with the account",
     fs
       .readdirSync(GAME_DIR + "../supabase/migrations")
       .concat(["../../docs/game-addons.sql"])
@@ -554,7 +563,10 @@
             "app_steps",
           ].includes(t)
       )
-      .every(t => new RegExp("delete from (public\\.)?" + t + " where").test(body))
+      /* or the database itself takes the rows with the account: each column of the table that points at an
+         account (or at a plan, which goes with its account) says on delete cascade, or on delete set null when
+         the row is not about the person (the tables of the SLAM app, 13 December 2026) */
+      .every(t => new RegExp("delete from (public\\.)?" + t + " where").test(body) || tuGoesWithAccount(t))
   );
   chk(
     "the privacy page names the time to the first number, and the table has no owner",
