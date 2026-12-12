@@ -63,7 +63,7 @@ const changed = r => (r.refused ? `refused: ${r.refused}` : r.count);
 // "kept out": the database said no, or said yes and touched nothing (row security hides the row).
 const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0);
 
-const TABLES = ['account_setup', 'admin_audit', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs',
+const TABLES = ['account_setup', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs',
   'first_numbers', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plans', 'player_entitlements', 'reg_features',
   'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures'];
 
@@ -245,6 +245,41 @@ test('an invite link works once, for the person who used it', async () => {
   // The token cannot be guessed: 64 characters from two random ids.
   const made = await attempt(P.cal, `select live_invite_make('A', 'B') as m`);
   assert.match(made.rows[0].m.token, /^[0-9a-f]{64}$/);
+});
+
+test('the AI pass and new invite links have a limit for each coach', async () => {
+  // Only a coach or the admin starts a pass, and the count is closed to everyone.
+  assert.ok((await attempt(VISITOR, `select ai_pass_start('${id(9)}')`)).refused);
+  assert.match((await attempt(P.ana, `select ai_pass_start('${id(9)}')`)).refused, /coach or admin only/);
+  const first = await attempt(P.cal, `select ai_pass_start('${id(9)}') as p`);
+  assert.deepEqual(first.rows[0].p, { ok: true, left: 19 });
+  for (const who of [VISITOR, P.ana, P.cal, P.admin]) {
+    assert.ok(keptOut(await db.as(who, 'select * from ai_passes')), `${who} read the count of passes`);
+    assert.ok((await db.as(who, `insert into ai_passes (who) values ('${P.cal}')`)).refused, `${who} wrote the count of passes`);
+    assert.ok(keptOut(await db.as(who, 'delete from ai_passes')), `${who} cleared the count of passes`);
+  }
+  // Six in an hour, then wait. The seventh is not counted.
+  for (let i = 0; i < 5; i++) await db.as(P.cal, `select ai_pass_start('${id(9)}')`);
+  assert.deepEqual((await db.as(P.cal, `select ai_pass_start('${id(9)}') as p`)).rows[0].p, { ok: false, wait: 'hour' });
+  assert.equal((await db.root('select count(*)::int as n from ai_passes')).rows[0].n, 6);
+  // One coach at the limit does not stop another.
+  assert.equal((await db.as(P.eve, `select ai_pass_start(null) as p`)).rows[0].p.ok, true);
+  // Twenty in a day, then wait until tomorrow.
+  await db.root(`update ai_passes set at = now() - interval '2 hours' where who = '${P.cal}'`);
+  await db.root(`insert into ai_passes (who, at) select '${P.cal}', now() - interval '3 hours' from generate_series(1, 14)`);
+  assert.deepEqual((await db.as(P.cal, `select ai_pass_start('${id(9)}') as p`)).rows[0].p, { ok: false, wait: 'day' });
+  await db.root(`update ai_passes set at = now() - interval '25 hours' where who = '${P.cal}'`);
+  assert.equal((await db.as(P.cal, `select ai_pass_start('${id(9)}') as p`)).rows[0].p.ok, true);
+  // Deleting the account takes its count with it.
+  await db.as(P.cal, 'select delete_my_account()');
+  assert.equal((await db.root(`select count(*)::int as n from ai_passes where who = '${P.cal}'`)).rows[0].n, 0);
+
+  // Invite links: 40 in a day for one coach.
+  await attempt(P.eve, 'select 1');
+  await db.root(`insert into live_invites (token, coach) select 'flood-' || n, '${P.eve}' from generate_series(1, 39) n`);
+  assert.equal((await db.as(P.eve, `select live_invite_make('A', 'B') as m`)).rows.length, 1);
+  assert.match((await db.as(P.eve, `select live_invite_make('A', 'B')`)).refused, /too many invite links today/);
+  assert.equal((await db.as(P.cal, `select live_invite_make('A', 'B') as m`)).rows.length, 1);
 });
 
 test('reports, failed saves, packs, the setup row: each person sees their own', async () => {

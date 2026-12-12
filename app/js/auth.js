@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, their coach (when shared) and the admin read it. The two keys below are public by design.
-import { forAccount } from './math/actual.js?v=093becbb';
+import { forAccount } from './math/actual.js?v=990e79a4';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
@@ -64,7 +64,12 @@ async function isCoach() {
   return A.admin || (!q.error && q.data.length > 0);
 }
 
+// The shortest password a new account may have. Checked here, whatever the sign-in service itself would accept.
+export const PW_MIN = 8;
+
 export async function signIn(email, password, isNew) {
+  if (isNew && String(password ?? '').length < PW_MIN)
+    return `Use at least ${PW_MIN} letters or numbers for your password.`;
   const r = isNew
     ? await A.sb.auth.signUp({ email, password })
     : await A.sb.auth.signInWithPassword({ email, password });

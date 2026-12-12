@@ -79,7 +79,7 @@
     error: { message, status, code },
   });
   const raw = "Error sending confirmation email";
-  let r = await tuAuth(svc(), "new", "a@example.com", "secret1", "https://x/");
+  let r = await tuAuth(svc(), "new", "a@example.com", "secret12", "https://x/");
   chk(
     "confirmation on: the game says Check your email, and what to do if nothing arrives",
     r.state === "confirm" &&
@@ -92,7 +92,7 @@
     svc({ signUp: async () => ({ data: { user: { id: "u1" }, session: { user: { id: "u1" } } }, error: null }) }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk("confirmation off: sign-up signs the person straight in, with no email message", r.state === "in" && !r.msg);
@@ -103,7 +103,7 @@
     }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     "https://x/",
     { ref: "abcd1234" }
   );
@@ -111,7 +111,31 @@
     "the code of a share link goes with the new account",
     sent.options.data.ref === "abcd1234" && sent.options.emailRedirectTo === "https://x/"
   );
-  r = await tuAuth(svc({ signUp: err(raw, 500, "unexpected_failure") }), "new", "a@example.com", "secret1", "");
+  /* A NEW PASSWORD HAS A MINIMUM LENGTH, CHECKED BEFORE THE SERVICE IS ASKED */
+  let asked = 0;
+  const counting = svc({
+    signUp: async () => {
+      asked++;
+      return { data: { user: { id: "u1", identities: [{}] }, session: null }, error: null };
+    },
+  });
+  r = await tuAuth(counting, "new", "a@example.com", "1234567", "");
+  chk(
+    "a new password of 7 is refused with words, and the service is not asked",
+    TU_PW_MIN === 8 && r.state === "msg" && r.kind === "weakpw" && /at least 8/.test(r.msg) && asked === 0
+  );
+  r = await tuAuth(counting, "new", "a@example.com", "12345678", "");
+  chk("a new password of 8 goes to the service", asked === 1 && r.state === "confirm");
+  r = await tuAuth(svc(), "in", "a@example.com", "123456", "");
+  chk("an account from before the limit still signs in with the password it has", r.state === "in");
+  chk(
+    "the three places that ask for a new password use the one limit",
+    supa.includes("at least ${TU_PW_MIN} letters or numbers") &&
+      supa.includes("p.length < TU_PW_MIN") &&
+      read("account/liveroom.js").includes("At least ${TU_PW_MIN} letters or numbers.") &&
+      !/at least 6|length < 6/i.test(supa + read("account/liveroom.js") + read("account/trust.js"))
+  );
+  r = await tuAuth(svc({ signUp: err(raw, 500, "unexpected_failure") }), "new", "a@example.com", "secret12", "");
   chk(
     "the email could not be sent: what happened, whose side, and what to do. Not the raw error",
     r.state === "msg" &&
@@ -126,7 +150,7 @@
     svc({ signUp: err("email rate limit exceeded", 429, "over_email_send_rate_limit") }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -138,7 +162,7 @@
     svc({ signUp: err("Email address not authorized", 400, "email_address_not_authorized") }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -149,7 +173,7 @@
     svc({ signUp: async () => ({ data: { user: { id: "x", identities: [] }, session: null }, error: null }) }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -160,7 +184,7 @@
     svc({ signInWithPassword: err("Email not confirmed", 400, "email_not_confirmed") }),
     "in",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -183,7 +207,7 @@
     }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -194,7 +218,7 @@
     svc({ signUp: err("pq: relation 42 exploded", 500, "weird_code") }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -518,7 +542,18 @@
       /* first_numbers (run CC-1, item 8) has no owner column: seconds, taps, the version, signed in or not */
       /* link_opens (Nov 29 2026) has no owner column either: a random id, the time, the ref of the link */
       /* app_steps (Dec 4 2026, the SLAM app) has no owner column either: a random id, the name of the step, the time */
-      .filter(t => !["content_packs", "app_admins", "card_library", "admin_audit", "first_numbers", "link_opens", "app_steps"].includes(t))
+      .filter(
+        t =>
+          ![
+            "content_packs",
+            "app_admins",
+            "card_library",
+            "admin_audit",
+            "first_numbers",
+            "link_opens",
+            "app_steps",
+          ].includes(t)
+      )
       .every(t => new RegExp("delete from (public\\.)?" + t + " where").test(body))
   );
   chk(

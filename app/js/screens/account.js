@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount } from '../ui.js?v=093becbb';
-import * as store from '../store.js?v=093becbb';
-import * as auth from '../auth.js?v=093becbb';
-import { withDevice } from '../math/actual.js?v=093becbb';
-import { brief } from '../math/levels.js?v=093becbb';
-import { focusAll } from '../math/focus.js?v=093becbb';
+import { h, btn, bar, back, mount } from '../ui.js?v=990e79a4';
+import * as store from '../store.js?v=990e79a4';
+import * as auth from '../auth.js?v=990e79a4';
+import { withDevice } from '../math/actual.js?v=990e79a4';
+import { brief } from '../math/levels.js?v=990e79a4';
+import { focusAll } from '../math/focus.js?v=990e79a4';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
@@ -81,7 +81,9 @@ export function signin(root, go) {
     go('plan');
   };
   const tabs = h('div', { class: 'seg' });
-  const drawTabs = () =>
+  const drawTabs = () => {
+    // Tells a password manager whether to offer a new strong password or the saved one.
+    pw.autocomplete = isNew ? 'new-password' : 'current-password';
     tabs.replaceChildren(
       h(
         'button',
@@ -108,6 +110,7 @@ export function signin(root, go) {
         'I have an account'
       )
     );
+  };
   drawTabs();
   mount(
     root,
