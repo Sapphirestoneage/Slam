@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keyDates, growth, debtCurve, whatIf, outlook, safety, feelCheck } from '../js/math/outlook.js';
 import { retirement } from '../js/math/retire.js';
-import { healthPile } from '../js/math/after.js';
 import { leftOver, takeHome, spending } from '../js/math/picture.js';
 
 const NOW = new Date(2026, 11, 1);
@@ -92,7 +91,11 @@ test('assumptions: a higher return and withdrawal rate bring FI sooner; kept one
   const q = whatIf(p, { realReturn: 0.08, withdrawal: 0.047 });
   assert.ok(retirement(q).fiAge < r0.fiAge);
   p.assume = { withdrawal: 0.05 };
-  assert.equal(retirement(p).fi, (spending(p).v * 12) / 0.05 + healthPile(p, 0.05).v);
+  // Everyday spending over the kept rate, plus the health part (worked out with the same rate).
+  const r = retirement(p);
+  assert.equal(r.fiEveryday, (spending(p).v * 12) / 0.05);
+  assert.equal(r.fi, r.fiEveryday + r.fiHealth);
+  assert.ok(r.fiHealth > 0 && r.fiHealth < retirement(base()).fiHealth * 1.01);
 });
 
 test('safety net counts only what applies to you', () => {

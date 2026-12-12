@@ -305,31 +305,31 @@ test('go-go, slow-go, no-go; two ages; the oxygen mask; the spending plan', () =
   const p = plan({ couple: 'yes', p_age: 28 }, [CARD]);
   // Stop at 60, plan to 95: 15 years at 100%, 10 at 80%, 10 at 70% = 86% on average. $2,900 a month today.
   // Two lines added together (Eli, Dec 12 2026): everyday spending, and health and insurance by age. Before 65 the
-  // benchmark plan for two in New York ($1,041 each, any age); from 65 Medicare, a supplement and out of pocket, $703 a month each
-  // ($202.90 + $38.99 + $190 + $271). Your partner reaches 65 when you are 68.
+  // benchmark plan for two in New York ($1,041 each, any age); from 65 Medicare and out of pocket, $513 a month each
+  // ($202.90 + $38.99 + $271: the out-of-pocket average already counts people with a supplement, so none is added). Your partner reaches 65 when you are 68.
   const g = cardOf(p, 'retire', 'gogo');
   assert.deepEqual(g.rows, [
     ['Go-go: age 60 to 65', '$2,900 + $2,082 health = $4,982 a month'],
-    ['Go-go: age 65 to 68', '$2,900 + $1,744 health = $4,644 a month'],
-    ['Go-go: age 68 to 75', '$2,900 + $1,406 health = $4,306 a month'],
-    ['Slow-go: age 75 to 85', '$2,320 + $1,406 health = $3,726 a month'],
-    ['No-go: age 85 to 95', '$2,030 + $1,406 health = $3,436 a month'],
+    ['Go-go: age 65 to 68', '$2,900 + $1,554 health = $4,454 a month'],
+    ['Go-go: age 68 to 75', '$2,900 + $1,026 health = $3,926 a month'],
+    ['Slow-go: age 75 to 85', '$2,320 + $1,026 health = $3,346 a month'],
+    ['No-go: age 85 to 95', '$2,030 + $1,026 health = $3,056 a month'],
   ]);
-  assert.match(g.text, /averages 86% of a flat \$2,900 a month.*about \$703 a month each on Medicare/);
+  assert.match(g.text, /averages 86% of a flat \$2,900 a month.*about \$513 a month each on Medicare/);
   // Each health number is typical, with its year, until the person's own replaces it.
   assert.deepEqual(
     g.nums.map(n => [n.k, n.show, n.assumed]),
     [
       ['partB', '$203', true],
       ['partD', '$39', true],
-      ['supplement', '$190', true],
+      ['supplement', '$0', true],
       ['pocket', '$271', true],
       ['care', '$74,400', true],
     ]
   );
   assert.equal(
     g.nums[3].note,
-    'Typical, as of 2023. MedPAC: people on traditional Medicare paid about $3,250 a year out of pocket for care, premiums not counted.'
+    'Typical, as of 2023. MedPAC: $3,250 a year for care, the average with and without a supplement. Premiums not counted.'
   );
   quote(p, 'after.supplement', 250);
   const mine = cardOf(p, 'retire', 'gogo');

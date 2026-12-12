@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=c953a4b1';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=9417c95d';
 import {
   val,
   usableCash,
@@ -19,11 +19,12 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=c953a4b1';
-import { ladder } from './flow.js?v=c953a4b1';
-import { retirement, returnOf, drawOf } from './retire.js?v=c953a4b1';
-import { debtPlan } from './moves.js?v=c953a4b1';
-import { EFFECTS } from './sims.js?v=c953a4b1';
+} from './picture.js?v=9417c95d';
+import { ladder } from './flow.js?v=9417c95d';
+import { basics, monthsTo } from './retire.js?v=9417c95d';
+import { healthPlan, healthPile } from './after.js?v=9417c95d';
+import { debtPlan } from './moves.js?v=9417c95d';
+import { EFFECTS } from './sims.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -60,10 +61,10 @@ export function timeline(p, now = new Date()) {
 
 /** @param {Plan} p */
 export function forecast(p, now = new Date()) {
-  const ret = retirement(p),
-    age = val(p, 'age');
-  if (ret.fi == null || age == null) return null;
-  const growth = (1 + returnOf(p)) ** (1 / 12),
+  const ret = basics(p);
+  if (!ret) return null;
+  const { age, R, W } = ret,
+    growth = (1 + R) ** (1 / 12),
     left = leftOver(p).v ?? 0,
     plan = debtPlan(p, now),
     changes = timeline(p, now);
@@ -78,7 +79,12 @@ export function forecast(p, now = new Date()) {
   const heavyGone = Math.max(0, ...debts.filter(d => d.heavy).map(d => d.gone));
   // A change in spending that lasts for good changes the FI number too.
   const lasting = changes.filter(e => e.to === Infinity).reduce((sum, e) => sum + (e.spend ?? 0), 0);
-  const fi = ret.fi + (lasting * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12) / drawOf(p);
+  // The FI number for stopping m months from now: everyday life, plus health and insurance for someone who stops
+  // then (the part for Medicare marked down to that day, and your own cover from that day to 65).
+  const more = (lasting * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12) / W,
+    everyday = (ret.s * 12) / W,
+    health = healthPlan(p, { draw: W, grow: R, from: age }),
+    fiFor = m => everyday + more + health(m).v;
   // The cash ladder: the hub keeps its buffer (kept), and the rest (cash) is what little e and big e are counted
   // from. Spare money tops the buffer up first.
   const ld = ladder(p),
@@ -88,12 +94,12 @@ export function forecast(p, now = new Date()) {
     cash = (usableCash(p) ?? 0) - kept,
     invested = ret.invested;
   // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js).
-  const out = { fi, paceAge: ret.fiAge, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [], liquid: [] };
+  const out = { fi: null, paceAge: null, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [], liquid: [] };
   const lastMonth = Math.min(RULES.maxMonths, Math.round((90 - age) * 12));
   for (let m = 0; m <= lastMonth; m += 1) {
     if (out.littleAt == null && cash >= little) out.littleAt = m;
     if (out.bigAt == null && cash >= big) out.bigAt = m;
-    if (out.fiAt == null && invested >= fi) out.fiAt = m;
+    if (out.fiAt == null && invested >= fiFor(m)) out.fiAt = m;
     out.liquid.push(kept + cash + invested);
     if (m % 12 === 0) {
       out.ages.push(Math.floor(age) + m / 12);
@@ -133,15 +139,21 @@ export function forecast(p, now = new Date()) {
     invested = Math.max(0, invested) * growth + (paused ? 0 : toRetirement);
   }
   out.fiAge = out.fiAt == null ? null : age + out.fiAt / 12;
+  // The one total: the number for the age the plan gets there. A plan that does not get there in view is counted as
+  // stopping at 65 or later: no cover before Medicare, no markdown.
+  out.hp = healthPile(p, { draw: W, grow: R, at: out.fiAge ?? Math.max(age, RULES.medicareAge) });
+  const fi = everyday + more + out.hp.v,
+    pace = monthsTo(ret.invested, ret.monthly, fi - more, R);
+  out.fi = fi;
+  out.paceAge = pace == null ? null : age + pace / 12;
   // A partner who keeps working after you stop (5 or 10 more years): you can stop sooner. The pile has to cover
   // only what their take-home does not for those years, and still grow to the FI number by the end of them.
   const years = couple(p) ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0;
   if (years) {
-    const R = returnOf(p),
-      G = (1 + R) ** years,
+    const G = (1 + R) ** years,
       theirs = (payOf(p, 'p_').v ?? 0) * 12,
       // While they work the pile covers everyday spending only: the health part of the FI number is for later.
-      draw = Math.max(0, (fi - ret.fiHealth) * drawOf(p) - theirs),
+      draw = Math.max(0, (fi - out.hp.v) * W - theirs),
       target = (fi + (R ? (draw * (G - 1)) / R : draw * years)) / G,
       i = out.vals.findIndex(v => v >= target);
     out.solo = { years, theirs, target, age: i < 0 ? null : out.ages[i] };

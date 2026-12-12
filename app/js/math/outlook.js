@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=c953a4b1';
-import { retirement, returnOf, drawOf } from './retire.js?v=c953a4b1';
-import { debtPlan } from './moves.js?v=c953a4b1';
-import { labelOf, ladder } from './flow.js?v=c953a4b1';
-import { forecast } from './forecast.js?v=c953a4b1';
-import { rangeFor } from './sharpen.js?v=c953a4b1';
-import { taxes } from './tax.js?v=c953a4b1';
-import { RULES } from './rules.js?v=c953a4b1';
-import { money, pct } from './fmt.js?v=c953a4b1';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=9417c95d';
+import { retirement, returnOf, drawOf } from './retire.js?v=9417c95d';
+import { debtPlan } from './moves.js?v=9417c95d';
+import { labelOf, ladder } from './flow.js?v=9417c95d';
+import { forecast } from './forecast.js?v=9417c95d';
+import { rangeFor } from './sharpen.js?v=9417c95d';
+import { taxes } from './tax.js?v=9417c95d';
+import { RULES } from './rules.js?v=9417c95d';
+import { money, pct } from './fmt.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -34,7 +34,7 @@ export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
     debts = realDebts(p).filter(d => !d.pif),
-    ret = retirement(p);
+    ret = retirement(p, now);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const dd = debtDates(p, now, plan),
     allAt = (q, n) => debtPlan(q, n).months;
@@ -67,7 +67,7 @@ export function keyDates(p, now = new Date()) {
 // FI (or the age you want work optional), at most age 90.
 /** @param {Plan} p */
 export function growth(p, now = new Date()) {
-  const ret = retirement(p),
+  const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
   const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5),
@@ -141,7 +141,7 @@ export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null,
 // The numbers What if compares, before and after.
 /** @param {Plan} p */
 export function outlook(p, now = new Date()) {
-  const ret = retirement(p),
+  const ret = retirement(p, now),
     plan = debtPlan(p, now);
   const dd = debtDates(p, now, plan),
     fc = forecast(p, now);

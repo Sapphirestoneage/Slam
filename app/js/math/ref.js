@@ -352,13 +352,13 @@ export const REF = {
       supplement: {
         v: 190,
         asOf: '2026',
-        shown: 'Medigap Plan G at 65: the middle of four published averages ($165 to $220)',
+        shown:
+          'Left out so it is not counted twice. Plan G at 65 runs about $190 a month: put in your price if you buy one',
       },
       pocket: {
         v: 271,
         asOf: '2023',
-        shown:
-          'MedPAC: people on traditional Medicare paid about $3,250 a year out of pocket for care, premiums not counted',
+        shown: 'MedPAC: $3,250 a year for care, the average with and without a supplement. Premiums not counted',
       },
       care: {
         v: 74400,

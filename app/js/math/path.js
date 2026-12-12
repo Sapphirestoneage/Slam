@@ -3,12 +3,12 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=c953a4b1';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=c953a4b1';
-import { ladder } from './flow.js?v=c953a4b1';
-import { retirement } from './retire.js?v=c953a4b1';
-import { money } from './fmt.js?v=c953a4b1';
-import { soloWork } from './income.js?v=c953a4b1';
+import { RULES } from './rules.js?v=9417c95d';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=9417c95d';
+import { ladder } from './flow.js?v=9417c95d';
+import { retirement } from './retire.js?v=9417c95d';
+import { money } from './fmt.js?v=9417c95d';
+import { soloWork } from './income.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -134,7 +134,7 @@ export const currentStep = steps =>
 export function beside(p, now = new Date()) {
   const steps = path(p),
     done = id => steps.find(s => s.id === id)?.done === true,
-    ret = retirement(p),
+    ret = retirement(p, now),
     year = now.getFullYear(),
     roth = RULES.iraLimit * (couple(p) ? 2 : 1),
     open = done('coast'),

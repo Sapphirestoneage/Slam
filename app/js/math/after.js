@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Spending after work stops, as two lines added together (Eli, Dec 12 2026). Everyday spending eases with age
 // (RULES.phases: all of it, 80% from 75, 70% from 85). Health and insurance has its own price at each age: your own
-// cover before Medicare, then Medicare's premiums, a supplement and what you pay out of pocket, each person.
+// cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=c953a4b1';
-import { RULES, RETIRE_SPEND } from './rules.js?v=c953a4b1';
-import { val, couple, spending } from './picture.js?v=c953a4b1';
-import { money, pct, short } from './fmt.js?v=c953a4b1';
+import { REF } from './ref.js?v=9417c95d';
+import { RULES, RETIRE_SPEND } from './rules.js?v=9417c95d';
+import { val, couple, spending } from './picture.js?v=9417c95d';
+import { money, pct, short, num } from './fmt.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -15,15 +15,18 @@ const LATER = REF.health.later,
   curveAt = age => CURVE.ratios[Math.max(0, Math.min(CURVE.ratios.length - 1, Math.round(age) - CURVE.from))];
 
 // The typical health numbers, as a card shows them: grey until the person's own replaces one.
+// A supplement is not counted twice (Eli, Dec 12 2026): the out-of-pocket number is an average over people with and
+// without one, so the typical supplement adds nothing. A person's own price for one is added when they give it.
+const TYPICAL = k => (k === 'supplement' ? 0 : LATER[k].v);
 export const HEALTH_NUMS = [
   ['partB', 'Medicare Part B, a month'],
   ['partD', 'A Medicare drug plan (Part D), a month'],
-  ['supplement', 'A Medicare supplement, a month'],
+  ['supplement', 'A Medicare supplement, a month, if you buy one'],
   ['pocket', 'Out of pocket on Medicare, a month'],
   ['care', 'Long-term care, a year'],
-].map(([k, label]) => ({ k, key: `after.${k}`, label, v: LATER[k].v, date: LATER[k].asOf, source: LATER[k].shown }));
+].map(([k, label]) => ({ k, key: `after.${k}`, label, v: TYPICAL(k), date: LATER[k].asOf, source: LATER[k].shown }));
 /** @param {Plan} p */
-export const healthNum = (p, k) => p.quotes?.[`after.${k}`] ?? LATER[k].v;
+export const healthNum = (p, k) => p.quotes?.[`after.${k}`] ?? TYPICAL(k);
 
 // The ages of the household in the year you are yourAge: you, and your partner when there is one.
 /** @param {Plan} p */
@@ -44,7 +47,7 @@ export function benchmarkAt(p, yourAge) {
     .reduce((sum, a) => sum + REF.health[place] * (flat ? 1 : curveAt(a) / curveAt(40)), 0);
 }
 
-// From 65, a month for the household: Part B, a drug plan, a supplement and out of pocket, for each person on it.
+// From 65, a month for each person: Part B, a drug plan and out of pocket (and a supplement, at their own price).
 /** @param {Plan} p */
 export const medicareMonth = p => ['partB', 'partD', 'supplement', 'pocket'].reduce((s, k) => s + healthNum(p, k), 0);
 /** @param {Plan} p */
@@ -60,31 +63,55 @@ export const everydayPart = age => (RULES.phases.find(x => age >= x.from && age 
 export const ownCover = (p, stop) =>
   p.later?.health ?? (p.a?.health === 'market' ? 0 : Math.round(benchmarkAt(p, stop)));
 
-// The part of the FI number that is for health and insurance (Eli, Dec 12 2026, answer to 681e). From 65 the cost
-// lasts for life, so it is sized like everyday spending: a year of it divided by the share you take each year.
-// Before 65, buying your own cover is a cost for those years only, so each of those years is counted once. With
-// two people both are counted from the day work stops (a younger partner a little early, which errs on the safe
-// side). draw: the share taken each year. own: your own cover a month in the first year.
-/** @param {Plan} p */
-export function healthPile(p, draw, stop = val(p, 'retire_age') ?? RULES.retireAge, own = ownCover(p, stop)) {
-  const people = couple(p) ? 2 : 1,
-    yearly = medicareMonth(p) * 12 * people,
-    lasting = draw ? yearly / draw : 0,
-    bench0 = benchmarkAt(p, stop);
-  let bridge = 0,
-    years = 0;
-  for (let a = stop; bench0 > 0 && a < RULES.planToAge && benchmarkAt(p, a) > 0; a += 1) {
-    bridge += ((own * benchmarkAt(p, a)) / bench0) * 12;
-    years += 1;
-  }
+// The part of the FI number that is for health and insurance (Eli, Dec 12 2026, answers to 681 and 682), for
+// every month work could stop from the age `from` on. It has two parts.
+//   From 65, for life: a year of Medicare costs divided by the share taken each year, for each person. That money
+//   is needed at 65, not on the day work stops, so it is marked down by the plan's own return for each year it has
+//   to grow until that person is 65. At 65 or older there is no markdown.
+//   Before 65: your own cover, each month counted once, from the month work stops until Medicare. Nothing when
+//   work stops at 65 or later, when you already buy your own (it is in your spending), or with cover: false
+//   (part-time work that pays for it, on Barista FI).
+// x: draw (the share taken each year), grow (the plan's return), from (an age), own (your own cover a month in
+// the first year, when one was picked). Returns m => the health part when work stops m months after `from`.
+/** @param {Plan} p @param {{ draw: number, grow?: number, from: number, own?: number, cover?: boolean }} x */
+export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover = true }) {
+  const one = draw ? (medicareMonth(p) * 12) / draw : 0,
+    // The benchmark price for the household, month by month, until everyone is on Medicare. after[k]: all the
+    // months from k on, added up.
+    bench = [];
+  for (let k = 0, b; from + k / 12 < RULES.planToAge && (b = benchmarkAt(p, from + k / 12 + 1e-9)) > 0; k += 1)
+    bench.push(b);
+  const after = [...bench, 0];
+  for (let k = bench.length - 1; k >= 0; k -= 1) after[k] += after[k + 1];
+  return (m = 0) => {
+    const at = from + m / 12,
+      ages = agesAt(p, at),
+      lasting = ages.reduce((sum, a) => sum + one / (1 + grow) ** Math.max(0, RULES.medicareAge - a), 0),
+      // The price in the first month is the one picked, else the benchmark then; later months move with the benchmark.
+      first = m < bench.length ? (own ?? p.later?.health ?? (p.a?.health === 'market' ? 0 : Math.round(bench[m]))) : 0,
+      months = cover && first > 0 ? bench.length - m : 0,
+      bridge = months > 0 ? (first * after[m]) / bench[m] : 0;
+    return { v: lasting + bridge, lasting, bridge, months, full: one * ages.length, at, first, people: ages.length };
+  };
+}
+// The same for one age, with the math in words.
+/** @param {Plan} p @param {{ draw: number, grow?: number, at: number, own?: number, cover?: boolean }} x */
+export function healthPile(p, x) {
+  const h = healthPlan(p, { ...x, from: x.at })(0),
+    wait = Math.max(0, RULES.medicareAge - x.at),
+    years = Math.round((h.months / 12) * 10) / 10;
   const how =
-    `Health and insurance: from ${RULES.medicareAge}, ${money(yearly)} a year (Medicare premiums, a supplement and ` +
-    `out of pocket${people > 1 ? ', for two' : ''}) / ${pct(draw, 1)} = ${money(lasting)}.` +
-    (bridge > 0
-      ? ` Before ${RULES.medicareAge}, your own cover for the ${years} ${years === 1 ? 'year' : 'years'} from ` +
-        `${stop}: ${money(bridge)}, each year counted once.`
+    `Health and insurance: from ${RULES.medicareAge}, ${money(medicareMonth(p) * 12 * h.people)} a year (Medicare ` +
+    `premiums and out of pocket${h.people > 1 ? ', for two' : ''}) / ${pct(x.draw, 1)} = ${money(h.full)}` +
+    (h.lasting < h.full - 0.5
+      ? `, needed at ${RULES.medicareAge}. Growing ${pct(x.grow ?? RULES.realReturn)} a year for the ` +
+        `${num(wait)} ${wait === 1 ? 'year' : 'years'} from ${num(x.at)}, ${money(h.lasting)} is enough on the day work stops.`
+      : '.') +
+    (h.bridge > 0
+      ? ` Before ${RULES.medicareAge}, your own cover for the ${num(years)} ${years === 1 ? 'year' : 'years'} from ` +
+        `${num(x.at)}: ${money(h.bridge)}, each month counted once.`
       : '');
-  return { v: lasting + bridge, lasting, bridge, yearly, years, how };
+  return { ...h, how };
 }
 // The FI number in words, as its two parts (Eli's example: "$1.1M for everyday life, plus $240k for health").
 export const fiSay = (everyday, health) => `${short(everyday)} for everyday life, plus ${short(health)} for health`;

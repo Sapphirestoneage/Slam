@@ -72,9 +72,8 @@ test('spending less once work is optional lowers the FI number and brings the da
     r0 = retirement(p);
   p.a.ret_spend = 'less30';
   const r1 = retirement(p);
-  // The everyday part follows spending; the health part stays as it was.
+  // The everyday part follows spending. The health part is for the age the plan gets there, so it moves with it.
   assert.equal(Math.round(r1.fiEveryday), Math.round(r0.fiEveryday * 0.7));
-  assert.equal(r1.fiHealth, r0.fiHealth);
   assert.ok(r1.fi < r0.fi);
   assert.ok(r1.fiAge < r0.fiAge);
 });

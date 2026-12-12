@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { kinds, afterWork } from '../js/math/later.js';
-import { healthPile } from '../js/math/after.js';
+import { forecast } from '../js/math/forecast.js';
 import { runSim } from '../js/math/sims.js';
 import { payoff } from '../js/math/debt.js';
 import { safety } from '../js/math/outlook.js';
@@ -51,9 +51,11 @@ const TWO = [
 
 test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat is half again or more', () => {
   const k = Object.fromEntries(kinds(base(), { part: 1000 }, NOW).map(x => [x.id, x]));
-  // Every kind carries the same health part on top of its everyday part (Eli, Dec 12 2026).
-  const H = healthPile(base(), 0.04).v;
-  assert.ok(H > 0);
+  // Every kind carries the same health part on top of its everyday part (Eli, Dec 12 2026): the one for the age
+  // the plan gets there.
+  const hp = forecast(base(), NOW).hp,
+    H = hp.v;
+  assert.ok(H > 0 && hp.bridge > 0);
   // Lean is the needs (home, food, getting around, bills): 2,500 a month.
   assert.equal(k.lean.number, (2500 * 12) / 0.04 + H);
   assert.equal(k.fi.number, (2900 * 12) / 0.04 + H);
@@ -64,6 +66,13 @@ test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat i
   const fat = v => kinds(base(), { fat: v }, NOW).find(x => x.id === 'fat').number;
   assert.equal(fat(2), (2900 * 12 * 2) / 0.04 + H);
   assert.equal(fat(1.2), fat(RULES.fatFi));
+  // One tap on Barista FI: part-time work that covers health insurance leaves out your own cover before 65.
+  // Lean, FI and Fat keep the full health part (Eli, answer to 682).
+  const c = Object.fromEntries(kinds(base(), { part: 1000, covered: true }, NOW).map(x => [x.id, x]));
+  assert.equal(c.barista.number, ((2900 - 1000) * 12) / 0.04 + (H - hp.bridge));
+  assert.match(c.barista.note, /that covers your health insurance/);
+  for (const id of ['lean', 'fi', 'fat']) assert.equal(c[id].number, k[id].number);
+  assert.ok(c.barista.age <= k.barista.age);
   assert.equal(kinds({ a: {} }), null);
 });
 

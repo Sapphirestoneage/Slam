@@ -80,10 +80,13 @@ test('a saved life change counts from its month on, and not before', () => {
   const kid = forecast(p, NOW);
   assert.deepEqual(kid.vals.slice(0, 4), plain.vals.slice(0, 4)); // the first three years are the same
   assert.ok(kid.fiAge > plain.fiAge + 2);
-  assert.equal(kid.fi, plain.fi); // years of cost, not forever: the FI number stays
+  // Years of cost, not forever: the everyday part of the FI number stays. The health part follows the later age.
+  const everyday = fc => Math.round(fc.fi - fc.hp.v);
+  assert.equal(everyday(kid), everyday(plain));
+  assert.ok(kid.hp.bridge < plain.hp.bridge && kid.hp.lasting > plain.hp.lasting);
   p.stretches = [{ id: 's2', sim: 'city', x: { rent: -400, other: 0, pay: 0, move: 5000 }, start: monthOf(NOW, 12) }];
   const city = forecast(p, NOW);
-  assert.equal(Math.round(city.fi), Math.round(plain.fi - (400 * 12) / 0.04)); // a lasting change moves the FI number
+  assert.equal(everyday(city), everyday(plain) - (400 * 12) / 0.04); // a lasting change moves the FI number
   assert.ok(city.fiAge < plain.fiAge);
 });
 

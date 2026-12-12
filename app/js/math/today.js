@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=c953a4b1';
-import { forecast } from './forecast.js?v=c953a4b1';
-import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=c953a4b1';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=c953a4b1';
+import { path, currentStep } from './path.js?v=9417c95d';
+import { forecast } from './forecast.js?v=9417c95d';
+import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=9417c95d';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=9417c95d';
 import {
   littleE,
   bigE,
@@ -18,11 +18,11 @@ import {
   val,
   netWorth,
   goalPlans,
-} from './picture.js?v=c953a4b1';
-import { ladder } from './flow.js?v=c953a4b1';
-import { addMonths, monthYear, money } from './fmt.js?v=c953a4b1';
-import { candidates, debtPlan } from './moves.js?v=c953a4b1';
-import { RULES } from './rules.js?v=c953a4b1';
+} from './picture.js?v=9417c95d';
+import { ladder } from './flow.js?v=9417c95d';
+import { addMonths, monthYear, money } from './fmt.js?v=9417c95d';
+import { candidates, debtPlan } from './moves.js?v=9417c95d';
+import { RULES } from './rules.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -76,7 +76,7 @@ const STATE_WORD = {
 export function pathView(p, now = new Date()) {
   const steps = path(p),
     fc = forecast(p, now),
-    ret = retirement(p),
+    ret = retirement(p, now),
     look = outlook(p, now),
     ld = ladder(p),
     left = leftOver(p).v;

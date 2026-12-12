@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { snapshot, checkin, outlook } from '../js/math/outlook.js';
 import { runSim, RUN } from '../js/math/sims.js';
 import { retirement } from '../js/math/retire.js';
+import { forecast } from '../js/math/forecast.js';
 import { leftOver, usableCash } from '../js/math/picture.js';
 
 const { sims } = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url)));
@@ -88,7 +89,10 @@ test('a car on a loan adds a payment; a cheaper city lowers the FI number', () =
   assert.match(car.rows[0][1], /^\$575 a month for 4 years$/);
   assert.equal(leftOver(car.q).v, leftOver(p).v - 575);
   const city = runSim(p, sim('city'), { rent: -400, other: 0, pay: 0, move: 5000 }, NOW);
-  assert.equal(Math.round(outlook(city.q, NOW).fi), Math.round(outlook(p, NOW).fi - (400 * 12) / 0.04));
+  // The everyday part of the FI number comes down by a year of the lower rent over the 4% taken each year.
+  const everyday = q => Math.round(forecast(q, NOW).fi - forecast(q, NOW).hp.v);
+  assert.equal(everyday(city.q), everyday(p) - (400 * 12) / 0.04);
+  assert.ok(outlook(city.q, NOW).fi < outlook(p, NOW).fi);
 });
 
 test('pre-tax and Roth tie when the rate later equals the rate now; the payoff choice names a winner', () => {

@@ -4,16 +4,16 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=c953a4b1';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=c953a4b1';
-import { healthPile } from './after.js?v=c953a4b1';
-import { returnOf, drawOf } from './retire.js?v=c953a4b1';
-import { forecast } from './forecast.js?v=c953a4b1';
-import { taxes } from './tax.js?v=c953a4b1';
-import { learned, GROUPS } from './actual.js?v=c953a4b1';
-import { joy } from './joy.js?v=c953a4b1';
-import { itemName } from '../flow.js?v=c953a4b1';
-import { labelOf } from './flow.js?v=c953a4b1';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=9417c95d';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=9417c95d';
+import { healthPile } from './after.js?v=9417c95d';
+import { returnOf, drawOf } from './retire.js?v=9417c95d';
+import { forecast } from './forecast.js?v=9417c95d';
+import { taxes } from './tax.js?v=9417c95d';
+import { learned, GROUPS } from './actual.js?v=9417c95d';
+import { joy } from './joy.js?v=9417c95d';
+import { itemName } from '../flow.js?v=9417c95d';
+import { labelOf } from './flow.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -144,10 +144,41 @@ export function book(p, { test = null } = {}, now = new Date()) {
     after,
     'A year of spending, times the share'
   );
-  // The FI number is two parts: everyday life (a formula) and health and insurance (worked out by age in the app).
-  const hp = healthPile(p, draw, stop),
-    fi = draw ? after / draw + hp.v : 0;
-  carried('fihealth', 'The part of the FI number for health and insurance', hp.v, hp.how);
+  // The FI number is two parts: everyday life, and health and insurance for the age the plan gets you there
+  // (math/after.js). Both are formulas; the age itself comes from the app, which works it out month by month.
+  const hp = fc?.hp ?? healthPile(p, { draw, grow, at: Math.max(age, RULES.medicareAge) }),
+    fi = draw ? after / draw + hp.v : 0,
+    M = RULES.medicareAge,
+    gap = hp.people > 1 ? (val(p, 'p_age') ?? age) - age : 0;
+  carried(
+    'planage',
+    'The age your plan gets you there',
+    hp.at,
+    'Worked out month by month in the app: the first month what is invested covers the FI number for stopping then.'
+  );
+  carried(
+    'medyear',
+    `Health and insurance a year from ${M}, each person`,
+    hp.people ? (hp.full * draw) / hp.people : 0,
+    'Medicare premiums and out of pocket: typical numbers, or yours.'
+  );
+  carried(
+    'coveryear',
+    `Your own cover a year before ${M}, on average`,
+    hp.months ? hp.bridge / (hp.months / 12) : 0,
+    'The benchmark plan where you live, or the price you picked. Nothing when you already buy your own.'
+  );
+  if (gap) carried('gap', 'Your partner\u2019s age less yours', gap, 'The younger of you reaches Medicare later.');
+  calc(
+    'fihealth',
+    'The part of the FI number for health and insurance',
+    `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage})` +
+      (hp.people > 1 ? `+${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}-${at.gap})` : '') +
+      `+${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
+    hp.v,
+    `From ${M}: a year of it over the share you take, marked down for the years it grows until ${M}. ` +
+      `Before ${M}: your own cover, each year once`
+  );
   calc(
     'fi',
     'FI number',
@@ -289,7 +320,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
         income: home * 12,
         incomeLabel: 'Take-home pay a year',
         spending: spend * 12,
-        spendingAfter: after + hp.yearly, // health and insurance from 65 is spending too
+        spendingAfter: after + hp.full * draw, // health and insurance from 65 is spending too
         invested,
         contributions: [
           { label: 'Retirement, from pay', amount: ret * 12 },

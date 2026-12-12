@@ -10,6 +10,7 @@ import { benefit, socialSecurity, spouseTopUp, heldBack, SCENES } from '../js/ma
 import { taxes } from '../js/math/tax.js';
 import { healthPile, fiSay } from '../js/math/after.js';
 import { retirement } from '../js/math/retire.js';
+import { forecast } from '../js/math/forecast.js';
 import { REF } from '../js/math/ref.js';
 import { RULES } from '../js/math/rules.js';
 import {
@@ -184,38 +185,102 @@ test('extra years of cost lower the odds, income raises them', () => {
   assert.ok(ss.lasted > plain.lasted);
 });
 
-test('the FI number has two parts: everyday life, and health and insurance (Eli, Dec 12 2026)', () => {
+test('the health part of the FI number, worked by hand: stopping at 45 and at 65 (Eli, answer to 682)', () => {
   const L = REF.health.later,
-    month = L.partB.v + L.partD.v + L.supplement.v + L.pocket.v;
-  // Single, New York, stopping at 60. From 65: a year of Medicare costs over the 4% taken each year.
-  // Before 65: five years of your own cover at the New York benchmark, each year counted once.
-  const p = base(),
-    h = healthPile(p, 0.04);
-  near(h.lasting, (month * 12) / 0.04);
-  assert.equal(h.years, 5);
-  near(h.bridge, 5 * Math.round(REF.health.NY) * 12);
-  near(h.v, h.lasting + h.bridge);
+    H = x => healthPile(base(), { draw: 0.04, grow: 0.07, ...x });
+  // From 65, each person, a month: Medicare Part B $202.90, a drug plan $38.99 and $271 out of pocket = $512.89.
+  // The $271 is the average over people with and without a supplement, so no supplement is added on top.
+  const month = L.partB.v + L.partD.v + L.pocket.v;
+  near(month, 512.89);
+  // A year is $6,154.68. Taking 4% a year, that needs $153,867 invested, on the day the person turns 65.
+  const at65 = (month * 12) / 0.04;
+  assert.equal(Math.round(at65), 153867);
+
+  // STOPPING AT 65. The money is needed now, so no markdown, and there are no years of your own cover.
+  const late = H({ at: 65 });
+  near(late.lasting, 153867);
+  assert.equal(late.bridge, 0);
+  assert.equal(late.months, 0);
+  assert.equal(Math.round(late.v), 153867);
+  // Older than 65 is the same: no markdown either.
+  near(H({ at: 70 }).v, late.v);
+
+  // STOPPING AT 45, single, in New York. The $153,867 is needed in 20 years. Growing 7% a year it becomes
+  // 1.07^20 = 3.8697 times as much, so $153,867 / 3.8697 = $39,762 is enough on the day work stops.
+  const early = H({ at: 45 });
+  near(1.07 ** 20, 3.869684462809);
+  assert.equal(Math.round(early.lasting), 39762);
+  // Your own cover from 45 to 65: 240 months at the New York benchmark plan, $1,041 a month, each month counted
+  // once: $249,840.
+  assert.equal(REF.health.NY, 1041);
+  assert.equal(early.months, 240);
+  assert.equal(Math.round(early.bridge), 249840);
+  // Together $289,602. Counted the old way (no markdown, a supplement added) it was $460,707.
+  assert.equal(Math.round(early.v), 289602);
+  assert.match(early.how, /\$153,867, needed at 65\. Growing 7% a year for the 20 years from 45, \$39,762 is enough/);
+  assert.match(early.how, /your own cover for the 20 years from 45: \$249,840, each month counted once\.$/);
+
+  // Two people the same age: both parts double here (New York prices each person the same).
+  const two = healthPile(base({ couple: 'yes', p_age: 31 }), { draw: 0.04, grow: 0.07, at: 45 });
+  near(two.lasting, 2 * early.lasting);
+  // A partner three years younger reaches 65 three years later: their part is marked down for 23 years, and
+  // your own cover runs until they are 65 too.
+  const gap = healthPile(base({ couple: 'yes', p_age: 28 }), { draw: 0.04, grow: 0.07, at: 45 });
+  near(gap.lasting, at65 / 1.07 ** 20 + at65 / 1.07 ** 23);
+  assert.equal(gap.months, 23 * 12);
+  // Someone who already buys their own cover has it in their spending: nothing is added before 65.
+  assert.equal(healthPile(base({ health: 'market' }), { draw: 0.04, grow: 0.07, at: 45 }).bridge, 0);
+  // Part-time work that pays for cover (the Barista tap): the years before 65 are left out, the rest stays.
+  const covered = H({ at: 45, cover: false });
+  assert.equal(covered.bridge, 0);
+  near(covered.v, early.lasting);
+  // A price picked on After work stops replaces the benchmark: $500 a month for the 240 months.
+  near(H({ at: 45, own: 500 }).bridge, 500 * 240);
+  // Their own number for a Medicare cost replaces the typical one. A supplement is added only at their own price.
+  const q = base();
+  q.quotes = { 'after.pocket': L.pocket.v + 100 };
+  near(healthPile(q, { draw: 0.04, grow: 0.07, at: 65 }).lasting, at65 + (100 * 12) / 0.04);
+  q.quotes = { 'after.supplement': 190 };
+  near(healthPile(q, { draw: 0.04, grow: 0.07, at: 65 }).lasting, at65 + (190 * 12) / 0.04);
+});
+
+test('one FI number: the health part is for the age the plan really gets there, and the two agree', () => {
+  // The age wanted does not change the number: 45, 60 and 65 all give the same total and the same plan age.
+  const at = age => retirement(base({ retire_age: age }), NOW),
+    r = at(60);
+  for (const age of [45, 65]) {
+    assert.equal(at(age).fi, r.fi);
+    assert.equal(at(age).planAge, r.planAge);
+  }
   // retirement() is where every screen reads the FI number: the same total, and its two parts.
-  const r = retirement(p);
+  const p = base(),
+    fc = forecast(p, NOW);
   near(r.fiEveryday, (2900 * 12) / 0.04);
-  near(r.fiHealth, h.v);
+  assert.equal(r.fiHealth, fc.hp.v);
+  assert.equal(r.fi, fc.fi);
   near(r.fi, r.fiEveryday + r.fiHealth);
+  assert.equal(r.planAge, fc.fiAge);
   assert.equal(r.fiSay, fiSay(r.fiEveryday, r.fiHealth));
   assert.match(r.fiSay, /^\$870k for everyday life, plus \$\d+k for health$/);
   assert.match(r.how, /plus \$[\d,]+ for health and insurance/);
-  // Stopping at 67 there is nothing to bridge. Two people: the lasting part doubles.
-  assert.equal(healthPile(base({ retire_age: 67 }), 0.04).bridge, 0);
-  near(healthPile(base({ couple: 'yes', p_age: 31 }), 0.04).lasting, 2 * h.lasting);
-  // Someone who already buys their own cover has it in their spending, so no bridge is added.
-  assert.equal(healthPile(base({ health: 'market' }), 0.04).bridge, 0);
-  // A price picked on After work stops replaces the benchmark: $500 a month for the five years.
-  const own = base();
-  own.later = { health: 500 };
-  near(healthPile(own, 0.04).bridge, 500 * 12 * 5);
-  // Their own number for a Medicare cost replaces the typical one.
-  const q = base();
-  q.quotes = { 'after.pocket': L.pocket.v + 100 };
-  near(healthPile(q, 0.04).lasting, h.lasting + (100 * 12) / 0.04);
+  // The plan gets this person there before 65, so the health part is the one for that age: the from-65 part
+  // marked down from then, and their own cover from then to 65.
+  assert.ok(fc.fiAge > 45 && fc.fiAge < 65);
+  const there = healthPile(p, { draw: 0.04, grow: 0.07, at: fc.fiAge });
+  near(fc.hp.v, there.v);
+  assert.equal(there.months, Math.round((65 - fc.fiAge) * 12));
+  // The two agree. Year by year (the forecast keeps what is invested at the start of each year): before the plan
+  // gets there, what is invested does not cover the number for stopping that year; from then on it does.
+  const need = year => r.fiEveryday + healthPile(p, { draw: 0.04, grow: 0.07, at: 31 + year }).v,
+    first = Math.ceil(fc.fiAt / 12);
+  assert.ok(fc.vals[first] >= need(first));
+  assert.ok(fc.vals[first - 1] < need(first - 1));
+  // A plan that gets there at 65 or later counts no cover of your own: a thin saver, nothing going in.
+  const slow = base({ retire_monthly: 0, match_amt: 0, pay_amt: 3000 });
+  const sf = forecast(slow, NOW);
+  assert.ok(sf.fiAge == null || sf.fiAge >= 65);
+  assert.equal(sf.hp.bridge, 0);
+  near(sf.hp.v, ((REF.health.later.partB.v + REF.health.later.partD.v + REF.health.later.pocket.v) * 12) / 0.04);
 });
 
 test('the plan test: the pile is spending over the rate, with health, Social Security and tax counted', () => {
@@ -223,7 +288,7 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
     r = afterWork(p, history, {}, NOW);
   assert.equal(r.spend, 2900 * 12);
   // Everyday spending over the rate, plus the health part of the FI number.
-  assert.equal(r.start, r.spend / 0.04 + healthPile(p, 0.04).v);
+  assert.equal(r.start, forecast(p, NOW).fi);
   assert.ok(r.stop >= 31 && r.stop < 65);
   assert.equal(r.health, REF.health.NY);
   assert.equal(r.healthYears, 65 - r.stop);
@@ -244,22 +309,24 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
   assert.ok(afterWork(p, history, { draw: 0.052 }, NOW).lasted <= r.lasted);
   assert.ok(afterWork(p, history, { scene: 'cut' }, NOW).lasted <= r.lasted);
   assert.equal(afterWork({ a: {} }, history, {}, NOW), null);
-  // The second line (Eli, Dec 12 2026): from 65 the pile also pays for Medicare, a supplement and out of pocket,
-  // $703 a month each person, and everyday spending eases to 80% from 75 and 70% from 85. Long-term care at the end
+  // The second line (Eli, Dec 12 2026): from 65 the pile also pays for Medicare premiums and out of pocket,
+  // $513 a month each person, and everyday spending eases to 80% from 75 and 70% from 85. Long-term care at the end
   // is a what-if that can only make it harder.
-  assert.equal(Math.round(r.medicare), 703);
+  assert.equal(Math.round(r.medicare), 513);
   assert.match(r.how, /everyday spending \(all of it, 80% from 75, 70% from 85\)/);
-  assert.match(r.how, /plus Medicare, a supplement and out-of-pocket costs from 65 \(\$703 a month each person\)/);
+  assert.match(r.how, /plus Medicare premiums and out-of-pocket costs from 65 \(\$513 a month each person\)/);
   const cared = afterWork(p, history, { care: 4 }, NOW);
   assert.equal(cared.care, 4);
   assert.match(cared.how, /plus 4 years of long-term care at the end \(\$74,400 a year\)/);
   assert.ok(cared.lasted <= r.lasted);
   assert.ok(Math.min(...cared.worst.pile) <= Math.min(...r.worst.pile));
-  // A person's own number moves it. The pile is the FI number, so a dearer supplement makes the pile to reach
-  // bigger: the extra cost for a year over the 4% taken each year.
+  // A person's own number moves it. A supplement is added only at their own price ($900 here), and the pile to
+  // reach grows with it (and so the plan gets there a little later).
   const dear = afterWork({ ...p, quotes: { 'after.supplement': 900 } }, history, {}, NOW);
   assert.equal(Math.round(dear.medicare), 1413);
-  near(dear.start - r.start, ((900 - REF.health.later.supplement.v) * 12) / 0.04);
+  assert.ok(dear.start > r.start && dear.stop >= r.stop);
+  const mine = { ...p, quotes: { 'after.supplement': 900 } };
+  near(dear.start, forecast(mine, NOW).fi);
 });
 
 test('tax on what comes out: a pre-tax pile owes it, a Roth pile does not', () => {

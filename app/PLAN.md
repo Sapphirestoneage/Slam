@@ -119,6 +119,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `health` | Health insurance a month before 65. |
 | `part` | Part-time pay a month after work stops. |
 | `fat` | Fat FI, as a multiple of today's spending (1.5 and up). |
+| `partCover` | "My part-time work would cover my health insurance": Barista FI leaves out your own cover before 65. |
 
 ## One month from bank files (`months`)
 
@@ -138,7 +139,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | Key | Level | Round | The question | Kind | Read by |
 | --- | --- | --- | --- | --- | --- |
 | `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/coach.js`, `math/focus.js`, `screens/plan.js` |
-| `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/after.js`, `math/audit.js`, `math/book.js`, `math/decks.js`, `math/depth.js`, `math/forecast.js`, `math/later.js`, `math/life.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
+| `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/after.js`, `math/audit.js`, `math/book.js`, `math/decks.js`, `math/depth.js`, `math/later.js`, `math/life.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
 | `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/editor.js`, `screens/sections.js`, `screens/sources.js` |
 | `work_main` | 1 | About you | Which brings in the most money? | pick | `math/income.js` |
 | `school_done` | 1 | About you | When do you expect to finish school? | pick | `math/edges.js` |
@@ -217,7 +218,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `bandwidth` | 3 | Pay, taxes and Social Security | How much can you take on right now? | pick | `math/todo.js` |
 | `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/depth.js`, `math/path.js`, `math/picture.js`, `math/tax.js` |
 | `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | none |
-| `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/after.js`, `math/depth.js`, `math/tax.js` |
+| `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/after.js`, `math/book.js`, `math/depth.js`, `math/tax.js` |
 | `p_stop` | 3 | Pay, taxes and Social Security | When work is optional for you, does your partner keep working? | pick | `math/forecast.js`, `math/later.js`, `math/social.js` |
 | `p_ss_pia` | 3 | Pay, taxes and Social Security | And what does your partner's Social Security statement say, a month? | amount | none |
 | `will` | 4 | Protection and papers | Do you have a will? | pick | `math/outlook.js` |

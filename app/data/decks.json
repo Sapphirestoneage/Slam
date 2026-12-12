@@ -1140,7 +1140,7 @@
             "none": "This needs your spending.",
             "ok": "Two lines, added together. Everyday spending tends to ease with age: over these years it averages {avg} of a flat {base} a month. Health and insurance go the other way: your own cover before 65, then about {medicare} a month each on Medicare. The grey numbers are typical. Put in your own where you know it."
           },
-          "how": "Everyday spending: all of it in the go-go years, 80% from 75 (slow-go), 70% from 85 (no-go), a planner's rule of thumb. Health before 65: the price picked on After work stops, moving with age. Health from 65, each person: Medicare Part B, a drug plan, a supplement and what you pay out of pocket. Long-term care, about {care} a year, is a what-if on After work stops.",
+          "how": "Everyday spending: all of it in the go-go years, 80% from 75 (slow-go), 70% from 85 (no-go), a planner's rule of thumb. Health before 65: the price picked on After work stops, moving with age. Health from 65, each person: Medicare Part B, a drug plan and what you pay out of pocket. That last number is the average over people with and without a supplement, so a supplement is added only at your own price. Long-term care, about {care} a year, is a what-if on After work stops.",
           "to": "later",
           "go": "Open after work stops",
           "by": "Michael Stein, The Prosperous Retirement (the three stretches)"

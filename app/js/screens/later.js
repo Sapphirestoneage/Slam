@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=c953a4b1';
-import * as store from '../store.js?v=c953a4b1';
-import { lineChart } from '../chart.js?v=c953a4b1';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=9417c95d';
+import * as store from '../store.js?v=9417c95d';
+import { lineChart } from '../chart.js?v=9417c95d';
 import {
   afterWork,
   claimTable,
@@ -14,14 +14,14 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=c953a4b1';
-import { CLAIMS, SCENES } from '../math/social.js?v=c953a4b1';
-import { WITHDRAWALS } from '../math/outlook.js?v=c953a4b1';
-import { RULES } from '../math/rules.js?v=c953a4b1';
-import { short, money, pct } from '../math/fmt.js?v=c953a4b1';
+} from '../math/later.js?v=9417c95d';
+import { CLAIMS, SCENES } from '../math/social.js?v=9417c95d';
+import { WITHDRAWALS } from '../math/outlook.js?v=9417c95d';
+import { RULES } from '../math/rules.js?v=9417c95d';
+import { short, money, pct } from '../math/fmt.js?v=9417c95d';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=c953a4b1')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=9417c95d')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -246,7 +246,7 @@ function claimCard(rows, on) {
 function kindsCard(p, x, now) {
   const box = h('section', { class: 'card' });
   const draw = () => {
-    const list = kinds(p, { part: x.part || 1000, fat: x.fat }, now);
+    const list = kinds(p, { part: x.part || 1000, fat: x.fat, covered: !!x.partCover }, now);
     if (!list) return box.replaceChildren();
     box.replaceChildren(
       h('h2', {}, 'The kinds of FI'),
@@ -261,6 +261,23 @@ function kindsCard(p, x, now) {
             h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
           )
         )
+      ),
+      h('div', { class: 'label' }, 'Barista FI'),
+      h(
+        'div',
+        { class: 'chips wrap' },
+        chip('My part-time work would cover my health insurance', null, !!x.partCover, () => {
+          x.partCover = !x.partCover;
+          store.change(
+            pp => {
+              pp.later = { ...x };
+            },
+            null,
+            true,
+            false
+          );
+          draw();
+        })
       ),
       h('div', { class: 'label' }, 'Fat FI, as a share of what you spend now'),
       h(

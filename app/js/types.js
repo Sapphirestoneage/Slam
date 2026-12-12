@@ -71,6 +71,7 @@
  * @property {number} [health] Health insurance a month before 65.
  * @property {number} [part] Part-time pay a month after work stops.
  * @property {number} [fat] Fat FI, as a multiple of today's spending (1.5 and up).
+ * @property {boolean} [partCover] "My part-time work would cover my health insurance": Barista FI leaves out your own cover before 65.
  */
 
 /**

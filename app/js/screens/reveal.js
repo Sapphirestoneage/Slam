@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=c953a4b1';
-import * as store from '../store.js?v=c953a4b1';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=c953a4b1';
-import { retirement } from '../math/retire.js?v=c953a4b1';
-import { candidates } from '../math/moves.js?v=c953a4b1';
-import { path, currentStep } from '../math/path.js?v=c953a4b1';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=c953a4b1';
-import { focusAll } from '../math/focus.js?v=c953a4b1';
-import * as auth from '../auth.js?v=c953a4b1';
-import { money, pct } from '../math/fmt.js?v=c953a4b1';
+import { h, btn, mount } from '../ui.js?v=9417c95d';
+import * as store from '../store.js?v=9417c95d';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=9417c95d';
+import { retirement } from '../math/retire.js?v=9417c95d';
+import { candidates } from '../math/moves.js?v=9417c95d';
+import { path, currentStep } from '../math/path.js?v=9417c95d';
+import { safety, snapshot, outlook } from '../math/outlook.js?v=9417c95d';
+import { focusAll } from '../math/focus.js?v=9417c95d';
+import * as auth from '../auth.js?v=9417c95d';
+import { money, pct } from '../math/fmt.js?v=9417c95d';
 
 export function reveal(root, go) {
   const p = store.get(),

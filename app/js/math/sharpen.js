@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver, realDebts, rateAssumed, rateOf } from './picture.js?v=c953a4b1';
-import { retirement } from './retire.js?v=c953a4b1';
-import { path, currentStep } from './path.js?v=c953a4b1';
-import { nextMoves, debtPlan } from './moves.js?v=c953a4b1';
-import { money, pct, months as mo } from './fmt.js?v=c953a4b1';
+import { leftOver, realDebts, rateAssumed, rateOf } from './picture.js?v=9417c95d';
+import { retirement } from './retire.js?v=9417c95d';
+import { path, currentStep } from './path.js?v=9417c95d';
+import { nextMoves, debtPlan } from './moves.js?v=9417c95d';
+import { money, pct, months as mo } from './fmt.js?v=9417c95d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
@@ -40,7 +40,7 @@ const setOn = (q, g, f) => {
 
 /** @param {Plan} p */
 function snapshot(p, now) {
-  const r = retirement(p);
+  const r = retirement(p, now);
   return {
     step: currentStep(path(p))?.id,
     first: nextMoves(p, now)[0]?.id,

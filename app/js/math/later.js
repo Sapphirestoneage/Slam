@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=c953a4b1';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=c953a4b1';
-import { val, couple, spending, both, payOf } from './picture.js?v=c953a4b1';
-import { drawOf } from './retire.js?v=c953a4b1';
-import { taxes, taxOn } from './tax.js?v=c953a4b1';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=c953a4b1';
-import { forecast } from './forecast.js?v=c953a4b1';
-import { money, pct } from './fmt.js?v=c953a4b1';
+import { REF } from './ref.js?v=9417c95d';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=9417c95d';
+import { val, couple, spending, both, payOf } from './picture.js?v=9417c95d';
+import { drawOf, returnOf } from './retire.js?v=9417c95d';
+import { taxes, taxOn } from './tax.js?v=9417c95d';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=9417c95d';
+import { forecast } from './forecast.js?v=9417c95d';
+import { money, pct } from './fmt.js?v=9417c95d';
 import {
   benchmarkAt,
   medicareAt,
@@ -19,7 +19,7 @@ import {
   healthNum,
   healthPile,
   fiSay,
-} from './after.js?v=c953a4b1';
+} from './after.js?v=9417c95d';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -138,8 +138,9 @@ export const FATS = [1.5, 1.75, 2, 2.5, 3].map(v => [v, pct(v)]);
 
 // The kinds of FI: each one's number, and the age the plan's own forecast reaches it. part: part-time pay a month
 // for Barista FI (the pile only has to cover the rest). fat: Fat FI as a share of today's spending, 150% or more.
+// covered: "My part-time work would cover my health insurance", so Barista FI leaves out your own cover before 65.
 /** @param {Plan} p */
-export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date()) {
+export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {}, now = new Date()) {
   const fc = forecast(p, now),
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
@@ -150,20 +151,23 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date
       const i = fc.vals.findIndex(v => v >= target);
       return i < 0 ? null : Math.round(fc.ages[i]);
     };
-  // Every kind has the same part for health and insurance on top of its everyday part (math/after.js).
-  const health = healthPile(p, draw).v;
+  // Every kind has the plan's health part on top of its everyday part (math/after.js): the one in the FI number.
+  // Barista FI leaves out your own cover before 65 when the part-time work pays for it.
+  const full = fc.hp.v,
+    less = covered ? full - fc.hp.bridge : full,
+    barista = `With ${money(part)} a month from part-time work${covered && fc.hp.bridge > 0 ? ' that covers your health insurance' : ''}.`;
   return [
-    ['lean', 'Lean FI', (needsOf(p) * 12) / draw, 'Your needs only: home, food, getting around, bills.'],
-    ['barista', 'Barista FI', Math.max(0, year - part * 12) / draw, `With ${money(part)} a month from part-time work.`],
-    ['fi', 'FI', year / draw, 'Everything you spend now.'],
-    ['fat', 'Fat FI', (year * big) / draw, `${pct(big)} of what you spend now.`],
+    ['lean', 'Lean FI', (needsOf(p) * 12) / draw, 'Your needs only: home, food, getting around, bills.', full],
+    ['barista', 'Barista FI', Math.max(0, year - part * 12) / draw, barista, less],
+    ['fi', 'FI', year / draw, 'Everything you spend now.', full],
+    ['fat', 'Fat FI', (year * big) / draw, `${pct(big)} of what you spend now.`, full],
   ]
-    .map(([id, name, everyday, note]) => ({
+    .map(([id, name, everyday, note, health]) => ({
       id,
       name,
-      number: Number(everyday) + health,
-      note: `${note} ${fiSay(Number(everyday), health)}.`,
-      age: ageAt(Number(everyday) + health),
+      number: Number(everyday) + Number(health),
+      note: `${note} ${fiSay(Number(everyday), Number(health))}.`,
+      age: ageAt(Number(everyday) + Number(health)),
     }))
     .sort((a, b) => a.number - b.number);
 }
@@ -218,9 +222,9 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     scene = x.scene ?? 'full',
     ss = socialSecurity(p, { stop, claim, scene }, now),
     health = x.health ?? healthChoices(p, stop)[1][0],
-    // The pile is the FI number: the everyday part plus the part for health and insurance (the same total as
-    // everywhere else, for the age you want to stop), at the price for your own cover picked here when one is.
-    start = spend / draw + healthPile(p, draw, undefined, x.health).v,
+    // The pile is the FI number: the everyday part plus the part for health and insurance at the age the plan gets
+    // there (the same total as everywhere else), at the price for your own cover picked here when one is.
+    start = spend / draw + healthPile(p, { draw, grow: returnOf(p), at: fc.fiAge ?? stop, own: x.health }).v,
     // The price in later years moves with the benchmark for the household's ages then (older costs more outside
     // New York; a partner who reaches 65 leaves the plan).
     bench0 = benchmarkAt(p, stop),
@@ -256,7 +260,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
   for (let i = 0; i < years; i += 1) {
     const a = stop + i,
       care = healthAt(a) * 12,
-      // The second line from 65 (Medicare, a supplement, out of pocket), long-term care at the end as a what-if,
+      // The second line from 65 (Medicare premiums, out of pocket), long-term care at the end as a what-if,
       // and the first line easing with age (a minus).
       late = medicareAt(p, a) * 12 + (i >= years - ltc ? healthNum(p, 'care') : 0),
       ease = spend * (everydayPart(a) - 1),
@@ -284,7 +288,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
         `)`
       : '',
     lateLine =
-      `, plus Medicare, a supplement and out-of-pocket costs from ${RULES.medicareAge} (${money(medicareMonth(p))} a ` +
+      `, plus Medicare premiums and out-of-pocket costs from ${RULES.medicareAge} (${money(medicareMonth(p))} a ` +
       `month each person)` +
       (ltc ? `, plus ${ltc} years of long-term care at the end (${money(healthNum(p, 'care'))} a year)` : ''),
     heldLine =

@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { joy, joyLines, hourly } from '../js/math/joy.js';
 import { book, bookText } from '../js/math/book.js';
 import { afterWork } from '../js/math/later.js';
-import { healthPile } from '../js/math/after.js';
+import { forecast } from '../js/math/forecast.js';
 import { spending, leftOver, netWorth, savingsRate } from '../js/math/picture.js';
 import { taxes } from '../js/math/tax.js';
 import { SIM } from '../js/math/rules.js';
@@ -90,7 +90,7 @@ test('joy per dollar: the bills that repeat in the bank files can be rated on th
   assert.equal(j.ready, false);
 });
 
-// A small reader for the formulas the sheet uses: cells in column C, SUM over a range, ROUND, MAX and FV.
+// A small reader for the formulas the sheet uses: cells in column C, SUM over a range, ROUND, MAX, MIN, FV and ^.
 function reader(data) {
   const rowOf = n => data.rows[n - 2];
   const value = n => {
@@ -99,15 +99,17 @@ function reader(data) {
     const js = r.f
       .slice(1)
       .replace(/SUM\(C(\d+):C(\d+)\)/g, (_, a, b) => `sum(${a},${b})`)
+      .replace(/\^/g, '**')
       .replace(/C(\d+)/g, (_, k) => `cell(${k})`);
     const sum = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => value(a + i)).reduce((x, y) => x + y, 0),
       FV = (rate, n2, pmt, pv) =>
         rate ? -pv * (1 + rate) ** n2 - (pmt * ((1 + rate) ** n2 - 1)) / rate : -pv - pmt * n2;
-    return new Function('cell', 'sum', 'ROUND', 'MAX', 'FV', `return ${js};`)(
+    return new Function('cell', 'sum', 'ROUND', 'MAX', 'MIN', 'FV', `return ${js};`)(
       value,
       sum,
       (x, d) => Number(x.toFixed(d)),
       Math.max,
+      Math.min,
       FV
     );
   };
@@ -134,7 +136,7 @@ test('the sheet: every live formula gives the number the app shows', () => {
   assert.equal(at('worth'), netWorth(p).v);
   near(at('rate'), savingsRate(p).v, 'savings rate');
   near(at('tax'), taxes(p).total, 'tax');
-  near(at('fi'), (spending(p).v * 12) / 0.04 + healthPile(p, 0.04).v, 'FI number');
+  near(at('fi'), (spending(p).v * 12) / 0.04 + forecast(p, NOW).hp.v, 'FI number');
   near(at('odds'), test.share, 'share that lasted');
   near(at('per_spend_food'), 1, 'joy per $100');
   // Change an input the way someone would in the file, and the formulas follow.
