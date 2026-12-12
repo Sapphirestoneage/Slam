@@ -4,16 +4,17 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=415671e9';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=415671e9';
-import { healthPile } from './after.js?v=415671e9';
-import { returnOf, drawOf } from './retire.js?v=415671e9';
-import { forecast } from './forecast.js?v=415671e9';
-import { taxes } from './tax.js?v=415671e9';
-import { learned, GROUPS } from './actual.js?v=415671e9';
-import { joy } from './joy.js?v=415671e9';
-import { itemName } from '../flow.js?v=415671e9';
-import { labelOf } from './flow.js?v=415671e9';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=15b19a11';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=15b19a11';
+import { healthPile } from './after.js?v=15b19a11';
+import { returnOf, drawOf } from './retire.js?v=15b19a11';
+import { forecast } from './forecast.js?v=15b19a11';
+import { ownHealth } from './later.js?v=15b19a11';
+import { taxes } from './tax.js?v=15b19a11';
+import { learned, GROUPS } from './actual.js?v=15b19a11';
+import { joy } from './joy.js?v=15b19a11';
+import { itemName } from '../flow.js?v=15b19a11';
+import { labelOf } from './flow.js?v=15b19a11';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -193,19 +194,27 @@ export function book(p, { test = null } = {}, now = new Date()) {
     fi ? invested / fi : 0,
     'Invested now over the FI number'
   );
+  // Lean and Fat FI each carry the health part for the age that kind gets there (Eli, answer to 683). The app works
+  // that age out year by year, so the two health parts are carried.
+  const leanDay = draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
+    fatDay = draw ? (after / draw) * fat : 0,
+    healthOf = everyday => (fc && draw ? ownHealth(p, fc, everyday).health : hp.v),
+    carriedNote = 'Worked out year by year in the app, for the age your plan gets to this kind of FI.';
+  carried('leanhealth', 'Health and insurance in the Lean FI number', healthOf(leanDay), carriedNote);
+  carried('fathealth', 'Health and insurance in the Fat FI number', healthOf(fatDay), carriedNote);
   calc(
     'lean',
     'Lean FI number',
-    `(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}+${at.fihealth}`,
-    draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw + hp.v : 0,
-    'Home, food, getting around and bills only, plus health and insurance'
+    `(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth}`,
+    leanDay + healthOf(leanDay),
+    'Home, food, getting around and bills only, plus health and insurance for the age Lean FI is reached'
   );
   calc(
     'fatfi',
     'Fat FI number',
-    `${at.after}/${at.draw}*${at.fat}+${at.fihealth}`,
-    draw ? (after / draw) * fat + hp.v : 0,
-    'The everyday part times the Fat FI share, plus health and insurance'
+    `${at.after}/${at.draw}*${at.fat}+${at.fathealth}`,
+    fatDay + healthOf(fatDay),
+    'The everyday part times the Fat FI share, plus health and insurance for the age Fat FI is reached'
   );
   calc(
     'pace',

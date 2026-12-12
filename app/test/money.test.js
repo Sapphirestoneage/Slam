@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { kinds, afterWork } from '../js/math/later.js';
 import { forecast } from '../js/math/forecast.js';
+import { healthPile } from '../js/math/after.js';
 import { runSim } from '../js/math/sims.js';
 import { payoff } from '../js/math/debt.js';
 import { safety } from '../js/math/outlook.js';
@@ -50,29 +51,58 @@ const TWO = [
 ];
 
 test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat is half again or more', () => {
-  const k = Object.fromEntries(kinds(base(), { part: 1000 }, NOW).map(x => [x.id, x]));
-  // Every kind carries the same health part on top of its everyday part (Eli, Dec 12 2026): the one for the age
-  // the plan gets there.
-  const hp = forecast(base(), NOW).hp,
-    H = hp.v;
-  assert.ok(H > 0 && hp.bridge > 0);
-  // Lean is the needs (home, food, getting around, bills): 2,500 a month.
-  assert.equal(k.lean.number, (2500 * 12) / 0.04 + H);
-  assert.equal(k.fi.number, (2900 * 12) / 0.04 + H);
-  assert.equal(k.barista.number, ((2900 - 1000) * 12) / 0.04 + H);
-  assert.equal(k.fat.number, (2900 * 12 * RULES.fatFi) / 0.04 + H);
-  assert.ok(k.barista.age <= k.fi.age && k.lean.age <= k.fi.age && k.fi.age <= k.fat.age);
+  const p = base(),
+    fc = forecast(p, NOW),
+    k = Object.fromEntries(kinds(p, { part: 1000 }, NOW).map(x => [x.id, x]));
+  // The everyday part of each. Lean is the needs (home, food, getting around, bills): 2,500 a month.
+  assert.equal(k.lean.everyday, (2500 * 12) / 0.04);
+  assert.equal(k.barista.everyday, ((2900 - 1000) * 12) / 0.04);
+  assert.equal(k.fi.everyday, (2900 * 12) / 0.04);
+  assert.equal(k.fat.everyday, (2900 * 12 * RULES.fatFi) / 0.04);
+  // FI is the plan's one total: the health part for the age the plan really gets there.
+  assert.equal(k.fi.health, fc.hp.v);
+  assert.equal(k.fi.number, fc.fi);
+  // Lean and Fat (and Barista) each carry the health part for the age that kind gets there (Eli, answer to 683).
+  // Year by year: the first year what is invested covers the kind's everyday part plus the health part for
+  // stopping that year. The year before, it did not.
+  const age = p.a.age,
+    at = years => healthPile(p, { draw: 0.04, grow: 0.07, at: age + years }).v;
+  for (const id of ['lean', 'barista', 'fat']) {
+    const i = fc.vals.findIndex((v, n) => v >= k[id].everyday + at(n));
+    assert.ok(i > 0, id);
+    assert.ok(Math.abs(k[id].health - at(i)) < 1e-6, id);
+    assert.equal(k[id].age, Math.round(fc.ages[i]), id);
+    assert.ok(fc.vals[i - 1] < k[id].everyday + at(i - 1), id);
+    assert.equal(k[id].number, k[id].everyday + k[id].health);
+  }
+  // Lean is reached sooner than FI and Fat later, so each has its own health part: more years of cover and more
+  // markdown for the one reached sooner. (Which is bigger depends on what cover costs at each age.)
+  assert.ok(k.lean.age < k.fi.age && k.fi.age < k.fat.age);
+  assert.ok(k.lean.health !== k.fi.health && k.fat.health !== k.fi.health);
+  assert.ok(k.barista.age <= k.fi.age);
+  assert.match(
+    k.lean.note,
+    /^Your needs only: home, food, getting around, bills\. \$750k for everyday life, plus \$\d+k/
+  );
   // Fat FI is theirs to set, never under 150%.
-  const fat = v => kinds(base(), { fat: v }, NOW).find(x => x.id === 'fat').number;
-  assert.equal(fat(2), (2900 * 12 * 2) / 0.04 + H);
-  assert.equal(fat(1.2), fat(RULES.fatFi));
-  // One tap on Barista FI: part-time work that covers health insurance leaves out your own cover before 65.
-  // Lean, FI and Fat keep the full health part (Eli, answer to 682).
+  const fat = v => kinds(base(), { fat: v }, NOW).find(x => x.id === 'fat');
+  assert.equal(fat(2).everyday, (2900 * 12 * 2) / 0.04);
+  assert.equal(fat(1.2).number, fat(RULES.fatFi).number);
+  // One tap on Barista FI: part-time work that covers health insurance leaves out your own cover before 65. What
+  // is left is the from-65 part, marked down from the age Barista FI is reached. Lean, FI and Fat do not change.
   const c = Object.fromEntries(kinds(base(), { part: 1000, covered: true }, NOW).map(x => [x.id, x]));
-  assert.equal(c.barista.number, ((2900 - 1000) * 12) / 0.04 + (H - hp.bridge));
+  const j = fc.vals.findIndex(
+    (v, n) => v >= c.barista.everyday + healthPile(p, { draw: 0.04, grow: 0.07, at: age + n, cover: false }).v
+  );
+  assert.ok(Math.abs(c.barista.health - 153867 / 1.07 ** (65 - age - j)) < 1);
+  assert.ok(c.barista.number < k.barista.number && c.barista.age <= k.barista.age);
   assert.match(c.barista.note, /that covers your health insurance/);
+  assert.doesNotMatch(k.barista.note, /that covers your health insurance/);
   for (const id of ['lean', 'fi', 'fat']) assert.equal(c[id].number, k[id].number);
-  assert.ok(c.barista.age <= k.barista.age);
+  // A kind the plan does not reach is counted as stopping at 65 or later: no cover of your own.
+  const far = fat(40);
+  assert.equal(far.age, null);
+  assert.ok(Math.abs(far.health - 153867) < 1);
   assert.equal(kinds({ a: {} }), null);
 });
 

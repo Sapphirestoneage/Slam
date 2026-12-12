@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=415671e9';
-import * as store from '../store.js?v=415671e9';
-import * as auth from '../auth.js?v=415671e9';
-import { withDevice } from '../math/actual.js?v=415671e9';
-import { brief } from '../math/levels.js?v=415671e9';
-import { focusAll } from '../math/focus.js?v=415671e9';
-import { fillBlanks } from '../math/together.js?v=415671e9';
-import { coachParts, filledNote } from './together.js?v=415671e9';
-import { steps } from '../flow.js?v=415671e9';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=15b19a11';
+import * as store from '../store.js?v=15b19a11';
+import * as auth from '../auth.js?v=15b19a11';
+import { withDevice } from '../math/actual.js?v=15b19a11';
+import { brief } from '../math/levels.js?v=15b19a11';
+import { focusAll } from '../math/focus.js?v=15b19a11';
+import { fillBlanks } from '../math/together.js?v=15b19a11';
+import { coachParts, filledNote } from './together.js?v=15b19a11';
+import { steps } from '../flow.js?v=15b19a11';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
