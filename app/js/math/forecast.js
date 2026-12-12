@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=b3b46e9d';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=fa05307f';
 import {
   val,
   usableCash,
@@ -19,11 +19,11 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=b3b46e9d';
-import { ladder } from './flow.js?v=b3b46e9d';
-import { retirement, returnOf, drawOf } from './retire.js?v=b3b46e9d';
-import { debtPlan } from './moves.js?v=b3b46e9d';
-import { EFFECTS } from './sims.js?v=b3b46e9d';
+} from './picture.js?v=fa05307f';
+import { ladder } from './flow.js?v=fa05307f';
+import { retirement, returnOf, drawOf } from './retire.js?v=fa05307f';
+import { debtPlan } from './moves.js?v=fa05307f';
+import { EFFECTS } from './sims.js?v=fa05307f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -140,7 +140,8 @@ export function forecast(p, now = new Date()) {
     const R = returnOf(p),
       G = (1 + R) ** years,
       theirs = (payOf(p, 'p_').v ?? 0) * 12,
-      draw = Math.max(0, fi * drawOf(p) - theirs),
+      // While they work the pile covers everyday spending only: the health part of the FI number is for later.
+      draw = Math.max(0, (fi - ret.fiHealth) * drawOf(p) - theirs),
       target = (fi + (R ? (draw * (G - 1)) / R : draw * years)) / G,
       i = out.vals.findIndex(v => v >= target);
     out.solo = { years, theirs, target, age: i < 0 ? null : out.ages[i] };

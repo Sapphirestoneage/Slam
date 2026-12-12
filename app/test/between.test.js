@@ -207,11 +207,11 @@ test('7. "your 3 things to do get you there" only when one of them pays debt dow
 test('8. work optional: one age when they agree, growth alone said plainly, retire_age scored by the monthly', () => {
   const p = between(),
     line = focus(p, NOW, 'work').line;
-  // The plan (age 62) and growth alone (age 64) are two years apart, so the line says which one is growth alone.
-  assert.match(line, /work becomes optional around age 62,/);
+  // The plan (age 68) and growth alone (age 71) are three years apart, so the line says which one is growth alone.
+  assert.match(line, /work becomes optional around age 68,/);
   assert.match(
     line,
-    /Nothing is going in right now, so today's pace is growth alone: age 64\. Stopping at 45 needs \$1,414/
+    /Nothing is going in right now, so today's pace is growth alone: age 71\. Stopping at 45 needs \$2,542/
   );
   assert.ok(!/At today's pace/.test(line));
   const ret = { monthly: 0, need: 900, stop: 50, fiAge: 60.2 };

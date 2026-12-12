@@ -1470,7 +1470,7 @@
         {
           "id": "cross",
           "title": "The crossover point",
-          "text": "The month your investments earn more than you spend. Yours is the FI number: {fi}.",
+          "text": "The month your investments earn more than you spend. Yours is the FI number: {fi} ({fisay}).",
           "by": "Your Money or Your Life",
           "to": "charts",
           "go": "See it on a chart"

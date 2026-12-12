@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { kinds, afterWork } from '../js/math/later.js';
+import { healthPile } from '../js/math/after.js';
 import { runSim } from '../js/math/sims.js';
 import { payoff } from '../js/math/debt.js';
 import { safety } from '../js/math/outlook.js';
@@ -50,15 +51,18 @@ const TWO = [
 
 test('the kinds of FI: Lean is the needs, Barista takes off part-time pay, Fat is half again or more', () => {
   const k = Object.fromEntries(kinds(base(), { part: 1000 }, NOW).map(x => [x.id, x]));
+  // Every kind carries the same health part on top of its everyday part (Eli, Dec 12 2026).
+  const H = healthPile(base(), 0.04).v;
+  assert.ok(H > 0);
   // Lean is the needs (home, food, getting around, bills): 2,500 a month.
-  assert.equal(k.lean.number, (2500 * 12) / 0.04);
-  assert.equal(k.fi.number, (2900 * 12) / 0.04);
-  assert.equal(k.barista.number, ((2900 - 1000) * 12) / 0.04);
-  assert.equal(k.fat.number, (2900 * 12 * RULES.fatFi) / 0.04);
+  assert.equal(k.lean.number, (2500 * 12) / 0.04 + H);
+  assert.equal(k.fi.number, (2900 * 12) / 0.04 + H);
+  assert.equal(k.barista.number, ((2900 - 1000) * 12) / 0.04 + H);
+  assert.equal(k.fat.number, (2900 * 12 * RULES.fatFi) / 0.04 + H);
   assert.ok(k.barista.age <= k.fi.age && k.lean.age <= k.fi.age && k.fi.age <= k.fat.age);
   // Fat FI is theirs to set, never under 150%.
   const fat = v => kinds(base(), { fat: v }, NOW).find(x => x.id === 'fat').number;
-  assert.equal(fat(2), (2900 * 12 * 2) / 0.04);
+  assert.equal(fat(2), (2900 * 12 * 2) / 0.04 + H);
   assert.equal(fat(1.2), fat(RULES.fatFi));
   assert.equal(kinds({ a: {} }), null);
 });

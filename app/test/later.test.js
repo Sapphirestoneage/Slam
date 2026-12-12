@@ -8,6 +8,8 @@ import { createRequire } from 'node:module';
 import { stress, afterWork, claimTable, pileMix, healthChoices, benchmarkAt, WAYS } from '../js/math/later.js';
 import { benefit, socialSecurity, spouseTopUp, heldBack, SCENES } from '../js/math/social.js';
 import { taxes } from '../js/math/tax.js';
+import { healthPile, fiSay } from '../js/math/after.js';
+import { retirement } from '../js/math/retire.js';
 import { REF } from '../js/math/ref.js';
 import { RULES } from '../js/math/rules.js';
 import {
@@ -20,6 +22,7 @@ import {
 } from '../../js/math/socialsecurity.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
+const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
 const reference = read('../../data/reference-2026.json'),
   history = read('../data/history.json');
 const NOW = new Date(2026, 11, 1);
@@ -181,11 +184,46 @@ test('extra years of cost lower the odds, income raises them', () => {
   assert.ok(ss.lasted > plain.lasted);
 });
 
+test('the FI number has two parts: everyday life, and health and insurance (Eli, Dec 12 2026)', () => {
+  const L = REF.health.later,
+    month = L.partB.v + L.partD.v + L.supplement.v + L.pocket.v;
+  // Single, New York, stopping at 60. From 65: a year of Medicare costs over the 4% taken each year.
+  // Before 65: five years of your own cover at the New York benchmark, each year counted once.
+  const p = base(),
+    h = healthPile(p, 0.04);
+  near(h.lasting, (month * 12) / 0.04);
+  assert.equal(h.years, 5);
+  near(h.bridge, 5 * Math.round(REF.health.NY) * 12);
+  near(h.v, h.lasting + h.bridge);
+  // retirement() is where every screen reads the FI number: the same total, and its two parts.
+  const r = retirement(p);
+  near(r.fiEveryday, (2900 * 12) / 0.04);
+  near(r.fiHealth, h.v);
+  near(r.fi, r.fiEveryday + r.fiHealth);
+  assert.equal(r.fiSay, fiSay(r.fiEveryday, r.fiHealth));
+  assert.match(r.fiSay, /^\$870k for everyday life, plus \$\d+k for health$/);
+  assert.match(r.how, /plus \$[\d,]+ for health and insurance/);
+  // Stopping at 67 there is nothing to bridge. Two people: the lasting part doubles.
+  assert.equal(healthPile(base({ retire_age: 67 }), 0.04).bridge, 0);
+  near(healthPile(base({ couple: 'yes', p_age: 31 }), 0.04).lasting, 2 * h.lasting);
+  // Someone who already buys their own cover has it in their spending, so no bridge is added.
+  assert.equal(healthPile(base({ health: 'market' }), 0.04).bridge, 0);
+  // A price picked on After work stops replaces the benchmark: $500 a month for the five years.
+  const own = base();
+  own.later = { health: 500 };
+  near(healthPile(own, 0.04).bridge, 500 * 12 * 5);
+  // Their own number for a Medicare cost replaces the typical one.
+  const q = base();
+  q.quotes = { 'after.pocket': L.pocket.v + 100 };
+  near(healthPile(q, 0.04).lasting, h.lasting + (100 * 12) / 0.04);
+});
+
 test('the plan test: the pile is spending over the rate, with health, Social Security and tax counted', () => {
   const p = base(),
     r = afterWork(p, history, {}, NOW);
   assert.equal(r.spend, 2900 * 12);
-  assert.equal(r.start, r.spend / 0.04);
+  // Everyday spending over the rate, plus the health part of the FI number.
+  assert.equal(r.start, r.spend / 0.04 + healthPile(p, 0.04).v);
   assert.ok(r.stop >= 31 && r.stop < 65);
   assert.equal(r.health, REF.health.NY);
   assert.equal(r.healthYears, 65 - r.stop);
@@ -217,10 +255,11 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
   assert.match(cared.how, /plus 4 years of long-term care at the end \(\$74,400 a year\)/);
   assert.ok(cared.lasted <= r.lasted);
   assert.ok(Math.min(...cared.worst.pile) <= Math.min(...r.worst.pile));
-  // A person's own number moves it: a dearer supplement can only make it harder too.
+  // A person's own number moves it. The pile is the FI number, so a dearer supplement makes the pile to reach
+  // bigger: the extra cost for a year over the 4% taken each year.
   const dear = afterWork({ ...p, quotes: { 'after.supplement': 900 } }, history, {}, NOW);
   assert.equal(Math.round(dear.medicare), 1322);
-  assert.ok(dear.median.at(-1) < r.median.at(-1));
+  near(dear.start - r.start, ((900 - REF.health.later.supplement.v) * 12) / 0.04);
 });
 
 test('tax on what comes out: a pre-tax pile owes it, a Roth pile does not', () => {

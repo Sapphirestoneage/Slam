@@ -17,11 +17,11 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=b3b46e9d';
-import { DEBT_KINDS } from './rules.js?v=b3b46e9d';
-import { retirement } from './retire.js?v=b3b46e9d';
-import { taxes } from './tax.js?v=b3b46e9d';
-import { money, pct, num } from './fmt.js?v=b3b46e9d';
+} from './picture.js?v=fa05307f';
+import { DEBT_KINDS } from './rules.js?v=fa05307f';
+import { retirement } from './retire.js?v=fa05307f';
+import { taxes } from './tax.js?v=fa05307f';
+import { money, pct, num } from './fmt.js?v=fa05307f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -153,7 +153,7 @@ function allRatios(p, mode) {
         prog,
         pct(prog),
         prog >= 1,
-        `100% = ${money(ret.fi)} invested (25 times spending)`,
+        `100% = ${money(ret.fi)} invested: ${ret.fiSay}`,
         'The 4% rule (Trinity Study)',
         ret.how,
         1

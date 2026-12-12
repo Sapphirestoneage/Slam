@@ -3,15 +3,23 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=b3b46e9d';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=b3b46e9d';
-import { val, couple, spending, both, payOf } from './picture.js?v=b3b46e9d';
-import { drawOf } from './retire.js?v=b3b46e9d';
-import { taxes, taxOn } from './tax.js?v=b3b46e9d';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=b3b46e9d';
-import { forecast } from './forecast.js?v=b3b46e9d';
-import { money, pct } from './fmt.js?v=b3b46e9d';
-import { benchmarkAt, medicareAt, medicareMonth, everydayPart, healthNum } from './after.js?v=b3b46e9d';
+import { REF } from './ref.js?v=fa05307f';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=fa05307f';
+import { val, couple, spending, both, payOf } from './picture.js?v=fa05307f';
+import { drawOf } from './retire.js?v=fa05307f';
+import { taxes, taxOn } from './tax.js?v=fa05307f';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=fa05307f';
+import { forecast } from './forecast.js?v=fa05307f';
+import { money, pct } from './fmt.js?v=fa05307f';
+import {
+  benchmarkAt,
+  medicareAt,
+  medicareMonth,
+  everydayPart,
+  healthNum,
+  healthPile,
+  fiSay,
+} from './after.js?v=fa05307f';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -142,13 +150,21 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi } = {}, now = new Date
       const i = fc.vals.findIndex(v => v >= target);
       return i < 0 ? null : Math.round(fc.ages[i]);
     };
+  // Every kind has the same part for health and insurance on top of its everyday part (math/after.js).
+  const health = healthPile(p, draw).v;
   return [
     ['lean', 'Lean FI', (needsOf(p) * 12) / draw, 'Your needs only: home, food, getting around, bills.'],
     ['barista', 'Barista FI', Math.max(0, year - part * 12) / draw, `With ${money(part)} a month from part-time work.`],
     ['fi', 'FI', year / draw, 'Everything you spend now.'],
     ['fat', 'Fat FI', (year * big) / draw, `${pct(big)} of what you spend now.`],
   ]
-    .map(([id, name, number, note]) => ({ id, name, number: Number(number), note, age: ageAt(number) }))
+    .map(([id, name, everyday, note]) => ({
+      id,
+      name,
+      number: Number(everyday) + health,
+      note: `${note} ${fiSay(Number(everyday), health)}.`,
+      age: ageAt(Number(everyday) + health),
+    }))
     .sort((a, b) => a.number - b.number);
 }
 
@@ -197,12 +213,14 @@ export function afterWork(p, history, x = {}, now = new Date()) {
   if (!fc || monthly == null || age == null) return null;
   const spend = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12,
     draw = x.draw ?? drawOf(p),
-    start = spend / draw,
     stop = Math.max(age, Math.round(fc.fiAge ?? val(p, 'retire_age') ?? RULES.retireAge)),
     claim = x.claim ?? 67,
     scene = x.scene ?? 'full',
     ss = socialSecurity(p, { stop, claim, scene }, now),
     health = x.health ?? healthChoices(p, stop)[1][0],
+    // The pile is the FI number: the everyday part plus the part for health and insurance (the same total as
+    // everywhere else, for the age you want to stop), at the price for your own cover picked here when one is.
+    start = spend / draw + healthPile(p, draw, undefined, x.health).v,
     // The price in later years moves with the benchmark for the household's ages then (older costs more outside
     // New York; a partner who reaches 65 leaves the plan).
     bench0 = benchmarkAt(p, stop),
@@ -310,7 +328,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     ss,
     v: test.share,
     how:
-      `Start with ${money(start)} at ${stop} (${money(spend)} a year / ${pct(draw, 1)}). Each year the pile pays for ` +
+      `Start with ${money(start)} at ${stop} (${fiSay(spend / draw, start - spend / draw)}). Each year the pile pays for ` +
       `everyday spending (all of it, ${pct(RULES.phases[1].part)} from ${RULES.phases[1].from}, ` +
       `${pct(RULES.phases[2].part)} from ${RULES.phases[2].from})${healthLine}${lateLine}${partLine}${ssLine}, then grows by ` +
       `what the market did that year. Tried from every starting year ${test.first} to ${test.lastYear}, to age ` +

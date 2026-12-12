@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { joy, joyLines, hourly } from '../js/math/joy.js';
 import { book, bookText } from '../js/math/book.js';
 import { afterWork } from '../js/math/later.js';
+import { healthPile } from '../js/math/after.js';
 import { spending, leftOver, netWorth, savingsRate } from '../js/math/picture.js';
 import { taxes } from '../js/math/tax.js';
 import { SIM } from '../js/math/rules.js';
@@ -133,7 +134,7 @@ test('the sheet: every live formula gives the number the app shows', () => {
   assert.equal(at('worth'), netWorth(p).v);
   near(at('rate'), savingsRate(p).v, 'savings rate');
   near(at('tax'), taxes(p).total, 'tax');
-  near(at('fi'), (spending(p).v * 12) / 0.04, 'FI number');
+  near(at('fi'), (spending(p).v * 12) / 0.04 + healthPile(p, 0.04).v, 'FI number');
   near(at('odds'), test.share, 'share that lasted');
   near(at('per_spend_food'), 1, 'joy per $100');
   // Change an input the way someone would in the file, and the formulas follow.

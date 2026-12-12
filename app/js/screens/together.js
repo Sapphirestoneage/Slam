@@ -2,11 +2,11 @@
 // A plan with other people in it: the people on the plan and the share link (both on the Share page), the read-only
 // page a link opens, and the coach's files and progress list. The words and the copies come from math/together.js;
 // the database calls are in auth.js. A part whose table is not in the database yet shows empty, and the app carries on.
-import { h, btn, mount, toast } from '../ui.js?v=b3b46e9d';
-import * as store from '../store.js?v=b3b46e9d';
-import * as auth from '../auth.js?v=b3b46e9d';
-import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=b3b46e9d';
-import { road } from './road.js?v=b3b46e9d';
+import { h, btn, mount, toast } from '../ui.js?v=fa05307f';
+import * as store from '../store.js?v=fa05307f';
+import * as auth from '../auth.js?v=fa05307f';
+import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=fa05307f';
+import { road } from './road.js?v=fa05307f';
 
 export const field = (label, attrs) =>
   h('label', { class: 'tfield' }, h('span', { class: 'small muted' }, label), h('input', attrs));

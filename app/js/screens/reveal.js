@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=b3b46e9d';
-import * as store from '../store.js?v=b3b46e9d';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=b3b46e9d';
-import { retirement } from '../math/retire.js?v=b3b46e9d';
-import { candidates } from '../math/moves.js?v=b3b46e9d';
-import { path, currentStep } from '../math/path.js?v=b3b46e9d';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=b3b46e9d';
-import { focusAll } from '../math/focus.js?v=b3b46e9d';
-import * as auth from '../auth.js?v=b3b46e9d';
-import { money, pct } from '../math/fmt.js?v=b3b46e9d';
+import { h, btn, mount } from '../ui.js?v=fa05307f';
+import * as store from '../store.js?v=fa05307f';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=fa05307f';
+import { retirement } from '../math/retire.js?v=fa05307f';
+import { candidates } from '../math/moves.js?v=fa05307f';
+import { path, currentStep } from '../math/path.js?v=fa05307f';
+import { safety, snapshot, outlook } from '../math/outlook.js?v=fa05307f';
+import { focusAll } from '../math/focus.js?v=fa05307f';
+import * as auth from '../auth.js?v=fa05307f';
+import { money, pct } from '../math/fmt.js?v=fa05307f';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -75,7 +75,7 @@ export function reveal(root, go) {
       stat(
         'Work optional, if you follow your plan',
         planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet',
-        planAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view',
+        planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
         3
       ),
       (net =>

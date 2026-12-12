@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=b3b46e9d';
-import * as store from '../store.js?v=b3b46e9d';
-import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=b3b46e9d';
-import { returnOf, drawOf } from '../math/retire.js?v=b3b46e9d';
-import { steps, answered, laterLevels } from '../flow.js?v=b3b46e9d';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=b3b46e9d';
-import { tryRow } from './decks.js?v=b3b46e9d';
+import { h, btn, chip, math } from '../ui.js?v=fa05307f';
+import * as store from '../store.js?v=fa05307f';
+import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=fa05307f';
+import { returnOf, drawOf } from '../math/retire.js?v=fa05307f';
+import { steps, answered, laterLevels } from '../flow.js?v=fa05307f';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=fa05307f';
+import { tryRow } from './decks.js?v=fa05307f';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=b3b46e9d';
-import { retirement, returnOf, drawOf } from './retire.js?v=b3b46e9d';
-import { debtPlan } from './moves.js?v=b3b46e9d';
-import { labelOf, ladder } from './flow.js?v=b3b46e9d';
-import { forecast } from './forecast.js?v=b3b46e9d';
-import { rangeFor } from './sharpen.js?v=b3b46e9d';
-import { taxes } from './tax.js?v=b3b46e9d';
-import { RULES } from './rules.js?v=b3b46e9d';
-import { money, pct } from './fmt.js?v=b3b46e9d';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=fa05307f';
+import { retirement, returnOf, drawOf } from './retire.js?v=fa05307f';
+import { debtPlan } from './moves.js?v=fa05307f';
+import { labelOf, ladder } from './flow.js?v=fa05307f';
+import { forecast } from './forecast.js?v=fa05307f';
+import { rangeFor } from './sharpen.js?v=fa05307f';
+import { taxes } from './tax.js?v=fa05307f';
+import { RULES } from './rules.js?v=fa05307f';
+import { money, pct } from './fmt.js?v=fa05307f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -84,7 +84,8 @@ export function growth(p, now = new Date()) {
   const how =
     `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
     `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
-    `The FI line is ${money(fc.fi)}: a year of spending after work stops, divided by ${pct(drawOf(p))}.`;
+    `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
+    `${money(ret.fiHealth)} for health and insurance.`;
   return {
     ages,
     vals,

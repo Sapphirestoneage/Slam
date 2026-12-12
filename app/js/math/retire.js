@@ -2,9 +2,10 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=b3b46e9d';
-import { val, bucket, both, spending } from './picture.js?v=b3b46e9d';
-import { money, pct, num } from './fmt.js?v=b3b46e9d';
+import { RETIRE_SPEND, RULES } from './rules.js?v=fa05307f';
+import { val, bucket, both, spending } from './picture.js?v=fa05307f';
+import { money, pct, num } from './fmt.js?v=fa05307f';
+import { healthPile, fiSay } from './after.js?v=fa05307f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -74,8 +75,11 @@ export function retirement(p) {
     W = drawOf(p);
   const monthly = both(p, 'retire_monthly') + both(p, 'match_amt') + (p.a?.adj_invest ?? 0),
     stop = val(p, 'retire_age') ?? RULES.retireAge;
+  // The FI number is two parts added together: everyday life, and health and insurance (math/after.js).
   const invested = ret + inv,
-    fi = (s * 12) / W;
+    hp = healthPile(p, W, stop),
+    fiEveryday = (s * 12) / W,
+    fi = fiEveryday + hp.v;
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
@@ -88,7 +92,8 @@ export function retirement(p) {
     `FI number: ${money(s * 12)} a year` +
       (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +
       ' ' +
-      `/ ${pct(W)} = ${money(fi)}.`,
+      `/ ${pct(W)} = ${money(fiEveryday)} for everyday life, plus ${money(hp.v)} for health and insurance = ` +
+      `${money(fi)}. ${hp.how}`,
     `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any ` +
       `match) and growing ${pct(R)} a year after inflation, ` +
       (n == null
@@ -104,6 +109,9 @@ export function retirement(p) {
     quiet,
     quietDone: invested >= quiet,
     fi,
+    fiEveryday,
+    fiHealth: hp.v,
+    fiSay: fiSay(fiEveryday, hp.v),
     invested,
     monthly,
     fiAge,

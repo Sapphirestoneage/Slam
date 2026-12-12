@@ -3,12 +3,12 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=b3b46e9d';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=b3b46e9d';
-import { ladder } from './flow.js?v=b3b46e9d';
-import { retirement } from './retire.js?v=b3b46e9d';
-import { money } from './fmt.js?v=b3b46e9d';
-import { soloWork } from './income.js?v=b3b46e9d';
+import { RULES } from './rules.js?v=fa05307f';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=fa05307f';
+import { ladder } from './flow.js?v=fa05307f';
+import { retirement } from './retire.js?v=fa05307f';
+import { money } from './fmt.js?v=fa05307f';
+import { soloWork } from './income.js?v=fa05307f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -107,7 +107,7 @@ export function path(p) {
       id: 'fi',
       act: `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
-      get: 'Your money covers your spending. Work is a choice.',
+      get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
       done: ret.fi ? ret.invested >= ret.fi : null,
     },
   ];
