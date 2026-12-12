@@ -2,11 +2,13 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, tabs, mount, loadGlobal, back } from '../ui.js?v=e549db0b';
-import * as store from '../store.js?v=e549db0b';
-import { ratios } from '../math/ratios.js?v=e549db0b';
-import { cardFit } from '../math/audit.js?v=e549db0b';
-import { money } from '../math/fmt.js?v=e549db0b';
+import { h, btn, chip, math, tabs, mount, loadGlobal, back } from '../ui.js?v=0c37275e';
+import { loadDecks } from './decks.js?v=0c37275e';
+import { moreRatios } from '../math/depth.js?v=0c37275e';
+import * as store from '../store.js?v=0c37275e';
+import { ratios } from '../math/ratios.js?v=0c37275e';
+import { cardFit } from '../math/audit.js?v=0c37275e';
+import { money } from '../math/fmt.js?v=0c37275e';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -29,6 +31,16 @@ export const ratioRows = rows =>
                 h('i', { style: `width:${Math.round(r.bar * 100)}%` })
               ),
           h('small', {}, `${r.target} · ${r.source}`),
+          r.fed
+            ? h(
+                'details',
+                { class: 'math' },
+                h('summary', {}, 'What moves it'),
+                h('p', {}, `Fed by: ${r.fed}.`),
+                h('p', {}, `Feeds: ${r.feeds}.`),
+                h('p', {}, `Biggest lever: ${r.lever}.`)
+              )
+            : null,
           math(r.how)
         ),
         h(
@@ -43,11 +55,14 @@ export const ratioRows = rows =>
     )
   );
 
-export function ratiosScreen(root, go) {
+export async function ratiosScreen(root, go) {
   const p = store.get(),
+    names = (await loadDecks()).ratios,
+    card = rows => rows.map(r => ({ ...names[r.id], ...r })),
     sets = [
-      ['Traditional', ratios(p, 'traditional')],
-      ['FIRE', ratios(p, 'fire')],
+      ['Traditional', card(ratios(p, 'traditional'))],
+      ['FIRE', card(ratios(p, 'fire'))],
+      ['More', card(moreRatios(p))],
     ];
   mount(
     root,
@@ -78,8 +93,8 @@ export function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=e549db0b'),
-    import('../../../js/quiz/skins/index.js?v=e549db0b'),
+    import('../../../js/math/quizcore.js?v=0c37275e'),
+    import('../../../js/quiz/skins/index.js?v=0c37275e'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

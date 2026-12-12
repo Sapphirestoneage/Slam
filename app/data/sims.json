@@ -4,7 +4,7 @@
       "id": "joblost",
       "title": "Lose my job",
       "sub": "How long your cash lasts, and the gap as one number",
-      "group": "Fire drills",
+      "group": "Paycheck",
       "inputs": [
         {
           "k": "months",
@@ -25,13 +25,15 @@
           "opts": [[0, "Not at all"], [0.1, "10%"], [0.2, "20%"]],
           "d": 0
         }
-      ]
+      ],
+      "needs": "your cash, your spending and your pay.",
+      "do": "Build big e, and know your needs-only month."
     },
     {
       "id": "spend",
       "title": "A big one-time spend",
       "sub": "A wedding, a trip, a gift: what it really costs",
-      "group": "Fire drills",
+      "group": "Big purchases",
       "inputs": [
         {
           "k": "amount",
@@ -40,13 +42,15 @@
           "d": 10000,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "your cash and what is left over each month.",
+      "do": "Make it a goal with a date, so it is saved for and not borrowed."
     },
     {
       "id": "break",
       "title": "Take a break",
       "sub": "A sabbatical or mini-retirement",
-      "group": "Work",
+      "group": "Paycheck",
       "inputs": [
         {
           "k": "months",
@@ -61,13 +65,15 @@
           "opts": [[-0.1, "10% less"], [0, "The same"], [0.1, "10% more"]],
           "d": 0
         }
-      ]
+      ],
+      "needs": "your cash, your spending and what work pays.",
+      "do": "Save the break as a goal, and try it in a sim first."
     },
     {
       "id": "job",
       "title": "A new job or a raise",
       "sub": "What a pay change does to your dates",
-      "group": "Work",
+      "group": "Paycheck",
       "inputs": [
         {
           "k": "pay",
@@ -83,13 +89,15 @@
           "d": 0,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "your pay today and the new offer.",
+      "do": "Ask for the number in writing, match included."
     },
     {
       "id": "side",
       "title": "Side income",
       "sub": "Hours, rate, and what is left after tax",
-      "group": "Work",
+      "group": "Paycheck",
       "inputs": [
         {
           "k": "hours",
@@ -105,20 +113,24 @@
           "d": 35,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "the hours you have and the rate you can charge.",
+      "do": "Start with one client or one shift."
     },
     {
       "id": "stop",
       "title": "Stop working earlier or later",
       "sub": "What each age takes a month",
-      "group": "Work",
-      "inputs": []
+      "group": "FI",
+      "inputs": [],
+      "needs": "what you have invested, what goes in and what you spend.",
+      "do": "Raise what goes in, or pick a later age."
     },
     {
       "id": "rentbuy",
       "title": "Rent or buy",
       "sub": "The bank's payment, then the true cost",
-      "group": "Home and life",
+      "group": "Home",
       "inputs": [
         {
           "k": "price",
@@ -148,13 +160,15 @@
           "d": 7,
           "f": "n"
         }
-      ]
+      ],
+      "needs": "your rent, the price, the rate and how long you stay.",
+      "do": "Get a real quote, and stay long enough for buying to pay."
     },
     {
       "id": "city",
       "title": "Move to another city",
       "sub": "Costs, pay, and the move itself",
-      "group": "Home and life",
+      "group": "Home",
       "inputs": [
         {
           "k": "rent",
@@ -183,13 +197,15 @@
           "d": 5000,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "rent and pay there, and the cost of the move.",
+      "do": "Rent there for a month before you decide."
     },
     {
       "id": "kid",
       "title": "Have a kid",
       "sub": "The monthly cost, and the tight first years",
-      "group": "Home and life",
+      "group": "Life",
       "inputs": [
         {
           "k": "cost",
@@ -205,13 +221,15 @@
           "d": 1500,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "the cost of care where you live.",
+      "do": "Start the fund before the baby, and check your benefits at work."
     },
     {
       "id": "car",
       "title": "Buy a car",
       "sub": "Cash or a loan, and what it costs in freedom",
-      "group": "Home and life",
+      "group": "Big purchases",
       "inputs": [
         {
           "k": "price",
@@ -233,13 +251,15 @@
           "d": 0.07,
           "f": "pct"
         }
-      ]
+      ],
+      "needs": "the price, the rate and the length of the loan.",
+      "do": "Buy less car, or pay cash for a used one."
     },
     {
       "id": "payoff",
       "title": "Pay extra on a debt, or invest it",
       "sub": "Which leaves you with more",
-      "group": "Money moves",
+      "group": "Debt",
       "inputs": [
         {"k": "debt", "label": "Which debt", "opts": "debts", "d": null},
         {
@@ -249,13 +269,15 @@
           "d": 250,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "the debt's rate against what investing returns.",
+      "do": "Take the match first, then pay anything over about 7%."
     },
     {
       "id": "order",
       "title": "Which debt first",
       "sub": "Highest rate first, or smallest first",
-      "group": "Money moves",
+      "group": "Debt",
       "inputs": [
         {
           "k": "extra",
@@ -264,13 +286,15 @@
           "d": 250,
           "f": "money"
         }
-      ]
+      ],
+      "needs": "each debt's balance and rate, and the extra you send.",
+      "do": "Pick one order and keep to it."
     },
     {
       "id": "loans",
       "title": "Student loan plans",
       "sub": "Standard, IBR and RAP, side by side",
-      "group": "Money moves",
+      "group": "Debt",
       "inputs": [
         {
           "k": "first",
@@ -284,13 +308,15 @@
           "opts": [[0, "No"], [1, "Yes"]],
           "d": 0
         }
-      ]
+      ],
+      "needs": "your income, your family size and your loans.",
+      "do": "Apply for the plan on studentaid.gov, and recertify each year."
     },
     {
       "id": "refi",
       "title": "Refinance a debt",
       "sub": "A new rate and a new length",
-      "group": "Money moves",
+      "group": "Debt",
       "inputs": [
         {"k": "debt", "label": "Which debt", "opts": "debts", "d": null},
         {
@@ -307,13 +333,15 @@
           "d": 10,
           "f": "n"
         }
-      ]
+      ],
+      "needs": "the new rate and the new length.",
+      "do": "Shop three lenders the same week."
     },
     {
       "id": "fees",
       "title": "What a fee costs",
       "sub": "On your investments, by the time work stops",
-      "group": "Money moves",
+      "group": "Growth",
       "inputs": [
         {
           "k": "fee",
@@ -327,13 +355,15 @@
           "d": 0.01,
           "f": "pct"
         }
-      ]
+      ],
+      "needs": "what you have invested and the fee.",
+      "do": "Move to a low-cost broad fund."
     },
     {
       "id": "roth",
       "title": "Pre-tax or Roth",
       "sub": "For this year's retirement money",
-      "group": "Money moves",
+      "group": "Retirement",
       "inputs": [
         {
           "k": "amount",
@@ -356,13 +386,15 @@
           "d": 0.12,
           "f": "pct"
         }
-      ]
+      ],
+      "needs": "your tax rate now against your rate after work stops.",
+      "do": "Split it if you are not sure."
     },
     {
       "id": "split",
       "title": "Split shared costs",
       "sub": "Equal, by income, or with work at home counted",
-      "group": "Home and life",
+      "group": "Home",
       "inputs": [
         {
           "k": "shared",
@@ -398,6 +430,64 @@
           "opts": [[15, ""], [20, ""], [25, ""], [35, ""]],
           "d": 20,
           "f": "money"
+        }
+      ],
+      "needs": "what each of you brings home, and who does what at home.",
+      "do": "Agree the way before the first bill."
+    },
+    {
+      "id": "becomes",
+      "title": "What a monthly amount becomes",
+      "sub": "$100 a month, and what time does to it",
+      "group": "Growth",
+      "needs": "the amount, the years, and the return your plan assumes.",
+      "do": "Start small now. Time does most of the work.",
+      "inputs": [
+        {
+          "k": "monthly",
+          "label": "A month",
+          "opts": [[25, ""], [50, ""], [100, ""], [200, ""], [500, ""], [1000, ""]],
+          "d": 100,
+          "f": "money"
+        },
+        {
+          "k": "years",
+          "label": "For how many years",
+          "opts": [[4, ""], [10, ""], [16, ""], [20, ""], [30, ""], [40, ""]],
+          "d": 16,
+          "f": "n"
+        }
+      ]
+    },
+    {
+      "id": "afford",
+      "title": "Can I afford it?",
+      "sub": "The permission meter: always a trade, never a flat no",
+      "group": "Big purchases",
+      "needs": "your cash above little e, and what is left over each month.",
+      "do": "Pick the trade you would rather make.",
+      "inputs": [
+        {
+          "k": "amount",
+          "label": "How much",
+          "opts": [
+            [100, ""],
+            [300, ""],
+            [500, ""],
+            [1000, ""],
+            [2500, ""],
+            [5000, ""],
+            [10000, ""],
+            [25000, ""]
+          ],
+          "d": 1000,
+          "f": "money"
+        },
+        {
+          "k": "how",
+          "label": "How often",
+          "opts": [["once", "Once"], ["monthly", "Every month"]],
+          "d": "once"
         }
       ]
     }

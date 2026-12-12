@@ -122,6 +122,7 @@ summary:focus-visible {
   font-size: var(--t-s);
 }
 .mfoot a {
+  overflow-wrap: anywhere;
   display: block;
   padding: 6px 0;
 }

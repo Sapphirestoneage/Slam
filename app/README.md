@@ -156,6 +156,9 @@ The parts you will meet most:
 | `js/math/joy.js` | Joy per dollar: joy per $100 and per hour of work, from the person's own taps. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
 | `js/math/audit.js` | Is every number still current, the rows of the Profile page, and "is this card right for me". |
+| `js/math/decks.js` | Decks of cards from `data/decks.json` (gates, life events, drills, checks, exercises, credits): which cards show, the words filled with the person's numbers, ticks, and each typical number until a real one replaces it. |
+| `js/math/depth.js` | The deeper looks a deck card shows: Lean to Fat, two plans, the safety net with family help, bracket room, go-go spending, two ages, the oxygen mask rule, the Conscious Spending Plan, the score, the investment X-ray, Return on Hassle, and the second engine. Also four extra ratios. |
+| `js/math/scen.js` | Experiments: Main and Sim 1, 2, 3 (what each tries on, and promoting one to Main), and the levers for a goal. |
 | `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow), the investments statement, "Here's where you're up to", the cash flow calendar, the budget passes and the "Still true?" premises. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
 
@@ -190,6 +193,7 @@ The parts you will meet most:
 | `js/screens/skills.js` | The Learn tab: the skill tree. |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/statements.js` | Net worth, cash flow, investments, the money log, key dates. |
+| `js/screens/decks.js` | A deck on screen, the library of every calculator and deck in its eight groups, the card of Main and the sims, and the levers for a goal. |
 | `js/screens/keep.js` | On Statements: the money log and the investments statement. On Today: "Here's where you're up to". On Tasks and calendar: what to do by when, and the cash flow calendar. On Money out: the budget passes. At a check-in: "Still true?". |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |

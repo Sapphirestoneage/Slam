@@ -133,6 +133,21 @@ const PICKS = [
     await page.waitForTimeout(250);
     if (!(await page.locator('main').count()) || /#\/plan/.test(page.url())) errors.push(`the L: ${name} did not open (${page.url()})`);
   }
+  // Experiments and depth: the calculator library in eight closed groups, a deck of gates, and a calculator that
+  // can be tried in a sim. Main stays as it was until a sim is made Main.
+  const at = async route => { await page.evaluate(r => { location.hash = `#/${r}`; }, route); await page.waitForTimeout(500); };
+  await at('sims'); await page.waitForSelector('details.card.fold');
+  const lib = await page.evaluate(() => ({ groups: document.querySelectorAll('main > details.card.fold').length, open: document.querySelectorAll('main > details.card.fold[open]').length }));
+  if (lib.groups !== 8 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
+  await at('deck/gates-debtfree'); await page.waitForSelector('details.card.fold');
+  const gates = await page.evaluate(() => ({ cards: document.querySelectorAll('details.card.fold').length, open: document.querySelectorAll('details.card.fold[open]').length, h1: document.querySelector('h1')?.textContent }));
+  if (gates.cards < 5 || gates.open || gates.h1 !== 'Gates to debt-free') errors.push(`gates: ${JSON.stringify(gates)}`);
+  await at('sims/afford'); await page.waitForSelector('.lead');
+  const yes = await page.locator('.lead').first().textContent();
+  if (!/^Yes/.test(yes)) errors.push(`afford: ${yes}`);
+  await page.getByRole('button', { name: 'Sim 1', exact: true }).click(); await page.waitForSelector('details.fold summary');
+  const sim1 = await page.evaluate(() => JSON.parse(localStorage.getItem('slam_plan_v1')));
+  if (!sim1.scen?.[0]?.stretches?.length || (sim1.stretches ?? []).length) errors.push(`sim 1: ${JSON.stringify([sim1.scen, sim1.stretches])}`);
   await page.locator('.menubtn').first().click(); await page.locator('.panel .mlist.places > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.locator('.tabbar > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.setViewportSize({ width: 1280, height: 900 });

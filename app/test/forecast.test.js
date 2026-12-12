@@ -88,7 +88,8 @@ test('a saved life change counts from its month on, and not before', () => {
 });
 
 test('every life change that can be saved is a simulator, and gives effects from its defaults', () => {
-  for (const id of Object.keys(EFFECTS)) {
+  // "event" is the effect of a life-event card (data/decks.json), not of a simulator: test/depth.test.js tries it.
+  for (const id of Object.keys(EFFECTS).filter(k => k !== 'event')) {
     const sim = sims.find(s => s.id === id);
     assert.ok(sim, id);
     const x = Object.fromEntries(sim.inputs.map(i => [i.k, i.d]));

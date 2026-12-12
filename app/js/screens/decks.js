@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
+// that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
+// Nothing here calculates.
+import { h, btn, chip, tabs, mount, math, back, loadSims, toast } from '../ui.js?v=0c37275e';
+import * as store from '../store.js?v=0c37275e';
+import { deck, eventOf, tick, quote } from '../math/decks.js?v=0c37275e';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=0c37275e';
+import { monthOf } from '../math/forecast.js?v=0c37275e';
+import { compare } from './outlook.js?v=0c37275e';
+
+let DECKS = null;
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=0c37275e')).json());
+const quiet = (fn, again) => {
+  store.change(fn, null, true, false);
+  again();
+};
+// A link out of the app (an older SLAM tool) is a real link; a place in the app is a button.
+const door = (to, kids, cls) =>
+  to.startsWith('../')
+    ? h('a', { class: cls, href: to }, kids)
+    : h('button', { type: 'button', class: cls, onclick: () => goTo(to) }, kids);
+let goTo = () => {};
+
+// The amounts in a list of rows as bars, so the sizes can be seen. Rows that are not money are left out.
+export function graph(rows) {
+  const bars = rows.map(([a, b]) => [a, /^-?\$[\d,]+$/.test(b) ? Number(b.replace(/[$,]/g, '')) : null]),
+    top = Math.max(...bars.map(x => Math.abs(x[1] ?? 0)));
+  if (bars.filter(x => x[1] != null).length < 2 || !top) return null;
+  return h(
+    'div',
+    { class: 'graph', role: 'img', 'aria-label': 'The amounts above as bars' },
+    bars.map(([a, v]) =>
+      v == null
+        ? null
+        : h(
+            'div',
+            {},
+            h('small', {}, a),
+            h('div', { class: 'fbar' }, h('i', { style: `width:${Math.round((100 * Math.abs(v)) / top)}%` }))
+          )
+    )
+  );
+}
+
+// "Or try it in Sim 1, 2, 3": what make() gives goes into that sim. Main stays as it is.
+export const tryRow = (make, done) =>
+  h(
+    'div',
+    { class: 'row' },
+    h('span', { class: 'muted small' }, 'Or try it in'),
+    SLOTS.map((name, i) =>
+      btn(
+        name,
+        () => (store.change(pp => tryIn(pp, i, make()), `Saved in ${name}. Main is as it was.`), done()),
+        'ghost small'
+      )
+    )
+  );
+
+// One typical number: grey until the person's own replaces it.
+const numRow = (n, again) => {
+  const box = h('input', {
+      type: 'text',
+      inputmode: 'decimal',
+      class: 'num',
+      placeholder: 'Yours',
+      'aria-label': `Your own number: ${n.label}`,
+    }),
+    use = () =>
+      quiet(
+        pp =>
+          quote(
+            pp,
+            n.key,
+            box.value.trim() ? parseFloat(box.value.replace(/[$,%]/g, '')) / (n.f === 'pct' ? 100 : 1) : null
+          ),
+        again
+      );
+  return h(
+    'li',
+    { class: 'vs' },
+    h('strong', { class: n.assumed ? 'muted' : '' }, `${n.label}: ${n.show}`),
+    h('small', {}, n.note),
+    h('div', { class: 'row' }, box, btn('Use mine', use, 'ghost small'))
+  );
+};
+
+const OPEN = new Set(),
+  keep = (k, e) => OPEN[e.target.open ? 'add' : 'delete'](k);
+const card = (c, again, now) =>
+  h(
+    'details',
+    {
+      class: 'card fold',
+      open: OPEN.has(c.key) ? true : null,
+      ontoggle: e => keep(c.key, e),
+    },
+    h('summary', {}, c.done ? `Done: ${c.title}` : c.title),
+    c.text ? h('p', {}, c.text) : null,
+    c.rows.length
+      ? h(
+          'ul',
+          { class: 'list stmt' },
+          c.rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))
+        )
+      : null,
+    graph(c.rows),
+    c.nums.length
+      ? h(
+          'ul',
+          { class: 'list' },
+          c.nums.map(n => numRow(n, again))
+        )
+      : null,
+    math(c.how),
+    c.by ? h('p', { class: 'muted small' }, `The idea: ${c.by}`) : null,
+    h(
+      'div',
+      { class: 'row' },
+      c.kind === 'check' && !c.auto
+        ? btn(
+            c.done ? 'Not done yet' : 'I did this',
+            () => quiet(pp => tick(pp, c.key, now), again),
+            c.done ? 'ghost small' : 'primary small'
+          )
+        : null,
+      c.to ? door(c.to, c.go ?? 'Open', 'btn ghost small') : null,
+      c.kind === 'event'
+        ? btn(
+            'Add this to my plan',
+            () => (
+              store.change(
+                pp => (pp.stretches ??= []).push(eventOf(c, monthOf(now, 0))),
+                `Added to your plan: ${c.title}`
+              ),
+              again()
+            ),
+            'primary small'
+          )
+        : null
+    ),
+    c.kind === 'event' ? tryRow(() => ({ stretch: eventOf(c, monthOf(now, 0)) }), again) : null
+  );
+
+export async function deckScreen(root, go, data, id, now = new Date()) {
+  const all = await loadDecks(),
+    d = all.decks.find(x => x.id === id);
+  if (!d) return go('calc');
+  goTo = go;
+  const f = deck(store.get(), d, data, now, all),
+    again = () => deckScreen(root, go, data, id, now);
+  let layer = null;
+  mount(
+    root,
+    tabs('calc', go),
+    h(
+      'main',
+      { class: 'plan sect' },
+      btn('← Back', back, 'ghost small'),
+      h('h1', {}, f.title),
+      h('p', { class: 'muted' }, f.sub),
+      f.of ? h('p', {}, h('strong', {}, `${f.done} of ${f.of} done.`), ' Tap a card to open it.') : null,
+      f.cards.map(c => [
+        c.layer && c.layer !== layer ? h('h2', { class: 'more' }, (layer = c.layer)) : null,
+        card(c, again, now),
+      ])
+    )
+  );
+}
+
+// The library: every calculator, deck and tool, in its group.
+export async function library(go) {
+  const [sims, all] = await Promise.all([loadSims(), loadDecks()]);
+  goTo = go;
+  const pick = (to, title, sub) => door(to, [h('span', {}, title), h('small', {}, sub)], 'chip');
+  return all.groups.map(g => {
+    const rows = [
+      ...sims.filter(s => s.group === g).map(s => pick(`sims/${s.id}`, s.title, s.sub)),
+      ...all.decks.filter(d => d.group === g).map(d => pick(`deck/${d.id}`, d.title, d.sub)),
+      ...all.links.filter(l => l[0] === g).map(l => pick(l[1], l[2], l[3])),
+    ];
+    return h(
+      'details',
+      { class: 'card fold', open: OPEN.has(g) ? true : null, ontoggle: e => keep(g, e) },
+      h('summary', {}, `${g}: ${rows.length}`),
+      h('div', { class: 'simlist' }, rows)
+    );
+  });
+}
+
+// Main and the sims, side by side. A sim becomes Main with one tap, and Undo brings the old Main back.
+export function scenCard(p, again, now = new Date()) {
+  const [main, ...sims] = scens(p, now);
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, 'Main and your sims'),
+    sims.length
+      ? null
+      : h(
+          'p',
+          { class: 'muted' },
+          'Main is your real plan. Save the sliders below, or a change from a calculator, into Sim 1, 2 or 3 to set it beside Main.'
+        ),
+    sims.map(s =>
+      h(
+        'details',
+        { class: 'fold' },
+        h('summary', {}, `${s.name}: ${s.what.join(', ')}`),
+        h('div', { class: 'label' }, `Main → ${s.name}`),
+        compare(main.o, s.o, now),
+        h(
+          'div',
+          { class: 'row' },
+          btn(
+            `Make ${s.name} my Main`,
+            () => {
+              store.change(pp => promote(pp, s.i), `${s.name} made Main`, true);
+              again();
+              toast(`${s.name} is now your Main plan.`, () => (store.undo(), again()));
+            },
+            'primary small'
+          ),
+          btn('Empty it', () => quiet(pp => (pp.scen[s.i] = null), again), 'ghost small')
+        )
+      )
+    ),
+    math(
+      'A sim is Main plus what you tried on. Making it Main puts its decisions into your plan (the age, the assumptions, ' +
+        'the life changes). Spending less or earning more goes on your list instead: the plan follows when your real numbers change.'
+    )
+  );
+}
+
+// The levers for a goal: what each buys in time, and what it does to joy. Small everyday spending is offered last.
+let goal = 'debtfree';
+export function leversCard(p, all, again, now = new Date()) {
+  const l = levers(p, all.levers, goal, now);
+  return h(
+    'details',
+    { class: 'card fold', open: OPEN.has('levers') ? true : null, ontoggle: e => keep('levers', e) },
+    h('summary', {}, 'Levers: what moves a goal'),
+    h(
+      'div',
+      { class: 'chips wrap' },
+      all.goals.map(([id, name]) => chip(name, null, goal === id, () => ((goal = id), again())))
+    ),
+    h('p', { class: 'lead' }, l.line),
+    h(
+      'ul',
+      { class: 'list' },
+      l.rows.map(r =>
+        h(
+          'li',
+          { class: 'skill' },
+          h('div', {}, h('strong', {}, r.label), h('small', {}, `${r.type}. ${r.joyText}.`)),
+          h('strong', { class: 'r' }, r.time)
+        )
+      )
+    ),
+    btn('See the gates for this goal', () => goTo(`deck/gates-${goal}`), 'ghost small'),
+    math('Each lever is tried on a copy of your plan: the date of the goal with it, next to the date without it.')
+  );
+}

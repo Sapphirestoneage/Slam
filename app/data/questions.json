@@ -807,6 +807,7 @@
         ["car", "A car", ""],
         ["travel", "A big trip", ""],
         ["school", "School", ""],
+        ["tuition", "The kids' tuition", ""],
         ["other", "Something else", ""],
         ["none", "Nothing big", ""]
       ]
@@ -817,7 +818,11 @@
       "level": 2,
       "round": "sharpen",
       "type": "amount",
-      "if": ["goal_kind", "in", ["home", "wedding", "baby", "car", "travel", "school", "other"]],
+      "if": [
+        "goal_kind",
+        "in",
+        ["home", "wedding", "baby", "car", "travel", "school", "tuition", "other"]
+      ],
       "moves": "A dated step for it",
       "ask": "About how much will it cost?",
       "askKey": "goal_kind",
@@ -835,7 +840,11 @@
       "level": 2,
       "round": "sharpen",
       "type": "pick",
-      "if": ["goal_kind", "in", ["home", "wedding", "baby", "car", "travel", "school", "other"]],
+      "if": [
+        "goal_kind",
+        "in",
+        ["home", "wedding", "baby", "car", "travel", "school", "tuition", "other"]
+      ],
       "moves": "A dated step for it",
       "ask": "When?",
       "options": [
@@ -1041,6 +1050,39 @@
       "ask": "Around what day do most of your debt payments leave?",
       "i": "The cash flow calendar uses this to show your balance day by day. Pick the closest.",
       "options": [["1", "The 1st", ""], ["10", "The 10th", ""], ["15", "The 15th", ""], ["25", "The 25th", ""]]
+    },
+    {
+      "id": "family_help",
+      "short": "Family help, if needed",
+      "round": "tax",
+      "type": "amount",
+      "level": 3,
+      "if": ["family_help", "told"],
+      "ask": "If you were in real trouble, about how much could family help with?",
+      "i": "The plan counts this at half in your safety net: it is a promise, not cash in hand. Leave it at $0 if there is none.",
+      "skip": "Not sure",
+      "chips": [[0, ""], [500, ""], [1000, ""], [2500, ""], [5000, ""], [10000, ""]]
+    },
+    {
+      "id": "forks",
+      "short": "On your plate",
+      "round": "tax",
+      "type": "multi",
+      "level": 3,
+      "if": ["forks", "told"],
+      "ask": "What is weighing on you right now?",
+      "i": "Pick all that apply. With two or more the plan shows fewer things to do at once, until the load is lighter. Come back and change it any time.",
+      "options": [
+        ["bill", "A new bill", ""],
+        ["debt", "Debt or collections calls", ""],
+        ["job", "A job hunt", ""],
+        ["work", "Work stress", ""],
+        ["car", "A car problem", ""],
+        ["home", "Housing or roommate stuff", ""],
+        ["fam", "Family stuff", ""],
+        ["health", "A health thing", ""],
+        ["none", "Nothing much right now", ""]
+      ]
     },
     {
       "id": "bandwidth",

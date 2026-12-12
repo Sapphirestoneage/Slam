@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=e549db0b';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=e549db0b';
-import { ladder } from './flow.js?v=e549db0b';
-import { money, num, monthYear } from './fmt.js?v=e549db0b';
+import { candidates, setAside, payday } from './moves.js?v=0c37275e';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=0c37275e';
+import { ladder } from './flow.js?v=0c37275e';
+import { money, num, monthYear } from './fmt.js?v=0c37275e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -53,7 +53,7 @@ export function sized(m, now = new Date()) {
 
 // The mix, in the order of the road: the first bigger thing, and the quick ones around it.
 /** @param {Plan} p */
-export function thingsToDo(p, now = new Date(), n = BANDWIDTH[p.a?.bandwidth] ?? 3) {
+export function thingsToDo(p, now = new Date(), n = room(p)) {
   const { open, big } = openMoves(p, now),
     picks = open.filter(m => m.quick || m === big).slice(0, n);
   // Nothing open, or the big one on its own: the payday check-in is the quick one beside it.
@@ -63,6 +63,13 @@ export function thingsToDo(p, now = new Date(), n = BANDWIDTH[p.a?.bandwidth] ??
 // Bandwidth (ticket 26): how much the person can take on right now sets how many things show at once. There is
 // always the one bigger thing; the rest wait in a "later" list that can be seen.
 const BANDWIDTH = { little: 2, normal: 3, lot: 5 };
+// The fork check (Fork Theory, from SLAM the Game): each thing weighing on you right now takes room. With two or
+// three the list shows two things at most; with four or more, one.
+function room(p) {
+  const n = BANDWIDTH[p.a?.bandwidth] ?? 3,
+    forks = (p.a?.forks ?? []).filter(f => f !== 'none').length;
+  return forks >= 4 ? 1 : forks >= 2 ? Math.min(n, 2) : n;
+}
 const openMoves = (p, now) => {
   const open = candidates(p, now)
     .filter(m => !setAside(p, m.id, now))

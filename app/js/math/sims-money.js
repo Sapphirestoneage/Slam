@@ -2,14 +2,15 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=e549db0b';
-import { REF } from './ref.js?v=e549db0b';
-import { taxes, taxOn } from './tax.js?v=e549db0b';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=e549db0b';
-import { returnOf } from './retire.js?v=e549db0b';
-import { payoff } from './debt.js?v=e549db0b';
-import { labelOf } from './flow.js?v=e549db0b';
-import { money, pct, months, monthYear, addMonths } from './fmt.js?v=e549db0b';
+import { RULES } from './rules.js?v=0c37275e';
+import { REF } from './ref.js?v=0c37275e';
+import { taxes, taxOn } from './tax.js?v=0c37275e';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=0c37275e';
+import { leftOver, usableCash, spending, littleE } from './picture.js?v=0c37275e';
+import { returnOf } from './retire.js?v=0c37275e';
+import { payoff } from './debt.js?v=0c37275e';
+import { labelOf } from './flow.js?v=0c37275e';
+import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=0c37275e';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
@@ -261,6 +262,56 @@ export const MONEY = {
         `Equal: ${money(x.shared)} / 2. By income: your take-home ${money(mine)} out of ${money(mine + x.theirs)} together. ` +
         `Work at home: ${x.hours} hours a week x 52 / 12 x ${money(x.rate)} an hour = ${money(work)} a month, added to what ` +
         `the home costs, shared by income, and then taken off your side because you already gave it in time.`,
+    };
+  },
+  // What a monthly amount becomes at the plan's return (after inflation, so in today's dollars), and what the same
+  // sum takes in half the time: time and money, linked.
+  becomes(p, x) {
+    const g = (1 + returnOf(p)) ** (1 / 12) - 1,
+      grow = n => ((1 + g) ** n - 1) / g,
+      n = x.years * 12,
+      v = x.monthly * grow(n),
+      put = x.monthly * n;
+    return {
+      rows: [
+        [`${money(x.monthly)} a month for ${x.years} years`, money(v)],
+        ['You put in', money(put)],
+        ['Growth adds', money(v - put)],
+        [`The same sum in ${x.years / 2} years takes`, `${money(v / grow(n / 2))} a month`],
+      ],
+      line: `${money(x.monthly)} a month becomes ${money(v)} in ${x.years} years. Growth does ${pct((v - put) / v)} of the work.`,
+      how: `${n} monthly amounts, each growing ${pct(returnOf(p))} a year after inflation from the month it goes in.`,
+    };
+  },
+  // The permission meter: the answer is never a flat no. It is yes, and the trade that comes with it.
+  afford(p, x) {
+    const left = leftOver(p).v ?? 0,
+      cash = usableCash(p) ?? 0,
+      out = spending(p).v || 1,
+      spare = Math.max(0, cash - littleE(p)),
+      wait = left > 0 ? Math.ceil(Math.max(0, x.amount - spare) / left) : null,
+      q = structuredClone(p);
+    if (x.how === 'monthly') q.a.adj_out = (q.a.adj_out ?? 0) + x.amount;
+    const rows = [
+      ['Left over each month', x.how === 'monthly' ? `${money(left)} → ${money(left - x.amount)}` : money(left)],
+      ['Cash above little e', money(spare)],
+      ['Months of spending your cash covers', num(cash / out)],
+    ];
+    const line =
+      x.how === 'monthly'
+        ? left >= x.amount
+          ? `Yes. The trade: ${money(x.amount)} a month less goes to your road, and the dates below move.`
+          : `Yes, with a trade: it is ${money(x.amount - left)} a month more than what is left over, so something else gives first.`
+        : x.amount <= spare
+          ? `Yes, from cash. The trade: your cash covers ${num((cash - x.amount) / out)} months of spending after it.`
+          : wait != null
+            ? `Yes, in ${months(wait)}: set aside what is left over until then. The trade: your road waits that long.`
+            : 'Yes, once something gives. Nothing is left over today, so this waits for a lever: more coming in, or a big cost down.';
+    return {
+      rows,
+      line,
+      q: x.how === 'monthly' ? q : undefined,
+      how: 'Cash above little e is free to spend. The rest comes from what is left over each month.',
     };
   },
 };

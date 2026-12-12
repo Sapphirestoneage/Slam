@@ -3,9 +3,9 @@
 // sorted into spending groups by the words in their descriptions. Each calendar month they cover is kept as
 // totals (p.months), so every upload adds to what is known: a truer average month, the bills that repeat, the
 // paycheck, and where the plan and real life differ. The rows themselves are never kept. Pure.
-import { RULES } from './rules.js?v=e549db0b';
-import { val, spending } from './picture.js?v=e549db0b';
-import { money, monthYear } from './fmt.js?v=e549db0b';
+import { RULES } from './rules.js?v=0c37275e';
+import { val, spending } from './picture.js?v=0c37275e';
+import { money, monthYear } from './fmt.js?v=0c37275e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const GROUPS = [

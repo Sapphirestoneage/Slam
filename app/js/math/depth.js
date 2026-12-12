@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The deeper looks. Each is a small calculation a deck card shows (data/decks.json names it with "calc"; the words
+// of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
+// a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
+// Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
+import { RULES, RETIRE_SPEND } from './rules.js?v=0c37275e';
+import { REF } from './ref.js?v=0c37275e';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=0c37275e';
+import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=0c37275e';
+import { drawOf } from './retire.js?v=0c37275e';
+import { taxes } from './tax.js?v=0c37275e';
+import { kinds } from './later.js?v=0c37275e';
+import { joy, trueWage } from './joy.js?v=0c37275e';
+import { ratios } from './ratios.js?v=0c37275e';
+import { investments } from './keep.js?v=0c37275e';
+import { MONEY } from './sims-money.js?v=0c37275e';
+import { money, pct, num } from './fmt.js?v=0c37275e';
+/** @typedef {import('../types.js').Plan} Plan */
+
+// Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
+const each = (show, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? null : show(v)]));
+const pct1 = v => pct(v, 1);
+
+// Four ratios beside the ones in ratios.js: interest and giving as shares of take-home, the real hourly wage against
+// the wage on paper (Your Money or Your Life), and the share of rated spending that goes to what you love. Their
+// names, ranges and sources are in data/decks.json with every other ratio's card.
+/** @param {Plan} p */
+export function moreRatios(p) {
+  const t = takeHome(p).v,
+    debts = realDebts(p),
+    interest = debts.reduce((s, d) => s + (d.bal * rateOf(d)) / 12, 0),
+    w = trueWage(p),
+    j = joy(p),
+    give = val(p, 'giving_year'),
+    row = (id, v, ok, how) => ({ id, v, show: v == null ? 'Needs numbers' : pct(v), ok: v == null ? null : ok, how });
+  const i = debts.length && t > 0 ? interest / t : null,
+    kept = w ? w.real / w.paper : null,
+    loved = j.ready ? j.lovedShare : null,
+    g = give != null && t > 0 ? give / 12 / t : null;
+  return [
+    row('interest', i, i <= 0.05, `${money(interest)} of interest a month / ${money(t)} take-home.`),
+    row('realwage', kept, kept >= 0.6, w?.how ?? 'Needs your hours, your commute and what work costs.'),
+    row('loved', loved, loved >= 0.5, j.how ?? 'Needs your joy taps (Joy per dollar).'),
+    { ...row('giving', g, null, `${money((give ?? 0) / 12)} a month given / ${money(t)} take-home.`), ok: null },
+  ];
+}
+
+export const CALCS = {
+  // Lean to Fat: the sizes of life work could become optional at (later.js works them out).
+  fats(p, now) {
+    const k = kinds(p, {}, now);
+    if (!k) return { state: 'none' };
+    const rows = k.map(x => [x.name, `${money(x.number)}, ${x.age ? `about age ${x.age}` : 'not in view yet'}`]);
+    return { state: 'ok', rows, low: money(k[0].number), high: money(k.at(-1).number), draw: pct1(drawOf(p)) };
+  },
+  // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
+  twoPlans(p, now) {
+    const o = MONEY.order(p, { extra: Math.max(0, leftOver(p).v ?? 0) }, now),
+      j = joy(p),
+      keep = j.ready ? [['Joy first keeps', `${j.most.label}, ${money(j.most.amt)} a month`]] : [],
+      trim = j.ready && j.least ? [['Joy first trims first', `${j.least.label}, ${money(j.least.amt)} a month`]] : [];
+    return { state: j.ready ? 'joy' : 'plain', rows: [...o.rows.slice(0, 4), ...keep, ...trim], order: o.line };
+  },
+  // The safety net, with help family could give counted at half.
+  safety(p) {
+    const cash = usableCash(p),
+      out = (spending(p).v ?? 0) + (minimums(p).v ?? 0),
+      help = val(p, 'family_help'),
+      counted = help == null ? null : help * RULES.familyHaircut;
+    if (cash == null || !out) return { state: 'none' };
+    const all = cash + (counted ?? 0);
+    return {
+      state: help == null ? 'ask' : 'ok',
+      ...each(money, { cash, out, help, counted, all: counted == null ? null : all }),
+      ...each(num, { own: cash / out, months: all / out }),
+    };
+  },
+  // Bracket filling: how much more income fits in this year's bracket.
+  bracket(p) {
+    const t = taxes(p);
+    if (!t) return { state: 'none' };
+    const d = t.deduction,
+      taxable = Math.max(0, t.gross - t.pretax - d.amount - (d.loanInterest ?? 0)),
+      b = REF.tax.brackets[t.filing] ?? REF.tax.brackets.single,
+      i = b.findLastIndex(x => taxable >= x[0]),
+      room = b[i + 1] ? b[i + 1][0] - taxable : null;
+    return {
+      state: room == null ? 'top' : 'ok',
+      year: REF.year,
+      ...each(money, { taxable, room, gross: t.gross, pretax: t.pretax, deduction: d.amount }),
+      ...each(pct, { rate: b[i][1], next: b[i + 1]?.[1] }),
+    };
+  },
+  // Go-go, slow-go, no-go: spending in three stretches after work stops (the idea is Michael Stein's).
+  gogo(p) {
+    const base = (spending(p).v ?? 0) * (RETIRE_SPEND[p.a?.ret_spend] ?? 1),
+      stop = val(p, 'retire_age') ?? RULES.retireAge,
+      rows = RULES.phases.filter(x => x.to > stop).map(x => ({ ...x, from: Math.max(x.from, stop) }));
+    if (!base) return { state: 'none' };
+    const avg = rows.reduce((s, x) => s + (x.to - x.from) * x.part, 0) / (RULES.planToAge - stop);
+    return {
+      state: 'ok',
+      rows: rows.map(x => [`${x.name}: age ${x.from} to ${x.to}`, `${money(base * x.part)} a month`]),
+      avg: pct(avg),
+      base: money(base),
+    };
+  },
+  // Two people, two ages: each key year for both.
+  dual(p) {
+    const a = val(p, 'age'),
+      b = val(p, 'p_age'),
+      stop = val(p, 'retire_age') ?? RULES.retireAge;
+    if (!couple(p) || a == null || b == null) return { state: 'none' };
+    const mine = (label, age) => [label, `You ${age}, your partner ${age + b - a}`],
+      theirs = (label, age) => [label, `You ${age + a - b}, your partner ${age}`];
+    return {
+      state: a === b ? 'same' : 'apart',
+      gap: Math.abs(a - b),
+      rows: [
+        mine('Work becomes optional (your plan)', stop),
+        mine('You can first claim Social Security', 62),
+        theirs('Your partner can first claim', 62),
+        mine('Your Medicare starts', 65),
+        theirs('Your partner’s Medicare starts', 65),
+      ],
+    };
+  },
+  // Giving, with the oxygen mask rule: your own mask first, then help.
+  oxygen(p) {
+    const heavy = realDebts(p)
+        .filter(isHeavy)
+        .reduce((s, d) => s + d.bal, 0),
+      cash = usableCash(p) ?? 0,
+      need = littleE(p);
+    return {
+      state: cash >= need && !heavy ? 'on' : 'first',
+      little: cash >= need ? 'Yes' : `${money(cash)} of ${money(need)}`,
+      heavy: heavy ? money(heavy) : 'None',
+      ...each(money, { give: (val(p, 'giving_year') ?? 0) / 12, one: (takeHome(p).v ?? 0) * 0.01 }),
+    };
+  },
+  // The Conscious Spending Plan (Ramit Sethi, I Will Teach You To Be Rich): four buckets as shares of take-home.
+  csp(p) {
+    const t = takeHome(p).v,
+      fun = val(p, 'spend_fun') ?? 0,
+      fixed = (spending(p).v ?? 0) - fun + (minimums(p).v ?? 0),
+      invest = both(p, 'retire_monthly'),
+      save = Math.max(0, leftOver(p).v ?? 0);
+    if (!t) return { state: 'none' };
+    return {
+      state: 'ok',
+      ...each(money, { take: t, fixedAmt: fixed, investAmt: invest, saveAmt: save, funAmt: fun }),
+      ...each(pct, { fixed: fixed / t, invest: invest / t, save: save / t, fun: fun / t }),
+    };
+  },
+  // One number out of 10: the share of your measures that sit in their range.
+  score(p, now, all) {
+    const named = [...ratios(p, 'traditional'), ...ratios(p, 'fire'), ...moreRatios(p)].map(r => ({
+        ...all?.ratios?.[r.id],
+        ...r,
+      })),
+      rows = [...new Map(named.filter(r => r.ok != null).map(r => [r.id, r])).values()],
+      inRange = rows.filter(r => r.ok).length,
+      room = rows.filter(r => !r.ok).slice(0, 5);
+    if (!rows.length) return { state: 'none' };
+    return {
+      state: inRange < rows.length ? 'room' : 'all',
+      rows: room.map(r => [r.label, `${r.show}. The range: ${r.target}`]),
+      score: num((inRange / rows.length) * 10),
+      inRange,
+      of: rows.length,
+    };
+  },
+  // Investment X-ray: where the invested money sits, and what it costs to hold.
+  xray(p) {
+    const inv = investments(p);
+    if (!inv) return { state: 'none' };
+    const top = [...inv.rows].sort((a, b) => b.bal - a.bal)[0],
+      rows = inv.rows.map(r => [`${r.name} (${r.kind})`, `${money(r.bal)}, ${pct(r.share)}`]);
+    return { state: 'ok', rows, top: top.name, share: pct(top.share), fee: money(inv.total * 0.01), sum: inv.how };
+  },
+  // Return on Hassle: what each chore saves a year, for each hour it takes. The best hour comes first.
+  hassle(p) {
+    const cards = realDebts(p).filter(d => d.kind === 'card' && isHeavy(d)),
+      owed = cards.reduce((s, d) => s + d.bal, 0),
+      rate = cards.length ? Math.max(...cards.map(rateOf)) : 0,
+      H = RULES.hassle,
+      job = (name, v, hrs) => ({ name, v, hrs, hour: v / hrs }),
+      jobs = [
+        job('Move resting cash to a high-yield savings account', cashInterest(p).low * H.yieldGap, 1),
+        job('Call and ask for a lower card rate', owed * H.rateCut, 0.5),
+        job('Move a card balance to a 0% offer', owed * (rate - H.transferFee), 2),
+        job('Downgrade or close a card with a yearly fee', annualFees(p).total, 0.5),
+      ]
+        .filter(j => j.v > 0)
+        .sort((x, y) => y.hour - x.hour),
+      time = j => (j.hrs === 1 ? '1 hour' : `${j.hrs} hours`),
+      rows = jobs.map(j => [j.name, `${money(j.v)} a year for about ${time(j)}: ${money(j.hour)} an hour`]);
+    if (!jobs.length) return { state: 'none' };
+    const rules = each(pct1, { gap: H.yieldGap, cut: H.rateCut, fee: H.transferFee });
+    return { state: 'ok', rows, best: jobs[0].name.toLowerCase(), hour: money(jobs[0].hour), ...rules };
+  },
+  // A second engine: the main numbers worked out again in the plainest way, next to the plan's own.
+  engine2(p) {
+    const a = p.a ?? {},
+      live = list => (p[list] ?? []).filter(x => !x.biz && !['closed', 'paid'].includes(x.status)),
+      sum = (list, k = 'bal') => list.reduce((s, x) => s + (typeof x[k] === 'number' ? x[k] : 0), 0),
+      out = sum(SPEND_KEYS.map(k => ({ bal: a[k] }))),
+      main = spending(p).v,
+      check = [
+        ['Spending a month', main, out],
+        ['Net worth', netWorth(p).v, sum(live('accounts')) - sum(live('debts'))],
+        ['Left over a month', leftOver(p).v, (takeHome(p).v ?? 0) - out - (minimums(p).v ?? 0)],
+        ['FI number', main == null ? null : (main * 12) / drawOf(p), (out * 12) / drawOf(p)],
+      ].filter(c => c[1] != null),
+      differs = c => Math.abs(c[1] - c[2]) > Math.max(1, Math.abs(c[1]) * 0.005),
+      same = check.filter(c => !differs(c)).length;
+    return {
+      state: same === check.length ? 'all' : 'some',
+      rows: check.map(c => [
+        c[0],
+        differs(c) ? `${money(c[1])} in the plan, ${money(c[2])} the plain way` : `${money(c[1])}: both agree`,
+      ]),
+      same,
+      of: check.length,
+    };
+  },
+};

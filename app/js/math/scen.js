@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
+// choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
+// levers for a goal (what each one buys in time). Pure, except tryIn and promote.
+import { whatIf, outlook } from './outlook.js?v=0c37275e';
+import { milestones } from './life.js?v=0c37275e';
+import { realDebts, rateOf } from './picture.js?v=0c37275e';
+import { money, pct, months } from './fmt.js?v=0c37275e';
+/** @typedef {import('../types.js').Plan} Plan */
+
+export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
+const empty = s => !s || (!Object.keys(s.w ?? {}).length && !(s.stretches ?? []).length);
+
+// The plan a sim stands for: Main with the sim's life changes and slider choices on top.
+/** @param {Plan} p */
+export const simPlan = (p, s) =>
+  whatIf({ ...p, stretches: [...(p.stretches ?? []), ...(s?.stretches ?? [])] }, s?.w ?? {});
+
+// Try something in a sim: slider choices replace the sim's own, a life change is added to it.
+/** @param {Plan} p */
+export function tryIn(p, i, { w = null, stretch = null } = {}) {
+  const s = ((p.scen ??= [])[i] ??= { w: {}, stretches: [] });
+  if (w) s.w = { ...w };
+  if (stretch) s.stretches.push(stretch);
+}
+
+// What a sim holds, in words.
+const what = s =>
+  [
+    s.w.spend ? `Spend ${money(s.w.spend)} less a month` : null,
+    s.w.earn ? `Earn ${money(s.w.earn)} more a month` : null,
+    s.w.stop != null ? `Work optional at ${s.w.stop}` : null,
+    s.w.realReturn != null ? `${pct(s.w.realReturn)} return` : null,
+    s.w.withdrawal != null ? `${pct(s.w.withdrawal, 1)} withdrawal` : null,
+    ...s.stretches.map(x => x.title),
+  ].filter(Boolean);
+
+// Main and each sim that holds something, with the numbers What if compares.
+/** @param {Plan} p */
+export function scens(p, now = new Date()) {
+  const sims = SLOTS.map((name, i) => ({ name, i, s: p.scen?.[i] })).filter(x => !empty(x.s));
+  return [
+    { name: 'Main', i: -1, what: [], o: outlook(p, now) },
+    ...sims.map(x => ({ name: x.name, i: x.i, what: what(x.s), o: outlook(simPlan(p, x.s), now) })),
+  ];
+}
+
+// Promote a sim: it becomes Main. What is a decision goes into the plan (the age, the assumptions, the life
+// changes). What only the person can make real (spending less, earning more) goes on their list, and the plan
+// follows once their numbers change. Returns what went on the list.
+/** @param {Plan} p */
+export function promote(p, i) {
+  const s = p.scen?.[i];
+  if (empty(s)) return [];
+  if (s.w.stop != null) p.a.retire_age = s.w.stop;
+  if (s.w.realReturn != null) p.assume = { ...p.assume, realReturn: s.w.realReturn };
+  if (s.w.withdrawal != null) p.assume = { ...p.assume, withdrawal: s.w.withdrawal };
+  p.stretches = [...(p.stretches ?? []), ...s.stretches];
+  const todo = what({ w: { spend: s.w.spend, earn: s.w.earn }, stretches: [] });
+  p.todos = [
+    ...(p.todos ?? []),
+    ...todo.map((text, n) => ({ id: `t${Date.now().toString(36)}${n}`, item: null, text, stage: 0, by: 'me' })),
+  ];
+  p.scen[i] = null;
+  return todo;
+}
+
+// The plan with a one-time amount in hand: off the highest-rate debt when the goal is debt, else into savings.
+const withCash = (p, once, toDebt) => {
+  const q = structuredClone(p),
+    d = toDebt ? realDebts(q).sort((a, b) => rateOf(b) - rateOf(a))[0] : null;
+  if (d) d.bal = Math.max(0, d.bal - once);
+  else (q.accounts ??= []).push({ id: 'lever', kind: 'savings', bal: once });
+  return q;
+};
+// The plan with more coming in or less going out each month (the same two knobs What if turns).
+const withMonthly = (p, { spend = 0, earn = 0 }) => {
+  const q = structuredClone(p);
+  q.a.adj_out = (q.a.adj_out ?? 0) - spend;
+  q.a.adj_in = (q.a.adj_in ?? 0) + earn;
+  return q;
+};
+
+// The milestone each goal is measured by. A full big e is what makes changing or leaving a job possible.
+const MARK = { debtfree: 'debtfree', bige: 'bige', coast: 'coast', job: 'bige' };
+const JOY = { '-1': 'Costs some joy', 0: 'Joy stays the same', 1: 'Often adds joy' };
+
+// The levers for one goal: every option tagged for it, with the time it buys and what it does to joy. The biggest
+// comes first; small everyday spending always comes last, whatever it buys.
+/** @param {Plan} p */
+export function levers(p, list, goal, now = new Date()) {
+  // Debt-free is measured to the day the high-interest debt is gone while there is some: the plan keeps low-rate
+  // debt on its minimums, so that date is the one money moves.
+  const heavy = goal === 'debtfree' && outlook(p, now).heavyFree != null,
+    at = q => {
+      if (heavy) return outlook(q, now).heavyFree ?? 0;
+      const all = milestones(q, now),
+        m = goal === 'home' ? all.find(x => /a home/.test(x.label)) : all.find(x => x.id === MARK[goal]);
+      return m?.can ?? null;
+    },
+    base = at(p);
+  const rows = list
+    .filter(l => l.goals.includes(goal))
+    .map(l => {
+      const after = at(l.w.once ? withCash(p, l.w.once, goal === 'debtfree') : withMonthly(p, l.w)),
+        gain = base != null && after != null ? base - after : null;
+      return {
+        ...l,
+        gain,
+        time:
+          gain > 0
+            ? `${months(gain)} sooner`
+            : base == null && after != null
+              ? 'Brings it into view'
+              : 'No sooner by itself',
+        joyText: JOY[l.joy ?? 0],
+      };
+    })
+    .sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (b.gain ?? 0) - (a.gain ?? 0));
+  const best = rows.find(r => r.gain > 0 && !r.last),
+    moves = rows.some(r => r.gain > 0 || r.time === 'Brings it into view');
+  return {
+    rows: moves ? rows : [],
+    base,
+    line:
+      base == null && !moves
+        ? 'This one is not on your road yet, so no lever has a date to move.'
+        : best
+          ? `Your biggest lever here: ${best.label.toLowerCase()}. ${best.time}${heavy ? ' for the high-interest debt' : ''}.`
+          : goal === 'debtfree' && !moves
+            ? 'Your plan keeps low-rate debt on its minimums, so more money does not move this date. ' +
+              'It goes to the steps that pay you more.'
+            : 'On your plan today these do not move this date. Spare money goes to the steps before it first.',
+  };
+}

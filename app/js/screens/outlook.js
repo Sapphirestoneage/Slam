@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=e549db0b';
-import * as store from '../store.js?v=e549db0b';
-import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=e549db0b';
-import { returnOf, drawOf } from '../math/retire.js?v=e549db0b';
-import { steps, answered, laterLevels } from '../flow.js?v=e549db0b';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=e549db0b';
+import { h, btn, chip, math } from '../ui.js?v=0c37275e';
+import * as store from '../store.js?v=0c37275e';
+import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=0c37275e';
+import { returnOf, drawOf } from '../math/retire.js?v=0c37275e';
+import { steps, answered, laterLevels } from '../flow.js?v=0c37275e';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0c37275e';
+import { tryRow } from './decks.js?v=0c37275e';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -113,6 +114,7 @@ export function whatIfCard(p, again, now = new Date()) {
         },
         'ghost small'
       ),
+      tryRow(() => ({ w }), again),
       btn(
         'Reset',
         () => {

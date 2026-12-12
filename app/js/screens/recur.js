@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=e549db0b';
-import * as store from '../store.js?v=e549db0b';
-import { lineChart } from '../chart.js?v=e549db0b';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=e549db0b';
-import { audit, HOW } from '../math/audit.js?v=e549db0b';
-import { forecast, monthOf } from '../math/forecast.js?v=e549db0b';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=e549db0b';
-import { realDebts } from '../math/picture.js?v=e549db0b';
-import { level } from '../math/levels.js?v=e549db0b';
-import { labelOf } from '../math/flow.js?v=e549db0b';
-import { GONE } from '../math/rules.js?v=e549db0b';
-import { money, pct, dayMonth } from '../math/fmt.js?v=e549db0b';
-import { compare, whatIfCard } from './outlook.js?v=e549db0b';
-import { stillCard } from './keep.js?v=e549db0b';
+import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=0c37275e';
+import * as store from '../store.js?v=0c37275e';
+import { lineChart } from '../chart.js?v=0c37275e';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=0c37275e';
+import { audit, HOW } from '../math/audit.js?v=0c37275e';
+import { forecast, monthOf } from '../math/forecast.js?v=0c37275e';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=0c37275e';
+import { realDebts } from '../math/picture.js?v=0c37275e';
+import { level } from '../math/levels.js?v=0c37275e';
+import { labelOf } from '../math/flow.js?v=0c37275e';
+import { GONE } from '../math/rules.js?v=0c37275e';
+import { money, pct, dayMonth } from '../math/fmt.js?v=0c37275e';
+import { compare, whatIfCard } from './outlook.js?v=0c37275e';
+import { library, scenCard, tryRow, graph } from './decks.js?v=0c37275e';
+import { stillCard } from './keep.js?v=0c37275e';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -203,8 +204,7 @@ export async function sims(root, go, id, now = new Date()) {
   const list = await loadSims(),
     p = store.get(),
     sim = list.find(s => s.id === id);
-  if (!sim) {
-    const groups = [...new Set(list.map(s => s.group))];
+  if (!sim)
     return mount(
       root,
       tabs('sims', go),
@@ -212,31 +212,11 @@ export async function sims(root, go, id, now = new Date()) {
         'main',
         { class: 'plan' },
         h('p', { class: 'muted' }, 'Try a decision before you make it. Nothing here changes your plan.'),
-        groups.map(g =>
-          h(
-            'section',
-            { class: 'card' },
-            h('div', { class: 'label' }, g),
-            h(
-              'div',
-              { class: 'simlist' },
-              list
-                .filter(s => s.group === g)
-                .map(s =>
-                  h(
-                    'button',
-                    { type: 'button', class: 'chip', onclick: () => go(`sims/${s.id}`) },
-                    h('span', {}, s.title),
-                    h('small', {}, s.sub)
-                  )
-                )
-            )
-          )
-        ),
-        whatIfCard(p, () => go('sims'), now)
+        scenCard(p, () => sims(root, go, id, now), now),
+        whatIfCard(p, () => go('sims'), now),
+        await library(go)
       )
     );
-  }
   const own = mine(p, sim),
     x = { ...(p.sims?.[id] ?? {}) },
     out = h('div', {}),
@@ -284,6 +264,7 @@ export async function sims(root, go, id, now = new Date()) {
           { class: 'list stmt' },
           r.rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))
         ),
+        graph(r.rows),
         r.q
           ? [
               h('div', { class: 'label' }, 'Your plan, today → with this'),
@@ -298,9 +279,18 @@ export async function sims(root, go, id, now = new Date()) {
             ]
           : null,
         math(r.how),
+        sim.needs
+          ? h('p', { class: 'muted small' }, `What it depends on: ${sim.needs} What you can do: ${sim.do}`)
+          : null,
+        canSave
+          ? tryRow(
+              () => ({ stretch: stretch(r) }),
+              () => go('sims')
+            )
+          : null,
         canSave
           ? btn(
-              'Add this to my plan',
+              'Use this in my plan',
               () => {
                 store.change(pp => {
                   (pp.stretches ??= []).push(stretch(r));

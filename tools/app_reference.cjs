@@ -94,10 +94,38 @@ function places(d) {
     words: d.merchantWords.words.flatMap(w => (groupOf(w) ? w.words.map(x => [x, groupOf(w)]) : [])),
   };
 }
+// The reference numbers as a table: a group that fits on one line of 120 characters is written on one line (a
+// bracket table reads as rows), and a bigger one gets a line for each of its parts. The formatter leaves the file
+// as written (app/.prettierignore).
+const name = k => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k));
+const flat = v =>
+  Array.isArray(v)
+    ? `[${v.map(flat).join(', ')}]`
+    : v && typeof v === 'object'
+      ? `{ ${Object.entries(v).map(([k, x]) => `${name(k)}: ${flat(x)}`).join(', ')} }`
+      : JSON.stringify(v);
+function table(v, pad = '', lead = 19) {
+  const one = flat(v);
+  if (pad.length + lead + one.length <= 119 || !v || typeof v !== 'object') return one;
+  const deep = `${pad}  `,
+    parts = Array.isArray(v)
+      ? v.map(x => table(x, deep, 0))
+      : Object.entries(v).map(([k, x]) => `${name(k)}: ${table(x, deep, name(k).length + 2)}`);
+  // Short parts share a line, as many as fit; a part that spans lines keeps its own.
+  const rows = [];
+  for (const x of parts) {
+    const last = rows.at(-1);
+    if (last != null && !x.includes('\n') && !last.includes('\n') && deep.length + last.length + x.length + 3 <= 119)
+      rows[rows.length - 1] = `${last}, ${x}`;
+    else rows.push(x);
+  }
+  const [open, close] = Array.isArray(v) ? '[]' : '{}';
+  return `${open}\n${rows.map(x => `${deep}${x},`).join('\n')}\n${pad}${close}`;
+}
 module.exports = { build, history, places };
 if (require.main === module) {
   const out = path.join(__dirname, '../app/js/math/ref.js');
-  fs.writeFileSync(out, `${header}export const REF = ${JSON.stringify(build(src), null, 2)};\n`);
+  fs.writeFileSync(out, `${header}export const REF = ${table(build(src))};\n`);
   console.log(`wrote ${path.relative(process.cwd(), out)} for ${src.year}`);
   const past = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/history-returns.json'), 'utf8'));
   fs.writeFileSync(path.join(__dirname, '../app/data/history.json'), `${JSON.stringify(history(past))}\n`);

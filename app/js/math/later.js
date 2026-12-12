@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=e549db0b';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=e549db0b';
-import { val, couple, spending, both, payOf } from './picture.js?v=e549db0b';
-import { drawOf } from './retire.js?v=e549db0b';
-import { taxes, taxOn } from './tax.js?v=e549db0b';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=e549db0b';
-import { forecast } from './forecast.js?v=e549db0b';
-import { money, pct } from './fmt.js?v=e549db0b';
+import { REF } from './ref.js?v=0c37275e';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=0c37275e';
+import { val, couple, spending, both, payOf } from './picture.js?v=0c37275e';
+import { drawOf } from './retire.js?v=0c37275e';
+import { taxes, taxOn } from './tax.js?v=0c37275e';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=0c37275e';
+import { forecast } from './forecast.js?v=0c37275e';
+import { money, pct } from './fmt.js?v=0c37275e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.
@@ -90,6 +90,25 @@ export function stress({ start, spend, age, extra = [], way = 'steady', stocks =
     first: history.first,
     lastYear: history.first + last,
   };
+}
+
+// The same stretch of retirement, with the years of history drawn in a random order (each draw keeps a year's
+// stocks and bonds together). seed makes a run repeatable.
+export function stressRandom(args, history, seed = 7, draws = 20) {
+  let s = seed,
+    runs = 0,
+    lasted = 0;
+  const rand = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296,
+    n = history.stocks.length;
+  for (let d = 0; d < draws; d += 1) {
+    const pick = Array.from({ length: n }, () => Math.floor(rand() * n)),
+      mixed = { ...history, stocks: pick.map(i => history.stocks[i]), bonds: pick.map(i => history.bonds[i]) },
+      t = stress(args, mixed);
+    if (!t) return null;
+    runs += t.runs;
+    lasted += t.lasted;
+  }
+  return { runs, lasted, share: lasted / runs };
 }
 
 export const PARTS = [
@@ -241,7 +260,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     extra.push([a, a + 1, care - pay - benefits - theirs + tax]);
   }
   const floor = Math.min(1, (needsOf(p) * 12) / spend),
-    test = stress({ start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75, floor }, history);
+    args = { start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75, floor },
+    test = stress(args, history);
   if (!test) return null;
   const careYears = cares.filter(c => c > 0),
     healthLine = careYears.length
@@ -272,6 +292,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       : 'Tax on what you take out is not counted until the pay and tax questions are answered. ';
   return {
     ...test,
+    random: stressRandom(args, history),
     start,
     spend,
     stop,

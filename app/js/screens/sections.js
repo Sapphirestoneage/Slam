@@ -2,21 +2,22 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=e549db0b';
-import * as store from '../store.js?v=e549db0b';
-import { peopleCard, linkCard } from './together.js?v=e549db0b';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=e549db0b';
-import { leftOver } from '../math/picture.js?v=e549db0b';
-import { money } from '../math/fmt.js?v=e549db0b';
-import { trueWage } from '../math/joy.js?v=e549db0b';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=e549db0b';
-import { goalsCard } from './goals.js?v=e549db0b';
-import { lifeView } from './life.js?v=e549db0b';
-import { lifeCard } from './outlook.js?v=e549db0b';
-import { overTime } from './charts.js?v=e549db0b';
-import { tasksCard, calendarCard, passCard } from './keep.js?v=e549db0b';
-import { setup } from './setup.js?v=e549db0b';
-import { accountCard } from './account.js?v=e549db0b';
+import { h, btn, tabs, mount, math, status } from '../ui.js?v=0c37275e';
+import { library, leversCard, loadDecks } from './decks.js?v=0c37275e';
+import * as store from '../store.js?v=0c37275e';
+import { peopleCard, linkCard } from './together.js?v=0c37275e';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=0c37275e';
+import { leftOver } from '../math/picture.js?v=0c37275e';
+import { money } from '../math/fmt.js?v=0c37275e';
+import { trueWage } from '../math/joy.js?v=0c37275e';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=0c37275e';
+import { goalsCard } from './goals.js?v=0c37275e';
+import { lifeView } from './life.js?v=0c37275e';
+import { lifeCard } from './outlook.js?v=0c37275e';
+import { overTime } from './charts.js?v=0c37275e';
+import { tasksCard, calendarCard, passCard } from './keep.js?v=0c37275e';
+import { setup } from './setup.js?v=0c37275e';
+import { accountCard } from './account.js?v=0c37275e';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -111,7 +112,13 @@ const PAGES = {
       link('Statements', 'Net worth, cash flow and investments on one page', 'statements', go),
     ];
   },
-  life: (p, go, redraw) => [lifeView(p, go, redraw), goalsCard(p, go, redraw), lifeCard(p, go), edgeCard(p, go)],
+  life: async (p, go, redraw) => [
+    lifeView(p, go, redraw),
+    goalsCard(p, go, redraw),
+    leversCard(p, await loadDecks(), redraw),
+    lifeCard(p, go),
+    edgeCard(p, go),
+  ],
   charts: p => [overTime(p)],
   math: p =>
     allMath(p).map(x =>
@@ -130,32 +137,7 @@ const PAGES = {
     linkCard(again),
     link('Export', 'A spreadsheet with live formulas, a CSV file, or paper', 'export', go),
   ],
-  calc: async (p, go) => {
-    const all = await loadSims(),
-      groups = [...new Set(all.map(s => s.group))];
-    const pick = (to, title, sub) =>
-      h('button', { type: 'button', class: 'chip', onclick: () => go(to) }, h('span', {}, title), h('small', {}, sub));
-    return [
-      groups.map(g =>
-        h(
-          'section',
-          { class: 'card' },
-          h('div', { class: 'label' }, g),
-          h(
-            'div',
-            { class: 'simlist' },
-            all.filter(s => s.group === g).map(s => pick(`sims/${s.id}`, s.title, s.sub))
-          )
-        )
-      ),
-      h(
-        'section',
-        { class: 'card' },
-        h('div', { class: 'label' }, 'After work'),
-        h('div', { class: 'simlist' }, pick('later', 'After work stops', 'What you can spend, year by year'))
-      ),
-    ];
-  },
+  calc: (p, go) => library(go),
 };
 // The name and the one line under it, for each page.
 export const SECTIONS = {

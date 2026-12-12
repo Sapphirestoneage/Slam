@@ -2,7 +2,7 @@
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
 // with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=e549db0b';
+import { RULES, SIM } from './rules.js?v=0c37275e';
 import {
   val,
   usableCash,
@@ -13,13 +13,13 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=e549db0b';
-import { retirement, returnOf } from './retire.js?v=e549db0b';
-import { payoff } from './debt.js?v=e549db0b';
-import { MONEY } from './sims-money.js?v=e549db0b';
-import { taxes } from './tax.js?v=e549db0b';
-import { labelOf } from './flow.js?v=e549db0b';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=e549db0b';
+} from './picture.js?v=0c37275e';
+import { retirement, returnOf } from './retire.js?v=0c37275e';
+import { payoff } from './debt.js?v=0c37275e';
+import { MONEY } from './sims-money.js?v=0c37275e';
+import { taxes } from './tax.js?v=0c37275e';
+import { labelOf } from './flow.js?v=0c37275e';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=0c37275e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -357,11 +357,12 @@ export const RUN = {
   },
 };
 
-// What each life change does to the months ahead, so it can be saved into the plan as a stretch of time
-// (math/forecast.js reads these). One effect: { after, months, income, spend, invest, once, pause }.
-// months: null means from then on. Money is a month, in today's dollars.
+// What each life change does to the months ahead, saved into the plan as a stretch (math/forecast.js reads these).
+// One effect: { after, months, income, spend, invest, once, pause }. months: null means from then on. A month, today's $.
 export const EFFECTS = {
+  event: (p, x) => [{ once: x.once ?? 0 }, { months: x.months || null, spend: x.monthly ?? 0, income: x.income ?? 0 }],
   spend: (p, x) => [{ once: x.amount }],
+  afford: (p, x) => (x.how === 'monthly' ? [{ months: null, spend: x.amount }] : [{ once: x.amount }]),
   break: (p, x) => [
     { months: x.months, income: -(takeHome(p).v ?? 0), pause: true },
     { after: x.months, months: null, income: x.back * (takeHome(p).v ?? 0) },

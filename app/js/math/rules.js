@@ -47,6 +47,18 @@ export const RULES = {
   joyBills: 12, // up to 12 repeating bills from the bank files can be rated.
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,
+  // Help family could give in an emergency counts at half: it is a promise, not cash in hand (SLAM's own line).
+  familyHaircut: 0.5,
+  // Spending after work stops, in three stretches (Michael Stein, The Prosperous Retirement): the share of the
+  // first years' spending in each. A planner's rule of thumb; SLAM's own shares.
+  phases: [
+    { name: 'Go-go', from: 0, to: 75, part: 1 },
+    { name: 'Slow-go', from: 75, to: 85, part: 0.8 },
+    { name: 'No-go', from: 85, to: 95, part: 0.7 },
+  ],
+  // Return on Hassle (js/math/depth.js): a high-yield account pays about 3.5 points more than a big bank's savings;
+  // a call often takes about 3 points off a card's rate; a balance transfer costs about 3%. Typical, SLAM's lines.
+  hassle: { yieldGap: 0.035, rateCut: 0.03, transferFee: 0.03 },
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
 };
 

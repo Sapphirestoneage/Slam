@@ -136,6 +136,10 @@
  *   see: which session, the day it started, and what was ticked by hand.
  * @property {{id: string, at: string, amt: number, from: string, to: string}[]} [flows] The money log: each move, from
  *   where to where (an account or debt id, 'in' for money coming in, 'out' for money spent). Newest first.
+ * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
+ * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
+ * @property {({w: Record<string, number>, stretches: object[]}|null)[]} [scen] Sim 1, 2 and 3: what each tries on top
+ *   of Main (slider choices and life changes). Main is the plan itself.
  * @property {string} [yearly] The year of the last yearly review ("Still true?" for every premise, and the new limits).
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
