@@ -4,4 +4,3 @@ version.json
 *.md
 *.json
 js/math/shared/
-js/math/ref.js
