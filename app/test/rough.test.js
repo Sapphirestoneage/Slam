@@ -47,6 +47,13 @@ test('nothing shows before age and work; right after them, a plan from typical n
 
 test('typical pay is the BLS median after tax, typical invested is the row for the age', () => {
   assert.ok(typicalPay() > 3500 && typicalPay() < 5000, `typical take-home ${typicalPay()}`);
+  // By age (Eli, Dec 12 2026): a 22-year-old gets the 20 to 24 row, a 40-year-old the 35 to 44 row, 70 the 65+ row.
+  assert.ok(typicalPay(22) < typicalPay(30) && typicalPay(30) < typicalPay(40), 'pay rises to the middle years');
+  assert.ok(typicalPay(70) < typicalPay(50) && typicalPay(18) < typicalPay(22));
+  const young = typicalFill({ a: { age: 22, work: 'job' } }).q.a.pay_amt,
+    mid = typicalFill({ a: { age: 40, work: 'job' } }).q.a.pay_amt;
+  assert.equal(young, typicalPay(22));
+  assert.ok(mid > young, "the rough plan uses the pay of the person's own age group");
   assert.equal(typicalInvested(30), 21000);
   assert.equal(typicalInvested(47), 133000);
 });

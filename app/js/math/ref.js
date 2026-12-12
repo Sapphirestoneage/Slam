@@ -218,6 +218,15 @@ export const REF = {
   },
   typicalPay: {
     weekly: 1232,
+    byAge: [
+      [16, 682],
+      [20, 802],
+      [25, 1173],
+      [35, 1414],
+      [45, 1407],
+      [55, 1376],
+      [65, 1165],
+    ],
   },
   typicalInvested: {
     byAge: [

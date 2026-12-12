@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=e6dacd8f';
-import { forecast } from './forecast.js?v=e6dacd8f';
-import { outlook, keyDates } from './outlook.js?v=e6dacd8f';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=e6dacd8f';
-import { littleE, bigE, leftOver, realDebts, isHeavy, val, netWorth, goalPlans } from './picture.js?v=e6dacd8f';
-import { ladder } from './flow.js?v=e6dacd8f';
-import { addMonths, monthYear, money } from './fmt.js?v=e6dacd8f';
-import { candidates, debtPlan } from './moves.js?v=e6dacd8f';
+import { path, currentStep } from './path.js?v=3858dfff';
+import { forecast } from './forecast.js?v=3858dfff';
+import { outlook, keyDates } from './outlook.js?v=3858dfff';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=3858dfff';
+import { littleE, bigE, leftOver, realDebts, isHeavy, val, netWorth, goalPlans } from './picture.js?v=3858dfff';
+import { ladder } from './flow.js?v=3858dfff';
+import { addMonths, monthYear, money } from './fmt.js?v=3858dfff';
+import { candidates, debtPlan } from './moves.js?v=3858dfff';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.

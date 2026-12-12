@@ -6,11 +6,11 @@
 // own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
 // js/math/income.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=e6dacd8f';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=e6dacd8f';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=e6dacd8f';
-import { RETIRE_SPEND } from './rules.js?v=e6dacd8f';
-import { money, pct } from './fmt.js?v=e6dacd8f';
+import { REF } from './ref.js?v=3858dfff';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=3858dfff';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=3858dfff';
+import { RETIRE_SPEND } from './rules.js?v=3858dfff';
+import { money, pct } from './fmt.js?v=3858dfff';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };

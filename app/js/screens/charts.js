@@ -2,12 +2,12 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=e6dacd8f';
-import { lineChart, flowChart } from '../chart.js?v=e6dacd8f';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=e6dacd8f';
-import { moneyFlow } from '../math/flow.js?v=e6dacd8f';
-import { rangeFor } from '../math/sharpen.js?v=e6dacd8f';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=e6dacd8f';
+import { h, math } from '../ui.js?v=3858dfff';
+import { lineChart, flowChart } from '../chart.js?v=3858dfff';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=3858dfff';
+import { moneyFlow } from '../math/flow.js?v=3858dfff';
+import { rangeFor } from '../math/sharpen.js?v=3858dfff';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=3858dfff';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';

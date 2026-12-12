@@ -520,7 +520,9 @@
   },
   "typicalPay": {
     "weekly": 1232,
-    "who": "full-time wage and salary workers, all ages: the median of usual weekly earnings, before taxes",
+    "byAge": [[16, 682], [20, 802], [25, 1173], [35, 1414], [45, 1407], [55, 1376], [65, 1165]],
+    "byAgeSource": "U.S. Bureau of Labor Statistics, Median usual weekly earnings of full-time wage and salary workers by age and sex, third quarter 2026 averages, not seasonally adjusted (both sexes: 16 to 19, 20 to 24, 25 to 34, 35 to 44, 45 to 54, 55 to 64, 65 and over). Read through a web search on Dec 12 2026 (bls.gov does not open from the build machine), so the seven figures are not yet checked against the BLS table itself",
+    "who": "full-time wage and salary workers: the median of usual weekly earnings, before taxes. weekly is all ages; byAge is each age group, from its first age",
     "source": "U.S. Bureau of Labor Statistics, Usual Weekly Earnings of Wage and Salary Workers, third quarter 2026 (release of Oct 21 2026), found by web search Dec 12 2026 (bls.gov not reachable from the build)",
     "date": "2026-12-12",
     "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."

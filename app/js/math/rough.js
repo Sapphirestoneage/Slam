@@ -2,18 +2,21 @@
 // The rough plan: from the moment age and work are known, a plan built from typical numbers, shown greyed. Each
 // answer replaces a typical number with the person's own, and a line turns solid once every number under it is theirs.
 // The same math as the real plan runs on a copy, so when every answer is in the rough plan IS the plan.
-import { REF } from './ref.js?v=e6dacd8f';
-import { RULES } from './rules.js?v=e6dacd8f';
-import { taxOn } from './tax.js?v=e6dacd8f';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=e6dacd8f';
-import { outlook } from './outlook.js?v=e6dacd8f';
-import { rankGuesses } from './sharpen.js?v=e6dacd8f';
-import { money, monthYear, addMonths } from './fmt.js?v=e6dacd8f';
+import { REF } from './ref.js?v=3858dfff';
+import { RULES } from './rules.js?v=3858dfff';
+import { taxOn } from './tax.js?v=3858dfff';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=3858dfff';
+import { outlook } from './outlook.js?v=3858dfff';
+import { rankGuesses } from './sharpen.js?v=3858dfff';
+import { money, monthYear, addMonths } from './fmt.js?v=3858dfff';
 /** @typedef {import('../types.js').Plan} Plan */
 
-// Typical take-home a month: the median full-time pay (BLS, in the reference file) after tax for one person.
-export const typicalPay = () =>
-  Math.round(taxOn({ gross: REF.typicalPay.weekly * 52, filing: 'single' }).takeHome / 12 / 50) * 50;
+// Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)
+// after tax for one person. With no age, the median for all ages.
+export const typicalPay = age => {
+  const week = REF.typicalPay.byAge.filter(([from]) => age >= from).pop()?.[1] ?? REF.typicalPay.weekly;
+  return Math.round(taxOn({ gross: week * 52, filing: 'single' }).takeHome / 12 / 50) * 50;
+};
 // Typical invested for an age: the median retirement balance of families that have one (Fed SCF, reference file).
 export const typicalInvested = age => REF.typicalInvested.byAge.filter(([from]) => age >= from).pop()?.[1] ?? 0;
 
@@ -28,7 +31,7 @@ export function typicalFill(p) {
     val(q, 'in_total') == null &&
     (typeof a.pay_amt !== 'number' || !a.pay_every)
   ) {
-    Object.assign(a, { pay_every: 'month', pay_amt: typicalPay() });
+    Object.assign(a, { pay_every: 'month', pay_amt: typicalPay(a.age) });
     typical.add('pay');
   }
   // Between jobs with nothing listed yet, or a source with no amount: it counts for nothing until it is known.

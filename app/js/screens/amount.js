@@ -3,10 +3,10 @@
 // only how you answer: a tap becomes one number at once (its middle, "About $2,500"), saved as a Guess, that you can
 // nudge or type over. A typed number is Close. Exact is for sharpening, when the statement is open. Rates, ages and
 // counts keep their plain chips.
-import { h, btn, chip } from '../ui.js?v=e6dacd8f';
-import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=e6dacd8f';
-import { money } from '../math/fmt.js?v=e6dacd8f';
-import { perMonth } from '../math/picture.js?v=e6dacd8f';
+import { h, btn, chip } from '../ui.js?v=3858dfff';
+import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=3858dfff';
+import { money } from '../math/fmt.js?v=3858dfff';
+import { perMonth } from '../math/picture.js?v=3858dfff';
 
 const seg = (label, options, get, set) => {
   const box = h('div', { class: 'seg mini', role: 'group', 'aria-label': label });
