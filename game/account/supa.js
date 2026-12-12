@@ -592,15 +592,19 @@ if (SUPA.on) {
           sheet(suAcctSheet);
         },
         sushare: async () => {
+          let said;
           SUPA.share = !SUPA.share;
           try {
             const q = await SUPA.sb.from("games").update({ share_with_coach: SUPA.share }).eq("owner", SUPA.uid);
             if (q.error) throw q.error;
-            W.msg = SUPA.share ? "Your coach can now see your game." : "Your coach can no longer see your game.";
+            said = SUPA.share ? "Your coach can now see your game." : "Your coach can no longer see your game.";
           } catch (e) {
             SUPA.share = !SUPA.share;
-            W.msg = "Couldn't change that. Check your internet and try again.";
+            said = "Couldn't change that. Check your internet and try again.";
           }
+          /* The answer can come back after the person has left the sheet: then there is no sheet to write on. */
+          if (!W || W.kind !== "suacct") return;
+          W.msg = said;
           drawSheet();
         },
         suout: async () => {

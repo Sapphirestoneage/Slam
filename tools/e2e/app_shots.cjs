@@ -27,7 +27,7 @@ const PERSON = {
   a: { why: ['debt', 'cushion'], feel: 2, age: 34, couple: 'yes', work: 'job', p_work: 'job', dependents: ['kids'], kids: 2, home: 'rent', pay_every: 'two_weeks',
     pay_amt: 2400, p_pay_every: 'month', p_pay_amt: 3800, retire_monthly: 300, match: 'getting', match_amt: 150, spend_home: 2100, spend_food: 900, spend_move: 450,
     spend_bills: 380, spend_fun: 600, autopay: 'some', health: 'job', retire_age: 62, state: 'NY', accounts_done: true, debts_done: true, goal_kind: 'home', goal_amt: 40000,
-    p_retire_monthly: 200, p_match_amt: 100, deductible: 2000, life: 'work', benef: 'no' },
+    p_retire_monthly: 200, p_match_amt: 100, deductible: 2000, life: 'work', benef: 'no', behind: 'no', cover: 'm3' },
   accounts: [
     { id: 'c1', kind: 'checking', bal: 4200, name: 'Chase', role: 'pay' }, { id: 's1', kind: 'hysa', bal: 9000, apy: 0.04, name: 'Ally' },
     { id: 'k1', kind: 'k401', bal: 61000, own: 'me' }, { id: 'r1', kind: 'roth', bal: 12000, own: 'partner' }, { id: 'b1', kind: 'brokerage', bal: 5000 },
@@ -78,6 +78,9 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
       // No sign-in library from here: the host is not reachable, and the pictures must not wait on it.
       await page.route('**/vendor/supabase.js', r => r.abort());
       page.on('pageerror', e => errors.push(`${who} ${width}: ${e.message}`));
+      // Anything the content security policy refuses is an error too (tools/csp.mjs writes the policy).
+      await page.exposeFunction('__refused', (what, by) => errors.push(`${who} ${width}: the content security policy refused ${what} (${by})`));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation', e => window.__refused(e.blockedURI || e.sample || 'inline', e.violatedDirective)));
       await page.addInitScript(plan => { if (plan) localStorage.setItem('slam_plan_v1', JSON.stringify(plan)); }, who === 'has' ? PERSON : null);
       // The same shuffle every run (the quiz picks its questions at random).
       await page.addInitScript(() => { let n = 7; Math.random = () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646; });

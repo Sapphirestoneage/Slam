@@ -45,5 +45,7 @@ if (require.main === module) {
       if (n !== h) fs.writeFileSync(f, n);
       console.log(p + ': ' + (n.match(TAG) || []).length + ' script addresses, ' + (n !== h ? 'stamps written' : 'no change'));
     }
+    // An inline script that changed needs its new hash in the page's content security policy.
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'csp.mjs')], { stdio: 'inherit' });
   }
 }

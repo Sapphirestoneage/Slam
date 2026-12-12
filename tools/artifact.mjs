@@ -58,6 +58,9 @@ const js = (await build({
 // app.css pulls in tokens.css with @import; inline it in place.
 const css = file => readFileSync(join(root, 'css', file), 'utf8').replace(/@import url\('([^']+)'\);?/g, (_, f) => css(f));
 const html = readFileSync(join(root, 'index.html'), 'utf8')
+  // The packed page carries its code and styles inside itself, which the site's content security policy forbids;
+  // the place that shows the artifact sets its own policy.
+  .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, '')
   .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
   .replace(/<link rel="stylesheet" href="css\/([^"]+)">/g, (_, f) => `<style>${css(f)}</style>`)
   .replace(/<script type="module" src="js\/app.js"><\/script>/, () => `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>`);

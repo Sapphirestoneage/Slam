@@ -34,4 +34,5 @@ const block = /<!-- preload: written by tools\/app_stamp\.cjs -->[\s\S]*?<!-- \/
 if (!block.test(html)) throw new Error('app/index.html: the preload block is missing');
 fs.writeFileSync(page, html.replace(block, `<!-- preload: written by tools/app_stamp.cjs -->\n${links.join('\n')}\n<!-- /preload -->`));
 fs.writeFileSync(path.join(APP, 'version.json'), JSON.stringify({ v }) + '\n');
+require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'csp.mjs')], { stdio: 'inherit' }); // the page's content security policy
 console.log(`app version ${v}: ${changed} files stamped, ${links.length} files named for the first screen`);
