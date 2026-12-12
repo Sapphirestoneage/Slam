@@ -211,6 +211,14 @@
 .amt2 .about {
   margin: 0;
 }
+/* One rough total over a list (screens/total.js). */
+.card.total {
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+.card.total p {
+  margin: 0 0 6px;
+}
 /* ==== The lists of debts and accounts ====
    screens/ledger.js, ledger-line.js, ledger-fields.js: add buttons, one line and its fields, filters, the counter. */
 .adds {

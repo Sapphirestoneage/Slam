@@ -3,14 +3,15 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=d8473107';
-import * as store from '../store.js?v=d8473107';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=d8473107';
-import { reorder } from './jobs.js?v=d8473107';
-import { itemName } from '../flow.js?v=d8473107';
-import { money } from '../math/fmt.js?v=d8473107';
-import { adder } from './ledger-add.js?v=d8473107';
-import { lineEditor, missing } from './ledger-line.js?v=d8473107';
+import { h, btn } from '../ui.js?v=a6652d0d';
+import * as store from '../store.js?v=a6652d0d';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=a6652d0d';
+import { reorder } from './jobs.js?v=a6652d0d';
+import { itemName } from '../flow.js?v=a6652d0d';
+import { money } from '../math/fmt.js?v=a6652d0d';
+import { adder } from './ledger-add.js?v=a6652d0d';
+import { totalRow } from './total.js?v=a6652d0d';
+import { lineEditor, missing } from './ledger-line.js?v=a6652d0d';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
@@ -24,7 +25,7 @@ const open = new Set(),
   more = new Set();
 let newId = 0;
 
-export function ledger(step, p, next, at = null) {
+export function ledger(step, p, next, at = null, totalQ = null) {
   if (at) (open.clear(), open.add(at)); // Profile and the audit link to one line by its id: show it open
   // Two visits to one page: first the list with no amounts (step.q.fill is off), later the amounts, where the first
   // line that still needs a balance is open.
@@ -105,7 +106,8 @@ export function ledger(step, p, next, at = null) {
     });
 
   function draw() {
-    const items = store.get()[list] || [];
+    // The part of a rough total that no line accounts for is not a line to edit: the total row says it.
+    const items = (store.get()[list] || []).filter(x => !x.rough);
     const groups = new Map();
     for (const x of items) {
       const g = `${x.biz ? 'Business · ' : ''}${x.inst || ''}`;
@@ -254,6 +256,7 @@ export function ledger(step, p, next, at = null) {
           : items.length > 2
             ? h('p', { class: 'muted small hint' }, 'Tap a count to see only those. Tap it again to hide them.')
             : null,
+        fill && totalQ ? totalRow(totalQ, list, draw) : null,
         [...groups.entries()]
           .sort(([a], [b]) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b))
           .map(([inst, xs]) =>

@@ -5,7 +5,7 @@
       "id": "checks",
       "title": "Three quick checks",
       "caption": "Three things that can undo a plan. \"I don't know\" is a fine answer.",
-      "short": "Checks"
+      "short": "Check"
     },
     {
       "id": "lists",
@@ -223,7 +223,8 @@
       "list": "debts",
       "ask": "What do you owe?",
       "i": "Tap each kind of debt you have. No amounts yet: those come after a few more taps.",
-      "none": "I don't owe anything"
+      "none": "I don't owe anything",
+      "total": "owe_total"
     },
     {
       "id": "accounts",
@@ -233,7 +234,19 @@
       "list": "accounts",
       "ask": "Where is your money?",
       "i": "Tap each kind of account you have: checking, savings, retirement, investing. No amounts yet.",
-      "none": "I don't have any accounts yet"
+      "none": "I don't have any accounts yet",
+      "total": "have_total"
+    },
+    {
+      "id": "in_total",
+      "short": "Money in, rough total",
+      "round": "income",
+      "type": "amount",
+      "if": ["in_way", "in", ["total"]],
+      "ask": "All together, about how much lands in your bank in a month?",
+      "i": "One rough number for everything that comes in, after taxes. It stays your total until the pay you list adds up to more.",
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "skips": ["pay_amt"]
     },
     {
       "id": "pay_amt",
@@ -244,7 +257,9 @@
       "ask": "About how much lands in your bank each payday?",
       "if": ["work", "notin", ["none", "between"]],
       "i": "Take-home pay: what actually arrives, after taxes and anything taken out for retirement or health insurance. If it varies, think of a typical month.",
-      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]]
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "total": "in_total",
+      "totalAsk": "I only know the monthly total"
     },
     {
       "id": "between_in",
@@ -412,6 +427,17 @@
       "i": "What their employer adds on top of what they put in. It is on a pay stub or the benefits site. Not sure? Skip it and the plan will ask later."
     },
     {
+      "id": "spend_total",
+      "short": "Money out, rough total",
+      "round": "spend",
+      "type": "amount",
+      "if": ["spend_way", "in", ["total"]],
+      "ask": "All together, about how much goes out in a month?",
+      "i": "One rough number for everything you spend in a month, not counting debt payments. It stays your total until the groups you fill in add up to more.",
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "skips": ["spend_home", "spend_food", "spend_move", "spend_bills", "spend_fun"]
+    },
+    {
       "id": "spend_home",
       "short": "Rent and utilities",
       "round": "spend",
@@ -423,7 +449,9 @@
       "askBy": {
         "own": "Home: mortgage, property tax, insurance and utilities",
         "free": "Home: utilities and anything you chip in"
-      }
+      },
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_food",
@@ -432,7 +460,9 @@
       "type": "amount",
       "ask": "Food: groceries and eating out",
       "chips": [[200, ""], [400, ""], [600, ""], [800, ""], [1200, ""]],
-      "i": "Groceries, takeout, coffee, restaurants, all of it for a normal month. Most people guess low here, so lean a little high."
+      "i": "Groceries, takeout, coffee, restaurants, all of it for a normal month. Most people guess low here, so lean a little high.",
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_move",
@@ -441,7 +471,9 @@
       "type": "amount",
       "ask": "Getting around",
       "i": "Car payment, gas, car insurance, parking, transit, rides.",
-      "chips": [[0, "Nothing"], [130, "Transit pass"], [300, ""], [600, ""], [900, ""]]
+      "chips": [[0, "Nothing"], [130, "Transit pass"], [300, ""], [600, ""], [900, ""]],
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_bills",
@@ -450,7 +482,9 @@
       "type": "amount",
       "ask": "Bills and subscriptions",
       "i": "Phone, internet, streaming, gym, other insurance, memberships. Not debt payments: those come next.",
-      "chips": [[100, ""], [200, ""], [350, ""], [500, ""], [800, ""]]
+      "chips": [[100, ""], [200, ""], [350, ""], [500, ""], [800, ""]],
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_fun",
@@ -460,7 +494,19 @@
       "ask": "Fun and everything else",
       "i": "Going out, shopping, hobbies, gifts, the rest. Guess high: it's usually more than it feels.",
       "chips": [[150, ""], [300, ""], [500, ""], [800, ""], [1200, ""]],
-      "sub": "Shopping, going out, hobbies, gifts, the rest."
+      "sub": "Shopping, going out, hobbies, gifts, the rest.",
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
+    },
+    {
+      "id": "owe_total",
+      "short": "Debts, rough total",
+      "round": "debt",
+      "type": "amount",
+      "if": ["owe_total", "told"],
+      "ask": "All together, about how much do you owe?",
+      "i": "One rough number for every debt you pay yourself. It stays your total until the debts you list add up to more.",
+      "chips": [[2000, ""], [5000, ""], [15000, ""], [30000, ""], [60000, ""], [100000, ""]]
     },
     {
       "id": "debts_amt",
@@ -472,7 +518,8 @@
       "if": ["debts", "lines"],
       "ask": "Now the amounts: what do you owe on each?",
       "i": "Tap a debt to fill in what you owe on it. A rough balance is fine. You can go on with blanks and fill them in later.",
-      "none": "I don't owe anything"
+      "none": "I don't owe anything",
+      "total": "owe_total"
     },
     {
       "id": "autopay",
@@ -485,6 +532,16 @@
       "i": "Autopay means the lender takes the minimum payment from your bank on its own each month. It keeps a busy week from turning into a late fee."
     },
     {
+      "id": "have_total",
+      "short": "Cash, rough total",
+      "round": "have",
+      "type": "amount",
+      "if": ["have_total", "told"],
+      "ask": "All together, about how much cash do you have?",
+      "i": "Checking, savings and cash on hand, as one rough number. Not retirement or investing accounts. It stays your total until the accounts you list add up to more.",
+      "chips": [[500, ""], [1000, ""], [3000, ""], [8000, ""], [20000, ""], [50000, ""]]
+    },
+    {
       "id": "accounts_amt",
       "short": "Account balances",
       "round": "have",
@@ -494,7 +551,8 @@
       "if": ["accounts", "lines"],
       "ask": "Now the amounts: about how much is in each?",
       "i": "Tap an account to fill in its balance. Rough is fine. You can go on with blanks and fill them in later.",
-      "none": "I don't have any accounts yet"
+      "none": "I don't have any accounts yet",
+      "total": "have_total"
     },
     {
       "id": "retire_age",

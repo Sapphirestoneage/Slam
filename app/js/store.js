@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
+import { settle } from './math/guess.js?v=a6652d0d';
 
 const KEY = 'slam_plan_v1';
 const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });
@@ -47,7 +48,7 @@ const listeners = new Set();
 export function load(storage = globalThis.localStorage) {
   try {
     const raw = storage?.getItem(KEY);
-    if (raw) plan = { ...blank(), ...JSON.parse(raw) };
+    if (raw) plan = settle({ ...blank(), ...JSON.parse(raw) });
   } catch {
     plan = blank();
   }
@@ -61,7 +62,7 @@ export const useCloud = fn => {
 };
 
 export function replace(next, { cloud = false } = {}) {
-  plan = { ...blank(), ...next };
+  plan = settle({ ...blank(), ...next });
   persist(cloud);
 }
 
@@ -72,6 +73,7 @@ export function change(fn, label = null, quiet = false, history = true) {
   if (past.length > 50) past.shift();
   if (history) future.length = 0;
   fn(plan);
+  settle(plan); // the part of a rough total that no line accounts for yet
   plan.at = new Date().toISOString();
   stamp(JSON.parse(before), plan.at.slice(0, 10));
   persist(true);

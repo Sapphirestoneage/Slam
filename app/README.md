@@ -130,6 +130,7 @@ The parts you will meet most:
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
+| `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
 | `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. |
@@ -156,6 +157,7 @@ The parts you will meet most:
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. |
+| `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |
 | `js/screens/ledger.js` | The page for a whole list (debts or accounts): add, remove, filter. |
 | `js/screens/ledger-line.js` | One line of that list, and what it still needs. |
 | `js/screens/ledger-fields.js` | The pickers a line is made of: a number, a rate, a bank. |

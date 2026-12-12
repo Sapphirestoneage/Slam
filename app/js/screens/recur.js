@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=d8473107';
-import * as store from '../store.js?v=d8473107';
-import { lineChart } from '../chart.js?v=d8473107';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=d8473107';
-import { audit, HOW } from '../math/audit.js?v=d8473107';
-import { forecast, monthOf } from '../math/forecast.js?v=d8473107';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=d8473107';
-import { realDebts } from '../math/picture.js?v=d8473107';
-import { level } from '../math/levels.js?v=d8473107';
-import { labelOf } from '../math/flow.js?v=d8473107';
-import { GONE } from '../math/rules.js?v=d8473107';
-import { money, pct, dayMonth } from '../math/fmt.js?v=d8473107';
-import { compare, whatIfCard } from './outlook.js?v=d8473107';
+import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=a6652d0d';
+import * as store from '../store.js?v=a6652d0d';
+import { lineChart } from '../chart.js?v=a6652d0d';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=a6652d0d';
+import { audit, HOW } from '../math/audit.js?v=a6652d0d';
+import { forecast, monthOf } from '../math/forecast.js?v=a6652d0d';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=a6652d0d';
+import { realDebts } from '../math/picture.js?v=a6652d0d';
+import { level } from '../math/levels.js?v=a6652d0d';
+import { labelOf } from '../math/flow.js?v=a6652d0d';
+import { GONE } from '../math/rules.js?v=a6652d0d';
+import { money, pct, dayMonth } from '../math/fmt.js?v=a6652d0d';
+import { compare, whatIfCard } from './outlook.js?v=a6652d0d';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));

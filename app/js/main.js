@@ -1,30 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=d8473107';
-import { withDevice } from './math/actual.js?v=d8473107';
-import * as auth from './auth.js?v=d8473107';
-import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=d8473107';
-import { steps } from './flow.js?v=d8473107';
+import * as store from './store.js?v=a6652d0d';
+import { withDevice } from './math/actual.js?v=a6652d0d';
+import * as auth from './auth.js?v=a6652d0d';
+import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=a6652d0d';
+import { steps } from './flow.js?v=a6652d0d';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=d8473107'),
-  statements: () => import('./screens/statements.js?v=d8473107'),
-  later: () => import('./screens/later.js?v=d8473107'),
-  session: () => import('./screens/session.js?v=d8473107'),
-  export: () => import('./screens/export.js?v=d8473107'),
-  joy: () => import('./screens/joy.js?v=d8473107'),
-  actual: () => import('./screens/actual.js?v=d8473107'),
-  skills: () => import('./screens/skills.js?v=d8473107'),
-  recur: () => import('./screens/recur.js?v=d8473107'),
-  more: () => import('./screens/more.js?v=d8473107'),
-  reveal: () => import('./screens/reveal.js?v=d8473107'),
-  ask: () => import('./screens/ask.js?v=d8473107'),
-  plan: () => import('./screens/plan.js?v=d8473107'),
-  path: () => import('./screens/path.js?v=d8473107'),
-  account: () => import('./screens/account.js?v=d8473107'),
-  profile: () => import('./screens/profile.js?v=d8473107'),
+  start: () => import('./screens/start.js?v=a6652d0d'),
+  statements: () => import('./screens/statements.js?v=a6652d0d'),
+  later: () => import('./screens/later.js?v=a6652d0d'),
+  session: () => import('./screens/session.js?v=a6652d0d'),
+  export: () => import('./screens/export.js?v=a6652d0d'),
+  joy: () => import('./screens/joy.js?v=a6652d0d'),
+  actual: () => import('./screens/actual.js?v=a6652d0d'),
+  skills: () => import('./screens/skills.js?v=a6652d0d'),
+  recur: () => import('./screens/recur.js?v=a6652d0d'),
+  more: () => import('./screens/more.js?v=a6652d0d'),
+  reveal: () => import('./screens/reveal.js?v=a6652d0d'),
+  ask: () => import('./screens/ask.js?v=a6652d0d'),
+  plan: () => import('./screens/plan.js?v=a6652d0d'),
+  path: () => import('./screens/path.js?v=a6652d0d'),
+  account: () => import('./screens/account.js?v=a6652d0d'),
+  profile: () => import('./screens/profile.js?v=a6652d0d'),
 };
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -202,7 +202,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=d8473107')).json();
+  data = await (await fetch('data/questions.json?v=a6652d0d')).json();
   addEventListener('hashchange', render);
   // Crossing between phone and desk width redraws the screen, so each gets its own layout.
   matchMedia(WIDE).addEventListener('change', render);

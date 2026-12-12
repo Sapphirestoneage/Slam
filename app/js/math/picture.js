@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=d8473107';
-import { money, num, monthYear, addMonths } from './fmt.js?v=d8473107';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=a6652d0d';
+import { money, num, monthYear, addMonths } from './fmt.js?v=a6652d0d';
+import { fill, fillSay } from './guess.js?v=a6652d0d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -69,6 +70,9 @@ export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? (val(p, `p_${k}`) 
 export function takeHome(p) {
   const me = payOf(p, ''),
     them = couple(p) ? payOf(p, 'p_') : { v: 0 };
+  // One rough total for all of it: it stays the total until the pay lines pass it (math/guess.js).
+  const g = fill(val(p, 'in_total'), (me.v ?? 0) + (them.v ?? 0));
+  if (g) return r(g.total + (p.a?.adj_in ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
   if (me.v == null || them.v == null) return r(null, 'Needs pay and how often it lands.');
   const v = me.v + them.v + (p.a?.adj_in ?? 0); // adj_in: a What if, never saved
   return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
@@ -91,10 +95,16 @@ export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
 /** @param {Plan} p */
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
-  if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
   // Level 2: costs that come once or twice a year, spread over twelve months.
   const yearly = val(p, 'yearly'),
     y12 = yearly ? Math.round(yearly / 12) : 0;
+  // One rough total for all of it: it stays the total until the groups pass it (math/guess.js).
+  const g = fill(
+    val(p, 'spend_total'),
+    parts.reduce((s, x) => s + (x ?? 0), 0)
+  );
+  if (g) return r(g.total + y12 + (p.a?.adj_out ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
+  if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
   const v = parts.reduce((s, x) => s + x, 0) + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
   return r(
     v,

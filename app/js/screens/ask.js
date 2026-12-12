@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=d8473107';
-import * as store from '../store.js?v=d8473107';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=a6652d0d';
+import * as store from '../store.js?v=a6652d0d';
 import {
   steps,
   chipsOf,
@@ -12,12 +12,13 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=d8473107';
-import { ledger } from './ledger.js?v=d8473107';
-import { money } from '../math/fmt.js?v=d8473107';
-import { sharpened } from './outlook.js?v=d8473107';
-import { amount } from './amount.js?v=d8473107';
-import { roughPlan } from '../math/rough.js?v=d8473107';
+} from '../flow.js?v=a6652d0d';
+import { ledger } from './ledger.js?v=a6652d0d';
+import { money } from '../math/fmt.js?v=a6652d0d';
+import { sharpened } from './outlook.js?v=a6652d0d';
+import { amount } from './amount.js?v=a6652d0d';
+import { totalLink } from './total.js?v=a6652d0d';
+import { roughPlan } from '../math/rough.js?v=a6652d0d';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -52,12 +53,17 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   };
   const done = (v, st) => {
     store.answer(step.key, v, st, `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`);
+    // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
+    if (step.q.skips)
+      store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
     next();
   };
+  // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
+  const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
 
   const body =
     step.q.type === 'ledger'
-      ? ledger(step, p, next, at)
+      ? ledger(step, p, next, at, tq)
       : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
   // From age and work on, the rough plan rides along under the question: grey where a typical number stands in.
   const rp = level === 1 && !from ? roughPlan(p) : null;
@@ -106,6 +112,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
       step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
+      tq && step.q.type === 'amount' ? totalLink(step, tq, p, go) : null,
       rp
         ? h(
             'details',
