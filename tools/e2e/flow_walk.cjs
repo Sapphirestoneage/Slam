@@ -160,7 +160,7 @@ async function walk(browser, width, debt) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const w of WIDTHS) for (const debt of [false, true]) await walk(browser, w, debt);
   await browser.close();
   console.log(`flow_walk: ${checks} checks, ${bad.length} not ok.`);

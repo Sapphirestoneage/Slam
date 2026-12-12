@@ -15,7 +15,7 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
   const only = process.argv[2];
   const { pages } = await import('../csp.mjs');
   const base = await local.serve();
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const refused = [], errors = [];
   let n = 0, sheet = false, addon = false;
   for (const [file, kind] of pages().filter(p => !only || p[1] === only)) {

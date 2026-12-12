@@ -78,7 +78,7 @@ async function quick(page, n) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
 
   // 1. Load on a busy event network.
   {

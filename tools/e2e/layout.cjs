@@ -864,7 +864,7 @@ if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   for (const f of fs.readdirSync(OUT)) if (/^(level|clipped|overflow|covered|askable|column|sticky|unlabeled|cramped)-\d+\.png$/.test(f)) fs.unlinkSync(path.join(OUT, f));
   console.log(`Layout check: ${ROUTES.length} screens x ${WIDTHS.join('/')} x ${THEMES.join('/')} x ${CLIENTS.length} clients${OFFLINE ? ' (CDN and fonts stood in)' : ''}`);
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   // The Demo client.
   if (CLIENTS.includes('Demo')) {
     const { ctx, page } = await newContext(browser);

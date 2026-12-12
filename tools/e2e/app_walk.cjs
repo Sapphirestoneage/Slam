@@ -64,7 +64,7 @@ const PICKS = [
 
 (async () => {
   BASE = await local.base(8537);
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

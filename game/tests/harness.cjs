@@ -38,6 +38,15 @@ global.document = {
   getElementById: () => null,
 };
 global.window = global;
+// The tests never reach the network. Node has a real fetch, and the game's public key is in its files, so a game
+// script that sends something (a report, a counter) would write a row into the live database from every test run.
+// Here it gets "no network in tests", as on a device that is offline. A test that needs an answer puts its own
+// stand-in in global.fetch. global.netAsks counts the asks, so a test can say that nothing tried to leave.
+global.netAsks = [];
+global.fetch = async u => {
+  global.netAsks.push(String(u).slice(0, 120));
+  throw new Error("no network in tests: " + String(u).slice(0, 80));
+};
 global.scrollTo = () => {};
 global.localStorage = { getItem: () => null, setItem: () => {} };
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };

@@ -10,7 +10,7 @@ try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catc
 const BASE = process.env.SLAM_URL || 'http://localhost:8830', OUT = process.env.TD_OUT || path.join(os.tmpdir(), 'slam-testdrive');
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
-  const browser = await chromium.launch(), problems = [];
+  const browser = await require('./local.cjs').launch(chromium), problems = [];
   const bad = (w, m) => problems.push(`${w}px: ${m}`);
   for (const width of [1280, 390]) {
     const ctx = await browser.newContext({ viewport: { width, height: width === 390 ? 780 : 900 } });

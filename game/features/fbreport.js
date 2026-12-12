@@ -81,7 +81,9 @@ async function fbCfg() {
   const cfg = {
     url: typeof SUPA_URL === "string" ? SUPA_URL : "",
     key: typeof SUPA_KEY === "string" ? SUPA_KEY : "",
-    fetch: typeof fetch === "function" ? (u, o) => fetch(u, o) : null,
+    /* only on the website, where the account code runs: a test or a copy opened from a file sends nothing,
+       and the report waits on the device (the same rule as core/firstnum.js) */
+    fetch: typeof fetch === "function" && typeof SUPA !== "undefined" && SUPA.on ? (u, o) => fetch(u, o) : null,
     token: null,
     uid: null,
   };

@@ -54,4 +54,24 @@ async function base(usualPort) {
   return serve();
 }
 
-module.exports = { base, serve, ECHARTS, ROOT };
+// A walk stays on this machine. The pages hold the public key of the live database, so a walk that could reach it
+// would leave rows there (step counters, reports) from every run. launch() gives a browser whose every page asks
+// the network for this machine only, and for the site of SLAM_URL when a walk is pointed at one. Anything else is
+// stopped before it leaves. A stand-in that a walk serves itself (the chart library, by page.route) still works:
+// a route added later is asked first.
+const keep = ['127.0.0.1', 'localhost', ...(process.env.SLAM_URL ? [new URL(process.env.SLAM_URL).hostname] : [])];
+const here = u => { try { return keep.includes(new URL(u).hostname); } catch { return false; } };
+async function launch(chromium, opts) {
+  const browser = await chromium.launch(opts);
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async o => {
+    const ctx = await newContext(o);
+    await ctx.route('**/*', r => (here(r.request().url()) ? r.fallback() : r.abort()));
+    if (ctx.routeWebSocket) await ctx.routeWebSocket(/.*/, ws => (here(ws.url()) ? ws.connectToServer() : ws.close()));
+    return ctx;
+  };
+  browser.newPage = async o => (await browser.newContext(o)).newPage();
+  return browser;
+}
+
+module.exports = { base, serve, ECHARTS, ROOT, launch, here };
