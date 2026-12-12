@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The glossary page: every money term of the app in one list, A to Z, each closed until tapped. Reached from the Menu
 // and from "All terms" on any term's sheet (which opens the page at that term).
-import { h, mount, bar, back } from '../ui.js?v=f7e7d2e9';
-import { glossary } from '../terms.js?v=f7e7d2e9';
+import { h, mount, bar, back } from '../ui.js?v=fec26a7b';
+import { glossary } from '../terms.js?v=fec26a7b';
 
 export function glossaryScreen(root, go, at = null) {
   const list = [...glossary()].sort((a, b) => a.term.localeCompare(b.term));

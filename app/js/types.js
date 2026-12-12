@@ -134,6 +134,8 @@
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
  * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
  *   see: which session, the day it started, and what was ticked by hand.
+ * @property {{id: string, at: string, amt: number, from: string, to: string}[]} [flows] The money log: each move, from
+ *   where to where (an account or debt id, 'in' for money coming in, 'out' for money spent). Newest first.
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.

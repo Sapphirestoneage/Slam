@@ -155,6 +155,7 @@ The parts you will meet most:
 | `js/math/joy.js` | Joy per dollar: joy per $100 and per hour of work, from the person's own taps. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
 | `js/math/audit.js` | Is every number still current, the rows of the Profile page, and "is this card right for me". |
+| `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow) and the investments statement. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
 
 **Screens (`js/screens/`): show what the math returns**
@@ -187,7 +188,8 @@ The parts you will meet most:
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
 | `js/screens/skills.js` | The Learn tab: the skill tree. |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
-| `js/screens/statements.js` | Net worth, cash flow, key dates. |
+| `js/screens/statements.js` | Net worth, cash flow, investments, the money log, key dates. |
+| `js/screens/keep.js` | On Statements: the money log and the investments statement. |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
