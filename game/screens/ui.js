@@ -4,10 +4,11 @@
                profile C(), and the words for money (money, signed, esc, nice). The main
                screens are in the files that the browser loads right after this one, in this
                order: ui-themes.js, ui-parts.js, ui-home.js, ui-money.js, ui-sheet.js,
-               ui-setup.js, ui-month.js, ui-sheets.js, ui-render.js, ui-actions.js,
-               ui-wins.js, ui-livefixes.js, ui-frames.js, ui-rates.js, ui-statements.js,
-               ui-moneytype.js, ui-time.js, ui-someday.js, ui-timeledger.js, ui-paygoals.js,
-               ui-panels.js, ui-life.js.
+               ui-setup.js, ui-month.js, ui-payday.js, ui-sheets.js, ui-render.js,
+               ui-actions.js, ui-actions-forms.js, ui-wins.js, ui-livefixes.js, ui-frames.js,
+               ui-routines.js, ui-rates.js, ui-statements.js, ui-moneytype.js, ui-time.js,
+               ui-someday.js, ui-timeledger.js, ui-paygoals.js, ui-panels.js, ui-life.js,
+               ui-machine.js.
    INPUT       The saved game in the storage of the browser (the key KEY).
    OUTPUT      5 functions (fresh, load, save, saveQuiet, saveBase) and the names KEY, $,
                roughOn, money, signed, esc, nice, clone, G, W, C.
