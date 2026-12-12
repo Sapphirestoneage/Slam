@@ -21,6 +21,10 @@
 // the stand-ins for the blocked CDN and fonts on or off (default: on when the local ECharts file exists, which npm
 // install puts in node_modules); ECHARTS: another echarts.min.js; LAYOUT_QUICK=1 runs 1440 light only. While fixing: LAYOUT_ROUTES=budget,debt (part of the
 // route), LAYOUT_WIDTHS=1280,390, LAYOUT_THEMES=light, LAYOUT_CLIENTS=New narrow the run.
+// How long it takes (measured 13 December 2026, two processor cores): the quick run (npm run layout:quick, 1440
+// light, all four clients) about 10.5 minutes. One client of it (LAYOUT_CLIENTS=Demo, Start, New or Shift) about 3.5
+// minutes, Shift a few seconds. The full run is six times the quick one. Where a command may run for ten minutes at
+// most, run it one client at a time.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

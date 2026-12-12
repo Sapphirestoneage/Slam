@@ -124,7 +124,7 @@ function lsRun(c) {
       ? `<div class="small" style="margin-top:6px">Your card's rate, for the card way </div><div class="chips">${[18, 22, 25, 29].map(r => `<button class="chip" data-a="lsrate" data-v="${r}">${r}%</button>`).join("")}</div>`
       : `<div class="tiny muted">The card way uses ${Math.round(R.cardApr * 1000) / 10}% a year${T.A.tapped ? ", the rate you tapped" : ", your highest card rate"}.</div>`) +
     (picked
-      ? `<div class="tile small" data-fid="ls:picked"><b>You picked: ${esc((ways.find(w => w[0] === picked) || [, ""])[1])}.</b> ${picked === "no" ? "The cushion stays at " + R.ways.cushion.monthsBefore.toFixed(1) + " months." : "Cushion after: " + R.ways[picked].monthsAfter.toFixed(1) + " months of spending" + (R.ways[picked].card ? ", and about " + money(R.ways[picked].card.interest) + " of interest" : "") + "."} A new one comes tomorrow.</div>`
+      ? `<div class="tile small" data-fid="ls:picked"><b>You picked: ${esc((ways.find(w => w[0] === picked) || ["", ""])[1])}.</b> ${picked === "no" ? "The cushion stays at " + R.ways.cushion.monthsBefore.toFixed(1) + " months." : "Cushion after: " + R.ways[picked].monthsAfter.toFixed(1) + " months of spending" + (R.ways[picked].card ? ", and about " + money(R.ways[picked].card.interest) + " of interest" : "") + "."} A new one comes tomorrow.</div>`
       : "") +
     `<details class="math" ${picked ? "" : "open"}><summary>The ways, side by side</summary><div class="inner stack" style="gap:6px">${LS_WAYS.map(w => lsWayTile(w[0], R.ways[w[0]], w[1])).join("")}</div></details>` +
     (picked
@@ -249,7 +249,7 @@ function pfStepPart(c, id, done) {
       "Proof (optional)",
       `<div class="tiny muted">How you know it's done: ${esc(s[2])}</div>` +
         (p
-          ? `<div class="small" data-fid="pf:kept"><b>Kept:</b> ${esc((PF_KINDS.find(k => k[0] === p.k) || [, ""])[1])}${p.n != null ? ", " + money(p.n) : ""}, on ${esc(nice(p.d))}.</div><button class="ghost wide slim" data-a="pfdel" data-v="${id}">Take the proof off</button>`
+          ? `<div class="small" data-fid="pf:kept"><b>Kept:</b> ${esc((PF_KINDS.find(k => k[0] === p.k) || ["", ""])[1])}${p.n != null ? ", " + money(p.n) : ""}, on ${esc(nice(p.d))}.</div><button class="ghost wide slim" data-a="pfdel" data-v="${id}">Take the proof off</button>`
           : `<div class="chips">${PF_KINDS.map(k => `<button class="chip" data-a="pfkind" data-k="${id}" data-v="${k[0]}">${esc(k[1])}</button>`).join("")}</div>`) +
         (p && p.k === "num"
           ? `<div class="field"><label class="small" for="pfnum">The number you see</label><input id="pfnum" type="number" inputmode="decimal" value="${p.n == null ? "" : p.n}"><div class="tiny muted">A balance or an amount. Only you and the people you share with see it.</div></div><button class="ghost wide slim" data-a="pfnum" data-v="${id}">Keep the number</button>`
@@ -272,7 +272,7 @@ function pfSheet() {
           .map(id => {
             const p = P[id],
               s = SKILLS[id.split(":")[0]].skills[+id.split(":")[1]];
-            return `<button class="rowbtn" data-a="skill" data-v="${id}"><span><b>${esc(s[0])}</b><div class="tiny muted">${esc((PF_KINDS.find(k => k[0] === p.k) || [, ""])[1])}${p.n != null ? ", " + money(p.n) : ""}, ${esc(nice(p.d))}</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`;
+            return `<button class="rowbtn" data-a="skill" data-v="${id}"><span><b>${esc(s[0])}</b><div class="tiny muted">${esc((PF_KINDS.find(k => k[0] === p.k) || ["", ""])[1])}${p.n != null ? ", " + money(p.n) : ""}, ${esc(nice(p.d))}</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>`;
           })
           .join("")}</div>`
       : `<div class="tile small">No proof kept yet. Open a done step and tap the kind of proof you have.</div>`) +

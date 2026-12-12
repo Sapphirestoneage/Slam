@@ -170,6 +170,7 @@ function adRun(code) {
     URL.createObjectURL;
   if (!page) {
     try {
+      // eslint-disable-next-line no-eval -- only with no page (the tests in Node): a page takes the branch below
       (0, eval)(code);
       return true;
     } catch (e) {
