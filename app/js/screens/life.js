@@ -2,12 +2,12 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, chip } from '../ui.js?v=e128c75d';
-import * as store from '../store.js?v=e128c75d';
-import { milestones, rankedGoals, rankCost, wantTaps, VIEWS } from '../math/life.js?v=e128c75d';
-import { pathView } from '../math/today.js?v=e128c75d';
-import { road } from './road.js?v=e128c75d';
-import { reorder } from './jobs.js?v=e128c75d';
+import { h, chip } from '../ui.js?v=aa5521ce';
+import * as store from '../store.js?v=aa5521ce';
+import { milestones, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=aa5521ce';
+import { pathView } from '../math/today.js?v=aa5521ce';
+import { road } from './road.js?v=aa5521ce';
+import { reorder } from './jobs.js?v=aa5521ce';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -124,6 +124,7 @@ export function lifeView(p, go, again) {
         )
       )
     ),
-    list.length ? body : h('p', { class: 'muted' }, 'Your milestones show here once your numbers are in.')
+    list.length ? body : h('p', { class: 'muted' }, 'Your milestones show here once your numbers are in.'),
+    list.length ? h('p', { class: 'muted small cannote' }, CAN_NOTE) : null
   );
 }

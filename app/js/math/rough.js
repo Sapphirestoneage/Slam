@@ -2,13 +2,13 @@
 // The rough plan: from the moment age and work are known, a plan built from typical numbers, shown greyed. Each
 // answer replaces a typical number with the person's own, and a line turns solid once every number under it is theirs.
 // The same math as the real plan runs on a copy, so when every answer is in the rough plan IS the plan.
-import { REF } from './ref.js?v=e128c75d';
-import { RULES } from './rules.js?v=e128c75d';
-import { taxOn } from './tax.js?v=e128c75d';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=e128c75d';
-import { outlook } from './outlook.js?v=e128c75d';
-import { rankGuesses } from './sharpen.js?v=e128c75d';
-import { money, monthYear, addMonths } from './fmt.js?v=e128c75d';
+import { REF } from './ref.js?v=aa5521ce';
+import { RULES } from './rules.js?v=aa5521ce';
+import { taxOn } from './tax.js?v=aa5521ce';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=aa5521ce';
+import { outlook } from './outlook.js?v=aa5521ce';
+import { rankGuesses } from './sharpen.js?v=aa5521ce';
+import { money, monthYear, addMonths } from './fmt.js?v=aa5521ce';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)

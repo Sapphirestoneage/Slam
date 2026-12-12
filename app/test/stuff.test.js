@@ -235,7 +235,8 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
 });
 
 test('the life view: Can and Want for each milestone, the gap with one way to close it, and the cost of a new rank', async () => {
-  const { milestones, rankCost, rankedGoals, dateWords, wantTaps } = await import('../js/math/life.js');
+  const { milestones, rankCost, rankedGoals, dateWords, wantTaps, CAN_NOTE } = await import('../js/math/life.js');
+  assert.equal(CAN_NOTE, 'This assumes your left-over money goes to your goals.');
   const NOW = new Date('2026-12-12T12:00:00');
   const p = plan();
   p.sources = [];

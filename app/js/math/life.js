@@ -2,15 +2,17 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=e128c75d';
-import { val, leftOver, netWorth, realDebts, goalPlans } from './picture.js?v=e128c75d';
-import { forecast } from './forecast.js?v=e128c75d';
-import { debtPlan } from './moves.js?v=e128c75d';
-import { pathView } from './today.js?v=e128c75d';
-import { guesses } from './sharpen.js?v=e128c75d';
+import { money, addMonths, monthYear } from './fmt.js?v=aa5521ce';
+import { val, leftOver, netWorth, realDebts, goalPlans } from './picture.js?v=aa5521ce';
+import { forecast } from './forecast.js?v=aa5521ce';
+import { debtPlan } from './moves.js?v=aa5521ce';
+import { pathView } from './today.js?v=aa5521ce';
+import { guesses } from './sharpen.js?v=aa5521ce';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
+// The one line under the Can dates (Eli, Dec 12 2026): the rule they follow, said plainly.
+export const CAN_NOTE = 'This assumes your left-over money goes to your goals.';
 // The taps for a Want date. A month can be picked too ("2028-06").
 export const wantTaps = p => {
   const age = val(p, 'age'),
