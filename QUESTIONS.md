@@ -49,16 +49,11 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered in part (1)
+### December 2026: answered (2)
 
 | # | What it is about |
 |---|---|
 | [676](docs/questions/2026-12.md#q676) | The eight clean-up moves you said "All" to (Dec 11 2026). What I chose, and five things for your yes or no. |
-
-### December 2026: answered (1)
-
-| # | What it is about |
-|---|---|
 | [675](docs/questions/2026-12.md#q675) | SLAM app, the open questions, answered by Claude at Eli's word ("answer all these yourself", Dec 8 2026). |
 
 ### November 2026: open (136)
