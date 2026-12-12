@@ -37,11 +37,10 @@ it files the paragraph under its month and adds its line below.
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (10)
+### December 2026: open (9)
 
 | # | What it is about |
 |---|---|
-| [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [679](docs/questions/2026-12.md#q679) | The ten security and quality moves you said "All" to (Dec 12 2026). What was found, what was done, and what waits for yo |
 | [677](docs/questions/2026-12.md#q677) | SLAM app, the Dec 11 audit of your own plan: ten fixes, and the calls I made on the way (Dec 12 2026). |
 | [674](docs/questions/2026-12.md#q674) | SLAM app, the redesign you said go to (Dec 6 2026). What I chose, for your yes or no. |
@@ -52,10 +51,11 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered in part (1)
+### December 2026: answered in part (2)
 
 | # | What it is about |
 |---|---|
+| [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
 ### December 2026: answered (3)
