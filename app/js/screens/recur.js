@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=4f750674';
-import * as store from '../store.js?v=4f750674';
-import { lineChart } from '../chart.js?v=4f750674';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=4f750674';
-import { audit, HOW } from '../math/audit.js?v=4f750674';
-import { forecast, monthOf } from '../math/forecast.js?v=4f750674';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=4f750674';
-import { realDebts } from '../math/picture.js?v=4f750674';
-import { level } from '../math/levels.js?v=4f750674';
-import { labelOf } from '../math/flow.js?v=4f750674';
-import { GONE } from '../math/rules.js?v=4f750674';
-import { money, pct, dayMonth } from '../math/fmt.js?v=4f750674';
-import { compare, whatIfCard } from './outlook.js?v=4f750674';
+import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=0bcd3a58';
+import * as store from '../store.js?v=0bcd3a58';
+import { lineChart } from '../chart.js?v=0bcd3a58';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=0bcd3a58';
+import { audit, HOW } from '../math/audit.js?v=0bcd3a58';
+import { forecast, monthOf } from '../math/forecast.js?v=0bcd3a58';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=0bcd3a58';
+import { realDebts } from '../math/picture.js?v=0bcd3a58';
+import { level } from '../math/levels.js?v=0bcd3a58';
+import { labelOf } from '../math/flow.js?v=0bcd3a58';
+import { GONE } from '../math/rules.js?v=0bcd3a58';
+import { money, pct, dayMonth } from '../math/fmt.js?v=0bcd3a58';
+import { compare, whatIfCard } from './outlook.js?v=0bcd3a58';
+import { stillCard } from './keep.js?v=0bcd3a58';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -159,15 +160,15 @@ export function checkinScreen(root, go, data, now = new Date()) {
         btn('Save check-in', save, 'primary wide'),
         btn('Add this month\u2019s bank file, so the plan learns', () => go('actual'), 'ghost wide')
       ),
+      stillCard(p, data, go, () => checkinScreen(root, go, data, now), now),
       // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
       h(
         'details',
-        { class: 'card', open: au.todo.length && c.days === 0 ? true : null },
+        { class: 'card fold', open: au.todo.length && c.days === 0 ? true : null },
         h(
           'summary',
           {},
-          h('strong', {}, `Is everything up to date? ${au.ok} of ${au.of} \u25b8`),
-          h('small', { class: 'muted' }, au.todo.length ? `${au.of - au.ok} to look at` : 'All current')
+          `Is everything up to date? ${au.todo.length ? `${au.of - au.ok} of ${au.of} to look at` : 'All current'}`
         ),
         h('p', { class: 'muted small' }, HOW),
         h(

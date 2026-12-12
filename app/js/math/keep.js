@@ -2,14 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=4f750674';
-import { retirement, returnOf } from './retire.js?v=4f750674';
-import { labelOf, withJob } from './flow.js?v=4f750674';
-import { val, takeHome, spending, minimums } from './picture.js?v=4f750674';
-import { standing } from './today.js?v=4f750674';
-import { versus, GROUPS } from './actual.js?v=4f750674';
-import { snapshot } from './outlook.js?v=4f750674';
-import { money, pct, dayMonth } from './fmt.js?v=4f750674';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=0bcd3a58';
+import { retirement, returnOf } from './retire.js?v=0bcd3a58';
+import { labelOf, withJob } from './flow.js?v=0bcd3a58';
+import { val, takeHome, spending, minimums } from './picture.js?v=0bcd3a58';
+import { standing } from './today.js?v=0bcd3a58';
+import { versus, GROUPS } from './actual.js?v=0bcd3a58';
+import { said } from './audit.js?v=0bcd3a58';
+import { holds } from '../flow.js?v=0bcd3a58';
+import { REF } from './ref.js?v=0bcd3a58';
+import { snapshot } from './outlook.js?v=0bcd3a58';
+import { money, pct, dayMonth } from './fmt.js?v=0bcd3a58';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -240,4 +243,31 @@ export function passes(p) {
   // The next pass: the first one not done that no later pass has already gone past.
   const at = rows.findIndex((r, i) => !r.done && !rows.slice(i + 1).some(x => x.done));
   return { rows, at, line: said.length > 1 ? `${said.join('. ')}.` : null };
+}
+
+// "Still true?" (piece 21). The life premises a plan stands on are the answers tagged `still` in the questions file:
+// the ones that change often are asked again at each monthly check-in, the rest at the yearly review. A premise
+// confirmed in the last 27 days is not asked again. The yearly review is due once the calendar year has turned
+// since the plan started or was last reviewed; it also says the new year's limits, since the room in each account
+// starts again on January 1.
+/** @param {Plan} p */
+export function premises(p, data, now = new Date()) {
+  const year = String(now.getFullYear()),
+    yearly = (p.yearly ?? String(p.started ?? year).slice(0, 4)) < year,
+    old = k => !p.when?.[k] || (now.getTime() - new Date(p.when[k]).getTime()) / 864e5 > 27;
+  const rows = data.questions
+    .filter(q => q.still && (yearly || q.still === 'month') && p.a?.[q.id] != null && holds(q.if, p) && old(q.id))
+    .map(q => ({ key: q.id, label: q.short ?? q.ask, said: said(q, p.a[q.id]) }));
+  const L = REF.limits,
+    stale = now.getFullYear() > REF.year;
+  return {
+    rows,
+    yearly,
+    year,
+    limits: yearly
+      ? `${stale ? `The latest limits the app has are for ${REF.year}` : `For ${REF.year}`}: ${money(L.k401.base)} into a ` +
+        `401(k), ${money(L.ira.base)} into an IRA, ${money(L.hsa.self)} into an HSA for one person ` +
+        `(${money(L.hsa.family)} for a family). Your room in each starts again on January 1.`
+      : null,
+  };
 }

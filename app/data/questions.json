@@ -88,6 +88,7 @@
     },
     {
       "id": "work",
+      "still": "month",
       "short": "What you do",
       "round": "you",
       "type": "multi",
@@ -138,6 +139,7 @@
     },
     {
       "id": "pay_every",
+      "still": "month",
       "short": "How often paid",
       "round": "you",
       "type": "pick",
@@ -154,6 +156,7 @@
     },
     {
       "id": "couple",
+      "still": "month",
       "short": "Who it covers",
       "round": "you",
       "type": "pick",
@@ -164,6 +167,7 @@
     },
     {
       "id": "dependents",
+      "still": "month",
       "short": "Who you support",
       "round": "you",
       "type": "multi",
@@ -179,6 +183,7 @@
     },
     {
       "id": "home",
+      "still": "month",
       "short": "Where you live",
       "round": "you",
       "type": "pick",
@@ -222,6 +227,7 @@
     },
     {
       "id": "health",
+      "still": "year",
       "short": "Health insurance",
       "round": "checks",
       "type": "pick",
@@ -252,6 +258,7 @@
     },
     {
       "id": "cover",
+      "still": "year",
       "short": "Bills covered for",
       "round": "checks",
       "type": "pick",
@@ -351,6 +358,7 @@
     },
     {
       "id": "between_for",
+      "still": "month",
       "short": "How long it lasts",
       "round": "income",
       "type": "pick",
@@ -392,6 +400,7 @@
     },
     {
       "id": "retire_monthly",
+      "still": "year",
       "short": "Retirement from pay",
       "round": "income",
       "type": "amount",
@@ -402,6 +411,7 @@
     },
     {
       "id": "match",
+      "still": "year",
       "short": "Job's 401(k) match",
       "round": "income",
       "type": "pick",
@@ -587,6 +597,7 @@
     },
     {
       "id": "support_amt",
+      "still": "year",
       "short": "Support you send",
       "round": "spend",
       "type": "amount",
@@ -688,6 +699,7 @@
     },
     {
       "id": "retire_age",
+      "still": "year",
       "short": "Work optional at",
       "round": "protect",
       "type": "amount",
@@ -698,6 +710,7 @@
     },
     {
       "id": "deductible",
+      "still": "year",
       "short": "Highest deductible",
       "round": "protect",
       "type": "amount",
@@ -709,6 +722,7 @@
     },
     {
       "id": "life",
+      "still": "year",
       "short": "Life insurance",
       "round": "protect",
       "type": "pick",
@@ -719,6 +733,7 @@
     },
     {
       "id": "benef",
+      "still": "year",
       "short": "Who gets accounts",
       "round": "protect",
       "type": "pick",
@@ -750,6 +765,7 @@
     },
     {
       "id": "yearly",
+      "still": "year",
       "short": "Once-a-year costs",
       "level": 2,
       "round": "sharpen",
@@ -831,6 +847,7 @@
     },
     {
       "id": "filing",
+      "still": "year",
       "short": "How you file",
       "level": 3,
       "round": "tax",
@@ -847,6 +864,7 @@
     },
     {
       "id": "state",
+      "still": "year",
       "short": "State for taxes",
       "level": 3,
       "round": "tax",
@@ -911,6 +929,7 @@
     },
     {
       "id": "hsa_ok",
+      "still": "year",
       "short": "HSA with plan",
       "level": 3,
       "round": "tax",
@@ -928,6 +947,7 @@
       "level": 3,
       "round": "tax",
       "id": "hsa_put",
+      "still": "year",
       "short": "Into HSA yearly",
       "type": "amount",
       "if": ["hsa_ok", "in", ["yes"]],
@@ -941,6 +961,7 @@
       "level": 3,
       "round": "tax",
       "id": "kids_n",
+      "still": "year",
       "short": "Kids under 17",
       "type": "amount",
       "unit": "count",
@@ -952,6 +973,7 @@
     },
     {
       "id": "care_year",
+      "still": "year",
       "short": "Child care yearly",
       "level": 3,
       "round": "tax",
@@ -1039,6 +1061,7 @@
       "level": 3,
       "round": "tax",
       "id": "giving_year",
+      "still": "year",
       "short": "Giving each year",
       "type": "amount",
       "moves": "Your deductions",
@@ -1110,6 +1133,7 @@
     },
     {
       "id": "will",
+      "still": "year",
       "short": "A will",
       "level": 4,
       "round": "papers",
@@ -1121,6 +1145,7 @@
     },
     {
       "id": "proxy",
+      "still": "year",
       "short": "Someone to decide",
       "level": 4,
       "round": "papers",
@@ -1133,6 +1158,7 @@
     },
     {
       "id": "disability",
+      "still": "year",
       "short": "Disability insurance",
       "level": 4,
       "round": "papers",

@@ -2,11 +2,21 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=4f750674';
-import * as store from '../store.js?v=4f750674';
-import { places, logMove, unlog, moneyLog, investments, upTo, calendar, passes } from '../math/keep.js?v=4f750674';
-import { tasksBy } from '../math/todo.js?v=4f750674';
-import { money, pct, dayMonth } from '../math/fmt.js?v=4f750674';
+import { h, btn, chip, math } from '../ui.js?v=0bcd3a58';
+import * as store from '../store.js?v=0bcd3a58';
+import {
+  places,
+  logMove,
+  unlog,
+  moneyLog,
+  investments,
+  upTo,
+  calendar,
+  passes,
+  premises,
+} from '../math/keep.js?v=0bcd3a58';
+import { tasksBy } from '../math/todo.js?v=0bcd3a58';
+import { money, pct, dayMonth } from '../math/fmt.js?v=0bcd3a58';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -242,5 +252,46 @@ export function passCard(p, go) {
       )
     ),
     b.line ? h('p', { class: 'muted small' }, b.line) : null
+  );
+}
+
+// At the check-in: "Still true?" for the premises the plan stands on. One tap keeps an answer, one changes it.
+// Once a year the list is the long one, with the new year's limits, and a button that closes the review.
+let stillOpen = false;
+export function stillCard(p, data, go, again, now = new Date()) {
+  const s = premises(p, data, now),
+    today = now.toISOString().slice(0, 10),
+    n = s.rows.length;
+  if (!n && !s.yearly) return null;
+  const keep = (fn, label) => {
+    store.change(fn, label, true, false);
+    again();
+  };
+  const count = n ? `${n} to confirm` : 'all confirmed';
+  return h(
+    'details',
+    { class: 'card fold', open: stillOpen, ontoggle: e => (stillOpen = e.target.open) },
+    h('summary', {}, s.yearly ? `Your yearly review for ${s.year}: ${count}` : `Still true? ${count}`),
+    s.limits ? h('p', { class: 'muted small' }, s.limits) : null,
+    h(
+      'ul',
+      { class: 'list' },
+      s.rows.map(r =>
+        h(
+          'li',
+          {},
+          h('div', {}, h('strong', {}, r.label), h('small', {}, r.said)),
+          h(
+            'span',
+            { class: 'row pair' },
+            btn('Still true', () => keep(pp => ((pp.when ??= {})[r.key] = today)), 'primary small'),
+            btn('Changed', () => go(`q/${r.key}?from=plan`), 'ghost small')
+          )
+        )
+      )
+    ),
+    s.yearly && !n
+      ? btn(`Done for ${s.year}`, () => keep(pp => (pp.yearly = s.year), 'Yearly review done'), 'primary')
+      : null
   );
 }

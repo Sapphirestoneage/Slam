@@ -18,9 +18,9 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `sources` (always there) | What comes in besides the main paycheck: one line for each source (math/income.js). | `math/income.js`, `screens/sources.js` | `math/audit.js` |
 | `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/keep.js`, `math/moves.js`, `math/path.js`, `math/todo.js` |
 | `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/coach.js`, `math/moves.js` |
-| `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `screens/profile.js` |
+| `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `math/keep.js`, `screens/profile.js` |
 | `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js` |
-| `when` | The day each answer last changed, by question id. For the audit. | `store.js` | `math/audit.js` |
+| `when` | The day each answer last changed, by question id. For the audit. | `screens/keep.js`, `store.js` | `math/audit.js`, `math/keep.js` |
 | `revealed` | The plan has been shown once: the tabs are open from then on. | `screens/reveal.js` | `main.js`, `screens/profile.js` |
 | `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | none | `screens/reveal.js` |
 | `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
@@ -34,6 +34,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `todos` | To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the stage it is at, who added it, and what it is waiting on with a day to check back. | `screens/setup.js` | `math/coach.js`, `math/todo.js` |
 | `session` | The session checklist both people see: which session, the day it started, and what was ticked by hand. | `screens/session.js`, `screens/setup.js` | `math/coach.js` |
 | `flows` | The money log: each move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent). Newest first. | `math/keep.js` | none |
+| `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
 | `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
 | `assume` | The person's own return and withdrawal rates. | `screens/outlook.js` | `math/outlook.js`, `math/retire.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |

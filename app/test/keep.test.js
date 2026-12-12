@@ -3,7 +3,19 @@
 // investments statement adds up to what the plan already counts as invested.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { places, logMove, unlog, moneyLog, investments, upTo, calendar, paydays, passes } from '../js/math/keep.js';
+import { readFileSync } from 'node:fs';
+import {
+  places,
+  logMove,
+  unlog,
+  moneyLog,
+  investments,
+  upTo,
+  calendar,
+  paydays,
+  passes,
+  premises,
+} from '../js/math/keep.js';
 import { retirement } from '../js/math/retire.js';
 import { snapshot } from '../js/math/outlook.js';
 import { pdfRows } from '../js/math/pdf.js';
@@ -221,4 +233,30 @@ test('rows from a PDF statement: a line that starts with a date and ends with an
     { date: '2026-11-28', description: 'RENT', amount: 1500 },
   ]);
   assert.deepEqual(pdfRows([line(10, [5, 'Nothing here'])]), []);
+});
+
+test('Still true? Monthly premises at a check-in; the long list and the limits once the year has turned', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
+  const p = plan();
+  Object.assign(p.a, { work: ['job'], home: 'rent', couple: 'no', filing: 'single', will: 'no' });
+  p.started = '2026-10-01T10:00:00Z';
+  p.when = { work: '2026-12-01', home: '2026-10-01', couple: '2026-10-01', filing: '2026-10-01' };
+  const dec = premises(p, data, NOW);
+  assert.equal(dec.yearly, false);
+  assert.equal(dec.limits, null);
+  // Work was confirmed 11 days ago, so it is not asked again. Filing and the will wait for the yearly review.
+  assert.deepEqual(
+    dec.rows.map(r => r.key),
+    ['pay_every', 'couple', 'home']
+  );
+  assert.equal(dec.rows.find(r => r.key === 'home').said, 'I rent');
+  const jan = premises(p, data, new Date('2027-01-10T12:00:00Z'));
+  assert.equal(jan.yearly, true);
+  assert.ok(jan.rows.some(r => r.key === 'filing') && jan.rows.some(r => r.key === 'will'));
+  assert.match(
+    jan.limits,
+    /^The latest limits the app has are for 2026: \$24,500 into a 401\(k\), \$7,500 into an IRA/
+  );
+  p.yearly = '2027';
+  assert.equal(premises(p, data, new Date('2027-01-10T12:00:00Z')).yearly, false);
 });

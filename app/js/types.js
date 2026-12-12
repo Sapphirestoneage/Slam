@@ -136,6 +136,7 @@
  *   see: which session, the day it started, and what was ticked by hand.
  * @property {{id: string, at: string, amt: number, from: string, to: string}[]} [flows] The money log: each move, from
  *   where to where (an account or debt id, 'in' for money coming in, 'out' for money spent). Newest first.
+ * @property {string} [yearly] The year of the last yearly review ("Still true?" for every premise, and the new limits).
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.
