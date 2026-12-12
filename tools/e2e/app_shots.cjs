@@ -6,6 +6,8 @@
 //      SHOTS_RULES=<file.json> ...                         also write which style rules were never used
 //      SHOTS_PAIRS=<file.json> ...                         for pairs of selectors [{a, b}], write the pairs that land on
 //                                                          one element somewhere (to <file>.hit.json)
+//      SHOTS_AXE=<file.json> ...                           also run the accessibility rules (axe-core, WCAG 2.2 A and AA) on
+//                                                          every picture at 390 and 1280, and write what they find
 // Each screen is taken at 390, 1280 and 1440 wide, once as it opens and once with every fold open.
 const fs = require('fs');
 const path = require('path');
@@ -68,6 +70,8 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
   const base = await local.serve();
   const browser = await require('./local.cjs').launch(chromium);
   const errors = [], used = new Map(), together = new Set();
+  const found = new Map();
+  const AXE = process.env.SHOTS_AXE ? fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') : null;
   const pairs = process.env.SHOTS_PAIRS ? JSON.parse(fs.readFileSync(process.env.SHOTS_PAIRS, 'utf8')) : null;
   for (const width of [390, 1280, 1440]) {
     for (const [who, routes] of [['new', NEW], ['has', HAS]]) {
@@ -95,6 +99,24 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
           return out;
         }, pairs);
         hit.forEach(i => together.add(i));
+      };
+      // The accessibility rules on the screen as it stands. The tool's code goes in by evaluate: the page's content
+      // security policy would refuse it as a script tag, and the policy is not what is being tested here.
+      const rules = async name => {
+        if (!AXE || width === 1440) return;
+        await page.evaluate(AXE);
+        const got = await page.evaluate(async () => {
+          const res = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } });
+          return res.violations.flatMap(v => v.nodes.map(n => ({ id: v.id, impact: v.impact, help: v.help, target: n.target.join(' '), html: n.html.slice(0, 140),
+            why: ((n.any[0] || n.all[0] || n.none[0] || {}).message || '').slice(0, 160) })));
+        });
+        for (const g of got) {
+          const k = `${g.id} | ${g.target}`;
+          const at = found.get(k) || { ...g, screens: [] };
+          if (at.screens.length < 6 && !at.screens.includes(name)) at.screens.push(name);
+          at.n = (at.n || 0) + 1;
+          found.set(k, at);
+        }
       };
       // Which style rules match something on the screen as it stands (states like hover are taken off the selector).
       const seen = async () => {
@@ -129,6 +151,7 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
         await page.screenshot({ path: path.join(out, `${name}.png`), fullPage: true, animations: 'disabled' });
         if (process.env.SHOTS_RULES) await seen();
         if (pairs) await fights();
+        await rules(name);
         await page.evaluate(() => { document.querySelectorAll('details').forEach(d => (d.open = true)); document.activeElement?.blur?.(); });
         await page.clock.runFor(1000);
         await page.waitForTimeout(150);
@@ -137,6 +160,7 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
         await page.screenshot({ path: path.join(out, `${name}-open.png`), fullPage: true, animations: 'disabled' });
         if (process.env.SHOTS_RULES) await seen();
         if (pairs) await fights();
+        await rules(`${name}-open`);
         // A few taps, so the parts that only show after a tap are in the pictures too.
         for (const [where, tap, what] of TAPS.filter(t => t[0] === `${who}/${route}`)) {
           try {
@@ -149,6 +173,7 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
             await page.screenshot({ path: path.join(out, `${name}-${what}.png`), fullPage: true, animations: 'disabled' });
             if (process.env.SHOTS_RULES) await seen();
             if (pairs) await fights();
+            await rules(`${name}-${what}`);
           } catch (e) { errors.push(`${where} ${width} ${what}: ${String(e.message).split('\n')[0]}`); }
         }
       }
@@ -158,6 +183,15 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
   await browser.close();
   if (pairs) fs.writeFileSync(process.env.SHOTS_PAIRS.replace(/\.json$/, '.hit.json'), JSON.stringify([...together].map(i => pairs[i])));
   if (process.env.SHOTS_RULES) fs.writeFileSync(process.env.SHOTS_RULES, JSON.stringify([...used].filter(([, u]) => !u).map(([k]) => k)));
+  if (AXE) {
+    const list = [...found.values()].sort((x, y) => y.n - x.n);
+    fs.writeFileSync(process.env.SHOTS_AXE, JSON.stringify(list, null, 1));
+    const by = {};
+    list.forEach(v => (by[`${v.impact} ${v.id}`] = (by[`${v.impact} ${v.id}`] || 0) + 1));
+    console.log(list.length ? `accessibility: ${list.length} element(s) break a rule` : 'accessibility: no rule is broken on any screen');
+    Object.entries(by).forEach(([k, n]) => console.log(`  ${k}: ${n} element(s)`));
+    if (list.length) process.exitCode = 1;
+  }
   console.log(`${fs.readdirSync(out).filter(f => f.endsWith('.png')).length} pictures in ${out}; page errors: ${errors.length}`);
   errors.slice(0, 5).forEach(e => console.log('  ' + e));
 })().catch(e => { console.error(e); process.exit(1); });

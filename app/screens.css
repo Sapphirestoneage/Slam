@@ -336,8 +336,11 @@
 .item:not(.want) .tick {
   color: var(--good);
 }
-.item.gone {
-  opacity: 0.6;
+/* An account that is closed or paid off steps back: its name and number take the quiet color. Not opacity:
+   dimming the whole row took its small words below the contrast a reader needs (3.2 to 1, where 4.5 is asked). */
+.item.gone .ihead,
+.item.gone .ihead .r {
+  color: var(--muted);
 }
 .pickbar {
   margin: 0 0 8px;
@@ -383,7 +386,7 @@ details.later[open] {
   min-height: 30px;
 }
 .pill.filter.only {
-  background: var(--sap);
+  background: var(--fill);
   border-color: var(--sap2);
   color: var(--on-fill);
 }
