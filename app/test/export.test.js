@@ -12,7 +12,7 @@ import { spending, leftOver, netWorth, savingsRate } from '../js/math/picture.js
 import { taxes } from '../js/math/tax.js';
 import { SIM } from '../js/math/rules.js';
 import { planBookPlan, PLAN_TAB } from '../../js/sheet/planbook.js';
-import { forGoogle, functionsIn, BOTH_KNOW } from '../js/math/bookin.js';
+import { withIds, forGoogle, functionsIn, BOTH_KNOW, sheetDiff, bringIn, ID_HEAD, ID_COL } from '../js/math/bookin.js';
 import { workbookBuffer, readWorkbook } from '../../js/sheet/excel.js';
 
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));
@@ -184,8 +184,21 @@ test('the shared writer makes a real .xlsx from it, with the formulas inside', a
   assert.ok(grid['FIRE sheet'].length > 60);
 });
 
-// ---- Export with a choice (Eli, Dec 12 2026)
-const laidOut = (p, more) => planBookPlan(book(p, more, NOW));
+// ---- Export with a choice, and the way back (Eli, Dec 12 2026)
+const laidOut = (p, more) => withIds(planBookPlan(book(p, more, NOW)), book(p, more, NOW));
+const fileOf = async (p, edit) => {
+  const ExcelJS = createRequire(import.meta.url)('exceljs'),
+    wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await workbookBuffer(ExcelJS, laidOut(p)));
+  const ws = wb.getWorksheet(PLAN_TAB),
+    cell = id => {
+      let found = null;
+      ws.eachRow(row => (row.getCell(ID_COL + 1).value === id ? (found = row.getCell(3)) : null));
+      return found;
+    };
+  edit?.(cell, wb);
+  return readWorkbook(ExcelJS, await wb.xlsx.writeBuffer());
+};
 
 test('the file for Google Sheets: every formula uses a function Google has, so none becomes a value', () => {
   const p = plan(),
@@ -207,4 +220,84 @@ test('the file for Google Sheets: every formula uses a function Google has, so n
   });
   assert.equal(odd.swapped, 1);
   assert.deepEqual(odd.sheets[0].rows[0], [{ v: 7, s: 'app', fmt: 'number' }, { f: 'SUM(B1:B2)' }]);
+});
+
+test('every row of "My plan" is named in the last column, and the names stay with their lines', () => {
+  const p = plan(),
+    data = book(p, {}, NOW),
+    tab = laidOut(p).sheets.find(s => s.name === PLAN_TAB);
+  assert.equal(tab.rows[0][ID_COL].v, ID_HEAD);
+  const ids = data.rows.filter(r => r.id).map(r => r.id);
+  assert.equal(new Set(ids).size, ids.length, 'no id twice');
+  assert.ok(ids.includes('accounts.c') && ids.includes('debts.s') && ids.includes('spend_home'));
+  assert.equal(tab.rows[Number(data.cells.home.slice(1)) - 1][ID_COL].v, 'home');
+});
+
+test('a changed sheet comes back as one line for each difference, and nothing changes until it is brought in', async () => {
+  const p = plan(),
+    was = JSON.stringify(p);
+  const grid = await fileOf(p, cell => {
+    cell('spend_home').value = 1650;
+    cell('accounts.c').value = 9500;
+    cell('debts.d').value = 2000;
+    cell('age').value = 32;
+    cell('draw').value = 0.035;
+    cell('yearly').value = { formula: '1000+500', result: 1500 }; // a formula in a place for a number
+    cell('left').value = 999; // typed over a worked-out row
+    cell('home').value = 6000; // take-home comes from the pay answers
+    cell('stop').value = 400; // does not fit
+    cell('spend_food').value = 'lots';
+  });
+  const d = sheetDiff(p, grid, {}, NOW);
+  assert.equal(JSON.stringify(p), was, 'looking changes nothing');
+  assert.match(d.rows[0].say, /: \$1,600 to \$1,650$/);
+  assert.deepEqual(
+    d.rows.map(r => r.to),
+    ['a:spend_home', 'accounts:c:bal', 'debts:d:bal', 'a:age', 'assume:withdrawal']
+  );
+  assert.equal(d.rows.find(r => r.to === 'a:age').say, 'Your age: 31 to 32');
+  assert.match(d.rows.find(r => r.to === 'assume:withdrawal').say, /4\.0% to 3\.5%$/);
+  assert.equal(d.left.length, 5);
+  assert.ok(d.left.some(w => /^Costs that come once or twice a year.*holds a formula now/.test(w)));
+  assert.ok(d.left.some(w => /^Left over a month is worked out from the other numbers/.test(w)));
+  assert.ok(d.left.some(w => /^Take-home pay comes from other answers/.test(w)));
+  assert.ok(d.left.some(w => /400 does not fit there/.test(w)));
+  assert.ok(d.left.some(w => /"lots" is not a number/.test(w)));
+  // Only the ticked lines come in; each is marked Close, like a typed number.
+  const q = bringIn(
+    structuredClone(p),
+    d.rows.filter(r => r.to !== 'a:age')
+  );
+  assert.equal(q.a.spend_home, 1650);
+  assert.equal(q.st.spend_home, 'close');
+  assert.equal(q.accounts[0].bal, 9500);
+  assert.equal(q.accounts[0].st.bal, 'close');
+  assert.equal(q.debts[0].bal, 2000);
+  assert.equal(q.assume.withdrawal, 0.035);
+  assert.equal(q.a.age, 31, 'the line left unticked stays');
+  assert.equal(q.a.yearly, 1250, 'a formula cell is never an answer');
+  assert.equal(spending(q).v, spending(p).v + 50);
+  // Bringing the same file in again finds nothing new for those lines.
+  assert.deepEqual(
+    sheetDiff(q, grid, {}, NOW).rows.map(r => r.to),
+    ['a:age']
+  );
+});
+
+test('a file that is not a SLAM export changes nothing and says so; an untouched export has nothing to bring in', async () => {
+  const ExcelJS = createRequire(import.meta.url)('exceljs'),
+    p = plan(),
+    other = new ExcelJS.Workbook();
+  other.addWorksheet('Budget').getCell('A1').value = 'Rent';
+  const not = sheetDiff(p, await readWorkbook(ExcelJS, await other.xlsx.writeBuffer()), {}, NOW);
+  assert.deepEqual(not, {
+    ok: false,
+    why: 'That file is not a spreadsheet exported from SLAM, so nothing was changed.',
+  });
+  // A workbook with a tab of the same name and no row names (the game's file) is refused too.
+  const plain = await readWorkbook(ExcelJS, await workbookBuffer(ExcelJS, planBookPlan(book(p, {}, NOW))));
+  assert.equal(sheetDiff(p, plain, {}, NOW).ok, false);
+  assert.equal(sheetDiff(p, null).ok, false);
+  const clean = sheetDiff(p, await fileOf(p), {}, NOW);
+  assert.deepEqual([clean.ok, clean.rows, clean.left], [true, [], []]);
 });

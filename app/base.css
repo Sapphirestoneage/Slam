@@ -514,6 +514,15 @@ details.card > .label {
 .list.eg .pill {
   white-space: normal;
 }
+/* The differences a changed spreadsheet holds: a tick, then the line, as easy to read as the rest. */
+.list.ticks .check {
+  margin: 0;
+  color: var(--text);
+  align-items: flex-start;
+}
+.list.ticks .check input {
+  flex: none;
+}
 .list .r {
   text-align: right;
   flex: none;

@@ -4,15 +4,15 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=613af74e';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=613af74e';
-import { returnOf, drawOf } from './retire.js?v=613af74e';
-import { forecast } from './forecast.js?v=613af74e';
-import { taxes } from './tax.js?v=613af74e';
-import { learned, GROUPS } from './actual.js?v=613af74e';
-import { joy } from './joy.js?v=613af74e';
-import { itemName } from '../flow.js?v=613af74e';
-import { labelOf } from './flow.js?v=613af74e';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=51cf5834';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=51cf5834';
+import { returnOf, drawOf } from './retire.js?v=51cf5834';
+import { forecast } from './forecast.js?v=51cf5834';
+import { taxes } from './tax.js?v=51cf5834';
+import { learned, GROUPS } from './actual.js?v=51cf5834';
+import { joy } from './joy.js?v=51cf5834';
+import { itemName } from '../flow.js?v=51cf5834';
+import { labelOf } from './flow.js?v=51cf5834';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -23,12 +23,14 @@ export function book(p, { test = null } = {}, now = new Date()) {
   const rows = [],
     at = {};
   // The header is row 1 of the tab, so the row just added is at rows.length + 1. Values sit in column C.
+  // id names the row in the file's last column, so a changed sheet finds its way back (math/bookin.js). to says
+  // where a changed number goes in the plan; a row with no to is never brought in. shape: how it reads there.
   const add = (key, row) => {
-    rows.push(row);
+    rows.push(key ? { id: key, ...row } : row);
     if (key) at[key] = `C${rows.length + 1}`;
   };
   const section = name => add(null, { section: name }),
-    input = (key, label, v, note) => add(key, { label, v: v ?? 0, note }),
+    input = (key, label, v, note, to, more) => add(key, { label, v: v ?? 0, note, to, ...more }),
     carried = (key, label, v, note) => add(key, { label, v, carried: true, note }),
     calc = (key, label, f, v, words, note) => add(key, { label, f: `=${f}`, v, words, note }),
     range = keys => (keys.length ? `SUM(${at[keys[0]]}:${at[keys.at(-1)]})` : '0');
@@ -43,8 +45,8 @@ export function book(p, { test = null } = {}, now = new Date()) {
     left = home - spend - owed;
   section('A month of money');
   input('home', 'Take-home pay', home);
-  for (const [k, name] of GROUPS) input(k, name, val(p, k));
-  input('yearly', 'Costs that come once or twice a year (a year of them)', val(p, 'yearly'));
+  for (const [k, name] of GROUPS) input(k, name, val(p, k), undefined, `a:${k}`);
+  input('yearly', 'Costs that come once or twice a year (a year of them)', val(p, 'yearly'), undefined, 'a:yearly');
   calc(
     'spend',
     'Spending a month',
@@ -60,8 +62,10 @@ export function book(p, { test = null } = {}, now = new Date()) {
     left,
     'Take-home less spending less debt payments'
   );
-  input('ret', 'Retirement, taken from pay', ret);
-  input('match', 'Employer match', match);
+  // With two people these two rows hold both, so only one person's number comes back from a sheet.
+  const one = k => (val(p, `p_${k}`) && p.a?.couple === 'yes' ? undefined : `a:${k}`);
+  input('ret', 'Retirement, taken from pay', ret, undefined, one('retire_monthly'));
+  input('match', 'Employer match', match, undefined, one('match_amt'));
   calc(
     'rate',
     'Savings rate',
@@ -78,10 +82,22 @@ export function book(p, { test = null } = {}, now = new Date()) {
     owe = debts.reduce((n, d) => n + d.bal, 0),
     biz = business(p);
   section('What you own');
-  accounts.forEach((x, i) => input(`acct${i}`, itemName(x, ACCOUNT_KINDS), x.bal ?? 0, ACCOUNT_KINDS[x.kind]?.name));
+  const line = (list, x) => ({ id: `${list}.${x.id}` });
+  accounts.forEach((x, i) =>
+    input(
+      `acct${i}`,
+      itemName(x, ACCOUNT_KINDS),
+      x.bal ?? 0,
+      ACCOUNT_KINDS[x.kind]?.name,
+      `accounts:${x.id}:bal`,
+      line('accounts', x)
+    )
+  );
   calc('own', 'All you own', range(accounts.map((_, i) => `acct${i}`)), own, 'The accounts above, added up');
   section('What you owe');
-  debts.forEach((d, i) => input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name));
+  debts.forEach((d, i) =>
+    input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name, `debts:${d.id}:bal`, line('debts', d))
+  );
   calc('owe', 'All you owe', range(debts.map((_, i) => `debt${i}`)), owe, 'The debts above, added up');
   if (biz.any)
     carried('biz', 'Your business, what it has less what it owes', biz.net, 'From the business lines in the app.');
@@ -106,12 +122,19 @@ export function book(p, { test = null } = {}, now = new Date()) {
     g = (1 + grow / 12) ** n,
     fc = forecast(p, now);
   section('When work is optional');
-  input('age', 'Your age', age);
-  input('stop', 'The age you would like work to be optional', stop);
+  input('age', 'Your age', age, undefined, 'a:age', { shape: 'age' });
+  input('stop', 'The age you would like work to be optional', stop, undefined, 'a:retire_age', { shape: 'age' });
   input('factor', 'Spending after work stops, as a share of now', factor);
-  input('draw', 'The share of your investments you take each year', draw, '4% is the classic rule.');
-  input('grow', 'Growth a year, after inflation', grow);
-  input('fat', 'Fat FI, as a share of what you spend now', fat);
+  input(
+    'draw',
+    'The share of your investments you take each year',
+    draw,
+    '4% is the classic rule.',
+    'assume:withdrawal',
+    { shape: 'rate' }
+  );
+  input('grow', 'Growth a year, after inflation', grow, undefined, 'assume:realReturn', { shape: 'rate' });
+  input('fat', 'Fat FI, as a share of what you spend now', fat, undefined, 'later:fat', { shape: 'share' });
   carried('invested', 'Invested now', invested, 'Your retirement and investing accounts above.');
   calc(
     'after',
@@ -211,7 +234,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   if (j.ready) {
     section('Joy per dollar');
     for (const l of j.groups.filter(x => x.joy != null)) {
-      input(`joy_${l.id}`, `${l.name}: joy, 1 to 5`, l.joy);
+      input(`joy_${l.id}`, `${l.name}: joy, 1 to 5`, l.joy, undefined, `joy:${l.id}`, { shape: 'joy' });
       calc(
         `per_${l.id}`,
         `${l.name}: joy per $100`,

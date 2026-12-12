@@ -155,7 +155,7 @@ The parts you will meet most:
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
-| `js/math/bookin.js` | The spreadsheet for Google Sheets: a copy that keeps only formulas Google works out too. |
+| `js/math/bookin.js` | The spreadsheet, out and back: the row names in the file, the copy for Google Sheets, each difference in a changed file, and bringing the ticked ones in. |
 | `js/math/joy.js` | Joy per dollar: joy per $100 and per hour of work, from the person's own taps. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
 | `js/math/audit.js` | Is every number still current, the rows of the Profile page, and "is this card right for me". |
@@ -202,7 +202,7 @@ The parts you will meet most:
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
-| `js/screens/export.js` | Export: the .xlsx with live formulas for Excel or Google Sheets, a CSV file, text to paste, print. |
+| `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
 | `js/screens/account.js` | The account card on Profile, sign-in, and the coach's list of clients. |
 | `js/screens/profile.js` | The Profile tab: every answer in its group, each with a Change button, and things to check. |
