@@ -87,19 +87,22 @@
     },
     {
       "id": "work",
-      "short": "How you earn",
+      "short": "What you do",
       "round": "you",
-      "type": "pick",
-      "ask": "How do you make money right now?",
+      "type": "multi",
+      "ask": "What do you do right now?",
       "options": [
         ["job", "A job", "A paycheck from an employer"],
-        ["gigs", "A few jobs or gigs", "More than one source"],
-        ["self", "My own business", "Self-employed or freelance"],
-        ["between", "Between jobs", "Unemployment or savings for now"],
-        ["student", "Student", "School first, work on the side or not"],
-        ["none", "No income right now", "Someone else covers things"]
+        ["gigs", "Gigs or freelance", "Driving, tutoring, projects"],
+        ["self", "My own business", "Self-employed"],
+        ["between", "Between jobs", "Looking for the next one"],
+        ["student", "Student", "School, with or without work on the side"],
+        ["caring", "Caring for someone at home", "Kids, a parent, a partner"],
+        ["retired", "Retired", ""]
       ],
-      "i": "Pick the one that brings in most of your money right now. It decides which pay questions come next, so nobody gets asked about a paycheck they do not have."
+      "i": "Pick everything that fits. Each pick opens only the questions that go with it, so nobody gets asked about a paycheck they do not have.",
+      "into": "works",
+      "sub": "Pick all that apply."
     },
     {
       "id": "pay_every",
@@ -262,11 +265,23 @@
       "totalAsk": "I only know the monthly total"
     },
     {
+      "id": "sources",
+      "short": "Other money in",
+      "round": "income",
+      "type": "sources",
+      "ask": "Does anything else come in?",
+      "askKey": "work",
+      "askBy": {"between": "Since you're between jobs: what comes in?", "none": "What comes in each month?"},
+      "i": "Tap each kind of money that lands in your bank: unemployment, gigs, help from family, school money, benefits. Each one gets its own line. Nothing is a fine answer.",
+      "total": "in_total",
+      "totalAsk": "I only know the monthly total"
+    },
+    {
       "id": "between_in",
       "short": "Coming in now",
       "round": "income",
       "type": "amount",
-      "if": ["work", "in", ["between"]],
+      "if": [["work", "in", ["between"]], ["between_in", "told"]],
       "ask": "Since you're between jobs: what comes in each month?",
       "i": "Unemployment, side gigs, anything that lands in your bank, after taxes. Nothing is a fine answer.",
       "chips": [[0, "Nothing"], [800, ""], [1500, ""], [2200, ""], [3000, ""]],

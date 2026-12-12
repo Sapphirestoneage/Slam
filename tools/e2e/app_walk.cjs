@@ -12,7 +12,7 @@ const OUT = process.env.WALK_OUT || null;
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
   [/brought you here/, { chips: ['Getting out of debt', 'Having a cushion'], next: true }], [/feel about money/, { chip: 'Getting by' }],
-  [/How old/, { chips: ['25 to 29', '27'] }], [/Who is this plan for/, { chip: 'Just me' }], [/make money/, { chip: 'A job' }], [/count on your money/, { chip: 'Just me', next: true }],
+  [/How old/, { chips: ['25 to 29', '27'] }], [/Who is this plan for/, { chip: 'Just me' }], [/What do you do/, { chip: 'A job', next: true }], [/anything else come in/, { chip: 'Nothing else comes in' }], [/count on your money/, { chip: 'Just me', next: true }],
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { range: '$800 to $1,200' }],
   [/^Food/, { range: '$200 to $400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { range: '$100 to $200' }], [/Fun/, { range: '$150 to $300' }],
@@ -94,7 +94,7 @@ const PICKS = [
     // A range fills the box with its middle: Next takes it. The box to type is always in view.
     if (a.range) { await page.locator('.amt2 .ranges').getByRole('button', { name: a.range, exact: true }).click(); await page.locator('.amt2 .typed button.primary').click(); taps += 2; }
     if (a.type) { await page.fill('input.num', a.type); await page.locator('.typed button.primary').click(); taps += 2; }
-    if (a.next) { await page.getByRole('button', { name: 'Next' }).click(); taps++; }
+    if (a.next) { await page.getByRole('button', { name: 'Next', exact: true }).click(); taps++; }
   }
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();

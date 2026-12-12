@@ -85,6 +85,23 @@
  */
 
 /**
+ * One source of income besides the main paycheck: unemployment, a gig, family help, school money.
+ * @typedef {object} Source
+ * @property {string} id
+ * @property {string} kind 'job', 'gig', 'biz', 'unemp', 'family', 'school' or 'other' (math/income.js).
+ * @property {number} [amt] The amount, after taxes, each time it comes.
+ * @property {string} [per] How often it comes: 'week', 'two_weeks', 'month' or 'year'. Month when missing.
+ * @property {string} [ends] How long it keeps coming: 'm1', 'm3', 'm6', 'm12', 'unsure', or 'on' for no end in sight.
+ * @property {boolean} [varies] It changes from month to month: amt is a typical month.
+ * @property {string} [who] Whose it is: 'me' or 'partner'. Me when missing.
+ * @property {string} [taxed] Is tax taken out: 'yes', 'no' or 'unsure'.
+ * @property {string} [sub] School money: 'stipend', 'grant', 'workstudy' or 'assist'.
+ * @property {boolean} [direct] School money that pays tuition directly, so it never lands as cash.
+ * @property {string} [name] What the person calls it.
+ * @property {Record<string, string>} [st] How sure each number is, by field.
+ */
+
+/**
  * The plan. One object, saved on every change (store.js): in the browser at once, to the account a second later.
  * @typedef {object} Plan
  * @property {number} v The version of this shape. 1.
@@ -92,6 +109,7 @@
  * @property {Record<string, string>} st How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'.
  * @property {Debt[]} debts What you owe.
  * @property {Account[]} accounts What you have.
+ * @property {Source[]} sources What comes in besides the main paycheck: one line for each source (math/income.js).
  * @property {Record<string, string>} done The moves marked, by move id: 'done' or 'na' (does not apply).
  * @property {{at: string, move: string, how: string}[]} log Each time a move was marked, in order.
  * @property {string|null} started When the first question was answered (a date and time).

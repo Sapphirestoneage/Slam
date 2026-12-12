@@ -2,13 +2,13 @@
 // The rough plan: from the moment age and work are known, a plan built from typical numbers, shown greyed. Each
 // answer replaces a typical number with the person's own, and a line turns solid once every number under it is theirs.
 // The same math as the real plan runs on a copy, so when every answer is in the rough plan IS the plan.
-import { REF } from './ref.js?v=093becbb';
-import { RULES } from './rules.js?v=093becbb';
-import { taxOn } from './tax.js?v=093becbb';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=093becbb';
-import { outlook } from './outlook.js?v=093becbb';
-import { rankGuesses } from './sharpen.js?v=093becbb';
-import { money, monthYear, addMonths } from './fmt.js?v=093becbb';
+import { REF } from './ref.js?v=2412c027';
+import { RULES } from './rules.js?v=2412c027';
+import { taxOn } from './tax.js?v=2412c027';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=2412c027';
+import { outlook } from './outlook.js?v=2412c027';
+import { rankGuesses } from './sharpen.js?v=2412c027';
+import { money, monthYear, addMonths } from './fmt.js?v=2412c027';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month: the median full-time pay (BLS, in the reference file) after tax for one person.
@@ -31,8 +31,10 @@ export function typicalFill(p) {
     Object.assign(a, { pay_every: 'month', pay_amt: typicalPay() });
     typical.add('pay');
   }
-  if (a.work === 'between' && typeof a.between_in !== 'number') {
-    a.between_in = 0;
+  // Between jobs with nothing listed yet, or a source with no amount: it counts for nothing until it is known.
+  if ((q.sources ?? []).some(x => typeof x.amt !== 'number') || (a.work === 'between' && takeHome(q).v == null)) {
+    q.sources = (q.sources ?? []).filter(x => typeof x.amt === 'number');
+    a.sources_done = true;
     typical.add('pay');
   }
   // A partner whose pay is not in yet counts for nothing, so the rough plan never leans on a number nobody gave.
@@ -60,15 +62,18 @@ export function typicalFill(p) {
 export function roughPlan(p, now = new Date()) {
   if (typeof p.a?.age !== 'number' || !p.a?.work) return null;
   const { q, typical } = typicalFill(p),
-    left = leftOver(q).v,
+    has = (...ks) => ks.some(k => typical.has(k)),
+    // Nothing coming in is known yet and no spending either (between jobs, before the first amount): there is no
+    // typical number to lean on, so the lines wait and no pay or spending is invented.
+    bare = has('spend') && !(takeHome(q).v > 0),
+    left = bare ? null : leftOver(q).v,
     o = outlook(q, now),
-    age = o.planAge ?? o.fiAge,
-    has = (...ks) => ks.some(k => typical.has(k));
+    age = bare ? null : (o.planAge ?? o.fiAge);
   const lines = [
     {
       id: 'left',
       label: 'Left over each month',
-      value: left == null ? 'After your pay is in' : `About ${money(left)}`,
+      value: left == null ? 'After what comes in and goes out is in' : `About ${money(left)}`,
       solid: !has('pay', 'spend'),
     },
     {
@@ -86,7 +91,7 @@ export function roughPlan(p, now = new Date()) {
     {
       id: 'work',
       label: 'Work optional',
-      value: age ? `Around age ${Math.round(age)}` : 'Not in view yet',
+      value: age ? `Around age ${Math.round(age)}` : bare ? 'After your spending is in' : 'Not in view yet',
       solid: !typical.size,
     },
   ];
@@ -95,12 +100,13 @@ export function roughPlan(p, now = new Date()) {
   return {
     lines,
     rough: typical.size > 0,
-    summary: [
-      left == null ? null : `About ${money(left)} left over a month`,
-      age ? `work optional around age ${Math.round(age)}` : null,
-    ]
-      .filter(Boolean)
-      .join(' \u00b7 '),
+    summary:
+      [
+        left == null ? null : `About ${money(left)} left over a month`,
+        age ? `work optional around age ${Math.round(age)}` : null,
+      ]
+        .filter(Boolean)
+        .join(' \u00b7 ') || 'It fills in as you answer',
     note: waiting.length
       ? `Grey lines use typical numbers for ${waiting.join(', ').replace(/, ([^,]*)$/, ' and $1')}. They fill in as you answer.`
       : 'Every line is from your own answers.',

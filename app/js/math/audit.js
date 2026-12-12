@@ -3,10 +3,11 @@
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group, with how sure it is. Also the card math: is this
 // card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=093becbb';
-import { labelOf, MONTHS_FOR } from './flow.js?v=093becbb';
-import { GONE, DEBT_KINDS } from './rules.js?v=093becbb';
-import { REF } from './ref.js?v=093becbb';
+import { steps, answered, laterLevels } from '../flow.js?v=2412c027';
+import { labelOf, MONTHS_FOR } from './flow.js?v=2412c027';
+import { sourceChecks, sourceName, monthly } from './income.js?v=2412c027';
+import { GONE, DEBT_KINDS } from './rules.js?v=2412c027';
+import { REF } from './ref.js?v=2412c027';
 import {
   val,
   realDebts,
@@ -17,9 +18,9 @@ import {
   rateAssumed,
   minimumOf,
   promoLeft,
-} from './picture.js?v=093becbb';
-import { takeHome, business, GOALS } from './picture.js?v=093becbb';
-import { money, pct, num } from './fmt.js?v=093becbb';
+} from './picture.js?v=2412c027';
+import { takeHome, business, GOALS } from './picture.js?v=2412c027';
+import { money, pct, num } from './fmt.js?v=2412c027';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -126,6 +127,15 @@ export function audit(p, data, now = new Date()) {
     });
   // Between jobs with money coming in, and how long it keeps coming is not known: the first thing to check, since
   // how long the cash lasts rests on it.
+  for (const c of sourceChecks(p).filter(x => !x.old))
+    todo[c.first ? 'unshift' : 'push']({
+      .../** @type {any} */ ({ first: !!c.first }),
+      label: c.label,
+      to: `q/sources?from=plan&open=${c.id}`,
+      age: null,
+      state: 'assumed',
+      note: c.note,
+    });
   if (steps(p, data, 1).some(x => x.key === 'between_for') && !MONTHS_FOR[p.a?.between_for])
     todo.unshift({
       .../** @type {any} */ ({ first: true }),
@@ -184,7 +194,7 @@ export function profile(p, data, now = new Date()) {
   const rows = Object.fromEntries(GROUPS.map(([id]) => [id, []])),
     a = p.a ?? {};
   const fromQ = s => {
-    const text = said(s.q, a[s.key]),
+    const text = said(s.q, a[s.q.into] ?? a[s.key]),
       skip = p.st?.[s.key] === 'skip';
     return {
       label: s.q.short ?? s.ask, // two to four plain words; the question itself shows on Change
@@ -239,6 +249,24 @@ export function profile(p, data, now = new Date()) {
     };
   };
   for (const s of [1, ...laterLevels(data)].flatMap(l => steps(p, data, l))) {
+    if (s.q.type === 'sources') {
+      // Each source of income is its own line, and one more line to add or remove them.
+      for (const x of p.sources ?? [])
+        rows.in.push({
+          label: sourceName(x),
+          value: monthly(x) == null ? 'No amount yet' : `${money(monthly(x))} a month`,
+          sure: sureOf(x.st?.amt),
+          help: MONTHS_FOR[x.ends] ? `Keeps coming for about ${MONTHS_FOR[x.ends]} more months` : null,
+          assumed: false,
+          open: monthly(x) == null,
+          to: `q/sources?from=profile&open=${x.id}`,
+        });
+      rows.in.push({
+        ...fromQ(s),
+        value: p.a?.sources_done ? `${(p.sources ?? []).length} listed` : 'Not answered yet',
+      });
+      continue;
+    }
     if (s.q.type !== 'ledger') {
       const g =
         PLACE[s.key] ??

@@ -39,6 +39,7 @@ const base = () => ({
     retire_age: 60,
     accounts_done: true,
     debts_done: true,
+    sources_done: true,
   },
   accounts: [{ id: 'k', kind: 'checking', bal: 300 }],
   debts: [],
@@ -66,10 +67,16 @@ test('between jobs: no payday questions; asks what comes in, when the job starts
   p.a.work = 'between';
   const k = keys(p);
   assert.ok(!k.includes('pay_every') && !k.includes('pay_amt'));
-  assert.ok(['between_in', 'next_when', 'next_pay'].every(x => k.includes(x)));
-  assert.ok(!keys(base()).includes('between_in'));
-  p.a.between_in = 1200;
+  // What comes in is the list of sources now. The old question shows only for a plan saved with its answer.
+  assert.ok(['sources', 'next_when', 'next_pay'].every(x => k.includes(x)));
+  assert.ok(!k.includes('between_in'));
+  assert.equal(takeHome(p).v, 0, 'the list was visited and is empty: nothing comes in');
+  p.sources = [{ id: 'u', kind: 'unemp', amt: 1200, per: 'month' }];
   assert.equal(takeHome(p).v, 1200);
+  p.sources = [];
+  p.a.between_in = 1200;
+  assert.ok(keys(p).includes('between_in'));
+  assert.equal(takeHome(p).v, 1200, 'a plan saved before sources reads the same');
 });
 
 test('a partner between jobs gets the same, and their pay counts in take-home', () => {
@@ -220,7 +227,7 @@ test('pick more than one reason: each gets its own line, and the order of the ta
 test('a question opened by an earlier answer says so', () => {
   const p = base();
   p.a.work = 'between';
-  const st = steps(p, data).find(s => s.key === 'between_in');
+  const st = steps(p, data).find(s => s.key === 'next_when');
   assert.equal(because(st, p, data), 'Because you picked: Between jobs');
   assert.equal(
     because(

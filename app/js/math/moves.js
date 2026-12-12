@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=093becbb';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=2412c027';
 import {
   goalPlans,
   val,
@@ -16,12 +16,12 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=093becbb';
-import { retirement } from './retire.js?v=093becbb';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=093becbb';
-import { payoff } from './debt.js?v=093becbb';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=093becbb';
-import { checkMoves } from './checks.js?v=093becbb';
+} from './picture.js?v=2412c027';
+import { retirement } from './retire.js?v=2412c027';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=2412c027';
+import { payoff } from './debt.js?v=2412c027';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=2412c027';
+import { checkMoves } from './checks.js?v=2412c027';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -54,7 +54,7 @@ export function candidates(p, now = new Date()) {
   const earning = ['job', 'gigs', 'self'].includes(p.a?.work),
     outgo = takeOut(p);
   if (left != null && left <= 0 && !earning && outgo) add(runway(p, cash, outgo, now));
-  if (p.a?.work === 'between' && val(p, 'between_in') === 0)
+  if (p.a?.work === 'between' && takeHome(p).v === 0)
     add({
       id: 'benefits',
       title: 'Apply for unemployment this week',

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=093becbb';
-import { money, num, monthYear, addMonths } from './fmt.js?v=093becbb';
-import { fill, fillSay } from './guess.js?v=093becbb';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=2412c027';
+import { money, num, monthYear, addMonths } from './fmt.js?v=2412c027';
+import { fill, fillSay } from './guess.js?v=2412c027';
+import { sourceIncome } from './income.js?v=2412c027';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -51,16 +52,26 @@ export const couple = p => p.a?.couple === 'yes';
 // One person's pay a month. pre: '' for you, 'p_' for a partner.
 /** @param {Plan} p */
 export const payOf = (p, pre) => {
-  if (p.a?.[`${pre}work`] === 'none') return { v: 0, how: 'no income right now' };
-  if (p.a?.[`${pre}work`] === 'between') {
-    const v = val(p, `${pre}between_in`);
-    return v == null ? { v: null } : { v, how: `${money(v)} a month coming in while looking` };
+  const work = p.a?.[`${pre}work`],
+    src = sourceIncome(p, pre ? 'partner' : 'me'); // every other source: unemployment, gigs, family, school money
+  let base;
+  if (pre && work === 'between') {
+    const v = val(p, 'p_between_in');
+    base = v == null ? { v: null } : { v, how: `${money(v)} a month coming in while looking` };
+  } else if (work === 'between') {
+    // Nothing listed and the list not visited yet: not known. Visited and empty: nothing comes in.
+    if (!src.n && !p.a?.sources_done) return { v: null };
+    return src.v == null ? { v: null } : { v: src.v, how: `${money(src.v)} a month coming in while looking` };
+  } else if (['none', 'caring', 'retired'].includes(work)) base = { v: 0, how: 'no paycheck right now' };
+  else {
+    const amt = val(p, `${pre}pay_amt`),
+      every = p.a?.[`${pre}pay_every`];
+    if (amt == null || !every) return { v: null };
+    const k = PAYS_A_MONTH[every] ?? 1;
+    base = { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
   }
-  const amt = val(p, `${pre}pay_amt`),
-    every = p.a?.[`${pre}pay_every`];
-  if (amt == null || !every) return { v: null };
-  const k = PAYS_A_MONTH[every] ?? 1;
-  return { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
+  if (base.v == null || src.v == null) return { v: null };
+  return src.n ? { v: base.v + src.v, how: `${base.how} + ${src.how} = ${money(base.v + src.v)}` } : base;
 };
 // Both people's amount for a key (retire_monthly, match_amt), or just yours.
 /** @param {Plan} p */

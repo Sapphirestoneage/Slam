@@ -82,7 +82,9 @@ test('with every answer in, the rough plan is the plan: same numbers, nothing gr
 
 test('between jobs and couples: no pay is invented for someone who did not give one', () => {
   const b = roughPlan({ a: { age: 40, work: 'between' } }, NOW);
-  assert.match(b.lines[0].value, /^About \$0$/);
+  assert.equal(b.lines[0].value, 'After what comes in and goes out is in');
+  assert.equal(b.lines[2].value, 'After your spending is in');
+  assert.equal(b.summary, 'It fills in as you answer');
   const c = typicalFill({ a: { age: 40, work: 'job', couple: 'yes' } });
   assert.equal(c.q.a.p_work, 'none');
 });

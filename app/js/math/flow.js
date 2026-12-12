@@ -2,9 +2,10 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=093becbb';
-import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=093becbb';
-import { money, addDays } from './fmt.js?v=093becbb';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=2412c027';
+import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=2412c027';
+import { MONTHS_FOR, stops as sourceStops } from './income.js?v=2412c027';
+import { money, addDays } from './fmt.js?v=2412c027';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -114,11 +115,37 @@ export function ladder(p) {
   };
 }
 
-// Between jobs: how long the money coming in keeps coming (between_for). Not sure: as long as the cash lasts.
-export const MONTHS_FOR = { m1: 1, m3: 3, m6: 6 };
-// Months cash lasts: drain a month while income comes in (for `months`), then all of outgo.
-const lasts = (cash, drain, outgo, months) =>
-  cash <= drain * months ? cash / drain : months + (cash - drain * months) / Math.max(1, outgo);
+// How long a source keeps coming (math/income.js). Not sure: as long as the cash lasts.
+export { MONTHS_FOR };
+// Months cash lasts while sources stop one after another: ends is [amount a month, the month it stops] for each.
+// Until a source stops the drain is what goes out less what comes in; after the last stop it is what is still
+// short. With one source that is all of the income, this is: the drain for those months, then all of outgo.
+const lasts = (cash, inc, outgo, ends) => {
+  let t = 0,
+    left = cash,
+    cur = inc;
+  for (const [amt, m] of [...ends].sort((x, y) => x[1] - y[1])) {
+    const drain = Math.max(1, outgo - cur);
+    if (left <= drain * (m - t)) return t + left / drain;
+    left -= drain * (m - t);
+    t = m;
+    cur -= amt;
+  }
+  return t + left / Math.max(1, outgo - cur);
+};
+// What the cash has to cover from now to a month ahead, while the same sources stop one after another.
+const drained = (inc, outgo, ends, until) => {
+  let t = 0,
+    sum = 0,
+    cur = inc;
+  for (const [amt, m] of [...ends].sort((x, y) => x[1] - y[1])) {
+    if (m >= until) break;
+    sum += Math.max(1, outgo - cur) * (m - t);
+    t = m;
+    cur -= amt;
+  }
+  return sum + Math.max(1, outgo - cur) * (until - t);
+};
 const mos = n => `${n} ${n === 1 ? 'month' : 'months'}`;
 
 // Not earning: how long cash lasts, with and without what still comes in. Between jobs with an expected start, it
@@ -129,8 +156,9 @@ export function runway(p, cash, outgo, now = new Date()) {
     r1 = x => Math.round(x * 10) / 10, // rounded like the cushion everywhere else, so the two never differ
     inc = takeHome(p).v ?? 0,
     drain = Math.max(1, outgo - inc),
-    k = (p.a?.work === 'between' && MONTHS_FOR[p.a?.between_for]) || Infinity;
-  const last = lasts(cash, drain, outgo, k),
+    { ends } = sourceStops(p),
+    k = ends.length ? Math.min(...ends.map(e => e[1])) : Infinity; // the first month some of it stops
+  const last = lasts(cash, inc, outgo, ends),
     stops = cash / Math.max(1, outgo),
     // How long that money keeps coming is not known (not asked yet, or "not sure"): lead with the number that does
     // not depend on it. And a runway is never told as more than two years.
@@ -147,10 +175,7 @@ export function runway(p, cash, outgo, now = new Date()) {
   // In a move's why, under a title that already gave the short number.
   const whyLine = open ? `With ${money(inc)} still coming in, it lasts ${say(last)} months.` : line;
   // Trimming $200 a month: how many weeks it adds. When the drain is under twice that, trimming all of it stops it.
-  const weeks =
-    drain <= 400 && k === Infinity
-      ? null
-      : Math.round((lasts(cash, Math.max(1, drain - 200), outgo - 200, k) - last) * 4.3);
+  const weeks = drain <= 400 && k === Infinity ? null : Math.round((lasts(cash, inc, outgo - 200, ends) - last) * 4.3);
   const trim =
     weeks == null
       ? `Trimming ${money(drain)} a month stops the drain while that keeps coming in.`
@@ -186,7 +211,7 @@ export function runway(p, cash, outgo, now = new Date()) {
     date: addDays(now, 7),
   };
   if (until) {
-    const short = up25(Math.max(0, drain * Math.min(until, k) + outgo * Math.max(0, until - k) - cash));
+    const short = up25(Math.max(0, drained(inc, outgo, ends, until) - cash));
     return short > 0
       ? {
           ...base,

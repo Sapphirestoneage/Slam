@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
+// how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
+// answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
+import { money } from './fmt.js?v=2412c027';
+import { PAYS_A_MONTH } from './rules.js?v=2412c027';
+/** @typedef {import('../types.js').Plan} Plan */
+
+// The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
+export const SOURCE_KINDS = {
+  job: { name: 'Another job', sub: 'A second paycheck' },
+  gig: { name: 'Gig or freelance', sub: 'Driving, tutoring, projects', varies: true },
+  biz: { name: 'Side business', sub: 'What is left after its costs', varies: true },
+  unemp: { name: 'Unemployment', sub: 'It pays by the week', ends: true, per: 'week' },
+  family: { name: 'Family help', sub: 'Money someone sends you' },
+  school: { name: 'School money', sub: 'Fellowship, stipend, scholarship, work-study', ends: true },
+  other: { name: 'Something else', sub: 'Benefits, child support, rent, a pension' },
+};
+export const SCHOOL = [
+  ['stipend', 'Fellowship or stipend'],
+  ['grant', 'Scholarship or grant'],
+  ['workstudy', 'Work-study'],
+  ['assist', 'Assistantship'],
+];
+export const PER = [
+  ['week', 'A week'],
+  ['two_weeks', 'Every 2 weeks'],
+  ['month', 'A month'],
+  ['year', 'A year'],
+];
+// How long a source keeps coming, in months. Not sure (or not asked): no end is counted.
+export const MONTHS_FOR = { m1: 1, m3: 3, m6: 6, m12: 12 };
+const PER_MONTH = { ...PAYS_A_MONTH, year: 1 / 12 };
+
+// "What do you do?" is pick-all-that-apply. The plan still needs one main state for its rules (who is earning, who is
+// between jobs): the pick that brings in pay wins.
+const MAIN = ['job', 'self', 'gigs', 'between', 'student'];
+export const mainWork = works => MAIN.find(k => [].concat(works ?? []).includes(k)) ?? 'none';
+
+/** One source's amount a month, or null when it has no amount yet. Money that pays tuition directly is not cash. */
+export const monthly = s =>
+  typeof s.amt !== 'number' ? null : s.direct ? 0 : s.amt * (PER_MONTH[s.per ?? 'month'] ?? 1);
+
+// Every source of the plan. A plan saved before sources kept the money that comes in between jobs in two answers
+// (between_in, between_for): it reads as one unemployment source, so nothing a person entered is lost.
+/** @param {Plan} p @returns {any[]} */
+export function sources(p) {
+  const old =
+    p.a?.work === 'between' && typeof p.a.between_in === 'number'
+      ? [{ id: 'between', kind: 'unemp', amt: p.a.between_in, per: 'month', ends: p.a.between_for, old: true }]
+      : [];
+  return [...old, ...(p.sources || [])];
+}
+export const sourceName = s =>
+  s.name ||
+  (s.kind === 'school' && SCHOOL.find(([k]) => k === s.sub)?.[1]) ||
+  (SOURCE_KINDS[s.kind] ?? SOURCE_KINDS.other).name;
+
+// What the sources bring in a month, for you ('me') or a partner. null while a source has no amount yet.
+/** @param {Plan} p */
+export function sourceIncome(p, who = 'me') {
+  const mine = sources(p).filter(s => (s.who ?? 'me') === who);
+  if (mine.some(s => monthly(s) == null)) return { v: null, how: 'A source needs its amount.', n: mine.length };
+  const v = mine.reduce((t, s) => t + monthly(s), 0);
+  return { v, n: mine.length, how: mine.map(s => `${sourceName(s)} ${money(monthly(s))}`).join(' + ') };
+}
+
+// The sources that stop, as [amount a month, the month it stops], and whether one that should have an end has none
+// yet (unemployment with no "how long": the runway then leads with the number that does not depend on it).
+/** @param {Plan} p */
+export function stops(p) {
+  const live = sources(p).filter(s => (monthly(s) ?? 0) > 0);
+  return {
+    ends: live.filter(s => MONTHS_FOR[s.ends]).map(s => [monthly(s), MONTHS_FOR[s.ends]]),
+    open: live.filter(s => s.kind === 'unemp' && !MONTHS_FOR[s.ends]),
+  };
+}
+
+// Keeps the plan in step after each change (the store runs this): the main work state from the picks, and a plan
+// saved with between_in moved to a real source.
+/** @param {Plan} p */
+export function settleIncome(p) {
+  if (!p.a) return p;
+  if (Array.isArray(p.a.works)) p.a.work = mainWork(p.a.works);
+  else if (typeof p.a.work === 'string') p.a.works = [p.a.work];
+  const [old] = sources(p).filter(s => s.old);
+  if (old) {
+    p.sources = [...(p.sources || []), { id: 'between', kind: 'unemp', amt: old.amt, per: 'month', ends: old.ends }];
+    for (const k of ['between_in', 'between_for']) {
+      if (p.st?.[k]) (p.sources.at(-1).st ??= {})[k === 'between_in' ? 'amt' : 'ends'] = p.st[k];
+      delete p.a[k];
+      delete p.st?.[k];
+    }
+    p.a.sources_done = true;
+  }
+  return p;
+}
+
+// Checks on the sources, for "Things to check": unemployment with no end date, school money with no tax taken out.
+/** @param {Plan} p */
+export function sourceChecks(p) {
+  const out = [];
+  for (const s of sources(p)) {
+    if (s.kind === 'unemp' && (monthly(s) ?? 0) > 0 && !MONTHS_FOR[s.ends])
+      out.push({
+        first: true,
+        old: !!s.old,
+        id: s.id,
+        label: 'How long will that keep coming in?',
+        note: 'Not known yet, so your plan counts it for as long as your cash lasts. A best guess sharpens that.',
+      });
+    if (s.kind === 'school' && s.taxed === 'no' && !s.direct && (monthly(s) ?? 0) > 0)
+      out.push({
+        id: s.id,
+        label: `No tax is taken out of your ${sourceName(s).toLowerCase()}`,
+        note: 'Some of it can be owed at tax time. Setting a little aside each month keeps April calm.',
+      });
+  }
+  return out;
+}

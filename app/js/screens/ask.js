@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=093becbb';
-import * as store from '../store.js?v=093becbb';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=2412c027';
+import * as store from '../store.js?v=2412c027';
 import {
   steps,
   chipsOf,
@@ -12,13 +12,14 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=093becbb';
-import { ledger } from './ledger.js?v=093becbb';
-import { money } from '../math/fmt.js?v=093becbb';
-import { sharpened } from './outlook.js?v=093becbb';
-import { amount } from './amount.js?v=093becbb';
-import { totalLink } from './total.js?v=093becbb';
-import { roughPlan } from '../math/rough.js?v=093becbb';
+} from '../flow.js?v=2412c027';
+import { ledger } from './ledger.js?v=2412c027';
+import { money } from '../math/fmt.js?v=2412c027';
+import { sharpened } from './outlook.js?v=2412c027';
+import { amount } from './amount.js?v=2412c027';
+import { totalLink } from './total.js?v=2412c027';
+import { sourceList } from './sources.js?v=2412c027';
+import { roughPlan } from '../math/rough.js?v=2412c027';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -52,7 +53,12 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     go(n ? `q/${n.key}` : store.get().revealed ? 'plan' : 'reveal');
   };
   const done = (v, st) => {
-    store.answer(step.key, v, st, `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`);
+    store.answer(
+      step.q.into ?? step.key,
+      v,
+      st,
+      `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`
+    );
     // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
     if (step.q.skips)
       store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
@@ -64,7 +70,9 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   const body =
     step.q.type === 'ledger'
       ? ledger(step, p, next, at, tq)
-      : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
+      : step.q.type === 'sources'
+        ? sourceList(step, p, next, at)
+        : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
   // From age and work on, the rough plan rides along under the question: grey where a typical number stands in.
   const rp = level === 1 && !from ? roughPlan(p) : null;
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
@@ -112,7 +120,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
       step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
-      tq && step.q.type === 'amount' ? totalLink(step, tq, p, go) : null,
+      tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
       rp
         ? h(
             'details',
@@ -178,7 +186,7 @@ function pick(step, p, done) {
 }
 
 function multi(step, p, done) {
-  let picked = [...(p.a[step.key] || [])];
+  let picked = [].concat(p.a[step.q.into ?? step.key] ?? []);
   const wrap = h('div');
   const draw = () =>
     wrap.replaceChildren(
