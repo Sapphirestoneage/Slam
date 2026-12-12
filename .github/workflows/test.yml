@@ -1,16 +1,22 @@
 # Runs the tests on every push and pull request, so a missed step shows as a red X on GitHub.
 name: test
 on: [push, pull_request]
+# The run reads the repository and nothing else: it cannot push, publish, or open or change anything on GitHub.
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # the sign-in of the run is not left on the disk for the steps below
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: Install ExcelJS for the spreadsheet tests (no build step)
-        run: npm install --no-save --no-audit --no-fund exceljs@4.4.0
+      - name: Install the test tools exactly as package-lock.json lists them (no install script runs, no build step)
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install LibreOffice so the spreadsheet recalculation checks run (answer to 115)
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui
       - name: Test

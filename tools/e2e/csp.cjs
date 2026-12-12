@@ -4,11 +4,12 @@
 // Run: node tools/e2e/csp.cjs            every page of the older app, the game's pages (with taps), the SLAM app
 //      node tools/e2e/csp.cjs game       one part: web, game or app
 // Other hosts are not reached from here: the fonts and the database are cut off after the policy has had its say,
-// and the chart library is served from node_modules in place of the CDN.
+// and the chart library and the spreadsheet library are served from node_modules in place of their CDNs.
 const fs = require('fs');
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch { ({ chromium } = require('playwright')); }
 const local = require('./local.cjs');
+const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist/exceljs.min.js');
 
 (async () => {
   const only = process.argv[2];
@@ -16,13 +17,14 @@ const local = require('./local.cjs');
   const base = await local.serve();
   const browser = await chromium.launch();
   const refused = [], errors = [];
-  let n = 0;
+  let n = 0, sheet = false, addon = false;
   for (const [file, kind] of pages().filter(p => !only || p[1] === only)) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.route('**/*', route => {
       const u = route.request().url();
       if (u.startsWith(base)) return route.continue();
       if (/cdnjs\.cloudflare\.com.*echarts/.test(u) && fs.existsSync(local.ECHARTS)) return route.fulfill({ path: local.ECHARTS, contentType: 'application/javascript' });
+      if (/cdn\.jsdelivr\.net\/npm\/exceljs@/.test(u) && fs.existsSync(EXCELJS)) return route.fulfill({ path: EXCELJS, contentType: 'application/javascript' });
       return route.abort();
     });
     const page = await ctx.newPage();
@@ -44,6 +46,34 @@ const local = require('./local.cjs');
         if (!did) break;
         await page.waitForTimeout(kind === 'web' ? 60 : 120);
       }
+      // The spreadsheet library comes from another site the first time a spreadsheet is made or read. No tap above
+      // is sure to reach it, so it is tried here by name: load it, write a workbook, read it back.
+      if (file === 'index.html') {
+        const cell = await page.evaluate(async () => {
+          const { loadExcelJS } = await import(location.origin + '/js/sheet/load.js');
+          const X = await loadExcelJS();
+          const made = new X.Workbook();
+          made.addWorksheet('a').getCell('A1').value = 123;
+          const read = new X.Workbook();
+          await read.xlsx.load(await made.xlsx.writeBuffer());
+          return read.getWorksheet('a').getCell('A1').value;
+        }).catch(e => String(e.message).slice(0, 120));
+        if (cell !== 123) errors.push(`${file}: the spreadsheet library did not run under the policy (${cell})`);
+        else sheet = true;
+      }
+      // The game opens a sealed add-on and runs its text (game/account/addon.js: adRun). No add-on is here, so the
+      // loader is tried with two lines of its own: one that runs, one that stops with an error.
+      if (file.split('\\').join('/') === 'game/index.html') {
+        const got = await page.evaluate(async () => {
+          if (typeof adRun !== 'function') return 'adRun is not on the page';
+          const ran = await adRun('function __probeOfTheWalk() { return 7; } window.__probeSeen = (window.__probeSeen || 0) + 1;');
+          const stopped = await adRun('throw new Error("the probe of the walk stops here")');
+          const ok = ran === true && stopped === false && typeof __probeOfTheWalk === 'function' && __probeOfTheWalk() === 7 && window.__probeSeen === 1;
+          return ok ? 'ok' : JSON.stringify({ ran, stopped, seen: window.__probeSeen });
+        }).catch(e => String(e.message).slice(0, 120));
+        if (got !== 'ok') errors.push(`${file}: the add-on loader did not run under the policy (${got})`);
+        else addon = true;
+      }
       n++;
     } catch (e) {
       errors.push(`${file}: ${String(e.message).split('\n')[0].slice(0, 120)}`);
@@ -56,6 +86,8 @@ const local = require('./local.cjs');
   const known = r => /script-src refused eval .*vendor\/retire-engine\.js/.test(r);
   const unique = [...new Set(refused)].filter(r => !known(r));
   console.log(`${n} pages opened. ${unique.length ? `The policy refused ${unique.length} thing(s):` : 'The policy refused nothing.'}`);
+  if (sheet) console.log('The spreadsheet library loaded, wrote a workbook and read it back.');
+  if (addon) console.log('The add-on loader ran a text as a file of the tab, and answered no for a text that stops.');
   unique.slice(0, 60).forEach(r => console.log('  ' + r));
   errors.slice(0, 20).forEach(r => console.log('  error: ' + r));
   process.exit(unique.length || errors.length ? 1 : 0);
