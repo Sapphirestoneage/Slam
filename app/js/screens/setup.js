@@ -3,13 +3,13 @@
 // has three stages; "Waiting on something" with a day to check back; the later list; and how much shows at once.
 // And the session checklist both people see, with its two bars (ticket 25). The lists come from math/todo.js and
 // math/coach.js; the ready-made to-dos are data/setup.json.
-import { h, btn, chip } from '../ui.js?v=532d91e9';
-import * as store from '../store.js?v=532d91e9';
-import { ownTodos, laterList } from '../math/todo.js?v=532d91e9';
-import { checklist } from '../math/coach.js?v=532d91e9';
+import { h, btn, chip } from '../ui.js?v=67f7d817';
+import * as store from '../store.js?v=67f7d817';
+import { ownTodos, laterList } from '../math/todo.js?v=67f7d817';
+import { checklist } from '../math/coach.js?v=67f7d817';
 
 let SETUP = null;
-const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=532d91e9')).json());
+const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=67f7d817')).json());
 
 export function todoBox(p, go, again, now = new Date()) {
   const box = h('div', { class: 'todos' });
@@ -127,7 +127,8 @@ export function todoBox(p, go, again, now = new Date()) {
             { class: 'row' },
             text,
             btn('Add', () => text.value.trim() && add(null, text.value.trim()), 'primary small')
-          )
+          ),
+          btn('Change how much shows at once', () => go('q/bandwidth?from=plan'), 'ghost small')
         ),
         later.length
           ? h(
@@ -141,7 +142,6 @@ export function todoBox(p, go, again, now = new Date()) {
               )
             )
           : null,
-        btn('Change how much shows at once', () => go('q/bandwidth?from=plan'), 'ghost small'),
       ].filter(Boolean)
     );
   });

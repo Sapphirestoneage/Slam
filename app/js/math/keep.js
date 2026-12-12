@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
-// statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=532d91e9';
-import { retirement, returnOf } from './retire.js?v=532d91e9';
-import { labelOf } from './flow.js?v=532d91e9';
-import { standing } from './today.js?v=532d91e9';
-import { snapshot } from './outlook.js?v=532d91e9';
-import { money, pct, dayMonth } from './fmt.js?v=532d91e9';
+// statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
+// balances it touches, so the ledger and the log never tell two stories.
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=67f7d817';
+import { retirement, returnOf } from './retire.js?v=67f7d817';
+import { labelOf } from './flow.js?v=67f7d817';
+import { standing } from './today.js?v=67f7d817';
+import { snapshot } from './outlook.js?v=67f7d817';
+import { money, pct, dayMonth } from './fmt.js?v=67f7d817';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));

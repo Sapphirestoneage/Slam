@@ -1140,10 +1140,3 @@ details.whatif[open] > summary h2 {
 .todos {
   margin-top: 14px;
 }
-/* "Here's where you're up to" on Today: the words, then its two buttons under them when the row is narrow. */
-.card.slim.upto {
-  flex-wrap: wrap;
-}
-.card.slim.upto .row {
-  margin-top: 0;
-}
