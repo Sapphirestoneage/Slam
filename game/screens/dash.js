@@ -243,11 +243,13 @@ if (typeof document !== "undefined" && document.addEventListener)
 function dkProgress(pct, o) {
   o = o || {};
   const p = Math.max(0, Math.min(100, pct || 0));
-  return `<div class="dkprog" role="progressbar" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.toFixed(1)}%"></i></div>${o.text ? `<div class="row between tiny muted"><span>${esc(o.text)}</span><span>${Math.round(p)}%</span></div>` : ""}`;
+  /* the bar says its name aloud: the line under it when there is one, the name the caller gives, or "Progress" */
+  return `<div class="dkprog" role="progressbar" aria-label="${esc(o.text || o.name || "Progress")}" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.toFixed(1)}%"></i></div>${o.text ? `<div class="row between tiny muted"><span>${esc(o.text)}</span><span>${Math.round(p)}%</span></div>` : ""}`;
 }
 /* A row of days. days: [{ d: "Mon 3", on: today, mark: "Payday" or "Bill" }] */
 function dkDayStrip(days) {
-  return `<div class="dkdays">${days.map(x => `<div class="dkday ${x.on ? "on" : ""} ${x.mark ? "mk" : ""}"><span>${esc(x.d)}</span>${x.mark ? `<i>${esc(x.mark)}</i>` : ""}</div>`).join("")}</div>`;
+  /* the row scrolls sideways on a phone: tabindex lets a keyboard reach it and scroll it */
+  return `<div class="dkdays" role="group" aria-label="The days ahead" tabindex="0">${days.map(x => `<div class="dkday ${x.on ? "on" : ""} ${x.mark ? "mk" : ""}"><span>${esc(x.d)}</span>${x.mark ? `<i>${esc(x.mark)}</i>` : ""}</div>`).join("")}</div>`;
 }
 function dkPill(t, kind) {
   return `<span class="pill dkpill ${kind || ""}">${esc(t)}</span>`;

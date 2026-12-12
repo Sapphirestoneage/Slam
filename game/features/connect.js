@@ -195,7 +195,8 @@ function cxGraph(c, d, t) {
   const lines =
     up.map((u, i) => `<line x1="${xs(up.length, i)}" y1="72" x2="${cx}" y2="${cy - 46}"></line>`).join("") +
     dn.map((u, i) => `<line x1="${cx}" y1="${cy + 46}" x2="${xs(dn.length, i)}" y2="252"></line>`).join("");
-  return `<svg class="cxsvg" viewBox="0 0 ${W0} 320" role="img" aria-label="${esc(SKILLS[t].name)}, what feeds it and what it opens">${up.length ? `<text class="cxcap" x="8" y="14">Works best after</text>` : ""}${dn.length ? `<text class="cxcap" x="8" y="314">Opens up</text>` : ""}${lines}${up.map((u, i) => cxNode(c, d, u, xs(up.length, i), 44, 29, false)).join("")}${cxNode(c, d, t, cx, cy, 46, true)}${dn.map((u, i) => cxNode(c, d, u, xs(dn.length, i), 278, 29, false)).join("")}</svg>`;
+  /* role group, not img: the circles inside are buttons, and a picture would hide them from a screen reader */
+  return `<svg class="cxsvg" viewBox="0 0 ${W0} 320" role="group" aria-label="${esc(SKILLS[t].name)}, what feeds it and what it opens">${up.length ? `<text class="cxcap" x="8" y="14">Works best after</text>` : ""}${dn.length ? `<text class="cxcap" x="8" y="314">Opens up</text>` : ""}${lines}${up.map((u, i) => cxNode(c, d, u, xs(up.length, i), 44, 29, false)).join("")}${cxNode(c, d, t, cx, cy, 46, true)}${dn.map((u, i) => cxNode(c, d, u, xs(dn.length, i), 278, 29, false)).join("")}</svg>`;
 }
 function cxTreeCard(c, d, t) {
   const st = cxState(c, d, t),

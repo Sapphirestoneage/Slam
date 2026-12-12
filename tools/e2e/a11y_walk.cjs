@@ -1,18 +1,25 @@
 /* ============================================================================
    tools/e2e/a11y_walk.cjs
    PURPOSE     The accessibility check of the first-visit path of SLAM the Game (Nov 30 2026, the top-tier batch).
-               It opens game/index.html from the disk at phone width (390 x 844), walks landing, What you want, the
+               It opens game/index.html from a local server at phone width (390 x 844), walks landing, What you want, the
                four questions, What it is, the reveal and the result, and runs axe-core (WCAG 2.2 A and AA rules) on
                each screen. No network: outside addresses are blocked.
    RUN         node tools/e2e/a11y_walk.cjs            (prints each screen and its problems; exit 1 if any is serious)
    OUTPUT      One line a screen: the count of problems by impact, then each problem with an example element.
    ========================================================================= */
-const { chromium } = require("playwright");
-const path = require("path");
-const AXE = require.resolve("axe-core/axe.min.js");
+let chromium;
+try {
+  ({ chromium } = require("/opt/npm-tools/node_modules/playwright"));
+} catch {
+  ({ chromium } = require("playwright"));
+}
+const fs = require("fs");
+const local = require("./local.cjs");
+/* The code of the tool goes in by evaluate: as a script tag the page's content security policy would refuse it. */
+const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 async function check(p, name, out) {
-  await p.addScriptTag({ path: AXE });
+  await p.evaluate(AXE);
   const r = await p.evaluate(async () => {
     /* eslint-disable no-undef */
     const res = await axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } });
@@ -34,8 +41,7 @@ async function check(p, name, out) {
 (async () => {
   const b = await require('./local.cjs').launch(chromium);
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
-  await p.route(/^https?:/, r => r.abort());
-  await p.goto("file://" + path.resolve(__dirname, "../../game/index.html"));
+  await p.goto((await local.serve()) + "/game/index.html");
   await p.waitForTimeout(2500);
   const out = [];
   await check(p, "landing", out);
