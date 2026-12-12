@@ -2,11 +2,11 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=6ba53737';
-import * as store from '../store.js?v=6ba53737';
-import { places, logMove, unlog, moneyLog, investments, upTo, calendar } from '../math/keep.js?v=6ba53737';
-import { tasksBy } from '../math/todo.js?v=6ba53737';
-import { money, pct, dayMonth } from '../math/fmt.js?v=6ba53737';
+import { h, btn, chip, math } from '../ui.js?v=4f750674';
+import * as store from '../store.js?v=4f750674';
+import { places, logMove, unlog, moneyLog, investments, upTo, calendar, passes } from '../math/keep.js?v=4f750674';
+import { tasksBy } from '../math/todo.js?v=4f750674';
+import { money, pct, dayMonth } from '../math/fmt.js?v=4f750674';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -212,5 +212,35 @@ export function calendarCard(p, go, again, now = new Date()) {
       btn('Day debts are paid', () => go('q/min_day?from=tasks'), 'ghost small')
     ),
     math(c.how)
+  );
+}
+
+// On Money out: the budget pass by pass, Gut to Actual. The next pass has the button.
+export function passCard(p, go) {
+  const b = passes(p);
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, 'Your budget, pass by pass'),
+    h(
+      'ol',
+      { class: 'list' },
+      b.rows.map((r, i) =>
+        h(
+          'li',
+          {},
+          h(
+            'div',
+            {},
+            h('strong', {}, `${i + 1}. ${r.name}${r.value == null ? '' : `: ${money(r.value)}`}`),
+            h('small', { class: 'muted' }, r.sub)
+          ),
+          i === b.at
+            ? btn('Do this pass', () => go(r.to), 'primary small')
+            : btn(r.done ? 'Redo' : 'Open', () => go(r.to), 'ghost small')
+        )
+      )
+    ),
+    b.line ? h('p', { class: 'muted small' }, b.line) : null
   );
 }

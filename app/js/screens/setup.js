@@ -3,13 +3,13 @@
 // has three stages; "Waiting on something" with a day to check back; the later list; and how much shows at once.
 // And the session checklist both people see, with its two bars (ticket 25). The lists come from math/todo.js and
 // math/coach.js; the ready-made to-dos are data/setup.json.
-import { h, btn, chip } from '../ui.js?v=6ba53737';
-import * as store from '../store.js?v=6ba53737';
-import { ownTodos, laterList } from '../math/todo.js?v=6ba53737';
-import { checklist } from '../math/coach.js?v=6ba53737';
+import { h, btn, chip } from '../ui.js?v=4f750674';
+import * as store from '../store.js?v=4f750674';
+import { ownTodos, laterList } from '../math/todo.js?v=4f750674';
+import { checklist } from '../math/coach.js?v=4f750674';
 
 let SETUP = null;
-export const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=6ba53737')).json());
+export const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=4f750674')).json());
 
 export function todoBox(p, go, again, now = new Date()) {
   const box = h('div', { class: 'todos' });

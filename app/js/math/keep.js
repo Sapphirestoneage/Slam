@@ -2,13 +2,14 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=6ba53737';
-import { retirement, returnOf } from './retire.js?v=6ba53737';
-import { labelOf, withJob } from './flow.js?v=6ba53737';
-import { val, takeHome, spending, minimums } from './picture.js?v=6ba53737';
-import { standing } from './today.js?v=6ba53737';
-import { snapshot } from './outlook.js?v=6ba53737';
-import { money, pct, dayMonth } from './fmt.js?v=6ba53737';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=4f750674';
+import { retirement, returnOf } from './retire.js?v=4f750674';
+import { labelOf, withJob } from './flow.js?v=4f750674';
+import { val, takeHome, spending, minimums } from './picture.js?v=4f750674';
+import { standing } from './today.js?v=4f750674';
+import { versus, GROUPS } from './actual.js?v=4f750674';
+import { snapshot } from './outlook.js?v=4f750674';
+import { money, pct, dayMonth } from './fmt.js?v=4f750674';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -195,4 +196,48 @@ export function calendar(p, now = new Date(), days = 35) {
       `Starts at ${money(hub.bal ?? 0)} in ${labelOf(hub)}. Pay lands on its days. Home leaves on day ${rent.day}, ` +
       `debt minimums on day ${min.day}. Everything else, about ${money(daily)} a day, leaves a little each day.`,
   };
+}
+
+// The budget in three passes, each sharper than the one before (piece 20). Gut: one number for the whole month.
+// By category: the five groups. Actual: what the bank and card files show, by the same five groups first.
+/** @param {Plan} p */
+export function passes(p) {
+  const gut = val(p, 'spend_total'),
+    keys = GROUPS.map(g => g[0]),
+    told = keys.filter(k => val(p, k) != null),
+    cats = told.reduce((t, k) => t + val(p, k), 0),
+    sure = told.filter(k => p.st?.[k] && p.st[k] !== 'guess').length,
+    v = versus(p);
+  const open = keys.find(k => val(p, k) == null) ?? keys.find(k => (p.st?.[k] ?? 'guess') === 'guess') ?? keys[0];
+  const rows = [
+    {
+      name: 'Gut',
+      sub: 'One number for the whole month, off the top of your head.',
+      value: gut,
+      to: 'q/spend_total?from=plan',
+    },
+    {
+      name: 'By category',
+      sub: `${told.length} of ${keys.length} groups filled in, ${sure} of them close or exact.`,
+      value: told.length ? cats : null,
+      done: told.length === keys.length,
+      to: `q/${open}?from=plan`,
+    },
+    {
+      name: 'Actual',
+      sub: v
+        ? `From your files, ${v.when}, in an average month.`
+        : 'From a bank or card file: a CSV, or a PDF statement.',
+      value: v?.actual ?? null,
+      to: 'actual',
+    },
+  ].map(r => ({ ...r, done: r.done ?? r.value != null }));
+  const said = [
+    gut != null && `Your gut said ${money(gut)}`,
+    told.length === keys.length && `By category it comes to ${money(cats)}`,
+    v && `Your files show ${money(v.actual)}`,
+  ].filter(Boolean);
+  // The next pass: the first one not done that no later pass has already gone past.
+  const at = rows.findIndex((r, i) => !r.done && !rows.slice(i + 1).some(x => x.done));
+  return { rows, at, line: said.length > 1 ? `${said.join('. ')}.` : null };
 }

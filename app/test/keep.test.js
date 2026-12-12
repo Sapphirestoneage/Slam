@@ -3,9 +3,10 @@
 // investments statement adds up to what the plan already counts as invested.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { places, logMove, unlog, moneyLog, investments, upTo, calendar, paydays } from '../js/math/keep.js';
+import { places, logMove, unlog, moneyLog, investments, upTo, calendar, paydays, passes } from '../js/math/keep.js';
 import { retirement } from '../js/math/retire.js';
 import { snapshot } from '../js/math/outlook.js';
+import { pdfRows } from '../js/math/pdf.js';
 
 const NOW = new Date('2026-12-12T12:00:00Z');
 const plan = () => ({
@@ -165,4 +166,59 @@ test('a payday in the past rolls forward; twice a month lands on the same two da
   ]);
   p.a.pay_every = 'month';
   assert.deepEqual(paydays(p, NOW, new Date('2027-02-28T12:00:00Z')), ['2026-12-30', '2027-01-30', '2027-02-28']);
+});
+
+test('budget passes: Gut, then By category, then Actual; the next pass is the first one not done', () => {
+  const p = { a: { accounts_done: true, debts_done: true }, st: {}, debts: [], accounts: [] };
+  let b = passes(p);
+  assert.deepEqual(
+    b.rows.map(r => [r.name, r.done]),
+    [
+      ['Gut', false],
+      ['By category', false],
+      ['Actual', false],
+    ]
+  );
+  assert.equal(b.at, 0);
+  assert.equal(b.line, null);
+  p.a.spend_total = 2700;
+  p.st.spend_total = 'guess';
+  b = passes(p);
+  assert.equal(b.at, 1);
+  assert.equal(b.rows[1].to, 'q/spend_home?from=plan');
+  Object.assign(p.a, { spend_home: 1200, spend_food: 500, spend_move: 216, spend_bills: 300, spend_fun: 500 });
+  p.st.spend_home = 'close';
+  b = passes(p);
+  assert.equal(b.rows[1].value, 2716);
+  assert.equal(b.rows[1].sub, '5 of 5 groups filled in, 1 of them close or exact.');
+  assert.equal(b.rows[1].to, 'q/spend_food?from=plan'); // the first group that is still a guess
+  assert.equal(b.at, 2);
+  assert.equal(b.rows[2].to, 'actual');
+  assert.equal(b.line, 'Your gut said $2,700. By category it comes to $2,716.');
+  delete p.a.spend_total; // the gut number was skipped: with the groups in, it is not asked for again
+  assert.equal(passes(p).at, 2);
+});
+
+test('rows from a PDF statement: a line that starts with a date and ends with an amount', () => {
+  const line = (y, ...parts) => parts.map(([x, str]) => ({ str, x, y, w: 10 }));
+  const pages = [
+    [
+      ...line(700, [50, 'Statement period 11/01/2026 to 11/30/2026']),
+      ...line(650, [50, 'Date'], [120, 'Description'], [400, 'Amount']),
+      ...line(630, [400, '5.75'], [50, '11/03'], [120, 'COFFEE SHOP #12 NEW YORK NY']), // pieces out of order
+      ...line(610, [50, '11/05'], [90, '11/06'], [120, 'GROCERY MART'], [400, '$1,084.20']),
+      ...line(590, [50, '11/15'], [120, 'PAYMENT THANK YOU'], [400, '-250.00']),
+      ...line(570, [50, '11/20/26'], [120, 'REFUND SHOE STORE'], [400, '40.00 CR']),
+      ...line(550, [50, '11/28'], [120, 'RENT'], [400, '1,500.00'], [470, '2,310.44']), // a running balance at the end
+      ...line(530, [50, 'Total fees this period'], [400, '0.00']),
+    ],
+  ];
+  assert.deepEqual(pdfRows(pages, 2020), [
+    { date: '2026-11-03', description: 'COFFEE SHOP #12 NEW YORK NY', amount: 5.75 },
+    { date: '2026-11-05', description: 'GROCERY MART', amount: 1084.2 },
+    { date: '2026-11-15', description: 'PAYMENT THANK YOU', amount: -250 },
+    { date: '2026-11-20', description: 'REFUND SHOE STORE', amount: -40 },
+    { date: '2026-11-28', description: 'RENT', amount: 1500 },
+  ]);
+  assert.deepEqual(pdfRows([line(10, [5, 'Nothing here'])]), []);
 });
