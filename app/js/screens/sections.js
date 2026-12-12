@@ -2,19 +2,19 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=f5213a1e';
-import * as store from '../store.js?v=f5213a1e';
-import { peopleCard, linkCard } from './together.js?v=f5213a1e';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=f5213a1e';
-import { leftOver } from '../math/picture.js?v=f5213a1e';
-import { money } from '../math/fmt.js?v=f5213a1e';
-import { trueWage } from '../math/joy.js?v=f5213a1e';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=f5213a1e';
-import { goalsCard } from './goals.js?v=f5213a1e';
-import { lifeView } from './life.js?v=f5213a1e';
-import { lifeCard } from './outlook.js?v=f5213a1e';
-import { overTime } from './charts.js?v=f5213a1e';
-import { accountCard } from './account.js?v=f5213a1e';
+import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=3aa29b96';
+import * as store from '../store.js?v=3aa29b96';
+import { peopleCard, linkCard } from './together.js?v=3aa29b96';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=3aa29b96';
+import { leftOver } from '../math/picture.js?v=3aa29b96';
+import { money } from '../math/fmt.js?v=3aa29b96';
+import { trueWage } from '../math/joy.js?v=3aa29b96';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=3aa29b96';
+import { goalsCard } from './goals.js?v=3aa29b96';
+import { lifeView } from './life.js?v=3aa29b96';
+import { lifeCard } from './outlook.js?v=3aa29b96';
+import { overTime } from './charts.js?v=3aa29b96';
+import { accountCard } from './account.js?v=3aa29b96';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
