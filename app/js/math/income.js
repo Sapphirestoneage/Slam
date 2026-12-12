@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=71751974';
-import { PAYS_A_MONTH } from './rules.js?v=71751974';
+import { money } from './fmt.js?v=fc5c4c55';
+import { PAYS_A_MONTH } from './rules.js?v=fc5c4c55';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -33,9 +33,14 @@ export const MONTHS_FOR = { m1: 1, m3: 3, m6: 6, m12: 12 };
 const PER_MONTH = { ...PAYS_A_MONTH, year: 1 / 12 };
 
 // "What do you do?" is pick-all-that-apply. The plan still needs one main state for its rules (who is earning, who is
-// between jobs): the pick that brings in pay wins.
-const MAIN = ['job', 'self', 'gigs', 'between', 'student'];
-export const mainWork = works => MAIN.find(k => [].concat(works ?? []).includes(k)) ?? 'none';
+// between jobs). With one pick that brings in money, that is it. With more than one the person is asked "Which
+// brings in the most money?" (work_main) and their answer is the main state (Eli, Dec 12 2026). The order below only
+// stands in until that question is answered, as for a plan saved before it existed.
+export const MAIN = ['job', 'self', 'gigs', 'between', 'student'];
+export const mainWork = (works, main) => {
+  const picks = [].concat(works ?? []);
+  return MAIN.includes(main) && picks.includes(main) ? main : (MAIN.find(k => picks.includes(k)) ?? 'none');
+};
 
 /** One source's amount a month, or null when it has no amount yet. Money that pays tuition directly is not cash. */
 export const monthly = s =>
@@ -82,8 +87,11 @@ export function stops(p) {
 /** @param {Plan} p */
 export function settleIncome(p) {
   if (!p.a) return p;
-  if (Array.isArray(p.a.works)) p.a.work = mainWork(p.a.works);
-  else if (typeof p.a.work === 'string') p.a.works = [p.a.work];
+  if (Array.isArray(p.a.works)) {
+    // An answer to "Which brings in the most money?" that is no longer one of the picks is asked again.
+    if (p.a.work_main && !p.a.works.includes(p.a.work_main)) delete p.a.work_main;
+    p.a.work = mainWork(p.a.works, p.a.work_main);
+  } else if (typeof p.a.work === 'string') p.a.works = [p.a.work];
   const [old] = sources(p).filter(s => s.old);
   if (old) {
     p.sources = [...(p.sources || []), { id: 'between', kind: 'unemp', amt: old.amt, per: 'month', ends: old.ends }];

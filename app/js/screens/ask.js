@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=71751974';
-import * as store from '../store.js?v=71751974';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=71751974';
-import { ledger } from './ledger.js?v=71751974';
-import { sharpened } from './outlook.js?v=71751974';
-import { amount } from './amount.js?v=71751974';
-import { totalLink } from './total.js?v=71751974';
-import { sourceList } from './sources.js?v=71751974';
-import { roughPlan, typicalOf } from '../math/rough.js?v=71751974';
-import { terms } from '../terms.js?v=71751974';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=fc5c4c55';
+import * as store from '../store.js?v=fc5c4c55';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=fc5c4c55';
+import { ledger } from './ledger.js?v=fc5c4c55';
+import { sharpened } from './outlook.js?v=fc5c4c55';
+import { amount } from './amount.js?v=fc5c4c55';
+import { totalLink } from './total.js?v=fc5c4c55';
+import { sourceList } from './sources.js?v=fc5c4c55';
+import { roughPlan, typicalOf } from '../math/rough.js?v=fc5c4c55';
+import { terms } from '../terms.js?v=fc5c4c55';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -177,7 +177,10 @@ function pick(step, p, done) {
   return h(
     'div',
     { class: 'chips col' },
-    step.q.options.map(([v, label, sub]) => chip(label, sub, cur === v, () => done(v)))
+    step.q.options
+      // optionsFrom: only the choices the person picked on an earlier pick-all question.
+      .filter(([v]) => !step.q.optionsFrom || [].concat(p.a[step.q.optionsFrom] ?? []).includes(v))
+      .map(([v, label, sub]) => chip(label, sub, cur === v, () => done(v)))
   );
 }
 

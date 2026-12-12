@@ -140,6 +140,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/coach.js`, `math/focus.js`, `screens/plan.js` |
 | `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/decks.js`, `math/depth.js`, `math/forecast.js`, `math/later.js`, `math/life.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
 | `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/editor.js`, `screens/sections.js`, `screens/sources.js` |
+| `work_main` | 1 | About you | Which brings in the most money? | pick | `math/income.js` |
 | `school_done` | 1 | About you | When do you expect to finish school? | pick | `math/edges.js` |
 | `school_covers` | 1 | About you | Who covers your costs right now? | multi | none |
 | `pay_every` | 1 | About you | How often do you get paid? | pick | `flow.js`, `math/actual.js`, `math/edges.js`, `math/keep.js`, `math/rough.js` |

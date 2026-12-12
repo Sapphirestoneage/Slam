@@ -3,6 +3,8 @@
 // saved with the old between-jobs answers moves to a source with nothing lost.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { steps } from '../js/flow.js';
 import { sources, monthly, sourceIncome, stops, settleIncome, mainWork, sourceChecks } from '../js/math/income.js';
 import { takeHome } from '../js/math/picture.js';
 import { runway } from '../js/math/flow.js';
@@ -27,6 +29,21 @@ test('what you do is pick-all; the pick that brings in pay is the main state', (
   const p = settleIncome(plan({ works: ['student', 'gigs'] }));
   assert.equal(p.a.work, 'gigs');
   assert.deepEqual(settleIncome(plan({ work: 'job' })).a.works, ['job'], 'a plan saved with one pick keeps it');
+  // More than one pick: the person is asked "Which brings in the most money?", and their answer is the main state.
+  const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
+  const ask = q => steps(q, data).some(s => s.key === 'work_main');
+  assert.equal(ask(p), true, 'two kinds picked: asked');
+  assert.equal(ask(settleIncome(plan({ works: ['job'] }))), false, 'one kind: not asked');
+  assert.equal(ask(settleIncome(plan({ works: ['job', 'caring'] }))), false, 'caring is not a source of pay');
+  const said = settleIncome(plan({ works: ['job', 'gigs', 'student'], work_main: 'gigs' }));
+  assert.equal(said.a.work, 'gigs', 'the answer wins over any fixed order');
+  assert.equal(mainWork(['job', 'student'], 'student'), 'student');
+  // The pick is dropped: the answer goes with it, and the question is asked again while two picks remain.
+  said.a.works = ['job', 'student'];
+  settleIncome(said);
+  assert.equal(said.a.work_main, undefined);
+  assert.equal(said.a.work, 'job');
+  assert.equal(ask(said), true);
 });
 
 test('each source counts by the month, whatever its rhythm', () => {

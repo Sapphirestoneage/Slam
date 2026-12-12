@@ -107,6 +107,24 @@
       "sub": "Pick all that apply."
     },
     {
+      "id": "work_main",
+      "short": "Biggest income",
+      "round": "you",
+      "type": "pick",
+      "if": ["works", "many", ["job", "self", "gigs", "between", "student"]],
+      "ask": "Which brings in the most money?",
+      "sub": "Your plan follows this one first. Everything else you picked still counts.",
+      "i": "The biggest one decides which questions come next, like how often you are paid. Each of the others is added as its own line of money coming in.",
+      "optionsFrom": "works",
+      "options": [
+        ["job", "A job", ""],
+        ["self", "My own business", ""],
+        ["gigs", "Gigs or freelance", ""],
+        ["between", "Between jobs", "Unemployment, or nothing coming in right now"],
+        ["student", "Student", "School money"]
+      ]
+    },
+    {
       "id": "school_done",
       "short": "School finishes",
       "round": "you",
