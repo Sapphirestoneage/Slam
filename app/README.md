@@ -130,6 +130,7 @@ The parts you will meet most:
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
+| `js/math/todo.js` | Things to do: the five sizes, the mix of quick and big, a date in words on each, what was set aside, and "Keep doing this". |
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |

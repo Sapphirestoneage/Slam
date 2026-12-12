@@ -2,11 +2,11 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=e17d38e7';
-import * as auth from '../auth.js?v=e17d38e7';
-import { agenda, recap, sheet } from '../math/coach.js?v=e17d38e7';
-import { nextMoves } from '../math/moves.js?v=e17d38e7';
-import { calLink } from './outlook.js?v=e17d38e7';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=2e544ad6';
+import * as auth from '../auth.js?v=2e544ad6';
+import { agenda, recap, sheet } from '../math/coach.js?v=2e544ad6';
+import { thingsToDo } from '../math/todo.js?v=2e544ad6';
+import { calLink } from './outlook.js?v=2e544ad6';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -105,7 +105,7 @@ export async function session(root, go, data, client, now = new Date()) {
           h(
             'div',
             { class: 'chips wrap noprint' },
-            nextMoves(p, now).map(m =>
+            thingsToDo(p, now).map(m =>
               chip(m.title, null, has(m.title), () => (has(m.title) ? null : save('quest', m.title)))
             )
           ),

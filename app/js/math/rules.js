@@ -7,6 +7,7 @@ export const RULES = {
   retireAge: 65, // the age "on track" is measured against until the player picks their own.
   // Little e: $1,000 for small emergencies (Eli, Nov 3 2026; RULES.littleE in js/registry/assumptions.js).
   littleE: 1000,
+  notNowDays: 30, // "Not now" on a thing to do: it rests this long, then comes back (ticket 22)
   // The rough plan, before the person's own spending is in: 80% of take-home is spent (the 50/30/20 rule: 50 needs,
   // 30 wants, 20 saved). The split by group is a SLAM design call (Dec 12 2026), replaced as each answer comes in.
   roughSpend: { spend_home: 0.32, spend_food: 0.13, spend_move: 0.1, spend_bills: 0.08, spend_fun: 0.17 },

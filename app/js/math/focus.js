@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=e17d38e7';
-import { retirement, paceLine } from './retire.js?v=e17d38e7';
-import { forecast } from './forecast.js?v=e17d38e7';
-import { path, currentStep } from './path.js?v=e17d38e7';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=e17d38e7';
-import { money, num, monthYear, addMonths } from './fmt.js?v=e17d38e7';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=2e544ad6';
+import { retirement, paceLine } from './retire.js?v=2e544ad6';
+import { forecast } from './forecast.js?v=2e544ad6';
+import { path, currentStep } from './path.js?v=2e544ad6';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=2e544ad6';
+import { thingsToDo } from './todo.js?v=2e544ad6';
+import { money, num, monthYear, addMonths } from './fmt.js?v=2e544ad6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -76,10 +77,13 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     const plan = debtPlan(p, now),
       heavy = new Set(debts.filter(isHeavy).map(d => d.id));
     // Your 3 moves get you there: said only when one of them pays debt down.
-    const tail = nextMoves(p, now).some(m => m.pays)
-      ? ' Your 3 moves get you there.'
+    const todo = thingsToDo(p, now);
+    const tail = todo.some(m => m.pays)
+      ? todo.length === 3
+        ? ' Your 3 moves get you there.'
+        : ' Your things to do get you there.'
       : left > 0
-        ? ' Your spare money goes to the moves above first; this date already counts what comes after.'
+        ? ' Your spare money goes to your things to do first; this date already counts what comes after.'
         : ' On minimums for now. This date moves up as soon as money is left over.';
     const hm = Math.max(...plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt ?? Infinity));
     if (heavy.size && plan.months != null && Number.isFinite(hm) && hm < plan.months)

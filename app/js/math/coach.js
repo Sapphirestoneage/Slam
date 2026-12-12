@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=e17d38e7';
-import { labelOf } from './flow.js?v=e17d38e7';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=e17d38e7';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=e17d38e7';
-import { nextMoves } from './moves.js?v=e17d38e7';
-import { audit } from './audit.js?v=e17d38e7';
-import { learned } from './actual.js?v=e17d38e7';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=e17d38e7';
-import { brief } from './levels.js?v=e17d38e7';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=e17d38e7';
+import { steps, laterLevels, itemName } from '../flow.js?v=2e544ad6';
+import { labelOf } from './flow.js?v=2e544ad6';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=2e544ad6';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=2e544ad6';
+import { thingsToDo } from './todo.js?v=2e544ad6';
+import { audit } from './audit.js?v=2e544ad6';
+import { learned } from './actual.js?v=2e544ad6';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=2e544ad6';
+import { brief } from './levels.js?v=2e544ad6';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=2e544ad6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -44,7 +44,7 @@ export function agenda(p, data, now = new Date()) {
   const left = leftOver(p).v;
   if (left != null && left < 0)
     add('short', `Spending is ${money(-left)} a month over what comes in`, 'Find where it goes before anything else.');
-  for (const mv of nextMoves(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
+  for (const mv of thingsToDo(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
   if (look?.fiAge != null)
     add(
       'fi',
@@ -88,7 +88,7 @@ export function recap(p, { homework = [], next = null } = {}, now = new Date()) 
       look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
       '',
       'What to do before we meet again:',
-      ...(homework.length ? homework : nextMoves(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
+      ...(homework.length ? homework : thingsToDo(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
       next ? `\nNext session: ${next}` : null,
       '',
       'Your plan: https://play.stresslessaboutmoney.com/app/',

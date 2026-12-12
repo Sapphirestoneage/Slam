@@ -954,3 +954,17 @@ details.whatif[open] > summary h2 {
   color: var(--muted);
   font-size: var(--t-s);
 }
+/* A thing to do: its size under the title. Keep doing this: what is going right, beside the things to do. */
+.move .label.size {
+  margin: 2px 0 0;
+}
+.keep {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--good);
+  border-radius: var(--r-m);
+}
+.keep ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}

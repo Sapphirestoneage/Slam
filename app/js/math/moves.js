@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=e17d38e7';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=2e544ad6';
 import {
   goalPlans,
   val,
@@ -16,12 +16,12 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=e17d38e7';
-import { retirement } from './retire.js?v=e17d38e7';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=e17d38e7';
-import { payoff } from './debt.js?v=e17d38e7';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=e17d38e7';
-import { checkMoves } from './checks.js?v=e17d38e7';
+} from './picture.js?v=2e544ad6';
+import { retirement } from './retire.js?v=2e544ad6';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=2e544ad6';
+import { payoff } from './debt.js?v=2e544ad6';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=2e544ad6';
+import { checkMoves } from './checks.js?v=2e544ad6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -344,19 +344,26 @@ export function numberFor(p, id) {
   );
 }
 
+// Set aside: "I did this" and "Not for me" for good, "Not now" for a few weeks from the tap (the log has the day).
+/** @param {Plan} p */
+export function setAside(p, id, now = new Date()) {
+  const how = p.done?.[id];
+  if (how !== 'later') return !!how;
+  const at = [...(p.log ?? [])].reverse().find(l => l.move === id && l.how === 'later')?.at;
+  return !at || now.getTime() - new Date(at).getTime() < RULES.notNowDays * 864e5;
+}
+// When every move is done: the one that keeps the plan true.
+export const payday = now => ({
+  id: 'payday',
+  title: 'Check in each payday',
+  why: 'Each payday, log what you moved and watch the dates come closer.',
+  date: addDays(now, 14),
+});
+
 /** @param {Plan} p */
 export function nextMoves(p, now = new Date(), n = 3) {
   const open = candidates(p, now)
-    .filter(m => !p.done?.[m.id])
+    .filter(m => !setAside(p, m.id, now))
     .slice(0, n);
-  return open.length
-    ? open
-    : [
-        {
-          id: 'payday',
-          title: 'Check in each payday',
-          why: 'Every move so far is done. Each payday, log what you moved and watch the dates come closer.',
-          date: addDays(now, 14),
-        },
-      ];
+  return open.length ? open : [payday(now)];
 }

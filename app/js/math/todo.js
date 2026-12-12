@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Things to do (ticket 22). Every item has a size, by how much it takes: 2 minutes, 1 hour, an afternoon, a few
+// weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
+// today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
+// going right, from the person's own numbers.
+import { candidates, setAside, payday } from './moves.js?v=2e544ad6';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=2e544ad6';
+import { ladder } from './flow.js?v=2e544ad6';
+import { money, num, monthYear } from './fmt.js?v=2e544ad6';
+/** @typedef {import('../types.js').Plan} Plan */
+
+export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
+const QUICK = ['m2', 'h1', 'pm'];
+// The size of each quick kind of thing to do, by the first part of its id. Anything else is worked on over time
+// (saving up, paying off): a few weeks when the math says about three months or less, else a big project.
+const SIZE = {
+  autopay: 'm2',
+  benef: 'm2',
+  rough: 'm2',
+  payday: 'm2',
+  behind: 'h1',
+  health: 'h1',
+  benefits: 'h1',
+  buffer: 'h1',
+  match: 'h1',
+  hysa: 'h1',
+  invest: 'h1',
+  fee: 'h1',
+  life: 'pm',
+  freeup: 'pm',
+};
+const DAY = 864e5;
+
+// One thing to do with its size and its date in words. Quick ones say "this week"; bigger ones get the date the
+// math says they are done at today's pace.
+export function sized(m, now = new Date()) {
+  const days = m.date ? (m.date.getTime() - now.getTime()) / DAY : null,
+    size = SIZE[m.id.split('-')[0]] ?? (days != null && days <= 92 ? 'wk' : 'big'),
+    quick = QUICK.includes(size);
+  const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
+  const when =
+    days == null
+      ? 'Starts after the first one'
+      : quick
+        ? days <= 8
+          ? 'This week'
+          : days <= 31
+            ? 'This month'
+            : `By ${monthYear(m.date)}`
+        : `${lead} ${monthYear(m.date)}`;
+  return { ...m, size, sizeName: SIZES[size], quick, when };
+}
+
+// The mix, in the order of the road: the first bigger thing, and the quick ones around it.
+/** @param {Plan} p */
+export function thingsToDo(p, now = new Date(), n = 3) {
+  const open = candidates(p, now)
+    .filter(m => !setAside(p, m.id, now))
+    .map(m => sized(m, now));
+  const big = open.find(m => !m.quick),
+    picks = open.filter(m => m.quick || m === big).slice(0, n);
+  // Nothing open, or the big one on its own: the payday check-in is the quick one beside it.
+  if (!picks.some(m => m.quick)) picks.push(sized(payday(now), now));
+  return picks;
+}
+
+// What was set aside with "Not now" or "Not for me", so it can be brought back.
+/** @param {Plan} p */
+export const setAsideList = (p, now = new Date()) =>
+  candidates(p, now)
+    .filter(m => ['later', 'na'].includes(p.done?.[m.id]) && setAside(p, m.id, now))
+    .map(m => ({ id: m.id, title: m.title, how: p.done[m.id] === 'later' ? 'Not now' : 'Not for me' }));
+
+// Keep doing this: up to three things going right.
+/** @param {Plan} p */
+export function keepDoing(p) {
+  const debts = realDebts(p),
+    cu = cushion(p).v,
+    left = leftOver(p).v,
+    put = both(p, 'retire_monthly'),
+    ld = ladder(p);
+  return [
+    (p.debts ?? []).some(d => d.kind === 'card' && d.pif) && 'You pay your card in full every month',
+    p.a?.match === 'getting' && 'You get your full employer match',
+    cu >= 3 && `Your cushion covers ${num(cu)} months`,
+    debts.length && p.a?.autopay === 'yes' && 'Your minimums are on autopay',
+    debts.length && !debts.some(isHeavy) && 'You carry no heavy debt',
+    put > 0 && `${money(put)} a month goes to retirement`,
+    left > 0 && `You spend less than comes in: ${money(left)} is left each month`,
+    ld.littlee.done === true && !ld.hold && 'Small surprises are covered',
+    val(p, 'age') != null && !debts.length && 'You owe nothing',
+  ]
+    .filter(Boolean)
+    .slice(0, 3);
+}

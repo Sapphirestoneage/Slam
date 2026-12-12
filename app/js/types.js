@@ -110,7 +110,7 @@
  * @property {Debt[]} debts What you owe.
  * @property {Account[]} accounts What you have.
  * @property {Source[]} sources What comes in besides the main paycheck: one line for each source (math/income.js).
- * @property {Record<string, string>} done The moves marked, by move id: 'done' or 'na' (does not apply).
+ * @property {Record<string, string>} done The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now).
  * @property {{at: string, move: string, how: string}[]} log Each time a move was marked, in order.
  * @property {string|null} started When the first question was answered (a date and time).
  * @property {string} [at] When the plan last changed (a date and time). store.js sets it on every change.

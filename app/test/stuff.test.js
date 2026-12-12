@@ -114,3 +114,46 @@ test('the real hourly wage: three taps, on paper against real, with the idea cre
   assert.match(w.how, /Vicki Robin and Joe Dominguez/);
   assert.ok(hourly(p) < before); // joy per hour of work now counts all the time work takes
 });
+
+test('things to do: five sizes, a mix of quick and big, a date in words, Not now, and Keep doing this', async () => {
+  const { thingsToDo, sized, keepDoing, setAsideList, SIZES } = await import('../js/math/todo.js');
+  const { nextMoves } = await import('../js/math/moves.js');
+  const NOW = new Date('2026-12-12T12:00:00');
+  assert.deepEqual(Object.values(SIZES), ['2 minutes', '1 hour', 'An afternoon', 'A few weeks', 'A big project']);
+  const p = plan();
+  p.a.autopay = 'no';
+  p.done = {};
+  p.log = [];
+  const list = thingsToDo(p, NOW);
+  // Every item has a size and a date in words; at most one is bigger than an afternoon, and it never sits alone.
+  assert.ok(list.every(m => m.sizeName && m.when));
+  assert.ok(list.filter(m => !m.quick).length <= 1);
+  assert.ok(list.some(m => m.quick));
+  assert.equal(list.find(m => m.id === 'autopay').sizeName, '2 minutes');
+  assert.equal(list.find(m => m.id === 'autopay').when, 'This week');
+  // The first thing to do is the first move of the road.
+  assert.equal(list[0].id, nextMoves(p, NOW)[0].id);
+  // A debt paid off over a long stretch is a big project with the month the math says; a short one, a few weeks.
+  const pay = { id: 'heavy', title: 'x', why: '', pays: true };
+  assert.equal(sized({ ...pay, date: new Date('2027-06-15') }, NOW).when, 'Paid off by Jun 2027');
+  assert.equal(sized({ ...pay, date: new Date('2027-06-15') }, NOW).sizeName, 'A big project');
+  assert.equal(sized({ ...pay, date: new Date('2027-02-01') }, NOW).sizeName, 'A few weeks');
+  // Not now: it rests for 30 days from the tap, shows under what was set aside, then comes back.
+  p.done.autopay = 'later';
+  p.log.push({ at: NOW.toISOString(), move: 'autopay', how: 'later' });
+  assert.ok(!thingsToDo(p, NOW).some(m => m.id === 'autopay'));
+  assert.deepEqual(
+    setAsideList(p, NOW).map(x => [x.id, x.how]),
+    [['autopay', 'Not now']]
+  );
+  assert.ok(thingsToDo(p, new Date('2027-01-20T12:00:00')).some(m => m.id === 'autopay'));
+  // Keep doing this: up to three things going right, from the person's own numbers.
+  const k = plan();
+  Object.assign(k.a, { match: 'getting', autopay: 'yes', retire_monthly: 200 });
+  k.debts.push({ id: 'v', kind: 'card', bal: 300, pif: true });
+  assert.deepEqual(keepDoing(k), [
+    'You pay your card in full every month',
+    'You get your full employer match',
+    'Your minimums are on autopay',
+  ]);
+});

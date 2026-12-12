@@ -2,26 +2,27 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=e17d38e7';
-import * as store from '../store.js?v=e17d38e7';
-import { terms } from '../terms.js?v=e17d38e7';
-import { steps, answered } from '../flow.js?v=e17d38e7';
-import { leftOver } from '../math/picture.js?v=e17d38e7';
-import { roughLine } from '../math/rough.js?v=e17d38e7';
-import { guesses } from '../math/sharpen.js?v=e17d38e7';
-import { returnOf, drawOf } from '../math/retire.js?v=e17d38e7';
-import { standing, fourNumbers } from '../math/today.js?v=e17d38e7';
-import { labelOf } from '../math/flow.js?v=e17d38e7';
-import { nextMoves, numberFor } from '../math/moves.js?v=e17d38e7';
-import { focusAll } from '../math/focus.js?v=e17d38e7';
-import { level } from '../math/levels.js?v=e17d38e7';
-import { checkinCard } from './recur.js?v=e17d38e7';
-import { audit } from '../math/audit.js?v=e17d38e7';
-import { goalsCard } from './goals.js?v=e17d38e7';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=e17d38e7';
-import * as auth from '../auth.js?v=e17d38e7';
-import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=e17d38e7';
-import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=e17d38e7';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=2e544ad6';
+import * as store from '../store.js?v=2e544ad6';
+import { terms } from '../terms.js?v=2e544ad6';
+import { steps, answered } from '../flow.js?v=2e544ad6';
+import { leftOver } from '../math/picture.js?v=2e544ad6';
+import { roughLine } from '../math/rough.js?v=2e544ad6';
+import { guesses } from '../math/sharpen.js?v=2e544ad6';
+import { returnOf, drawOf } from '../math/retire.js?v=2e544ad6';
+import { standing, fourNumbers } from '../math/today.js?v=2e544ad6';
+import { labelOf } from '../math/flow.js?v=2e544ad6';
+import { numberFor } from '../math/moves.js?v=2e544ad6';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=2e544ad6';
+import { focusAll } from '../math/focus.js?v=2e544ad6';
+import { level } from '../math/levels.js?v=2e544ad6';
+import { checkinCard } from './recur.js?v=2e544ad6';
+import { audit } from '../math/audit.js?v=2e544ad6';
+import { goalsCard } from './goals.js?v=2e544ad6';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=2e544ad6';
+import * as auth from '../auth.js?v=2e544ad6';
+import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=2e544ad6';
+import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=2e544ad6';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -42,7 +43,7 @@ export function plan(root, data, go) {
   const missing = steps(p, data).filter(s => !answered(s, p));
   if (missing.length) return go(`q/${missing[0].key}`);
   const st = standing(p, now),
-    moves = nextMoves(p, now),
+    moves = thingsToDo(p, now),
     sure = sureness(p, data),
     came = focusAll(p, now);
 
@@ -55,19 +56,57 @@ export function plan(root, data, go) {
     came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
     stepBar(st, go)
   );
-  // One move on a phone, with the rest a tap away. All of them on the desk.
+  // One thing to do on a phone, with the rest a tap away. All of them on the desk. Then what is going right, and
+  // what was set aside (to bring back).
   const rest = moves.slice(1).map((m, i) => moveCard(m, i + 1, go));
+  const keep = keepDoing(p),
+    aside = setAsideList(p, now);
+  const back = id => () => {
+    store.change(pp => delete pp.done[id], 'Back on your list');
+    go('plan');
+  };
   const move = h(
     'section',
     { class: 'mv' },
-    h('h2', {}, wide && moves.length > 1 ? `Your next ${moves.length} moves` : 'Your next move'),
+    h('h2', {}, wide && moves.length > 1 ? `Your next ${moves.length} things to do` : 'Your next thing to do'),
     h('ol', { class: 'moves' }, moveCard(moves[0], 0, go), wide ? rest : null),
     !wide && rest.length
       ? h(
           'details',
           { class: 'then' },
-          h('summary', {}, rest.length === 1 ? 'Then 1 more move' : `Then ${rest.length} more moves`),
+          h('summary', {}, rest.length === 1 ? 'Then 1 more' : `Then ${rest.length} more`),
           h('ol', { class: 'moves from2' }, rest)
+        )
+      : null,
+    keep.length
+      ? h(
+          'div',
+          { class: 'keep' },
+          h('div', { class: 'label' }, 'Keep doing this'),
+          h(
+            'ul',
+            {},
+            keep.map(k => h('li', {}, k))
+          )
+        )
+      : null,
+    aside.length
+      ? h(
+          'details',
+          { class: 'then' },
+          h('summary', {}, `Set aside: ${aside.length}`),
+          h(
+            'ul',
+            { class: 'list' },
+            aside.map(x =>
+              h(
+                'li',
+                { class: 'skill' },
+                h('div', {}, h('strong', {}, x.title), h('small', { class: 'muted' }, x.how)),
+                btn('Bring back', back(x.id), 'ghost small', { 'aria-label': `Bring back: ${x.title}` })
+              )
+            )
+          )
         )
       : null
   );
@@ -260,15 +299,13 @@ function rank(came, i, go) {
   go('plan');
 }
 
+const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
 export function moveCard(m, i, go) {
   const mark = how => {
-    store.change(
-      pp => {
-        pp.done[m.id] = how;
-        pp.log.push({ at: new Date().toISOString(), move: m.id, how });
-      },
-      `${how === 'done' ? 'Done' : 'Doesn’t apply'}: ${m.title}`
-    );
+    store.change(pp => {
+      pp.done[m.id] = how;
+      pp.log.push({ at: new Date().toISOString(), move: m.id, how });
+    }, `${SAID[how]}: ${m.title}`);
     const k = how === 'done' && numberFor(store.get(), m.id);
     go(k ? `q/${k}?from=done&m=${m.id}` : 'plan');
   };
@@ -279,8 +316,9 @@ export function moveCard(m, i, go) {
       'div',
       { class: 'mhead' },
       h('strong', {}, m.title),
-      h('span', { class: 'pill date' }, m.date ? `by ${when(m.date)}` : 'after move 1')
+      h('span', { class: 'pill date' }, m.when ?? (m.date ? `by ${when(m.date)}` : 'after move 1'))
     ),
+    m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
     h('p', {}, terms(m.why)),
     m.id === 'payday'
       ? null
@@ -289,6 +327,7 @@ export function moveCard(m, i, go) {
           { class: 'row' },
           btn('I did this', () => mark('done'), 'primary small'),
           calLink(m),
+          btn('Not now', () => mark('later'), 'ghost small'),
           btn('Not for me', () => mark('na'), 'ghost small')
         )
   );
