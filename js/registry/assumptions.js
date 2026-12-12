@@ -597,6 +597,8 @@ export const TABLES = [
     rows: () => Object.keys(LISTS.perMonth).map(k => [k, LISTS.perMonth[k], LISTS.perYear[k]]), source: RULE('js/math/income.js, M01'), date: '2026-10-28' },
   { id: 'Card_limit', label: 'Typical credit card limit by age, when no limit is typed (batch 37, QUESTIONS 320)', columns: [['from', 'Age from', 'number'], ['limit', 'Limit', 'money']],
     rows: r => r.typicalCardLimit.byAge, source: 'Experian, What\'s the Average Credit Limit on a Credit Card? (June 2026 data, by generation)', date: '2026-11-06' },
+  { id: 'Typical_pay', label: 'Typical pay a week by age, before taxes (the rough plan of the SLAM app, until the person gives their own)', columns: [['from', 'Age from', 'number'], ['weekly', 'Median a week', 'money']],
+    rows: r => r.typicalPay.byAge, source: 'BLS, median usual weekly earnings of full-time wage and salary workers by age, third quarter 2026; read through a web search on Dec 12 2026 (bls.gov not reachable from the build), not yet checked against the BLS table', date: '2026-12-12' },
   // Run SLAM-ONBOARD-1 (Nov 27 2026): the chip "No idea, use typical" of the game's opening (game/features/couldbe.js, cbTypical).
   { id: 'Typical_invested', label: 'Typical amount invested by age: the median retirement account balance among families that have one (the game: No idea, use typical)', columns: [['from', 'Age from', 'number'], ['median', 'Median balance', 'money']],
     rows: r => r.typicalInvested.byAge, source: 'Federal Reserve Board, Survey of Consumer Finances 2025 (released Oct 9 2026): retirement accounts, median for families that hold them, by age of the reference person; read through a web search on Nov 27 2026 from summaries of the Fed tables, not yet checked against the Fed\'s own table', date: '2026-11-27' },
@@ -667,6 +669,7 @@ export const REFERENCE_LISTS = {
   'typicalInvested.who': 'who the medians describe', 'typicalInvested.source': 'the source of the table (SCF 2025, read through a web search)', 'typicalInvested.date': 'the day it was read',
   'typicalCardLimit.byAge': 'the Card_limit table', 'typicalCardLimit.source': 'the source of the typical card limits (Experian, June 2026)',
   'limits.rothIncome.note': 'a note on the Roth income limit',
+  'typicalPay.byAge': 'the Typical_pay table', 'typicalPay.byAgeSource': 'the source of the by-age medians (BLS, third quarter 2026, read through a web search)',
   'typicalPay.who': 'who the median describes', 'typicalPay.source': 'the source of the typical pay (BLS, third quarter 2026)', 'typicalPay.date': 'the day it was read', 'typicalPay.about': 'what it is for (the rough plan of the SLAM app)',
   'limits.unemployment.NY.note': 'a note on the most a week (UI_NY_maxWeekly): its source, the day it was checked, and that the SLAM app\'s week chip reads it',
   'tax.brackets': 'the Fed_single, Fed_joint and Fed_head tables', 'tax.quarterlyDue': 'the QuarterlyDue table', 'tax.safeHarbor.source': 'where the safe harbor rules come from (IRS 2026 Form 1040-ES, Pub 505, read Nov 26 2026)',
