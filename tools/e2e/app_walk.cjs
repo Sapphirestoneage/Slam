@@ -46,6 +46,7 @@ const PICKS = [
     return 10;
   } }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }], [/highest deductible/, { chip: '$500' }],
+  [/past due or in collections/, { chip: "No, I'm up to date" }], [/how long could you cover/, { chip: '1 to 3 months' }],
 ];
 
 (async () => {

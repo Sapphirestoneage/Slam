@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=89977548';
-import { retirement, returnOf } from './retire.js?v=89977548';
-import { debtPlan } from './moves.js?v=89977548';
-import { labelOf, ladder } from './flow.js?v=89977548';
-import { forecast } from './forecast.js?v=89977548';
-import { rangeFor } from './sharpen.js?v=89977548';
-import { taxes } from './tax.js?v=89977548';
-import { RULES } from './rules.js?v=89977548';
-import { money } from './fmt.js?v=89977548';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=cf705894';
+import { retirement, returnOf } from './retire.js?v=cf705894';
+import { debtPlan } from './moves.js?v=cf705894';
+import { labelOf, ladder } from './flow.js?v=cf705894';
+import { forecast } from './forecast.js?v=cf705894';
+import { rangeFor } from './sharpen.js?v=cf705894';
+import { taxes } from './tax.js?v=cf705894';
+import { RULES } from './rules.js?v=cf705894';
+import { money } from './fmt.js?v=cf705894';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
@@ -160,7 +160,7 @@ export function safety(p) {
   const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
     need = pay * RULES.lifeTimes;
   const items = [
-    ['Health coverage', a.health ? a.health !== 'none' : null],
+    ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
     ld.hold ? ['Little e saved (on hold: your cash is your runway)', null] : ['Little e saved', ld.littlee.done],
     ['Big e saved', ld.bige.done],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,

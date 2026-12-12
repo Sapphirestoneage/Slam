@@ -126,6 +126,7 @@ The parts you will meet most:
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
 | `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |
+| `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=89977548';
-import * as store from '../store.js?v=89977548';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=cf705894';
+import * as store from '../store.js?v=cf705894';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=89977548';
-import { ledger } from './ledger.js?v=89977548';
-import { money } from '../math/fmt.js?v=89977548';
-import { sharpened } from './outlook.js?v=89977548';
-import { soFar, perMonth } from '../math/picture.js?v=89977548';
+} from '../flow.js?v=cf705894';
+import { ledger } from './ledger.js?v=cf705894';
+import { money } from '../math/fmt.js?v=cf705894';
+import { sharpened } from './outlook.js?v=cf705894';
+import { soFar, perMonth } from '../math/picture.js?v=cf705894';
 
 export function ask(root, data, key, go, from, catchLine) {
   const level = levelOf(data, key),
@@ -60,7 +60,8 @@ export function ask(root, data, key, go, from, catchLine) {
   const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
-    spot = `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}`;
+    left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
+    spot = `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}${left}`;
   if (tray) tray.hidden = true;
   const where = tray
     ? h(

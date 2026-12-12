@@ -11,7 +11,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | Key | What it holds | Written by | Read by |
 | --- | --- | --- | --- |
 | `v` (always there) | The version of this shape. 1. | none | none |
-| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `screens/actual.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/recur.js`, `screens/rough.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sharpen.js`, `math/social.js`, `math/tax.js`, `screens/ask.js`, `screens/outlook.js`, `screens/statements.js` |
+| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `screens/actual.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/recur.js`, `screens/rough.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/checks.js`, `math/coach.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sharpen.js`, `math/social.js`, `math/tax.js`, `screens/ask.js`, `screens/outlook.js`, `screens/statements.js` |
 | `st` (always there) | How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'. | `screens/actual.js`, `screens/ledger-fields.js`, `store.js` | `flow.js`, `math/audit.js`, `math/coach.js`, `math/sharpen.js` |
 | `debts` (always there) | What you owe. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
 | `accounts` (always there) | What you have. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
@@ -129,6 +129,9 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `work` | 1 | About you | How do you make money right now? | pick | `math/accounts.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/tax.js` |
 | `dependents` | 1 | About you | Does anyone count on your money? | multi | `math/accounts.js`, `math/moves.js`, `math/outlook.js`, `math/tax.js` |
 | `home` | 1 | About you | Where do you live? | pick | `math/book.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/statements.js` |
+| `health` | 1 | Three quick checks | Do you have health insurance? | pick | `math/checks.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `screens/later.js` |
+| `behind` | 1 | Three quick checks | Is any debt past due or in collections? | pick | `math/checks.js` |
+| `cover` | 1 | Three quick checks | If your income stopped today, how long could you cover your bills? | pick | `math/path.js` |
 | `pay_every` | 1 | Money coming in | How often do you get paid? | pick | `flow.js`, `math/actual.js` |
 | `pay_amt` | 1 | Money coming in | About how much lands in your bank each payday? | amount | `math/actual.js` |
 | `between_in` | 1 | Money coming in | Since you're between jobs: what comes in each month? | amount | `math/moves.js` |
@@ -153,7 +156,6 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `autopay` | 1 | What you owe | Are your minimums on autopay? | pick | `math/moves.js`, `math/outlook.js` |
 | `accounts` | 1 | What you have | Where is your money? | ledger | `flow.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/flow.js`, `math/moves.js`, `math/sharpen.js`, `screens/jobs.js`, `screens/ledger.js`, `store.js` |
 | `retire_age` | 1 | Your future and protection | When would you like work to be optional? | amount (years) | `math/book.js`, `math/later.js`, `math/outlook.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js`, `screens/outlook.js` |
-| `health` | 1 | Your future and protection | Do you have health insurance? | pick | `math/later.js`, `math/moves.js`, `math/outlook.js`, `screens/later.js` |
 | `deductible` | 1 | Your future and protection | What's your highest deductible? | amount | `math/picture.js` |
 | `life` | 1 | Your future and protection | Do you have life insurance? | pick | `math/moves.js`, `math/outlook.js` |
 | `benef` | 1 | Your future and protection | Did you name who gets your accounts? | pick | `math/moves.js`, `math/outlook.js` |
