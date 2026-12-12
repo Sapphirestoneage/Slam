@@ -30,6 +30,7 @@
 ## Data and questions
 
 - Never commit real client data. Private fixtures stay in `fixtures/*.local.json` (git-ignored).
+- A change to the database is a migration in `supabase/migrations`. A new table or function is closed to everyone until the migration grants it, and its doors are tried in `test/doors.test.js` (who may read, add, change, remove, call). `SECURITY.md` has the rest.
 - Questions from a prompt go in `QUESTIONS.md` (under "New", then `node tools/questions.mjs` files them by month) and in the list at the end of the run.
 
 ## SLAM the Game (the folder `game/`)
