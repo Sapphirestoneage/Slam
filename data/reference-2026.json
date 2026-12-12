@@ -521,9 +521,9 @@
   "typicalPay": {
     "weekly": 1232,
     "byAge": [[16, 682], [20, 802], [25, 1173], [35, 1414], [45, 1407], [55, 1376], [65, 1165]],
-    "byAgeSource": "U.S. Bureau of Labor Statistics, Median usual weekly earnings of full-time wage and salary workers by age and sex, third quarter 2026 averages, not seasonally adjusted (both sexes: 16 to 19, 20 to 24, 25 to 34, 35 to 44, 45 to 54, 55 to 64, 65 and over). Read through a web search on Dec 12 2026 (bls.gov does not open from the build machine), so the seven figures are not yet checked against the BLS table itself",
+    "byAgeSource": "U.S. Bureau of Labor Statistics, Median usual weekly earnings of full-time wage and salary workers by age and sex, third quarter 2026 averages, not seasonally adjusted (both sexes: 16 to 19, 20 to 24, 25 to 34, 35 to 44, 45 to 54, 55 to 64, 65 and over). Checked on Dec 12 2026 a second time: bls.gov still does not open from the build machine, so the BLS pages could not be read directly. A second web search that reads BLS Table 3 (wkyeng.t03) and the BLS chart of earnings by age gave the same seven figures, and the all-ages median of $1,232. Not yet read from bls.gov by a person",
     "who": "full-time wage and salary workers: the median of usual weekly earnings, before taxes. weekly is all ages; byAge is each age group, from its first age",
-    "source": "U.S. Bureau of Labor Statistics, Usual Weekly Earnings of Wage and Salary Workers, third quarter 2026 (release of Oct 21 2026), found by web search Dec 12 2026 (bls.gov not reachable from the build)",
+    "source": "U.S. Bureau of Labor Statistics, Usual Weekly Earnings of Wage and Salary Workers, third quarter 2026 (release of Oct 21 2026), found by web search Dec 12 2026 and found the same in a second search the same day (bls.gov not reachable from the build, so not read from the BLS page itself)",
     "date": "2026-12-12",
     "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
   },
