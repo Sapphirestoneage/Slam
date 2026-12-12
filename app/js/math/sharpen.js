@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which guesses to make exact first. Each guessed number is tried 25% lower and 25% higher; the ones that would change
 // your step, your first move or your dates go to the top. A guess that changes nothing can stay a guess.
-import { leftOver } from './picture.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { path, currentStep } from './path.js?v=8e3f6c67';
-import { nextMoves, debtPlan } from './moves.js?v=8e3f6c67';
-import { money, months as mo } from './fmt.js?v=8e3f6c67';
+import { leftOver, realDebts, rateAssumed, rateOf } from './picture.js?v=2b119371';
+import { retirement } from './retire.js?v=2b119371';
+import { path, currentStep } from './path.js?v=2b119371';
+import { nextMoves, debtPlan } from './moves.js?v=2b119371';
+import { money, pct, months as mo } from './fmt.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Every guessed number in the plan, with a way to read and change it on a copy.
@@ -22,6 +22,10 @@ export function guesses(p) {
     for (const x of p[list] || [])
       if (x.st?.[field] === 'guess' && typeof x[field] === 'number')
         out.push({ key: `${list}:${x.id}:${field}`, path: [list, x.id, field], item: x, field });
+  // A rate nobody typed (the typical one stands in) is a guess too.
+  for (const x of realDebts(p))
+    if (rateAssumed(x) && rateOf(x) > 0)
+      out.push({ key: `debts:${x.id}:rate`, path: ['debts', x.id, 'rate'], item: x, field: 'rate', assumed: true });
   return out;
 }
 
@@ -29,7 +33,8 @@ const setOn = (q, g, f) => {
   if (g.path[0] === 'a') q.a[g.path[1]] = q.a[g.path[1]] * f || (f > 1 ? 1 : 0);
   else {
     const x = q[g.path[0]].find(y => y.id === g.path[1]);
-    x[g.path[2]] = x[g.path[2]] ? x[g.path[2]] * f : f > 1 ? (g.field === 'rate' ? 0.05 : 500) : 0;
+    const v = g.assumed ? rateOf(x) : x[g.path[2]];
+    x[g.path[2]] = v ? v * f : f > 1 ? (g.field === 'rate' ? 0.05 : 500) : 0;
   }
 };
 
@@ -41,6 +46,7 @@ function snapshot(p, now) {
     first: nextMoves(p, now)[0]?.id,
     debtFree: debtPlan(p, now).months,
     fiAge: r.fiAge,
+    need: r.need,
     left: leftOver(p).v,
   };
 }
@@ -59,8 +65,15 @@ export function rankGuesses(p, now = new Date()) {
         const dDebt = base.debtFree != null && s.debtFree != null ? Math.abs(s.debtFree - base.debtFree) : 0;
         const dFi = base.fiAge != null && s.fiAge != null ? Math.abs(s.fiAge - base.fiAge) : 0;
         const dLeft = base.left != null && s.left != null ? Math.abs(s.left - base.left) : 0;
+        // What a month it takes to stop on time: the age you pick moves this, not the age you reach FI.
+        const dNeed = base.need != null && s.need != null ? Math.abs(s.need - base.need) : 0;
         const sc =
-          (s.step !== base.step ? 100 : 0) + (s.first !== base.first ? 50 : 0) + dDebt * 2 + dFi * 5 + dLeft / 50;
+          (s.step !== base.step ? 100 : 0) +
+          (s.first !== base.first ? 50 : 0) +
+          dDebt * 2 +
+          dFi * 5 +
+          dLeft / 50 +
+          dNeed / 20;
         if (sc > score) {
           score = sc;
           why =
@@ -72,12 +85,14 @@ export function rankGuesses(p, now = new Date()) {
                   ? `It can move your debt-free date by ${mo(Math.round(dDebt))}.`
                   : dFi >= 1
                     ? `It can move your work-optional age by ${Math.round(dFi)} years.`
-                    : dLeft >= 50
-                      ? `It can change what's left each month by ${money(dLeft)}.`
-                      : why;
+                    : dNeed >= 25
+                      ? `It can change what you need to put in each month by ${money(dNeed)}.`
+                      : dLeft >= 50
+                        ? `It can change what's left each month by ${money(dLeft)}.`
+                        : why;
         }
       }
-      return { ...g, score, why };
+      return { ...g, score, why: g.assumed ? `${pct(rateOf(g.item), 0)} assumed. ${why}` : why };
     })
     .sort((a, b) => b.score - a.score);
 }

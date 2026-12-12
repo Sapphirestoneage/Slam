@@ -3,16 +3,17 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=8e3f6c67';
-import { littleE, usableCash, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { money } from './fmt.js?v=8e3f6c67';
+import { RULES } from './rules.js?v=2b119371';
+import { littleE, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=2b119371';
+import { ladder } from './flow.js?v=2b119371';
+import { retirement } from './retire.js?v=2b119371';
+import { money } from './fmt.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
 export function path(p) {
   const le = littleE(p),
-    cash = usableCash(p),
+    ld = ladder(p),
     left = leftOver(p).v,
     be = bigE(p),
     ret = retirement(p);
@@ -44,7 +45,8 @@ export function path(p) {
       act: `Save ${money(le)} for small surprises`,
       name: 'Little e',
       get: 'A flat tire stops being a crisis.',
-      done: known(cash) ? cash >= le : null,
+      // While the cash is the runway, little e waits.
+      done: ld.hold ? 'hold' : ld.littlee.done,
     },
     {
       id: 'match',
@@ -65,7 +67,7 @@ export function path(p) {
       act: be.v == null ? 'Build your big cushion' : `Build your big cushion to ${money(be.v)}`,
       name: 'Big e (Rule of 5)',
       get: 'Losing a job becomes a plan, not a panic.',
-      done: known(cash) && known(be.v) ? cash >= be.v : null,
+      done: ld.bige.done,
     },
     {
       id: 'invest',
@@ -98,7 +100,7 @@ export function path(p) {
   ];
   let nowSet = false;
   for (const s of steps) {
-    if (s.done === 'skip' || s.done === 'later') s.state = s.done;
+    if (s.done === 'skip' || s.done === 'later' || s.done === 'hold') s.state = s.done;
     else if (s.done === true) s.state = 'done';
     else if (!nowSet) {
       s.state = s.done === null ? 'unknown' : 'now';

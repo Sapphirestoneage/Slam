@@ -127,7 +127,7 @@ The parts you will meet most:
 | `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
-| `js/math/flow.js` | Where the money goes each month, by account. |
+| `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
 | `js/math/forecast.js` | Month by month, if every left-over dollar follows the path. Counts saved life changes. |

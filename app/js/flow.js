@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=8e3f6c67';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=2b119371';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
 export function holds(cond, p) {
   if (!cond) return true;
+  if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
   const [key, op, arg] = cond;
   if (key === 'debts') return (p.debts || []).some(d => (d.bal ?? 1) > 0);
   if (key === 'accounts')

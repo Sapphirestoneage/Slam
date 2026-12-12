@@ -16,11 +16,11 @@ import {
   minimums,
   both,
   realDebts,
-} from './picture.js?v=8e3f6c67';
-import { DEBT_KINDS } from './rules.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { taxes } from './tax.js?v=8e3f6c67';
-import { money, pct, num } from './fmt.js?v=8e3f6c67';
+} from './picture.js?v=2b119371';
+import { DEBT_KINDS } from './rules.js?v=2b119371';
+import { retirement } from './retire.js?v=2b119371';
+import { taxes } from './tax.js?v=2b119371';
+import { money, pct, num } from './fmt.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -56,10 +56,28 @@ const row = (id, label, v, show, ok, target, source, how, goal = null) => ({
   bar: v == null || !goal ? null : Math.max(0, Math.min(1, v / (2 * goal))),
 });
 const RULE = 'Common planner guideline';
+// The rows built on a year of pay. Between jobs they use the pay of the next job, or wait until it is known.
+const ON_PAY = ['retire', 'nw', 'housing', 'back'];
+const onHold = r => ({
+  ...r,
+  v: null,
+  show: 'On hold while you are between jobs',
+  ok: null,
+  bar: null,
+  how: 'This one is measured on a year of pay. Add what the next job pays and it comes back.',
+});
 
 /** @param {Plan} p */
 export function ratios(p, mode = 'traditional') {
+  const rows = allRatios(p, mode),
+    between = p.a?.work === 'between';
+  return between && val(p, 'next_pay') == null ? rows.map(r => (ON_PAY.includes(r.id) ? onHold(r) : r)) : rows;
+}
+
+/** @param {Plan} p */
+function allRatios(p, mode) {
   const t = takeHome(p).v,
+    next = p.a?.work === 'between' ? val(p, 'next_pay') : null,
     age = val(p, 'age'),
     sr = savingsRate(p),
     cu = cushion(p),
@@ -69,17 +87,16 @@ export function ratios(p, mode = 'traditional') {
   const home = val(p, 'spend_home'),
     pre = both(p, 'retire_monthly'),
     match = both(p, 'match_amt'),
-    yearPay = t == null ? null : (t + pre) * 12;
+    yearPay = next != null ? (next + pre) * 12 : t == null ? null : (t + pre) * 12;
   const debts = realDebts(p),
     debtPay = debts.filter(d => !(DEBT_KINDS[d.kind] ?? {}).inSpending).length ? minimums(p).v : 0;
   const of = (x, y) => (y && x != null ? x / y : null),
-    housing = of(home, t),
     dti = of(debtPay, t);
   // Lenders and HUD measure on pay before tax. Once the tax questions are answered these two rows do too.
-  const tx = taxes(p),
-    pay = tx ? tx.gross / 12 : t,
-    payName = tx ? 'pay before tax' : 'take-home',
-    onGross = tx ? '' : ' (on gross pay; this uses take-home)';
+  const tx = next == null && taxes(p),
+    pay = next ?? (tx ? tx.gross / 12 : t),
+    payName = next != null ? 'the next job\u2019s take-home' : tx ? 'pay before tax' : 'take-home',
+    onGross = tx ? '' : ` (on gross pay; this uses ${payName})`;
   const util =
     ut.v == null
       ? []
@@ -176,12 +193,12 @@ export function ratios(p, mode = 'traditional') {
       row(
         'housing',
         'Housing',
-        housing,
-        pct(housing),
-        housing <= 0.25,
+        of(home, next ?? t),
+        pct(of(home, next ?? t)),
+        of(home, next ?? t) <= 0.25,
         '25% of take-home or less',
         'Common FIRE target',
-        `${money(home)} / ${money(t)} take-home.`,
+        `${money(home)} / ${money(next ?? t)} ${next != null ? payName : 'take-home'}.`,
         0.25
       ),
       row(

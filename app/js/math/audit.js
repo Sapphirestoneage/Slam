@@ -2,12 +2,12 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
-import { GONE, DEBT_KINDS } from './rules.js?v=8e3f6c67';
-import { REF } from './ref.js?v=8e3f6c67';
-import { val, realDebts, isHeavy, spending } from './picture.js?v=8e3f6c67';
-import { money } from './fmt.js?v=8e3f6c67';
+import { steps, answered, laterLevels } from '../flow.js?v=2b119371';
+import { labelOf } from './flow.js?v=2b119371';
+import { GONE, DEBT_KINDS } from './rules.js?v=2b119371';
+import { REF } from './ref.js?v=2b119371';
+import { val, realDebts, isHeavy, spending, afterRate } from './picture.js?v=2b119371';
+import { money, pct } from './fmt.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -62,6 +62,22 @@ export function audit(p, data, now = new Date()) {
         noRate ? 'The rate is a typical one for this kind of debt. Add yours.' : null
       );
     }
+  // Lines on the Owe list that look unfinished or out of step with their job.
+  const check = (label, note) => items.push({ label, to: 'q/debts?from=plan', age: null, state: 'assumed', note });
+  for (const d of (p.debts ?? []).filter(y => !GONE.includes(y.status))) {
+    if (typeof d.bal !== 'number')
+      check(`${labelOf(d)}: no balance yet`, 'Added to the list, with nothing on it. Add what you owe, or remove it.');
+    else if (d.kind === 'card' && d.role === 'backup' && d.bal > 0 && !d.pif)
+      check(
+        `${labelOf(d)}: a balance on a backup card`,
+        `${money(d.bal)} on a card kept just in case. If you use it now, give it the job it does.`
+      );
+    if (d.promo && (d.bal ?? 0) > 0 && typeof d.after !== 'number')
+      check(
+        `${labelOf(d)}: the rate after the 0% ends`,
+        `Not typed, so ${pct(afterRate(d), 0)} stands in. Your statement shows the real one.`
+      );
+  }
   const open = laterLevels(data)
     .flatMap(l => steps(p, data, l))
     .filter(s => !answered(s, p)).length;

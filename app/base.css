@@ -244,6 +244,7 @@ a.btn.wide {
   min-height: 36px;
   padding: 0 10px;
   font-size: var(--t-s);
+  white-space: nowrap;
 }
 /* ==== Boxes to type in, and their rows ====
    Every box has a border you can see. A row keeps a box level with what sits next to it. */

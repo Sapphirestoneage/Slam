@@ -51,14 +51,19 @@ test('every token is used, and every token used exists', () => {
 });
 
 test('every class in the style sheets is one the code can put on an element', () => {
-  const code =
-    walk(join(APP, 'js'))
+  // Each file is read on its own, so a string the simple pattern misreads (a template inside a template) in one file
+  // cannot throw off the files after it.
+  const code = [
+    ...walk(join(APP, 'js'))
       .filter(f => f.endsWith('.js'))
-      .map(f => readFileSync(f, 'utf8'))
-      .join('\n') + read('index.html');
+      .map(f => readFileSync(f, 'utf8')),
+    read('index.html'),
+  ];
   const words = new Set(
-    (code.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g) ?? []).flatMap(
-      s => s.match(/[A-Za-z_][\w-]*/g) ?? []
+    code.flatMap(c =>
+      (c.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g) ?? []).flatMap(
+        s => s.match(/[A-Za-z_][\w-]*/g) ?? []
+      )
     )
   );
   const dead = new Set();

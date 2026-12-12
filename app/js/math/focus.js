@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { path, currentStep } from './path.js?v=8e3f6c67';
-import { nextMoves, debtPlan } from './moves.js?v=8e3f6c67';
-import { money, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=2b119371';
+import { retirement, paceLine } from './retire.js?v=2b119371';
+import { forecast } from './forecast.js?v=2b119371';
+import { path, currentStep } from './path.js?v=2b119371';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=2b119371';
+import { money, num, monthYear, addMonths } from './fmt.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -41,16 +41,22 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
     const plan = debtPlan(p, now),
       heavy = new Set(debts.filter(isHeavy).map(d => d.id));
+    // Your 3 moves get you there: said only when one of them pays debt down.
+    const tail = nextMoves(p, now).some(m => m.pays)
+      ? ' Your 3 moves get you there.'
+      : left > 0
+        ? ' Your spare money goes to the moves above first; this date already counts what comes after.'
+        : ' On minimums for now. This date moves up as soon as money is left over.';
     const hm = Math.max(...plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt ?? Infinity));
     if (heavy.size && plan.months != null && Number.isFinite(hm) && hm < plan.months)
       return say(
         `High-interest debt gone by ${monthYear(addMonths(now, hm))}. All of it by ` +
-          `${monthYear(addMonths(now, plan.months))}. Your 3 moves get you there.`
+          `${monthYear(addMonths(now, plan.months))}.${tail}`
       );
     return say(
       plan.months != null
         ? `Debt free by ${monthYear(addMonths(now, plan.months))}, with ${money(plan.interest)} in ` +
-            `interest on the way. Your 3 moves get you there.`
+            `interest on the way.${tail}`
         : `At today's numbers the debt doesn't get paid off. The first move frees up money so it can.`
     );
   }
@@ -64,8 +70,10 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
       );
     }
     if (cu == null) return say(`Your cushion needs your accounts to measure.${next}`);
+    // Between jobs: one sentence with both numbers, with what still comes in and if that stops (moves.js).
+    const rw = candidates(p, now).find(m => m.id === 'runway');
     return say(
-      `Your cash covers about ${num(cu)} ${num(cu) === '1' ? 'month' : 'months'} without pay.` +
+      (rw ? rw.line : `Your cash covers about ${num(cu)} ${num(cu) === '1' ? 'month' : 'months'} without pay.`) +
         (be.v != null ? ` Big e for you is ${num(be.monthsOf)} months, ${money(be.v)}.` : '')
     );
   }
@@ -75,7 +83,7 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
     return say(
       fc?.fiAge
         ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
-            (ret.fiAge ? ` At today's pace: age ${Math.round(ret.fiAge)}.` : '') +
+            paceLine(ret, fc.fiAge) +
             next
         : `Work optional isn't in view yet. Each step on your path brings it closer.${next}`
     );

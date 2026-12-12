@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=2b119371';
+import * as store from '../store.js?v=2b119371';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=8e3f6c67';
-import { ledger } from './ledger.js?v=8e3f6c67';
-import { money } from '../math/fmt.js?v=8e3f6c67';
-import { sharpened } from './outlook.js?v=8e3f6c67';
-import { soFar } from '../math/picture.js?v=8e3f6c67';
+} from '../flow.js?v=2b119371';
+import { ledger } from './ledger.js?v=2b119371';
+import { money } from '../math/fmt.js?v=2b119371';
+import { sharpened } from './outlook.js?v=2b119371';
+import { soFar, perMonth } from '../math/picture.js?v=2b119371';
 
 export function ask(root, data, key, go, from, catchLine) {
   const level = levelOf(data, key),
@@ -211,6 +211,31 @@ function amount(step, p, done, next, sharpening) {
       )
     );
   drawSeg();
+  // Paid by the week (unemployment): one tap says so, and the plan keeps the month (week x 52 / 12).
+  let per = 'month';
+  const perSeg = step.q.per ? h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How often' }) : null;
+  const drawPer = () =>
+    perSeg?.replaceChildren(
+      ...[
+        ['week', 'A week'],
+        ['month', 'A month'],
+      ].map(([k, l]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: per === k ? 'on' : '',
+            'aria-pressed': String(per === k),
+            onclick: () => {
+              per = k;
+              drawPer();
+              ranges();
+            },
+          },
+          l
+        )
+      )
+    );
   const use = () => {
     const n = parseFloat(String(input.value).replace(/[$,%\s]/g, ''));
     if (!Number.isFinite(n) || n < 0) {
@@ -218,7 +243,7 @@ function amount(step, p, done, next, sharpening) {
       input.classList.add('want');
       return;
     }
-    done(isRate ? n / 100 : n, sure);
+    done(isRate ? n / 100 : perMonth(n, per), sure);
   };
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') use();
@@ -227,12 +252,12 @@ function amount(step, p, done, next, sharpening) {
   const grid = h('div', { class: 'chips grid' });
   const ranges = () =>
     grid.replaceChildren(
-      ...chipsOf(step, p).map(([v, label, range]) =>
+      ...(per === 'week' ? step.q.weekChips : chipsOf(step, p)).map(([v, label, range]) =>
         chip(
           label || show(v),
           label && step.q.unit !== 'years' ? show(v) : null,
-          cur === v || (range && cur >= range[0] && cur <= range[1]),
-          () => (range ? exact(range, v) : done(v, 'guess'))
+          (per === 'month' && cur === v) || (range && cur >= range[0] && cur <= range[1]),
+          () => (range ? exact(range, v) : done(perMonth(v, per), 'guess'))
         )
       )
     );
@@ -245,9 +270,11 @@ function amount(step, p, done, next, sharpening) {
       chip('\u2190 Other ages', null, false, ranges)
     );
   ranges();
+  drawPer();
   return h(
     'div',
     {},
+    perSeg ? h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'It comes in'), perSeg) : null,
     grid,
     step.q.skip ? btn(step.q.skip, () => done(null, 'skip'), 'ghost wide') : null,
     // Chips first. The box to type in opens on its own when there is something typed, or when sharpening.

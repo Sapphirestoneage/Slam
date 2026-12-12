@@ -477,7 +477,8 @@ input.count {
   border-color: var(--warn);
 }
 .segs i.skip,
-.segs i.later {
+.segs i.later,
+.segs i.hold {
   opacity: 0.45;
 }
 .steprow {
@@ -593,7 +594,8 @@ input.count {
   border-color: var(--warn);
 }
 .step.skip > summary,
-.step.later > summary {
+.step.later > summary,
+.step.hold > summary {
   opacity: 0.6;
 }
 .step .body {

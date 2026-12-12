@@ -11,9 +11,9 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | Key | What it holds | Written by | Read by |
 | --- | --- | --- | --- |
 | `v` (always there) | The version of this shape. 1. | none | none |
-| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `screens/actual.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/recur.js`, `screens/rough.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/focus.js`, `math/forecast.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/retire.js`, `math/sharpen.js`, `math/social.js`, `math/tax.js`, `screens/ask.js`, `screens/outlook.js`, `screens/statements.js` |
+| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `screens/actual.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/recur.js`, `screens/rough.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sharpen.js`, `math/social.js`, `math/tax.js`, `screens/ask.js`, `screens/outlook.js`, `screens/statements.js` |
 | `st` (always there) | How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'. | `screens/actual.js`, `screens/ledger-fields.js`, `store.js` | `flow.js`, `math/audit.js`, `math/coach.js`, `math/sharpen.js` |
-| `debts` (always there) | What you owe. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
+| `debts` (always there) | What you owe. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
 | `accounts` (always there) | What you have. | `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
 | `done` (always there) | The moves marked, by move id: 'done' or 'na' (does not apply). | `screens/plan.js` | `math/moves.js` |
 | `log` (always there) | Each time a move was marked, in order. | `screens/plan.js` | none |
@@ -61,10 +61,11 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `rough` | The balance is a guess. |
 | `promo` | A 0% promo rate is on. |
 | `promoEnd` | The month the promo ends ('2027-03'). |
-| `promoRate` | The rate after the promo. |
+| `after` | The rate after the promo ends (afterRate in math/picture.js). |
 | `at` | The day the balance last changed (store.js sets it). |
 | `status` | One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number. |
 | `biz` | It belongs to the business: shown apart, left out of the personal numbers. |
+| `role` | The job a card does, one of JOBS.card in math/rules.js: 'main', 'bills' or 'backup'. |
 | `st` | How sure each number is: 'rough', 'close', 'exact' or 'skip', by field. |
 
 ## One account (`accounts`)
@@ -125,14 +126,15 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `feel` | 1 | About you | How do you feel about money right now? | pick | `math/coach.js`, `screens/recur.js`, `store.js` |
 | `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `screens/outlook.js` |
 | `couple` | 1 | About you | Who is this plan for? | pick | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/picture.js`, `math/retire.js`, `math/tax.js`, `screens/ledger-line.js` |
-| `work` | 1 | About you | How do you make money right now? | pick | `math/accounts.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/path.js`, `math/tax.js` |
+| `work` | 1 | About you | How do you make money right now? | pick | `math/accounts.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/tax.js` |
 | `dependents` | 1 | About you | Does anyone count on your money? | multi | `math/accounts.js`, `math/moves.js`, `math/outlook.js`, `math/tax.js` |
 | `home` | 1 | About you | Where do you live? | pick | `math/book.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/statements.js` |
 | `pay_every` | 1 | Money coming in | How often do you get paid? | pick | `flow.js`, `math/actual.js` |
 | `pay_amt` | 1 | Money coming in | About how much lands in your bank each payday? | amount | `math/actual.js` |
 | `between_in` | 1 | Money coming in | Since you're between jobs: what comes in each month? | amount | `math/moves.js` |
-| `next_when` | 1 | Money coming in | When do you think your next job starts? | pick | `math/forecast.js`, `math/moves.js` |
-| `next_pay` | 1 | Money coming in | About how much will the next job bring in a month? | amount | `math/forecast.js`, `math/moves.js` |
+| `between_for` | 1 | Money coming in | How long will that keep coming in? | pick | `math/flow.js` |
+| `next_when` | 1 | Money coming in | When do you think your next job starts? | pick | `math/flow.js`, `math/forecast.js` |
+| `next_pay` | 1 | Money coming in | About how much will the next job bring in a month? | amount | `math/flow.js`, `math/forecast.js`, `math/ratios.js` |
 | `retire_monthly` | 1 | Money coming in | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/tax.js` |
 | `match` | 1 | Money coming in | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/moves.js`, `math/path.js` |
 | `match_amt` | 1 | Money coming in | About how much does your job add a month? | amount | `math/book.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js` |

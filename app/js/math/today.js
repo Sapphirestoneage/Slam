@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { outlook } from './outlook.js?v=8e3f6c67';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=8e3f6c67';
-import { littleE, usableCash, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=8e3f6c67';
-import { addMonths, monthYear, money, num } from './fmt.js?v=8e3f6c67';
-import { candidates } from './moves.js?v=8e3f6c67';
+import { path, currentStep } from './path.js?v=2b119371';
+import { forecast } from './forecast.js?v=2b119371';
+import { outlook } from './outlook.js?v=2b119371';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=2b119371';
+import { littleE, bigE, leftOver, realDebts, isHeavy } from './picture.js?v=2b119371';
+import { ladder } from './flow.js?v=2b119371';
+import { addMonths, monthYear, money } from './fmt.js?v=2b119371';
+import { candidates } from './moves.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -40,15 +41,20 @@ export function standing(p, now = new Date()) {
 function firstLine(p, cur, now) {
   const left = leftOver(p).v,
     runway = candidates(p, now).find(m => m.id === 'runway');
-  if (runway?.last != null)
-    return `Your cash covers about ${num(runway.last)} ${runway.last === 1 ? 'month' : 'months'}.`;
+  if (runway?.line) return runway.line;
   if (left != null && left < 0) return `${money(-left)} more goes out than comes in each month.`;
   if (left === 0) return 'Your month comes out even.';
   return `First: ${cur.act.toLowerCase()}.`;
 }
 
 // What a step's row says on the right when it is not simply dated.
-const STATE_WORD = { done: 'Done', skip: 'Doesn’t apply', later: 'Once you have a job', unknown: 'Needs a number' };
+const STATE_WORD = {
+  done: 'Done',
+  skip: 'Doesn’t apply',
+  later: 'Once you have a job',
+  hold: 'On hold: your cash is your runway',
+  unknown: 'Needs a number',
+};
 
 // Each step of the path with: have and need (when it is an amount you are filling), share (0 to 1), figure (the
 // words for it), when (a date) or age, and whenText (what the row says).
@@ -58,7 +64,7 @@ export function pathView(p, now = new Date()) {
     fc = forecast(p, now),
     ret = retirement(p),
     look = outlook(p, now),
-    cash = usableCash(p),
+    ld = ladder(p),
     left = leftOver(p).v;
   const heavy = realDebts(p)
     .filter(isHeavy)
@@ -72,9 +78,9 @@ export function pathView(p, now = new Date()) {
   };
   const more = {
     cover: { figure: left == null ? null : `${money(left)} left each month` },
-    littlee: { have: cash, need: littleE(p), when: inMonths(fc?.littleAt) },
+    littlee: { have: ld.cash == null ? null : ld.littlee.have, need: littleE(p), when: inMonths(fc?.littleAt) },
     heavy: { figure: heavy ? `${money(heavy)} to go` : null, when: inMonths(look.heavyFree) },
-    bige: { have: cash, need: bigE(p).v, when: inMonths(fc?.bigAt) },
+    bige: { have: ld.cash == null ? null : ld.bige.have, need: bigE(p).v, when: inMonths(fc?.bigAt) },
     invest:
       ret.need == null
         ? {}

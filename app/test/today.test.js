@@ -61,7 +61,11 @@ test('between jobs, the answer is how long the cash lasts', () => {
   delete p.a.pay_amt;
   const st = standing(p, NOW);
   assert.equal(st.at, 1);
-  assert.match(st.line, /^Your cash covers about [\d.]+ months?\.$/);
+  // One sentence with both numbers: with what still comes in, and if that stops (Dec 11 audit).
+  assert.match(
+    st.line,
+    /^With \$800 still coming in, your cash lasts about [\d.]+ months\. If that stops, about [\d.]+\.$/
+  );
 });
 
 test('with nothing left to do, work is a choice', () => {

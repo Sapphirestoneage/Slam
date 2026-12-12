@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, what to make
 // exact, and your answers. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, status, math } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { steps, debtName, itemName } from '../flow.js?v=8e3f6c67';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=8e3f6c67';
+import { h, btn, status, math } from '../ui.js?v=2b119371';
+import * as store from '../store.js?v=2b119371';
+import { steps, debtName, itemName } from '../flow.js?v=2b119371';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=2b119371';
 import {
   business,
   annualFees,
@@ -12,17 +12,18 @@ import {
   cashInterest,
   realDebts,
   rateOf,
+  rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=8e3f6c67';
-import { ratios } from '../math/ratios.js?v=8e3f6c67';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=8e3f6c67';
-import { rankGuesses } from '../math/sharpen.js?v=8e3f6c67';
-import { debtPlan } from '../math/moves.js?v=8e3f6c67';
-import { taxes } from '../math/tax.js?v=8e3f6c67';
-import { rothLean, nextDollar } from '../math/accounts.js?v=8e3f6c67';
-import { ratioRows } from './more.js?v=8e3f6c67';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=8e3f6c67';
+} from '../math/picture.js?v=2b119371';
+import { ratios } from '../math/ratios.js?v=2b119371';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=2b119371';
+import { rankGuesses } from '../math/sharpen.js?v=2b119371';
+import { debtPlan } from '../math/moves.js?v=2b119371';
+import { taxes } from '../math/tax.js?v=2b119371';
+import { rothLean, nextDollar } from '../math/accounts.js?v=2b119371';
+import { ratioRows } from './more.js?v=2b119371';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=2b119371';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -52,7 +53,7 @@ export function debtCard(p, left) {
               {},
               [
                 d.inst,
-                pct(rateOf(d), 1),
+                pct(rateOf(d), 1) + (rateAssumed(d) ? ' assumed' : ''),
                 d.kind === 'mortgage' ? 'in Home spending' : `${money(minimumOf(d))} a month`,
                 isHeavy(d) ? 'heavy' : null,
               ]
@@ -220,8 +221,10 @@ export function flowCard(p) {
       ? h(
           'p',
           { class: 'muted small' },
-          `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces` +
-            (buf.short ? ` (${money(buf.short)} short now).` : ' (covered).')
+          ladder(p).hold
+            ? `Hub floor (${money(buf.v)} in ${labelOf(buf.hub)}): on hold: your cash is your runway.`
+            : `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces` +
+                (buf.short ? ` (${money(buf.short)} short now).` : ' (covered).')
         )
       : null,
     cashInterest(p).v > 0

@@ -165,7 +165,23 @@
       "ask": "Since you're between jobs: what comes in each month?",
       "i": "Unemployment, side gigs, anything that lands in your bank, after taxes. Nothing is a fine answer.",
       "chips": [[0, "Nothing"], [800, ""], [1500, ""], [2200, ""], [3000, ""]],
-      "sub": "Unemployment, side gigs, help from family. After taxes. Nothing is a fine answer."
+      "sub": "Unemployment, side gigs, help from family. After taxes. Nothing is a fine answer.",
+      "per": true,
+      "weekChips": [[0, "Nothing"], [200, ""], [350, ""], [500, ""], [700, ""]]
+    },
+    {
+      "id": "between_for",
+      "round": "income",
+      "type": "pick",
+      "if": [["work", "in", ["between"]], ["between_in", "gt", 0]],
+      "ask": "How long will that keep coming in?",
+      "i": "Unemployment stops after a set number of weeks. A best guess is fine. It sets how long your cash lasts.",
+      "options": [
+        ["m1", "About 1 month", ""],
+        ["m3", "About 3 months", ""],
+        ["m6", "About 6 months", ""],
+        ["unsure", "Not sure", "We'll count it for as long as your cash lasts"]
+      ]
     },
     {
       "id": "next_when",

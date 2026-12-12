@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=8e3f6c67';
-import { money, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=2b119371';
+import { money, num, monthYear, addMonths } from './fmt.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -82,6 +82,9 @@ export function littleE(p) {
   return d != null && d > 0 ? Math.min(RULES.littleE, d) : RULES.littleE;
 }
 
+// An amount a week (or any pay period) as an amount a month: a week is 52 / 12 of them.
+export const perMonth = (v, every) => v * (PAYS_A_MONTH[every] ?? 1);
+
 // Between jobs: the months until the next job is expected to start.
 export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
 
@@ -117,10 +120,14 @@ export function minimumOf(d) {
   const bal = d.bal ?? 0,
     kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
   if (bal <= 0) return 0;
-  if (d.kind === 'card')
-    return Math.min(bal, Math.max(RULES.cardMinFloor, bal * RULES.cardMinPct + (bal * rateOf(d)) / 12));
+  if (d.kind === 'card') return cardMin(bal, rateOf(d));
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
+// The usual card minimum: 1% of the balance plus a month of interest, at least $25 (never more than the balance).
+export const cardMin = (bal, rate) =>
+  Math.min(bal, Math.max(RULES.cardMinFloor, bal * RULES.cardMinPct + (bal * rate) / 12));
+// No rate typed: the typical one for the kind stands in, and the line says so ("24% assumed").
+export const rateAssumed = d => typeof d.rate !== 'number' && !d.promo && !d.pif;
 export const rateOf = d => (typeof d.rate === 'number' ? d.rate : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
 // A 0% promo: how many months are left, and the rate after it ends (typed, else typical for the kind).
 export const afterRate = d => (typeof d.after === 'number' ? d.after : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
@@ -185,7 +192,8 @@ export function netWorth(p) {
       `investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} ` +
       'owed' +
       (biz.any
-        ? ` + ${money(biz.net)} your business (${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)`
+        ? ` ${biz.net < 0 ? '-' : '+'} ${money(Math.abs(biz.net))} your business ` +
+          `(${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)`
         : '') +
       ` = ${money(v)}.`
   );

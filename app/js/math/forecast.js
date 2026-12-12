@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The forecast: what happens, month by month, if every left-over dollar follows the path. First little e, then the
+// The forecast: what happens, month by month, if every left-over dollar follows the path. First the hub buffer and
+// little e (the cash ladder in flow.js), then the
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=8e3f6c67';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=2b119371';
 import {
   val,
   usableCash,
@@ -18,10 +19,11 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=8e3f6c67';
-import { retirement, returnOf, drawOf } from './retire.js?v=8e3f6c67';
-import { debtPlan } from './moves.js?v=8e3f6c67';
-import { EFFECTS } from './sims.js?v=8e3f6c67';
+} from './picture.js?v=2b119371';
+import { ladder } from './flow.js?v=2b119371';
+import { retirement, returnOf, drawOf } from './retire.js?v=2b119371';
+import { debtPlan } from './moves.js?v=2b119371';
+import { EFFECTS } from './sims.js?v=2b119371';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -77,8 +79,10 @@ export function forecast(p, now = new Date()) {
   // A change in spending that lasts for good changes the FI number too.
   const lasting = changes.filter(e => e.to === Infinity).reduce((sum, e) => sum + (e.spend ?? 0), 0);
   const fi = ret.fi + (lasting * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12) / drawOf(p);
-  const little = littleE(p),
-    big = bigE(p).v ?? 0;
+  // The hub buffer is filled first, so little e and big e sit on top of it (one ladder: a dollar counts once).
+  const floor = ladder(p).buffer.need,
+    little = floor + littleE(p),
+    big = floor + (bigE(p).v ?? 0);
   let cash = usableCash(p) ?? 0,
     invested = ret.invested;
   const out = { fi, paceAge: ret.fiAge, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [] };
