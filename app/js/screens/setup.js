@@ -3,13 +3,16 @@
 // has three stages; "Waiting on something" with a day to check back; the later list; and how much shows at once.
 // And the session checklist both people see, with its two bars (ticket 25). The lists come from math/todo.js and
 // math/coach.js; the ready-made to-dos are data/setup.json.
-import { h, btn, chip } from '../ui.js?v=fb8601cc';
-import * as store from '../store.js?v=fb8601cc';
-import { ownTodos, laterList } from '../math/todo.js?v=fb8601cc';
-import { checklist } from '../math/coach.js?v=fb8601cc';
+import { h, btn, chip } from '../ui.js?v=e128c75d';
+import * as store from '../store.js?v=e128c75d';
+import { ownTodos, laterList, EXAMPLES } from '../math/todo.js?v=e128c75d';
+import { checklist } from '../math/coach.js?v=e128c75d';
 
 let SETUP = null;
-export const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=fb8601cc')).json());
+// A link that leaves the app, in a new tab.
+const out = (href, words, rel = '') =>
+  h('a', { href, target: '_blank', rel: `noopener noreferrer ${rel}`.trim() }, words);
+export const setup = async () => (SETUP ??= await (await fetch('data/setup.json?v=e128c75d')).json());
 
 export function todoBox(p, go, again, now = new Date()) {
   const box = h('div', { class: 'todos' });
@@ -66,7 +69,23 @@ export function todoBox(p, go, again, now = new Date()) {
       t.by ? h('div', { class: 'label size' }, t.by) : null,
       t.look ? h('p', {}, t.look) : null,
       t.examples.length
-        ? h('p', { class: 'muted small' }, `Examples: ${t.examples.join(', ')}. Nobody pays to be on this list.`)
+        ? [
+            h('p', { class: 'muted small' }, EXAMPLES),
+            h(
+              'ul',
+              { class: 'list eg' },
+              t.examples.map(e =>
+                h(
+                  'li',
+                  {},
+                  h('strong', {}, e.name),
+                  e.tag ? h('span', { class: 'pill date' }, e.tag) : null,
+                  e.referral ? out(e.referral, 'Referral link', 'sponsored') : null,
+                  e.link ? out(e.link, e.referral ? 'Plain link, no referral' : 'Their site') : null
+                )
+              )
+            ),
+          ]
         : null,
       t.ask ? h('p', {}, h('strong', {}, t.ask)) : null,
       h(

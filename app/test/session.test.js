@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { thingsToDo, laterList, ownTodos, tasksBy } from '../js/math/todo.js';
+import { thingsToDo, laterList, ownTodos, tasksBy, exampleOf, EXAMPLES } from '../js/math/todo.js';
 import { checklist, bars } from '../js/math/coach.js';
 import { growth, debtCurve } from '../js/math/outlook.js';
 import { moneyFlow } from '../js/math/flow.js';
@@ -72,6 +72,26 @@ test('an account to set up has three stages, each ticked in order; a written to-
   assert.equal(a.next, 'Money moved in');
   assert.equal(a.by, 'Added by your coach');
   assert.ok(a.look && a.examples.length, 'a ready-made account says what to look for, with examples');
+  // An example is a name, or a name with links. A referral link gets a tag that says who gets a bonus, and a plain
+  // link beside it. A referral never changes the order (Eli, Dec 12 2026).
+  assert.deepEqual(a.examples[0], { name: 'Ally Bank', link: null, referral: null, tag: null });
+  const eg = [
+    'First Bank',
+    { name: 'Second Bank', link: 'https://second.example', referral: 'https://second.example/r/eli', both: true },
+    { name: 'Third Bank', link: 'https://third.example', referral: 'https://third.example/r/eli' },
+    { name: 'Fourth Bank', link: 'https://fourth.example' },
+  ].map(exampleOf);
+  assert.deepEqual(
+    eg.map(e => [e.name, e.tag]),
+    [
+      ['First Bank', null],
+      ['Second Bank', 'Eli gets a bonus if you sign up with this link, and so do you'],
+      ['Third Bank', 'Eli gets a bonus if you sign up with this link'],
+      ['Fourth Bank', null],
+    ]
+  );
+  assert.equal(eg[1].link, 'https://second.example');
+  assert.equal(EXAMPLES, 'Examples Eli would use himself. Some have a referral link, marked where they do.');
   assert.deepEqual(
     b.stages.map(s => s.name),
     ['Done']

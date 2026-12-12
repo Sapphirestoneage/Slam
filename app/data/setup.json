@@ -1,5 +1,5 @@
 {
-  "note": "Ready-made things to add to a to-do list (ticket 26). An item with stages is an account to set up: Opened, Money moved in, Set to happen automatically. 'look' says what to look for in that kind of account. 'examples' is a short list the coach keeps current; nobody pays to be on it. Checked 2026-12-12.",
+  "note": "Ready-made things to add to a to-do list (ticket 26). An item with stages is an account to set up: Opened, Money moved in, Set to happen automatically. 'look' says what to look for in that kind of account. 'examples' are ones Eli would use himself, kept current by him. An example is a name, or {name, link, referral, both}: link is the plain address, referral is Eli's referral link when he has one (the app then tags it: Eli gets a bonus if you sign up with this link), and both: true adds that the person gets a bonus too. A referral never changes the order of the list. Checked 2026-12-12.",
   "stages": ["Opened", "Money moved in", "Set to happen automatically"],
   "wait": [
     ["approval", "Approval"],

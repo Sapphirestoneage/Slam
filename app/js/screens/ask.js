@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=fb8601cc';
-import * as store from '../store.js?v=fb8601cc';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=fb8601cc';
-import { ledger } from './ledger.js?v=fb8601cc';
-import { sharpened } from './outlook.js?v=fb8601cc';
-import { amount } from './amount.js?v=fb8601cc';
-import { totalLink } from './total.js?v=fb8601cc';
-import { sourceList } from './sources.js?v=fb8601cc';
-import { roughPlan, typicalOf } from '../math/rough.js?v=fb8601cc';
-import { terms } from '../terms.js?v=fb8601cc';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=e128c75d';
+import * as store from '../store.js?v=e128c75d';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=e128c75d';
+import { ledger } from './ledger.js?v=e128c75d';
+import { sharpened } from './outlook.js?v=e128c75d';
+import { amount } from './amount.js?v=e128c75d';
+import { totalLink } from './total.js?v=e128c75d';
+import { sourceList } from './sources.js?v=e128c75d';
+import { roughPlan, typicalOf } from '../math/rough.js?v=e128c75d';
+import { terms } from '../terms.js?v=e128c75d';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),

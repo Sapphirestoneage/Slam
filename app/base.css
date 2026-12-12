@@ -503,6 +503,17 @@ details.card > .label {
   display: block;
   color: var(--muted);
 }
+/* Example companies on a to-do: the name, then its tag and links, wrapping under it on a phone. */
+.list.eg li {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 0;
+  font-size: 0.9rem;
+}
+.list.eg .pill {
+  white-space: normal;
+}
 .list .r {
   text-align: right;
   flex: none;

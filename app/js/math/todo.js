@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=fb8601cc';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=fb8601cc';
-import { ladder } from './flow.js?v=fb8601cc';
-import { money, num, monthYear } from './fmt.js?v=fb8601cc';
+import { candidates, setAside, payday } from './moves.js?v=e128c75d';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=e128c75d';
+import { ladder } from './flow.js?v=e128c75d';
+import { money, num, monthYear } from './fmt.js?v=e128c75d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -107,6 +107,19 @@ export function tasksBy(p, setup, now = new Date()) {
   }));
 }
 
+// An example company (Eli, Dec 12 2026): a name, or a name with a plain link and, where Eli has one, a referral
+// link. The tag says who gets a bonus. A referral never changes the order: examples stay in the order of the file.
+export const EXAMPLES = 'Examples Eli would use himself. Some have a referral link, marked where they do.';
+export const exampleOf = e => {
+  const x = typeof e === 'string' ? { name: e } : e;
+  return {
+    name: x.name,
+    link: x.link ?? null,
+    referral: x.referral ?? null,
+    tag: x.referral ? `Eli gets a bonus if you sign up with this link${x.both ? ', and so do you' : ''}` : null,
+  };
+};
+
 // To-dos the person or their coach added (p.todos), from the ready-made list (data/setup.json) or written.
 // An account to set up has three stages, ticked in order, each its own win. "Waiting on something" can sit on any
 // of them, with a day to check back: on that day it asks "Did this come through?". A waiting item is never late.
@@ -122,7 +135,7 @@ export function ownTodos(p, setup, now = new Date()) {
       ...t,
       title: item?.name ?? t.text,
       look: item?.look ?? null,
-      examples: item?.examples ?? [],
+      examples: (item?.examples ?? []).map(exampleOf),
       stages: stages.map((name, i) => ({ name, done: i < at })),
       next: stages[at] ?? null,
       done: at >= stages.length,
