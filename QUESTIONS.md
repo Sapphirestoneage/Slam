@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 679. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 680. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (7)
+### December 2026: open (8)
 
 | # | What it is about |
 |---|---|
+| [679](docs/questions/2026-12.md#q679) | The ten security and quality moves you said "All" to (Dec 12 2026). What was found, what was done, and what waits for yo |
 | [674](docs/questions/2026-12.md#q674) | SLAM app, the redesign you said go to (Dec 6 2026). What I chose, for your yes or no. |
 | [673](docs/questions/2026-12.md#q673) | SLAM app, Export and joy per dollar (Dec 5 2026). What I chose, for your yes or no. |
 | [672](docs/questions/2026-12.md#q672) | SLAM app, the three tax items and learning from files (Dec 5 2026). What I chose, for your yes or no. |
