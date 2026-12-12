@@ -2,17 +2,17 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=56c9d573';
-import * as store from '../store.js?v=56c9d573';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=56c9d573';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=56c9d573';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=56c9d573';
-import { itemName } from '../flow.js?v=56c9d573';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=56c9d573';
-import { money } from '../math/fmt.js?v=56c9d573';
-import { whoseTaps } from '../math/income.js?v=56c9d573';
+import { h, btn, chip, status } from '../ui.js?v=9d26d9a7';
+import * as store from '../store.js?v=9d26d9a7';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=9d26d9a7';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=9d26d9a7';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=9d26d9a7';
+import { itemName } from '../flow.js?v=9d26d9a7';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=9d26d9a7';
+import { money } from '../math/fmt.js?v=9d26d9a7';
+import { whoseTaps } from '../math/income.js?v=9d26d9a7';
 
-import { field, fieldPickers } from './ledger-fields.js?v=56c9d573';
+import { field, fieldPickers } from './ledger-fields.js?v=9d26d9a7';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size.
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] },

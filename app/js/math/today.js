@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=56c9d573';
-import { forecast } from './forecast.js?v=56c9d573';
-import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=56c9d573';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=56c9d573';
+import { path, currentStep } from './path.js?v=9d26d9a7';
+import { forecast } from './forecast.js?v=9d26d9a7';
+import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=9d26d9a7';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=9d26d9a7';
 import {
   littleE,
   bigE,
@@ -18,11 +18,11 @@ import {
   val,
   netWorth,
   goalPlans,
-} from './picture.js?v=56c9d573';
-import { ladder } from './flow.js?v=56c9d573';
-import { addMonths, monthYear, money } from './fmt.js?v=56c9d573';
-import { candidates, debtPlan } from './moves.js?v=56c9d573';
-import { RULES } from './rules.js?v=56c9d573';
+} from './picture.js?v=9d26d9a7';
+import { ladder } from './flow.js?v=9d26d9a7';
+import { addMonths, monthYear, money } from './fmt.js?v=9d26d9a7';
+import { candidates, debtPlan } from './moves.js?v=9d26d9a7';
+import { RULES } from './rules.js?v=9d26d9a7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -91,7 +91,9 @@ export function pathView(p, now = new Date()) {
     return i < 0 ? null : fc.ages[i];
   };
   const more = {
-    cover: { figure: left == null ? null : `${money(left)} left each month` },
+    cover: {
+      figure: left == null ? null : left < 0 ? `${money(-left)} short each month` : `${money(left)} left each month`,
+    },
     littlee: { have: ld.cash == null ? null : ld.littlee.have, need: littleE(p), when: inMonths(fc?.littleAt) },
     heavy: { figure: heavy ? `${money(heavy)} to go` : null, when: inMonths(look.heavyFree) },
     bige: { have: ld.cash == null ? null : ld.bige.have, need: bigE(p).v, when: inMonths(fc?.bigAt) },

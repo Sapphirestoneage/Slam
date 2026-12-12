@@ -352,10 +352,28 @@ test('go-go, slow-go, no-go; two ages; the oxygen mask; the spending plan', () =
 
 test('the score, the X-ray, Return on Hassle and the second engine', () => {
   const p = plan({}, [{ ...CARD, limit: 10000 }, LOAN]);
+  // The score follows the road (Eli, Dec 12 2026): the step, how far along, and what holds the person there. A
+  // $6,000 card at 22%: step 4 of 9, with the amount to go, and no mark out of 10 anywhere.
   const s = CALCS.score(p, NOW, all);
-  assert.match(String(s.score), /^\d+(\.\d)?$/);
-  assert.equal(s.rows.length, Math.min(5, s.of - s.inRange));
+  assert.deepEqual([s.state, s.at, s.of], ['plain', 4, 9]);
   assert.ok(s.rows.every(r => r[0] && !/undefined/.test(r[1])));
+  const sc = cardOf(p, 'score', 'score');
+  assert.match(sc.text, /^Step 4 of 9\. This step: Pay off high-interest debt \(\$6,000 to go\)\./);
+  assert.doesNotMatch([sc.title, sc.text, sc.how].join(' '), /\d out of 10/);
+  // No debt, $7,000 of cash against a big cushion: the step that is filling says how far along it is.
+  const filling = cardOf(plan({ match: 'none' }), 'score', 'score');
+  assert.match(
+    filling.text,
+    /^Step 5 of 9, \d+% of the way to step 6\. This step: Build your big cushion to \$[\d,]+\./
+  );
+  // Pay under what goes out: step 1, and the measures tied to that step are what holds it.
+  const tight = cardOf(plan({ pay_amt: 2500, retire_monthly: 0 }), 'score', 'score');
+  assert.match(
+    tight.text,
+    /^Step 1 of 9\. This step: Spend less than you bring in \(\$400 short each month\)\. The rows are the measures holding you/
+  );
+  assert.ok(tight.rows.some(r => r[0] === 'Needs'));
+  assert.ok(Object.values(all.ratios).filter(r => r.step).length >= 20);
   const x = cardOf(p, 'xray', 'xray');
   assert.match(x.text, /^100% of what you have invested sits in .*Each 1% of yearly fees costs \$300 a year/);
   // $4,000 resting in savings x 3.5% = $140 for an hour; a call on $6,000 x 3% = $180 for half an hour: $360 an hour.

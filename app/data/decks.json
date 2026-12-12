@@ -84,97 +84,121 @@
   ],
   "ratios": {
     "save": {
+      "step": "cover",
       "fed": "take-home, spending, what goes to retirement",
       "feeds": "years to FI, every date on your road",
       "lever": "the big three: home, getting around, food"
     },
     "saved": {
+      "step": "invest",
       "fed": "what you move to savings and investing each month",
       "feeds": "the savings rate you really have",
       "lever": "a transfer that runs by itself on payday"
     },
     "retrate": {
+      "step": ["match", "invest"],
       "fed": "what goes to retirement from pay, and the match",
       "feeds": "retirement saved for your age, Coast FI",
       "lever": "taking the full match"
     },
     "needs": {
+      "step": "cover",
       "fed": "home, food, getting around, bills",
       "feeds": "what is left over, Lean FI",
       "lever": "the cost of home"
     },
     "wants": {
+      "step": "cover",
       "fed": "fun and everything else",
       "feeds": "what is left over, joy per dollar",
       "lever": "trimming what you rated lowest for joy"
     },
     "housing": {
+      "step": "cover",
       "fed": "rent or mortgage, against pay",
       "feeds": "needs, what a lender will offer",
       "lever": "who you share the home with, or where it is"
     },
     "debt": {
+      "step": "heavy",
       "fed": "debt minimums, against pay",
       "feeds": "left over, what a lender will offer",
       "lever": "clearing the smallest payment"
     },
     "back": {
+      "step": "cover",
       "fed": "housing plus debt payments",
       "feeds": "whether a mortgage is approved",
       "lever": "high-interest debt gone before you apply"
     },
     "cushion": {
+      "step": "bige",
       "fed": "cash, against what goes out each month",
       "feeds": "runway, big e, how a job loss lands",
       "lever": "a standing transfer to savings"
     },
     "cashcards": {
+      "step": "littlee",
       "fed": "cash, against card balances",
       "feeds": "whether a surprise goes on a card",
       "lever": "little e first, then the card"
     },
     "d2a": {
+      "step": "heavy",
       "fed": "everything owed, against everything owned",
       "feeds": "net worth",
       "lever": "paying down the highest rate"
     },
     "retire": {
+      "step": "invest",
       "fed": "retirement accounts, age, pay",
       "feeds": "the age work becomes optional",
       "lever": "years in the market: start now"
     },
-    "nw": {"fed": "net worth, age, pay", "feeds": "every door money opens", "lever": "the savings rate"},
+    "nw": {
+      "step": "invest",
+      "fed": "net worth, age, pay",
+      "feeds": "every door money opens",
+      "lever": "the savings rate"
+    },
     "invshare": {
+      "step": "invest",
       "fed": "what is invested, against all you own",
       "feeds": "how fast net worth grows",
       "lever": "investing past big e instead of holding cash"
     },
     "util": {
+      "step": "heavy",
       "fed": "card balances, against card limits",
       "feeds": "your credit score, the rates you are offered",
       "lever": "paying before the statement date"
     },
     "fi": {
+      "step": "fi",
       "fed": "what is invested, against the FI number",
       "feeds": "the age work becomes optional",
       "lever": "the savings rate"
     },
     "years": {
+      "step": "fi",
       "fed": "the savings rate, what is invested",
       "feeds": "the age work becomes optional",
       "lever": "the big three"
     },
     "coast": {
+      "step": "coast",
       "fed": "what is invested, age, the return assumed",
       "feeds": "whether saving more is still needed",
       "lever": "time in the market"
     },
     "quiet": {
+      "step": "quiet",
       "fed": "what is invested, and an IRA a year from here",
       "feeds": "how hard you have to save from now on",
       "lever": "what goes in during the early years"
     },
     "interest": {
+      "step": "heavy",
       "label": "Interest against take-home",
       "target": "5% or less",
       "source": "SLAM guideline",
@@ -183,6 +207,7 @@
       "lever": "the highest rate first"
     },
     "realwage": {
+      "step": "cover",
       "label": "Real hourly wage against the wage on paper",
       "target": "60% or more",
       "source": "Your Money or Your Life",
@@ -1480,20 +1505,22 @@
     {
       "id": "score",
       "group": "Growth",
-      "title": "Your plan, out of 10",
-      "sub": "One number from all your measures",
+      "title": "Your progress on the road",
+      "sub": "Your step, how far along, and what is holding you there",
       "cards": [
         {
           "id": "score",
-          "title": "The score",
+          "title": "Where you are",
           "calc": "score",
           "lines": {
             "none": "This needs more of your numbers.",
-            "room": "{score} out of 10: {inRange} of your {of} measures are in their range. The rows are where the room is.",
-            "all": "{score} out of 10: all {of} of your measures are in their range."
+            "share": "Step {at} of {of}, {share} of the way to step {next}. This step: {act}. {hold}",
+            "last": "Step {at} of {of}, {share} of the way there. This step: {act}. {hold}",
+            "plain": "Step {at} of {of}. This step: {act}. {hold}",
+            "done": "All {of} steps of your road are done."
           },
-          "how": "The share of your ratios in their healthy range, times 10. A measure with no number yet is left out.",
-          "by": "One score out of 10 is an idea from the show Financial Audit (Caleb Hammer). This formula is SLAM's own",
+          "how": "Your step is the first one on your road that is not done. The share is how full that step is: what you have against what it needs. A measure holds you when it belongs to that step and sits outside its healthy range. There is no mark out of 10.",
+          "by": "One score for a whole plan is an idea from the show Financial Audit (Caleb Hammer). SLAM words it as progress on your road, with no mark",
           "to": "ratios",
           "go": "Open every ratio"
         }
@@ -1719,7 +1746,7 @@
         },
         {
           "id": "score",
-          "title": "One score out of 10",
+          "title": "One score for a whole plan",
           "text": "The show Financial Audit. The formula here is SLAM's own.",
           "by": "Caleb Hammer"
         },

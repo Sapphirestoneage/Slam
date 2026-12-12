@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip } from '../ui.js?v=56c9d573';
-import * as store from '../store.js?v=56c9d573';
-import { goalPlans, GOALS, leftOver } from '../math/picture.js?v=56c9d573';
-import { money } from '../math/fmt.js?v=56c9d573';
+import { h, btn, chip } from '../ui.js?v=9d26d9a7';
+import * as store from '../store.js?v=9d26d9a7';
+import { goalPlans, GOALS, leftOver } from '../math/picture.js?v=9d26d9a7';
+import { money } from '../math/fmt.js?v=9d26d9a7';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const WHENS = [

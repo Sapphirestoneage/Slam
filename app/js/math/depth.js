@@ -3,19 +3,21 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=56c9d573';
-import { REF } from './ref.js?v=56c9d573';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=56c9d573';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=56c9d573';
-import { drawOf } from './retire.js?v=56c9d573';
-import { taxes } from './tax.js?v=56c9d573';
-import { kinds } from './later.js?v=56c9d573';
-import { joy, trueWage } from './joy.js?v=56c9d573';
-import { ratios } from './ratios.js?v=56c9d573';
-import { investments } from './keep.js?v=56c9d573';
-import { MONEY } from './sims-money.js?v=56c9d573';
-import { money, pct, num } from './fmt.js?v=56c9d573';
-import { twoLines, HEALTH_NUMS } from './after.js?v=56c9d573';
+import { RULES } from './rules.js?v=9d26d9a7';
+import { REF } from './ref.js?v=9d26d9a7';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=9d26d9a7';
+import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=9d26d9a7';
+import { drawOf } from './retire.js?v=9d26d9a7';
+import { taxes } from './tax.js?v=9d26d9a7';
+import { kinds } from './later.js?v=9d26d9a7';
+import { joy, trueWage } from './joy.js?v=9d26d9a7';
+import { ratios } from './ratios.js?v=9d26d9a7';
+import { investments } from './keep.js?v=9d26d9a7';
+import { MONEY } from './sims-money.js?v=9d26d9a7';
+import { money, pct, num } from './fmt.js?v=9d26d9a7';
+import { pathView } from './today.js?v=9d26d9a7';
+import { currentStep } from './path.js?v=9d26d9a7';
+import { twoLines, HEALTH_NUMS } from './after.js?v=9d26d9a7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -156,22 +158,33 @@ export const CALCS = {
       ...each(pct, { fixed: fixed / t, invest: invest / t, save: save / t, fun: fun / t }),
     };
   },
-  // One number out of 10: the share of your measures that sit in their range.
+  // The score follows the road (Eli, Dec 12 2026): the step you are on, how far along it you are, and under it the
+  // measures tied to that step that sit outside their range: what is holding you there. No mark out of 10.
   score(p, now, all) {
+    /** @type {any[]} */
+    const steps = pathView(p, now),
+      cur = currentStep(steps),
+      at = cur ? steps.indexOf(cur) + 1 : steps.length;
+    if (steps.every(s => s.state === 'unknown')) return { state: 'none' };
     const named = [...ratios(p, 'traditional'), ...ratios(p, 'fire'), ...moreRatios(p)].map(r => ({
         ...all?.ratios?.[r.id],
         ...r,
       })),
-      rows = [...new Map(named.filter(r => r.ok != null).map(r => [r.id, r])).values()],
-      inRange = rows.filter(r => r.ok).length,
-      room = rows.filter(r => !r.ok).slice(0, 5);
-    if (!rows.length) return { state: 'none' };
+      // A measure in both sets of ratios is read by the everyday one (the first).
+      rows = [...new Map(named.reverse().map(r => [r.id, r])).values()].reverse().filter(r => r.ok === false),
+      hold = rows.filter(r => cur && [].concat(r.step ?? []).includes(cur.id));
+    const state = !cur ? 'done' : cur.share == null ? 'plain' : at === steps.length ? 'last' : 'share';
     return {
-      state: inRange < rows.length ? 'room' : 'all',
-      rows: room.map(r => [r.label, `${r.show}. The range: ${r.target}`]),
-      score: num((inRange / rows.length) * 10),
-      inRange,
-      of: rows.length,
+      state,
+      rows: hold.map(r => [r.label, `${r.show}. The range: ${r.target}`]),
+      at,
+      of: steps.length,
+      next: at + 1,
+      share: cur?.share == null ? null : pct(cur.share),
+      act: (cur?.act ?? '') + (cur?.share == null && cur?.figure ? ` (${cur.figure})` : ''),
+      hold: hold.length
+        ? 'The rows are the measures holding you at this step.'
+        : 'Every measure tied to this step is in its range, so from here it is time and keeping at it.',
     };
   },
   // Investment X-ray: where the invested money sits, and what it costs to hold.
