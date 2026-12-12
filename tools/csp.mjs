@@ -40,9 +40,11 @@ const POLICY = {
     'manifest-src': ["'self'"],
     'worker-src': ["'self'"],
   },
-  // The older web app at the root. The chart library comes from cdnjs; reading a PDF runs a worker from a blob.
+  // The older web app at the root. Reading a PDF runs a worker from a blob. Code from another site is named by its
+  // exact file, never by its host: the script files the page's own HTML names (the chart library, on the pages that
+  // have it) and the spreadsheet library, which js/sheet/load.js adds the first time a spreadsheet is made or read.
   web: {
-    'script-src': ["'self'", 'https://cdnjs.cloudflare.com'],
+    'script-src': ["'self'"],
     'style-src': ["'self'", "'unsafe-inline'", FONTS_CSS],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'", FONTS, 'data:'],
@@ -59,10 +61,18 @@ export function pages() {
 }
 
 const INLINE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+// The address of the spreadsheet library, as js/sheet/excel.js has it (one exact version).
+export const sheetLibrary = () => readFileSync(join(ROOT, 'js/sheet/excel.js'), 'utf8').match(/EXCELJS_URL = '(https:\/\/[^']+)'/)[1];
+const OUTSIDE = /<script[^>]*\bsrc="(https:\/\/[^"]+)"/g;
 export function lineFor(html, kind) {
   const hashes = [...html.matchAll(INLINE)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const p = { ...ALWAYS, ...POLICY[kind] };
-  p['script-src'] = [...p['script-src'], ...new Set(hashes)];
+  const named = kind === 'web' ? [...[...html.matchAll(OUTSIDE)].map(m => m[1]), sheetLibrary()] : [];
+  // The game's add-ons arrive sealed and are opened in the browser. The opened text runs as a file of the tab
+  // (a blob address), on the one page that loads account/addon.js. Only code already running can make such an
+  // address, so a piece of HTML that slipped into the page still cannot run anything.
+  if (kind === 'game' && /<script[^>]*\bsrc="account\/addon\.js/.test(html)) named.push('blob:');
+  p['script-src'] = [...p['script-src'], ...new Set(named), ...new Set(hashes)];
   const text = Object.entries(p).map(([k, v]) => `${k} ${v.join(' ')}`).join('; ');
   return `<meta http-equiv="Content-Security-Policy" content="${text}">`;
 }

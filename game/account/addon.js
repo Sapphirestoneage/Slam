@@ -153,43 +153,71 @@ function adEnd(id, b) {
     });
   if (typeof DEP_X !== "undefined" && DEP_X && DEP_X !== b.dep) DEP_X.pk = id;
 }
+/* Runs the opened text of an add-on, and answers whether it ran.
+   The page's content security policy runs no text as code (no inline script, no eval). So in a page the text
+   becomes a file that lives in this browser tab only (a blob address), and the page loads that file as a
+   script: the policy of game/index.html names blob: for this one use (tools/csp.mjs). The answer comes when
+   the file has run, so in a page this gives a promise. With no page (the tests, in Node) there is no policy
+   and nothing to load a file: the text runs at once and the answer is true or false. */
 function adRun(code) {
-  try {
-    if (typeof document !== "undefined" && document.createElement && document.head && document.head.appendChild) {
-      const k = "__x" + Math.random().toString(36).slice(2),
-        s = document.createElement("script");
-      s.textContent = code + "\n;window." + k + "=1;";
-      document.head.appendChild(s);
-      if (window[k]) {
-        try {
-          delete window[k];
-        } catch (e) {
-          report(e, "addon.js: adRun (1)");
-        }
-        return true;
-      }
+  const page =
+    typeof document !== "undefined" &&
+    document.createElement &&
+    document.head &&
+    document.head.appendChild &&
+    typeof Blob !== "undefined" &&
+    typeof URL !== "undefined" &&
+    URL.createObjectURL;
+  if (!page) {
+    try {
+      (0, eval)(code);
+      return true;
+    } catch (e) {
+      ADX.err = String((e && e.message) || e).slice(0, 80);
+      return false;
     }
-  } catch (e) {
-    report(e, "addon.js: adRun (2)");
   }
-  try {
-    (0, eval)(code);
-    return true;
-  } catch (e) {
-    ADX.err = String((e && e.message) || e).slice(0, 80);
-    return false;
-  }
+  return new Promise(done => {
+    const k = "__x" + Math.random().toString(36).slice(2);
+    let url = "";
+    const end = ok => {
+      try {
+        delete window[k];
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        report(e, "addon.js: adRun (1)");
+      }
+      if (!ok) ADX.err = ADX.err || "the add-on did not run";
+      done(ok);
+    };
+    try {
+      const s = document.createElement("script");
+      url = URL.createObjectURL(new Blob([code + "\n;window." + k + "=1;"], { type: "text/javascript" }));
+      s.onload = () => end(!!window[k]);
+      s.onerror = () => end(false);
+      s.src = url;
+      document.head.appendChild(s);
+    } catch (e) {
+      report(e, "addon.js: adRun (2)");
+      end(false);
+    }
+  });
 }
+/* Adds one add-on to the game. In a page: a promise of true or false. With no page: true or false at once. */
 function adApply(id, meta, code) {
   if (ADX.has[id]) return true;
-  const b = adBegin(id, meta);
-  if (!adRun(code)) {
-    delete ADX.has[id];
-    delete ADX.meta[id];
-    return false;
-  }
-  adEnd(id, b);
-  return true;
+  const b = adBegin(id, meta),
+    after = ok => {
+      if (!ok) {
+        delete ADX.has[id];
+        delete ADX.meta[id];
+        return false;
+      }
+      adEnd(id, b);
+      return true;
+    },
+    ran = adRun(code);
+  return ran && typeof ran.then === "function" ? ran.then(after) : after(ran);
 }
 /* ---------- sign-in ---------- */
 const adMeta = x => ({ t: x.t || "Add-on", one: x.one || "", gate: x.gate || null });
@@ -227,7 +255,7 @@ async function adStartWeb() {
       const p = list[i];
       try {
         const code = await adFetch(p.x);
-        if (code && adApply(p.id, adMeta(p.x), code)) n++;
+        if (code && (await adApply(p.id, adMeta(p.x), code))) n++;
       } catch (e) {
         report(e, "addon.js: adStartWeb (2)");
       }
@@ -294,7 +322,7 @@ async function adStart() {
       const p = list[i];
       try {
         const code = await adFetch(p.x);
-        if (code && adApply(p.id, adMeta(p.x), code)) n++;
+        if (code && (await adApply(p.id, adMeta(p.x), code))) n++;
       } catch (e) {
         report(e, "addon.js: adStart (2)");
       }
