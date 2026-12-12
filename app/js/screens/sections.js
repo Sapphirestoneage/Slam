@@ -2,16 +2,17 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=4e762f64';
-import * as store from '../store.js?v=4e762f64';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=4e762f64';
-import { leftOver } from '../math/picture.js?v=4e762f64';
-import { money } from '../math/fmt.js?v=4e762f64';
-import { trueWage } from '../math/joy.js?v=4e762f64';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=4e762f64';
-import { goalsCard } from './goals.js?v=4e762f64';
-import { overTime, lifeCard } from './outlook.js?v=4e762f64';
-import { accountCard } from './account.js?v=4e762f64';
+import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=1d47fca3';
+import * as store from '../store.js?v=1d47fca3';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=1d47fca3';
+import { leftOver } from '../math/picture.js?v=1d47fca3';
+import { money } from '../math/fmt.js?v=1d47fca3';
+import { trueWage } from '../math/joy.js?v=1d47fca3';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=1d47fca3';
+import { goalsCard } from './goals.js?v=1d47fca3';
+import { lifeView } from './life.js?v=1d47fca3';
+import { overTime, lifeCard } from './outlook.js?v=1d47fca3';
+import { accountCard } from './account.js?v=1d47fca3';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -105,7 +106,7 @@ const PAGES = {
       link('Statements', 'Net worth, cash flow and investments on one page', 'statements', go),
     ];
   },
-  life: (p, go, redraw) => [goalsCard(p, go, redraw), lifeCard(p, go), edgeCard(p, go)],
+  life: (p, go, redraw) => [lifeView(p, go, redraw), goalsCard(p, go, redraw), lifeCard(p, go), edgeCard(p, go)],
   charts: p => [overTime(p)],
   math: p =>
     allMath(p).map(x =>
@@ -154,7 +155,7 @@ export const SECTIONS = {
   out: ['Money out', 'Where it goes each month.'],
   owe: ['What you owe', 'Every debt, with the date it is gone.'],
   have: ['What you have', 'Every account, and what it adds up to.'],
-  life: ['Goals and life', 'What you are saving for, and the changes ahead.'],
+  life: ['Goals and life', 'Every milestone ahead: when you can, and when you want to.'],
   charts: ['Charts', 'Your money over time.'],
   math: ['Show the math', 'Every main number of your plan, and how it was worked out.'],
   share: ['Share', 'Who can see your plan, and a copy to keep.'],

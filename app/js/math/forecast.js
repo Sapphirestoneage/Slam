@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=4e762f64';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=1d47fca3';
 import {
   val,
   usableCash,
@@ -19,11 +19,11 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=4e762f64';
-import { ladder } from './flow.js?v=4e762f64';
-import { retirement, returnOf, drawOf } from './retire.js?v=4e762f64';
-import { debtPlan } from './moves.js?v=4e762f64';
-import { EFFECTS } from './sims.js?v=4e762f64';
+} from './picture.js?v=1d47fca3';
+import { ladder } from './flow.js?v=1d47fca3';
+import { retirement, returnOf, drawOf } from './retire.js?v=1d47fca3';
+import { debtPlan } from './moves.js?v=1d47fca3';
+import { EFFECTS } from './sims.js?v=1d47fca3';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -87,12 +87,14 @@ export function forecast(p, now = new Date()) {
   let kept = ld.buffer.have,
     cash = (usableCash(p) ?? 0) - kept,
     invested = ret.invested;
-  const out = { fi, paceAge: ret.fiAge, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [] };
+  // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js).
+  const out = { fi, paceAge: ret.fiAge, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [], liquid: [] };
   const lastMonth = Math.min(RULES.maxMonths, Math.round((90 - age) * 12));
   for (let m = 0; m <= lastMonth; m += 1) {
     if (out.littleAt == null && cash >= little) out.littleAt = m;
     if (out.bigAt == null && cash >= big) out.bigAt = m;
     if (out.fiAt == null && invested >= fi) out.fiAt = m;
+    out.liquid.push(kept + cash + invested);
     if (m % 12 === 0) {
       out.ages.push(Math.floor(age) + m / 12);
       out.vals.push(Math.round(invested));

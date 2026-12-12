@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount } from '../ui.js?v=4e762f64';
-import * as store from '../store.js?v=4e762f64';
-import * as auth from '../auth.js?v=4e762f64';
-import { withDevice } from '../math/actual.js?v=4e762f64';
-import { brief } from '../math/levels.js?v=4e762f64';
-import { focusAll } from '../math/focus.js?v=4e762f64';
+import { h, btn, bar, back, mount } from '../ui.js?v=1d47fca3';
+import * as store from '../store.js?v=1d47fca3';
+import * as auth from '../auth.js?v=1d47fca3';
+import { withDevice } from '../math/actual.js?v=1d47fca3';
+import { brief } from '../math/levels.js?v=1d47fca3';
+import { focusAll } from '../math/focus.js?v=1d47fca3';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {

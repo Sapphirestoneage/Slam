@@ -185,3 +185,49 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
   p.done = { 'roth-2026': 'done' };
   assert.equal(beside(p, NOW).sparks.topped, true);
 });
+
+test('the life view: Can and Want for each milestone, the gap with one way to close it, and the cost of a new rank', async () => {
+  const { milestones, rankCost, rankedGoals, dateWords, wantTaps } = await import('../js/math/life.js');
+  const NOW = new Date('2026-12-12T12:00:00');
+  const p = plan();
+  p.sources = [];
+  p.goals = [
+    { id: 'g1', kind: 'travel', cost: 3000, when: 'y1' },
+    { id: 'g2', kind: 'car', cost: 6000, when: 'y1' },
+  ];
+  // One guess in the plan: every Can date is a rough window, never a month.
+  let list = milestones(p, NOW);
+  const by = id => list.find(m => m.id === id);
+  assert.equal(by('g1').canText, 'Around early 2027');
+  // Soonest first. Net worth is above zero, so "reaches zero" is not a milestone; $100,000 is.
+  assert.deepEqual(
+    list.map(m => m.can),
+    [...list.map(m => m.can)].sort((a, b) => a - b)
+  );
+  assert.equal(by('nw0'), undefined);
+  assert.equal(by('nw100').label, 'Net worth reaches $100,000');
+  assert.ok(by('half').can <= by('debtfree').can);
+  // A goal's Want starts as its own "when". Goals are funded one after the other, in rank order.
+  assert.equal(by('g1').wantText, 'Dec 2027');
+  assert.equal(by('g1').gap, null);
+  assert.ok(by('g1').can < by('g2').can);
+  assert.equal(rankCost(p, ['g2', 'g1'], NOW), 'A car: 3 months sooner. The trip: 6 months later.');
+  // No guesses left: months. A new rank and two Wants sooner than the pace: the gap in words, with one fix each.
+  p.st = {};
+  p.life = { rank: ['g2', 'g1'], wants: { fi: 'age:40', g1: '2027-03' } };
+  assert.deepEqual(
+    rankedGoals(p, NOW).map(g => g.id),
+    ['g2', 'g1']
+  );
+  list = milestones(p, NOW);
+  assert.equal(by('g2').canText, 'Jun 2027');
+  assert.equal(by('g1').wantText, 'Mar 2027');
+  assert.equal(by('g1').gapLine, 'You want this 6 months sooner than your current pace.');
+  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 6 months back\.$/);
+  assert.equal(by('fi').wantText, 'Dec 2036');
+  assert.ok(by('fi').gap > 0);
+  assert.equal(by('fi').age, 52);
+  // The taps offer the next round age; no date in view says so.
+  assert.deepEqual(wantTaps(p).at(-1), ['age:40', 'By age 40']);
+  assert.equal(dateWords(null), 'Not in view yet');
+});

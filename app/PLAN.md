@@ -25,6 +25,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | `screens/plan-cards.js` | `screens/reveal.js` |
 | `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
 | `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/outlook.js` |
+| `life` | The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank order, and the view last picked. | `screens/life.js` | `math/life.js` |
 | `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
 | `assume` | The person's own return and withdrawal rates. | `screens/outlook.js` | `math/outlook.js`, `math/retire.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
@@ -32,7 +33,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |
 | `later` | The choices on "After work stops". | `screens/later.js`, `screens/ledger-line.js` | `math/audit.js`, `math/book.js`, `screens/export.js` |
 | `goals` | Goals beyond the first one. | `screens/goals.js` | `math/audit.js`, `math/picture.js` |
-| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/outlook.js`, `screens/actual.js` |
+| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/life.js`, `math/outlook.js`, `screens/actual.js` |
 | `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/joy.js`, `screens/actual.js` |
 | `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/actual.js`, `screens/actual.js` | none |
 | `paySeen` | The paycheck the files showed. | `math/actual.js` | `screens/actual.js` |
@@ -125,7 +126,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | Key | Level | Round | The question | Kind | Read by |
 | --- | --- | --- | --- | --- | --- |
 | `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/focus.js`, `screens/plan.js` |
-| `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
+| `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/life.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
 | `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/sections.js`, `screens/sources.js` |
 | `school_done` | 1 | About you | When do you expect to finish school? | pick | `math/edges.js` |
 | `school_covers` | 1 | About you | Who covers your costs right now? | multi | none |

@@ -1055,3 +1055,47 @@ details.whatif[open] > summary h2 {
   margin: 4px 0 0;
   padding-left: 18px;
 }
+/* ==== The life view (screens/life.js) ====
+   Can and Want side by side, the gap under them, and the timeline as one line down the left. */
+.lifeview .seg {
+  margin-bottom: 12px;
+}
+.lifeview .ms {
+  display: block;
+}
+.canwant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 4px 0;
+}
+.canwant span {
+  display: grid;
+}
+.gap {
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--sap2);
+  background: var(--panel2);
+  border-radius: var(--r-s);
+}
+.tline {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 2px solid var(--line);
+}
+.tline > li {
+  position: relative;
+  padding-bottom: 10px;
+}
+.tline > li::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--pill);
+  background: var(--sap2);
+}

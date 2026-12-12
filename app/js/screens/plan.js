@@ -1,29 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
-// screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
+// Today, the middle of the plan page (ticket 21): the one sentence that answers what the person came for, where
+// they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
+// tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=4e762f64';
-import * as store from '../store.js?v=4e762f64';
-import { terms } from '../terms.js?v=4e762f64';
-import { steps, answered } from '../flow.js?v=4e762f64';
-import { leftOver } from '../math/picture.js?v=4e762f64';
-import { roughLine } from '../math/rough.js?v=4e762f64';
-import { guesses } from '../math/sharpen.js?v=4e762f64';
-import { returnOf, drawOf } from '../math/retire.js?v=4e762f64';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=4e762f64';
-import { labelOf } from '../math/flow.js?v=4e762f64';
-import { numberFor } from '../math/moves.js?v=4e762f64';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=4e762f64';
-import { focusAll } from '../math/focus.js?v=4e762f64';
-import { level } from '../math/levels.js?v=4e762f64';
-import { checkinCard } from './recur.js?v=4e762f64';
-import { audit } from '../math/audit.js?v=4e762f64';
-import { goalsCard } from './goals.js?v=4e762f64';
-import { road } from './road.js?v=4e762f64';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=4e762f64';
-import * as auth from '../auth.js?v=4e762f64';
-import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=4e762f64';
-import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=4e762f64';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=1d47fca3';
+import * as store from '../store.js?v=1d47fca3';
+import { terms } from '../terms.js?v=1d47fca3';
+import { steps, answered } from '../flow.js?v=1d47fca3';
+import { roughLine } from '../math/rough.js?v=1d47fca3';
+import { guesses } from '../math/sharpen.js?v=1d47fca3';
+import { returnOf, drawOf } from '../math/retire.js?v=1d47fca3';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=1d47fca3';
+import { labelOf } from '../math/flow.js?v=1d47fca3';
+import { numberFor } from '../math/moves.js?v=1d47fca3';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=1d47fca3';
+import { focusAll } from '../math/focus.js?v=1d47fca3';
+import { level } from '../math/levels.js?v=1d47fca3';
+import { checkinCard } from './recur.js?v=1d47fca3';
+import { audit } from '../math/audit.js?v=1d47fca3';
+import { road } from './road.js?v=1d47fca3';
+import { calLink, sharpenCard } from './outlook.js?v=1d47fca3';
+import * as auth from '../auth.js?v=1d47fca3';
+import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=1d47fca3';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -153,19 +151,8 @@ export function plan(root, data, go) {
           roughBar(p, data, go, now),
           hero,
           tiles(p, now),
-          h('div', { class: 'deskrow' }, overTime(p, now), move),
-          h(
-            'div',
-            { class: 'deskgrid' },
-            h('div', {}, flowCard(p), why, edgeCard(p, go)),
-            h(
-              'div',
-              {},
-              debtCard(p, leftOver(p).v),
-              goalsCard(p, go, () => plan(root, data, go))
-            ),
-            h('div', {}, coachCard(), jobs(p, data, go, now))
-          ),
+          h('div', { class: 'deskrow' }, move, h('div', {}, coachCard(), jobs(p, data, go, now))),
+          why,
           foot
         )
       : h(
@@ -177,7 +164,6 @@ export function plan(root, data, go) {
           coachCard(),
           tiles(p, now),
           why,
-          edgeCard(p, go),
           jobs(p, data, go, now),
           foot
         )

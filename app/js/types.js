@@ -119,6 +119,9 @@
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
+ * @property {{ wants?: Record<string, string>, rank?: string[], view?: string }} [life] The life view: when the person
+ *   wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank
+ *   order, and the view last picked.
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.

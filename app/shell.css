@@ -311,15 +311,8 @@ body.tabbed .toast {
     align-items: start;
     margin: 18px 0;
   }
-  .deskgrid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    align-items: start;
-  }
   .deskrow > section,
-  .deskgrid section:first-child,
-  .deskgrid .jobs h2 {
+  .deskrow .jobs h2 {
     margin-top: 0;
   }
 }
@@ -379,7 +372,6 @@ body.tabbed .toast {
   }
   /* One page: where you stand, your moves, the numbers, why you came, and the chart when it is there. */
   main.today > .jobs,
-  main.today > .deskgrid,
   .stepbar .btn {
     display: none !important;
   }

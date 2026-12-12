@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Jobs and ranking for accounts and cards: which one is the main hub, the main card, a savings bucket, a backup; and
 // a Reorder view where lines are dragged (or nudged with the arrows) into rank order.
-import { h, btn, chip } from '../ui.js?v=4e762f64';
-import { JOBS, ONE_ONLY, BUCKETS, JOB_KINDS } from '../math/rules.js?v=4e762f64';
+import { h, btn, chip } from '../ui.js?v=1d47fca3';
+import { JOBS, ONE_ONLY, BUCKETS, JOB_KINDS } from '../math/rules.js?v=1d47fca3';
 
 export const hasJobs = x => JOB_KINDS.includes(x.kind);
 export const jobName = x => (JOBS[x.kind === 'card' ? 'card' : 'accounts'].find(([k]) => k === x.role) ?? [])[1];
@@ -41,7 +41,7 @@ export function applyJob(list, id, role) {
 }
 
 // The Reorder view: one flat list in rank order. Drag the handle, or tap the arrows. save(ids) stores the new order.
-export function reorder(items, label, save, done) {
+export function reorder(items, label, save, done, hint = 'Number 1 is the one you use most.') {
   const ul = h('ul', { class: 'rank' });
   const ids = () => [...ul.children].map(li => li.dataset.id);
   const row = (x, i) => {
@@ -91,7 +91,7 @@ export function reorder(items, label, save, done) {
   return h(
     'div',
     { class: 'card' },
-    h('p', { class: 'muted small' }, 'Drag the ☰ handle, or use the arrows. Number 1 is the one you use most.'),
+    h('p', { class: 'muted small' }, `Drag the ☰ handle, or use the arrows. ${hint}`),
     ul,
     btn('Done reordering', done, 'primary wide')
   );
