@@ -162,7 +162,7 @@ line under it), the list Make it exact (`life.*`), the admin page and the coach 
 | `coach.their_email_address` | Their email address | Coach page › Roster | `game/account/coachpage.js:409` |
 | `coach.find_a_client_by_name` | Find a client by name | Coach page › Search, sort and pipeline | `game/account/coachplus.js:387` |
 | `account.email` | Email | Sign-in › Create your account / Sign in | `game/account/supa.js:370` |
-| `account.password` | Password (at least 6 letters or numbers) | Sign-in › Create your account / Sign in | `game/account/supa.js:371` |
+| `account.password` | Password (at least 8 letters or numbers) | Sign-in › Create your account / Sign in | `game/account/supa.js:371` |
 | `kids.add` | Kids mode: add a kid | Menu › People and home | `game/features/kids.js:72` |
 | `dash.input.done_in` | Done in | My Money › What you owe | `game/screens/dash.js:449` |
 | `dash.input.extra_each_month` | Extra each month | My Money › What you owe | `game/screens/dash.js:452` |

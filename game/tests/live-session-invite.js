@@ -387,7 +387,7 @@
     user: null,
     inv: { state: "open", coach_name: "Dana" },
   });
-  page.vals = { lrn: "", lre: "lee@example.com", lrp: "secret1" };
+  page.vals = { lrn: "", lre: "lee@example.com", lrp: "secret12" };
   page.msg = { innerHTML: "" };
   await lrSubmit(formEl);
   chk(

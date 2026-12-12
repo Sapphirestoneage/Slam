@@ -2,11 +2,19 @@
 // Which account the next dollar of investing goes to. The order follows the tax: the match first (it is pay), then
 // each account by the tax a dollar skips now less the tax it meets later. So the order changes with the person's
 // own rates. Pure.
+<<<<<<< HEAD
 import { REF } from './ref.js?v=2412c027';
 import { val, both } from './picture.js?v=2412c027';
 import { path } from './path.js?v=2412c027';
 import { taxes } from './tax.js?v=2412c027';
 import { money, pct } from './fmt.js?v=2412c027';
+=======
+import { REF } from './ref.js?v=990e79a4';
+import { val, both } from './picture.js?v=990e79a4';
+import { path } from './path.js?v=990e79a4';
+import { taxes } from './tax.js?v=990e79a4';
+import { money, pct } from './fmt.js?v=990e79a4';
+>>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Pre-tax or Roth: the rate you save at now against the rate you would pay on the way out.

@@ -100,7 +100,7 @@ function tuAuthMsg(err, what) {
     case "nomatch":
       return "That email and password don't match. Try again, or tap Forgot my password.";
     case "weakpw":
-      return "Use a longer password: at least 6 letters or numbers.";
+      return `Use a longer password: at least ${TU_PW_MIN} letters or numbers.`;
     case "samepw":
       return "That is the password you have now. Type a different one.";
     case "bademail":
@@ -130,6 +130,14 @@ function tuCheckEmail(email) {
    state "msg"     something to tell the player (msg), and perhaps the same offer (again) */
 async function tuAuth(sb, mode, email, pw, redirect, meta) {
   let r;
+  /* A new password is checked here first, so the limit holds whatever the service itself would accept. */
+  if (mode === "new" && String(pw || "").length < TU_PW_MIN)
+    return {
+      state: "msg",
+      kind: "weakpw",
+      msg: tuAuthMsg({ code: "weak_password", message: "weak_password" }, "up"),
+      again: false,
+    };
   try {
     r =
       mode === "new"
@@ -197,6 +205,9 @@ async function tuReset(sb, email, redirect) {
     msg: "Check your email for a link to set a new password. Nothing after 5 minutes? Look in Spam, then try again.",
   };
 }
+/* The shortest password a new account or a changed password may have. The sign-in service has its own minimum
+   (SECURITY.md, "Settings only the owner can change"); the game asks for at least this many whatever that is. */
+const TU_PW_MIN = 8;
 function tuEsc(s) {
   return String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
 }

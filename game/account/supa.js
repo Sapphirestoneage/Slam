@@ -361,7 +361,7 @@ function suGateTop(mode, invited) {
 }
 /* The password box with its Show / Hide button. The button changes the box in place, so the typed letters stay. */
 function suPwBox(mode) {
-  return `<label for="su-p">Password ${mode === "new" ? "(at least 6 letters or numbers)" : ""}</label><div class="su-pw"><input id="su-p" type="password" autocomplete="${mode === "new" ? "new-password" : "current-password"}" required><button type="button" class="su-show" data-show aria-pressed="false" aria-controls="su-p" aria-label="Show the password">Show</button></div>`;
+  return `<label for="su-p">Password ${mode === "new" ? `(at least ${TU_PW_MIN} letters or numbers)` : ""}</label><div class="su-pw"><input id="su-p" type="password" autocomplete="${mode === "new" ? "new-password" : "current-password"}" required><button type="button" class="su-show" data-show aria-pressed="false" aria-controls="su-p" aria-label="Show the password">Show</button></div>`;
 }
 function suPwToggle(box, btn) {
   const show = box.type === "password";
@@ -623,8 +623,8 @@ if (SUPA.on) {
         },
         supwgo: async () => {
           const p = (document.getElementById("supw") || {}).value || "";
-          if (p.length < 6) {
-            W.msg = "Use at least 6 letters or numbers.";
+          if (p.length < TU_PW_MIN) {
+            W.msg = `Use at least ${TU_PW_MIN} letters or numbers.`;
             drawSheet();
             return;
           }

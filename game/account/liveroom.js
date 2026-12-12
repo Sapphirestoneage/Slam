@@ -77,7 +77,7 @@ function lrInviteHTML(inv, form, em) {
   return `<h1>${lrEsc(coach)} invited you to SLAM</h1><p class="muted">Three boxes, and you are in. The call fills in the rest.</p><form class="card" id="lrf" novalidate>
  <div><label for="lrn">Your first name</label><input id="lrn" type="text" autocomplete="given-name" value="${lrEsc(name)}" required></div>
  <div><label for="lre">Email</label><input id="lre" type="email" autocomplete="email" inputmode="email" value="${lrEsc(em)}" required></div>
- <div><label for="lrp">Password</label><input id="lrp" type="password" autocomplete="new-password" required><div class="hint">At least 6 letters or numbers.</div></div>
+ <div><label for="lrp">Password</label><input id="lrp" type="password" autocomplete="new-password" required><div class="hint">At least ${TU_PW_MIN} letters or numbers.</div></div>
  <button class="primary wide" type="submit">Create my account and join</button>
  <button type="button" class="wide" data-a="lrform" data-v="in">I already have an account. Sign in</button>
  <div class="msg" id="lrmsg" role="status"></div>
