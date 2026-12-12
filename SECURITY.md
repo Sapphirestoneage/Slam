@@ -19,6 +19,7 @@ public, and so are its issues.
 | Supabase, tables `app_admins`, `admin_audit`, `account_setup`, `player_entitlements`, `content_packs` | The admin's email, the log of admin actions, the setup row, who holds which add-on, and the keys that open the sealed add-on files. | Admin, the database |
 | Supabase, tables `reports`, `save_failures`, `app_steps`, `first_numbers`, `link_opens` | Bug reports and counters. A visitor can add a row. They hold no plan and no name, unless a person types one into a report. | Anyone |
 | Supabase, tables `card_library`, `reg_*` | Reference lists. No personal data. | Admin |
+| Supabase, tables `plan_starts`, `plan_members`, `plan_links`, `question_edits` (after the migrations of section 5, items 4 to 9) | A file a coach started for someone by email; who is on a shared plan; the read-only copy a share link shows (made by the owner's app from what they switched on, never the plan itself); the admin's changes to the wording of the questions. | Coach, the person, the person, admin |
 | Supabase, table `ai_passes` (after the migration of section 5) | One row for each AI pass: who and when. | The database |
 | GitHub, this repository | Code, tests, documents. No client data: private fixtures are `fixtures/*.local.json` and git ignores them. | Developers |
 | GitHub, workflow artifacts | The weekly backup of the database, encrypted before it touches a disk, kept 90 days (`RESTORE.md`). | The backup workflow |
@@ -42,6 +43,13 @@ or read). The SLAM app loads nothing from another site but the database.
   everything. So does anyone who holds the backup passphrase and a backup file.
 - **Anyone on the internet** reads this repository, its issues, its Actions logs, and can download the encrypted
   backup files when signed in to GitHub. The passphrase is the only lock on those files (`RESTORE.md`).
+
+After the migrations of section 5, items 4 to 9, five things change. A new plan is not shared until its owner
+turns coach on, and a plan that is not shared is read by its owner alone: not by the admin either. The admin and a
+coach see, for such a person, only that they signed up, how many questions they answered and where they stopped.
+The people an owner added to a plan, once each has said yes, read and change that plan. A coach changes (never
+removes, takes or un-shares) a plan that is shared with them. Anyone with a share link that is on reads the copy
+its owner made, and anyone reads the changes to the wording of the questions.
 
 The key in the pages (`sb_publishable_...`) is meant to be public. It opens nothing by itself: every table has
 row security, and the rules above are what the database enforces.
@@ -98,7 +106,19 @@ Nothing in this list has been done to the live database or the live site.
    people who are not clients, flood limits).
 2. `supabase/migrations/20261212110000_passes.sql`: the count of AI passes and the daily limit on invite links.
    Run it before the next deploy of the edge function (`docs/AI-PASS-SETUP.md`).
-3. A publish. The policy line, the escapes and the loader changes are on `main`; the live game and root pages
+3. Six additions for the SLAM app, written on 12 December 2026 and not run: no backup could be made (the backup
+   workflow has no `SUPABASE_DB_URL` secret, `RESTORE.md`), and they were to be run only with one. Make a backup
+   first. Then run them in this order, one at a time, after items 1 and 2. Each adds only (a table, a function,
+   a rule); each has its undo under `supabase/undo` with the same file name; `test/doors.test.js` tries each one
+   and each undo.
+4. `supabase/migrations/20261213100000_closed_by_default.sql`: a new plan starts private; a plan that is not
+   shared is its owner's alone; progress with no numbers for the coach.
+5. `supabase/migrations/20261213110000_plan_starts.sql`: a file a coach starts by email, claimed by that email.
+6. `supabase/migrations/20261213120000_plan_members.sql`: three or more people on one plan.
+7. `supabase/migrations/20261213130000_coach_edits_plans.sql`: a coach changes a shared plan in a session.
+8. `supabase/migrations/20261213140000_plan_links.sql`: the share link.
+9. `supabase/migrations/20261213150000_question_edits.sql`: the question editor's history.
+10. A publish. The policy line, the escapes and the loader changes are on `main`; the live game and root pages
    change only through `tools/promote.sh` from the Actions tab (`docs/RELEASE.md`).
 
 ## 6. Settings only the owner can change

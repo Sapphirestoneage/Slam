@@ -1,6 +1,6 @@
 -- Private by default (ticket 14). A new plan is not shared with the coach until its owner turns coach on.
 -- People sharing today stay shared: no row is changed here. Add only: one default, one function-backed rule, two
--- functions. Undo: supabase/undo/20261213100000_private_by_default.sql. Safe to run twice.
+-- functions. Undo: supabase/undo/20261213100000_closed_by_default.sql. Safe to run twice.
 
 -- 1. A new row starts private. (Rows that exist keep the value they have.)
 alter table public.plans alter column share_with_coach set default false;
