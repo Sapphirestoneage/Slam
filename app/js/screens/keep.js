@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=eb1b9d9f';
-import * as store from '../store.js?v=eb1b9d9f';
+import { h, btn, chip, math } from '../ui.js?v=6755c0c2';
+import * as store from '../store.js?v=6755c0c2';
 import {
   places,
   logMove,
@@ -14,9 +14,9 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=eb1b9d9f';
-import { tasksBy } from '../math/todo.js?v=eb1b9d9f';
-import { money, pct, dayMonth } from '../math/fmt.js?v=eb1b9d9f';
+} from '../math/keep.js?v=6755c0c2';
+import { tasksBy } from '../math/todo.js?v=6755c0c2';
+import { money, pct, dayMonth } from '../math/fmt.js?v=6755c0c2';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -204,8 +204,23 @@ export function calendarCard(p, go, again, now = new Date()) {
           h(
             'div',
             {},
-            h('span', {}, `${wd(r.date)}: ${r.items.map(i => `${i.label} ${money(i.amt)}`).join(', ')}`),
-            r.items.some(i => i.assumed) ? h('small', { class: 'muted' }, 'The day is assumed') : null
+            // An item on an assumed day is grey, and says so, until the person gives the day.
+            h(
+              'span',
+              {},
+              `${wd(r.date)}: `,
+              r.items.map((i, n) => [
+                n ? ', ' : '',
+                h(
+                  'span',
+                  { class: i.assumed ? 'muted' : '' },
+                  `${i.label} ${money(i.amt)}${i.assumed ? ' (assumed day)' : ''}`
+                ),
+              ])
+            ),
+            r.items.some(i => i.assumed)
+              ? h('small', { class: 'muted' }, 'Grey: the day is assumed. Set it below.')
+              : null
           ),
           h('strong', {}, money(r.bal))
         )

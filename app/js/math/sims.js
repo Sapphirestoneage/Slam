@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=eb1b9d9f';
+import { RULES, SIM } from './rules.js?v=6755c0c2';
 import {
   val,
   usableCash,
@@ -12,14 +12,14 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=eb1b9d9f';
-import { retirement, returnOf } from './retire.js?v=eb1b9d9f';
-import { payoff } from './debt.js?v=eb1b9d9f';
-import { MONEY } from './sims-money.js?v=eb1b9d9f';
-import { taxes } from './tax.js?v=eb1b9d9f';
-import { labelOf } from './flow.js?v=eb1b9d9f';
-import { typicalHome } from './homes.js?v=eb1b9d9f';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=eb1b9d9f';
+} from './picture.js?v=6755c0c2';
+import { retirement, returnOf } from './retire.js?v=6755c0c2';
+import { payoff } from './debt.js?v=6755c0c2';
+import { MONEY } from './sims-money.js?v=6755c0c2';
+import { taxes } from './tax.js?v=6755c0c2';
+import { labelOf } from './flow.js?v=6755c0c2';
+import { typicalHome } from './homes.js?v=6755c0c2';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=6755c0c2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle as settleGuess } from './math/guess.js?v=eb1b9d9f';
-import { settleIncome } from './math/income.js?v=eb1b9d9f';
+import { settle as settleGuess } from './math/guess.js?v=6755c0c2';
+import { settleIncome } from './math/income.js?v=6755c0c2';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));
@@ -166,6 +166,20 @@ export function takeRemote(data) {
     } catch {
       /* private mode */
     }
+  }
+  listeners.forEach(f => f(plan));
+}
+
+// Sign out and clear this device: the plan in this browser goes, its history too, and nothing is sent to the
+// account (the plan saved there stays as it is).
+export function clearDevice(storage = globalThis.localStorage) {
+  clearTimeout(timer);
+  past.length = future.length = 0;
+  plan = blank();
+  try {
+    storage?.removeItem(KEY);
+  } catch {
+    /* storage blocked: there was nothing kept */
   }
   listeners.forEach(f => f(plan));
 }

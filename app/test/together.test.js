@@ -239,3 +239,21 @@ test('a coach changing a client’s plan: saved to that plan, marked as filled i
   assert.equal(store.get().a.age, 31);
   store.setWho(null);
 });
+
+test('sign out and clear this device: the plan leaves the browser, and nothing is sent to the account', async () => {
+  const kept = new Map([['slam_plan_v1', '{"a":{"age":40}}']]),
+    box = { getItem: k => kept.get(k) ?? null, removeItem: k => kept.delete(k) };
+  let sent = 0;
+  store.useCloud(() => (sent += 1));
+  store.replace(plan());
+  store.answer('age', 44, 'close', 'Age');
+  assert.ok(store.canUndo());
+  store.clearDevice(box);
+  assert.deepEqual(store.get().a, {});
+  assert.equal(kept.size, 0);
+  assert.ok(!store.canUndo(), 'the history of changes goes too');
+  // The save to the account that was waiting does not go out with the cleared plan.
+  await new Promise(r => setTimeout(r, 900));
+  assert.equal(sent, 0);
+  store.useCloud(null);
+});

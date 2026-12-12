@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=eb1b9d9f';
-import * as store from '../store.js?v=eb1b9d9f';
-import * as auth from '../auth.js?v=eb1b9d9f';
-import { withDevice } from '../math/actual.js?v=eb1b9d9f';
-import { brief } from '../math/levels.js?v=eb1b9d9f';
-import { focusAll } from '../math/focus.js?v=eb1b9d9f';
-import { fillBlanks } from '../math/together.js?v=eb1b9d9f';
-import { coachParts, filledNote } from './together.js?v=eb1b9d9f';
-import { steps } from '../flow.js?v=eb1b9d9f';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=6755c0c2';
+import * as store from '../store.js?v=6755c0c2';
+import * as auth from '../auth.js?v=6755c0c2';
+import { withDevice } from '../math/actual.js?v=6755c0c2';
+import { brief } from '../math/levels.js?v=6755c0c2';
+import { focusAll } from '../math/focus.js?v=6755c0c2';
+import { fillBlanks } from '../math/together.js?v=6755c0c2';
+import { coachParts, filledNote } from './together.js?v=6755c0c2';
+import { steps } from '../flow.js?v=6755c0c2';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
@@ -20,7 +20,6 @@ export function accountCard(go) {
         'details',
         { class: 'card fold' },
         h('summary', {}, `Signed in: ${auth.A.user.email}`),
-        h('p', { class: 'small' }, 'Eli can\u2019t see your numbers unless you turn coach on.'),
         tick(' Coach on: my coach can see my plan and fill things in with me', p.share !== false, e => {
           store.change(pp => {
             pp.share = e.target.checked;
@@ -34,13 +33,18 @@ export function accountCard(go) {
           });
           auth.saveMine(store.get());
         }),
-        btn(
-          'Sign out',
-          async () => {
-            await auth.signOut();
-            go('profile');
-          },
-          'ghost small'
+        h(
+          'div',
+          { class: 'row' },
+          btn(
+            'Sign out',
+            async () => {
+              await auth.signOut();
+              go('profile');
+            },
+            'ghost small'
+          ),
+          clearOut(go)
         )
       )
     : h(
@@ -223,6 +227,25 @@ export async function coach(root, go, data, open) {
 
 // Two taps, no pop-up: the first asks, the second clears.
 // Start over is rare and cannot be taken back, so it is a small link that asks twice.
+// Sign out and clear this device: for a shared or borrowed phone. Two taps. The plan saved in the account stays.
+function clearOut(go) {
+  const b = btn(
+    'Sign out and clear this device',
+    async () => {
+      if (!b.dataset.sure) {
+        b.dataset.sure = '1';
+        b.textContent = 'Tap again: your answers leave this device. Your account keeps its saved plan.';
+        return;
+      }
+      await auth.signOut(true);
+      store.clearDevice();
+      go('start');
+    },
+    'ghost small'
+  );
+  return b;
+}
+
 export function startOver(go) {
   const b = btn(
     'Start over',

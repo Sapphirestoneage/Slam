@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=eb1b9d9f';
-import { retirement, returnOf, drawOf } from './retire.js?v=eb1b9d9f';
-import { debtPlan } from './moves.js?v=eb1b9d9f';
-import { labelOf, ladder } from './flow.js?v=eb1b9d9f';
-import { forecast } from './forecast.js?v=eb1b9d9f';
-import { rangeFor } from './sharpen.js?v=eb1b9d9f';
-import { taxes } from './tax.js?v=eb1b9d9f';
-import { RULES } from './rules.js?v=eb1b9d9f';
-import { money, pct } from './fmt.js?v=eb1b9d9f';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=6755c0c2';
+import { retirement, returnOf, drawOf } from './retire.js?v=6755c0c2';
+import { debtPlan } from './moves.js?v=6755c0c2';
+import { labelOf, ladder } from './flow.js?v=6755c0c2';
+import { forecast } from './forecast.js?v=6755c0c2';
+import { rangeFor } from './sharpen.js?v=6755c0c2';
+import { taxes } from './tax.js?v=6755c0c2';
+import { RULES } from './rules.js?v=6755c0c2';
+import { money, pct } from './fmt.js?v=6755c0c2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -145,7 +145,9 @@ export function outlook(p, now = new Date()) {
   const dd = debtDates(p, now, plan),
     fc = forecast(p, now);
   return {
-    left: leftOver(p).v,
+    // In a What if, money that earning more or spending less frees up is left over first; the plan then sends it to
+    // investing (adj_invest), so it shows here and is counted once.
+    left: leftOver(p).v == null ? null : leftOver(p).v + (p.a?.adj_invest ?? 0),
     fiAge: ret.fiAge,
     planAge: fc?.fiAge ?? null,
     // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.

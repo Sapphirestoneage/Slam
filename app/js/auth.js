@@ -2,7 +2,7 @@
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
 // are public by design.
-import { forAccount } from './math/actual.js?v=eb1b9d9f';
+import { forAccount } from './math/actual.js?v=6755c0c2';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
@@ -83,10 +83,16 @@ export async function signIn(email, password, isNew) {
   return A.user ? null : 'Check your email for the link, then sign in.';
 }
 
-export async function signOut() {
+// clear: also forget what this browser kept beside the plan (the steps seen, the question edits).
+export async function signOut(clear = false) {
   await A.sb?.auth.signOut();
   A.user = null;
   A.coach = false;
+  try {
+    if (clear) for (const k of [SEEN, 'slam_edits']) localStorage.removeItem(k);
+  } catch {
+    /* storage blocked: nothing was kept */
+  }
 }
 
 // Whose plan this account works on: its own, or the plan of a household it said yes to (A.plan is that owner).

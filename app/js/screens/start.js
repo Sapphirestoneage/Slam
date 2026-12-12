@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { h, btn, mount } from '../ui.js?v=eb1b9d9f';
-import * as store from '../store.js?v=eb1b9d9f';
+import { h, btn, mount } from '../ui.js?v=6755c0c2';
+import * as store from '../store.js?v=6755c0c2';
 
 export function start(root, go, first) {
   mount(
@@ -41,8 +41,8 @@ export function start(root, go, first) {
       h(
         'p',
         { class: 'small muted trust' },
-        'Your answers stay in this browser. If you save a free account, only you can see your ' +
-          'plan, plus a coach if you choose to share it.'
+        'Your answers stay in this browser until you save a free account. With coach on, your coach can see ' +
+          'your plan and fill things in with you.'
       )
     )
   );

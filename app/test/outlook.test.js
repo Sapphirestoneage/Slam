@@ -77,6 +77,9 @@ test('with no heavy debt, What if sends the difference to investing', () => {
   p.debts = [];
   const q = whatIf(p, { earn: 500 });
   assert.equal(leftOver(q).v, leftOver(p).v); // not double counted
+  // Earning more raises left over on the screen (Eli, Dec 12 2026), and the same money is what gets invested.
+  assert.equal(outlook(q, NOW).left, outlook(p, NOW).left + 500);
+  assert.equal(outlook(whatIf(p, { spend: 100, earn: 200 }), NOW).left, outlook(p, NOW).left + 300);
   assert.equal(takeHome(q).v, takeHome(p).v);
   assert.equal(retirement(q).monthly, retirement(p).monthly + 500);
   assert.ok(retirement(q).fiAge < retirement(p).fiAge);
