@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=7fe92f3c';
-import { forecast } from './forecast.js?v=7fe92f3c';
-import { outlook, keyDates } from './outlook.js?v=7fe92f3c';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=7fe92f3c';
+import { path, currentStep } from './path.js?v=71751974';
+import { forecast } from './forecast.js?v=71751974';
+import { outlook, keyDates } from './outlook.js?v=71751974';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=71751974';
 import {
   littleE,
   bigE,
@@ -18,11 +18,11 @@ import {
   val,
   netWorth,
   goalPlans,
-} from './picture.js?v=7fe92f3c';
-import { ladder } from './flow.js?v=7fe92f3c';
-import { addMonths, monthYear, money } from './fmt.js?v=7fe92f3c';
-import { candidates, debtPlan } from './moves.js?v=7fe92f3c';
-import { RULES } from './rules.js?v=7fe92f3c';
+} from './picture.js?v=71751974';
+import { ladder } from './flow.js?v=71751974';
+import { addMonths, monthYear, money } from './fmt.js?v=71751974';
+import { candidates, debtPlan } from './moves.js?v=71751974';
+import { RULES } from './rules.js?v=71751974';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -148,7 +148,7 @@ export function freeToSpend(p) {
     v,
     how:
       `${money(t)} came in - ${money(bills)} bills (home, getting around, bills and subscriptions, and any yearly ` +
-      `costs or money to a relative) - ${money(mins)} debt payments - ${money(plan)} your plan sets aside for ` +
+      `costs, giving or money to a relative) - ${money(mins)} debt payments - ${money(plan)} your plan sets aside for ` +
       `savings and extra debt payments = ${money(raw)}` +
       (raw < 0 ? ', so nothing is free this month' : '') +
       '. This is for food, fun and everything else.' +

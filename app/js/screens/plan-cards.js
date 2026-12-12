@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=7fe92f3c';
-import { edgeLines } from '../math/edges.js?v=7fe92f3c';
-import { terms } from '../terms.js?v=7fe92f3c';
-import * as store from '../store.js?v=7fe92f3c';
-import { steps, debtName, itemName } from '../flow.js?v=7fe92f3c';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=7fe92f3c';
+import { h, btn, math } from '../ui.js?v=71751974';
+import { edgeLines } from '../math/edges.js?v=71751974';
+import { terms } from '../terms.js?v=71751974';
+import * as store from '../store.js?v=71751974';
+import { steps, debtName, itemName } from '../flow.js?v=71751974';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=71751974';
 import {
   business,
   annualFees,
@@ -17,13 +17,13 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=7fe92f3c';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=7fe92f3c';
-import { rankGuesses } from '../math/sharpen.js?v=7fe92f3c';
-import { debtPlan } from '../math/moves.js?v=7fe92f3c';
-import { taxes } from '../math/tax.js?v=7fe92f3c';
-import { rothLean, nextDollar } from '../math/accounts.js?v=7fe92f3c';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=7fe92f3c';
+} from '../math/picture.js?v=71751974';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=71751974';
+import { rankGuesses } from '../math/sharpen.js?v=71751974';
+import { debtPlan } from '../math/moves.js?v=71751974';
+import { taxes } from '../math/tax.js?v=71751974';
+import { rothLean, nextDollar } from '../math/accounts.js?v=71751974';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=71751974';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 

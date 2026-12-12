@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=7fe92f3c';
-import { labelOf } from './flow.js?v=7fe92f3c';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=7fe92f3c';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=7fe92f3c';
-import { thingsToDo } from './todo.js?v=7fe92f3c';
-import { audit, profile } from './audit.js?v=7fe92f3c';
-import { learned } from './actual.js?v=7fe92f3c';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=7fe92f3c';
-import { brief } from './levels.js?v=7fe92f3c';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=7fe92f3c';
+import { steps, laterLevels, itemName } from '../flow.js?v=71751974';
+import { labelOf } from './flow.js?v=71751974';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=71751974';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=71751974';
+import { thingsToDo } from './todo.js?v=71751974';
+import { audit, profile } from './audit.js?v=71751974';
+import { learned } from './actual.js?v=71751974';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=71751974';
+import { brief } from './levels.js?v=71751974';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=71751974';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.

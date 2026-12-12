@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=7fe92f3c';
-import { money, num, monthYear, addMonths } from './fmt.js?v=7fe92f3c';
-import { fill, fillSay } from './guess.js?v=7fe92f3c';
-import { sourceIncome } from './income.js?v=7fe92f3c';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=71751974';
+import { money, num, monthYear, addMonths } from './fmt.js?v=71751974';
+import { fill, fillSay } from './guess.js?v=71751974';
+import { sourceIncome } from './income.js?v=71751974';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -113,17 +113,21 @@ export function spending(p) {
   // One rough total for all of it: it stays the total until the groups pass it (math/guess.js).
   // Money that goes to a parent or relative counts as spending (ticket 18).
   const sup = [].concat(p.a?.dependents ?? []).includes('parent') ? (val(p, 'support_amt') ?? 0) : 0;
+  // Giving, once its switch beside the road is on, is money going out too, so the dates move (Eli, Dec 12 2026).
+  const give = p.a?.giving_on === 'yes' ? Math.round((val(p, 'giving_year') ?? 0) / 12) : 0;
   const g = fill(
     val(p, 'spend_total'),
-    parts.reduce((s, x) => s + (x ?? 0), sup)
+    parts.reduce((s, x) => s + (x ?? 0), sup + give)
   );
   if (g) return r(g.total + y12 + (p.a?.adj_out ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
   if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
-  const v = parts.reduce((s, x) => s + x, 0) + sup + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
+  const v = parts.reduce((s, x) => s + x, 0) + sup + give + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
   return r(
     v,
-    `${[...parts, ...(sup ? [sup] : []), ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month` +
+    `${[...parts, ...(sup ? [sup] : []), ...(give ? [give] : []), ...(y12 ? [y12] : [])].map(money).join(' + ')} = ` +
+      `${money(v)} a month` +
       (sup ? ` (${money(sup)} to a parent or relative)` : '') +
+      (give ? ` (${money(give)} of giving)` : '') +
       (y12 ? ` (${money(yearly)} a year of once-in-a-while costs / 12)` : '') +
       '.'
   );

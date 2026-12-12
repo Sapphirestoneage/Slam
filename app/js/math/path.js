@@ -3,11 +3,11 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=7fe92f3c';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=7fe92f3c';
-import { ladder } from './flow.js?v=7fe92f3c';
-import { retirement } from './retire.js?v=7fe92f3c';
-import { money } from './fmt.js?v=7fe92f3c';
+import { RULES } from './rules.js?v=71751974';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=71751974';
+import { ladder } from './flow.js?v=71751974';
+import { retirement } from './retire.js?v=71751974';
+import { money } from './fmt.js?v=71751974';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -115,7 +115,7 @@ export const currentStep = steps =>
 
 // Beside the road (ticket 23). SPARKS opens once Coast FI is reached: go all in on your thing, with one check each
 // year, the Roth IRA top-up. It has no finish line. Giving is a switch, off until the person turns it on, and
-// there to turn on once no heavy debt is left.
+// there to turn on once no heavy debt is left. On, what is given counts as money going out (spending in picture.js).
 /** @param {Plan} p */
 export function beside(p, now = new Date()) {
   const steps = path(p),
@@ -144,10 +144,11 @@ export function beside(p, now = new Date()) {
       line: !done('heavy')
         ? 'You can turn this on once the heavy debt is gone. Until then, every spare dollar there does more.'
         : !on
-          ? 'Off. Turn it on to keep giving in view beside your road.'
+          ? 'Off. Turn it on to count what you give as money going out, so your dates include it.'
           : give
-            ? `On. ${money(give)} a year, about ${money(give / 12)} a month. It is part of your spending already.`
-            : 'On. Add what you give in a year, so it is in view.',
+            ? `On. ${money(give)} a year, about ${money(give / 12)} a month, counted as money going out, so ` +
+              'your dates include it.'
+            : 'On. Add what you give in a year, so your dates include it.',
     },
   };
 }

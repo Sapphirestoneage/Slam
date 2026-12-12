@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=7fe92f3c';
-import * as store from '../store.js?v=7fe92f3c';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=7fe92f3c';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=7fe92f3c';
-import { payRows } from '../math/tax.js?v=7fe92f3c';
-import { keyDates } from '../math/outlook.js?v=7fe92f3c';
-import { rankFor } from '../math/sharpen.js?v=7fe92f3c';
-import { steps } from '../flow.js?v=7fe92f3c';
-import { labelOf } from '../math/flow.js?v=7fe92f3c';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=7fe92f3c';
-import { logCard, investCard } from './keep.js?v=7fe92f3c';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=71751974';
+import * as store from '../store.js?v=71751974';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=71751974';
+import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=71751974';
+import { payRows } from '../math/tax.js?v=71751974';
+import { keyDates } from '../math/outlook.js?v=71751974';
+import { rankFor } from '../math/sharpen.js?v=71751974';
+import { steps } from '../flow.js?v=71751974';
+import { labelOf } from '../math/flow.js?v=71751974';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=71751974';
+import { logCard, investCard } from './keep.js?v=71751974';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;

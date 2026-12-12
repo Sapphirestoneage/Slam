@@ -187,6 +187,14 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
   p.a.giving_on = 'yes';
   p.a.giving_year = 1200;
   assert.match(beside(p, NOW).giving.line, /^On\. \$1,200 a year, about \$100 a month/);
+  // On, giving is money going out: spending rises by $100 a month, left over falls by it, and the dates move.
+  const { spending, leftOver } = await import('../js/math/picture.js');
+  const off = { ...p, a: { ...p.a, giving_on: 'no' } };
+  assert.equal(spending(p).v - spending(off).v, 100);
+  assert.equal(leftOver(off).v - leftOver(p).v, 100);
+  assert.match(spending(p).how, /\$100 of giving/);
+  const { outlook } = await import('../js/math/outlook.js');
+  assert.ok((outlook(p, NOW).fiAge ?? 99) >= (outlook(off, NOW).fiAge ?? 99), 'giving never brings FI closer');
   // Enough invested to coast: SPARKS is open, with this year's Roth top-up as its one check.
   p.accounts[1].bal = 3000000;
   b = beside(p, NOW);

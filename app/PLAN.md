@@ -207,13 +207,13 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `care_year` | 3 | Pay, taxes and Social Security | About how much do you pay for child care in a year, so you can work? | amount | `math/tax.js` |
 | `care_kids` | 3 | Pay, taxes and Social Security | How many kids under 13 is that for? | amount (count) | `math/tax.js` |
 | `prop_tax` | 3 | Pay, taxes and Social Security | About how much is your property tax for a year? | amount | `math/tax.js` |
-| `giving_on` | 3 | Pay, taxes and Social Security | Keep giving in view beside your road? | pick | `math/path.js`, `screens/road.js` |
+| `giving_on` | 3 | Pay, taxes and Social Security | Keep giving in view beside your road? | pick | `math/path.js`, `math/picture.js`, `screens/road.js` |
 | `rent_day` | 3 | Pay, taxes and Social Security | What day of the month does your rent or mortgage leave? | pick | `math/keep.js` |
 | `min_day` | 3 | Pay, taxes and Social Security | Around what day do most of your debt payments leave? | pick | `math/keep.js` |
 | `family_help` | 3 | Pay, taxes and Social Security | If you were in real trouble, about how much could family help with? | amount | `math/decks.js`, `math/depth.js` |
 | `forks` | 3 | Pay, taxes and Social Security | What is weighing on you right now? | multi | `math/todo.js` |
 | `bandwidth` | 3 | Pay, taxes and Social Security | How much can you take on right now? | pick | `math/todo.js` |
-| `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/depth.js`, `math/path.js`, `math/tax.js` |
+| `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/depth.js`, `math/path.js`, `math/picture.js`, `math/tax.js` |
 | `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | none |
 | `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/depth.js`, `math/later.js`, `math/tax.js` |
 | `p_stop` | 3 | Pay, taxes and Social Security | When work is optional for you, does your partner keep working? | pick | `math/forecast.js`, `math/later.js`, `math/social.js` |
