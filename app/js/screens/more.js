@@ -2,13 +2,13 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, tabs, mount, loadGlobal, back } from '../ui.js?v=09e4f66c';
-import { loadDecks } from './decks.js?v=09e4f66c';
-import { moreRatios } from '../math/depth.js?v=09e4f66c';
-import * as store from '../store.js?v=09e4f66c';
-import { ratios } from '../math/ratios.js?v=09e4f66c';
-import { cardFit } from '../math/audit.js?v=09e4f66c';
-import { money } from '../math/fmt.js?v=09e4f66c';
+import { h, btn, chip, math, rail, mount, loadGlobal, back } from '../ui.js?v=e6dacd8f';
+import { loadDecks } from './decks.js?v=e6dacd8f';
+import { moreRatios } from '../math/depth.js?v=e6dacd8f';
+import * as store from '../store.js?v=e6dacd8f';
+import { ratios } from '../math/ratios.js?v=e6dacd8f';
+import { cardFit } from '../math/audit.js?v=e6dacd8f';
+import { money } from '../math/fmt.js?v=e6dacd8f';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -66,7 +66,7 @@ export async function ratiosScreen(root, go) {
     ];
   mount(
     root,
-    tabs('', go),
+    rail(go),
     h(
       'main',
       { class: 'plan' },
@@ -93,12 +93,12 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=09e4f66c'),
-    import('../../../js/quiz/skins/index.js?v=09e4f66c'),
+    import('../../../js/math/quizcore.js?v=e6dacd8f'),
+    import('../../../js/quiz/skins/index.js?v=e6dacd8f'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {
-  const top = () => [tabs('', go)];
+  const top = () => [rail(go)];
   mount(root, top(), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
   const Q = await loadQuiz().catch(() => null),
     p = store.get();
@@ -206,11 +206,11 @@ let bank = null,
   shown = 10,
   biz = false;
 export async function cards(root, go) {
-  mount(root, tabs('', go), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, rail(go), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
   const lib = await loadGlobal('../game/data/cards2026.js', 'CARDS2026').catch(() => null),
     p = store.get();
   if (!lib)
-    return mount(root, tabs('', go), h('main', {}, h('p', { class: 'muted' }, 'The card vault needs a connection.')));
+    return mount(root, rail(go), h('main', {}, h('p', { class: 'muted' }, 'The card vault needs a connection.')));
   const banks = [...new Set(lib.offers.map(c => c.bank))],
     again = () => cards(root, go);
   const list = lib.offers
@@ -220,7 +220,7 @@ export async function cards(root, go) {
   const mark = ok => (ok == null ? '?' : ok ? '✓' : '○');
   mount(
     root,
-    tabs('', go),
+    rail(go),
     h(
       'main',
       { class: 'plan' },

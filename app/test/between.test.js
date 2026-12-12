@@ -16,7 +16,7 @@ import { ratios } from '../js/math/ratios.js';
 import { paceLine } from '../js/math/retire.js';
 import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
-import { MENU, TABS } from '../js/ui.js';
+import { MENU } from '../js/ui.js';
 import { steps, laterLevels, weekChipsOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
@@ -356,25 +356,25 @@ test('11. Profile: every answer in its group, the business apart, assumed number
   assert.ok(pr.check.todo.every(t => t.to && !/from=plan/.test(t.to)));
 });
 
-test('12. the bar ends on Profile, and everything the Tools page had is in the menu', () => {
-  assert.deepEqual(
-    TABS.map(t => t[1]),
-    ['Today', 'Path', 'What if', 'Learn', 'Profile']
-  );
-  const was = ['statements', 'ratios', 'joy', 'later', 'cards', 'quiz', 'actual', 'checkin', 'export', 'print'],
-    now = [...MENU.stuff, ...MENU.todo, ...MENU.more, ...MENU.open].map(l => l[0]);
-  for (const to of was) assert.ok(now.includes(to), `${to} is not in the menu`);
-  assert.ok(
-    now.some(to => to.startsWith('mailto:')) && now.includes('../game/privacy.html') && now.includes('../game/')
-  );
-  // The L of ticket 28: your stuff down the left, things to do along the bottom.
+test('12. the L of ticket 28 is the whole layout, and everything else is inside the menu', () => {
+  // Your stuff down the left, things to do along the bottom. No other bar.
   assert.deepEqual(
     MENU.stuff.map(l => l[1]),
     ['The road', 'Money in', 'Money out', 'What you owe', 'What you have', 'Goals and life', 'My ratios']
   );
   assert.deepEqual(
     MENU.todo.map(l => l[1]),
-    ['What if', 'Calculators', 'Charts', 'Show the math', 'Share']
+    ['What if', 'Calculators', 'Tasks', 'Charts', 'Show the math', 'Share']
+  );
+  assert.deepEqual(MENU.home, ['plan', 'Today']);
+  // Learn, Profile and every tool the Tools page had are in More, not in the two arms.
+  const arms = [...MENU.stuff, ...MENU.todo].map(l => l[0]),
+    more = [...MENU.more, ...MENU.open].map(l => l[0]);
+  for (const to of ['profile', 'skills', 'statements', 'joy', 'later', 'cards', 'quiz', 'actual', 'checkin', 'export'])
+    assert.ok(more.includes(to) && !arms.includes(to), `${to} belongs in More`);
+  assert.ok(more.includes('print') && arms.includes('ratios') && arms.includes('tasks'));
+  assert.ok(
+    more.some(to => to.startsWith('mailto:')) && more.includes('../game/privacy.html') && more.includes('../game/')
   );
   // Every simulator has a group, so each one lands under Calculators.
   const sims = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;

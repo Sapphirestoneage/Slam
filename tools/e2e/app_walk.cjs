@@ -100,13 +100,14 @@ const PICKS = [
   const moves = await page.locator('.move strong').allTextContents();
   const came = await page.locator('.card.came').textContent().catch(() => '');
   if (!/You came for: getting out of debt, having a cushion/.test(came)) errors.push(`today: no "you came for" line (${came})`);
-  // Today is short: the answer, one move showing, four numbers. The tabs sit at the bottom of a phone.
+  // Today is short: the answer, one move showing, four numbers. A phone has no bar at the bottom: the L waits
+  // behind the Menu button, top left.
   const today = await page.evaluate(() => ({
     tall: document.documentElement.scrollHeight, tiles: document.querySelectorAll('.tiles.four .tile').length,
     showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length,
-    tabs: [...document.querySelectorAll('.tabbar > button')].map(b => b.textContent), tabsAt: Math.round(innerHeight - document.querySelector('.tabbar').getBoundingClientRect().bottom),
+    rail: document.querySelector('.rail')?.checkVisibility() ?? false, menuAt: Math.round(document.querySelector('.menubtn').getBoundingClientRect().left),
   }));
-  if (today.tiles !== 4 || today.showing !== 1 || today.tabsAt !== 0 || today.tall > 2400 || today.tabs.join() !== 'Today,Path,What if,Learn,Profile') errors.push(`today: ${JSON.stringify(today)}`);
+  if (today.tiles !== 4 || today.showing !== 1 || today.rail || today.menuAt > 24 || today.tall > 2400) errors.push(`today: ${JSON.stringify(today)}`);
   if (OUT) await page.screenshot({ path: `${OUT}/plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'I did this' }).first().click();
   await page.waitForTimeout(150);
@@ -114,22 +115,36 @@ const PICKS = [
   const after = await page.locator('.move strong').allTextContents();
   // The path: nine steps, the one you are on open. Profile: its groups, all closed. The menu: every tool, behind
   // closed groups, and Esc closes it. Then back to Today.
-  await page.locator('.tabbar > button', { hasText: 'Path' }).click(); await page.waitForSelector('.step');
+  // from(part, name): open the menu and tap a line of it. part: '.panel' (the left arm and More) or '.todo' (the bottom arm).
+  const from = async (part, name) => {
+    await page.locator('.menubtn').first().click(); await page.waitForSelector('.drawer');
+    const line = page.locator(`.drawer ${part} .mlist > button`, { hasText: name }).first();
+    if (!(await line.isVisible())) await page.locator('.drawer .mgroup > summary', { hasText: 'More' }).click();
+    await line.click(); await page.waitForSelector('.drawer', { state: 'detached' });
+  };
+  await from('.panel', 'The road'); await page.waitForSelector('.step');
   const path = await page.evaluate(() => ({ steps: document.querySelectorAll('.step').length, open: document.querySelectorAll('.step[open]').length, now: document.querySelectorAll('.step.now[open] .move').length }));
   if (path.steps !== 9 || path.open !== 1 || path.now !== 1) errors.push(`path: ${JSON.stringify(path)}`);
   if (OUT) await page.screenshot({ path: `${OUT}/path.png`, fullPage: true });
-  await page.locator('.tabbar > button', { hasText: 'Profile' }).click(); await page.waitForSelector('.pgroup');
+  await from('.panel', 'Profile'); await page.waitForSelector('.pgroup');
   const prof = await page.evaluate(() => ({ groups: document.querySelectorAll('.pgroup').length, open: document.querySelectorAll('.pgroup[open]').length }));
   if (prof.groups < 8 || prof.open) errors.push(`profile: ${JSON.stringify(prof)}`);
   await page.locator('.menubtn').click(); await page.waitForSelector('.panel');
-  const menu = await page.evaluate(() => ({ open: document.querySelectorAll('.panel details[open]').length, tools: document.querySelectorAll('.panel .mlist:not(.places) > :is(button, a)').length }));
-  menu.arms = await page.locator('.panel .marm .mlist > button').allTextContents();
-  if (menu.open || menu.tools < 23 || menu.arms.length !== 12) errors.push(`menu: ${JSON.stringify(menu)}`);
+  // The L over the page: the left arm in the panel, the bottom arm along the bottom of the screen, More closed.
+  const menu = await page.evaluate(() => {
+    const todo = document.querySelector('.drawer > .todo').getBoundingClientRect(), panel = document.querySelector('.panel').getBoundingClientRect();
+    return { open: document.querySelectorAll('.drawer details[open]').length, tools: document.querySelectorAll('.drawer .mlist > :is(button, a)').length,
+      l: panel.left === 0 && Math.round(todo.bottom) === innerHeight && Math.round(todo.width) === innerWidth && panel.bottom <= todo.top + 1 };
+  });
+  menu.arms = await page.locator('.drawer .marm .mlist > button').allTextContents();
+  menu.more = await page.locator('.drawer .mgroup .mlist > button').allTextContents();
+  if (menu.open || menu.tools < 25 || !menu.l || menu.arms.join() !== 'The road,Money in,Money out,What you owe,What you have,Goals and life,My ratios,What if,Calculators,Tasks,Charts,Show the math,Share'
+    || menu.more.slice(0, 2).join() !== 'Profile,Learn') errors.push(`menu: ${JSON.stringify(menu)}`);
   await page.keyboard.press('Escape'); await page.waitForSelector('.panel', { state: 'detached' });
   // The L (ticket 28): every tab of "your stuff" and "things to do" opens its page from the menu.
   for (const name of menu.arms) {
     await page.locator('.menubtn').first().click(); await page.waitForSelector('.panel');
-    await page.locator('.panel .marm .mlist > button', { hasText: name }).click(); await page.waitForSelector('.panel', { state: 'detached' });
+    await page.locator('.drawer .marm .mlist > button', { hasText: name }).click(); await page.waitForSelector('.panel', { state: 'detached' });
     await page.waitForTimeout(250);
     if (!(await page.locator('main').count()) || /#\/plan/.test(page.url())) errors.push(`the L: ${name} did not open (${page.url()})`);
   }
@@ -148,18 +163,17 @@ const PICKS = [
   await page.getByRole('button', { name: 'Sim 1', exact: true }).click(); await page.waitForSelector('details.fold summary');
   const sim1 = await page.evaluate(() => JSON.parse(localStorage.getItem('slam_plan_v1')));
   if (!sim1.scen?.[0]?.stretches?.length || (sim1.stretches ?? []).length) errors.push(`sim 1: ${JSON.stringify([sim1.scen, sim1.stretches])}`);
-  await page.locator('.menubtn').first().click(); await page.locator('.panel .mlist.places > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
-  await page.locator('.tabbar > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
+  await page.locator('.menubtn').first().click(); await page.locator('.panel .mlist.home > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.setViewportSize({ width: 1280, height: 900 });
   if (OUT) await page.screenshot({ path: `${OUT}/plan-1280.png`, fullPage: true });
   await page.waitForSelector('.deskrow');
   const desk = await page.evaluate(() => {
-    const todo = document.querySelector('.tabbar .marm.todo').getBoundingClientRect(), stuff = document.querySelector('.tabbar .marm.stuff').getBoundingClientRect();
-    return { rail: Math.round(document.querySelector('.tabbar').getBoundingClientRect().width), showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length,
+    const todo = document.querySelector('.rail .marm.todo').getBoundingClientRect(), stuff = document.querySelector('.rail .marm.stuff').getBoundingClientRect();
+    return { rail: Math.round(document.querySelector('.rail').getBoundingClientRect().width), menuBtn: document.querySelector('.menubtn')?.checkVisibility() ?? false, showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length,
       // The L on a laptop: "your stuff" is in the rail, "things to do" runs along the bottom, right of the rail.
       l: stuff.right <= 208 && todo.left === 208 && Math.round(todo.bottom) === innerHeight };
   });
-  if (desk.rail !== 208 || desk.showing !== after.length || !desk.l) errors.push(`desk: ${JSON.stringify(desk)}`);
+  if (desk.rail !== 208 || desk.menuBtn || desk.showing !== after.length || !desk.l) errors.push(`desk: ${JSON.stringify(desk)}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await browser.close();
   console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));

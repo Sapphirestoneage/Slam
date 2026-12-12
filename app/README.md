@@ -98,13 +98,13 @@ The parts you will meet most:
 | `tokens.css` | The colors, corners and small text sizes, by name. Every other style sheet reads these. |
 | `base.css` | The parts every screen is built from: buttons, chips, boxes to type in, pills, cards and tiles, lists, folds, bars, charts, the frame. |
 | `screens.css` | Rules that belong to one screen, under the name of its file in `js/screens/`. |
-| `shell.css` | What sits around every screen: the tabs, the menu, the desk layout from 1100 wide, paper. |
+| `shell.css` | What sits around every screen: the L (behind Menu on a phone, always there on the desk), the desk layout from 1100 wide, paper. |
 | `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/terms.js` | One glossary: turns the money terms in a line of text into taps that open the plain meaning. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
-| `js/ui.js` | The parts every screen uses: `h`, button, chip, the tabs and their icons, the menu (`MENU`), toast. |
+| `js/ui.js` | The parts every screen uses: `h`, button, chip, the L (`MENU`: your stuff, things to do, More), the Menu button and the rail, toast. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/chart.js` | One small line chart. |
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
@@ -173,7 +173,7 @@ The parts you will meet most:
 | `js/screens/road.js` | The road as a graphic: nine steps in a line with "you are here". Beside it, SPARKS and the giving switch. |
 | `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's started files and progress list, the admin's question editor. |
 | `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
-| `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share, Tasks and calendar. |
+| `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share, Tasks. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
 | `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |
@@ -194,7 +194,7 @@ The parts you will meet most:
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/statements.js` | Net worth, cash flow, investments, the money log, key dates. |
 | `js/screens/decks.js` | A deck on screen, the library of every calculator and deck in its eight groups, the card of Main and the sims, and the levers for a goal. |
-| `js/screens/keep.js` | On Statements: the money log and the investments statement. On Today: "Here's where you're up to". On Tasks and calendar: what to do by when, and the cash flow calendar. On Money out: the budget passes. At a check-in: "Still true?". |
+| `js/screens/keep.js` | On Statements: the money log and the investments statement. On Today: "Here's where you're up to". On Tasks: what to do by when, and the cash flow calendar. On Money out: the budget passes. At a check-in: "Still true?". |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |

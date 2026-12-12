@@ -115,7 +115,7 @@
  * @property {string|null} started When the first question was answered (a date and time).
  * @property {string} [at] When the plan last changed (a date and time). store.js sets it on every change.
  * @property {Record<string, string>} [when] The day each answer last changed, by question id. For the audit.
- * @property {boolean} [revealed] The plan has been shown once: the tabs are open from then on.
+ * @property {boolean} [revealed] The plan has been shown once: the menu is open from then on.
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.

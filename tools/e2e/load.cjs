@@ -14,7 +14,7 @@ const zlib = require('zlib');
 const local = require('./local.cjs');
 
 const PAGES = [
-  { name: 'SLAM app', path: '/app/', ready: 'main.start .btn, main .btn, .tabbar' },
+  { name: 'SLAM app', path: '/app/', ready: 'main.start .btn, main .btn, .rail, .menubtn' },
   { name: 'SLAM the Game', path: '/game/', ready: '#app > *' },
 ];
 

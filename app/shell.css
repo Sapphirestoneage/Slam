@@ -1,66 +1,6 @@
-/* SLAM app, shell.css. What sits around every screen and changes with the device: the tabs, the desk layout from 1100 wide, paper.
+/* SLAM app, shell.css. What sits around every screen and changes with the device: the L, the desk layout from 1100 wide, paper.
    This file is last, so it wins a tie with the two before it.
-   In this file: The tabs, The menu, The desk, Paper. */
-/* ==== The tabs ====
-   ui.js tabs(): five places, at the bottom of a phone. The page leaves room for them. */
-/* The tabs: five places, always there after onboarding. On a phone they sit under the thumb. */
-.tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 7;
-  display: flex;
-  justify-content: space-around;
-  gap: 2px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: var(--ink);
-  border-top: 1px solid var(--line);
-}
-.tabbar .brand {
-  display: none;
-}
-.tabbar > button {
-  flex: 1 1 0;
-  max-width: 120px;
-  min-height: 52px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  padding: 4px 2px;
-  border: 1px solid transparent;
-  border-radius: var(--r-m);
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--t-xs);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.tabbar > button svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.tabbar > button.on {
-  color: var(--on-fill);
-  background: var(--panel2);
-  border-color: var(--line);
-}
-.tabbar > button.on svg {
-  stroke: var(--sap2);
-}
-.tabbar > button:hover:not(.on) {
-  color: var(--text);
-  border-color: var(--edge);
-}
-.tabbar > button:focus-visible,
+   In this file: The menu, The desk, Paper. */
 .where:focus-visible,
 .round:focus-visible,
 summary:focus-visible {
@@ -68,16 +8,16 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 /* ==== The menu ====
-   ui.js: the Menu button (three bars and the word) top left of every screen, and the panel it opens from the left.
-   The groups inside stay closed until tapped. On the desk the same groups sit in the rail. */
+   The L of ticket 28 (ui.js): "your stuff" down the left, "things to do" along the bottom. On a phone it waits
+   behind the Menu button (three bars and the word, top left) and comes out over the page; there is no bar at the
+   bottom of a phone. On the desk the same L is always there (the rail). */
 .menubtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
 }
-.menubtn svg,
-.mlist svg {
+.menubtn svg {
   width: 20px;
   height: 20px;
   flex: none;
@@ -91,20 +31,40 @@ summary:focus-visible {
   letter-spacing: 0.14em;
   color: var(--muted);
 }
+.rail {
+  display: none;
+}
+/* The L over the page: the panel is the left arm, the row under it is the bottom arm. The rest is the page, dimmed;
+   a tap there closes the menu. */
 .drawer {
   position: fixed;
   inset: 0;
   z-index: 20;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   background: var(--scrim);
 }
 .panel {
-  position: absolute;
-  inset: 0 auto 0 0;
   width: min(320px, 86vw);
   overflow-y: auto;
-  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  padding: 12px 12px 24px;
   background: var(--ink);
   border-right: 1px solid var(--line);
+}
+.drawer > .todo {
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+}
+.drawer > .todo .mlist {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 0;
+}
+.drawer > .todo .mlist > button {
+  justify-content: center;
+  padding: 6px 4px;
+  text-align: center;
 }
 .phead {
   display: flex;
@@ -186,25 +146,11 @@ summary:focus-visible {
 .marm > .label {
   padding: 0 8px 6px;
 }
-.mlist.places {
+.mlist.home {
   padding-bottom: 12px;
 }
-.railmenu {
-  display: none;
-}
-/* Room for the tabs, and the undo bar and the toast sit above them. */
-body.tabbed main {
-  padding-bottom: calc(150px + env(safe-area-inset-bottom));
-}
-body.tabbed .histbar {
-  bottom: calc(76px + env(safe-area-inset-bottom));
-}
-body.tabbed .toast {
-  bottom: calc(128px + env(safe-area-inset-bottom));
-}
 /* ==== The desk ====
-   From 1100 wide the tabs are a rail down the left and Today spreads out. */
-/* The desk: from 1100 wide the tabs are a rail on the left and Today spreads out. */
+   From 1100 wide the L is always there and Today spreads out. */
 @media (min-width: 900px) {
   main.today {
     max-width: 980px;
@@ -217,63 +163,28 @@ body.tabbed .toast {
   }
 }
 @media (min-width: 1100px) {
-  .tabbar {
-    top: 0;
-    right: auto;
+  /* The L, always there: the rail is the left arm ("your stuff", with Today above it and More under it), and
+     "things to do" runs along the bottom of the page. The Menu button rests. */
+  .rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 7;
     width: 208px;
+    display: flex;
     flex-direction: column;
-    justify-content: flex-start;
     gap: 4px;
+    overflow-y: auto;
     padding: 20px 12px;
-    border-top: 0;
+    background: var(--ink);
     border-right: 1px solid var(--edge);
   }
-  .tabbar .brand {
-    display: block;
+  .rail .brand {
     padding: 0 12px 18px;
     font-size: var(--t-s);
     letter-spacing: 0.14em;
     color: var(--muted);
   }
-  .tabbar > button {
-    flex: none;
-    max-width: none;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-items: start;
-    gap: 12px;
-    padding: 0 12px;
-    font-size: 0.95rem;
-  }
-  body.tabbed #app {
-    margin-left: 208px;
-  }
-  /* The L (ticket 28). The rail is the menu here: "your stuff" sits under Today, "things to do" runs along the
-     bottom of the page, and the Menu button rests. The road and What if are tabs of the L, so their own two
-     buttons rest too. */
-  .tabbar {
-    overflow-y: auto;
-  }
-  .tabbar > button.inl {
-    display: none;
-  }
-  .railmenu {
-    display: contents;
-  }
-  .tabbar > button {
-    order: 3;
-  }
-  .tabbar > button:first-of-type {
-    order: 1;
-  }
-  .railmenu .stuff {
-    order: 2;
-  }
-  .railmenu .mgroup {
-    order: 4;
-  }
-  .railmenu .todo {
+  .rail > .todo {
     position: fixed;
     left: 208px;
     right: 0;
@@ -286,28 +197,35 @@ body.tabbed .toast {
     background: var(--ink);
     border-top: 1px solid var(--line);
   }
-  .railmenu .todo .mlist {
+  .rail > .todo > .label {
+    padding: 0;
+  }
+  .rail > .todo .mlist {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     padding: 0;
   }
-  .railmenu .todo .mlist > button {
+  .rail > .todo .mlist > button {
     min-height: 40px;
     padding: 6px 16px;
   }
-  body.tabbed .menubtn,
-  body.tabbed .bar.slim {
+  body.railed #app {
+    margin-left: 208px;
+  }
+  body.railed .menubtn,
+  body.railed .bar.slim {
     display: none;
   }
-  body.tabbed main {
+  /* Room for the bottom arm; the undo bar and the toast sit above it. */
+  body.railed main {
     padding-bottom: 150px;
   }
-  body.tabbed .histbar {
+  body.railed .histbar {
     left: 220px;
     bottom: 68px;
   }
-  body.tabbed .toast {
+  body.railed .toast {
     left: calc(50% + 104px);
     bottom: 120px;
   }
@@ -375,10 +293,10 @@ body.tabbed .toast {
   }
 }
 @media print {
-  .tabbar {
+  .rail {
     display: none !important;
   }
-  body.tabbed #app {
+  body.railed #app {
     margin-left: 0;
   }
   /* One page: where you stand, your moves, the numbers, why you came, and the chart when it is there. */

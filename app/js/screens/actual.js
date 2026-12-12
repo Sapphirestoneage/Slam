@@ -4,26 +4,26 @@
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
 // kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
 // (p.places) stay on this device unless the person shares them (forAccount in math/actual.js).
-import { h, btn, tabs, mount, math, toast } from '../ui.js?v=09e4f66c';
-import * as store from '../store.js?v=09e4f66c';
-import { lineChart } from '../chart.js?v=09e4f66c';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=09e4f66c';
-import { pdfRows } from '../math/pdf.js?v=09e4f66c';
-import { money, short, monthYear } from '../math/fmt.js?v=09e4f66c';
+import { h, btn, rail, mount, math, toast } from '../ui.js?v=e6dacd8f';
+import * as store from '../store.js?v=e6dacd8f';
+import { lineChart } from '../chart.js?v=e6dacd8f';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=e6dacd8f';
+import { pdfRows } from '../math/pdf.js?v=e6dacd8f';
+import { money, short, monthYear } from '../math/fmt.js?v=e6dacd8f';
 
 let WORDS = null,
   rows = null; // the rows of the files picked this visit; never saved
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=09e4f66c')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=e6dacd8f')).json()).words);
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=09e4f66c'),
+  const csv = await import('../../../js/import/csv.js?v=e6dacd8f'),
     all = [];
   for (const f of files) {
     // A PDF statement is read here in the browser, like a CSV: the file never leaves the device.
     if (/\.pdf$/i.test(f.name)) {
-      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=09e4f66c');
+      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=e6dacd8f');
       all.push(...outAsMinus(pdfRows(await pdfPages(await f.arrayBuffer(), { max: 40 }))));
       continue;
     }
@@ -104,7 +104,7 @@ export async function actual(root, go) {
   const label = ym => monthYear(new Date(`${ym}-15T12:00`));
   mount(
     root,
-    tabs('', go),
+    rail(go),
     h(
       'main',
       { class: 'plan' },

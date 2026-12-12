@@ -81,25 +81,13 @@ export const bar = (title, back, right = null) =>
     h('span', { class: 'barright' }, right)
   );
 
-// The tabs: the same five places on every screen after onboarding, with the one you are on marked. On a phone they
-// sit at the bottom, under the thumb; on a wide screen they are the rail down the left side, with the L (see
-// shell.css): "your stuff" under Today, "things to do" along the bottom of the page.
-// Each tab: where it goes, its name, and its icon as one line drawing (the "d" of an SVG path on a 24 by 24 grid).
-export const TABS = [
-  ['plan', 'Today', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
-  ['path', 'Path', 'M3 20h5v-5h5v-5h5V5h3'],
-  [
-    'sims',
-    'What if',
-    'M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
-  ],
-  ['skills', 'Learn', 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2c2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14'],
-  ['profile', 'Profile', 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 20c0-3.5 3.6-6 8-6s8 2.5 8 6'],
-];
-// The menu is the L of the plan (ticket 28): "your stuff" down the left and "things to do" along the bottom on a wide
-// screen, and the same two lists behind the Menu button on a phone. Each line: where it goes (a screen, a link, or
-// print) and its name. "More tools" holds everything else, closed until tapped.
+// The layout is the L of ticket 28, the same on every device: "your stuff" down the left and "things to do" along the
+// bottom. On a wide screen the L is always there (the rail and the row under the page). On a phone it waits behind the
+// Menu button (three bars, top left) and comes out over the page; a phone has no bar at the bottom.
+// Each line: where it goes (a screen, a link, or print) and its name. Everything that is not in the two arms of the L
+// (Learn, Profile, the other tools) is in "More", closed until tapped.
 export const MENU = {
+  home: ['plan', 'Today'],
   stuff: [
     ['path', 'The road'],
     ['in', 'Money in'],
@@ -112,18 +100,20 @@ export const MENU = {
   todo: [
     ['sims', 'What if'],
     ['calc', 'Calculators'],
+    ['tasks', 'Tasks'],
     ['charts', 'Charts'],
     ['math', 'Show the math'],
     ['share', 'Share'],
   ],
   more: [
+    ['profile', 'Profile'],
+    ['skills', 'Learn'],
     ['statements', 'Statements'],
     ['later', 'After work stops'],
     ['joy', 'Joy per dollar'],
     ['cards', 'Card vault'],
     ['quiz', 'Quizzes'],
     ['actual', 'Bank and card files'],
-    ['tasks', 'Tasks and calendar'],
     ['checkin', 'Monthly check-in'],
     ['export', 'Export'],
     ['print', 'Print or save as PDF'],
@@ -142,8 +132,6 @@ export const MENU = {
     ['mailto:stresslessaboutmoney@gmail.com', 'Questions: stresslessaboutmoney@gmail.com'],
   ],
 };
-// Two of the five places are also tabs of the L, so the menu and the rail name them once.
-const IN_L = ['path', 'sims'];
 // Who is looking: main.js sets it once the account is known. { revealed, coach, admin }
 export const nav = { who: () => ({}) };
 const goTo = to => {
@@ -152,7 +140,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=09e4f66c')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=e6dacd8f')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -161,9 +149,9 @@ function printPlan() {
     window.print();
   }, 300);
 }
-// The groups of the menu. The two arms of the L are open; the rest is closed until tapped. leave(to): what a tap on
-// a line does.
-function menuGroups(leave) {
+// The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
+// to do", the arm along the bottom. leave(to): what a tap on a line does.
+function menuParts(leave) {
   const who = nav.who(),
     here = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
   const line = ([to, name]) =>
@@ -174,6 +162,7 @@ function menuGroups(leave) {
           {
             type: 'button',
             class: here === to ? 'on' : '',
+            'aria-current': here === to ? 'page' : null,
             onclick: () => (to === 'print' ? leave(printPlan) : leave(to)),
           },
           name
@@ -187,29 +176,33 @@ function menuGroups(leave) {
       h('div', { class: 'label' }, name),
       h('div', { class: 'mlist' }, lines.map(line))
     );
-  return [
-    who.revealed ? arm('stuff', 'Your stuff', MENU.stuff) : null,
-    who.revealed ? arm('todo', 'Things to do', MENU.todo) : null,
-    group('More tools', [...(who.revealed ? MENU.more : []), ...MENU.open].map(line)),
-    who.coach
-      ? group(
-          who.admin ? 'Coach and admin' : 'Coach',
-          [
-            ['coach', who.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients'],
-            ...(who.admin
-              ? [
-                  ['editor', 'The questions'],
-                  ['../game/admin.html', 'Admin page'],
-                ]
-              : []),
-          ].map(line)
-        )
-      : null,
-    h('p', { class: 'mfoot' }, MENU.foot.map(line)),
-  ];
+  return {
+    side: [
+      who.revealed ? h('div', { class: 'mlist home' }, line(MENU.home)) : null,
+      who.revealed ? arm('stuff', 'Your stuff', MENU.stuff) : null,
+      group('More', [...(who.revealed ? MENU.more : []), ...MENU.open].map(line)),
+      who.coach
+        ? group(
+            who.admin ? 'Coach and admin' : 'Coach',
+            [
+              ['coach', who.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients'],
+              ...(who.admin
+                ? [
+                    ['editor', 'The questions'],
+                    ['../game/admin.html', 'Admin page'],
+                  ]
+                : []),
+            ].map(line)
+          )
+        : null,
+      h('p', { class: 'mfoot' }, MENU.foot.map(line)),
+    ],
+    todo: who.revealed ? arm('todo', 'Things to do', MENU.todo) : null,
+  };
 }
-// The Menu button: three bars and the word, top left of every screen. It opens the panel from the left. A tap
-// outside, Close, Esc or Back closes it (opening adds one step to the history, so Back has something to undo).
+// The Menu button: three bars and the word, top left of every screen on a phone. It brings the L out over the page:
+// the left arm in a panel, the bottom arm along the bottom. A tap outside, Close, Esc or Back closes it (opening adds
+// one step to the history, so Back has something to undo).
 let panel = null;
 function openMenu() {
   if (panel) return;
@@ -230,36 +223,23 @@ function openMenu() {
   history.pushState({ menu: true }, '');
   addEventListener('popstate', shut);
   addEventListener('keydown', esc);
-  const here = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  const parts = menuParts(leave);
   panel = h(
     'div',
-    { class: 'drawer', onclick: e => e.target === panel && close() },
+    { class: 'drawer', role: 'dialog', 'aria-label': 'Menu', onclick: e => e.target === panel && close() },
     h(
       'nav',
-      { class: 'panel', role: 'dialog', 'aria-label': 'Menu' },
+      { class: 'panel', 'aria-label': 'Your stuff, and more' },
       h('div', { class: 'phead' }, h('strong', {}, 'Menu'), btn('Close', close, 'ghost small')),
-      nav.who().revealed
-        ? h(
-            'div',
-            { class: 'mlist places' },
-            TABS.filter(t => !IN_L.includes(t[0])).map(([to, name, d]) =>
-              h(
-                'button',
-                { type: 'button', class: here === to ? 'on' : '', onclick: () => leave(to) },
-                icon(d),
-                h('span', {}, name)
-              )
-            )
-          )
-        : null,
-      menuGroups(leave)
-    )
+      parts.side
+    ),
+    parts.todo
   );
   document.body.append(panel);
   document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'true');
   panel.querySelector('button')?.focus();
 }
-// Hidden until the plan has been shown once, like the tabs: before that there is one thing to do, the questions.
+// Hidden until the plan has been shown once: before that there is one thing to do, the questions.
 const menuBtn = () =>
   nav.who().revealed
     ? h(
@@ -285,33 +265,21 @@ export function icon(d) {
   svg.append(line);
   return svg;
 }
-export const tabs = (on, go) =>
-  h(
+// The L on a wide screen: the rail down the left and "things to do" along the bottom (shell.css). On a phone the
+// rail is not drawn; the Menu button brings the same L out.
+export function rail(go) {
+  const parts = menuParts(to => {
+    document.querySelector('.toast')?.remove();
+    typeof to === 'function' ? to() : go(to);
+  });
+  return h(
     'nav',
-    { class: 'tabbar', 'aria-label': 'Main' },
+    { class: 'rail', 'aria-label': 'Main' },
     h('strong', { class: 'brand' }, 'SLAM'),
-    TABS.map(([to, label, d]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: `${on === to ? 'on' : ''}${IN_L.includes(to) ? ' inl' : ''}`,
-          'aria-current': on === to ? 'page' : null,
-          onclick: () => {
-            document.querySelector('.toast')?.remove();
-            go(to);
-          },
-        },
-        icon(d),
-        h('span', {}, label)
-      )
-    ),
-    h(
-      'div',
-      { class: 'railmenu' },
-      menuGroups(to => (typeof to === 'function' ? to() : go(to)))
-    )
+    parts.side,
+    parts.todo
   );
+}
 
 // Wide enough for the desk layout: the rail on the left and cards side by side.
 export const WIDE = '(min-width: 1100px)';
@@ -382,10 +350,10 @@ export function mount(root, ...kids) {
   if (nav.who().revealed && !list.some(k => k?.classList?.contains('bar')))
     list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
   root.replaceChildren(...list);
-  // The page makes room for the tabs (bottom on a phone, left on a wide screen) only on screens that have them.
+  // The page makes room for the L (on a wide screen) only on screens that have it.
   document.body.classList.toggle(
-    'tabbed',
-    list.some(k => k?.classList?.contains('tabbar'))
+    'railed',
+    list.some(k => k?.classList?.contains('rail'))
   );
   window.scrollTo?.(0, 0);
 }
