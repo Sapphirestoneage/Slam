@@ -10,4 +10,4 @@ One row for each numbered prompt.
 | EA-680 | Answers to 680 | 2026-12-12 | done (question 681) |
 | EA-681 | Answers to 681 | 2026-12-12 | done (question 682) |
 | EA-682 | Answers to 682 | 2026-12-12 | done (question 683) |
-| EA-683 | Answers to 683 | 2026-12-12 | started |
+| EA-683 | Answers to 683 | 2026-12-12 | done |
