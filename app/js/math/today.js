@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=07a77981';
-import { forecast } from './forecast.js?v=07a77981';
-import { outlook, keyDates } from './outlook.js?v=07a77981';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=07a77981';
+import { path, currentStep } from './path.js?v=8647f871';
+import { forecast } from './forecast.js?v=8647f871';
+import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=8647f871';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=8647f871';
 import {
   littleE,
   bigE,
@@ -18,11 +18,11 @@ import {
   val,
   netWorth,
   goalPlans,
-} from './picture.js?v=07a77981';
-import { ladder } from './flow.js?v=07a77981';
-import { addMonths, monthYear, money } from './fmt.js?v=07a77981';
-import { candidates, debtPlan } from './moves.js?v=07a77981';
-import { RULES } from './rules.js?v=07a77981';
+} from './picture.js?v=8647f871';
+import { ladder } from './flow.js?v=8647f871';
+import { addMonths, monthYear, money } from './fmt.js?v=8647f871';
+import { candidates, debtPlan } from './moves.js?v=8647f871';
+import { RULES } from './rules.js?v=8647f871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -165,7 +165,9 @@ export function fourNumbers(p, now = new Date()) {
     spend = freeToSpend(p),
     nw = netWorth(p),
     debts = realDebts(p),
-    months = debts.length ? debtPlan(p, now).months : null;
+    dd = debtDates(p, now),
+    months = dd.two ? dd.heavy : dd.all,
+    by = m => (m == null ? 'not in view yet' : `by ${monthYear(addMonths(now, m))}`);
   // Free to spend: what came in, less bills, less what the plan sets aside (freeToSpend). With only a rough total
   // for spending, what is left over stands in.
   const free =
@@ -174,7 +176,7 @@ export function fourNumbers(p, now = new Date()) {
       : { label: 'Free to spend this month', value: money(spend.v), how: spend.how };
   // The next goal: the nearest date ahead among the steps of the road, being debt-free, and your own goals.
   const ahead = [
-    ...keyDates(p, now).filter(d => ['littlee', 'bige', 'debtfree', 'fi'].includes(d.id)),
+    ...keyDates(p, now).filter(d => ['littlee', 'bige', 'heavyfree', 'debtfree', 'fi'].includes(d.id)),
     ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.months })),
   ]
     .filter(d => d.m > 0)
@@ -197,12 +199,15 @@ export function fourNumbers(p, now = new Date()) {
       value: !debts.length ? 'No debt' : months == null ? 'Not in view' : monthYear(addMonths(now, months)),
       sub: !debts.length
         ? 'Nothing owed that counts here'
-        : (left.v ?? 0) > 0
-          ? 'Following your plan'
-          : 'On minimums for now',
+        : dd.two
+          ? `${HEAVY_GONE}. All debt gone ${by(dd.all)}.`
+          : (left.v ?? 0) > 0
+            ? 'Following your plan'
+            : 'On minimums for now',
       how: debts.length
         ? `Every debt on its minimum, and what is left over each month (${money(Math.max(0, left.v ?? 0))}) on the ` +
-          'heaviest one first.'
+          'heaviest one first.' +
+          (dd.two ? ' Your plan pushes for the first date; debt at a low rate stays on its minimums until then.' : '')
         : '',
     },
     {

@@ -98,6 +98,35 @@ test('the four numbers: free to spend, net worth, the debt-free date, the time t
   const short = plan();
   short.a.pay_amt = 500;
   assert.equal(fourNumbers(short)[0].value, '$0');
+  // Two debt dates (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The tile leads with the first.
+  const { debtDates, outlook, keyDates } = await import('../js/math/outlook.js');
+  const two = plan();
+  two.debts = [
+    { id: 'c', kind: 'Credit card', bal: 4000, rate: 0.22, min: 100 },
+    { id: 's', kind: 'Student loan', bal: 20000, rate: 0.04, min: 200 },
+  ];
+  const now = new Date('2026-12-12T12:00:00'),
+    dd = debtDates(two, now);
+  assert.ok(dd.two && dd.heavy < dd.all);
+  assert.equal(outlook(two, now).heavyFree, dd.heavy);
+  assert.match(
+    fourNumbers(two, now)[2].sub,
+    /^Heavy debt \(8% and up\) gone\. All debt gone by [A-Z][a-z]{2} 20\d\d\.$/
+  );
+  assert.match(fourNumbers(two, now)[2].how, /pushes for the first date/);
+  assert.deepEqual(
+    keyDates(two, now)
+      .filter(d => /free$/.test(d.id))
+      .map(d => [d.id, d.label, d.m]),
+    [
+      ['heavyfree', 'Heavy debt (8% and up) gone', dd.heavy],
+      ['debtfree', 'All debt gone', dd.all],
+    ]
+  );
+  // One kind of debt only: one date, as before.
+  two.debts.pop();
+  assert.equal(debtDates(two, now).two, false);
+  assert.ok(!keyDates(two, now).some(d => d.id === 'heavyfree'));
   const rough = plan();
   delete rough.a.spend_fun;
   assert.equal(fourNumbers(rough)[0].label, 'Left over each month');

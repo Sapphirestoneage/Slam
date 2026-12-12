@@ -2,13 +2,13 @@
 // The rough plan: from the moment age and work are known, a plan built from typical numbers, shown greyed. Each
 // answer replaces a typical number with the person's own, and a line turns solid once every number under it is theirs.
 // The same math as the real plan runs on a copy, so when every answer is in the rough plan IS the plan.
-import { REF } from './ref.js?v=07a77981';
-import { RULES } from './rules.js?v=07a77981';
-import { taxOn } from './tax.js?v=07a77981';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=07a77981';
-import { outlook } from './outlook.js?v=07a77981';
-import { rankGuesses } from './sharpen.js?v=07a77981';
-import { money, monthYear, addMonths } from './fmt.js?v=07a77981';
+import { REF } from './ref.js?v=8647f871';
+import { RULES } from './rules.js?v=8647f871';
+import { taxOn } from './tax.js?v=8647f871';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=8647f871';
+import { outlook } from './outlook.js?v=8647f871';
+import { rankGuesses } from './sharpen.js?v=8647f871';
+import { money, monthYear, addMonths } from './fmt.js?v=8647f871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)
@@ -80,6 +80,7 @@ export function roughPlan(p, now = new Date()) {
     bare = has('spend') && !(takeHome(q).v > 0),
     left = bare ? null : leftOver(q).v,
     o = outlook(q, now),
+    around = m => monthYear(addMonths(now, m)),
     age = bare ? null : (o.planAge ?? o.fiAge);
   const lines = [
     {
@@ -95,9 +96,11 @@ export function roughPlan(p, now = new Date()) {
         ? has('owe')
           ? 'After your debts are in'
           : 'Nothing owed'
-        : o.debtFree != null
-          ? `Around ${monthYear(addMonths(now, o.debtFree))}`
-          : 'Not at these numbers yet',
+        : o.heavyFree != null && o.heavyFree !== o.debtFree
+          ? `Heavy debt gone around ${around(o.heavyFree)}. All debt, ${o.debtFree == null ? 'later' : around(o.debtFree)}.`
+          : o.debtFree != null
+            ? `Around ${around(o.debtFree)}`
+            : 'Not at these numbers yet',
       solid: !has('owe', 'pay', 'spend'),
     },
     {

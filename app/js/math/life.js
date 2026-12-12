@@ -2,12 +2,12 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=07a77981';
-import { val, leftOver, netWorth, realDebts, goalPlans } from './picture.js?v=07a77981';
-import { forecast } from './forecast.js?v=07a77981';
-import { debtPlan } from './moves.js?v=07a77981';
-import { pathView } from './today.js?v=07a77981';
-import { guesses } from './sharpen.js?v=07a77981';
+import { money, addMonths, monthYear } from './fmt.js?v=8647f871';
+import { val, leftOver, netWorth, realDebts, goalPlans } from './picture.js?v=8647f871';
+import { forecast } from './forecast.js?v=8647f871';
+import { debtPlan } from './moves.js?v=8647f871';
+import { pathView } from './today.js?v=8647f871';
+import { guesses } from './sharpen.js?v=8647f871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -76,7 +76,7 @@ function cans(p, now) {
   if (realDebts(p).length && owed[0] > 0) {
     const half = owed.findIndex(v => v <= owed[0] / 2);
     out.push({ id: 'half', label: 'Halfway to debt-free', kind: 'debt', can: half > 0 ? half : null });
-    out.push({ id: 'debtfree', label: 'Debt-free', kind: 'debt', can: plan.months });
+    out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
   }
   let t = 0;
   for (const g of rankedGoals(p, now)) {

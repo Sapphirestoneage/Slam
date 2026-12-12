@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=07a77981';
-import * as store from '../store.js?v=07a77981';
-import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=07a77981';
-import { returnOf, drawOf } from '../math/retire.js?v=07a77981';
-import { steps, answered, laterLevels } from '../flow.js?v=07a77981';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=07a77981';
-import { tryRow } from './decks.js?v=07a77981';
+import { h, btn, chip, math } from '../ui.js?v=8647f871';
+import * as store from '../store.js?v=8647f871';
+import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=8647f871';
+import { returnOf, drawOf } from '../math/retire.js?v=8647f871';
+import { steps, answered, laterLevels } from '../flow.js?v=8647f871';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=8647f871';
+import { tryRow } from './decks.js?v=8647f871';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -21,9 +21,16 @@ export function compare(base, after, now = new Date()) {
     { class: 'list stmt' },
     row('Left over each month', base.left, after.left, money),
     base.heavyFree != null && base.heavyFree !== base.debtFree
-      ? row('High-interest debt gone', base.heavyFree, after.heavyFree, date)
+      ? row('Heavy debt (8% and up) gone', base.heavyFree, after.heavyFree, date)
       : null,
-    base.debtFree != null || after.debtFree != null ? row('Debt free', base.debtFree, after.debtFree, date) : null,
+    base.debtFree != null || after.debtFree != null
+      ? row(
+          base.heavyFree != null && base.heavyFree !== base.debtFree ? 'All debt gone' : 'Debt free',
+          base.debtFree,
+          after.debtFree,
+          date
+        )
+      : null,
     row('Work optional, following your plan', base.planAge, after.planAge, ageOf),
     row('Work optional, at today\u2019s pace', base.fiAge, after.fiAge, ageOf),
     row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v)))

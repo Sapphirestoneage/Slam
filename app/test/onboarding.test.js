@@ -139,7 +139,7 @@ test('the plan opens with the answer to why you came', () => {
   p.debts = [{ id: 'c', kind: 'card', bal: 3000, rate: 0.24 }];
   assert.match(focus(p, NOW).line, /^Debt free by \w+ \d{4}/);
   p.debts.push({ id: 's', kind: 'student', bal: 20000, rate: 0.05 });
-  assert.match(focus(p, NOW).line, /^High-interest debt gone by \w+ \d{4}\. All of it by \w+ \d{4}/);
+  assert.match(focus(p, NOW).line, /^Heavy debt \(8% and up\) gone by \w+ \d{4}\. All debt gone by \w+ \d{4}/);
   p.debts.pop();
   p.a.why = 'together';
   assert.match(focus(p, NOW).line, /The two of us/);

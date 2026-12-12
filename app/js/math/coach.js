@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=07a77981';
-import { labelOf } from './flow.js?v=07a77981';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=07a77981';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=07a77981';
-import { thingsToDo } from './todo.js?v=07a77981';
-import { audit, profile } from './audit.js?v=07a77981';
-import { learned } from './actual.js?v=07a77981';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=07a77981';
-import { brief } from './levels.js?v=07a77981';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=07a77981';
+import { steps, laterLevels, itemName } from '../flow.js?v=8647f871';
+import { labelOf } from './flow.js?v=8647f871';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=8647f871';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=8647f871';
+import { thingsToDo } from './todo.js?v=8647f871';
+import { audit, profile } from './audit.js?v=8647f871';
+import { learned } from './actual.js?v=8647f871';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=8647f871';
+import { brief } from './levels.js?v=8647f871';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=8647f871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -150,7 +150,8 @@ export function sheet(p, data, now = new Date()) {
     ['Savings rate', savingsRate(p).v == null ? null : pct(savingsRate(p).v)],
     ['FI number', look?.fi],
     ['Work optional at age', look?.fiAge == null ? null : Math.round(look.planAge ?? look.fiAge)],
-    ['Debt free', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
+    ['Heavy debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
+    ['All debt gone', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
     [],
     ['Question', 'Answer', 'How sure']
   );

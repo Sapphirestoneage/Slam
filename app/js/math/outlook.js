@@ -1,16 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=07a77981';
-import { retirement, returnOf, drawOf } from './retire.js?v=07a77981';
-import { debtPlan } from './moves.js?v=07a77981';
-import { labelOf, ladder } from './flow.js?v=07a77981';
-import { forecast } from './forecast.js?v=07a77981';
-import { rangeFor } from './sharpen.js?v=07a77981';
-import { taxes } from './tax.js?v=07a77981';
-import { RULES } from './rules.js?v=07a77981';
-import { money, pct } from './fmt.js?v=07a77981';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=8647f871';
+import { retirement, returnOf, drawOf } from './retire.js?v=8647f871';
+import { debtPlan } from './moves.js?v=8647f871';
+import { labelOf, ladder } from './flow.js?v=8647f871';
+import { forecast } from './forecast.js?v=8647f871';
+import { rangeFor } from './sharpen.js?v=8647f871';
+import { taxes } from './tax.js?v=8647f871';
+import { RULES } from './rules.js?v=8647f871';
+import { money, pct } from './fmt.js?v=8647f871';
 /** @typedef {import('../types.js').Plan} Plan */
+
+// The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
+// pushes for the first. `two` is true when they are different dates worth showing apart.
+/** @param {Plan} p */
+export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
+  const ids = new Set(
+      realDebts(p)
+        .filter(isHeavy)
+        .map(d => d.id)
+    ),
+    hm = plan.debts.filter(d => ids.has(d.id)).map(d => d.doneAt);
+  const heavy = hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
+    all = realDebts(p).length ? plan.months : null;
+  return { heavy, all, two: heavy != null && (all == null || heavy < all) };
+}
+export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
@@ -20,6 +36,8 @@ export function keyDates(p, now = new Date()) {
     debts = realDebts(p).filter(d => !d.pif),
     ret = retirement(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
+  const dd = debtDates(p, now, plan),
+    allAt = (q, n) => debtPlan(q, n).months;
   const fiAt = (q, n) => forecast(q, n)?.fiAt ?? null;
   return [
     ...debts.map(d => ({
@@ -28,8 +46,9 @@ export function keyDates(p, now = new Date()) {
       m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null,
       metric: debtAt(d.id),
     })),
+    dd.two ? { id: 'heavyfree', label: HEAVY_GONE, m: dd.heavy, metric: (q, n) => debtDates(q, n).heavy } : null,
     debts.length
-      ? { id: 'debtfree', label: 'Debt free', m: plan.months, metric: (q, n) => debtPlan(q, n).months }
+      ? { id: 'debtfree', label: dd.two ? 'All debt gone' : 'Debt free', m: plan.months, metric: allAt }
       : null,
     ...[
       ['littlee', 'Little e full', 'littleAt'],
@@ -123,13 +142,8 @@ export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null,
 export function outlook(p, now = new Date()) {
   const ret = retirement(p),
     plan = debtPlan(p, now);
-  const heavy = new Set(
-      realDebts(p)
-        .filter(isHeavy)
-        .map(d => d.id)
-    ),
-    hm = plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt);
-  const fc = forecast(p, now);
+  const dd = debtDates(p, now, plan),
+    fc = forecast(p, now);
   return {
     left: leftOver(p).v,
     fiAge: ret.fiAge,
@@ -137,9 +151,9 @@ export function outlook(p, now = new Date()) {
     // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.
     solo: fc?.solo?.age != null && (fc.fiAge == null || fc.solo.age < Math.floor(fc.fiAge)) ? fc.solo : null,
     fi: fc?.fi ?? ret.fi,
-    debtFree: realDebts(p).length ? plan.months : null,
+    debtFree: dd.all,
     onTrack: ret.onTrack,
-    heavyFree: hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
+    heavyFree: dd.heavy,
   };
 }
 

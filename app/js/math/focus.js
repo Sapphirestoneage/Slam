@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=07a77981';
-import { retirement, paceLine } from './retire.js?v=07a77981';
-import { forecast } from './forecast.js?v=07a77981';
-import { path, currentStep } from './path.js?v=07a77981';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=07a77981';
-import { thingsToDo } from './todo.js?v=07a77981';
-import { money, num, monthYear, addMonths } from './fmt.js?v=07a77981';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, goalPlan } from './picture.js?v=8647f871';
+import { retirement, paceLine } from './retire.js?v=8647f871';
+import { forecast } from './forecast.js?v=8647f871';
+import { path, currentStep } from './path.js?v=8647f871';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=8647f871';
+import { thingsToDo } from './todo.js?v=8647f871';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=8647f871';
+import { money, num, monthYear, addMonths } from './fmt.js?v=8647f871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -74,8 +75,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
   if (why === 'debt') {
     const debts = realDebts(p);
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
-    const plan = debtPlan(p, now),
-      heavy = new Set(debts.filter(isHeavy).map(d => d.id));
+    const plan = debtPlan(p, now);
     // Your 3 moves get you there: said only when one of them pays debt down.
     const todo = thingsToDo(p, now);
     const tail = todo.some(m => m.pays)
@@ -85,11 +85,11 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
       : left > 0
         ? ' Your spare money goes to your things to do first; this date already counts what comes after.'
         : ' On minimums for now. This date moves up as soon as money is left over.';
-    const hm = Math.max(...plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt ?? Infinity));
-    if (heavy.size && plan.months != null && Number.isFinite(hm) && hm < plan.months)
+    const dd = debtDates(p, now, plan);
+    if (dd.two && dd.all != null)
       return say(
-        `High-interest debt gone by ${monthYear(addMonths(now, hm))}. All of it by ` +
-          `${monthYear(addMonths(now, plan.months))}.${tail}`
+        `${HEAVY_GONE} by ${monthYear(addMonths(now, dd.heavy))}. All debt gone by ` +
+          `${monthYear(addMonths(now, dd.all))}.${tail}`
       );
     return say(
       plan.months != null
