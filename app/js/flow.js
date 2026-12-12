@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=de4a516d';
-import { REF } from './math/ref.js?v=de4a516d';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=592f5e91';
+import { REF } from './math/ref.js?v=592f5e91';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -69,6 +69,23 @@ export function chipsOf(step, p) {
         ? (PAYS_A_MONTH[p.a.p_pay_every] ?? 1)
         : 1;
   return (step.q.chips || []).map(([v, label, range]) => [k === 1 ? v : Math.round(v / k / 50) * 50, label, range]);
+}
+
+// The ranges of an amount screen, from its chips. A range is only how you answer: a tap becomes one number at once,
+// its middle, saved as a guess. A chip with a name ("Nothing", "Transit pass") stays a single amount. The last
+// range has no top, so it has no middle: it sends the person to the box to type.
+const usd = n => `$${Math.round(n).toLocaleString('en-US')}`;
+export function bandsOf(chips) {
+  const named = chips.filter(c => c[1]).map(([v, label]) => ({ v, label })),
+    vs = chips.filter(c => !c[1] && c[0] > 0).map(c => c[0]);
+  if (vs.length < 2) return { named: chips.map(([v, label]) => ({ v, label: label || usd(v) })), bands: [] };
+  const mid = (lo, hi) => Math.round((lo + hi) / 2 / 5) * 5;
+  const bands = [
+    { lo: 0, hi: vs[0], mid: mid(0, vs[0]), label: `Under ${usd(vs[0])}` },
+    ...vs.slice(1).map((hi, i) => ({ lo: vs[i], hi, mid: mid(vs[i], hi), label: `${usd(vs[i])} to ${usd(hi)}` })),
+    { lo: vs.at(-1), hi: null, mid: null, label: `Over ${usd(vs.at(-1))}` },
+  ];
+  return { named, bands };
 }
 
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.

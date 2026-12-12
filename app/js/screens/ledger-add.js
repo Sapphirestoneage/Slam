@@ -2,8 +2,8 @@
 // The foot of a list page (ledger.js): the buttons that add lines by kind, and the way on. The list is visited twice:
 // first with no amounts ("just tap what you have"), later for the amounts. Neither visit holds anyone back: you can
 // always go on, and a line with no balance waits on Profile under "Things to check".
-import { h, btn } from '../ui.js?v=de4a516d';
-import * as store from '../store.js?v=de4a516d';
+import { h, btn } from '../ui.js?v=592f5e91';
+import * as store from '../store.js?v=592f5e91';
 
 export function adder({ step, list, isDebt, kinds, sel, setKind, addPicked, items, blank, next, all, showAll }) {
   const things = n => (isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=de4a516d';
-import * as store from '../store.js?v=de4a516d';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=592f5e91';
+import * as store from '../store.js?v=592f5e91';
 import {
   steps,
   chipsOf,
@@ -12,12 +12,12 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=de4a516d';
-import { ledger } from './ledger.js?v=de4a516d';
-import { money } from '../math/fmt.js?v=de4a516d';
-import { sharpened } from './outlook.js?v=de4a516d';
-import { perMonth } from '../math/picture.js?v=de4a516d';
-import { roughPlan } from '../math/rough.js?v=de4a516d';
+} from '../flow.js?v=592f5e91';
+import { ledger } from './ledger.js?v=592f5e91';
+import { money } from '../math/fmt.js?v=592f5e91';
+import { sharpened } from './outlook.js?v=592f5e91';
+import { amount } from './amount.js?v=592f5e91';
+import { roughPlan } from '../math/rough.js?v=592f5e91';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -194,126 +194,6 @@ function multi(step, p, done) {
     );
   draw();
   return wrap;
-}
-
-// Amounts and rates: chips are a guess, a typed number is close, typed and checked is exact.
-function amount(step, p, done, next, sharpening) {
-  const isRate = step.q.type === 'rate',
-    cur = p.a[step.key];
-  // A plain number, with no $ in front: an age, or how many.
-  const plain = ['years', 'count'].includes(step.q.unit);
-  const show = v => (isRate ? `${+(v * 100).toFixed(2)}%` : plain ? String(v) : money(v));
-  const input = h('input', {
-    type: 'text',
-    inputmode: 'decimal',
-    class: 'num',
-    placeholder: isRate ? '6.66' : '0',
-    'aria-label': 'Type the number',
-  });
-  if (typeof cur === 'number' && !(step.q.chips || []).some(([v]) => v === cur))
-    input.value = isRate ? +(cur * 100).toFixed(2) : cur;
-  let sure = 'close';
-  const seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' });
-  const drawSeg = () =>
-    seg.replaceChildren(
-      ...['guess', 'close', 'exact'].map(st =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: sure === st ? 'on' : '',
-            onclick: () => {
-              sure = st;
-              drawSeg();
-            },
-          },
-          st[0].toUpperCase() + st.slice(1)
-        )
-      )
-    );
-  drawSeg();
-  // Paid by the week (unemployment): one tap says so, and the plan keeps the month (week x 52 / 12).
-  let per = 'month';
-  const perSeg = step.q.per ? h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How often' }) : null;
-  const drawPer = () =>
-    perSeg?.replaceChildren(
-      ...[
-        ['week', 'A week'],
-        ['month', 'A month'],
-      ].map(([k, l]) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: per === k ? 'on' : '',
-            'aria-pressed': String(per === k),
-            onclick: () => {
-              per = k;
-              drawPer();
-              ranges();
-            },
-          },
-          l
-        )
-      )
-    );
-  const use = () => {
-    const n = parseFloat(String(input.value).replace(/[$,%\s]/g, ''));
-    if (!Number.isFinite(n) || n < 0) {
-      input.focus();
-      input.classList.add('want');
-      return;
-    }
-    done(isRate ? n / 100 : perMonth(n, per), sure);
-  };
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') use();
-  });
-  // A range chip (age 25 to 29) opens its exact numbers: one more tap makes it exact, or keep the middle.
-  const grid = h('div', { class: 'chips grid' });
-  const ranges = () =>
-    grid.replaceChildren(
-      ...(per === 'week' ? weekChipsOf(step) : chipsOf(step, p)).map(([v, label, range]) =>
-        chip(
-          label || show(v),
-          label && step.q.unit !== 'years' ? show(v) : null,
-          (per === 'month' && cur === v) || (range && cur >= range[0] && cur <= range[1]),
-          () => (range ? exact(range, v) : done(perMonth(v, per), per === 'week' ? 'close' : 'guess'))
-        )
-      )
-    );
-  const exact = ([lo, hi], mid) =>
-    grid.replaceChildren(
-      ...Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(n =>
-        chip(String(n), null, cur === n, () => done(n, 'exact'))
-      ),
-      chip('Somewhere in there', null, false, () => done(mid, 'guess')),
-      chip('\u2190 Other ages', null, false, ranges)
-    );
-  ranges();
-  drawPer();
-  return h(
-    'div',
-    {},
-    perSeg ? h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'It comes in'), perSeg) : null,
-    grid,
-    step.q.skip ? btn(step.q.skip, () => done(null, 'skip'), 'ghost wide') : null,
-    // Chips first. The box to type in opens on its own when there is something typed, or when sharpening.
-    h(
-      'details',
-      { class: 'typed', open: sharpening || input.value !== '' || !chipsOf(step, p).length ? true : null },
-      h('summary', {}, 'Know the number? Type it'),
-      h(
-        'div',
-        { class: 'row' },
-        h('span', { class: 'unit' }, isRate ? '%' : plain ? '' : '$'),
-        input,
-        btn('Use this', use, 'primary')
-      ),
-      // Typing a number counts as close. Exact is for sharpening, from the plan, when the statement is open.
-      plain || !sharpening ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)
-    )
-  );
 }
 
 // One slim bar for the rounds: a segment each, filled as far as that round is answered (mint when all of it is),

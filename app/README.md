@@ -154,6 +154,7 @@ The parts you will meet most:
 | File | What it shows |
 |------|---------------|
 | `js/screens/start.js` | The front door. |
+| `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. |
 | `js/screens/ledger.js` | The page for a whole list (debts or accounts): add, remove, filter. |
 | `js/screens/ledger-line.js` | One line of that list, and what it still needs. |

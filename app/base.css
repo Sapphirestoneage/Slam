@@ -542,16 +542,14 @@ summary small,
 .fold > summary,
 .step > summary,
 .then > summary,
-.came > summary,
-details.typed > summary {
+.came > summary {
   list-style: none;
   gap: 10px;
 }
 .fold > summary::after,
 .step > summary::after,
 .then > summary::after,
-.came > summary::after,
-details.typed > summary::after {
+.came > summary::after {
   content: '\25be';
   margin-left: auto;
   color: var(--sap2);
@@ -560,8 +558,7 @@ details.typed > summary::after {
 .fold[open] > summary::after,
 .step[open] > summary::after,
 .then[open] > summary::after,
-.came[open] > summary::after,
-details.typed[open] > summary::after {
+.came[open] > summary::after {
   transform: rotate(180deg);
 }
 .fold,

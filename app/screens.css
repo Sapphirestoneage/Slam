@@ -179,17 +179,37 @@
 .ask .subtabs[hidden] {
   display: none;
 }
-details.typed > summary {
-  width: fit-content;
-  padding: 0 12px;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--panel2);
-  font-size: var(--t-s);
+/* An amount: the ranges on one side, the box to type on the other, with equal weight (screens/amount.js). */
+.amt2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
 }
-details.typed[open] > summary {
-  margin-bottom: 10px;
+.amt2 .chips.ranges {
+  grid-template-columns: 1fr;
+}
+.amt2 .typed {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  display: grid;
+  gap: 8px;
+}
+.amt2 .typed .row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.amt2 .typed input.num {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+}
+.amt2 .label {
+  margin: 8px 0;
+}
+.amt2 .about {
+  margin: 0;
 }
 /* ==== The lists of debts and accounts ====
    screens/ledger.js, ledger-line.js, ledger-fields.js: add buttons, one line and its fields, filters, the counter. */

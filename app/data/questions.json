@@ -514,7 +514,8 @@
       "ask": "What's your highest deductible?",
       "i": "The most you'd pay before insurance kicks in: health, car, or renters, whichever is biggest. It sets little e: $1,000, or this if it's smaller.",
       "skip": "Not sure",
-      "chips": [[0, "No deductibles"], [250, ""], [500, ""], [1000, ""], [2000, ""], [5000, ""]]
+      "chips": [[0, "No deductibles"], [250, ""], [500, ""], [1000, ""], [2000, ""], [5000, ""]],
+      "exactChips": true
     },
     {
       "id": "life",
@@ -757,7 +758,8 @@
       "moves": "What you keep of each dollar",
       "ask": "About how much goes into your HSA in a year?",
       "sub": "From your pay. Leave out what your job adds.",
-      "chips": [[0, "Nothing yet"], [1000, ""], [2500, ""], [4400, ""], [8750, ""]]
+      "chips": [[0, "Nothing yet"], [1000, ""], [2500, ""], [4400, ""], [8750, ""]],
+      "exactChips": true
     },
     {
       "level": 3,
@@ -931,7 +933,8 @@
       "moves": "Your safety net",
       "ask": "About how much life insurance do you have?",
       "sub": "The amount it pays out. All policies together.",
-      "chips": [[100000, ""], [250000, ""], [500000, ""], [1000000, ""]]
+      "chips": [[100000, ""], [250000, ""], [500000, ""], [1000000, ""]],
+      "exactChips": true
     }
   ]
 }

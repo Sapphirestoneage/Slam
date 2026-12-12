@@ -7,7 +7,7 @@ import { takeHome, leftOver, littleE } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
-import { steps, roundMap, subMap, because, progress, answered } from '../js/flow.js';
+import { steps, roundMap, subMap, because, progress, answered, bandsOf } from '../js/flow.js';
 import { checkMoves } from '../js/math/checks.js';
 import { safety } from '../js/math/outlook.js';
 
@@ -288,4 +288,35 @@ test("health coverage marked I don't know is unknown in the safety net, not in p
   const row = safety(p).items.find(x => x.label === 'Health coverage');
   assert.equal(row.ok, null);
   assert.equal(safety(p).have, safety(base()).have - 1);
+});
+
+test('an amount screen offers ranges, and a range is one number: its middle', () => {
+  const { named, bands } = bandsOf([
+    [0, 'Nothing'],
+    [130, 'Transit pass'],
+    [300, ''],
+    [600, ''],
+    [900, ''],
+  ]);
+  assert.deepEqual(
+    named.map(n => n.label),
+    ['Nothing', 'Transit pass']
+  );
+  assert.deepEqual(
+    bands.map(b => [b.label, b.mid]),
+    [
+      ['Under $300', 150],
+      ['$300 to $600', 450],
+      ['$600 to $900', 750],
+      ['Over $900', null],
+    ]
+  );
+  // Too few amounts to make ranges of: they stay single amounts.
+  assert.equal(
+    bandsOf([
+      [1, ''],
+      [2, '2 or more'],
+    ]).bands.length,
+    0
+  );
 });
