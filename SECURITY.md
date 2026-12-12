@@ -27,7 +27,8 @@ public, and so are its issues.
 
 Other hosts see a visitor's address, as any site they load from does: Google Fonts (the game and the root
 pages), cdnjs (the chart file, on two root pages) and jsDelivr (the spreadsheet file, when a spreadsheet is made
-or read). The SLAM app loads nothing from another site but the database.
+or read; the SLAM app's Export and the game's Export load that one file too). Apart from it, the SLAM app
+loads nothing from another site but the database.
 
 ## 2. Who can see what
 
@@ -115,6 +116,12 @@ Nothing in this list has been done to the live database or the live site.
    and each undo.
 4. `supabase/migrations/20261213100000_closed_by_default.sql`: a new plan starts private; a plan that is not
    shared is its owner's alone; progress with no numbers for the coach.
+   **The day this one is applied, and not before** (Eli, 12 December 2026, answer to question 681): put the
+   line "Eli can't see your numbers unless you turn coach on." back in the signed-in card of
+   `app/js/screens/account.js` (`accountCard`, under "Signed in: ..."), and the words "only you can see your
+   plan, plus a coach if you choose to share it" back on the start page (`app/js/screens/start.js`). Until this
+   migration runs, the admin account can still read a plan that is not shared, so the app says nothing of the
+   kind anywhere. Commit `1a3f2c63` took both out and shows the exact lines.
 5. `supabase/migrations/20261213110000_plan_starts.sql`: a file a coach starts by email, claimed by that email.
 6. `supabase/migrations/20261213120000_plan_members.sql`: three or more people on one plan.
 7. `supabase/migrations/20261213130000_coach_edits_plans.sql`: a coach changes a shared plan in a session.
