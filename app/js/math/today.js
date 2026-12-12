@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=15b19a11';
-import { forecast } from './forecast.js?v=15b19a11';
-import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=15b19a11';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=15b19a11';
+import { path, currentStep } from './path.js?v=0cdaa059';
+import { forecast } from './forecast.js?v=0cdaa059';
+import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=0cdaa059';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=0cdaa059';
 import {
   littleE,
   bigE,
@@ -15,12 +15,12 @@ import {
   isHeavy,
   val,
   netWorth,
-} from './picture.js?v=15b19a11';
-import { ladder } from './flow.js?v=15b19a11';
-import { safeToSpend, nextGoal } from './safe.js?v=15b19a11';
-import { addMonths, monthYear, money } from './fmt.js?v=15b19a11';
-import { candidates, debtPlan } from './moves.js?v=15b19a11';
-import { RULES } from './rules.js?v=15b19a11';
+} from './picture.js?v=0cdaa059';
+import { ladder } from './flow.js?v=0cdaa059';
+import { safeToSpend, nextGoal } from './safe.js?v=0cdaa059';
+import { addMonths, monthYear, money } from './fmt.js?v=0cdaa059';
+import { candidates, debtPlan } from './moves.js?v=0cdaa059';
+import { RULES } from './rules.js?v=0cdaa059';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -152,7 +152,7 @@ export function fourNumbers(p, now = new Date()) {
   // Safe to spend (math/safe.js): what is left this month for wants after needs, bills, debt payments and what the
   // plan saves, with what was spent so far taken off. With only a rough total for spending, left over stands in.
   const free = safe
-    ? { label: 'Safe to spend this month', value: safe.value, how: safe.how }
+    ? { label: 'Safe to spend this month', value: safe.value, how: safe.how, log: true }
     : { label: 'Left over each month', value: left.v == null ? 'Not yet' : money(left.v), how: left.how };
   const ahead = nextGoal(p, now);
   const span = m => (m < 24 ? `${Math.round((m * 52) / 12)} weeks` : `${Math.round(m / 12)} years`);

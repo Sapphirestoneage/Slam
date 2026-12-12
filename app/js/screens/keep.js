@@ -2,10 +2,11 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=15b19a11';
-import * as store from '../store.js?v=15b19a11';
+import { h, btn, chip, math } from '../ui.js?v=0cdaa059';
+import * as store from '../store.js?v=0cdaa059';
 import {
   places,
+  spendFrom,
   logMove,
   unlog,
   moneyLog,
@@ -14,11 +15,11 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=15b19a11';
-import { tasksBy } from '../math/todo.js?v=15b19a11';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=15b19a11';
-import { GROUPS } from '../math/actual.js?v=15b19a11';
-import { money, pct, dayMonth } from '../math/fmt.js?v=15b19a11';
+} from '../math/keep.js?v=0cdaa059';
+import { tasksBy } from '../math/todo.js?v=0cdaa059';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=0cdaa059';
+import { GROUPS } from '../math/actual.js?v=0cdaa059';
+import { money, pct, dayMonth } from '../math/fmt.js?v=0cdaa059';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -26,6 +27,13 @@ const WHAT = [
   ['moved', 'I moved money'],
 ];
 let draft = null;
+
+// "Log a spend" (the Safe to spend tile, the Left this month card): open the money log on Statements, already on
+// "What was it for?". Money usually leaves the hub, so it is picked; one tap changes it.
+export function logSpend(p, go) {
+  draft = { what: 'out', from: spendFrom(p), to: null, g: null, jump: true };
+  go('statements');
+}
 
 // The money log: every move in one list, newest first. Logging one changes the balances of the places it names.
 export function logCard(p, again, now = new Date()) {
@@ -59,7 +67,7 @@ export function logCard(p, again, now = new Date()) {
     draft = null;
     again();
   };
-  return h(
+  const card = h(
     'section',
     { class: 'card' },
     h('h2', {}, 'Money log'),
@@ -120,6 +128,12 @@ export function logCard(p, again, now = new Date()) {
         )
       : h('p', { class: 'muted' }, 'Nothing logged yet. Log a move and the balances of both places follow.')
   );
+  // Arriving from "Log a spend": bring the log into view once, when the page is drawn.
+  if (d.jump) {
+    d.jump = false;
+    requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
+  }
+  return card;
 }
 
 // The investments statement: what is invested and where, what goes in, and the growth the plan assumes.
@@ -292,7 +306,7 @@ export function leftCard(p, go, again, now = new Date()) {
     h(
       'div',
       { class: 'row wrap' },
-      btn('Log spending', () => go('statements'), 'primary small'),
+      btn('Log a spend', () => logSpend(p, go), 'primary small'),
       btn('Bring in a bank file', () => go('actual'), 'ghost small')
     ),
     math(s.how)

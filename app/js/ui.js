@@ -41,14 +41,15 @@ export function info(text) {
 export const math = how =>
   how ? h('details', { class: 'math' }, h('summary', {}, 'Show the math'), h('p', {}, how)) : null;
 
-// A stat tile: a small label, the big number, a line under it.
-export const tile = (label, value, sub, how, tone = '') =>
+// A stat tile: a small label, the big number, a line under it, and at most one button (act).
+export const tile = (label, value, sub, how, tone = '', act = null) =>
   h(
     'div',
     { class: `tile ${tone}` },
     h('div', { class: 'label' }, label),
     h('div', { class: 'big' }, value),
     sub ? h('div', { class: 'sub' }, sub) : null,
+    act,
     math(how)
   );
 
@@ -140,7 +141,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=15b19a11')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=0cdaa059')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');

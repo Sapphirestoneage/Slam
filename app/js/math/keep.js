@@ -2,17 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=15b19a11';
-import { retirement, returnOf } from './retire.js?v=15b19a11';
-import { labelOf, withJob } from './flow.js?v=15b19a11';
-import { val, takeHome, spending, minimums } from './picture.js?v=15b19a11';
-import { standing } from './today.js?v=15b19a11';
-import { versus, GROUPS } from './actual.js?v=15b19a11';
-import { said } from './audit.js?v=15b19a11';
-import { holds } from '../flow.js?v=15b19a11';
-import { REF } from './ref.js?v=15b19a11';
-import { snapshot } from './outlook.js?v=15b19a11';
-import { money, pct, dayMonth } from './fmt.js?v=15b19a11';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=0cdaa059';
+import { retirement, returnOf } from './retire.js?v=0cdaa059';
+import { labelOf, withJob } from './flow.js?v=0cdaa059';
+import { val, takeHome, spending, minimums } from './picture.js?v=0cdaa059';
+import { standing } from './today.js?v=0cdaa059';
+import { versus, GROUPS } from './actual.js?v=0cdaa059';
+import { said } from './audit.js?v=0cdaa059';
+import { holds } from '../flow.js?v=0cdaa059';
+import { REF } from './ref.js?v=0cdaa059';
+import { snapshot } from './outlook.js?v=0cdaa059';
+import { money, pct, dayMonth } from './fmt.js?v=0cdaa059';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -23,6 +23,10 @@ export const places = p => [
   ...live(p.accounts).map(x => ({ id: x.id, name: labelOf(x), debt: false })),
   ...live(p.debts).map(x => ({ id: x.id, name: labelOf(x), debt: true })),
 ];
+// Where a spend usually leaves from: the hub account, else a checking account. null when there is neither.
+/** @param {Plan} p */
+export const spendFrom = p =>
+  (live(p.accounts).find(x => x.role === 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'))?.id ?? null;
 const find = (p, id) => (p.accounts ?? []).find(x => x.id === id) ?? (p.debts ?? []).find(x => x.id === id);
 // One end of a move changes one balance. Money leaving an account lowers it; a charge on a debt raises what is owed.
 function touch(p, id, amt, leaving) {

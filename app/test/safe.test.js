@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { safeToSpend, spentThisMonth, coverFrom, daysLater, nextGoal, freeToSpend } from '../js/math/safe.js';
 import { fourNumbers } from '../js/math/today.js';
-import { logMove, moneyLog } from '../js/math/keep.js';
+import { logMove, moneyLog, spendFrom } from '../js/math/keep.js';
 import { sortOut } from '../js/math/actual.js';
 import { leftOver, val } from '../js/math/picture.js';
 
@@ -197,6 +197,21 @@ test('the money log: money that went out carries what it was for', () => {
   assert.equal(p.flows[0].g, 'spend_food');
   assert.equal(p.accounts[0].bal, 4960);
   assert.equal(moneyLog(p, DEC12).rows[0].text, 'Out: $40 from Checking, food');
+  // "Log a spend" opens the log with the hub picked, else a checking account; with neither, nothing is picked.
+  assert.equal(spendFrom(p), 'chk');
+  assert.equal(
+    spendFrom({
+      ...p,
+      accounts: [
+        { id: 's', kind: 'savings', bal: 5 },
+        { id: 'h', kind: 'savings', role: 'hub' },
+      ],
+    }),
+    'h'
+  );
+  assert.equal(spendFrom({ ...p, accounts: [{ id: 's', kind: 'savings', bal: 5 }] }), null);
+  // The tile on the plan page carries the button.
+  assert.equal(fourNumbers(p, DEC12)[0].log, true);
   // Money coming in, or moved between places, has no category.
   logMove(p, { amt: 100, from: 'in', to: 'chk', at: '2026-12-10', g: 'spend_food' });
   assert.equal('g' in p.flows[0], false);

@@ -3,27 +3,27 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=15b19a11';
-import * as store from '../store.js?v=15b19a11';
-import { terms } from '../terms.js?v=15b19a11';
-import { steps, answered } from '../flow.js?v=15b19a11';
-import { roughLine } from '../math/rough.js?v=15b19a11';
-import { guesses } from '../math/sharpen.js?v=15b19a11';
-import { returnOf, drawOf } from '../math/retire.js?v=15b19a11';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=15b19a11';
-import { labelOf } from '../math/flow.js?v=15b19a11';
-import { numberFor } from '../math/moves.js?v=15b19a11';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=15b19a11';
-import { focusAll } from '../math/focus.js?v=15b19a11';
-import { level } from '../math/levels.js?v=15b19a11';
-import { checkinCard } from './recur.js?v=15b19a11';
-import { audit } from '../math/audit.js?v=15b19a11';
-import { road } from './road.js?v=15b19a11';
-import { todoBox, sessionCard } from './setup.js?v=15b19a11';
-import { upToCard } from './keep.js?v=15b19a11';
-import { calLink, sharpenCard } from './outlook.js?v=15b19a11';
-import * as auth from '../auth.js?v=15b19a11';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=15b19a11';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=0cdaa059';
+import * as store from '../store.js?v=0cdaa059';
+import { terms } from '../terms.js?v=0cdaa059';
+import { steps, answered } from '../flow.js?v=0cdaa059';
+import { roughLine } from '../math/rough.js?v=0cdaa059';
+import { guesses } from '../math/sharpen.js?v=0cdaa059';
+import { returnOf, drawOf } from '../math/retire.js?v=0cdaa059';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=0cdaa059';
+import { labelOf } from '../math/flow.js?v=0cdaa059';
+import { numberFor } from '../math/moves.js?v=0cdaa059';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=0cdaa059';
+import { focusAll } from '../math/focus.js?v=0cdaa059';
+import { level } from '../math/levels.js?v=0cdaa059';
+import { checkinCard } from './recur.js?v=0cdaa059';
+import { audit } from '../math/audit.js?v=0cdaa059';
+import { road } from './road.js?v=0cdaa059';
+import { todoBox, sessionCard } from './setup.js?v=0cdaa059';
+import { upToCard, logSpend } from './keep.js?v=0cdaa059';
+import { calLink, sharpenCard } from './outlook.js?v=0cdaa059';
+import * as auth from '../auth.js?v=0cdaa059';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=0cdaa059';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -155,7 +155,7 @@ export function plan(root, data, go) {
           roughBar(p, data, go, now),
           hero,
           upToCard(p, go, now),
-          tiles(p, now),
+          tiles(p, now, go),
           h('div', { class: 'deskrow' }, move, h('div', {}, coachCard(), jobs(p, data, go, now))),
           why,
           foot
@@ -169,7 +169,7 @@ export function plan(root, data, go) {
           upToCard(p, go, now),
           move,
           coachCard(),
-          tiles(p, now),
+          tiles(p, now, go),
           why,
           jobs(p, data, go, now),
           foot
@@ -198,11 +198,21 @@ function stepBar(p, st, go, now) {
 }
 
 // The four numbers of the plan page (ticket 21). 2 by 2 on a phone, 4 across on the desk.
-const tiles = (p, now) =>
+const tiles = (p, now, go) =>
   h(
     'section',
     { class: 'tiles four' },
-    fourNumbers(p, now).map(n => tile(n.label, n.value, n.sub, n.how, n.tone))
+    // Safe to spend has the one button: it opens the money log, already on "What was it for?".
+    fourNumbers(p, now).map(n =>
+      tile(
+        n.label,
+        n.value,
+        n.sub,
+        n.how,
+        n.tone,
+        n.log ? btn('Log a spend', () => logSpend(p, go), 'ghost small') : null
+      )
+    )
   );
 
 // While numbers are still guesses: one line saying so, with the three that would sharpen the plan most, tappable.
