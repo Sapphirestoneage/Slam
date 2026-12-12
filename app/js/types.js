@@ -122,6 +122,13 @@
  * @property {{ wants?: Record<string, string>, rank?: string[], view?: string }} [life] The life view: when the person
  *   wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank
  *   order, and the view last picked.
+ * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
+ *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.
+ * @property {{id: string, name: string, email?: string}[]} [people] The people on the plan beyond the person and a partner.
+ * @property {{token?: string, on?: boolean, show: Record<string, boolean>}} [link] The share link: on or off, and what
+ *   the read-only copy also shows (amounts, accounts, owed).
+ * @property {{by: string, what: string|null, at: string}} [last] Who made the last change, for the other person on the file.
+ * @property {string} [stop] The last question answered (its id): how far the person got. No value.
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
-// the owner, their coach (when shared) and the admin read it. The two keys below are public by design.
-import { forAccount } from './math/actual.js?v=1d47fca3';
+// the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
+// are public by design.
+import { forAccount } from './math/actual.js?v=6fdfc3e9';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
 
-export const A = { sb: null, user: null, coach: false };
+export const A = { sb: null, user: null, coach: false, plan: null, asked: [], seen: null };
 
 // The sign-in library (the game's copy) is fetched once the first screen is up, not ahead of it.
 const library = () =>
@@ -19,7 +20,10 @@ const library = () =>
         document.head.append(tag);
       });
 
-export async function start() {
+// Asked for by the first screen and by any page that needs the account at once; the work is done one time.
+let ready = null;
+export const start = () => (ready ??= begin());
+async function begin() {
   await library();
   if (!globalThis.supabase?.createClient) return A; // the library did not load: the app still works, saved here only
   A.sb = globalThis.supabase.createClient(URL, KEY);
@@ -85,25 +89,107 @@ export async function signOut() {
   A.coach = false;
 }
 
+// Whose plan this account works on: its own, or the plan of a household it said yes to (A.plan is that owner).
 export async function loadMine() {
   if (!A.user) return null;
-  const q = await A.sb.from('plans').select('data,share_with_coach').eq('owner', A.user.id).maybeSingle();
+  const mine = (await A.sb.rpc('my_plan')).data; // null until the people-on-a-plan tables are in the database
+  A.plan = mine?.on ?? A.user.id;
+  A.asked = mine?.asked ?? [];
+  const q = await A.sb.from('plans').select('data,share_with_coach,updated_at').eq('owner', A.plan).maybeSingle();
+  if (q.data) A.seen = q.data.updated_at;
   return q.error ? null : q.data;
 }
 
 export async function saveMine(plan, share) {
   if (!A.user) return;
-  const row = {
-    owner: A.user.id,
-    // The names of places from bank files stay on the device unless the person shares them (math/actual.js).
-    data: { ...forAccount(plan), email: A.user.email },
-    updated_at: new Date().toISOString(),
-  };
-  if (share != null) row.share_with_coach = share;
-  const r = await A.sb.from('plans').upsert(row);
-  if (!r.error) step('saved');
+  const mine = (A.plan ?? A.user.id) === A.user.id,
+    row = {
+      owner: A.plan ?? A.user.id,
+      // The names of places from bank files stay on the device unless the person shares them (math/actual.js).
+      data: { ...forAccount(plan), email: mine ? A.user.email : plan.email },
+      updated_at: new Date().toISOString(),
+    };
+  if (share != null && mine) row.share_with_coach = share;
+  // On a household's plan this account changes the row; only its owner makes it or turns the coach on or off.
+  const r = mine ? await A.sb.from('plans').upsert(row) : await A.sb.from('plans').update(row).eq('owner', row.owner);
+  if (!r.error) {
+    step('saved');
+    A.seen = row.updated_at;
+  }
   return r.error?.message ?? null;
 }
+
+// Both people on the same file: has the plan changed since this browser last read or saved it? Gives the new row
+// (data and time) or null. owner: whose plan (a coach passes the client's id).
+export async function newer(owner = A.plan ?? A.user?.id, since = A.seen) {
+  if (!A.user || !owner) return null;
+  const q = await A.sb.from('plans').select('updated_at').eq('owner', owner).maybeSingle();
+  if (q.error || !q.data || !(q.data.updated_at > (since ?? ''))) return null;
+  const full = await A.sb.from('plans').select('data,updated_at').eq('owner', owner).maybeSingle();
+  if (full.data && owner === (A.plan ?? A.user.id)) A.seen = full.data.updated_at;
+  return full.data ?? null;
+}
+// A coach saves what they changed in a client's shared plan, or in a file they started (start: its id).
+export async function saveFor(owner, plan, start = null) {
+  const q = start
+    ? await A.sb.from('plan_starts').update({ data: plan }).eq('id', start).select('id')
+    : await A.sb
+        .from('plans')
+        .update({ data: plan, updated_at: new Date().toISOString() })
+        .eq('owner', owner)
+        .select('owner');
+  // The database says nothing when its rules kept the change out: no row came back.
+  return q.error?.message ?? (q.data?.length ? null : 'This plan cannot be changed from here yet. Nothing was saved.');
+}
+
+// A file the coach starts for someone by email; the list of files waiting; and, for the person, claiming theirs.
+export const startFile = async email =>
+  (await A.sb.from('plan_starts').insert({ email: email.trim().toLowerCase() }).select('id,email,data').single())
+    .data ?? null;
+export const starts = async () =>
+  (await A.sb.from('plan_starts').select('id,email,data,made_at,claimed_at').order('made_at', { ascending: false }))
+    .data ?? [];
+export const dropStart = async id => (await A.sb.from('plan_starts').delete().eq('id', id)).error?.message ?? null;
+export const claimStarts = async () => (A.user ? ((await A.sb.rpc('claim_starts')).data ?? []) : []);
+// Coach: everyone's progress with no numbers in it, and (admin) the totals of what brought people here.
+export const progress = async () => (await A.sb.rpc('plan_progress')).data ?? [];
+export const wantsTotals = async () => (A.admin ? ((await A.sb.rpc('admin_wants_totals')).data ?? null) : null);
+
+// People on my plan: add one by email, list them, remove one; and saying yes to a plan I was added to.
+export const people = async () =>
+  (await A.sb.from('plan_members').select('email,name,joined_at').eq('plan', A.user.id).order('invited_at')).data ?? [];
+export const addPerson = async (email, name) =>
+  (await A.sb.from('plan_members').insert({ plan: A.user.id, email: email.trim().toLowerCase(), name })).error
+    ?.message ?? null;
+export const dropPerson = async email =>
+  (await A.sb.from('plan_members').delete().eq('plan', A.user.id).eq('email', email)).error?.message ?? null;
+export const joinPlan = async owner => (await A.sb.rpc('join_plan', { o: owner })).data === true;
+
+// The share link: the copy the app made is all the link can show. Off stops it at once.
+export const saveLink = async (token, view, off = false) =>
+  (await A.sb.from('plan_links').upsert({ owner: A.user.id, token, view, off })).error?.message ?? null;
+export const readLink = async token => (await A.sb?.rpc('plan_link_read', { t: token }))?.data ?? null;
+
+// The changes the admin made to the questions. Anyone reads them; a copy is kept in this browser for when the
+// database cannot be reached.
+export async function edits() {
+  const q = A.sb ? await A.sb.from('question_edits').select('id,at,question,change,undone_at').order('id') : null;
+  try {
+    if (q?.data) localStorage.setItem('slam_edits', JSON.stringify(q.data));
+    return q?.data ?? JSON.parse(localStorage.getItem('slam_edits') || '[]');
+  } catch {
+    return q?.data ?? [];
+  }
+}
+export const addEdit = async (question, change) =>
+  (await A.sb.from('question_edits').insert({ question, change })).error?.message ?? null;
+export const undoEdit = async (id, undo = true) =>
+  (
+    await A.sb
+      .from('question_edits')
+      .update({ undone_at: undo ? new Date().toISOString() : null })
+      .eq('id', id)
+  ).error?.message ?? null;
 
 // Admin: how many browsers reached each step (no answers, no accounts). Empty for everyone else.
 export async function funnel() {

@@ -1,26 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1d47fca3';
-import * as store from '../store.js?v=1d47fca3';
-import {
-  steps,
-  chipsOf,
-  nextOpen,
-  progress,
-  roundMap,
-  subMap,
-  because,
-  levelOf,
-  answered,
-} from '../flow.js?v=1d47fca3';
-import { ledger } from './ledger.js?v=1d47fca3';
-import { money } from '../math/fmt.js?v=1d47fca3';
-import { sharpened } from './outlook.js?v=1d47fca3';
-import { amount } from './amount.js?v=1d47fca3';
-import { totalLink } from './total.js?v=1d47fca3';
-import { sourceList } from './sources.js?v=1d47fca3';
-import { roughPlan, typicalOf } from '../math/rough.js?v=1d47fca3';
-import { terms } from '../terms.js?v=1d47fca3';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=6fdfc3e9';
+import * as store from '../store.js?v=6fdfc3e9';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=6fdfc3e9';
+import { ledger } from './ledger.js?v=6fdfc3e9';
+import { sharpened } from './outlook.js?v=6fdfc3e9';
+import { amount } from './amount.js?v=6fdfc3e9';
+import { totalLink } from './total.js?v=6fdfc3e9';
+import { sourceList } from './sources.js?v=6fdfc3e9';
+import { roughPlan, typicalOf } from '../math/rough.js?v=6fdfc3e9';
+import { terms } from '../terms.js?v=6fdfc3e9';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -71,7 +60,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
 
   // A typical value for this question, if there is one: shown in grey, the person's own only once tapped.
-  if (level === 1 && step.q.type === 'amount') step.typical = typicalOf(p, step.key);
+  if (level === 1 && step.q.type === 'amount') step.typical = step.q.typical ?? typicalOf(p, step.key);
   const body =
     step.q.type === 'ledger'
       ? ledger(step, p, next, at, tq)

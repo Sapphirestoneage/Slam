@@ -2,17 +2,18 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=1d47fca3';
-import * as store from '../store.js?v=1d47fca3';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=1d47fca3';
-import { leftOver } from '../math/picture.js?v=1d47fca3';
-import { money } from '../math/fmt.js?v=1d47fca3';
-import { trueWage } from '../math/joy.js?v=1d47fca3';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=1d47fca3';
-import { goalsCard } from './goals.js?v=1d47fca3';
-import { lifeView } from './life.js?v=1d47fca3';
-import { overTime, lifeCard } from './outlook.js?v=1d47fca3';
-import { accountCard } from './account.js?v=1d47fca3';
+import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=6fdfc3e9';
+import * as store from '../store.js?v=6fdfc3e9';
+import { peopleCard, linkCard } from './together.js?v=6fdfc3e9';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=6fdfc3e9';
+import { leftOver } from '../math/picture.js?v=6fdfc3e9';
+import { money } from '../math/fmt.js?v=6fdfc3e9';
+import { trueWage } from '../math/joy.js?v=6fdfc3e9';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=6fdfc3e9';
+import { goalsCard } from './goals.js?v=6fdfc3e9';
+import { lifeView } from './life.js?v=6fdfc3e9';
+import { overTime, lifeCard } from './outlook.js?v=6fdfc3e9';
+import { accountCard } from './account.js?v=6fdfc3e9';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -118,8 +119,10 @@ const PAGES = {
         h('p', {}, x.how)
       )
     ),
-  share: (p, go) => [
+  share: async (p, go, again) => [
     accountCard(go),
+    await peopleCard(again),
+    linkCard(again),
     link('Export', 'A spreadsheet with live formulas, a CSV file, or paper', 'export', go),
   ],
   calc: async (p, go) => {

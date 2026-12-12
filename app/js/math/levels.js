@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Levels and skills, from the game, on the app's plan. Your level is your place on the path; the skills offered are
 // the ones from the skill tree (game/data/skills.js, the one copy) that fit the step you are on. Pure.
-import { path, currentStep } from './path.js?v=1d47fca3';
+import { path, currentStep } from './path.js?v=6fdfc3e9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Which skill groups fit each step of the path.

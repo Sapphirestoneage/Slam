@@ -2,16 +2,17 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=1d47fca3';
-import * as store from '../store.js?v=1d47fca3';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=1d47fca3';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=1d47fca3';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=1d47fca3';
-import { itemName } from '../flow.js?v=1d47fca3';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=1d47fca3';
-import { money } from '../math/fmt.js?v=1d47fca3';
+import { h, btn, chip, status } from '../ui.js?v=6fdfc3e9';
+import * as store from '../store.js?v=6fdfc3e9';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=6fdfc3e9';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=6fdfc3e9';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=6fdfc3e9';
+import { itemName } from '../flow.js?v=6fdfc3e9';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=6fdfc3e9';
+import { money } from '../math/fmt.js?v=6fdfc3e9';
+import { whoseTaps } from '../math/income.js?v=6fdfc3e9';
 
-import { field, fieldPickers } from './ledger-fields.js?v=1d47fca3';
+import { field, fieldPickers } from './ledger-fields.js?v=6fdfc3e9';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
@@ -130,7 +131,7 @@ export function lineEditor(page) {
     if (!isOpen)
       return h('div', { class: `item${GONE.includes(x.status) ? ' gone' : need.now.length ? ' want' : ''}` }, head);
     const gone = GONE.includes(x.status),
-      couple = store.get().a.couple === 'yes';
+      whose = whoseTaps(store.get());
     const setStatus = (k, l, i) => {
       store.change(pp => {
         const y = pp[list].find(z => z.id === x.id);
@@ -188,17 +189,13 @@ export function lineEditor(page) {
             {},
             `More \u25B8 ${need.later.length ? `(${need.later.length} to confirm, all optional)` : '(optional)'}`
           ),
-          couple
+          whose.length
             ? field(
                 'Whose is it?',
                 h(
                   'div',
                   { class: 'chips wrap' },
-                  [
-                    ['me', 'Mine'],
-                    ['partner', 'My partner\u2019s'],
-                    ['both', 'Both of ours'],
-                  ].map(([k, l]) =>
+                  whose.map(([k, l]) =>
                     chip(l, null, (x.owner ?? 'me') === k, () =>
                       edit(x.id, y => {
                         y.owner = k;

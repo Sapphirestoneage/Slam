@@ -130,6 +130,7 @@ The parts you will meet most:
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
+| `js/math/together.js` | A plan with other people in it: what a started file fills in, the progress line with no numbers, the copy a share link shows, and the admin's changes laid over the shipped questions. |
 | `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, goals in rank order, net worth marks. |
 | `js/math/todo.js` | Things to do: the five sizes, the mix of quick and big, a date in words on each, what was set aside, and "Keep doing this". |
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
@@ -165,6 +166,8 @@ The parts you will meet most:
 | `js/screens/ask.js` | One question per screen. |
 | `js/screens/life.js` | The life view in three views (Timeline, List, Road), the taps for a Want date, and ranking the goals by dragging. |
 | `js/screens/road.js` | The road as a graphic: nine steps in a line with "you are here". Beside it, SPARKS and the giving switch. |
+| `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's started files and progress list, the admin's question editor. |
+| `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
 | `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |

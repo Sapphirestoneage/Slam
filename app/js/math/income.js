@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=1d47fca3';
-import { PAYS_A_MONTH } from './rules.js?v=1d47fca3';
+import { money } from './fmt.js?v=6fdfc3e9';
+import { PAYS_A_MONTH } from './rules.js?v=6fdfc3e9';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -59,7 +59,8 @@ export const sourceName = s =>
 // What the sources bring in a month, for you ('me') or a partner. null while a source has no amount yet.
 /** @param {Plan} p */
 export function sourceIncome(p, who = 'me') {
-  const mine = sources(p).filter(s => (s.who ?? 'me') === who);
+  // A person added to the plan beyond a partner: their sources count with the household's own ('me').
+  const mine = sources(p).filter(s => (s.who === 'partner' ? 'partner' : 'me') === who);
   if (mine.some(s => monthly(s) == null)) return { v: null, how: 'A source needs its amount.', n: mine.length };
   const v = mine.reduce((t, s) => t + monthly(s), 0);
   return { v, n: mine.length, how: mine.map(s => `${sourceName(s)} ${money(monthly(s))}`).join(' + ') };
@@ -117,4 +118,19 @@ export function sourceChecks(p) {
       });
   }
   return out;
+}
+
+// Everyone on the plan: you, a partner when the plan is for two, and each person added (ticket 17). And the taps for
+// "Whose is it?" on a line: each person, and one for all of them (shared: false leaves that one out).
+/** @param {Plan} p @returns {{id: string, name: string, email?: string}[]} */
+export const peopleOn = p => [
+  { id: 'me', name: 'Me' },
+  ...(p.a?.couple === 'yes' ? [{ id: 'partner', name: 'My partner' }] : []),
+  ...(p.people ?? []),
+];
+export function whoseTaps(p, shared = true) {
+  const all = peopleOn(p);
+  if (all.length < 2) return [];
+  const taps = all.map(x => [x.id, x.id === 'me' ? 'Mine' : `${x.name}\u2019s`]);
+  return shared ? [...taps, ['both', all.length > 2 ? 'Shared by all' : 'Both of ours']] : taps;
 }

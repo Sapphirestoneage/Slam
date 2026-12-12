@@ -11,21 +11,26 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | Key | What it holds | Written by | Read by |
 | --- | --- | --- | --- |
 | `v` (always there) | The version of this shape. 1. | none | none |
-| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `math/income.js`, `screens/actual.js`, `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/plan.js`, `screens/recur.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/checks.js`, `math/coach.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/guess.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sharpen.js`, `math/social.js`, `math/stuff.js`, `math/tax.js`, `math/todo.js`, `screens/amount.js`, `screens/ask.js`, `screens/outlook.js`, `screens/sections.js`, `screens/sources.js`, `screens/statements.js`, `screens/total.js` |
-| `st` (always there) | How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'. | `math/guess.js`, `math/income.js`, `screens/actual.js`, `screens/ask.js`, `screens/ledger-fields.js`, `store.js` | `flow.js`, `math/audit.js`, `math/coach.js`, `math/sharpen.js`, `math/stuff.js` |
-| `debts` (always there) | What you owe. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `math/todo.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
-| `accounts` (always there) | What you have. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/stuff.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
+| `a` (always there) | The answers, by question id (data/questions.json). PLAN.md lists each one. | `math/income.js`, `math/together.js`, `screens/actual.js`, `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/plan.js`, `screens/recur.js`, `store.js` | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/book.js`, `math/checks.js`, `math/coach.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/guess.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `math/path.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sharpen.js`, `math/social.js`, `math/stuff.js`, `math/tax.js`, `math/todo.js`, `screens/amount.js`, `screens/ask.js`, `screens/outlook.js`, `screens/sections.js`, `screens/sources.js`, `screens/statements.js`, `screens/total.js` |
+| `st` (always there) | How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'. | `math/guess.js`, `math/income.js`, `math/together.js`, `screens/actual.js`, `screens/ask.js`, `screens/ledger-fields.js`, `screens/profile.js`, `store.js` | `flow.js`, `math/audit.js`, `math/coach.js`, `math/sharpen.js`, `math/stuff.js` |
+| `debts` (always there) | What you owe. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `math/todo.js`, `math/together.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
+| `accounts` (always there) | What you have. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/stuff.js`, `math/together.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
 | `sources` (always there) | What comes in besides the main paycheck: one line for each source (math/income.js). | `math/income.js`, `screens/sources.js` | `math/audit.js` |
 | `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/moves.js`, `math/path.js`, `math/todo.js` |
 | `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/moves.js` |
-| `started` (always there) | When the first question was answered (a date and time). | `screens/start.js` | `main.js`, `math/audit.js`, `screens/profile.js` |
-| `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | none |
+| `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `screens/profile.js` |
+| `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js` |
 | `when` | The day each answer last changed, by question id. For the audit. | `store.js` | `math/audit.js` |
 | `revealed` | The plan has been shown once: the tabs are open from then on. | `screens/reveal.js` | `main.js`, `screens/profile.js` |
-| `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | `screens/plan-cards.js` | `screens/reveal.js` |
+| `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | none | `screens/reveal.js` |
 | `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
 | `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/outlook.js` |
 | `life` | The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank order, and the view last picked. | `screens/life.js` | `math/life.js` |
+| `filled` | What someone else entered (a coach, or a file started for the person), by question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'. | `math/together.js`, `screens/profile.js`, `store.js` | none |
+| `people` | The people on the plan beyond the person and a partner. | `screens/together.js` | `math/income.js` |
+| `link` | The share link: on or off, and what the read-only copy also shows (amounts, accounts, owed). | `screens/together.js` | `main.js` |
+| `last` | Who made the last change, for the other person on the file. | `store.js` | none |
+| `stop` | The last question answered (its id): how far the person got. No value. | `store.js` | none |
 | `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
 | `assume` | The person's own return and withdrawal rates. | `screens/outlook.js` | `math/outlook.js`, `math/retire.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
@@ -42,7 +47,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `curve` | The step each line sits on, by group or 'place:name': 'survival', 'comforts', 'luxuries' or 'past'. | `math/actual.js`, `screens/joy.js` | `math/joy.js` |
 | `share` | Share the plan with the coach. On unless turned off. | `screens/account.js` | `main.js` |
 | `sharePlaces` | Also save the names of places to the account. Off unless turned on. | `screens/account.js` | `math/actual.js` |
-| `email` | Set on the saved copy only, so a coach's list can show who it is. | none | `screens/session.js` |
+| `email` | Set on the saved copy only, so a coach's list can show who it is. | none | `auth.js`, `screens/session.js`, `screens/together.js` |
 
 ## One debt (`debts`)
 
@@ -127,11 +132,11 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | --- | --- | --- | --- | --- | --- |
 | `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/focus.js`, `screens/plan.js` |
 | `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/life.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
-| `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/sections.js`, `screens/sources.js` |
+| `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/editor.js`, `screens/sections.js`, `screens/sources.js` |
 | `school_done` | 1 | About you | When do you expect to finish school? | pick | `math/edges.js` |
 | `school_covers` | 1 | About you | Who covers your costs right now? | multi | none |
 | `pay_every` | 1 | About you | How often do you get paid? | pick | `flow.js`, `math/actual.js`, `math/edges.js`, `math/rough.js` |
-| `couple` | 1 | About you | Who is this plan for? | pick | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/picture.js`, `math/retire.js`, `math/rough.js`, `math/tax.js`, `screens/ledger-line.js` |
+| `couple` | 1 | About you | Who is this plan for? | pick | `flow.js`, `math/accounts.js`, `math/actual.js`, `math/audit.js`, `math/income.js`, `math/picture.js`, `math/retire.js`, `math/rough.js`, `math/tax.js` |
 | `dependents` | 1 | About you | Does anyone count on your money? | multi | `math/accounts.js`, `math/edges.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/stuff.js`, `math/tax.js` |
 | `home` | 1 | About you | Where do you live? | pick | `math/book.js`, `math/edges.js`, `math/picture.js`, `math/ratios.js`, `math/rules.js`, `math/stuff.js`, `screens/ledger-line.js`, `screens/ledger.js`, `screens/statements.js` |
 | `move_out` | 1 | About you | Do you plan to move out? | pick | `math/edges.js` |
@@ -139,11 +144,11 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `health` | 1 | Three quick checks | Do you have health insurance? | pick | `math/checks.js`, `math/later.js`, `math/moves.js`, `math/outlook.js`, `screens/later.js` |
 | `behind` | 1 | Three quick checks | Is any debt past due or in collections? | pick | `math/checks.js` |
 | `cover` | 1 | Three quick checks | If your income stopped today, how long could you cover your bills? | pick | `math/focus.js`, `math/path.js` |
-| `debts` | 1 | What you have and owe | What do you owe? | ledger | `flow.js`, `math/audit.js`, `math/coach.js`, `math/flow.js`, `math/guess.js`, `math/moves.js`, `math/sharpen.js`, `screens/ledger-add.js`, `screens/ledger.js`, `screens/plan-cards.js`, `screens/recur.js`, `store.js` |
-| `accounts` | 1 | What you have and owe | Where is your money? | ledger | `flow.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/flow.js`, `math/guess.js`, `math/moves.js`, `math/sharpen.js`, `screens/jobs.js`, `screens/ledger-add.js`, `screens/ledger.js`, `store.js` |
+| `debts` | 1 | What you have and owe | What do you owe? | ledger | `flow.js`, `math/audit.js`, `math/coach.js`, `math/flow.js`, `math/guess.js`, `math/moves.js`, `math/sharpen.js`, `math/together.js`, `screens/ledger-add.js`, `screens/ledger.js`, `screens/plan-cards.js`, `screens/recur.js`, `store.js` |
+| `accounts` | 1 | What you have and owe | Where is your money? | ledger | `flow.js`, `math/audit.js`, `math/book.js`, `math/coach.js`, `math/flow.js`, `math/guess.js`, `math/moves.js`, `math/sharpen.js`, `math/together.js`, `screens/jobs.js`, `screens/ledger-add.js`, `screens/ledger.js`, `store.js` |
 | `in_total` | 1 | Money coming in | All together, about how much lands in your bank in a month? | amount | `math/guess.js`, `math/picture.js`, `math/rough.js` |
 | `pay_amt` | 1 | Money coming in | About how much lands in your bank each payday? | amount | `math/actual.js`, `math/rough.js` |
-| `sources` | 1 | Money coming in | Does anything else come in? | sources | `flow.js`, `math/audit.js`, `screens/ask.js` |
+| `sources` | 1 | Money coming in | Does anything else come in? | sources | `flow.js`, `math/audit.js`, `math/together.js`, `screens/ask.js`, `store.js` |
 | `slow_month` | 1 | Money coming in | In a slow month, what comes in? | amount | `math/picture.js` |
 | `between_in` | 1 | Money coming in | Since you're between jobs: what comes in each month? | amount | `math/income.js` |
 | `between_for` | 1 | Money coming in | How long will that keep coming in? | pick | `math/audit.js`, `math/income.js` |

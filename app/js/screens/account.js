@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount } from '../ui.js?v=1d47fca3';
-import * as store from '../store.js?v=1d47fca3';
-import * as auth from '../auth.js?v=1d47fca3';
-import { withDevice } from '../math/actual.js?v=1d47fca3';
-import { brief } from '../math/levels.js?v=1d47fca3';
-import { focusAll } from '../math/focus.js?v=1d47fca3';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=6fdfc3e9';
+import * as store from '../store.js?v=6fdfc3e9';
+import * as auth from '../auth.js?v=6fdfc3e9';
+import { withDevice } from '../math/actual.js?v=6fdfc3e9';
+import { brief } from '../math/levels.js?v=6fdfc3e9';
+import { focusAll } from '../math/focus.js?v=6fdfc3e9';
+import { fillBlanks } from '../math/together.js?v=6fdfc3e9';
+import { coachParts, filledNote } from './together.js?v=6fdfc3e9';
+import { steps } from '../flow.js?v=6fdfc3e9';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
@@ -17,7 +20,8 @@ export function accountCard(go) {
         'details',
         { class: 'card fold' },
         h('summary', {}, `Signed in: ${auth.A.user.email}`),
-        tick(' Share my plan with my coach', p.share !== false, e => {
+        h('p', { class: 'small' }, 'Eli can\u2019t see your numbers unless you turn coach on.'),
+        tick(' Coach on: my coach can see my plan and fill things in with me', p.share !== false, e => {
           store.change(pp => {
             pp.share = e.target.checked;
           });
@@ -74,10 +78,17 @@ export function signin(root, go) {
       msg.textContent = err;
       return;
     }
-    const mine = await auth.loadMine();
+    store.setWho(email.value.trim().split('@')[0]);
+    const mine = await auth.loadMine(),
+      started = await auth.claimStarts();
+    // A new account is private until its owner turns coach on. A file the coach started is coach-on from the start.
+    if (isNew && !mine) store.change(pp => (pp.share = started.length > 0), null);
     if (mine?.data?.a && Object.keys(mine.data.a).length && !Object.keys(store.get().a).length)
       store.replace(withDevice(mine.data, store.get()));
-    else await auth.saveMine(store.get(), store.get().share !== false);
+    // What was filled in for them fills only the blanks; their own answers win.
+    for (const f of started) store.replace(fillBlanks(store.get(), f));
+    await auth.saveMine(store.get(), store.get().share !== false);
+    if (started.length) toast('Your coach filled in some answers for you. Profile shows each one: is it right?');
     go('plan');
   };
   const tabs = h('div', { class: 'seg' });
@@ -133,13 +144,18 @@ export function signin(root, go) {
   );
 }
 
-export async function coach(root, go, open) {
+export async function coach(root, go, data, open) {
   mount(
     root,
     bar('My clients', () => go('profile')),
     h('main', {}, h('p', { class: 'muted' }, 'Loading...'))
   );
-  const [rows, steps] = await Promise.all([auth.shared(), auth.funnel()]);
+  const names = Object.fromEntries(data.questions.map(q => [q.id, q.short])),
+    [rows, stops, extra] = await Promise.all([
+      auth.shared(),
+      auth.funnel(),
+      coachParts(open, names, steps(store.get(), data).length),
+    ]);
   const line = d => {
     try {
       const b = brief(d),
@@ -168,7 +184,8 @@ export async function coach(root, go, open) {
                   {},
                   h('strong', {}, r.data?.email || 'A player'),
                   h('small', {}, line(r.data)),
-                  h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`)
+                  h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`),
+                  filledNote(r.data ?? {})
                 ),
                 h(
                   'div',
@@ -180,7 +197,8 @@ export async function coach(root, go, open) {
             )
           )
         : h('p', { class: 'muted' }, 'No one has shared a plan with you yet.'),
-      steps.length
+      extra,
+      stops.length
         ? h(
             'details',
             { class: 'card' },
@@ -193,7 +211,7 @@ export async function coach(root, go, open) {
             h(
               'ul',
               { class: 'list stmt' },
-              steps.map(([s, n]) =>
+              stops.map(([s, n]) =>
                 h('li', {}, h('span', {}, s.replace('q:', 'Question: ')), h('strong', {}, String(n)))
               )
             )

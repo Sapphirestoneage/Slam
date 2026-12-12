@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, and what to make
+// The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=1d47fca3';
-import { edgeLines } from '../math/edges.js?v=1d47fca3';
-import { terms } from '../terms.js?v=1d47fca3';
-import * as store from '../store.js?v=1d47fca3';
-import { steps, debtName, itemName } from '../flow.js?v=1d47fca3';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=1d47fca3';
+import { h, btn, math } from '../ui.js?v=6fdfc3e9';
+import { edgeLines } from '../math/edges.js?v=6fdfc3e9';
+import { terms } from '../terms.js?v=6fdfc3e9';
+import * as store from '../store.js?v=6fdfc3e9';
+import { steps, debtName, itemName } from '../flow.js?v=6fdfc3e9';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=6fdfc3e9';
 import {
   business,
   annualFees,
@@ -17,15 +17,13 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=1d47fca3';
-import { ratios } from '../math/ratios.js?v=1d47fca3';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=1d47fca3';
-import { rankGuesses } from '../math/sharpen.js?v=1d47fca3';
-import { debtPlan } from '../math/moves.js?v=1d47fca3';
-import { taxes } from '../math/tax.js?v=1d47fca3';
-import { rothLean, nextDollar } from '../math/accounts.js?v=1d47fca3';
-import { ratioRows } from './more.js?v=1d47fca3';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=1d47fca3';
+} from '../math/picture.js?v=6fdfc3e9';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=6fdfc3e9';
+import { rankGuesses } from '../math/sharpen.js?v=6fdfc3e9';
+import { debtPlan } from '../math/moves.js?v=6fdfc3e9';
+import { taxes } from '../math/tax.js?v=6fdfc3e9';
+import { rothLean, nextDollar } from '../math/accounts.js?v=6fdfc3e9';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=6fdfc3e9';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -100,42 +98,6 @@ export function debtCard(p, left) {
 }
 
 // Guesses, ranked by how much each one can move the plan. The top three show; the rest wait behind a tap.
-// Ratios with a benchmark next to each, Traditional or FIRE (one switch, remembered).
-export function ratioCard(p, go) {
-  const mode = p.mode === 'fire' ? 'fire' : 'traditional',
-    rows = ratios(p, mode);
-  const seg = h(
-    'div',
-    { class: 'seg mini', role: 'group', 'aria-label': 'Benchmarks' },
-    [
-      ['traditional', 'Traditional'],
-      ['fire', 'FIRE'],
-    ].map(([k, l]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: mode === k ? 'on' : '',
-          onclick: () => {
-            store.change(pp => {
-              pp.mode = k;
-            }, `Showing ${l} benchmarks`);
-            go('plan');
-          },
-        },
-        l
-      )
-    )
-  );
-  return h(
-    'section',
-    { class: 'card' },
-    h('div', { class: 'mhead' }, h('h2', {}, 'Your ratios'), seg),
-    ratioRows(rows.slice(0, 4)),
-    btn(`See all ${rows.length} ratios`, () => go('ratios'), 'ghost small')
-  );
-}
-
 // Taxes, once the Level 3 questions are answered: the year in four rows, pre-tax or Roth, and which account is next.
 export function taxCard(p, go) {
   const t = taxes(p);

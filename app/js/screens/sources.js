@@ -2,12 +2,12 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=1d47fca3';
-import * as store from '../store.js?v=1d47fca3';
-import { money } from '../math/fmt.js?v=1d47fca3';
-import { SOURCE_KINDS, SCHOOL, PER, MONTHS_FOR, monthly, sourceName } from '../math/income.js?v=1d47fca3';
-import { takeHome, couple } from '../math/picture.js?v=1d47fca3';
-import { amount } from './amount.js?v=1d47fca3';
+import { h, btn, chip } from '../ui.js?v=6fdfc3e9';
+import * as store from '../store.js?v=6fdfc3e9';
+import { money } from '../math/fmt.js?v=6fdfc3e9';
+import { SOURCE_KINDS, SCHOOL, PER, MONTHS_FOR, monthly, sourceName, whoseTaps } from '../math/income.js?v=6fdfc3e9';
+import { takeHome } from '../math/picture.js?v=6fdfc3e9';
+import { amount } from './amount.js?v=6fdfc3e9';
 
 const CHIPS = [
   [500, ''],
@@ -160,17 +160,7 @@ export function sourceList(step, p, next, at = null) {
               s.taxed,
               v => set('taxed', v)
             ),
-            couple(p)
-              ? pick(
-                  'Whose is it?',
-                  [
-                    ['me', 'Mine'],
-                    ['partner', "My partner's"],
-                  ],
-                  s.who ?? 'me',
-                  v => set('who', v)
-                )
-              : null
+            whoseTaps(p).length ? pick('Whose is it?', whoseTaps(p, false), s.who ?? 'me', v => set('who', v)) : null
           )
         ),
         h(

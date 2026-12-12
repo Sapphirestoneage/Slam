@@ -1099,3 +1099,27 @@ details.whatif[open] > summary h2 {
   border-radius: var(--pill);
   background: var(--sap2);
 }
+
+/* A plan with other people in it (js/screens/together.js): a typed field with its label above, the link, and the
+   tag on an answer someone else filled in. */
+.tfield {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+.tfield input {
+  width: 100%;
+}
+.linkout {
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+.filled {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--sap2);
+}

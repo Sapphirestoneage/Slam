@@ -64,7 +64,8 @@ const changed = r => (r.refused ? `refused: ${r.refused}` : r.count);
 const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0);
 
 const TABLES = ['account_setup', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs',
-  'first_numbers', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plans', 'player_entitlements', 'reg_features',
+  'first_numbers', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
+  'player_entitlements', 'question_edits', 'reg_features',
   'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures'];
 
 test('the list of tables here is the list in the database (a new table needs its doors tried)', async () => {
@@ -74,10 +75,11 @@ test('the list of tables here is the list in the database (a new table needs its
   assert.deepEqual(open, [], 'a table without row security');
 });
 
-test('a visitor reads the card library and nothing else', async () => {
+test('a visitor reads the card library and the changes to the questions, and nothing else', async () => {
   for (const t of TABLES) {
     const r = await attempt(VISITOR, `select * from ${t}`);
     if (t === 'card_library') assert.equal(rows(r), 1);
+    else if (t === 'question_edits') assert.equal(rows(r), 0, 'the questions are public; no change is in the scene');
     else assert.ok(r.refused, `a visitor read ${t}`);
   }
 });
@@ -107,15 +109,16 @@ test('nobody changes or removes a row in the tables a visitor can add to', async
     }
 });
 
-test('a visitor can call one function: the check of an invite link', async () => {
+test('a visitor can call two functions: the check of an invite link and the read of a share link', async () => {
   const { rows: fns } = await db.root(`select p.oid::regprocedure::text as sig, has_function_privilege('anon', p.oid, 'execute') as anon,
     has_function_privilege('authenticated', p.oid, 'execute') as signed, p.prosecdef as definer, coalesce(p.proconfig::text, '') as config
     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' order by 1`);
-  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)']);
+  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'plan_link_read(text)']);
   // A function that runs with the owner's rights pins where it looks names up.
   for (const f of fns.filter(x => x.definer)) assert.match(f.config, /search_path=public, pg_temp/, `${f.sig} does not pin its search path`);
   // Trigger and helper functions are called by nobody.
-  const closed = ['audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard'];
+  const closed = ['audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
+    'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp'];
   for (const f of fns.filter(x => closed.some(c => x.sig.startsWith(c + '(')))) assert.equal(f.signed, false, `${f.sig} can be called by a signed-in person`);
   const r = await attempt(VISITOR, `select live_invite_check('tok-of-cal-0123456789') as c`);
   assert.equal(r.rows[0].c.state, 'open');
@@ -150,16 +153,15 @@ test('nobody makes themselves a coach, an admin, a client of a coach, or the hol
   assert.match((await attempt(P.out, `select live_session_open('${P.ana}')`)).refused, /coach or admin only/);
 });
 
-test('a plan: its owner reads and writes it; a coach reads it only when it is shared with them; nobody else', async () => {
+test('a plan: its owner reads and writes it; a coach and the admin read it only when it is shared; nobody else', async () => {
   assert.equal(rows(await attempt(P.ana, 'select * from plans')), 1);
   assert.equal(rows(await attempt(P.out, 'select * from plans')), 0);
   assert.equal(rows(await attempt(P.dee, 'select * from plans')), 1);
   const seen = await attempt(P.cal, 'select owner from plans');
   assert.deepEqual(seen.rows.map(r => r.owner), [P.ana], 'Cal sees Ana (shared), not Ben (not shared), not Dee (another coach)');
   assert.equal(rows(await attempt(P.eve, 'select * from plans')), 1);
-  assert.equal(rows(await attempt(P.admin, 'select * from plans')), 3);
-  // a coach reads, never writes
-  assert.ok(keptOut(await attempt(P.cal, `update plans set data = '{}' where owner = '${P.ana}'`)));
+  assert.equal(rows(await attempt(P.admin, 'select * from plans')), 2, 'the admin reads the plans that are shared, not Ben\'s');
+  // a coach reads a shared plan and, since 2026-12-13, changes it in a session (tried further down); never removes it
   assert.ok(keptOut(await attempt(P.cal, `delete from plans where owner = '${P.ana}'`)));
   assert.ok((await attempt(P.out, `insert into plans (owner, data) values ('${P.ana}', '{}')`)).refused, 'a plan in someone else\'s name');
   assert.ok(keptOut(await attempt(P.out, `update plans set owner = '${P.out}' where owner = '${P.ana}'`)));
@@ -328,4 +330,181 @@ test('deleting your account takes everything of yours and nothing of anyone else
     (select count(*) from games)::int as other_games, (select count(*) from plans)::int as other_plans, (select count(*) from auth.users)::int as other_accounts`);
   assert.deepEqual(left.rows[0], { account: 0, games: 0, plans: 0, homework: 0, notes: 0, reports: 0, sessions: 0, lines: 0, ties: 0, fails: 0, other_games: 3, other_plans: 2, other_accounts: 7 });
   assert.ok((await attempt(VISITOR, 'select delete_my_account()')).refused);
+});
+
+// ---- The six additions of 2026-12-13 (supabase/migrations/202612131*.sql). Each has its undo in supabase/undo. ----
+
+test('private by default: a new plan is not shared, and a plan that is not shared is read by its owner alone', async () => {
+  // A new row takes the default: not shared.
+  assert.equal(changed(await attempt(P.out, `insert into plans (data) values ('{"a": {"age": 20}}')`)), 1);
+  assert.equal((await db.root(`select share_with_coach as s from plans where owner = '${P.out}'`)).rows[0].s, false);
+  // People sharing before the change stay shared: the scene's rows are as they were.
+  assert.equal((await db.root('select count(*)::int as n from plans where share_with_coach')).rows[0].n, 2);
+  // Ben does not share: his coach and the admin read nothing of his. He reads and saves as before.
+  for (const who of [P.cal, P.admin]) assert.equal(rows(await attempt(who, `select * from plans where owner = '${P.ben}'`)), 0);
+  assert.equal(rows(await attempt(P.ben, 'select * from plans')), 1);
+  assert.equal(changed(await attempt(P.ben, `insert into plans (owner, data) values ('${P.ben}', '{"a": {"age": 41}}')
+    on conflict (owner) do update set data = excluded.data`)), 1, 'the save the app makes (an upsert) still works');
+  assert.equal(changed(await attempt(P.ben, `update plans set share_with_coach = true where owner = '${P.ben}'`)), 1, 'the owner turns coach on');
+  assert.equal(rows(await db.as(P.cal, `select * from plans where owner = '${P.ben}'`)), 1);
+});
+
+test('progress without numbers: the admin sees everyone, a coach their own clients, and no answer is in it', async () => {
+  const all = await attempt(P.admin, 'select * from plan_progress() order by email');
+  assert.deepEqual(all.rows.map(r => [r.email, r.shared, r.answered]), [['ana@example.com', true, 1], ['ben@example.com', false, 1], ['dee@example.com', true, 1]]);
+  assert.deepEqual(Object.keys(all.rows[0]).sort(), ['answered', 'email', 'owner', 'revealed', 'shared', 'signed_up', 'stopped_at', 'updated_at']);
+  assert.equal(rows(await attempt(P.cal, 'select * from plan_progress()')), 2, 'Cal: Ana and Ben');
+  for (const who of [P.out, P.ana]) assert.equal(rows(await attempt(who, 'select * from plan_progress()')), 0);
+  assert.ok((await attempt(VISITOR, 'select * from plan_progress()')).refused);
+  // Totals of what brought people here and how money feels: the admin only.
+  await db.root(`update plans set data = '{"a": {"why": ["debt", "save"], "feel": 2}}' where owner = '${P.ben}'`);
+  const t = (await db.as(P.admin, 'select admin_wants_totals() as t')).rows[0].t;
+  assert.deepEqual(t, { people: 3, why: { debt: 1, save: 1 }, feel: { 2: 1 } });
+  for (const who of [P.out, P.ana, P.cal]) assert.match((await attempt(who, 'select admin_wants_totals()')).refused ?? '', /admin only/);
+});
+
+test('a file the coach starts: only a coach starts one, and only the person with that confirmed email claims it', async () => {
+  const start = `insert into plan_starts (email, data) values ('new@example.com', '{"a": {"age": 33}}')`;
+  for (const who of [VISITOR, P.out, P.ana]) assert.ok((await attempt(who, start)).refused, 'not a coach');
+  assert.equal(changed(await attempt(P.cal, start)), 1);
+  assert.ok((await db.as(P.cal, `insert into plan_starts (email, coach) values ('x@example.com', '${P.eve}')`)).refused, 'in another coach\'s name');
+  assert.ok((await db.as(P.cal, `insert into plan_starts (email, claimed_by) values ('x@example.com', '${P.cal}')`)).refused, 'already claimed');
+  assert.ok((await db.as(P.cal, `insert into plan_starts (email) values ('New@Example.com')`)).refused, 'the email is kept in small letters');
+  // Its coach reads and fills it; another coach, a client and an outsider do not.
+  assert.equal(rows(await db.as(P.cal, 'select * from plan_starts')), 1);
+  for (const who of [P.eve, P.ana, P.out]) {
+    assert.equal(rows(await db.as(who, 'select * from plan_starts')), 0);
+    assert.ok(keptOut(await db.as(who, `update plan_starts set data = '{}'`)));
+    assert.ok(keptOut(await db.as(who, 'delete from plan_starts')));
+  }
+  assert.equal(changed(await db.as(P.cal, `update plan_starts set data = '{"a": {"age": 34}}'`)), 1);
+  assert.ok((await db.as(P.cal, `update plan_starts set claimed_by = '${P.cal}'`)).refused, 'a coach cannot claim a file');
+  // Someone else claims nothing. An account with that email, not confirmed, claims nothing.
+  assert.deepEqual((await db.as(P.out, 'select claim_starts() as c')).rows[0].c, []);
+  await db.root(`insert into auth.users (id, email, email_confirmed_at) values ('${id('c')}', 'new@example.com', null)`);
+  assert.deepEqual((await db.as(id('c'), 'select claim_starts() as c')).rows[0].c, []);
+  // Confirmed: the file is theirs, once, and they are tied to the coach who started it.
+  await db.root(`update auth.users set email_confirmed_at = now() where id = '${id('c')}'`);
+  assert.deepEqual((await db.as(id('c'), 'select claim_starts() as c')).rows[0].c, [{ a: { age: 34 } }]);
+  assert.deepEqual((await db.as(id('c'), 'select claim_starts() as c')).rows[0].c, []);
+  assert.equal((await db.root(`select count(*)::int as n from coach_clients where coach = '${P.cal}' and client = '${id('c')}'`)).rows[0].n, 1);
+  assert.ok(keptOut(await db.as(P.cal, `update plan_starts set data = '{}'`)), 'a claimed file is no longer the coach\'s to change');
+  assert.ok((await db.as(VISITOR, 'select claim_starts()')).refused);
+});
+
+test('people on one plan: the owner adds them by email, each says yes, and then reads and changes the same plan', async () => {
+  const add = `insert into plan_members (plan, email, name) values ('${P.dee}', 'out@example.com', 'Sam')`;
+  for (const who of [VISITOR, P.out, P.cal, P.admin]) assert.ok((await attempt(who, add)).refused, 'only the owner adds people');
+  assert.equal(changed(await attempt(P.dee, add)), 1);
+  assert.equal(changed(await db.as(P.dee, `insert into plan_members (plan, email) values ('${P.dee}', 'ben@example.com')`)), 1, 'a third person');
+  assert.ok((await db.as(P.dee, `insert into plan_members (plan, email, member) values ('${P.dee}', 'x@example.com', '${P.ana}')`)).refused, 'nobody is put on a plan without saying yes');
+  // Being added does nothing until the person says yes.
+  assert.equal(rows(await db.as(P.out, 'select * from plans')), 0);
+  assert.deepEqual((await db.as(P.out, 'select my_plan() as m')).rows[0].m, { on: null, asked: [{ plan: P.dee, by: 'dee@example.com' }] });
+  assert.equal((await db.as(P.ana, `select join_plan('${P.dee}') as j`)).rows[0].j, false, 'Ana was not asked');
+  assert.equal((await db.as(P.out, `select join_plan('${P.dee}') as j`)).rows[0].j, true);
+  assert.equal((await db.as(P.out, 'select my_plan() as m')).rows[0].m.on, P.dee);
+  // On the plan: reads it and changes it; cannot take it, remove it, or turn the coach on or off.
+  assert.deepEqual((await db.as(P.out, 'select owner from plans')).rows.map(r => r.owner), [P.dee]);
+  assert.equal(changed(await db.as(P.out, `update plans set data = '{"a": {"age": 51}}' where owner = '${P.dee}'`)), 1);
+  assert.ok((await db.as(P.out, `update plans set owner = '${P.out}' where owner = '${P.dee}'`)).refused, 'a plan keeps its owner');
+  assert.ok((await db.as(P.out, `update plans set share_with_coach = false where owner = '${P.dee}'`)).refused, 'only the owner turns sharing off');
+  assert.ok(keptOut(await db.as(P.out, `delete from plans where owner = '${P.dee}'`)));
+  // Ben was added and has not said yes: nothing. Ana was never added: nothing.
+  for (const who of [P.ben, P.ana]) assert.ok(keptOut(await db.as(who, `update plans set data = '{}' where owner = '${P.dee}'`)));
+  // A plan that is not shared with the coach is still open to its people, and to nobody else.
+  await db.root(`update plans set share_with_coach = false where owner = '${P.dee}'`);
+  assert.equal(rows(await db.as(P.out, 'select * from plans')), 1);
+  for (const who of [P.eve, P.admin]) assert.equal(rows(await db.as(who, `select * from plans where owner = '${P.dee}'`)), 0);
+  // Each person sees their own line of the list; the owner sees all of it. A person can leave; the owner can remove.
+  assert.equal(rows(await db.as(P.out, 'select * from plan_members')), 1);
+  assert.equal(rows(await db.as(P.dee, 'select * from plan_members')), 2);
+  assert.equal(rows(await db.as(P.cal, 'select * from plan_members')), 0);
+  assert.equal(changed(await db.as(P.out, 'delete from plan_members')), 1);
+  assert.equal(rows(await db.as(P.out, 'select * from plans')), 0, 'after leaving, the plan is closed again');
+  await db.root(`insert into plan_members (plan, email) select '${P.dee}', 'p' || n || '@example.com' from generate_series(1, 7) n`);
+  assert.match((await db.as(P.dee, `insert into plan_members (plan, email) values ('${P.dee}', 'one-more@example.com')`)).refused, /too many people/);
+});
+
+test('in a session: a coach changes a plan that is shared with them, and nothing else about it', async () => {
+  assert.equal(changed(await attempt(P.cal, `update plans set data = '{"a": {"age": 31}}' where owner = '${P.ana}'`)), 1);
+  assert.ok(keptOut(await attempt(P.cal, `update plans set data = '{}' where owner = '${P.ben}'`)), 'Ben does not share');
+  assert.ok(keptOut(await attempt(P.cal, `update plans set data = '{}' where owner = '${P.dee}'`)), 'Dee is another coach\'s client');
+  assert.ok(keptOut(await attempt(P.out, `update plans set data = '{}' where owner = '${P.ana}'`)));
+  assert.ok((await attempt(P.cal, `update plans set owner = '${P.cal}' where owner = '${P.ana}'`)).refused, 'a coach took a plan');
+  assert.ok((await attempt(P.cal, `update plans set share_with_coach = false where owner = '${P.ana}'`)).refused, 'a coach un-shared a plan');
+  assert.ok(keptOut(await attempt(P.cal, `delete from plans where owner = '${P.ana}'`)));
+  assert.ok((await attempt(P.cal, `insert into plans (owner, data) values ('${P.out}', '{}')`)).refused, 'a coach made a plan for someone');
+  assert.equal(changed(await attempt(P.admin, `update plans set data = '{"a": {"age": 31}}' where owner = '${P.ana}'`)), 1, 'the admin, on a shared plan');
+  assert.ok(keptOut(await attempt(P.admin, `update plans set data = '{}' where owner = '${P.ben}'`)), 'the admin, on a plan that is not shared');
+  // The owner still saves, and still turns sharing off; then the coach is out again.
+  assert.equal(changed(await attempt(P.ana, `update plans set share_with_coach = false, data = '{"a": {"age": 32}}'`)), 1);
+  assert.ok(keptOut(await db.as(P.cal, `update plans set data = '{}' where owner = '${P.ana}'`)));
+});
+
+test('the share link: whoever has it reads the copy the owner made, and only while it is on', async () => {
+  const token = 'tok_ana_0123456789abcdefgh';
+  assert.equal(changed(await attempt(P.ana, `insert into plan_links (token, view) values ('${token}', '{"road": ["Little e"]}')`)), 1);
+  assert.ok((await db.as(P.out, `insert into plan_links (owner, token) values ('${P.ana}', 'tok_out_0123456789abcdefgh')`)).refused, 'a link in someone else\'s name');
+  assert.ok((await db.as(P.out, `insert into plan_links (token) values ('short')`)).refused, 'a link that could be guessed');
+  // The table is its owner's alone: not the coach's, not the admin's. A visitor does not read the table at all.
+  assert.equal(rows(await db.as(P.ana, 'select * from plan_links')), 1);
+  for (const who of [P.out, P.cal, P.admin]) {
+    assert.equal(rows(await db.as(who, 'select * from plan_links')), 0);
+    assert.ok(keptOut(await db.as(who, `update plan_links set off = true`)));
+    assert.ok(keptOut(await db.as(who, 'delete from plan_links')));
+  }
+  assert.ok((await db.as(VISITOR, 'select * from plan_links')).refused);
+  // The link gives the copy and when it was last made, nothing of the plan. A guess gives nothing.
+  const got = (await db.as(VISITOR, `select plan_link_read('${token}') as v`)).rows[0].v;
+  assert.deepEqual(Object.keys(got).sort(), ['updated_at', 'view']);
+  assert.deepEqual(got.view, { road: ['Little e'] });
+  assert.equal((await db.as(VISITOR, `select plan_link_read('tok_guess_0123456789abcdef') as v`)).rows[0].v, null);
+  // Off: it stops at once. On again: it works again.
+  assert.equal(changed(await db.as(P.ana, 'update plan_links set off = true')), 1);
+  assert.equal((await db.as(VISITOR, `select plan_link_read('${token}') as v`)).rows[0].v, null);
+  assert.equal(changed(await db.as(P.ana, 'update plan_links set off = false')), 1);
+  assert.ok((await db.as(P.out, `select plan_link_read('${token}') as v`)).rows[0].v.view);
+  assert.ok((await db.as(P.ana, `update plan_links set view = jsonb_build_object('x', repeat('x', 210000))`)).refused, 'a copy over the size limit');
+});
+
+test('the question editor: anyone reads the changes, only the admin makes or undoes one, and nothing is removed', async () => {
+  const edit = `insert into question_edits (question, change) values ('age', '{"ask": "How old are you today?"}')`;
+  for (const who of [VISITOR, P.out, P.ana, P.cal, P.soon]) assert.ok((await attempt(who, edit)).refused, 'not the admin');
+  assert.equal(changed(await attempt(P.admin, edit)), 1);
+  const row = (await db.as(VISITOR, 'select * from question_edits')).rows[0];
+  assert.equal(row.by, P.admin, 'the author is the one who is signed in');
+  assert.deepEqual(row.change, { ask: 'How old are you today?' });
+  assert.ok((await db.as(P.admin, `insert into question_edits (question, change, by) values ('age', '{}', '${P.cal}')`)).refused, 'in another name');
+  assert.ok((await db.as(P.admin, `insert into question_edits (question, change) values ('Not An Id', '{}')`)).refused);
+  assert.ok((await db.as(P.admin, `insert into question_edits (question, change) values ('age', '[1]')`)).refused, 'a change is a set of fields');
+  // Undo marks the row; the wording of a past change and its author cannot be rewritten, and no row is removed.
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok(keptOut(await db.as(who, 'update question_edits set undone_at = now()')));
+  assert.equal(changed(await db.as(P.admin, 'update question_edits set undone_at = now()')), 1);
+  assert.ok((await db.as(P.admin, `update question_edits set change = '{"ask": "Rewritten"}'`)).refused);
+  for (const who of [VISITOR, P.out, P.admin]) assert.ok(keptOut(await db.as(who, 'delete from question_edits')));
+  assert.equal(rows(await db.as(P.out, 'select * from question_edits')), 1);
+});
+
+test('each of the six additions has an undo that runs, and puts the rules back', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../supabase/', import.meta.url);
+  const added = readdirSync(new URL('migrations/', dir)).filter(f => f > '20261213').sort();
+  assert.equal(added.length, 6);
+  const one = await scratch();
+  try {
+    for (const f of [...added].reverse()) {
+      const r = await one.root(readFileSync(new URL(`undo/${f}`, dir), 'utf8'));
+      assert.equal(r.refused, undefined, `the undo of ${f}`);
+    }
+    const { rows: left } = await one.root(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname in ('plan_links', 'plan_members', 'plan_starts', 'question_edits')`);
+    assert.deepEqual(left, []);
+    const { rows: rules } = await one.root(`select policyname from pg_policies where tablename = 'plans' order by 1`);
+    assert.deepEqual(rules.map(r => r.policyname), ['admin reads all plans', 'coach reads shared plans', 'players own their plan']);
+    assert.equal((await one.root(`select column_default as d from information_schema.columns where table_name = 'plans' and column_name = 'share_with_coach'`)).rows[0].d, 'true');
+    // And each runs again after its undo.
+    for (const f of added) assert.equal((await one.root(readFileSync(new URL(`migrations/${f}`, dir), 'utf8'))).refused, undefined, f);
+  } finally {
+    await one.close();
+  }
 });
