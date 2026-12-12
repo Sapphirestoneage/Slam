@@ -16,11 +16,26 @@ const PICKS = [
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { chip: '$1,200' }],
   [/^Food/, { chip: '$400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { chip: '$200' }], [/Fun/, { chip: '$300' }],
+  // The lists come first, with no amounts: tap the kinds, add them, go on.
   [/What do you owe/, { list: async page => {
     await page.getByRole('button', { name: '+ Credit card' }).click(); await page.waitForTimeout(350);
     await page.getByRole('button', { name: '+ Student loan' }).click();
     await page.getByRole('button', { name: 'Add 2 debts' }).click();
-    await page.locator('.ihead', { hasText: 'Credit card' }).click();
+    if (await page.locator('.item.on').count()) throw new Error('the list page opened a line for its amount');
+    await page.getByRole('button', { name: 'Done, next' }).click();
+    return 4;
+  } }],
+  [/Where is your money/, { list: async page => {
+    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
+    await page.getByRole('button', { name: '+ Savings' }).click();
+    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
+    await page.getByRole('button', { name: 'Done, next' }).click();
+    return 4;
+  } }],
+  // The amounts, later: the first line that needs a balance is open, and going on with a blank is allowed.
+  [/amounts: what do you owe/, { list: async page => {
+    if (!(await page.getByRole('button', { name: 'Go on, I will fill the rest in later' }).isEnabled())) throw new Error('a blank balance holds the person back');
+    if (!(await page.locator('.item.on').count())) await page.locator('.ihead', { hasText: 'Credit card' }).click();
     await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
     await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
     await page.locator('.item.on details.later summary').click();
@@ -30,20 +45,18 @@ const PICKS = [
     await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 13;
+    return 9;
   } }],
   [/autopay/, { chip: 'No' }],
-  [/Where is your money/, { list: async page => {
-    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
-    await page.getByRole('button', { name: '+ Savings' }).click();
-    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
+  [/amounts: about how much is in each/, { list: async page => {
+    await page.locator('.item.on .ihead').click().catch(() => {});
     for (const [name, amt] of [['Checking', '$500'], ['Savings', '$2,000']]) {
       await page.locator('.ihead', { hasText: name }).click();
       await page.locator('.item.on .chip', { hasText: amt }).first().click();
       await page.getByRole('button', { name: 'Done with this one' }).click();
     }
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 10;
+    return 6;
   } }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }], [/highest deductible/, { chip: '$500' }],
   [/past due or in collections/, { chip: "No, I'm up to date" }], [/how long could you cover/, { chip: '1 to 3 months' }],

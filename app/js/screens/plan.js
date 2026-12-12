@@ -2,24 +2,24 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=e873d619';
-import * as store from '../store.js?v=e873d619';
-import { steps, answered } from '../flow.js?v=e873d619';
-import { leftOver, netWorth, cushion } from '../math/picture.js?v=e873d619';
-import { guesses } from '../math/sharpen.js?v=e873d619';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=e873d619';
-import { standing } from '../math/today.js?v=e873d619';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=e873d619';
-import { focusAll } from '../math/focus.js?v=e873d619';
-import { level } from '../math/levels.js?v=e873d619';
-import { outlook, fiRange } from '../math/outlook.js?v=e873d619';
-import { checkinCard } from './recur.js?v=e873d619';
-import { audit } from '../math/audit.js?v=e873d619';
-import { goalsCard } from './goals.js?v=e873d619';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=e873d619';
-import * as auth from '../auth.js?v=e873d619';
-import { debtCard, flowCard } from './plan-cards.js?v=e873d619';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=e873d619';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=1c5b70eb';
+import * as store from '../store.js?v=1c5b70eb';
+import { steps, answered } from '../flow.js?v=1c5b70eb';
+import { leftOver, netWorth, cushion } from '../math/picture.js?v=1c5b70eb';
+import { guesses } from '../math/sharpen.js?v=1c5b70eb';
+import { retirement, returnOf, drawOf } from '../math/retire.js?v=1c5b70eb';
+import { standing } from '../math/today.js?v=1c5b70eb';
+import { nextMoves, candidates, numberFor } from '../math/moves.js?v=1c5b70eb';
+import { focusAll } from '../math/focus.js?v=1c5b70eb';
+import { level } from '../math/levels.js?v=1c5b70eb';
+import { outlook, fiRange } from '../math/outlook.js?v=1c5b70eb';
+import { checkinCard } from './recur.js?v=1c5b70eb';
+import { audit } from '../math/audit.js?v=1c5b70eb';
+import { goalsCard } from './goals.js?v=1c5b70eb';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=1c5b70eb';
+import * as auth from '../auth.js?v=1c5b70eb';
+import { debtCard, flowCard } from './plan-cards.js?v=1c5b70eb';
+import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=1c5b70eb';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -72,7 +72,24 @@ export function plan(root, data, go) {
         'details',
         { class: 'card came' },
         h('summary', {}, `You came for: ${came.map(x => x.came.toLowerCase()).join(', ')}`),
-        came.map(x => h('div', { class: 'cameline' }, h('div', { class: 'label' }, x.came), h('p', {}, x.line)))
+        came.length > 1
+          ? h(
+              'p',
+              { class: 'muted small' },
+              p.a.why_ranked
+                ? 'In your order. Tap Move up to change it.'
+                : 'In the order your numbers say matters most. Tap Move up to put them in yours.'
+            )
+          : null,
+        came.map((x, i) =>
+          h(
+            'div',
+            { class: 'cameline' },
+            h('div', { class: 'label' }, x.came),
+            h('p', {}, x.line),
+            i ? btn('Move up', () => rank(came, i, go), 'ghost small', { 'aria-label': `Move up: ${x.came}` }) : null
+          )
+        )
       )
     : null;
   const foot = h(
@@ -241,6 +258,17 @@ function jobs(p, data, go, now) {
 }
 
 // One move: what to do, by when, why, and the three answers to it.
+// Ranking the wants happens here, after the first plan, when each one shows what it would take.
+function rank(came, i, go) {
+  const order = came.map(x => x.why);
+  order.splice(i - 1, 0, ...order.splice(i, 1));
+  store.change(pp => {
+    pp.a.why = order;
+    pp.a.why_ranked = true;
+  }, 'Your order is saved');
+  go('plan');
+}
+
 export function moveCard(m, i, go) {
   const mark = how => {
     store.change(

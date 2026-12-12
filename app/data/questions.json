@@ -8,27 +8,33 @@
       "short": "Checks"
     },
     {
+      "id": "lists",
+      "title": "What you have and owe",
+      "caption": "Just tap what applies. No amounts yet.",
+      "short": "Lists"
+    },
+    {
       "id": "income",
       "title": "Money coming in",
       "caption": "What lands in your bank, after taxes.",
-      "short": "Income"
+      "short": "In"
     },
     {
       "id": "spend",
       "title": "Money going out",
       "caption": "Rough is fine. Tap the closest.",
-      "short": "Spending"
+      "short": "Out"
     },
     {
       "id": "debt",
       "title": "What you owe",
-      "caption": "Each debt on one page. Same bank goes together.",
+      "caption": "The amounts. Rough is fine, and you can go on with blanks.",
       "short": "Owe"
     },
     {
       "id": "have",
       "title": "What you have",
-      "caption": "Each account on one page. Rough balances are fine.",
+      "caption": "The amounts. Rough balances are fine, and you can go on with blanks.",
       "short": "Have"
     },
     {
@@ -48,7 +54,7 @@
       "round": "you",
       "type": "multi",
       "ask": "What brought you here today?",
-      "i": "Pick everything on your mind. Your plan opens with the answer to each one, in the order you picked them.",
+      "i": "Pick everything on your mind. The order means nothing: your plan answers each one, starting with what your numbers say matters most. You can put them in your own order once you see the plan.",
       "options": [
         ["okay", "Am I okay?", "A check on where I stand"],
         ["debt", "Getting out of debt", ""],
@@ -60,21 +66,6 @@
         ["stress", "Money stresses me out", "Not sure where to start"]
       ],
       "sub": "Pick all that apply, then Next."
-    },
-    {
-      "id": "feel",
-      "short": "How money feels",
-      "round": "you",
-      "type": "pick",
-      "ask": "How do you feel about money right now?",
-      "i": "No right answer. We ask again later so you can see it change.",
-      "options": [
-        ["1", "Scared", ""],
-        ["2", "Worried", ""],
-        ["3", "Getting by", ""],
-        ["4", "Okay", ""],
-        ["5", "Confident", ""]
-      ]
     },
     {
       "id": "age",
@@ -95,16 +86,6 @@
       ]
     },
     {
-      "id": "couple",
-      "short": "Who it covers",
-      "round": "you",
-      "type": "pick",
-      "ask": "Who is this plan for?",
-      "i": "Pick 'the two of us' if you share money with a partner. You'll add both incomes, and each debt and account can be yours, theirs, or both.",
-      "options": [["no", "Just me", ""], ["yes", "The two of us", "Shared money with a partner"]],
-      "suggest": {"why": {"together": "yes"}}
-    },
-    {
       "id": "work",
       "short": "How you earn",
       "round": "you",
@@ -119,6 +100,32 @@
         ["none", "No income right now", "Someone else covers things"]
       ],
       "i": "Pick the one that brings in most of your money right now. It decides which pay questions come next, so nobody gets asked about a paycheck they do not have."
+    },
+    {
+      "id": "pay_every",
+      "short": "How often paid",
+      "round": "you",
+      "type": "pick",
+      "ask": "How often do you get paid?",
+      "if": ["work", "notin", ["none", "between"]],
+      "options": [
+        ["week", "Every week", ""],
+        ["two_weeks", "Every 2 weeks", "26 paychecks a year"],
+        ["twice", "Twice a month", "Like the 1st and 15th"],
+        ["month", "Once a month", ""],
+        ["varies", "It varies", "We'll use a typical month"]
+      ],
+      "i": "How often money from work lands in your bank. If it changes from month to month, pick \"It varies\" and you will give one typical month."
+    },
+    {
+      "id": "couple",
+      "short": "Who it covers",
+      "round": "you",
+      "type": "pick",
+      "ask": "Who is this plan for?",
+      "i": "Pick 'the two of us' if you share money with a partner. You'll add both incomes, and each debt and account can be yours, theirs, or both.",
+      "options": [["no", "Just me", ""], ["yes", "The two of us", "Shared money with a partner"]],
+      "suggest": {"why": {"together": "yes"}}
     },
     {
       "id": "dependents",
@@ -147,6 +154,21 @@
         ["free", "I don't pay for housing", "Family, friends, or work covers it"]
       ],
       "i": "This sets how the housing question is worded and which accounts and loans the plan offers you later. Living with family or friends counts as not paying for housing, even if you chip in."
+    },
+    {
+      "id": "feel",
+      "short": "How money feels",
+      "round": "you",
+      "type": "pick",
+      "ask": "How do you feel about money right now?",
+      "i": "No right answer. We ask again later so you can see it change.",
+      "options": [
+        ["1", "Scared", ""],
+        ["2", "Worried", ""],
+        ["3", "Getting by", ""],
+        ["4", "Okay", ""],
+        ["5", "Confident", ""]
+      ]
     },
     {
       "id": "health",
@@ -194,20 +216,24 @@
       ]
     },
     {
-      "id": "pay_every",
-      "short": "How often paid",
-      "round": "income",
-      "type": "pick",
-      "ask": "How often do you get paid?",
-      "if": ["work", "notin", ["none", "between"]],
-      "options": [
-        ["week", "Every week", ""],
-        ["two_weeks", "Every 2 weeks", "26 paychecks a year"],
-        ["twice", "Twice a month", "Like the 1st and 15th"],
-        ["month", "Once a month", ""],
-        ["varies", "It varies", "We'll use a typical month"]
-      ],
-      "i": "How often money from work lands in your bank. If it changes from month to month, pick \"It varies\" and you will give one typical month."
+      "id": "debts",
+      "short": "What you owe",
+      "round": "lists",
+      "type": "ledger",
+      "list": "debts",
+      "ask": "What do you owe?",
+      "i": "Tap each kind of debt you have. No amounts yet: those come after a few more taps.",
+      "none": "I don't owe anything"
+    },
+    {
+      "id": "accounts",
+      "short": "What you have",
+      "round": "lists",
+      "type": "ledger",
+      "list": "accounts",
+      "ask": "Where is your money?",
+      "i": "Tap each kind of account you have: checking, savings, retirement, investing. No amounts yet.",
+      "none": "I don't have any accounts yet"
     },
     {
       "id": "pay_amt",
@@ -437,13 +463,15 @@
       "sub": "Shopping, going out, hobbies, gifts, the rest."
     },
     {
-      "id": "debts",
-      "short": "What you owe",
+      "id": "debts_amt",
+      "short": "Debt balances",
       "round": "debt",
       "type": "ledger",
       "list": "debts",
-      "ask": "What do you owe?",
-      "i": "Add each debt with the button for its kind. Tap one to fill in its details. Same bank? It groups them for you.",
+      "fill": true,
+      "if": ["debts", "lines"],
+      "ask": "Now the amounts: what do you owe on each?",
+      "i": "Tap a debt to fill in what you owe on it. A rough balance is fine. You can go on with blanks and fill them in later.",
       "none": "I don't owe anything"
     },
     {
@@ -457,13 +485,15 @@
       "i": "Autopay means the lender takes the minimum payment from your bank on its own each month. It keeps a busy week from turning into a late fee."
     },
     {
-      "id": "accounts",
-      "short": "What you have",
+      "id": "accounts_amt",
+      "short": "Account balances",
       "round": "have",
       "type": "ledger",
       "list": "accounts",
-      "ask": "Where is your money?",
-      "i": "Add each account with the button for its kind: checking, savings, retirement, investing. Rough balances are fine.",
+      "fill": true,
+      "if": ["accounts", "lines"],
+      "ask": "Now the amounts: about how much is in each?",
+      "i": "Tap an account to fill in its balance. Rough is fine. You can go on with blanks and fill them in later.",
       "none": "I don't have any accounts yet"
     },
     {

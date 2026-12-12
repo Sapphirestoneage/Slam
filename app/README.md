@@ -158,7 +158,7 @@ The parts you will meet most:
 | `js/screens/ledger-line.js` | One line of that list, and what it still needs. |
 | `js/screens/ledger-fields.js` | The pickers a line is made of: a number, a rate, a bank. |
 | `js/screens/jobs.js` | The job of each account (main hub, backup) and the Reorder view. |
-| `js/screens/rough.js` | "Rough total for now". |
+| `js/screens/ledger-add.js` | The foot of a list page: add lines by kind, and the way on (never held back by a blank). |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
 | `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |

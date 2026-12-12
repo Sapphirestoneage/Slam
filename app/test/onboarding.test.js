@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { takeHome, leftOver, littleE, soFar } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
-import { focus, focusAll, CAME_FOR } from '../js/math/focus.js';
-import { steps, roundMap, subMap, because, progress } from '../js/flow.js';
+import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
+import { steps, roundMap, subMap, because, progress, answered } from '../js/flow.js';
 import { checkMoves } from '../js/math/checks.js';
 import { safety } from '../js/math/outlook.js';
 
@@ -46,8 +46,18 @@ const base = () => ({
 });
 const keys = p => steps(p, data).map(s => s.key);
 
-test('onboarding opens with why you came and how money feels, before any number', () => {
-  assert.deepEqual(keys(base()).slice(0, 3), ['why', 'feel', 'age']);
+test('onboarding opens with why you came and the taps about you, before any number', () => {
+  // The taps about you: what brought you here, age, work, how you get paid, who is in it. No number of dollars.
+  assert.deepEqual(keys(base()).slice(0, 8), [
+    'why',
+    'age',
+    'work',
+    'pay_every',
+    'couple',
+    'dependents',
+    'home',
+    'feel',
+  ]);
   assert.equal(Object.keys(CAME_FOR).length, data.questions.find(q => q.id === 'why').options.length);
 });
 
@@ -161,25 +171,54 @@ test('round bubbles: one per round, filled by what is answered, each opening its
   const r = roundMap(p, data, 'spend_bills');
   assert.deepEqual(
     r.map(x => x.short),
-    ['You', 'Checks', 'Income', 'Spending', 'Owe', 'Have', 'Future']
+    ['You', 'Checks', 'Lists', 'In', 'Out', 'Have', 'Future'] // nothing owed: no Owe amounts to ask
   );
   const sp = r.find(x => x.id === 'spend');
   assert.equal(sp.fill, 3 / 5);
   assert.ok(sp.here);
   assert.equal(sp.first, 'spend_home');
   assert.equal(r.find(x => x.id === 'you').fill, 1);
-  assert.equal(r.find(x => x.id === 'debt').fill, 0);
+  assert.equal(r.find(x => x.id === 'lists').fill, 0.5);
+  assert.ok(!r.some(x => x.id === 'debt'), 'no debts on the list: no amounts to ask for');
 });
 
-test('pick more than one reason: each gets its own line, in the order picked', () => {
+test('the lists come with no amounts, the amounts come later, and a blank never holds anyone back', () => {
   const p = base();
-  p.a.why = ['cushion', 'work'];
+  const k = keys(p);
+  assert.ok(k.indexOf('cover') < k.indexOf('debts') && k.indexOf('accounts') < k.indexOf('pay_amt'));
+  assert.ok(k.indexOf('spend_fun') < k.indexOf('accounts_amt'), 'balances are asked after the money in and out');
+  assert.ok(!k.includes('debts_amt'), 'nothing owed: no amounts visit');
+  // Two kinds tapped, no balances: the list itself is done, and the amounts visit is waiting.
+  p.debts = [
+    { id: 'c', kind: 'card' },
+    { id: 's', kind: 'student' },
+  ];
+  const step = id => steps(p, data).find(s => s.key === id);
+  assert.ok(answered(step('debts'), p));
+  assert.ok(step('debts_amt') && !answered(step('debts_amt'), p));
+  // Going on with a blank is allowed; so is filling them all in.
+  p.a.debts_amt_done = true;
+  assert.ok(answered(step('debts_amt'), p));
+  delete p.a.debts_amt_done;
+  p.debts.forEach(d => (d.bal = 500));
+  assert.ok(answered(step('debts_amt'), p));
+});
+
+test('pick more than one reason: each gets its own line, and the order of the taps means nothing', () => {
+  const p = base();
+  // $300 in cash and no cushion yet: the cushion is what the numbers say comes first, whichever was tapped first.
+  p.a.why = ['work', 'cushion'];
+  assert.deepEqual(wants(p), ['cushion', 'work']);
   const all = focusAll(p, NOW);
   assert.deepEqual(
     all.map(x => x.why),
     ['cushion', 'work']
   );
   assert.ok(all.every(x => x.line.length > 10));
+  assert.equal(focus(p, NOW).why, 'cushion');
+  // Once the person has ranked them (after the first plan), their order stands.
+  p.a.why_ranked = true;
+  assert.deepEqual(wants(p), ['work', 'cushion']);
   assert.equal(data.questions.find(q => q.id === 'why').type, 'multi');
   p.a.why = 'debt';
   assert.equal(focusAll(p, NOW).length, 1);
@@ -217,7 +256,7 @@ test('sub-tabs: every question in the current round, answered ones marked, the c
 
 test("three quick checks come right after the taps about you, and each takes I don't know", () => {
   const k = keys(base());
-  assert.deepEqual(k.slice(k.indexOf('home') + 1, k.indexOf('home') + 4), ['health', 'behind', 'cover']);
+  assert.deepEqual(k.slice(k.indexOf('feel') + 1, k.indexOf('feel') + 4), ['health', 'behind', 'cover']);
   for (const id of ['health', 'behind', 'cover'])
     assert.ok(
       data.questions.find(q => q.id === id).options.some(o => o[0] === 'idk'),

@@ -3,10 +3,10 @@
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group, with how sure it is. Also the card math: is this
 // card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=e873d619';
-import { labelOf, MONTHS_FOR } from './flow.js?v=e873d619';
-import { GONE, DEBT_KINDS } from './rules.js?v=e873d619';
-import { REF } from './ref.js?v=e873d619';
+import { steps, answered, laterLevels } from '../flow.js?v=1c5b70eb';
+import { labelOf, MONTHS_FOR } from './flow.js?v=1c5b70eb';
+import { GONE, DEBT_KINDS } from './rules.js?v=1c5b70eb';
+import { REF } from './ref.js?v=1c5b70eb';
 import {
   val,
   realDebts,
@@ -17,9 +17,9 @@ import {
   rateAssumed,
   minimumOf,
   promoLeft,
-} from './picture.js?v=e873d619';
-import { takeHome, business, GOALS } from './picture.js?v=e873d619';
-import { money, pct, num } from './fmt.js?v=e873d619';
+} from './picture.js?v=1c5b70eb';
+import { takeHome, business, GOALS } from './picture.js?v=1c5b70eb';
+import { money, pct, num } from './fmt.js?v=1c5b70eb';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -247,8 +247,9 @@ export function profile(p, data, now = new Date()) {
       (rows[g ?? BY_ROUND[s.round] ?? s.round] ?? rows.safe).push(fromQ(s));
       continue;
     }
+    if (s.q.fill) continue; // the amounts visit of the same list: its lines are already on the page
     for (const x of (p[s.q.list] ?? []).filter(y => !GONE.includes(y.status)))
-      rows[x.biz ? 'biz' : (BY_ROUND[s.round] ?? s.round)].push(fromLine(x, s.q.list));
+      rows[x.biz ? 'biz' : s.q.list === 'debts' ? 'owe' : 'have'].push(fromLine(x, s.q.list));
   }
   // What you owe: the debts themselves first, then the questions about them.
   rows.owe.sort((x, y) => Number(/open=/.test(y.to)) - Number(/open=/.test(x.to)));

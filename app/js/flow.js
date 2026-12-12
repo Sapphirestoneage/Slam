@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=e873d619';
-import { REF } from './math/ref.js?v=e873d619';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=1c5b70eb';
+import { REF } from './math/ref.js?v=1c5b70eb';
 /** @typedef {import('./types.js').Plan} Plan */
 
+const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
 export function holds(cond, p) {
   if (!cond) return true;
   if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
   const [key, op, arg] = cond;
+  if (op === 'lines') return live(p[key]).length > 0; // the list has lines, filled in or not
   if (key === 'debts') return (p.debts || []).some(d => (d.bal ?? 1) > 0);
   if (key === 'accounts')
     return (p.accounts || []).some(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === arg && (x.bal ?? 0) > 0);
@@ -71,6 +73,9 @@ export function chipsOf(step, p) {
 
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.
 export function answered(step, p) {
+  // The amounts visit of a list: done when the person went on, or when no line is waiting for a balance.
+  if (step.q.fill)
+    return p.a[`${step.key}_done`] === true || !live(p[step.q.list]).some(x => typeof x.bal !== 'number');
   if (step.q.type === 'ledger') return p.a[`${step.q.list}_done`] === true;
   const v = p.a[step.key];
   return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';

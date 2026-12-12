@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=e873d619';
-import * as store from '../store.js?v=e873d619';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1c5b70eb';
+import * as store from '../store.js?v=1c5b70eb';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,11 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=e873d619';
-import { ledger } from './ledger.js?v=e873d619';
-import { money } from '../math/fmt.js?v=e873d619';
-import { sharpened } from './outlook.js?v=e873d619';
-import { soFar, perMonth } from '../math/picture.js?v=e873d619';
+} from '../flow.js?v=1c5b70eb';
+import { ledger } from './ledger.js?v=1c5b70eb';
+import { money } from '../math/fmt.js?v=1c5b70eb';
+import { sharpened } from './outlook.js?v=1c5b70eb';
+import { soFar, perMonth } from '../math/picture.js?v=1c5b70eb';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),

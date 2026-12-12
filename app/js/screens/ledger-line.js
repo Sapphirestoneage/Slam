@@ -2,16 +2,16 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=e873d619';
-import * as store from '../store.js?v=e873d619';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=e873d619';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=e873d619';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=e873d619';
-import { itemName } from '../flow.js?v=e873d619';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=e873d619';
-import { money } from '../math/fmt.js?v=e873d619';
+import { h, btn, chip, status } from '../ui.js?v=1c5b70eb';
+import * as store from '../store.js?v=1c5b70eb';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=1c5b70eb';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=1c5b70eb';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=1c5b70eb';
+import { itemName } from '../flow.js?v=1c5b70eb';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=1c5b70eb';
+import { money } from '../math/fmt.js?v=1c5b70eb';
 
-import { field, fieldPickers } from './ledger-fields.js?v=e873d619';
+import { field, fieldPickers } from './ledger-fields.js?v=1c5b70eb';
 
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];

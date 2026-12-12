@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, tabs, mount, math } from '../ui.js?v=e873d619';
-import * as store from '../store.js?v=e873d619';
-import { lineChart } from '../chart.js?v=e873d619';
-import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=e873d619';
-import { CLAIMS, SCENES } from '../math/social.js?v=e873d619';
-import { WITHDRAWALS } from '../math/outlook.js?v=e873d619';
-import { RULES } from '../math/rules.js?v=e873d619';
-import { short, money, pct } from '../math/fmt.js?v=e873d619';
+import { h, btn, chip, tabs, mount, math } from '../ui.js?v=1c5b70eb';
+import * as store from '../store.js?v=1c5b70eb';
+import { lineChart } from '../chart.js?v=1c5b70eb';
+import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=1c5b70eb';
+import { CLAIMS, SCENES } from '../math/social.js?v=1c5b70eb';
+import { WITHDRAWALS } from '../math/outlook.js?v=1c5b70eb';
+import { RULES } from '../math/rules.js?v=1c5b70eb';
+import { short, money, pct } from '../math/fmt.js?v=1c5b70eb';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=e873d619')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=1c5b70eb')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
