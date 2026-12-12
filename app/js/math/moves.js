@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=0c37275e';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=e0fe8307';
 import {
   goalPlans,
   usableCash,
@@ -15,12 +15,12 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=0c37275e';
-import { retirement } from './retire.js?v=0c37275e';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=0c37275e';
-import { payoff } from './debt.js?v=0c37275e';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=0c37275e';
-import { checkMoves } from './checks.js?v=0c37275e';
+} from './picture.js?v=e0fe8307';
+import { retirement } from './retire.js?v=e0fe8307';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=e0fe8307';
+import { payoff } from './debt.js?v=e0fe8307';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=e0fe8307';
+import { checkMoves } from './checks.js?v=e0fe8307';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -72,13 +72,13 @@ export function candidates(p, now = new Date()) {
     });
   }
   checkMoves(p, now).forEach(add);
-  if (debts.some(d => minimumOf(d) > 0) && p.a?.autopay !== 'yes')
+  // Paused student loans have no payment to automate yet.
+  const due = debts.reduce((s, d) => s + (p.a?.loans_paused === 'yes' && d.kind === 'student' ? 0 : minimumOf(d)), 0);
+  if (due > 0 && p.a?.autopay !== 'yes')
     add({
       id: 'autopay',
       title: 'Put every minimum on autopay',
-      why:
-        `${money(debts.reduce((s, d) => s + minimumOf(d), 0))} a month. A missed payment costs a ` +
-        `fee and hurts your credit.`,
+      why: `${money(due)} a month. A missed payment costs a fee and hurts your credit.`,
       date: addDays(now, 7),
     });
   const buf = hubBuffer(p);

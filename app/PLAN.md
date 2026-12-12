@@ -182,7 +182,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `support_grow` | 1 | Money going out | Do you expect it to grow? | pick | `math/edges.js` |
 | `owe_total` | 1 | What you owe | All together, about how much do you owe? | amount | `math/guess.js` |
 | `debts_amt` | 1 | What you owe | Now the amounts: what do you owe on each? | ledger | none |
-| `loans_paused` | 1 | What you owe | Are your student loans paused while you are in school? | pick | `math/edges.js`, `math/picture.js` |
+| `loans_paused` | 1 | What you owe | Are your student loans paused while you are in school? | pick | `math/edges.js`, `math/moves.js`, `math/picture.js` |
 | `autopay` | 1 | What you owe | Are your minimums on autopay? | pick | `math/moves.js`, `math/outlook.js`, `math/todo.js` |
 | `have_total` | 1 | What you have | All together, about how much cash do you have? | amount | `math/guess.js` |
 | `accounts_amt` | 1 | What you have | Now the amounts: about how much is in each? | ledger | none |

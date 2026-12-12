@@ -606,7 +606,9 @@
               "k": "monthly",
               "label": "More going out each month",
               "v": 1932,
-              "source": "Two months of a typical US rent plus $1,500 to set up. Zillow, September 2026"
+              "source": "A typical US rent. Zillow, September 2026",
+              "own": ["own_place", "spend_home"],
+              "ownNote": "From your answers: a place of your own, less what you pay for home now"
             }
           ]
         },

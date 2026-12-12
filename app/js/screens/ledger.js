@@ -3,15 +3,15 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=0c37275e';
-import * as store from '../store.js?v=0c37275e';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=0c37275e';
-import { reorder } from './jobs.js?v=0c37275e';
-import { itemName } from '../flow.js?v=0c37275e';
-import { money } from '../math/fmt.js?v=0c37275e';
-import { adder } from './ledger-add.js?v=0c37275e';
-import { totalRow } from './total.js?v=0c37275e';
-import { lineEditor, missing } from './ledger-line.js?v=0c37275e';
+import { h, btn } from '../ui.js?v=e0fe8307';
+import * as store from '../store.js?v=e0fe8307';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=e0fe8307';
+import { reorder } from './jobs.js?v=e0fe8307';
+import { itemName } from '../flow.js?v=e0fe8307';
+import { money } from '../math/fmt.js?v=e0fe8307';
+import { adder } from './ledger-add.js?v=e0fe8307';
+import { totalRow } from './total.js?v=e0fe8307';
+import { lineEditor, missing } from './ledger-line.js?v=e0fe8307';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
@@ -152,9 +152,9 @@ export function ledger(step, p, next, at = null, totalQ = null) {
       all = true;
       draw();
     };
-    const kinds = Object.entries(KINDS).filter(
-      ([k]) => (owner || !OWNERS_ONLY.includes(k)) && (all || TOP[list].includes(k))
-    );
+    // Someone who owns their home sees the mortgage and the home among the first kinds, not behind "More kinds".
+    const mine = k => OWNERS_ONLY.includes(k),
+      kinds = Object.entries(KINDS).filter(([k]) => (mine(k) ? owner : all || TOP[list].includes(k)));
     if (ordering) {
       wrap.replaceChildren(
         reorder(

@@ -3,11 +3,11 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=0c37275e';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=0c37275e';
-import { ladder } from './flow.js?v=0c37275e';
-import { retirement } from './retire.js?v=0c37275e';
-import { money } from './fmt.js?v=0c37275e';
+import { RULES } from './rules.js?v=e0fe8307';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=e0fe8307';
+import { ladder } from './flow.js?v=e0fe8307';
+import { retirement } from './retire.js?v=e0fe8307';
+import { money } from './fmt.js?v=e0fe8307';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -22,7 +22,7 @@ export function path(p) {
   const known = v => v !== null && v !== undefined;
   const match = p.a?.match,
     earning = ['job', 'gigs', 'self'].includes(p.a?.work),
-    job = ['job', 'gigs'].includes(p.a?.work);
+    job = p.a?.work === 'job' || (p.a?.work === 'gigs' && !!match); // gigs alone have no employer to match
   const n = v => money(v ?? 0);
   const steps = [
     earning || left > 0

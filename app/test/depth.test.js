@@ -13,6 +13,10 @@ import { ratios } from '../js/math/ratios.js';
 import { taxes } from '../js/math/tax.js';
 import { forecast } from '../js/math/forecast.js';
 import { thingsToDo } from '../js/math/todo.js';
+import { nextMoves } from '../js/math/moves.js';
+import { takeHome } from '../js/math/picture.js';
+import { path } from '../js/math/path.js';
+import { steps } from '../js/flow.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const { sims } = read('../data/sims.json');
@@ -356,4 +360,47 @@ test('the fork check: more on your plate, fewer things to do at once', () => {
   assert.equal(n(p), 1);
   p.a.forks = ['none'];
   assert.equal(n(p), open);
+});
+
+// ---- What the four think-aloud walks turned up ----
+test('a sim that changes nothing holds nothing, and a sim shows what its life change does to a month', () => {
+  const p = plan({}, [CARD]);
+  // The sliders as they open (the plan's own age, nothing moved): there is nothing to try yet.
+  assert.equal(tryIn(p, 0, { w: { spend: 0, earn: 0, stop: 60 } }), false);
+  assert.deepEqual(
+    scens(p, NOW).map(r => r.name),
+    ['Main']
+  );
+  assert.equal(tryIn(p, 0, { stretch: eventOf(cardOf(p, 'events-move', 'bigger'), '2026-12') }), true);
+  const [main, sim1] = scens(p, NOW);
+  assert.equal(sim1.o.left, main.o.left - 500, 'a bigger place: $500 more goes out each month');
+  // A change that starts later leaves this month as it is.
+  p.scen[0].stretches[0].start = '2027-06';
+  assert.equal(scens(p, NOW)[1].o.left, main.o.left);
+});
+
+test('moving out: the plan uses what the person already said a place of their own would cost', () => {
+  const monthly = p => cardOf(p, 'events-move', 'out').nums.find(n => n.k === 'monthly');
+  assert.equal(monthly(plan()).show, '$1,932');
+  assert.equal(monthly(plan()).assumed, true);
+  const told = monthly(plan({ home: 'free', spend_home: 300, own_place: 1400 }));
+  assert.equal(told.show, '$1,100');
+  assert.equal(told.assumed, false);
+  assert.equal(told.note, 'From your answers: a place of your own, less what you pay for home now.');
+});
+
+test('paused student loans are not in the autopay move; pay that varies is a month, not a paycheck', () => {
+  const p = plan({ works: ['student'], work: 'student', loans_paused: 'yes', autopay: 'no' }, [LOAN]);
+  assert.ok(!nextMoves(p, NOW, 9).some(m => m.id === 'autopay'));
+  p.debts.push(CARD);
+  assert.match(nextMoves(p, NOW, 9).find(m => m.id === 'autopay').why, /^\$150 a month\./);
+  assert.equal(takeHome(plan({ pay_every: 'varies', pay_amt: 2600 })).how, '$2,600 a month.');
+  // Gigs alone have no employer: the match is not asked, and its step waits.
+  const gigs = plan({ works: ['gigs'], work: 'gigs', pay_every: 'varies' });
+  assert.ok(!steps(gigs, data).some(s => s.key === 'match'));
+  assert.equal(path(gigs).find(s => s.id === 'match').state, 'later');
+  assert.equal(
+    steps(gigs, data).find(s => s.key === 'pay_amt').ask,
+    'About how much lands in your bank in a typical month?'
+  );
 });

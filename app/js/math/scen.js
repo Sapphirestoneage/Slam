@@ -2,10 +2,13 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=0c37275e';
-import { milestones } from './life.js?v=0c37275e';
-import { realDebts, rateOf } from './picture.js?v=0c37275e';
-import { money, pct, months } from './fmt.js?v=0c37275e';
+import { whatIf, outlook } from './outlook.js?v=e0fe8307';
+import { returnOf, drawOf } from './retire.js?v=e0fe8307';
+import { EFFECTS } from './sims.js?v=e0fe8307';
+import { monthOf } from './forecast.js?v=e0fe8307';
+import { milestones } from './life.js?v=e0fe8307';
+import { realDebts, rateOf } from './picture.js?v=e0fe8307';
+import { money, pct, months } from './fmt.js?v=e0fe8307';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -19,10 +22,19 @@ export const simPlan = (p, s) =>
 // Try something in a sim: slider choices replace the sim's own, a life change is added to it.
 /** @param {Plan} p */
 export function tryIn(p, i, { w = null, stretch = null } = {}) {
-  const s = ((p.scen ??= [])[i] ??= { w: {}, stretches: [] });
-  if (w) s.w = { ...w };
+  const s = ((p.scen ??= [])[i] ??= { w: {}, stretches: [] }),
+    main = { spend: 0, earn: 0, stop: p.a.retire_age, realReturn: returnOf(p), withdrawal: drawOf(p) };
+  if (w) s.w = Object.fromEntries(Object.entries(w).filter(([k, v]) => v != null && v !== main[k]));
   if (stretch) s.stretches.push(stretch);
+  return !empty(s); // false: nothing differs from Main, so there is nothing to try yet
 }
+
+// What a sim's life changes do to a month from the start (those that have begun), so "left over" shows them.
+const atOnce = (p, s, now) =>
+  s.stretches
+    .filter(x => x.start <= monthOf(now, 0))
+    .flatMap(x => EFFECTS[x.sim]?.(p, x.x) ?? [])
+    .reduce((t, e) => t + (e.after ? 0 : (e.income ?? 0) - (e.spend ?? 0)), 0);
 
 // What a sim holds, in words.
 const what = s =>
@@ -41,7 +53,10 @@ export function scens(p, now = new Date()) {
   const sims = SLOTS.map((name, i) => ({ name, i, s: p.scen?.[i] })).filter(x => !empty(x.s));
   return [
     { name: 'Main', i: -1, what: [], o: outlook(p, now) },
-    ...sims.map(x => ({ name: x.name, i: x.i, what: what(x.s), o: outlook(simPlan(p, x.s), now) })),
+    ...sims.map(x => {
+      const o = outlook(simPlan(p, x.s), now);
+      return { name: x.name, i: x.i, what: what(x.s), o: { ...o, left: o.left + atOnce(p, x.s, now) } };
+    }),
   ];
 }
 

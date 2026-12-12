@@ -2,14 +2,14 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=0c37275e';
-import { said } from './audit.js?v=0c37275e';
-import { RULES } from './rules.js?v=0c37275e';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=0c37275e';
-import { retirement } from './retire.js?v=0c37275e';
-import { trueWage } from './joy.js?v=0c37275e';
-import { money, pct, num } from './fmt.js?v=0c37275e';
-import { CALCS } from './depth.js?v=0c37275e';
+import { holds } from '../flow.js?v=e0fe8307';
+import { said } from './audit.js?v=e0fe8307';
+import { RULES } from './rules.js?v=e0fe8307';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=e0fe8307';
+import { retirement } from './retire.js?v=e0fe8307';
+import { trueWage } from './joy.js?v=e0fe8307';
+import { money, pct, num } from './fmt.js?v=e0fe8307';
+import { CALCS } from './depth.js?v=e0fe8307';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), n: v => num(v, 1) };
@@ -44,17 +44,19 @@ export function numbers(p) {
 // person's own number (a real quote, kept in p.quotes) replaces it.
 const typical = (p, key, x) => {
   const own = p.quotes?.[`${key}.${x.k}`],
+    // A number the plan already holds (x.own: an answer, less another) comes before a typical one.
+    told = val(p, x.own?.[0]) != null ? val(p, x.own[0]) - (val(p, x.own[1]) ?? 0) : null,
     moved = (x.adj ?? []).filter(a => holds(a[0], p)),
-    v = own ?? x.v + moved.reduce((s, a) => s + a[1], 0);
+    v = own ?? told ?? x.v + moved.reduce((s, a) => s + a[1], 0);
   return {
     ...x,
     key: `${key}.${x.k}`,
     v,
     show: SHOW[x.f ?? 'money'](v),
-    assumed: own == null,
+    assumed: own == null && told == null,
     note:
-      own != null
-        ? 'Your own number.'
+      own != null || told != null
+        ? `${own != null ? 'Your own number' : x.ownNote}.`
         : [x.date ? `Typical, as of ${x.date}` : 'A typical number', x.source, ...moved.map(a => a[2])]
             .filter(Boolean)
             .join('. ') + '.',

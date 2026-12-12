@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0c37275e';
-import { money, num, monthYear, addMonths } from './fmt.js?v=0c37275e';
-import { fill, fillSay } from './guess.js?v=0c37275e';
-import { sourceIncome } from './income.js?v=0c37275e';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=e0fe8307';
+import { money, num, monthYear, addMonths } from './fmt.js?v=e0fe8307';
+import { fill, fillSay } from './guess.js?v=e0fe8307';
+import { sourceIncome } from './income.js?v=e0fe8307';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -68,7 +68,8 @@ export const payOf = (p, pre) => {
       every = p.a?.[`${pre}pay_every`];
     if (amt == null || !every) return { v: null };
     const k = PAYS_A_MONTH[every] ?? 1;
-    base = { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
+    const how = k === 1 ? `${money(amt)} a month` : `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}`;
+    base = { v: amt * k, how };
   }
   if (base.v == null || src.v == null) return { v: null };
   return src.n ? { v: base.v + src.v, how: `${base.how} + ${src.how} = ${money(base.v + src.v)}` } : base;
