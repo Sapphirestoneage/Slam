@@ -73,10 +73,12 @@ export async function scratch({ migrations = true } = {}) {
   };
 }
 
-// node tools/db_scratch.mjs --fingerprint   the fingerprint of schema.sql alone, to hold against the live database's
-//                                           (tools/db_fingerprint.sql, run in the Supabase SQL editor)
+// node tools/db_scratch.mjs --fingerprint           the fingerprint of schema.sql alone, to hold against the live
+//                                                   database's (tools/db_fingerprint.sql, run in the Supabase SQL editor)
+// node tools/db_scratch.mjs --fingerprint --newer   the same with the migrations newer than schema.sql: what the live
+//                                                   database gives once every one of them has run there
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes('--fingerprint')) {
-  const db = await scratch({ migrations: false });
+  const db = await scratch({ migrations: process.argv.includes('--newer') });
   const { rows } = await db.root(readFileSync(fileURLToPath(new URL('./db_fingerprint.sql', import.meta.url)), 'utf8'));
   for (const r of rows) console.log(r.k.padEnd(9), String(r.n).padStart(3), r.h);
   await db.close();
