@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One glossary (data/glossary.json). terms(text) gives the text back with each money term it knows turned into a
 // tap: the tap opens one small sheet with the plain meaning. main.js hands the glossary in once, at the start.
-import { h, btn } from './ui.js?v=6fdfc3e9';
+import { h, btn } from './ui.js?v=f5213a1e';
 
 let LIST = [],
   FIND = null,

@@ -999,6 +999,21 @@
       "options": [["yes", "On", ""], ["no", "Off", ""]]
     },
     {
+      "id": "bandwidth",
+      "short": "How much at once",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["bandwidth", "told"],
+      "ask": "How much can you take on right now?",
+      "i": "This sets how many things to do show at once. The rest wait in a list you can see. Change it any time.",
+      "options": [
+        ["little", "A little", "Two things at a time"],
+        ["normal", "A normal amount", "Three things at a time"],
+        ["lot", "A lot", "Five things at a time"]
+      ]
+    },
+    {
       "level": 3,
       "round": "tax",
       "id": "giving_year",

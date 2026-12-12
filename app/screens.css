@@ -115,7 +115,8 @@
   font: inherit;
   cursor: pointer;
 }
-.round .track {
+.round .track,
+.sbar .track {
   display: block;
   height: 8px;
   border-radius: var(--r-xs);
@@ -123,7 +124,8 @@
   border: 1px solid var(--line);
   overflow: hidden;
 }
-.round .track i {
+.round .track i,
+.sbar .track i {
   display: block;
   height: 100%;
   background: var(--sap2);
@@ -1122,4 +1124,16 @@ details.whatif[open] > summary h2 {
   gap: 6px;
   align-items: center;
   color: var(--sap2);
+}
+
+/* The session checklist's two bars: a name, the bar, the percent, on one line. */
+.sbar {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.6rem;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.todos {
+  margin-top: 14px;
 }

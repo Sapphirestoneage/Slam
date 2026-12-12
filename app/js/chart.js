@@ -82,3 +82,43 @@ export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel
   wrap.append(svg, legend);
   return wrap;
 }
+
+// Where money goes, as a flow: one block on the left (what comes in), a block for each place it goes on the right,
+// and a ribbon between them as thick as the amount. Every block carries its name and amount in words.
+export function flowChart({ title, from, total, outs, fmt }) {
+  const W = 340,
+    GAP = 6,
+    H = Math.max(150, outs.length * 30),
+    all =
+      Math.max(
+        total,
+        outs.reduce((sum, o) => sum + o.amt, 0)
+      ) || 1,
+    scale = (H - GAP * (outs.length - 1)) / all;
+  let y = 0,
+    yl = 0;
+  const parts = outs.map((o, i) => {
+    const ht = Math.max(2, o.amt * scale),
+      a = yl,
+      b = y;
+    yl += o.amt * scale;
+    y += ht + GAP;
+    return [
+      s('path', {
+        class: `skband ${i % 2 ? 'second' : ''}`,
+        d: `M70,${a}C150,${a} 150,${b} 190,${b}V${b + ht}C150,${b + ht} 150,${a + o.amt * scale} 70,${a + o.amt * scale}Z`,
+      }),
+      s('rect', { class: 'sknode', x: 190, y: b, width: 6, height: ht }),
+      s('text', { class: 'caxis', x: 200, y: b + Math.min(ht, 24) / 2 + 4 }, `${o.label} ${fmt(o.amt)}`),
+    ];
+  });
+  return s(
+    'svg',
+    { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': title },
+    s('title', {}, title),
+    s('rect', { class: 'sknode', x: 64, y: 0, width: 6, height: Math.max(2, yl) }),
+    s('text', { class: 'caxis', x: 60, y: 12, 'text-anchor': 'end' }, from),
+    s('text', { class: 'caxis', x: 60, y: 26, 'text-anchor': 'end' }, fmt(total)),
+    parts
+  );
+}

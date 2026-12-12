@@ -2,10 +2,10 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=6fdfc3e9';
-import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=6fdfc3e9';
-import { MONTHS_FOR, stops as sourceStops } from './income.js?v=6fdfc3e9';
-import { money, addDays } from './fmt.js?v=6fdfc3e9';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=f5213a1e';
+import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=f5213a1e';
+import { MONTHS_FOR, stops as sourceStops } from './income.js?v=f5213a1e';
+import { money, addDays } from './fmt.js?v=f5213a1e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -68,7 +68,8 @@ export function moneyFlow(p) {
       via: left >= 0 ? (save ? labelOf(save) : 'savings') : 'from your cash',
     },
   ].filter(o => o.amt > 0);
-  return { inflow: t, hub: hubName, outs };
+  const how = `${money(t)} comes in after tax. ${outs.map(o => `${o.label}: ${money(o.amt)}`).join('. ')}.`;
+  return { inflow: t, hub: hubName, outs, how };
 }
 
 // The one cash ladder: usable cash is split once, by where it sits. Cash in the hub fills the hub buffer. Cash in

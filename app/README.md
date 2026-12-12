@@ -181,7 +181,9 @@ The parts you will meet most:
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
 | `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
-| `js/screens/outlook.js` | The charts, the What if sliders, Level 2 "Sharpen your plan". |
+| `js/screens/outlook.js` | The What if sliders, the life view, Level 2 "Sharpen your plan". |
+| `js/screens/charts.js` | The Charts page: growth, where your money goes, the milestone timeline and debt payoff, one at a time, each with its math. |
+| `js/screens/setup.js` | On Today: to-dos the person or their coach added (an account in three stages, waiting on something with a day to check back), the later list, and the session checklist with its Answered and Solid bars. |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
 | `js/screens/skills.js` | The Learn tab: the skill tree. |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |

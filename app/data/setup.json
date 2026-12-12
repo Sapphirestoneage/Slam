@@ -1,0 +1,69 @@
+{
+  "note": "Ready-made things to add to a to-do list (ticket 26). An item with stages is an account to set up: Opened, Money moved in, Set to happen automatically. 'look' says what to look for in that kind of account. 'examples' is a short list the coach keeps current; nobody pays to be on it. Checked 2026-12-12.",
+  "stages": ["Opened", "Money moved in", "Set to happen automatically"],
+  "wait": [
+    ["approval", "Approval"],
+    ["transfer", "A transfer to clear"],
+    ["form", "A document or form"],
+    ["call", "Someone to call back"],
+    ["other", "Something else"]
+  ],
+  "items": [
+    {
+      "id": "hysa",
+      "name": "A high-yield savings account",
+      "stages": true,
+      "look": "No monthly fee, no minimum balance, FDIC or NCUA insured, and a rate near the top of what online banks pay.",
+      "examples": ["Ally Bank", "Marcus by Goldman Sachs", "Capital One 360", "a local credit union"]
+    },
+    {
+      "id": "roth",
+      "name": "A Roth IRA",
+      "stages": true,
+      "look": "No account fee, no minimum to start, and low-cost index funds or target-date funds to put the money in.",
+      "examples": ["Fidelity", "Charles Schwab", "Vanguard"]
+    },
+    {
+      "id": "work",
+      "name": "Your retirement plan at work",
+      "stages": true,
+      "look": "Sign up through your employer. Put in at least enough to get the full match, and pick a target-date fund if you are not sure.",
+      "examples": []
+    },
+    {
+      "id": "hub",
+      "name": "A checking account as your main hub",
+      "stages": true,
+      "look": "No monthly fee and free transfers. Pay lands here, and everything else is paid from here.",
+      "examples": ["Your current bank, if it has no monthly fee", "a local credit union", "Capital One 360"]
+    },
+    {
+      "id": "tracker",
+      "name": "An app that shows your spending",
+      "stages": false,
+      "look": "It reads your accounts and sorts what you spend. Use it to check the numbers in your plan, then cancel what you do not use.",
+      "examples": ["Rocket Money", "YNAB", "Monarch"]
+    },
+    {
+      "id": "card",
+      "name": "A credit card paid in full each month",
+      "stages": false,
+      "look": "No annual fee. Set it to pay the full statement balance automatically, so it never carries interest.",
+      "examples": ["A no-fee card from the bank you already use"]
+    },
+    {
+      "id": "autopay",
+      "name": "Autopay on every minimum",
+      "stages": false,
+      "look": "Each debt has an autopay setting on its own site. Set at least the minimum, so no payment is ever late.",
+      "examples": []
+    },
+    {
+      "id": "benef",
+      "name": "Name who gets each account",
+      "stages": false,
+      "look": "Each retirement account and bank account lets you name a beneficiary. It takes two minutes each.",
+      "examples": []
+    }
+  ]
+}

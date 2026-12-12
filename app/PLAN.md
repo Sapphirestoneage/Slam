@@ -17,7 +17,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `accounts` (always there) | What you have. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/stuff.js`, `math/together.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
 | `sources` (always there) | What comes in besides the main paycheck: one line for each source (math/income.js). | `math/income.js`, `screens/sources.js` | `math/audit.js` |
 | `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/moves.js`, `math/path.js`, `math/todo.js` |
-| `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/moves.js` |
+| `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/coach.js`, `math/moves.js` |
 | `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `screens/profile.js` |
 | `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js` |
 | `when` | The day each answer last changed, by question id. For the audit. | `store.js` | `math/audit.js` |
@@ -31,6 +31,8 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `link` | The share link: on or off, and what the read-only copy also shows (amounts, accounts, owed). | `screens/together.js` | `main.js` |
 | `last` | Who made the last change, for the other person on the file. | `store.js` | none |
 | `stop` | The last question answered (its id): how far the person got. No value. | `store.js` | none |
+| `todos` | To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the stage it is at, who added it, and what it is waiting on with a day to check back. | `screens/setup.js` | `math/coach.js`, `math/todo.js` |
+| `session` | The session checklist both people see: which session, the day it started, and what was ticked by hand. | `screens/session.js`, `screens/setup.js` | `math/coach.js` |
 | `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
 | `assume` | The person's own return and withdrawal rates. | `screens/outlook.js` | `math/outlook.js`, `math/retire.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
@@ -130,7 +132,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 
 | Key | Level | Round | The question | Kind | Read by |
 | --- | --- | --- | --- | --- | --- |
-| `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/focus.js`, `screens/plan.js` |
+| `why` | 1 | About you | What brought you here today? | multi | `flow.js`, `math/coach.js`, `math/focus.js`, `screens/plan.js` |
 | `age` | 1 | About you | How old are you? | amount (years) | `math/accounts.js`, `math/audit.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/life.js`, `math/outlook.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/rough.js`, `math/sims-money.js`, `math/sims.js`, `math/social.js`, `math/tax.js`, `math/todo.js`, `screens/outlook.js` |
 | `work` | 1 | About you | What do you do right now? | multi | `math/accounts.js`, `math/audit.js`, `math/edges.js`, `math/flow.js`, `math/focus.js`, `math/forecast.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/ratios.js`, `math/rough.js`, `math/tax.js`, `screens/editor.js`, `screens/sections.js`, `screens/sources.js` |
 | `school_done` | 1 | About you | When do you expect to finish school? | pick | `math/edges.js` |
@@ -201,6 +203,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `care_kids` | 3 | Pay, taxes and Social Security | How many kids under 13 is that for? | amount (count) | `math/tax.js` |
 | `prop_tax` | 3 | Pay, taxes and Social Security | About how much is your property tax for a year? | amount | `math/tax.js` |
 | `giving_on` | 3 | Pay, taxes and Social Security | Keep giving in view beside your road? | pick | `math/path.js`, `screens/road.js` |
+| `bandwidth` | 3 | Pay, taxes and Social Security | How much can you take on right now? | pick | `math/todo.js` |
 | `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/path.js`, `math/tax.js` |
 | `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | none |
 | `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/later.js`, `math/tax.js` |

@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=6fdfc3e9';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=6fdfc3e9';
-import { ladder } from './flow.js?v=6fdfc3e9';
-import { money, num, monthYear } from './fmt.js?v=6fdfc3e9';
+import { candidates, setAside, payday } from './moves.js?v=f5213a1e';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=f5213a1e';
+import { ladder } from './flow.js?v=f5213a1e';
+import { money, num, monthYear } from './fmt.js?v=f5213a1e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -53,15 +53,54 @@ export function sized(m, now = new Date()) {
 
 // The mix, in the order of the road: the first bigger thing, and the quick ones around it.
 /** @param {Plan} p */
-export function thingsToDo(p, now = new Date(), n = 3) {
-  const open = candidates(p, now)
-    .filter(m => !setAside(p, m.id, now))
-    .map(m => sized(m, now));
-  const big = open.find(m => !m.quick),
+export function thingsToDo(p, now = new Date(), n = BANDWIDTH[p.a?.bandwidth] ?? 3) {
+  const { open, big } = openMoves(p, now),
     picks = open.filter(m => m.quick || m === big).slice(0, n);
   // Nothing open, or the big one on its own: the payday check-in is the quick one beside it.
   if (!picks.some(m => m.quick)) picks.push(sized(payday(now), now));
   return picks;
+}
+// Bandwidth (ticket 26): how much the person can take on right now sets how many things show at once. There is
+// always the one bigger thing; the rest wait in a "later" list that can be seen.
+const BANDWIDTH = { little: 2, normal: 3, lot: 5 };
+const openMoves = (p, now) => {
+  const open = candidates(p, now)
+    .filter(m => !setAside(p, m.id, now))
+    .map(m => sized(m, now));
+  return { open, big: open.find(m => !m.quick) };
+};
+/** @param {Plan} p */
+export function laterList(p, now = new Date()) {
+  const shown = thingsToDo(p, now).map(m => m.id);
+  return openMoves(p, now)
+    .open.filter(m => !shown.includes(m.id))
+    .map(m => m.title);
+}
+
+// To-dos the person or their coach added (p.todos), from the ready-made list (data/setup.json) or written.
+// An account to set up has three stages, ticked in order, each its own win. "Waiting on something" can sit on any
+// of them, with a day to check back: on that day it asks "Did this come through?". A waiting item is never late.
+/** @param {Plan} p @param {{items: any[], stages: string[], wait: string[][]}} setup */
+export function ownTodos(p, setup, now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  return (p.todos ?? []).map(t => {
+    const item = setup.items.find(i => i.id === t.item),
+      stages = item?.stages ? setup.stages : ['Done'],
+      at = Math.min(t.stage ?? 0, stages.length),
+      why = setup.wait.find(w => w[0] === t.wait?.why)?.[1];
+    return {
+      ...t,
+      title: item?.name ?? t.text,
+      look: item?.look ?? null,
+      examples: item?.examples ?? [],
+      stages: stages.map((name, i) => ({ name, done: i < at })),
+      next: stages[at] ?? null,
+      done: at >= stages.length,
+      waiting: t.wait && at < stages.length ? `Waiting on: ${(why ?? 'something').toLowerCase()}` : null,
+      ask: t.wait?.back && t.wait.back <= today && at < stages.length ? 'Did this come through?' : null,
+      by: t.by === 'coach' ? 'Added by your coach' : null,
+    };
+  });
 }
 
 // What was set aside with "Not now" or "Not for me", so it can be brought back.

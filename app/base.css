@@ -238,6 +238,8 @@ a.btn.wide {
 }
 .seg.mini {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   border-width: 1px;
 }
 .seg.mini button {
@@ -245,6 +247,12 @@ a.btn.wide {
   padding: 0 10px;
   font-size: var(--t-s);
   white-space: nowrap;
+}
+/* Four choices on a phone: two rows of two, never three and one. */
+@media (max-width: 480px) {
+  .seg.two button {
+    flex-basis: 40%;
+  }
 }
 /* ==== Boxes to type in, and their rows ====
    Every box has a border you can see. A row keeps a box level with what sits next to it. */
@@ -859,4 +867,14 @@ h2.more {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.chart .skband {
+  fill: var(--sap);
+  opacity: 0.45;
+}
+.chart .skband.second {
+  opacity: 0.28;
+}
+.chart .sknode {
+  fill: var(--sap2);
 }

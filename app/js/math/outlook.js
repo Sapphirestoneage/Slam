@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=6fdfc3e9';
-import { retirement, returnOf } from './retire.js?v=6fdfc3e9';
-import { debtPlan } from './moves.js?v=6fdfc3e9';
-import { labelOf, ladder } from './flow.js?v=6fdfc3e9';
-import { forecast } from './forecast.js?v=6fdfc3e9';
-import { rangeFor } from './sharpen.js?v=6fdfc3e9';
-import { taxes } from './tax.js?v=6fdfc3e9';
-import { RULES } from './rules.js?v=6fdfc3e9';
-import { money } from './fmt.js?v=6fdfc3e9';
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=f5213a1e';
+import { retirement, returnOf, drawOf } from './retire.js?v=f5213a1e';
+import { debtPlan } from './moves.js?v=f5213a1e';
+import { labelOf, ladder } from './flow.js?v=f5213a1e';
+import { forecast } from './forecast.js?v=f5213a1e';
+import { rangeFor } from './sharpen.js?v=f5213a1e';
+import { taxes } from './tax.js?v=f5213a1e';
+import { RULES } from './rules.js?v=f5213a1e';
+import { money, pct } from './fmt.js?v=f5213a1e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
@@ -62,7 +62,19 @@ export function growth(p, now = new Date()) {
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
   const fc = forecast(p, now);
-  return { ages, vals, plan: ages.map((_, i) => fc.vals[i] ?? null), fi: fc.fi, fiAge: ret.fiAge, planAge: fc.fiAge };
+  const how =
+    `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
+    `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
+    `The FI line is ${money(fc.fi)}: a year of spending after work stops, divided by ${pct(drawOf(p))}.`;
+  return {
+    ages,
+    vals,
+    plan: ages.map((_, i) => fc.vals[i] ?? null),
+    fi: fc.fi,
+    fiAge: ret.fiAge,
+    planAge: fc.fiAge,
+    how,
+  };
 }
 
 // Total owed each month on the payoff plan (sampled so a long plan stays a light chart).
@@ -79,7 +91,10 @@ export function debtCurve(p, now = new Date()) {
       vals.push(Math.round(v));
     }
   });
-  return { months, vals, done: plan.months };
+  const how =
+    `Starts at ${money(plan.owed[0])}. Each month every debt adds its interest and takes its payment. A payment that ` +
+    'is freed when one debt ends moves to the next, highest rate first.';
+  return { months, vals, done: plan.months, how };
 }
 
 // What if: spend less, earn more, a different age or return. The difference goes where the plan sends spare money:

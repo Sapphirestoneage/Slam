@@ -2,14 +2,14 @@
 // Export: the plan as a spreadsheet with live formulas (.xlsx), as a CSV file, as text to paste, or on paper.
 // The .xlsx is written by the export engine both apps share (js/sheet/planbook.js), loaded when the button is
 // tapped; it needs a connection for the spreadsheet tool. Everything is made on this device.
-import { h, btn, tabs, mount, toast, download } from '../ui.js?v=6fdfc3e9';
-import * as store from '../store.js?v=6fdfc3e9';
-import { book, bookText } from '../math/book.js?v=6fdfc3e9';
-import { afterWork } from '../math/later.js?v=6fdfc3e9';
-import { sheet } from '../math/coach.js?v=6fdfc3e9';
+import { h, btn, tabs, mount, toast, download } from '../ui.js?v=f5213a1e';
+import * as store from '../store.js?v=f5213a1e';
+import { book, bookText } from '../math/book.js?v=f5213a1e';
+import { afterWork } from '../math/later.js?v=f5213a1e';
+import { sheet } from '../math/coach.js?v=f5213a1e';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=6fdfc3e9')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=f5213a1e')).json());
 
 export async function exportScreen(root, go, data) {
   const p = store.get(),
@@ -24,7 +24,7 @@ export async function exportScreen(root, go, data) {
   const xlsx = async () => {
     try {
       toast('Making the file...');
-      const { planBookFile } = await import('../../../js/sheet/planbook.js?v=6fdfc3e9'),
+      const { planBookFile } = await import('../../../js/sheet/planbook.js?v=f5213a1e'),
         blob = await planBookFile(made()),
         a = h('a', { href: URL.createObjectURL(blob), download: 'slam-plan.xlsx' });
       a.click();

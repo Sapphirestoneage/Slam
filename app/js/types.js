@@ -129,6 +129,11 @@
  *   the read-only copy also shows (amounts, accounts, owed).
  * @property {{by: string, what: string|null, at: string}} [last] Who made the last change, for the other person on the file.
  * @property {string} [stop] The last question answered (its id): how far the person got. No value.
+ * @property {{id: string, item?: string|null, text: string, stage: number, by: string, wait?: {why: string, back?: string}}[]} [todos]
+ *   To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the
+ *   stage it is at, who added it, and what it is waiting on with a day to check back.
+ * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
+ *   see: which session, the day it started, and what was ticked by hand.
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.

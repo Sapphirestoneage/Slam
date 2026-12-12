@@ -2,11 +2,13 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=6fdfc3e9';
-import * as auth from '../auth.js?v=6fdfc3e9';
-import { agenda, recap, sheet } from '../math/coach.js?v=6fdfc3e9';
-import { thingsToDo } from '../math/todo.js?v=6fdfc3e9';
-import { calLink } from './outlook.js?v=6fdfc3e9';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=f5213a1e';
+import * as auth from '../auth.js?v=f5213a1e';
+import { agenda, recap, sheet } from '../math/coach.js?v=f5213a1e';
+import { thingsToDo } from '../math/todo.js?v=f5213a1e';
+import { calLink } from './outlook.js?v=f5213a1e';
+import * as store from '../store.js?v=f5213a1e';
+import { sessionCard } from './setup.js?v=f5213a1e';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -78,6 +80,17 @@ export async function session(root, go, data, client, now = new Date()) {
         'main',
         { class: 'plan' },
         btn('See their plan', () => go('plan'), 'ghost small noprint'),
+        // The checklist both people see. Starting it puts it at the top of their Today too.
+        sessionCard(store.get(), data, go, draw) ??
+          btn(
+            'Start the session 1 checklist',
+            () => {
+              const s1 = { n: 1, at: now.toISOString().slice(0, 10), done: {} };
+              store.change(pp => (pp.session = s1), 'Session 1 checklist started');
+              draw();
+            },
+            'primary small noprint'
+          ),
         h(
           'section',
           { class: 'card' },
