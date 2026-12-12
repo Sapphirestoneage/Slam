@@ -2,17 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=7532d0ab';
-import { retirement, returnOf } from './retire.js?v=7532d0ab';
-import { labelOf, withJob } from './flow.js?v=7532d0ab';
-import { val, takeHome, spending, minimums } from './picture.js?v=7532d0ab';
-import { standing } from './today.js?v=7532d0ab';
-import { versus, GROUPS } from './actual.js?v=7532d0ab';
-import { said } from './audit.js?v=7532d0ab';
-import { holds } from '../flow.js?v=7532d0ab';
-import { REF } from './ref.js?v=7532d0ab';
-import { snapshot } from './outlook.js?v=7532d0ab';
-import { money, pct, dayMonth } from './fmt.js?v=7532d0ab';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=07a77981';
+import { retirement, returnOf } from './retire.js?v=07a77981';
+import { labelOf, withJob } from './flow.js?v=07a77981';
+import { val, takeHome, spending, minimums } from './picture.js?v=07a77981';
+import { standing } from './today.js?v=07a77981';
+import { versus, GROUPS } from './actual.js?v=07a77981';
+import { said } from './audit.js?v=07a77981';
+import { holds } from '../flow.js?v=07a77981';
+import { REF } from './ref.js?v=07a77981';
+import { snapshot } from './outlook.js?v=07a77981';
+import { money, pct, dayMonth } from './fmt.js?v=07a77981';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));

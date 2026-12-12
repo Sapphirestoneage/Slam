@@ -3,11 +3,12 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=7532d0ab';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=7532d0ab';
-import { ladder } from './flow.js?v=7532d0ab';
-import { retirement } from './retire.js?v=7532d0ab';
-import { money } from './fmt.js?v=7532d0ab';
+import { RULES } from './rules.js?v=07a77981';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=07a77981';
+import { ladder } from './flow.js?v=07a77981';
+import { retirement } from './retire.js?v=07a77981';
+import { money } from './fmt.js?v=07a77981';
+import { soloWork } from './income.js?v=07a77981';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -23,6 +24,7 @@ export function path(p) {
   const match = p.a?.match,
     earning = ['job', 'gigs', 'self'].includes(p.a?.work),
     job = p.a?.work === 'job' || (p.a?.work === 'gigs' && !!match); // gigs alone have no employer to match
+  const solo = soloWork(p);
   const n = v => money(v ?? 0);
   const steps = [
     earning || left > 0
@@ -48,13 +50,22 @@ export function path(p) {
       // While the cash is the runway, little e waits.
       done: ld.hold ? 'hold' : ld.littlee.done,
     },
-    {
-      id: 'match',
-      act: 'Get your full 401(k) match',
-      name: 'Free money',
-      get: 'Your job adds money every paycheck.',
-      done: !job ? 'later' : !match ? null : match === 'getting' ? true : match === 'none' ? 'skip' : false,
-    },
+    solo
+      ? {
+          id: 'match',
+          act: 'An employer match does not come with working for yourself',
+          name: 'Free money',
+          get: 'Your version is a solo 401(k) or a SEP IRA. It comes at the Retire on time step.',
+          done: 'later',
+          word: 'Not with this work',
+        }
+      : {
+          id: 'match',
+          act: 'Get your full 401(k) match',
+          name: 'Free money',
+          get: 'Your job adds money every paycheck.',
+          done: !job ? 'later' : !match ? null : match === 'getting' ? true : match === 'none' ? 'skip' : false,
+        },
     {
       id: 'heavy',
       act: 'Pay off high-interest debt',
@@ -73,7 +84,9 @@ export function path(p) {
       id: 'invest',
       act: `Save enough each month to retire by ${ret.stop ?? RULES.retireAge}`,
       name: 'Retire on time',
-      get: 'What you put in each month gets you there.',
+      get:
+        'What you put in each month gets you there.' +
+        (solo ? ' Working for yourself, a solo 401(k) or a SEP IRA is the account for it.' : ''),
       done: known(ret.v) || ret.fi ? ret.onTrack : null,
     },
     {

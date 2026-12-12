@@ -13,7 +13,7 @@ import { ratios } from '../js/math/ratios.js';
 import { taxes } from '../js/math/tax.js';
 import { forecast } from '../js/math/forecast.js';
 import { thingsToDo } from '../js/math/todo.js';
-import { nextMoves } from '../js/math/moves.js';
+import { nextMoves, candidates } from '../js/math/moves.js';
 import { takeHome } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { steps } from '../js/flow.js';
@@ -399,6 +399,14 @@ test('paused student loans are not in the autopay move; pay that varies is a mon
   const gigs = plan({ works: ['gigs'], work: 'gigs', pay_every: 'varies' });
   assert.ok(!steps(gigs, data).some(s => s.key === 'match'));
   assert.equal(path(gigs).find(s => s.id === 'match').state, 'later');
+  // Working for yourself: the match step says so, and the retirement step and move point to a solo 401(k) or SEP IRA.
+  const solo = plan({ works: ['gigs'], work: 'gigs', pay_every: 'varies', retire_monthly: 0 });
+  assert.match(path(solo).find(s => s.id === 'match').get, /solo 401\(k\) or a SEP IRA/);
+  assert.equal(path(solo).find(s => s.id === 'match').word, 'Not with this work');
+  assert.match(path(solo).find(s => s.id === 'invest').get, /solo 401\(k\) or a SEP IRA/);
+  const inv = candidates(solo, NOW).find(m => m.id === 'invest');
+  if (inv) assert.match(inv.why, /solo 401\(k\) or a SEP IRA.*\$24,500 a year/);
+  assert.doesNotMatch(path(plan()).find(s => s.id === 'invest').get, /solo/);
   assert.equal(
     steps(gigs, data).find(s => s.key === 'pay_amt').ask,
     'About how much lands in your bank in a typical month?'

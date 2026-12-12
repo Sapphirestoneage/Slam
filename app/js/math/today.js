@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=7532d0ab';
-import { forecast } from './forecast.js?v=7532d0ab';
-import { outlook, keyDates } from './outlook.js?v=7532d0ab';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=7532d0ab';
+import { path, currentStep } from './path.js?v=07a77981';
+import { forecast } from './forecast.js?v=07a77981';
+import { outlook, keyDates } from './outlook.js?v=07a77981';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=07a77981';
 import {
   littleE,
   bigE,
@@ -18,11 +18,11 @@ import {
   val,
   netWorth,
   goalPlans,
-} from './picture.js?v=7532d0ab';
-import { ladder } from './flow.js?v=7532d0ab';
-import { addMonths, monthYear, money } from './fmt.js?v=7532d0ab';
-import { candidates, debtPlan } from './moves.js?v=7532d0ab';
-import { RULES } from './rules.js?v=7532d0ab';
+} from './picture.js?v=07a77981';
+import { ladder } from './flow.js?v=07a77981';
+import { addMonths, monthYear, money } from './fmt.js?v=07a77981';
+import { candidates, debtPlan } from './moves.js?v=07a77981';
+import { RULES } from './rules.js?v=07a77981';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -116,6 +116,7 @@ export function pathView(p, now = new Date()) {
       when: dated ? (x.when ?? null) : null,
       age: dated ? (x.age ?? null) : null,
       whenText:
+        s.word ??
         STATE_WORD[s.state] ??
         (x.when
           ? `by ${monthYear(x.when)}`

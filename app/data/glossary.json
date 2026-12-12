@@ -116,6 +116,17 @@
       "also": ["403(b)"]
     },
     {
+      "id": "solo-401k",
+      "term": "Solo 401(k)",
+      "say": "A 401(k) for someone who works for themselves and has no employees (a spouse can be in it). You put money in twice: as the worker, and as the business.",
+      "also": ["solo 401k"]
+    },
+    {
+      "id": "sep-ira",
+      "term": "SEP IRA",
+      "say": "A retirement account for people who work for themselves. Simple to open. The business side puts the money in, as a share of what you earn."
+    },
+    {
       "id": "match",
       "term": "Match",
       "say": "Money an employer adds to your retirement account when you put in your own. It is part of your pay, and you only get it by taking part.",

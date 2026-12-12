@@ -3,18 +3,18 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES, RETIRE_SPEND } from './rules.js?v=7532d0ab';
-import { REF } from './ref.js?v=7532d0ab';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=7532d0ab';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=7532d0ab';
-import { drawOf } from './retire.js?v=7532d0ab';
-import { taxes } from './tax.js?v=7532d0ab';
-import { kinds } from './later.js?v=7532d0ab';
-import { joy, trueWage } from './joy.js?v=7532d0ab';
-import { ratios } from './ratios.js?v=7532d0ab';
-import { investments } from './keep.js?v=7532d0ab';
-import { MONEY } from './sims-money.js?v=7532d0ab';
-import { money, pct, num } from './fmt.js?v=7532d0ab';
+import { RULES, RETIRE_SPEND } from './rules.js?v=07a77981';
+import { REF } from './ref.js?v=07a77981';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=07a77981';
+import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=07a77981';
+import { drawOf } from './retire.js?v=07a77981';
+import { taxes } from './tax.js?v=07a77981';
+import { kinds } from './later.js?v=07a77981';
+import { joy, trueWage } from './joy.js?v=07a77981';
+import { ratios } from './ratios.js?v=07a77981';
+import { investments } from './keep.js?v=07a77981';
+import { MONEY } from './sims-money.js?v=07a77981';
+import { money, pct, num } from './fmt.js?v=07a77981';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.

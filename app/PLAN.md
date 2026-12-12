@@ -163,7 +163,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `next_when` | 1 | Money coming in | When do you think your next job starts? | pick | `math/flow.js`, `math/forecast.js` |
 | `next_pay` | 1 | Money coming in | About how much will the next job bring in a month? | amount | `math/flow.js`, `math/forecast.js`, `math/ratios.js` |
 | `retire_monthly` | 1 | Money coming in | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/depth.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/tax.js`, `math/todo.js` |
-| `match` | 1 | Money coming in | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/focus.js`, `math/moves.js`, `math/path.js`, `math/todo.js`, `screens/path.js` |
+| `match` | 1 | Money coming in | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/focus.js`, `math/income.js`, `math/moves.js`, `math/path.js`, `math/todo.js`, `screens/path.js` |
 | `match_amt` | 1 | Money coming in | About how much does your job add a month? | amount | `math/book.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js` |
 | `p_work` | 1 | Money coming in | How does your partner make money? | pick | `math/rough.js` |
 | `p_pay_every` | 1 | Money coming in | How often does your partner get paid? | pick | `flow.js` |

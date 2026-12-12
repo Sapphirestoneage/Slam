@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=7532d0ab';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=07a77981';
 import {
   goalPlans,
   usableCash,
@@ -15,12 +15,14 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=7532d0ab';
-import { retirement } from './retire.js?v=7532d0ab';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=7532d0ab';
-import { payoff } from './debt.js?v=7532d0ab';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=7532d0ab';
-import { checkMoves } from './checks.js?v=7532d0ab';
+} from './picture.js?v=07a77981';
+import { retirement } from './retire.js?v=07a77981';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=07a77981';
+import { payoff } from './debt.js?v=07a77981';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=07a77981';
+import { checkMoves } from './checks.js?v=07a77981';
+import { soloWork } from './income.js?v=07a77981';
+import { REF } from './ref.js?v=07a77981';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -303,7 +305,12 @@ export function candidates(p, now = new Date()) {
       title: `Invest ${money(up25(ret.gap))} more a month`,
       why:
         `That gets you to your FI number (${money(ret.fi)}) by ${ret.stop ?? RULES.retireAge}. ` +
-        (p.a?.match === 'getting' ? 'A Roth IRA is the usual next account.' : 'Start with a Roth IRA.'),
+        (soloWork(p)
+          ? 'Working for yourself, your account from work is a solo 401(k) or a SEP IRA: a solo 401(k) takes up to ' +
+            `${money(REF.limits.k401.base)} a year from you, plus more from your business. A Roth IRA works beside either.`
+          : p.a?.match === 'getting'
+            ? 'A Roth IRA is the usual next account.'
+            : 'Start with a Roth IRA.'),
       date: addDays(now, 30),
     });
   return out;

@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=7532d0ab';
-import { PAYS_A_MONTH } from './rules.js?v=7532d0ab';
+import { money } from './fmt.js?v=07a77981';
+import { PAYS_A_MONTH } from './rules.js?v=07a77981';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -50,6 +50,11 @@ export const mainWork = (works, main) => {
   const picks = [].concat(works ?? []);
   return MAIN.includes(main) && picks.includes(main) ? main : (MAIN.find(k => picks.includes(k)) ?? 'none');
 };
+
+// Working for yourself with no employer plan (gigs or your own business, and no match on record): there is no match
+// to get, and the account from work is a solo 401(k) or a SEP IRA (Eli, Dec 12 2026).
+/** @param {Plan} p */
+export const soloWork = p => ['gigs', 'self'].includes(p.a?.work) && !p.a?.match;
 
 /** One source's amount a month, or null when it has no amount yet. Money that pays tuition directly is not cash. */
 export const monthly = s =>

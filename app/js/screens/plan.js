@@ -3,27 +3,27 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=7532d0ab';
-import * as store from '../store.js?v=7532d0ab';
-import { terms } from '../terms.js?v=7532d0ab';
-import { steps, answered } from '../flow.js?v=7532d0ab';
-import { roughLine } from '../math/rough.js?v=7532d0ab';
-import { guesses } from '../math/sharpen.js?v=7532d0ab';
-import { returnOf, drawOf } from '../math/retire.js?v=7532d0ab';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=7532d0ab';
-import { labelOf } from '../math/flow.js?v=7532d0ab';
-import { numberFor } from '../math/moves.js?v=7532d0ab';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=7532d0ab';
-import { focusAll } from '../math/focus.js?v=7532d0ab';
-import { level } from '../math/levels.js?v=7532d0ab';
-import { checkinCard } from './recur.js?v=7532d0ab';
-import { audit } from '../math/audit.js?v=7532d0ab';
-import { road } from './road.js?v=7532d0ab';
-import { todoBox, sessionCard } from './setup.js?v=7532d0ab';
-import { upToCard } from './keep.js?v=7532d0ab';
-import { calLink, sharpenCard } from './outlook.js?v=7532d0ab';
-import * as auth from '../auth.js?v=7532d0ab';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=7532d0ab';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=07a77981';
+import * as store from '../store.js?v=07a77981';
+import { terms } from '../terms.js?v=07a77981';
+import { steps, answered } from '../flow.js?v=07a77981';
+import { roughLine } from '../math/rough.js?v=07a77981';
+import { guesses } from '../math/sharpen.js?v=07a77981';
+import { returnOf, drawOf } from '../math/retire.js?v=07a77981';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=07a77981';
+import { labelOf } from '../math/flow.js?v=07a77981';
+import { numberFor } from '../math/moves.js?v=07a77981';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=07a77981';
+import { focusAll } from '../math/focus.js?v=07a77981';
+import { level } from '../math/levels.js?v=07a77981';
+import { checkinCard } from './recur.js?v=07a77981';
+import { audit } from '../math/audit.js?v=07a77981';
+import { road } from './road.js?v=07a77981';
+import { todoBox, sessionCard } from './setup.js?v=07a77981';
+import { upToCard } from './keep.js?v=07a77981';
+import { calLink, sharpenCard } from './outlook.js?v=07a77981';
+import * as auth from '../auth.js?v=07a77981';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=07a77981';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
