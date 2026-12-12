@@ -16,8 +16,8 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `debts` (always there) | What you owe. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/audit.js`, `math/focus.js`, `math/forecast.js`, `math/moves.js`, `math/outlook.js`, `math/picture.js`, `math/tax.js`, `math/todo.js`, `screens/plan-cards.js`, `screens/plan.js`, `screens/recur.js` |
 | `accounts` (always there) | What you have. | `screens/ledger-add.js`, `screens/ledger-line.js`, `screens/ledger.js` | `flow.js`, `math/flow.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/stuff.js`, `screens/plan.js`, `screens/recur.js`, `screens/statements.js` |
 | `sources` (always there) | What comes in besides the main paycheck: one line for each source (math/income.js). | `math/income.js`, `screens/sources.js` | `math/audit.js` |
-| `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js` | `math/moves.js`, `math/todo.js` |
-| `log` (always there) | Each time a move was marked, in order. | `screens/plan.js` | `math/moves.js` |
+| `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/moves.js`, `math/path.js`, `math/todo.js` |
+| `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/moves.js` |
 | `started` (always there) | When the first question was answered (a date and time). | `screens/start.js` | `main.js`, `math/audit.js`, `screens/profile.js` |
 | `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | none |
 | `when` | The day each answer last changed, by question id. For the audit. | `store.js` | `math/audit.js` |
@@ -149,7 +149,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `next_when` | 1 | Money coming in | When do you think your next job starts? | pick | `math/flow.js`, `math/forecast.js` |
 | `next_pay` | 1 | Money coming in | About how much will the next job bring in a month? | amount | `math/flow.js`, `math/forecast.js`, `math/ratios.js` |
 | `retire_monthly` | 1 | Money coming in | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/tax.js`, `math/todo.js` |
-| `match` | 1 | Money coming in | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/focus.js`, `math/moves.js`, `math/path.js`, `math/todo.js` |
+| `match` | 1 | Money coming in | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/focus.js`, `math/moves.js`, `math/path.js`, `math/todo.js`, `screens/path.js` |
 | `match_amt` | 1 | Money coming in | About how much does your job add a month? | amount | `math/book.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/sims-money.js`, `math/sims.js` |
 | `p_work` | 1 | Money coming in | How does your partner make money? | pick | `math/rough.js` |
 | `p_pay_every` | 1 | Money coming in | How often does your partner get paid? | pick | `flow.js` |
@@ -194,7 +194,8 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `care_year` | 3 | Pay, taxes and Social Security | About how much do you pay for child care in a year, so you can work? | amount | `math/tax.js` |
 | `care_kids` | 3 | Pay, taxes and Social Security | How many kids under 13 is that for? | amount (count) | `math/tax.js` |
 | `prop_tax` | 3 | Pay, taxes and Social Security | About how much is your property tax for a year? | amount | `math/tax.js` |
-| `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/tax.js` |
+| `giving_on` | 3 | Pay, taxes and Social Security | Keep giving in view beside your road? | pick | `math/path.js`, `screens/road.js` |
+| `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/path.js`, `math/tax.js` |
 | `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | none |
 | `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/later.js`, `math/tax.js` |
 | `p_stop` | 3 | Pay, taxes and Social Security | When work is optional for you, does your partner keep working? | pick | `math/forecast.js`, `math/later.js`, `math/social.js` |

@@ -162,6 +162,7 @@ The parts you will meet most:
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. |
+| `js/screens/road.js` | The road as a graphic: nine steps in a line with "you are here". Beside it, SPARKS and the giving switch. |
 | `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |

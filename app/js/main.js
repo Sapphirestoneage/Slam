@@ -1,33 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=2e544ad6';
-import { setGlossary } from './terms.js?v=2e544ad6';
-import { withDevice } from './math/actual.js?v=2e544ad6';
-import * as auth from './auth.js?v=2e544ad6';
-import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=2e544ad6';
-import { steps } from './flow.js?v=2e544ad6';
+import * as store from './store.js?v=4e762f64';
+import { setGlossary } from './terms.js?v=4e762f64';
+import { withDevice } from './math/actual.js?v=4e762f64';
+import * as auth from './auth.js?v=4e762f64';
+import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=4e762f64';
+import { steps } from './flow.js?v=4e762f64';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=2e544ad6'),
-  statements: () => import('./screens/statements.js?v=2e544ad6'),
-  later: () => import('./screens/later.js?v=2e544ad6'),
-  session: () => import('./screens/session.js?v=2e544ad6'),
-  export: () => import('./screens/export.js?v=2e544ad6'),
-  joy: () => import('./screens/joy.js?v=2e544ad6'),
-  actual: () => import('./screens/actual.js?v=2e544ad6'),
-  skills: () => import('./screens/skills.js?v=2e544ad6'),
-  recur: () => import('./screens/recur.js?v=2e544ad6'),
-  more: () => import('./screens/more.js?v=2e544ad6'),
-  reveal: () => import('./screens/reveal.js?v=2e544ad6'),
-  ask: () => import('./screens/ask.js?v=2e544ad6'),
-  plan: () => import('./screens/plan.js?v=2e544ad6'),
-  path: () => import('./screens/path.js?v=2e544ad6'),
-  account: () => import('./screens/account.js?v=2e544ad6'),
-  profile: () => import('./screens/profile.js?v=2e544ad6'),
-  glossary: () => import('./screens/glossary.js?v=2e544ad6'),
-  sections: () => import('./screens/sections.js?v=2e544ad6'),
+  start: () => import('./screens/start.js?v=4e762f64'),
+  statements: () => import('./screens/statements.js?v=4e762f64'),
+  later: () => import('./screens/later.js?v=4e762f64'),
+  session: () => import('./screens/session.js?v=4e762f64'),
+  export: () => import('./screens/export.js?v=4e762f64'),
+  joy: () => import('./screens/joy.js?v=4e762f64'),
+  actual: () => import('./screens/actual.js?v=4e762f64'),
+  skills: () => import('./screens/skills.js?v=4e762f64'),
+  recur: () => import('./screens/recur.js?v=4e762f64'),
+  more: () => import('./screens/more.js?v=4e762f64'),
+  reveal: () => import('./screens/reveal.js?v=4e762f64'),
+  ask: () => import('./screens/ask.js?v=4e762f64'),
+  plan: () => import('./screens/plan.js?v=4e762f64'),
+  path: () => import('./screens/path.js?v=4e762f64'),
+  account: () => import('./screens/account.js?v=4e762f64'),
+  profile: () => import('./screens/profile.js?v=4e762f64'),
+  glossary: () => import('./screens/glossary.js?v=4e762f64'),
+  sections: () => import('./screens/sections.js?v=4e762f64'),
 };
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc'];
@@ -209,10 +209,10 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=2e544ad6')).json();
+  data = await (await fetch('data/questions.json?v=4e762f64')).json();
   // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
   setGlossary(
-    await fetch('data/glossary.json?v=2e544ad6')
+    await fetch('data/glossary.json?v=4e762f64')
       .then(r => r.json())
       .catch(() => null)
   );

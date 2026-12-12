@@ -157,3 +157,31 @@ test('things to do: five sizes, a mix of quick and big, a date in words, Not now
     'Your minimums are on autopay',
   ]);
 });
+
+test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and giving is a switch', async () => {
+  const { beside, path } = await import('../js/math/path.js');
+  const NOW = new Date('2026-12-12T12:00:00');
+  const p = plan();
+  assert.equal(path(p).length, 9); // SPARKS and giving are not numbered steps
+  // Heavy debt on the plan (a card at 24%): giving waits, and SPARKS is not open.
+  let b = beside(p, NOW);
+  assert.equal(b.giving.can, false);
+  assert.equal(b.sparks.open, false);
+  assert.match(b.sparks.line, /^Opens at Coast FI/);
+  // No heavy debt: giving can be turned on. It is off until the person turns it on.
+  p.debts = [];
+  b = beside(p, NOW);
+  assert.equal(b.giving.can, true);
+  assert.equal(b.giving.on, false);
+  p.a.giving_on = 'yes';
+  p.a.giving_year = 1200;
+  assert.match(beside(p, NOW).giving.line, /^On\. \$1,200 a year, about \$100 a month/);
+  // Enough invested to coast: SPARKS is open, with this year's Roth top-up as its one check.
+  p.accounts[1].bal = 3000000;
+  b = beside(p, NOW);
+  assert.equal(b.sparks.open, true);
+  assert.equal(b.sparks.check, 'Top up your Roth IRA for 2026: $7,500');
+  assert.equal(b.sparks.topped, false);
+  p.done = { 'roth-2026': 'done' };
+  assert.equal(beside(p, NOW).sparks.topped, true);
+});

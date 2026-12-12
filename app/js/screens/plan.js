@@ -2,27 +2,28 @@
 // Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
 // screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=2e544ad6';
-import * as store from '../store.js?v=2e544ad6';
-import { terms } from '../terms.js?v=2e544ad6';
-import { steps, answered } from '../flow.js?v=2e544ad6';
-import { leftOver } from '../math/picture.js?v=2e544ad6';
-import { roughLine } from '../math/rough.js?v=2e544ad6';
-import { guesses } from '../math/sharpen.js?v=2e544ad6';
-import { returnOf, drawOf } from '../math/retire.js?v=2e544ad6';
-import { standing, fourNumbers } from '../math/today.js?v=2e544ad6';
-import { labelOf } from '../math/flow.js?v=2e544ad6';
-import { numberFor } from '../math/moves.js?v=2e544ad6';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=2e544ad6';
-import { focusAll } from '../math/focus.js?v=2e544ad6';
-import { level } from '../math/levels.js?v=2e544ad6';
-import { checkinCard } from './recur.js?v=2e544ad6';
-import { audit } from '../math/audit.js?v=2e544ad6';
-import { goalsCard } from './goals.js?v=2e544ad6';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=2e544ad6';
-import * as auth from '../auth.js?v=2e544ad6';
-import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=2e544ad6';
-import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=2e544ad6';
+import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=4e762f64';
+import * as store from '../store.js?v=4e762f64';
+import { terms } from '../terms.js?v=4e762f64';
+import { steps, answered } from '../flow.js?v=4e762f64';
+import { leftOver } from '../math/picture.js?v=4e762f64';
+import { roughLine } from '../math/rough.js?v=4e762f64';
+import { guesses } from '../math/sharpen.js?v=4e762f64';
+import { returnOf, drawOf } from '../math/retire.js?v=4e762f64';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=4e762f64';
+import { labelOf } from '../math/flow.js?v=4e762f64';
+import { numberFor } from '../math/moves.js?v=4e762f64';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=4e762f64';
+import { focusAll } from '../math/focus.js?v=4e762f64';
+import { level } from '../math/levels.js?v=4e762f64';
+import { checkinCard } from './recur.js?v=4e762f64';
+import { audit } from '../math/audit.js?v=4e762f64';
+import { goalsCard } from './goals.js?v=4e762f64';
+import { road } from './road.js?v=4e762f64';
+import { overTime, calLink, sharpenCard } from './outlook.js?v=4e762f64';
+import * as auth from '../auth.js?v=4e762f64';
+import { debtCard, flowCard, edgeCard } from './plan-cards.js?v=4e762f64';
+import { money, pct, dayMonth, monthYear } from '../math/fmt.js?v=4e762f64';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -54,7 +55,7 @@ export function plan(root, data, go) {
     h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
     h('h1', {}, came[0] ? terms(came[0].head) : st.line),
     came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
-    stepBar(st, go)
+    stepBar(p, st, go, now)
   );
   // One thing to do on a phone, with the rest a tap away. All of them on the desk. Then what is going right, and
   // what was set aside (to bring back).
@@ -183,16 +184,12 @@ export function plan(root, data, go) {
   );
 }
 
-// Where you are on the path: nine short bars (mint is done, blue is now), and the step in words.
-function stepBar(st, go) {
+// Where you are on the road: the nine steps in a line with "you are here", and the step in words.
+function stepBar(p, st, go, now) {
   return h(
     'div',
     { class: 'stepbar' },
-    h(
-      'div',
-      { class: 'segs', role: 'img', 'aria-label': `Step ${st.at} of ${st.of} on your path` },
-      st.steps.map(s => h('i', { class: s.state }))
-    ),
+    road(pathView(p, now), () => go('path')),
     h(
       'div',
       { class: 'steprow' },
@@ -202,7 +199,7 @@ function stepBar(st, go) {
         h('strong', {}, st.cur ? `Step ${st.at} of ${st.of}` : 'All 9 steps done'),
         st.cur ? `: ${st.next}` : ''
       ),
-      btn('See the path', () => go('path'), 'ghost small')
+      btn('See the road', () => go('path'), 'ghost small')
     )
   );
 }

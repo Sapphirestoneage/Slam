@@ -989,6 +989,18 @@
     {
       "level": 3,
       "round": "tax",
+      "id": "giving_on",
+      "short": "Giving in view",
+      "type": "pick",
+      "if": ["giving_on", "told"],
+      "moves": "What sits beside your road",
+      "ask": "Keep giving in view beside your road?",
+      "i": "Giving is not a numbered step. It is a switch you can turn on once you have no heavy debt.",
+      "options": [["yes", "On", ""], ["no", "Off", ""]]
+    },
+    {
+      "level": 3,
+      "round": "tax",
       "id": "giving_year",
       "short": "Giving each year",
       "type": "amount",

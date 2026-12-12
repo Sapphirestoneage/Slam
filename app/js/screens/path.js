@@ -3,18 +3,19 @@
 // move, later steps carry their date. Each step holds the details that belong to it (money flow under step 1,
 // debts under heavy debt, taxes under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount } from '../ui.js?v=2e544ad6';
-import * as store from '../store.js?v=2e544ad6';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=2e544ad6';
-import { returnOf, drawOf } from '../math/retire.js?v=2e544ad6';
-import { pathView } from '../math/today.js?v=2e544ad6';
-import { nextMoves } from '../math/moves.js?v=2e544ad6';
-import { safety } from '../math/outlook.js?v=2e544ad6';
-import { goalsCard } from './goals.js?v=2e544ad6';
-import { overTime, sharpenCard, lifeCard } from './outlook.js?v=2e544ad6';
-import { taxCard, debtCard, ratioCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=2e544ad6';
-import { moveCard } from './plan.js?v=2e544ad6';
-import { money, pct } from '../math/fmt.js?v=2e544ad6';
+import { h, btn, tile, tabs, mount } from '../ui.js?v=4e762f64';
+import * as store from '../store.js?v=4e762f64';
+import { road, besideRoad } from './road.js?v=4e762f64';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=4e762f64';
+import { returnOf, drawOf } from '../math/retire.js?v=4e762f64';
+import { pathView } from '../math/today.js?v=4e762f64';
+import { nextMoves } from '../math/moves.js?v=4e762f64';
+import { safety } from '../math/outlook.js?v=4e762f64';
+import { goalsCard } from './goals.js?v=4e762f64';
+import { overTime, sharpenCard, lifeCard } from './outlook.js?v=4e762f64';
+import { taxCard, debtCard, ratioCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=4e762f64';
+import { moveCard } from './plan.js?v=4e762f64';
+import { money, pct } from '../math/fmt.js?v=4e762f64';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -35,7 +36,12 @@ export function pathScreen(root, data, go) {
       row(link('Joy per dollar', 'joy'), link('Add a bank or card file', 'actual')),
     ],
     littlee: () => [row(link('Update my balances', 'q/accounts?from=plan'))],
-    match: () => [row(link('Try pre-tax or Roth with my numbers', 'sims/roth'))],
+    match: () => [
+      row(
+        link('Try pre-tax or Roth with my numbers', 'sims/roth'),
+        steps.find(s => s.id === 'match').state === 'skip' ? link('It applies to me now', 'q/match?from=plan') : null
+      ),
+    ],
     heavy: () => [debtCard(p, left.v), row(link('Update what I owe', 'q/debts?from=plan'))],
     bige: () => [row(link('Update my balances', 'q/accounts?from=plan'))],
     invest: () => [taxCard(p, go)],
@@ -106,7 +112,7 @@ export function pathScreen(root, data, go) {
       h(
         'section',
         { class: 'hero' },
-        h('h1', {}, 'Your path'),
+        h('h1', {}, 'Your road'),
         h(
           'p',
           { class: 'muted' },
@@ -115,7 +121,13 @@ export function pathScreen(root, data, go) {
             : 'Every step is done. Work is a choice.'
         )
       ),
+      road(steps, (s, i) => {
+        const el = root.querySelectorAll('.step')[i];
+        el.open = true;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }),
       h('div', { class: 'steps' }, steps.map(step)),
+      besideRoad(p, go, () => pathScreen(root, data, go)),
       h('h2', { class: 'more' }, 'More in your plan'),
       fold('Sharpen your plan', [sharpenCard(p, data, go, now), sharpen(p, data, go)]),
       fold('Goals', [goalsCard(p, go, () => pathScreen(root, data, go))]),

@@ -3,11 +3,11 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=2e544ad6';
-import { littleE, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=2e544ad6';
-import { ladder } from './flow.js?v=2e544ad6';
-import { retirement } from './retire.js?v=2e544ad6';
-import { money } from './fmt.js?v=2e544ad6';
+import { RULES } from './rules.js?v=4e762f64';
+import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=4e762f64';
+import { ladder } from './flow.js?v=4e762f64';
+import { retirement } from './retire.js?v=4e762f64';
+import { money } from './fmt.js?v=4e762f64';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -112,3 +112,42 @@ export function path(p) {
 
 export const currentStep = steps =>
   steps.find(s => s.state === 'now') ?? steps.find(s => s.state === 'unknown') ?? null;
+
+// Beside the road (ticket 23). SPARKS opens once Coast FI is reached: go all in on your thing, with one check each
+// year, the Roth IRA top-up. It has no finish line. Giving is a switch, off until the person turns it on, and
+// there to turn on once no heavy debt is left.
+/** @param {Plan} p */
+export function beside(p, now = new Date()) {
+  const steps = path(p),
+    done = id => steps.find(s => s.id === id)?.done === true,
+    ret = retirement(p),
+    year = now.getFullYear(),
+    roth = RULES.iraLimit * (couple(p) ? 2 : 1),
+    open = done('coast'),
+    on = p.a?.giving_on === 'yes',
+    give = val(p, 'giving_year');
+  return {
+    sparks: {
+      open,
+      id: `roth-${year}`,
+      topped: p.done?.[`roth-${year}`] === 'done',
+      check: `Top up your Roth IRA for ${year}: ${money(roth)}`,
+      line: open
+        ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
+          'to build. One check each year keeps it true.'
+        : `Opens at Coast FI${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
+          'without adding more, so your time can go to what you want to build.',
+    },
+    giving: {
+      can: done('heavy'),
+      on,
+      line: !done('heavy')
+        ? 'You can turn this on once the heavy debt is gone. Until then, every spare dollar there does more.'
+        : !on
+          ? 'Off. Turn it on to keep giving in view beside your road.'
+          : give
+            ? `On. ${money(give)} a year, about ${money(give / 12)} a month. It is part of your spending already.`
+            : 'On. Add what you give in a year, so it is in view.',
+    },
+  };
+}
