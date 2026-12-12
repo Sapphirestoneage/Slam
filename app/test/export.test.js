@@ -12,6 +12,7 @@ import { spending, leftOver, netWorth, savingsRate } from '../js/math/picture.js
 import { taxes } from '../js/math/tax.js';
 import { SIM } from '../js/math/rules.js';
 import { planBookPlan, PLAN_TAB } from '../../js/sheet/planbook.js';
+import { forGoogle, functionsIn, BOTH_KNOW } from '../js/math/bookin.js';
 import { workbookBuffer, readWorkbook } from '../../js/sheet/excel.js';
 
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));
@@ -181,4 +182,29 @@ test('the shared writer makes a real .xlsx from it, with the formulas inside', a
   assert.ok(grid._formulas[PLAN_TAB].has(`${left}:2`));
   assert.ok(!grid._formulas[PLAN_TAB].has(`${Number(data.cells.home.slice(1)) - 1}:2`));
   assert.ok(grid['FIRE sheet'].length > 60);
+});
+
+// ---- Export with a choice (Eli, Dec 12 2026)
+const laidOut = (p, more) => planBookPlan(book(p, more, NOW));
+
+test('the file for Google Sheets: every formula uses a function Google has, so none becomes a value', () => {
+  const p = plan(),
+    laid = laidOut(p, { test: afterWork(p, history, {}, NOW) }),
+    used = new Set(
+      laid.sheets.flatMap(s => s.rows.flatMap(r => (r || []).flatMap(c => (c?.f ? functionsIn(c.f) : []))))
+    ),
+    g = forGoogle(laid);
+  assert.ok(used.size >= 5, 'the workbook has live formulas');
+  assert.deepEqual(
+    [...used].filter(fn => !BOTH_KNOW.includes(fn)),
+    []
+  );
+  assert.equal(g.swapped, 0);
+  assert.equal(g.sheets.length, laid.sheets.length);
+  // A function Google does not have would come through as the number it gave, never as a broken cell.
+  const odd = forGoogle({
+    sheets: [{ rows: [[{ f: 'STOCKHISTORY(A1)+SUM(B1:B2)', cached: 7, fmt: 'number' }, { f: 'SUM(B1:B2)' }]] }],
+  });
+  assert.equal(odd.swapped, 1);
+  assert.deepEqual(odd.sheets[0].rows[0], [{ v: 7, s: 'app', fmt: 'number' }, { f: 'SUM(B1:B2)' }]);
 });
