@@ -177,7 +177,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `spend_food` | 1 | Money going out | Food: groceries and eating out | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
 | `spend_move` | 1 | Money going out | Getting around | amount | `math/actual.js`, `math/decks.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
 | `spend_bills` | 1 | Money going out | Bills and subscriptions | amount | `math/actual.js`, `math/flow.js`, `math/picture.js`, `math/rules.js`, `screens/statements.js` |
-| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/depth.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `screens/statements.js` |
+| `spend_fun` | 1 | Money going out | Fun and everything else | amount | `math/actual.js`, `math/depth.js`, `math/flow.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/today.js`, `screens/statements.js` |
 | `support_amt` | 1 | Money going out | How much goes to your parent or relative each month? | amount | `math/edges.js`, `math/picture.js`, `math/stuff.js` |
 | `support_how` | 1 | Money going out | Is that steady, or as needed? | pick | `math/edges.js` |
 | `support_grow` | 1 | Money going out | Do you expect it to grow? | pick | `math/edges.js` |

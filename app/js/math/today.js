@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=cd541836';
-import { forecast } from './forecast.js?v=cd541836';
-import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=cd541836';
-import { retirement, coastNeed, quietNeed } from './retire.js?v=cd541836';
+import { path, currentStep } from './path.js?v=b3b46e9d';
+import { forecast } from './forecast.js?v=b3b46e9d';
+import { outlook, keyDates, debtDates, HEAVY_GONE } from './outlook.js?v=b3b46e9d';
+import { retirement, coastNeed, quietNeed } from './retire.js?v=b3b46e9d';
 import {
   littleE,
   bigE,
@@ -18,11 +18,11 @@ import {
   val,
   netWorth,
   goalPlans,
-} from './picture.js?v=cd541836';
-import { ladder } from './flow.js?v=cd541836';
-import { addMonths, monthYear, money } from './fmt.js?v=cd541836';
-import { candidates, debtPlan } from './moves.js?v=cd541836';
-import { RULES } from './rules.js?v=cd541836';
+} from './picture.js?v=b3b46e9d';
+import { ladder } from './flow.js?v=b3b46e9d';
+import { addMonths, monthYear, money } from './fmt.js?v=b3b46e9d';
+import { candidates, debtPlan } from './moves.js?v=b3b46e9d';
+import { RULES } from './rules.js?v=b3b46e9d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -131,10 +131,10 @@ export function pathView(p, now = new Date()) {
   });
 }
 
-// Free to spend this month (Eli, Dec 12 2026): what came in, less bills, less what the plan sets aside (debt
-// payments and savings). Bills are the costs that come whether or not you go out (RULES.billGroups, the
-// once-a-year costs, money to a relative). What is left is for food, fun and everything else. null until all five
-// spending groups are in: a rough total cannot be split.
+// Free to spend this month (Eli, Dec 12 2026): what is left for wants after needs, bills, debt payments and what
+// the plan saves. Needs are home, food and getting around (RULES.needGroups). Bills are bills and subscriptions, the
+// once-a-year costs, giving and money to a relative. null until all five spending groups are in: a rough total
+// cannot be split.
 /** @param {Plan} p */
 export function freeToSpend(p) {
   const t = takeHome(p).v,
@@ -143,18 +143,19 @@ export function freeToSpend(p) {
     left = leftOver(p).v;
   if (left == null || SPEND_KEYS.some(k => val(p, k) == null))
     return { v: null, how: 'Needs pay and all five spending groups.' };
-  const bills = out - SPEND_KEYS.filter(k => !RULES.billGroups.includes(k)).reduce((s, k) => s + val(p, k), 0),
+  const needs = RULES.needGroups.reduce((s, k) => s + val(p, k), 0),
+    bills = out - needs - val(p, 'spend_fun'),
     plan = Math.max(0, left),
-    raw = t - bills - mins - plan,
+    raw = t - needs - bills - mins - plan,
     v = Math.max(0, raw);
   return {
     v,
     how:
-      `${money(t)} came in - ${money(bills)} bills (home, getting around, bills and subscriptions, and any yearly ` +
-      `costs, giving or money to a relative) - ${money(mins)} debt payments - ${money(plan)} your plan sets aside for ` +
-      `savings and extra debt payments = ${money(raw)}` +
+      `${money(t)} came in - ${money(needs)} needs (home, food, getting around) - ${money(bills)} bills (bills and ` +
+      `subscriptions, and any yearly costs, giving or money to a relative) - ${money(mins)} debt payments - ` +
+      `${money(plan)} your plan sets aside for savings and extra debt payments = ${money(raw)}` +
       (raw < 0 ? ', so nothing is free this month' : '') +
-      '. This is for food, fun and everything else.' +
+      '. This is for wants: fun and everything else.' +
       (left < 0 ? ` The month is short by ${money(-left)}, and that comes off first.` : ''),
   };
 }
@@ -170,8 +171,8 @@ export function fourNumbers(p, now = new Date()) {
     dd = debtDates(p, now),
     months = dd.two ? dd.heavy : dd.all,
     by = m => (m == null ? 'not in view yet' : `by ${monthYear(addMonths(now, m))}`);
-  // Free to spend: what came in, less bills, less what the plan sets aside (freeToSpend). With only a rough total
-  // for spending, what is left over stands in.
+  // Free to spend: what is left for wants after needs, bills, debt payments and what the plan saves (freeToSpend).
+  // With only a rough total for spending, what is left over stands in.
   const free =
     spend.v == null
       ? { label: 'Left over each month', value: left.v == null ? 'Not yet' : money(left.v), how: left.how }
@@ -187,7 +188,10 @@ export function fourNumbers(p, now = new Date()) {
   return [
     {
       ...free,
-      sub: free.value === '$0' ? 'The month is short right now' : 'After bills, debt payments and what your plan saves',
+      sub:
+        free.value === '$0'
+          ? 'The month is short right now'
+          : 'For wants, after needs, bills, debt payments and what your plan saves',
       tone: (left.v ?? 0) > 0 ? 'good' : 'warn',
     },
     {
