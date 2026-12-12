@@ -83,11 +83,18 @@ test('the four numbers: free to spend, net worth, the debt-free date, the time t
     four.map(x => x.label),
     ['Free to spend this month', 'Net worth', 'Debt-free date', 'Time to your next goal']
   );
-  assert.equal(four[0].value, '$300'); // the fun money: the month is not short
+  // What came in ($3,650), less bills ($1,450: home, getting around, bills), less debt payments ($60), less what the
+  // plan sets aside (all $1,440 that is left over) = $700, which is the food and the fun money.
+  assert.equal(four[0].value, '$700');
+  assert.match(four[0].how, /\$3,650 came in - \$1,450 bills .* - \$60 debt payments - \$1,440 your plan sets aside/);
   assert.match(four[2].value, /^[A-Z][a-z]{2} 20\d\d$/);
   assert.match(four[3].value, /^\d+ (weeks|years)$/);
   assert.ok(four.every(x => x.sub));
-  // A short month comes off the fun money, never below zero. No fun amount yet: left over stands in.
+  // A short month sets nothing aside, and what it is short comes off first, never below zero. No fun amount yet:
+  // left over stands in.
+  const tight = plan();
+  tight.a.pay_amt = 700;
+  assert.equal(fourNumbers(tight)[0].value, '$407'); // $700 of food and fun, less the $293 the month is short
   const short = plan();
   short.a.pay_amt = 500;
   assert.equal(fourNumbers(short)[0].value, '$0');

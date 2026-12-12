@@ -7,6 +7,9 @@ export const RULES = {
   retireAge: 65, // the age "on track" is measured against until the player picks their own.
   // Little e: $1,000 for small emergencies (Eli, Nov 3 2026; RULES.littleE in js/registry/assumptions.js).
   littleE: 1000,
+  // Free to spend this month = what came in - bills - what the plan sets aside (Eli, Dec 12 2026). Which spending
+  // groups are bills is a SLAM call (Dec 12 2026): the ones that come whether or not you go out. Food and fun are not.
+  billGroups: ['spend_home', 'spend_move', 'spend_bills'],
   notNowDays: 30, // "Not now" on a thing to do: it rests this long, then comes back (ticket 22)
   // The rough plan, before the person's own spending is in: 80% of take-home is spent (the 50/30/20 rule: 50 needs,
   // 30 wants, 20 saved). The split by group is a SLAM design call (Dec 12 2026), replaced as each answer comes in.
