@@ -21,8 +21,30 @@
 .qsub {
   margin: 4px 0 12px;
 }
-.card.sofar {
-  margin-bottom: 14px;
+/* The rough plan under a question: one slim line, opened by a tap. A line on typical numbers is greyed. */
+.card.roughplan {
+  margin-top: 18px;
+  padding: 10px 14px;
+}
+.roughplan summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  cursor: pointer;
+  list-style: none;
+}
+.roughplan li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 12px;
+}
+.roughplan li small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.roughplan li.typical {
+  opacity: 0.55;
 }
 .because {
   margin: 4px 0 0;

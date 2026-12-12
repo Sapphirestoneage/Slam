@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1c5b70eb';
-import * as store from '../store.js?v=1c5b70eb';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=de4a516d';
+import * as store from '../store.js?v=de4a516d';
 import {
   steps,
   chipsOf,
@@ -12,11 +12,12 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=1c5b70eb';
-import { ledger } from './ledger.js?v=1c5b70eb';
-import { money } from '../math/fmt.js?v=1c5b70eb';
-import { sharpened } from './outlook.js?v=1c5b70eb';
-import { soFar, perMonth } from '../math/picture.js?v=1c5b70eb';
+} from '../flow.js?v=de4a516d';
+import { ledger } from './ledger.js?v=de4a516d';
+import { money } from '../math/fmt.js?v=de4a516d';
+import { sharpened } from './outlook.js?v=de4a516d';
+import { perMonth } from '../math/picture.js?v=de4a516d';
+import { roughPlan } from '../math/rough.js?v=de4a516d';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -58,8 +59,8 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     step.q.type === 'ledger'
       ? ledger(step, p, next, at)
       : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
-  // Half-way, a first number: what is left after spending, before debts.
-  const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
+  // From age and work on, the rough plan rides along under the question: grey where a typical number stands in.
+  const rp = level === 1 && !from ? roughPlan(p) : null;
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
     left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
@@ -89,21 +90,6 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       'main',
       { class: 'ask' },
       catchLine ? h('p', { class: 'tip' }, catchLine) : null,
-      sf != null
-        ? h(
-            'div',
-            { class: 'card sofar' },
-            h('div', { class: 'label' }, 'So far'),
-            h(
-              'p',
-              { class: 'lead' },
-              sf >= 0
-                ? `About ${money(sf)} a month is left after spending.`
-                : `About ${money(-sf)} a month more goes out than comes in.`
-            ),
-            h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')
-          )
-        : null,
       where,
       tray,
       (why =>
@@ -120,6 +106,32 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
       step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
       body,
+      rp
+        ? h(
+            'details',
+            { class: 'card roughplan' },
+            h(
+              'summary',
+              {},
+              h('span', { class: 'label' }, rp.rough ? 'Your rough plan \u25b8' : 'Your plan so far \u25b8'),
+              h('small', { class: 'muted' }, rp.summary)
+            ),
+            h(
+              'ul',
+              { class: 'list' },
+              rp.lines.map(l =>
+                h(
+                  'li',
+                  { class: l.solid ? '' : 'typical' },
+                  h('span', {}, l.label),
+                  h('strong', {}, l.value),
+                  h('small', {}, l.solid ? 'From your answers' : 'Typical for now')
+                )
+              )
+            ),
+            h('p', { class: 'muted small' }, rp.note)
+          )
+        : null,
       h(
         'p',
         { class: 'foot' },

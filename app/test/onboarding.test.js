@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { takeHome, leftOver, littleE, soFar } from '../js/math/picture.js';
+import { takeHome, leftOver, littleE } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
@@ -142,13 +142,6 @@ test('the plan opens with the answer to why you came', () => {
   assert.match(focus(p, NOW).line, /^One thing this week: /);
   delete p.a.why;
   assert.equal(focus(p, NOW), null);
-});
-
-test('half-way number: take-home minus spending, before debts are known', () => {
-  const p = base();
-  assert.equal(soFar(p), 4000 - 2600);
-  delete p.a.spend_fun;
-  assert.equal(soFar(p), null);
 });
 
 test('a rough total of debt asks to be listed out, and never picks a "first" debt it cannot know', () => {

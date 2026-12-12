@@ -36,6 +36,9 @@ function build(d) {
       // The most New York unemployment pays in a week: the top chip on "what comes in" by the week.
       unemploymentWeekNY: d.limits.unemployment.NY.maxWeekly,
     },
+    // The rough plan: the pay and the invested balance that stand in, greyed, until the person gives their own.
+    typicalPay: { weekly: d.typicalPay.weekly },
+    typicalInvested: { byAge: d.typicalInvested.byAge },
     socialSecurity: {
       ...pick(ss, ['bendPoint1', 'bendPoint2', 'piaRate1', 'piaRate2', 'piaRate3', 'awi2024', 'computationYears']),
       ...pick(ss, ['careerStartAge', 'earliestAge', 'latestAge', 'earlyFirst36', 'earlyBeyond', 'delayedPerYear', 'fra']),

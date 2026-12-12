@@ -120,6 +120,7 @@ The parts you will meet most:
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
+| `js/math/rough.js` | The rough plan: typical numbers stand in, greyed, until each answer is in. |
 | `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |

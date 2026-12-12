@@ -216,6 +216,18 @@ export const REF = {
     },
     unemploymentWeekNY: 869,
   },
+  typicalPay: {
+    weekly: 1232,
+  },
+  typicalInvested: {
+    byAge: [
+      [0, 21000],
+      [35, 61200],
+      [45, 133000],
+      [55, 239000],
+      [65, 257000],
+    ],
+  },
   socialSecurity: {
     bendPoint1: 1286,
     bendPoint2: 7749,

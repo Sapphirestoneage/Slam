@@ -518,6 +518,13 @@
     "Personal loan": 0.1186,
     "Car loan": 0.0714
   },
+  "typicalPay": {
+    "weekly": 1232,
+    "who": "full-time wage and salary workers, all ages: the median of usual weekly earnings, before taxes",
+    "source": "U.S. Bureau of Labor Statistics, Usual Weekly Earnings of Wage and Salary Workers, third quarter 2026 (release of Oct 21 2026), found by web search Dec 12 2026 (bls.gov not reachable from the build)",
+    "date": "2026-12-12",
+    "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
+  },
   "typicalCardLimit": {
     "all": 35687,
     "byAge": [[18, 16139], [30, 32727], [46, 43481], [62, 44653], [81, 33185]],

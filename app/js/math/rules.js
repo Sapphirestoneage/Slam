@@ -7,6 +7,9 @@ export const RULES = {
   retireAge: 65, // the age "on track" is measured against until the player picks their own.
   // Little e: $1,000 for small emergencies (Eli, Nov 3 2026; RULES.littleE in js/registry/assumptions.js).
   littleE: 1000,
+  // The rough plan, before the person's own spending is in: 80% of take-home is spent (the 50/30/20 rule: 50 needs,
+  // 30 wants, 20 saved). The split by group is a SLAM design call (Dec 12 2026), replaced as each answer comes in.
+  roughSpend: { spend_home: 0.32, spend_food: 0.13, spend_move: 0.1, spend_bills: 0.08, spend_fun: 0.17 },
   bigEDivisor: 5, // Rule of 5: age / 5 = months of spending for big e (Eli, Nov 5 2026).
   heavyApr: 0.08, // heavy debt: 8% APR or more (Eli, Nov 3 2026), plus payday-type loans. 0% debts are not heavy.
   cardMinPct: 0.01, // card minimum: 1% of the balance plus a month of interest, at least $25 (common issuer formula).
