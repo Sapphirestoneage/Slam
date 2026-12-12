@@ -101,8 +101,8 @@ test('pre-tax and Roth tie when the rate later equals the rate now; the payoff c
 });
 
 test('rent or buy: a longer stay favors buying', () => {
-  const short = runSim(base(), sim('rentbuy'), { stay: 3 }, NOW),
-    long = runSim(base(), sim('rentbuy'), { stay: 10 }, NOW);
+  const short = runSim(base(), sim('rentbuy'), { stay: 3, price: 400000 }, NOW),
+    long = runSim(base(), sim('rentbuy'), { stay: 10, price: 400000 }, NOW);
   assert.match(short.line, /renting comes out/);
   assert.equal(short.rows[0][1], '$2,275 a month'); // 360,000 at 6.5% for 30 years
   assert.ok(/buying comes out/.test(long.line) || /after year (1\d|2\d)/.test(long.rows[4][1]));

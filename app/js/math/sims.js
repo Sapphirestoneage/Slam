@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
-// returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
-// with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=9d26d9a7';
+// returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
+import { RULES, SIM } from './rules.js?v=fb8601cc';
 import {
   val,
   usableCash,
@@ -13,13 +12,14 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=9d26d9a7';
-import { retirement, returnOf } from './retire.js?v=9d26d9a7';
-import { payoff } from './debt.js?v=9d26d9a7';
-import { MONEY } from './sims-money.js?v=9d26d9a7';
-import { taxes } from './tax.js?v=9d26d9a7';
-import { labelOf } from './flow.js?v=9d26d9a7';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=9d26d9a7';
+} from './picture.js?v=fb8601cc';
+import { retirement, returnOf } from './retire.js?v=fb8601cc';
+import { payoff } from './debt.js?v=fb8601cc';
+import { MONEY } from './sims-money.js?v=fb8601cc';
+import { taxes } from './tax.js?v=fb8601cc';
+import { labelOf } from './flow.js?v=fb8601cc';
+import { typicalHome } from './homes.js?v=fb8601cc';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=fb8601cc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -383,11 +383,11 @@ export const EFFECTS = {
   },
 };
 
-// Answers the plan already knows, used before a simulator's own defaults: your tax rates for pre-tax or Roth.
+// Answers the plan already knows, used before a simulator's own defaults: your tax rates, the home price near you.
 /** @param {Plan} p */
 export function mine(p, sim) {
   const t = sim.id === 'roth' ? taxes(p) : null;
-  return t ? { now: t.marginal, later: t.laterMarginal } : {};
+  return t ? { now: t.marginal, later: t.laterMarginal } : sim.id === 'rentbuy' ? { price: typicalHome(p).v } : {};
 }
 
 // Run one simulator with the saved answers, then the plan's own, then the defaults.

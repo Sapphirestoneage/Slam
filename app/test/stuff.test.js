@@ -279,3 +279,35 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   assert.deepEqual(wantTaps(p).at(-1), ['age:40', 'By age 40']);
   assert.equal(dateWords(null), 'Not in view yet');
 });
+
+test('home amounts to tap run from $100,000 to $2,000,000, starting from the typical price where the person lives', async () => {
+  const { homeAmounts, typicalHome } = await import('../js/math/homes.js');
+  const { runSim } = await import('../js/math/sims.js');
+  const us = homeAmounts(plan());
+  assert.deepEqual(us[0], [415000, '$415,000, typical in the United States']);
+  assert.equal(us[1][0], 100000);
+  assert.equal(us.at(-1)[0], 2000000);
+  // Bigger jumps at the top: each step up is at least as big as the one before it.
+  const steps = us.slice(1).map(x => x[0]),
+    jumps = steps.slice(1).map((v, i) => v - steps[i]);
+  assert.ok(jumps.every((j, i) => i === 0 || j >= jumps[i - 1]));
+  const nyc = plan();
+  nyc.a.state = 'NYC';
+  assert.deepEqual(homeAmounts(nyc)[0], [860000, '$860,000, typical in New York City']);
+  nyc.a.state = 'NY';
+  assert.equal(typicalHome(nyc).v, 475000);
+  // What is left on a mortgage has no typical: the plain ladder.
+  assert.equal(homeAmounts(nyc, false)[0][0], 100000);
+  assert.equal(homeAmounts(nyc, false).length, 13);
+  // Rent or buy opens at the typical price near the person.
+  const { readFileSync: read } = await import('node:fs');
+  const sims = JSON.parse(read(new URL('../data/sims.json', import.meta.url))).sims;
+  assert.equal(
+    runSim(
+      nyc,
+      sims.find(s => s.id === 'rentbuy'),
+      {}
+    ).x.price,
+    475000
+  );
+});

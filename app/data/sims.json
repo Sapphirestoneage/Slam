@@ -132,13 +132,7 @@
       "sub": "The bank's payment, then the true cost",
       "group": "Home",
       "inputs": [
-        {
-          "k": "price",
-          "label": "Home price",
-          "opts": [[250000, ""], [400000, ""], [550000, ""], [750000, ""]],
-          "d": 400000,
-          "f": "money"
-        },
+        {"k": "price", "label": "Home price", "opts": "homes", "d": 400000, "f": "money"},
         {
           "k": "down",
           "label": "Down payment",

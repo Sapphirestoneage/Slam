@@ -237,6 +237,11 @@ export const REF = {
       [65, 257000],
     ],
   },
+  typicalHome: {
+    us: 416700,
+    NY: 475000,
+    NYC: 860000,
+  },
   socialSecurity: {
     bendPoint1: 1286,
     bendPoint2: 7749,

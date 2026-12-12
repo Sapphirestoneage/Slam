@@ -144,6 +144,7 @@ The parts you will meet most:
 | `js/math/tax.js` | Taxes for a year, with deductions and credits. Gross pay from take-home. |
 | `js/math/accounts.js` | Pre-tax or Roth, and which account the next dollar goes to, by tax saved. |
 | `js/math/later.js` | After work stops: the test against market history, tax on what comes out, the kinds of FI. |
+| `js/math/homes.js` | Home amounts to tap: $100,000 to $2,000,000, starting from the typical price where the person lives. |
 | `js/math/after.js` | Spending after work stops as two lines: everyday spending by age, and health and insurance by age (own cover, then Medicare), with long-term care as a what-if. |
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |

@@ -527,6 +527,16 @@
     "date": "2026-12-12",
     "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
   },
+  "typicalHome": {
+    "about": "The SLAM app (Eli, Dec 12 2026): the home amounts to tap start from the typical price where the person lives (app/js/math/homes.js), by the answer to where they pay state tax. Median sale prices of existing homes.",
+    "us": 416700,
+    "NY": 475000,
+    "NYC": 860000,
+    "usSource": "National Association of Realtors, existing-home sales, October 2026: median price $416,700. Read through a web search on Dec 12 2026",
+    "NYSource": "New York State Association of Realtors, June 2026 housing report: statewide median sales price $475,000. Read through a web search on Dec 12 2026",
+    "NYCSource": "PropertyShark, New York City residential market report, second quarter 2026: citywide median sale price about $860,000 (other published figures for 2026 run from $825,000 to $900,000). Read through a web search on Dec 12 2026; QUESTIONS 681 asks Eli which source to hold to",
+    "date": "2026-12-12"
+  },
   "healthAfter65": {
     "about": "The SLAM app, spending after work stops (app/js/math/after.js; Eli, Dec 12 2026): health and insurance is its own line by age. From 65 it is Medicare Part B (cliff.medicare.partB), a drug plan, a supplement and what a person pays out of pocket, each person; long-term care late in life is a what-if. Each number shows in grey as typical, with its year, until the person gives their own.",
     "partD": {

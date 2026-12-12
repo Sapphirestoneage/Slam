@@ -39,6 +39,7 @@ function build(d) {
     // The rough plan: the pay and the invested balance that stand in, greyed, until the person gives their own.
     typicalPay: { weekly: d.typicalPay.weekly, byAge: d.typicalPay.byAge },
     typicalInvested: { byAge: d.typicalInvested.byAge },
+    typicalHome: pick(d.typicalHome, ['us', 'NY', 'NYC']),
     socialSecurity: {
       ...pick(ss, ['bendPoint1', 'bendPoint2', 'piaRate1', 'piaRate2', 'piaRate3', 'awi2024', 'computationYears']),
       ...pick(ss, ['careerStartAge', 'earliestAge', 'latestAge', 'earlyFirst36', 'earlyBeyond', 'delayedPerYear', 'fra']),
