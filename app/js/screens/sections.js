@@ -2,19 +2,21 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=67f7d817';
-import * as store from '../store.js?v=67f7d817';
-import { peopleCard, linkCard } from './together.js?v=67f7d817';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=67f7d817';
-import { leftOver } from '../math/picture.js?v=67f7d817';
-import { money } from '../math/fmt.js?v=67f7d817';
-import { trueWage } from '../math/joy.js?v=67f7d817';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=67f7d817';
-import { goalsCard } from './goals.js?v=67f7d817';
-import { lifeView } from './life.js?v=67f7d817';
-import { lifeCard } from './outlook.js?v=67f7d817';
-import { overTime } from './charts.js?v=67f7d817';
-import { accountCard } from './account.js?v=67f7d817';
+import { h, btn, tabs, mount, math, status, loadSims } from '../ui.js?v=6ba53737';
+import * as store from '../store.js?v=6ba53737';
+import { peopleCard, linkCard } from './together.js?v=6ba53737';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=6ba53737';
+import { leftOver } from '../math/picture.js?v=6ba53737';
+import { money } from '../math/fmt.js?v=6ba53737';
+import { trueWage } from '../math/joy.js?v=6ba53737';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=6ba53737';
+import { goalsCard } from './goals.js?v=6ba53737';
+import { lifeView } from './life.js?v=6ba53737';
+import { lifeCard } from './outlook.js?v=6ba53737';
+import { overTime } from './charts.js?v=6ba53737';
+import { tasksCard, calendarCard } from './keep.js?v=6ba53737';
+import { setup } from './setup.js?v=6ba53737';
+import { accountCard } from './account.js?v=6ba53737';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -120,6 +122,7 @@ const PAGES = {
         h('p', {}, x.how)
       )
     ),
+  tasks: async (p, go, again) => [tasksCard(p, await setup()), calendarCard(p, go, again)],
   share: async (p, go, again) => [
     accountCard(go),
     await peopleCard(again),
@@ -164,6 +167,7 @@ export const SECTIONS = {
   math: ['Show the math', 'Every main number of your plan, and how it was worked out.'],
   share: ['Share', 'Who can see your plan, and a copy to keep.'],
   calc: ['Calculators', 'Try a number. Nothing here changes your plan.'],
+  tasks: ['Tasks and calendar', 'What to do by when, and your month day by day.'],
 };
 
 export async function section(root, go, id) {

@@ -3,7 +3,7 @@
 // investments statement adds up to what the plan already counts as invested.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { places, logMove, unlog, moneyLog, investments, upTo } from '../js/math/keep.js';
+import { places, logMove, unlog, moneyLog, investments, upTo, calendar, paydays } from '../js/math/keep.js';
 import { retirement } from '../js/math/retire.js';
 import { snapshot } from '../js/math/outlook.js';
 
@@ -117,4 +117,52 @@ test("here's where you're up to: no check-in yet, then what moved since the last
   assert.equal(upTo(p, NOW).since, 'Since Dec 2: what you owe down $300, cash down $300.');
   logMove(p, { amt: 1000, from: 'in', to: 'chk', at: '2026-12-11' });
   assert.equal(upTo(p, NOW).since, 'Since Dec 2: net worth up $1,000, what you owe down $300, cash up $700.');
+});
+
+test('the cash flow calendar: paydays, home and minimums on their days, the low point, and what is assumed', () => {
+  const p = plan();
+  p.accounts[0].role = 'hub';
+  assert.equal(calendar(p, NOW).needsPayday, true);
+  p.a.payday = '2026-12-18';
+  const c = calendar(p, NOW);
+  assert.equal(c.hub, 'Checking');
+  assert.deepEqual(paydays(p, NOW, new Date('2027-01-16T12:00:00Z')), ['2026-12-18', '2027-01-01', '2027-01-15']);
+  assert.deepEqual(
+    c.rows.map(r => [r.date, r.items.map(i => i.label).join('+')]),
+    [
+      ['2026-12-15', 'Debt minimums'],
+      ['2026-12-18', 'Pay lands'],
+      ['2027-01-01', 'Pay lands+Home'],
+      ['2027-01-15', 'Pay lands+Debt minimums'],
+    ]
+  );
+  assert.ok(c.rows[0].items[0].assumed, 'the day minimums leave is assumed until told');
+  // Two-week pay of $1,500 is $3,250 a month; everything but home is $800 a month: about $26 a day.
+  assert.equal(c.daily, Math.round(800 / (365.25 / 12)));
+  // Dec 15: 1500 start, 3 days of everyday spending, the $60 minimum.
+  assert.equal(c.rows[0].bal, Math.round(1500 - 3 * (800 / (365.25 / 12)) - 60));
+  assert.equal(c.low.date, '2026-12-17');
+  assert.match(c.line, /^Lowest point: about \$1,30\d around Dec 17\.$/);
+  p.a.min_day = '25';
+  const d = calendar(p, NOW);
+  assert.equal(d.rows.find(r => r.items.some(i => i.label === 'Debt minimums')).date, '2026-12-25');
+  assert.ok(!d.rows.flatMap(r => r.items).find(i => i.label === 'Debt minimums').assumed);
+  p.accounts[0].bal = 20;
+  assert.match(calendar(p, NOW).line, /^Checking dips \$\d+ under \$0 around Dec 17\./);
+});
+
+test('a payday in the past rolls forward; twice a month lands on the same two days each month', () => {
+  const p = plan();
+  p.a.payday = '2026-10-02';
+  assert.equal(paydays(p, NOW, new Date('2026-12-31T12:00:00Z'))[0], '2026-12-25');
+  p.a.pay_every = 'twice';
+  p.a.payday = '2026-12-15';
+  assert.deepEqual(paydays(p, NOW, new Date('2027-01-20T12:00:00Z')), ['2026-12-15', '2026-12-30', '2027-01-15']);
+  p.a.payday = '2026-12-30'; // a day February does not have: the last day of the month stands in
+  assert.deepEqual(paydays(p, new Date('2027-02-01T12:00:00Z'), new Date('2027-02-28T12:00:00Z')), [
+    '2027-02-15',
+    '2027-02-28',
+  ]);
+  p.a.pay_every = 'month';
+  assert.deepEqual(paydays(p, NOW, new Date('2027-02-28T12:00:00Z')), ['2026-12-30', '2027-01-30', '2027-02-28']);
 });

@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=67f7d817';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=67f7d817';
-import { ladder } from './flow.js?v=67f7d817';
-import { money, num, monthYear } from './fmt.js?v=67f7d817';
+import { candidates, setAside, payday } from './moves.js?v=6ba53737';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=6ba53737';
+import { ladder } from './flow.js?v=6ba53737';
+import { money, num, monthYear } from './fmt.js?v=6ba53737';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -75,6 +75,29 @@ export function laterList(p, now = new Date()) {
   return openMoves(p, now)
     .open.filter(m => !shown.includes(m.id))
     .map(m => m.title);
+}
+
+// Everything open, by when (piece 19): today is what takes two minutes or is asking for an answer; this week and
+// this month go by the date and the size; the rest is later.
+/** @param {Plan} p */
+export function tasksBy(p, setup, now = new Date()) {
+  const within = (m, n) => m.date && (m.date.getTime() - now.getTime()) / DAY <= n;
+  const all = [
+    ...ownTodos(p, setup, now)
+      .filter(t => !t.done && (!t.waiting || t.ask))
+      .map(t => ({
+        title: t.title + (t.ask ? `: ${t.ask.toLowerCase()}` : t.stages.length > 1 ? `: ${t.next.toLowerCase()}` : ''),
+        at: t.ask ? 0 : 1,
+      })),
+    ...openMoves(p, now).open.map(m => ({
+      title: m.title,
+      at: m.size === 'm2' ? 0 : within(m, 8) || m.size === 'h1' ? 1 : within(m, 31) || m.size === 'pm' ? 2 : 3,
+    })),
+  ];
+  return ['Today', 'This week', 'This month', 'Later'].map((name, i) => ({
+    name,
+    items: all.filter(t => t.at === i).map(t => t.title),
+  }));
 }
 
 // To-dos the person or their coach added (p.todos), from the ready-made list (data/setup.json) or written.

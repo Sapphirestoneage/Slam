@@ -999,6 +999,28 @@
       "options": [["yes", "On", ""], ["no", "Off", ""]]
     },
     {
+      "id": "rent_day",
+      "short": "Day home is paid",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["rent_day", "told"],
+      "ask": "What day of the month does your rent or mortgage leave?",
+      "i": "The cash flow calendar uses this to show your balance day by day. Pick the closest.",
+      "options": [["1", "The 1st", ""], ["5", "The 5th", ""], ["15", "The 15th", ""], ["25", "The 25th", ""]]
+    },
+    {
+      "id": "min_day",
+      "short": "Day debts are paid",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["min_day", "told"],
+      "ask": "Around what day do most of your debt payments leave?",
+      "i": "The cash flow calendar uses this to show your balance day by day. Pick the closest.",
+      "options": [["1", "The 1st", ""], ["10", "The 10th", ""], ["15", "The 15th", ""], ["25", "The 25th", ""]]
+    },
+    {
       "id": "bandwidth",
       "short": "How much at once",
       "round": "tax",

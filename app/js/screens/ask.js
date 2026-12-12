@@ -1,27 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=67f7d817';
-import * as store from '../store.js?v=67f7d817';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=67f7d817';
-import { ledger } from './ledger.js?v=67f7d817';
-import { sharpened } from './outlook.js?v=67f7d817';
-import { amount } from './amount.js?v=67f7d817';
-import { totalLink } from './total.js?v=67f7d817';
-import { sourceList } from './sources.js?v=67f7d817';
-import { roughPlan, typicalOf } from '../math/rough.js?v=67f7d817';
-import { terms } from '../terms.js?v=67f7d817';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=6ba53737';
+import * as store from '../store.js?v=6ba53737';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=6ba53737';
+import { ledger } from './ledger.js?v=6ba53737';
+import { sharpened } from './outlook.js?v=6ba53737';
+import { amount } from './amount.js?v=6ba53737';
+import { totalLink } from './total.js?v=6ba53737';
+import { sourceList } from './sources.js?v=6ba53737';
+import { roughPlan, typicalOf } from '../math/rough.js?v=6ba53737';
+import { terms } from '../terms.js?v=6ba53737';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
     p = store.get(),
     list = steps(p, data, level),
-    step = list.find(s => s.key === key);
+    q = from && data.questions.find(x => x.id === key && x.if?.[1] === 'told'),
+    // A question that is never asked on the way in (a setting, like how much shows at once) opens by its address.
+    step = list.find(s => s.key === key) ?? (q ? { key, q, round: q.round, ask: q.ask } : null);
   if (!step) return go('plan');
   const i = list.indexOf(step),
     pr = progress(p, data, key);
   // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  const home = from === 'profile' ? 'profile' : 'plan';
-  from = from === 'done' || from === 'profile' ? 'plan' : from;
+  const home = ['profile', 'tasks'].includes(from) ? from : 'plan';
+  from = ['done', 'profile', 'tasks'].includes(from) ? 'plan' : from;
   const back = () =>
     from === 'plan' || (level > 1 && i === 0)
       ? go(home)
@@ -72,7 +74,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
     left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
-    spot = `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}${left}`;
+    spot = q ? 'A setting' : `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}${left}`;
   if (tray) tray.hidden = true;
   const where = tray
     ? h(

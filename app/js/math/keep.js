@@ -2,12 +2,13 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=67f7d817';
-import { retirement, returnOf } from './retire.js?v=67f7d817';
-import { labelOf } from './flow.js?v=67f7d817';
-import { standing } from './today.js?v=67f7d817';
-import { snapshot } from './outlook.js?v=67f7d817';
-import { money, pct, dayMonth } from './fmt.js?v=67f7d817';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=6ba53737';
+import { retirement, returnOf } from './retire.js?v=6ba53737';
+import { labelOf, withJob } from './flow.js?v=6ba53737';
+import { val, takeHome, spending, minimums } from './picture.js?v=6ba53737';
+import { standing } from './today.js?v=6ba53737';
+import { snapshot } from './outlook.js?v=6ba53737';
+import { money, pct, dayMonth } from './fmt.js?v=6ba53737';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -115,5 +116,83 @@ export function upTo(p, now = new Date()) {
         : `Last check-in: ${days ? `${days} days ago` : 'today'}.`,
     since: !last ? null : moved.length ? `Since ${day}: ${moved.join(', ')}.` : `Nothing has moved since ${day}.`,
     due: days == null || days >= 30,
+  };
+}
+
+// The cash flow calendar: the next five weeks of the account pay lands in, day by day. Paydays come from how often
+// pay lands and the next payday tapped; rent leaves on its day and debt minimums on theirs (the 1st and the 15th
+// until told, marked assumed); everyday spending leaves a little each day. Returns the days something happens, the
+// balance after each, and the lowest point.
+const iso = d => d.toISOString().slice(0, 10);
+const plus = (d, n) => new Date(d.getTime() + n * 864e5),
+  noon = d => new Date(`${iso(d)}T12:00:00Z`);
+const STEP = { week: 7, two_weeks: 14 };
+const PERS = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1 }; // paydays in a month
+/** @param {Plan} p */
+export function paydays(p, from, to) {
+  const every = p.a?.pay_every,
+    out = [];
+  if (!p.a?.payday || !every) return out;
+  const first = new Date(`${p.a.payday}T12:00:00Z`);
+  if (STEP[every]) {
+    let d = first;
+    while (iso(d) < iso(from)) d = plus(d, STEP[every]); // a payday in the past rolls forward
+    for (; iso(d) <= iso(to); d = plus(d, STEP[every])) out.push(iso(d));
+    return out;
+  }
+  // Once or twice a month: the same day each month (and 15 days after it), never past the month's last day.
+  const day = first.getUTCDate() > 15 && every === 'twice' ? first.getUTCDate() - 15 : first.getUTCDate();
+  for (let m = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), 1, 12)); iso(m) <= iso(to);) {
+    const last = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 0, 12)).getUTCDate();
+    for (const dd of every === 'twice' ? [day, day + 15] : [day])
+      out.push(iso(new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), Math.min(dd, last), 12))));
+    m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1, 12));
+  }
+  return out.filter(d => d >= iso(from) && d <= iso(to));
+}
+/** @param {Plan} p */
+export function calendar(p, now = new Date(), days = 35) {
+  const hub = withJob(p, 'accounts', 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'),
+    comes = takeHome(p).v,
+    out = spending(p).v;
+  if (!hub || comes == null || out == null) return null;
+  const end = plus(noon(now), days),
+    pays = paydays(p, now, end),
+    perPay = val(p, 'pay_amt') ?? 0,
+    PER = PERS[p.a?.pay_every] ?? 0;
+  const home = val(p, 'spend_home') ?? 0,
+    mins = minimums(p).v ?? 0,
+    daily = (out - home - (pays.length ? comes - perPay * PER : comes)) / (365.25 / 12);
+  const on = (key, fallback) => ({ day: +(p.a?.[key] ?? fallback), assumed: p.a?.[key] == null });
+  const rent = on('rent_day', 1),
+    min = on('min_day', 15);
+  let bal = hub.bal ?? 0,
+    low = { date: iso(now), bal };
+  const rows = [];
+  for (let d = plus(noon(now), 1); iso(d) <= iso(end); d = plus(d, 1)) {
+    const items = [
+      pays.includes(iso(d)) && { label: 'Pay lands', amt: perPay },
+      home > 0 && d.getUTCDate() === rent.day && { label: 'Home', amt: -home, assumed: rent.assumed },
+      mins > 0 && d.getUTCDate() === min.day && { label: 'Debt minimums', amt: -mins, assumed: min.assumed },
+    ].filter(Boolean);
+    bal += items.reduce((t, i) => t + i.amt, 0) - daily;
+    if (bal < low.bal) low = { date: iso(d), bal };
+    if (items.length) rows.push({ date: iso(d), items, bal: Math.round(bal) });
+  }
+  const day = dayMonth(new Date(`${low.date}T12:00:00Z`));
+  return {
+    hub: labelOf(hub),
+    start: hub.bal ?? 0,
+    rows,
+    daily: Math.round(daily),
+    needsPayday: !p.a?.payday && perPay > 0 && p.a?.pay_every in PERS,
+    low: { ...low, bal: Math.round(low.bal) },
+    line:
+      low.bal < 0
+        ? `${labelOf(hub)} dips ${money(-low.bal)} under $0 around ${day}. A bill on another day, or a buffer, covers it.`
+        : `Lowest point: about ${money(low.bal)} around ${day}.`,
+    how:
+      `Starts at ${money(hub.bal ?? 0)} in ${labelOf(hub)}. Pay lands on its days. Home leaves on day ${rent.day}, ` +
+      `debt minimums on day ${min.day}. Everything else, about ${money(daily)} a day, leaves a little each day.`,
   };
 }

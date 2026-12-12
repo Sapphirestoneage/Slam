@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { thingsToDo, laterList, ownTodos } from '../js/math/todo.js';
+import { thingsToDo, laterList, ownTodos, tasksBy } from '../js/math/todo.js';
 import { checklist, bars } from '../js/math/coach.js';
 import { growth, debtCurve } from '../js/math/outlook.js';
 import { moneyFlow } from '../js/math/flow.js';
@@ -134,4 +134,27 @@ test('each chart comes with its math in words', () => {
   const f = moneyFlow(p);
   assert.match(f.how, /comes in after tax/);
   for (const o of f.outs) assert.ok(f.how.includes(o.label));
+});
+
+test('tasks by when: a check-back that is due is today, a written to-do this week, a waiting one stays out', () => {
+  const p = plan({
+    top: {
+      todos: [
+        { id: 't1', item: 'hysa', text: 'x', stage: 1, by: 'me', wait: { why: 'transfer', back: '2026-12-01' } },
+        { id: 't2', item: null, text: 'Call the landlord', stage: 0, by: 'me' },
+        { id: 't3', item: 'roth', text: 'x', stage: 0, by: 'me', wait: { why: 'form', back: '2027-02-01' } },
+        { id: 't4', item: 'work', text: 'x', stage: 3, by: 'me' },
+      ],
+    },
+  });
+  const by = tasksBy(p, setup, NOW);
+  assert.deepEqual(
+    by.map(g => g.name),
+    ['Today', 'This week', 'This month', 'Later']
+  );
+  assert.equal(by[0].items[0], 'A high-yield savings account: did this come through?');
+  assert.ok(by[1].items.includes('Call the landlord'));
+  const all = by.flatMap(g => g.items);
+  assert.ok(!all.some(t => /Roth IRA|retirement plan at work/.test(t)), 'waiting and done items are not tasks');
+  assert.equal(new Set(all).size, all.length, 'nothing is listed twice');
 });
