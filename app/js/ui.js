@@ -68,6 +68,7 @@ export const bar = (title, back, right = null) =>
     h(
       'span',
       { class: 'nav' },
+      menuBtn(),
       back ? btn('\u2190 Back', back, 'ghost back') : null,
       canForward()
         ? btn('\u2192', () => history.forward(), 'ghost small fwd', {
@@ -92,8 +93,147 @@ export const TABS = [
     'M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
   ],
   ['skills', 'Learn', 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2c2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14'],
-  ['menu', 'Tools', 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'],
+  ['profile', 'Profile', 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 20c0-3.5 3.6-6 8-6s8 2.5 8 6'],
 ];
+// The menu: everything that is not one of the five places. On a phone it is a panel behind the Menu button; on a
+// wide screen the same groups sit in the rail under the five places. Each line: where it goes (a screen, a link, or
+// print) and its name. Calculators also holds every simulator of data/sims.json, by its own group.
+export const MENU = {
+  calc: [['later', 'After work stops']],
+  more: [
+    ['statements', 'Statements'],
+    ['ratios', 'All your ratios'],
+    ['joy', 'Joy per dollar'],
+    ['cards', 'Card vault'],
+    ['quiz', 'Quizzes'],
+    ['actual', 'Bank and card files'],
+    ['checkin', 'Monthly check-in'],
+    ['export', 'Export'],
+    ['print', 'Print or save as PDF'],
+  ],
+  open: [
+    [
+      `mailto:stresslessaboutmoney@gmail.com?subject=${encodeURIComponent('Can we look at my SLAM plan together?')}`,
+      'Talk it through with a coach',
+    ],
+    ['../game/privacy.html', 'What is kept, and how to delete it'],
+    ['../game/', 'The original SLAM the Game'],
+  ],
+};
+// Who is looking: main.js sets it once the account is known. { revealed, coach, admin }
+export const nav = { who: () => ({}) };
+const goTo = to => {
+  location.hash = `#/${to}`;
+};
+// Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
+export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
+let SIMS = null;
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=0480f93b')).json()).sims);
+// Paper wants the plan itself: open Today with its folds open, then the print window.
+function printPlan() {
+  goTo('plan');
+  setTimeout(() => {
+    document.querySelectorAll('main.today details:not(.math)').forEach(d => (d.open = true));
+    window.print();
+  }, 300);
+}
+// The groups of the menu, each closed until tapped. leave(to): what a tap on a line does.
+function menuGroups(leave) {
+  const who = nav.who();
+  const line = ([to, name]) =>
+    /[.:]/.test(to)
+      ? h('a', { href: to }, name)
+      : h('button', { type: 'button', onclick: () => (to === 'print' ? leave(printPlan) : leave(to)) }, name);
+  const group = (name, kids, attrs = {}) =>
+    h('details', { class: 'mgroup', ...attrs }, h('summary', {}, name), h('div', { class: 'mlist' }, kids));
+  // The simulators come from their data file the first time Calculators is opened.
+  const calcs = group('Calculators', MENU.calc.map(line), {
+    ontoggle: async () => {
+      const box = calcs.lastChild;
+      if (box.querySelector('details')) return;
+      const by = new Map();
+      for (const s of await loadSims()) by.set(s.group, [...(by.get(s.group) ?? []), [`sims/${s.id}`, s.title]]);
+      box.prepend(...[...by].map(([g, list]) => group(g, list.map(line))));
+    },
+  });
+  return [
+    who.revealed ? calcs : null,
+    group('More tools', [...(who.revealed ? MENU.more : []), ...MENU.open].map(line)),
+    who.coach
+      ? group(
+          who.admin ? 'Coach and admin' : 'Coach',
+          [
+            ['coach', who.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients'],
+            ...(who.admin ? [['../game/admin.html', 'Admin page']] : []),
+          ].map(line)
+        )
+      : null,
+  ];
+}
+// The Menu button: three bars and the word, top left of every screen. It opens the panel from the left. A tap
+// outside, Close, Esc or Back closes it (opening adds one step to the history, so Back has something to undo).
+let panel = null;
+function openMenu() {
+  if (panel) return;
+  const shut = () => {
+    panel?.remove();
+    panel = null;
+    removeEventListener('popstate', shut);
+    removeEventListener('keydown', esc);
+    document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'false');
+  };
+  const close = () => (history.state?.menu ? history.back() : shut());
+  const esc = e => e.key === 'Escape' && close();
+  // Leave for another screen only once the menu step is off the history, so Back never lands on a closed menu.
+  const leave = to => {
+    addEventListener('popstate', () => (typeof to === 'function' ? to() : goTo(to)), { once: true });
+    close();
+  };
+  history.pushState({ menu: true }, '');
+  addEventListener('popstate', shut);
+  addEventListener('keydown', esc);
+  const here = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  panel = h(
+    'div',
+    { class: 'drawer', onclick: e => e.target === panel && close() },
+    h(
+      'nav',
+      { class: 'panel', role: 'dialog', 'aria-label': 'Menu' },
+      h('div', { class: 'phead' }, h('strong', {}, 'Menu'), btn('Close', close, 'ghost small')),
+      nav.who().revealed
+        ? h(
+            'div',
+            { class: 'mlist places' },
+            TABS.map(([to, name, d]) =>
+              h(
+                'button',
+                { type: 'button', class: here === to ? 'on' : '', onclick: () => leave(to) },
+                icon(d),
+                h('span', {}, name)
+              )
+            )
+          )
+        : null,
+      menuGroups(leave)
+    )
+  );
+  document.body.append(panel);
+  document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'true');
+  panel.querySelector('button')?.focus();
+}
+const menuBtn = () =>
+  h(
+    'button',
+    {
+      class: 'btn ghost small menubtn',
+      type: 'button',
+      'aria-haspopup': 'dialog',
+      'aria-expanded': 'false',
+      onclick: openMenu,
+    },
+    icon('M4 6h16M4 12h16M4 18h16'),
+    'Menu'
+  );
 const SVG = 'http://www.w3.org/2000/svg';
 export function icon(d) {
   const svg = document.createElementNS(SVG, 'svg'),
@@ -124,6 +264,11 @@ export const tabs = (on, go) =>
         icon(d),
         h('span', {}, label)
       )
+    ),
+    h(
+      'div',
+      { class: 'railmenu' },
+      menuGroups(to => (typeof to === 'function' ? to() : go(to)))
     )
   );
 
@@ -191,6 +336,9 @@ export const loadGlobal = (src, name) =>
 
 export function mount(root, ...kids) {
   const list = kids.flat();
+  // Every screen has the Menu button: in its own top bar, or in a slim one when the screen has none.
+  if (!list.some(k => k?.classList?.contains('bar')))
+    list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
   root.replaceChildren(...list);
   // The page makes room for the tabs (bottom on a phone, left on a wide screen) only on screens that have them.
   document.body.classList.toggle(

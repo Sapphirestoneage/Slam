@@ -1,6 +1,6 @@
 /* SLAM app, shell.css. What sits around every screen and changes with the device: the tabs, the desk layout from 1100 wide, paper.
    This file is last, so it wins a tie with the two before it.
-   In this file: The tabs, The desk, Paper. */
+   In this file: The tabs, The menu, The desk, Paper. */
 /* ==== The tabs ====
    ui.js tabs(): five places, at the bottom of a phone. The page leaves room for them. */
 /* The tabs: five places, always there after onboarding. On a phone they sit under the thumb. */
@@ -20,7 +20,7 @@
 .tabbar .brand {
   display: none;
 }
-.tabbar button {
+.tabbar > button {
   flex: 1 1 0;
   max-width: 120px;
   min-height: 52px;
@@ -39,7 +39,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.tabbar svg {
+.tabbar > button svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -48,24 +48,130 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.tabbar button.on {
+.tabbar > button.on {
   color: var(--on-fill);
   background: var(--panel2);
   border-color: var(--line);
 }
-.tabbar button.on svg {
+.tabbar > button.on svg {
   stroke: var(--sap2);
 }
-.tabbar button:hover:not(.on) {
+.tabbar > button:hover:not(.on) {
   color: var(--text);
   border-color: var(--edge);
 }
-.tabbar button:focus-visible,
+.tabbar > button:focus-visible,
 .where:focus-visible,
 .round:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--sap2);
   outline-offset: 2px;
+}
+/* ==== The menu ====
+   ui.js: the Menu button (three bars and the word) top left of every screen, and the panel it opens from the left.
+   The groups inside stay closed until tapped. On the desk the same groups sit in the rail. */
+.menubtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+}
+.menubtn svg,
+.mlist svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.bar.slim > strong {
+  font-size: var(--t-s);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--scrim);
+}
+.panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(320px, 86vw);
+  overflow-y: auto;
+  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  border-right: 1px solid var(--line);
+}
+.phead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 10px;
+}
+.mgroup {
+  border-top: 1px solid var(--edge);
+}
+.mgroup > summary {
+  min-height: 44px;
+  padding: 0 8px;
+  list-style: none;
+  color: var(--text);
+}
+.mgroup > summary::after {
+  content: '\25be';
+  margin-left: auto;
+  color: var(--sap2);
+}
+.mgroup[open] > summary::after {
+  transform: rotate(180deg);
+}
+.mgroup .mgroup {
+  margin-left: 10px;
+  border-top: 0;
+}
+.mgroup .mgroup > summary {
+  color: var(--muted);
+  font-size: var(--t-s);
+  min-height: 40px;
+}
+.mlist {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+}
+.mlist > button,
+.mlist > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-s);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mlist > button:hover,
+.mlist > a:hover,
+.mlist > button.on {
+  border-color: var(--line);
+  background: var(--panel2);
+}
+.mlist.places {
+  padding-bottom: 12px;
+}
+.railmenu {
+  display: none;
 }
 /* Room for the tabs, and the undo bar and the toast sit above them. */
 body.tabbed main {
@@ -110,7 +216,7 @@ body.tabbed .toast {
     letter-spacing: 0.14em;
     color: var(--muted);
   }
-  .tabbar button {
+  .tabbar > button {
     flex: none;
     max-width: none;
     min-height: 44px;
@@ -123,6 +229,18 @@ body.tabbed .toast {
   }
   body.tabbed #app {
     margin-left: 208px;
+  }
+  /* The rail is the menu here: its groups show under the five places, and the Menu button rests. */
+  .tabbar {
+    overflow-y: auto;
+  }
+  .railmenu {
+    display: block;
+    margin-top: 12px;
+  }
+  body.tabbed .menubtn,
+  body.tabbed .bar.slim {
+    display: none;
   }
   body.tabbed main {
     padding-bottom: 96px;
@@ -173,6 +291,7 @@ body.tabbed .toast {
     max-height: 220px;
   }
   .bar,
+  .drawer,
   .histbar,
   .toast,
   .banner,

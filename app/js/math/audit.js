@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
-// Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=cf705894';
-import { labelOf } from './flow.js?v=cf705894';
-import { GONE, DEBT_KINDS } from './rules.js?v=cf705894';
-import { REF } from './ref.js?v=cf705894';
-import { val, realDebts, isHeavy, spending, afterRate } from './picture.js?v=cf705894';
-import { money, pct } from './fmt.js?v=cf705894';
+// The Profile page reads from here too: every answer in its group, with how sure it is. Also the card math: is this
+// card right for me. Pure.
+import { steps, answered, laterLevels } from '../flow.js?v=0480f93b';
+import { labelOf } from './flow.js?v=0480f93b';
+import { GONE, DEBT_KINDS } from './rules.js?v=0480f93b';
+import { REF } from './ref.js?v=0480f93b';
+import {
+  val,
+  realDebts,
+  isHeavy,
+  spending,
+  afterRate,
+  rateOf,
+  rateAssumed,
+  minimumOf,
+  promoLeft,
+} from './picture.js?v=0480f93b';
+import { takeHome, business, GOALS } from './picture.js?v=0480f93b';
+import { money, pct, num } from './fmt.js?v=0480f93b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -55,7 +67,7 @@ export function audit(p, data, now = new Date()) {
         noRate = isDebt && (x.bal ?? 0) > 0 && !kind.inSpending && !x.pif && typeof x.rate !== 'number';
       add(
         `${labelOf(x)}: balance`,
-        `q/${list}?from=plan`,
+        `q/${list}?from=plan&open=${x.id}`,
         days(x.at ?? since, now),
         STALE.balance,
         x.st?.bal,
@@ -63,8 +75,9 @@ export function audit(p, data, now = new Date()) {
       );
     }
   // Lines on the Owe list that look unfinished or out of step with their job.
-  const check = (label, note) => items.push({ label, to: 'q/debts?from=plan', age: null, state: 'assumed', note });
   for (const d of (p.debts ?? []).filter(y => !GONE.includes(y.status))) {
+    const check = (label, note) =>
+      items.push({ label, to: `q/debts?from=plan&open=${d.id}`, age: null, state: 'assumed', note });
     if (typeof d.bal !== 'number')
       check(`${labelOf(d)}: no balance yet`, 'Added to the list, with nothing on it. Add what you owe, or remove it.');
     else if (d.kind === 'card' && d.role === 'backup' && d.bal > 0 && !d.pif)
@@ -112,6 +125,167 @@ export function audit(p, data, now = new Date()) {
       note: 'The check-in refreshes them all at once.',
     });
   return { items, ok: items.filter(i => i.state === 'ok').length, of: items.length, todo };
+}
+
+// ---- The Profile page: everything the person has told the app, in the groups they think in. ----
+export const GROUPS = [
+  ['you', 'About you'],
+  ['in', 'Money in'],
+  ['spend', 'Spending'],
+  ['owe', 'What you owe'],
+  ['have', 'What you have'],
+  ['biz', 'Your business'],
+  ['goals', 'Goals'],
+  ['later', 'After work stops'],
+  ['safe', 'Protection and papers'],
+  ['tax', 'Pay and taxes'],
+];
+const BY_ROUND = { income: 'in', debt: 'owe', checks: 'safe', protect: 'safe', sharpen: 'goals', papers: 'safe' };
+// A question that sits somewhere other than where its round would put it.
+const PLACE = {
+  yearly: 'spend',
+  slow_month: 'in',
+  p_age: 'you',
+  ret_spend: 'later',
+  retire_age: 'later',
+  behind: 'owe',
+};
+const PLACED = /^(p_)?(retire_monthly|match|match_amt|ss_pia|stop)$|^roth_split$/;
+const SURE = ['guess', 'close', 'exact'];
+const sureOf = st => (SURE.includes(st) ? st : null);
+const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+// An answer in words: the name of the choice tapped, or the number the way the question asked for it.
+const said = (q, v) => {
+  if (v == null || (Array.isArray(v) && !v.length)) return null;
+  if (q.type === 'rate') return `${num(v * 100, 2)}%`;
+  if (q.type === 'amount') return ['years', 'count'].includes(q.unit) ? String(v) : money(v);
+  const names = Object.fromEntries((q.options ?? []).map(([k, l]) => [k, l]));
+  return []
+    .concat(v)
+    .map(x => names[x] ?? x)
+    .join(', ');
+};
+
+/** @param {Plan} p */
+export function profile(p, data, now = new Date()) {
+  const rows = Object.fromEntries(GROUPS.map(([id]) => [id, []])),
+    a = p.a ?? {};
+  const fromQ = s => {
+    const text = said(s.q, a[s.key]),
+      skip = p.st?.[s.key] === 'skip';
+    return {
+      label: s.ask,
+      value: text ?? (skip ? (s.q.skip ?? 'Skipped') : 'Not answered yet'),
+      sure: text ? sureOf(p.st?.[s.key]) : null,
+      help: null,
+      assumed: false,
+      open: !text && !skip,
+      to: `q/${s.key}?from=profile`,
+    };
+  };
+  // One line of the Owe or Have list. A rate or a minimum nobody typed says "assumed" next to the number.
+  const fromLine = (x, list) => {
+    const isDebt = list === 'debts',
+      kind = DEBT_KINDS[x.kind] ?? {},
+      [y, m] = (x.promoEnd ?? '').split('-').map(Number),
+      ends = y ? new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'it ends',
+      rate = n => `${num(n * 100, 2)}%`;
+    const parts =
+      !isDebt || !(x.bal > 0)
+        ? []
+        : [
+            x.pif
+              ? 'Paid in full each month'
+              : x.promo && promoLeft(x, now) > 0
+                ? `0% until ${ends}, then ${rate(afterRate(x))}${typeof x.after === 'number' ? '' : ' assumed'}`
+                : `${rate(rateOf(x))}${rateAssumed(x) ? ' assumed' : ''}`,
+            kind.inSpending || x.pif
+              ? null
+              : `minimum ${money(minimumOf(x))} a month${typeof x.min === 'number' ? '' : ' assumed'}`,
+          ].filter(Boolean);
+    // Two lines of one kind with no name: number them, the way the list itself does.
+    const same = (p[list] ?? []).filter(y => y.kind === x.kind && !y.name && !y.inst);
+    return {
+      label: labelOf(x) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : ''),
+      value: typeof x.bal === 'number' ? money(x.bal) : 'No balance yet',
+      sure: sureOf(x.st?.bal),
+      help: parts.join(' · ') || null,
+      assumed: parts.some(t => t.endsWith('assumed')),
+      open: typeof x.bal !== 'number',
+      to: `q/${list}?from=profile&open=${x.id}`,
+    };
+  };
+  for (const s of [1, ...laterLevels(data)].flatMap(l => steps(p, data, l))) {
+    if (s.q.type !== 'ledger') {
+      const g = PLACE[s.key] ?? (PLACED.test(s.key) ? 'later' : /^goal_|^save_now$/.test(s.key) ? 'goals' : null);
+      // A round added later with no place of its own lands in Protection and papers, so nothing told is left off.
+      (rows[g ?? BY_ROUND[s.round] ?? s.round] ?? rows.safe).push(fromQ(s));
+      continue;
+    }
+    for (const x of (p[s.q.list] ?? []).filter(y => !GONE.includes(y.status)))
+      rows[x.biz ? 'biz' : (BY_ROUND[s.round] ?? s.round)].push(fromLine(x, s.q.list));
+  }
+  // What you owe: the debts themselves first, then the questions about them.
+  rows.owe.sort((x, y) => Number(/open=/.test(y.to)) - Number(/open=/.test(x.to)));
+  for (const g of p.goals ?? [])
+    rows.goals.push({
+      label: `Saving for ${GOALS[g.kind] ?? GOALS.other}`,
+      value: money(g.cost),
+      sure: null,
+      help: null,
+      to: 'path',
+    });
+  const set = Object.keys(p.later ?? {}).length;
+  if (set)
+    rows.later.push({
+      label: 'Your choices on the After work stops screen',
+      value: `${set} set`,
+      sure: null,
+      help: null,
+      to: 'later',
+    });
+  const live = list => (p[list] ?? []).filter(x => !x.biz && !GONE.includes(x.status)),
+    total = list => money(live(list).reduce((n, x) => n + (x.bal ?? 0), 0)),
+    name = k => rows.you.find(r => r.to === `q/${k}?from=profile` && !r.open)?.value,
+    biz = business(p);
+  const sums = {
+    you: [name('age'), name('couple'), name('work')].filter(Boolean).join(' · '),
+    in: takeHome(p).v == null ? '' : `${money(takeHome(p).v)} a month`,
+    spend: spending(p).v == null ? '' : `${money(spending(p).v)} a month`,
+    owe: live('debts').length ? `${plural(live('debts').length, 'debt')}, ${total('debts')}` : 'Nothing added',
+    have: live('accounts').length
+      ? `${plural(live('accounts').length, 'account')}, ${total('accounts')}`
+      : 'Nothing added',
+    biz: `${money(biz.cash)} in its accounts, ${money(biz.owed)} it owes`,
+    later: typeof a.retire_age === 'number' ? `Work optional at ${a.retire_age}` : '',
+  };
+  const more = {
+    owe: ['Add or remove a debt', 'q/debts?from=profile'],
+    have: ['Add or remove an account', 'q/accounts?from=profile'],
+  };
+  const todo = audit(p, data, now).todo.map(i => ({
+    ...i,
+    to: (i.to ?? 'checkin').replace('from=plan', 'from=profile'),
+  }));
+  return {
+    check: {
+      n: todo.length,
+      title: todo.length ? `${plural(todo.length, 'thing')} to check` : 'Nothing to check',
+      todo,
+    },
+    groups: GROUPS.map(([id, title]) => {
+      const list = rows[id],
+        open = list.filter(r => r.open).length,
+        told = `${list.length - open} of ${list.length} answered`;
+      return {
+        id,
+        title,
+        rows: list,
+        more: more[id] ?? null,
+        sum: [sums[id] || told, open && sums[id] ? `${open} not answered yet` : null].filter(Boolean).join(' · '),
+      };
+    }).filter(g => g.rows.length || g.more),
+  };
 }
 
 // Is this card right for me? Each check is plain: true, false, or null (something to look up yourself).

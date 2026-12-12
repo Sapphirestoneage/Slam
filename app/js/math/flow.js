@@ -2,9 +2,9 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=cf705894';
-import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=cf705894';
-import { money, addDays } from './fmt.js?v=cf705894';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=0480f93b';
+import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=0480f93b';
+import { money, addDays } from './fmt.js?v=0480f93b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -115,7 +115,7 @@ const mos = n => `${n} ${n === 1 ? 'month' : 'months'}`;
 /** @param {Plan} p */
 export function runway(p, cash, outgo, now = new Date()) {
   const up25 = n => Math.ceil(n / 25) * 25,
-    r1 = x => Math.floor(x * 10) / 10,
+    r1 = x => Math.round(x * 10) / 10, // rounded like the cushion everywhere else, so the two never differ
     inc = takeHome(p).v ?? 0,
     drain = Math.max(1, outgo - inc),
     k = (p.a?.work === 'between' && MONTHS_FOR[p.a?.between_for]) || Infinity;

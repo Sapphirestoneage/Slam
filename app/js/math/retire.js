@@ -2,9 +2,9 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=cf705894';
-import { val, bucket, both, spending } from './picture.js?v=cf705894';
-import { money, pct, num } from './fmt.js?v=cf705894';
+import { RETIRE_SPEND, RULES } from './rules.js?v=0480f93b';
+import { val, bucket, both, spending } from './picture.js?v=0480f93b';
+import { money, pct, num } from './fmt.js?v=0480f93b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -51,16 +51,16 @@ export function quietNeed(p, fi, years) {
 }
 
 // What follows the work-optional age of the plan: the pace of today only when it is a year or more apart; with nothing going to
-// retirement, that the age is growth alone and what stopping on time takes a month.
+// retirement, that the pace is growth alone and what stopping on time takes a month.
 export function paceLine(ret, planAge) {
+  const apart = ret.fiAge != null && (planAge == null || Math.abs(ret.fiAge - planAge) >= 1);
   if (!ret.monthly && ret.need > 0)
     return (
-      ` Nothing is going in right now, so this is growth alone. ` +
-      `Stopping at ${ret.stop} needs ${money(ret.need)} a month.`
+      ` Nothing is going in right now, so ` +
+      (apart ? `today's pace is growth alone: age ${Math.round(ret.fiAge)}` : 'this is growth alone') +
+      `. Stopping at ${ret.stop} needs ${money(ret.need)} a month.`
     );
-  return ret.fiAge != null && (planAge == null || Math.abs(ret.fiAge - planAge) >= 1)
-    ? ` At today's pace: age ${Math.round(ret.fiAge)}.`
-    : '';
+  return apart ? ` At today's pace: age ${Math.round(ret.fiAge)}.` : '';
 }
 
 /** @param {Plan} p */

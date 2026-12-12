@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
 // check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=cf705894';
-import * as store from '../store.js?v=cf705894';
-import { lineChart } from '../chart.js?v=cf705894';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=cf705894';
-import { returnOf, drawOf } from '../math/retire.js?v=cf705894';
-import { rangeFor } from '../math/sharpen.js?v=cf705894';
-import { steps, answered, laterLevels } from '../flow.js?v=cf705894';
-import { short, money, pct, monthYear, addMonths } from '../math/fmt.js?v=cf705894';
+import { h, btn, chip, math } from '../ui.js?v=0480f93b';
+import * as store from '../store.js?v=0480f93b';
+import { lineChart } from '../chart.js?v=0480f93b';
+import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=0480f93b';
+import { returnOf, drawOf } from '../math/retire.js?v=0480f93b';
+import { rangeFor } from '../math/sharpen.js?v=0480f93b';
+import { steps, answered, laterLevels } from '../flow.js?v=0480f93b';
+import { short, money, pct, monthYear, addMonths } from '../math/fmt.js?v=0480f93b';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';

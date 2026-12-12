@@ -1,6 +1,6 @@
 /* SLAM app, screens.css. Rules that belong to one screen, under the name of its file in js/screens/. A rule that two screens need
    belongs in base.css.
-   In this file: Start, A question, The lists of debts and accounts, The reveal, Today, The path, Where money flows, and the order of accounts, Check-in, simulators and "What if", The plan against real months, Ratios, Learn, Tools, Joy per dollar. */
+   In this file: Start, A question, The lists of debts and accounts, The reveal, Today, The path, Where money flows, and the order of accounts, Check-in, simulators and "What if", The plan against real months, Ratios, Learn, Profile, Joy per dollar. */
 /* ==== Start ====
    screens/start.js */
 .start {
@@ -767,16 +767,59 @@ details.whatif[open] > summary h2 {
 .skill button {
   flex: none;
 }
-/* ==== Tools ====
-   screens/account.js */
+/* ==== Profile ====
+   screens/profile.js, and the account screens of screens/account.js. Each list of answers is one grid, so the value,
+   how sure it is and Change line up down the page. Helper text sits under its label and moves nothing else. */
 .menu section {
   margin: 14px 0;
 }
-.pile .label {
-  margin-bottom: 8px;
+.profile h2 {
+  margin-top: 26px;
 }
-.menu .pile {
-  margin: 22px 0;
+.pgroup > summary small {
+  font-weight: 400;
+}
+.pgroup > .btn {
+  margin-top: 6px;
+}
+.prows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 10px;
+}
+.prows li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  row-gap: 4px;
+}
+.prows .what {
+  grid-column: 1 / -1;
+}
+.prows .val {
+  overflow-wrap: anywhere;
+}
+.prows .btn,
+.checks .btn {
+  flex: none;
+  justify-self: end;
+  min-width: 76px;
+}
+.checks .what {
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .prows {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto auto;
+  }
+  .prows .what {
+    grid-column: auto;
+  }
+  .prows .val {
+    text-align: right;
+    max-width: 16rem;
+  }
 }
 .smalllinks {
   display: flex;

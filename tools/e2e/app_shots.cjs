@@ -53,8 +53,8 @@ const TAPS = [
   ['has/q/accounts', '.ihead', 'item'], ['has/q/accounts', '.pill.filter', 'filter'], ['has/q/spend_food', '.where', 'where'],
   ['new/q/debts', '.btn.add', 'add'], ['has/plan', 'button:has-text("I did this")', 'did'],
 ];
-const NEW = ['start', 'q/why', 'q/age', 'q/pay_amt', 'q/debts', 'q/accounts', 'signin', 'menu'];
-const HAS = ['path', 'menu', 'skills', 'sims', 'sims/roth', 'ratios', 'later', 'actual', 'export', 'joy', 'quiz', 'cards', 'checkin', 'statements', 'reveal',
+const NEW = ['start', 'q/why', 'q/age', 'q/pay_amt', 'q/debts', 'q/accounts', 'signin', 'profile'];
+const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later', 'actual', 'export', 'joy', 'quiz', 'cards', 'checkin', 'statements', 'reveal',
   'q/spend_food', 'q/debts', 'q/accounts', 'q/health', 'plan']; // plan last: its tap marks a move done
 
 (async () => {

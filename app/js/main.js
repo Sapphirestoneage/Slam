@@ -1,29 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=cf705894';
-import { withDevice } from './math/actual.js?v=cf705894';
-import * as auth from './auth.js?v=cf705894';
-import { h, btn, toast, historyBar, WIDE } from './ui.js?v=cf705894';
-import { steps } from './flow.js?v=cf705894';
+import * as store from './store.js?v=0480f93b';
+import { withDevice } from './math/actual.js?v=0480f93b';
+import * as auth from './auth.js?v=0480f93b';
+import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=0480f93b';
+import { steps } from './flow.js?v=0480f93b';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=cf705894'),
-  statements: () => import('./screens/statements.js?v=cf705894'),
-  later: () => import('./screens/later.js?v=cf705894'),
-  session: () => import('./screens/session.js?v=cf705894'),
-  export: () => import('./screens/export.js?v=cf705894'),
-  joy: () => import('./screens/joy.js?v=cf705894'),
-  actual: () => import('./screens/actual.js?v=cf705894'),
-  skills: () => import('./screens/skills.js?v=cf705894'),
-  recur: () => import('./screens/recur.js?v=cf705894'),
-  more: () => import('./screens/more.js?v=cf705894'),
-  reveal: () => import('./screens/reveal.js?v=cf705894'),
-  ask: () => import('./screens/ask.js?v=cf705894'),
-  plan: () => import('./screens/plan.js?v=cf705894'),
-  path: () => import('./screens/path.js?v=cf705894'),
-  account: () => import('./screens/account.js?v=cf705894'),
+  start: () => import('./screens/start.js?v=0480f93b'),
+  statements: () => import('./screens/statements.js?v=0480f93b'),
+  later: () => import('./screens/later.js?v=0480f93b'),
+  session: () => import('./screens/session.js?v=0480f93b'),
+  export: () => import('./screens/export.js?v=0480f93b'),
+  joy: () => import('./screens/joy.js?v=0480f93b'),
+  actual: () => import('./screens/actual.js?v=0480f93b'),
+  skills: () => import('./screens/skills.js?v=0480f93b'),
+  recur: () => import('./screens/recur.js?v=0480f93b'),
+  more: () => import('./screens/more.js?v=0480f93b'),
+  reveal: () => import('./screens/reveal.js?v=0480f93b'),
+  ask: () => import('./screens/ask.js?v=0480f93b'),
+  plan: () => import('./screens/plan.js?v=0480f93b'),
+  path: () => import('./screens/path.js?v=0480f93b'),
+  account: () => import('./screens/account.js?v=0480f93b'),
+  profile: () => import('./screens/profile.js?v=0480f93b'),
 };
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -37,6 +38,8 @@ const CATCH = {
 };
 let data = null,
   viewing = null;
+// The menu asks who is looking, each time it is drawn.
+nav.who = () => ({ revealed: !!store.get().revealed, coach: !!auth.A.coach, admin: !!auth.A.admin });
 const go = to => {
   if (location.hash !== `#/${to}`) location.hash = `#/${to}`;
   else render();
@@ -53,10 +56,11 @@ async function screen(route, qs, p) {
   };
   if (route.startsWith('q/')) {
     const note = from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null;
-    return open('ask', m => m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note));
+    return open('ask', m => m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note, qs.get('open')));
   }
   if (route === 'reveal' && p.started) return open('reveal', m => m.reveal(root, go));
-  if (route === 'menu') return open('account', m => m.menu(root, go));
+  // "menu" was the Tools page: an old link to it lands on Profile.
+  if (route === 'profile' || route === 'menu') return open('profile', m => m.profileScreen(root, data, go));
   if (route === 'statements' && p.started) return open('statements', m => m.statements(root, go, data));
   if (route === 'path' && p.revealed) return open('path', m => m.pathScreen(root, data, go));
   if (route === 'skills' && p.started) return open('skills', m => m.skills(root, go));
@@ -198,7 +202,7 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=cf705894')).json();
+  data = await (await fetch('data/questions.json?v=0480f93b')).json();
   addEventListener('hashchange', render);
   // Crossing between phone and desk width redraws the screen, so each gets its own layout.
   matchMedia(WIDE).addEventListener('change', render);

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, what to make
-// exact, and your answers. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, status, math } from '../ui.js?v=cf705894';
-import * as store from '../store.js?v=cf705894';
-import { steps, debtName, itemName } from '../flow.js?v=cf705894';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=cf705894';
+// The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, and what to make
+// exact. Each takes the plan (p) and returns one card. The math comes from js/math.
+import { h, btn, math } from '../ui.js?v=0480f93b';
+import * as store from '../store.js?v=0480f93b';
+import { steps, debtName, itemName } from '../flow.js?v=0480f93b';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0480f93b';
 import {
   business,
   annualFees,
@@ -15,15 +15,15 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=cf705894';
-import { ratios } from '../math/ratios.js?v=cf705894';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=cf705894';
-import { rankGuesses } from '../math/sharpen.js?v=cf705894';
-import { debtPlan } from '../math/moves.js?v=cf705894';
-import { taxes } from '../math/tax.js?v=cf705894';
-import { rothLean, nextDollar } from '../math/accounts.js?v=cf705894';
-import { ratioRows } from './more.js?v=cf705894';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=cf705894';
+} from '../math/picture.js?v=0480f93b';
+import { ratios } from '../math/ratios.js?v=0480f93b';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=0480f93b';
+import { rankGuesses } from '../math/sharpen.js?v=0480f93b';
+import { debtPlan } from '../math/moves.js?v=0480f93b';
+import { taxes } from '../math/tax.js?v=0480f93b';
+import { rothLean, nextDollar } from '../math/accounts.js?v=0480f93b';
+import { ratioRows } from './more.js?v=0480f93b';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0480f93b';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -301,53 +301,5 @@ export function sharpen(p, data, go) {
           h('ul', { class: 'list' }, rest.map(row))
         )
       : null
-  );
-}
-
-export function answers(p, data, go) {
-  const show = s => {
-    if (s.q.type === 'ledger') {
-      const xs = p[s.q.list] || [];
-      return xs.length ? `${xs.length} added` : 'None';
-    }
-    const v = store.valueOf(s.key);
-    if (s.q.type === 'rate') return v == null ? '-' : pct(v, 2);
-    if (s.q.type === 'amount') return v == null ? 'Estimated' : s.q.unit === 'years' ? String(v) : money(v);
-    const labels = Object.fromEntries((s.q.options || []).map(([k, l]) => [k, l]));
-    return Array.isArray(v) ? v.map(x => labels[x]).join(', ') : (labels[v] ?? '-');
-  };
-  return h(
-    'details',
-    { class: 'card fold' },
-    h('summary', {}, 'Change my answers'),
-    data.rounds.map(r =>
-      h(
-        'div',
-        {},
-        h('div', { class: 'label' }, r.title),
-        h(
-          'ul',
-          { class: 'list' },
-          steps(p, data)
-            .filter(s => s.round === r.id)
-            .map(s =>
-              h(
-                'li',
-                {},
-                h('span', {}, s.ask),
-                h(
-                  'span',
-                  { class: 'r' },
-                  show(s),
-                  ' ',
-                  status(store.statusOf(s.key)),
-                  ' ',
-                  btn('Change', () => go(`q/${s.key}?from=plan`), 'ghost small')
-                )
-              )
-            )
-        )
-      )
-    )
   );
 }

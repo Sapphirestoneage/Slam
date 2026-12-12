@@ -98,12 +98,12 @@ The parts you will meet most:
 | `tokens.css` | The colors, corners and small text sizes, by name. Every other style sheet reads these. |
 | `base.css` | The parts every screen is built from: buttons, chips, boxes to type in, pills, cards and tiles, lists, folds, bars, charts, the frame. |
 | `screens.css` | Rules that belong to one screen, under the name of its file in `js/screens/`. |
-| `shell.css` | What sits around every screen: the tabs, the desk layout from 1100 wide, paper. |
+| `shell.css` | What sits around every screen: the tabs, the menu, the desk layout from 1100 wide, paper. |
 | `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
-| `js/ui.js` | The parts every screen uses: `h`, button, chip, the tabs and their icons, toast. |
+| `js/ui.js` | The parts every screen uses: `h`, button, chip, the tabs and their icons, the menu (`MENU`), toast. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/chart.js` | One small line chart. |
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
@@ -145,7 +145,7 @@ The parts you will meet most:
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
 | `js/math/joy.js` | Joy per dollar: joy per $100 and per hour of work, from the person's own taps. |
 | `js/math/levels.js` | Your level, and the skills that fit your step. |
-| `js/math/audit.js` | Is every number still current, and "is this card right for me". |
+| `js/math/audit.js` | Is every number still current, the rows of the Profile page, and "is this card right for me". |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
 
 **Screens (`js/screens/`): show what the math returns**
@@ -162,7 +162,7 @@ The parts you will meet most:
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
 | `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
-| `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, your answers. |
+| `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
 | `js/screens/outlook.js` | The charts, the What if sliders, Level 2 "Sharpen your plan". |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
 | `js/screens/skills.js` | The Learn tab: the skill tree. |
@@ -174,7 +174,8 @@ The parts you will meet most:
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/export.js` | Export: the .xlsx with live formulas, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
-| `js/screens/account.js` | The Tools tab, sign-in, and the coach's list of clients. |
+| `js/screens/account.js` | The account card on Profile, sign-in, and the coach's list of clients. |
+| `js/screens/profile.js` | The Profile tab: every answer in its group, each with a Change button, and things to check. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree
 (`game/data/skills.js`), the card library (`game/data/cards2026.js`), and the quiz engine with its quizzes

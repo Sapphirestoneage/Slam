@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=cf705894';
-import * as store from '../store.js?v=cf705894';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=0480f93b';
+import * as store from '../store.js?v=0480f93b';
 import {
   steps,
   chipsOf,
@@ -12,13 +12,13 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=cf705894';
-import { ledger } from './ledger.js?v=cf705894';
-import { money } from '../math/fmt.js?v=cf705894';
-import { sharpened } from './outlook.js?v=cf705894';
-import { soFar, perMonth } from '../math/picture.js?v=cf705894';
+} from '../flow.js?v=0480f93b';
+import { ledger } from './ledger.js?v=0480f93b';
+import { money } from '../math/fmt.js?v=0480f93b';
+import { sharpened } from './outlook.js?v=0480f93b';
+import { soFar, perMonth } from '../math/picture.js?v=0480f93b';
 
-export function ask(root, data, key, go, from, catchLine) {
+export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
     p = store.get(),
     list = steps(p, data, level),
@@ -26,15 +26,17 @@ export function ask(root, data, key, go, from, catchLine) {
   if (!step) return go('plan');
   const i = list.indexOf(step),
     pr = progress(p, data, key);
-  from = from === 'done' ? 'plan' : from;
+  // From Profile it works as from the plan (one question, then back), and goes back to Profile.
+  const home = from === 'profile' ? 'profile' : 'plan';
+  from = from === 'done' || from === 'profile' ? 'plan' : from;
   const back = () =>
     from === 'plan' || (level > 1 && i === 0)
-      ? go('plan')
+      ? go(home)
       : i > 0
         ? go(`q/${list[i - 1].key}?from=${level > 1 ? 'l2' : ''}`)
         : go('start');
   const next = () => {
-    if (from === 'plan') return go('plan');
+    if (from === 'plan') return go(home);
     // A later level runs through its own questions, then back to the plan showing what got sharper.
     if (level > 1) {
       const l2 = steps(store.get(), data, level),
@@ -54,7 +56,7 @@ export function ask(root, data, key, go, from, catchLine) {
 
   const body =
     step.q.type === 'ledger'
-      ? ledger(step, p, next)
+      ? ledger(step, p, next, at)
       : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
   // Half-way, a first number: what is left after spending, before debts.
   const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
@@ -122,13 +124,19 @@ export function ask(root, data, key, go, from, catchLine) {
         'p',
         { class: 'foot' },
         btn(
-          from === 'plan' || level > 1 ? 'Back to my plan' : "Stop here, I'll come back",
-          () => go(store.get().started ? 'plan' : 'start'),
+          home === 'profile'
+            ? 'Back to Profile'
+            : from === 'plan' || level > 1
+              ? 'Back to my plan'
+              : "Stop here, I'll come back",
+          () => go(store.get().started ? home : 'start'),
           'link'
         )
       )
     )
   );
+  // Opened on one line of a list (from Profile or the audit): bring that line into view.
+  if (at) root.querySelector('.ihead[aria-expanded="true"]')?.scrollIntoView({ block: 'center' });
 }
 
 function pick(step, p, done) {

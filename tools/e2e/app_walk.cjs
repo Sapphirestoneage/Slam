@@ -1,5 +1,5 @@
 // The MVP app (app/): a new person taps from Start to a finished plan on a phone, marks move 1 done, then visits
-// the Path and Tools tabs, and the desk layout at 1280 wide.
+// the Path and Profile tabs, the menu, and the desk layout at 1280 wide.
 // Run: node tools/e2e/app_walk.cjs   (it serves the repository itself; a server already on port 8537 is used when
 // there is one)
 // Env: SLAM_URL (default http://localhost:8537), WALK_OUT (a folder for screenshots).
@@ -86,22 +86,28 @@ const PICKS = [
   const today = await page.evaluate(() => ({
     tall: document.documentElement.scrollHeight, tiles: document.querySelectorAll('.tiles.four .tile').length,
     showing: [...document.querySelectorAll('.move')].filter(m => m.checkVisibility()).length,
-    tabs: [...document.querySelectorAll('.tabbar button')].map(b => b.textContent), tabsAt: Math.round(innerHeight - document.querySelector('.tabbar').getBoundingClientRect().bottom),
+    tabs: [...document.querySelectorAll('.tabbar > button')].map(b => b.textContent), tabsAt: Math.round(innerHeight - document.querySelector('.tabbar').getBoundingClientRect().bottom),
   }));
-  if (today.tiles !== 4 || today.showing !== 1 || today.tabsAt !== 0 || today.tall > 2400 || today.tabs.join() !== 'Today,Path,What if,Learn,Tools') errors.push(`today: ${JSON.stringify(today)}`);
+  if (today.tiles !== 4 || today.showing !== 1 || today.tabsAt !== 0 || today.tall > 2400 || today.tabs.join() !== 'Today,Path,What if,Learn,Profile') errors.push(`today: ${JSON.stringify(today)}`);
   if (OUT) await page.screenshot({ path: `${OUT}/plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'I did this' }).first().click();
   await page.waitForTimeout(150);
   if (!/#\/plan/.test(page.url())) await page.getByRole('button', { name: 'Back to my plan' }).click();
   const after = await page.locator('.move strong').allTextContents();
-  // The path: nine steps, the one you are on open. Tools: three piles. Then back to Today.
-  await page.locator('.tabbar button', { hasText: 'Path' }).click(); await page.waitForSelector('.step');
+  // The path: nine steps, the one you are on open. Profile: its groups, all closed. The menu: every tool, behind
+  // closed groups, and Esc closes it. Then back to Today.
+  await page.locator('.tabbar > button', { hasText: 'Path' }).click(); await page.waitForSelector('.step');
   const path = await page.evaluate(() => ({ steps: document.querySelectorAll('.step').length, open: document.querySelectorAll('.step[open]').length, now: document.querySelectorAll('.step.now[open] .move').length }));
   if (path.steps !== 9 || path.open !== 1 || path.now !== 1) errors.push(`path: ${JSON.stringify(path)}`);
   if (OUT) await page.screenshot({ path: `${OUT}/path.png`, fullPage: true });
-  await page.locator('.tabbar button', { hasText: 'Tools' }).click(); await page.waitForSelector('.pile');
-  if ((await page.locator('.pile .chip').count()) !== 9) errors.push('tools: not 9 tools in the piles');
-  await page.locator('.tabbar button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
+  await page.locator('.tabbar > button', { hasText: 'Profile' }).click(); await page.waitForSelector('.pgroup');
+  const prof = await page.evaluate(() => ({ groups: document.querySelectorAll('.pgroup').length, open: document.querySelectorAll('.pgroup[open]').length }));
+  if (prof.groups < 8 || prof.open) errors.push(`profile: ${JSON.stringify(prof)}`);
+  await page.locator('.menubtn').click(); await page.waitForSelector('.panel');
+  const menu = await page.evaluate(() => ({ open: document.querySelectorAll('.panel details[open]').length, tools: document.querySelectorAll('.panel .mlist:not(.places) > :is(button, a)').length }));
+  if (menu.open || menu.tools < 13) errors.push(`menu: ${JSON.stringify(menu)}`);
+  await page.keyboard.press('Escape'); await page.waitForSelector('.panel', { state: 'detached' });
+  await page.locator('.tabbar > button', { hasText: 'Today' }).click(); await page.waitForSelector('.moves');
   await page.setViewportSize({ width: 1280, height: 900 });
   if (OUT) await page.screenshot({ path: `${OUT}/plan-1280.png`, fullPage: true });
   await page.waitForSelector('.deskrow');

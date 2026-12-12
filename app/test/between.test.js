@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The Dec 11 audit: a plan between jobs, with a 0% promo card, cards at 17%, a card with no rate, a business card and
-// three student loans. Each test is one contradiction the audit found, fixed. Made-up numbers, no real person.
+// The Dec 11 audit: a plan between jobs, with a 0% promo card, a card with no rate, three business cards at 17% and
+// three student loans. Each test is one contradiction the audit found, fixed; the last two are the Profile page and
+// the menu. Made-up numbers, no real person.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,9 +13,11 @@ import { path } from '../js/math/path.js';
 import { safety } from '../js/math/outlook.js';
 import { focus } from '../js/math/focus.js';
 import { ratios } from '../js/math/ratios.js';
+import { paceLine } from '../js/math/retire.js';
 import { rankGuesses } from '../js/math/sharpen.js';
-import { audit } from '../js/math/audit.js';
-import { steps } from '../js/flow.js';
+import { audit, profile } from '../js/math/audit.js';
+import { MENU, TABS } from '../js/ui.js';
+import { steps, laterLevels } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
@@ -44,11 +47,11 @@ const between = () => ({
     { id: 'roth', kind: 'roth', bal: 65000 },
   ],
   debts: [
-    { id: 'c17', kind: 'card', bal: 5000, rate: 0.17 },
     { id: 'promo', kind: 'card', bal: 7000, rate: 0, promo: true, promoEnd: '2027-05' },
     { id: 'norate', kind: 'card', bal: 2000 },
-    { id: 'c500', kind: 'card', bal: 500, rate: 0.17 },
-    { id: 'biz', kind: 'card', bal: 2000, rate: 0.17, biz: true },
+    { id: 'b5000', kind: 'card', bal: 5000, rate: 0.17, biz: true },
+    { id: 'b2000', kind: 'card', bal: 2000, rate: 0.17, biz: true },
+    { id: 'b500', kind: 'card', bal: 500, rate: 0.17, biz: true },
     { id: 's1', kind: 'student', bal: 7000, rate: 0.035 },
     { id: 's2', kind: 'student', bal: 7000, rate: 0.04 },
     { id: 's3', kind: 'student', bal: 6000, rate: 0.025 },
@@ -61,8 +64,8 @@ const between = () => ({
 test('1. a promo card with no typed minimum gets a new one when the 0% ends, so its balance comes down', () => {
   const p = between(),
     plan = debtPlan(p, NOW);
-  assert.ok(plan.months >= 105 && plan.months <= 112, `debt free in ${plan.months} months (was 153)`);
-  assert.ok(plan.interest < 15000, `interest ${Math.round(plan.interest)} (was 30,712)`);
+  assert.ok(plan.months >= 105 && plan.months <= 112, `debt free in ${plan.months} months (was never)`);
+  assert.ok(plan.interest < 15000, `interest ${Math.round(plan.interest)} (was without end)`);
   const promo = plan.debts.find(d => d.id === 'promo');
   assert.ok(promo.interest < 6000 && promo.doneAt < 80, 'the promo card no longer grows after the 0% ends');
   // The worked-out minimum never drops below the interest of the month plus 1%: never a balance that grows.
@@ -83,9 +86,9 @@ test('2. the promo move asks only for money there is, and names the card', () =>
   Object.assign(q.a, { work: 'job', pay_every: 'month', pay_amt: 3400 });
   q.debts.find(d => d.id === 'promo').inst = 'Citi';
   const part = candidates(q, NOW).find(x => x.id === 'promo-promo');
-  assert.equal(Math.round(leftOver(q).v), 188);
-  assert.match(part.title, /^Pay \$258 a month on the Citi credit card$/); // $70 minimum + $188 spare
-  assert.match(part.why, /about \$5,710 is still owed when the rate jumps to 24%/);
+  assert.equal(Math.round(leftOver(q).v), 334);
+  assert.match(part.title, /^Pay \$404 a month on the Citi credit card$/); // $70 minimum + $334 spare
+  assert.match(part.why, /about \$4,980 is still owed when the rate jumps to 24%/);
   assert.ok(part.pays);
   // Enough spare: the line that clears it before the jump.
   q.a.pay_amt = 6000;
@@ -96,7 +99,7 @@ test('2. the promo move asks only for money there is, and names the card', () =>
 test('3. one cash ladder: buffer, then little e, then big e; a dollar counts once', () => {
   const p = between(),
     ld = ladder(p);
-  assert.equal(Math.round(ld.buffer.need), 2212); // home + bills + debt minimums: a month out of the hub
+  assert.equal(Math.round(ld.buffer.need), 2066); // home + bills + debt minimums: a month out of the hub
   assert.equal(ld.buffer.have, 2000);
   assert.equal(ld.littlee.have, 0);
   assert.ok(ld.hold);
@@ -120,14 +123,14 @@ test('3. one cash ladder: buffer, then little e, then big e; a dollar counts onc
 test('4. how long cash lasts is one sentence with both numbers, and knows when the money stops', () => {
   const p = between(),
     rw = candidates(p, NOW).find(m => m.id === 'runway');
-  assert.equal(rw.line, 'With $3,000 still coming in, your cash lasts about 9.4 months. If that stops, about 0.6.');
-  assert.ok(!/weeks/.test(rw.why), 'no 686 weeks: trimming the $212 stops the drain');
+  assert.equal(rw.line, 'With $3,000 still coming in, your cash lasts about 30.3 months. If that stops, about 0.7.');
+  assert.ok(!/weeks/.test(rw.why), 'no count of weeks: trimming the $66 stops the drain');
   p.a.why = ['cushion'];
-  assert.match(focus(p, NOW).line, /^With \$3,000 still coming in, your cash lasts about 9\.4 months\. If that stops/);
+  assert.match(focus(p, NOW).line, /^With \$3,000 still coming in, your cash lasts about 30\.3 months\. If that stops/);
   p.a.between_for = 'm3';
-  const r3 = runway(p, 2000, 3212, NOW);
-  assert.equal(r3.last, 3.4); // 3 months at $212, then the $1,364 left at $3,212 a month
-  assert.match(r3.line, /^With \$3,000 coming in for 3 months, your cash lasts about 3\.4 months/);
+  const r3 = runway(p, 2000, 3066, NOW);
+  assert.equal(r3.last, 3.6); // 3 months at $66, then the $1,802 left at $3,066 a month
+  assert.match(r3.line, /^With \$3,000 coming in for 3 months, your cash lasts about 3\.6 months/);
   const keys = steps(p, data).map(s => s.key);
   assert.ok(keys.indexOf('between_for') === keys.indexOf('between_in') + 1);
   p.a.between_in = 0;
@@ -143,8 +146,8 @@ test('5. unemployment by the week is kept as a month', () => {
 
 test('6. free up: the real gap in the title, the rounded aim in the why', () => {
   const m = candidates(between(), NOW).find(x => x.id === 'freeup');
-  assert.equal(m.title, 'Close the $212 gap');
-  assert.match(m.why, /^Aim for \$275 so there is a little room\./);
+  assert.equal(m.title, 'Close the $66 gap');
+  assert.match(m.why, /^Aim for \$125 so there is a little room\./);
 });
 
 test('7. "your 3 moves get you there" only when a move pays debt down', () => {
@@ -159,8 +162,20 @@ test('7. "your 3 moves get you there" only when a move pays debt down', () => {
 test('8. work optional: one age when they agree, growth alone said plainly, retire_age scored by the monthly', () => {
   const p = between(),
     line = focus(p, NOW, 'work').line;
-  assert.match(line, /Nothing is going in right now, so this is growth alone\. Stopping at 45 needs \$1,414 a month\./);
-  assert.ok(!/today's pace/.test(line));
+  // The plan (age 62) and growth alone (age 64) are two years apart, so the line says which one is growth alone.
+  assert.match(line, /work becomes optional around age 62,/);
+  assert.match(
+    line,
+    /Nothing is going in right now, so today's pace is growth alone: age 64\. Stopping at 45 needs \$1,414/
+  );
+  assert.ok(!/At today's pace/.test(line));
+  const ret = { monthly: 0, need: 900, stop: 50, fiAge: 60.2 };
+  assert.equal(
+    paceLine(ret, 60),
+    ' Nothing is going in right now, so this is growth alone. Stopping at 50 needs $900 a month.'
+  );
+  assert.equal(paceLine({ ...ret, monthly: 300 }, 60), '');
+  assert.equal(paceLine({ ...ret, monthly: 300 }, 57), " At today's pace: age 60.");
   const g = rankGuesses(p, NOW).find(x => x.key === 'retire_age');
   assert.ok(g.score > 0 && !/barely moves/.test(g.why), g.why);
 });
@@ -181,7 +196,7 @@ test('9. benchmarks on a year of pay wait between jobs, or use the next job', ()
 
 test('10. small ones: net worth sign, an assumed rate shown and sharpened, three audit flags', () => {
   const p = between();
-  assert.match(netWorth(p).how, /\$34,500 owed - \$2,000 your business/);
+  assert.match(netWorth(p).how, /\$29,000 owed - \$7,500 your business/);
   const nr = p.debts.find(d => d.id === 'norate');
   assert.ok(rateAssumed(nr) && !rateAssumed(p.debts[0]));
   assert.ok(rankGuesses(p, NOW).some(g => g.key === 'debts:norate:rate' && /^24% assumed\./.test(g.why)));
@@ -191,4 +206,77 @@ test('10. small ones: net worth sign, an assumed rate shown and sharpened, three
   assert.ok(labels.some(l => /a balance on a backup card/.test(l)));
   assert.ok(labels.some(l => /no balance yet/.test(l)));
   assert.ok(labels.some(l => /the rate after the 0% ends/.test(l)));
+});
+
+test('11. Profile: every answer in its group, the business apart, assumed numbers said, things to check on top', () => {
+  const p = between(),
+    pr = profile(p, data, NOW),
+    g = id => pr.groups.find(x => x.id === id);
+  assert.deepEqual(pr.groups.map(x => x.title).slice(0, 8), [
+    'About you',
+    'Money in',
+    'Spending',
+    'What you owe',
+    'What you have',
+    'Your business',
+    'Goals',
+    'After work stops',
+  ]);
+  assert.equal(g('you').sum, '27 \u00b7 Just me \u00b7 Between jobs \u00b7 1 not answered yet');
+  assert.match(g('in').sum, /^\$3,000 a month/);
+  assert.match(g('spend').sum, /^\$2,716 a month/);
+  assert.match(g('owe').sum, /^5 debts, \$29,000/);
+  assert.equal(g('have').sum, '3 accounts, $67,000');
+  assert.equal(g('biz').sum, '$0 in its accounts, $7,500 it owes');
+  assert.equal(g('later').sum, 'Work optional at 45 \u00b7 2 not answered yet');
+  // Every question the plan asks, at every level, is a line somewhere on the page.
+  const asked = [1, ...laterLevels(data)].flatMap(l => steps(p, data, l)).filter(x => x.q.type !== 'ledger'),
+    shown = pr.groups.flatMap(x => x.rows.map(r => r.to));
+  for (const q of asked) assert.ok(shown.includes(`q/${q.key}?from=profile`), `${q.key} is not on Profile`);
+  // The business cards are in their own group and nowhere else.
+  assert.deepEqual(
+    g('biz').rows.map(r => r.value),
+    ['$5,000', '$2,000', '$500']
+  );
+  assert.ok(!g('owe').rows.some(r => /open=b/.test(r.to)));
+  // A rate or a minimum nobody typed says so, next to the number.
+  const [promo, norate] = g('owe').rows;
+  assert.equal(promo.label, 'Credit card #1');
+  assert.equal(promo.help, '0% until May 2027, then 24% assumed \u00b7 minimum $70 a month assumed');
+  assert.equal(norate.help, '24% assumed \u00b7 minimum $60 a month assumed');
+  assert.ok(promo.assumed && norate.assumed);
+  assert.equal(g('owe').rows[2].help, '3.5% \u00b7 minimum $77 a month assumed');
+  p.debts[1].rate = 0.199;
+  p.debts[1].min = 55;
+  const typed = profile(p, data, NOW).groups.find(x => x.id === 'owe').rows[1];
+  assert.equal(typed.help, '19.9% \u00b7 minimum $55 a month');
+  assert.ok(!typed.assumed);
+  // How sure, and where Change goes: the question itself, or the one line of the list.
+  const age = g('later').rows[0];
+  assert.deepEqual([age.value, age.sure, age.to], ['45', 'guess', 'q/retire_age?from=profile']);
+  assert.equal(promo.to, 'q/debts?from=profile&open=promo');
+  assert.ok(g('you').rows.some(r => r.open && r.value === 'Not answered yet'));
+  assert.deepEqual(g('owe').more, ['Add or remove a debt', 'q/debts?from=profile']);
+  // Things to check come from the audit, each with the place to fix it.
+  assert.equal(pr.check.n, audit(between(), data, NOW).todo.length);
+  assert.match(pr.check.title, /^\d+ things to check$/);
+  const after = pr.check.todo.find(t => /the rate after the 0% ends/.test(t.label));
+  assert.equal(after.to, 'q/debts?from=profile&open=promo');
+  assert.ok(pr.check.todo.every(t => t.to && !/from=plan/.test(t.to)));
+});
+
+test('12. the bar ends on Profile, and everything the Tools page had is in the menu', () => {
+  assert.deepEqual(
+    TABS.map(t => t[1]),
+    ['Today', 'Path', 'What if', 'Learn', 'Profile']
+  );
+  const was = ['statements', 'ratios', 'joy', 'later', 'cards', 'quiz', 'actual', 'checkin', 'export', 'print'],
+    now = [...MENU.calc, ...MENU.more, ...MENU.open].map(l => l[0]);
+  for (const to of was) assert.ok(now.includes(to), `${to} is not in the menu`);
+  assert.ok(
+    now.some(to => to.startsWith('mailto:')) && now.includes('../game/privacy.html') && now.includes('../game/')
+  );
+  // Every simulator has a group, so each one lands under Calculators.
+  const sims = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
+  assert.ok(sims.length && sims.every(s => s.group && s.title && s.id));
 });
