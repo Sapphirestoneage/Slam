@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle } from './math/guess.js?v=a6652d0d';
+import { settle } from './math/guess.js?v=093becbb';
 
 const KEY = 'slam_plan_v1';
 const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });

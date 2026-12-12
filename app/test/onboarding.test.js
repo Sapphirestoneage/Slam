@@ -164,7 +164,7 @@ test('round bubbles: one per round, filled by what is answered, each opening its
   const r = roundMap(p, data, 'spend_bills');
   assert.deepEqual(
     r.map(x => x.short),
-    ['You', 'Checks', 'Lists', 'In', 'Out', 'Have', 'Future'] // nothing owed: no Owe amounts to ask
+    ['You', 'Check', 'Lists', 'In', 'Out', 'Have', 'Future'] // nothing owed: no Owe amounts to ask
   );
   const sp = r.find(x => x.id === 'spend');
   assert.equal(sp.fill, 3 / 5);
