@@ -38,10 +38,10 @@ const base = () => ({
 });
 const keys = (p, l) => steps(p, data, l).map(s => s.key);
 
-test('Level 1 never shows Level 2 questions, and the round bubbles stay the same six', () => {
+test('Level 1 never shows Level 2 questions, and the round bubbles stay the same seven', () => {
   const p = base();
   assert.ok(!keys(p, 1).some(k => ['ret_spend', 'yearly', 'goal_kind'].includes(k)));
-  assert.equal(roundMap(p, data, 'age').length, 6);
+  assert.equal(roundMap(p, data, 'age').length, 7);
 });
 
 test('Level 2 order follows why they came; follow-ups stay with their question', () => {

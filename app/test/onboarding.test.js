@@ -7,7 +7,8 @@ import { takeHome, leftOver, littleE, soFar } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, focusAll, CAME_FOR } from '../js/math/focus.js';
-import { steps, roundMap, subMap, because } from '../js/flow.js';
+import { steps, roundMap, subMap, because, progress } from '../js/flow.js';
+import { checkMoves } from '../js/math/checks.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
@@ -31,6 +32,8 @@ const base = () => ({
     spend_fun: 300,
     autopay: 'yes',
     health: 'job',
+    behind: 'no',
+    cover: 'm1',
     deductible: 1000,
     retire_age: 60,
     accounts_done: true,
@@ -157,7 +160,7 @@ test('round bubbles: one per round, filled by what is answered, each opening its
   const r = roundMap(p, data, 'spend_bills');
   assert.deepEqual(
     r.map(x => x.short),
-    ['You', 'Income', 'Spending', 'Owe', 'Have', 'Future']
+    ['You', 'Checks', 'Income', 'Spending', 'Owe', 'Have', 'Future']
   );
   const sp = r.find(x => x.id === 'spend');
   assert.equal(sp.fill, 3 / 5);
@@ -209,4 +212,39 @@ test('sub-tabs: every question in the current round, answered ones marked, the c
     [true, true, true, false, true]
   );
   assert.ok(subs[3].here);
+});
+
+test("three quick checks come right after the taps about you, and each takes I don't know", () => {
+  const k = keys(base());
+  assert.deepEqual(k.slice(k.indexOf('home') + 1, k.indexOf('home') + 4), ['health', 'behind', 'cover']);
+  for (const id of ['health', 'behind', 'cover'])
+    assert.ok(
+      data.questions.find(q => q.id === id).options.some(o => o[0] === 'idk'),
+      id
+    );
+});
+
+test("I don't know becomes one small thing to find out, and a debt that is behind comes first", () => {
+  const p = base();
+  p.a.health = 'idk';
+  p.a.behind = 'idk';
+  const titles = checkMoves(p, new Date(2026, 11, 11)).map(m => m.title);
+  assert.deepEqual(titles, ['Check your credit report for anything behind', 'Find out if you have health coverage']);
+  p.a.behind = 'yes';
+  assert.equal(checkMoves(p)[0].title, 'Call about the debt that is behind');
+  p.a.behind = 'no';
+  p.a.health = 'job';
+  assert.equal(checkMoves(p).length, 0);
+});
+
+test('every first-level question has help text', () => {
+  const none = data.questions.filter(q => (q.level ?? 1) === 1 && !q.i).map(q => q.id);
+  assert.deepEqual(none, []);
+});
+
+test('progress counts the questions still open', () => {
+  const p = base();
+  delete p.a.cover;
+  delete p.a.spend_fun;
+  assert.equal(progress(p, data, 'age').left, 2);
 });

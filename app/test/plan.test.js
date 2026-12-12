@@ -43,6 +43,8 @@ const sam = {
     ...spend(1400, 500, 130, 200, 400),
     autopay: 'no',
     health: 'job',
+    behind: 'no',
+    cover: 'm1',
     accounts_done: true,
     debts_done: true,
   },

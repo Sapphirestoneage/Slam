@@ -2,6 +2,12 @@
   "rounds": [
     {"id": "you", "title": "About you", "caption": "A few taps. No numbers yet.", "short": "You"},
     {
+      "id": "checks",
+      "title": "Three quick checks",
+      "caption": "Three things that can undo a plan. \"I don't know\" is a fine answer.",
+      "short": "Checks"
+    },
+    {
       "id": "income",
       "title": "Money coming in",
       "caption": "What lands in your bank, after taxes.",
@@ -106,7 +112,8 @@
         ["between", "Between jobs", "Unemployment or savings for now"],
         ["student", "Student", "School first, work on the side or not"],
         ["none", "No income right now", "Someone else covers things"]
-      ]
+      ],
+      "i": "Pick the one that brings in most of your money right now. It decides which pay questions come next, so nobody gets asked about a paycheck they do not have."
     },
     {
       "id": "dependents",
@@ -131,6 +138,49 @@
         ["rent", "I rent", ""],
         ["own", "I own", "With or without a mortgage"],
         ["free", "I don't pay for housing", "Family, friends, or work covers it"]
+      ],
+      "i": "This sets how the housing question is worded and which accounts and loans the plan offers you later. Living with family or friends counts as not paying for housing, even if you chip in."
+    },
+    {
+      "id": "health",
+      "round": "checks",
+      "type": "pick",
+      "ask": "Do you have health insurance?",
+      "options": [
+        ["job", "Through my job", ""],
+        ["family", "On a parent's or partner's plan", ""],
+        ["market", "I buy my own", "Marketplace or private"],
+        ["gov", "Medicaid or Medicare", ""],
+        ["none", "No coverage", ""],
+        ["idk", "I don't know", "The plan will help you find out"]
+      ],
+      "i": "A hospital stay with no coverage can undo every other move, so the plan checks this first. Not sure? Pick \"I don't know\" and the plan puts finding out on your list."
+    },
+    {
+      "id": "behind",
+      "round": "checks",
+      "type": "pick",
+      "ask": "Is any debt behind or in collections?",
+      "i": "Behind means a payment is late. In collections means a lender handed the debt to a company that calls or writes to you about it. Either one comes first in a plan, before saving or investing.",
+      "options": [
+        ["no", "No, I'm up to date", ""],
+        ["yes", "Yes", "A late payment, or a debt in collections"],
+        ["nodebt", "I don't owe anything", ""],
+        ["idk", "I don't know", "The plan will help you check"]
+      ]
+    },
+    {
+      "id": "cover",
+      "round": "checks",
+      "type": "pick",
+      "ask": "If your income stopped today, how long could you cover your bills?",
+      "i": "A gut answer is all this needs. Count the cash you could reach, not money in retirement accounts. The plan works out the real number later from what you tell it.",
+      "options": [
+        ["lt1", "Less than a month", ""],
+        ["m1", "1 to 3 months", ""],
+        ["m3", "3 to 6 months", ""],
+        ["m6", "More than 6 months", ""],
+        ["idk", "I don't know", ""]
       ]
     },
     {
@@ -145,7 +195,8 @@
         ["twice", "Twice a month", "Like the 1st and 15th"],
         ["month", "Once a month", ""],
         ["varies", "It varies", "We'll use a typical month"]
-      ]
+      ],
+      "i": "How often money from work lands in your bank. If it changes from month to month, pick \"It varies\" and you will give one typical month."
     },
     {
       "id": "pay_amt",
@@ -237,7 +288,8 @@
         ["between", "Between jobs", ""],
         ["student", "Student", ""],
         ["none", "No income right now", ""]
-      ]
+      ],
+      "i": "The one that brings in most of your partner's money right now. It decides which of their pay questions come next."
     },
     {
       "id": "p_pay_every",
@@ -251,7 +303,8 @@
         ["twice", "Twice a month", ""],
         ["month", "Once a month", ""],
         ["varies", "It varies", ""]
-      ]
+      ],
+      "i": "How often your partner's pay lands in the bank. If it changes from month to month, pick \"It varies\"."
     },
     {
       "id": "p_pay_amt",
@@ -260,7 +313,8 @@
       "scale": "perPayP",
       "ask": "About how much of theirs lands each payday?",
       "if": ["p_work", "notin", ["none", "between"]],
-      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]]
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "i": "What reaches the bank each payday, after taxes and anything taken out first. A close guess is fine. You can make it exact later."
     },
     {
       "id": "p_between_in",
@@ -277,7 +331,8 @@
       "type": "amount",
       "ask": "Does any of their pay go to retirement first?",
       "if": ["p_work", "in", ["job", "gigs", "self"]],
-      "chips": [[0, "Nothing yet"], [100, ""], [250, ""], [500, ""], [1000, ""]]
+      "chips": [[0, "Nothing yet"], [100, ""], [250, ""], [500, ""], [1000, ""]],
+      "i": "Money that goes from their paycheck into a 401(k) or similar before the pay lands. It counts as saving, so the plan adds it back. Not sure? Skip it."
     },
     {
       "id": "p_match_amt",
@@ -286,7 +341,8 @@
       "ask": "About how much does their job add to their 401(k) a month?",
       "if": ["p_work", "in", ["job", "gigs"]],
       "skip": "No match, or not sure",
-      "chips": [[50, ""], [100, ""], [200, ""], [300, ""]]
+      "chips": [[50, ""], [100, ""], [200, ""], [300, ""]],
+      "i": "What their employer adds on top of what they put in. It is on a pay stub or the benefits site. Not sure? Skip it and the plan will ask later."
     },
     {
       "id": "spend_home",
@@ -306,7 +362,8 @@
       "round": "spend",
       "type": "amount",
       "ask": "Food: groceries and eating out",
-      "chips": [[200, ""], [400, ""], [600, ""], [800, ""], [1200, ""]]
+      "chips": [[200, ""], [400, ""], [600, ""], [800, ""], [1200, ""]],
+      "i": "Groceries, takeout, coffee, restaurants, all of it for a normal month. Most people guess low here, so lean a little high."
     },
     {
       "id": "spend_move",
@@ -348,7 +405,8 @@
       "type": "pick",
       "ask": "Are your minimums on autopay?",
       "if": ["debts", "any"],
-      "options": [["yes", "Yes, all of them", ""], ["some", "Some of them", ""], ["no", "No", ""]]
+      "options": [["yes", "Yes, all of them", ""], ["some", "Some of them", ""], ["no", "No", ""]],
+      "i": "Autopay means the lender takes the minimum payment from your bank on its own each month. It keeps a busy week from turning into a late fee."
     },
     {
       "id": "accounts",
@@ -367,19 +425,6 @@
       "ask": "When would you like work to be optional?",
       "i": "Not when you must stop. When you'd like the choice. You can change it any time.",
       "chips": [[45, "By 45"], [50, "By 50"], [55, "By 55"], [60, "By 60"], [65, "By 65"], [67, "By 67"]]
-    },
-    {
-      "id": "health",
-      "round": "protect",
-      "type": "pick",
-      "ask": "Do you have health insurance?",
-      "options": [
-        ["job", "Through my job", ""],
-        ["family", "On a parent's or partner's plan", ""],
-        ["market", "I buy my own", "Marketplace or private"],
-        ["gov", "Medicaid or Medicare", ""],
-        ["none", "No coverage", ""]
-      ]
     },
     {
       "id": "deductible",

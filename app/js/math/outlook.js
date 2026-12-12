@@ -12,15 +12,15 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=8e3f6c67';
-import { retirement, returnOf } from './retire.js?v=8e3f6c67';
-import { debtPlan } from './moves.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { rangeFor } from './sharpen.js?v=8e3f6c67';
-import { taxes } from './tax.js?v=8e3f6c67';
-import { RULES } from './rules.js?v=8e3f6c67';
-import { money } from './fmt.js?v=8e3f6c67';
+} from './picture.js?v=807b42cd';
+import { retirement, returnOf } from './retire.js?v=807b42cd';
+import { debtPlan } from './moves.js?v=807b42cd';
+import { labelOf } from './flow.js?v=807b42cd';
+import { forecast } from './forecast.js?v=807b42cd';
+import { rangeFor } from './sharpen.js?v=807b42cd';
+import { taxes } from './tax.js?v=807b42cd';
+import { RULES } from './rules.js?v=807b42cd';
+import { money } from './fmt.js?v=807b42cd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
@@ -172,7 +172,7 @@ export function safety(p) {
   const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
     need = pay * RULES.lifeTimes;
   const items = [
-    ['Health coverage', a.health ? a.health !== 'none' : null],
+    ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
     ['Little e saved', cash == null ? null : cash >= littleE(p)],
     ['Big e saved', cash == null || be == null ? null : cash >= be],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,
