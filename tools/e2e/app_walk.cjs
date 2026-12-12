@@ -80,7 +80,7 @@ const PICKS = [
     if (/#\/reveal/.test(page.url())) {
       if (OUT) { await page.waitForTimeout(3200); await page.screenshot({ path: `${OUT}/reveal.png` }); }
       if (!(await page.getByRole('button', { name: 'Save my plan' }).count())) errors.push('reveal: no Save my plan');
-      await page.getByRole('button', { name: 'See my 3 moves' }).click(); taps++;
+      await page.getByRole('button', { name: 'See what to do first' }).click(); taps++;
     }
     if (/#\/plan/.test(page.url())) break;
     const q = (await page.locator('main.ask h1').textContent()).trim();

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { h, btn, mount } from '../ui.js?v=51cf5834';
-import * as store from '../store.js?v=51cf5834';
+import { h, btn, mount } from '../ui.js?v=cd541836';
+import * as store from '../store.js?v=cd541836';
 
 export function start(root, go, first) {
   mount(
@@ -15,7 +15,7 @@ export function start(root, go, first) {
       h(
         'p',
         { class: 'muted' },
-        'Answer by tapping. In about 5 minutes you get where you stand and your next 3 moves, each with a date.'
+        'Answer by tapping. In about 5 minutes you get where you stand and your next 3 things to do, each with a date.'
       ),
       btn(
         'Find out',

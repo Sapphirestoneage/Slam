@@ -192,13 +192,16 @@ test('6. free up: the real gap in the title, the rounded aim in the why', () => 
   assert.match(m.why, /^Aim for \$125 so there is a little room\./);
 });
 
-test('7. "your 3 moves get you there" only when a move pays debt down', () => {
+test('7. "your 3 things to do get you there" only when one of them pays debt down', () => {
   const p = between();
   assert.ok(!nextMoves(p, NOW).some(m => m.pays));
-  assert.match(focus(p, NOW, 'debt').line, /On minimums for now\. This date moves up as soon as money is left over\.$/);
+  assert.match(
+    focus(p, NOW, 'debt').line,
+    /On minimums for now\. These dates move up as soon as money is left over\.$/
+  );
   Object.assign(p.a, { work: 'job', pay_every: 'month', pay_amt: 6000, autopay: 'yes' });
   p.accounts[1].bal = 4000;
-  assert.match(focus(p, NOW, 'debt').line, /Your 3 moves get you there\.$/);
+  assert.match(focus(p, NOW, 'debt').line, /Your 3 things to do get you there\.$/);
 });
 
 test('8. work optional: one age when they agree, growth alone said plainly, retire_age scored by the monthly', () => {

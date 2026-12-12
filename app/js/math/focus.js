@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, goalPlan } from './picture.js?v=51cf5834';
-import { retirement, paceLine } from './retire.js?v=51cf5834';
-import { forecast } from './forecast.js?v=51cf5834';
-import { path, currentStep } from './path.js?v=51cf5834';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=51cf5834';
-import { thingsToDo } from './todo.js?v=51cf5834';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=51cf5834';
-import { money, num, monthYear, addMonths } from './fmt.js?v=51cf5834';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, goalPlan } from './picture.js?v=cd541836';
+import { retirement, paceLine } from './retire.js?v=cd541836';
+import { forecast } from './forecast.js?v=cd541836';
+import { path, currentStep } from './path.js?v=cd541836';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=cd541836';
+import { thingsToDo } from './todo.js?v=cd541836';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=cd541836';
+import { money, num, monthYear, addMonths } from './fmt.js?v=cd541836';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -76,17 +76,19 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     const debts = realDebts(p);
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
     const plan = debtPlan(p, now);
-    // Your 3 moves get you there: said only when one of them pays debt down.
+    // Your 3 things to do get you there: said only when one of them pays debt down.
     const todo = thingsToDo(p, now);
+    const dd = debtDates(p, now, plan),
+      two = dd.two && dd.all != null,
+      dates = two ? 'These dates' : 'This date';
     const tail = todo.some(m => m.pays)
       ? todo.length === 3
-        ? ' Your 3 moves get you there.'
+        ? ' Your 3 things to do get you there.'
         : ' Your things to do get you there.'
       : left > 0
-        ? ' Your spare money goes to your things to do first; this date already counts what comes after.'
-        : ' On minimums for now. This date moves up as soon as money is left over.';
-    const dd = debtDates(p, now, plan);
-    if (dd.two && dd.all != null)
+        ? ` ${dates} already ${two ? 'count' : 'counts'} your left-over money, after the steps that come first.`
+        : ` On minimums for now. ${dates} ${two ? 'move' : 'moves'} up as soon as money is left over.`;
+    if (two)
       return say(
         `${HEAVY_GONE} by ${monthYear(addMonths(now, dd.heavy))}. All debt gone by ` +
           `${monthYear(addMonths(now, dd.all))}.${tail}`

@@ -140,7 +140,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=51cf5834')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=cd541836')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -295,7 +295,10 @@ export function historyBar(st) {
   }
   // One-tap questions go back with Back; Undo lives where there is real editing (the plan and the list pages).
   if (/^#\/(q\/(?!debts|accounts)|sims|skills|menu|statements)/.test(location.hash)) return;
-  const u = st.undoLabel(),
+  // An answer to a question carries no label ("last change"). Undo for it shows only on the list pages, where the
+  // editing happens: on the plan it would sit over the first thing to do and undo an answer nobody is looking at.
+  const plain = st.undoLabel() === 'last change' && !/^#\/q\//.test(location.hash),
+    u = plain ? null : st.undoLabel(),
     r = st.redoLabel();
   if (!u && !r) return;
   document.body.append(
