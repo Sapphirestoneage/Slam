@@ -101,6 +101,7 @@ The parts you will meet most:
 | `shell.css` | What sits around every screen: the tabs, the menu, the desk layout from 1100 wide, paper. |
 | `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
+| `js/terms.js` | One glossary: turns the money terms in a line of text into taps that open the plain meaning. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
 | `js/ui.js` | The parts every screen uses: `h`, button, chip, the tabs and their icons, the menu (`MENU`), toast. |
@@ -159,6 +160,7 @@ The parts you will meet most:
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
 | `js/screens/ask.js` | One question per screen. |
+| `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
 | `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |
 | `js/screens/ledger.js` | The page for a whole list (debts or accounts): add, remove, filter. |

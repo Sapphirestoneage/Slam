@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { h, chip } from '../ui.js?v=a779ff74';
-import * as store from '../store.js?v=a779ff74';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=a779ff74';
-import { itemName } from '../flow.js?v=a779ff74';
-import { afterRate } from '../math/picture.js?v=a779ff74';
-import { money } from '../math/fmt.js?v=a779ff74';
+import { h, chip, btn } from '../ui.js?v=f8fbb9c4';
+import * as store from '../store.js?v=f8fbb9c4';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=f8fbb9c4';
+import { itemName } from '../flow.js?v=f8fbb9c4';
+import { afterRate } from '../math/picture.js?v=f8fbb9c4';
+import { money } from '../math/fmt.js?v=f8fbb9c4';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],
@@ -200,7 +200,7 @@ export function fieldPickers(page) {
             'rate',
             (RATE_CHIPS[x.kind] ?? RATE_DEFAULT).map(v => [v, `${+(v * 100).toFixed(1)}%`]),
             '%',
-            `Not sure? Leave it: we use ${+(kind.rate * 100).toFixed(1)}%.`,
+            { v: kind.rate, say: `${+(kind.rate * 100).toFixed(1)}% is typical for this kind of debt` },
             y => {
               y.promo = false;
             }
@@ -251,7 +251,7 @@ export function fieldPickers(page) {
             [0.3, '30%'],
           ],
           '%',
-          `Not sure? Leave it: we use ${+(afterRate(x) * 100).toFixed(1)}%.`
+          { v: afterRate(x), say: `${+(afterRate(x) * 100).toFixed(1)}% is typical once a promo ends` }
         )
       )
     );
@@ -308,7 +308,19 @@ export function fieldPickers(page) {
         box,
         has ? h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' }, sure) : null
       ),
-      hint && !has ? h('small', { class: 'muted' }, hint) : null
+      // A typical value: grey until tapped. Until then the plan uses it and says "assumed" beside it.
+      hint && !has
+        ? btn(
+            `${hint.say}. Tap to use it.`,
+            () =>
+              edit(x.id, y => {
+                y[f] = hint.v;
+                y.st = { ...(y.st || {}), [f]: 'guess' };
+                also?.(y);
+              }),
+            'typical'
+          )
+        : null
     );
   }
 

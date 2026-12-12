@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=a779ff74';
-import * as store from '../store.js?v=a779ff74';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=f8fbb9c4';
+import * as store from '../store.js?v=f8fbb9c4';
 import {
   steps,
   chipsOf,
@@ -12,14 +12,15 @@ import {
   because,
   levelOf,
   answered,
-} from '../flow.js?v=a779ff74';
-import { ledger } from './ledger.js?v=a779ff74';
-import { money } from '../math/fmt.js?v=a779ff74';
-import { sharpened } from './outlook.js?v=a779ff74';
-import { amount } from './amount.js?v=a779ff74';
-import { totalLink } from './total.js?v=a779ff74';
-import { sourceList } from './sources.js?v=a779ff74';
-import { roughPlan } from '../math/rough.js?v=a779ff74';
+} from '../flow.js?v=f8fbb9c4';
+import { ledger } from './ledger.js?v=f8fbb9c4';
+import { money } from '../math/fmt.js?v=f8fbb9c4';
+import { sharpened } from './outlook.js?v=f8fbb9c4';
+import { amount } from './amount.js?v=f8fbb9c4';
+import { totalLink } from './total.js?v=f8fbb9c4';
+import { sourceList } from './sources.js?v=f8fbb9c4';
+import { roughPlan, typicalOf } from '../math/rough.js?v=f8fbb9c4';
+import { terms } from '../terms.js?v=f8fbb9c4';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -67,6 +68,8 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
   const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
 
+  // A typical value for this question, if there is one: shown in grey, the person's own only once tapped.
+  if (level === 1 && step.q.type === 'amount') step.typical = typicalOf(p, step.key);
   const body =
     step.q.type === 'ledger'
       ? ledger(step, p, next, at, tq)
@@ -95,7 +98,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         spot
       )
     : h('div', { class: 'label' }, spot);
-  const help = step.q.i ? h('p', { class: 'iline', hidden: true }, step.q.i) : null;
+  const help = step.q.i ? h('p', { class: 'iline', hidden: true }, terms(step.q.i)) : null;
   mount(
     root,
     bar('Am I okay?', back),
@@ -116,9 +119,9 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
               btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
             )
           : null)(because(step, p, data)),
-      h('h1', {}, step.ask),
+      h('h1', {}, terms(step.ask)),
       help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
-      step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
+      step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
       body,
       tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
       rp

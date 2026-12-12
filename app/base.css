@@ -769,6 +769,46 @@ h2.more {
   align-items: center;
   justify-self: end;
 }
+/* A money term in a line of text: tap it for its plain meaning (terms.js). */
+.term {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted var(--sap2);
+  text-underline-offset: 3px;
+}
+.termsheet {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  z-index: 9;
+  background: var(--panel2);
+  border: 1px solid var(--sap2);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.termsheet p {
+  margin: 4px 0 10px;
+}
+/* A typical value: a suggestion in grey until the person taps it. */
+.btn.typical {
+  width: 100%;
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  background: none;
+  border: 1px dashed var(--line);
+  opacity: 0.8;
+}
+.glossary .fold p {
+  margin: 4px 0 8px;
+}
 .toast {
   position: fixed;
   left: 50%;

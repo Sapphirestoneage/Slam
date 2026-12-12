@@ -1,30 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=a779ff74';
-import { withDevice } from './math/actual.js?v=a779ff74';
-import * as auth from './auth.js?v=a779ff74';
-import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=a779ff74';
-import { steps } from './flow.js?v=a779ff74';
+import * as store from './store.js?v=f8fbb9c4';
+import { setGlossary } from './terms.js?v=f8fbb9c4';
+import { withDevice } from './math/actual.js?v=f8fbb9c4';
+import * as auth from './auth.js?v=f8fbb9c4';
+import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=f8fbb9c4';
+import { steps } from './flow.js?v=f8fbb9c4';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=a779ff74'),
-  statements: () => import('./screens/statements.js?v=a779ff74'),
-  later: () => import('./screens/later.js?v=a779ff74'),
-  session: () => import('./screens/session.js?v=a779ff74'),
-  export: () => import('./screens/export.js?v=a779ff74'),
-  joy: () => import('./screens/joy.js?v=a779ff74'),
-  actual: () => import('./screens/actual.js?v=a779ff74'),
-  skills: () => import('./screens/skills.js?v=a779ff74'),
-  recur: () => import('./screens/recur.js?v=a779ff74'),
-  more: () => import('./screens/more.js?v=a779ff74'),
-  reveal: () => import('./screens/reveal.js?v=a779ff74'),
-  ask: () => import('./screens/ask.js?v=a779ff74'),
-  plan: () => import('./screens/plan.js?v=a779ff74'),
-  path: () => import('./screens/path.js?v=a779ff74'),
-  account: () => import('./screens/account.js?v=a779ff74'),
-  profile: () => import('./screens/profile.js?v=a779ff74'),
+  start: () => import('./screens/start.js?v=f8fbb9c4'),
+  statements: () => import('./screens/statements.js?v=f8fbb9c4'),
+  later: () => import('./screens/later.js?v=f8fbb9c4'),
+  session: () => import('./screens/session.js?v=f8fbb9c4'),
+  export: () => import('./screens/export.js?v=f8fbb9c4'),
+  joy: () => import('./screens/joy.js?v=f8fbb9c4'),
+  actual: () => import('./screens/actual.js?v=f8fbb9c4'),
+  skills: () => import('./screens/skills.js?v=f8fbb9c4'),
+  recur: () => import('./screens/recur.js?v=f8fbb9c4'),
+  more: () => import('./screens/more.js?v=f8fbb9c4'),
+  reveal: () => import('./screens/reveal.js?v=f8fbb9c4'),
+  ask: () => import('./screens/ask.js?v=f8fbb9c4'),
+  plan: () => import('./screens/plan.js?v=f8fbb9c4'),
+  path: () => import('./screens/path.js?v=f8fbb9c4'),
+  account: () => import('./screens/account.js?v=f8fbb9c4'),
+  profile: () => import('./screens/profile.js?v=f8fbb9c4'),
+  glossary: () => import('./screens/glossary.js?v=f8fbb9c4'),
 };
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
@@ -73,6 +75,7 @@ async function screen(route, qs, p) {
   if (route === 'cards' && p.revealed) return open('more', m => m.cards(root, go));
   if (route === 'checkin' && p.revealed) return open('recur', m => m.checkinScreen(root, go, data));
   if (route.startsWith('sims') && p.revealed) return open('recur', m => m.sims(root, go, part));
+  if (route === 'glossary') return open('glossary', m => m.glossaryScreen(root, go, qs.get('at')));
   if (route === 'signin') return open('account', m => m.signin(root, go));
   if (route === 'coach')
     return open('account', m => {
@@ -202,7 +205,13 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=a779ff74')).json();
+  data = await (await fetch('data/questions.json?v=f8fbb9c4')).json();
+  // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
+  setGlossary(
+    await fetch('data/glossary.json?v=f8fbb9c4')
+      .then(r => r.json())
+      .catch(() => null)
+  );
   addEventListener('hashchange', render);
   // Crossing between phone and desk width redraws the screen, so each gets its own layout.
   matchMedia(WIDE).addEventListener('change', render);

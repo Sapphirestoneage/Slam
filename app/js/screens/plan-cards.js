@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=a779ff74';
-import { edgeLines } from '../math/edges.js?v=a779ff74';
-import * as store from '../store.js?v=a779ff74';
-import { steps, debtName, itemName } from '../flow.js?v=a779ff74';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=a779ff74';
+import { h, btn, math } from '../ui.js?v=f8fbb9c4';
+import { edgeLines } from '../math/edges.js?v=f8fbb9c4';
+import { terms } from '../terms.js?v=f8fbb9c4';
+import * as store from '../store.js?v=f8fbb9c4';
+import { steps, debtName, itemName } from '../flow.js?v=f8fbb9c4';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=f8fbb9c4';
 import {
   business,
   annualFees,
@@ -16,15 +17,15 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=a779ff74';
-import { ratios } from '../math/ratios.js?v=a779ff74';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=a779ff74';
-import { rankGuesses } from '../math/sharpen.js?v=a779ff74';
-import { debtPlan } from '../math/moves.js?v=a779ff74';
-import { taxes } from '../math/tax.js?v=a779ff74';
-import { rothLean, nextDollar } from '../math/accounts.js?v=a779ff74';
-import { ratioRows } from './more.js?v=a779ff74';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=a779ff74';
+} from '../math/picture.js?v=f8fbb9c4';
+import { ratios } from '../math/ratios.js?v=f8fbb9c4';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=f8fbb9c4';
+import { rankGuesses } from '../math/sharpen.js?v=f8fbb9c4';
+import { debtPlan } from '../math/moves.js?v=f8fbb9c4';
+import { taxes } from '../math/tax.js?v=f8fbb9c4';
+import { rothLean, nextDollar } from '../math/accounts.js?v=f8fbb9c4';
+import { ratioRows } from './more.js?v=f8fbb9c4';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=f8fbb9c4';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -317,7 +318,7 @@ export function edgeCard(p, go) {
         'div',
         { class: 'edge' },
         h('div', { class: 'label' }, x.label),
-        h('p', {}, x.line),
+        h('p', {}, terms(x.line)),
         x.how ? h('p', { class: 'muted small' }, x.how) : null,
         x.to ? btn(x.toLabel, () => go(x.to), 'ghost small') : null
       )

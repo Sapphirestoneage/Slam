@@ -1,0 +1,262 @@
+{
+  "about": "One glossary for the whole app. term: the words; say: one or two plain sentences; also: other spellings that open the same entry.",
+  "terms": [
+    {
+      "id": "take-home-pay",
+      "term": "Take-home pay",
+      "say": "What lands in your bank each payday, after taxes and anything taken out for retirement or health insurance.",
+      "also": ["take-home"]
+    },
+    {
+      "id": "gross-pay",
+      "term": "Gross pay",
+      "say": "Your pay before taxes and anything else is taken out. The bigger number on a pay stub.",
+      "also": ["pay before taxes"]
+    },
+    {
+      "id": "left-over",
+      "term": "Left over",
+      "say": "What comes in each month, less what you spend, less the minimums on your debts. The money you can put to work."
+    },
+    {
+      "id": "minimum-payment",
+      "term": "Minimum payment",
+      "say": "The least a lender asks for each month. Paying only this keeps the account in good standing and pays the debt down slowly.",
+      "also": ["minimum", "minimums"]
+    },
+    {
+      "id": "interest",
+      "term": "Interest",
+      "say": "What a lender charges you for owing money, or what a bank pays you for keeping money there."
+    },
+    {
+      "id": "apr",
+      "term": "APR",
+      "say": "The yearly interest rate on a debt. 24% APR on $1,000 costs about $20 a month.",
+      "also": ["interest rate"]
+    },
+    {
+      "id": "apy",
+      "term": "APY",
+      "say": "The yearly rate a savings account pays you, counting interest earned on interest."
+    },
+    {
+      "id": "0--promo",
+      "term": "0% promo",
+      "say": "A set time when a card charges no interest. When it ends, the usual rate applies to whatever is still owed.",
+      "also": ["promo"]
+    },
+    {
+      "id": "balance",
+      "term": "Balance",
+      "say": "What you owe on a debt, or what is in an account, right now."
+    },
+    {
+      "id": "utilization",
+      "term": "Utilization",
+      "say": "How much of your credit card limits you are using. Under 30% is easier on a credit score, and lower is better."
+    },
+    {
+      "id": "credit-report",
+      "term": "Credit report",
+      "say": "The record lenders keep of your accounts and whether payments were on time. You can read yours for free."
+    },
+    {
+      "id": "past-due",
+      "term": "Past due",
+      "say": "A payment that was not made by its date. Catching up comes before any other money move."
+    },
+    {
+      "id": "net-worth",
+      "term": "Net worth",
+      "say": "Everything you have, less everything you owe. A number to watch over time, not a grade."
+    },
+    {
+      "id": "cushion",
+      "term": "Cushion",
+      "say": "How many months your cash would cover your bills if income stopped today."
+    },
+    {
+      "id": "little-e",
+      "term": "Little e",
+      "say": "A first small emergency fund: $1,000, or your highest deductible if that is smaller. It covers the small surprises."
+    },
+    {
+      "id": "big-e",
+      "term": "Big e",
+      "say": "The full emergency fund: about five months of what you spend, more if your income varies. Little e is its first part.",
+      "also": ["emergency fund"]
+    },
+    {
+      "id": "hub-account",
+      "term": "Hub account",
+      "say": "The checking account your pay lands in and your bills leave from.",
+      "also": ["hub"]
+    },
+    {
+      "id": "buffer",
+      "term": "Buffer",
+      "say": "A little extra kept in the hub account so a bill never arrives before the paycheck that pays it."
+    },
+    {
+      "id": "runway",
+      "term": "Runway",
+      "say": "How long your cash lasts when more goes out than comes in."
+    },
+    {
+      "id": "high-yield-savings",
+      "term": "High-yield savings",
+      "say": "An online savings account that pays more interest than a regular one. A common home for an emergency fund.",
+      "also": ["HYSA"]
+    },
+    {
+      "id": "401-k",
+      "term": "401(k)",
+      "say": "A retirement account through a job. Money goes in from your paycheck before you see it. A 403(b) is the same idea at schools and nonprofits.",
+      "also": ["403(b)"]
+    },
+    {
+      "id": "match",
+      "term": "Match",
+      "say": "Money an employer adds to your retirement account when you put in your own. It is part of your pay, and you only get it by taking part.",
+      "also": ["employer match"]
+    },
+    {
+      "id": "roth-ira",
+      "term": "Roth IRA",
+      "say": "A retirement account you open yourself. You put in money that was already taxed, and it grows and comes out tax-free later.",
+      "also": ["Roth"]
+    },
+    {
+      "id": "traditional-ira",
+      "term": "Traditional IRA",
+      "say": "A retirement account you open yourself. Money may go in before tax, and is taxed when it comes out."
+    },
+    {
+      "id": "hsa",
+      "term": "HSA",
+      "say": "A health savings account that goes with some health plans. Money goes in, grows and comes out for health costs without tax."
+    },
+    {
+      "id": "brokerage",
+      "term": "Brokerage",
+      "say": "A regular investing account with no retirement rules: money can go in and out at any time, and gains are taxed."
+    },
+    {
+      "id": "index-fund",
+      "term": "Index fund",
+      "say": "One fund that holds a small piece of a whole market, at a low fee. The idea came from John Bogle, who started Vanguard."
+    },
+    {
+      "id": "deductible",
+      "term": "Deductible",
+      "say": "What you pay yourself before insurance starts paying."
+    },
+    {
+      "id": "term-life-insurance",
+      "term": "Term life insurance",
+      "say": "Insurance that pays the people who count on your income if you die during a set number of years. Usually the low-cost kind.",
+      "also": ["term life"]
+    },
+    {
+      "id": "beneficiary",
+      "term": "Beneficiary",
+      "say": "The person an account or a policy goes to when you die. It is named on the account itself and overrides a will.",
+      "also": ["beneficiaries"]
+    },
+    {
+      "id": "health-care-proxy",
+      "term": "Health care proxy",
+      "say": "The person you name to make medical decisions for you if you cannot.",
+      "also": ["proxy"]
+    },
+    {
+      "id": "disability-insurance",
+      "term": "Disability insurance",
+      "say": "Insurance that replaces part of your pay if you cannot work because of illness or injury."
+    },
+    {
+      "id": "heavy-debt",
+      "term": "Heavy debt",
+      "say": "Debt at 8% a year or more. It costs more than investing is likely to earn, so it is paid down first."
+    },
+    {
+      "id": "avalanche",
+      "term": "Avalanche",
+      "say": "Paying extra on the debt with the highest rate first. It costs the least interest."
+    },
+    {
+      "id": "snowball",
+      "term": "Snowball",
+      "say": "Paying extra on the smallest debt first, for quick wins. Dave Ramsey made the name known."
+    },
+    {
+      "id": "federal-student-loan",
+      "term": "Federal student loan",
+      "say": "A student loan from the government. It can be paused in school and has payment plans tied to income.",
+      "also": ["federal loan"]
+    },
+    {
+      "id": "savings-rate",
+      "term": "Savings rate",
+      "say": "The share of your take-home pay that you keep: saved, invested, or paid toward debt beyond the minimums."
+    },
+    {
+      "id": "financial-independence",
+      "term": "Financial independence",
+      "say": "When what you have invested can cover what you spend, so work is a choice. Often shortened to FI.",
+      "also": ["FI"]
+    },
+    {
+      "id": "coast-fi",
+      "term": "Coast FI",
+      "say": "When what you have invested would grow to enough by retirement age with nothing more added. From then on, work only has to cover today."
+    },
+    {
+      "id": "work-optional",
+      "term": "Work optional",
+      "say": "The age at which your investments could cover your spending. Another way to say financial independence."
+    },
+    {
+      "id": "withdrawal-rate",
+      "term": "Withdrawal rate",
+      "say": "The share of your investments you take out each year once work stops. 4% is the usual starting point, from research by William Bengen and the Trinity study.",
+      "also": ["4% rule"]
+    },
+    {
+      "id": "today-s-dollars",
+      "term": "Today's dollars",
+      "say": "Amounts shown as what they would buy now, with rising prices already taken out.",
+      "also": ["today’s dollars"]
+    },
+    {
+      "id": "unemployment",
+      "term": "Unemployment",
+      "say": "Weekly money from the state while you are between jobs and looking. It runs for a set number of weeks.",
+      "also": ["unemployment insurance"]
+    },
+    {
+      "id": "stipend",
+      "term": "Stipend",
+      "say": "Money a school or program pays you to live on, such as a fellowship. Often no tax is taken out, so some may be owed at tax time.",
+      "also": ["fellowship"]
+    },
+    {
+      "id": "guess--close--exact",
+      "term": "Guess, Close, Exact",
+      "say": "How sure a number is. A tapped range is a guess, a typed number is close, and exact means you checked it against a statement.",
+      "also": ["Guess", "Exact"]
+    },
+    {
+      "id": "typical-value",
+      "term": "Typical value",
+      "say": "A number the app suggests in grey when you have not given your own. It becomes yours only when you tap to use it or change it.",
+      "also": ["typical"]
+    },
+    {
+      "id": "rough-total",
+      "term": "Rough total",
+      "say": "One number for a whole group, like all your spending. It stays the total until the lines you fill in add up to more."
+    }
+  ]
+}
