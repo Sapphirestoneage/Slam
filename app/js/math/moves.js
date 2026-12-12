@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-<<<<<<< HEAD
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=2412c027';
-=======
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=3ab192fe';
 import {
   goalPlans,
   val,
@@ -20,21 +16,12 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-<<<<<<< HEAD
-} from './picture.js?v=2412c027';
-import { retirement } from './retire.js?v=2412c027';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=2412c027';
-import { payoff } from './debt.js?v=2412c027';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=2412c027';
-import { checkMoves } from './checks.js?v=2412c027';
-=======
-} from './picture.js?v=990e79a4';
-import { retirement } from './retire.js?v=990e79a4';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=990e79a4';
-import { payoff } from './debt.js?v=990e79a4';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=990e79a4';
-import { checkMoves } from './checks.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+} from './picture.js?v=3ab192fe';
+import { retirement } from './retire.js?v=3ab192fe';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=3ab192fe';
+import { payoff } from './debt.js?v=3ab192fe';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=3ab192fe';
+import { checkMoves } from './checks.js?v=3ab192fe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;

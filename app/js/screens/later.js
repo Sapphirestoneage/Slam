@@ -1,31 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-<<<<<<< HEAD
-import { h, btn, chip, tabs, mount, math } from '../ui.js?v=2412c027';
-import * as store from '../store.js?v=2412c027';
-import { lineChart } from '../chart.js?v=2412c027';
-import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=2412c027';
-import { CLAIMS, SCENES } from '../math/social.js?v=2412c027';
-import { WITHDRAWALS } from '../math/outlook.js?v=2412c027';
-import { RULES } from '../math/rules.js?v=2412c027';
-import { short, money, pct } from '../math/fmt.js?v=2412c027';
+import { h, btn, chip, tabs, mount, math } from '../ui.js?v=3ab192fe';
+import * as store from '../store.js?v=3ab192fe';
+import { lineChart } from '../chart.js?v=3ab192fe';
+import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=3ab192fe';
+import { CLAIMS, SCENES } from '../math/social.js?v=3ab192fe';
+import { WITHDRAWALS } from '../math/outlook.js?v=3ab192fe';
+import { RULES } from '../math/rules.js?v=3ab192fe';
+import { short, money, pct } from '../math/fmt.js?v=3ab192fe';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=2412c027')).json());
-=======
-import { h, btn, chip, tabs, mount, math } from '../ui.js?v=990e79a4';
-import * as store from '../store.js?v=990e79a4';
-import { lineChart } from '../chart.js?v=990e79a4';
-import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=990e79a4';
-import { CLAIMS, SCENES } from '../math/social.js?v=990e79a4';
-import { WITHDRAWALS } from '../math/outlook.js?v=990e79a4';
-import { RULES } from '../math/rules.js?v=990e79a4';
-import { short, money, pct } from '../math/fmt.js?v=990e79a4';
-
-let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=990e79a4')).json());
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=3ab192fe')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),

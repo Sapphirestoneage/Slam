@@ -1,27 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-<<<<<<< HEAD
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=2412c027';
-import { retirement, returnOf } from './retire.js?v=2412c027';
-import { debtPlan } from './moves.js?v=2412c027';
-import { labelOf, ladder } from './flow.js?v=2412c027';
-import { forecast } from './forecast.js?v=2412c027';
-import { rangeFor } from './sharpen.js?v=2412c027';
-import { taxes } from './tax.js?v=2412c027';
-import { RULES } from './rules.js?v=2412c027';
-import { money } from './fmt.js?v=2412c027';
-=======
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=990e79a4';
-import { retirement, returnOf } from './retire.js?v=990e79a4';
-import { debtPlan } from './moves.js?v=990e79a4';
-import { labelOf, ladder } from './flow.js?v=990e79a4';
-import { forecast } from './forecast.js?v=990e79a4';
-import { rangeFor } from './sharpen.js?v=990e79a4';
-import { taxes } from './tax.js?v=990e79a4';
-import { RULES } from './rules.js?v=990e79a4';
-import { money } from './fmt.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=3ab192fe';
+import { retirement, returnOf } from './retire.js?v=3ab192fe';
+import { debtPlan } from './moves.js?v=3ab192fe';
+import { labelOf, ladder } from './flow.js?v=3ab192fe';
+import { forecast } from './forecast.js?v=3ab192fe';
+import { rangeFor } from './sharpen.js?v=3ab192fe';
+import { taxes } from './tax.js?v=3ab192fe';
+import { RULES } from './rules.js?v=3ab192fe';
+import { money } from './fmt.js?v=3ab192fe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure

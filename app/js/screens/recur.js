@@ -1,35 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-<<<<<<< HEAD
-import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=2412c027';
-import * as store from '../store.js?v=2412c027';
-import { lineChart } from '../chart.js?v=2412c027';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=2412c027';
-import { audit, HOW } from '../math/audit.js?v=2412c027';
-import { forecast, monthOf } from '../math/forecast.js?v=2412c027';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=2412c027';
-import { realDebts } from '../math/picture.js?v=2412c027';
-import { level } from '../math/levels.js?v=2412c027';
-import { labelOf } from '../math/flow.js?v=2412c027';
-import { GONE } from '../math/rules.js?v=2412c027';
-import { money, pct, dayMonth } from '../math/fmt.js?v=2412c027';
-import { compare, whatIfCard } from './outlook.js?v=2412c027';
-=======
-import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=990e79a4';
-import * as store from '../store.js?v=990e79a4';
-import { lineChart } from '../chart.js?v=990e79a4';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=990e79a4';
-import { audit, HOW } from '../math/audit.js?v=990e79a4';
-import { forecast, monthOf } from '../math/forecast.js?v=990e79a4';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=990e79a4';
-import { realDebts } from '../math/picture.js?v=990e79a4';
-import { level } from '../math/levels.js?v=990e79a4';
-import { labelOf } from '../math/flow.js?v=990e79a4';
-import { GONE } from '../math/rules.js?v=990e79a4';
-import { money, pct, dayMonth } from '../math/fmt.js?v=990e79a4';
-import { compare, whatIfCard } from './outlook.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+import { h, btn, chip, math, tabs, mount, loadSims } from '../ui.js?v=3ab192fe';
+import * as store from '../store.js?v=3ab192fe';
+import { lineChart } from '../chart.js?v=3ab192fe';
+import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=3ab192fe';
+import { audit, HOW } from '../math/audit.js?v=3ab192fe';
+import { forecast, monthOf } from '../math/forecast.js?v=3ab192fe';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=3ab192fe';
+import { realDebts } from '../math/picture.js?v=3ab192fe';
+import { level } from '../math/levels.js?v=3ab192fe';
+import { labelOf } from '../math/flow.js?v=3ab192fe';
+import { GONE } from '../math/rules.js?v=3ab192fe';
+import { money, pct, dayMonth } from '../math/fmt.js?v=3ab192fe';
+import { compare, whatIfCard } from './outlook.js?v=3ab192fe';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));

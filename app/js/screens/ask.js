@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-<<<<<<< HEAD
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=2412c027';
-import * as store from '../store.js?v=2412c027';
-=======
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=990e79a4';
-import * as store from '../store.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=3ab192fe';
+import * as store from '../store.js?v=3ab192fe';
 import {
   steps,
   chipsOf,
@@ -17,24 +12,14 @@ import {
   because,
   levelOf,
   answered,
-<<<<<<< HEAD
-} from '../flow.js?v=2412c027';
-import { ledger } from './ledger.js?v=2412c027';
-import { money } from '../math/fmt.js?v=2412c027';
-import { sharpened } from './outlook.js?v=2412c027';
-import { amount } from './amount.js?v=2412c027';
-import { totalLink } from './total.js?v=2412c027';
-import { sourceList } from './sources.js?v=2412c027';
-import { roughPlan } from '../math/rough.js?v=2412c027';
-=======
-} from '../flow.js?v=990e79a4';
-import { ledger } from './ledger.js?v=990e79a4';
-import { money } from '../math/fmt.js?v=990e79a4';
-import { sharpened } from './outlook.js?v=990e79a4';
-import { amount } from './amount.js?v=990e79a4';
-import { totalLink } from './total.js?v=990e79a4';
-import { roughPlan } from '../math/rough.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+} from '../flow.js?v=3ab192fe';
+import { ledger } from './ledger.js?v=3ab192fe';
+import { money } from '../math/fmt.js?v=3ab192fe';
+import { sharpened } from './outlook.js?v=3ab192fe';
+import { amount } from './amount.js?v=3ab192fe';
+import { totalLink } from './total.js?v=3ab192fe';
+import { sourceList } from './sources.js?v=3ab192fe';
+import { roughPlan } from '../math/rough.js?v=3ab192fe';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),

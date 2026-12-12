@@ -2,19 +2,11 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-<<<<<<< HEAD
-import { h, btn, chip, math, tabs, mount, loadGlobal, back } from '../ui.js?v=2412c027';
-import * as store from '../store.js?v=2412c027';
-import { ratios } from '../math/ratios.js?v=2412c027';
-import { cardFit } from '../math/audit.js?v=2412c027';
-import { money } from '../math/fmt.js?v=2412c027';
-=======
-import { h, btn, chip, math, tabs, mount, loadGlobal, back } from '../ui.js?v=990e79a4';
-import * as store from '../store.js?v=990e79a4';
-import { ratios } from '../math/ratios.js?v=990e79a4';
-import { cardFit } from '../math/audit.js?v=990e79a4';
-import { money } from '../math/fmt.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+import { h, btn, chip, math, tabs, mount, loadGlobal, back } from '../ui.js?v=3ab192fe';
+import * as store from '../store.js?v=3ab192fe';
+import { ratios } from '../math/ratios.js?v=3ab192fe';
+import { cardFit } from '../math/audit.js?v=3ab192fe';
+import { money } from '../math/fmt.js?v=3ab192fe';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -86,13 +78,8 @@ export function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-<<<<<<< HEAD
-    import('../../../js/math/quizcore.js?v=2412c027'),
-    import('../../../js/quiz/skins/index.js?v=2412c027'),
-=======
-    import('../../../js/math/quizcore.js?v=990e79a4'),
-    import('../../../js/quiz/skins/index.js?v=990e79a4'),
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+    import('../../../js/math/quizcore.js?v=3ab192fe'),
+    import('../../../js/quiz/skins/index.js?v=3ab192fe'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

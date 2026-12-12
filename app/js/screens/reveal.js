@@ -1,28 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-<<<<<<< HEAD
-import { h, btn, mount } from '../ui.js?v=2412c027';
-import * as store from '../store.js?v=2412c027';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=2412c027';
-import { retirement } from '../math/retire.js?v=2412c027';
-import { candidates } from '../math/moves.js?v=2412c027';
-import { path, currentStep } from '../math/path.js?v=2412c027';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=2412c027';
-import { focusAll } from '../math/focus.js?v=2412c027';
-import * as auth from '../auth.js?v=2412c027';
-import { money, pct } from '../math/fmt.js?v=2412c027';
-=======
-import { h, btn, mount } from '../ui.js?v=990e79a4';
-import * as store from '../store.js?v=990e79a4';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=990e79a4';
-import { retirement } from '../math/retire.js?v=990e79a4';
-import { candidates } from '../math/moves.js?v=990e79a4';
-import { path, currentStep } from '../math/path.js?v=990e79a4';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=990e79a4';
-import { focusAll } from '../math/focus.js?v=990e79a4';
-import * as auth from '../auth.js?v=990e79a4';
-import { money, pct } from '../math/fmt.js?v=990e79a4';
->>>>>>> f7ff00c14afdfc71f470b5e49598959a5a2ccea0
+import { h, btn, mount } from '../ui.js?v=3ab192fe';
+import * as store from '../store.js?v=3ab192fe';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=3ab192fe';
+import { retirement } from '../math/retire.js?v=3ab192fe';
+import { candidates } from '../math/moves.js?v=3ab192fe';
+import { path, currentStep } from '../math/path.js?v=3ab192fe';
+import { safety, snapshot, outlook } from '../math/outlook.js?v=3ab192fe';
+import { focusAll } from '../math/focus.js?v=3ab192fe';
+import * as auth from '../auth.js?v=3ab192fe';
+import { money, pct } from '../math/fmt.js?v=3ab192fe';
 
 export function reveal(root, go) {
   const p = store.get(),
