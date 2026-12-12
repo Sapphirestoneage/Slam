@@ -3,18 +3,19 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES, RETIRE_SPEND } from './rules.js?v=bba4e7c5';
-import { REF } from './ref.js?v=bba4e7c5';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=bba4e7c5';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=bba4e7c5';
-import { drawOf } from './retire.js?v=bba4e7c5';
-import { taxes } from './tax.js?v=bba4e7c5';
-import { kinds } from './later.js?v=bba4e7c5';
-import { joy, trueWage } from './joy.js?v=bba4e7c5';
-import { ratios } from './ratios.js?v=bba4e7c5';
-import { investments } from './keep.js?v=bba4e7c5';
-import { MONEY } from './sims-money.js?v=bba4e7c5';
-import { money, pct, num } from './fmt.js?v=bba4e7c5';
+import { RULES } from './rules.js?v=56c9d573';
+import { REF } from './ref.js?v=56c9d573';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=56c9d573';
+import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=56c9d573';
+import { drawOf } from './retire.js?v=56c9d573';
+import { taxes } from './tax.js?v=56c9d573';
+import { kinds } from './later.js?v=56c9d573';
+import { joy, trueWage } from './joy.js?v=56c9d573';
+import { ratios } from './ratios.js?v=56c9d573';
+import { investments } from './keep.js?v=56c9d573';
+import { MONEY } from './sims-money.js?v=56c9d573';
+import { money, pct, num } from './fmt.js?v=56c9d573';
+import { twoLines, HEALTH_NUMS } from './after.js?v=56c9d573';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -101,19 +102,11 @@ export const CALCS = {
       ...each(pct, { rate: b[i][1], next: b[i + 1]?.[1] }),
     };
   },
-  // Go-go, slow-go, no-go: spending in three stretches after work stops (the idea is Michael Stein's).
+  // Spending after work stops, two lines added together (after.js): everyday spending in three stretches (the
+  // idea is Michael Stein's) and health and insurance by age. The health numbers are typical until the person's own.
   gogo(p) {
-    const base = (spending(p).v ?? 0) * (RETIRE_SPEND[p.a?.ret_spend] ?? 1),
-      stop = val(p, 'retire_age') ?? RULES.retireAge,
-      rows = RULES.phases.filter(x => x.to > stop).map(x => ({ ...x, from: Math.max(x.from, stop) }));
-    if (!base) return { state: 'none' };
-    const avg = rows.reduce((s, x) => s + (x.to - x.from) * x.part, 0) / (RULES.planToAge - stop);
-    return {
-      state: 'ok',
-      rows: rows.map(x => [`${x.name}: age ${x.from} to ${x.to}`, `${money(base * x.part)} a month`]),
-      avg: pct(avg),
-      base: money(base),
-    };
+    const two = twoLines(p);
+    return two ? { state: 'ok', rows: two.rows, ...two.words, nums: HEALTH_NUMS } : { state: 'none' };
   },
   // Two people, two ages: each key year for both.
   dual(p) {

@@ -333,5 +333,32 @@ export const REF = {
       ],
       noAgeRating: ['NY', 'VT'],
     },
+    later: {
+      partB: {
+        v: 202.9,
+        asOf: '2026',
+        shown: 'CMS: the standard premium',
+      },
+      partD: {
+        v: 38.99,
+        asOf: '2026',
+        shown: 'CMS: the national base premium for a drug plan',
+      },
+      supplement: {
+        v: 190,
+        asOf: '2026',
+        shown: 'Medigap Plan G at 65: the middle of four published averages ($165 to $220)',
+      },
+      pocket: {
+        v: 180,
+        asOf: '2016',
+        shown: 'KFF: services out of pocket, without long-term care. The newest figure there is',
+      },
+      care: {
+        v: 74400,
+        asOf: '2025',
+        shown: 'CareScout Cost of Care Survey: assisted living, a year',
+      },
+    },
   },
 };

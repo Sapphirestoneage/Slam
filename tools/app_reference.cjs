@@ -58,6 +58,14 @@ function build(d) {
       NY: d.cliff.aca.benchmark40.NY,
       planYear: d.cliff.aca.planYear,
       curve: pick(d.cliff.acaAgeCurve, ['from', 'ratios', 'noAgeRating']),
+      // From 65, each person: Medicare Part B, a drug plan, a supplement and out of pocket; long-term care a year.
+      // Each with the year it is for and the short source line the app shows.
+      later: {
+        partB: { v: d.cliff.medicare.partB, asOf: String(d.cliff.medicare.year), shown: 'CMS: the standard premium' },
+        ...Object.fromEntries(
+          ['partD', 'supplement', 'pocket', 'care'].map(k => [k, pick(d.healthAfter65[k], ['v', 'asOf', 'shown'])])
+        ),
+      },
     },
   };
 }

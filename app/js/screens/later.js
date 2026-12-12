@@ -1,17 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=bba4e7c5';
-import * as store from '../store.js?v=bba4e7c5';
-import { lineChart } from '../chart.js?v=bba4e7c5';
-import { afterWork, claimTable, kinds, healthChoices, WAYS, MIXES, PARTS, FATS } from '../math/later.js?v=bba4e7c5';
-import { CLAIMS, SCENES } from '../math/social.js?v=bba4e7c5';
-import { WITHDRAWALS } from '../math/outlook.js?v=bba4e7c5';
-import { RULES } from '../math/rules.js?v=bba4e7c5';
-import { short, money, pct } from '../math/fmt.js?v=bba4e7c5';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=56c9d573';
+import * as store from '../store.js?v=56c9d573';
+import { lineChart } from '../chart.js?v=56c9d573';
+import {
+  afterWork,
+  claimTable,
+  kinds,
+  healthChoices,
+  WAYS,
+  MIXES,
+  PARTS,
+  CARES,
+  FATS,
+} from '../math/later.js?v=56c9d573';
+import { CLAIMS, SCENES } from '../math/social.js?v=56c9d573';
+import { WITHDRAWALS } from '../math/outlook.js?v=56c9d573';
+import { RULES } from '../math/rules.js?v=56c9d573';
+import { short, money, pct } from '../math/fmt.js?v=56c9d573';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=bba4e7c5')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=56c9d573')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -75,13 +85,27 @@ export async function later(root, go, now = new Date()) {
                 h('strong', {}, r.health > 0 ? `${money(r.health)} a month` : 'In your spending')
               )
             : null,
+          h(
+            'li',
+            {},
+            h('span', {}, `Health and insurance from ${RULES.medicareAge}, each person`),
+            h('strong', {}, `${money(r.medicare)} a month`)
+          ),
+          r.care > 0
+            ? h(
+                'li',
+                {},
+                h('span', {}, `Long-term care, the last ${r.care} years`),
+                h('strong', {}, `${money(r.careYear)} a year`)
+              )
+            : null,
           r.taxFirst == null
             ? null
             : h('li', {}, h('span', {}, 'Tax on what you take out, first year'), h('strong', {}, money(r.taxFirst)))
         ),
         math(r.ss ? `${r.how} ${r.ss.how}` : r.how)
       ),
-      claimCard(claimTable(p, history, x, now), r.claim)
+      claimCard(claimTable(p, history, x, now), r.claim) ?? ''
     );
   };
   const pick = (label, key, list, start, note = null) => {
@@ -168,7 +192,16 @@ export async function later(root, go, now = new Date()) {
                   first.health,
                   'The benchmark is the price before any help. Lower income in those years can lower it a lot.'
                 )
-              : null
+              : null,
+            pick(
+              'Long-term care late in life: a what-if',
+              'care',
+              CARES,
+              0,
+              `Assisted living, about ${money(first.careYear)} a year: a typical number, in grey on the card ` +
+                '"Spending after work stops: two lines", where you can put in your own.'
+            ),
+            btn('See the two lines, and change the health numbers', () => go('deck/retire'), 'ghost small')
           )
         : null,
       kindsCard(p, x, now)

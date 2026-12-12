@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The paths that are not the usual one (ticket 18): a student, someone living with family, someone supporting a parent
 // or relative, and income that varies. Each adds a few taps and one plain line to the plan.
-import { money } from './fmt.js?v=bba4e7c5';
-import { val, leftOver, slowLeft } from './picture.js?v=bba4e7c5';
-import { sources } from './income.js?v=bba4e7c5';
+import { money } from './fmt.js?v=56c9d573';
+import { val, leftOver, slowLeft } from './picture.js?v=56c9d573';
+import { sources } from './income.js?v=56c9d573';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);

@@ -304,13 +304,38 @@ test('the tax bracket: the room left in it', () => {
 test('go-go, slow-go, no-go; two ages; the oxygen mask; the spending plan', () => {
   const p = plan({ couple: 'yes', p_age: 28 }, [CARD]);
   // Stop at 60, plan to 95: 15 years at 100%, 10 at 80%, 10 at 70% = 86% on average. $2,900 a month today.
+  // Two lines added together (Eli, Dec 12 2026): everyday spending, and health and insurance by age. Before 65 the
+  // benchmark plan for two in New York ($1,041 each, any age); from 65 Medicare, a supplement and out of pocket, $612 a month each
+  // ($202.90 + $38.99 + $190 + $180). Your partner reaches 65 when you are 68.
   const g = cardOf(p, 'retire', 'gogo');
   assert.deepEqual(g.rows, [
-    ['Go-go: age 60 to 75', '$2,900 a month'],
-    ['Slow-go: age 75 to 85', '$2,320 a month'],
-    ['No-go: age 85 to 95', '$2,030 a month'],
+    ['Go-go: age 60 to 65', '$2,900 + $2,082 health = $4,982 a month'],
+    ['Go-go: age 65 to 68', '$2,900 + $1,653 health = $4,553 a month'],
+    ['Go-go: age 68 to 75', '$2,900 + $1,224 health = $4,124 a month'],
+    ['Slow-go: age 75 to 85', '$2,320 + $1,224 health = $3,544 a month'],
+    ['No-go: age 85 to 95', '$2,030 + $1,224 health = $3,254 a month'],
   ]);
-  assert.match(g.text, /averages 86% of a flat \$2,900 a month/);
+  assert.match(g.text, /averages 86% of a flat \$2,900 a month.*about \$612 a month each on Medicare/);
+  // Each health number is typical, with its year, until the person's own replaces it.
+  assert.deepEqual(
+    g.nums.map(n => [n.k, n.show, n.assumed]),
+    [
+      ['partB', '$203', true],
+      ['partD', '$39', true],
+      ['supplement', '$190', true],
+      ['pocket', '$180', true],
+      ['care', '$74,400', true],
+    ]
+  );
+  assert.equal(
+    g.nums[3].note,
+    'Typical, as of 2016. KFF: services out of pocket, without long-term care. The newest figure there is.'
+  );
+  quote(p, 'after.supplement', 250);
+  const mine = cardOf(p, 'retire', 'gogo');
+  assert.equal(mine.nums[2].assumed, false);
+  assert.equal(mine.rows[4][1], '$2,030 + $1,344 health = $3,374 a month');
+  quote(p, 'after.supplement', null);
   const d = cardOf(p, 'retire', 'dual');
   assert.deepEqual(d.rows[0], ['Work becomes optional (your plan)', 'You 60, your partner 57']);
   assert.deepEqual(d.rows[2], ['Your partner can first claim', 'You 65, your partner 62']);

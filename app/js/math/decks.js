@@ -2,14 +2,14 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=bba4e7c5';
-import { said } from './audit.js?v=bba4e7c5';
-import { RULES } from './rules.js?v=bba4e7c5';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=bba4e7c5';
-import { retirement } from './retire.js?v=bba4e7c5';
-import { trueWage } from './joy.js?v=bba4e7c5';
-import { money, pct, num } from './fmt.js?v=bba4e7c5';
-import { CALCS, familyHelp } from './depth.js?v=bba4e7c5';
+import { holds } from '../flow.js?v=56c9d573';
+import { said } from './audit.js?v=56c9d573';
+import { RULES } from './rules.js?v=56c9d573';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=56c9d573';
+import { retirement } from './retire.js?v=56c9d573';
+import { trueWage } from './joy.js?v=56c9d573';
+import { money, pct, num } from './fmt.js?v=56c9d573';
+import { CALCS, familyHelp } from './depth.js?v=56c9d573';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), n: v => num(v, 1) };
@@ -43,14 +43,15 @@ export function numbers(p) {
 // One typical number of a card. A profile rule can move it (a[0]: when, a[1]: by how much, a[2]: why); the
 // person's own number (a real quote, kept in p.quotes) replaces it.
 const typical = (p, key, x) => {
-  const own = p.quotes?.[`${key}.${x.k}`],
+  const id = x.key ?? `${key}.${x.k}`,
+    own = p.quotes?.[id],
     // A number the plan already holds (x.own: an answer, less another) comes before a typical one.
     told = val(p, x.own?.[0]) != null ? val(p, x.own[0]) - (val(p, x.own[1]) ?? 0) : null,
     moved = (x.adj ?? []).filter(a => holds(a[0], p)),
     v = own ?? told ?? x.v + moved.reduce((s, a) => s + a[1], 0);
   return {
     ...x,
-    key: `${key}.${x.k}`,
+    key: id,
     v,
     show: SHOW[x.f ?? 'money'](v),
     assumed: own == null && told == null,
@@ -91,7 +92,7 @@ export function deck(p, d, data, now = new Date(), all = null) {
         rows: [...own.map(r => [fill(r[0]), fill(r[1])]), ...(calc?.rows ?? [])],
         to: q ? `q/${c.q}?from=plan` : c.to,
         done: c.kind === 'check' ? !!p.ticks?.[key] || (c.auto ? holds(c.auto, p) : false) : null,
-        nums: (c.nums ?? []).map(x => typical(p, key, x)),
+        nums: [...(c.nums ?? []), ...(calc?.nums ?? [])].map(x => typical(p, key, x)),
       };
     });
   const checks = cards.filter(c => c.kind === 'check');

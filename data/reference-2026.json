@@ -527,6 +527,33 @@
     "date": "2026-12-12",
     "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
   },
+  "healthAfter65": {
+    "about": "The SLAM app, spending after work stops (app/js/math/after.js; Eli, Dec 12 2026): health and insurance is its own line by age. From 65 it is Medicare Part B (cliff.medicare.partB), a drug plan, a supplement and what a person pays out of pocket, each person; long-term care late in life is a what-if. Each number shows in grey as typical, with its year, until the person gives their own.",
+    "partD": {
+      "v": 38.99,
+      "asOf": "2026",
+      "shown": "CMS: the national base premium for a drug plan",
+      "source": "CMS, 2026 Medicare Part D national base beneficiary premium ($38.99 a month, announced July 2025). Read through a web search on Dec 12 2026; cms.gov was not opened from the build"
+    },
+    "supplement": {
+      "v": 190,
+      "asOf": "2026",
+      "shown": "Medigap Plan G at 65: the middle of four published averages ($165 to $220)",
+      "source": "Medigap Plan G for a 65-year-old, a month: MoneyGeek about $220, an Iowa rate guide median $201, medicaresupplement.com $165.85, KFF $164 (2023). The middle, rounded, is $190. Read through a web search on Dec 12 2026. The price depends a lot on the state, the company and smoking"
+    },
+    "pocket": {
+      "v": 180,
+      "asOf": "2016",
+      "shown": "KFF: services out of pocket, without long-term care. The newest figure there is",
+      "source": "KFF, How Much Do Medicare Beneficiaries Spend Out of Pocket on Health Care? (Nov 2019, from 2016 data, traditional Medicare): $3,166 a year on services, of which about $1,014 is long-term care. The rest, about $2,150 a year, is $180 a month (SLAM's subtraction). In 2016 dollars: QUESTIONS 681 asks whether to raise it. Read through a web search on Dec 12 2026"
+    },
+    "care": {
+      "v": 74400,
+      "asOf": "2025",
+      "shown": "CareScout Cost of Care Survey: assisted living, a year",
+      "source": "CareScout (formerly Genworth) Cost of Care Survey 2025: assisted living, the national median, $74,400 a year (a nursing home, semi-private room: $114,975). Read through a web search on Dec 12 2026"
+    }
+  },
   "typicalCardLimit": {
     "all": 35687,
     "byAge": [[18, 16139], [30, 32727], [46, 43481], [62, 44653], [81, 33185]],

@@ -206,6 +206,21 @@ test('the plan test: the pile is spending over the rate, with health, Social Sec
   assert.ok(afterWork(p, history, { draw: 0.052 }, NOW).lasted <= r.lasted);
   assert.ok(afterWork(p, history, { scene: 'cut' }, NOW).lasted <= r.lasted);
   assert.equal(afterWork({ a: {} }, history, {}, NOW), null);
+  // The second line (Eli, Dec 12 2026): from 65 the pile also pays for Medicare, a supplement and out of pocket,
+  // $612 a month each person, and everyday spending eases to 80% from 75 and 70% from 85. Long-term care at the end
+  // is a what-if that can only make it harder.
+  assert.equal(Math.round(r.medicare), 612);
+  assert.match(r.how, /everyday spending \(all of it, 80% from 75, 70% from 85\)/);
+  assert.match(r.how, /plus Medicare, a supplement and out-of-pocket costs from 65 \(\$612 a month each person\)/);
+  const cared = afterWork(p, history, { care: 4 }, NOW);
+  assert.equal(cared.care, 4);
+  assert.match(cared.how, /plus 4 years of long-term care at the end \(\$74,400 a year\)/);
+  assert.ok(cared.lasted <= r.lasted);
+  assert.ok(Math.min(...cared.worst.pile) <= Math.min(...r.worst.pile));
+  // A person's own number moves it: a dearer supplement can only make it harder too.
+  const dear = afterWork({ ...p, quotes: { 'after.supplement': 900 } }, history, {}, NOW);
+  assert.equal(Math.round(dear.medicare), 1322);
+  assert.ok(dear.median.at(-1) < r.median.at(-1));
 });
 
 test('tax on what comes out: a pre-tax pile owes it, a Roth pile does not', () => {
