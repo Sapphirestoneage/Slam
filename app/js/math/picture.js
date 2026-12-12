@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=3ab192fe';
-import { money, num, monthYear, addMonths } from './fmt.js?v=3ab192fe';
-import { fill, fillSay } from './guess.js?v=3ab192fe';
-import { sourceIncome } from './income.js?v=3ab192fe';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0f90b9c4';
+import { money, num, monthYear, addMonths } from './fmt.js?v=0f90b9c4';
+import { fill, fillSay } from './guess.js?v=0f90b9c4';
+import { sourceIncome } from './income.js?v=0f90b9c4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -110,16 +110,19 @@ export function spending(p) {
   const yearly = val(p, 'yearly'),
     y12 = yearly ? Math.round(yearly / 12) : 0;
   // One rough total for all of it: it stays the total until the groups pass it (math/guess.js).
+  // Money that goes to a parent or relative counts as spending (ticket 18).
+  const sup = [].concat(p.a?.dependents ?? []).includes('parent') ? (val(p, 'support_amt') ?? 0) : 0;
   const g = fill(
     val(p, 'spend_total'),
-    parts.reduce((s, x) => s + (x ?? 0), 0)
+    parts.reduce((s, x) => s + (x ?? 0), sup)
   );
   if (g) return r(g.total + y12 + (p.a?.adj_out ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
   if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
-  const v = parts.reduce((s, x) => s + x, 0) + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
+  const v = parts.reduce((s, x) => s + x, 0) + sup + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
   return r(
     v,
-    `${[...parts, ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month` +
+    `${[...parts, ...(sup ? [sup] : []), ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month` +
+      (sup ? ` (${money(sup)} to a parent or relative)` : '') +
       (y12 ? ` (${money(yearly)} a year of once-in-a-while costs / 12)` : '') +
       '.'
   );
@@ -172,16 +175,21 @@ export const mineToPay = p =>
 export function minimums(p) {
   const ds = realDebts(p);
   if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
-  const c = [...ds, ...mineToPay(p)].filter(counted),
+  // In school with loans paused: no payment is due yet, so none is counted in the month.
+  const paused = p.a?.loans_paused === 'yes',
+    c = [...ds, ...mineToPay(p)].filter(d => counted(d) && !(paused && d.kind === 'student')),
     v = c.reduce((s, d) => s + minimumOf(d), 0),
     name = d => `${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}${d.biz ? ' (the business owes it, you pay it)' : ''}`;
   return r(
     v,
     c.length
-      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month.`
-      : ds.length
-        ? 'Your mortgage payment is already in Home spending.'
-        : 'No debt payments.'
+      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month.` +
+          (paused ? ' Student loans are paused while you are in school.' : '')
+      : paused && ds.some(d => d.kind === 'student')
+        ? 'Your student loans are paused while you are in school, so no payment is counted yet.'
+        : ds.length
+          ? 'Your mortgage payment is already in Home spending.'
+          : 'No debt payments.'
   );
 }
 

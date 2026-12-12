@@ -56,7 +56,8 @@ test('Level 2 order follows why they came; follow-ups stay with their question',
   p.a.why = ['goal', 'work'];
   assert.deepEqual(keys(p, 2).slice(0, 4), ['goal_kind', 'goal_amt', 'goal_when', 'ret_spend']);
   p.a.work = 'gigs';
-  assert.ok(keys(p, 2).includes('slow_month'));
+  // Income that varies asks for a slow month on the way in now (ticket 18), so the plan can check it in session 1.
+  assert.ok(keys(p, 1).includes('slow_month') && !keys(p, 2).includes('slow_month'));
 });
 
 test('yearly costs are spread over twelve months', () => {

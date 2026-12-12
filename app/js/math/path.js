@@ -3,11 +3,11 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=3ab192fe';
-import { littleE, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=3ab192fe';
-import { ladder } from './flow.js?v=3ab192fe';
-import { retirement } from './retire.js?v=3ab192fe';
-import { money } from './fmt.js?v=3ab192fe';
+import { RULES } from './rules.js?v=0f90b9c4';
+import { littleE, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=0f90b9c4';
+import { ladder } from './flow.js?v=0f90b9c4';
+import { retirement } from './retire.js?v=0f90b9c4';
+import { money } from './fmt.js?v=0f90b9c4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

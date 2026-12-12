@@ -105,6 +105,37 @@
       "sub": "Pick all that apply."
     },
     {
+      "id": "school_done",
+      "short": "School finishes",
+      "round": "you",
+      "type": "pick",
+      "if": ["works", "has", "student"],
+      "ask": "When do you expect to finish school?",
+      "i": "A best guess. The plan is built for now and shifts when school ends.",
+      "options": [
+        ["y0", "This year", ""],
+        ["y1", "Next year", ""],
+        ["y2", "In 2 to 3 years", ""],
+        ["y4", "In 4 years or more", ""]
+      ]
+    },
+    {
+      "id": "school_covers",
+      "short": "Who covers costs",
+      "round": "you",
+      "type": "multi",
+      "if": ["works", "has", "student"],
+      "ask": "Who covers your costs right now?",
+      "sub": "Pick all that apply.",
+      "i": "Rent, food, tuition: whoever pays for them now. It tells the plan which money is yours to plan with.",
+      "options": [
+        ["me", "I do", "From work or savings"],
+        ["family", "Family", ""],
+        ["loans", "Student loans", ""],
+        ["school", "School money", "A fellowship, stipend or scholarship"]
+      ]
+    },
+    {
       "id": "pay_every",
       "short": "How often paid",
       "round": "you",
@@ -157,6 +188,21 @@
         ["free", "I don't pay for housing", "Family, friends, or work covers it"]
       ],
       "i": "This sets how the housing question is worded and which accounts and loans the plan offers you later. Living with family or friends counts as not paying for housing, even if you chip in."
+    },
+    {
+      "id": "move_out",
+      "short": "Moving out",
+      "round": "you",
+      "type": "pick",
+      "if": ["home", "in", ["free"]],
+      "ask": "Do you plan to move out?",
+      "i": "If you live with family or friends now. The plan shows your month now and after you have a place of your own.",
+      "options": [
+        ["y1", "Within a year", ""],
+        ["y2", "In 1 to 2 years", ""],
+        ["later", "Later than that", ""],
+        ["no", "No plans to", ""]
+      ]
     },
     {
       "id": "feel",
@@ -275,6 +321,19 @@
       "i": "Tap each kind of money that lands in your bank: unemployment, gigs, help from family, school money, benefits. Each one gets its own line. Nothing is a fine answer.",
       "total": "in_total",
       "totalAsk": "I only know the monthly total"
+    },
+    {
+      "id": "slow_month",
+      "short": "A slow month",
+      "round": "income",
+      "type": "amount",
+      "if": ["income", "varies"],
+      "moves": "How big your cushion should be",
+      "ask": "In a slow month, what comes in?",
+      "sub": "After taxes. Your take-home answer is a typical month; this is a low one.",
+      "i": "With income that moves around, the plan checks the slow months, not just the typical ones.",
+      "skip": "Not sure",
+      "chips": [[1000, ""], [2000, ""], [3000, ""], [4500, ""], [6000, ""]]
     },
     {
       "id": "between_in",
@@ -469,6 +528,18 @@
       "totalAsk": "I only know the total"
     },
     {
+      "id": "own_place",
+      "short": "Your own place",
+      "round": "spend",
+      "type": "amount",
+      "if": ["move_out", "in", ["y1", "y2", "later"]],
+      "ask": "What would a place of your own cost a month?",
+      "sub": "Rent plus utilities. A guess is fine.",
+      "i": "What you expect to pay once you move out. The plan shows what is left over now and after the move.",
+      "skip": "Not sure yet",
+      "chips": [[800, ""], [1200, ""], [1600, ""], [2200, ""], [3000, ""]]
+    },
+    {
       "id": "spend_food",
       "short": "Groceries and eating out",
       "round": "spend",
@@ -514,6 +585,37 @@
       "totalAsk": "I only know the total"
     },
     {
+      "id": "support_amt",
+      "short": "Support you send",
+      "round": "spend",
+      "type": "amount",
+      "if": ["dependents", "has", "parent"],
+      "ask": "How much goes to your parent or relative each month?",
+      "sub": "If it comes and goes, give a typical month.",
+      "i": "Money you send or spend on a parent or relative. It counts as part of your spending.",
+      "chips": [[0, "Nothing right now"], [100, ""], [250, ""], [500, ""], [1000, ""]]
+    },
+    {
+      "id": "support_how",
+      "short": "Support, how steady",
+      "round": "spend",
+      "type": "pick",
+      "if": ["support_amt", "gt", 0],
+      "ask": "Is that steady, or as needed?",
+      "i": "Steady is the same every month. As needed comes and goes.",
+      "options": [["steady", "About the same each month", ""], ["asneeded", "As needed", "It comes and goes"]]
+    },
+    {
+      "id": "support_grow",
+      "short": "Support, growing",
+      "round": "spend",
+      "type": "pick",
+      "if": ["support_amt", "gt", 0],
+      "ask": "Do you expect it to grow?",
+      "i": "If their needs are likely to rise, the plan keeps a little room for it.",
+      "options": [["yes", "Yes", ""], ["no", "No", ""], ["unsure", "Not sure", ""]]
+    },
+    {
       "id": "owe_total",
       "short": "Debts, rough total",
       "round": "debt",
@@ -535,6 +637,20 @@
       "i": "Tap a debt to fill in what you owe on it. A rough balance is fine. You can go on with blanks and fill them in later.",
       "none": "I don't owe anything",
       "total": "owe_total"
+    },
+    {
+      "id": "loans_paused",
+      "short": "Student loans paused",
+      "round": "debt",
+      "type": "pick",
+      "if": [["works", "has", "student"], ["debts", "kind", "student"]],
+      "ask": "Are your student loans paused while you are in school?",
+      "i": "Most student loans ask for no payment while you are enrolled at least half time. If yours are paused, the plan leaves their payment out of your month for now.",
+      "options": [
+        ["yes", "Yes, no payment yet", ""],
+        ["no", "No, I am paying now", ""],
+        ["unsure", "Not sure", ""]
+      ]
     },
     {
       "id": "autopay",
@@ -656,20 +772,6 @@
       "sub": "Into savings or investing. What really happens, not what could.",
       "i": "Your plan shows what you could save. This shows what you do.",
       "chips": [[0, "Nothing yet"], [100, ""], [250, ""], [500, ""], [1000, ""]]
-    },
-    {
-      "id": "slow_month",
-      "short": "A slow month",
-      "level": 2,
-      "round": "sharpen",
-      "type": "amount",
-      "if": ["work", "in", ["gigs", "self"]],
-      "moves": "How big your cushion should be",
-      "ask": "In a slow month, what comes in?",
-      "sub": "After taxes. Your take-home answer is a typical month; this is a low one.",
-      "i": "With income that moves around, the plan checks the slow months, not just the typical ones.",
-      "skip": "Not sure",
-      "chips": [[1000, ""], [2000, ""], [3000, ""], [4500, ""], [6000, ""]]
     },
     {
       "id": "goal_kind",

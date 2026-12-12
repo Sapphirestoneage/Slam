@@ -129,6 +129,7 @@ The parts you will meet most:
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
+| `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
 | `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. |
 | `js/math/income.js` | Income as a list of sources: what each brings in a month, which ones stop and when, the main work state. |

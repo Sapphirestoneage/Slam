@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=3ab192fe';
-import * as store from '../store.js?v=3ab192fe';
-import { steps, debtName, itemName } from '../flow.js?v=3ab192fe';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=3ab192fe';
+import { h, btn, math } from '../ui.js?v=0f90b9c4';
+import { edgeLines } from '../math/edges.js?v=0f90b9c4';
+import * as store from '../store.js?v=0f90b9c4';
+import { steps, debtName, itemName } from '../flow.js?v=0f90b9c4';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0f90b9c4';
 import {
   business,
   annualFees,
@@ -15,15 +16,15 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=3ab192fe';
-import { ratios } from '../math/ratios.js?v=3ab192fe';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=3ab192fe';
-import { rankGuesses } from '../math/sharpen.js?v=3ab192fe';
-import { debtPlan } from '../math/moves.js?v=3ab192fe';
-import { taxes } from '../math/tax.js?v=3ab192fe';
-import { rothLean, nextDollar } from '../math/accounts.js?v=3ab192fe';
-import { ratioRows } from './more.js?v=3ab192fe';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=3ab192fe';
+} from '../math/picture.js?v=0f90b9c4';
+import { ratios } from '../math/ratios.js?v=0f90b9c4';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=0f90b9c4';
+import { rankGuesses } from '../math/sharpen.js?v=0f90b9c4';
+import { debtPlan } from '../math/moves.js?v=0f90b9c4';
+import { taxes } from '../math/tax.js?v=0f90b9c4';
+import { rothLean, nextDollar } from '../math/accounts.js?v=0f90b9c4';
+import { ratioRows } from './more.js?v=0f90b9c4';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0f90b9c4';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -301,5 +302,25 @@ export function sharpen(p, data, go) {
           h('ul', { class: 'list' }, rest.map(row))
         )
       : null
+  );
+}
+
+// The paths that are not the usual one (math/edges.js): one slim line each, with its math and where a tap goes.
+export function edgeCard(p, go) {
+  const lines = edgeLines(p);
+  if (!lines.length) return null;
+  return h(
+    'section',
+    { class: 'card slim edges' },
+    lines.map(x =>
+      h(
+        'div',
+        { class: 'edge' },
+        h('div', { class: 'label' }, x.label),
+        h('p', {}, x.line),
+        x.how ? h('p', { class: 'muted small' }, x.how) : null,
+        x.to ? btn(x.toLabel, () => go(x.to), 'ghost small') : null
+      )
+    )
   );
 }

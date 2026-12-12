@@ -211,6 +211,18 @@
 .amt2 .about {
   margin: 0;
 }
+/* The paths that are not the usual one, on Today (plan-cards.js edgeCard). */
+.card.slim.edges {
+  display: block;
+}
+.edges .edge + .edge {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.edges p {
+  margin: 2px 0 6px;
+}
 /* One rough total over a list (screens/total.js). */
 .card.total {
   padding: 10px 14px;

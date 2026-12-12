@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=3ab192fe';
-import { REF } from './math/ref.js?v=3ab192fe';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=0f90b9c4';
+import { REF } from './math/ref.js?v=0f90b9c4';
+import { varies } from './math/edges.js?v=0f90b9c4';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -13,6 +14,8 @@ export function holds(cond, p) {
   if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
   const [key, op, arg] = cond;
   if (op === 'lines') return live(p[key]).length > 0; // the list has lines, filled in or not
+  if (op === 'kind') return live(p[key]).some(x => x.kind === arg); // the list has a line of this kind
+  if (key === 'income' && op === 'varies') return varies(p); // gigs, a business, pay that varies, a source that does
   if (key === 'debts') return (p.debts || []).some(d => (d.bal ?? 1) > 0);
   if (key === 'accounts')
     return (p.accounts || []).some(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === arg && (x.bal ?? 0) > 0);
