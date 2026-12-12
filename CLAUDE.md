@@ -9,6 +9,7 @@
 - Math lives in `js/math`, with tests. Views never calculate: they show what the math returns.
 - No red and no verdict words. No em dashes. Copy is written from the user's side.
 - Buttons look like buttons. Inputs have visible borders. Slim or collapsed by default.
+- A page loads and runs only what its content security policy names (`tools/csp.mjs` writes it into every page; the stamp tools run it). No inline `onclick`, no `eval`. A new host or a new page: change the policy there, then `node tools/e2e/csp.cjs` must print that nothing was refused.
 - Every screen works at 1440, 1280 and 390 wide.
 - Read `DESIGN.md` before any UI work.
 - A batch is not done until `node tools/e2e/layout.cjs` passes (or its remaining failures are listed in the batch report).

@@ -68,7 +68,10 @@
   );
   chk(
     "the page has no account code and makes no request of its own",
-    !/supabase|supa\.js|fetch\(|XMLHttpRequest/.test(page + js.replace(/\/\*[\s\S]*?\*\//g, ""))
+    /* the content security policy line names the database host as a place a report may go; it is a permission, not code */
+    !/supabase|supa\.js|fetch\(|XMLHttpRequest/.test(
+      page.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "") + js.replace(/\/\*[\s\S]*?\*\//g, "")
+    )
   );
   chk(
     "the page holds no name and no code of a coach",
