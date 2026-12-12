@@ -66,7 +66,7 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
   PERSON.history = [snapshot(earlier, new Date('2026-10-01T15:00:00Z')), snapshot(PERSON, new Date('2026-11-01T15:00:00Z'))];
   fs.mkdirSync(out, { recursive: true });
   const base = await local.serve();
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const errors = [], used = new Map(), together = new Set();
   const pairs = process.env.SHOTS_PAIRS ? JSON.parse(fs.readFileSync(process.env.SHOTS_PAIRS, 'utf8')) : null;
   for (const width of [390, 1280, 1440]) {

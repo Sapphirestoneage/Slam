@@ -145,7 +145,7 @@ async function runPersona(browser, id) {
   const t0 = Date.now();
   fs.mkdirSync(OUT, { recursive: true });
   console.log(`Persona run: ${ids.length} personas x ${ROUTES.length} screens at ${WIDTH}`);
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const results = [];
   for (const id of ids) { process.stdout.write(`  ${id}... `); const r = await runPersona(browser, id); results.push(r); console.log(r.loaded ? `${r.errors.length} errors, ${r.story.length} story notes` : 'did not load'); }
   await browser.close();

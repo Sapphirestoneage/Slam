@@ -62,7 +62,7 @@ const KEYS = ['netWorth', 'liquidNetWorth', 'surplus', 'savingsRate', 'debtTotal
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const problems = [], results = [];
   for (const W of WIDTHS) {
     const ctx = await browser.newContext({ viewport: { width: W, height: 1000 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });

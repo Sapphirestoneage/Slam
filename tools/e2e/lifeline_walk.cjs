@@ -32,7 +32,7 @@ const small = page => page.evaluate(() => [...document.querySelectorAll('#ov .sh
   .map(b => { const r = b.getBoundingClientRect(); return [b.dataset.a, Math.round(r.width), Math.round(r.height)]; }).filter(b => b[2] < 44 || b[1] < 44));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const w of [390, 1280, 1440]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w === 390 ? 760 : 900 }, serviceWorkers: 'block' });
     await ctx.route(/cdn\.jsdelivr\.net|vendor\/supabase\.js/, r => r.fulfill({ contentType: 'application/javascript', body: stub }));

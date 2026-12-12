@@ -156,6 +156,11 @@
       row && JSON.stringify([row.screen, row.note])
     );
     chk("the count of reports goes up, and the type is cleared", G.ta.sent === 1 && TA.type === null);
+    chk(
+      "a test run sends nothing: the report waits on the device, and nothing asked for the network",
+      netAsks.length === 0 && rpPending(fbQueue()).length === q.length,
+      netAsks.join()
+    );
 
     /* THE RESULTS */
     X("tadone");

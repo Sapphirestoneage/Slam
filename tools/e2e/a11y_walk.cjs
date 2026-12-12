@@ -32,7 +32,7 @@ async function check(p, name, out) {
 }
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await require('./local.cjs').launch(chromium);
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.route(/^https?:/, r => r.abort());
   await p.goto("file://" + path.resolve(__dirname, "../../game/index.html"));

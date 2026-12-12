@@ -54,7 +54,7 @@ async function measure(browser, base, pg) {
 
 (async () => {
   const base = await local.serve();
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const out = [];
   for (const pg of PAGES) out.push(await measure(browser, base, pg));
   await browser.close();

@@ -28,7 +28,7 @@ const MAYA = { name: 'Maya Test', birthYear: '1996', takeHome: '2400', per: 'pay
   housing: 'Rent', car: false, cards: { bal: '6000', pay: '200' }, noOtherDebts: true, fiAge: null,
   taps: { kids: false, pets: false, work: 'Employed (W-2)', household: 'Solo', hsa: false, fsa: false, equity: false, state: 'NY', why: ['Debt feels out of control'], worry: ['Debt'], goal: ['Debt free'] } };
 async function launch({ width = 1440, height = 1000 } = {}) {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const ctx = await browser.newContext({ viewport: { width, height } });
   if (fs.existsSync(ECHARTS)) await ctx.route(/cdnjs\.cloudflare\.com.*echarts/, r => r.fulfill({ path: ECHARTS, contentType: 'application/javascript' }));
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());

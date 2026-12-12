@@ -46,7 +46,7 @@ const facts = page => page.evaluate(() => {
 });
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const [w, h] of [[390, 640], [390, 844], [1280, 800], [1440, 900]]) {
     const { ctx, page, errs } = await open(browser, w, h, false);
     const tag = w + 'x' + h + ': ';

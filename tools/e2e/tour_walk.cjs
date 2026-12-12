@@ -36,7 +36,7 @@ const look = () => {
   };
 };
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const [w, h] of [[390, 844], [390, 640], [1280, 800], [1440, 900]]) {
     const tag = `${w}x${h}`;
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
