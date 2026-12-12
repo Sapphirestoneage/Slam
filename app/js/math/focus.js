@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=3aa29b96';
-import { retirement, paceLine } from './retire.js?v=3aa29b96';
-import { forecast } from './forecast.js?v=3aa29b96';
-import { path, currentStep } from './path.js?v=3aa29b96';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=3aa29b96';
-import { thingsToDo } from './todo.js?v=3aa29b96';
-import { money, num, monthYear, addMonths } from './fmt.js?v=3aa29b96';
+import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=4196b584';
+import { retirement, paceLine } from './retire.js?v=4196b584';
+import { forecast } from './forecast.js?v=4196b584';
+import { path, currentStep } from './path.js?v=4196b584';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=4196b584';
+import { thingsToDo } from './todo.js?v=4196b584';
+import { money, num, monthYear, addMonths } from './fmt.js?v=4196b584';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
