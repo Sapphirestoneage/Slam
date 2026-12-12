@@ -40,6 +40,8 @@ test('code from another site is named by its exact file, and every such file a p
     for (const s of outside) assert.match(s, /^https:\/\/[^/]+\/.+\.js$/, `${f}: ${s} names a whole host, not one file`);
     const tags = [...html.matchAll(/<script[^>]*\bsrc="(https:\/\/[^"]+)"/g)].map(m => m[1]);
     // The SLAM app's Export makes and reads a spreadsheet with the same library, so its page names that one file too.
-    assert.deepEqual(outside.sort(), (kind === 'web' ? [...new Set([...tags, sheetLibrary()])] : kind === 'app' ? [sheetLibrary()] : []).sort(), f);
+    // So does the one game page that loads the game's Export (game/features/book.js).
+    const sheets = kind === 'app' || (kind === 'game' && /<script[^>]*\bsrc="features\/book\.js/.test(html));
+    assert.deepEqual(outside.sort(), (kind === 'web' ? [...new Set([...tags, sheetLibrary()])] : sheets ? [sheetLibrary()] : []).sort(), f);
   }
 });

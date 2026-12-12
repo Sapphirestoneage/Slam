@@ -73,6 +73,9 @@ export function lineFor(html, kind) {
   // (a blob address), on the one page that loads account/addon.js. Only code already running can make such an
   // address, so a piece of HTML that slipped into the page still cannot run anything.
   if (kind === 'game' && /<script[^>]*\bsrc="account\/addon\.js/.test(html)) named.push('blob:');
+  // The game's Export and Import (game/features/book.js) make and read the plan's spreadsheet with the same
+  // library, so the one game page that loads that script names the one file too.
+  if (kind === 'game' && /<script[^>]*\bsrc="features\/book\.js/.test(html)) named.push(sheetLibrary());
   p['script-src'] = [...p['script-src'], ...new Set(named), ...new Set(hashes)];
   const text = Object.entries(p).map(([k, v]) => `${k} ${v.join(' ')}`).join('; ');
   return `<meta http-equiv="Content-Security-Policy" content="${text}">`;
