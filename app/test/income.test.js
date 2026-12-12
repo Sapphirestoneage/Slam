@@ -5,7 +5,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { steps } from '../js/flow.js';
-import { sources, monthly, sourceIncome, stops, settleIncome, mainWork, sourceChecks } from '../js/math/income.js';
+import {
+  sources,
+  monthly,
+  sourceIncome,
+  stops,
+  settleIncome,
+  mainWork,
+  sourceChecks,
+  SCHOOL_PER,
+  schoolPer,
+} from '../js/math/income.js';
 import { takeHome } from '../js/math/picture.js';
 import { runway } from '../js/math/flow.js';
 
@@ -50,6 +60,14 @@ test('each source counts by the month, whatever its rhythm', () => {
   assert.equal(Math.round(monthly({ amt: 300, per: 'week' })), 1300);
   assert.equal(monthly({ amt: 12000, per: 'year' }), 1000);
   assert.equal(monthly({ amt: 900 }), 900);
+  // School money: monthly, each semester (two a year), once a year, or it varies (a typical month).
+  assert.equal(monthly({ kind: 'school', amt: 6000, per: 'semester' }), 1000);
+  assert.deepEqual(
+    SCHOOL_PER.map(x => x[1]),
+    ['Monthly', 'Each semester', 'Once a year', 'It varies']
+  );
+  assert.equal(schoolPer({ kind: 'school', amt: 900, per: 'month', varies: true }), 'varies');
+  assert.equal(schoolPer({ kind: 'school', amt: 900, per: 'two_weeks' }), 'month', 'an older rhythm reads as monthly');
   assert.equal(monthly({ kind: 'school', amt: 2000, direct: true }), 0, 'money that pays tuition directly is not cash');
   assert.equal(monthly({ kind: 'gig' }), null);
 });

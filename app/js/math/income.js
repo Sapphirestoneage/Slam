@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=fc5c4c55';
-import { PAYS_A_MONTH } from './rules.js?v=fc5c4c55';
+import { money } from './fmt.js?v=7532d0ab';
+import { PAYS_A_MONTH } from './rules.js?v=7532d0ab';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -28,9 +28,18 @@ export const PER = [
   ['month', 'A month'],
   ['year', 'A year'],
 ];
+// School money has its own rhythms (Eli, Dec 12 2026): "How often does this money come in?" A semester is counted
+// as two a year. "It varies" is kept as a typical month, marked as varying.
+export const SCHOOL_PER = [
+  ['month', 'Monthly', 'How much a month, after taxes?'],
+  ['semester', 'Each semester', 'How much each semester, after taxes?'],
+  ['year', 'Once a year', 'How much a year, after taxes?'],
+  ['varies', 'It varies', 'About how much in a typical month, after taxes?'],
+];
+export const schoolPer = s => (s.varies ? 'varies' : SCHOOL_PER.some(([k]) => k === s.per) ? s.per : 'month');
 // How long a source keeps coming, in months. Not sure (or not asked): no end is counted.
 export const MONTHS_FOR = { m1: 1, m3: 3, m6: 6, m12: 12 };
-const PER_MONTH = { ...PAYS_A_MONTH, year: 1 / 12 };
+const PER_MONTH = { ...PAYS_A_MONTH, year: 1 / 12, semester: 2 / 12 };
 
 // "What do you do?" is pick-all-that-apply. The plan still needs one main state for its rules (who is earning, who is
 // between jobs). With one pick that brings in money, that is it. With more than one the person is asked "Which

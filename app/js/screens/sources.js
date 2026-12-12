@@ -2,12 +2,22 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=fc5c4c55';
-import * as store from '../store.js?v=fc5c4c55';
-import { money } from '../math/fmt.js?v=fc5c4c55';
-import { SOURCE_KINDS, SCHOOL, PER, MONTHS_FOR, monthly, sourceName, whoseTaps } from '../math/income.js?v=fc5c4c55';
-import { takeHome } from '../math/picture.js?v=fc5c4c55';
-import { amount } from './amount.js?v=fc5c4c55';
+import { h, btn, chip } from '../ui.js?v=7532d0ab';
+import * as store from '../store.js?v=7532d0ab';
+import { money } from '../math/fmt.js?v=7532d0ab';
+import {
+  SOURCE_KINDS,
+  SCHOOL,
+  SCHOOL_PER,
+  schoolPer,
+  PER,
+  MONTHS_FOR,
+  monthly,
+  sourceName,
+  whoseTaps,
+} from '../math/income.js?v=7532d0ab';
+import { takeHome } from '../math/picture.js?v=7532d0ab';
+import { amount } from './amount.js?v=7532d0ab';
 
 const CHIPS = [
   [500, ''],
@@ -85,7 +95,8 @@ export function sourceList(step, p, next, at = null) {
     );
     if (!on) return h('div', { class: `item${m == null ? ' want' : ''}` }, head);
     // The amount: by the week for unemployment (kept as the month it makes), else in the rhythm picked.
-    const byWeek = !!kind.per,
+    const school = s.kind === 'school',
+      byWeek = !!kind.per,
       entry = amount(
         { key: 'amt', q: { chips: CHIPS, per: byWeek, perStart: 'week', weekChips: WEEK } },
         { a: { amt: s.amt }, st: {} },
@@ -111,8 +122,8 @@ export function sourceList(step, p, next, at = null) {
       h(
         'div',
         { class: 'fields' },
-        s.kind === 'school' ? pick('What kind?', SCHOOL, s.sub, v => set('sub', v)) : null,
-        s.kind === 'school'
+        school ? pick('What kind?', SCHOOL, s.sub, v => set('sub', v)) : null,
+        school
           ? pick(
               'How does it reach you?',
               [
@@ -123,8 +134,33 @@ export function sourceList(step, p, next, at = null) {
               v => set('direct', v === 'direct')
             )
           : null,
-        byWeek ? null : pick('How often does it come?', PER, s.per ?? 'month', v => set('per', v)),
-        h('div', {}, h('div', { class: 'label' }, 'How much, after taxes?'), entry),
+        byWeek
+          ? null
+          : school
+            ? pick(
+                'How often does this money come in?',
+                SCHOOL_PER,
+                schoolPer(s),
+                v => (
+                  edit(
+                    s.id,
+                    x => Object.assign(x, { per: v === 'varies' ? 'month' : v, varies: v === 'varies' }),
+                    sourceName(s)
+                  ),
+                  draw()
+                )
+              )
+            : pick('How often does it come?', PER, s.per ?? 'month', v => set('per', v)),
+        h(
+          'div',
+          {},
+          h(
+            'div',
+            { class: 'label' },
+            school ? SCHOOL_PER.find(([k]) => k === schoolPer(s))[2] : 'How much, after taxes?'
+          ),
+          entry
+        ),
         kind.ends
           ? pick(
               'How long will that keep coming in?',
