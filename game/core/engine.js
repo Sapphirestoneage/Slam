@@ -4,10 +4,10 @@
                eras (ERAS). The engine is the data model of one profile and all the math;
                derive(c) returns all computed numbers of one profile. Its other parts are in
                the files that the browser loads right after this one, in this order:
-               engine-map.js, engine-kinds.js, engine-profile.js, engine-words.js,
-               engine-derive.js, engine-conditions.js, engine-moves.js, engine-samples.js,
-               engine-time.js, engine-life.js, engine-whatif.js, engine-lifeqs.js,
-               engine-shapes.js.
+               engine-map.js, engine-trees.js, engine-kinds.js, engine-profile.js,
+               engine-routines.js, engine-words.js, engine-derive.js, engine-conditions.js,
+               engine-moves.js, engine-samples.js, engine-time.js, engine-timecost.js,
+               engine-life.js, engine-whatif.js, engine-lifeqs.js, engine-shapes.js.
    OUTPUT      The names R, RM, ERAS.
    DEPENDS ON  Nothing.
    RULES       A screen does not calculate. A screen shows the numbers from derive() and
