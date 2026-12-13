@@ -332,7 +332,7 @@ test('deleting your account takes everything of yours and nothing of anyone else
   assert.ok((await attempt(VISITOR, 'select delete_my_account()')).refused);
 });
 
-// ---- The six additions of 2026-12-13 (supabase/migrations/202612131*.sql). Each has its undo in supabase/undo. ----
+// ---- The seven additions of 2026-12-13 (supabase/migrations/202612131*.sql). Each has its undo in supabase/undo. ----
 
 test('private by default: a new plan is not shared, and a plan that is not shared is read by its owner alone', async () => {
   // A new row takes the default: not shared.
@@ -390,6 +390,41 @@ test('a file the coach starts: only a coach starts one, and only the person with
   assert.equal((await db.root(`select count(*)::int as n from coach_clients where coach = '${P.cal}' and client = '${id('c')}'`)).rows[0].n, 1);
   assert.ok(keptOut(await db.as(P.cal, `update plan_starts set data = '{}'`)), 'a claimed file is no longer the coach\'s to change');
   assert.ok((await db.as(VISITOR, 'select claim_starts()')).refused);
+});
+
+test('pick your coach: a coach lists themselves by a name, a player picks a listed coach for themselves only, and can leave', async () => {
+  // Nobody is on the list at the start, and a visitor cannot call any of the four functions.
+  for (const q of ['select coach_directory()', `select pick_coach('${P.eve}')`, `select leave_coach('${P.eve}')`, `select coach_listing(true, 'x')`])
+    assert.ok((await attempt(VISITOR, q)).refused, `a visitor ran: ${q}`);
+  assert.deepEqual((await db.as(P.out, 'select coach_directory() as d')).rows[0].d, []);
+  // Only a coach lists themselves, with a name, and only their own row changes.
+  assert.ok((await db.as(P.out, `select coach_listing(true, 'Not a coach')`)).refused);
+  assert.ok((await db.as(P.eve, `select coach_listing(true, '  ')`)).refused, 'a listing needs a name');
+  assert.ok(!(await db.as(P.eve, `select coach_listing(true, 'Coach Eve')`)).refused);
+  assert.deepEqual((await db.root('select user_id::text as u, listed, display from coaches order by listed desc, 1')).rows.filter(r => r.listed), [{ u: P.eve, listed: true, display: 'Coach Eve' }]);
+  // A player sees the name, not the email, and that the coach is not theirs yet.
+  const d1 = (await db.as(P.out, 'select coach_directory() as d')).rows[0].d;
+  assert.deepEqual(d1, [{ coach: P.eve, name: 'Coach Eve', mine: false }]);
+  assert.ok(!JSON.stringify(d1).includes('@'));
+  // A coach who is not on the list cannot be picked. Nobody picks themselves.
+  assert.ok((await db.as(P.out, `select pick_coach('${P.cal}')`)).refused, 'Cal is not on the list');
+  assert.ok((await db.as(P.eve, `select pick_coach('${P.eve}')`)).refused);
+  // The pick ties the player to that coach, one time, and nobody else.
+  assert.ok(!(await db.as(P.out, `select pick_coach('${P.eve}')`)).refused);
+  assert.ok(!(await db.as(P.out, `select pick_coach('${P.eve}')`)).refused, 'a second pick changes nothing');
+  assert.equal((await db.root(`select count(*)::int as n from coach_clients where coach = '${P.eve}' and client = '${P.out}'`)).rows[0].n, 1);
+  assert.equal((await db.root(`select count(*)::int as n from coach_clients where client = '${P.ana}' and coach = '${P.eve}'`)).rows[0].n, 0);
+  assert.equal((await db.as(P.out, 'select coach_directory() as d')).rows[0].d[0].mine, true);
+  // Ana still sees her own coach Cal in her list, by no name (Cal gave none), and Eve from the list.
+  const dAna = (await db.as(P.ana, 'select coach_directory() as d')).rows[0].d;
+  assert.deepEqual(dAna.map(x => [x.coach, x.mine]).sort(), [[P.cal, true], [P.eve, false]].sort());
+  // Leaving removes the player's own tie and no other.
+  assert.ok(!(await db.as(P.out, `select leave_coach('${P.eve}')`)).refused);
+  assert.equal((await db.root(`select count(*)::int as n from coach_clients where client = '${P.out}'`)).rows[0].n, 0);
+  assert.equal((await db.root(`select count(*)::int as n from coach_clients where coach = '${P.eve}' and client = '${P.dee}'`)).rows[0].n, 1, 'Dee stays with Eve');
+  // The coach turns the listing off: the list is empty again for someone with no coach.
+  assert.ok(!(await db.as(P.eve, 'select coach_listing(false)')).refused);
+  assert.deepEqual((await db.as(P.out, 'select coach_directory() as d')).rows[0].d, []);
 });
 
 test('people on one plan: the owner adds them by email, each says yes, and then reads and changes the same plan', async () => {
@@ -486,11 +521,11 @@ test('the question editor: anyone reads the changes, only the admin makes or und
   assert.equal(rows(await db.as(P.out, 'select * from question_edits')), 1);
 });
 
-test('each of the six additions has an undo that runs, and puts the rules back', async () => {
+test('each of the seven additions has an undo that runs, and puts the rules back', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
   const dir = new URL('../supabase/', import.meta.url);
   const added = readdirSync(new URL('migrations/', dir)).filter(f => f > '20261213').sort();
-  assert.equal(added.length, 6);
+  assert.equal(added.length, 7);
   const one = await scratch();
   try {
     for (const f of [...added].reverse()) {

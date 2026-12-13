@@ -12,3 +12,4 @@ One row for each numbered prompt.
 | EA-682 | Answers to 682 | 2026-12-12 | done (question 683) |
 | EA-683 | Answers to 683 | 2026-12-12 | done |
 | RT-1213 | Run-through with made-up people, and the 16 fixes | 2026-12-13 | done |
+| EA-UX | Answers to the UX pass questions (609 to 622), by taps | 2026-12-13 | done (question 685) |

@@ -127,7 +127,11 @@ Nothing in this list has been done to the live database or the live site.
 7. `supabase/migrations/20261213130000_coach_edits_plans.sql`: a coach changes a shared plan in a session.
 8. `supabase/migrations/20261213140000_plan_links.sql`: the share link.
 9. `supabase/migrations/20261213150000_question_edits.sql`: the question editor's history.
-10. A publish. The policy line, the escapes and the loader changes are on `main`; the live game and root pages
+10. `supabase/migrations/20261213160000_pick_your_coach.sql`: for the game. A coach can put themselves on a list by
+   a name of their choice (off by default, no email shown), and a signed-in player picks one coach from that list
+   or leaves one. The invite link works as before. Its undo is under `supabase/undo`; `test/doors.test.js` tries
+   its doors and its undo. Until it runs, "Pick your coach" and "Let players pick you" say that they wait.
+11. A publish. The policy line, the escapes and the loader changes are on `main`; the live game and root pages
    change only through `tools/promote.sh` from the Actions tab (`docs/RELEASE.md`).
 
 ## 6. Settings only the owner can change

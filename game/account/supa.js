@@ -713,6 +713,7 @@ function suAcctSheet() {
  <div class="tile small"><b>Signed in as</b><div>${esc2(SUPA.email)}</div><div class="tiny muted">Your game saves to this account by itself. Sign in with the same email on any device and it's all there.</div></div>
  <div class="tile small row between"><span><b>Share with my coach</b><div class="tiny muted">${SUPA.share ? "On: your coach can see your game and help you with it." : "Off: your coach can't see your game. The person who runs SLAM still can."}</div></span>
  <button class="${SUPA.share ? "primary" : "ghost"}" data-a="sushare" aria-pressed="${SUPA.share}">${SUPA.share ? "Sharing" : "Share"}</button></div>
+ ${typeof acctCoachRow === "function" ? acctCoachRow() : "" /* roles.js: the row "Pick your coach" */}
  ${W && W.msg ? `<div class="small" style="color:var(--good)">${W.msg}</div>` : ""}
  <button class="ghost wide" data-a="suout">Sign out</button>
  ${typeof tuAcctRow === "function" ? tuAcctRow() : ""}

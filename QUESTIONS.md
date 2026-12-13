@@ -30,7 +30,7 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 685. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 686. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
@@ -60,16 +60,17 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (4)
+### December 2026: answered (5)
 
 | # | What it is about |
 |---|---|
+| [685](docs/questions/2026-12.md#q685) | SLAM the Game, Dec 13 2026: Eli's answers to the open questions of the UX pass (609, 610, 613, 616, 622), what was built |
 | [684](docs/questions/2026-12.md#q684) | An idea for after Dec 20, not a question (Eli, Dec 12 2026): help with the cost of marketplace cover, by income. |
 | [678](docs/questions/2026-12.md#q678) | SLAM app: the phone bar, the Menu and the Profile page, and the Dec 11 fixes on the new fixture (Dec 12 2026). |
 | [676](docs/questions/2026-12.md#q676) | The eight clean-up moves you said "All" to (Dec 11 2026). What I chose, and five things for your yes or no. |
 | [675](docs/questions/2026-12.md#q675) | SLAM app, the open questions, answered by Claude at Eli's word ("answer all these yourself", Dec 8 2026). |
 
-### November 2026: open (136)
+### November 2026: open (131)
 
 | # | What it is about |
 |---|---|
@@ -112,20 +113,15 @@ Newest month first. The number opens the full text.
 | [627](docs/questions/2026-11.md#q627) | RUN Finish everything partly built, Part 8: Joy and enough. What I chose, for your yes or no. |
 | [625](docs/questions/2026-11.md#q625) | RUN Not built, groups 1 to 5, Part 10b: The game, second half. What I chose, for your yes or no. |
 | [623](docs/questions/2026-11.md#q623) | RUN Not built, groups 1 to 5, Part 10a: The game (first half), Quest mode. What I chose, and what waits for you. |
-| [622](docs/questions/2026-11.md#q622) | UX pass, phase 5 (dashboard, values, goals) and the test walk. What I chose, for your yes or no. |
 | [621](docs/questions/2026-11.md#q621) | RUN Not built, groups 1 to 5, Part 6: Queer-specific tools. What I chose, for your yes or no. |
 | [620](docs/questions/2026-11.md#q620) | RUN Not built, groups 1 to 5, Part 9: Ratios on Key numbers. What I chose, for your yes or no. |
 | [619](docs/questions/2026-11.md#q619) | RUN Finish everything partly built, Part 6: Quizzes. What I chose, for your yes or no. |
 | [618](docs/questions/2026-11.md#q618) | RUN Not built, groups 1 to 5, Part 8: Family. What I chose, and what waits for you. |
 | [617](docs/questions/2026-11.md#q617) | RUN Not built, groups 1 to 5, Part 7: Hard moments. What I chose, for your yes or no. |
-| [616](docs/questions/2026-11.md#q616) | UX pass, phase 4 (the questions inside the rounds). What I chose, for your yes or no. |
 | [615](docs/questions/2026-11.md#q615) | RUN Finish everything partly built, Part 5: Student loans. What I chose, and what I could not check, for your yes or no. |
 | [614](docs/questions/2026-11.md#q614) | RUN Not built, groups 1 to 5, Part 4: Eli's frameworks and the canon. What I chose where the prompt did not say, for you |
-| [613](docs/questions/2026-11.md#q613) | UX pass, phase 3 (setup as a spiral, D, A, I, T, E). |
 | [612](docs/questions/2026-11.md#q612) | RUN Not built, groups 1 to 5, Part 3: Lifestyle creep and enough. What I chose, for your yes or no. |
 | [611](docs/questions/2026-11.md#q611) | RUN Not built, groups 1 to 5, Part 5: gig and self-employed. What I chose, for your yes or no. |
-| [610](docs/questions/2026-11.md#q610) | UX pass, phase 2 (roles, navigation, never trapped). |
-| [609](docs/questions/2026-11.md#q609) | UX pass, phase 1 (bugs and trust). |
 | [607](docs/questions/2026-11.md#q607) | RUN Money sins, Part 3: the Rings theme. What I chose, for your yes or no. |
 | [606](docs/questions/2026-11.md#q606) | RUN Finish everything partly built, Part 4: Travel. What I chose where the prompt did not say, for your yes or no. |
 | [605](docs/questions/2026-11.md#q605) | RUN JOE-1, the test pass and the finish. |
@@ -210,7 +206,7 @@ Newest month first. The number opens the full text.
 | [472](docs/questions/2026-11.md#q472) | Where the leftovers went. |
 | [471](docs/questions/2026-11.md#q471) | Credit cards are rows of the Debt table. |
 
-### November 2026: answered in part (6)
+### November 2026: answered in part (9)
 
 | # | What it is about |
 |---|---|
@@ -218,15 +214,20 @@ Newest month first. The number opens the full text.
 | [639](docs/questions/2026-11.md#q639) | RUN Finish everything partly built, Part 19: Testing and math. What I chose, for your yes or no. |
 | [626](docs/questions/2026-11.md#q626) | RUN Finish everything partly built, Part 7: Money psychology. What I chose, for your yes or no. |
 | [624](docs/questions/2026-11.md#q624) | RUN Results-first Home, Items 1 and 2: What I chose, for your yes or no. |
+| [622](docs/questions/2026-11.md#q622) | UX pass, phase 5 (dashboard, values, goals) and the test walk. What I chose, for your yes or no. |
+| [613](docs/questions/2026-11.md#q613) | UX pass, phase 3 (setup as a spiral, D, A, I, T, E). |
+| [609](docs/questions/2026-11.md#q609) | UX pass, phase 1 (bugs and trust). |
 | [608](docs/questions/2026-11.md#q608) | RUN Not built, groups 1 to 5, Part 2: the quick calculators. What I chose, for your yes or no. |
 | [580](docs/questions/2026-11.md#q580) | RUN Finish everything partly built, Part 1: FI number variants. What I chose where the prompt did not say, for your yes  |
 
-### November 2026: answered (55)
+### November 2026: answered (57)
 
 | # | What it is about |
 |---|---|
 | [652](docs/questions/2026-11.md#q652) | BATCH B, Phase 5: a calmer first week. What I chose, for your yes or no. |
 | [643](docs/questions/2026-11.md#q643) | Follow-ups from Eli's answers (Nov 26 2026): Your goal now on Home, and Cut it, or invest it? What I chose, for your yes |
+| [616](docs/questions/2026-11.md#q616) | UX pass, phase 4 (the questions inside the rounds). What I chose, for your yes or no. |
+| [610](docs/questions/2026-11.md#q610) | UX pass, phase 2 (roles, navigation, never trapped). |
 | [596](docs/questions/2026-11.md#q596) | Credit cards as a list of cards (Nov 25 2026). Answered by Eli the same day. |
 | [582](docs/questions/2026-11.md#q582) | RUN Launch ready, Part 5: Email. What you have to do and decide (the steps are in `docs/EMAIL-SETUP.md`). |
 | [581](docs/questions/2026-11.md#q581) | RUN Not built, groups 1 to 5, Part 1: Recalculating and the audit. What I chose, to check. |
