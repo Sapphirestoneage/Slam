@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-13. Files: 279. Lines: 132,761. Top-level functions: 3327. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-13. Files: 279. Lines: 132,793. Top-level functions: 3329. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -120,7 +120,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 106 | `screens/smart.js` | 959 | 27 | 5 | 0 | The setup questions change with each answer |
 | 107 | `screens/planner.js` | 1,465 | 62 | 19 | 0 | The navigation (a tab bar at the bottom, and a menu for all other screens), the plan (a calendar of money tasks, the tab "Next Steps"), the check-in b... |
 | 108 | `account/cloud.js` | 570 | 23 | 0 | 0 | The game saves itself to the account of the player |
-| 109 | `screens/ux.js` | 945 | 42 | 7 | 0 | The interface rules for a new player: five plain tabs, one clear title on each screen, Guess / Close / Exact, a Back button that works, and Undo in th... |
+| 109 | `screens/ux.js` | 950 | 43 | 7 | 0 | The interface rules for a new player: five plain tabs, one clear title on each screen, Guess / Close / Exact, a Back button that works, and Undo in th... |
 | 110 | `core/metrics.js` | 1,860 | 27 | 8 | 0 | Key numbers. Each ratio that this game can calculate, in plain words: the value, the rule of thumb and its source, what moves the value, and if the pl... |
 | 111 | `features/debts.js` | 449 | 18 | 3 | 0 | The debt picture by taps (rate, monthly payment, card limit, how much the debt troubles the player), then three payoff plans side by side |
 | 112 | `features/import.js` | 377 | 10 | 9 | 0 | Fill in the spending from a bank or card statement file |
@@ -241,7 +241,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 227 | `features/mycards.js` | 788 | 30 | 5 | 0 | Credit cards as a list of cards, not one balance |
 | 228 | `features/tally.js` | 175 | 8 | 1 | 0 | The dashboard of My Money in the Tally look (UX pass, items 24 to 27): the four key tiles at the top, the big three and where the money goes as the tw... |
 | 229 | `features/look.js` | 639 | 28 | 2 | 0 | The showcase screens of the dashboard look (DESIGN.md, "Reference: Tally"), built from the kit in screens/dash.js: the stat row of Home; the stat row,... |
-| 230 | `features/spiral.js` | 747 | 34 | 8 | 0 | Setup as a spiral of five rounds, in the order of the letters D, A, I, T, E (features/know.js: Debts, Assets, Income, Taxes, Expenses) |
+| 230 | `features/spiral.js` | 751 | 34 | 8 | 0 | Setup as a spiral of five rounds, in the order of the letters D, A, I, T, E (features/know.js: Debts, Assets, Income, Taxes, Expenses) |
 | 231 | `features/amounts.js` | 1,236 | 29 | 5 | 0 | The amounts inside the setup rounds (UX pass, phase 4) |
 | 232 | `features/jobs.js` | 557 | 25 | 9 | 0 | The Job of Existing (run JOE-1) |
 | 233 | `features/goalwire.js` | 588 | 16 | 3 | 0 | The Job of Existing, feature 4: a goal, its account and its automatic deposit, in one move of three taps |
@@ -288,7 +288,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 274 | `features/lifemap.js` | 279 | 11 | 7 | 0 | The life tech tree (run Results-first Home, item 4) |
 | 275 | `features/lifeline.js` | 848 | 18 | 5 | 0 | Your life timeline (run FIRE statuses and the life timeline, Part 2, Eli, 2026-11-27): "a life simulator timeline with different important milestones" |
 | 276 | `features/book.js` | 631 | 20 | 4 | 0 | The spreadsheet of the plan. Each number of the Plan batch, with its formula, in one table that the player can copy into Google Sheets or Excel, or sa... |
-| 277 | `features/questlog.js` | 549 | 30 | 7 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
+| 277 | `features/questlog.js` | 572 | 31 | 8 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
 | 278 | `features/fbreport.js` | 266 | 18 | 1 | 0 | Report a bug or idea, from each screen |
 | 279 | `features/built.js` | 2,296 | 4 | 49 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
@@ -308,7 +308,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1138 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1139 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

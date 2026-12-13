@@ -270,6 +270,22 @@ function openSetupQuest(mode) {
     return false;
   }
 }
+/* Part of welcome() in ux.js and welcomeDoor() in okay.js. A new player who left setup in the middle gets the
+   button "Start over" below the main button (Eli, 2026-12-13). It asks one time, then clears the kept answers. */
+function welcomeStartOver(h) {
+  try {
+    if (!questSetupSpot()) return h;
+    const btn = QUEST.over
+      ? `<div class="tile small stack" style="gap:8px"><b>Clear your answers and start setup again?</b><div class="row" style="gap:8px"><button class="ghost" style="flex:1" data-a="qlover" data-v="yes">Yes, start over</button><button class="primary" style="flex:1" data-a="qlover" data-v="no">No, keep them</button></div></div>`
+      : `<button class="ghost wide" data-a="qlover" data-v="ask">Start over</button>`;
+    return h
+      .replace(">Start my game</button>", ">Carry on where I stopped</button>")
+      .replace(/(<button class="[^"]*" data-a="(?:start|doorgo)">[^<]*<\/button>)/, m => m + btn);
+  } catch (e) {
+    report(e, "questlog.js: welcomeStartOver");
+    return h;
+  }
+}
 /* The next part to do: the first open part (or one in progress) in the first row that is not locked. */
 function questNext(c) {
   const rows = questJourney(c);
@@ -484,6 +500,13 @@ kitScreen(
   "Each tab is a different door to the same screens."
 );
 Object.assign(ACT, {
+  qlover: t => {
+    const v = t.dataset.v;
+    QUEST.over = v === "ask";
+    if (v === "yes" && typeof localStorage !== "undefined" && localStorage.removeItem)
+      localStorage.removeItem(QUEST_SPOT_KEY);
+    render();
+  },
   quest: () => {
     W = { kind: "quest", tab: "journey", o: {} };
     sheet(questSheet);
