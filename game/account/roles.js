@@ -166,6 +166,7 @@ async function cpkDo(fn, id, msg) {
   await cpkLoad();
 }
 /* On the coach page: the switch "Let players pick you", with the name that players see. */
+/* NO CALLER IN THIS REPOSITORY. Keep this function: account/coachpage.js calls it on coach.html, which the map does not read. */
 function roListingHTML(L) {
   if (!L || L.wait)
     return `<details class="card"><summary>Let players pick you</summary><div class="inner"><p class="muted">This part waits for the database file of 2026-12-13 (supabase/migrations).</p></div></details>`;

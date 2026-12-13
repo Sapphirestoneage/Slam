@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-13. Files: 279. Lines: 132,910. Top-level functions: 3330. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-13. Files: 279. Lines: 133,022. Top-level functions: 3336. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -20,7 +20,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 6 | `account/liveflag.js` | 113 | 10 | 0 | 0 | The ONE switch of Live Session Mode (a coaching call that fills the client's profile while the two talk) |
 | 7 | `account/door.js` | 323 | 24 | 1 | 0 | The front door. A person who arrives from the QR code or a link, with no account on this device, sees one landing screen: one promise (your FI number,... |
 | 8 | `account/lock.js` | 254 | 16 | 2 | 0 | App lock and passkeys (run Not built, groups 1 to 5, Part 10b) |
-| 9 | `account/supa.js` | 832 | 30 | 7 | 0 | Accounts on the website. Each player signs in with an email address and a password, and gets a private saved game in the Supabase database |
+| 9 | `account/supa.js` | 833 | 30 | 7 | 0 | Accounts on the website. Each player signs in with an email address and a password, and gets a private saved game in the Supabase database |
 | 10 | `data/skills.js` | 5,163 | 0 | 0 | 0 | Data only. The skills of the skill tree: name, group, effort, reward, and the text of each skill |
 | 11 | `data/skillthemes.js` | 2,718 | 0 | 0 | 0 | Data only. Other names and words for the skills, one set for each theme |
 | 12 | `data/qr.js` | 15 | 0 | 1 | 0 | Data only. One QR code as an SVG picture (window.QR_SVG), and the address that the code contains (window.QR_URL) |
@@ -224,7 +224,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 210 | `data/metros.js` | 327 | 0 | 0 | 0 | Data only. Rough housing numbers for 29 US areas and one typical US metro, for the moves that need an area (features/strat.js) |
 | 211 | `data/strategies.js` | 1,139 | 5 | 4 | 0 | The strategies of "Moves to try" (features/strat.js) |
 | 212 | `features/strat.js` | 921 | 40 | 11 | 0 | The Strategy Engine: "Moves to try" |
-| 213 | `account/roles.js` | 128 | 9 | 0 | 0 | Roles and hats. One login has up to three hats: Player (the game), Coach (coach.html) and Admin (admin.html) |
+| 213 | `account/roles.js` | 211 | 15 | 2 | 0 | Roles and hats. One login has up to three hats: Player (the game), Coach (coach.html) and Admin (admin.html) |
 | 214 | `account/layout.js` | 101 | 6 | 0 | 0 | Read the live layout that the owner published in the admin app (SLAM Admin), and use it |
 | 215 | `features/stars.js` | 758 | 35 | 3 | 0 | The Galaxy. A second view of the 25 skill tracks: 25 spiral arms (constellations) from "You" in the middle out to the FI ring, 625 stars, one star for... |
 | 216 | `features/exletter.js` | 162 | 5 | 0 | 0 | One exercise: Letter from your calm self |
@@ -267,7 +267,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 253 | `features/guild.js` | 264 | 12 | 4 | 0 | People, inside the profiles of this game (run Not built, groups 1 to 5, Part 10b) |
 | 254 | `features/hhold.js` | 822 | 27 | 7 | 0 | Households together (run Finish everything partly built, Part 12) |
 | 255 | `features/lockset.js` | 153 | 1 | 2 | 0 | The settings sheet of App lock and passkeys (run Not built, groups 1 to 5, Part 10b): set a PIN by taps (twice, to be sure), add this device's own loc... |
-| 256 | `features/results.js` | 590 | 23 | 6 | 0 | Results first (run Results-first Home, items 1 and 2, from Eli's playtest: "I'm giving a ton of data but getting nothing back") |
+| 256 | `features/results.js` | 618 | 23 | 6 | 0 | Results first (run Results-first Home, items 1 and 2, from Eli's playtest: "I'm giving a ton of data but getting nothing back") |
 | 257 | `features/cbguide.js` | 429 | 15 | 0 | 0 | What it is / What it could be, run 14 (Nov 27 2026): the parts that make each screen of the flow easy to follow |
 | 258 | `features/couldbe.js` | 2,216 | 78 | 11 | 0 | What it is / What it could be (run A, Nov 27 2026): the one opening of a new player |
 | 259 | `features/wants.js` | 185 | 9 | 1 | 0 | What you want (run SLAM-ONBOARD-1, Nov 27 2026): the first screen of a new player, before the four questions of What it is / What it could be |
@@ -308,7 +308,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1139 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1142 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|
@@ -361,4 +361,5 @@ These names occur one time in the game source. A function can stay only when a c
 | `igYears` | `features/ideas.js` | Keep this function until the owner confirms that no add-on calls it. |
 | `offDays` | `features/year.js` | Keep this function: it reads the off days from each calendar, and an add-on can call it. |
 | `oxyRows` | `features/ideasz.js` | Keep this function: tests/t_ideas.js examines it, and an add-on can call it. |
+| `roListingHTML` | `account/roles.js` | Keep this function: account/coachpage.js calls it on coach.html, which the map does not read. |
 | `stgCredit` | `features/strat.js` | Keep this function until the owner confirms that no add-on calls it. |
