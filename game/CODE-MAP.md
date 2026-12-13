@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-13. Files: 279. Lines: 132,793. Top-level functions: 3329. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-13. Files: 279. Lines: 132,910. Top-level functions: 3330. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -242,7 +242,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 228 | `features/tally.js` | 175 | 8 | 1 | 0 | The dashboard of My Money in the Tally look (UX pass, items 24 to 27): the four key tiles at the top, the big three and where the money goes as the tw... |
 | 229 | `features/look.js` | 639 | 28 | 2 | 0 | The showcase screens of the dashboard look (DESIGN.md, "Reference: Tally"), built from the kit in screens/dash.js: the stat row of Home; the stat row,... |
 | 230 | `features/spiral.js` | 751 | 34 | 8 | 0 | Setup as a spiral of five rounds, in the order of the letters D, A, I, T, E (features/know.js: Debts, Assets, Income, Taxes, Expenses) |
-| 231 | `features/amounts.js` | 1,236 | 29 | 5 | 0 | The amounts inside the setup rounds (UX pass, phase 4) |
+| 231 | `features/amounts.js` | 1,353 | 30 | 5 | 0 | The amounts inside the setup rounds (UX pass, phase 4) |
 | 232 | `features/jobs.js` | 557 | 25 | 9 | 0 | The Job of Existing (run JOE-1) |
 | 233 | `features/goalwire.js` | 588 | 16 | 3 | 0 | The Job of Existing, feature 4: a goal, its account and its automatic deposit, in one move of three taps |
 | 234 | `features/careq.js` | 384 | 14 | 2 | 0 | The Job of Existing, feature 5: the quests of the Health Care Admin and the Insurance Coordinator |
