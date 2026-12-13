@@ -73,7 +73,7 @@
       VR.pct === 33 &&
       VR.by.Health === 600 &&
       VR.by.Fun === 400 &&
-      VR.change === 60 - 20 &&
+      VR.change === 25 - 25 &&
       VR.less[0].k === "Bills and subscriptions" &&
       VR.more[0].k === "Food" &&
       VR.starved.join() === "Freedom and time",

@@ -24,11 +24,20 @@
     N = cbNumbers(c),
     s = c.x.cb;
   chk("the first screen after the four answers is What it is", W && W.kind === "cb" && W.step === "is");
-  chk("the typical shape and part of Social Security count from the start, marked auto", !!s.count.shape && !!s.count.ss && s.auto && s.auto.shape && s.auto.ss);
+  chk(
+    "the typical shape and part of Social Security count from the start, marked auto",
+    !!s.count.shape && !!s.count.ss && s.auto && s.auto.shape && s.auto.ss
+  );
   chk("Social Security counts the careful part, not all of it", c.x.ss > 0 && c.x.ss < 1);
-  chk("What it could be is below What it is on the first view", N.could.shown < N.is.shown, [N.is.shown, N.could.shown]);
+  chk("What it could be is below What it is on the first view", N.could.shown < N.is.shown, [
+    N.is.shown,
+    N.could.shown,
+  ]);
   const h = ov();
-  chk("What it is: the one main button opens the reveal", /cbnext" data-a="cbgo" data-v="reveal">See what it could be</.test(h));
+  chk(
+    "What it is: the one main button opens the reveal",
+    /cbnext" data-a="cbgo" data-v="reveal">See what it could be</.test(h)
+  );
   chk("the steps stay one tap away", /data-fid="cb:steps">See it step by step</.test(h));
   X("cbgo", "reveal");
   chk("one tap: the reveal", W.step === "reveal" && W.from === "is");
@@ -56,7 +65,10 @@
     return (typeof STRATEGIES !== "undefined" ? STRATEGIES : []).find(S => +S.effort === n);
   }
   if (e5 && e1) {
-    chk("an effort-5 move needs 3 times the days of an effort-1 move", cbWorth({ src: "stg", key: e5.id, days: 300 }) === cbWorth({ src: "stg", key: e1.id, days: 100 }));
+    chk(
+      "an effort-5 move needs 3 times the days of an effort-1 move",
+      cbWorth({ src: "stg", key: e5.id, days: 300 }) === cbWorth({ src: "stg", key: e1.id, days: 100 })
+    );
   }
   chk("a lever with no effort counts as 2", cbWorth({ src: "lv", key: "spend", days: 150 }) === 100);
 }
