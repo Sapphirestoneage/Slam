@@ -4,26 +4,26 @@
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
 // kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
 // (p.places) stay on this device unless the person shares them (forAccount in math/actual.js).
-import { h, btn, rail, mount, math, toast } from '../ui.js?v=0cdaa059';
-import * as store from '../store.js?v=0cdaa059';
-import { lineChart } from '../chart.js?v=0cdaa059';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=0cdaa059';
-import { pdfRows } from '../math/pdf.js?v=0cdaa059';
-import { money, short, monthYear } from '../math/fmt.js?v=0cdaa059';
+import { h, btn, rail, mount, math, toast } from '../ui.js?v=d3445e39';
+import * as store from '../store.js?v=d3445e39';
+import { lineChart } from '../chart.js?v=d3445e39';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=d3445e39';
+import { pdfRows } from '../math/pdf.js?v=d3445e39';
+import { money, short, monthYear } from '../math/fmt.js?v=d3445e39';
 
 let WORDS = null,
   rows = null; // the rows of the files picked this visit; never saved
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=0cdaa059')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=d3445e39')).json()).words);
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=0cdaa059'),
+  const csv = await import('../../../js/import/csv.js?v=d3445e39'),
     all = [];
   for (const f of files) {
     // A PDF statement is read here in the browser, like a CSV: the file never leaves the device.
     if (/\.pdf$/i.test(f.name)) {
-      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=0cdaa059');
+      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=d3445e39');
       all.push(...outAsMinus(pdfRows(await pdfPages(await f.arrayBuffer(), { max: 40 }))));
       continue;
     }

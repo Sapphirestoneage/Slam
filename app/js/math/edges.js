@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The paths that are not the usual one (ticket 18): a student, someone living with family, someone supporting a parent
 // or relative, and income that varies. Each adds a few taps and one plain line to the plan.
-import { money } from './fmt.js?v=0cdaa059';
-import { val, leftOver, slowLeft } from './picture.js?v=0cdaa059';
-import { sources } from './income.js?v=0cdaa059';
+import { money } from './fmt.js?v=d3445e39';
+import { val, leftOver, slowLeft } from './picture.js?v=d3445e39';
+import { sources } from './income.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -22,6 +22,17 @@ export function afterMove(p) {
     v,
     `${money(left)} left over now - (${money(own)} for your own place - ${money(now)} you chip in now) = ${money(v)}.`
   );
+}
+
+// Moving out of a home that costs nothing (or little): when, and what it adds to a month. The forecast and the FI
+// number both count it, so no date rests on rent that is about to start.
+const MOVE_MONTHS = { y1: 12, y2: 24, later: 36 };
+/** @param {Plan} p */
+export function moveOut(p) {
+  const own = val(p, 'own_place'),
+    months = MOVE_MONTHS[p.a?.move_out];
+  if (p.a?.home !== 'free' || own == null || !months) return null;
+  return { months, more: Math.max(0, own - (val(p, 'spend_home') ?? 0)) };
 }
 
 // Income that varies: the plan runs on the typical month and checks the slow one.

@@ -284,7 +284,8 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   // The FI number counts health and insurance too, so work is optional at 55 (it was 52 on everyday spending alone).
   // The plan gets there before 65, so the years of your own cover from then to 65 are in the number, each year
   // marked down for the years it waits (Eli, answers to 682 and 683).
-  assert.equal(by('fi').age, 55);
+  // The age is to the nearest year, the same as the road and the kinds of FI say it.
+  assert.equal(by('fi').age, 56);
   // The taps offer the next round age; no date in view says so.
   assert.deepEqual(wantTaps(p).at(-1), ['age:40', 'By age 40']);
   assert.equal(dateWords(null), 'Not in view yet');

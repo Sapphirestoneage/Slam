@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=0cdaa059';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=d3445e39';
 import {
   val,
   usableCash,
@@ -12,19 +12,21 @@ import {
   bigE,
   leftOver,
   takeHome,
-  realDebts,
+  toPay,
   isHeavy,
   minimumOf,
   goalPlans,
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=0cdaa059';
-import { ladder } from './flow.js?v=0cdaa059';
-import { basics, monthsTo } from './retire.js?v=0cdaa059';
-import { healthPlan, healthPile } from './after.js?v=0cdaa059';
-import { debtPlan } from './moves.js?v=0cdaa059';
-import { EFFECTS } from './sims.js?v=0cdaa059';
+} from './picture.js?v=d3445e39';
+import { ladder } from './flow.js?v=d3445e39';
+import { basics, monthsTo } from './retire.js?v=d3445e39';
+import { healthPlan, healthPile } from './after.js?v=d3445e39';
+import { debtPlan } from './moves.js?v=d3445e39';
+import { EFFECTS } from './sims.js?v=d3445e39';
+import { moveOut } from './edges.js?v=d3445e39';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -56,6 +58,13 @@ export function timeline(p, now = new Date()) {
   if (p.a?.work === 'between' && nextPay != null) {
     add(MONTHS_TO_JOB[p.a.next_when] ?? 9, { months: null, income: nextPay - (takeHome(p).v ?? 0) });
   }
+  // Moving out of a home that costs nothing: the rent starts then. counted: the FI number already has it.
+  const move = moveOut(p);
+  if (move?.more) add(move.months, { months: null, spend: move.more, counted: true });
+  // School money that ends (a fellowship, a stipend): it stops coming in then.
+  for (const s of sources(p))
+    if (s.kind === 'school' && MONTHS_FOR[s.ends] && monthly(s) > 0)
+      add(MONTHS_FOR[s.ends], { months: null, income: -monthly(s) });
   return out;
 }
 
@@ -69,7 +78,7 @@ export function forecast(p, now = new Date()) {
     plan = debtPlan(p, now),
     changes = timeline(p, now);
   // Each debt: the month it is gone, and the payment that is freed then. A mortgage's payment is in Home spending.
-  const debts = realDebts(p)
+  const debts = toPay(p)
     .filter(d => !d.pif && !(DEBT_KINDS[d.kind] ?? {}).inSpending)
     .map(d => ({
       gone: plan.debts.find(x => x.id === d.id)?.doneAt ?? Infinity,
@@ -78,13 +87,13 @@ export function forecast(p, now = new Date()) {
     }));
   const heavyGone = Math.max(0, ...debts.filter(d => d.heavy).map(d => d.gone));
   // A change in spending that lasts for good changes the FI number too.
-  const lasting = changes.filter(e => e.to === Infinity).reduce((sum, e) => sum + (e.spend ?? 0), 0);
+  const lasting = changes.filter(e => e.to === Infinity && !e.counted).reduce((sum, e) => sum + (e.spend ?? 0), 0);
   // The FI number for stopping m months from now: everyday life, plus health and insurance for someone who stops
   // then (the part for Medicare marked down to that day, and your own cover from that day to 65).
   const more = (lasting * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12) / W,
     everyday = (ret.s * 12) / W,
     health = healthPlan(p, { draw: W, grow: R, from: age }),
-    fiFor = m => everyday + more + health(m).v;
+    fiFor = m => Math.max(0, everyday + more + health(m).v);
   // The cash ladder: the hub keeps its buffer (kept), and the rest (cash) is what little e and big e are counted
   // from. Spare money tops the buffer up first.
   const ld = ladder(p),
@@ -142,7 +151,7 @@ export function forecast(p, now = new Date()) {
   // The one total: the number for the age the plan gets there. A plan that does not get there in view is counted as
   // stopping at 65 or later: no cover before Medicare, no markdown.
   out.hp = healthPile(p, { draw: W, grow: R, at: out.fiAge ?? Math.max(age, RULES.medicareAge) });
-  const fi = everyday + more + out.hp.v,
+  const fi = Math.max(0, everyday + more + out.hp.v),
     pace = monthsTo(ret.invested, ret.monthly, fi - more, R);
   out.fi = fi;
   out.paceAge = pace == null ? null : age + pace / 12;

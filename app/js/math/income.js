@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=0cdaa059';
-import { PAYS_A_MONTH } from './rules.js?v=0cdaa059';
+import { money } from './fmt.js?v=d3445e39';
+import { PAYS_A_MONTH } from './rules.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -13,6 +13,7 @@ export const SOURCE_KINDS = {
   biz: { name: 'Side business', sub: 'What is left after its costs', varies: true },
   unemp: { name: 'Unemployment', sub: 'It pays by the week', ends: true, per: 'week' },
   family: { name: 'Family help', sub: 'Money someone sends you' },
+  life: { name: 'Social Security or a pension', sub: 'It comes every month, for life' },
   school: { name: 'School money', sub: 'Fellowship, stipend, scholarship, work-study', ends: true },
   other: { name: 'Something else', sub: 'Benefits, child support, rent, a pension' },
 };
@@ -50,6 +51,11 @@ export const mainWork = (works, main) => {
   const picks = [].concat(works ?? []);
   return MAIN.includes(main) && picks.includes(main) ? main : (MAIN.find(k => picks.includes(k)) ?? 'none');
 };
+
+// Retired: "Retired" is one of the picks and nothing else is the main work (the main state is then 'none').
+/** @param {Plan} p */
+export const isRetired = p =>
+  ['none', 'retired'].includes(p.a?.work) && [].concat(p.a?.works ?? [], p.a?.work ?? []).includes('retired');
 
 // Working for yourself with no employer plan (gigs or your own business, and no match on record): there is no match
 // to get, and the account from work is a solo 401(k) or a SEP IRA (Eli, Dec 12 2026).

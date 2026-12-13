@@ -2,10 +2,20 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=0cdaa059';
-import { val, takeHome, leftOver, minimums, usableCash, littleE, bigE, MONTHS_TO_JOB } from './picture.js?v=0cdaa059';
-import { MONTHS_FOR, stops as sourceStops } from './income.js?v=0cdaa059';
-import { money, addDays } from './fmt.js?v=0cdaa059';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=d3445e39';
+import {
+  val,
+  takeHome,
+  leftOver,
+  minimums,
+  usableCash,
+  littleE,
+  bigE,
+  bucket,
+  MONTHS_TO_JOB,
+} from './picture.js?v=d3445e39';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=d3445e39';
+import { money, addDays } from './fmt.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -72,6 +82,18 @@ export function moneyFlow(p) {
   return { inflow: t, hub: hubName, outs, how };
 }
 
+// Retired: the gap between what comes in and what goes out is meant to come from what is invested. ok: the gap for
+// a year is no more than the share the plan takes each year (4% unless changed in What if), so it is not a runway.
+/** @param {Plan} p */
+export function retiredDraw(p) {
+  const left = leftOver(p).v;
+  if (!isRetired(p) || left == null) return null;
+  const invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
+    gap = Math.max(0, -left),
+    share = invested > 0 ? (gap * 12) / invested : gap ? Infinity : 0;
+  return { gap, invested, share, ok: share <= (p.assume?.withdrawal ?? RULES.withdrawal) };
+}
+
 // The one cash ladder: usable cash is split once, by where it sits. Cash in the hub fills the hub buffer. Cash in
 // every other account, and what the hub holds above its buffer, fills little e and then the rest of big e (big e
 // counts little e as its first part). No hub set: no buffer, all cash goes to little e and big e. Path, safety net and
@@ -97,7 +119,7 @@ export function ladder(p) {
     big = littlee.have + top.have;
   return {
     cash,
-    hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0),
+    hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0) && !retiredDraw(p)?.ok,
     buffer: {
       need,
       have: kept,

@@ -5,6 +5,7 @@ export const RULES = {
   realReturn: 0.07, // a year, after inflation. Eli's client default (Oct 28 2026); same as data/reference-2026.json.
   withdrawal: 0.04, // the 4% rule (Trinity Study). FI number = yearly spending / 0.04 = 25 times spending.
   retireAge: 65, // the age "on track" is measured against until the player picks their own.
+  ssAge: 67, // Social Security pays the full benefit at 67 for anyone born in 1960 or later (ssa.gov).
   // Little e: $1,000 for small emergencies (Eli, Nov 3 2026; RULES.littleE in js/registry/assumptions.js).
   littleE: 1000,
   // Free to spend this month = what came in - needs - bills - debt payments - what the plan saves. The needs are

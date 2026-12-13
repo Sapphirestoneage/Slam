@@ -40,7 +40,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js` | none |
 | `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
 | `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
-| `assume` | The person's own return and withdrawal rates. | `math/scen.js`, `screens/outlook.js` | `math/outlook.js`, `math/retire.js` |
+| `assume` | The person's own return and withdrawal rates. | `math/scen.js`, `screens/outlook.js` | `math/flow.js`, `math/outlook.js`, `math/retire.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
 | `sims` | The last choices in each simulator, by simulator id. | `screens/recur.js` | none |
 | `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |

@@ -2,12 +2,13 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=0cdaa059';
-import { val, bucket, both, spending } from './picture.js?v=0cdaa059';
-import { money, pct, num } from './fmt.js?v=0cdaa059';
-import { fiSay, healthPile } from './after.js?v=0cdaa059';
+import { RETIRE_SPEND, RULES } from './rules.js?v=d3445e39';
+import { val, bucket, both, spending } from './picture.js?v=d3445e39';
+import { money, pct, num } from './fmt.js?v=d3445e39';
+import { moveOut } from './edges.js?v=d3445e39';
+import { fiSay, healthPile } from './after.js?v=d3445e39';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=0cdaa059';
+import { forecast } from './forecast.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -71,7 +72,9 @@ export function paceLine(ret, planAge) {
 /** @param {Plan} p */
 export function basics(p) {
   const age = val(p, 'age'),
-    s = spending(p).v == null ? null : Math.round(spending(p).v * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)),
+    // Someone about to move out of a home that costs nothing: the place of their own is in the spending FI covers.
+    out = spending(p).v == null ? null : spending(p).v + (moveOut(p)?.more ?? 0),
+    s = out == null ? null : Math.round(out * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)),
     ret = bucket(p, 'retire'),
     inv = bucket(p, 'invest');
   if ([age, s, ret, inv].includes(null)) return null;
@@ -98,7 +101,7 @@ export function retirement(p, now = new Date()) {
   const { age, s, invested, monthly, stop, R, W } = b,
     hp = fc.hp,
     fiEveryday = (s * 12) / W,
-    fi = fiEveryday + hp.v;
+    fi = Math.max(0, fiEveryday + hp.v);
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
@@ -106,7 +109,7 @@ export function retirement(p, now = new Date()) {
   // Quitting FI are about the age the person wants, so they use the number for that age: someone who really stops
   // at 45 buys their own cover from 45. Coast FI is about the usual age, 65, so it uses the number for 65 and the
   // years until then. The main FI number and "work optional" stay on the age the plan really reaches.
-  const numberAt = at => fiEveryday + healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v,
+  const numberAt = at => Math.max(0, fiEveryday + healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v),
     fiStop = numberAt(stop),
     coastAge = RULES.retireAge,
     coastFi = numberAt(coastAge),
@@ -114,13 +117,15 @@ export function retirement(p, now = new Date()) {
   const need = monthlyFor(invested, fiStop, yearsLeft * 12, R);
   const onTrack = fiAge != null && fiAge <= stop;
   const coast = coastNeed(p, coastFi, coastYears),
-    quiet = quietNeed(p, fiStop, yearsLeft),
-    minYear = quietYear(p);
+    minYear = quietYear(p),
+    // At least one full year in: with nothing invested the step is not done, however small the number works out.
+    quiet = Math.max(minYear, quietNeed(p, fiStop, yearsLeft));
   const how = [
     `FI number: ${money(s * 12)} a year` +
       (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +
       ' ' +
-      `/ ${pct(W)} = ${money(fiEveryday)} for everyday life, plus ${money(hp.v)} for health and insurance = ` +
+      `/ ${pct(W)} = ${money(fiEveryday)} for everyday life, plus ${money(hp.health)} for health and insurance` +
+      `${hp.income > 0 ? `, less ${money(hp.income)} covered by ${hp.incomeName}` : ''} = ` +
       `${money(fi)}. ${hp.how}`,
     `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any ` +
       `match) and growing ${pct(R)} a year after inflation, ` +
@@ -131,8 +136,9 @@ export function retirement(p, now = new Date()) {
       `each of the ${num(coastYears)} years to ${coastAge} = ${money(coast)}.`,
     `To stop at ${stop}: the number for stopping at ${stop} is ${money(fiStop)} (your own cover is counted from ` +
       `that age). Getting there by ${stop} takes ${money(need)} a month.`,
-    `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year ` +
-      `(${money(minYear)}) gets you to ${money(fiStop)} by ${stop}.`,
+    `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year` +
+      `${both(p, 'match_amt') ? ' plus your match' : ''} (${money(minYear)}) gets you to ${money(fiStop)} by ${stop}. ` +
+      'It is never less than one full year of that.',
   ].join(' ');
   return {
     v: fiAge,
@@ -140,8 +146,9 @@ export function retirement(p, now = new Date()) {
     quietDone: invested >= quiet,
     fi,
     fiEveryday,
-    fiHealth: hp.v,
-    fiSay: fiSay(fiEveryday, hp.v),
+    fiHealth: hp.health,
+    fiIncome: hp.income,
+    fiSay: fiSay(fiEveryday, hp.health, hp.income, hp.incomeName),
     planAge: fc.fiAge,
     fiStop,
     coastFi,

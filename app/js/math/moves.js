@@ -1,28 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=0cdaa059';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=d3445e39';
 import {
   goalPlans,
   usableCash,
   cashInterest,
   takeHome,
   leftOver,
-  realDebts,
+  toPay,
   isHeavy,
   bigE,
   minimumOf,
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=0cdaa059';
-import { retirement } from './retire.js?v=0cdaa059';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway } from './flow.js?v=0cdaa059';
-import { payoff } from './debt.js?v=0cdaa059';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=0cdaa059';
-import { checkMoves } from './checks.js?v=0cdaa059';
-import { soloWork } from './income.js?v=0cdaa059';
-import { REF } from './ref.js?v=0cdaa059';
+} from './picture.js?v=d3445e39';
+import { retirement } from './retire.js?v=d3445e39';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=d3445e39';
+import { payoff } from './debt.js?v=d3445e39';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=d3445e39';
+import { checkMoves } from './checks.js?v=d3445e39';
+import { soloWork } from './income.js?v=d3445e39';
+import { slowCheck } from './edges.js?v=d3445e39';
+import { REF } from './ref.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -46,15 +47,16 @@ export function candidates(p, now = new Date()) {
     add = m => out.push(m);
   const left = leftOver(p).v,
     cash = usableCash(p) ?? 0,
-    debts = realDebts(p),
+    debts = toPay(p),
     heavy = debts.filter(isHeavy),
-    ld = ladder(p);
+    ld = ladder(p),
+    lives = retiredDraw(p)?.ok;
   const spare = left != null && left > 0 ? left : 0;
   const by = (gap, monthly) => (monthly > 0 ? addMonths(now, Math.max(1, Math.ceil(gap / monthly))) : null);
 
   const earning = ['job', 'gigs', 'self'].includes(p.a?.work),
     outgo = takeOut(p);
-  if (left != null && left <= 0 && !earning && outgo) add(runway(p, cash, outgo, now));
+  if (left != null && left <= 0 && !earning && outgo && !lives) add(runway(p, cash, outgo, now));
   if (p.a?.work === 'between' && takeHome(p).v === 0)
     add({
       id: 'benefits',
@@ -64,7 +66,7 @@ export function candidates(p, now = new Date()) {
         'Payments usually count from the week you apply, so sooner is worth more.',
       date: addDays(now, 7),
     });
-  else if (left != null && left <= 0) {
+  else if (left != null && left <= 0 && !lives) {
     const x = up25(-left + 50);
     add({
       id: 'freeup',
@@ -84,7 +86,7 @@ export function candidates(p, now = new Date()) {
       date: addDays(now, 7),
     });
   const buf = hubBuffer(p);
-  if (buf.v && buf.short > 0 && !ld.hold)
+  if (buf.v && buf.short > 0 && !ld.hold && !(left < 0))
     add({
       id: 'buffer',
       title: `Keep ${money(buf.v)} in ${labelOf(buf.hub)}`,
@@ -99,7 +101,7 @@ export function candidates(p, now = new Date()) {
     // Never out of a hub that is short of its own buffer.
     return hubName && s && !(ld.buffer.gap > 0)
       ? ` Move it from ${hubName} to ${labelOf(s)}.`
-      : s
+      : s && !s.rough
         ? ` Keep it in ${labelOf(s)}.`
         : '';
   };
@@ -113,6 +115,16 @@ export function candidates(p, now = new Date()) {
         (spare ? ` At ${money(spare)} a month.` : '') +
         fromTo('littlee'),
       date: by(ld.buffer.gap + leGap, spare),
+    });
+  const slow = slowCheck(p);
+  if (slow && !slow.ok && spare)
+    add({
+      id: 'slow',
+      title: `Keep ${money(-slow.v)} ready for a slow month`,
+      why:
+        `In a slow month about ${money(-slow.v)} more goes out than comes in. Park that much from a good month, ` +
+        `so a slow one never goes on a card.`,
+      date: addDays(now, 30),
     });
   if (p.a?.match === 'partly')
     add({
@@ -246,7 +258,8 @@ export function candidates(p, now = new Date()) {
     hysa = (p.accounts || []).find(x => x.kind === 'hysa' && !GONE_.includes(x.status));
   // Leave a month of what goes out (the hub floor when known) in checking; move the rest.
   const floor = buf.v ?? outgo ?? 0,
-    move = Math.floor((ci.low - floor) / 100) * 100;
+    short = buf.hub ? Math.max(0, floor - (buf.hub.bal ?? 0)) : floor,
+    move = Math.floor((ci.low - short) / 100) * 100;
   if (move >= 2000 && !(p.accounts || []).some(a => a.rough) && (!hysa || (hysa.apy ?? 0.035) > 0.01))
     add({
       id: 'hysa',
@@ -299,12 +312,18 @@ export function candidates(p, now = new Date()) {
     });
   }
   const ret = retirement(p, now);
-  if (ret.fi && !ret.onTrack && ret.gap > 0 && !['between', 'student', 'none'].includes(p.a?.work))
+  const more = Math.min(up25(ret.gap ?? 0), Math.floor(spare / 25) * 25),
+    part = more < up25(ret.gap ?? 0);
+  if (ret.fi && !ret.onTrack && more > 0 && !['between', 'student', 'none', 'retired'].includes(p.a?.work))
     add({
       id: 'invest',
-      title: `Invest ${money(up25(ret.gap))} more a month`,
+      title: `Invest ${money(more)} more a month`,
       why:
-        `That gets you to your FI number (${money(ret.fi)}) by ${ret.stop ?? RULES.retireAge}. ` +
+        (part
+          ? `That is what is left over each month` +
+            (ret.planAge ? `, and it gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '. ') +
+            `Getting there by ${ret.stop} would take ${money(up25(ret.gap))} more a month. `
+          : `That gets you to your FI number (${money(ret.fiStop)}) by ${ret.stop ?? RULES.retireAge}. `) +
         (soloWork(p)
           ? 'Working for yourself, your account from work is a solo 401(k) or a SEP IRA: a solo 401(k) takes up to ' +
             `${money(REF.limits.k401.base)} a year from you, plus more from your business. A Roth IRA works beside either.`
@@ -325,7 +344,7 @@ export function debtPlan(p, now = new Date()) {
     ld = ladder(p),
     gap = ld.buffer.gap + ld.littlee.gap;
   return payoff(
-    realDebts(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) })),
+    toPay(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) })),
     { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy }
   );
 }
@@ -333,7 +352,7 @@ export function debtPlan(p, now = new Date()) {
 // After "I did this", the number that should change, so the plan stays true.
 /** @param {Plan} p */
 export function numberFor(p, id) {
-  const heavy = realDebts(p)
+  const heavy = toPay(p)
     .filter(isHeavy)
     .sort((a, b) => rateOf(b) - rateOf(a))[0];
   return (

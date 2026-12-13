@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=0cdaa059';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=0cdaa059';
-import { val, couple, spending, both, payOf } from './picture.js?v=0cdaa059';
-import { drawOf, returnOf } from './retire.js?v=0cdaa059';
-import { taxes, taxOn } from './tax.js?v=0cdaa059';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=0cdaa059';
-import { forecast } from './forecast.js?v=0cdaa059';
-import { money, pct } from './fmt.js?v=0cdaa059';
+import { REF } from './ref.js?v=d3445e39';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=d3445e39';
+import { val, couple, spending, both, payOf } from './picture.js?v=d3445e39';
+import { drawOf, returnOf, basics } from './retire.js?v=d3445e39';
+import { taxes, taxOn } from './tax.js?v=d3445e39';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=d3445e39';
+import { forecast } from './forecast.js?v=d3445e39';
+import { money, pct } from './fmt.js?v=d3445e39';
 import {
   benchmarkAt,
   medicareAt,
@@ -20,7 +20,7 @@ import {
   healthPile,
   healthPlan,
   fiSay,
-} from './after.js?v=0cdaa059';
+} from './after.js?v=d3445e39';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -140,16 +140,22 @@ export const FATS = [1.5, 1.75, 2, 2.5, 3].map(v => [v, pct(v)]);
 // The health part for one kind of FI, at the age that kind gets there (Eli, answer to 683). Lean FI is reached
 // sooner than FI, so more years of your own cover are in it; Fat FI later, so fewer. Year by year: the first year
 // what is invested covers the kind's everyday part plus the health part for stopping that year. A kind the plan
-// does not reach is counted as stopping at 65 or later. cover: false leaves out your own cover before 65.
+// does not reach is counted as stopping at 65 or later. cover: false leaves out your own cover before 65. health is
+// the part to add, less what money for life takes off; FI's own age (to the year) is one the other kinds never cross.
 /** @param {Plan} p */
 export function ownHealth(p, fc, everyday, cover = true) {
   const age = val(p, 'age'),
     x = { draw: drawOf(p), grow: returnOf(p), cover },
     at = healthPlan(p, { ...x, from: age }),
     i = fc.vals.findIndex((v, k) => v >= everyday + at(k * 12).v);
-  return i < 0
-    ? { health: healthPile(p, { ...x, at: Math.max(age, RULES.medicareAge) }).v, age: null }
-    : { health: at(i * 12).v, age: Math.round(fc.ages[i]) };
+  const h = i < 0 ? healthPile(p, { ...x, at: Math.max(age, RULES.medicareAge) }) : at(i * 12);
+  return {
+    health: h.v,
+    gross: h.health,
+    income: h.income,
+    name: h.incomeName,
+    age: i < 0 ? null : Math.round(fc.ages[i]),
+  };
 }
 
 // The kinds of FI, smallest first, each with the age the plan's forecast reaches it. part: part-time pay a month
@@ -161,36 +167,41 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
   const draw = drawOf(p),
-    year = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12,
-    big = Math.max(RULES.fatFi, fat),
-    ageAt = target => {
-      const i = fc.vals.findIndex(v => v >= target);
-      return i < 0 ? null : Math.round(fc.ages[i]);
-    };
+    year = (basics(p)?.s ?? monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)) * 12, // with a move out counted
+    big = Math.max(RULES.fatFi, fat);
   // FI is the plan's one total: its health part is for the age the plan really gets there (math/after.js). Lean,
   // Barista and Fat each carry the health part for the age that kind gets there.
   const lean = (needsOf(p) * 12) / draw,
     some = Math.max(0, year - part * 12) / draw,
     barista = ownHealth(p, fc, some, !covered),
     pays = covered && ownHealth(p, fc, some).health > barista.health,
-    fi = { health: fc.hp.v, age: ageAt(year / draw + fc.hp.v) };
+    hp = fc.hp,
+    fiAge = fc.fiAge == null ? null : Math.round(fc.fiAge),
+    fi = { health: hp.v, gross: hp.health, income: hp.income, name: hp.incomeName, age: fiAge },
+    side = (h, f) => ({ ...h, age: h.age == null || fiAge == null ? h.age : f(h.age, fiAge) });
   const row = (id, name, everyday, note, h) => ({
     id,
     name,
-    number: everyday + h.health,
+    number: Math.max(0, everyday + h.health),
     everyday,
-    health: h.health,
-    note: `${note} ${fiSay(everyday, h.health)}.`,
+    health: h.gross,
+    note: `${note} ${fiSay(everyday, h.gross, h.income, h.name)}.`,
     age: h.age,
   });
   return [
-    row('lean', 'Lean FI', lean, 'Your needs only: home, food, getting around, bills.', ownHealth(p, fc, lean)),
+    row(
+      'lean',
+      'Lean FI',
+      lean,
+      'Your needs only: home, food, getting around, bills.',
+      side(ownHealth(p, fc, lean), Math.min)
+    ),
     row(
       'barista',
       'Barista FI',
       some,
       `With ${money(part)} a month from part-time work${pays ? ' that covers your health insurance' : ''}.`,
-      barista
+      side(barista, Math.min)
     ),
     row('fi', 'FI', year / draw, 'Everything you spend now.', fi),
     row(
@@ -198,7 +209,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
       'Fat FI',
       (year * big) / draw,
       `${pct(big)} of what you spend now.`,
-      ownHealth(p, fc, (year * big) / draw)
+      side(ownHealth(p, fc, (year * big) / draw), Math.max)
     ),
   ].sort((a, b) => a.number - b.number);
 }
@@ -255,7 +266,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     health = x.health ?? healthChoices(p, stop)[1][0],
     // The pile is the FI number: the everyday part plus the part for health and insurance at the age the plan gets
     // there (the same total as everywhere else), at the price for your own cover picked here when one is.
-    start = spend / draw + healthPile(p, { draw, grow: returnOf(p), at: fc.fiAge ?? stop, own: x.health }).v,
+    hpile = healthPile(p, { draw, grow: returnOf(p), at: fc.fiAge ?? stop, own: x.health }),
+    start = Math.max(0, spend / draw + hpile.v),
     // The price in later years moves with the benchmark for the household's ages then (older costs more outside
     // New York; a partner who reaches 65 leaves the plan).
     bench0 = benchmarkAt(p, stop),
@@ -363,7 +375,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     ss,
     v: test.share,
     how:
-      `Start with ${money(start)} at ${stop} (${fiSay(spend / draw, start - spend / draw)}). Each year the pile pays for ` +
+      `Start with ${money(start)} at ${stop} ` +
+      `(${fiSay(spend / draw, hpile.health, hpile.income, hpile.incomeName)}). Each year the pile pays for ` +
       `everyday spending (all of it, ${pct(RULES.phases[1].part)} from ${RULES.phases[1].from}, ` +
       `${pct(RULES.phases[2].part)} from ${RULES.phases[2].from})${healthLine}${lateLine}${partLine}${ssLine}, then grows by ` +
       `what the market did that year. Tried from every starting year ${test.first} to ${test.lastYear}, to age ` +

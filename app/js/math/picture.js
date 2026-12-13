@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0cdaa059';
-import { money, num, monthYear, addMonths } from './fmt.js?v=0cdaa059';
-import { fill, fillSay } from './guess.js?v=0cdaa059';
-import { sourceIncome } from './income.js?v=0cdaa059';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=d3445e39';
+import { money, num, monthYear, addMonths } from './fmt.js?v=d3445e39';
+import { fill, fillSay } from './guess.js?v=d3445e39';
+import { sourceIncome } from './income.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -62,7 +62,8 @@ export const payOf = (p, pre) => {
     // Nothing listed and the list not visited yet: not known. Visited and empty: nothing comes in.
     if (!src.n && !p.a?.sources_done) return { v: null };
     return src.v == null ? { v: null } : { v: src.v, how: `${money(src.v)} a month coming in while looking` };
-  } else if (['none', 'caring', 'retired'].includes(work)) base = { v: 0, how: 'no paycheck right now' };
+  } else if (['none', 'caring', 'retired', 'student'].includes(work) && val(p, `${pre}pay_amt`) == null)
+    base = { v: 0, how: 'no paycheck right now' };
   else {
     const amt = val(p, `${pre}pay_amt`),
       every = p.a?.[`${pre}pay_every`];
@@ -133,7 +134,7 @@ export function spending(p) {
   );
 }
 
-// A debt's minimum: what the player typed, else a typical one for that kind.
+// A debt's minimum: what the player typed, else a typical one for that kind (a mortgage: 30 years of level payments).
 export function minimumOf(d) {
   // A card paid in full each month: that spending is already in the groups
   if (d.status === 'deferred' || d.pif) return 0;
@@ -142,6 +143,7 @@ export function minimumOf(d) {
     kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
   if (bal <= 0) return 0;
   if (d.kind === 'card') return cardMin(bal, rateOf(d));
+  if (d.kind === 'mortgage') return rateOf(d) ? (bal * rateOf(d)) / 12 / (1 - (1 + rateOf(d) / 12) ** -360) : bal / 360;
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
 // The usual card minimum: 1% of the balance plus a month of interest, at least $25 (never more than the balance).
@@ -175,6 +177,9 @@ export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d
 /** @param {Plan} p */
 export const mineToPay = p =>
   (p.debts || []).filter(d => d.biz && d.payer === 'me' && (d.bal ?? 0) > 0 && !d.pif && !GONE.includes(d.status));
+
+/** @param {Plan} p */
+export const toPay = p => [...realDebts(p), ...mineToPay(p)]; // every debt you pay: its order and its date
 
 /** @param {Plan} p */
 export function minimums(p) {
@@ -337,7 +342,9 @@ export function cashInterest(p) {
       !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number'
   );
   const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
-    low = xs.filter(x => (x.apy ?? 0) < 0.01 && x.role !== 'hub').reduce((s, x) => s + x.bal, 0);
+    low = xs
+      .filter(x => (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01 && x.role !== 'hub')
+      .reduce((s, x) => s + x.bal, 0);
   return {
     v: year,
     low,

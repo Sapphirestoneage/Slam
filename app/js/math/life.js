@@ -2,12 +2,12 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=0cdaa059';
-import { val, leftOver, netWorth, realDebts, goalPlans } from './picture.js?v=0cdaa059';
-import { forecast } from './forecast.js?v=0cdaa059';
-import { debtPlan } from './moves.js?v=0cdaa059';
-import { pathView } from './today.js?v=0cdaa059';
-import { guesses } from './sharpen.js?v=0cdaa059';
+import { money, addMonths, monthYear } from './fmt.js?v=d3445e39';
+import { val, leftOver, netWorth, toPay, goalPlans } from './picture.js?v=d3445e39';
+import { forecast } from './forecast.js?v=d3445e39';
+import { debtPlan } from './moves.js?v=d3445e39';
+import { pathView } from './today.js?v=d3445e39';
+import { guesses } from './sharpen.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -75,7 +75,7 @@ function cans(p, now) {
       if (nw < mark && (id !== 'nw0' || nw < 0))
         out.push({ id, label, kind: 'worth', can: first(mark) > 0 ? first(mark) : null });
   }
-  if (realDebts(p).length && owed[0] > 0) {
+  if (toPay(p).length && owed[0] > 0) {
     const half = owed.findIndex(v => v <= owed[0] / 2);
     out.push({ id: 'half', label: 'Halfway to debt-free', kind: 'debt', can: half > 0 ? half : null });
     out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
@@ -137,7 +137,7 @@ export function milestones(p, now = new Date()) {
       }
       return {
         ...ms,
-        age: age == null || ms.can == null ? null : Math.floor(age + ms.can / 12),
+        age: age == null || ms.can == null ? null : Math.round(age + ms.can / 12),
         year: ms.can == null ? null : addMonths(now, ms.can).getFullYear(),
         canText: dateWords(ms.can, rough, now),
         pick,

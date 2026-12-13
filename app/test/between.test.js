@@ -271,8 +271,9 @@ test('10b. a business debt you pay yourself: its minimum is in your month, its b
   assert.ok(Math.abs(leftOver(p).v - (before.left - due)) < 0.01);
   assert.equal(netWorth(p).v, before.nw);
   assert.ok(candidates(p, NOW).find(m => m.id === 'runway').stops < before.rw.stops + 0.01);
-  // It is not one of the personal debts the plan pays down, and the debt payments ratio counts its minimum.
-  assert.ok(!debtPlan(p, NOW).debts.some(d => d.id === 'b5000'));
+  // You pay it, so it has its place in the payoff order and a date like any debt you pay (Dec 13 2026). The debt
+  // payments ratio counts its minimum.
+  assert.ok(debtPlan(p, NOW).debts.some(d => d.id === 'b5000'));
   const only = between();
   only.debts = only.debts.filter(d => d.biz);
   Object.assign(only.a, { work: 'job', pay_every: 'm', pay_amt: 4000 });

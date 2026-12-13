@@ -162,7 +162,7 @@
       "round": "you",
       "type": "pick",
       "ask": "How often do you get paid?",
-      "if": ["work", "notin", ["none", "between"]],
+      "if": ["work", "notin", ["none", "between", "retired", "caring", "student"]],
       "options": [
         ["week", "Every week", ""],
         ["two_weeks", "Every 2 weeks", "26 paychecks a year"],
@@ -330,7 +330,7 @@
       "type": "amount",
       "scale": "perPay",
       "ask": "About how much lands in your bank each payday?",
-      "if": ["work", "notin", ["none", "between"]],
+      "if": ["work", "notin", ["none", "between", "retired", "caring", "student"]],
       "i": "Take-home pay: what actually arrives, after taxes and anything taken out for retirement or health insurance. If it varies, think of a typical month.",
       "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
       "total": "in_total",
@@ -345,8 +345,14 @@
       "type": "sources",
       "ask": "Does anything else come in?",
       "askKey": "work",
-      "askBy": {"between": "Since you're between jobs: what comes in?", "none": "What comes in each month?"},
-      "i": "Tap each kind of money that lands in your bank: unemployment, gigs, help from family, school money, benefits. Each one gets its own line. Nothing is a fine answer.",
+      "askBy": {
+        "between": "Since you're between jobs: what comes in?",
+        "none": "What comes in each month?",
+        "retired": "What comes in each month?",
+        "caring": "What comes in each month?",
+        "student": "What comes in each month?"
+      },
+      "i": "Tap each kind of money that lands in your bank: unemployment, gigs, help from family, school money, Social Security, a pension, benefits. Each one gets its own line. Nothing is a fine answer.",
       "total": "in_total",
       "totalAsk": "I only know the monthly total"
     },

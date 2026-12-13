@@ -4,17 +4,18 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=0cdaa059';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=0cdaa059';
-import { healthPile } from './after.js?v=0cdaa059';
-import { returnOf, drawOf } from './retire.js?v=0cdaa059';
-import { forecast } from './forecast.js?v=0cdaa059';
-import { ownHealth } from './later.js?v=0cdaa059';
-import { taxes } from './tax.js?v=0cdaa059';
-import { learned, GROUPS } from './actual.js?v=0cdaa059';
-import { joy } from './joy.js?v=0cdaa059';
-import { itemName } from '../flow.js?v=0cdaa059';
-import { labelOf } from './flow.js?v=0cdaa059';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=d3445e39';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=d3445e39';
+import { moveOut } from './edges.js?v=d3445e39';
+import { healthPile } from './after.js?v=d3445e39';
+import { returnOf, drawOf } from './retire.js?v=d3445e39';
+import { forecast } from './forecast.js?v=d3445e39';
+import { ownHealth } from './later.js?v=d3445e39';
+import { taxes } from './tax.js?v=d3445e39';
+import { learned, GROUPS } from './actual.js?v=d3445e39';
+import { joy } from './joy.js?v=d3445e39';
+import { itemName } from '../flow.js?v=d3445e39';
+import { labelOf } from './flow.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -118,7 +119,8 @@ export function book(p, { test = null } = {}, now = new Date()) {
     draw = drawOf(p),
     grow = returnOf(p),
     invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
-    after = spend * 12 * factor,
+    moving = moveOut(p)?.more ?? 0, // a place of your own, for someone about to move out
+    after = (spend + moving) * 12 * factor,
     fat = Math.max(RULES.fatFi, p.later?.fat ?? RULES.fatFi),
     n = Math.max(0, stop - age) * 12,
     g = (1 + grow / 12) ** n,
@@ -138,17 +140,19 @@ export function book(p, { test = null } = {}, now = new Date()) {
   input('grow', 'Growth a year, after inflation', grow, undefined, 'assume:realReturn', { shape: 'rate' });
   input('fat', 'Fat FI, as a share of what you spend now', fat, undefined, 'later:fat', { shape: 'share' });
   carried('invested', 'Invested now', invested, 'Your retirement and investing accounts above.');
+  if (moving)
+    carried('moveout', 'A place of your own adds this a month', moving, 'Its cost, less what you chip in now.');
   calc(
     'after',
     'Spending a year after work stops',
-    `${at.spend}*12*${at.factor}`,
+    `${moving ? `(${at.spend}+${at.moveout})` : at.spend}*12*${at.factor}`,
     after,
     'A year of spending, times the share'
   );
   // The FI number is two parts: everyday life, and health and insurance for the age the plan gets you there
   // (math/after.js). Both are formulas; the age itself comes from the app, which works it out month by month.
   const hp = fc?.hp ?? healthPile(p, { draw, grow, at: Math.max(age, RULES.medicareAge) }),
-    fi = draw ? after / draw + hp.v : 0,
+    fi = draw ? Math.max(0, after / draw + hp.v) : 0,
     M = RULES.medicareAge,
     gap = hp.people > 1 ? (val(p, 'p_age') ?? age) - age : 0;
   carried(
@@ -176,16 +180,23 @@ export function book(p, { test = null } = {}, now = new Date()) {
     `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage})` +
       (hp.people > 1 ? `+${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}-${at.gap})` : '') +
       `+${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
-    hp.v,
+    hp.health,
     `From ${M}: a year of it over the share you take, marked down for the years it grows until ${M}. ` +
       `Before ${M}: your own cover, each year marked down for the years it waits`
+  );
+  // Money that comes for life (Social Security typed in, or what a retired person gets now) takes its own pile off.
+  carried(
+    'lifeinc',
+    'What money that comes for life takes off the FI number',
+    hp.income,
+    'A year of it over the share you take, marked down for the years until it starts. Worked out in the app.'
   );
   calc(
     'fi',
     'FI number',
-    `${at.after}/${at.draw}+${at.fihealth}`,
+    `MAX(0,${at.after}/${at.draw}+${at.fihealth}-${at.lifeinc})`,
     fi,
-    'A year of everyday spending divided by the share you take, plus the part for health and insurance'
+    'A year of everyday spending divided by the share you take, plus health and insurance, less money that comes for life'
   );
   calc(
     'way',
@@ -199,21 +210,22 @@ export function book(p, { test = null } = {}, now = new Date()) {
   const leanDay = draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
     fatDay = draw ? (after / draw) * fat : 0,
     healthOf = everyday => (fc && draw ? ownHealth(p, fc, everyday).health : hp.v),
-    carriedNote = 'Worked out year by year in the app, for the age your plan gets to this kind of FI.';
+    carriedNote =
+      'Worked out year by year in the app, for the age your plan gets to this kind of FI, less money that comes for life.';
   carried('leanhealth', 'Health and insurance in the Lean FI number', healthOf(leanDay), carriedNote);
   carried('fathealth', 'Health and insurance in the Fat FI number', healthOf(fatDay), carriedNote);
   calc(
     'lean',
     'Lean FI number',
-    `(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth}`,
-    leanDay + healthOf(leanDay),
+    `MAX(0,(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth})`,
+    Math.max(0, leanDay + healthOf(leanDay)),
     'Home, food, getting around and bills only, plus health and insurance for the age Lean FI is reached'
   );
   calc(
     'fatfi',
     'Fat FI number',
-    `${at.after}/${at.draw}*${at.fat}+${at.fathealth}`,
-    fatDay + healthOf(fatDay),
+    `MAX(0,${at.after}/${at.draw}*${at.fat}+${at.fathealth})`,
+    Math.max(0, fatDay + healthOf(fatDay)),
     'The everyday part times the Fat FI share, plus health and insurance for the age Fat FI is reached'
   );
   calc(

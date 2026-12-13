@@ -3,12 +3,12 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=0cdaa059';
-import { littleE, leftOver, realDebts, isHeavy, bigE, val, couple } from './picture.js?v=0cdaa059';
-import { ladder } from './flow.js?v=0cdaa059';
-import { retirement } from './retire.js?v=0cdaa059';
-import { money } from './fmt.js?v=0cdaa059';
-import { soloWork } from './income.js?v=0cdaa059';
+import { RULES } from './rules.js?v=d3445e39';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple } from './picture.js?v=d3445e39';
+import { ladder, retiredDraw } from './flow.js?v=d3445e39';
+import { retirement } from './retire.js?v=d3445e39';
+import { money } from './fmt.js?v=d3445e39';
+import { soloWork, isRetired } from './income.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -18,30 +18,44 @@ export function path(p) {
     left = leftOver(p).v,
     be = bigE(p),
     ret = retirement(p);
-  const debts = realDebts(p),
+  const debts = toPay(p),
     heavy = debts.filter(isHeavy);
   const known = v => v !== null && v !== undefined;
   const match = p.a?.match,
     earning = ['job', 'gigs', 'self'].includes(p.a?.work),
     job = p.a?.work === 'job' || (p.a?.work === 'gigs' && !!match); // gigs alone have no employer to match
   const solo = soloWork(p);
+  // Retired: the paycheck steps do not apply, and a gap that a safe share of the savings covers is the plan working.
+  const retired = isRetired(p),
+    lives = retiredDraw(p)?.ok && !(left > 0),
+    last = 'What you take from your savings each month is small enough to last.';
   const n = v => money(v ?? 0);
   const steps = [
-    earning || left > 0
+    retired && !(left > 0)
       ? {
           id: 'cover',
-          act: 'Spend less than you bring in',
+          act: lives
+            ? 'Live on what comes in plus a safe share of your savings'
+            : 'Bring what goes out closer to what comes in',
           name: 'Money in, money out',
-          get: 'Every month ends with something left.',
-          done: known(left) ? left > 0 : null,
+          get: last,
+          done: !!lives,
         }
-      : {
-          id: 'cover',
-          act: 'Make your cash last until income is back',
-          name: 'Runway',
-          get: 'You know how many months you have, and how to stretch them.',
-          done: false,
-        },
+      : earning || left > 0
+        ? {
+            id: 'cover',
+            act: 'Spend less than you bring in',
+            name: 'Money in, money out',
+            get: 'Every month ends with something left.',
+            done: known(left) ? left > 0 : null,
+          }
+        : {
+            id: 'cover',
+            act: 'Make your cash last until income is back',
+            name: 'Runway',
+            get: 'You know how many months you have, and how to stretch them.',
+            done: false,
+          },
     {
       id: 'littlee',
       act: `Save ${money(le)} for small surprises`,
@@ -64,7 +78,17 @@ export function path(p) {
           act: 'Get your full 401(k) match',
           name: 'Free money',
           get: 'Your job adds money every paycheck.',
-          done: !job ? 'later' : !match ? null : match === 'getting' ? true : match === 'none' ? 'skip' : false,
+          done: retired
+            ? 'skip'
+            : !job
+              ? 'later'
+              : !match
+                ? null
+                : match === 'getting'
+                  ? true
+                  : match === 'none'
+                    ? 'skip'
+                    : false,
         },
     {
       id: 'heavy',
@@ -87,21 +111,21 @@ export function path(p) {
       get:
         'What you put in each month gets you there.' +
         (solo ? ' Working for yourself, a solo 401(k) or a SEP IRA is the account for it.' : ''),
-      done: known(ret.v) || ret.fi ? ret.onTrack : null,
+      done: retired ? 'skip' : known(ret.v) || ret.fi ? ret.onTrack : null,
     },
     {
       id: 'quiet',
       act: `Reach Quiet Quitting FI: ${n(ret.quiet)} invested`,
       name: 'Quiet Quitting FI',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
-      done: ret.fi ? ret.quietDone : null,
+      done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
     {
       id: 'coast',
       act: `Reach Coast FI: ${n(ret.coast)} invested`,
       name: 'Coast FI',
       get: 'You could stop saving for retirement completely and still get there.',
-      done: ret.fi ? ret.coastDone : null,
+      done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
     {
       id: 'fi',

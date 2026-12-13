@@ -1,15 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Looking ahead: key dates, the growth and payoff curves for the charts, What if, the safety net score and the
 // money-feeling check-in. Pure: screens only lay these out.
-import { val, bucket, usableCash, realDebts, isHeavy, leftOver, netWorth, takeHome } from './picture.js?v=0cdaa059';
-import { retirement, returnOf, drawOf } from './retire.js?v=0cdaa059';
-import { debtPlan } from './moves.js?v=0cdaa059';
-import { labelOf, ladder } from './flow.js?v=0cdaa059';
-import { forecast } from './forecast.js?v=0cdaa059';
-import { rangeFor } from './sharpen.js?v=0cdaa059';
-import { taxes } from './tax.js?v=0cdaa059';
-import { RULES } from './rules.js?v=0cdaa059';
-import { money, pct } from './fmt.js?v=0cdaa059';
+import {
+  val,
+  bucket,
+  usableCash,
+  realDebts,
+  toPay,
+  isHeavy,
+  leftOver,
+  netWorth,
+  takeHome,
+} from './picture.js?v=d3445e39';
+import { retirement, returnOf, drawOf } from './retire.js?v=d3445e39';
+import { debtPlan } from './moves.js?v=d3445e39';
+import { labelOf, ladder } from './flow.js?v=d3445e39';
+import { forecast } from './forecast.js?v=d3445e39';
+import { rangeFor } from './sharpen.js?v=d3445e39';
+import { taxes } from './tax.js?v=d3445e39';
+import { RULES } from './rules.js?v=d3445e39';
+import { money, pct } from './fmt.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -17,13 +27,13 @@ import { money, pct } from './fmt.js?v=0cdaa059';
 /** @param {Plan} p */
 export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
   const ids = new Set(
-      realDebts(p)
+      toPay(p)
         .filter(isHeavy)
         .map(d => d.id)
     ),
     hm = plan.debts.filter(d => ids.has(d.id)).map(d => d.doneAt);
   const heavy = hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
-    all = realDebts(p).length ? plan.months : null;
+    all = toPay(p).length ? plan.months : null;
   return { heavy, all, two: heavy != null && (all == null || heavy < all) };
 }
 export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
@@ -33,7 +43,7 @@ export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 /** @param {Plan} p */
 export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
-    debts = realDebts(p).filter(d => !d.pif),
+    debts = toPay(p).filter(d => !d.pif),
     ret = retirement(p, now);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const dd = debtDates(p, now, plan),

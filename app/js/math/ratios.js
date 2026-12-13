@@ -17,11 +17,11 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=0cdaa059';
-import { DEBT_KINDS } from './rules.js?v=0cdaa059';
-import { retirement } from './retire.js?v=0cdaa059';
-import { taxes } from './tax.js?v=0cdaa059';
-import { money, pct, num } from './fmt.js?v=0cdaa059';
+} from './picture.js?v=d3445e39';
+import { DEBT_KINDS } from './rules.js?v=d3445e39';
+import { retirement } from './retire.js?v=d3445e39';
+import { taxes } from './tax.js?v=d3445e39';
+import { money, pct, num } from './fmt.js?v=d3445e39';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -87,8 +87,7 @@ function allRatios(p, mode) {
     nw = netWorth(p);
   const home = val(p, 'spend_home'),
     pre = both(p, 'retire_monthly'),
-    match = both(p, 'match_amt'),
-    yearPay = next != null ? (next + pre) * 12 : t == null ? null : (t + pre) * 12;
+    match = both(p, 'match_amt');
   const debts = realDebts(p),
     debtPay = [...debts, ...mineToPay(p)].some(d => !(DEBT_KINDS[d.kind] ?? {}).inSpending) ? minimums(p).v : 0;
   const of = (x, y) => (y && x != null ? x / y : null),
@@ -97,7 +96,9 @@ function allRatios(p, mode) {
   const tx = next == null && taxes(p),
     pay = next ?? (tx ? tx.gross / 12 : t),
     payName = next != null ? 'the next job\u2019s take-home' : tx ? 'pay before tax' : 'take-home',
-    onGross = tx ? '' : ` (on gross pay; this uses ${payName})`;
+    onGross = tx ? '' : ` (on gross pay; this uses ${payName})`,
+    // The two for-your-age rows are on a year of pay before tax too (Fidelity; The Millionaire Next Door).
+    yearPay = next != null ? (next + pre) * 12 : tx ? tx.gross : t == null ? null : (t + pre) * 12;
   const util =
     ut.v == null
       ? []
@@ -263,7 +264,7 @@ function allRatios(p, mode) {
       of(needs, t) <= 0.5,
       '50% of take-home or less',
       'The 50/30/20 rule (Warren and Tyagi, All Your Worth)',
-      `Home, food, getting around, bills and debt minimums: ${money(needs)} / ${money(t)} take-home.`,
+      `Everything you spend except fun, plus debt minimums: ${money(needs)} / ${money(t)} take-home.`,
       0.5
     ),
     row(
@@ -358,7 +359,7 @@ function allRatios(p, mode) {
       saved == null ? '?' : `${num(saved)}x yearly pay`,
       saved != null && byAge != null && saved >= byAge,
       `${num(byAge)}x yearly pay by age ${age}`,
-      'Fidelity (uses take-home as pay)',
+      `Fidelity${tx ? '' : ' (uses take-home as pay)'}`,
       ret.how,
       byAge
     ),
@@ -369,7 +370,7 @@ function allRatios(p, mode) {
       pct(nwr),
       nwr >= 1,
       `100% = ${money(expected)} (age x yearly pay / 10)`,
-      'The Millionaire Next Door (uses take-home as pay)',
+      `The Millionaire Next Door${tx ? '' : ' (uses take-home as pay)'}`,
       nw.how,
       1
     ),
