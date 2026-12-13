@@ -579,6 +579,9 @@ button.dkgoal{display:flex;flex-direction:column;gap:6px;text-align:left;width:1
 .dkgname{font-size:17px}
 /* results first (features/results.js): the payoff reveal and Home as four cards in a priority grid */
 .rscards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.rsgrid.rssecs{grid-template-columns:minmax(0,1fr)}@media (min-width:900px){.rsgrid.rssecs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}.rssecs .dksec .rsq{border:0;padding:0;background:none;box-shadow:none}.rssecs .dksec .rsq>.dkhead>.dklabel{display:none}
+.rsrevg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.rsrevl,.rsrevr{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:900px){.sheet:has(.rsrevg){max-width:1080px}.overlay.full .sheet:has(.rsrevg){max-width:1080px}.rsrevg{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}}
 .rscard{display:flex;flex-direction:column;gap:6px;min-width:0}.rsval{font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
 .rsmeta{display:flex;flex-direction:column;gap:2px}.rsmeta .muted{display:inline-block;min-width:96px}
 .pill.rstyp{border-style:dashed;color:var(--muted)}
@@ -969,7 +972,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/guild.js?v=c96b7e81"></script>
 <script src="features/hhold.js?v=c1337c52"></script>
 <script src="features/lockset.js?v=4c29dd6d"></script>
-<script src="features/results.js?v=a02100e8"></script>
+<script src="features/results.js?v=5669706f"></script>
 <script src="features/cbguide.js?v=c02b7d67"></script>
 <script src="features/couldbe.js?v=c7b4756a"></script>
 <script src="features/wants.js?v=d4296642"></script>

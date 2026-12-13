@@ -67,6 +67,15 @@
   chk("the answers that were given are kept", (c.debtKinds || []).includes("Credit card balance"));
   chk("the numbers of the skipped rounds are typical: each one a Guess", !isSharp(c, "take") && !isSharp(c, "spend"));
   chk("the results open after it", !!SH && clean(ov()), junk(ov()));
+  /* Dec 13 2026: on a wide screen the first plan is side by side */
+  const css = require("fs").readFileSync(GAME_DIR + "index.html", "utf8");
+  chk(
+    "the first plan has a left part and a right part, side by side from 900 wide",
+    ov().includes('class="rsrevg"') &&
+      ov().includes('class="rsrevl"') &&
+      ov().includes('class="rsrevr"') &&
+      /@media \(min-width:900px\)\{\.sheet:has\(\.rsrevg\)\{max-width:1080px\}/.test(css)
+  );
   closeSheet();
 
   /* START OVER */
