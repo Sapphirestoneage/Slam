@@ -79,7 +79,7 @@
     error: { message, status, code },
   });
   const raw = "Error sending confirmation email";
-  let r = await tuAuth(svc(), "new", "a@example.com", "secret1", "https://x/");
+  let r = await tuAuth(svc(), "new", "a@example.com", "secret12", "https://x/");
   chk(
     "confirmation on: the game says Check your email, and what to do if nothing arrives",
     r.state === "confirm" &&
@@ -92,7 +92,7 @@
     svc({ signUp: async () => ({ data: { user: { id: "u1" }, session: { user: { id: "u1" } } }, error: null }) }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk("confirmation off: sign-up signs the person straight in, with no email message", r.state === "in" && !r.msg);
@@ -103,7 +103,7 @@
     }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     "https://x/",
     { ref: "abcd1234" }
   );
@@ -111,7 +111,31 @@
     "the code of a share link goes with the new account",
     sent.options.data.ref === "abcd1234" && sent.options.emailRedirectTo === "https://x/"
   );
-  r = await tuAuth(svc({ signUp: err(raw, 500, "unexpected_failure") }), "new", "a@example.com", "secret1", "");
+  /* A NEW PASSWORD HAS A MINIMUM LENGTH, CHECKED BEFORE THE SERVICE IS ASKED */
+  let asked = 0;
+  const counting = svc({
+    signUp: async () => {
+      asked++;
+      return { data: { user: { id: "u1", identities: [{}] }, session: null }, error: null };
+    },
+  });
+  r = await tuAuth(counting, "new", "a@example.com", "1234567", "");
+  chk(
+    "a new password of 7 is refused with words, and the service is not asked",
+    TU_PW_MIN === 8 && r.state === "msg" && r.kind === "weakpw" && /at least 8/.test(r.msg) && asked === 0
+  );
+  r = await tuAuth(counting, "new", "a@example.com", "12345678", "");
+  chk("a new password of 8 goes to the service", asked === 1 && r.state === "confirm");
+  r = await tuAuth(svc(), "in", "a@example.com", "123456", "");
+  chk("an account from before the limit still signs in with the password it has", r.state === "in");
+  chk(
+    "the three places that ask for a new password use the one limit",
+    supa.includes("at least ${TU_PW_MIN} letters or numbers") &&
+      supa.includes("p.length < TU_PW_MIN") &&
+      read("account/liveroom.js").includes("At least ${TU_PW_MIN} letters or numbers.") &&
+      !/at least 6|length < 6/i.test(supa + read("account/liveroom.js") + read("account/trust.js"))
+  );
+  r = await tuAuth(svc({ signUp: err(raw, 500, "unexpected_failure") }), "new", "a@example.com", "secret12", "");
   chk(
     "the email could not be sent: what happened, whose side, and what to do. Not the raw error",
     r.state === "msg" &&
@@ -126,7 +150,7 @@
     svc({ signUp: err("email rate limit exceeded", 429, "over_email_send_rate_limit") }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -138,7 +162,7 @@
     svc({ signUp: err("Email address not authorized", 400, "email_address_not_authorized") }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -149,7 +173,7 @@
     svc({ signUp: async () => ({ data: { user: { id: "x", identities: [] }, session: null }, error: null }) }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -160,7 +184,7 @@
     svc({ signInWithPassword: err("Email not confirmed", 400, "email_not_confirmed") }),
     "in",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -183,7 +207,7 @@
     }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -194,7 +218,7 @@
     svc({ signUp: err("pq: relation 42 exploded", 500, "weird_code") }),
     "new",
     "a@example.com",
-    "secret1",
+    "secret12",
     ""
   );
   chk(
@@ -503,8 +527,17 @@
       /When you finish setup:/.test(page) &&
       TU_GAME_KEYS.test(SU_REF)
   );
+  const tuGoesWithAccount = t => {
+    const all = fs
+        .readdirSync(GAME_DIR + "../supabase/migrations")
+        .map(f => fs.readFileSync(GAME_DIR + "../supabase/migrations/" + f, "utf8"))
+        .join("\n"),
+      made = all.match(new RegExp("create table if not exists (?:public\\.)?" + t + " \\(([\\s\\S]*?)\\n\\);")),
+      ties = made ? made[1].match(/references (?:auth\.users|public\.plans)\([a-z_]+\)[^,\n]*/g) || [] : [];
+    return ties.length > 0 && ties.every(x => /on delete (cascade|set null)/.test(x));
+  };
   chk(
-    "each table that a database file makes is named in the function, or holds no row of a player",
+    "each table that a database file makes is named in the function, holds no row of a player, or goes with the account",
     fs
       .readdirSync(GAME_DIR + "../supabase/migrations")
       .concat(["../../docs/game-addons.sql"])
@@ -518,8 +551,22 @@
       /* first_numbers (run CC-1, item 8) has no owner column: seconds, taps, the version, signed in or not */
       /* link_opens (Nov 29 2026) has no owner column either: a random id, the time, the ref of the link */
       /* app_steps (Dec 4 2026, the SLAM app) has no owner column either: a random id, the name of the step, the time */
-      .filter(t => !["content_packs", "app_admins", "card_library", "admin_audit", "first_numbers", "link_opens", "app_steps"].includes(t))
-      .every(t => new RegExp("delete from (public\\.)?" + t + " where").test(body))
+      .filter(
+        t =>
+          ![
+            "content_packs",
+            "app_admins",
+            "card_library",
+            "admin_audit",
+            "first_numbers",
+            "link_opens",
+            "app_steps",
+          ].includes(t)
+      )
+      /* or the database itself takes the rows with the account: each column of the table that points at an
+         account (or at a plan, which goes with its account) says on delete cascade, or on delete set null when
+         the row is not about the person (the tables of the SLAM app, 13 December 2026) */
+      .every(t => new RegExp("delete from (public\\.)?" + t + " where").test(body) || tuGoesWithAccount(t))
   );
   chk(
     "the privacy page names the time to the first number, and the table has no owner",

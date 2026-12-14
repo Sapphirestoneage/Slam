@@ -616,7 +616,11 @@ function spLevelSheet(w) {
     `<div class="tiny muted">What you put in. Tap a line to change it.</div>` +
     spChecklistHtml(w, r, true) +
     spCoach(R.L, P.c, P.d) +
-    `<button class="primary wide go" data-a="spgo">${nx ? "Next: " + esc(nx.n) : "Next: your first plan"}</button><button class="ghost wide" data-a="spstop">Stop here, I'll come back</button>`
+    `<button class="primary wide go" data-a="spgo">${nx ? "Next: " + esc(nx.n) : "Next: your first plan"}</button><button class="ghost wide" data-a="spstop">Stop here, I'll come back</button>` +
+    /* The fast finish is back (Eli, 2026-12-13): after the first letter, a player can finish with typical numbers. */
+    (nx && r >= 1 && w.mode !== "edit"
+      ? `<button class="ghost wide slim" data-a="speedfin">Finish now with typical numbers</button><div class="tiny muted">The rounds you skip use typical numbers, each marked Guess. Their questions go on your Next Steps.</div>`
+      : "")
   );
 }
 /* Part of setupSheet() in ui.js. The screens between the rounds, or null for a page of questions. */

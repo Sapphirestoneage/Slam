@@ -117,7 +117,7 @@ CB_AUTO.on = false;
   X("cbybpair", String(Y.pairs[0].b), String(Y.pairs[0].y));
   h = ov();
   Y = cbYb(c);
-  const cut = vlStep(big.amt);
+  const cut = vlTenth(big.amt);
   chk(
     "one tap on a pair puts one line in each half",
     same(Y.yes.names, [big.k]) && same(Y.but.names, [small.k]) && Y.n === 2 && Y.pairs[0].on
@@ -143,7 +143,7 @@ CB_AUTO.on = false;
   X("cbybsize", "10", "but");
   Y = cbYb(c);
   h = ov();
-  const add = vlStep(small.amt);
+  const add = vlTenth(small.amt);
   chk(
     "an upgrade of a tenth costs months: the price of the But is stgImpact of more spending",
     Y.but.month === add &&
@@ -163,7 +163,7 @@ CB_AUTO.on = false;
   Y = cbYb(c);
   chk(
     "a bigger cut is a bigger step with the same rounding, never more than the line, and more months",
-    Y.yes.month === vlStep(big.amt * 5) &&
+    Y.yes.month === vlTenth(big.amt * 5) &&
       Y.yes.month <= big.amt &&
       Y.yes.imp.fi > stgImpact(c, F(cut), "full").fi &&
       cbYbStep(15, 0.5, true) === 10 &&
@@ -176,7 +176,7 @@ CB_AUTO.on = false;
       Y.yes.rows.every(
         r => r.words === cbMoveWords(stgImpact(c, F(cbYbStep(r.amt, 0.5, true)), "full")) && r.month > 0
       ) &&
-      Y.but.rows.every(r => r.words === cbMoveWords(stgImpact(c, F(-vlStep(r.amt)), "full")))
+      Y.but.rows.every(r => r.words === cbMoveWords(stgImpact(c, F(-vlTenth(r.amt)), "full")))
   );
 
   /* ---- 5. any Yes with any But; a line is in one half only ---- */
@@ -187,7 +187,7 @@ CB_AUTO.on = false;
   chk(
     "a second cut adds to the Yes half, and the half is priced as one change",
     Y.yes.names.length === 2 &&
-      Y.yes.month === vlStep(big.amt * 5) + vlStep(third.amt * 5) &&
+      Y.yes.month === vlTenth(big.amt * 5) + vlTenth(third.amt * 5) &&
       same(Y.yes.imp, stgImpact(c, F(Y.yes.month), "full"))
   );
   X("cbybtap", "", "but", { i: String(at(big)) });

@@ -203,8 +203,8 @@
   );
   const fun = c.spends.find(r => r.k === "Fun and everything else").amt;
   chk(
-    "Less frees a tenth of the line a month",
-    R.change === -vlStep(fun) && vlStep(fun) === Math.max(10, Math.round(fun / 100) * 10),
+    "Less frees $25 a month, and a line under $25 frees all of it",
+    R.change === -vlStep(fun) && vlStep(fun) === Math.min(25, fun) && vlStep(400) === 25 && vlStep(12) === 12,
     R.change
   );
   chk(

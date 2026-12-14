@@ -10,6 +10,9 @@
                screens/ui.js (the action fsave).
    ========================================================================= */
 {
+  /* The signals count by calendar month, and the ledger below goes back 12 days. With the real clock the eight
+     buys fell in two months on days 1 to 12 of each month, and the check failed. */
+  pinClock("2026-11-20T15:00:00Z");
   const fs = require("fs"),
     path = require("path"),
     crypto = require("crypto"),

@@ -7,7 +7,7 @@
                always with one idea and a next button.
    INPUT       The profile: c.x.vals. The open sheet (W.kind): values. The taps of the player (the
                actions in OUTPUT).
-   OUTPUT      Math: vlGet, vlServes, vlStep, vlEffect, vlResult, vlSuggest, vlRankMove, vlBook. View: vlSheet.
+   OUTPUT      Math: vlGet, vlServes, vlStep, vlTenth, vlEffect, vlResult, vlSuggest, vlRankMove, vlBook. View: vlSheet.
                Parts of functions in other files: meTabValues. Actions (ACT): values, vlstep, vlgo, vlpile,
                vltop, vlunno, vlrm, vlup, vldown, vlown, vlserve, vlmark, go. Menu: "Is my money going where I want?".
    DEPENDS ON  core/report.js, core/engine.js, screens/ui.js, screens/planner.js.
@@ -70,8 +70,13 @@ function vlServes(V, k) {
 function vlRows(c) {
   return (c.led ? c.spends || [] : []).filter(r => (r.amt || 0) > 0);
 }
-/* The step of "Would you change this?": a tenth of the line, to the $10, at least $10. */
+/* The step of "Would you change this?": $25 for each tap (Eli, 2026-12-13). A line under $25 moves by all of it. */
+const VL_STEP = 25;
 function vlStep(amt) {
+  return Math.max(0, Math.min(VL_STEP, Math.round(amt || 0)));
+}
+/* A tenth of an amount, to the $10, at least $10. "Yes, but" (cbyesbut.js) sizes its steps with this. */
+function vlTenth(amt) {
   return Math.max(10, Math.round((amt * 0.1) / 10) * 10);
 }
 /* What a change costs or frees a month, and what it does to the next date (timeShift). */

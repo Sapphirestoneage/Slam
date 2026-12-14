@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' 'sha256-KWVQMUU6TxUiOPAQrK5oF8fRDNkYjOutvpY0SUN5kpY=' 'sha256-8f9P6zboDcdx7eMhApUPU6+jdkAC1l9dvH0P60aGB9E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://twuxggigsfsdczsyvupk.supabase.co wss://twuxggigsfsdczsyvupk.supabase.co; media-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>SLAM the Game: live session</title>
@@ -100,19 +101,35 @@ select{width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);b
 <script src="core/report.js?v=e950ffe0"></script>
 <script src="core/testbuild.js?v=d5687e2b"></script>
 <script src="core/soon.js?v=cafe08bf"></script>
-<script src="account/trust.js?v=3d07f04c"></script>
-<script src="account/supa.js?v=cfa58c3f"></script>
-<script src="core/engine.js?v=af01a01b"></script>
+<script src="account/trust.js?v=a437c8da"></script>
+<script src="account/supa.js?v=1ec7abaa"></script>
+<script src="core/engine.js?v=4c1d8c3e"></script>
+<script src="core/engine-map.js?v=8bf34130"></script>
+<script src="core/engine-trees.js?v=d6c6d1b9"></script>
+<script src="core/engine-kinds.js?v=84a4af15"></script>
+<script src="core/engine-profile.js?v=4a6de5e4"></script>
+<script src="core/engine-routines.js?v=0f2041a2"></script>
+<script src="core/engine-words.js?v=c49496e5"></script>
+<script src="core/engine-derive.js?v=10cb884e"></script>
+<script src="core/engine-conditions.js?v=aadbe72a"></script>
+<script src="core/engine-moves.js?v=41bcecb4"></script>
+<script src="core/engine-samples.js?v=c33d52ff"></script>
+<script src="core/engine-time.js?v=c9d96cbd"></script>
+<script src="core/engine-timecost.js?v=0aeb1c1e"></script>
+<script src="core/engine-life.js?v=32f4284b"></script>
+<script src="core/engine-whatif.js?v=f77add25"></script>
+<script src="core/engine-lifeqs.js?v=d30dbbdd"></script>
+<script src="core/engine-shapes.js?v=2409b83b"></script>
 <script src="core/recalc.js?v=9ee7e7ea"></script>
 <script src="data/askwords.js?v=4215eaea"></script>
 <script src="features/alloc.js?v=c3dbe01f"></script>
-<script src="screens/dash.js?v=02d96be1"></script>
+<script src="screens/dash.js?v=c8cee64e"></script>
 <script src="account/cloud.js?v=575526c7"></script>
-<script src="account/coachpage.js?v=498fcba8"></script>
+<script src="account/coachpage.js?v=6f1eb36c"></script>
 <script src="account/liveflag.js?v=d591421f"></script>
 <script src="account/live.js?v=3db94988"></script>
 <script src="account/liveio.js?v=7e40296e"></script>
-<script src="account/livefill.js?v=5043282d"></script>
+<script src="account/livefill.js?v=db066659"></script>
 <script src="account/liveland.js?v=8cb44dc6"></script>
 <script src="account/livesim.js?v=1865f2e3"></script>
 <script src="account/livegame.js?v=0fd29e91"></script>
@@ -120,7 +137,7 @@ select{width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);b
 <script src="account/livereview.js?v=76d82af7"></script>
 <script src="account/liveai.js?v=4ffca922"></script>
 <script src="account/liveforget.js?v=28ef73dc"></script>
-<script src="account/liveroom.js?v=251e0646"></script>
+<script src="account/liveroom.js?v=bb351b0f"></script>
 <script>
 /* The session page of Live Session Mode. With the switch off (account/liveflag.js) it shows "Coming soon" and does nothing else. The database checks each step again. */
 document.addEventListener("submit",ev=>{ev.preventDefault();if(liveOn())lrSubmit(ev.target).catch(e=>{report(e,"session.html: submit");lrSay("That did not go through. Wait a minute, then try again.")})});

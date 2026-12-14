@@ -450,10 +450,10 @@ function plPayStrip(c) {
       })
       .join(
         ""
-      )}</div><div class="tiny muted" style="margin-top:6px">${c.payFreq && c.payFreq !== "It varies" ? "You said you're paid " + c.payFreq.toLowerCase() + "." : "If it varies, pick the next one you expect."}</div></div>`;
+      )}</div><div class="tiny muted" style="margin-top:6px">${c.payFreq && c.payFreq !== "It varies" ? "You said you're paid " + esc(c.payFreq.toLowerCase()) + "." : "If it varies, pick the next one you expect."}</div></div>`;
   const pp = plPayPlan(c),
     dd = daysBetween(t, pd.pay);
-  return `<button class="rowbtn plpaystrip" data-a="${pp ? "plpre" : "plpre"}"><span><span class="tiny muted">Next payday · ${dd <= 0 ? "today" : dd === 1 ? "tomorrow" : "in " + dd + " days"}</span><div><b>${pp ? "Planned: " + pp.jobs.map(j => j.k.toLowerCase()).join(", ") : "What's this paycheck for?"}</b></div></span><span class="tiny">${pp ? "Change" : "Plan it <i class=chev aria-hidden=true></i>"}</span></button>`;
+  return `<button class="rowbtn plpaystrip" data-a="${pp ? "plpre" : "plpre"}"><span><span class="tiny muted">Next payday · ${dd <= 0 ? "today" : dd === 1 ? "tomorrow" : "in " + dd + " days"}</span><div><b>${pp ? "Planned: " + pp.jobs.map(j => esc(j.k.toLowerCase())).join(", ") : "What's this paycheck for?"}</b></div></span><span class="tiny">${pp ? "Change" : "Plan it <i class=chev aria-hidden=true></i>"}</span></button>`;
 }
 /* NEXT STEPS TAB (the plan).
    planTab() makes the full tab. It calls each part by name, in the load order of the files.

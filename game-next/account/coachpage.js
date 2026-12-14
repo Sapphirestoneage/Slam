@@ -301,6 +301,16 @@ async function cpNote(kind, client, body) {
   }
   return true;
 }
+/* Is this coach on the list that players pick from, and by which name? */
+async function cpListing() {
+  try {
+    const r = await CP.sb.from("coaches").select("listed,display").eq("user_id", CP.session.user.id).limit(1);
+    CP.listing = r.error ? { wait: true } : Object.assign({ listed: false, display: "" }, (r.data || [])[0] || {});
+  } catch (e) {
+    report(e, "coachpage.js: cpListing");
+    CP.listing = { wait: true };
+  }
+}
 async function cpLoad() {
   /* coachplus.js: in the demo the roster is made-up clients, and nothing is read from the database */
   if (typeof cpxDemoLoad === "function" && cpxDemoLoad()) return cpDraw();
@@ -340,6 +350,7 @@ async function cpLoad() {
     } catch (e) {
       report(e, "coachpage.js: cpLoad");
     }
+  await cpListing();
   roAudit(CP.sb, "view_roster", null, CP.list.length + " clients");
   if (typeof lcLoad === "function")
     await lcLoad(); /* livecoach.js: the invites and the sessions of Live Session Mode */
@@ -422,6 +433,7 @@ function cpDraw() {
         ? cpxList() /* coachplus.js: the roster after the search, the stage and the sort */
         : CP.list.map(cpClientCard).join("")
       : `<div class="card"><p>No one shares a game with you yet. A client shows up here when they sign in with "Share with my coach" on, which is the default.</p></div>`) +
+    (typeof roListingHTML === "function" ? roListingHTML(CP.listing) : "") /* roles.js: "Let players pick you" */ +
     `<details class="card"><summary>Invite a client by email</summary><div class="inner"><label for="inv">Their email address</label><input id="inv" type="email" autocomplete="off"><button class="wide" data-a="invite">Write the invite in my mail app</button><p class="muted">It opens an email, ready to send, with the link and three steps. Nothing is sent until you send it.</p></div></details>` +
     /* run CC-1, item 11: the form a lead fills before a discovery call */
     `<details class="card" data-intake="1"><summary>Form before a first call</summary><div class="inner"><p class="muted">Send this link to a lead before a discovery call. It is all taps, about 2 minutes. At the end they make their account, and they show up here with the flag New lead.</p><div class="lclink">${cpEsc(typeof location !== "undefined" ? cpIntakeUrl(location.origin + location.pathname) : "")}</div><p class="muted">Tap the link to select it, then copy it. The link holds no name and no code.</p></div></details>` +
@@ -517,6 +529,24 @@ async function cpClick(t) {
       CP.msg =
         "That did not save. Their game may have grown by one piece, which needs the database file of 2026-11-24.";
     }
+    return cpDraw();
+  }
+  if (a === "liston" || a === "listoff") {
+    const el = document.getElementById("lname"),
+      nm = el ? el.value.trim() : "";
+    if (a === "liston" && !nm) {
+      CP.msg = "Type the name that players see first.";
+      if (CP.listing) CP.listing.open = true;
+      return cpDraw();
+    }
+    const r = await CP.sb.rpc("coach_listing", { show: a === "liston", name: nm || null });
+    CP.msg = r.error
+      ? "That did not save. It waits for the database file of 2026-12-13."
+      : a === "liston"
+        ? "You are on the list as " + nm + "."
+        : "You are off the list.";
+    await cpListing();
+    if (CP.listing) CP.listing.open = true;
     return cpDraw();
   }
   if (a === "invite") {

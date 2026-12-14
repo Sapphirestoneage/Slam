@@ -158,7 +158,11 @@ const FN_OPEN_TABLE = "link_opens",
 /* The ref of the address, cleaned: letters, numbers, - and _, at most 40. */
 function fnRef(search) {
   const m = /[?&]ref=([^&#]*)/.exec(String(search || ""));
-  return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) : "";
+  return m
+    ? decodeURIComponent(m[1])
+        .replace(/[^A-Za-z0-9_-]/g, "")
+        .slice(0, 40)
+    : "";
 }
 async function fnOpen() {
   try {
@@ -170,7 +174,12 @@ async function fnOpen() {
     if (!id) return "wait";
     const r = await cfg.fetch(cfg.url + "/rest/v1/" + FN_OPEN_TABLE, {
       method: "POST",
-      headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      headers: {
+        apikey: cfg.key,
+        Authorization: "Bearer " + cfg.key,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
       body: JSON.stringify({ id, ref: fnRef(typeof location !== "undefined" ? location.search : "") }),
     });
     if (r.ok || r.status === 409) {

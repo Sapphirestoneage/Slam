@@ -226,7 +226,7 @@
   }
 
   /* each tap of the game goes through soonTap */
-  const src = require("fs").readFileSync(GAME_DIR + "screens/ui.js", "utf8");
+  const src = require("fs").readFileSync(GAME_DIR + "screens/ui-start.js", "utf8");
   chk(
     "the click handler sends each tap through soonTap",
     /closest\("\[data-a\]"\);\s*if \(!t \|\| t\.disabled\) return;[\s\S]{0,700}?\/\*[^*]*\*\/\s*soonTap\(t\.dataset\.a, t\);/.test(

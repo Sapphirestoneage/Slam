@@ -6019,7 +6019,7 @@
   },
   {
    "id": "account.password",
-   "label": "Password (at least 6 letters or numbers)",
+   "label": "Password (at least 8 letters or numbers)",
    "what": "text",
    "options": null,
    "facts": [],

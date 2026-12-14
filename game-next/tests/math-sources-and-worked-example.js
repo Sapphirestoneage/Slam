@@ -64,7 +64,10 @@
   //   total about $905,240.
   const ann = n => (1 - Math.pow(1.04, -n)) / 0.04,
     stopToday = ((3500 - 2059.5) * 12) / 0.04 + ann(37) * 2059.5 * 12;
-  chk("worked: FI number to stop today (the bridge to 67 included)", near(d.fi, stopToday) && Math.round(d.fi) === 905240);
+  chk(
+    "worked: FI number to stop today (the bridge to 67 included)",
+    near(d.fi, stopToday) && Math.round(d.fi) === 905240
+  );
 
   // Years to FI: the first year n where 40,000 x 1.07^n + 18,000 x (1.07^n - 1) / 0.07 reaches the FI number OF AGE
   // 30 + n (fewer bridge years are left each year). Year 19: 40,000 x 3.6165 + 18,000 x 37.379 = $817,476;

@@ -361,7 +361,7 @@ function suGateTop(mode, invited) {
 }
 /* The password box with its Show / Hide button. The button changes the box in place, so the typed letters stay. */
 function suPwBox(mode) {
-  return `<label for="su-p">Password ${mode === "new" ? "(at least 6 letters or numbers)" : ""}</label><div class="su-pw"><input id="su-p" type="password" autocomplete="${mode === "new" ? "new-password" : "current-password"}" required><button type="button" class="su-show" data-show aria-pressed="false" aria-controls="su-p" aria-label="Show the password">Show</button></div>`;
+  return `<label for="su-p">Password ${mode === "new" ? `(at least ${TU_PW_MIN} letters or numbers)` : ""}</label><div class="su-pw"><input id="su-p" type="password" autocomplete="${mode === "new" ? "new-password" : "current-password"}" required><button type="button" class="su-show" data-show aria-pressed="false" aria-controls="su-p" aria-label="Show the password">Show</button></div>`;
 }
 function suPwToggle(box, btn) {
   const show = box.type === "password";
@@ -592,15 +592,19 @@ if (SUPA.on) {
           sheet(suAcctSheet);
         },
         sushare: async () => {
+          let said;
           SUPA.share = !SUPA.share;
           try {
             const q = await SUPA.sb.from("games").update({ share_with_coach: SUPA.share }).eq("owner", SUPA.uid);
             if (q.error) throw q.error;
-            W.msg = SUPA.share ? "Your coach can now see your game." : "Your coach can no longer see your game.";
+            said = SUPA.share ? "Your coach can now see your game." : "Your coach can no longer see your game.";
           } catch (e) {
             SUPA.share = !SUPA.share;
-            W.msg = "Couldn't change that. Check your internet and try again.";
+            said = "Couldn't change that. Check your internet and try again.";
           }
+          /* The answer can come back after the person has left the sheet: then there is no sheet to write on. */
+          if (!W || W.kind !== "suacct") return;
+          W.msg = said;
           drawSheet();
         },
         suout: async () => {
@@ -619,8 +623,8 @@ if (SUPA.on) {
         },
         supwgo: async () => {
           const p = (document.getElementById("supw") || {}).value || "";
-          if (p.length < 6) {
-            W.msg = "Use at least 6 letters or numbers.";
+          if (p.length < TU_PW_MIN) {
+            W.msg = `Use at least ${TU_PW_MIN} letters or numbers.`;
             drawSheet();
             return;
           }
@@ -709,6 +713,7 @@ function suAcctSheet() {
  <div class="tile small"><b>Signed in as</b><div>${esc2(SUPA.email)}</div><div class="tiny muted">Your game saves to this account by itself. Sign in with the same email on any device and it's all there.</div></div>
  <div class="tile small row between"><span><b>Share with my coach</b><div class="tiny muted">${SUPA.share ? "On: your coach can see your game and help you with it." : "Off: your coach can't see your game. The person who runs SLAM still can."}</div></span>
  <button class="${SUPA.share ? "primary" : "ghost"}" data-a="sushare" aria-pressed="${SUPA.share}">${SUPA.share ? "Sharing" : "Share"}</button></div>
+ ${typeof acctCoachRow === "function" ? acctCoachRow() : "" /* roles.js: the row "Pick your coach" */}
  ${W && W.msg ? `<div class="small" style="color:var(--good)">${W.msg}</div>` : ""}
  <button class="ghost wide" data-a="suout">Sign out</button>
  ${typeof tuAcctRow === "function" ? tuAcctRow() : ""}

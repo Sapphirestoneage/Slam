@@ -310,9 +310,18 @@
     const o0 = AM.opens;
     AM.opens = [{ ref: "friends" }, { ref: "friends" }, { ref: "" }, { ref: "pier" }];
     const f = amFunnelHTML({ a: {}, b: {} }, { n: 3 });
-    chk("the funnel shows opened, first number and accounts, with percents and the links", /Opened the link <b>4<\/b>/.test(f) && /first number <b>3<\/b> \(75%\)/.test(f) && /account <b>2<\/b> \(50%\)/.test(f) && /friends 2/.test(f));
+    chk(
+      "the funnel shows opened, first number and accounts, with percents and the links",
+      /Opened the link <b>4<\/b>/.test(f) &&
+        /first number <b>3<\/b> \(75%\)/.test(f) &&
+        /account <b>2<\/b> \(50%\)/.test(f) &&
+        /friends 2/.test(f)
+    );
     AM.opens = null;
-    chk("before its database file, the funnel says what it waits for", /20261129100000_link_opens\.sql/.test(amFunnelHTML({}, { n: 0 })));
+    chk(
+      "before its database file, the funnel says what it waits for",
+      /20261129100000_link_opens\.sql/.test(amFunnelHTML({}, { n: 0 }))
+    );
     AM.opens = o0;
   }
   chk(

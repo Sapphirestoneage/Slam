@@ -15,6 +15,9 @@
                features/guild.js, account/lock.js, features/lockset.js.
    ========================================================================= */
 {
+  /* The guild counts the steps of this calendar month, and the profiles below have steps dated November 2026.
+     With the real clock the check failed from December 1. */
+  pinClock("2026-11-26T15:00:00Z");
   const fs = require("fs"),
     path = require("path"),
     crypto = require("crypto"),

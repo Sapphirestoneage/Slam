@@ -136,11 +136,14 @@ function amFirstHTML(games) {
     T = fnStats(fnRows(AM.first, G1)),
     amber = ' style="border-color:#ffb648;color:#ffb648"',
     row = (l, s, t) => `<span>${esc(l)} <b>${esc(fnWords(s))}</b>, ${esc(String(Math.round(t * 10) / 10))} taps</span>`;
-  return amFunnelHTML(G1, T) + `<details class="card" style="padding:0 14px"><summary>Time to first number${T.n ? ` <span class="pill"${T.late ? amber : ""}>${esc(fnWords(T.medS))}</span>` : ""}</summary><div class="tools"><p class="muted">From the first screen to the first real number (What it is), for each new player. Seconds count only while the page was in view. No personal details: seconds, taps, build version, signed in or not.</p>${
-    T.n
-      ? `<div class="nums">${row("Median", T.medS, T.medT)}${row("Longest", T.maxS, T.maxT)}<span>Players counted <b>${T.n}</b></span><span>Took over 2 minutes <b>${T.over}</b></span></div><p${T.late ? ' style="color:#ffb648"' : ""}>Target: under 2 minutes.${T.late ? " The median is over it now." : ""}</p>`
-      : `<p class="muted">No new player has reached the first number yet. Target: under 2 minutes.</p>`
-  }${AM.first ? "" : `<p class="muted">Visitors with no account are not counted yet: that part waits for the database file ${esc(typeof FN_FILE === "string" ? FN_FILE : "")} (supabase/migrations). Players with an account are counted from their saved game.</p>`}</div></details>`;
+  return (
+    amFunnelHTML(G1, T) +
+    `<details class="card" style="padding:0 14px"><summary>Time to first number${T.n ? ` <span class="pill"${T.late ? amber : ""}>${esc(fnWords(T.medS))}</span>` : ""}</summary><div class="tools"><p class="muted">From the first screen to the first real number (What it is), for each new player. Seconds count only while the page was in view. No personal details: seconds, taps, build version, signed in or not.</p>${
+      T.n
+        ? `<div class="nums">${row("Median", T.medS, T.medT)}${row("Longest", T.maxS, T.maxT)}<span>Players counted <b>${T.n}</b></span><span>Took over 2 minutes <b>${T.over}</b></span></div><p${T.late ? ' style="color:#ffb648"' : ""}>Target: under 2 minutes.${T.late ? " The median is over it now." : ""}</p>`
+        : `<p class="muted">No new player has reached the first number yet. Target: under 2 minutes.</p>`
+    }${AM.first ? "" : `<p class="muted">Visitors with no account are not counted yet: that part waits for the database file ${esc(typeof FN_FILE === "string" ? FN_FILE : "")} (supabase/migrations). Players with an account are counted from their saved game.</p>`}</div></details>`
+  );
 }
 /* THE FUNNEL (Nov 29 2026, the marketing pass): opened the link, reached the first number, made an account. Opens:
    link_opens (one a device); first numbers: fnStats (T.n); accounts: the saved games of the admin page. By ref when a
