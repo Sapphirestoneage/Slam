@@ -102,7 +102,12 @@ What the checks do not prove:
 
 ## 5. What waits for the owner
 
-Nothing in this list has been done to the live database or the live site.
+Done on 14 December 2026 (Eli: "do all of these"): items 1 to 9 are applied to the live database, in order, and the
+two privacy lines of item 4 are back in the app. No backup was made first (the backup secret is still not set); each
+file adds only, and each has its undo under `supabase/undo`. Item 10 (pick your coach) is still NOT applied. Item 11,
+the publish, was run the same day.
+
+Nothing below item 9 has been done to the live database.
 
 1. `supabase/migrations/20261212100000_doors.sql`: closes the six doors the audit found open a crack (truncate
    rights, the search path of functions, size limits, moving a saved game to another owner, coach notes about
