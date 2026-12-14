@@ -63,6 +63,8 @@
       X("cbset", "", "", { q: "spend", i: 2 });
       X("cbset", "", "", { q: "inv", i: 2 });
       X("cbset", "", "", { q: "save", i: 3 });
+      /* track.js: this test examines the flow of a player who is not on the one track (tests/one-track.js examines the track) */
+      if (C().x && C().x.tr) C().x.tr.on = false;
       return C();
     },
     /* the same player with costly debt: a card balance, as setup writes it */

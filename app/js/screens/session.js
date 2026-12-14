@@ -2,11 +2,13 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=8e3f6c67';
-import * as auth from '../auth.js?v=8e3f6c67';
-import { agenda, recap, sheet } from '../math/coach.js?v=8e3f6c67';
-import { nextMoves } from '../math/moves.js?v=8e3f6c67';
-import { calLink } from './outlook.js?v=8e3f6c67';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=5f4a46da';
+import * as auth from '../auth.js?v=5f4a46da';
+import { agenda, recap, sheet } from '../math/coach.js?v=5f4a46da';
+import { thingsToDo } from '../math/todo.js?v=5f4a46da';
+import { calLink } from './outlook.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { sessionCard } from './setup.js?v=5f4a46da';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -78,6 +80,17 @@ export async function session(root, go, data, client, now = new Date()) {
         'main',
         { class: 'plan' },
         btn('See their plan', () => go('plan'), 'ghost small noprint'),
+        // The checklist both people see. Starting it puts it at the top of their Today too.
+        sessionCard(store.get(), data, go, draw) ??
+          btn(
+            'Start the session 1 checklist',
+            () => {
+              const s1 = { n: 1, at: now.toISOString().slice(0, 10), done: {} };
+              store.change(pp => (pp.session = s1), 'Session 1 checklist started');
+              draw();
+            },
+            'primary small noprint'
+          ),
         h(
           'section',
           { class: 'card' },
@@ -105,7 +118,7 @@ export async function session(root, go, data, client, now = new Date()) {
           h(
             'div',
             { class: 'chips wrap noprint' },
-            nextMoves(p, now).map(m =>
+            thingsToDo(p, now).map(m =>
               chip(m.title, null, has(m.title), () => (has(m.title) ? null : save('quest', m.title)))
             )
           ),

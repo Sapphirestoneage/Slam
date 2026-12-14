@@ -18,7 +18,8 @@ CB_AUTO.on = false;
   const G0 = clone(G),
     text = h =>
       h
-        .replace(/<details[\s\S]*?<\/details>/g, " ")
+        /* the words in view: a closed section shows its name and its tag (the summary), not its body */
+        .replace(/<details[^>]*>\s*(<summary>[\s\S]*?<\/summary>)?[\s\S]*?<\/details>/g, " $1 ")
         .replace(/<[^>]+>/g, " ")
         .replace(/\s+/g, " ")
         .trim(),
@@ -251,7 +252,7 @@ CB_AUTO.on = false;
       top = a.slice(a.indexOf('<div class="rstop">'), a.indexOf("<!--homerows-->"));
     chk(
       k + ": Home is the four cards, results first",
-      a.includes('class="stack hq rs') && top.includes('class="rsgrid"')
+      a.includes('class="stack hq rs') && top.includes('class="rsgrid rssecs"')
     );
     chk(
       k + ": the priority order: next win, end of month, you are here, tiles",
@@ -334,6 +335,9 @@ CB_AUTO.on = false;
        part of a card: it is taken out before the words of each card are counted */
     const words = top
       .replace(/<div class="tile small row between cjnote"[\s\S]*?<\/div>/, "")
+      /* Dec 13 2026: each card below the first one is inside a section that starts closed. The name of a section
+         is not a part of a card. */
+      .replace(/<summary>[\s\S]*?<\/summary>/g, "")
       .split(/class="card dkcard rsq/)
       .slice(1)
       .map(x => text('<div class="' + x).split(" ").length);

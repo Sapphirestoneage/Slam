@@ -1,0 +1,329 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Onboarding: why they came, how money feels, between jobs, the deductible behind little e. Made-up people only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { takeHome, leftOver, littleE } from '../js/math/picture.js';
+import { path } from '../js/math/path.js';
+import { nextMoves, candidates } from '../js/math/moves.js';
+import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
+import { steps, roundMap, subMap, because, progress, answered, bandsOf } from '../js/flow.js';
+import { checkMoves } from '../js/math/checks.js';
+import { safety } from '../js/math/outlook.js';
+
+const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
+const NOW = new Date(2026, 11, 1);
+const base = () => ({
+  a: {
+    why: 'okay',
+    feel: '3',
+    age: 30,
+    couple: 'no',
+    work: 'job',
+    dependents: ['none'],
+    home: 'rent',
+    pay_every: 'month',
+    pay_amt: 4000,
+    retire_monthly: 0,
+    match: 'none',
+    spend_home: 1500,
+    spend_food: 500,
+    spend_move: 100,
+    spend_bills: 200,
+    spend_fun: 300,
+    autopay: 'yes',
+    health: 'job',
+    behind: 'no',
+    cover: 'm1',
+    deductible: 1000,
+    retire_age: 60,
+    accounts_done: true,
+    debts_done: true,
+    sources_done: true,
+  },
+  accounts: [{ id: 'k', kind: 'checking', bal: 300 }],
+  debts: [],
+  done: {},
+});
+const keys = p => steps(p, data).map(s => s.key);
+
+test('onboarding opens with why you came and the taps about you, before any number', () => {
+  // The taps about you: what brought you here, age, work, how you get paid, who is in it. No number of dollars.
+  assert.deepEqual(keys(base()).slice(0, 8), [
+    'why',
+    'age',
+    'work',
+    'pay_every',
+    'couple',
+    'dependents',
+    'home',
+    'feel',
+  ]);
+  assert.equal(Object.keys(CAME_FOR).length, data.questions.find(q => q.id === 'why').options.length);
+});
+
+test('between jobs: no payday questions; asks what comes in, when the job starts, and what it pays', () => {
+  const p = base();
+  p.a.work = 'between';
+  const k = keys(p);
+  assert.ok(!k.includes('pay_every') && !k.includes('pay_amt'));
+  // What comes in is the list of sources now. The old question shows only for a plan saved with its answer.
+  assert.ok(['sources', 'next_when', 'next_pay'].every(x => k.includes(x)));
+  assert.ok(!k.includes('between_in'));
+  assert.equal(takeHome(p).v, 0, 'the list was visited and is empty: nothing comes in');
+  p.sources = [{ id: 'u', kind: 'unemp', amt: 1200, per: 'month' }];
+  assert.equal(takeHome(p).v, 1200);
+  p.sources = [];
+  p.a.between_in = 1200;
+  assert.ok(keys(p).includes('between_in'));
+  assert.equal(takeHome(p).v, 1200, 'a plan saved before sources reads the same');
+});
+
+test('a partner between jobs gets the same, and their pay counts in take-home', () => {
+  const p = base();
+  p.a.couple = 'yes';
+  p.a.p_work = 'between';
+  const k = keys(p);
+  assert.ok(k.includes('p_between_in') && !k.includes('p_pay_amt'));
+  p.a.p_between_in = 900;
+  assert.equal(takeHome(p).v, 4900);
+});
+
+test('runway measures the gap to the next job, counting money still coming in', () => {
+  const p = base();
+  Object.assign(p.a, { work: 'between', between_in: 600, next_when: 'm6', next_pay: 3500 });
+  p.accounts[0].bal = 7800; // drain is 2600 - 600 = 2000 a month: 3.9 months of cash
+  const m = nextMoves(p, NOW)[0];
+  assert.equal(m.id, 'runway');
+  assert.match(m.title, /Find \$4,200 to bridge/); // (6 - 3.9) x 2000 = 4,200
+  assert.match(m.why, /Once it starts, about \$900 a month is left over/);
+  p.debts = [{ id: 'c', kind: 'card', bal: 2000, rate: 0.26, inst: 'Citi' }];
+  assert.match(candidates(p, NOW).find(x => x.id === 'heavy').title, /on its minimum for now/);
+  p.debts = [];
+  p.a.between_in = 0;
+  assert.ok(candidates(p, NOW).some(x => x.id === 'benefits'));
+  p.a.between_in = 600;
+  p.a.why = 'job';
+  assert.equal(
+    focus(p, NOW).line,
+    'Your cash lasts about 3.9 months, and the next job is about 6 months away. Move 1 finds the $4,200 in between.'
+  );
+  p.a.next_when = 'm3';
+  assert.match(nextMoves(p, NOW)[0].title, /covers the gap/);
+});
+
+test('little e is $1,000, or the highest deductible if smaller', () => {
+  const p = base();
+  assert.equal(littleE(p), 1000);
+  p.a.deductible = 500;
+  assert.equal(littleE(p), 500);
+  assert.match(path(p).find(s => s.id === 'littlee').act, /\$500/);
+  assert.match(candidates(p, NOW).find(m => m.id === 'littlee').title, /\$200 more/);
+  p.a.deductible = 5000;
+  assert.equal(littleE(p), 1000);
+  p.a.deductible = 0;
+  assert.equal(littleE(p), 1000);
+  delete p.a.deductible;
+  assert.equal(littleE(p), 1000);
+});
+
+test('the plan opens with the answer to why you came', () => {
+  const p = base();
+  for (const why of Object.keys(CAME_FOR)) {
+    p.a.why = why;
+    const f = focus(p, NOW);
+    assert.ok(f.line.length > 10, why);
+    assert.equal(f.came, CAME_FOR[why]);
+  }
+  p.a.why = 'debt';
+  p.debts = [{ id: 'c', kind: 'card', bal: 3000, rate: 0.24 }];
+  assert.match(focus(p, NOW).line, /^Debt free by \w+ \d{4}/);
+  p.debts.push({ id: 's', kind: 'student', bal: 20000, rate: 0.05 });
+  assert.match(focus(p, NOW).line, /^Heavy debt \(8% and up\) gone by \w+ \d{4}\. All debt gone by \w+ \d{4}/);
+  p.debts.pop();
+  p.a.why = 'together';
+  assert.match(focus(p, NOW).line, /The two of us/);
+  p.a.why = 'goal';
+  assert.match(focus(p, NOW).line, new RegExp(`\\$${leftOver(p).v.toLocaleString('en-US')}`));
+  p.a.why = 'stress';
+  assert.match(focus(p, NOW).line, /^One thing this week: /);
+  delete p.a.why;
+  assert.equal(focus(p, NOW), null);
+});
+
+test('a rough total of debt asks to be listed out, and never picks a "first" debt it cannot know', () => {
+  const p = base();
+  p.debts = [{ id: 'r', kind: 'other', name: 'Rough total', rough: true, bal: 8000, st: { bal: 'guess' } }];
+  const ids = candidates(p, NOW).map(m => m.id);
+  assert.ok(ids.includes('rough-debts'));
+  assert.ok(!ids.includes('heavy'));
+});
+
+test('picking "Getting on the same page" suggests "The two of us"', () => {
+  assert.deepEqual(data.questions.find(q => q.id === 'couple').suggest, { why: { together: 'yes' } });
+});
+
+test('round bubbles: one per round, filled by what is answered, each opening its first question', () => {
+  const p = base();
+  delete p.a.spend_fun;
+  delete p.a.spend_bills;
+  p.a.debts_done = false;
+  const r = roundMap(p, data, 'spend_bills');
+  assert.deepEqual(
+    r.map(x => x.short),
+    ['You', 'Check', 'Lists', 'In', 'Out', 'Have', 'Future'] // nothing owed: no Owe amounts to ask
+  );
+  const sp = r.find(x => x.id === 'spend');
+  assert.equal(sp.fill, 3 / 5);
+  assert.ok(sp.here);
+  assert.equal(sp.first, 'spend_home');
+  assert.equal(r.find(x => x.id === 'you').fill, 1);
+  assert.equal(r.find(x => x.id === 'lists').fill, 0.5);
+  assert.ok(!r.some(x => x.id === 'debt'), 'no debts on the list: no amounts to ask for');
+});
+
+test('the lists come with no amounts, the amounts come later, and a blank never holds anyone back', () => {
+  const p = base();
+  const k = keys(p);
+  assert.ok(k.indexOf('cover') < k.indexOf('debts') && k.indexOf('accounts') < k.indexOf('pay_amt'));
+  assert.ok(k.indexOf('spend_fun') < k.indexOf('accounts_amt'), 'balances are asked after the money in and out');
+  assert.ok(!k.includes('debts_amt'), 'nothing owed: no amounts visit');
+  // Two kinds tapped, no balances: the list itself is done, and the amounts visit is waiting.
+  p.debts = [
+    { id: 'c', kind: 'card' },
+    { id: 's', kind: 'student' },
+  ];
+  const step = id => steps(p, data).find(s => s.key === id);
+  assert.ok(answered(step('debts'), p));
+  assert.ok(step('debts_amt') && !answered(step('debts_amt'), p));
+  // Going on with a blank is allowed; so is filling them all in.
+  p.a.debts_amt_done = true;
+  assert.ok(answered(step('debts_amt'), p));
+  delete p.a.debts_amt_done;
+  p.debts.forEach(d => (d.bal = 500));
+  assert.ok(answered(step('debts_amt'), p));
+});
+
+test('pick more than one reason: each gets its own line, and the order of the taps means nothing', () => {
+  const p = base();
+  // $300 in cash and no cushion yet: the cushion is what the numbers say comes first, whichever was tapped first.
+  p.a.why = ['work', 'cushion'];
+  assert.deepEqual(wants(p), ['cushion', 'work']);
+  const all = focusAll(p, NOW);
+  assert.deepEqual(
+    all.map(x => x.why),
+    ['cushion', 'work']
+  );
+  assert.ok(all.every(x => x.line.length > 10));
+  assert.equal(focus(p, NOW).why, 'cushion');
+  // Once the person has ranked them (after the first plan), their order stands.
+  p.a.why_ranked = true;
+  assert.deepEqual(wants(p), ['work', 'cushion']);
+  assert.equal(data.questions.find(q => q.id === 'why').type, 'multi');
+  p.a.why = 'debt';
+  assert.equal(focusAll(p, NOW).length, 1);
+});
+
+test('a question opened by an earlier answer says so', () => {
+  const p = base();
+  p.a.work = 'between';
+  const st = steps(p, data).find(s => s.key === 'next_when');
+  assert.equal(because(st, p, data), 'Because you picked: Between jobs');
+  assert.equal(
+    because(
+      steps(p, data).find(s => s.key === 'age'),
+      p,
+      data
+    ),
+    null
+  );
+});
+
+test('sub-tabs: every question in the current round, answered ones marked, the current one here', () => {
+  const p = base();
+  delete p.a.spend_bills;
+  const subs = subMap(p, data, 'spend_bills');
+  assert.deepEqual(
+    subs.map(s => s.key),
+    ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun']
+  );
+  assert.deepEqual(
+    subs.map(s => s.done),
+    [true, true, true, false, true]
+  );
+  assert.ok(subs[3].here);
+});
+
+test("three quick checks come right after the taps about you, and each takes I don't know", () => {
+  const k = keys(base());
+  assert.deepEqual(k.slice(k.indexOf('feel') + 1, k.indexOf('feel') + 4), ['health', 'behind', 'cover']);
+  for (const id of ['health', 'behind', 'cover'])
+    assert.ok(
+      data.questions.find(q => q.id === id).options.some(o => o[0] === 'idk'),
+      id
+    );
+});
+
+test("I don't know becomes one small thing to find out, and a debt that is past due comes first", () => {
+  const p = base();
+  p.a.health = 'idk';
+  p.a.behind = 'idk';
+  const titles = checkMoves(p, new Date(2026, 11, 11)).map(m => m.title);
+  assert.deepEqual(titles, ['Check your credit report for anything past due', 'Find out if you have health coverage']);
+  p.a.behind = 'yes';
+  assert.equal(checkMoves(p)[0].title, 'Call about the debt that is past due');
+  p.a.behind = 'no';
+  p.a.health = 'job';
+  assert.equal(checkMoves(p).length, 0);
+});
+
+test('every first-level question has help text', () => {
+  const none = data.questions.filter(q => (q.level ?? 1) === 1 && !q.i).map(q => q.id);
+  assert.deepEqual(none, []);
+});
+
+test('progress counts the questions still open', () => {
+  const p = base();
+  delete p.a.cover;
+  delete p.a.spend_fun;
+  assert.equal(progress(p, data, 'age').left, 2);
+});
+
+test("health coverage marked I don't know is unknown in the safety net, not in place", () => {
+  const p = base();
+  p.a.health = 'idk';
+  const row = safety(p).items.find(x => x.label === 'Health coverage');
+  assert.equal(row.ok, null);
+  assert.equal(safety(p).have, safety(base()).have - 1);
+});
+
+test('an amount screen offers ranges, and a range is one number: its middle', () => {
+  const { named, bands } = bandsOf([
+    [0, 'Nothing'],
+    [130, 'Transit pass'],
+    [300, ''],
+    [600, ''],
+    [900, ''],
+  ]);
+  assert.deepEqual(
+    named.map(n => n.label),
+    ['Nothing', 'Transit pass']
+  );
+  assert.deepEqual(
+    bands.map(b => [b.label, b.mid]),
+    [
+      ['Under $300', 150],
+      ['$300 to $600', 450],
+      ['$600 to $900', 750],
+      ['Over $900', null],
+    ]
+  );
+  // Too few amounts to make ranges of: they stay single amounts.
+  assert.equal(
+    bandsOf([
+      [1, ''],
+      [2, '2 or more'],
+    ]).bands.length,
+    0
+  );
+});

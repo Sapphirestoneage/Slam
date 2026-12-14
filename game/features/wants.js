@@ -93,7 +93,14 @@ function wnView() {
     head("First", "What do you want?") +
     (typeof hlBox === "function" ? hlBox() : "") /* hello.js: the first name, optional (Nov 29 2026) */ +
     `<div class="small muted">Tap each one you want. You can change them later.</div>` +
-    `<div class="chips wnchips" data-fid="wn:chips">${wnShown(w).map(x => `<button class="chip ${wp.includes(x.id) ? "on" : ""}" data-a="wnpick" data-v="${x.id}" aria-pressed="${wp.includes(x.id) ? "true" : "false"}">${esc(x.l)}</button>`).join("")}${own.map(o => `<button class="chip on" data-a="wnpick" data-k="own" data-v="${esc(o)}" aria-pressed="true">${esc(o)}</button>`).join("")}${wnShown(w).length < WN_LIST.length ? `<button class="chip wnmore" data-a="wnmore" aria-expanded="false">More goals (${WN_LIST.length - wnShown(w).length})</button>` : ""}<button class="chip ${w.wnOwn ? "on" : ""}" data-a="wnown" aria-expanded="${w.wnOwn ? "true" : "false"}">Something else</button>${cbI("wants")}</div>` +
+    `<div class="chips wnchips" data-fid="wn:chips">${wnShown(w)
+      .map(
+        x =>
+          `<button class="chip ${wp.includes(x.id) ? "on" : ""}" data-a="wnpick" data-v="${x.id}" aria-pressed="${wp.includes(x.id) ? "true" : "false"}">${esc(x.l)}</button>`
+      )
+      .join(
+        ""
+      )}${own.map(o => `<button class="chip on" data-a="wnpick" data-k="own" data-v="${esc(o)}" aria-pressed="true">${esc(o)}</button>`).join("")}${wnShown(w).length < WN_LIST.length ? `<button class="chip wnmore" data-a="wnmore" aria-expanded="false">More goals (${WN_LIST.length - wnShown(w).length})</button>` : ""}<button class="chip ${w.wnOwn ? "on" : ""}" data-a="wnown" aria-expanded="${w.wnOwn ? "true" : "false"}">Something else</button>${cbI("wants")}</div>` +
     (w.wnOwn ? grOwnField() : "") +
     `<button class="primary wide go cbnext" data-a="wnnext">Next: four quick taps</button>` +
     `<button class="ghost wide" data-a="wnskip">${NOT_SURE}</button>` +

@@ -20,6 +20,11 @@ Before you start: Live Session Mode itself must work. That means
 the whole build; run the newest copy of it, it is safe to run two times), and the switch `LIVE_SESSION_READY` is on.
 The AI pass is a second, separate switch.
 
+The function counts each pass in the database, 6 in an hour and 20 in a day for one coach, so a stuck page or a
+taken-over account cannot run up the bill. The count needs `supabase/migrations/20261212110000_passes.sql` to have
+run. Deploy a copy of the function from 12 December 2026 or later only after that file has run: without it the
+function answers "The AI pass could not be counted, so it did not run." and sends nothing to the AI service.
+
 ## Part 1. Get an Anthropic API key
 
 1. Open https://platform.claude.com in your browser.
@@ -57,6 +62,9 @@ You do not need to deploy again after you change a secret: Supabase gives a new 
 (If your site's address is not `https://sapphirestoneage.github.io`, add one more secret: Key `SITE_ORIGIN`, Value
 the address of the site, for example `https://www.example.com`, with no slash at the end. The function answers
 only that address.)
+
+The game is served from `https://play.stresslessaboutmoney.com`, so this secret is needed: Key `SITE_ORIGIN`, Value
+`https://play.stresslessaboutmoney.com`.
 
 ## Part 3. Deploy the function
 

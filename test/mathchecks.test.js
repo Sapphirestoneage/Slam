@@ -104,7 +104,7 @@ test('math check 4, Rule of 5: age divided by 5 is the months of spending to hol
   assert.equal(bigEMonthsOf(60), 12, 'the one definition behind it');
   assert.equal(ruleOf5({ age: null, spending: 4000 }).value, null, 'no age gives no number');
   // The game holds the same rule in its own engine (classic scripts, so it is read as text here).
-  assert.match(readFileSync(join(root, 'game', 'core', 'engine.js'), 'utf8'), /d\.target = Math\.max\(1, c\.age \/ 5\);/, 'the game: months = age / 5');
+  assert.match(readFileSync(join(root, 'game', 'core', 'engine-derive.js'), 'utf8'), /d\.target = Math\.max\(1, c\.age \/ 5\);/, 'the game: months = age / 5'); // derive() was in core/engine.js until Dec 11 2026
 });
 
 test('math check 5, little e: the smaller of $1,000 and the highest deductible', () => {

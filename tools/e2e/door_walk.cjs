@@ -46,7 +46,7 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
 const junk = page => page.evaluate(() => /undefined|NaN/.test((document.querySelector('#door') || document.querySelector('#ov') || document.body).innerText));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   // 1. a new visitor at 390 x 640
   let { ctx, page, errs } = await open(browser, false, 390, 640);
   chk('a new visitor sees the landing screen', await page.locator('#door').isVisible());

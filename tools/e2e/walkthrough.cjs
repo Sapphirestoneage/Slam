@@ -8,7 +8,7 @@ const ROUTES = ['#/home/session', '#/home/profile', '#/net-worth/assets', '#/net
   '#/plan/goals', '#/plan/foo', '#/plan/fire', '#/plan/scorecard', '#/plan/timeline', '#/plan/debt-payoff', '#/plan/next-12-months', '#/plan/scenarios', '#/plan/transitions', '#/plan/cliff', '#/report/overview', '#/report/one-pager', '#/report/history', '#/tools/lists', '#/tools/session',
   '#/report/statements', '#/report/lender', '#/tools/data', '#/tools/discovery', '#/home/exercises', '#/report/plan-report'];
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const problems = [];
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();

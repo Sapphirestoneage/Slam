@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE } from './rules.js?v=8e3f6c67';
-import { val, takeHome, leftOver, minimums } from './picture.js?v=8e3f6c67';
-import { money } from './fmt.js?v=8e3f6c67';
+// The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=5f4a46da';
+import {
+  val,
+  takeHome,
+  leftOver,
+  minimums,
+  usableCash,
+  littleE,
+  bigE,
+  bucket,
+  MONTHS_TO_JOB,
+} from './picture.js?v=5f4a46da';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=5f4a46da';
+import { money, addDays } from './fmt.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -66,5 +78,186 @@ export function moneyFlow(p) {
       via: left >= 0 ? (save ? labelOf(save) : 'savings') : 'from your cash',
     },
   ].filter(o => o.amt > 0);
-  return { inflow: t, hub: hubName, outs };
+  const how = `${money(t)} comes in after tax. ${outs.map(o => `${o.label}: ${money(o.amt)}`).join('. ')}.`;
+  return { inflow: t, hub: hubName, outs, how };
+}
+
+// Retired: the gap between what comes in and what goes out is meant to come from what is invested. ok: the gap for
+// a year is no more than the share the plan takes each year (4% unless changed in What if), so it is not a runway.
+/** @param {Plan} p */
+export function retiredDraw(p) {
+  const left = leftOver(p).v;
+  if (!isRetired(p) || left == null) return null;
+  const invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
+    gap = Math.max(0, -left),
+    share = invested > 0 ? (gap * 12) / invested : gap ? Infinity : 0;
+  return { gap, invested, share, ok: share <= (p.assume?.withdrawal ?? RULES.withdrawal) };
+}
+
+// The one cash ladder: usable cash is split once, by where it sits. Cash in the hub fills the hub buffer. Cash in
+// every other account, and what the hub holds above its buffer, fills little e and then the rest of big e (big e
+// counts little e as its first part). No hub set: no buffer, all cash goes to little e and big e. Path, safety net and
+// moves all read it, so a dollar is counted once and no move takes money out of a hub that is short.
+// hold: no income and more going out than coming in, so the cash is the runway and little e and the buffer wait.
+/** @param {Plan} p */
+export function ladder(p) {
+  const cash = usableCash(p),
+    buf = hubBuffer(p),
+    be = bigE(p).v,
+    left = leftOver(p).v;
+  const need = buf.v ?? 0,
+    inHub = buf.hub && buf.hub.status !== 'locked' ? Math.max(0, Math.min(cash ?? 0, buf.hub.bal ?? 0)) : 0,
+    kept = Math.min(inHub, need);
+  let rest = (cash ?? 0) - kept;
+  const take = want => {
+    const have = Math.min(rest, want);
+    rest -= have;
+    return { need: want, have, gap: want - have, done: cash == null ? null : have >= want };
+  };
+  const littlee = take(littleE(p)),
+    top = take(be == null ? 0 : Math.max(0, be - littlee.need)),
+    big = littlee.have + top.have;
+  return {
+    cash,
+    hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0) && !retiredDraw(p)?.ok,
+    buffer: {
+      need,
+      have: kept,
+      gap: need - kept,
+      done: cash == null ? null : kept >= need,
+      hub: buf.hub,
+      how: buf.how,
+    },
+    littlee,
+    bige: {
+      need: be,
+      have: big,
+      gap: be == null ? null : be - big,
+      done: cash == null || be == null ? null : big >= be,
+    },
+  };
+}
+
+// How long a source keeps coming (math/income.js). Not sure: as long as the cash lasts.
+export { MONTHS_FOR };
+// Months cash lasts while sources stop one after another: ends is [amount a month, the month it stops] for each.
+// Until a source stops the drain is what goes out less what comes in; after the last stop it is what is still
+// short. With one source that is all of the income, this is: the drain for those months, then all of outgo.
+const lasts = (cash, inc, outgo, ends) => {
+  let t = 0,
+    left = cash,
+    cur = inc;
+  for (const [amt, m] of [...ends].sort((x, y) => x[1] - y[1])) {
+    const drain = Math.max(1, outgo - cur);
+    if (left <= drain * (m - t)) return t + left / drain;
+    left -= drain * (m - t);
+    t = m;
+    cur -= amt;
+  }
+  return t + left / Math.max(1, outgo - cur);
+};
+// What the cash has to cover from now to a month ahead, while the same sources stop one after another.
+const drained = (inc, outgo, ends, until) => {
+  let t = 0,
+    sum = 0,
+    cur = inc;
+  for (const [amt, m] of [...ends].sort((x, y) => x[1] - y[1])) {
+    if (m >= until) break;
+    sum += Math.max(1, outgo - cur) * (m - t);
+    t = m;
+    cur -= amt;
+  }
+  return sum + Math.max(1, outgo - cur) * (until - t);
+};
+const mos = n => `${n} ${n === 1 ? 'month' : 'months'}`;
+
+// Not earning: how long cash lasts, with and without what still comes in. Between jobs with an expected start, it
+// measures the gap to that job.
+/** @param {Plan} p */
+export function runway(p, cash, outgo, now = new Date()) {
+  const up25 = n => Math.ceil(n / 25) * 25,
+    r1 = x => Math.round(x * 10) / 10, // rounded like the cushion everywhere else, so the two never differ
+    inc = takeHome(p).v ?? 0,
+    drain = Math.max(1, outgo - inc),
+    { ends } = sourceStops(p),
+    k = ends.length ? Math.min(...ends.map(e => e[1])) : Infinity; // the first month some of it stops
+  const last = lasts(cash, inc, outgo, ends),
+    stops = cash / Math.max(1, outgo),
+    // How long that money keeps coming is not known (not asked yet, or "not sure"): lead with the number that does
+    // not depend on it. And a runway is never told as more than two years.
+    open = inc > 0 && k === Infinity,
+    say = n => (n > 24 ? 'more than 24' : `about ${r1(n)}`),
+    bare = `Without that money, your cash covers about ${mos(r1(stops))}`;
+  const line = !inc
+    ? `Your cash lasts ${say(last)} months.`
+    : open
+      ? `Without the ${money(inc)} coming in, your cash covers about ${mos(r1(stops))}. While it keeps coming, ` +
+        `${say(last)}.`
+      : `With ${money(inc)} coming in for ${mos(k)}, your cash lasts ${say(last)} months. ` +
+        `If that stops, about ${r1(stops)}.`;
+  // In a move's why, under a title that already gave the short number.
+  const whyLine = open ? `With ${money(inc)} still coming in, it lasts ${say(last)} months.` : line;
+  // Trimming $200 a month: how many weeks it adds. When the drain is under twice that, trimming all of it stops it.
+  const weeks = drain <= 400 && k === Infinity ? null : Math.round((lasts(cash, inc, outgo - 200, ends) - last) * 4.3);
+  const trim =
+    weeks == null
+      ? `Trimming ${money(drain)} a month stops the drain while that keeps coming in.`
+      : `Trimming ${money(200)} a month from Fun and Bills adds about ${weeks} ${weeks === 1 ? 'week' : 'weeks'}.`;
+  const until = p.a?.work === 'between' ? MONTHS_TO_JOB[p.a?.next_when] : null,
+    next = val(p, 'next_pay');
+  const afterLine =
+    next != null
+      ? next - outgo >= 0
+        ? ` Once it starts, about ${money(next - outgo)} a month is left over.`
+        : ` Even once it starts, ${money(outgo - next)} more goes out than comes in, so the plan trims spending too.`
+      : '';
+  // The one number for a tile, with its label: the short one when the long one rests on an unknown.
+  const tile = open
+    ? {
+        label: 'Without that money',
+        n: String(r1(stops)),
+        sub: `${say(last).replace(/^./, c => c.toUpperCase())} months while it keeps coming`,
+      }
+    : {
+        label: 'Your cash lasts',
+        n: last > 24 ? '24+' : String(r1(last)),
+        sub: inc ? 'Counting what still comes in' : "At today's spending",
+      };
+  const base = {
+    last: r1(last),
+    stops: r1(stops),
+    n: say(last),
+    open,
+    tile,
+    line,
+    id: 'runway',
+    date: addDays(now, 7),
+  };
+  if (until) {
+    const short = up25(Math.max(0, drained(inc, outgo, ends, until) - cash));
+    return short > 0
+      ? {
+          ...base,
+          until,
+          short,
+          title: `Find ${money(short)} to bridge to the next job`,
+          why:
+            `${line} You expect the job in about ${mos(until)}. ${trim} Unemployment, a short gig, or family ` +
+            `help can cover the rest.${afterLine}`,
+        }
+      : {
+          ...base,
+          until,
+          short,
+          title: open
+            ? 'Your cash covers the gap while that money keeps coming'
+            : `Your cash covers the gap: ${say(last)} months`,
+          why: `${line} You expect the next job in about ${mos(until)}.${afterLine}`,
+        };
+  }
+  return {
+    ...base,
+    title: open ? bare : `Stretch your cash: ${say(last)} months now`,
+    why: `${whyLine} ${trim}${inc > 0 ? '' : " If you haven't, check unemployment benefits too."}${afterLine}`,
+  };
 }

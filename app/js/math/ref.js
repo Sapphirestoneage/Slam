@@ -214,6 +214,33 @@ export const REF = {
       single: 153000,
       joint: 242000,
     },
+    unemploymentWeekNY: 869,
+  },
+  typicalPay: {
+    weekly: 1232,
+    byAge: [
+      [16, 682],
+      [20, 802],
+      [25, 1173],
+      [35, 1414],
+      [45, 1407],
+      [55, 1376],
+      [65, 1165],
+    ],
+  },
+  typicalInvested: {
+    byAge: [
+      [0, 21000],
+      [35, 61200],
+      [45, 133000],
+      [55, 239000],
+      [65, 257000],
+    ],
+  },
+  typicalHome: {
+    us: 416700,
+    NY: 475000,
+    NYC: 860000,
   },
   socialSecurity: {
     bendPoint1: 1286,
@@ -310,6 +337,34 @@ export const REF = {
         2.23, 2.333, 2.437, 2.548, 2.603, 2.714, 2.81, 2.873, 2.952, 3,
       ],
       noAgeRating: ['NY', 'VT'],
+    },
+    later: {
+      partB: {
+        v: 202.9,
+        asOf: '2026',
+        shown: 'CMS: the standard premium',
+      },
+      partD: {
+        v: 38.99,
+        asOf: '2026',
+        shown: 'CMS: the national base premium for a drug plan',
+      },
+      supplement: {
+        v: 190,
+        asOf: '2026',
+        shown:
+          'Left out so it is not counted twice. Plan G at 65 runs about $190 a month: put in your price if you buy one',
+      },
+      pocket: {
+        v: 271,
+        asOf: '2023',
+        shown: 'MedPAC: $3,250 a year for care, the average with and without a supplement. Premiums not counted',
+      },
+      care: {
+        v: 74400,
+        asOf: '2025',
+        shown: 'CareScout Cost of Care Survey: assisted living, a year',
+      },
     },
   },
 };

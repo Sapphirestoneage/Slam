@@ -1,87 +1,51 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The menu, sign-in, and the coach's list of shared plans.
-import { h, btn, bar, tabs, mount } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import * as auth from '../auth.js?v=8e3f6c67';
-import { withDevice } from '../math/actual.js?v=8e3f6c67';
-import { brief } from '../math/levels.js?v=8e3f6c67';
-import { focusAll } from '../math/focus.js?v=8e3f6c67';
+// The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import * as auth from '../auth.js?v=5f4a46da';
+import { withDevice } from '../math/actual.js?v=5f4a46da';
+import { brief } from '../math/levels.js?v=5f4a46da';
+import { focusAll } from '../math/focus.js?v=5f4a46da';
+import { fillBlanks } from '../math/together.js?v=5f4a46da';
+import { coachParts, filledNote } from './together.js?v=5f4a46da';
+import { steps } from '../flow.js?v=5f4a46da';
 
-// Tools: everything that is not a daily screen, in three piles, with the account on top and the small print last.
-const PILES = [
-  [
-    'Look closer',
-    [
-      ['statements', 'Statements', 'Net worth, cash flow, key dates'],
-      ['ratios', 'All your ratios', 'Traditional and FIRE benchmarks'],
-      ['joy', 'Joy per dollar', 'Where the money and the joy line up'],
-    ],
-  ],
-  [
-    'Test an idea',
-    [
-      ['later', 'After work stops', 'Social Security, health insurance, a test against history'],
-      ['cards', 'Card vault', 'Is this card right for me?'],
-      ['quiz', 'Quizzes', 'Money Letters and 13 more lenses'],
-    ],
-  ],
-  [
-    'Feed the plan, take it out',
-    [
-      ['actual', 'Bank and card files', 'Each one you add makes the plan know more'],
-      ['checkin', 'Monthly check-in', 'New balances, one minute'],
-      ['export', 'Export', 'A spreadsheet with live formulas, a CSV file, or paper'],
-    ],
-  ],
-];
-const COACH_MAIL = `mailto:stresslessaboutmoney@gmail.com?subject=${encodeURIComponent('Can we look at my SLAM plan together?')}`;
-
-export function menu(root, go) {
-  const signedIn = !!auth.A.user,
-    p = store.get();
-  const account = signedIn
+// Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
+export function accountCard(go) {
+  const p = store.get();
+  const tick = (label, on, set) =>
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: on ? true : null, onchange: set }), label);
+  return auth.A.user
     ? h(
         'details',
         { class: 'card fold' },
         h('summary', {}, `Signed in: ${auth.A.user.email}`),
-        h(
-          'label',
-          { class: 'check' },
-          h('input', {
-            type: 'checkbox',
-            checked: p.share !== false ? true : null,
-            onchange: e => {
-              store.change(pp => {
-                pp.share = e.target.checked;
-              });
-              auth.saveMine(store.get(), e.target.checked);
-            },
-          }),
-          ' Share my plan with my coach'
-        ),
+        h('p', { class: 'small' }, 'Eli can\u2019t see your numbers unless you turn coach on.'),
+        tick(' Coach on: my coach can see my plan and fill things in with me', p.share !== false, e => {
+          store.change(pp => {
+            pp.share = e.target.checked;
+          });
+          auth.saveMine(store.get(), e.target.checked);
+        }),
         // The names of places from bank files are personal: off unless the person turns it on.
+        tick(' Also save the names of places from my bank files (my coach can then see them)', p.sharePlaces, e => {
+          store.change(pp => {
+            pp.sharePlaces = e.target.checked;
+          });
+          auth.saveMine(store.get());
+        }),
         h(
-          'label',
-          { class: 'check' },
-          h('input', {
-            type: 'checkbox',
-            checked: p.sharePlaces ? true : null,
-            onchange: e => {
-              store.change(pp => {
-                pp.sharePlaces = e.target.checked;
-              });
-              auth.saveMine(store.get());
+          'div',
+          { class: 'row' },
+          btn(
+            'Sign out',
+            async () => {
+              await auth.signOut();
+              go('profile');
             },
-          }),
-          ' Also save the names of places from my bank files (my coach can then see them)'
-        ),
-        btn(
-          'Sign out',
-          async () => {
-            await auth.signOut();
-            go('menu');
-          },
-          'ghost small'
+            'ghost small'
+          ),
+          clearOut(go)
         )
       )
     : h(
@@ -95,65 +59,6 @@ export function menu(root, go) {
         ),
         btn('Save', () => go('signin'), 'primary small')
       );
-  const pile = ([title, list]) =>
-    h(
-      'section',
-      { class: 'pile' },
-      h('div', { class: 'label' }, title),
-      h(
-        'div',
-        { class: 'simlist' },
-        list.map(([to, t, sub]) =>
-          h('button', { type: 'button', class: 'chip', onclick: () => go(to) }, h('span', {}, t), h('small', {}, sub))
-        )
-      )
-    );
-  mount(
-    root,
-    p.revealed ? tabs('menu', go) : bar('Menu', () => go('plan')),
-    h(
-      'main',
-      { class: 'menu' },
-      p.revealed ? h('h1', {}, 'Tools') : null,
-      account,
-      auth.A.coach
-        ? btn(
-            auth.A.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients',
-            () => go('coach'),
-            'primary wide'
-          )
-        : null,
-      p.revealed ? PILES.map(pile) : null,
-      h(
-        'section',
-        { class: 'pile' },
-        h('div', { class: 'label' }, 'With a person, or on paper'),
-        h(
-          'div',
-          { class: 'row' },
-          h('a', { class: 'btn ghost small', href: COACH_MAIL }, 'Talk it through with a coach'),
-          p.revealed ? btn('Print or save as PDF', () => printPlan(go), 'ghost small noprint') : null
-        )
-      ),
-      h(
-        'p',
-        { class: 'smalllinks' },
-        h('a', { href: '../game/privacy.html' }, 'What is kept, and how to delete it'),
-        h('a', { href: '../game/' }, 'The original SLAM the Game'),
-        auth.A.admin ? h('a', { href: '../game/admin.html' }, 'Admin page') : null,
-        startOver(go)
-      )
-    )
-  );
-}
-
-// Paper wants the plan itself: open Today with its folds open, then the print window.
-function printPlan(go) {
-  go('plan');
-  setTimeout(() => {
-    document.querySelectorAll('main.today details:not(.math)').forEach(d => (d.open = true));
-    window.print();
-  }, 300);
 }
 
 export function signin(root, go) {
@@ -178,14 +83,23 @@ export function signin(root, go) {
       msg.textContent = err;
       return;
     }
-    const mine = await auth.loadMine();
+    store.setWho(email.value.trim().split('@')[0]);
+    const mine = await auth.loadMine(),
+      started = await auth.claimStarts();
+    // A new account is private until its owner turns coach on. A file the coach started is coach-on from the start.
+    if (isNew && !mine) store.change(pp => (pp.share = started.length > 0), null);
     if (mine?.data?.a && Object.keys(mine.data.a).length && !Object.keys(store.get().a).length)
       store.replace(withDevice(mine.data, store.get()));
-    else await auth.saveMine(store.get(), store.get().share !== false);
+    // What was filled in for them fills only the blanks; their own answers win.
+    for (const f of started) store.replace(fillBlanks(store.get(), f));
+    await auth.saveMine(store.get(), store.get().share !== false);
+    if (started.length) toast('Your coach filled in some answers for you. Profile shows each one: is it right?');
     go('plan');
   };
   const tabs = h('div', { class: 'seg' });
-  const drawTabs = () =>
+  const drawTabs = () => {
+    // Tells a password manager whether to offer a new strong password or the saved one.
+    pw.autocomplete = isNew ? 'new-password' : 'current-password';
     tabs.replaceChildren(
       h(
         'button',
@@ -212,10 +126,11 @@ export function signin(root, go) {
         'I have an account'
       )
     );
+  };
   drawTabs();
   mount(
     root,
-    bar('Your account', () => go('menu')),
+    bar('Your account', back),
     h(
       'main',
       { class: 'menu' },
@@ -234,13 +149,18 @@ export function signin(root, go) {
   );
 }
 
-export async function coach(root, go, open) {
+export async function coach(root, go, data, open) {
   mount(
     root,
-    bar('My clients', () => go('menu')),
+    bar('My clients', () => go('profile')),
     h('main', {}, h('p', { class: 'muted' }, 'Loading...'))
   );
-  const [rows, steps] = await Promise.all([auth.shared(), auth.funnel()]);
+  const names = Object.fromEntries(data.questions.map(q => [q.id, q.short])),
+    [rows, stops, extra] = await Promise.all([
+      auth.shared(),
+      auth.funnel(),
+      coachParts(open, names, steps(store.get(), data).length),
+    ]);
   const line = d => {
     try {
       const b = brief(d),
@@ -252,7 +172,7 @@ export async function coach(root, go, open) {
   };
   mount(
     root,
-    bar('My clients', () => go('menu')),
+    bar('My clients', () => go('profile')),
     h(
       'main',
       { class: 'menu' },
@@ -269,7 +189,8 @@ export async function coach(root, go, open) {
                   {},
                   h('strong', {}, r.data?.email || 'A player'),
                   h('small', {}, line(r.data)),
-                  h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`)
+                  h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`),
+                  filledNote(r.data ?? {})
                 ),
                 h(
                   'div',
@@ -281,7 +202,8 @@ export async function coach(root, go, open) {
             )
           )
         : h('p', { class: 'muted' }, 'No one has shared a plan with you yet.'),
-      steps.length
+      extra,
+      stops.length
         ? h(
             'details',
             { class: 'card' },
@@ -294,7 +216,7 @@ export async function coach(root, go, open) {
             h(
               'ul',
               { class: 'list stmt' },
-              steps.map(([s, n]) =>
+              stops.map(([s, n]) =>
                 h('li', {}, h('span', {}, s.replace('q:', 'Question: ')), h('strong', {}, String(n)))
               )
             )
@@ -306,7 +228,26 @@ export async function coach(root, go, open) {
 
 // Two taps, no pop-up: the first asks, the second clears.
 // Start over is rare and cannot be taken back, so it is a small link that asks twice.
-function startOver(go) {
+// Sign out and clear this device: for a shared or borrowed phone. Two taps. The plan saved in the account stays.
+function clearOut(go) {
+  const b = btn(
+    'Sign out and clear this device',
+    async () => {
+      if (!b.dataset.sure) {
+        b.dataset.sure = '1';
+        b.textContent = 'Tap again: your answers leave this device. Your account keeps its saved plan.';
+        return;
+      }
+      await auth.signOut(true);
+      store.clearDevice();
+      go('start');
+    },
+    'ghost small'
+  );
+  return b;
+}
+
+export function startOver(go) {
   const b = btn(
     'Start over',
     () => {

@@ -1,122 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Plan cards that look ahead: your money over time (growth, payoff, milestones), What if, and the money-feeling
-// check-in. Every number comes from math/outlook.js; this file lays them out.
-import { h, btn, chip, math } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { lineChart } from '../chart.js?v=8e3f6c67';
-import { keyDates, growth, debtCurve, whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=8e3f6c67';
-import { returnOf, drawOf } from '../math/retire.js?v=8e3f6c67';
-import { rangeFor } from '../math/sharpen.js?v=8e3f6c67';
-import { steps, answered, laterLevels } from '../flow.js?v=8e3f6c67';
-import { short, money, pct, monthYear, addMonths } from '../math/fmt.js?v=8e3f6c67';
-
-const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
-let tab = 'growth';
-
-export function overTime(p, now = new Date()) {
-  const g = growth(p, now),
-    dc = debtCurve(p, now),
-    dates = keyDates(p, now)
-      .filter(d => d.m != null)
-      .sort((a, b) => a.m - b.m);
-  const tabs = [
-    g && ['growth', 'Growth'],
-    dc && ['debt', 'Debt payoff'],
-    dates.length && ['dates', 'Milestones'],
-  ].filter(Boolean);
-  if (!tabs.length) return null;
-  if (!tabs.some(([t]) => t === tab)) tab = tabs[0][0];
-  const body = h('div', {}),
-    seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'Chart' });
-  // How sure each date is: the range the guesses allow. Worked out only when the Milestones tab is opened.
-  const could = d => {
-    const r = rangeFor(p, d.metric, now);
-    if (!r || Math.round(r.high) - Math.round(r.low) < 2) return null;
-    const from = monthYear(addMonths(now, Math.max(0, Math.round(r.low)))),
-      to = monthYear(addMonths(now, Math.round(r.high)));
-    return h('small', { class: 'muted' }, `Your guesses put it between ${from} and ${to}.`);
-  };
-  const draw = () => {
-    seg.replaceChildren(
-      ...tabs.map(([t, l]) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: tab === t ? 'on' : '',
-            onclick: () => {
-              tab = t;
-              draw();
-            },
-          },
-          l
-        )
-      )
-    );
-    body.replaceChildren(
-      ...[
-        tab === 'growth'
-          ? [
-              lineChart({
-                title: 'Invested money by age',
-                xs: g.ages,
-                ys: g.plan,
-                ys2: g.vals,
-                names: ['Following your plan', 'At today\u2019s pace'],
-                xLabel: a => `Age ${a}`,
-                yLabel: short,
-                cap: g.fi * 1.6,
-                target: { y: g.fi, label: `FI: ${short(g.fi)}` },
-                tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
-              }),
-              h(
-                'p',
-                { class: 'muted small' },
-                g.planAge
-                  ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
-                      (g.fiAge
-                        ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
-                        : '. Today\u2019s pace alone does not get there.')
-                  : 'The line stays under FI for now. The What if tab shows what moves it.'
-              ),
-            ]
-          : tab === 'debt'
-            ? [
-                lineChart({
-                  title: 'What you owe, month by month',
-                  xs: dc.months,
-                  ys: dc.vals,
-                  xLabel: m => monthYear(addMonths(now, m)),
-                  yLabel: short,
-                  tip: i => `${monthYear(addMonths(now, dc.months[i]))}: ${money(dc.vals[i])}`,
-                }),
-                h(
-                  'p',
-                  { class: 'muted small' },
-                  dc.done != null
-                    ? `Down to $0 by ${monthYear(addMonths(now, dc.done))}.`
-                    : 'At today’s payments it doesn’t reach $0. Move 1 changes that.'
-                ),
-              ]
-            : h(
-                'ol',
-                { class: 'tl' },
-                dates.map(d =>
-                  h(
-                    'li',
-                    {},
-                    h('strong', {}, d.label),
-                    h('span', {}, `${monthYear(addMonths(now, d.m))} · in ${span(d.m)}`),
-                    could(d)
-                  )
-                )
-              ),
-      ].flat()
-    );
-  };
-  draw();
-  return h('section', { class: 'card p1' }, h('h2', {}, 'Your money over time'), seg, body);
-}
+// Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
+// math/outlook.js; this file lays them out. The charts are screens/charts.js.
+import { h, btn, chip, math } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=5f4a46da';
+import { returnOf, drawOf } from '../math/retire.js?v=5f4a46da';
+import { steps, answered, laterLevels } from '../flow.js?v=5f4a46da';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=5f4a46da';
+import { tryRow } from './decks.js?v=5f4a46da';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -130,9 +21,16 @@ export function compare(base, after, now = new Date()) {
     { class: 'list stmt' },
     row('Left over each month', base.left, after.left, money),
     base.heavyFree != null && base.heavyFree !== base.debtFree
-      ? row('High-interest debt gone', base.heavyFree, after.heavyFree, date)
+      ? row('Heavy debt (8% and up) gone', base.heavyFree, after.heavyFree, date)
       : null,
-    base.debtFree != null || after.debtFree != null ? row('Debt free', base.debtFree, after.debtFree, date) : null,
+    base.debtFree != null || after.debtFree != null
+      ? row(
+          base.heavyFree != null && base.heavyFree !== base.debtFree ? 'All debt gone' : 'Debt free',
+          base.debtFree,
+          after.debtFree,
+          date
+        )
+      : null,
     row('Work optional, following your plan', base.planAge, after.planAge, ageOf),
     row('Work optional, at today\u2019s pace', base.fiAge, after.fiAge, ageOf),
     row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v)))
@@ -223,6 +121,7 @@ export function whatIfCard(p, again, now = new Date()) {
         },
         'ghost small'
       ),
+      tryRow(() => ({ w }), again),
       btn(
         'Reset',
         () => {

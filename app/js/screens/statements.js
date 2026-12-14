@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The three statements (net worth, monthly cash flow, key dates) and "which date do you want to be more sure about?",
-// which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=8e3f6c67';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=8e3f6c67';
-import { payRows } from '../math/tax.js?v=8e3f6c67';
-import { keyDates } from '../math/outlook.js?v=8e3f6c67';
-import { rankFor } from '../math/sharpen.js?v=8e3f6c67';
-import { steps } from '../flow.js?v=8e3f6c67';
-import { labelOf } from '../math/flow.js?v=8e3f6c67';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=8e3f6c67';
+// The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
+// be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=5f4a46da';
+import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=5f4a46da';
+import { payRows } from '../math/tax.js?v=5f4a46da';
+import { keyDates } from '../math/outlook.js?v=5f4a46da';
+import { rankFor } from '../math/sharpen.js?v=5f4a46da';
+import { steps } from '../flow.js?v=5f4a46da';
+import { labelOf } from '../math/flow.js?v=5f4a46da';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=5f4a46da';
+import { logCard, investCard } from './keep.js?v=5f4a46da';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -101,6 +102,8 @@ export function statements(root, go, data) {
         math(leftOver(p).how),
         btn('Check it against a real month', () => go('actual'), 'ghost small')
       ),
+      investCard(p),
+      logCard(p, () => statements(root, go, data), now),
       h(
         'section',
         { class: 'card' },

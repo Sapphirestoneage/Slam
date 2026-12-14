@@ -250,8 +250,7 @@ function cbFirstMove(c) {
      had nothing to do with the pick, and the first screen read as "the game did not hear me". Ties keep the order
      of the top moves. To undo: use cbTopMoves(c)[0] again. */
   const top = cbTopMoves(c),
-    T =
-      (typeof wnMatch === "function" && top.slice(0, 3).find(x => x && x.lever && wnMatch(c, [x.lever]))) || top[0];
+    T = (typeof wnMatch === "function" && top.slice(0, 3).find(x => x && x.lever && wnMatch(c, [x.lever]))) || top[0];
   if (!T) return null;
   const want = typeof wnMatch === "function" ? wnMatch(c, (T.lever ? [T.lever] : []).concat(["fi"])) : null;
   return {

@@ -1,0 +1,15 @@
+{
+  "why": "These files build whole workbooks and recalculate them in LibreOffice, for every sample household. They are most of the time of a full run. 'npm run test:quick' leaves them out; 'npm test' and GitHub run them. Add a file here only when it takes more than about 8 seconds, and say what it does.",
+  "files": {
+    "test/workbook-drift.test.js": "every persona's workbook, recalculated, against the app (about 46 s)",
+    "test/roundtrip.test.js": "each household's workbook written, edited and read back (about 44 s)",
+    "test/firesheet.test.js": "the FIRE sheet with live formulas, recalculated (about 25 s)",
+    "test/sheets.test.js": "every workbook formula against the Google Sheets function list (about 18 s)",
+    "test/checks.test.js": "the Demo and Test client workbooks, recalculated (about 15 s)",
+    "test/testdrive.test.js": "every persona through Jump to a level (about 13 s)",
+    "test/audit.test.js": "the audit tools run end to end (about 12 s)",
+    "test/workbook.test.js": "the workbook builder, recalculated (about 11 s)",
+    "test/batch35.test.js": "tips, shifts and platform income in the workbook, recalculated (about 11 s)",
+    "test/import.test.js": "bank file import with large files (about 9 s)"
+  }
+}

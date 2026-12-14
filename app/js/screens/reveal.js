@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=8e3f6c67';
-import { retirement } from '../math/retire.js?v=8e3f6c67';
-import { candidates } from '../math/moves.js?v=8e3f6c67';
-import { path, currentStep } from '../math/path.js?v=8e3f6c67';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=8e3f6c67';
-import { focusAll } from '../math/focus.js?v=8e3f6c67';
-import * as auth from '../auth.js?v=8e3f6c67';
-import { money, pct } from '../math/fmt.js?v=8e3f6c67';
+import { h, btn, mount } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=5f4a46da';
+import { retirement } from '../math/retire.js?v=5f4a46da';
+import { candidates } from '../math/moves.js?v=5f4a46da';
+import { path, currentStep } from '../math/path.js?v=5f4a46da';
+import { safety, snapshot, outlook } from '../math/outlook.js?v=5f4a46da';
+import { focusAll } from '../math/focus.js?v=5f4a46da';
+import * as auth from '../auth.js?v=5f4a46da';
+import { money, pct } from '../math/fmt.js?v=5f4a46da';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -58,11 +58,9 @@ export function reveal(root, go) {
       ),
       rw
         ? stat(
-            'Your cash lasts',
-            `About ${rw.last} months`,
-            rw.until
-              ? `The next job is about ${rw.until} ${rw.until === 1 ? 'month' : 'months'} away`
-              : 'At today\u2019s spending',
+            rw.tile.label,
+            `About ${rw.tile.n} months`,
+            rw.until ? `The next job is about ${rw.until} ${rw.until === 1 ? 'month' : 'months'} away` : rw.tile.sub,
             1
           )
         : stat(
@@ -77,7 +75,7 @@ export function reveal(root, go) {
       stat(
         'Work optional, if you follow your plan',
         planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet',
-        planAge ? `Goal: ${money(ret.fi)} invested` : 'Your moves bring it into view',
+        planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
         3
       ),
       (net =>
@@ -100,7 +98,7 @@ export function reveal(root, go) {
         h('h1', {}, done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
         cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
         btn(
-          'See my 3 moves',
+          'See what to do first',
           () => {
             store.change(pp => {
               pp.revealed = true;

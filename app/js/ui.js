@@ -41,14 +41,15 @@ export function info(text) {
 export const math = how =>
   how ? h('details', { class: 'math' }, h('summary', {}, 'Show the math'), h('p', {}, how)) : null;
 
-// A stat tile: a small label, the big number, a line under it.
-export const tile = (label, value, sub, how, tone = '') =>
+// A stat tile: a small label, the big number, a line under it, and at most one button (act).
+export const tile = (label, value, sub, how, tone = '', act = null) =>
   h(
     'div',
     { class: `tile ${tone}` },
     h('div', { class: 'label' }, label),
     h('div', { class: 'big' }, value),
     sub ? h('div', { class: 'sub' }, sub) : null,
+    act,
     math(how)
   );
 
@@ -68,6 +69,7 @@ export const bar = (title, back, right = null) =>
     h(
       'span',
       { class: 'nav' },
+      menuBtn(),
       back ? btn('\u2190 Back', back, 'ghost back') : null,
       canForward()
         ? btn('\u2192', () => history.forward(), 'ghost small fwd', {
@@ -80,20 +82,180 @@ export const bar = (title, back, right = null) =>
     h('span', { class: 'barright' }, right)
   );
 
-// The tabs: the same five places on every screen after onboarding, with the one you are on marked. On a phone they
-// sit at the bottom, under the thumb; on a wide screen they are a rail down the left side (see shell.css).
-// Each tab: where it goes, its name, and its icon as one line drawing (the "d" of an SVG path on a 24 by 24 grid).
-export const TABS = [
-  ['plan', 'Today', 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
-  ['path', 'Path', 'M3 20h5v-5h5v-5h5V5h3'],
-  [
-    'sims',
-    'What if',
-    'M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+// The layout is the L of ticket 28, the same on every device: "your stuff" down the left and "things to do" along the
+// bottom. On a wide screen the L is always there (the rail and the row under the page). On a phone it waits behind the
+// Menu button (three bars, top left) and comes out over the page; a phone has no bar at the bottom.
+// Each line: where it goes (a screen, a link, or print) and its name. Everything that is not in the two arms of the L
+// (Learn, Profile, the other tools) is in "More", closed until tapped.
+export const MENU = {
+  home: ['plan', 'Today'],
+  stuff: [
+    ['path', 'The road'],
+    ['in', 'Money in'],
+    ['out', 'Money out'],
+    ['owe', 'What you owe'],
+    ['have', 'What you have'],
+    ['life', 'Goals and life'],
+    ['ratios', 'My ratios'],
   ],
-  ['skills', 'Learn', 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2c2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14'],
-  ['menu', 'Tools', 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'],
-];
+  todo: [
+    ['sims', 'What if'],
+    ['calc', 'Calculators'],
+    ['tasks', 'Tasks'],
+    ['charts', 'Charts'],
+    ['math', 'Show the math'],
+    ['share', 'Share'],
+  ],
+  more: [
+    ['profile', 'Profile'],
+    ['skills', 'Learn'],
+    ['statements', 'Statements'],
+    ['later', 'After work stops'],
+    ['joy', 'Joy per dollar'],
+    ['cards', 'Card vault'],
+    ['quiz', 'Quizzes'],
+    ['actual', 'Bank and card files'],
+    ['checkin', 'Monthly check-in'],
+    ['export', 'Export'],
+    ['print', 'Print or save as PDF'],
+  ],
+  open: [
+    ['glossary', 'Glossary: money words in plain words'],
+    [
+      `mailto:stresslessaboutmoney@gmail.com?subject=${encodeURIComponent('Can we look at my SLAM plan together?')}`,
+      'Talk it through with a coach',
+    ],
+    ['../game/privacy.html', 'What is kept, and how to delete it'],
+    ['../game/', 'The original SLAM the Game'],
+  ],
+  foot: [
+    ['https://github.com/Sapphirestoneage/Slam', 'SLAM is free and open source: see the code'],
+    ['mailto:stresslessaboutmoney@gmail.com', 'Questions: stresslessaboutmoney@gmail.com'],
+  ],
+};
+// Who is looking: main.js sets it once the account is known. { revealed, coach, admin }
+export const nav = { who: () => ({}) };
+const goTo = to => {
+  location.hash = `#/${to}`;
+};
+// Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
+export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
+let SIMS = null;
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=5f4a46da')).json()).sims);
+// Paper wants the plan itself: open Today with its folds open, then the print window.
+function printPlan() {
+  goTo('plan');
+  setTimeout(() => {
+    document.querySelectorAll('main.today details:not(.math)').forEach(d => (d.open = true));
+    window.print();
+  }, 300);
+}
+// The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
+// to do", the arm along the bottom. leave(to): what a tap on a line does.
+function menuParts(leave) {
+  const who = nav.who(),
+    here = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  const line = ([to, name]) =>
+    /[.:]/.test(to)
+      ? h('a', { href: to }, name)
+      : h(
+          'button',
+          {
+            type: 'button',
+            class: here === to ? 'on' : '',
+            'aria-current': here === to ? 'page' : null,
+            onclick: () => (to === 'print' ? leave(printPlan) : leave(to)),
+          },
+          name
+        );
+  const group = (name, kids) =>
+    h('details', { class: 'mgroup' }, h('summary', {}, name), h('div', { class: 'mlist' }, kids));
+  const arm = (cls, name, lines) =>
+    h(
+      'div',
+      { class: `marm ${cls}` },
+      h('div', { class: 'label' }, name),
+      h('div', { class: 'mlist' }, lines.map(line))
+    );
+  return {
+    side: [
+      who.revealed ? h('div', { class: 'mlist home' }, line(MENU.home)) : null,
+      who.revealed ? arm('stuff', 'Your stuff', MENU.stuff) : null,
+      group('More', [...(who.revealed ? MENU.more : []), ...MENU.open].map(line)),
+      who.coach
+        ? group(
+            who.admin ? 'Coach and admin' : 'Coach',
+            [
+              ['coach', who.admin ? 'Everyone\u2019s plans, and where people stop' : 'My clients'],
+              ...(who.admin
+                ? [
+                    ['editor', 'The questions'],
+                    ['../game/admin.html', 'Admin page'],
+                  ]
+                : []),
+            ].map(line)
+          )
+        : null,
+      h('p', { class: 'mfoot' }, MENU.foot.map(line)),
+    ],
+    todo: who.revealed ? arm('todo', 'Things to do', MENU.todo) : null,
+  };
+}
+// The Menu button: three bars and the word, top left of every screen on a phone. It brings the L out over the page:
+// the left arm in a panel, the bottom arm along the bottom. A tap outside, Close, Esc or Back closes it (opening adds
+// one step to the history, so Back has something to undo).
+let panel = null;
+function openMenu() {
+  if (panel) return;
+  const shut = () => {
+    panel?.remove();
+    panel = null;
+    removeEventListener('popstate', shut);
+    removeEventListener('keydown', esc);
+    document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'false');
+  };
+  const close = () => (history.state?.menu ? history.back() : shut());
+  const esc = e => e.key === 'Escape' && close();
+  // Leave for another screen only once the menu step is off the history, so Back never lands on a closed menu.
+  const leave = to => {
+    addEventListener('popstate', () => (typeof to === 'function' ? to() : goTo(to)), { once: true });
+    close();
+  };
+  history.pushState({ menu: true }, '');
+  addEventListener('popstate', shut);
+  addEventListener('keydown', esc);
+  const parts = menuParts(leave);
+  panel = h(
+    'div',
+    { class: 'drawer', role: 'dialog', 'aria-label': 'Menu', onclick: e => e.target === panel && close() },
+    h(
+      'nav',
+      { class: 'panel', 'aria-label': 'Your stuff, and more' },
+      h('div', { class: 'phead' }, h('strong', {}, 'Menu'), btn('Close', close, 'ghost small')),
+      parts.side
+    ),
+    parts.todo
+  );
+  document.body.append(panel);
+  document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'true');
+  panel.querySelector('button')?.focus();
+}
+// Hidden until the plan has been shown once: before that there is one thing to do, the questions.
+const menuBtn = () =>
+  nav.who().revealed
+    ? h(
+        'button',
+        {
+          class: 'btn ghost small menubtn',
+          type: 'button',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': 'false',
+          onclick: openMenu,
+        },
+        icon('M4 6h16M4 12h16M4 18h16'),
+        'Menu'
+      )
+    : null;
 const SVG = 'http://www.w3.org/2000/svg';
 export function icon(d) {
   const svg = document.createElementNS(SVG, 'svg'),
@@ -104,28 +266,21 @@ export function icon(d) {
   svg.append(line);
   return svg;
 }
-export const tabs = (on, go) =>
-  h(
+// The L on a wide screen: the rail down the left and "things to do" along the bottom (shell.css). On a phone the
+// rail is not drawn; the Menu button brings the same L out.
+export function rail(go) {
+  const parts = menuParts(to => {
+    document.querySelector('.toast')?.remove();
+    typeof to === 'function' ? to() : go(to);
+  });
+  return h(
     'nav',
-    { class: 'tabbar', 'aria-label': 'Main' },
+    { class: 'rail', 'aria-label': 'Main' },
     h('strong', { class: 'brand' }, 'SLAM'),
-    TABS.map(([to, label, d]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: on === to ? 'on' : '',
-          'aria-current': on === to ? 'page' : null,
-          onclick: () => {
-            document.querySelector('.toast')?.remove();
-            go(to);
-          },
-        },
-        icon(d),
-        h('span', {}, label)
-      )
-    )
+    parts.side,
+    parts.todo
   );
+}
 
 // Wide enough for the desk layout: the rail on the left and cards side by side.
 export const WIDE = '(min-width: 1100px)';
@@ -141,7 +296,10 @@ export function historyBar(st) {
   }
   // One-tap questions go back with Back; Undo lives where there is real editing (the plan and the list pages).
   if (/^#\/(q\/(?!debts|accounts)|sims|skills|menu|statements)/.test(location.hash)) return;
-  const u = st.undoLabel(),
+  // An answer to a question carries no label ("last change"). Undo for it shows only on the list pages, where the
+  // editing happens: on the plan it would sit over the first thing to do and undo an answer nobody is looking at.
+  const plain = st.undoLabel() === 'last change' && !/^#\/q\//.test(location.hash),
+    u = plain ? null : st.undoLabel(),
     r = st.redoLabel();
   if (!u && !r) return;
   document.body.append(
@@ -191,11 +349,15 @@ export const loadGlobal = (src, name) =>
 
 export function mount(root, ...kids) {
   const list = kids.flat();
+  // Once the plan has been shown, every screen has the Menu button: in its own top bar, or in a slim one when the
+  // screen has none.
+  if (nav.who().revealed && !list.some(k => k?.classList?.contains('bar')))
+    list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
   root.replaceChildren(...list);
-  // The page makes room for the tabs (bottom on a phone, left on a wide screen) only on screens that have them.
+  // The page makes room for the L (on a wide screen) only on screens that have it.
   document.body.classList.toggle(
-    'tabbed',
-    list.some(k => k?.classList?.contains('tabbar'))
+    'railed',
+    list.some(k => k?.classList?.contains('rail'))
   );
   window.scrollTo?.(0, 0);
 }

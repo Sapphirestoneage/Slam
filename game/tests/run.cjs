@@ -13,7 +13,8 @@
                A test file that cannot run here prints a line that starts with SKIP. The runner
                shows that line.
    ========================================================================= */
-const { spawnSync } = require("child_process");
+const { execFile } = require("child_process");
+const os = require("os");
 const fs = require("fs");
 const path = require("path");
 
@@ -29,18 +30,26 @@ const files = fs
 let ok = 0,
   failed = 0,
   fresh = 0;
-for (const f of files) {
-  const r = spawnSync(process.execPath, [path.join(dir, "harness.cjs"), path.join(dir, f)], {
-    encoding: "utf8",
-    timeout: 180000,
+
+// Run one test file in its own process. Gives back the text it printed.
+const runFile = f =>
+  new Promise(done => {
+    execFile(
+      process.execPath,
+      [path.join(dir, "harness.cjs"), path.join(dir, f)],
+      { encoding: "utf8", timeout: 180000, maxBuffer: 64 * 1024 * 1024 },
+      (err, stdout, stderr) => done((stdout || "") + (stderr || ""))
+    );
   });
-  const out = (r.stdout || "") + (r.stderr || "");
+
+// Print the line of one file (and its failed checks), and add it to the totals.
+function report(f, out) {
   const m = out.match(/(\d+) ok, (\d+) failed\s*$/);
   if (!m) {
     console.log(`CRASH  ${f}\n${out.split("\n").slice(-6).join("\n")}`);
     fresh++;
     failed++;
-    continue;
+    return;
   }
   const o = +m[1],
     x = +m[2],
@@ -61,13 +70,39 @@ for (const f of files) {
         .join("\n")
     );
 }
-console.log(`\n${files.length} files, ${ok} checks ok, ${failed} failed, ${fresh} files with a new failure.`);
 
-// Each script address has a version stamp that comes from the content of the script. An old stamp is a failure.
-const oldStamps = require(path.join(dir, "..", "..", "tools", "game_stamp.cjs")).check();
-console.log(
-  oldStamps.length
-    ? `Version stamps: OLD in ${oldStamps.join(", ")}. Run: node tools/game_stamp.cjs`
-    : "Version stamps: correct."
-);
-process.exit(fresh || oldStamps.length ? 1 : 0);
+// Several files run at the same time (one for each processor core, SLAM_TEST_JOBS to set it). The lines print in
+// the order of the file names, as they did when the files ran one by one.
+async function main() {
+  const jobs = Math.max(1, +process.env.SLAM_TEST_JOBS || os.availableParallelism()),
+    outs = new Array(files.length);
+  let next = 0,
+    shown = 0;
+  const worker = async () => {
+    while (next < files.length) {
+      const i = next++;
+      outs[i] = await runFile(files[i]);
+      while (shown < files.length && outs[shown] !== undefined) {
+        report(files[shown], outs[shown]);
+        outs[shown++] = null;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, files.length) }, worker));
+  finish();
+}
+
+function finish() {
+  console.log(`\n${files.length} files, ${ok} checks ok, ${failed} failed, ${fresh} files with a new failure.`);
+
+  // Each script address has a version stamp that comes from the content of the script. An old stamp is a failure.
+  const oldStamps = require(path.join(dir, "..", "..", "tools", "game_stamp.cjs")).check();
+  console.log(
+    oldStamps.length
+      ? `Version stamps: OLD in ${oldStamps.join(", ")}. Run: node tools/game_stamp.cjs`
+      : "Version stamps: correct."
+  );
+  process.exit(fresh || oldStamps.length ? 1 : 0);
+}
+
+main();

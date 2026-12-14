@@ -30,8 +30,9 @@ test('the QR code inside the game (Me, Share the game) holds the same link, and 
   assert.doesNotMatch(qr, /claude\.ai/, 'not the retired copy');
   assert.match(qr, /viewBox="0 0 41 41"/, '33 modules and a white edge of 4 on each side');
   assert.match(tool, /def game\(\)/, 'the tool makes this file');
-  const ui = read('game/screens/ui.js').toString();
+  const ui = read('game/screens/ui-sheets.js').toString(); // the sheets were in screens/ui.js until Dec 11 2026
   const sheet = ui.slice(ui.indexOf('function shareSheet'), ui.indexOf('function backupSheet'));
+  assert.ok(sheet.length > 100, 'the Share sheet is found');
   assert.doesNotMatch(sheet, /claude\.ai|private|locked/, 'the sheet no longer speaks of a locked page');
   assert.match(sheet, /Point a phone camera at the code, or send the address\./);
 });

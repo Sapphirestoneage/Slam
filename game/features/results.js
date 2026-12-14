@@ -483,17 +483,20 @@ function rsRevealBody(c, route) {
     cards = rsCards(c, d),
     guest = typeof doorGuest === "function" && doorGuest(),
     typ = cards.some(x => x.typ);
+  /* On a wide screen the lead number and the result cards are side by side (index.html, .rsrevg). On a phone
+     they are one column, as before. */
   return (
-    `<div class="spnum pop rslead" data-fid="rs:lead"><div class="eyebrow">${esc(L.label)}</div><div class="spbig ${L.st === "Guess" ? "guess" : ""}">${esc(L.big)}</div><div class="small">${esc(L.sub)}</div>${kitPill(L.st)}${mathBox(L.math)}</div>` +
+    `<div class="rsrevg"><div class="rsrevl"><div class="spnum pop rslead" data-fid="rs:lead"><div class="eyebrow">${esc(L.label)}</div><div class="spbig ${L.st === "Guess" ? "guess" : ""}">${esc(L.big)}</div><div class="small">${esc(L.sub)}</div>${kitPill(L.st)}${mathBox(L.math)}</div>` +
     (typ
       ? `<div class="tiny muted">Greyed numbers are typical for people like you. Put in yours to make them real.</div>`
       : "") +
-    `<div class="rscards">${cards.map(rsCardHtml).join("")}</div>` +
+    `</div><div class="rsrevr"><div class="rscards">${cards.map(rsCardHtml).join("")}</div></div></div>` +
     (route
       ? `<details class="math"><summary>Your route, stop by stop</summary><div class="inner stack">${route}</div></details>`
       : "") +
-    (guest ? `<button class="ghost wide" data-a="doorsave">Unlock your full plan: free account</button>` : "") +
-    `<button class="primary wide go" data-a="rsfirst">Start my first win</button>`
+    ((typeof trRevealEnd === "function" && trRevealEnd(c)) /* track.js: on the track, one button to step 5 */ ||
+      (guest ? `<button class="ghost wide" data-a="doorsave">Unlock your full plan: free account</button>` : "") +
+        `<button class="primary wide go" data-a="rsfirst">Start my first win</button>`)
   );
 }
 /* Home, the four cards. Worker 2 of the run can call each card by name. */
@@ -546,7 +549,33 @@ function homeResultsMore(c, d) {
   try {
     if (!c || (!c.placed && G.demo)) return "";
     d = d || derive(c);
-    return `<div class="rsgrid">${rsMonthCard(c, d)}${rsRouteCard(c, d)}${rsTilesCard(c, d)}</div>`;
+    /* Dec 13 2026 (Eli): Home has the look of My Money. Below the four top numbers and the one next-step card,
+       each part is a section that starts closed: an icon, its name, one line on what it means (dash.js, dkSec). */
+    if (typeof dkSec !== "function")
+      return `<div class="rsgrid">${rsMonthCard(c, d)}${rsRouteCard(c, d)}${rsTilesCard(c, d)}</div>`;
+    const E = rsMonthEnd(c, d);
+    return (
+      `<div class="rsgrid rssecs">` +
+      dkSec(
+        "home-month",
+        "📅",
+        "By the end of " + (E.next ? "next" : "this") + " month",
+        "Your net worth then, with your next win.",
+        `<span class="${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</span>`,
+        rsMonthCard(c, d)
+      ) +
+      dkSec("home-route", "🧭", "You are here", "Your place on the route.", "", rsRouteCard(c, d)) +
+      /* a number from typical amounts is labeled "typical": the label stays in view while the section is closed */
+      dkSec(
+        "home-nums",
+        "🔢",
+        "Your numbers",
+        "Four key numbers.",
+        rsTiles(c, d).some(x => x.typ) ? `<span class="pill rstyp">typical</span>` : "",
+        rsTilesCard(c, d)
+      ) +
+      `</div>`
+    );
   } catch (e) {
     report(e, "results.js: homeResultsMore");
     return "";

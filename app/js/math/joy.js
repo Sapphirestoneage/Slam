@@ -3,13 +3,14 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. The sums are the shared core's own functions (shared/enough.js). No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Also the fulfillment curve and the Enough number (enough, at the end). Pure.
-import { SIM, RULES } from './rules.js?v=8e3f6c67';
-import { val, takeHome } from './picture.js?v=8e3f6c67';
-import { GROUPS, repeatsOf, learned } from './actual.js?v=8e3f6c67';
-import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { money, pct } from './fmt.js?v=8e3f6c67';
+import { SIM, RULES } from './rules.js?v=5f4a46da';
+import { val, takeHome, payOf } from './picture.js?v=5f4a46da';
+import { taxes, taxFacts, grossFor } from './tax.js?v=5f4a46da';
+import { GROUPS, repeatsOf, learned } from './actual.js?v=5f4a46da';
+import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=5f4a46da';
+import { forecast } from './forecast.js?v=5f4a46da';
+import { retirement } from './retire.js?v=5f4a46da';
+import { money, pct, num } from './fmt.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
@@ -25,11 +26,43 @@ export function joyLines(p) {
   return [...groups, ...bills].filter(l => l.amt > 0).map(l => ({ ...l, joy: p.joy?.[l.id] ?? null }));
 }
 
-// Take-home for an hour of work, counting a full-time month. null when there is no pay.
+// The real hourly wage (Vicki Robin and Joe Dominguez, Your Money or Your Life): what you keep after what work
+// costs, over all the time work takes. On paper: pay before tax over the hours the person says they work, with no
+// cap (Eli, Dec 12 2026). null until
+// the three taps are in (hours really worked, the commute, what work costs each month). Your own pay only.
+/** @param {Plan} p */
+export function trueWage(p) {
+  const pay = payOf(p, '').v,
+    hours = val(p, 'work_hours'),
+    commute = val(p, 'commute'),
+    costs = val(p, 'work_costs');
+  if (!(pay > 0) || !(hours > 0) || commute == null || costs == null) return null;
+  // Pay before tax: from the tax picture when it is known, else worked back from take-home with federal tax only.
+  const t = taxes(p),
+    facts = taxFacts(p),
+    gross = t ? pay / (1 - t.effective) : grossFor(pay * 12, { ...facts, filing: facts.filing ?? 'single' }) / 12,
+    weeks = 52 / 12,
+    paper = gross / (hours * weeks),
+    real = Math.max(0, pay - costs) / ((hours + commute) * weeks);
+  return {
+    paper,
+    real,
+    line: `Your job pays ${money(paper)} an hour on paper. Your real hourly wage is ${money(real)}.`,
+    how:
+      `On paper: ${money(gross)} a month before tax${t ? '' : ' (estimated from your take-home)'} / ` +
+      `(${num(hours)} hours a week x ${num(weeks, 2)} weeks) = ` +
+      `${money(paper)}. Real: (${money(pay)} take-home - ${money(costs)} that work costs) / ((${num(hours)} hours ` +
+      `worked + ${num(commute)} getting there and back) x ${num(weeks, 2)} weeks) = ${money(real)}. ` +
+      'The idea is from Your Money or Your Life, by Vicki Robin and Joe Dominguez.',
+  };
+}
+
+// Take-home for an hour of work: the real hourly wage when it is known, else take-home over a full-time month.
+// null when there is no pay.
 /** @param {Plan} p */
 export const hourly = p => {
   const pay = takeHome(p).v;
-  return pay > 0 ? pay / SIM.workHours : null;
+  return trueWage(p)?.real || (pay > 0 ? pay / SIM.workHours : null);
 };
 
 // The shared core reads the lines (enJoy in shared/enough.js: one function for the web app, the game and this app).
@@ -127,7 +160,7 @@ export function enough(p, now = new Date()) {
     );
   if (!C.ready) return { open: true, ready: false, lines, of: lines.length, placed: 0 };
   const fc = forecast(p, now),
-    have = retirement(p).invested ?? null,
+    have = retirement(p, now).invested ?? null,
     E = fc ? enEnough({ fi: fc.fi, share: C.share, have }) : null,
     number = E?.value ?? null,
     share = C.share,

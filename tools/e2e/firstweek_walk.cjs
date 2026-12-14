@@ -31,7 +31,7 @@ const barText = page => page.locator('#tabs button').allInnerTexts().then(a => a
 const pulsing = page => page.evaluate(() => [...document.querySelectorAll('#app *')].filter(e => e.offsetParent && getComputedStyle(e).animationName !== 'none' && getComputedStyle(e).animationIterationCount === 'infinite').map(e => (e.getAttribute('data-a') || e.className || e.tagName) + ''));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const w of [390, 1280, 1440]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w === 390 ? 760 : 900 }, serviceWorkers: 'block' });
     await ctx.route(/cdn\.jsdelivr\.net|vendor\/supabase\.js/, r => r.fulfill({ contentType: 'application/javascript', body: stub }));

@@ -92,7 +92,7 @@ async function walk(browser, P, width) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   const all = [];
   let bad = 0;
   for (const P of PLAYERS)

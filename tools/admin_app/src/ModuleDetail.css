@@ -1,0 +1,27 @@
+#main { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; align-items: center; gap: 10px; }
+.head h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.purpose { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; }
+.field .lab { min-height: 32px; display: flex; align-items: center; }
+.inline { min-height: 32px; display: flex; align-items: center; gap: 8px; }
+#status .btn { min-height: 32px; }
+.sec { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.sec + .sec { margin-top: 8px; }
+.sec-head { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 9px 12px;
+  cursor: pointer; font-weight: 700; text-align: left; min-height: 40px; }
+.sec-head .arrow { display: inline-block; width: 12px; transition: transform .12s; color: var(--a3); }
+.sec.open .sec-head .arrow { transform: rotate(90deg); }
+.sec-body { padding: 4px 12px 12px; }
+ol.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ol.flow li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 8px; min-height: 38px; }
+ol.flow li .grip { cursor: grab; color: var(--a3); font-weight: 700; letter-spacing: -2px; padding: 0 4px; user-select: none; }
+ol.flow li .num { width: 22px; text-align: right; color: var(--muted); font-weight: 700; }
+ol.flow li .does { flex: 1; min-width: 0; }
+ol.flow li .scr { font-size: 12px; color: var(--muted); }
+ol.flow li.off .does { color: var(--muted); text-decoration: line-through; }
+.feat { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(29,54,132,.5); }
+.feat:last-child { border-bottom: 0; }
+.feat .fname { flex: 1; min-width: 0; }
+.linklab { font-weight: 700; color: var(--a3); margin: 6px 0 6px; }

@@ -329,7 +329,7 @@ async function afterSetup(page, P, who, seen) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const w of WIDTHS)
     for (const P of PROFILES.filter(p => !ONLY || p.id.startsWith(ONLY))) {
       const who = P.id + ' @' + w;

@@ -110,7 +110,8 @@
         "divisorHigh": 26,
         "divisorLow": 25,
         "minWeekly": 143,
-        "minWeeklyLow": 100
+        "minWeeklyLow": 100,
+        "note": "The most New York unemployment pays in a week: $869 since October 2025 (was $504). Source: NYS Department of Labor, Maximum Benefit Rate page (dol.ny.gov/mbr) and the Governor's announcement of Oct 8 2025; checked Dec 12 2026. The law ties it to half the state's average weekly wage from October 2026, and no new figure had been published when checked. The SLAM app's week chip for unemployment reads maxWeekly."
       }
     },
     "leave": {
@@ -458,6 +459,43 @@
       "reportOver": 20,
       "unreportedPenalty": 0.5
     },
+    "seniorExtra": {
+      "single": 2050,
+      "married": 1650,
+      "age": 65,
+      "source": "The extra standard deduction at 65 for tax year 2026: $2,050 for a single filer or head of household, $1,650 for each spouse on a joint return (IRS Rev. Proc. 2025-32). Read through a web search on Dec 5 2026 (irs.gov does not open from the build machine): Kiplinger, 'IRS Updates 2026 Tax Deduction for People Age 65 and Older', and the same figures at NerdWallet and ThinkAdvisor. The extra amount for blindness is not counted."
+    },
+    "seniorBonus": {
+      "amount": 6000,
+      "phaseOutSingle": 75000,
+      "phaseOutJoint": 150000,
+      "phaseOutRate": 0.06,
+      "age": 65,
+      "through": 2028,
+      "source": "The added deduction for people 65 and older in the 2025 tax law (One Big Beautiful Bill Act): $6,000 a person, for tax years 2025 through 2028, whether or not they itemize, less 6% of modified adjusted gross income over $75,000 ($150,000 on a joint return). Read through a web search on Dec 5 2026: IRS Publication 6142 and the IRS page 'Check your eligibility for the new enhanced deduction for seniors' (the amount, the years, the two income lines), AARP and SoFi (the 6% rate)."
+    },
+    "saversCredit": {
+      "maxContribution": 2000,
+      "rates": [0.5, 0.2, 0.1],
+      "joint": [48500, 52500, 80500],
+      "head": [36375, 39375, 60375],
+      "single": [24250, 26250, 40250],
+      "source": "The saver's credit (retirement savings contributions credit, IRC 25B) for tax year 2026: 50%, 20% or 10% of up to $2,000 a person put into a retirement account, by adjusted gross income. The income lines are from IRS Notice 2025-67 (Nov 13 2025). Read through a web search on Dec 5 2026: Ascensus, 'IRS Releases 2026 Cost-of-Living Adjusted Retirement Savings Limitations' (all nine lines), Credit Karma and Fidelity (the 50% lines). The credit cannot be more than the income tax."
+    },
+    "careCredit": {
+      "top": 0.5,
+      "middle": 0.35,
+      "floor": 0.2,
+      "firstOver": 15000,
+      "secondOverSingle": 75000,
+      "secondOverJoint": 150000,
+      "stepSingle": 2000,
+      "stepJoint": 4000,
+      "expensesOne": 3000,
+      "expensesTwo": 6000,
+      "ageUnder": 13,
+      "source": "The child and dependent care credit (IRC 21) from tax year 2026, after the 2025 tax law: 50% of care costs up to $3,000 for one child under 13 or $6,000 for two or more. The rate falls 1 point for each $2,000 (or part) of adjusted gross income over $15,000 until it is 35%, then 1 point for each $2,000 ($4,000 on a joint return) over $75,000 ($150,000 joint) until it is 20%. Read through a web search on Dec 5 2026: the IRS page 'One Big Beautiful Bill provisions' (50%, the $3,000 and $6,000 limits), Mercer, 'Big Beautiful Bill permanently enhances dependent care benefits' (the income lines), CCH key facts. The credit cannot be more than the income tax."
+    },
     "ctc": {
       "perChild": 2200,
       "otherDependent": 500,
@@ -479,6 +517,52 @@
     "Credit card": 0.25,
     "Personal loan": 0.1186,
     "Car loan": 0.0714
+  },
+  "typicalPay": {
+    "weekly": 1232,
+    "byAge": [[16, 682], [20, 802], [25, 1173], [35, 1414], [45, 1407], [55, 1376], [65, 1165]],
+    "byAgeSource": "U.S. Bureau of Labor Statistics, Median usual weekly earnings of full-time wage and salary workers by age and sex, third quarter 2026 averages, not seasonally adjusted (both sexes: 16 to 19, 20 to 24, 25 to 34, 35 to 44, 45 to 54, 55 to 64, 65 and over). Checked on Dec 12 2026 a second time: bls.gov still does not open from the build machine, so the BLS pages could not be read directly. A second web search that reads BLS Table 3 (wkyeng.t03) and the BLS chart of earnings by age gave the same seven figures, and the all-ages median of $1,232. Not yet read from bls.gov by a person",
+    "who": "full-time wage and salary workers: the median of usual weekly earnings, before taxes. weekly is all ages; byAge is each age group, from its first age",
+    "source": "U.S. Bureau of Labor Statistics, Usual Weekly Earnings of Wage and Salary Workers, third quarter 2026 (release of Oct 21 2026), found by web search Dec 12 2026 and found the same in a second search the same day (bls.gov not reachable from the build, so not read from the BLS page itself)",
+    "date": "2026-12-12",
+    "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
+  },
+  "typicalHome": {
+    "about": "The SLAM app (Eli, Dec 12 2026): the home amounts to tap start from the typical price where the person lives (app/js/math/homes.js), by the answer to where they pay state tax. Median sale prices of existing homes.",
+    "us": 416700,
+    "NY": 475000,
+    "NYC": 860000,
+    "usSource": "National Association of Realtors, existing-home sales, October 2026: median price $416,700. Read through a web search on Dec 12 2026",
+    "NYSource": "New York State Association of Realtors, June 2026 housing report: statewide median sales price $475,000. Read through a web search on Dec 12 2026",
+    "NYCSource": "PropertyShark, New York City residential market report, second quarter 2026: citywide median sale price about $860,000 (other published figures for 2026 run from $825,000 to $900,000). Read through a web search on Dec 12 2026; QUESTIONS 681 asks Eli which source to hold to",
+    "date": "2026-12-12"
+  },
+  "healthAfter65": {
+    "about": "The SLAM app, spending after work stops (app/js/math/after.js; Eli, Dec 12 2026): health and insurance is its own line by age. From 65 it is Medicare Part B (cliff.medicare.partB), a drug plan and what a person pays out of pocket, each person; long-term care late in life is a what-if. A supplement is not counted twice (Eli, answer to 682, Dec 12 2026): the out-of-pocket number is the average over people with and without a supplement, so nothing is added for one unless the person gives their own price. Each number shows in grey as typical, with its year, until the person gives their own.",
+    "partD": {
+      "v": 38.99,
+      "asOf": "2026",
+      "shown": "CMS: the national base premium for a drug plan",
+      "source": "CMS, 2026 Medicare Part D national base beneficiary premium ($38.99 a month, announced July 2025). Read through a web search on Dec 12 2026; cms.gov was not opened from the build"
+    },
+    "supplement": {
+      "v": 190,
+      "asOf": "2026",
+      "shown": "Left out so it is not counted twice. Plan G at 65 runs about $190 a month: put in your price if you buy one",
+      "source": "Medigap Plan G for a 65-year-old, a month: MoneyGeek about $220, an Iowa rate guide median $201, medicaresupplement.com $165.85, KFF $164 (2023). The middle, rounded, is $190. Read through a web search on Dec 12 2026. The price depends a lot on the state, the company and smoking. Not added to the plan by default (Eli, answer to 682, Dec 12 2026): see pocket"
+    },
+    "pocket": {
+      "v": 271,
+      "asOf": "2023",
+      "shown": "MedPAC: $3,250 a year for care, the average with and without a supplement. Premiums not counted",
+      "source": "MedPAC, Health Care Spending and the Medicare Program: A Data Book, July 2026 (published July 16 2026), section 3: in 2023, people on traditional Medicare paid about 16 percent of their health care costs out of pocket, an average of $3,250 per beneficiary, not including supplemental insurance premiums (from CMS's Medicare Current Beneficiary Survey). $3,250 / 12 = $271 a month, rounded. It replaces $180 a month from 2016 KFF data (Eli, answer to 681, Dec 12 2026). It is the average over people with and without a supplement, and the plan uses it that way: the average, with nothing added for a supplement, so a supplement is not counted twice (Eli, answer to 682, Dec 12 2026). Read through a web search on Dec 12 2026; medpac.gov was not opened from the build"
+    },
+    "care": {
+      "v": 74400,
+      "asOf": "2025",
+      "shown": "CareScout Cost of Care Survey: assisted living, a year",
+      "source": "CareScout (formerly Genworth) Cost of Care Survey 2025: assisted living, the national median, $74,400 a year (a nursing home, semi-private room: $114,975). Read through a web search on Dec 12 2026"
+    }
   },
   "typicalCardLimit": {
     "all": 35687,
@@ -3053,7 +3137,17 @@
           "credit card payment",
           "card payment",
           "epay",
-          "card services"
+          "card services",
+          "loan payment",
+          "loan pmt",
+          "student loan",
+          "student ln",
+          "nelnet",
+          "navient",
+          "mohela",
+          "aidvantage",
+          "sallie mae",
+          "auto loan"
         ],
         "kind": "debt"
       },
@@ -3493,6 +3587,12 @@
       },
       "benchmarkUs": 703
     },
+    "acaAgeCurve": {
+      "from": 21,
+      "ratios": [1.0, 1.0, 1.0, 1.0, 1.004, 1.024, 1.048, 1.087, 1.119, 1.135, 1.159, 1.183, 1.198, 1.214, 1.222, 1.23, 1.238, 1.246, 1.262, 1.278, 1.302, 1.325, 1.357, 1.397, 1.444, 1.5, 1.563, 1.635, 1.706, 1.786, 1.865, 1.952, 2.04, 2.135, 2.23, 2.333, 2.437, 2.548, 2.603, 2.714, 2.81, 2.873, 2.952, 3.0],
+      "noAgeRating": ["NY", "VT"],
+      "source": "The federal default standard age curve for adults (45 CFR 147.102): the price of a marketplace plan at each age from 21 to 64 and older, against the price at 21. It applies in every state that has not set its own curve. New York and Vermont do not price by age at all (1:1). Alabama, DC, Massachusetts, Minnesota, New Jersey, Oregon and Utah have their own curves, not held here. Read Dec 8 2026 from CMS, 'State Specific Age Curve Variations' (cms.gov/files/document/statespecagecrv042517pdf), and the 1:1 states from KFF, Individual Market Rating Reforms."
+    },
     "eitc": {
       "rows": [[0, 8680, 664, 10860, 18140, 19540, 26820], [1, 13020, 4427, 23890, 31160, 51593, 58863], [2, 18290, 7316, 23890, 31160, 58629, 65899], [3, 18290, 8231, 23890, 31160, 62974, 70224]],
       "childlessAgeMin": 25,
@@ -3808,6 +3908,18 @@
       "year": 2034,
       "payable": 0.83,
       "source": "The 2026 OASDI Trustees Report (released June 9 2026): the combined OASI and DI trust fund reserves are projected to be depleted in 2034, when continuing income pays about 83% of scheduled benefits (ssa.gov/oact/tr/2026/II_E_conclu.html; SSA press release June 9 2026). The retirement fund alone (OASI) runs out in late 2032, at 78%"
+    },
+    "taxation": {
+      "single": [25000, 34000],
+      "joint": [32000, 44000],
+      "rate1": 0.5,
+      "rate2": 0.85,
+      "source": "Internal Revenue Code section 86; IRS Publication 915 (Social Security and Equivalent Railroad Retirement Benefits), worksheet 1. Provisional income is other income plus half the benefits. Up to the first line none of the benefit is taxed, between the lines up to 50%, past the second up to 85%. The lines are set in the law and do not rise with inflation. Head of household uses the single lines. Added Dec 5 2026 from the statute, not re-read on irs.gov (it does not open from the build machine)."
+    },
+    "earningsTest": {
+      "exempt": 24480,
+      "held": 0.5,
+      "source": "The retirement earnings test for 2026: someone who has started benefits and is under full retirement age for the whole year has $1 held back for every $2 earned over $24,480. In the year full retirement age is reached the line is $65,160 and $1 for every $3 (not held here). What is held back raises the benefit at full retirement age. Read Dec 8 2026 from ssa.gov/oact/cola/rtea.html and ssa.gov/benefits/retirement/planner/whileworking.html."
     }
   },
   "retirementPhases": {

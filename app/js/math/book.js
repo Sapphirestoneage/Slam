@@ -4,15 +4,18 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=8e3f6c67';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=8e3f6c67';
-import { returnOf, drawOf } from './retire.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { taxes } from './tax.js?v=8e3f6c67';
-import { learned, GROUPS } from './actual.js?v=8e3f6c67';
-import { joy } from './joy.js?v=8e3f6c67';
-import { itemName } from '../flow.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=5f4a46da';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=5f4a46da';
+import { moveOut } from './edges.js?v=5f4a46da';
+import { healthPile } from './after.js?v=5f4a46da';
+import { returnOf, drawOf } from './retire.js?v=5f4a46da';
+import { forecast } from './forecast.js?v=5f4a46da';
+import { ownHealth } from './later.js?v=5f4a46da';
+import { taxes } from './tax.js?v=5f4a46da';
+import { learned, GROUPS } from './actual.js?v=5f4a46da';
+import { joy } from './joy.js?v=5f4a46da';
+import { itemName } from '../flow.js?v=5f4a46da';
+import { labelOf } from './flow.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -23,12 +26,14 @@ export function book(p, { test = null } = {}, now = new Date()) {
   const rows = [],
     at = {};
   // The header is row 1 of the tab, so the row just added is at rows.length + 1. Values sit in column C.
+  // id names the row in the file's last column, so a changed sheet finds its way back (math/bookin.js). to says
+  // where a changed number goes in the plan; a row with no to is never brought in. shape: how it reads there.
   const add = (key, row) => {
-    rows.push(row);
+    rows.push(key ? { id: key, ...row } : row);
     if (key) at[key] = `C${rows.length + 1}`;
   };
   const section = name => add(null, { section: name }),
-    input = (key, label, v, note) => add(key, { label, v: v ?? 0, note }),
+    input = (key, label, v, note, to, more) => add(key, { label, v: v ?? 0, note, to, ...more }),
     carried = (key, label, v, note) => add(key, { label, v, carried: true, note }),
     calc = (key, label, f, v, words, note) => add(key, { label, f: `=${f}`, v, words, note }),
     range = keys => (keys.length ? `SUM(${at[keys[0]]}:${at[keys.at(-1)]})` : '0');
@@ -43,8 +48,8 @@ export function book(p, { test = null } = {}, now = new Date()) {
     left = home - spend - owed;
   section('A month of money');
   input('home', 'Take-home pay', home);
-  for (const [k, name] of GROUPS) input(k, name, val(p, k));
-  input('yearly', 'Costs that come once or twice a year (a year of them)', val(p, 'yearly'));
+  for (const [k, name] of GROUPS) input(k, name, val(p, k), undefined, `a:${k}`);
+  input('yearly', 'Costs that come once or twice a year (a year of them)', val(p, 'yearly'), undefined, 'a:yearly');
   calc(
     'spend',
     'Spending a month',
@@ -60,8 +65,10 @@ export function book(p, { test = null } = {}, now = new Date()) {
     left,
     'Take-home less spending less debt payments'
   );
-  input('ret', 'Retirement, taken from pay', ret);
-  input('match', 'Employer match', match);
+  // With two people these two rows hold both, so only one person's number comes back from a sheet.
+  const one = k => (val(p, `p_${k}`) && p.a?.couple === 'yes' ? undefined : `a:${k}`);
+  input('ret', 'Retirement, taken from pay', ret, undefined, one('retire_monthly'));
+  input('match', 'Employer match', match, undefined, one('match_amt'));
   calc(
     'rate',
     'Savings rate',
@@ -78,10 +85,22 @@ export function book(p, { test = null } = {}, now = new Date()) {
     owe = debts.reduce((n, d) => n + d.bal, 0),
     biz = business(p);
   section('What you own');
-  accounts.forEach((x, i) => input(`acct${i}`, itemName(x, ACCOUNT_KINDS), x.bal ?? 0, ACCOUNT_KINDS[x.kind]?.name));
+  const line = (list, x) => ({ id: `${list}.${x.id}` });
+  accounts.forEach((x, i) =>
+    input(
+      `acct${i}`,
+      itemName(x, ACCOUNT_KINDS),
+      x.bal ?? 0,
+      ACCOUNT_KINDS[x.kind]?.name,
+      `accounts:${x.id}:bal`,
+      line('accounts', x)
+    )
+  );
   calc('own', 'All you own', range(accounts.map((_, i) => `acct${i}`)), own, 'The accounts above, added up');
   section('What you owe');
-  debts.forEach((d, i) => input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name));
+  debts.forEach((d, i) =>
+    input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name, `debts:${d.id}:bal`, line('debts', d))
+  );
   calc('owe', 'All you owe', range(debts.map((_, i) => `debt${i}`)), owe, 'The debts above, added up');
   if (biz.any)
     carried('biz', 'Your business, what it has less what it owes', biz.net, 'From the business lines in the app.');
@@ -100,53 +119,114 @@ export function book(p, { test = null } = {}, now = new Date()) {
     draw = drawOf(p),
     grow = returnOf(p),
     invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
-    after = spend * 12 * factor,
+    moving = moveOut(p)?.more ?? 0, // a place of your own, for someone about to move out
+    after = (spend + moving) * 12 * factor,
     fat = Math.max(RULES.fatFi, p.later?.fat ?? RULES.fatFi),
     n = Math.max(0, stop - age) * 12,
     g = (1 + grow / 12) ** n,
     fc = forecast(p, now);
   section('When work is optional');
-  input('age', 'Your age', age);
-  input('stop', 'The age you would like work to be optional', stop);
+  input('age', 'Your age', age, undefined, 'a:age', { shape: 'age' });
+  input('stop', 'The age you would like work to be optional', stop, undefined, 'a:retire_age', { shape: 'age' });
   input('factor', 'Spending after work stops, as a share of now', factor);
-  input('draw', 'The share of your investments you take each year', draw, '4% is the classic rule.');
-  input('grow', 'Growth a year, after inflation', grow);
-  input('fat', 'Fat FI, as a share of what you spend now', fat);
+  input(
+    'draw',
+    'The share of your investments you take each year',
+    draw,
+    '4% is the classic rule.',
+    'assume:withdrawal',
+    { shape: 'rate' }
+  );
+  input('grow', 'Growth a year, after inflation', grow, undefined, 'assume:realReturn', { shape: 'rate' });
+  input('fat', 'Fat FI, as a share of what you spend now', fat, undefined, 'later:fat', { shape: 'share' });
   carried('invested', 'Invested now', invested, 'Your retirement and investing accounts above.');
+  if (moving)
+    carried('moveout', 'A place of your own adds this a month', moving, 'Its cost, less what you chip in now.');
   calc(
     'after',
     'Spending a year after work stops',
-    `${at.spend}*12*${at.factor}`,
+    `${moving ? `(${at.spend}+${at.moveout})` : at.spend}*12*${at.factor}`,
     after,
     'A year of spending, times the share'
+  );
+  // The FI number is two parts: everyday life, and health and insurance for the age the plan gets you there
+  // (math/after.js). Both are formulas; the age itself comes from the app, which works it out month by month.
+  const hp = fc?.hp ?? healthPile(p, { draw, grow, at: Math.max(age, RULES.medicareAge) }),
+    fi = draw ? Math.max(0, after / draw + hp.v) : 0,
+    M = RULES.medicareAge,
+    gap = hp.people > 1 ? (val(p, 'p_age') ?? age) - age : 0;
+  carried(
+    'planage',
+    'The age your plan gets you there',
+    hp.at,
+    'Worked out month by month in the app: the first month what is invested covers the FI number for stopping then.'
+  );
+  carried(
+    'medyear',
+    `Health and insurance a year from ${M}, each person`,
+    hp.people ? (hp.full * draw) / hp.people : 0,
+    'Medicare premiums and out of pocket: typical numbers, or yours.'
+  );
+  carried(
+    'coveryear',
+    `Your own cover a year before ${M}, on average, marked down for the years it waits`,
+    hp.months ? hp.bridge / (hp.months / 12) : 0,
+    'The benchmark plan where you live, or the price you picked. Nothing when you already buy your own.'
+  );
+  if (gap) carried('gap', 'Your partner\u2019s age less yours', gap, 'The younger of you reaches Medicare later.');
+  calc(
+    'fihealth',
+    'The part of the FI number for health and insurance',
+    `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage})` +
+      (hp.people > 1 ? `+${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}-${at.gap})` : '') +
+      `+${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
+    hp.health,
+    `From ${M}: a year of it over the share you take, marked down for the years it grows until ${M}. ` +
+      `Before ${M}: your own cover, each year marked down for the years it waits`
+  );
+  // Money that comes for life (Social Security typed in, or what a retired person gets now) takes its own pile off.
+  carried(
+    'lifeinc',
+    'What money that comes for life takes off the FI number',
+    hp.income,
+    'A year of it over the share you take, marked down for the years until it starts. Worked out in the app.'
   );
   calc(
     'fi',
     'FI number',
-    `${at.after}/${at.draw}`,
-    draw ? after / draw : 0,
-    'A year of spending divided by the share you take'
+    `MAX(0,${at.after}/${at.draw}+${at.fihealth}-${at.lifeinc})`,
+    fi,
+    'A year of everyday spending divided by the share you take, plus health and insurance, less money that comes for life'
   );
   calc(
     'way',
     'Share of the way there',
     `${at.invested}/${at.fi}`,
-    after ? (invested * draw) / after : 0,
+    fi ? invested / fi : 0,
     'Invested now over the FI number'
   );
+  // Lean and Fat FI each carry the health part for the age that kind gets there (Eli, answer to 683). The app works
+  // that age out year by year, so the two health parts are carried.
+  const leanDay = draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
+    fatDay = draw ? (after / draw) * fat : 0,
+    healthOf = everyday => (fc && draw ? ownHealth(p, fc, everyday).health : hp.v),
+    carriedNote =
+      'Worked out year by year in the app, for the age your plan gets to this kind of FI, less money that comes for life.';
+  carried('leanhealth', 'Health and insurance in the Lean FI number', healthOf(leanDay), carriedNote);
+  carried('fathealth', 'Health and insurance in the Fat FI number', healthOf(fatDay), carriedNote);
   calc(
     'lean',
     'Lean FI number',
-    `(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}`,
-    draw ? (NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) * 12 * factor) / draw : 0,
-    'Home, food, getting around and bills only'
+    `MAX(0,(${NEEDS.map(k => at[k]).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth})`,
+    Math.max(0, leanDay + healthOf(leanDay)),
+    'Home, food, getting around and bills only, plus health and insurance for the age Lean FI is reached'
   );
   calc(
     'fatfi',
     'Fat FI number',
-    `${at.fi}*${at.fat}`,
-    draw ? (after / draw) * fat : 0,
-    'The FI number times the Fat FI share'
+    `MAX(0,${at.after}/${at.draw}*${at.fat}+${at.fathealth})`,
+    Math.max(0, fatDay + healthOf(fatDay)),
+    'The everyday part times the Fat FI share, plus health and insurance for the age Fat FI is reached'
   );
   calc(
     'pace',
@@ -192,7 +272,12 @@ export function book(p, { test = null } = {}, now = new Date()) {
   if (test) {
     const note = 'From the replay of market history in the app.';
     section('After work stops');
-    carried('pile', `The pile at ${test.stop}`, test.start, 'A year of spending divided by the share you take.');
+    carried(
+      'pile',
+      `The pile at ${test.stop}`,
+      test.start,
+      'The FI number at that age: everyday life, plus health and insurance.'
+    );
     carried('lasted', `Stretches of history where the money lasted to ${RULES.planToAge}`, test.lasted, note);
     carried('runs', 'Stretches tried', test.runs, note);
     calc('odds', 'Share that lasted', `${at.lasted}/${at.runs}`, test.lasted / test.runs, 'Lasted over tried');
@@ -211,7 +296,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   if (j.ready) {
     section('Joy per dollar');
     for (const l of j.groups.filter(x => x.joy != null)) {
-      input(`joy_${l.id}`, `${l.name}: joy, 1 to 5`, l.joy);
+      input(`joy_${l.id}`, `${l.name}: joy, 1 to 5`, l.joy, undefined, `joy:${l.id}`, { shape: 'joy' });
       calc(
         `per_${l.id}`,
         `${l.name}: joy per $100`,
@@ -256,7 +341,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
         income: home * 12,
         incomeLabel: 'Take-home pay a year',
         spending: spend * 12,
-        spendingAfter: after,
+        spendingAfter: after + hp.full * draw, // health and insurance from 65 is spending too
         invested,
         contributions: [
           { label: 'Retirement, from pay', amount: ret * 12 },

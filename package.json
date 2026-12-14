@@ -4,14 +4,32 @@
   "type": "module",
   "description": "SLAM (Stress Less About Money): coach-operated financial planning. Static site, no build step.",
   "scripts": {
-    "test": "node --test",
+    "test": "node tools/test_run.mjs",
+    "test:quick": "node tools/test_run.mjs --quick",
     "serve": "python3 -m http.server 8000",
-    "test:game": "node game/tests/run.cjs"
+    "test:game": "node game/tests/run.cjs",
+    "test:app": "node --test app/test/*.test.js",
+    "check:app": "node tools/app_check.mjs",
+    "load": "node tools/e2e/load.cjs",
+    "taint": "node tools/game_walk/walk.cjs --dir game --out /tmp/slam-taint.json --seeds 1-14 --steps 150 --states tools/game_walk/states --taint 1",
+    "a11y": "node tools/e2e/a11y_pages.cjs && node tools/e2e/a11y_walk.cjs && SHOTS_AXE=/tmp/slam-a11y-app.json node tools/e2e/app_shots.cjs /tmp/slam-a11y-app",
+    "lint": "eslint app/js js game --no-warn-ignored",
+    "layout:quick": "LAYOUT_QUICK=1 node tools/e2e/layout.cjs",
+    "a11y:game": "node tools/game_walk/shots.cjs --dir game --out /tmp/slam-a11y-game --views phone390 --axe /tmp/slam-a11y-game.json",
+    "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "axe-core": "^4.14.1",
+    "echarts": "^5.5.1",
+    "eslint": "10.17.0",
     "exceljs": "4.4.0",
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "typescript": "^5.9.3"
   },
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "overrides": {
+    "unzipper": "0.12.5",
+    "uuid": "11.1.1"
+  }
 }

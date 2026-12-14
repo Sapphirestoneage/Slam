@@ -177,7 +177,7 @@ test('between jobs: the plan shows how long the money lasts, then counts the job
   let p = planOf(s.doc, ref, priors, { flags, now });
   assert.ok(p.between && p.between.runway > 6 && p.between.lasts && p.between.job === null);
   assert.equal(p.m.monthsToFi.value, null, 'benefits alone never reach FI');
-  ALL_LEVELS.find(l => l.id === 'ahead').write(s, { months: 4, grossYear: 75000 });
+  ALL_LEVELS.find(l => l.id === 'ahead').write(s, { months: 4, grossYear: 75000, now }); // the test's clock, not today's
   const j = jobAheadOf(s.doc, ref, { now });
   assert.deepEqual([j.ym, j.months, j.grossYear], ['2027-03', 4, 75000]);
   assert.ok(j.monthly > 75000 / 12 * 0.6 && j.monthly < 75000 / 12 * 0.9);

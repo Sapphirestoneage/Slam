@@ -20,7 +20,6 @@ import { workCash, unreportedTaxRate } from './earnings.js';
 import { householdRates } from './income.js';
 
 export const TRAVEL_BY = ['Ride', 'Drive', 'Transit', 'Walk'];
-export const COST_KEYS = ['travelBy', 'travelCost', 'travelWays', 'milesShift', 'travelHours', 'prepHours', 'windDownHours', 'sitterHours', 'sitterRate', 'gearCost', 'gearShifts'];
 const num = x => (x === null || x === undefined || x === '' || Number.isNaN(Number(x)) ? null : Number(x));
 const r2 = x => Math.round(x * 100) / 100;
 const m = x => fmt.money(x, { cents: true });

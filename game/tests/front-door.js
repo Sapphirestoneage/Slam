@@ -75,7 +75,10 @@
   /* Nov 29 2026, the marketing pass: the promise in plain words, the FI number named under it */
   chk("the one promise", L.includes("<h1>When could work become optional for you?</h1>"));
   chk("the sub line", L.includes("About 2 minutes, all taps, free."));
-  chk("an example result, labeled as an example, before Start", L.indexOf("Example result") > 0 && L.indexOf("Example result") < L.indexOf('data-door="start"'));
+  chk(
+    "an example result, labeled as an example, before Start",
+    L.indexOf("Example result") > 0 && L.indexOf("Example result") < L.indexOf('data-door="start"')
+  );
   chk(
     "one name for the number on the landing: no freedom number, no okay with money",
     !/freedom number|okay with money/i.test(L) && /your FI number/.test(L)
@@ -176,6 +179,8 @@
   X("cbset", "", "", { q: "inv", i: 2 });
   chk("no number before the fourth answer", W.step === "entry" && G.demo);
   X("cbset", "", "", { q: "save", i: 3 });
+  /* track.js: this test examines the flow of a player who is not on the one track (tests/one-track.js examines the track) */
+  if (C().x && C().x.tr) C().x.tr.on = false;
   h = ov();
   chk(
     "the first number comes at the sixth tap: Start, What you want, four answers",

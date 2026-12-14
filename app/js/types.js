@@ -26,10 +26,12 @@
  * @property {boolean} [rough] The balance is a guess.
  * @property {boolean} [promo] A 0% promo rate is on.
  * @property {string} [promoEnd] The month the promo ends ('2027-03').
- * @property {number} [promoRate] The rate after the promo.
+ * @property {number} [after] The rate after the promo ends (afterRate in math/picture.js).
  * @property {string} [at] The day the balance last changed (store.js sets it).
  * @property {string} [status] One of STATUSES in math/rules.js. 'paid' and 'closed' take it out of every number.
  * @property {boolean} [biz] It belongs to the business: shown apart, left out of the personal numbers.
+ * @property {string} [payer] A business debt only. 'me': the person pays it for now, so its minimum is in their month.
+ * @property {string} [role] The job a card does, one of JOBS.card in math/rules.js: 'main', 'bills' or 'backup'.
  * @property {Record<string, string>} [st] How sure each number is: 'rough', 'close', 'exact' or 'skip', by field.
  */
 
@@ -69,6 +71,7 @@
  * @property {number} [health] Health insurance a month before 65.
  * @property {number} [part] Part-time pay a month after work stops.
  * @property {number} [fat] Fat FI, as a multiple of today's spending (1.5 and up).
+ * @property {boolean} [partCover] "My part-time work would cover my health insurance": Barista FI leaves out your own cover before 65.
  */
 
 /**
@@ -80,6 +83,24 @@
  * @property {number} left Transfers and the rest left out of spending.
  * @property {number} rows How many rows the files had for the month.
  * @property {number} [days] How many days of the month the files cover.
+ * @property {string} [to] The last day of the month the files reach ('2026-12-09').
+ */
+
+/**
+ * One source of income besides the main paycheck: unemployment, a gig, family help, school money.
+ * @typedef {object} Source
+ * @property {string} id
+ * @property {string} kind 'job', 'gig', 'biz', 'unemp', 'family', 'school' or 'other' (math/income.js).
+ * @property {number} [amt] The amount, after taxes, each time it comes.
+ * @property {string} [per] How often it comes: 'week', 'two_weeks', 'month' or 'year'. Month when missing.
+ * @property {string} [ends] How long it keeps coming: 'm1', 'm3', 'm6', 'm12', 'unsure', or 'on' for no end in sight.
+ * @property {boolean} [varies] It changes from month to month: amt is a typical month.
+ * @property {string} [who] Whose it is: 'me' or 'partner'. Me when missing.
+ * @property {string} [taxed] Is tax taken out: 'yes', 'no' or 'unsure'.
+ * @property {string} [sub] School money: 'stipend', 'grant', 'workstudy' or 'assist'.
+ * @property {boolean} [direct] School money that pays tuition directly, so it never lands as cash.
+ * @property {string} [name] What the person calls it.
+ * @property {Record<string, string>} [st] How sure each number is, by field.
  */
 
 /**
@@ -90,15 +111,41 @@
  * @property {Record<string, string>} st How sure each typed answer is, by question id: 'rough', 'close', 'exact', 'skip'.
  * @property {Debt[]} debts What you owe.
  * @property {Account[]} accounts What you have.
- * @property {Record<string, string>} done The moves marked, by move id: 'done' or 'na' (does not apply).
+ * @property {Source[]} sources What comes in besides the main paycheck: one line for each source (math/income.js).
+ * @property {Record<string, string>} done The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now).
  * @property {{at: string, move: string, how: string}[]} log Each time a move was marked, in order.
  * @property {string|null} started When the first question was answered (a date and time).
  * @property {string} [at] When the plan last changed (a date and time). store.js sets it on every change.
  * @property {Record<string, string>} [when] The day each answer last changed, by question id. For the audit.
- * @property {boolean} [revealed] The plan has been shown once: the tabs are open from then on.
+ * @property {boolean} [revealed] The plan has been shown once: the menu is open from then on.
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
+ * @property {{ wants?: Record<string, string>, rank?: string[], view?: string }} [life] The life view: when the person
+ *   wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank
+ *   order, and the view last picked.
+ * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
+ *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.
+ * @property {{id: string, name: string, email?: string}[]} [people] The people on the plan beyond the person and a partner.
+ * @property {{token?: string, on?: boolean, show: Record<string, boolean>}} [link] The share link: on or off, and what
+ *   the read-only copy also shows (amounts, accounts, owed).
+ * @property {{by: string, what: string|null, at: string}} [last] Who made the last change, for the other person on the file.
+ * @property {string} [stop] The last question answered (its id): how far the person got. No value.
+ * @property {{id: string, item?: string|null, text: string, stage: number, by: string, wait?: {why: string, back?: string}}[]} [todos]
+ *   To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the
+ *   stage it is at, who added it, and what it is waiting on with a day to check back.
+ * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
+ *   see: which session, the day it started, and what was ticked by hand.
+ * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string}[]} [flows] The money log: each
+ *   move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
+ *   spending group it was for in g). Newest first.
+ * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
+ *   moved from one spending group's amount to another's, for this month only (math/safe.js).
+ * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
+ * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
+ * @property {({w: Record<string, number>, stretches: object[]}|null)[]} [scen] Sim 1, 2 and 3: what each tries on top
+ *   of Main (slider choices and life changes). Main is the plan itself.
+ * @property {string} [yearly] The year of the last yearly review ("Still true?" for every premise, and the new limits).
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.

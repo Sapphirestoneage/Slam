@@ -5,32 +5,49 @@ import {
   val,
   bucket,
   usableCash,
-  littleE,
-  bigE,
   realDebts,
+  toPay,
   isHeavy,
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=8e3f6c67';
-import { retirement, returnOf } from './retire.js?v=8e3f6c67';
-import { debtPlan } from './moves.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { rangeFor } from './sharpen.js?v=8e3f6c67';
-import { taxes } from './tax.js?v=8e3f6c67';
-import { RULES } from './rules.js?v=8e3f6c67';
-import { money } from './fmt.js?v=8e3f6c67';
+} from './picture.js?v=5f4a46da';
+import { retirement, returnOf, drawOf } from './retire.js?v=5f4a46da';
+import { debtPlan } from './moves.js?v=5f4a46da';
+import { labelOf, ladder } from './flow.js?v=5f4a46da';
+import { forecast } from './forecast.js?v=5f4a46da';
+import { rangeFor } from './sharpen.js?v=5f4a46da';
+import { taxes } from './tax.js?v=5f4a46da';
+import { RULES } from './rules.js?v=5f4a46da';
+import { money, pct } from './fmt.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
+
+// The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
+// pushes for the first. `two` is true when they are different dates worth showing apart.
+/** @param {Plan} p */
+export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
+  const ids = new Set(
+      toPay(p)
+        .filter(isHeavy)
+        .map(d => d.id)
+    ),
+    hm = plan.debts.filter(d => ids.has(d.id)).map(d => d.doneAt);
+  const heavy = hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
+    all = toPay(p).length ? plan.months : null;
+  return { heavy, all, two: heavy != null && (all == null || heavy < all) };
+}
+export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 
 // Each date in months from now, with the metric that recomputes it (for "which date do you want to be more sure
 // about?").
 /** @param {Plan} p */
 export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
-    debts = realDebts(p).filter(d => !d.pif),
-    ret = retirement(p);
+    debts = toPay(p).filter(d => !d.pif),
+    ret = retirement(p, now);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
+  const dd = debtDates(p, now, plan),
+    allAt = (q, n) => debtPlan(q, n).months;
   const fiAt = (q, n) => forecast(q, n)?.fiAt ?? null;
   return [
     ...debts.map(d => ({
@@ -39,8 +56,9 @@ export function keyDates(p, now = new Date()) {
       m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null,
       metric: debtAt(d.id),
     })),
+    dd.two ? { id: 'heavyfree', label: HEAVY_GONE, m: dd.heavy, metric: (q, n) => debtDates(q, n).heavy } : null,
     debts.length
-      ? { id: 'debtfree', label: 'Debt free', m: plan.months, metric: (q, n) => debtPlan(q, n).months }
+      ? { id: 'debtfree', label: dd.two ? 'All debt gone' : 'Debt free', m: plan.months, metric: allAt }
       : null,
     ...[
       ['littlee', 'Little e full', 'littleAt'],
@@ -59,7 +77,7 @@ export function keyDates(p, now = new Date()) {
 // FI (or the age you want work optional), at most age 90.
 /** @param {Plan} p */
 export function growth(p, now = new Date()) {
-  const ret = retirement(p),
+  const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
   const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5),
@@ -73,7 +91,20 @@ export function growth(p, now = new Date()) {
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
   const fc = forecast(p, now);
-  return { ages, vals, plan: ages.map((_, i) => fc.vals[i] ?? null), fi: fc.fi, fiAge: ret.fiAge, planAge: fc.fiAge };
+  const how =
+    `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
+    `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
+    `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
+    `${money(ret.fiHealth)} for health and insurance.`;
+  return {
+    ages,
+    vals,
+    plan: ages.map((_, i) => fc.vals[i] ?? null),
+    fi: fc.fi,
+    fiAge: ret.fiAge,
+    planAge: fc.fiAge,
+    how,
+  };
 }
 
 // Total owed each month on the payoff plan (sampled so a long plan stays a light chart).
@@ -90,7 +121,10 @@ export function debtCurve(p, now = new Date()) {
       vals.push(Math.round(v));
     }
   });
-  return { months, vals, done: plan.months };
+  const how =
+    `Starts at ${money(plan.owed[0])}. Each month every debt adds its interest and takes its payment. A payment that ` +
+    'is freed when one debt ends moves to the next, highest rate first.';
+  return { months, vals, done: plan.months, how };
 }
 
 // What if: spend less, earn more, a different age or return. The difference goes where the plan sends spare money:
@@ -117,25 +151,22 @@ export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null,
 // The numbers What if compares, before and after.
 /** @param {Plan} p */
 export function outlook(p, now = new Date()) {
-  const ret = retirement(p),
+  const ret = retirement(p, now),
     plan = debtPlan(p, now);
-  const heavy = new Set(
-      realDebts(p)
-        .filter(isHeavy)
-        .map(d => d.id)
-    ),
-    hm = plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt);
-  const fc = forecast(p, now);
+  const dd = debtDates(p, now, plan),
+    fc = forecast(p, now);
   return {
-    left: leftOver(p).v,
+    // In a What if, money that earning more or spending less frees up is left over first; the plan then sends it to
+    // investing (adj_invest), so it shows here and is counted once.
+    left: leftOver(p).v == null ? null : leftOver(p).v + (p.a?.adj_invest ?? 0),
     fiAge: ret.fiAge,
     planAge: fc?.fiAge ?? null,
     // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.
     solo: fc?.solo?.age != null && (fc.fiAge == null || fc.solo.age < Math.floor(fc.fiAge)) ? fc.solo : null,
     fi: fc?.fi ?? ret.fi,
-    debtFree: realDebts(p).length ? plan.months : null,
+    debtFree: dd.all,
     onTrack: ret.onTrack,
-    heavyFree: hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
+    heavyFree: dd.heavy,
   };
 }
 
@@ -164,17 +195,16 @@ export const WITHDRAWALS = [
 // Safety net: the protections that apply to this person, and how many are in place.
 /** @param {Plan} p */
 export function safety(p) {
-  const cash = usableCash(p),
-    be = bigE(p).v,
+  const ld = ladder(p),
     debts = realDebts(p),
     a = p.a ?? {};
   // A year of pay: before tax when the tax questions are answered, else take-home.
   const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
     need = pay * RULES.lifeTimes;
   const items = [
-    ['Health coverage', a.health ? a.health !== 'none' : null],
-    ['Little e saved', cash == null ? null : cash >= littleE(p)],
-    ['Big e saved', cash == null || be == null ? null : cash >= be],
+    ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
+    ld.hold ? ['Little e saved (on hold: your cash is your runway)', null] : ['Little e saved', ld.littlee.done],
+    ['Big e saved', ld.bige.done],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,
     debts.length ? ['No high-interest debt', !debts.some(isHeavy)] : null,
     [].concat(a.dependents ?? []).some(x => !['none', 'pet'].includes(x))

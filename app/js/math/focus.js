@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, realDebts, takeHome, couple, isHeavy, goalPlan } from './picture.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { forecast } from './forecast.js?v=8e3f6c67';
-import { path, currentStep } from './path.js?v=8e3f6c67';
-import { nextMoves, debtPlan } from './moves.js?v=8e3f6c67';
-import { money, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+import { leftOver, cushion, bigE, toPay, takeHome, couple, goalPlan } from './picture.js?v=5f4a46da';
+import { retirement, paceLine } from './retire.js?v=5f4a46da';
+import { forecast } from './forecast.js?v=5f4a46da';
+import { path, currentStep } from './path.js?v=5f4a46da';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=5f4a46da';
+import { thingsToDo } from './todo.js?v=5f4a46da';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=5f4a46da';
+import { retiredDraw } from './flow.js?v=5f4a46da';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -20,37 +23,84 @@ export const CAME_FOR = {
   stress: 'A place to start',
 };
 
-// Every reason they picked, in the order picked, each with its own line. (An older single answer still works.)
+// What each want waits on: the steps of the road that answer it. A want whose step is the one you are on leads.
+const STEPS_OF = {
+  job: ['cover'],
+  okay: ['cover'],
+  stress: ['cover'],
+  cushion: ['littlee', 'bige'],
+  debt: ['heavy'],
+  goal: ['bige'],
+  together: [],
+  work: ['match', 'invest', 'quiet', 'coast', 'fi'],
+};
+
+// The wants they picked. The order of the taps means nothing. Until the person ranks them (after the first plan,
+// p.a.why_ranked), they come in the order the numbers say matters most: the want the current step of the road
+// answers first, then the ones the steps after it answer.
+/** @param {Plan} p */
+export function wants(p) {
+  const picked = [].concat(p.a?.why ?? []).filter(w => CAME_FOR[w]);
+  if (p.a?.why_ranked || picked.length < 2) return picked;
+  const road = path(p).map(s => s.id),
+    at = Math.max(0, road.indexOf(currentStep(path(p))?.id));
+  const when = w => {
+    const ahead = STEPS_OF[w].map(id => road.indexOf(id)).filter(i => i >= at);
+    return ahead.length ? Math.min(...ahead) : road.length;
+  };
+  return picked
+    .map((w, i) => [when(w), Object.keys(CAME_FOR).indexOf(w), i, w])
+    .sort((x, y) => x[0] - y[0] || x[1] - y[1])
+    .map(x => x[3]);
+}
+
+// Every reason they picked, each with its own line. (An older single answer still works.)
 /** @param {Plan} p */
 export function focusAll(p, now = new Date()) {
-  const picked = [].concat(p.a?.why ?? []).filter(w => CAME_FOR[w]);
-  return picked.map(why => focus(p, now, why));
+  return wants(p).map(why => focus(p, now, why));
 }
 
 /** @param {Plan} p */
-export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
+export function focus(p, now = new Date(), why = wants(p)[0]) {
   if (!CAME_FOR[why]) return null;
   const left = leftOver(p).v,
     cu = cushion(p).v,
     step = currentStep(path(p)),
     first = nextMoves(p, now, 1)[0];
-  const next = step ? ` Next: ${step.act.toLowerCase()}.` : '';
-  const say = line => ({ why, came: CAME_FOR[why], line });
+  const next = step ? ` Next: ${step.act[0].toLowerCase()}${step.act.slice(1)}.` : '';
+  // head: the one sentence that answers it (the plan page leads with it). rest: what follows.
+  const say = line => {
+    const [head, ...rest] = line.split(/(?<=[.!?]) /);
+    return { why, came: CAME_FOR[why], line, head, rest: rest.join(' ') };
+  };
   if (why === 'debt') {
-    const debts = realDebts(p);
+    const debts = toPay(p);
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
-    const plan = debtPlan(p, now),
-      heavy = new Set(debts.filter(isHeavy).map(d => d.id));
-    const hm = Math.max(...plan.debts.filter(d => heavy.has(d.id)).map(d => d.doneAt ?? Infinity));
-    if (heavy.size && plan.months != null && Number.isFinite(hm) && hm < plan.months)
+    const plan = debtPlan(p, now);
+    // Your 3 things to do get you there: said only when one of them pays debt down.
+    const todo = thingsToDo(p, now);
+    const dd = debtDates(p, now, plan),
+      two = dd.two && dd.all != null,
+      dates = two ? 'These dates' : 'This date';
+    const tail = todo.some(m => m.pays)
+      ? todo.length === 3
+        ? ' Your 3 things to do get you there.'
+        : ' Your things to do get you there.'
+      : left > 0
+        ? ` ${dates} already ${two ? 'count' : 'counts'} your left-over money, after the steps that come first.`
+        : left < 0 && ['job', 'gigs', 'self'].includes(p.a?.work)
+          ? ` ${dates} ${two ? 'count' : 'counts'} on closing the ${money(-left)} gap first: for now the minimums ` +
+            'are more than what comes in.'
+          : ` On minimums for now. ${dates} ${two ? 'move' : 'moves'} up as soon as money is left over.`;
+    if (two)
       return say(
-        `High-interest debt gone by ${monthYear(addMonths(now, hm))}. All of it by ` +
-          `${monthYear(addMonths(now, plan.months))}. Your 3 moves get you there.`
+        `${HEAVY_GONE} by ${monthYear(addMonths(now, dd.heavy))}. All debt gone by ` +
+          `${monthYear(addMonths(now, dd.all))}.${tail}`
       );
     return say(
       plan.months != null
         ? `Debt free by ${monthYear(addMonths(now, plan.months))}, with ${money(plan.interest)} in ` +
-            `interest on the way. Your 3 moves get you there.`
+            `interest on the way.${tail}`
         : `At today's numbers the debt doesn't get paid off. The first move frees up money so it can.`
     );
   }
@@ -59,23 +109,25 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
     if (why === 'job' && first?.until) {
       const mo = n => `${n} ${n === 1 ? 'month' : 'months'}`;
       return say(
-        `Your cash lasts about ${mo(first.last)}, and the next job is about ${mo(first.until)} ` +
+        `Your cash lasts ${first.n} months, and the next job is about ${mo(first.until)} ` +
           `away. ${first.short > 0 ? `Move 1 finds the ${money(first.short)} in between.` : 'That covers the gap.'}`
       );
     }
     if (cu == null) return say(`Your cushion needs your accounts to measure.${next}`);
+    // Between jobs: one sentence with both numbers, with what still comes in and if that stops (moves.js).
+    const rw = candidates(p, now).find(m => m.id === 'runway');
     return say(
-      `Your cash covers about ${num(cu)} ${num(cu) === '1' ? 'month' : 'months'} without pay.` +
+      (rw ? rw.line : `Your cash covers about ${num(cu)} ${num(cu) === '1' ? 'month' : 'months'} without pay.`) +
         (be.v != null ? ` Big e for you is ${num(be.monthsOf)} months, ${money(be.v)}.` : '')
     );
   }
   if (why === 'work') {
-    const ret = retirement(p),
+    const ret = retirement(p, now),
       fc = forecast(p, now);
     return say(
       fc?.fiAge
         ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
-            (ret.fiAge ? ` At today's pace: age ${Math.round(ret.fiAge)}.` : '') +
+            paceLine(ret, fc.fiAge) +
             next
         : `Work optional isn't in view yet. Each step on your path brings it closer.${next}`
     );
@@ -107,6 +159,12 @@ export function focus(p, now = new Date(), why = [].concat(p.a?.why ?? [])[0]) {
       first
         ? `One thing this week: ${first.title.charAt(0).toLowerCase()}${first.title.slice(1)}. That's it for now.`
         : `Nothing urgent. Your path below shows what's next.`
+    );
+  const rd = retiredDraw(p);
+  if (rd?.ok && left < 0)
+    return say(
+      `Your savings cover the ${money(-left)} a month that income does not. That is ${pct(rd.share, 1)} of them ` +
+        `a year, inside the share that lasts.${next}`
     );
   return say(left != null ? `You keep ${money(left)} a month.${next}` : next.trim());
 }

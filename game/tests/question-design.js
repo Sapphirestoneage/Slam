@@ -117,6 +117,14 @@
   const ym = cardAddMonths(todayISO(), 6);
   A("card.2.end", ym, cardMonthName(ym));
   h = ov();
+  /* Dec 13 2026: the card that is paid in full is asked its bank, and nothing else */
+  chk(
+    "the card paid in full is asked its bank only",
+    h.includes("Card 3 of 3, paid in full") && h.includes("Which bank gave you this card?"),
+    h.slice(0, 300)
+  );
+  A("full.3.iss", "Amex", "Amex");
+  h = ov();
   chk("the handoff between kinds", h.includes("Credit cards done ✓. Next: student loans"), h.slice(0, 300));
   chk(
     "student loans: one combined is fine",
@@ -181,7 +189,11 @@
     W.step
   );
   R("a:checking", "cash", 1);
+  /* Dec 13 2026: a checking or savings account is asked its bank, after its amount */
+  chk("checking is asked its bank", ov().includes("Which bank is it at?") && ov().includes("A credit union"));
+  A("b:checking", "Chase", "Chase");
   R("a:savings", "cash", 0);
+  A("b:savings", "Chase", "Chase");
   h = ov();
   chk(
     "the Roth IRA has its own screen and the tax line",

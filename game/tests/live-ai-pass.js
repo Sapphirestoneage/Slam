@@ -801,6 +801,14 @@
         !/body\.lines/.test(fn)
     );
     chk(
+      "each pass is counted in the database before the AI service is asked, and a pass over the limit does not run",
+      /rpc\("ai_pass_start", \{ sid \}\)/.test(fn) &&
+        fn.indexOf('rpc("ai_pass_start"') < fn.indexOf("messages.create(") &&
+        /count\.error \|\| !count\.data/.test(fn) &&
+        /fail\(\s*429,\s*"limit"/.test(fn) &&
+        /create function public\.ai_pass_start\(sid uuid\)/.test(read("supabase/migrations/20261212110000_passes.sql"))
+    );
+    chk(
       "one request, structured output by a strict tool, caps in and out, a time limit, CORS for the site only",
       (fn.match(/messages\.create\(/g) || []).length === 1 &&
         /strict: true/.test(fn) &&

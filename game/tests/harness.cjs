@@ -38,10 +38,36 @@ global.document = {
   getElementById: () => null,
 };
 global.window = global;
+// The tests never reach the network. Node has a real fetch, and the game's public key is in its files, so a game
+// script that sends something (a report, a counter) would write a row into the live database from every test run.
+// Here it gets "no network in tests", as on a device that is offline. A test that needs an answer puts its own
+// stand-in in global.fetch. global.netAsks counts the asks, so a test can say that nothing tried to leave.
+global.netAsks = [];
+global.fetch = async u => {
+  global.netAsks.push(String(u).slice(0, 120));
+  throw new Error("no network in tests: " + String(u).slice(0, 80));
+};
 global.scrollTo = () => {};
 global.localStorage = { getItem: () => null, setItem: () => {} };
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };
 global.require = require; // A private test can read files.
+
+// A test that depends on the day pins the clock: pinClock("2026-11-20T15:00:00Z"). From that line on, new Date()
+// and Date.now() give that moment, for the test and for the game scripts. Each test file runs in its own process,
+// so the real clock does not need to be put back.
+global.pinClock = at => {
+  const Real = Date,
+    t = new Real(at).getTime();
+  global.Date = class extends Real {
+    constructor(...a) {
+      if (a.length) super(...a);
+      else super(t);
+    }
+    static now() {
+      return t;
+    }
+  };
+};
 
 // The script list comes from index.html, so the tests always use the real load order.
 const order = fs
@@ -51,6 +77,10 @@ const order = fs
   /* The Supabase library (vendor/supabase.js) is left out: the tests run with no database, as they did when the page
      loaded it from a CDN, which this list never matched. */
   .filter(f => f !== "vendor/supabase.js");
+
+// The engine is core/engine.js and its parts (core/engine-map.js and the others), in the load order. A test that
+// runs the engine alone, with no screen, reads this list.
+global.ENGINE_FILES = order.filter(f => /^core\/engine(-[a-z]+)?\.js$/.test(f));
 
 // Run one text as a classic script. Its top-level names stay in the global scope for the next script.
 const run = (code, name) => vm.runInThisContext(code, { filename: name });

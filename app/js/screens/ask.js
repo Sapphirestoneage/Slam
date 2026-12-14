@@ -1,66 +1,82 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import {
-  steps,
-  chipsOf,
-  nextOpen,
-  progress,
-  roundMap,
-  subMap,
-  because,
-  levelOf,
-  answered,
-} from '../flow.js?v=8e3f6c67';
-import { ledger } from './ledger.js?v=8e3f6c67';
-import { money } from '../math/fmt.js?v=8e3f6c67';
-import { sharpened } from './outlook.js?v=8e3f6c67';
-import { soFar } from '../math/picture.js?v=8e3f6c67';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=5f4a46da';
+import { ledger } from './ledger.js?v=5f4a46da';
+import { sharpened } from './outlook.js?v=5f4a46da';
+import { amount } from './amount.js?v=5f4a46da';
+import { totalLink } from './total.js?v=5f4a46da';
+import { sourceList } from './sources.js?v=5f4a46da';
+import { roughPlan, typicalOf } from '../math/rough.js?v=5f4a46da';
+import { terms } from '../terms.js?v=5f4a46da';
 
-export function ask(root, data, key, go, from, catchLine) {
+export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
     p = store.get(),
     list = steps(p, data, level),
-    step = list.find(s => s.key === key);
+    q = from && data.questions.find(x => x.id === key && x.if?.[1] === 'told'),
+    // A question that is never asked on the way in (a setting, like how much shows at once) opens by its address.
+    step = list.find(s => s.key === key) ?? (q ? { key, q, round: q.round, ask: q.ask } : null);
   if (!step) return go('plan');
   const i = list.indexOf(step),
     pr = progress(p, data, key);
-  from = from === 'done' ? 'plan' : from;
+  // From Profile it works as from the plan (one question, then back), and goes back to Profile.
+  const home = ['profile', 'tasks'].includes(from) ? from : 'plan';
+  from = ['done', 'profile', 'tasks'].includes(from) ? 'plan' : from;
   const back = () =>
     from === 'plan' || (level > 1 && i === 0)
-      ? go('plan')
+      ? go(home)
       : i > 0
         ? go(`q/${list[i - 1].key}?from=${level > 1 ? 'l2' : ''}`)
         : go('start');
   const next = () => {
-    if (from === 'plan') return go('plan');
+    // One question from the plan, then back; a question with a follow-up (family help: how sure) asks that first.
+    const then = step.q.then && steps(store.get(), data, levelOf(data, step.q.then)).find(s => s.key === step.q.then);
+    if (from === 'plan') return go(then ? `q/${then.key}?from=${home}` : home);
     // A later level runs through its own questions, then back to the plan showing what got sharper.
     if (level > 1) {
       const l2 = steps(store.get(), data, level),
         at = l2.findIndex(s => s.key === key);
       const n = [...l2.slice(at + 1), ...l2.slice(0, Math.max(0, at))].find(s => !answered(s, store.get()));
       if (n) return go(`q/${n.key}?from=l2`);
-      go('plan');
-      return toast(sharpened(store.get()), null);
+      // A short set asked from one page of the plan (the real hourly wage, from Money in) goes back to that page.
+      const to = data.rounds.find(r => r.id === step.round)?.back;
+      go(to ?? 'plan');
+      return to ? null : toast(sharpened(store.get()), null);
     }
     const n = nextOpen(store.get(), data, key);
     go(n ? `q/${n.key}` : store.get().revealed ? 'plan' : 'reveal');
   };
   const done = (v, st) => {
-    store.answer(step.key, v, st, `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`);
+    store.answer(
+      step.q.into ?? step.key,
+      v,
+      st,
+      `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`
+    );
+    // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
+    if (step.q.skips)
+      store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
     next();
   };
+  // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
+  const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
 
+  // A typical value for this question, if there is one: shown in grey, the person's own only once tapped.
+  if (level === 1 && step.q.type === 'amount') step.typical = step.q.typical ?? typicalOf(p, step.key);
   const body =
     step.q.type === 'ledger'
-      ? ledger(step, p, next)
-      : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
-  // Half-way, a first number: what is left after spending, before debts.
-  const sf = step.key === 'debts' && from !== 'plan' ? soFar(p) : null;
+      ? ledger(step, p, next, at, tq)
+      : step.q.type === 'sources'
+        ? sourceList(step, p, next, at)
+        : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
+  // From age and work on, the rough plan rides along under the question: grey where a typical number stands in.
+  const rp = level === 1 && !from ? roughPlan(p) : null;
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
-    spot = `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}`;
+    left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
+    spot = q ? 'A setting' : `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}${left}`;
   if (tray) tray.hidden = true;
   const where = tray
     ? h(
@@ -77,7 +93,7 @@ export function ask(root, data, key, go, from, catchLine) {
         spot
       )
     : h('div', { class: 'label' }, spot);
-  const help = step.q.i ? h('p', { class: 'iline', hidden: true }, step.q.i) : null;
+  const help = step.q.i ? h('p', { class: 'iline', hidden: true }, terms(step.q.i)) : null;
   mount(
     root,
     bar('Am I okay?', back),
@@ -86,21 +102,6 @@ export function ask(root, data, key, go, from, catchLine) {
       'main',
       { class: 'ask' },
       catchLine ? h('p', { class: 'tip' }, catchLine) : null,
-      sf != null
-        ? h(
-            'div',
-            { class: 'card sofar' },
-            h('div', { class: 'label' }, 'So far'),
-            h(
-              'p',
-              { class: 'lead' },
-              sf >= 0
-                ? `About ${money(sf)} a month is left after spending.`
-                : `About ${money(-sf)} a month more goes out than comes in.`
-            ),
-            h('small', { class: 'muted' }, 'Debts and savings next. Then your plan.')
-          )
-        : null,
       where,
       tray,
       (why =>
@@ -113,21 +114,54 @@ export function ask(root, data, key, go, from, catchLine) {
               btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
             )
           : null)(because(step, p, data)),
-      h('h1', {}, step.ask),
+      h('h1', {}, terms(step.ask)),
       help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
-      step.q.sub ? h('p', { class: 'muted qsub' }, step.q.sub) : null,
+      step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
       body,
+      tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
+      rp
+        ? h(
+            'details',
+            { class: 'card roughplan' },
+            h(
+              'summary',
+              {},
+              h('span', { class: 'label' }, rp.rough ? 'Your rough plan \u25b8' : 'Your plan so far \u25b8'),
+              h('small', { class: 'muted' }, rp.summary)
+            ),
+            h(
+              'ul',
+              { class: 'list' },
+              rp.lines.map(l =>
+                h(
+                  'li',
+                  { class: l.solid ? '' : 'typical' },
+                  h('span', {}, l.label),
+                  h('strong', {}, l.value),
+                  h('small', {}, l.solid ? 'From your answers' : 'Typical for now')
+                )
+              )
+            ),
+            h('p', { class: 'muted small' }, rp.note)
+          )
+        : null,
       h(
         'p',
         { class: 'foot' },
         btn(
-          from === 'plan' || level > 1 ? 'Back to my plan' : "Stop here, I'll come back",
-          () => go(store.get().started ? 'plan' : 'start'),
+          home === 'profile'
+            ? 'Back to Profile'
+            : from === 'plan' || level > 1
+              ? 'Back to my plan'
+              : "Stop here, I'll come back",
+          () => go(store.get().started ? home : 'start'),
           'link'
         )
       )
     )
   );
+  // Opened on one line of a list (from Profile or the audit): bring that line into view.
+  if (at) root.querySelector('.ihead[aria-expanded="true"]')?.scrollIntoView({ block: 'center' });
 }
 
 function pick(step, p, done) {
@@ -145,12 +179,15 @@ function pick(step, p, done) {
   return h(
     'div',
     { class: 'chips col' },
-    step.q.options.map(([v, label, sub]) => chip(label, sub, cur === v, () => done(v)))
+    step.q.options
+      // optionsFrom: only the choices the person picked on an earlier pick-all question.
+      .filter(([v]) => !step.q.optionsFrom || [].concat(p.a[step.q.optionsFrom] ?? []).includes(v))
+      .map(([v, label, sub]) => chip(label, sub, cur === v, () => done(v)))
   );
 }
 
 function multi(step, p, done) {
-  let picked = [...(p.a[step.key] || [])];
+  let picked = [].concat(p.a[step.q.into ?? step.key] ?? []);
   const wrap = h('div');
   const draw = () =>
     wrap.replaceChildren(
@@ -173,99 +210,6 @@ function multi(step, p, done) {
     );
   draw();
   return wrap;
-}
-
-// Amounts and rates: chips are a guess, a typed number is close, typed and checked is exact.
-function amount(step, p, done, next, sharpening) {
-  const isRate = step.q.type === 'rate',
-    cur = p.a[step.key];
-  // A plain number, with no $ in front: an age, or how many.
-  const plain = ['years', 'count'].includes(step.q.unit);
-  const show = v => (isRate ? `${+(v * 100).toFixed(2)}%` : plain ? String(v) : money(v));
-  const input = h('input', {
-    type: 'text',
-    inputmode: 'decimal',
-    class: 'num',
-    placeholder: isRate ? '6.66' : '0',
-    'aria-label': 'Type the number',
-  });
-  if (typeof cur === 'number' && !(step.q.chips || []).some(([v]) => v === cur))
-    input.value = isRate ? +(cur * 100).toFixed(2) : cur;
-  let sure = 'close';
-  const seg = h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' });
-  const drawSeg = () =>
-    seg.replaceChildren(
-      ...['guess', 'close', 'exact'].map(st =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: sure === st ? 'on' : '',
-            onclick: () => {
-              sure = st;
-              drawSeg();
-            },
-          },
-          st[0].toUpperCase() + st.slice(1)
-        )
-      )
-    );
-  drawSeg();
-  const use = () => {
-    const n = parseFloat(String(input.value).replace(/[$,%\s]/g, ''));
-    if (!Number.isFinite(n) || n < 0) {
-      input.focus();
-      input.classList.add('want');
-      return;
-    }
-    done(isRate ? n / 100 : n, sure);
-  };
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') use();
-  });
-  // A range chip (age 25 to 29) opens its exact numbers: one more tap makes it exact, or keep the middle.
-  const grid = h('div', { class: 'chips grid' });
-  const ranges = () =>
-    grid.replaceChildren(
-      ...chipsOf(step, p).map(([v, label, range]) =>
-        chip(
-          label || show(v),
-          label && step.q.unit !== 'years' ? show(v) : null,
-          cur === v || (range && cur >= range[0] && cur <= range[1]),
-          () => (range ? exact(range, v) : done(v, 'guess'))
-        )
-      )
-    );
-  const exact = ([lo, hi], mid) =>
-    grid.replaceChildren(
-      ...Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(n =>
-        chip(String(n), null, cur === n, () => done(n, 'exact'))
-      ),
-      chip('Somewhere in there', null, false, () => done(mid, 'guess')),
-      chip('\u2190 Other ages', null, false, ranges)
-    );
-  ranges();
-  return h(
-    'div',
-    {},
-    grid,
-    step.q.skip ? btn(step.q.skip, () => done(null, 'skip'), 'ghost wide') : null,
-    // Chips first. The box to type in opens on its own when there is something typed, or when sharpening.
-    h(
-      'details',
-      { class: 'typed', open: sharpening || input.value !== '' || !chipsOf(step, p).length ? true : null },
-      h('summary', {}, 'Know the number? Type it'),
-      h(
-        'div',
-        { class: 'row' },
-        h('span', { class: 'unit' }, isRate ? '%' : plain ? '' : '$'),
-        input,
-        btn('Use this', use, 'primary')
-      ),
-      // Typing a number counts as close. Exact is for sharpening, from the plan, when the statement is open.
-      plain || !sharpening ? null : h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'How sure?'), seg)
-    )
-  );
 }
 
 // One slim bar for the rounds: a segment each, filled as far as that round is answered (mint when all of it is),

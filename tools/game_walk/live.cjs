@@ -163,7 +163,7 @@ async function walk(browser, base, side, width, steps) {
 (async () => {
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   const base = "http://127.0.0.1:" + server.address().port;
-  const browser = await chromium.launch();
+  const browser = await require("../e2e/local.cjs").launch(chromium);
   const all = [];
   let bad = 0;
   for (const side of SIDES)

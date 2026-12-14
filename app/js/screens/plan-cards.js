@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The cards of the plan screen below the moves: debts, ratios, where the money goes, the business, what to make
-// exact, and your answers. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, status, math } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { steps, debtName, itemName } from '../flow.js?v=8e3f6c67';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=8e3f6c67';
+// The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
+// exact. Each takes the plan (p) and returns one card. The math comes from js/math.
+import { h, btn, math } from '../ui.js?v=5f4a46da';
+import { edgeLines } from '../math/edges.js?v=5f4a46da';
+import { terms } from '../terms.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { steps, debtName, itemName } from '../flow.js?v=5f4a46da';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=5f4a46da';
 import {
   business,
   annualFees,
@@ -12,17 +14,16 @@ import {
   cashInterest,
   realDebts,
   rateOf,
+  rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=8e3f6c67';
-import { ratios } from '../math/ratios.js?v=8e3f6c67';
-import { moneyFlow, hubBuffer, labelOf } from '../math/flow.js?v=8e3f6c67';
-import { rankGuesses } from '../math/sharpen.js?v=8e3f6c67';
-import { debtPlan } from '../math/moves.js?v=8e3f6c67';
-import { taxes } from '../math/tax.js?v=8e3f6c67';
-import { rothLean, nextDollar } from '../math/accounts.js?v=8e3f6c67';
-import { ratioRows } from './more.js?v=8e3f6c67';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=8e3f6c67';
+} from '../math/picture.js?v=5f4a46da';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=5f4a46da';
+import { rankGuesses } from '../math/sharpen.js?v=5f4a46da';
+import { debtPlan } from '../math/moves.js?v=5f4a46da';
+import { taxes } from '../math/tax.js?v=5f4a46da';
+import { rothLean, nextDollar } from '../math/accounts.js?v=5f4a46da';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=5f4a46da';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -52,7 +53,7 @@ export function debtCard(p, left) {
               {},
               [
                 d.inst,
-                pct(rateOf(d), 1),
+                pct(rateOf(d), 1) + (rateAssumed(d) ? ' assumed' : ''),
                 d.kind === 'mortgage' ? 'in Home spending' : `${money(minimumOf(d))} a month`,
                 isHeavy(d) ? 'heavy' : null,
               ]
@@ -97,42 +98,6 @@ export function debtCard(p, left) {
 }
 
 // Guesses, ranked by how much each one can move the plan. The top three show; the rest wait behind a tap.
-// Ratios with a benchmark next to each, Traditional or FIRE (one switch, remembered).
-export function ratioCard(p, go) {
-  const mode = p.mode === 'fire' ? 'fire' : 'traditional',
-    rows = ratios(p, mode);
-  const seg = h(
-    'div',
-    { class: 'seg mini', role: 'group', 'aria-label': 'Benchmarks' },
-    [
-      ['traditional', 'Traditional'],
-      ['fire', 'FIRE'],
-    ].map(([k, l]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: mode === k ? 'on' : '',
-          onclick: () => {
-            store.change(pp => {
-              pp.mode = k;
-            }, `Showing ${l} benchmarks`);
-            go('plan');
-          },
-        },
-        l
-      )
-    )
-  );
-  return h(
-    'section',
-    { class: 'card' },
-    h('div', { class: 'mhead' }, h('h2', {}, 'Your ratios'), seg),
-    ratioRows(rows.slice(0, 4)),
-    btn(`See all ${rows.length} ratios`, () => go('ratios'), 'ghost small')
-  );
-}
-
 // Taxes, once the Level 3 questions are answered: the year in four rows, pre-tax or Roth, and which account is next.
 export function taxCard(p, go) {
   const t = taxes(p);
@@ -220,8 +185,10 @@ export function flowCard(p) {
       ? h(
           'p',
           { class: 'muted small' },
-          `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces` +
-            (buf.short ? ` (${money(buf.short)} short now).` : ' (covered).')
+          ladder(p).hold
+            ? `Hub floor (${money(buf.v)} in ${labelOf(buf.hub)}): on hold: your cash is your runway.`
+            : `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces` +
+                (buf.short ? ` (${money(buf.short)} short now).` : ' (covered).')
         )
       : null,
     cashInterest(p).v > 0
@@ -301,49 +268,21 @@ export function sharpen(p, data, go) {
   );
 }
 
-export function answers(p, data, go) {
-  const show = s => {
-    if (s.q.type === 'ledger') {
-      const xs = p[s.q.list] || [];
-      return xs.length ? `${xs.length} added` : 'None';
-    }
-    const v = store.valueOf(s.key);
-    if (s.q.type === 'rate') return v == null ? '-' : pct(v, 2);
-    if (s.q.type === 'amount') return v == null ? 'Estimated' : s.q.unit === 'years' ? String(v) : money(v);
-    const labels = Object.fromEntries((s.q.options || []).map(([k, l]) => [k, l]));
-    return Array.isArray(v) ? v.map(x => labels[x]).join(', ') : (labels[v] ?? '-');
-  };
+// The paths that are not the usual one (math/edges.js): one slim line each, with its math and where a tap goes.
+export function edgeCard(p, go) {
+  const lines = edgeLines(p);
+  if (!lines.length) return null;
   return h(
-    'details',
-    { class: 'card fold' },
-    h('summary', {}, 'Change my answers'),
-    data.rounds.map(r =>
+    'section',
+    { class: 'card slim edges' },
+    lines.map(x =>
       h(
         'div',
-        {},
-        h('div', { class: 'label' }, r.title),
-        h(
-          'ul',
-          { class: 'list' },
-          steps(p, data)
-            .filter(s => s.round === r.id)
-            .map(s =>
-              h(
-                'li',
-                {},
-                h('span', {}, s.ask),
-                h(
-                  'span',
-                  { class: 'r' },
-                  show(s),
-                  ' ',
-                  status(store.statusOf(s.key)),
-                  ' ',
-                  btn('Change', () => go(`q/${s.key}?from=plan`), 'ghost small')
-                )
-              )
-            )
-        )
+        { class: 'edge' },
+        h('div', { class: 'label' }, x.label),
+        h('p', {}, terms(x.line)),
+        x.how ? h('p', { class: 'muted small' }, x.how) : null,
+        x.to ? btn(x.toLabel, () => go(x.to), 'ghost small') : null
       )
     )
   );

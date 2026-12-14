@@ -195,7 +195,7 @@ const AHEAD = { n: 0, id: 'ahead', applies: between, title: 'The job ahead', why
     { id: 'months', label: 'When do you expect to start?', type: 'pick', options: [[1, 'Next month'], [2, 'In 2 months'], [3, 'In 3 months'], [4, 'In 4 months'], [6, 'In 6 months'], [9, 'In 9 months']] },
     { id: 'grossYear', label: 'About what it pays a year, before taxes', type: 'money', picks: [40000, 55000, 70000, 85000, 100000] }],
   read(doc) { const n = doc.program?.transition?.next; return { months: n?.ym ? Math.max(1, monthsTo(n.ym)) : null, grossYear: n?.grossYear ?? null }; },
-  write(store, v) { const n = store.doc.program?.transition?.next || {}; setTransition(store, { template: store.doc.program?.transition?.template ?? 'job-loss', next: { ym: num(v.months) !== null ? ymAt(Math.round(num(v.months))) : n.ym ?? null, grossYear: num(v.grossYear) ?? n.grossYear ?? null } }); },
+  write(store, v) { const n = store.doc.program?.transition?.next || {}; setTransition(store, { template: store.doc.program?.transition?.template ?? 'job-loss', next: { ym: num(v.months) !== null ? ymAt(Math.round(num(v.months)), v.now) : n.ym ?? null, grossYear: num(v.grossYear) ?? n.grossYear ?? null } }); },
   done: doc => has(doc.program?.transition?.next?.ym) && doc.program.transition.next.grossYear > 0, skip: () => null };
 LEVELS.push(AHEAD);
 // The order between jobs: the safety net and the job ahead first, then the rest; levels about a job at work are absent.

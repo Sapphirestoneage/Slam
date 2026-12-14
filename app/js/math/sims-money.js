@@ -2,14 +2,15 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=8e3f6c67';
-import { REF } from './ref.js?v=8e3f6c67';
-import { taxes, taxOn } from './tax.js?v=8e3f6c67';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal } from './picture.js?v=8e3f6c67';
-import { returnOf } from './retire.js?v=8e3f6c67';
-import { payoff } from './debt.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
-import { money, pct, months, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+import { RULES } from './rules.js?v=5f4a46da';
+import { REF } from './ref.js?v=5f4a46da';
+import { taxes, taxOn } from './tax.js?v=5f4a46da';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=5f4a46da';
+import { leftOver, usableCash, spending, littleE } from './picture.js?v=5f4a46da';
+import { returnOf } from './retire.js?v=5f4a46da';
+import { payoff } from './debt.js?v=5f4a46da';
+import { labelOf } from './flow.js?v=5f4a46da';
+import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=5f4a46da';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
@@ -237,6 +238,81 @@ export const MONEY = {
       how:
         `${money(d.bal)} of ${labelOf(d)}. Now: the payment you make today until it is gone. New: a level payment at ` +
         `${pct(x.rate, 1)} for ${x.years} years. Fees to refinance are not counted.`,
+    };
+  },
+  // Shared costs between two people, three ways: equal, by income, and by income with unpaid work at home counted.
+  split(p, x) {
+    const mine = x.mine || (takeHome(p).v ?? 0),
+      share = mine + x.theirs ? mine / (mine + x.theirs) : 0.5,
+      work = ((x.hours * 52) / 12) * x.rate,
+      labor = Math.max(0, Math.min(x.shared, (x.shared + work) * share - work)),
+      row = (name, v) => [name, `You ${money(v)}, them ${money(x.shared - v)}`];
+    return {
+      rows: [
+        row('Equal: half each', x.shared / 2),
+        row('By income', x.shared * share),
+        row('By income and work at home', labor),
+      ],
+      line:
+        `You bring in ${pct(share)} of the money. By income you pay ${money(x.shared * share)} of the ${money(x.shared)}. ` +
+        (work
+          ? `With your ${x.hours} extra hours a week at home counted, ${money(labor)}.`
+          : 'Pick the hours to count work at home.'),
+      how:
+        `Equal: ${money(x.shared)} / 2. By income: your take-home ${money(mine)} out of ${money(mine + x.theirs)} together. ` +
+        `Work at home: ${x.hours} hours a week x 52 / 12 x ${money(x.rate)} an hour = ${money(work)} a month, added to what ` +
+        `the home costs, shared by income, and then taken off your side because you already gave it in time.`,
+    };
+  },
+  // What a monthly amount becomes at the plan's return (after inflation, so in today's dollars), and what the same
+  // sum takes in half the time: time and money, linked.
+  becomes(p, x) {
+    const g = (1 + returnOf(p)) ** (1 / 12) - 1,
+      grow = n => ((1 + g) ** n - 1) / g,
+      n = x.years * 12,
+      v = x.monthly * grow(n),
+      put = x.monthly * n;
+    return {
+      rows: [
+        [`${money(x.monthly)} a month for ${x.years} years`, money(v)],
+        ['You put in', money(put)],
+        ['Growth adds', money(v - put)],
+        [`The same sum in ${x.years / 2} years takes`, `${money(v / grow(n / 2))} a month`],
+      ],
+      line: `${money(x.monthly)} a month becomes ${money(v)} in ${x.years} years. Growth does ${pct((v - put) / v)} of the work.`,
+      how: `${n} monthly amounts, each growing ${pct(returnOf(p))} a year after inflation from the month it goes in.`,
+    };
+  },
+  // The permission meter: the answer is never a flat no. It is yes, and the trade that comes with it.
+  afford(p, x) {
+    const left = leftOver(p).v ?? 0,
+      cash = usableCash(p) ?? 0,
+      out = spending(p).v || 1,
+      spare = Math.max(0, cash - littleE(p)),
+      wait = left > 0 ? Math.ceil(Math.max(0, x.amount - spare) / left) : null,
+      q = structuredClone(p);
+    if (x.how === 'monthly') q.a.adj_out = (q.a.adj_out ?? 0) + x.amount;
+    const rows = [
+      ['Left over each month', x.how === 'monthly' ? `${money(left)} → ${money(left - x.amount)}` : money(left)],
+      ['Cash above little e', money(spare)],
+      ['Months of spending your cash covers', num(cash / out)],
+    ];
+    const line =
+      x.how === 'monthly'
+        ? left >= x.amount
+          ? `Yes. The trade: ${money(x.amount)} a month less goes to your road, and the dates below move.`
+          : `Yes, with a trade: it is ${money(x.amount - left)} a month more than what is left over, so something else gives first.`
+        : x.amount <= spare
+          ? `Yes, from cash. The trade: your cash covers ${num((cash - x.amount) / out)} months of spending after it.`
+          : wait != null
+            ? `Yes, in ${months(wait)}: set aside what is left over until then. The trade: your road waits that long.`
+            : 'Yes, once something gives. Nothing is left over today, so this waits for a lever: more coming in, or a big cost down.';
+    return {
+      rows,
+      line,
+      title: `Spend ${money(x.amount)} ${x.how === 'monthly' ? 'more a month' : 'once'}`,
+      q: x.how === 'monthly' ? q : undefined,
+      how: 'Cash above little e is free to spend. The rest comes from what is left over each month.',
     };
   },
 };

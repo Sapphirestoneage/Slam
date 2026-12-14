@@ -2,27 +2,39 @@
   "rounds": [
     {"id": "you", "title": "About you", "caption": "A few taps. No numbers yet.", "short": "You"},
     {
+      "id": "checks",
+      "title": "Three quick checks",
+      "caption": "Three things that can undo a plan. \"I don't know\" is a fine answer.",
+      "short": "Check"
+    },
+    {
+      "id": "lists",
+      "title": "What you have and owe",
+      "caption": "Just tap what applies. No amounts yet.",
+      "short": "Lists"
+    },
+    {
       "id": "income",
       "title": "Money coming in",
       "caption": "What lands in your bank, after taxes.",
-      "short": "Income"
+      "short": "In"
     },
     {
       "id": "spend",
       "title": "Money going out",
       "caption": "Rough is fine. Tap the closest.",
-      "short": "Spending"
+      "short": "Out"
     },
     {
       "id": "debt",
       "title": "What you owe",
-      "caption": "Each debt on one page. Same bank goes together.",
+      "caption": "The amounts. Rough is fine, and you can go on with blanks.",
       "short": "Owe"
     },
     {
       "id": "have",
       "title": "What you have",
-      "caption": "Each account on one page. Rough balances are fine.",
+      "caption": "The amounts. Rough balances are fine, and you can go on with blanks.",
       "short": "Have"
     },
     {
@@ -33,15 +45,17 @@
     },
     {"id": "sharpen", "title": "Sharpen your plan", "short": "Sharpen", "level": 2},
     {"id": "tax", "title": "Pay, taxes and Social Security", "short": "Taxes", "level": 3},
-    {"id": "papers", "title": "Protection and papers", "short": "Papers", "level": 4}
+    {"id": "papers", "title": "Protection and papers", "short": "Papers", "level": 4},
+    {"id": "wage", "title": "Your real hourly wage", "short": "Wage", "level": 5, "back": "in"}
   ],
   "questions": [
     {
       "id": "why",
+      "short": "Why you came",
       "round": "you",
       "type": "multi",
       "ask": "What brought you here today?",
-      "i": "Pick everything on your mind. Your plan opens with the answer to each one, in the order you picked them.",
+      "i": "Pick everything on your mind. The order means nothing: your plan answers each one, starting with what your numbers say matters most. You can put them in your own order once you see the plan.",
       "options": [
         ["okay", "Am I okay?", "A check on where I stand"],
         ["debt", "Getting out of debt", ""],
@@ -55,21 +69,8 @@
       "sub": "Pick all that apply, then Next."
     },
     {
-      "id": "feel",
-      "round": "you",
-      "type": "pick",
-      "ask": "How do you feel about money right now?",
-      "i": "No right answer. We ask again later so you can see it change.",
-      "options": [
-        ["1", "Scared", ""],
-        ["2", "Worried", ""],
-        ["3", "Getting by", ""],
-        ["4", "Okay", ""],
-        ["5", "Confident", ""]
-      ]
-    },
-    {
       "id": "age",
+      "short": "Your age",
       "round": "you",
       "type": "amount",
       "unit": "years",
@@ -86,7 +87,95 @@
       ]
     },
     {
+      "id": "work",
+      "still": "month",
+      "short": "What you do",
+      "round": "you",
+      "type": "multi",
+      "ask": "What do you do right now?",
+      "options": [
+        ["job", "A job", "A paycheck from an employer"],
+        ["gigs", "Gigs or freelance", "Driving, tutoring, projects"],
+        ["self", "My own business", "Self-employed"],
+        ["between", "Between jobs", "Looking for the next one"],
+        ["student", "Student", "School, with or without work on the side"],
+        ["caring", "Caring for someone at home", "Kids, a parent, a partner"],
+        ["retired", "Retired", ""]
+      ],
+      "i": "Pick everything that fits. Each pick opens only the questions that go with it, so nobody gets asked about a paycheck they do not have.",
+      "into": "works",
+      "sub": "Pick all that apply."
+    },
+    {
+      "id": "work_main",
+      "short": "Biggest income",
+      "round": "you",
+      "type": "pick",
+      "if": ["works", "many", ["job", "self", "gigs", "between", "student"]],
+      "ask": "Which brings in the most money?",
+      "sub": "Your plan follows this one first. Everything else you picked still counts.",
+      "i": "The biggest one decides which questions come next, like how often you are paid. Each of the others is added as its own line of money coming in.",
+      "optionsFrom": "works",
+      "options": [
+        ["job", "A job", ""],
+        ["self", "My own business", ""],
+        ["gigs", "Gigs or freelance", ""],
+        ["between", "Between jobs", "Unemployment, or nothing coming in right now"],
+        ["student", "Student", "School money"]
+      ]
+    },
+    {
+      "id": "school_done",
+      "short": "School finishes",
+      "round": "you",
+      "type": "pick",
+      "if": ["works", "has", "student"],
+      "ask": "When do you expect to finish school?",
+      "i": "A best guess. The plan is built for now and shifts when school ends.",
+      "options": [
+        ["y0", "This year", ""],
+        ["y1", "Next year", ""],
+        ["y2", "In 2 to 3 years", ""],
+        ["y4", "In 4 years or more", ""]
+      ]
+    },
+    {
+      "id": "school_covers",
+      "short": "Who covers costs",
+      "round": "you",
+      "type": "multi",
+      "if": ["works", "has", "student"],
+      "ask": "Who covers your costs right now?",
+      "sub": "Pick all that apply.",
+      "i": "Rent, food, tuition: whoever pays for them now. It tells the plan which money is yours to plan with.",
+      "options": [
+        ["me", "I do", "From work or savings"],
+        ["family", "Family", ""],
+        ["loans", "Student loans", ""],
+        ["school", "School money", "A fellowship, stipend or scholarship"]
+      ]
+    },
+    {
+      "id": "pay_every",
+      "still": "month",
+      "short": "How often paid",
+      "round": "you",
+      "type": "pick",
+      "ask": "How often do you get paid?",
+      "if": ["work", "notin", ["none", "between", "retired", "caring", "student"]],
+      "options": [
+        ["week", "Every week", ""],
+        ["two_weeks", "Every 2 weeks", "26 paychecks a year"],
+        ["twice", "Twice a month", "Like the 1st and 15th"],
+        ["month", "Once a month", ""],
+        ["varies", "It varies", "We'll use a typical month"]
+      ],
+      "i": "How often money from work lands in your bank. If it changes from month to month, pick \"It varies\" and you will give one typical month."
+    },
+    {
       "id": "couple",
+      "still": "month",
+      "short": "Who it covers",
       "round": "you",
       "type": "pick",
       "ask": "Who is this plan for?",
@@ -95,21 +184,9 @@
       "suggest": {"why": {"together": "yes"}}
     },
     {
-      "id": "work",
-      "round": "you",
-      "type": "pick",
-      "ask": "How do you make money right now?",
-      "options": [
-        ["job", "A job", "A paycheck from an employer"],
-        ["gigs", "A few jobs or gigs", "More than one source"],
-        ["self", "My own business", "Self-employed or freelance"],
-        ["between", "Between jobs", "Unemployment or savings for now"],
-        ["student", "Student", "School first, work on the side or not"],
-        ["none", "No income right now", "Someone else covers things"]
-      ]
-    },
-    {
       "id": "dependents",
+      "still": "month",
+      "short": "Who you support",
       "round": "you",
       "type": "multi",
       "ask": "Does anyone count on your money?",
@@ -124,6 +201,8 @@
     },
     {
       "id": "home",
+      "still": "month",
+      "short": "Where you live",
       "round": "you",
       "type": "pick",
       "ask": "Where do you live?",
@@ -131,44 +210,197 @@
         ["rent", "I rent", ""],
         ["own", "I own", "With or without a mortgage"],
         ["free", "I don't pay for housing", "Family, friends, or work covers it"]
+      ],
+      "i": "This sets how the housing question is worded and which accounts and loans the plan offers you later. Living with family or friends counts as not paying for housing, even if you chip in."
+    },
+    {
+      "id": "move_out",
+      "short": "Moving out",
+      "round": "you",
+      "type": "pick",
+      "if": ["home", "in", ["free"]],
+      "ask": "Do you plan to move out?",
+      "i": "If you live with family or friends now. The plan shows your month now and after you have a place of your own.",
+      "options": [
+        ["y1", "Within a year", ""],
+        ["y2", "In 1 to 2 years", ""],
+        ["later", "Later than that", ""],
+        ["no", "No plans to", ""]
       ]
     },
     {
-      "id": "pay_every",
-      "round": "income",
+      "id": "feel",
+      "short": "How money feels",
+      "round": "you",
       "type": "pick",
-      "ask": "How often do you get paid?",
-      "if": ["work", "notin", ["none", "between"]],
+      "ask": "How do you feel about money right now?",
+      "i": "No right answer. We ask again later so you can see it change.",
       "options": [
-        ["week", "Every week", ""],
-        ["two_weeks", "Every 2 weeks", "26 paychecks a year"],
-        ["twice", "Twice a month", "Like the 1st and 15th"],
-        ["month", "Once a month", ""],
-        ["varies", "It varies", "We'll use a typical month"]
+        ["1", "Scared", ""],
+        ["2", "Worried", ""],
+        ["3", "Getting by", ""],
+        ["4", "Okay", ""],
+        ["5", "Confident", ""]
       ]
+    },
+    {
+      "id": "health",
+      "still": "year",
+      "short": "Health insurance",
+      "round": "checks",
+      "type": "pick",
+      "ask": "Do you have health insurance?",
+      "options": [
+        ["job", "Through my job", ""],
+        ["family", "On a parent's or partner's plan", ""],
+        ["market", "I buy my own", "Marketplace or private"],
+        ["gov", "Medicaid or Medicare", ""],
+        ["none", "No coverage", ""],
+        ["idk", "I don't know", "The plan will help you find out"]
+      ],
+      "i": "A hospital stay with no coverage can undo every other move, so the plan checks this first. Not sure? Pick \"I don't know\" and the plan puts finding out on your list."
+    },
+    {
+      "id": "behind",
+      "short": "Debt past due",
+      "round": "checks",
+      "type": "pick",
+      "ask": "Is any debt past due or in collections?",
+      "i": "Past due means a payment is late. In collections means a lender handed the debt to a company that calls or writes to you about it. Either one comes first in a plan, before saving or investing.",
+      "options": [
+        ["no", "No, I'm up to date", ""],
+        ["yes", "Yes", "A late payment, or a debt in collections"],
+        ["nodebt", "I don't owe anything", ""],
+        ["idk", "I don't know", "The plan will help you check"]
+      ]
+    },
+    {
+      "id": "cover",
+      "still": "year",
+      "short": "Bills covered for",
+      "round": "checks",
+      "type": "pick",
+      "ask": "If your income stopped today, how long could you cover your bills?",
+      "i": "A gut answer is all this needs. Count the cash you could reach, not money in retirement accounts. The plan works out the real number later from what you tell it.",
+      "options": [
+        ["lt1", "Less than a month", ""],
+        ["m1", "1 to 3 months", ""],
+        ["m3", "3 to 6 months", ""],
+        ["m6", "More than 6 months", ""],
+        ["idk", "I don't know", ""]
+      ]
+    },
+    {
+      "id": "debts",
+      "short": "What you owe",
+      "round": "lists",
+      "type": "ledger",
+      "list": "debts",
+      "ask": "What do you owe?",
+      "i": "Tap each kind of debt you have. No amounts yet: those come after a few more taps.",
+      "none": "I don't owe anything",
+      "total": "owe_total"
+    },
+    {
+      "id": "accounts",
+      "short": "What you have",
+      "round": "lists",
+      "type": "ledger",
+      "list": "accounts",
+      "ask": "Where is your money?",
+      "i": "Tap each kind of account you have: checking, savings, retirement, investing. No amounts yet.",
+      "none": "I don't have any accounts yet",
+      "total": "have_total"
+    },
+    {
+      "id": "in_total",
+      "short": "Money in, rough total",
+      "round": "income",
+      "type": "amount",
+      "if": ["in_way", "in", ["total"]],
+      "ask": "All together, about how much lands in your bank in a month?",
+      "i": "One rough number for everything that comes in, after taxes. It stays your total until the pay you list adds up to more.",
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "skips": ["pay_amt"]
     },
     {
       "id": "pay_amt",
+      "short": "Pay each payday",
       "round": "income",
       "type": "amount",
       "scale": "perPay",
       "ask": "About how much lands in your bank each payday?",
-      "if": ["work", "notin", ["none", "between"]],
+      "if": ["work", "notin", ["none", "between", "retired", "caring", "student"]],
       "i": "Take-home pay: what actually arrives, after taxes and anything taken out for retirement or health insurance. If it varies, think of a typical month.",
-      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]]
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "total": "in_total",
+      "totalAsk": "I only know the monthly total",
+      "askKey": "pay_every",
+      "askBy": {"varies": "About how much lands in your bank in a typical month?"}
+    },
+    {
+      "id": "sources",
+      "short": "Other money in",
+      "round": "income",
+      "type": "sources",
+      "ask": "Does anything else come in?",
+      "askKey": "work",
+      "askBy": {
+        "between": "Since you're between jobs: what comes in?",
+        "none": "What comes in each month?",
+        "retired": "What comes in each month?",
+        "caring": "What comes in each month?",
+        "student": "What comes in each month?"
+      },
+      "i": "Tap each kind of money that lands in your bank: unemployment, gigs, help from family, school money, Social Security, a pension, benefits. Each one gets its own line. Nothing is a fine answer.",
+      "total": "in_total",
+      "totalAsk": "I only know the monthly total"
+    },
+    {
+      "id": "slow_month",
+      "short": "A slow month",
+      "round": "income",
+      "type": "amount",
+      "if": ["income", "varies"],
+      "moves": "How big your cushion should be",
+      "ask": "In a slow month, what comes in?",
+      "sub": "After taxes. Your take-home answer is a typical month; this is a low one.",
+      "i": "With income that moves around, the plan checks the slow months, not just the typical ones.",
+      "skip": "Not sure",
+      "chips": [[1000, ""], [2000, ""], [3000, ""], [4500, ""], [6000, ""]]
     },
     {
       "id": "between_in",
+      "short": "Coming in now",
       "round": "income",
       "type": "amount",
-      "if": ["work", "in", ["between"]],
+      "if": [["work", "in", ["between"]], ["between_in", "told"]],
       "ask": "Since you're between jobs: what comes in each month?",
       "i": "Unemployment, side gigs, anything that lands in your bank, after taxes. Nothing is a fine answer.",
       "chips": [[0, "Nothing"], [800, ""], [1500, ""], [2200, ""], [3000, ""]],
-      "sub": "Unemployment, side gigs, help from family. After taxes. Nothing is a fine answer."
+      "sub": "Unemployment, side gigs, help from family. After taxes. Nothing is a fine answer.",
+      "per": true,
+      "weekChips": [[0, "Nothing"], [300, ""], [500, ""], [700, ""]]
+    },
+    {
+      "id": "between_for",
+      "still": "month",
+      "short": "How long it lasts",
+      "round": "income",
+      "type": "pick",
+      "if": [["work", "in", ["between"]], ["between_in", "gt", 0]],
+      "ask": "How long will that keep coming in?",
+      "i": "Unemployment stops after a set number of weeks. A best guess is fine. It sets how long your cash lasts.",
+      "options": [
+        ["m1", "About 1 month", ""],
+        ["m3", "About 3 months", ""],
+        ["m6", "About 6 months", ""],
+        ["unsure", "Not sure", "We'll count it for as long as your cash lasts"]
+      ]
     },
     {
       "id": "next_when",
+      "short": "Next job starts",
       "round": "income",
       "type": "pick",
       "if": ["work", "in", ["between"]],
@@ -183,6 +415,7 @@
     },
     {
       "id": "next_pay",
+      "short": "Next job's pay",
       "round": "income",
       "type": "amount",
       "if": ["work", "in", ["between"]],
@@ -193,6 +426,8 @@
     },
     {
       "id": "retire_monthly",
+      "still": "year",
+      "short": "Retirement from pay",
       "round": "income",
       "type": "amount",
       "ask": "Does money go to retirement before your pay lands?",
@@ -202,10 +437,12 @@
     },
     {
       "id": "match",
+      "still": "year",
+      "short": "Job's 401(k) match",
       "round": "income",
       "type": "pick",
       "ask": "Does your job match what you put in a 401(k)?",
-      "if": ["work", "in", ["job", "gigs"]],
+      "if": ["work", "in", ["job"]],
       "i": "A match is money your employer adds when you save, like 50 cents for every dollar up to 6% of your pay.",
       "options": [
         ["getting", "Yes, and I get all of it", ""],
@@ -216,6 +453,7 @@
     },
     {
       "id": "match_amt",
+      "short": "Match each month",
       "round": "income",
       "type": "amount",
       "ask": "About how much does your job add a month?",
@@ -226,6 +464,7 @@
     },
     {
       "id": "p_work",
+      "short": "How partner earns",
       "round": "income",
       "type": "pick",
       "ask": "How does your partner make money?",
@@ -237,10 +476,12 @@
         ["between", "Between jobs", ""],
         ["student", "Student", ""],
         ["none", "No income right now", ""]
-      ]
+      ],
+      "i": "The one that brings in most of your partner's money right now. It decides which of their pay questions come next."
     },
     {
       "id": "p_pay_every",
+      "short": "How often partner paid",
       "round": "income",
       "type": "pick",
       "ask": "How often does your partner get paid?",
@@ -251,19 +492,25 @@
         ["twice", "Twice a month", ""],
         ["month", "Once a month", ""],
         ["varies", "It varies", ""]
-      ]
+      ],
+      "i": "How often your partner's pay lands in the bank. If it changes from month to month, pick \"It varies\"."
     },
     {
       "id": "p_pay_amt",
+      "short": "Partner's payday amount",
       "round": "income",
       "type": "amount",
       "scale": "perPayP",
       "ask": "About how much of theirs lands each payday?",
       "if": ["p_work", "notin", ["none", "between"]],
-      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]]
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "i": "What reaches the bank each payday, after taxes and anything taken out first. A close guess is fine. You can make it exact later.",
+      "askKey": "p_pay_every",
+      "askBy": {"varies": "About how much of theirs lands in a typical month?"}
     },
     {
       "id": "p_between_in",
+      "short": "Partner, coming in",
       "round": "income",
       "type": "amount",
       "if": ["p_work", "in", ["between"]],
@@ -273,23 +520,39 @@
     },
     {
       "id": "p_retire_monthly",
+      "short": "Partner's retirement from pay",
       "round": "income",
       "type": "amount",
       "ask": "Does any of their pay go to retirement first?",
       "if": ["p_work", "in", ["job", "gigs", "self"]],
-      "chips": [[0, "Nothing yet"], [100, ""], [250, ""], [500, ""], [1000, ""]]
+      "chips": [[0, "Nothing yet"], [100, ""], [250, ""], [500, ""], [1000, ""]],
+      "i": "Money that goes from their paycheck into a 401(k) or similar before the pay lands. It counts as saving, so the plan adds it back. Not sure? Skip it."
     },
     {
       "id": "p_match_amt",
+      "short": "Partner's job match",
       "round": "income",
       "type": "amount",
       "ask": "About how much does their job add to their 401(k) a month?",
       "if": ["p_work", "in", ["job", "gigs"]],
       "skip": "No match, or not sure",
-      "chips": [[50, ""], [100, ""], [200, ""], [300, ""]]
+      "chips": [[50, ""], [100, ""], [200, ""], [300, ""]],
+      "i": "What their employer adds on top of what they put in. It is on a pay stub or the benefits site. Not sure? Skip it and the plan will ask later."
+    },
+    {
+      "id": "spend_total",
+      "short": "Money out, rough total",
+      "round": "spend",
+      "type": "amount",
+      "if": ["spend_way", "in", ["total"]],
+      "ask": "All together, about how much goes out in a month?",
+      "i": "One rough number for everything you spend in a month, not counting debt payments. It stays your total until the groups you fill in add up to more.",
+      "chips": [[1500, ""], [2500, ""], [3500, ""], [5000, ""], [7000, ""], [10000, ""]],
+      "skips": ["spend_home", "spend_food", "spend_move", "spend_bills", "spend_fun"]
     },
     {
       "id": "spend_home",
+      "short": "Rent and utilities",
       "round": "spend",
       "type": "amount",
       "ask": "Home: rent plus utilities",
@@ -299,68 +562,173 @@
       "askBy": {
         "own": "Home: mortgage, property tax, insurance and utilities",
         "free": "Home: utilities and anything you chip in"
-      }
+      },
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
+    },
+    {
+      "id": "own_place",
+      "short": "Your own place",
+      "round": "spend",
+      "type": "amount",
+      "if": ["move_out", "in", ["y1", "y2", "later"]],
+      "ask": "What would a place of your own cost a month?",
+      "sub": "Rent plus utilities. A guess is fine.",
+      "i": "What you expect to pay once you move out. The plan shows what is left over now and after the move.",
+      "skip": "Not sure yet",
+      "chips": [[800, ""], [1200, ""], [1600, ""], [2200, ""], [3000, ""]]
     },
     {
       "id": "spend_food",
+      "short": "Groceries and eating out",
       "round": "spend",
       "type": "amount",
       "ask": "Food: groceries and eating out",
-      "chips": [[200, ""], [400, ""], [600, ""], [800, ""], [1200, ""]]
+      "chips": [[200, ""], [400, ""], [600, ""], [800, ""], [1200, ""]],
+      "i": "Groceries, takeout, coffee, restaurants, all of it for a normal month. Most people guess low here, so lean a little high.",
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_move",
+      "short": "Getting around",
       "round": "spend",
       "type": "amount",
       "ask": "Getting around",
       "i": "Car payment, gas, car insurance, parking, transit, rides.",
-      "chips": [[0, "Nothing"], [130, "Transit pass"], [300, ""], [600, ""], [900, ""]]
+      "chips": [[0, "Nothing"], [130, "Transit pass"], [300, ""], [600, ""], [900, ""]],
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_bills",
+      "short": "Bills and subscriptions",
       "round": "spend",
       "type": "amount",
       "ask": "Bills and subscriptions",
       "i": "Phone, internet, streaming, gym, other insurance, memberships. Not debt payments: those come next.",
-      "chips": [[100, ""], [200, ""], [350, ""], [500, ""], [800, ""]]
+      "chips": [[100, ""], [200, ""], [350, ""], [500, ""], [800, ""]],
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
       "id": "spend_fun",
+      "short": "Fun and the rest",
       "round": "spend",
       "type": "amount",
       "ask": "Fun and everything else",
       "i": "Going out, shopping, hobbies, gifts, the rest. Guess high: it's usually more than it feels.",
       "chips": [[150, ""], [300, ""], [500, ""], [800, ""], [1200, ""]],
-      "sub": "Shopping, going out, hobbies, gifts, the rest."
+      "sub": "Shopping, going out, hobbies, gifts, the rest.",
+      "total": "spend_total",
+      "totalAsk": "I only know the total"
     },
     {
-      "id": "debts",
+      "id": "support_amt",
+      "still": "year",
+      "short": "Support you send",
+      "round": "spend",
+      "type": "amount",
+      "if": ["dependents", "has", "parent"],
+      "ask": "How much goes to your parent or relative each month?",
+      "sub": "If it comes and goes, give a typical month.",
+      "i": "Money you send or spend on a parent or relative. It counts as part of your spending.",
+      "chips": [[0, "Nothing right now"], [100, ""], [250, ""], [500, ""], [1000, ""]]
+    },
+    {
+      "id": "support_how",
+      "short": "Support, how steady",
+      "round": "spend",
+      "type": "pick",
+      "if": ["support_amt", "gt", 0],
+      "ask": "Is that steady, or as needed?",
+      "i": "Steady is the same every month. As needed comes and goes.",
+      "options": [["steady", "About the same each month", ""], ["asneeded", "As needed", "It comes and goes"]]
+    },
+    {
+      "id": "support_grow",
+      "short": "Support, growing",
+      "round": "spend",
+      "type": "pick",
+      "if": ["support_amt", "gt", 0],
+      "ask": "Do you expect it to grow?",
+      "i": "If their needs are likely to rise, the plan keeps a little room for it.",
+      "options": [["yes", "Yes", ""], ["no", "No", ""], ["unsure", "Not sure", ""]]
+    },
+    {
+      "id": "owe_total",
+      "short": "Debts, rough total",
+      "round": "debt",
+      "type": "amount",
+      "if": ["owe_total", "told"],
+      "ask": "All together, about how much do you owe?",
+      "i": "One rough number for every debt you pay yourself. It stays your total until the debts you list add up to more.",
+      "chips": [[2000, ""], [5000, ""], [15000, ""], [30000, ""], [60000, ""], [100000, ""]]
+    },
+    {
+      "id": "debts_amt",
+      "short": "Debt balances",
       "round": "debt",
       "type": "ledger",
       "list": "debts",
-      "ask": "What do you owe?",
-      "i": "Add each debt with the button for its kind. Tap one to fill in its details. Same bank? It groups them for you.",
-      "none": "I don't owe anything"
+      "fill": true,
+      "if": ["debts", "lines"],
+      "ask": "Now the amounts: what do you owe on each?",
+      "i": "Tap a debt to fill in what you owe on it. A rough balance is fine. You can go on with blanks and fill them in later.",
+      "none": "I don't owe anything",
+      "total": "owe_total"
+    },
+    {
+      "id": "loans_paused",
+      "short": "Student loans paused",
+      "round": "debt",
+      "type": "pick",
+      "if": [["works", "has", "student"], ["debts", "kind", "student"]],
+      "ask": "Are your student loans paused while you are in school?",
+      "i": "Most student loans ask for no payment while you are enrolled at least half time. If yours are paused, the plan leaves their payment out of your month for now.",
+      "options": [
+        ["yes", "Yes, no payment yet", ""],
+        ["no", "No, I am paying now", ""],
+        ["unsure", "Not sure", ""]
+      ]
     },
     {
       "id": "autopay",
+      "short": "Minimums on autopay",
       "round": "debt",
       "type": "pick",
       "ask": "Are your minimums on autopay?",
       "if": ["debts", "any"],
-      "options": [["yes", "Yes, all of them", ""], ["some", "Some of them", ""], ["no", "No", ""]]
+      "options": [["yes", "Yes, all of them", ""], ["some", "Some of them", ""], ["no", "No", ""]],
+      "i": "Autopay means the lender takes the minimum payment from your bank on its own each month. It keeps a busy week from turning into a late fee."
     },
     {
-      "id": "accounts",
+      "id": "have_total",
+      "short": "Cash, rough total",
+      "round": "have",
+      "type": "amount",
+      "if": ["have_total", "told"],
+      "ask": "All together, about how much cash do you have?",
+      "i": "Checking, savings and cash on hand, as one rough number. Not retirement or investing accounts. It stays your total until the accounts you list add up to more.",
+      "chips": [[500, ""], [1000, ""], [3000, ""], [8000, ""], [20000, ""], [50000, ""]]
+    },
+    {
+      "id": "accounts_amt",
+      "short": "Account balances",
       "round": "have",
       "type": "ledger",
       "list": "accounts",
-      "ask": "Where is your money?",
-      "i": "Add each account with the button for its kind: checking, savings, retirement, investing. Rough balances are fine.",
-      "none": "I don't have any accounts yet"
+      "fill": true,
+      "if": ["accounts", "lines"],
+      "ask": "Now the amounts: about how much is in each?",
+      "i": "Tap an account to fill in its balance. Rough is fine. You can go on with blanks and fill them in later.",
+      "none": "I don't have any accounts yet",
+      "total": "have_total"
     },
     {
       "id": "retire_age",
+      "still": "year",
+      "short": "Work optional at",
       "round": "protect",
       "type": "amount",
       "unit": "years",
@@ -369,29 +737,21 @@
       "chips": [[45, "By 45"], [50, "By 50"], [55, "By 55"], [60, "By 60"], [65, "By 65"], [67, "By 67"]]
     },
     {
-      "id": "health",
-      "round": "protect",
-      "type": "pick",
-      "ask": "Do you have health insurance?",
-      "options": [
-        ["job", "Through my job", ""],
-        ["family", "On a parent's or partner's plan", ""],
-        ["market", "I buy my own", "Marketplace or private"],
-        ["gov", "Medicaid or Medicare", ""],
-        ["none", "No coverage", ""]
-      ]
-    },
-    {
       "id": "deductible",
+      "still": "year",
+      "short": "Highest deductible",
       "round": "protect",
       "type": "amount",
       "ask": "What's your highest deductible?",
       "i": "The most you'd pay before insurance kicks in: health, car, or renters, whichever is biggest. It sets little e: $1,000, or this if it's smaller.",
       "skip": "Not sure",
-      "chips": [[0, "No deductibles"], [250, ""], [500, ""], [1000, ""], [2000, ""], [5000, ""]]
+      "chips": [[0, "No deductibles"], [250, ""], [500, ""], [1000, ""], [2000, ""], [5000, ""]],
+      "exactChips": true
     },
     {
       "id": "life",
+      "still": "year",
+      "short": "Life insurance",
       "round": "protect",
       "type": "pick",
       "ask": "Do you have life insurance?",
@@ -401,6 +761,8 @@
     },
     {
       "id": "benef",
+      "still": "year",
+      "short": "Who gets accounts",
       "round": "protect",
       "type": "pick",
       "ask": "Did you name who gets your accounts?",
@@ -410,6 +772,7 @@
     },
     {
       "id": "ret_spend",
+      "short": "Spending after work",
       "level": 2,
       "round": "sharpen",
       "type": "pick",
@@ -430,6 +793,8 @@
     },
     {
       "id": "yearly",
+      "still": "year",
+      "short": "Once-a-year costs",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -443,6 +808,7 @@
     },
     {
       "id": "save_now",
+      "short": "Put away monthly",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
@@ -453,20 +819,8 @@
       "chips": [[0, "Nothing yet"], [100, ""], [250, ""], [500, ""], [1000, ""]]
     },
     {
-      "id": "slow_month",
-      "level": 2,
-      "round": "sharpen",
-      "type": "amount",
-      "if": ["work", "in", ["gigs", "self"]],
-      "moves": "How big your cushion should be",
-      "ask": "In a slow month, what comes in?",
-      "sub": "After taxes. Your take-home answer is a typical month; this is a low one.",
-      "i": "With income that moves around, the plan checks the slow months, not just the typical ones.",
-      "skip": "Not sure",
-      "chips": [[1000, ""], [2000, ""], [3000, ""], [4500, ""], [6000, ""]]
-    },
-    {
       "id": "goal_kind",
+      "short": "Big thing coming",
       "level": 2,
       "round": "sharpen",
       "type": "pick",
@@ -481,16 +835,22 @@
         ["car", "A car", ""],
         ["travel", "A big trip", ""],
         ["school", "School", ""],
+        ["tuition", "The kids' tuition", ""],
         ["other", "Something else", ""],
         ["none", "Nothing big", ""]
       ]
     },
     {
       "id": "goal_amt",
+      "short": "What it costs",
       "level": 2,
       "round": "sharpen",
       "type": "amount",
-      "if": ["goal_kind", "in", ["home", "wedding", "baby", "car", "travel", "school", "other"]],
+      "if": [
+        "goal_kind",
+        "in",
+        ["home", "wedding", "baby", "car", "travel", "school", "tuition", "other"]
+      ],
       "moves": "A dated step for it",
       "ask": "About how much will it cost?",
       "askKey": "goal_kind",
@@ -504,10 +864,15 @@
     },
     {
       "id": "goal_when",
+      "short": "When it comes",
       "level": 2,
       "round": "sharpen",
       "type": "pick",
-      "if": ["goal_kind", "in", ["home", "wedding", "baby", "car", "travel", "school", "other"]],
+      "if": [
+        "goal_kind",
+        "in",
+        ["home", "wedding", "baby", "car", "travel", "school", "tuition", "other"]
+      ],
       "moves": "A dated step for it",
       "ask": "When?",
       "options": [
@@ -519,6 +884,8 @@
     },
     {
       "id": "filing",
+      "still": "year",
+      "short": "How you file",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -534,6 +901,8 @@
     },
     {
       "id": "state",
+      "still": "year",
+      "short": "State for taxes",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -553,6 +922,7 @@
     },
     {
       "id": "state_rate",
+      "short": "State tax rate",
       "level": 3,
       "round": "tax",
       "type": "rate",
@@ -564,6 +934,7 @@
     },
     {
       "id": "gross",
+      "short": "Pay before taxes",
       "level": 3,
       "round": "tax",
       "type": "amount",
@@ -578,6 +949,7 @@
     },
     {
       "id": "roth_split",
+      "short": "Roth or before tax",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -594,6 +966,8 @@
     },
     {
       "id": "hsa_ok",
+      "still": "year",
+      "short": "HSA with plan",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -610,17 +984,22 @@
       "level": 3,
       "round": "tax",
       "id": "hsa_put",
+      "still": "year",
+      "short": "Into HSA yearly",
       "type": "amount",
       "if": ["hsa_ok", "in", ["yes"]],
       "moves": "What you keep of each dollar",
       "ask": "About how much goes into your HSA in a year?",
       "sub": "From your pay. Leave out what your job adds.",
-      "chips": [[0, "Nothing yet"], [1000, ""], [2500, ""], [4400, ""], [8750, ""]]
+      "chips": [[0, "Nothing yet"], [1000, ""], [2500, ""], [4400, ""], [8750, ""]],
+      "exactChips": true
     },
     {
       "level": 3,
       "round": "tax",
       "id": "kids_n",
+      "still": "year",
+      "short": "Kids under 17",
       "type": "amount",
       "unit": "count",
       "if": ["dependents", "has", "kids"],
@@ -631,6 +1010,8 @@
     },
     {
       "id": "care_year",
+      "still": "year",
+      "short": "Child care yearly",
       "level": 3,
       "round": "tax",
       "type": "amount",
@@ -642,6 +1023,7 @@
     },
     {
       "id": "care_kids",
+      "short": "Kids in care",
       "level": 3,
       "round": "tax",
       "type": "amount",
@@ -655,6 +1037,7 @@
       "level": 3,
       "round": "tax",
       "id": "prop_tax",
+      "short": "Property tax yearly",
       "type": "amount",
       "if": ["home", "in", ["own"]],
       "moves": "Your deductions",
@@ -665,7 +1048,107 @@
     {
       "level": 3,
       "round": "tax",
+      "id": "giving_on",
+      "short": "Giving in view",
+      "type": "pick",
+      "if": ["giving_on", "told"],
+      "moves": "What sits beside your road",
+      "ask": "Keep giving in view beside your road?",
+      "i": "Giving is not a numbered step. It is a switch you can turn on once you have no heavy debt.",
+      "options": [["yes", "On", ""], ["no", "Off", ""]]
+    },
+    {
+      "id": "rent_day",
+      "short": "Day home is paid",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["rent_day", "told"],
+      "ask": "What day of the month does your rent or mortgage leave?",
+      "i": "The cash flow calendar uses this to show your balance day by day. Pick the closest.",
+      "options": [["1", "The 1st", ""], ["5", "The 5th", ""], ["15", "The 15th", ""], ["25", "The 25th", ""]]
+    },
+    {
+      "id": "min_day",
+      "short": "Day debts are paid",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["min_day", "told"],
+      "ask": "Around what day do most of your debt payments leave?",
+      "i": "The cash flow calendar uses this to show your balance day by day. Pick the closest.",
+      "options": [["1", "The 1st", ""], ["10", "The 10th", ""], ["15", "The 15th", ""], ["25", "The 25th", ""]]
+    },
+    {
+      "id": "family_help",
+      "short": "Family help, if needed",
+      "round": "tax",
+      "type": "amount",
+      "level": 3,
+      "if": ["family_help", "told"],
+      "ask": "If you were in real trouble, about how much could family help with?",
+      "i": "Next you say how sure it is, and the plan counts it in full, at half or at a quarter in your safety net: it is a promise, not cash in hand. Leave it at $0 if there is none.",
+      "skip": "Not sure",
+      "then": "family_sure",
+      "chips": [[0, ""], [500, ""], [1000, ""], [2500, ""], [5000, ""], [10000, ""]]
+    },
+    {
+      "id": "family_sure",
+      "short": "Family help, how sure",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["family_help", "gt", 0],
+      "ask": "How sure is that help?",
+      "i": "A promise is not cash in hand, so the plan counts it by how sure it is. Until you pick, it counts at half.",
+      "options": [
+        ["sure", "I can count on it", "Counts in full"],
+        ["probably", "Probably", "Counts at half"],
+        ["bad", "Only if things got bad", "Counts at a quarter"]
+      ]
+    },
+    {
+      "id": "forks",
+      "short": "On your plate",
+      "round": "tax",
+      "type": "multi",
+      "level": 3,
+      "if": ["forks", "told"],
+      "ask": "What is weighing on you right now?",
+      "i": "Pick all that apply. With two or more the plan shows fewer things to do at once, until the load is lighter. Come back and change it any time.",
+      "options": [
+        ["bill", "A new bill", ""],
+        ["debt", "Debt or collections calls", ""],
+        ["job", "A job hunt", ""],
+        ["work", "Work stress", ""],
+        ["car", "A car problem", ""],
+        ["home", "Housing or roommate stuff", ""],
+        ["fam", "Family stuff", ""],
+        ["health", "A health thing", ""],
+        ["none", "Nothing much right now", ""]
+      ]
+    },
+    {
+      "id": "bandwidth",
+      "short": "How much at once",
+      "round": "tax",
+      "type": "pick",
+      "level": 3,
+      "if": ["bandwidth", "told"],
+      "ask": "How much can you take on right now?",
+      "i": "This sets how many things to do show at once. The rest wait in a list you can see. Change it any time.",
+      "options": [
+        ["little", "A little", "Two things at a time"],
+        ["normal", "A normal amount", "Three things at a time"],
+        ["lot", "A lot", "Five things at a time"]
+      ]
+    },
+    {
+      "level": 3,
+      "round": "tax",
       "id": "giving_year",
+      "still": "year",
+      "short": "Giving each year",
       "type": "amount",
       "moves": "Your deductions",
       "ask": "About how much do you give in a year?",
@@ -677,6 +1160,7 @@
       "level": 3,
       "round": "tax",
       "id": "ss_pia",
+      "short": "Social Security monthly",
       "type": "amount",
       "moves": "Your money after work stops",
       "ask": "What does Social Security say you will get a month at full retirement age?",
@@ -689,6 +1173,7 @@
       "level": 3,
       "round": "tax",
       "id": "p_age",
+      "short": "Partner's age",
       "type": "amount",
       "unit": "years",
       "if": ["couple", "in", ["yes"]],
@@ -706,6 +1191,7 @@
     },
     {
       "id": "p_stop",
+      "short": "Partner keeps working",
       "level": 3,
       "round": "tax",
       "type": "pick",
@@ -722,6 +1208,7 @@
       "level": 3,
       "round": "tax",
       "id": "p_ss_pia",
+      "short": "Partner's Social Security",
       "type": "amount",
       "if": ["couple", "in", ["yes"]],
       "moves": "Your money after work stops",
@@ -732,6 +1219,8 @@
     },
     {
       "id": "will",
+      "still": "year",
+      "short": "A will",
       "level": 4,
       "round": "papers",
       "type": "pick",
@@ -742,6 +1231,8 @@
     },
     {
       "id": "proxy",
+      "still": "year",
+      "short": "Someone to decide",
       "level": 4,
       "round": "papers",
       "type": "pick",
@@ -753,6 +1244,8 @@
     },
     {
       "id": "disability",
+      "still": "year",
+      "short": "Disability insurance",
       "level": 4,
       "round": "papers",
       "type": "pick",
@@ -769,6 +1262,7 @@
     },
     {
       "id": "life_amt",
+      "short": "Life insurance amount",
       "level": 4,
       "round": "papers",
       "type": "amount",
@@ -776,7 +1270,51 @@
       "moves": "Your safety net",
       "ask": "About how much life insurance do you have?",
       "sub": "The amount it pays out. All policies together.",
-      "chips": [[100000, ""], [250000, ""], [500000, ""], [1000000, ""]]
+      "chips": [[100000, ""], [250000, ""], [500000, ""], [1000000, ""]],
+      "exactChips": true
+    },
+    {
+      "level": 5,
+      "round": "wage",
+      "id": "work_hours",
+      "short": "Hours worked weekly",
+      "type": "amount",
+      "if": ["work", "in", ["job", "gigs", "self"]],
+      "moves": "Your real hourly wage",
+      "ask": "In a usual week, how many hours do you really work?",
+      "sub": "Count the late nights and the weekend email, not only the hours on paper.",
+      "i": "Your real hourly wage is what you keep, divided by all the time work takes.",
+      "chips": [[20, ""], [30, ""], [40, ""], [45, ""], [50, ""], [60, ""]],
+      "exactChips": true,
+      "unit": "count"
+    },
+    {
+      "level": 5,
+      "round": "wage",
+      "id": "commute",
+      "short": "Commute weekly",
+      "type": "amount",
+      "if": ["work", "in", ["job", "gigs", "self"]],
+      "moves": "Your real hourly wage",
+      "ask": "How many hours a week go to getting to work and back?",
+      "sub": "Both ways, all week. Getting ready counts if it is only for work.",
+      "i": "Time on the way to work is time work takes, so it counts in your real hourly wage.",
+      "chips": [[0, "I work from home"], [2, ""], [5, ""], [8, ""], [10, ""], [15, ""]],
+      "exactChips": true,
+      "unit": "count"
+    },
+    {
+      "level": 5,
+      "round": "wage",
+      "id": "work_costs",
+      "short": "What work costs",
+      "type": "amount",
+      "if": ["work", "in", ["job", "gigs", "self"]],
+      "moves": "Your real hourly wage",
+      "ask": "What does working cost you each month?",
+      "sub": "Commuting, work clothes, lunches out, childcare you only need because of work.",
+      "i": "These come out of your pay before it is really yours, so they come off your real hourly wage.",
+      "chips": [[0, "Nothing much"], [100, ""], [250, ""], [500, ""], [1000, ""], [2000, ""]]
     }
   ]
 }

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
-// returns rows to show, one plain line, the math, and often a changed copy of the plan (q) that the screen compares
-// with today's. The saved plan is never touched. Pure.
-import { RULES, SIM } from './rules.js?v=8e3f6c67';
+// returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
+import { RULES, SIM } from './rules.js?v=5f4a46da';
 import {
   val,
   usableCash,
@@ -13,13 +12,14 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=8e3f6c67';
-import { retirement, returnOf } from './retire.js?v=8e3f6c67';
-import { payoff } from './debt.js?v=8e3f6c67';
-import { MONEY } from './sims-money.js?v=8e3f6c67';
-import { taxes } from './tax.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+} from './picture.js?v=5f4a46da';
+import { retirement, returnOf } from './retire.js?v=5f4a46da';
+import { payoff } from './debt.js?v=5f4a46da';
+import { MONEY } from './sims-money.js?v=5f4a46da';
+import { taxes } from './tax.js?v=5f4a46da';
+import { labelOf } from './flow.js?v=5f4a46da';
+import { typicalHome } from './homes.js?v=5f4a46da';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -357,11 +357,12 @@ export const RUN = {
   },
 };
 
-// What each life change does to the months ahead, so it can be saved into the plan as a stretch of time
-// (math/forecast.js reads these). One effect: { after, months, income, spend, invest, once, pause }.
-// months: null means from then on. Money is a month, in today's dollars.
+// What each life change does to the months ahead, saved into the plan as a stretch (math/forecast.js reads these).
+// One effect: { after, months, income, spend, invest, once, pause }. months: null means from then on. A month, today's $.
 export const EFFECTS = {
+  event: (p, x) => [{ once: x.once ?? 0 }, { months: x.months || null, spend: x.monthly ?? 0, income: x.income ?? 0 }],
   spend: (p, x) => [{ once: x.amount }],
+  afford: (p, x) => (x.how === 'monthly' ? [{ months: null, spend: x.amount }] : [{ once: x.amount }]),
   break: (p, x) => [
     { months: x.months, income: -(takeHome(p).v ?? 0), pause: true },
     { after: x.months, months: null, income: x.back * (takeHome(p).v ?? 0) },
@@ -382,11 +383,11 @@ export const EFFECTS = {
   },
 };
 
-// Answers the plan already knows, used before a simulator's own defaults: your tax rates for pre-tax or Roth.
+// Answers the plan already knows, used before a simulator's own defaults: your tax rates, the home price near you.
 /** @param {Plan} p */
 export function mine(p, sim) {
   const t = sim.id === 'roth' ? taxes(p) : null;
-  return t ? { now: t.marginal, later: t.laterMarginal } : {};
+  return t ? { now: t.marginal, later: t.laterMarginal } : sim.id === 'rentbuy' ? { price: typicalHome(p).v } : {};
 }
 
 // Run one simulator with the saved answers, then the plan's own, then the defaults.

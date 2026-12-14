@@ -11,10 +11,12 @@
 //   3. Reads the saved transcript lines of the session itself (the table live_lines). It does NOT trust lines
 //      sent by the browser. The one text that comes from the browser is the optional text file of the phone's
 //      recorder, which the coach dropped in, with the speaker names the coach checked.
+//   3b. Counts the pass in the database (ai_pass_start): 6 in an hour and 20 in a day for one coach. Over the
+//      limit, or when the count cannot be kept, it stops and sends nothing to the AI service.
 //   4. Sends the lines (and the file) to the Anthropic Messages API, with a size cap on the way in and on the
 //      way out, and a time limit. The answer comes back as structured data (one tool with a JSON schema).
 //   5. Gives the browser the proposals, the drafted notes and agenda, and the token counts that the API
-//      reports. It stores NOTHING. The browser puts the proposals in the review, and only what the coach
+//      reports. It stores NOTHING of the call (the one row it adds is the count of step 3b: who, when). The browser puts the proposals in the review, and only what the coach
 //      approves there is saved, in the client's game.
 //
 // THE KEY. The Anthropic API key is read ONLY from the function's secret ANTHROPIC_API_KEY (Deno.env.get).
@@ -228,9 +230,22 @@ Deno.serve(async (req: Request) => {
     "\n\n<transcript_of_the_app>\n" +
     (appText || "(no line was saved)") +
     "\n</transcript_of_the_app>\n" +
-    (file
-      ? "\n<recorder_file>\n" + file + "\n</recorder_file>\n"
-      : "\nThere is no recorder file for this call.\n");
+    (file ? "\n<recorder_file>\n" + file + "\n</recorder_file>\n" : "\nThere is no recorder file for this call.\n");
+
+  // ---------- the count of passes: 6 in an hour and 20 in a day for one coach ----------
+  // The database keeps the count (supabase/migrations/20261212110000_passes.sql). A pass that is over the limit,
+  // or that cannot be counted, stops here: nothing is sent to the AI service.
+  const count = await db.rpc("ai_pass_start", { sid });
+  if (count.error || !count.data)
+    return fail(503, "count", "The AI pass could not be counted, so it did not run. Try again in a minute.");
+  if (count.data.ok !== true)
+    return fail(
+      429,
+      "limit",
+      count.data.wait === "day"
+        ? "You have run 20 AI passes in the last day. The next one opens tomorrow."
+        : "You have run 6 AI passes in the last hour. The next one opens within the hour."
+    );
 
   // ---------- one request to the Anthropic API ----------
   const anthropic = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 });
@@ -252,7 +267,8 @@ Deno.serve(async (req: Request) => {
       return fail(502, "key", "The API key was refused. See docs/AI-PASS-SETUP.md, Part 2.");
     if (e instanceof Anthropic.PermissionDeniedError)
       return fail(502, "key", "The API key may not use this model. See docs/AI-PASS-SETUP.md.");
-    if (e instanceof Anthropic.RateLimitError) return fail(429, "busy", "The AI service is busy. Try again in a minute.");
+    if (e instanceof Anthropic.RateLimitError)
+      return fail(429, "busy", "The AI service is busy. Try again in a minute.");
     if (e instanceof Anthropic.BadRequestError) return fail(502, "request", "The AI service did not take the request.");
     if (e instanceof Anthropic.APIConnectionError)
       return fail(504, "timeout", "The AI service did not answer in time. Try again in a minute.");
@@ -261,9 +277,19 @@ Deno.serve(async (req: Request) => {
   }
   const usage = { input_tokens: msg.usage.input_tokens || 0, output_tokens: msg.usage.output_tokens || 0 };
   if (msg.stop_reason === "refusal")
-    return reply(200, { ok: false, error: "refusal", message: "The AI declined this call. Nothing was changed.", usage });
+    return reply(200, {
+      ok: false,
+      error: "refusal",
+      message: "The AI declined this call. Nothing was changed.",
+      usage,
+    });
   if (msg.stop_reason === "max_tokens")
-    return reply(200, { ok: false, error: "too_long", message: "The answer was too long. Nothing was changed.", usage });
+    return reply(200, {
+      ok: false,
+      error: "too_long",
+      message: "The answer was too long. Nothing was changed.",
+      usage,
+    });
   const use = msg.content.find(b => b.type === "tool_use" && b.name === "session_result");
   if (!use || use.type !== "tool_use")
     return reply(200, { ok: false, error: "no_result", message: "The AI gave no result. Try again.", usage });

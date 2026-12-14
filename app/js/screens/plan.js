@@ -1,24 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Today: the short answer to "Am I okay?", the one next move, four numbers, and a few two-minute jobs. On a wide
-// screen it becomes the desk: the same parts with the chart, money flow, debts and goals beside them.
+// Today, the middle of the plan page (ticket 21): the one sentence that answers what the person came for, where
+// they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
+// tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, tabs, mount, isWide, toast } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { steps, answered } from '../flow.js?v=8e3f6c67';
-import { leftOver, netWorth, cushion } from '../math/picture.js?v=8e3f6c67';
-import { guesses } from '../math/sharpen.js?v=8e3f6c67';
-import { retirement, returnOf, drawOf } from '../math/retire.js?v=8e3f6c67';
-import { standing } from '../math/today.js?v=8e3f6c67';
-import { nextMoves, candidates, numberFor } from '../math/moves.js?v=8e3f6c67';
-import { focusAll } from '../math/focus.js?v=8e3f6c67';
-import { level } from '../math/levels.js?v=8e3f6c67';
-import { outlook, fiRange } from '../math/outlook.js?v=8e3f6c67';
-import { checkinCard } from './recur.js?v=8e3f6c67';
-import { goalsCard } from './goals.js?v=8e3f6c67';
-import { overTime, calLink, sharpenCard } from './outlook.js?v=8e3f6c67';
-import * as auth from '../auth.js?v=8e3f6c67';
-import { debtCard, flowCard } from './plan-cards.js?v=8e3f6c67';
-import { money, num, pct, dayMonth, monthYear } from '../math/fmt.js?v=8e3f6c67';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { terms } from '../terms.js?v=5f4a46da';
+import { steps, answered } from '../flow.js?v=5f4a46da';
+import { roughLine } from '../math/rough.js?v=5f4a46da';
+import { guesses } from '../math/sharpen.js?v=5f4a46da';
+import { returnOf, drawOf } from '../math/retire.js?v=5f4a46da';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=5f4a46da';
+import { labelOf } from '../math/flow.js?v=5f4a46da';
+import { numberFor } from '../math/moves.js?v=5f4a46da';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=5f4a46da';
+import { focusAll } from '../math/focus.js?v=5f4a46da';
+import { level } from '../math/levels.js?v=5f4a46da';
+import { checkinCard } from './recur.js?v=5f4a46da';
+import { audit } from '../math/audit.js?v=5f4a46da';
+import { road } from './road.js?v=5f4a46da';
+import { todoBox, sessionCard } from './setup.js?v=5f4a46da';
+import { upToCard, logSpend } from './keep.js?v=5f4a46da';
+import { calLink, sharpenCard } from './outlook.js?v=5f4a46da';
+import * as auth from '../auth.js?v=5f4a46da';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=5f4a46da';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -39,39 +44,97 @@ export function plan(root, data, go) {
   const missing = steps(p, data).filter(s => !answered(s, p));
   if (missing.length) return go(`q/${missing[0].key}`);
   const st = standing(p, now),
-    moves = nextMoves(p, now),
+    moves = thingsToDo(p, now),
     sure = sureness(p, data),
     came = focusAll(p, now);
 
+  // The one sentence that answers what they came for (ticket 21), or where they stand when they named nothing.
   const hero = h(
     'section',
     { class: 'hero' },
-    h('div', { class: 'label' }, `Am I okay? · ${sure.says}`),
-    h('h1', {}, st.line),
-    stepBar(st, go)
+    h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
+    h('h1', {}, came[0] ? terms(came[0].head) : st.line),
+    came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
+    stepBar(p, st, go, now)
   );
-  // One move on a phone, with the rest a tap away. All of them on the desk.
+  // One thing to do on a phone, with the rest a tap away. All of them on the desk. Then what is going right, and
+  // what was set aside (to bring back).
   const rest = moves.slice(1).map((m, i) => moveCard(m, i + 1, go));
+  const keep = keepDoing(p),
+    aside = setAsideList(p, now);
+  const back = id => () => {
+    store.change(pp => delete pp.done[id], 'Back on your list');
+    go('plan');
+  };
   const move = h(
     'section',
     { class: 'mv' },
-    h('h2', {}, wide && moves.length > 1 ? `Your next ${moves.length} moves` : 'Your next move'),
+    h('h2', {}, wide && moves.length > 1 ? `Your next ${moves.length} things to do` : 'Your next thing to do'),
     h('ol', { class: 'moves' }, moveCard(moves[0], 0, go), wide ? rest : null),
     !wide && rest.length
       ? h(
           'details',
           { class: 'then' },
-          h('summary', {}, rest.length === 1 ? 'Then 1 more move' : `Then ${rest.length} more moves`),
+          h('summary', {}, rest.length === 1 ? 'Then 1 more' : `Then ${rest.length} more`),
           h('ol', { class: 'moves from2' }, rest)
         )
-      : null
+      : null,
+    keep.length
+      ? h(
+          'div',
+          { class: 'keep' },
+          h('div', { class: 'label' }, 'Keep doing this'),
+          h(
+            'ul',
+            {},
+            keep.map(k => h('li', {}, k))
+          )
+        )
+      : null,
+    aside.length
+      ? h(
+          'details',
+          { class: 'then' },
+          h('summary', {}, `Set aside: ${aside.length}`),
+          h(
+            'ul',
+            { class: 'list' },
+            aside.map(x =>
+              h(
+                'li',
+                { class: 'skill' },
+                h('div', {}, h('strong', {}, x.title), h('small', { class: 'muted' }, x.how)),
+                btn('Bring back', back(x.id), 'ghost small', { 'aria-label': `Bring back: ${x.title}` })
+              )
+            )
+          )
+        )
+      : null,
+    todoBox(p, go, () => go('plan'), now)
   );
   const why = came.length
     ? h(
         'details',
         { class: 'card came' },
         h('summary', {}, `You came for: ${came.map(x => x.came.toLowerCase()).join(', ')}`),
-        came.map(x => h('div', { class: 'cameline' }, h('div', { class: 'label' }, x.came), h('p', {}, x.line)))
+        came.length > 1
+          ? h(
+              'p',
+              { class: 'muted small' },
+              p.a.why_ranked
+                ? 'In your order. Tap Move up to change it.'
+                : 'In the order your numbers say matters most. Tap Move up to put them in yours.'
+            )
+          : null,
+        came.map((x, i) =>
+          h(
+            'div',
+            { class: 'cameline' },
+            h('div', { class: 'label' }, x.came),
+            h('p', {}, x.line),
+            i ? btn('Move up', () => rank(came, i, go), 'ghost small', { 'aria-label': `Move up: ${x.came}` }) : null
+          )
+        )
       )
     : null;
   const foot = h(
@@ -83,42 +146,43 @@ export function plan(root, data, go) {
 
   mount(
     root,
-    tabs('plan', go),
+    rail(go),
     wide
       ? h(
           'main',
           { class: 'today desk' },
+          sessionCard(p, data, go, () => go('plan')),
+          roughBar(p, data, go, now),
           hero,
-          tiles(p, now),
-          h('div', { class: 'deskrow' }, overTime(p, now), move),
-          h(
-            'div',
-            { class: 'deskgrid' },
-            h('div', {}, flowCard(p), why),
-            h(
-              'div',
-              {},
-              debtCard(p, leftOver(p).v),
-              goalsCard(p, go, () => plan(root, data, go))
-            ),
-            h('div', {}, coachCard(), jobs(p, data, go, now))
-          ),
+          upToCard(p, go, now),
+          tiles(p, now, go),
+          h('div', { class: 'deskrow' }, move, h('div', {}, coachCard(), jobs(p, data, go, now))),
+          why,
           foot
         )
-      : h('main', { class: 'today' }, hero, move, coachCard(), tiles(p, now), why, jobs(p, data, go, now), foot)
+      : h(
+          'main',
+          { class: 'today' },
+          sessionCard(p, data, go, () => go('plan')),
+          roughBar(p, data, go, now),
+          hero,
+          upToCard(p, go, now),
+          move,
+          coachCard(),
+          tiles(p, now, go),
+          why,
+          jobs(p, data, go, now),
+          foot
+        )
   );
 }
 
-// Where you are on the path: nine short bars (mint is done, blue is now), and the step in words.
-function stepBar(st, go) {
+// Where you are on the road: the nine steps in a line with "you are here", and the step in words.
+function stepBar(p, st, go, now) {
   return h(
     'div',
     { class: 'stepbar' },
-    h(
-      'div',
-      { class: 'segs', role: 'img', 'aria-label': `Step ${st.at} of ${st.of} on your path` },
-      st.steps.map(s => h('i', { class: s.state }))
-    ),
+    road(pathView(p, now), () => go('path')),
     h(
       'div',
       { class: 'steprow' },
@@ -128,60 +192,44 @@ function stepBar(st, go) {
         h('strong', {}, st.cur ? `Step ${st.at} of ${st.of}` : 'All 9 steps done'),
         st.cur ? `: ${st.next}` : ''
       ),
-      btn('See the path', () => go('path'), 'ghost small')
+      btn('See the road', () => go('path'), 'ghost small')
     )
   );
 }
 
-// The four numbers a person checks first. 2 by 2 on a phone, 4 across on the desk.
-function tiles(p, now) {
-  const left = leftOver(p),
-    nw = netWorth(p),
-    cu = cushion(p),
-    ret = retirement(p),
-    look = outlook(p, now),
-    range = fiRange(p, now),
-    rw = candidates(p, now).find(m => m.id === 'runway');
-  return h(
+// The four numbers of the plan page (ticket 21). 2 by 2 on a phone, 4 across on the desk.
+const tiles = (p, now, go) =>
+  h(
     'section',
     { class: 'tiles four' },
-    tile(
-      'Left over each month',
-      money(left.v),
-      left.v > 0 ? 'Free to put to work' : 'Needs attention',
-      left.how,
-      left.v > 0 ? 'good' : 'warn'
-    ),
-    rw
-      ? tile('Your cash lasts', `${num(rw.last)} mo`, 'Counting what still comes in', rw.why)
-      : tile('Cushion', `${num(cu.v)} mo`, 'If income stopped today', cu.how),
-    tile(
-      'Work optional',
-      look.planAge ? `Age ${Math.round(look.planAge)}` : 'Not yet',
-      look.solo
-        ? `You: age ${look.solo.age}, if your partner works ${look.solo.years} more years`
-        : range
-          ? `Likely ${range.low} to ${range.high}`
-          : ret.fiAge
-            ? `Today’s pace: age ${Math.round(ret.fiAge)}`
-            : look.fi
-              ? `Goal: ${money(look.fi)} invested`
-              : '',
-      'Following your plan: every left-over dollar goes where the path says (little e, heavy debt, big e, then ' +
-        `investing), toward ${money(look.fi)} invested. Today’s pace counts only what already goes to retirement. ` +
-        ret.how +
-        (look.solo
-          ? ` If your partner keeps working ${look.solo.years} more years, their take-home (${money(look.solo.theirs)} a ` +
-            `year) covers part of your spending, so ${money(look.solo.target)} invested is enough for you to stop.`
-          : ''),
-      look.planAge && look.planAge <= ret.stop ? 'good' : ''
-    ),
-    tile(
-      'Net worth',
-      money(nw.v),
-      nw.v < 0 ? 'A milestone ahead, not a verdict' : 'What you own minus what you owe',
-      nw.how
+    // Safe to spend has the one button: it opens the money log, already on "What was it for?".
+    fourNumbers(p, now).map(n =>
+      tile(
+        n.label,
+        n.value,
+        n.sub,
+        n.how,
+        n.tone,
+        n.log ? btn('Log a spend', () => logSpend(p, go), 'ghost small') : null
+      )
     )
+  );
+
+// While numbers are still guesses: one line saying so, with the three that would sharpen the plan most, tappable.
+function roughBar(p, data, go, now) {
+  const rl = roughLine(p, now);
+  if (!rl) return null;
+  // Each guess by its short name: a line of a list ("Visa rate"), or the question's own short label.
+  const name = g =>
+    g.item
+      ? `${labelOf(g.item)} ${g.field === 'rate' ? 'rate' : 'balance'}`
+      : (data.questions.find(q => q.id === g.key)?.short ?? g.key);
+  const to = g => (g.item ? `q/${g.path[0]}?from=plan&open=${g.item.id}` : `q/${g.key}?from=plan`);
+  return h(
+    'section',
+    { class: 'roughbar' },
+    h('span', {}, rl.line),
+    rl.top.map(g => btn(name(g), () => go(to(g)), 'ghost small', { title: g.why }))
   );
 }
 
@@ -217,7 +265,8 @@ function coachCard() {
 
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
-  const L = level(p);
+  const L = level(p),
+    first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
       'section',
@@ -229,6 +278,7 @@ function jobs(p, data, go, now) {
     'div',
     { class: 'jobs' },
     h('h2', {}, 'When you have two minutes'),
+    first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
     checkinCard(p, go, now),
     sharpenCard(p, data, go, now, true),
     row('Add a bank or card file', 'Each one teaches your plan what a real month looks like.', 'Add', 'actual'),
@@ -238,15 +288,24 @@ function jobs(p, data, go, now) {
 }
 
 // One move: what to do, by when, why, and the three answers to it.
+// Ranking the wants happens here, after the first plan, when each one shows what it would take.
+function rank(came, i, go) {
+  const order = came.map(x => x.why);
+  order.splice(i - 1, 0, ...order.splice(i, 1));
+  store.change(pp => {
+    pp.a.why = order;
+    pp.a.why_ranked = true;
+  }, 'Your order is saved');
+  go('plan');
+}
+
+const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
 export function moveCard(m, i, go) {
   const mark = how => {
-    store.change(
-      pp => {
-        pp.done[m.id] = how;
-        pp.log.push({ at: new Date().toISOString(), move: m.id, how });
-      },
-      `${how === 'done' ? 'Done' : 'Doesn’t apply'}: ${m.title}`
-    );
+    store.change(pp => {
+      pp.done[m.id] = how;
+      pp.log.push({ at: new Date().toISOString(), move: m.id, how });
+    }, `${SAID[how]}: ${m.title}`);
     const k = how === 'done' && numberFor(store.get(), m.id);
     go(k ? `q/${k}?from=done&m=${m.id}` : 'plan');
   };
@@ -257,16 +316,23 @@ export function moveCard(m, i, go) {
       'div',
       { class: 'mhead' },
       h('strong', {}, m.title),
-      h('span', { class: 'pill date' }, m.date ? `by ${when(m.date)}` : 'after move 1')
+      h('span', { class: 'pill date' }, m.when ?? (m.date ? `by ${when(m.date)}` : 'after move 1'))
     ),
-    h('p', {}, m.why),
+    m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
+    h('p', {}, terms(m.why)),
     m.id === 'payday'
-      ? null
+      ? h(
+          'div',
+          { class: 'row' },
+          btn('Update balances', () => go('checkin'), 'primary small'),
+          btn('Log what I moved', () => go('statements'), 'ghost small')
+        )
       : h(
           'div',
           { class: 'row' },
           btn('I did this', () => mark('done'), 'primary small'),
           calLink(m),
+          btn('Not now', () => mark('later'), 'ghost small'),
           btn('Not for me', () => mark('na'), 'ghost small')
         )
   );

@@ -1,12 +1,16 @@
 # Working on SLAM
 
 - No pull requests. When a piece of work is done, run `node --test`, then commit and push straight to `main`. The owner does not review PRs; every change stays undoable through git history.
+- `npm test` is the same full run, several files at a time. While working, `npm run test:quick` (about a minute) leaves out the slow spreadsheet round trips named in `test/slow.json`. It is never the check before a commit.
+- The walks in `tools/e2e` that use `local.cjs` (`layout.cjs`, `app_walk.cjs`) serve the repository themselves and stand in for the chart CDN from `node_modules`, so they run with no set-up and no network.
 
 ## House rules
 
 - Math lives in `js/math`, with tests. Views never calculate: they show what the math returns.
 - No red and no verdict words. No em dashes. Copy is written from the user's side.
 - Buttons look like buttons. Inputs have visible borders. Slim or collapsed by default.
+- A page loads and runs only what its content security policy names (`tools/csp.mjs` writes it into every page; the stamp tools run it). No inline `onclick`, no `eval`. A new host or a new page: change the policy there, then `node tools/e2e/csp.cjs` must print that nothing was refused.
+- The lint runs inside `node --test` (`eslint.config.mjs`, `test/lint.test.js`): a name that does not exist, a key written twice, a branch that cannot run. Fix what it finds, or say why on the line above.
 - Every screen works at 1440, 1280 and 390 wide.
 - Read `DESIGN.md` before any UI work.
 - A batch is not done until `node tools/e2e/layout.cjs` passes (or its remaining failures are listed in the batch report).
@@ -28,7 +32,8 @@
 ## Data and questions
 
 - Never commit real client data. Private fixtures stay in `fixtures/*.local.json` (git-ignored).
-- Questions from a prompt go in `QUESTIONS.md` and in the list at the end of the run.
+- A change to the database is a migration in `supabase/migrations`. A new table or function is closed to everyone until the migration grants it, and its doors are tried in `test/doors.test.js` (who may read, add, change, remove, call). `SECURITY.md` has the rest.
+- Questions from a prompt go in `QUESTIONS.md` (under "New", then `node tools/questions.mjs` files them by month) and in the list at the end of the run.
 
 ## SLAM the Game (the folder `game/`)
 

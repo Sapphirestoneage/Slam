@@ -15,14 +15,14 @@
                cbstack.js), cbYbPaint (the image). Actions (ACT): cbyb, cbybtap, cbybsize, cbybpair,
                cbybclear, cbybsave, cbybsend.
    DEPENDS ON  core/report.js, features/strat.js (stgImpact: the month-by-month goal run of the game),
-               features/cbmoves.js (cbMoveWords), features/values.js (vlGet, vlServes, vlStep),
+               features/cbmoves.js (cbMoveWords), features/values.js (vlGet, vlServes, vlTenth),
                core/metrics.js (knSt), features/couldbe.js (cbStore, cbTop, cbFoot, cbM, cbWayNav,
                cbStepAdd, cbOpen), features/kit.js (kitPill, kitInfo, kitTerms), screens/dash.js
                (dkCard), account/trust.js (TRUST_LINE), screens/ui.js (head, mathBox, esc).
    RULES       Months has one engine here: stgImpact() of strat.js, the same run as Moves to try and as
                the moves of the stack. A cut is spending that goes down by its dollars a month; a keep
                that is upgraded is spending that goes up. The net is one more run with both changes, so
-               it can differ a little from the two prices subtracted. The size of a step is vlStep() of
+               it can differ a little from the two prices subtracted. The size of a step is vlTenth() of
                values.js (to the $10, at least $10). The card is a what-if: it changes no spending line
                and neither of the two pinned numbers. A cut is a choice, never a repair: no verdict on
                a line that is cut and none on one that is kept. The image has the names of the lines
@@ -48,11 +48,11 @@ const CBY_SIZE = {
 /* The most pairs the screen suggests, and the most lines of a half on the image. */
 const CBY_PAIRS = 3,
   CBY_LINES = 4;
-/* The dollars a month of one step: a share of the line, with the rounding of vlStep() (values.js). A cut is never
+/* The dollars a month of one step: a share of the line, with the rounding of vlTenth() (values.js). A cut is never
    more than the line. */
 function cbYbStep(amt, share, cut) {
   if (!(share > 0) || !(amt > 0)) return 0;
-  const v = vlStep(amt * share * 10);
+  const v = vlTenth(amt * share * 10);
   return cut ? Math.min(amt, v) : v;
 }
 /* Months sooner (plus) or later (minus) when spending changes by `monthly` dollars (plus: less spending). The one

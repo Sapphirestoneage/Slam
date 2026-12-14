@@ -4,6 +4,8 @@
                laptop width (1280) and desktop width (1440). Two copies with the same look give the
                same files, byte for byte.
    USAGE       node tools/game_walk/shots.cjs --dir <game folder> --out <folder> [--views phone390,desktop1440]
+                 [--axe <file.json>]       Also run the accessibility rules (axe-core, WCAG 2.2 A and AA) on each
+                                           screen, and write each element that breaks a rule. Exit 1 when any does.
                Then compare two folders: node tools/game_walk/shotcmp.cjs old-folder new-folder
    INPUT       One copy of the folder game/. Three starts: a new player, a saved game, a household of three.
    OUTPUT      One PNG file for the first screen, for each tab, and for each sheet of the menu.
@@ -73,7 +75,9 @@ const VIEWS = (arg("views", "") ? arg("views").split(",") : ["phone390", "deskto
       "--disable-partial-raster",
     ],
   });
-  const log = [];
+  const log = [],
+    found = new Map(),
+    AXE = arg("axe", "") ? fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8") : null;
   for (const [vn, vp] of VIEWS)
     for (const [sn, st] of STATES) {
       const ctx = await browser.newContext({
@@ -85,7 +89,18 @@ const VIEWS = (arg("views", "") ? arg("views").split(",") : ["phone390", "deskto
       });
       if (st) await ctx.addInitScript("window.__STATE = " + st + ";");
       await ctx.addInitScript("(" + prelude.toString() + ")(7," + NOW0 + ");");
-      await ctx.route("**/*", route => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+      /* The tool stays on the game. An item of the menu that opens another page of the site (the privacy page)
+         is stopped at the door and noted, so the screens after it are still screens of the game. */
+      await ctx.route("**/*", route => {
+        const q = route.request(),
+          u = q.url();
+        if (!u.startsWith(base)) return route.abort();
+        if (q.isNavigationRequest() && !q.frame().parentFrame() && !/^(index\.html)?([?#]|$)/.test(u.slice(base.length))) {
+          log.push(`${vn} ${sn}: a menu item opens ${u.slice(base.length)} (not followed)`);
+          return route.fulfill({ status: 204 }); /* "no content": the browser keeps the page it is on */
+        }
+        return route.continue();
+      });
       const page = await ctx.newPage();
       const errs = [];
       page.on("pageerror", e => errs.push(e.message));
@@ -113,6 +128,48 @@ const VIEWS = (arg("views", "") ? arg("views").split(",") : ["phone390", "deskto
           }
         });
       let n = 0;
+      const still = "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}";
+      /* The accessibility rules on the screen as it stands. The code of the tool goes in by evaluate: as a script
+         tag the page's content security policy would refuse it. */
+      const rules = async name => {
+        if (!AXE) return;
+        await page.evaluate(AXE);
+        /* The clock of the page is fixed and its timers wait for settle() (walk.cjs: prelude), and the rules wait
+           on timers. So the rules are started, and the timers are run until the rules have answered. */
+        await page.evaluate(() => {
+          window.__axe = null;
+          axe
+            .run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } })
+            .then(res => {
+              window.__axe = res.violations.flatMap(v =>
+                v.nodes.map(x => ({
+                  id: v.id,
+                  impact: v.impact,
+                  target: x.target.join(" "),
+                  html: x.html.slice(0, 140),
+                  why: ((x.any[0] || x.all[0] || x.none[0] || {}).message || "").slice(0, 170),
+                }))
+              );
+            })
+            .catch(e => {
+              window.__axe = [{ id: "the rules did not run", impact: "tool", target: String(e).slice(0, 80), html: "", why: "" }];
+            });
+        });
+        let got = null;
+        for (let k = 0; k < 400 && !got; k++) {
+          await settle();
+          await page.waitForTimeout(15);
+          got = await page.evaluate(() => window.__axe);
+        }
+        if (!got) got = [{ id: "the rules did not answer", impact: "tool", target: name, html: "", why: "" }];
+        for (const g of got) {
+          const k = g.id + " | " + g.target,
+            at = found.get(k) || Object.assign(g, { screens: [], n: 0 });
+          if (at.screens.length < 5 && !at.screens.includes(name)) at.screens.push(name);
+          at.n++;
+          found.set(k, at);
+        }
+      };
       const shot = async name => {
         await settle();
         await page.waitForTimeout(30);
@@ -124,6 +181,7 @@ const VIEWS = (arg("views", "") ? arg("views").split(",") : ["phone390", "deskto
           return b.innerText.length;
         });
         log.push(file + " text " + text);
+        await rules(`${vn} ${sn} ${name}`);
       };
       await shot("load");
       const info = await page.evaluate(() => ({
@@ -142,22 +200,36 @@ const VIEWS = (arg("views", "") ? arg("views").split(",") : ["phone390", "deskto
         await shot("tab-" + t);
       }
       for (const a of info.menu) {
-        await page.evaluate(a => {
-          try {
-            if (typeof ACT[a] === "function") ACT[a]({ dataset: { a } });
-          } catch (e) {
-            window.__P.errors.push("menu " + a + ": " + e.message);
+        /* An item of the menu can leave the page (a link to another page, a reload). Then the tool notes it,
+           opens the game again and goes on with the next item. */
+        try {
+          await page.evaluate(a => {
+            try {
+              if (typeof ACT[a] === "function") ACT[a]({ dataset: { a } });
+            } catch (e) {
+              window.__P.errors.push("menu " + a + ": " + e.message);
+            }
+          }, a);
+          await shot("sheet-" + a);
+          await page.evaluate(() => {
+            try {
+              closeSheet();
+            } catch (e) {
+              window.__P.errors.push("close: " + e.message);
+            }
+          });
+          await settle();
+        } catch (e) {
+          log.push(`${vn} ${sn}: menu ${a} left the page (${String(e.message).split("\n")[0].slice(0, 90)})`);
+          /* let the move to the other page finish, then come back (a second try if the first is cut short) */
+          await page.waitForLoadState("load").catch(() => {});
+          for (let k = 0; k < 3; k++) {
+            const back = await page.goto(base + "index.html", { waitUntil: "load" }).catch(() => null);
+            if (back) break;
+            await page.waitForTimeout(300);
           }
-        }, a);
-        await shot("sheet-" + a);
-        await page.evaluate(() => {
-          try {
-            closeSheet();
-          } catch (e) {
-            window.__P.errors.push("close: " + e.message);
-          }
-        });
-        await settle();
+          await page.addStyleTag({ content: still });
+        }
       }
       const perr = await page.evaluate(() =>
         (window.__P ? window.__P.errors : []).concat(
@@ -174,5 +246,14 @@ const VIEWS = (arg("views", "") ? arg("views").split(",") : ["phone390", "deskto
   await browser.close();
   srv.close();
   fs.writeFileSync(path.join(OUT, "_log.txt"), log.join("\n") + "\n");
-  console.log(log.filter(l => / screens, /.test(l)).join("\n"));
+  console.log(log.filter(l => / screens, | left the page | \(not followed\)/.test(l)).join("\n"));
+  if (AXE) {
+    const list = [...found.values()].sort((x, y) => y.n - x.n),
+      by = {};
+    fs.writeFileSync(path.resolve(arg("axe")), JSON.stringify(list, null, 1));
+    list.forEach(v => (by[v.impact + " " + v.id] = (by[v.impact + " " + v.id] || 0) + 1));
+    console.log(list.length ? `accessibility: ${list.length} element(s) break a rule` : "accessibility: no rule is broken on any screen");
+    Object.keys(by).forEach(k => console.log("  " + k + ": " + by[k] + " element(s)"));
+    if (list.length) process.exitCode = 1;
+  }
 })();

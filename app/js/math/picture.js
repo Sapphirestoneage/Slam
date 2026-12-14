@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=8e3f6c67';
-import { money, num, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=5f4a46da';
+import { money, num, monthYear, addMonths } from './fmt.js?v=5f4a46da';
+import { fill, fillSay } from './guess.js?v=5f4a46da';
+import { sourceIncome } from './income.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -50,16 +52,28 @@ export const couple = p => p.a?.couple === 'yes';
 // One person's pay a month. pre: '' for you, 'p_' for a partner.
 /** @param {Plan} p */
 export const payOf = (p, pre) => {
-  if (p.a?.[`${pre}work`] === 'none') return { v: 0, how: 'no income right now' };
-  if (p.a?.[`${pre}work`] === 'between') {
-    const v = val(p, `${pre}between_in`);
-    return v == null ? { v: null } : { v, how: `${money(v)} a month coming in while looking` };
+  const work = p.a?.[`${pre}work`],
+    src = sourceIncome(p, pre ? 'partner' : 'me'); // every other source: unemployment, gigs, family, school money
+  let base;
+  if (pre && work === 'between') {
+    const v = val(p, 'p_between_in');
+    base = v == null ? { v: null } : { v, how: `${money(v)} a month coming in while looking` };
+  } else if (work === 'between') {
+    // Nothing listed and the list not visited yet: not known. Visited and empty: nothing comes in.
+    if (!src.n && !p.a?.sources_done) return { v: null };
+    return src.v == null ? { v: null } : { v: src.v, how: `${money(src.v)} a month coming in while looking` };
+  } else if (['none', 'caring', 'retired', 'student'].includes(work) && val(p, `${pre}pay_amt`) == null)
+    base = { v: 0, how: 'no paycheck right now' };
+  else {
+    const amt = val(p, `${pre}pay_amt`),
+      every = p.a?.[`${pre}pay_every`];
+    if (amt == null || !every) return { v: null };
+    const k = PAYS_A_MONTH[every] ?? 1;
+    const how = k === 1 ? `${money(amt)} a month` : `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}`;
+    base = { v: amt * k, how };
   }
-  const amt = val(p, `${pre}pay_amt`),
-    every = p.a?.[`${pre}pay_every`];
-  if (amt == null || !every) return { v: null };
-  const k = PAYS_A_MONTH[every] ?? 1;
-  return { v: amt * k, how: `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}` };
+  if (base.v == null || src.v == null) return { v: null };
+  return src.n ? { v: base.v + src.v, how: `${base.how} + ${src.how} = ${money(base.v + src.v)}` } : base;
 };
 // Both people's amount for a key (retire_monthly, match_amt), or just yours.
 /** @param {Plan} p */
@@ -69,6 +83,9 @@ export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? (val(p, `p_${k}`) 
 export function takeHome(p) {
   const me = payOf(p, ''),
     them = couple(p) ? payOf(p, 'p_') : { v: 0 };
+  // One rough total for all of it: it stays the total until the pay lines pass it (math/guess.js).
+  const g = fill(val(p, 'in_total'), (me.v ?? 0) + (them.v ?? 0));
+  if (g) return r(g.total + (p.a?.adj_in ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
   if (me.v == null || them.v == null) return r(null, 'Needs pay and how often it lands.');
   const v = me.v + them.v + (p.a?.adj_in ?? 0); // adj_in: a What if, never saved
   return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
@@ -82,34 +99,42 @@ export function littleE(p) {
   return d != null && d > 0 ? Math.min(RULES.littleE, d) : RULES.littleE;
 }
 
+// An amount a week (or any pay period) as an amount a month: a week is 52 / 12 of them.
+export const perMonth = (v, every) => v * (PAYS_A_MONTH[every] ?? 1);
+
 // Between jobs: the months until the next job is expected to start.
 export const MONTHS_TO_JOB = { m1: 1, m3: 3, m6: 6, long: 9 };
-
-// Before the debts page: take-home minus spending, the first number a person sees mid-way.
-/** @param {Plan} p */
-export function soFar(p) {
-  const t = takeHome(p).v,
-    s = spending(p).v;
-  return t == null || s == null ? null : t - s;
-}
 
 /** @param {Plan} p */
 export function spending(p) {
   const parts = SPEND_KEYS.map(k => val(p, k));
-  if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
   // Level 2: costs that come once or twice a year, spread over twelve months.
   const yearly = val(p, 'yearly'),
     y12 = yearly ? Math.round(yearly / 12) : 0;
-  const v = parts.reduce((s, x) => s + x, 0) + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
+  // One rough total for all of it: it stays the total until the groups pass it (math/guess.js).
+  // Money that goes to a parent or relative counts as spending (ticket 18).
+  const sup = [].concat(p.a?.dependents ?? []).includes('parent') ? (val(p, 'support_amt') ?? 0) : 0;
+  // Giving, once its switch beside the road is on, is money going out too, so the dates move (Eli, Dec 12 2026).
+  const give = p.a?.giving_on === 'yes' ? Math.round((val(p, 'giving_year') ?? 0) / 12) : 0;
+  const g = fill(
+    val(p, 'spend_total'),
+    parts.reduce((s, x) => s + (x ?? 0), sup + give)
+  );
+  if (g) return r(g.total + y12 + (p.a?.adj_out ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
+  if (parts.some(x => x == null)) return r(null, 'Needs all five spending groups.');
+  const v = parts.reduce((s, x) => s + x, 0) + sup + give + y12 + (p.a?.adj_out ?? 0); // adj_out: a What if, never saved
   return r(
     v,
-    `${[...parts, ...(y12 ? [y12] : [])].map(money).join(' + ')} = ${money(v)} a month` +
+    `${[...parts, ...(sup ? [sup] : []), ...(give ? [give] : []), ...(y12 ? [y12] : [])].map(money).join(' + ')} = ` +
+      `${money(v)} a month` +
+      (sup ? ` (${money(sup)} to a parent or relative)` : '') +
+      (give ? ` (${money(give)} of giving)` : '') +
       (y12 ? ` (${money(yearly)} a year of once-in-a-while costs / 12)` : '') +
       '.'
   );
 }
 
-// A debt's minimum: what the player typed, else a typical one for that kind.
+// A debt's minimum: what the player typed, else a typical one for that kind (a mortgage: 30 years of level payments).
 export function minimumOf(d) {
   // A card paid in full each month: that spending is already in the groups
   if (d.status === 'deferred' || d.pif) return 0;
@@ -117,10 +142,15 @@ export function minimumOf(d) {
   const bal = d.bal ?? 0,
     kind = DEBT_KINDS[d.kind] ?? DEBT_KINDS.other;
   if (bal <= 0) return 0;
-  if (d.kind === 'card')
-    return Math.min(bal, Math.max(RULES.cardMinFloor, bal * RULES.cardMinPct + (bal * rateOf(d)) / 12));
+  if (d.kind === 'card') return cardMin(bal, rateOf(d));
+  if (d.kind === 'mortgage') return rateOf(d) ? (bal * rateOf(d)) / 12 / (1 - (1 + rateOf(d) / 12) ** -360) : bal / 360;
   return Math.min(bal, Math.max(RULES.cardMinFloor, bal * kind.minPct));
 }
+// The usual card minimum: 1% of the balance plus a month of interest, at least $25 (never more than the balance).
+export const cardMin = (bal, rate) =>
+  Math.min(bal, Math.max(RULES.cardMinFloor, bal * RULES.cardMinPct + (bal * rate) / 12));
+// No rate typed: the typical one for the kind stands in, and the line says so ("24% assumed").
+export const rateAssumed = d => typeof d.rate !== 'number' && !d.promo && !d.pif;
 export const rateOf = d => (typeof d.rate === 'number' ? d.rate : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
 // A 0% promo: how many months are left, and the rate after it ends (typed, else typical for the kind).
 export const afterRate = d => (typeof d.after === 'number' ? d.after : (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).rate);
@@ -142,20 +172,34 @@ export const isFederal = d => d.kind === 'student' && (d.fed ?? !PRIVATE_LENDERS
 /** @param {Plan} p */
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
+// A business debt the person pays from their own pocket for now ("Who pays it right now?": Me). Its minimum is part
+// of the personal month; its balance stays on the business side of net worth.
+/** @param {Plan} p */
+export const mineToPay = p =>
+  (p.debts || []).filter(d => d.biz && d.payer === 'me' && (d.bal ?? 0) > 0 && !d.pif && !GONE.includes(d.status));
+
+/** @param {Plan} p */
+export const toPay = p => [...realDebts(p), ...mineToPay(p)]; // every debt you pay: its order and its date
+
 /** @param {Plan} p */
 export function minimums(p) {
   const ds = realDebts(p);
   if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
-  const c = ds.filter(counted),
-    v = c.reduce((s, d) => s + minimumOf(d), 0);
+  // In school with loans paused: no payment is due yet, so none is counted in the month.
+  const paused = p.a?.loans_paused === 'yes',
+    c = [...ds, ...mineToPay(p)].filter(d => counted(d) && !(paused && d.kind === 'student')),
+    v = c.reduce((s, d) => s + minimumOf(d), 0),
+    name = d => `${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}${d.biz ? ' (the business owes it, you pay it)' : ''}`;
   return r(
     v,
     c.length
-      ? `${c.map(d => `${money(minimumOf(d))} ${(DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name}`).join(' + ')} ` +
-          `= ${money(v)} a month.`
-      : ds.length
-        ? 'Your mortgage payment is already in Home spending.'
-        : 'No debt payments.'
+      ? `${c.map(d => `${money(minimumOf(d))} ${name(d)}`).join(' + ')} = ${money(v)} a month.` +
+          (paused ? ' Student loans are paused while you are in school.' : '')
+      : paused && ds.some(d => d.kind === 'student')
+        ? 'Your student loans are paused while you are in school, so no payment is counted yet.'
+        : ds.length
+          ? 'Your mortgage payment is already in Home spending.'
+          : 'No debt payments.'
   );
 }
 
@@ -185,7 +229,8 @@ export function netWorth(p) {
       `investments${home ? ` + ${money(home)} home` : ''} - ${money(owe)} ` +
       'owed' +
       (biz.any
-        ? ` + ${money(biz.net)} your business (${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)`
+        ? ` ${biz.net < 0 ? '-' : '+'} ${money(Math.abs(biz.net))} your business ` +
+          `(${money(biz.cash)} in its accounts - ${money(biz.owed)} it owes)`
         : '') +
       ` = ${money(v)}.`
   );
@@ -297,7 +342,9 @@ export function cashInterest(p) {
       !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number'
   );
   const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
-    low = xs.filter(x => (x.apy ?? 0) < 0.01 && x.role !== 'hub').reduce((s, x) => s + x.bal, 0);
+    low = xs
+      .filter(x => (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01 && x.role !== 'hub')
+      .reduce((s, x) => s + x.bal, 0);
   return {
     v: year,
     low,
@@ -315,6 +362,7 @@ export const GOALS = {
   car: 'a car',
   travel: 'the trip',
   school: 'school',
+  tuition: 'the kids\u2019 tuition',
   other: 'your goal',
 };
 const GOAL_YEARS = { y1: 1, y2: 2, y3: 3, y5: 5 };

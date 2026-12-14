@@ -1,25 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Teach the plan with real months: pick a file from the bank or card (CSV) and it adds to what the plan knows.
+// Teach the plan with real months: pick a file from the bank or card (a CSV, or a PDF statement) and it adds to what the plan knows.
 // The screen shows what has been learned so far, offers to bring the plan up to date one tap at a time, and says
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
 // kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
 // (p.places) stay on this device unless the person shares them (forAccount in math/actual.js).
-import { h, btn, tabs, mount, math, toast } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { lineChart } from '../chart.js?v=8e3f6c67';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=8e3f6c67';
-import { money, short, monthYear } from '../math/fmt.js?v=8e3f6c67';
+import { h, btn, rail, mount, math, toast } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { lineChart } from '../chart.js?v=5f4a46da';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=5f4a46da';
+import { pdfRows } from '../math/pdf.js?v=5f4a46da';
+import { money, short, monthYear } from '../math/fmt.js?v=5f4a46da';
 
 let WORDS = null,
   rows = null; // the rows of the files picked this visit; never saved
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=8e3f6c67')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=5f4a46da')).json()).words);
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=8e3f6c67'),
+  const csv = await import('../../../js/import/csv.js?v=5f4a46da'),
     all = [];
   for (const f of files) {
+    // A PDF statement is read here in the browser, like a CSV: the file never leaves the device.
+    if (/\.pdf$/i.test(f.name)) {
+      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=5f4a46da');
+      all.push(...outAsMinus(pdfRows(await pdfPages(await f.arrayBuffer(), { max: 40 }))));
+      continue;
+    }
     const table = csv.parseCsv(await f.text());
     if (table.length > 1) all.push(...outAsMinus(csv.toTransactions(table, csv.guessMap(table[0]))));
   }
@@ -37,12 +44,13 @@ export async function actual(root, go) {
     v = versus(p);
   const picker = h('input', {
     type: 'file',
-    accept: '.csv,text/csv',
+    accept: '.csv,text/csv,.pdf,application/pdf',
     multiple: true,
     class: 'hide',
     onchange: async e => {
       const found = await read([...e.target.files]);
-      if (!found.length) return toast('No rows with a date and an amount in that file. Export a CSV from your bank.');
+      if (!found.length)
+        return toast('No rows with a date and an amount in that file. A CSV from your bank works best.');
       rows = found;
       again();
     },
@@ -96,7 +104,7 @@ export async function actual(root, go) {
   const label = ym => monthYear(new Date(`${ym}-15T12:00`));
   mount(
     root,
-    tabs('menu', go),
+    rail(go),
     h(
       'main',
       { class: 'plan' },
@@ -108,7 +116,7 @@ export async function actual(root, go) {
         h(
           'p',
           {},
-          'Pick the file your bank or card lets you download (CSV). Every file you add makes the plan know more.'
+          'Pick the file your bank or card lets you download: a CSV, or a PDF statement. Every file makes the plan know more.'
         ),
         picker,
         btn(know ? 'Add more files' : 'Pick a file', () => picker.click(), know ? 'ghost' : 'primary wide'),
@@ -116,7 +124,7 @@ export async function actual(root, go) {
           'p',
           { class: 'muted small' },
           'The file is read on this device, and the rows are never kept. Monthly totals and your paycheck are kept ' +
-            'with your plan. The names of places stay on this device unless you turn on sharing them, in Tools.'
+            'with your plan. The names of places stay on this device unless you turn on sharing them, on Profile.'
         )
       ),
       know

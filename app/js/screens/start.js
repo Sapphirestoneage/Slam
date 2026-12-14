@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { h, btn, mount } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
+import { h, btn, mount } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
 
 export function start(root, go, first) {
   mount(
@@ -15,7 +15,7 @@ export function start(root, go, first) {
       h(
         'p',
         { class: 'muted' },
-        'Answer by tapping. In about 5 minutes you get where you stand and your next 3 moves, each with a date.'
+        'Answer by tapping. In about 5 minutes you get where you stand and your next 3 things to do, each with a date.'
       ),
       btn(
         'Find out',
@@ -41,8 +41,8 @@ export function start(root, go, first) {
       h(
         'p',
         { class: 'small muted trust' },
-        'Your answers stay in this browser. If you save a free account, only you can see your ' +
-          'plan, plus a coach if you choose to share it.'
+        'Your answers stay in this browser until you save a free account. Then only you can see your plan, ' +
+          'plus a coach if you turn coach on.'
       )
     )
   );

@@ -1,23 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH } from './math/rules.js?v=8e3f6c67';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=5f4a46da';
+import { REF } from './math/ref.js?v=5f4a46da';
+import { varies } from './math/edges.js?v=5f4a46da';
 /** @typedef {import('./types.js').Plan} Plan */
 
+const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
 export function holds(cond, p) {
   if (!cond) return true;
+  if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
   const [key, op, arg] = cond;
+  if (op === 'lines') return live(p[key]).length > 0; // the list has lines, filled in or not
+  if (op === 'kind') return live(p[key]).some(x => x.kind === arg); // the list has a line of this kind
+  if (key === 'income' && op === 'varies') return varies(p); // gigs, a business, pay that varies, a source that does
   if (key === 'debts') return (p.debts || []).some(d => (d.bal ?? 1) > 0);
   if (key === 'accounts')
     return (p.accounts || []).some(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === arg && (x.bal ?? 0) > 0);
   const v = p.a[key];
+  if (op === 'told') return v !== undefined && v !== null; // only once it has an answer: never asked on the way in
   if (op === 'in') return arg.includes(v);
   if (op === 'notin') return v !== undefined ? !arg.includes(v) : key.startsWith('p_') ? p.a.couple === 'yes' : true;
   if (op === 'gt') return typeof v === 'number' && v > arg;
   if (op === 'someone') return someone(v);
   if (op === 'has') return [].concat(v ?? []).includes(arg); // a pick-many answer that includes this choice
+  if (op === 'many') return arg.filter(x => [].concat(v ?? []).includes(x)).length > 1; // two or more of these picked
   return true;
 }
 
@@ -49,6 +58,13 @@ export function steps(p, data, level = 1) {
 }
 export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
 
+// Chips for an amount by the week (unemployment): the question's own, then the most New York pays in a week, read
+// from the reference file. These are amounts, not ranges: a tap saves as Close.
+export const weekChipsOf = step => [
+  ...(step.q.weekChips ?? []),
+  [REF.limits.unemploymentWeekNY, 'The most New York pays'],
+];
+
 // Chips for an amount question, scaled to a paycheck when asked ("perPay").
 export function chipsOf(step, p) {
   const k =
@@ -60,9 +76,30 @@ export function chipsOf(step, p) {
   return (step.q.chips || []).map(([v, label, range]) => [k === 1 ? v : Math.round(v / k / 50) * 50, label, range]);
 }
 
+// The ranges of an amount screen, from its chips. A range is only how you answer: a tap becomes one number at once,
+// its middle, saved as a guess. A chip with a name ("Nothing", "Transit pass") stays a single amount. The last
+// range has no top, so it has no middle: it sends the person to the box to type.
+const usd = n => `$${Math.round(n).toLocaleString('en-US')}`;
+export function bandsOf(chips) {
+  const named = chips.filter(c => c[1]).map(([v, label]) => ({ v, label })),
+    vs = chips.filter(c => !c[1] && c[0] > 0).map(c => c[0]);
+  if (vs.length < 2) return { named: chips.map(([v, label]) => ({ v, label: label || usd(v) })), bands: [] };
+  const mid = (lo, hi) => Math.round((lo + hi) / 2 / 5) * 5;
+  const bands = [
+    { lo: 0, hi: vs[0], mid: mid(0, vs[0]), label: `Under ${usd(vs[0])}` },
+    ...vs.slice(1).map((hi, i) => ({ lo: vs[i], hi, mid: mid(vs[i], hi), label: `${usd(vs[i])} to ${usd(hi)}` })),
+    { lo: vs.at(-1), hi: null, mid: null, label: `Over ${usd(vs.at(-1))}` },
+  ];
+  return { named, bands };
+}
+
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.
 export function answered(step, p) {
+  // The amounts visit of a list: done when the person went on, or when no line is waiting for a balance.
+  if (step.q.fill)
+    return p.a[`${step.key}_done`] === true || !live(p[step.q.list]).some(x => typeof x.bal !== 'number');
   if (step.q.type === 'ledger') return p.a[`${step.q.list}_done`] === true;
+  if (step.q.type === 'sources') return p.a.sources_done === true;
   const v = p.a[step.key];
   return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';
 }

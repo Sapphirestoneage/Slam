@@ -27,12 +27,13 @@
 // Health coverage is one chain (Medicaid, then the Essential Plan in New York, then the marketplace with help, then full
 // price): what a raise costs there is what the next coverage costs over what the household pays now.
 import { fmt } from './result.js';
+import { eitcOf } from './taxcore.js';
 import { householdTax, kidsOf, ctcKidsOf } from './income.js';
 import { ageOf } from './metrics.js';
 import { lenderKind } from './lender.js';
 import { myShare } from './spending.js';
 import { extraAdults } from '../registry/couples.js';
-import { bpRules, bpFpl, bpApplicable, bpBenchmark, bpCoverage } from './benefitsplan.js';
+import { bpRules, bpFpl, bpApplicable, bpCoverage } from './benefitsplan.js';
 
 export const CLIFF_STATUS = ['Getting it', 'Might qualify', 'Not on it'];
 export const CLIFF_PROGRAMS = [
@@ -126,7 +127,6 @@ export function snapBenefit(H, ref, { gross = H.gross, earned = H.earned } = {})
 
 // ---------- Health coverage: one chain (js/math/benefitsplan.js) ----------
 export const applicablePct = (ratio, ref) => bpApplicable(ratio, bpRules(ref));
-export const benchmarkOf = (H, ref) => bpBenchmark(H, bpRules(ref));
 export const healthAt = (H, ref, magi) => bpCoverage(H, bpRules(ref), magi);
 // New York's children's coverage: what it costs a month for all the children at this MAGI (null over 400%: full price,
 // not priced here).
@@ -147,17 +147,8 @@ export function kidsAt(H, ref, magi) {
 }
 
 // ---------- EITC ----------
-export function eitcOf(H, ref, { earned = H.earned, agi = H.magi } = {}) {
-  const E = ref.cliff.eitc, n = Math.min(3, H.kids);
-  const [, earnedAmount, max, thrS, thrJ, endS, endJ] = E.rows[n];
-  const thr = H.joint ? thrJ : thrS, end = H.joint ? endJ : endS;
-  const tooYoung = n === 0 && H.age !== null && (H.age < E.childlessAgeMin || H.age > E.childlessAgeMax);
-  if (tooYoung || earned <= 0) return { federal: 0, state: 0, total: 0, end, thr, kids: n, ageOut: tooYoung };
-  const phased = Math.min(max, earned * max / earnedAmount);
-  const federal = Math.max(0, phased - Math.max(0, Math.max(earned, agi) - thr) * max / (end - thr));
-  const state = H.state === 'NY' ? federal * E.nyShare : 0;
-  return { federal, state, total: federal + state, end, thr, kids: n, ageOut: false };
-}
+// eitcOf lives in taxcore.js (one function for the web app, the SLAM app and this file).
+export { eitcOf };
 
 // ---------- Child care help (CCAP, New York) ----------
 // The line a year for this family's size: 85% of the state median income.

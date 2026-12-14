@@ -9,6 +9,7 @@
   --panel2: #0f1f4d; /* a part inside a card, a box to type in */
   --line: #233f8f; /* the border of something you can tap or type in */
   --edge: #16245a; /* the quiet border of a card you cannot tap */
+  --scrim: rgba(2, 5, 18, 0.66); /* over the page while the menu is open */
 
   /* Words */
   --text: #eef3ff;

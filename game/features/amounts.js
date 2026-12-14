@@ -51,6 +51,13 @@ const AM_RNG = {
     ["$50k to $100k", 50000, 100000],
     ["$100k+", 100000, 200000],
   ],
+  mort: [
+    ["Under $100k", 0, 100000],
+    ["$100k to $200k", 100000, 200000],
+    ["$200k to $350k", 200000, 350000],
+    ["$350k to $500k", 350000, 500000],
+    ["$500k+", 500000, 900000],
+  ],
   car: [
     ["Under $5k", 0, 5000],
     ["$5k to $15k", 5000, 15000],
@@ -180,6 +187,29 @@ const AM_HI_RATE = {
   "Payday loan or cash advance": 30,
 };
 const AM_CARD_GUESS = 24;
+/* The banks to tap for a checking or savings account (Eli, 2026-12-13). Names only: no rate and no ranking. */
+const AM_BANKS = [
+  "Chase",
+  "Bank of America",
+  "Wells Fargo",
+  "Citi",
+  "Capital One",
+  "US Bank",
+  "Ally",
+  "Discover",
+  "A credit union",
+  "Another bank",
+];
+const AM_BANKED = ["Checking", "Savings"];
+/* The cards that are paid in full each month: their numbers, after the cards with a balance. */
+function amFullCards(o) {
+  const n = amA(o, "cards.n"),
+    c = n && n.v > 0 ? amA(o, "cards.carry") : null,
+    out = [];
+  if (!n || !(n.v > 0) || !c) return out;
+  for (let i = c.v + 1; i <= n.v; i++) out.push({ i, of: n.v });
+  return out;
+}
 /* The counts asked first. */
 const AM_COUNT = {
   "Student loans": [
@@ -457,8 +487,12 @@ function amApply(o) {
       }
       cards.push(x);
     }
-    for (let i = cn + 1; i <= n.v; i++)
-      cards.push({ k: CARD_K, amt: 0, s: true, cf: 3, high: false, was: 0, card: { nm: "Card " + i, full: "Yes" } });
+    for (let i = cn + 1; i <= n.v; i++) {
+      const x = { k: CARD_K, amt: 0, s: true, cf: 3, high: false, was: 0, card: { nm: "Card " + i, full: "Yes" } },
+        iss = amA(o, "full." + i + ".iss");
+      if (iss && iss.v && iss.v !== "skip") x.card.iss = iss.v;
+      cards.push(x);
+    }
     o.debts = (o.debts || []).filter(x => x.k !== CARD_K).concat(cards);
     o.debtKinds = (o.debtKinds || []).filter(k => k !== CARD_K).concat(n.v > 0 ? [CARD_K] : []);
   }
@@ -478,6 +512,30 @@ function amApply(o) {
     });
     o.debts = (o.debts || []).filter(x => x.k !== k).concat(rows);
   });
+  /* The mortgage: what is left and its rate go to the home of the game (c.x.home), not to the debts. The home is
+     not in net worth, so a mortgage must not be there alone. The later questions ask its value, payment and years. */
+  const mb = o.mort ? amA(o, "mort.amt") : null,
+    mr = o.mort ? amA(o, "mort.rate") : null;
+  if (mb || mr) {
+    o.x.home = Object.assign({ val: 0, bal: 0, pmt: 0, yrs: 0 }, o.x.home);
+    if (mb && mb.v != null) {
+      o.x.home.bal = mb.v;
+      o.x.home.balcf = mb.cf;
+      if (mb.rg) o.x.home.balrg = [mb.rg[0], mb.rg[1]];
+      else delete o.x.home.balrg;
+      o.x.done = o.x.done || {};
+      o.x.done.homebal = String(mb.v);
+    }
+    if (mr) {
+      if (mr.cf === 3) {
+        o.x.home.rate = mr.n;
+        delete o.x.home.rateBand;
+      } else if (mr.v === "hi" || mr.v === "lo") {
+        o.x.home.rateBand = mr.v === "hi" ? "8% or more" : "Less than 8%";
+        delete o.x.home.rate;
+      }
+    }
+  }
   /* A: each account */
   const owned = amOwned(o);
   if (o.iraPick) o.accts = (o.accts || []).filter(a => a !== AM_IRA).concat(o.iraPick.length ? [AM_IRA] : []);
@@ -491,6 +549,12 @@ function amApply(o) {
     if (r[0] === AM_IRA) x.nick = r[1];
     x.am = 1;
     amPut(x, a);
+    /* the bank of a checking or savings account: the row keeps it and is named by it */
+    const bk = AM_BANKED.includes(r[0]) ? amA(o, "b:" + amSlug(r[1])) : null;
+    if (bk && bk.v && bk.v !== "skip") {
+      x.bank = bk.v;
+      x.nick = bk.v + " " + r[1].toLowerCase();
+    }
   });
   (o.invs || []).forEach(x => delete x.am);
   (o.cashes || []).forEach(x => delete x.am);
@@ -604,8 +668,8 @@ function amSteps(w, p) {
         ),
       });
   }
-  if (p === 10)
-    amDebtLines(o).forEach(L => {
+  if (p === 10) {
+    const debtLine = L => {
       const card = L.k === CARD_K,
         head = L.of > 1 ? (card ? "Card" : AM_ONE[L.k] || L.k) + " " + L.i + " of " + L.of : card ? "Your card" : L.n,
         slug = L.key;
@@ -660,9 +724,45 @@ function amSteps(w, p) {
           opts: months.map(m => [cardMonthName(m), m]).concat([[NOT_SURE, "ns"]]),
         });
       }
-    });
+    };
+    const DL = amDebtLines(o);
+    DL.filter(L => L.k === CARD_K).forEach(debtLine);
+    /* a card that is paid in full each month: only its bank is asked */
+    amFullCards(o).forEach(F =>
+      add({
+        id: "full." + F.i + ".iss",
+        grp: "Credit cards",
+        head: "Card " + F.i + " of " + F.of + ", paid in full",
+        l: "Which bank gave you this card?",
+        h: "You pay this card in full each month, so it is not a debt. The bank helps the game find its rewards.",
+        t: "ch",
+        opts: CARD_ISS.map(b => [b, b]).concat([[NOT_SURE, "skip"]]),
+      })
+    );
+    DL.filter(L => L.k !== CARD_K).forEach(debtLine);
+    if (o.mort) {
+      add({
+        id: "mort.amt",
+        grp: "Mortgage",
+        head: "Your mortgage",
+        l: "How much do you still owe on it?",
+        h: "Count all that is left to pay back, not the payment for one month.",
+        t: "rng",
+        rk: "mort",
+      });
+      add({
+        id: "mort.rate",
+        grp: "Mortgage",
+        head: "Your mortgage",
+        l: "What interest rate does it charge each year?",
+        h: "Your statement shows the yearly rate. The home is not in your net worth yet, so the mortgage is not in it too.",
+        t: "rate",
+        k: "Mortgage",
+      });
+    }
+  }
   if (p === 11) {
-    amOwned(o).forEach(r =>
+    amOwned(o).forEach(r => {
       add({
         id: "a:" + amSlug(r[1]),
         grp: r[2],
@@ -675,8 +775,18 @@ function amSteps(w, p) {
             : "",
         t: "rng",
         rk: r[2] === "Cash" ? "cash" : "inv",
-      })
-    );
+      });
+      if (AM_BANKED.includes(r[0]))
+        add({
+          id: "b:" + amSlug(r[1]),
+          grp: r[2],
+          head: r[1],
+          crumb: ["What you own", r[2], r[1]],
+          l: "Which bank is it at?",
+          t: "ch",
+          opts: AM_BANKS.map(b => [b, b]).concat([[NOT_SURE, "skip"]]),
+        });
+    });
     AM_ROLL_FROM.forEach(f => {
       const a = amA(o, "none:" + amSlug(f));
       if (a && a.v === "Rolled over")
@@ -909,6 +1019,13 @@ function amAcctSummary(w) {
   let h = `<div class="stack amsum" style="gap:6px">`;
   if (cash.length)
     h += `<div class="row between"><span>💵 <b>Cash: ${money(tot(cash))}</b></span>${tag(st(cash))}</div>`;
+  /* the cash accounts by bank, when the player gave a bank */
+  const byBank = {};
+  (P.cashes || []).filter(x => x.bank).forEach(x => (byBank[x.bank] = byBank[x.bank] || []).push(x));
+  Object.keys(byBank).forEach(
+    b =>
+      (h += `<div class="small muted ambank">${esc(b)}: ${byBank[b].map(x => esc(x.k.toLowerCase()) + " " + money(x.amt || 0)).join(", ")}</div>`)
+  );
   if (inv.length)
     h += `<div class="row between"><span>📈 <b>Investments: ${money(tot(inv))}</b></span>${tag(st(inv))}</div>`;
   Object.keys(roll).forEach(

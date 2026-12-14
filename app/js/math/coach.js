@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=8e3f6c67';
-import { labelOf } from './flow.js?v=8e3f6c67';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=8e3f6c67';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=8e3f6c67';
-import { nextMoves } from './moves.js?v=8e3f6c67';
-import { audit } from './audit.js?v=8e3f6c67';
-import { learned } from './actual.js?v=8e3f6c67';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=8e3f6c67';
-import { brief } from './levels.js?v=8e3f6c67';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=8e3f6c67';
+import { steps, laterLevels, itemName } from '../flow.js?v=5f4a46da';
+import { labelOf } from './flow.js?v=5f4a46da';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=5f4a46da';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=5f4a46da';
+import { thingsToDo } from './todo.js?v=5f4a46da';
+import { audit, profile } from './audit.js?v=5f4a46da';
+import { learned } from './actual.js?v=5f4a46da';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=5f4a46da';
+import { brief } from './levels.js?v=5f4a46da';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -44,7 +44,7 @@ export function agenda(p, data, now = new Date()) {
   const left = leftOver(p).v;
   if (left != null && left < 0)
     add('short', `Spending is ${money(-left)} a month over what comes in`, 'Find where it goes before anything else.');
-  for (const mv of nextMoves(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
+  for (const mv of thingsToDo(p, now)) add(`move:${mv.id}`, `Next move: ${mv.title}`, mv.why);
   if (look?.fiAge != null)
     add(
       'fi',
@@ -73,6 +73,42 @@ export function agenda(p, data, now = new Date()) {
   return items;
 }
 
+// Session 1 has a fixed checklist that both people see (ticket 25). An item is done when either one ticks it, or
+// when the plan itself shows it happened.
+export const SESSION1 = [
+  ['why', 'Confirm what brought you here', 'q/why?from=plan'],
+  ['numbers', 'Go through the numbers', 'profile'],
+  ['plan', 'Look at the plan', 'path'],
+  ['moves', 'Pick your first moves', 'plan'],
+  ['setup', 'Set up accounts', 'plan'],
+];
+/** @param {Plan} p */
+export function checklist(p, data, now = new Date()) {
+  const b = bars(p, data, now),
+    auto = {
+      why: !!p.a?.why_ranked,
+      numbers: b.answered >= 1,
+      moves: (p.log ?? []).length > 0,
+      setup: (p.todos ?? []).some(t => (t.stage ?? 0) > 0),
+    },
+    items = SESSION1.map(([id, title, to]) => ({ id, title, to, done: !!(p.session?.done?.[id] || auto[id]) }));
+  return { items, n: items.filter(i => i.done).length, bars: b };
+}
+// Two bars. Answered: how much of the picture is filled in at all. Solid: how much of it is Close or Exact (a tap
+// that is not a number counts as solid). Session 1 aims to fill Answered; sessions 2 and 3 aim to fill Solid.
+/** @param {Plan} p */
+export function bars(p, data, now = new Date()) {
+  const rows = profile(p, data, now).groups.flatMap(g => g.rows),
+    told = rows.filter(r => !r.open),
+    solid = told.filter(r => r.sure !== 'guess' && !r.assumed);
+  const n = rows.length || 1;
+  return {
+    answered: told.length / n,
+    solid: solid.length / n,
+    line: `Answered ${told.length} of ${rows.length}. Solid ${solid.length} of ${rows.length}.`,
+  };
+}
+
 // A recap to paste into an email after the session.
 /** @param {Plan} p */
 export function recap(p, { homework = [], next = null } = {}, now = new Date()) {
@@ -88,7 +124,7 @@ export function recap(p, { homework = [], next = null } = {}, now = new Date()) 
       look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
       '',
       'What to do before we meet again:',
-      ...(homework.length ? homework : nextMoves(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
+      ...(homework.length ? homework : thingsToDo(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
       next ? `\nNext session: ${next}` : null,
       '',
       'Your plan: https://play.stresslessaboutmoney.com/app/',
@@ -114,7 +150,8 @@ export function sheet(p, data, now = new Date()) {
     ['Savings rate', savingsRate(p).v == null ? null : pct(savingsRate(p).v)],
     ['FI number', look?.fi],
     ['Work optional at age', look?.fiAge == null ? null : Math.round(look.planAge ?? look.fiAge)],
-    ['Debt free', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
+    ['Heavy debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
+    ['All debt gone', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
     [],
     ['Question', 'Answer', 'How sure']
   );

@@ -3,56 +3,93 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=8e3f6c67';
-import { littleE, usableCash, leftOver, realDebts, isHeavy, bigE } from './picture.js?v=8e3f6c67';
-import { retirement } from './retire.js?v=8e3f6c67';
-import { money } from './fmt.js?v=8e3f6c67';
+import { RULES } from './rules.js?v=5f4a46da';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple } from './picture.js?v=5f4a46da';
+import { ladder, retiredDraw } from './flow.js?v=5f4a46da';
+import { retirement } from './retire.js?v=5f4a46da';
+import { money } from './fmt.js?v=5f4a46da';
+import { soloWork, isRetired } from './income.js?v=5f4a46da';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
 export function path(p) {
   const le = littleE(p),
-    cash = usableCash(p),
+    ld = ladder(p),
     left = leftOver(p).v,
     be = bigE(p),
     ret = retirement(p);
-  const debts = realDebts(p),
+  const debts = toPay(p),
     heavy = debts.filter(isHeavy);
   const known = v => v !== null && v !== undefined;
   const match = p.a?.match,
     earning = ['job', 'gigs', 'self'].includes(p.a?.work),
-    job = ['job', 'gigs'].includes(p.a?.work);
+    job = p.a?.work === 'job' || (p.a?.work === 'gigs' && !!match); // gigs alone have no employer to match
+  const solo = soloWork(p);
+  // Retired: the paycheck steps do not apply, and a gap that a safe share of the savings covers is the plan working.
+  const retired = isRetired(p),
+    lives = retiredDraw(p)?.ok && !(left > 0),
+    last = 'What you take from your savings each month is small enough to last.';
   const n = v => money(v ?? 0);
   const steps = [
-    earning || left > 0
+    retired && !(left > 0)
       ? {
           id: 'cover',
-          act: 'Spend less than you bring in',
+          act: lives
+            ? 'Live on what comes in plus a safe share of your savings'
+            : 'Bring what goes out closer to what comes in',
           name: 'Money in, money out',
-          get: 'Every month ends with something left.',
-          done: known(left) ? left > 0 : null,
+          get: last,
+          done: !!lives,
         }
-      : {
-          id: 'cover',
-          act: 'Make your cash last until income is back',
-          name: 'Runway',
-          get: 'You know how many months you have, and how to stretch them.',
-          done: false,
-        },
+      : earning || left > 0
+        ? {
+            id: 'cover',
+            act: 'Spend less than you bring in',
+            name: 'Money in, money out',
+            get: 'Every month ends with something left.',
+            done: known(left) ? left > 0 : null,
+          }
+        : {
+            id: 'cover',
+            act: 'Make your cash last until income is back',
+            name: 'Runway',
+            get: 'You know how many months you have, and how to stretch them.',
+            done: false,
+          },
     {
       id: 'littlee',
       act: `Save ${money(le)} for small surprises`,
       name: 'Little e',
       get: 'A flat tire stops being a crisis.',
-      done: known(cash) ? cash >= le : null,
+      // While the cash is the runway, little e waits.
+      done: ld.hold ? 'hold' : ld.littlee.done,
     },
-    {
-      id: 'match',
-      act: 'Get your full 401(k) match',
-      name: 'Free money',
-      get: 'Your job adds money every paycheck.',
-      done: !job ? 'later' : !match ? null : match === 'getting' ? true : match === 'none' ? 'skip' : false,
-    },
+    solo
+      ? {
+          id: 'match',
+          act: 'An employer match does not come with working for yourself',
+          name: 'Free money',
+          get: 'Your version is a solo 401(k) or a SEP IRA. It comes at the Retire on time step.',
+          done: 'later',
+          word: 'Not with this work',
+        }
+      : {
+          id: 'match',
+          act: 'Get your full 401(k) match',
+          name: 'Free money',
+          get: 'Your job adds money every paycheck.',
+          done: retired
+            ? 'skip'
+            : !job
+              ? 'later'
+              : !match
+                ? null
+                : match === 'getting'
+                  ? true
+                  : match === 'none'
+                    ? 'skip'
+                    : false,
+        },
     {
       id: 'heavy',
       act: 'Pay off high-interest debt',
@@ -65,40 +102,42 @@ export function path(p) {
       act: be.v == null ? 'Build your big cushion' : `Build your big cushion to ${money(be.v)}`,
       name: 'Big e (Rule of 5)',
       get: 'Losing a job becomes a plan, not a panic.',
-      done: known(cash) && known(be.v) ? cash >= be.v : null,
+      done: ld.bige.done,
     },
     {
       id: 'invest',
       act: `Save enough each month to retire by ${ret.stop ?? RULES.retireAge}`,
       name: 'Retire on time',
-      get: 'What you put in each month gets you there.',
-      done: known(ret.v) || ret.fi ? ret.onTrack : null,
+      get:
+        'What you put in each month gets you there.' +
+        (solo ? ' Working for yourself, a solo 401(k) or a SEP IRA is the account for it.' : ''),
+      done: retired ? 'skip' : known(ret.v) || ret.fi ? ret.onTrack : null,
     },
     {
       id: 'quiet',
       act: `Reach Quiet Quitting FI: ${n(ret.quiet)} invested`,
       name: 'Quiet Quitting FI',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
-      done: ret.fi ? ret.quietDone : null,
+      done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
     {
       id: 'coast',
       act: `Reach Coast FI: ${n(ret.coast)} invested`,
       name: 'Coast FI',
       get: 'You could stop saving for retirement completely and still get there.',
-      done: ret.fi ? ret.coastDone : null,
+      done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
     {
       id: 'fi',
       act: `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
-      get: 'Your money covers your spending. Work is a choice.',
+      get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
       done: ret.fi ? ret.invested >= ret.fi : null,
     },
   ];
   let nowSet = false;
   for (const s of steps) {
-    if (s.done === 'skip' || s.done === 'later') s.state = s.done;
+    if (s.done === 'skip' || s.done === 'later' || s.done === 'hold') s.state = s.done;
     else if (s.done === true) s.state = 'done';
     else if (!nowSet) {
       s.state = s.done === null ? 'unknown' : 'now';
@@ -110,3 +149,44 @@ export function path(p) {
 
 export const currentStep = steps =>
   steps.find(s => s.state === 'now') ?? steps.find(s => s.state === 'unknown') ?? null;
+
+// Beside the road (ticket 23). SPARKS is a name, not an acronym: never spell out its letters. It opens once Coast FI
+// is reached: go all in on your thing, with one check each year, the Roth IRA top-up. It has no finish line. Giving
+// is a switch, off until the person turns it on, and there to turn on once no heavy debt is left. On, what is given
+// counts as money going out (spending in picture.js).
+/** @param {Plan} p */
+export function beside(p, now = new Date()) {
+  const steps = path(p),
+    done = id => steps.find(s => s.id === id)?.done === true,
+    ret = retirement(p, now),
+    year = now.getFullYear(),
+    roth = RULES.iraLimit * (couple(p) ? 2 : 1),
+    open = done('coast'),
+    on = p.a?.giving_on === 'yes',
+    give = val(p, 'giving_year');
+  return {
+    sparks: {
+      open,
+      id: `roth-${year}`,
+      topped: p.done?.[`roth-${year}`] === 'done',
+      check: `Top up your Roth IRA for ${year}: ${money(roth)}`,
+      line: open
+        ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
+          'to build. One check each year keeps it true.'
+        : `Opens at Coast FI${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
+          'without adding more, so your time can go to what you want to build.',
+    },
+    giving: {
+      can: done('heavy'),
+      on,
+      line: !done('heavy')
+        ? 'You can turn this on once the heavy debt is gone. Until then, every spare dollar there does more.'
+        : !on
+          ? 'Off. Turn it on to count what you give as money going out, so your dates include it.'
+          : give
+            ? `On. ${money(give)} a year, about ${money(give / 12)} a month, counted as money going out, so ` +
+              'your dates include it.'
+            : 'On. Add what you give in a year, so your dates include it.',
+    },
+  };
+}

@@ -1,15 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Export: the plan as a spreadsheet with live formulas (.xlsx), as a CSV file, as text to paste, or on paper.
-// The .xlsx is written by the export engine both apps share (js/sheet/planbook.js), loaded when the button is
-// tapped; it needs a connection for the spreadsheet tool. Everything is made on this device.
-import { h, btn, tabs, mount, toast, download } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { book, bookText } from '../math/book.js?v=8e3f6c67';
-import { afterWork } from '../math/later.js?v=8e3f6c67';
-import { sheet } from '../math/coach.js?v=8e3f6c67';
+// Export and import: the plan as a spreadsheet with live formulas, for Excel or for Google Sheets, and the way back
+// (pick a changed file, see each difference, tick the ones to bring in). Also a CSV file, text to paste, paper.
+// The .xlsx is written and read by the export engine both apps share (js/sheet), loaded when a button is tapped; it
+// needs a connection for the spreadsheet tool. Everything is made and read on this device. The math: math/bookin.js.
+import { h, btn, rail, mount, toast, download } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { book, bookText } from '../math/book.js?v=5f4a46da';
+import { withIds, forGoogle, sheetDiff, bringIn } from '../math/bookin.js?v=5f4a46da';
+import { afterWork } from '../math/later.js?v=5f4a46da';
+import { sheet } from '../math/coach.js?v=5f4a46da';
 
-let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=8e3f6c67')).json());
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+// The shared engine and the spreadsheet tool, loaded on the first tap.
+const engine = async () => {
+  const [lay, file, tool] = await Promise.all([
+    import('../../../js/sheet/planbook.js?v=5f4a46da'),
+    import('../../../js/sheet/excel.js?v=5f4a46da'),
+    import('../../../js/sheet/load.js?v=5f4a46da'),
+  ]);
+  return { ...lay, ...file, ExcelJS: await tool.loadExcelJS() };
+};
+const GOOGLE = [
+  'In Google Drive, tap New, then File upload, and pick the file you just got.',
+  'Open it there, then tap File, then Save as Google Sheets.',
+];
+
+let HISTORY = null,
+  kept = {}; // { at, choosing, forG, found, off, done }: see exportScreen
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=5f4a46da')).json());
 
 export async function exportScreen(root, go, data) {
   const p = store.get(),
@@ -21,42 +39,174 @@ export async function exportScreen(root, go, data) {
       ['My plan', 'Every number of your plan. The ones worked out from others are live formulas.'],
       ...first.tabs.map(t => [t.name, t.title]),
     ];
-  const xlsx = async () => {
+  // What is on the screen is kept outside it, so a redraw (the window crossing to laptop width) loses nothing.
+  // A file's differences are held only while the plan is the one they were worked out against.
+  if (kept.at !== p.at) kept = { at: p.at };
+  const draw = () => exportScreen(root, go, data),
+    { choosing, forG, found, done } = kept, // the two programs; the two lines for Google; a file's differences; how many came in
+    off = (kept.off ??= new Set()); // the lines unticked
+  const make = google => async () => {
     try {
       toast('Making the file...');
-      const { planBookFile } = await import('../../../js/sheet/planbook.js?v=8e3f6c67'),
-        blob = await planBookFile(made()),
-        a = h('a', { href: URL.createObjectURL(blob), download: 'slam-plan.xlsx' });
+      const e = await engine(),
+        rows = made(),
+        laid = withIds(e.planBookPlan(rows), rows),
+        blob = new Blob([await e.workbookBuffer(e.ExcelJS, google ? forGoogle(laid) : laid)], { type: XLSX }),
+        a = h('a', {
+          href: URL.createObjectURL(blob),
+          download: google ? 'slam-plan-for-google-sheets.xlsx' : 'slam-plan.xlsx',
+        });
       a.click();
       URL.revokeObjectURL(a.href);
+      kept.forG = google;
+      draw();
     } catch (e) {
       toast(`${e.message || 'The file could not be made.'} The CSV file needs no connection.`);
     }
   };
+  const picker = h('input', {
+    type: 'file',
+    accept: `.xlsx,${XLSX}`,
+    class: 'hide',
+    'aria-label': 'The changed spreadsheet',
+    onchange: async ev => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        toast('Reading the file...');
+        const e = await engine();
+        kept.found = sheetDiff(p, await e.readWorkbook(e.ExcelJS, await file.arrayBuffer()));
+      } catch {
+        kept.found = { ok: false, why: 'That file could not be read as a spreadsheet, so nothing was changed.' };
+      }
+      kept.off = new Set();
+      kept.done = null;
+      draw();
+    },
+  });
+  const picks = () => (found?.rows ?? []).filter(r => !off.has(r.id)),
+    bring = () => {
+      const n = picks().length;
+      store.change(
+        pp => void bringIn(pp, picks()),
+        `Brought in ${n} ${n === 1 ? 'change' : 'changes'} from a spreadsheet`
+      );
+      kept = { at: p.at, done: n };
+      draw();
+    },
+    tick = r =>
+      h(
+        'li',
+        {},
+        h(
+          'label',
+          { class: 'check' },
+          h('input', {
+            type: 'checkbox',
+            checked: off.has(r.id) ? null : true,
+            onchange: ev => {
+              ev.target.checked ? off.delete(r.id) : off.add(r.id);
+              draw();
+            },
+          }),
+          r.say
+        )
+      );
   mount(
     root,
-    tabs('menu', go),
+    rail(go),
     h(
       'main',
       { class: 'plan' },
       btn('← Back to my plan', () => go('plan'), 'ghost small'),
-      h('h1', {}, 'Export'),
+      h('h1', {}, 'Export and import'),
       h(
         'section',
         { class: 'card big' },
         h('h2', {}, 'Your plan as a spreadsheet'),
-        h(
-          'p',
-          {},
-          'Open it in Excel or Google Sheets. Your own numbers are plain. The rest are live formulas, so it keeps working.'
-        ),
-        btn('Download for Excel or Google Sheets (.xlsx)', xlsx, 'primary wide'),
+        h('p', {}, 'Your own numbers are plain. The rest are live formulas, so the file keeps working on its own.'),
+        choosing
+          ? h(
+              'div',
+              { class: 'row' },
+              btn('Excel (.xlsx)', make(false), 'primary'),
+              btn('Google Sheets', make(true), 'primary')
+            )
+          : btn(
+              'Export to a spreadsheet',
+              () => {
+                kept.choosing = true;
+                draw();
+              },
+              'primary wide'
+            ),
+        choosing && h('p', { class: 'muted small' }, 'Pick the program you will open it in.'),
+        forG &&
+          h(
+            'div',
+            { class: 'tip' },
+            h('strong', {}, 'To open it in Google Sheets'),
+            h(
+              'ol',
+              {},
+              GOOGLE.map(line => h('li', {}, line))
+            )
+          ),
         h(
           'ul',
           { class: 'list' },
           parts.map(([name, what]) => h('li', {}, h('div', {}, h('strong', {}, name), h('small', {}, what))))
         ),
         h('p', { class: 'muted small' }, 'The file is made on this device. Nothing is sent anywhere.')
+      ),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, 'Bring a changed sheet back'),
+        h(
+          'p',
+          {},
+          'Change the blue numbers on the tab "My plan", save the file, and pick it here. You see each difference ' +
+            'first. Nothing changes until you tap Bring these in.'
+        ),
+        picker,
+        btn(found ? 'Pick another file' : 'Pick the changed file', () => picker.click(), 'ghost wide'),
+        h(
+          'p',
+          { class: 'muted small' },
+          'From Google Sheets: File, Download, Microsoft Excel (.xlsx), then pick it here.'
+        ),
+        found && !found.ok && h('p', { class: 'tip', role: 'status' }, found.why),
+        found?.ok &&
+          !found.rows.length &&
+          h(
+            'p',
+            { class: 'tip', role: 'status' },
+            'Nothing in that file differs from your plan, so nothing was changed.'
+          ),
+        found?.rows?.length > 0 && h('h3', {}, 'What is different'),
+        found?.rows?.length > 0 && h('ul', { class: 'list ticks' }, found.rows.map(tick)),
+        found?.rows?.length > 0 &&
+          btn(
+            picks().length ? `Bring these in (${picks().length})` : 'Tick a line to bring it in',
+            bring,
+            'primary wide',
+            picks().length ? {} : { disabled: true }
+          ),
+        found?.left?.length > 0 && h('h3', {}, 'Left as they are'),
+        found?.left?.length > 0 &&
+          h(
+            'ul',
+            { class: 'list' },
+            found.left.map(w => h('li', {}, h('small', {}, w)))
+          ),
+        done != null &&
+          h(
+            'div',
+            { class: 'tip', role: 'status' },
+            h('p', {}, `${done} ${done === 1 ? 'change is' : 'changes are'} in your plan now.`),
+            btn('Undo: bring my old plan back', () => store.undo(), 'ghost')
+          )
       ),
       h(
         'section',

@@ -1,6 +1,6 @@
 /* SLAM app, screens.css. Rules that belong to one screen, under the name of its file in js/screens/. A rule that two screens need
    belongs in base.css.
-   In this file: Start, A question, The lists of debts and accounts, The reveal, Today, The path, Where money flows, and the order of accounts, Check-in, simulators and "What if", The plan against real months, Ratios, Learn, Tools, Joy per dollar. */
+   In this file: Start, A question, The lists of debts and accounts, The reveal, Today, The path, Where money flows, and the order of accounts, Check-in, simulators and "What if", The plan against real months, Ratios, Learn, Profile, Joy per dollar. */
 /* ==== Start ====
    screens/start.js */
 .start {
@@ -21,11 +21,30 @@
 .qsub {
   margin: 4px 0 12px;
 }
-.card.sofar {
-  margin-bottom: 14px;
+/* The rough plan under a question: one slim line, opened by a tap. A line on typical numbers is greyed. */
+.card.roughplan {
+  margin-top: 18px;
+  padding: 10px 14px;
 }
-.rough {
-  margin-top: 6px;
+.roughplan summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  cursor: pointer;
+  list-style: none;
+}
+.roughplan li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 12px;
+}
+.roughplan li small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.roughplan li.typical {
+  opacity: 0.55;
 }
 .because {
   margin: 4px 0 0;
@@ -96,7 +115,8 @@
   font: inherit;
   cursor: pointer;
 }
-.round .track {
+.round .track,
+.sbar .track {
   display: block;
   height: 8px;
   border-radius: var(--r-xs);
@@ -104,7 +124,8 @@
   border: 1px solid var(--line);
   overflow: hidden;
 }
-.round .track i {
+.round .track i,
+.sbar .track i {
   display: block;
   height: 100%;
   background: var(--sap2);
@@ -160,17 +181,57 @@
 .ask .subtabs[hidden] {
   display: none;
 }
-details.typed > summary {
-  width: fit-content;
-  padding: 0 12px;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--panel2);
-  font-size: var(--t-s);
+/* An amount: the ranges on one side, the box to type on the other, with equal weight (screens/amount.js). */
+.amt2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
 }
-details.typed[open] > summary {
-  margin-bottom: 10px;
+.amt2 .chips.ranges {
+  grid-template-columns: 1fr;
+}
+.amt2 .typed {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  display: grid;
+  gap: 8px;
+}
+.amt2 .typed .row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.amt2 .typed input.num {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+}
+.amt2 .label {
+  margin: 8px 0;
+}
+.amt2 .about {
+  margin: 0;
+}
+/* The paths that are not the usual one, on Today (plan-cards.js edgeCard). */
+.card.slim.edges {
+  display: block;
+}
+.edges .edge + .edge {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.edges p {
+  margin: 2px 0 6px;
+}
+/* One rough total over a list (screens/total.js). */
+.card.total {
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+.card.total p {
+  margin: 0 0 6px;
 }
 /* ==== The lists of debts and accounts ====
    screens/ledger.js, ledger-line.js, ledger-fields.js: add buttons, one line and its fields, filters, the counter. */
@@ -277,8 +338,11 @@ details.typed[open] > summary {
 .item:not(.want) .tick {
   color: var(--good);
 }
-.item.gone {
-  opacity: 0.6;
+/* An account that is closed or paid off steps back: its name and number take the quiet color. Not opacity:
+   dimming the whole row took its small words below the contrast a reader needs (3.2 to 1, where 4.5 is asked). */
+.item.gone .ihead,
+.item.gone .ihead .r {
+  color: var(--muted);
 }
 .pickbar {
   margin: 0 0 8px;
@@ -324,7 +388,7 @@ details.later[open] {
   min-height: 30px;
 }
 .pill.filter.only {
-  background: var(--sap);
+  background: var(--fill);
   border-color: var(--sap2);
   color: var(--on-fill);
 }
@@ -454,31 +518,119 @@ input.count {
 .pathpage section {
   margin: 18px 0;
 }
-.segs {
-  display: flex;
-  gap: 4px;
+/* The road: nine steps in a line. A line joins the dots; done ones are filled; "you are here" sits over the
+   current one. On a phone the names and dates rest (the line under the road says the step in words). */
+.road {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  margin: 0 0 14px;
+  padding: 26px 0 0;
+  list-style: none;
 }
-.segs i {
-  flex: 1;
-  height: 8px;
-  border-radius: var(--r-xs);
-  background: var(--panel2);
-  border: 1px solid var(--line);
+.road li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
 }
-.segs i.done {
-  background: var(--good);
+.road li::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: -50%;
+  width: 100%;
+  border-top: 2px solid var(--line);
+}
+.road li:first-child::before {
+  display: none;
+}
+.road li.done::before,
+.road li.now::before {
   border-color: var(--good);
 }
-.segs i.now {
-  background: var(--sap2);
+.road button {
+  position: relative;
+  width: 34px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-s);
+  font-weight: 700;
+  cursor: pointer;
+  isolation: isolate;
+  z-index: 1;
+}
+.road button::before {
+  content: '';
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border: 2px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--panel2);
+}
+.road li.done button::before {
+  border-color: var(--good);
+  background: var(--good);
+}
+.road li.done button {
+  color: var(--ink);
+}
+.road li.now button::before,
+.road li.unknown button::before {
   border-color: var(--sap2);
 }
-.segs i.unknown {
-  border-color: var(--warn);
+.road li.skip,
+.road li.later,
+.road li.hold {
+  opacity: 0.6;
 }
-.segs i.skip,
-.segs i.later {
-  opacity: 0.45;
+.road .here {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--sap2);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.road li.first .here {
+  left: 0;
+  transform: none;
+}
+.road li.last .here {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.road small {
+  display: none;
+  padding: 0 2px;
+  font-size: var(--t-xs);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.road .rwhen {
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .road small {
+    display: block;
+  }
+}
+.beside {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
 }
 .steprow {
   display: flex;
@@ -593,7 +745,8 @@ input.count {
   border-color: var(--warn);
 }
 .step.skip > summary,
-.step.later > summary {
+.step.later > summary,
+.step.hold > summary {
   opacity: 0.6;
 }
 .step .body {
@@ -765,16 +918,59 @@ details.whatif[open] > summary h2 {
 .skill button {
   flex: none;
 }
-/* ==== Tools ====
-   screens/account.js */
+/* ==== Profile ====
+   screens/profile.js, and the account screens of screens/account.js. Each list of answers is one grid, so the value,
+   how sure it is and Change line up down the page. Helper text sits under its label and moves nothing else. */
 .menu section {
   margin: 14px 0;
 }
-.pile .label {
-  margin-bottom: 8px;
+.profile h2 {
+  margin-top: 26px;
 }
-.menu .pile {
-  margin: 22px 0;
+.pgroup > summary small {
+  font-weight: 400;
+}
+.pgroup > .btn {
+  margin-top: 6px;
+}
+.prows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 10px;
+}
+.prows li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  row-gap: 4px;
+}
+.prows .what {
+  grid-column: 1 / -1;
+}
+.prows .val {
+  overflow-wrap: anywhere;
+}
+.prows .btn,
+.checks .btn {
+  flex: none;
+  justify-self: end;
+  min-width: 76px;
+}
+.checks .what {
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .prows {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto auto;
+  }
+  .prows .what {
+    grid-column: auto;
+  }
+  .prows .val {
+    text-align: right;
+    max-width: 16rem;
+  }
 }
 .smalllinks {
   display: flex;
@@ -822,4 +1018,125 @@ details.whatif[open] > summary h2 {
   .chips.steps4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* ==== The pages of the L (screens/sections.js) ==== */
+.sect .card.total .big {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.sect .skill .amt {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+/* The rough-plan line at the top of Today: one sentence, then the numbers that would sharpen the plan most. */
+.roughbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-m);
+  color: var(--muted);
+  font-size: var(--t-s);
+}
+/* A thing to do: its size under the title. Keep doing this: what is going right, beside the things to do. */
+.move .label.size {
+  margin: 2px 0 0;
+}
+.keep {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--good);
+  border-radius: var(--r-m);
+}
+.keep ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+/* ==== The life view (screens/life.js) ====
+   Can and Want side by side, the gap under them, and the timeline as one line down the left. */
+.lifeview .seg {
+  margin-bottom: 12px;
+}
+.lifeview .ms {
+  display: block;
+}
+.canwant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 4px 0;
+}
+.canwant span {
+  display: grid;
+}
+.gap {
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--sap2);
+  background: var(--panel2);
+  border-radius: var(--r-s);
+}
+.tline {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 2px solid var(--line);
+}
+.tline > li {
+  position: relative;
+  padding-bottom: 10px;
+}
+.tline > li::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--pill);
+  background: var(--sap2);
+}
+
+/* A plan with other people in it (js/screens/together.js): a typed field with its label above, the link, and the
+   tag on an answer someone else filled in. */
+.tfield {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+.tfield input {
+  width: 100%;
+}
+.linkout {
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+.filled {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--sap2);
+}
+
+/* The session checklist's two bars: a name, the bar, the percent, on one line. */
+.sbar {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.6rem;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.todos {
+  margin-top: 14px;
 }

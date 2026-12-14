@@ -1,30 +1,39 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=8e3f6c67';
-import { withDevice } from './math/actual.js?v=8e3f6c67';
-import * as auth from './auth.js?v=8e3f6c67';
-import { h, btn, toast, historyBar, WIDE } from './ui.js?v=8e3f6c67';
-import { steps } from './flow.js?v=8e3f6c67';
+import * as store from './store.js?v=5f4a46da';
+import { setGlossary } from './terms.js?v=5f4a46da';
+import { withDevice } from './math/actual.js?v=5f4a46da';
+import * as auth from './auth.js?v=5f4a46da';
+import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=5f4a46da';
+import { steps } from './flow.js?v=5f4a46da';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=8e3f6c67'),
-  statements: () => import('./screens/statements.js?v=8e3f6c67'),
-  later: () => import('./screens/later.js?v=8e3f6c67'),
-  session: () => import('./screens/session.js?v=8e3f6c67'),
-  export: () => import('./screens/export.js?v=8e3f6c67'),
-  joy: () => import('./screens/joy.js?v=8e3f6c67'),
-  actual: () => import('./screens/actual.js?v=8e3f6c67'),
-  skills: () => import('./screens/skills.js?v=8e3f6c67'),
-  recur: () => import('./screens/recur.js?v=8e3f6c67'),
-  more: () => import('./screens/more.js?v=8e3f6c67'),
-  reveal: () => import('./screens/reveal.js?v=8e3f6c67'),
-  ask: () => import('./screens/ask.js?v=8e3f6c67'),
-  plan: () => import('./screens/plan.js?v=8e3f6c67'),
-  path: () => import('./screens/path.js?v=8e3f6c67'),
-  account: () => import('./screens/account.js?v=8e3f6c67'),
+  start: () => import('./screens/start.js?v=5f4a46da'),
+  statements: () => import('./screens/statements.js?v=5f4a46da'),
+  later: () => import('./screens/later.js?v=5f4a46da'),
+  session: () => import('./screens/session.js?v=5f4a46da'),
+  export: () => import('./screens/export.js?v=5f4a46da'),
+  joy: () => import('./screens/joy.js?v=5f4a46da'),
+  actual: () => import('./screens/actual.js?v=5f4a46da'),
+  skills: () => import('./screens/skills.js?v=5f4a46da'),
+  recur: () => import('./screens/recur.js?v=5f4a46da'),
+  more: () => import('./screens/more.js?v=5f4a46da'),
+  reveal: () => import('./screens/reveal.js?v=5f4a46da'),
+  ask: () => import('./screens/ask.js?v=5f4a46da'),
+  plan: () => import('./screens/plan.js?v=5f4a46da'),
+  path: () => import('./screens/path.js?v=5f4a46da'),
+  account: () => import('./screens/account.js?v=5f4a46da'),
+  profile: () => import('./screens/profile.js?v=5f4a46da'),
+  glossary: () => import('./screens/glossary.js?v=5f4a46da'),
+  sections: () => import('./screens/sections.js?v=5f4a46da'),
+  together: () => import('./screens/together.js?v=5f4a46da'),
+  decks: () => import('./screens/decks.js?v=5f4a46da'),
+  editor: () => import('./screens/editor.js?v=5f4a46da'),
 };
+// The pages behind the tabs of the L (the screens are in screens/sections.js).
+const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
 const CATCH = {
@@ -37,6 +46,8 @@ const CATCH = {
 };
 let data = null,
   viewing = null;
+// The menu asks who is looking, each time it is drawn.
+nav.who = () => ({ revealed: !!store.get().revealed, coach: !!auth.A.coach, admin: !!auth.A.admin });
 const go = to => {
   if (location.hash !== `#/${to}`) location.hash = `#/${to}`;
   else render();
@@ -53,10 +64,11 @@ async function screen(route, qs, p) {
   };
   if (route.startsWith('q/')) {
     const note = from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null;
-    return open('ask', m => m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note));
+    return open('ask', m => m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note, qs.get('open')));
   }
   if (route === 'reveal' && p.started) return open('reveal', m => m.reveal(root, go));
-  if (route === 'menu') return open('account', m => m.menu(root, go));
+  // "menu" was the Tools page: an old link to it lands on Profile.
+  if (route === 'profile' || route === 'menu') return open('profile', m => m.profileScreen(root, data, go));
   if (route === 'statements' && p.started) return open('statements', m => m.statements(root, go, data));
   if (route === 'path' && p.revealed) return open('path', m => m.pathScreen(root, data, go));
   if (route === 'skills' && p.started) return open('skills', m => m.skills(root, go));
@@ -69,13 +81,22 @@ async function screen(route, qs, p) {
   if (route === 'cards' && p.revealed) return open('more', m => m.cards(root, go));
   if (route === 'checkin' && p.revealed) return open('recur', m => m.checkinScreen(root, go, data));
   if (route.startsWith('sims') && p.revealed) return open('recur', m => m.sims(root, go, part));
+  if (route.startsWith('deck/') && p.revealed) return open('decks', m => m.deckScreen(root, go, data, part));
+  if (SECTIONS.includes(route) && p.revealed) return open('sections', m => m.section(root, go, route));
+  if (route === 'glossary') return open('glossary', m => m.glossaryScreen(root, go, qs.get('at')));
   if (route === 'signin') return open('account', m => m.signin(root, go));
+  if (route.startsWith('s/')) return open('together', m => m.sharedScreen(root, part));
+  if (route === 'coach' || route === 'editor') await auth.start(); // opened by its address: the account comes first
+  if (route === 'editor' && auth.A.admin) return open('editor', m => m.editor(root, go, data, loadEdits));
   if (route === 'coach')
     return open('account', m => {
       leave();
-      m.coach(root, go, (r, to = 'plan') => {
+      m.coach(root, go, data, (r, to = 'plan') => {
+        if (!r) return render();
         viewing = r;
-        store.peek(r.data);
+        // A file the coach started, or a plan shared with them: what the coach enters is saved to it (auth.saveFor)
+        // and marked "Filled in for you" for the person.
+        store.peek(r.data, pl => auth.saveFor(r.owner, pl, r.start).then(e => e && toast(e)), 'Your coach');
         go(to);
       });
     });
@@ -89,7 +110,8 @@ async function screen(route, qs, p) {
           h(
             'div',
             { class: 'banner' },
-            `Looking at ${viewing?.data?.email || 'a client'}'s plan (read only) `,
+            `${viewing?.start ? 'Filling in a file for' : 'In the plan of'} ${viewing?.data?.email || 'a client'}. `,
+            'What you enter asks them "Is this right?" ',
             btn('Back to my clients', () => go('coach'), 'ghost small')
           )
         );
@@ -198,14 +220,22 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=8e3f6c67')).json();
+  data = await (await fetch('data/questions.json?v=5f4a46da')).json();
+  // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
+  setGlossary(
+    await fetch('data/glossary.json?v=5f4a46da')
+      .then(r => r.json())
+      .catch(() => null)
+  );
   addEventListener('hashchange', render);
   // Crossing between phone and desk width redraws the screen, so each gets its own layout.
   matchMedia(WIDE).addEventListener('change', render);
   await render();
   warm();
   await auth.start();
+  loadEdits();
   if (auth.A.user) {
+    store.setWho(auth.A.user.email.split('@')[0]);
     const mine = await auth.loadMine();
     const local = store.get();
     if (mine?.data?.at && (!local.at || mine.data.at > local.at)) {
@@ -220,7 +250,42 @@ async function boot() {
       warned = true;
       toast('Couldn\u2019t save to your account just now. It\u2019s still here in this browser.');
     }
+    // A share link that is on shows the plan as it is now: its copy is made again from what the person switched on.
+    if (p.link?.on) auth.saveLink(p.link.token, (await mathOf()).shareView(p, p.link.show));
   });
+  setInterval(together, 2000);
+}
+
+// The questions with the admin's changes laid over the ones the app ships with (math/together.js). With no change,
+// or no way to reach the database and no copy kept, the shipped questions stand.
+let shipped = null;
+const mathOf = () => import('./math/together.js?v=5f4a46da');
+async function loadEdits() {
+  const list = await auth.edits();
+  shipped ??= data;
+  if (!list.length && data === shipped) return;
+  data = (await mathOf()).applyEdits(shipped, list);
+  render();
+}
+
+// Both people on the same file (ticket 25): while the page is in view, ask whether the plan changed on the other
+// side, and take the change. The last change wins, and a note says who made it, so nothing is lost without a word.
+let tick = 0,
+  lastRemote = 0;
+async function together() {
+  if (!auth.A.user || document.hidden) return;
+  const p = store.get(),
+    theirs = store.peeking() ? viewing?.owner : null;
+  // Fast while the other side is active (a change came in the last ten minutes); otherwise every twenty seconds.
+  if (store.peeking() ? !theirs : tick++ % (Date.now() - lastRemote < 600000 ? 1 : 10)) return;
+  const got = await auth.newer(theirs ?? undefined, theirs ? viewing.seen : undefined);
+  if (theirs && got) viewing.seen = got.updated_at;
+  if (!got?.data?.at || got.data.at <= (p.at ?? '')) return;
+  lastRemote = Date.now();
+  store.takeRemote(theirs ? got.data : withDevice(got.data, p));
+  render();
+  if (got.data.last?.by)
+    toast(`${got.data.last.by} updated ${(got.data.last.what ?? 'the plan').replace(/^Changed: /, '')}`);
 }
 
 // A newer version published while this page is open: offer a refresh instead of running old code.

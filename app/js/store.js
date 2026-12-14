@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
+import { settle as settleGuess } from './math/guess.js?v=5f4a46da';
+import { settleIncome } from './math/income.js?v=5f4a46da';
+
+// After every change: the main work state from the picks, and the part of a rough total no line accounts for.
+const settle = p => settleGuess(settleIncome(p));
 
 const KEY = 'slam_plan_v1';
-const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], done: {}, log: [], started: null });
+const blank = () => ({ v: 1, a: {}, st: {}, debts: [], accounts: [], sources: [], done: {}, log: [], started: null });
 let plan = blank(),
   cloudSave = null,
   timer = null,
@@ -47,7 +52,7 @@ const listeners = new Set();
 export function load(storage = globalThis.localStorage) {
   try {
     const raw = storage?.getItem(KEY);
-    if (raw) plan = { ...blank(), ...JSON.parse(raw) };
+    if (raw) plan = settle({ ...blank(), ...JSON.parse(raw) });
   } catch {
     plan = blank();
   }
@@ -61,18 +66,20 @@ export const useCloud = fn => {
 };
 
 export function replace(next, { cloud = false } = {}) {
-  plan = { ...blank(), ...next };
+  plan = settle({ ...blank(), ...next });
   persist(cloud);
 }
 
 export function change(fn, label = null, quiet = false, history = true) {
-  if (own) return; // looking at a client's plan: read only
+  if (own) return guest ? changeAsGuest(fn, label) : undefined; // looking at a client's plan: read only without a way to save
   const before = JSON.stringify(plan);
   if (history) past.push({ snap: before, label: label || 'last change' });
   if (past.length > 50) past.shift();
   if (history) future.length = 0;
   fn(plan);
+  settle(plan); // the part of a rough total that no line accounts for yet
   plan.at = new Date().toISOString();
+  if (me) plan.last = { by: me, what: label, at: plan.at }; // for the other person on the same file
   stamp(JSON.parse(before), plan.at.slice(0, 10));
   persist(true);
   if (label && !quiet) said(label);
@@ -102,18 +109,80 @@ function persist(cloud) {
   }
 }
 
-// A coach looks at a client's plan without touching their own.
-export function peek(data) {
+// A coach looks at a client's plan without touching their own. With save (a shared plan in a session, or a file the
+// coach started), the coach can change it too: each answer they enter is marked "filled in for you" until the person
+// says it is right, the change carries who made it, and it is saved to that person's plan, never to this browser.
+let guest = null, // { save(plan), by: the coach's name }
+  me = null; // the name a change of mine carries (set once signed in)
+export const setWho = name => {
+  me = name;
+};
+export function peek(data, save = null, by = 'Your coach') {
   own = own ?? plan;
-  plan = { ...blank(), ...data };
+  plan = settle({ ...blank(), ...data });
+  guest = save ? { save, by } : null;
 }
 export function unpeek() {
   if (own) {
     plan = own;
-    own = null;
+    own = guest = null;
   }
 }
 export const peeking = () => !!own;
+// The keys that changed between two versions of a plan (answers by id, list lines as "debts:<id>").
+function changedKeys(was, is) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+    out = Object.keys(is.a ?? {}).filter(k => !same(is.a[k], was.a?.[k]));
+  for (const list of ['debts', 'accounts', 'sources', 'goals'])
+    for (const x of is[list] ?? [])
+      if (
+        !same(
+          x,
+          (was[list] ?? []).find(y => y.id === x.id)
+        )
+      )
+        out.push(`${list}:${x.id}`);
+  return out;
+}
+function changeAsGuest(fn, label) {
+  const was = JSON.parse(JSON.stringify(plan));
+  fn(plan);
+  settle(plan);
+  plan.at = new Date().toISOString();
+  for (const k of changedKeys(was, plan)) (plan.filled ??= {})[k] = 'ask';
+  plan.last = { by: guest.by, what: label, at: plan.at };
+  listeners.forEach(f => f(plan));
+  clearTimeout(timer);
+  timer = setTimeout(() => guest?.save(plan), 800);
+  if (label) said(label);
+}
+// A change that came from the other person (a session on the same file): take it, and say who made it.
+export function takeRemote(data) {
+  if (own && !guest) return;
+  plan = settle({ ...blank(), ...data });
+  if (!own) {
+    try {
+      globalThis.localStorage?.setItem(KEY, JSON.stringify(plan));
+    } catch {
+      /* private mode */
+    }
+  }
+  listeners.forEach(f => f(plan));
+}
+
+// Sign out and clear this device: the plan in this browser goes, its history too, and nothing is sent to the
+// account (the plan saved there stays as it is).
+export function clearDevice(storage = globalThis.localStorage) {
+  clearTimeout(timer);
+  past.length = future.length = 0;
+  plan = blank();
+  try {
+    storage?.removeItem(KEY);
+  } catch {
+    /* storage blocked: there was nothing kept */
+  }
+  listeners.forEach(f => f(plan));
+}
 
 export function reset() {
   change(p => {
@@ -136,7 +205,9 @@ export function answer(key, value, status, label = null) {
         return;
       }
       p.a[key] = value;
+      p.stop = key; // how far the person got: the last question answered (no value)
       if (status) p.st[key] = status;
+      if (p.filled?.[key]) p.filled[key] = 'yes'; // their own answer now
       // How money feels is a measure over time: keep each answer with its date.
       if (key === 'feel') p.feels = [...(p.feels || []), { v: value, at: new Date().toISOString() }];
     },
@@ -149,10 +220,4 @@ export function statusOf(key) {
   const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
   if (m) return (plan[m[1]] || []).find(x => x.id === m[2])?.st?.[m[3]] ?? null;
   return plan.st[key] ?? null;
-}
-
-export function valueOf(key) {
-  const m = /^(debts|accounts):(.+):(\w+)$/.exec(key);
-  if (m) return (plan[m[1]] || []).find(x => x.id === m[2])?.[m[3]];
-  return plan.a[key];
 }

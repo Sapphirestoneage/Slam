@@ -19,7 +19,9 @@ const WB_HAS = n => {
   },
   WB_FN = n => {
     try {
-      return /^[A-Za-z_$][\w$]*$/.test(n) && eval("typeof " + n) === "function";
+      /* Every feature function is declared with "function" at the top of its file, so it is on the global
+         object. No eval: the content security policy forbids it. */
+      return typeof globalThis[n] === "function";
     } catch (e) {
       return false;
     }

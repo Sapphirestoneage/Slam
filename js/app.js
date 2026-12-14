@@ -35,6 +35,7 @@ import { foo } from './math/foo.js';
 import { setSectionClient, sectionTools, openAround, rememberSection } from './ui/sections.js';
 import { startTypical } from './ui/typical-ui.js';
 import { startRanges } from './ui/range-ui.js';
+import { keyNumbers } from './math/metrics.js'; // Reset client takes a snapshot of the key numbers first (R083)
 
 const [ref, fields, flags] = await Promise.all([fetch('data/reference-2026.json').then(r => r.json()), fetch('data/fields.json').then(r => r.json()), fetch('data/flags.json').then(r => r.json())]);
 

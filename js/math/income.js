@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // M01, M10 to M17: periods, taxes, take-home, match, variable income, real hourly wage.
 import { ok, needs, missing, fmt } from './result.js';
+import { byBrackets, childTaxCredit } from './taxcore.js';
+export { childTaxCredit }; // it lives in taxcore.js; the name stays here for its callers
 import { RULES, LISTS } from '../registry/assumptions.js';
 import { workOf, workCash, workText, platformOf, reportedTipsYear } from './earnings.js';
 import { dependentsOf } from '../registry/couples.js';
@@ -93,15 +95,6 @@ export function fica({ gross, filingStatus = 'Single', selfEmployed = false }, r
 
 // State and city income tax (B5.1): NY brackets and NYC on NY taxable income. place = { state: 'NY', nyc: true }.
 const placeKey = s => (s === 'Married jointly' || s === 'joint' ? 'joint' : s === 'Head of household' ? 'head' : 'single');
-const byBrackets = (taxable, brackets) => {
-  let tax = 0, marginal = brackets[0][1];
-  for (let i = 0; i < brackets.length; i++) {
-    const [floor, rate] = brackets[i];
-    const ceil = brackets[i + 1]?.[0] ?? Infinity;
-    if (taxable > floor) { tax += (Math.min(taxable, ceil) - floor) * rate; marginal = rate; }
-  }
-  return { tax, marginal };
-};
 export function stateTax({ gross, pretax = 0, filingStatus = 'Single', place = null }, ref) {
   const st = place?.state ? ref.tax.state?.[place.state] : null;
   if (!st || gross == null) return { state: 0, local: 0, marginal: 0, taxable: null, applies: false };
@@ -127,16 +120,6 @@ export function stateTax({ gross, pretax = 0, filingStatus = 'Single', place = n
 // magi: the return's income (gross less pre-tax money and half the SE tax); incomeTax: its federal income tax.
 // Not modelled: the Social Security tax route for three or more children (8812 Part II-B) and the SSN rules (every
 // child and the parent are taken to have one).
-export function childTaxCredit({ kids = 0, others = 0, magi = 0, incomeTax = 0, earned = 0, joint = false }, ref) {
-  const C = ref.tax.ctc;
-  const phaseStart = joint ? C.phaseOutJoint : C.phaseOutSingle;
-  const most = kids * C.perChild + others * C.otherDependent;
-  const cut = Math.ceil(Math.max(0, magi - phaseStart) / 1000) * C.phaseOutPer1000;
-  const credit = Math.max(0, most - cut);
-  const nonrefundable = Math.min(credit, Math.max(0, incomeTax));
-  const refundable = Math.max(0, Math.min(credit - nonrefundable, kids * C.refundableMax, C.refundableRate * Math.max(0, earned - C.earnedFloor)));
-  return { kids, others, most, cut, credit, nonrefundable, refundable, total: nonrefundable + refundable, phaseStart, phasedOut: cut > 0, joint };
-}
 
 export const STACK = { 'W-2': 0, '1099': 1, Unemployment: 2 };
 const rankOf = t => STACK[t] ?? 0;

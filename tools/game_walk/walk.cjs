@@ -10,6 +10,9 @@
                  [--variant plain|supa]    supa: with a stand-in for the Supabase library (sign-in, cloud save).
                  [--states <folder>]       Saved games for the start of the walks (tools/game_walk/states).
                  [--dump seed:step]        Write the full page text at that step to <out>.dump.html.
+                 [--taint 1]               Look for text that reaches the page as HTML: every free text in the
+                                           saved games gets a marker tag on its end, and the walk lists each place
+                                           where that tag turns up as a real element (<out> then holds the list).
                Then compare two records: node tools/game_walk/cmp.cjs old.json new.json
    INPUT       One copy of the folder game/. The tool serves it on a local port.
    OUTPUT      One JSON file with the record of each walk.
@@ -56,6 +59,50 @@ const STATES = arg("states", "")
       .sort()
       .map(f => [f, fs.readFileSync(path.join(arg("states"), f), "utf8")])
   : [];
+const TAINT = arg("taint", "") === "1";
+/* For --taint: put a marker on the end of every free text in a saved game. A text that is shown the safe way shows
+   the marker as letters. A text that is put into the page as HTML makes a real <xss-probe> element, and that is a
+   place where one person's words could run as code in another person's browser. Keys, dates, numbers and emails are
+   left alone, so the game still reads the save. */
+const tainted = json => {
+  const mark = p => `'"><xss-probe data-f="${p.replace(/[^\w.\[\]-]/g, "_")}"></xss-probe>`;
+  const free = (k, v) =>
+    v.length >= 2 && v.length < 400 && !/^\d{4}-\d\d(-\d\d)?/.test(v) && !/^[\w.+-]+@[\w.-]+$/.test(v) &&
+    (/[A-Z ]/.test(v) || /name|label|note|title|text|memo|nick|place|bank|who|what|why|body|goal|word|desc/i.test(k)) &&
+    !/^(id|kind|type|key|state|side|status|era|theme|skin|v|version|token|uid|owner|coach|client|at|pack)$/i.test(k);
+  const walk = (x, p, k) => {
+    if (typeof x === "string") {
+      /* a saved game is often JSON inside a string (localStorage, or a row of the stand-in database) */
+      if (/^[\[{]/.test(x)) {
+        try {
+          return JSON.stringify(walk(JSON.parse(x), p, k));
+        } catch (e) {}
+      }
+      return free(k, x) ? x + mark(p) : x;
+    }
+    if (Array.isArray(x)) return x.map((y, i) => walk(y, `${p}[${i}]`, k));
+    if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([kk, y]) => [kk, walk(y, p ? `${p}.${kk}` : kk, kk)]));
+    return x;
+  };
+  return JSON.stringify(walk(JSON.parse(json), "", ""));
+};
+/* Runs in the page: tells the tool about each marker that became an element, with where it sits. */
+function taintWatch() {
+  const seen = new Set();
+  const look = root => {
+    if (!root.querySelectorAll) return;
+    const all = root.matches && root.matches("xss-probe") ? [root] : [...root.querySelectorAll("xss-probe")];
+    for (const el of all) {
+      const f = el.getAttribute("data-f") || "?";
+      const box = el.parentElement;
+      const where = (box ? box.tagName.toLowerCase() + (box.className ? "." + String(box.className).split(" ").join(".") : "") : "?") + " | " + (document.body.getAttribute("data-screen") || location.hash || "");
+      if (seen.has(f + where)) continue;
+      seen.add(f + where);
+      window.__taintHit(f, where, (box ? box.outerHTML : "").slice(0, 220));
+    }
+  };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(look))).observe(document, { childList: true, subtree: true });
+}
 const HARVEST = arg("harvest", "");
 const COVER = arg("cover", "");
 const FINALE = arg("finale", "1") === "1";
@@ -895,7 +942,14 @@ if (require.main === module)
         : seed % 5 === 2
           ? [null, pickS("f0_demo"), pickS("d0_notplaced")][seed % 3]
           : STATES[seed % (STATES.length + 1)];
-      if (st) await ctx.addInitScript("window.__STATE = " + st[1] + ";");
+      if (st) await ctx.addInitScript("window.__STATE = " + (TAINT ? tainted(st[1]) : st[1]) + ";");
+      if (TAINT) {
+        await ctx.exposeBinding("__taintHit", (src, f, where, html) => {
+          const k = f.replace(/\[\d+\]/g, "[]") + " @ " + where;
+          (result.taint = result.taint || {})[k] = result.taint[k] || { seed, state: st ? st[0] : "", html };
+        });
+        await ctx.addInitScript("(" + taintWatch.toString() + ")();");
+      }
       await ctx.addInitScript("(" + prelude.toString() + ")(" + seed + "," + NOW0 + ");");
       await ctx.route("**/*", route => {
         const u = route.request().url();
@@ -1013,6 +1067,12 @@ if (require.main === module)
       fs.writeFileSync(COVER, JSON.stringify(o));
     }
     fs.writeFileSync(OUT, JSON.stringify(result, null, 0));
+    if (TAINT) {
+      const t = Object.entries(result.taint || {});
+      console.log(t.length ? `\nA saved text reached the page as HTML in ${t.length} place(s):` : "\nNo saved text reached the page as HTML.");
+      t.forEach(([k, x]) => console.log(`  ${k}\n    (walk ${x.seed}, ${x.state}) ${x.html.replace(/\s+/g, " ").slice(0, 160)}`));
+      if (t.length) process.exitCode = 1;
+    }
     process.stderr.write(
       `\n${SEEDS.length} walks, ${STEPS} steps, ${result.seen.length} of ${result.acts.length} actions tapped -> ${OUT}\n`
     );

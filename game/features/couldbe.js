@@ -1673,10 +1673,11 @@ function cbEndView() {
   return (
     head("Your result", "Your era, and your first move") +
     `<div class="tile cbres" data-fid="cb:res"><div class="row between" style="gap:8px"><span class="dklabel">You are in</span>${kitPill(R.st)}</div><b class="cbresn glow" data-fid="cb:resera">${esc(R.era)}</b><div class="small" data-fid="cb:reswhy">${esc(R.why)}</div></div>` +
-    (R.move
+    /* track.js: on the track, move 1 comes at the finish line, from the whole plan, so the result shows none */
+    (R.move && !(typeof trFirstLabel === "function" && trFirstLabel())
       ? `<div class="tile cbfirst" data-fid="cb:first"><span class="dklabel">Your first move</span><b data-fid="cb:firstname">${esc(R.move.name)}</b><div class="small" data-fid="cb:firstwhy">${esc(R.move.why)}</div></div>`
       : "") +
-    `<button class="primary wide go cbresgo cbnext" data-a="cbfirst">Start my first move</button>` +
+    `<button class="primary wide go cbresgo cbnext" data-a="cbfirst">${esc((typeof trFirstLabel === "function" && trFirstLabel()) || "Start my first move")}</button>` /* track.js: the words on the track */ +
     `<div class="row"><button class="ghost slim" data-a="cbgo" data-v="prev"><i class=chevl aria-hidden=true></i> Back</button></div>` +
     `<div class="tiny muted" data-fid="cb:kept">${esc(R.kept)}</div>` +
     (typeof hlMath === "function" ? hlMath(c) : "") /* hello.js: Show the math of the result, collapsed */ +
@@ -1798,6 +1799,7 @@ function cbMake(a, wants) {
   );
   base.x = { cb: { a, count: {}, off: {} } };
   if (typeof hlName === "function") hlName(base); /* hello.js: the first name of the first screen */
+  if (typeof trMark === "function") trMark(base); /* track.js: a new profile starts on the one track to a plan */
   /* starter.js: the starting point of the player stays on the profile, with its quests */
   if (typeof sitBase === "function") sitBase(base, W && W.kind === "cb" && W.o ? W.o.st : null);
   /* wants.js: what the player wants becomes goals, in the shape of the card draft */
@@ -2048,6 +2050,7 @@ Object.assign(ACT, {
     }
     if (typeof cbSeenKeep === "function") cbSeenKeep(); /* cbreveal.js: the numbers, for "since last time" */
     CB.fwd = [];
+    if (typeof trAfterFirst === "function" && trAfterFirst()) return; /* track.js: straight on to About you */
     closeSheet();
     go("home");
     if (typeof hlAfterFirst === "function") hlAfterFirst(); /* hello.js: the account and About you, once */
@@ -2094,12 +2097,7 @@ Object.assign(ACT, {
               : v,
         /* a move opened from the reveal (its top 3 moves): Back returns to the reveal. The reveal opened straight
            from What it is: Back returns to What it is */
-        from =
-          id === "move" && W.step === "reveal"
-            ? "reveal"
-            : id === "reveal" && W.step === "is"
-              ? "is"
-              : undefined;
+        from = id === "move" && W.step === "reveal" ? "reveal" : id === "reveal" && W.step === "is" ? "is" : undefined;
       if (!back) cbFwdDrop(id, t.dataset.k);
       W = { kind: "cb", step: id, o: {}, id: t.dataset.k || undefined, from };
       cbAt(id);

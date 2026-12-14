@@ -129,7 +129,7 @@ async function setup(page, tap, step) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await require('./local.cjs').launch(chromium);
   for (const [w, h] of SIZES) {
     const tag = `${w}x${h}`;
     // Walk 1: the visitor of the slide link

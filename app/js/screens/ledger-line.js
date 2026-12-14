@@ -2,17 +2,20 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=8e3f6c67';
-import * as store from '../store.js?v=8e3f6c67';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=8e3f6c67';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=8e3f6c67';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=8e3f6c67';
-import { itemName } from '../flow.js?v=8e3f6c67';
-import { minimumOf, rateOf, isFederal } from '../math/picture.js?v=8e3f6c67';
-import { money } from '../math/fmt.js?v=8e3f6c67';
+import { h, btn, chip, status } from '../ui.js?v=5f4a46da';
+import * as store from '../store.js?v=5f4a46da';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=5f4a46da';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=5f4a46da';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=5f4a46da';
+import { itemName } from '../flow.js?v=5f4a46da';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=5f4a46da';
+import { money } from '../math/fmt.js?v=5f4a46da';
+import { whoseTaps } from '../math/income.js?v=5f4a46da';
+import { homeAmounts } from '../math/homes.js?v=5f4a46da';
 
-import { field, fieldPickers } from './ledger-fields.js?v=8e3f6c67';
+import { field, fieldPickers } from './ledger-fields.js?v=5f4a46da';
 
+// Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
 const MINS = [25, 50, 100, 200, 400];
 const EARNS = ['savings', 'hysa', 'checking'];
@@ -61,7 +64,8 @@ export function lineEditor(page) {
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate =
       isDebt && typeof x.bal === 'number'
-        ? ` · ${x.pif ? 'paid in full' : x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}`
+        ? ` · ${x.pif ? 'paid in full' : x.promo ? '0% promo' : `${+(rateOf(x) * 100).toFixed(2)}%`}` +
+          (rateAssumed(x) ? ' assumed' : '')
         : '';
     const head = h(
       'button',
@@ -129,7 +133,7 @@ export function lineEditor(page) {
     if (!isOpen)
       return h('div', { class: `item${GONE.includes(x.status) ? ' gone' : need.now.length ? ' want' : ''}` }, head);
     const gone = GONE.includes(x.status),
-      couple = store.get().a.couple === 'yes';
+      whose = whoseTaps(store.get());
     const setStatus = (k, l, i) => {
       store.change(pp => {
         const y = pp[list].find(z => z.id === x.id);
@@ -159,7 +163,9 @@ export function lineEditor(page) {
                 numPicker(
                   x,
                   'bal',
-                  BAL[list].map(v => [v, money(v)]),
+                  ['mortgage', 'home'].includes(x.kind)
+                    ? homeAmounts(store.get(), x.kind === 'home')
+                    : BAL[list].map(v => [v, money(v)]),
                   '$'
                 )
               ),
@@ -187,17 +193,13 @@ export function lineEditor(page) {
             {},
             `More \u25B8 ${need.later.length ? `(${need.later.length} to confirm, all optional)` : '(optional)'}`
           ),
-          couple
+          whose.length
             ? field(
                 'Whose is it?',
                 h(
                   'div',
                   { class: 'chips wrap' },
-                  [
-                    ['me', 'Mine'],
-                    ['partner', 'My partner\u2019s'],
-                    ['both', 'Both of ours'],
-                  ].map(([k, l]) =>
+                  whose.map(([k, l]) =>
                     chip(l, null, (x.owner ?? 'me') === k, () =>
                       edit(x.id, y => {
                         y.owner = k;
@@ -282,7 +284,7 @@ export function lineEditor(page) {
                         'min',
                         MINS.map(v => [v, money(v)]),
                         '$',
-                        `Not sure? Leave it: we estimate ${money(minimumOf(x))} a month.`
+                        { v: minimumOf(x), say: `About ${money(minimumOf(x))} a month is typical for this balance` }
                       )
                     )
                   : null,
@@ -327,6 +329,25 @@ export function lineEditor(page) {
                       ' For my business',
                       h('small', { class: 'muted' }, ' (kept out of your personal plan, still counted in net worth)')
                     ),
+                isDebt && x.biz
+                  ? field(
+                      'Who pays it right now?',
+                      h(
+                        'div',
+                        { class: 'chips wrap' },
+                        [
+                          ['', 'The business', 'It stays out of your month'],
+                          ['me', 'Me', 'Its minimum counts in your month'],
+                        ].map(([v, label, sub]) =>
+                          chip(label, sub, (x.payer ?? '') === v, () =>
+                            edit(x.id, y => {
+                              y.payer = v || undefined;
+                            })
+                          )
+                        )
+                      )
+                    )
+                  : null,
               ]
         ),
         h(

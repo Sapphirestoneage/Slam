@@ -168,6 +168,8 @@ CB_AUTO.on = false;
     X("cbset", "", "", { q: "inv", i: 2 });
     look(T("question 4"));
     X("cbset", "", "", { q: "save", i: 3 });
+    /* track.js: this test examines the flow of a player who is not on the one track (tests/one-track.js examines the track) */
+    if (C().x && C().x.tr) C().x.tr.on = false;
     const c = C();
     if (change) change(c);
     cbOpen("is");
