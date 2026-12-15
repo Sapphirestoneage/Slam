@@ -8,14 +8,15 @@ import { fileURLToPath } from 'node:url';
 const DIR = fileURLToPath(new URL('../.github/workflows/', import.meta.url));
 const flows = Object.fromEntries(readdirSync(DIR).filter(f => /\.ya?ml$/.test(f)).map(f => [f, readFileSync(DIR + f, 'utf8')]));
 
-test('the workflows are the three known ones', () => {
-  assert.deepEqual(Object.keys(flows).sort(), ['backup.yml', 'publish.yml', 'test.yml'], 'a new workflow: add its rights to this test');
+// golden.yml runs the golden households on every push; keepalive.yml reads one public row every 3 days (curl only).
+test('the workflows are the five known ones', () => {
+  assert.deepEqual(Object.keys(flows).sort(), ['backup.yml', 'golden.yml', 'keepalive.yml', 'publish.yml', 'test.yml'], 'a new workflow: add its rights to this test');
 });
 
 test('every outside action is pinned to one exact commit, with its version beside it', () => {
   for (const [f, text] of Object.entries(flows)) {
     const uses = [...text.matchAll(/uses:\s*(\S+)(.*)/g)];
-    assert.ok(uses.length, `${f} uses no action?`);
+    assert.ok(uses.length || f === 'keepalive.yml', `${f} uses no action?`);
     for (const [, what, rest] of uses) {
       assert.match(what, /^actions\/[a-z-]+@[0-9a-f]{40}$/, `${f}: ${what} is not an action of GitHub itself pinned to a commit`);
       assert.match(rest, /#\s*v\d+\.\d+\.\d+/, `${f}: ${what} needs its version in a comment`);
