@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "a": {
+    "age": 29,
+    "couple": "no",
+    "work": "job",
+    "dependents": ["none"],
+    "home": "rent",
+    "pay_every": "two_weeks",
+    "pay_amt": 1900,
+    "retire_monthly": 0,
+    "match": "none",
+    "spend_home": 3300,
+    "spend_food": 1200,
+    "spend_move": 600,
+    "spend_bills": 450,
+    "spend_fun": 800,
+    "deductible": 1000,
+    "health": "job",
+    "accounts_done": true,
+    "debts_done": true,
+    "sources_done": true
+  },
+  "people": [
+    { "id": "x1", "name": "Housemate one" },
+    { "id": "x2", "name": "Housemate two" }
+  ],
+  "sources": [
+    { "id": "s1", "kind": "job", "who": "x1", "amt": 2800, "per": "month" },
+    { "id": "s2", "kind": "gig", "who": "x2", "amt": 300, "per": "week", "varies": true }
+  ],
+  "accounts": [
+    { "id": "chk", "kind": "checking", "bal": 4000, "who": "both" },
+    { "id": "sav", "kind": "savings", "bal": 2500, "who": "me" },
+    { "id": "roth", "kind": "roth", "bal": 6000, "who": "x1" },
+    { "id": "brk", "kind": "brokerage", "bal": 1500, "who": "x2" }
+  ],
+  "debts": [
+    { "id": "loan", "kind": "student", "bal": 22000, "rate": 0.055, "min": 240, "who": "x1" },
+    { "id": "card", "kind": "card", "bal": 2500, "rate": 0.22, "min": 75, "who": "me" }
+  ],
+  "flows": [
+    { "id": "f1", "to": "out", "at": "2026-12-03", "g": "spend_food", "amt": 1290 },
+    { "id": "f2", "to": "out", "at": "2026-12-10", "g": "spend_fun", "amt": 200 }
+  ],
+  "done": {}
+}

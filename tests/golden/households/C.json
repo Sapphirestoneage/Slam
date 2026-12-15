@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "a": {
+    "age": 22,
+    "couple": "no",
+    "work": "gigs",
+    "dependents": ["none"],
+    "home": "free",
+    "pay_every": "week",
+    "pay_amt": 520,
+    "filing": "single",
+    "state": "none",
+    "retire_monthly": 0,
+    "spend_home": 0,
+    "spend_food": 250,
+    "spend_move": 180,
+    "spend_bills": 90,
+    "spend_fun": 300,
+    "deductible": 500,
+    "health": "family",
+    "work_hours": 30,
+    "commute": 4,
+    "work_costs": 120,
+    "accounts_done": true,
+    "debts_done": true,
+    "sources_done": true
+  },
+  "accounts": [
+    { "id": "chk", "kind": "checking", "bal": 900 },
+    { "id": "hy", "kind": "hysa", "bal": 1600, "apy": 0.04 },
+    { "id": "roth", "kind": "roth", "bal": 2200 }
+  ],
+  "debts": [],
+  "done": {}
+}

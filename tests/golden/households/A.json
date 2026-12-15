@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "a": {
+    "age": 24,
+    "couple": "no",
+    "work": "job",
+    "dependents": ["none"],
+    "home": "rent",
+    "pay_every": "two_weeks",
+    "pay_amt": 1650,
+    "gross": 58000,
+    "filing": "single",
+    "state": "none",
+    "retire_monthly": 0,
+    "match": "none",
+    "spend_home": 1400,
+    "spend_food": 450,
+    "spend_move": 250,
+    "spend_bills": 200,
+    "spend_fun": 350,
+    "deductible": 1500,
+    "health": "job",
+    "work_hours": 45,
+    "commute": 5,
+    "work_costs": 150,
+    "accounts_done": true,
+    "debts_done": true,
+    "sources_done": true
+  },
+  "accounts": [
+    { "id": "chk", "kind": "checking", "bal": 1200 },
+    { "id": "sav", "kind": "savings", "bal": 300 }
+  ],
+  "debts": [
+    { "id": "card1", "kind": "card", "name": "Card one", "bal": 6000, "rate": 0.2499, "min": 180 },
+    { "id": "card2", "kind": "card", "name": "Card two", "bal": 3000, "rate": 0.1899, "min": 90 },
+    {
+      "id": "card3",
+      "kind": "card",
+      "name": "Card three (0% offer)",
+      "bal": 5000,
+      "rate": 0,
+      "promo": true,
+      "promoEnd": "2027-09",
+      "after": 0.2699,
+      "min": 50
+    }
+  ],
+  "flows": [
+    { "id": "f1", "to": "out", "at": "2026-12-05", "g": "spend_food", "amt": 180 },
+    { "id": "f2", "to": "out", "at": "2026-12-09", "g": "spend_fun", "amt": 120 }
+  ],
+  "done": {}
+}

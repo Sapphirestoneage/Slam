@@ -2,15 +2,15 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=5f4a46da';
-import { REF } from './ref.js?v=5f4a46da';
-import { taxes, taxOn } from './tax.js?v=5f4a46da';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=5f4a46da';
-import { leftOver, usableCash, spending, littleE } from './picture.js?v=5f4a46da';
-import { returnOf } from './retire.js?v=5f4a46da';
-import { payoff } from './debt.js?v=5f4a46da';
-import { labelOf } from './flow.js?v=5f4a46da';
-import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=5f4a46da';
+import { RULES } from './rules.js?v=b055b5fe';
+import { REF } from './ref.js?v=b055b5fe';
+import { taxes, taxOn } from './tax.js?v=b055b5fe';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=b055b5fe';
+import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=b055b5fe';
+import { returnOf } from './retire.js?v=b055b5fe';
+import { payoff } from './debt.js?v=b055b5fe';
+import { labelOf } from './flow.js?v=b055b5fe';
+import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=b055b5fe';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
@@ -64,7 +64,8 @@ export function planPayments({ income, family, kids, old, balance, rate }) {
 export const MONEY = {
   // Highest rate first (the avalanche) against smallest balance first (the snowball), with the same extra.
   order(p, x, now = new Date()) {
-    const ds = realDebts(p);
+    // A 0% offer stays at 0% for the months it has left, the same as the plan's own payoff (moves.js debtPlan).
+    const ds = realDebts(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) }));
     if (ds.length < 2)
       return {
         rows: [],
