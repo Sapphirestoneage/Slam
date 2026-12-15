@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle as settleGuess } from './math/guess.js?v=5f4a46da';
-import { settleIncome } from './math/income.js?v=5f4a46da';
+import { settle as settleGuess } from './math/guess.js?v=b055b5fe';
+import { settleIncome } from './math/income.js?v=b055b5fe';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));
@@ -26,14 +26,18 @@ export const onSaid = fn => {
 export const onHistory = fn => {
   afterHistory = fn;
 };
-export const canUndo = () => past.length > 0 && !own;
-export const canRedo = () => future.length > 0 && !own;
+// A coach in a client's plan with a way to save it can undo their own edits there too (a history of its own).
+const canEdit = () => !own || !!guest;
+export const canUndo = () => past.length > 0 && canEdit();
+export const canRedo = () => future.length > 0 && canEdit();
+// After an undo or redo: a client's plan goes back to them, your own is kept here and in your account.
+const restored = () => (guest ? sendGuest() : persist(true));
 export function undo() {
   if (!canUndo()) return;
   const e = past.pop();
   future.push({ snap: JSON.stringify(plan), label: e.label });
   plan = JSON.parse(e.snap);
-  persist(true);
+  restored();
   afterHistory(`Undone: ${e.label}`);
 }
 export function redo() {
@@ -41,7 +45,7 @@ export function redo() {
   const e = future.pop();
   past.push({ snap: JSON.stringify(plan), label: e.label });
   plan = JSON.parse(e.snap);
-  persist(true);
+  restored();
   afterHistory(`Redone: ${e.label}`);
 }
 // What Undo and Redo would change, in words, for the buttons.
@@ -117,7 +121,9 @@ let guest = null, // { save(plan), by: the coach's name }
 export const setWho = name => {
   me = name;
 };
+let ownHistory = null; // your own undo history, put aside while you are in a client's plan
 export function peek(data, save = null, by = 'Your coach') {
+  if (!own) ownHistory = [past.splice(0), future.splice(0)];
   own = own ?? plan;
   plan = settle({ ...blank(), ...data });
   guest = save ? { save, by } : null;
@@ -126,6 +132,9 @@ export function unpeek() {
   if (own) {
     plan = own;
     own = guest = null;
+    past.splice(0, past.length, ...(ownHistory?.[0] ?? []));
+    future.splice(0, future.length, ...(ownHistory?.[1] ?? []));
+    ownHistory = null;
   }
 }
 export const peeking = () => !!own;
@@ -146,15 +155,21 @@ function changedKeys(was, is) {
 }
 function changeAsGuest(fn, label) {
   const was = JSON.parse(JSON.stringify(plan));
+  past.push({ snap: JSON.stringify(was), label: label || 'last change' });
+  if (past.length > 50) past.shift();
+  future.length = 0;
   fn(plan);
   settle(plan);
   plan.at = new Date().toISOString();
   for (const k of changedKeys(was, plan)) (plan.filled ??= {})[k] = 'ask';
   plan.last = { by: guest.by, what: label, at: plan.at };
+  sendGuest();
+  if (label) said(label);
+}
+function sendGuest() {
   listeners.forEach(f => f(plan));
   clearTimeout(timer);
   timer = setTimeout(() => guest?.save(plan), 800);
-  if (label) said(label);
 }
 // A change that came from the other person (a session on the same file): take it, and say who made it.
 export function takeRemote(data) {

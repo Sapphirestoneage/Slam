@@ -2,7 +2,7 @@
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
 // are public by design.
-import { forAccount } from './math/actual.js?v=5f4a46da';
+import { forAccount } from './math/actual.js?v=b055b5fe';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
@@ -26,13 +26,17 @@ export const start = () => (ready ??= begin());
 async function begin() {
   await library();
   if (!globalThis.supabase?.createClient) return A; // the library did not load: the app still works, saved here only
-  A.sb = globalThis.supabase.createClient(URL, KEY);
+  // The sign-in renews itself while the page is open, and is kept across reloads, so a call never ends in a sign-out.
+  A.sb = globalThis.supabase.createClient(URL, KEY, { auth: { autoRefreshToken: true, persistSession: true } });
   const { data } = await A.sb.auth.getSession();
   A.user = data.session?.user ?? null;
   if (A.user) A.coach = await isCoach();
   flush();
   return A;
 }
+
+// A save turned away because the sign-in ran out: renew it now (the next save goes through). Quiet when it cannot.
+export const refresh = () => A.sb?.auth.refreshSession().catch(() => null);
 
 // Where people stop: the first time this browser reaches each step. No numbers, no answers, no account:
 // a random session id and the step's name. Only the admin can read these.

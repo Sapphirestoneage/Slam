@@ -524,7 +524,7 @@ test('the question editor: anyone reads the changes, only the admin makes or und
 test('each of the seven additions has an undo that runs, and puts the rules back', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
   const dir = new URL('../supabase/', import.meta.url);
-  const added = readdirSync(new URL('migrations/', dir)).filter(f => f > '20261213').sort();
+  const added = readdirSync(new URL('migrations/', dir)).filter(f => f > '20261213' && f < '20261214').sort();
   assert.equal(added.length, 7);
   const one = await scratch();
   try {
@@ -539,6 +539,19 @@ test('each of the seven additions has an undo that runs, and puts the rules back
     assert.equal((await one.root(`select column_default as d from information_schema.columns where table_name = 'plans' and column_name = 'share_with_coach'`)).rows[0].d, 'true');
     // And each runs again after its undo.
     for (const f of added) assert.equal((await one.root(readFileSync(new URL(`migrations/${f}`, dir), 'utf8'))).refused, undefined, f);
+  } finally {
+    await one.close();
+  }
+});
+
+test('plans change live on a call (2026-12-15): the file only adds plans to the realtime list, and changes no rule', async () => {
+  const { readFileSync } = await import('node:fs');
+  const file = n => readFileSync(new URL(`../supabase/${n}/20261215000000_plans_realtime.sql`, import.meta.url), 'utf8');
+  const one = await scratch();
+  try {
+    const before = (await one.root(`select policyname from pg_policies where tablename = 'plans' order by 1`)).rows;
+    for (const n of ['migrations', 'migrations', 'undo']) assert.equal((await one.root(file(n))).refused, undefined, n);
+    assert.deepEqual((await one.root(`select policyname from pg_policies where tablename = 'plans' order by 1`)).rows, before);
   } finally {
     await one.close();
   }

@@ -257,3 +257,23 @@ test('sign out and clear this device: the plan leaves the browser, and nothing i
   assert.equal(sent, 0);
   store.useCloud(null);
 });
+
+test('a coach can undo their own edits in a client’s plan; their own history waits until they leave', async () => {
+  store.replace(plan());
+  store.answer('age', 40, 'close', 'Age');
+  let saved = null;
+  store.peek({ a: { spend_home: 800 }, st: {} }, pl => (saved = structuredClone(pl)), 'Your coach');
+  assert.equal(store.canUndo(), false, 'nothing of theirs to undo yet; my own change is not offered here');
+  store.answer('spend_home', 900, 'close', 'Rent and utilities');
+  assert.equal(store.undoLabel(), 'Rent and utilities');
+  store.undo();
+  assert.equal(store.get().a.spend_home, 800);
+  await new Promise(r => setTimeout(r, 900));
+  assert.equal(saved.a.spend_home, 800, 'the undone value goes back to their plan');
+  store.redo();
+  assert.equal(store.get().a.spend_home, 900);
+  store.unpeek();
+  assert.equal(store.undoLabel(), 'Age', 'my own history is back');
+  store.undo();
+  assert.notEqual(store.get().a.age, 40);
+});

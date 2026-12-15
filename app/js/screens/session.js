@@ -2,13 +2,13 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=5f4a46da';
-import * as auth from '../auth.js?v=5f4a46da';
-import { agenda, recap, sheet } from '../math/coach.js?v=5f4a46da';
-import { thingsToDo } from '../math/todo.js?v=5f4a46da';
-import { calLink } from './outlook.js?v=5f4a46da';
-import * as store from '../store.js?v=5f4a46da';
-import { sessionCard } from './setup.js?v=5f4a46da';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=b055b5fe';
+import * as auth from '../auth.js?v=b055b5fe';
+import { agenda, recap, sheet } from '../math/coach.js?v=b055b5fe';
+import { thingsToDo } from '../math/todo.js?v=b055b5fe';
+import { calLink } from './outlook.js?v=b055b5fe';
+import * as store from '../store.js?v=b055b5fe';
+import { sessionCard } from './setup.js?v=b055b5fe';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -127,7 +127,7 @@ export async function session(root, go, data, client, now = new Date()) {
         ),
         h(
           'section',
-          { class: 'card noprint' },
+          { class: 'card noprint coachonly' },
           h('h2', {}, 'Notes, only you see these'),
           typed('A note from this session', 'note'),
           listOf('note')

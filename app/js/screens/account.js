@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=5f4a46da';
-import * as store from '../store.js?v=5f4a46da';
-import * as auth from '../auth.js?v=5f4a46da';
-import { withDevice } from '../math/actual.js?v=5f4a46da';
-import { brief } from '../math/levels.js?v=5f4a46da';
-import { focusAll } from '../math/focus.js?v=5f4a46da';
-import { fillBlanks } from '../math/together.js?v=5f4a46da';
-import { coachParts, filledNote } from './together.js?v=5f4a46da';
-import { steps } from '../flow.js?v=5f4a46da';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=b055b5fe';
+import * as store from '../store.js?v=b055b5fe';
+import * as auth from '../auth.js?v=b055b5fe';
+import { withDevice } from '../math/actual.js?v=b055b5fe';
+import { brief } from '../math/levels.js?v=b055b5fe';
+import { focusAll } from '../math/focus.js?v=b055b5fe';
+import { fillBlanks } from '../math/together.js?v=b055b5fe';
+import { coachParts, filledNote } from './together.js?v=b055b5fe';
+import { steps } from '../flow.js?v=b055b5fe';
+import { modeSwitch, buildNote } from '../live.js?v=b055b5fe';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
@@ -156,10 +157,11 @@ export async function coach(root, go, data, open) {
     h('main', {}, h('p', { class: 'muted' }, 'Loading...'))
   );
   const names = Object.fromEntries(data.questions.map(q => [q.id, q.short])),
-    [rows, stops, extra] = await Promise.all([
+    [rows, stops, extra, built] = await Promise.all([
       auth.shared(),
       auth.funnel(),
       coachParts(open, names, steps(store.get(), data).length),
+      buildNote(),
     ]);
   const line = d => {
     try {
@@ -172,10 +174,11 @@ export async function coach(root, go, data, open) {
   };
   mount(
     root,
-    bar('My clients', () => go('profile')),
+    bar('My clients', () => go('profile'), modeSwitch()),
     h(
       'main',
       { class: 'menu' },
+      built,
       rows.length
         ? h(
             'ul',

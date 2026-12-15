@@ -1,36 +1,38 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=5f4a46da';
-import { setGlossary } from './terms.js?v=5f4a46da';
-import { withDevice } from './math/actual.js?v=5f4a46da';
-import * as auth from './auth.js?v=5f4a46da';
-import { h, btn, toast, historyBar, WIDE, nav } from './ui.js?v=5f4a46da';
-import { steps } from './flow.js?v=5f4a46da';
+import * as store from './store.js?v=b055b5fe';
+import { setGlossary } from './terms.js?v=b055b5fe';
+import { withDevice } from './math/actual.js?v=b055b5fe';
+import * as auth from './auth.js?v=b055b5fe';
+import { h, btn, toast, historyBar, WIDE, nav, mount } from './ui.js?v=b055b5fe';
+import { steps } from './flow.js?v=b055b5fe';
+import * as live from './live.js?v=b055b5fe';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=5f4a46da'),
-  statements: () => import('./screens/statements.js?v=5f4a46da'),
-  later: () => import('./screens/later.js?v=5f4a46da'),
-  session: () => import('./screens/session.js?v=5f4a46da'),
-  export: () => import('./screens/export.js?v=5f4a46da'),
-  joy: () => import('./screens/joy.js?v=5f4a46da'),
-  actual: () => import('./screens/actual.js?v=5f4a46da'),
-  skills: () => import('./screens/skills.js?v=5f4a46da'),
-  recur: () => import('./screens/recur.js?v=5f4a46da'),
-  more: () => import('./screens/more.js?v=5f4a46da'),
-  reveal: () => import('./screens/reveal.js?v=5f4a46da'),
-  ask: () => import('./screens/ask.js?v=5f4a46da'),
-  plan: () => import('./screens/plan.js?v=5f4a46da'),
-  path: () => import('./screens/path.js?v=5f4a46da'),
-  account: () => import('./screens/account.js?v=5f4a46da'),
-  profile: () => import('./screens/profile.js?v=5f4a46da'),
-  glossary: () => import('./screens/glossary.js?v=5f4a46da'),
-  sections: () => import('./screens/sections.js?v=5f4a46da'),
-  together: () => import('./screens/together.js?v=5f4a46da'),
-  decks: () => import('./screens/decks.js?v=5f4a46da'),
-  editor: () => import('./screens/editor.js?v=5f4a46da'),
+  start: () => import('./screens/start.js?v=b055b5fe'),
+  statements: () => import('./screens/statements.js?v=b055b5fe'),
+  later: () => import('./screens/later.js?v=b055b5fe'),
+  session: () => import('./screens/session.js?v=b055b5fe'),
+  export: () => import('./screens/export.js?v=b055b5fe'),
+  joy: () => import('./screens/joy.js?v=b055b5fe'),
+  actual: () => import('./screens/actual.js?v=b055b5fe'),
+  skills: () => import('./screens/skills.js?v=b055b5fe'),
+  recur: () => import('./screens/recur.js?v=b055b5fe'),
+  more: () => import('./screens/more.js?v=b055b5fe'),
+  reveal: () => import('./screens/reveal.js?v=b055b5fe'),
+  ask: () => import('./screens/ask.js?v=b055b5fe'),
+  plan: () => import('./screens/plan.js?v=b055b5fe'),
+  path: () => import('./screens/path.js?v=b055b5fe'),
+  account: () => import('./screens/account.js?v=b055b5fe'),
+  profile: () => import('./screens/profile.js?v=b055b5fe'),
+  glossary: () => import('./screens/glossary.js?v=b055b5fe'),
+  sections: () => import('./screens/sections.js?v=b055b5fe'),
+  together: () => import('./screens/together.js?v=b055b5fe'),
+  decks: () => import('./screens/decks.js?v=b055b5fe'),
+  editor: () => import('./screens/editor.js?v=b055b5fe'),
+  livecall: () => import('./screens/livecall.js?v=b055b5fe'),
 };
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
@@ -45,9 +47,14 @@ const CATCH = {
   any: 'Nice. Update this number so your plan stays true.',
 };
 let data = null,
-  viewing = null;
-// The menu asks who is looking, each time it is drawn.
-nav.who = () => ({ revealed: !!store.get().revealed, coach: !!auth.A.coach, admin: !!auth.A.admin });
+  viewing = null,
+  callStart = null; // the client's plan as it was when the coach opened it: the recap says what changed since
+// The menu asks who is looking, each time it is drawn. In client mode the coach's and admin's rows are not there.
+nav.who = () => ({
+  revealed: !!store.get().revealed,
+  coach: !!auth.A.coach && !live.clientMode(),
+  admin: !!auth.A.admin && !live.clientMode(),
+});
 const go = to => {
   if (location.hash !== `#/${to}`) location.hash = `#/${to}`;
   else render();
@@ -87,6 +94,23 @@ async function screen(route, qs, p) {
   if (route === 'signin') return open('account', m => m.signin(root, go));
   if (route.startsWith('s/')) return open('together', m => m.sharedScreen(root, part));
   if (route === 'coach' || route === 'editor') await auth.start(); // opened by its address: the account comes first
+  // Client mode hides the list of clients and the editor: only the plan on screen shows.
+  if ((route === 'coach' || route === 'editor') && live.clientMode())
+    return () =>
+      mount(
+        root,
+        h(
+          'main',
+          { class: 'start' },
+          h('h1', {}, 'Client mode is on'),
+          h('p', { class: 'muted' }, 'Your client list is hidden while it is on.'),
+          btn('Turn off client mode', () => live.setClientMode(false) || render()),
+          btn('Back to the plan', () => go('plan'), 'ghost')
+        )
+      );
+  if (route === 'whatif' && (p.revealed || store.peeking())) return open('livecall', m => m.whatIfScreen(root, go));
+  if (route === 'endcall' && viewing && store.peeking())
+    return open('livecall', m => m.endCall(root, go, data, callStart, viewing?.data?.email));
   if (route === 'editor' && auth.A.admin) return open('editor', m => m.editor(root, go, data, loadEdits));
   if (route === 'coach')
     return open('account', m => {
@@ -94,9 +118,18 @@ async function screen(route, qs, p) {
       m.coach(root, go, data, (r, to = 'plan') => {
         if (!r) return render();
         viewing = r;
+        // What was left on this device by a save that did not reach the database comes back first.
+        const draft = live.draftOf(r.owner);
+        if (draft?.at && draft.at > (r.data?.at ?? '')) r.data = draft;
+        callStart = structuredClone(r.data);
         // A file the coach started, or a plan shared with them: what the coach enters is saved to it (auth.saveFor)
-        // and marked "Filled in for you" for the person.
-        store.peek(r.data, pl => auth.saveFor(r.owner, pl, r.start).then(e => e && toast(e)), 'Your coach');
+        // and marked "Filled in for you" for the person. A save that fails waits and goes again (live.saver).
+        store.peek(
+          r.data,
+          live.saver(`client:${r.owner}`, pl => auth.saveFor(r.owner, pl, r.start), store.get),
+          'Your coach'
+        );
+        follow(r.owner);
         go(to);
       });
     });
@@ -111,8 +144,15 @@ async function screen(route, qs, p) {
             'div',
             { class: 'banner' },
             `${viewing?.start ? 'Filling in a file for' : 'In the plan of'} ${viewing?.data?.email || 'a client'}. `,
-            'What you enter asks them "Is this right?" ',
-            btn('Back to my clients', () => go('coach'), 'ghost small')
+            h('span', { class: 'coachonly' }, 'What you enter asks them "Is this right?" '),
+            h(
+              'span',
+              { class: 'row callbar' },
+              live.modeSwitch(),
+              btn('Download PDF', () => printPlan(), 'ghost small'),
+              btn('End call', () => go('endcall'), 'primary small'),
+              btn('Back to my clients', () => go('coach'), 'ghost small coachonly')
+            )
           )
         );
     });
@@ -198,11 +238,39 @@ function leave() {
   if (store.peeking()) {
     store.unpeek();
     viewing = null;
+    follow(auth.A.user ? (auth.A.plan ?? auth.A.user.id) : null);
   }
+}
+
+// The one-page summary of the plan on screen, to print or save as a PDF.
+const printPlan = async () => (await S.livecall()).printSummary(store.get(), viewing?.data?.email ?? null, new Date());
+
+// Live together: follow one plan's row as it changes (Supabase Realtime), and say who else has it open. A newer
+// plan from the other side is taken (the last change wins) and the fields it changed light up for a moment.
+let unfollow = () => {};
+function follow(owner) {
+  unfollow();
+  if (!owner || !auth.A.user) return;
+  const me = {
+    id: auth.A.user.id,
+    name: auth.A.admin ? 'Eli' : auth.A.coach ? 'Your coach' : (auth.A.user.email ?? 'Your client').split('@')[0],
+    role: auth.A.coach ? 'coach' : 'client',
+  };
+  unfollow = live.watch(owner, me, async row => {
+    const p = store.get();
+    if (!row?.data?.at || row.data.at <= (p.at ?? '')) return;
+    if (viewing) viewing.seen = row.updated_at;
+    else auth.A.seen = row.updated_at;
+    const keys = (await import('./math/live.js?v=b055b5fe')).changes(p, row.data).map(c => c.key);
+    store.takeRemote(store.peeking() ? row.data : withDevice(row.data, p));
+    await render();
+    live.flash(keys);
+  });
 }
 
 async function boot() {
   store.load();
+  live.start();
   store.onSaid(label => toast(label));
   store.onChange(refreshBar);
   store.onHistory(label => {
@@ -220,10 +288,10 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=5f4a46da')).json();
+  data = await (await fetch('data/questions.json?v=b055b5fe')).json();
   // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
   setGlossary(
-    await fetch('data/glossary.json?v=5f4a46da')
+    await fetch('data/glossary.json?v=b055b5fe')
       .then(r => r.json())
       .catch(() => null)
   );
@@ -243,23 +311,23 @@ async function boot() {
       render();
     }
   }
-  // Save to the account after each change; if it fails, say so once (the plan is still in this browser).
-  let warned = false;
+  // Save to the account after each change. The light says Saving, Saved, or Offline (saved on this device); a save
+  // that fails waits and goes again when the connection is back.
+  const toAccount = live.saver('mine', p => auth.saveMine(p, p.share !== false), store.get);
   store.useCloud(async p => {
-    if ((await auth.saveMine(p, p.share !== false)) && !warned) {
-      warned = true;
-      toast('Couldn\u2019t save to your account just now. It\u2019s still here in this browser.');
-    }
+    if (!auth.A.user) return;
+    await toAccount(p);
     // A share link that is on shows the plan as it is now: its copy is made again from what the person switched on.
     if (p.link?.on) auth.saveLink(p.link.token, (await mathOf()).shareView(p, p.link.show));
   });
+  if (auth.A.user) follow(auth.A.plan ?? auth.A.user.id);
   setInterval(together, 2000);
 }
 
 // The questions with the admin's changes laid over the ones the app ships with (math/together.js). With no change,
 // or no way to reach the database and no copy kept, the shipped questions stand.
 let shipped = null;
-const mathOf = () => import('./math/together.js?v=5f4a46da');
+const mathOf = () => import('./math/together.js?v=b055b5fe');
 async function loadEdits() {
   const list = await auth.edits();
   shipped ??= data;

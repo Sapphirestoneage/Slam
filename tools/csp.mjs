@@ -27,7 +27,7 @@ const POLICY = {
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", DB],
+    'connect-src': ["'self'", DB, DB.replace('https:', 'wss:')], // wss: plans that change live on a call (js/live.js)
     'manifest-src': ["'self'"],
   },
   game: {

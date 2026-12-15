@@ -16,7 +16,10 @@
     "lint": "eslint app/js js game --no-warn-ignored",
     "layout:quick": "LAYOUT_QUICK=1 node tools/e2e/layout.cjs",
     "a11y:game": "node tools/game_walk/shots.cjs --dir game --out /tmp/slam-a11y-game --views phone390 --axe /tmp/slam-a11y-game.json",
-    "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs"
+    "format:app": "cd app && prettier --write . && cd .. && node tools/app_stamp.cjs",
+    "tag:good": "bash tools/tag_good.sh",
+    "rollback": "bash tools/rollback.sh",
+    "golden": "node tests/golden/run.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
