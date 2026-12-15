@@ -106,6 +106,7 @@ The parts you will meet most:
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
 | `js/ui.js` | The parts every screen uses: `h`, button, chip, the L (`MENU`: your stuff, things to do, More), the Menu button and the rail, toast. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
+| `js/live.js` | On a live call: client mode and the bigger text, the save light and the queue of saves waiting for the connection, who else has the plan open (Supabase Realtime), the note after a new build. |
 | `js/chart.js` | One small line chart. |
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
 | `data/questions.json` | Every question, as data. |
@@ -164,6 +165,7 @@ The parts you will meet most:
 | `js/math/depth.js` | The deeper looks a deck card shows: Lean to Fat, two plans, the safety net with family help, bracket room, go-go spending, two ages, the oxygen mask rule, the Conscious Spending Plan, the score, the investment X-ray, Return on Hassle, and the second engine. Also four extra ratios. |
 | `js/math/scen.js` | Experiments: Main and Sim 1, 2, 3 (what each tries on, and promoting one to Main), and the levers for a goal. |
 | `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow), the investments statement, "Here's where you're up to", the cash flow calendar, the budget passes and the "Still true?" premises. |
+| `js/math/live.js` | A live call: what changed during the call, the recap, the what-if next to the real plan, the gentle way in when the big numbers are far off, the one-page summary. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
 
 **Screens (`js/screens/`): show what the math returns**
@@ -203,6 +205,7 @@ The parts you will meet most:
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
+| `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the summary to print as a PDF, the gentle way in on Today. |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
 | `js/screens/account.js` | The account card on Profile, sign-in, and the coach's list of clients. |

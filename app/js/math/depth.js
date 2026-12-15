@@ -3,21 +3,21 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=5f4a46da';
-import { REF } from './ref.js?v=5f4a46da';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=5f4a46da';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=5f4a46da';
-import { drawOf } from './retire.js?v=5f4a46da';
-import { taxes } from './tax.js?v=5f4a46da';
-import { kinds } from './later.js?v=5f4a46da';
-import { joy, trueWage } from './joy.js?v=5f4a46da';
-import { ratios } from './ratios.js?v=5f4a46da';
-import { investments } from './keep.js?v=5f4a46da';
-import { MONEY } from './sims-money.js?v=5f4a46da';
-import { money, pct, num } from './fmt.js?v=5f4a46da';
-import { pathView } from './today.js?v=5f4a46da';
-import { currentStep } from './path.js?v=5f4a46da';
-import { twoLines, HEALTH_NUMS } from './after.js?v=5f4a46da';
+import { RULES } from './rules.js?v=b055b5fe';
+import { REF } from './ref.js?v=b055b5fe';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=b055b5fe';
+import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=b055b5fe';
+import { drawOf } from './retire.js?v=b055b5fe';
+import { taxes } from './tax.js?v=b055b5fe';
+import { kinds } from './later.js?v=b055b5fe';
+import { joy, trueWage } from './joy.js?v=b055b5fe';
+import { ratios } from './ratios.js?v=b055b5fe';
+import { investments } from './keep.js?v=b055b5fe';
+import { MONEY } from './sims-money.js?v=b055b5fe';
+import { money, pct, num } from './fmt.js?v=b055b5fe';
+import { pathView } from './today.js?v=b055b5fe';
+import { currentStep } from './path.js?v=b055b5fe';
+import { twoLines, HEALTH_NUMS } from './after.js?v=b055b5fe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -197,15 +197,17 @@ export const CALCS = {
   },
   // Return on Hassle: what each chore saves a year, for each hour it takes. The best hour comes first.
   hassle(p) {
-    const cards = realDebts(p).filter(d => d.kind === 'card' && isHeavy(d)),
+    // Cards charging 8% or more today: a balance still on a 0% offer has nothing to call about or move yet.
+    const cards = realDebts(p).filter(d => d.kind === 'card' && isHeavy(d) && rateOf(d) >= RULES.heavyApr),
       owed = cards.reduce((s, d) => s + d.bal, 0),
-      rate = cards.length ? Math.max(...cards.map(rateOf)) : 0,
       H = RULES.hassle,
+      // Moving each balance to 0% saves its own rate, less the transfer fee.
+      moved = cards.reduce((s, d) => s + d.bal * Math.max(0, rateOf(d) - H.transferFee), 0),
       job = (name, v, hrs) => ({ name, v, hrs, hour: v / hrs }),
       jobs = [
         job('Move resting cash to a high-yield savings account', cashInterest(p).low * H.yieldGap, 1),
         job('Call and ask for a lower card rate', owed * H.rateCut, 0.5),
-        job('Move a card balance to a 0% offer', owed * (rate - H.transferFee), 2),
+        job('Move a card balance to a 0% offer', moved, 2),
         job('Downgrade or close a card with a yearly fee', annualFees(p).total, 0.5),
       ]
         .filter(j => j.v > 0)

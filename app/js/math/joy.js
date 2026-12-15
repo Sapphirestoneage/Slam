@@ -3,14 +3,14 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. The sums are the shared core's own functions (shared/enough.js). No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Also the fulfillment curve and the Enough number (enough, at the end). Pure.
-import { SIM, RULES } from './rules.js?v=5f4a46da';
-import { val, takeHome, payOf } from './picture.js?v=5f4a46da';
-import { taxes, taxFacts, grossFor } from './tax.js?v=5f4a46da';
-import { GROUPS, repeatsOf, learned } from './actual.js?v=5f4a46da';
-import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=5f4a46da';
-import { forecast } from './forecast.js?v=5f4a46da';
-import { retirement } from './retire.js?v=5f4a46da';
-import { money, pct, num } from './fmt.js?v=5f4a46da';
+import { SIM, RULES } from './rules.js?v=b055b5fe';
+import { val, takeHome, payOf, couple } from './picture.js?v=b055b5fe';
+import { taxes, taxFacts, grossFor } from './tax.js?v=b055b5fe';
+import { GROUPS, repeatsOf, learned } from './actual.js?v=b055b5fe';
+import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=b055b5fe';
+import { forecast } from './forecast.js?v=b055b5fe';
+import { retirement } from './retire.js?v=b055b5fe';
+import { money, pct, num } from './fmt.js?v=b055b5fe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
@@ -40,7 +40,12 @@ export function trueWage(p) {
   // Pay before tax: from the tax picture when it is known, else worked back from take-home with federal tax only.
   const t = taxes(p),
     facts = taxFacts(p),
-    gross = t ? pay / (1 - t.effective) : grossFor(pay * 12, { ...facts, filing: facts.filing ?? 'single' }) / 12,
+    // A plan for one: the gross pay of the tax picture. For two, the household's tax share on your own pay.
+    gross = t
+      ? couple(p)
+        ? pay / (1 - t.effective)
+        : t.gross / 12
+      : grossFor(pay * 12, { ...facts, filing: facts.filing ?? 'single' }) / 12,
     weeks = 52 / 12,
     paper = gross / (hours * weeks),
     real = Math.max(0, pay - costs) / ((hours + commute) * weeks);

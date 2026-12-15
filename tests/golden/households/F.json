@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "a": {
+    "age": 31,
+    "couple": "no",
+    "work": "job",
+    "dependents": ["none"],
+    "home": "rent",
+    "pay_every": "twice",
+    "pay_amt": 4050,
+    "gross": 152000,
+    "filing": "single",
+    "state": "none",
+    "retire_monthly": 1950,
+    "roth_split": "pretax",
+    "match": "getting",
+    "match_amt": 500,
+    "spend_home": 2100,
+    "spend_food": 600,
+    "spend_move": 300,
+    "spend_bills": 350,
+    "spend_fun": 650,
+    "giving_year": 2400,
+    "deductible": 2000,
+    "health": "job",
+    "work_hours": 42,
+    "commute": 4,
+    "work_costs": 200,
+    "accounts_done": true,
+    "debts_done": true,
+    "sources_done": true
+  },
+  "accounts": [
+    { "id": "chk", "kind": "checking", "bal": 9000 },
+    { "id": "hy", "kind": "hysa", "bal": 22000, "apy": 0.042 },
+    { "id": "k401", "kind": "k401", "bal": 70000 },
+    { "id": "roth", "kind": "roth", "bal": 30000 },
+    { "id": "brk", "kind": "brokerage", "bal": 25000 }
+  ],
+  "debts": [],
+  "done": {}
+}

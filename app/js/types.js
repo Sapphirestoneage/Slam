@@ -143,6 +143,7 @@
  *   moved from one spending group's amount to another's, for this month only (math/safe.js).
  * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
  * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
+ * @property {{at: string, text: string}[]} [recaps] The recaps a coach sent after a call (End call), the last 20.
  * @property {({w: Record<string, number>, stretches: object[]}|null)[]} [scen] Sim 1, 2 and 3: what each tries on top
  *   of Main (slider choices and life changes). Main is the plan itself.
  * @property {string} [yearly] The year of the last yearly review ("Still true?" for every premise, and the new limits).

@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "a": {
+    "age": 26,
+    "couple": "no",
+    "work": "between",
+    "dependents": ["none"],
+    "home": "rent",
+    "next_pay": 3400,
+    "next_when": "m3",
+    "spend_home": 1100,
+    "spend_food": 350,
+    "spend_move": 150,
+    "spend_bills": 120,
+    "spend_fun": 180,
+    "deductible": 0,
+    "health": "gov",
+    "accounts_done": true,
+    "debts_done": true,
+    "sources_done": true
+  },
+  "sources": [{ "id": "ui", "kind": "unemp", "amt": 400, "per": "week", "ends": "m6" }],
+  "accounts": [
+    { "id": "chk", "kind": "checking", "bal": 2500 },
+    { "id": "sav", "kind": "savings", "bal": 3500 },
+    { "id": "roth", "kind": "roth", "bal": 4000 }
+  ],
+  "debts": [],
+  "done": {}
+}

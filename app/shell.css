@@ -305,3 +305,83 @@ summary:focus-visible {
     display: none !important;
   }
 }
+/* ==== A live call (js/live.js) ====
+   Client mode hides the coach's own parts and every toast or note that was not asked for; Present makes the text a
+   quarter bigger for a shared screen. The pill says client mode is on; the save light and who else is viewing sit in
+   the corner. */
+.present {
+  font-size: 125%;
+}
+.present body {
+  font-size: 20px;
+}
+.clientmode .coachonly,
+.clientmode .toast,
+.clientmode .banner.update,
+.clientmode .banner.build {
+  display: none !important;
+}
+.livepill {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.savestate,
+.presence {
+  position: fixed;
+  right: 12px;
+  z-index: 9;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+.savestate {
+  bottom: 12px;
+}
+.savestate[data-state='offline'] {
+  border-color: var(--warn);
+  color: var(--text);
+}
+.savestate.quiet {
+  opacity: 0.55;
+}
+.presence {
+  bottom: 44px;
+}
+.presence .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--pill);
+  background: var(--good);
+}
+.flash {
+  outline: 2px solid var(--good);
+  outline-offset: 2px;
+  transition: outline-color 2s;
+}
+@media print {
+  .livepill,
+  .savestate,
+  .presence {
+    display: none !important;
+  }
+  .printing #app,
+  .printing .histbar {
+    display: none !important;
+  }
+}

@@ -3,27 +3,29 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=5f4a46da';
-import * as store from '../store.js?v=5f4a46da';
-import { terms } from '../terms.js?v=5f4a46da';
-import { steps, answered } from '../flow.js?v=5f4a46da';
-import { roughLine } from '../math/rough.js?v=5f4a46da';
-import { guesses } from '../math/sharpen.js?v=5f4a46da';
-import { returnOf, drawOf } from '../math/retire.js?v=5f4a46da';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=5f4a46da';
-import { labelOf } from '../math/flow.js?v=5f4a46da';
-import { numberFor } from '../math/moves.js?v=5f4a46da';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=5f4a46da';
-import { focusAll } from '../math/focus.js?v=5f4a46da';
-import { level } from '../math/levels.js?v=5f4a46da';
-import { checkinCard } from './recur.js?v=5f4a46da';
-import { audit } from '../math/audit.js?v=5f4a46da';
-import { road } from './road.js?v=5f4a46da';
-import { todoBox, sessionCard } from './setup.js?v=5f4a46da';
-import { upToCard, logSpend } from './keep.js?v=5f4a46da';
-import { calLink, sharpenCard } from './outlook.js?v=5f4a46da';
-import * as auth from '../auth.js?v=5f4a46da';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=5f4a46da';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=b055b5fe';
+import * as store from '../store.js?v=b055b5fe';
+import { terms } from '../terms.js?v=b055b5fe';
+import { steps, answered } from '../flow.js?v=b055b5fe';
+import { roughLine } from '../math/rough.js?v=b055b5fe';
+import { guesses } from '../math/sharpen.js?v=b055b5fe';
+import { returnOf, drawOf } from '../math/retire.js?v=b055b5fe';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=b055b5fe';
+import { labelOf } from '../math/flow.js?v=b055b5fe';
+import { numberFor } from '../math/moves.js?v=b055b5fe';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=b055b5fe';
+import { focusAll } from '../math/focus.js?v=b055b5fe';
+import { level } from '../math/levels.js?v=b055b5fe';
+import { checkinCard } from './recur.js?v=b055b5fe';
+import { audit } from '../math/audit.js?v=b055b5fe';
+import { road } from './road.js?v=b055b5fe';
+import { todoBox, sessionCard } from './setup.js?v=b055b5fe';
+import { upToCard, logSpend } from './keep.js?v=b055b5fe';
+import { calLink, sharpenCard } from './outlook.js?v=b055b5fe';
+import * as auth from '../auth.js?v=b055b5fe';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=b055b5fe';
+import { lead } from '../math/live.js?v=b055b5fe';
+import { gentleHero, bigNumbers } from './livecall.js?v=b055b5fe';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -55,8 +57,16 @@ export function plan(root, data, go) {
     h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
     h('h1', {}, came[0] ? terms(came[0].head) : st.line),
     came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
-    stepBar(p, st, go, now)
+    stepBar(p, st, go, now),
+    btn('Try a what-if', () => go('whatif'), 'ghost small')
   );
+  // Net worth under zero, or FI more than 20 years off: the next milestone and the first step lead, and the big
+  // numbers wait one tap down (SLAM-LIVECALL-1).
+  const ld = lead(p, now),
+    top = ld.gentle
+      ? gentleHero(ld, [stepBar(p, st, go, now), btn('Try a what-if', () => go('whatif'), 'ghost small')])
+      : hero,
+    big = x => (ld.gentle ? bigNumbers(hero, x) : x);
   // One thing to do on a phone, with the rest a tap away. All of them on the desk. Then what is going right, and
   // what was set aside (to bring back).
   const rest = moves.slice(1).map((m, i) => moveCard(m, i + 1, go));
@@ -153,9 +163,9 @@ export function plan(root, data, go) {
           { class: 'today desk' },
           sessionCard(p, data, go, () => go('plan')),
           roughBar(p, data, go, now),
-          hero,
+          top,
           upToCard(p, go, now),
-          tiles(p, now, go),
+          big(tiles(p, now, go)),
           h('div', { class: 'deskrow' }, move, h('div', {}, coachCard(), jobs(p, data, go, now))),
           why,
           foot
@@ -165,11 +175,11 @@ export function plan(root, data, go) {
           { class: 'today' },
           sessionCard(p, data, go, () => go('plan')),
           roughBar(p, data, go, now),
-          hero,
+          top,
           upToCard(p, go, now),
           move,
           coachCard(),
-          tiles(p, now, go),
+          big(tiles(p, now, go)),
           why,
           jobs(p, data, go, now),
           foot

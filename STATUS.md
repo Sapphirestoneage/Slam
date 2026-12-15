@@ -452,3 +452,21 @@ Item 7 is in the section "RUN 15: CC-1, item 7 only" above. Parts A to E are don
 | The finish | Done | One What's new entry for CC-1. Both suites, the walks and the layout check ran. Published with the two-stage script. | `game/data/patchnotes.js`, `tools/promote.sh` |
 
 Questions and the placeholders of part A: 661. Of part B: 662. Of part C: 663. Of parts D and E, and one list of all placeholders of CC-1: 664.
+
+## SLAM-LIVECALL-1
+
+SLAM-LIVECALL-1 started 2026-12-14 23:34 UTC
+
+SLAM-LIVECALL-1 done 2026-12-15. The app (/app) is ready for a screen-shared call:
+
+- Client mode: one switch in the coach header (and on a client's plan). It hides the client list, admin links, other clients' names, the coach notes, toasts and update notes, shows a "Client mode on" pill and makes all text a quarter bigger (Present). This browser remembers it. Walked at 1280x720 and 1024x768 on 19 screens for six made-up households: no side scroll, nothing cut off.
+- Saving: every change saves (0.8 s after the last one), with a light: Saving, Saved, or "Offline, saved on this device". A failed save waits and goes again when the browser is back online (and every 20 s); a client's plan keeps a draft in this browser until it is saved. The sign-in refreshes itself, and a save turned away for an old sign-in refreshes it.
+- A GitHub Action reads one public row every 3 days so the free database does not pause (Pro is the real fix: 693).
+- Skip for now on every amount question; rough numbers already allowed; the coach edits a client's plan from the coach view.
+- Try a what-if: a copy with the banner "What-if: not saved to the real plan", sliders and return chips, the real plan and the what-if side by side (FI date, left each month, net worth now, in 5, 10 and 20 years), Keep this or Discard.
+- Undo and redo (Ctrl or Cmd+Z, and the buttons) now also work inside a client's plan during a call.
+- Live together: both screens follow the same plan through Supabase Realtime, a "who is viewing" dot, last change wins and the changed line lights up. The migration was additive and is applied (691).
+- Freeze day: `npm run tag:good`, `npm run rollback`, ROLLBACK.md; a coach banner when the build is under a day old.
+- Download PDF (one page summary), End call (what changed, 2 or 3 next steps to tap and edit, Copy recap, Open in email, saved to the client's history).
+- A gentle way in when net worth is under zero or FI is over 20 years away: the next milestone and the first step lead, the big numbers one tap down.
+- The golden households still match: 160 numbers, 150 PASS, 10 judgment calls, 0 FAIL. Questions: 686 to 695.

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=5f4a46da';
-import * as store from '../store.js?v=5f4a46da';
-import { lineChart } from '../chart.js?v=5f4a46da';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=b055b5fe';
+import * as store from '../store.js?v=b055b5fe';
+import { lineChart } from '../chart.js?v=b055b5fe';
 import {
   afterWork,
   claimTable,
@@ -14,14 +14,14 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=5f4a46da';
-import { CLAIMS, SCENES } from '../math/social.js?v=5f4a46da';
-import { WITHDRAWALS } from '../math/outlook.js?v=5f4a46da';
-import { RULES } from '../math/rules.js?v=5f4a46da';
-import { short, money, pct } from '../math/fmt.js?v=5f4a46da';
+} from '../math/later.js?v=b055b5fe';
+import { CLAIMS, SCENES } from '../math/social.js?v=b055b5fe';
+import { WITHDRAWALS } from '../math/outlook.js?v=b055b5fe';
+import { RULES } from '../math/rules.js?v=b055b5fe';
+import { short, money, pct } from '../math/fmt.js?v=b055b5fe';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=5f4a46da')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=b055b5fe')).json());
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -62,8 +62,8 @@ export async function later(root, go, now = new Date()) {
           cap: r.start * 4,
           xLabel: a => String(a),
           yLabel: short,
-          tip: i =>
-            `Age ${r.ages[i]}: ${money(r.median[i])} in a middle stretch, ${money(r.worst.pile[i])} in the hardest`,
+          // Short amounts: the full ones ran past the left edge of the chart.
+          tip: i => `Age ${r.ages[i]}: ${short(r.median[i])} middle, ${short(r.worst.pile[i])} hardest`,
           title: 'Your money by age, in a middle stretch of history and in the hardest',
         }),
         h(

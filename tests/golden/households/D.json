@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "a": {
+    "age": 34,
+    "couple": "yes",
+    "p_age": 36,
+    "work": "job",
+    "p_work": "job",
+    "dependents": ["kids"],
+    "kids_n": 2,
+    "home": "own",
+    "pay_every": "twice",
+    "pay_amt": 3100,
+    "p_pay_every": "twice",
+    "p_pay_amt": 2400,
+    "gross": 168000,
+    "filing": "joint",
+    "state": "none",
+    "retire_monthly": 900,
+    "p_retire_monthly": 600,
+    "roth_split": "pretax",
+    "match": "getting",
+    "match_amt": 450,
+    "p_match_amt": 300,
+    "hsa_ok": "yes",
+    "hsa_put": 3600,
+    "spend_home": 3200,
+    "spend_food": 1300,
+    "spend_move": 700,
+    "spend_bills": 650,
+    "spend_fun": 900,
+    "deductible": 3000,
+    "health": "job",
+    "accounts_done": true,
+    "debts_done": true,
+    "sources_done": true
+  },
+  "accounts": [
+    { "id": "chk", "kind": "checking", "bal": 6000 },
+    { "id": "sav", "kind": "savings", "bal": 18000 },
+    { "id": "k1", "kind": "k401", "bal": 85000 },
+    { "id": "k2", "kind": "k401", "bal": 60000, "who": "partner" },
+    { "id": "hsa", "kind": "hsa", "bal": 9000 },
+    { "id": "house", "kind": "home", "bal": 520000 }
+  ],
+  "debts": [
+    { "id": "mort", "kind": "mortgage", "bal": 380000, "rate": 0.0575, "min": 2350 },
+    { "id": "car", "kind": "car", "bal": 14000, "rate": 0.059, "min": 420 }
+  ],
+  "done": {}
+}

@@ -6,11 +6,11 @@
 // own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
 // js/math/income.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=5f4a46da';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=5f4a46da';
-import { val, both, takeHome, spending, rateOf } from './picture.js?v=5f4a46da';
-import { RETIRE_SPEND } from './rules.js?v=5f4a46da';
-import { money, pct } from './fmt.js?v=5f4a46da';
+import { REF } from './ref.js?v=b055b5fe';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=b055b5fe';
+import { val, both, takeHome, spending, rateOf } from './picture.js?v=b055b5fe';
+import { RETIRE_SPEND } from './rules.js?v=b055b5fe';
+import { money, pct } from './fmt.js?v=b055b5fe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
@@ -61,6 +61,7 @@ function saverCredit({ saved, savers, income, filing }) {
 export function taxOn({
   gross,
   pretax = 0,
+  ficaFree = 0,
   filing = 'single',
   place = 'none',
   stateRate = 0,
@@ -84,7 +85,9 @@ export function taxOn({
 }) {
   const t = REF.tax,
     joint = filing === 'joint',
-    base = selfEmployed ? gross * t.selfEmployedBase : gross,
+    // ficaFree: pay that payroll tax does not reach (HSA money taken from pay, a cafeteria plan).
+    wageBase = gross - ficaFree,
+    base = selfEmployed ? wageBase * t.selfEmployedBase : wageBase,
     times = selfEmployed ? 2 : 1;
   const socialSecurity = wages ? Math.min(base, t.socialSecurityWageBase) * t.socialSecurityRate * times : 0,
     medicare = wages ? base * t.medicareRate * times : 0,
@@ -197,7 +200,8 @@ export function taxFacts(p) {
     loanInterest: interest('student'),
     mortgageInterest: interest('mortgage'),
     propertyTax: val(p, 'prop_tax') ?? 0,
-    giving: val(p, 'giving_year') ?? 0,
+    // Giving is off until its switch is on (Eli's rule), so a planned amount is not a deduction yet.
+    giving: a.giving_on === 'yes' ? (val(p, 'giving_year') ?? 0) : 0,
     care: val(p, 'care_year') ?? 0,
     careKids: val(p, 'care_kids') ?? 0,
     saved: both(p, 'retire_monthly') * 12,
@@ -219,7 +223,7 @@ export function taxes(p) {
     hsa = a.hsa_ok === 'yes' ? (val(p, 'hsa_put') ?? 0) : 0,
     pretax = both(p, 'retire_monthly') * 12 * share + hsa;
   const facts = taxFacts(p),
-    opts = { ...facts, pretax };
+    opts = { ...facts, pretax, ficaFree: hsa };
   const told = val(p, 'gross'),
     // What lands in the bank is after the Roth part too, so that is added back before working out gross.
     gross = told ?? grossFor(home * 12 + both(p, 'retire_monthly') * 12 * (1 - share), opts),
