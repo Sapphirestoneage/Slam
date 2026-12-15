@@ -30,17 +30,27 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 686. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 696. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (9)
+### December 2026: open (19)
 
 | # | What it is about |
 |---|---|
+| [695](docs/questions/2026-12.md#q695) | Live call, Dec 15 2026: small calls I made, tell me if any is wrong. |
+| [694](docs/questions/2026-12.md#q694) | Live call, Dec 15 2026: to do by hand before the first live call. |
+| [693](docs/questions/2026-12.md#q693) | Live call, Dec 15 2026: the real fix for the sleeping database is Supabase Pro. |
+| [692](docs/questions/2026-12.md#q692) | Live call, Dec 15 2026: who-is-viewing channels. |
+| [691](docs/questions/2026-12.md#q691) | Live call, Dec 15 2026: the database change for live editing was applied. |
+| [690](docs/questions/2026-12.md#q690) | Live call, Dec 15 2026: "Keep this" in the what-if keeps the dates and return right away, and turns "spend less" or "ear |
+| [689](docs/questions/2026-12.md#q689) | Golden math, Dec 15 2026: HSA through payroll is free of Social Security and Medicare tax. |
+| [688](docs/questions/2026-12.md#q688) | Golden math, Dec 15 2026: things the golden households do not check yet. |
+| [687](docs/questions/2026-12.md#q687) | Golden math, Dec 15 2026: J2, what Lean FI counts as a need. |
+| [686](docs/questions/2026-12.md#q686) | Golden math, Dec 15 2026: J1, which order pays off a 0% offer card in the debt plan. |
 | [679](docs/questions/2026-12.md#q679) | The ten security and quality moves you said "All" to (Dec 12 2026). What was found, what was done, and what waits for yo |
 | [677](docs/questions/2026-12.md#q677) | SLAM app, the Dec 11 audit of your own plan: ten fixes, and the calls I made on the way (Dec 12 2026). |
 | [674](docs/questions/2026-12.md#q674) | SLAM app, the redesign you said go to (Dec 6 2026). What I chose, for your yes or no. |
