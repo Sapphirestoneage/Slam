@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-19. Files: 280. Lines: 133,066. Top-level functions: 3338. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-19. Files: 280. Lines: 133,067. Top-level functions: 3338. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -12,12 +12,12 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 
 | # | File | Lines | Functions | Lines > 300 chars | Hidden errors | Purpose |
 |---|------|------:|----------:|------------------:|--------------:|---------|
-| 1 | `core/retire.js` | 44 | 2 | 0 | 0 | The address /game/ is retired as a front door (SLAM-LADDER-1, Run 0, 2026-12-19) |
+| 1 | `core/retire.js` | 45 | 2 | 0 | 0 | The address /game/ is retired as a front door (SLAM-LADDER-1, Run 0, 2026-12-19) |
 | 2 | `core/report.js` | 25 | 1 | 0 | 0 | One function, report(e, where), records each error that a catch block stops |
 | 3 | `core/testbuild.js` | 40 | 2 | 0 | 0 | The strip "TEST BUILD" at the top of each page of the test build |
 | 4 | `core/soon.js` | 130 | 10 | 1 | 0 | A part of the game that is not ready must never show as a broken or blank screen |
 | 5 | `features/firelink.js` | 35 | 1 | 0 | 0 | The button "Start from a blank FIRE sheet": one small function for each place that shows it (the Export entry of the game, the Export entry of the web... |
-| 6 | `account/trust.js` | 386 | 15 | 2 | 0 | Trust. Three things: (1) the one line "Education and tools, not financial advice." and the link to the privacy page; (2) calm words for each answer of... |
+| 6 | `account/trust.js` | 386 | 15 | 2 | 0 | Trust. Three things: (1) the one line "Coaching and education, not investment advice." and the link to the privacy page; (2) calm words for each answe... |
 | 7 | `account/liveflag.js` | 113 | 10 | 0 | 0 | The ONE switch of Live Session Mode (a coaching call that fills the client's profile while the two talk) |
 | 8 | `account/door.js` | 323 | 24 | 1 | 0 | The front door. A person who arrives from the QR code or a link, with no account on this device, sees one landing screen: one promise (your FI number,... |
 | 9 | `account/lock.js` | 254 | 16 | 2 | 0 | App lock and passkeys (run Not built, groups 1 to 5, Part 10b) |

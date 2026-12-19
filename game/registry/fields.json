@@ -5728,13 +5728,13 @@
   },
   {
    "id": "admin.backup_download_everything",
-   "label": "Backup (Download everything)",
+   "label": "Backup (Export all data)",
    "what": "tap_single",
    "options": null,
    "facts": [],
    "where": {
     "tab": "Admin page",
-    "area": "Backup (Download everything)",
+    "area": "Backup (Export all data)",
     "subtab": null
    },
    "when": {

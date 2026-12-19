@@ -138,6 +138,21 @@ test('every admin function refuses everyone who is not the admin', async () => {
   assert.ok((await attempt(P.admin, 'select delete_my_account()')).refused, 'the admin account is not deleted from the app');
 });
 
+test('"Export all data": the admin gets one file with every table that holds what a person saved', async () => {
+  const file = (await attempt(P.admin, 'select admin_backup() as b')).rows[0].b;
+  for (const k of ['accounts', 'games', 'plans', 'plan_members', 'plan_starts', 'homework', 'coach_clients', 'coach_notes', 'account_setup', 'reports', 'entitlements', 'audit'])
+    assert.ok(Array.isArray(file[k]), `the file has ${k}`);
+  assert.equal(file.plans.length, (await db.root('select count(*)::int as n from plans')).rows[0].n, 'every plan');
+  assert.equal(file.games.length, (await db.root('select count(*)::int as n from games')).rows[0].n, 'every game');
+  assert.equal(JSON.stringify(file).includes('"k":'), false, 'no key of an add-on is in the file');
+  const { readFileSync } = await import('node:fs');
+  const undo = readFileSync(new URL('../supabase/undo/20261219110000_export_all_data.sql', import.meta.url), 'utf8');
+  const mig = readFileSync(new URL('../supabase/migrations/20261219110000_export_all_data.sql', import.meta.url), 'utf8');
+  assert.equal((await db.root(undo)).refused, undefined, 'the undo runs');
+  assert.equal((await db.as(P.admin, 'select admin_backup() as b')).rows[0].b.plans, undefined, 'after the undo the file is the old one');
+  assert.equal((await db.root(mig)).refused, undefined, 'and the migration runs again');
+});
+
 test('nobody makes themselves a coach, an admin, a client of a coach, or the holder of a pack', async () => {
   for (const who of [P.out, P.ana, P.cal]) {
     assert.ok((await attempt(who, `insert into coaches (user_id) values ('${who}')`)).refused);

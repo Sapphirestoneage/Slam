@@ -5629,7 +5629,7 @@
     {
      "step": 4,
      "screen_id": "page.admin",
-     "does": "Download everything as a backup",
+     "does": "Export all data as a backup",
      "field_ids": [
       "admin.backup_download_everything"
      ]

@@ -228,3 +228,26 @@ node tools/csp.mjs --check            the policy line of every page is current
 node tools/db_scratch.mjs --fingerprint
 npm audit                             known issues in the build tools
 ```
+
+## 10. The security pass of Dec 19 2026 (SLAM-LADDER-1, Run 1)
+
+What was checked, on the live database, and what it showed.
+
+- **Every table has row security on.** 31 tables, none open. Four have row security and no rule at all, which
+  means the app cannot read or write them, on purpose: `admin_audit`, `ai_passes`, `app_admins` and the new
+  `content_packs_shelf`.
+- **Each person sees only their own data.** A plan or a game is read by its owner; by a coach only when the owner
+  shares it and is that coach's client; by the people the owner put on the plan; and by the admin. `test/doors.test.js`
+  tries each door as a visitor, a stranger, a client, a coach and the admin (30 tests, all pass).
+- **Supabase's own security check** reports no error. Its warnings are of three kinds:
+  - Functions that run with the owner's rights and that a signed-in person may call (33). This is how the admin,
+    coach and plan functions work; each one checks who is calling on its first line, and the door tests call each
+    one as the wrong person. Two of them a visitor may call, by design: reading a share link and checking an
+    invite link, each by a long random token.
+  - Tables with row security and no rule (the four above). Intended.
+  - "Leaked password protection" is off. It is a switch in the Supabase dashboard (Authentication, Passwords).
+    Eli can turn it on today; it stops mattering when sign-in moves to Google and email links (Run 6).
+- **New in this run:** the shelf for a retired add-on (closed to everyone), and "Export all data" now holds every
+  table people save to. Both have door tests and an undo file.
+- **Not checked here:** the Supabase dashboard settings of section 6, and the sign-in providers, which only the
+  owner can open.
