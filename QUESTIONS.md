@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 699. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 700. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (22)
+### December 2026: open (23)
 
 | # | What it is about |
 |---|---|
+| [699](docs/questions/2026-12.md#q699) | (Dec 19 2026, SLAM-LADDER-1 Runs 6 to 9) (a) Game mode opens the game, and the game still keeps its own save beside the  |
 | [698](docs/questions/2026-12.md#q698) | (Dec 19 2026, SLAM-LADDER-1 Run 5, the quizzes) (a) Zombie apocalypse says that 54% of US adults have three months of ex |
 | [697](docs/questions/2026-12.md#q697) | SLAM-LADDER-1, Runs 3 and 4 (Dec 19 2026), about the 20 question tools. (a) Raise or bonus: the tool says enjoy 10% of a |
 | [696](docs/questions/2026-12.md#q696) | SLAM-LADDER-1, Run 0 (Dec 19 2026): six things only Eli can decide. |

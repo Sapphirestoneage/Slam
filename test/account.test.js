@@ -35,7 +35,7 @@ test('My numbers: a ratio opens when its numbers are in, with the line that show
   assert.ok(Math.abs(f.ruleOf5.value - 1.5 / (30 / 5)) < 1e-9, 'age 30: six months is the target');
   assert.equal(f.netWorth.value, 23000);
   assert.ok(f.dti.value > 0 && f.dti.value < RULES.lenderBack);
-  assert.equal(f.savingsRateMatch.value, null); assert.match(A.lockLine(f.savingsRateMatch), /employer match/);
+  assert.equal(f.savingsRateMatch.value, null); assert.match(A.lockLine(f.savingsRateMatch), /match check/);
 });
 test('My numbers: the two ratios a tool fills read the answers that tool kept', () => {
   const s = filled(); s.setDoc('settings', { start: { rent_rent: 1500, freespend_bills: 2500, freespend_saving: 1000 } });
@@ -113,4 +113,14 @@ test('the page: four tabs, sign-in with no password and an 18 or older tick, and
   assert.match(html, /noindex/); assert.match(html, /href="library\.html"/); assert.doesNotMatch(read('sitemap.xml'), /account\.html/);
   for (const f of ['js/site/account.js', 'js/math/account.js']) assert.doesNotMatch(read(f), /\u2014/, `${f}: no em dash`);
   for (const word of ['Want a human to look at this?', 'Doesn\\\'t apply to me', 'Make this my goal', 'Game mode', 'What changed since last time']) assert.ok(page.includes(word), word);
+});
+
+test('My numbers: the match tool unlocks the savings rate with the match', () => {
+  const s = filled();
+  assert.equal(R(s).savingsRateMatch.value, null);
+  assert.match(A.lockLine(R(s).savingsRateMatch), /401\(k\) match check/);
+  s.setDoc('settings', { start: { ...(s.doc.settings?.start || {}), match_grossYear: 80000, match_mine: 0.06, match_plan: '0.5x0.06' } }); // 50% of the first 6% of $80,000 is $2,400 a year
+  const r = R(s).savingsRateMatch;
+  assert.ok(Math.abs(r.value - (1000 + 200) / (5000 + 200)) < 0.001, String(r.value));
+  assert.match(r.math, /\$200 match/);
 });

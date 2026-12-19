@@ -184,14 +184,15 @@ const BLOCKS = [['none', 'Nothing'], ['how', 'Not sure how'], ['fear', 'It scare
 function path() {
   const P = A.pathOf(store.doc, ref), inv = A.inviteOf(P, site().log || []), skip = site().skip || {}, block = site().block?.id === P.current?.id ? site().block.kind : null;
   const flip = id => async () => { const s = { ...skip }; if (s[id]) delete s[id]; else s[id] = true; await keep({ skip: s }); draw(); };
-  const goal = g => h(`div.st-card.ac-goal${g.status === 'Now' ? '.hero' : ''}`, { 'data-goal': g.id, 'data-status': g.status }, h('span.st-tag', {}, STATUS[g.status]), h('h2', { style: { margin: '8px 0 4px' } }, g.name), small(g.get), h('details.st-fold', {}, h('summary', {}, 'What is this step?'), h('p.st-small', {}, g.sub)),
+  const goal = g => h(`div.st-card.ac-goal${g.status === 'Now' ? '.hero' : ''}`, { 'data-goal': g.id, 'data-status': g.status }, h('span.st-tag', {}, g.assumed ? 'Nothing on file' : STATUS[g.status]), h('h2', { style: { margin: '8px 0 4px' } }, g.name), small(g.get), h('details.st-fold', {}, h('summary', {}, 'What is this step?'), h('p.st-small', {}, g.sub)),
     g.status === 'Now' || (g.status === 'Next' && g.progress > 0) ? h('div', { style: { marginTop: '10px' } }, bar(g.progress), small([`${Math.round(g.progress * 100)}% done.`, g.left ? `${money(g.left)} to go.` : null, g.date ? `On pace for ${monthWords(g.date)}.` : null].filter(Boolean).join(' '), false)) : null,
     g.status === 'Locked' && g.why ? small(g.why, false) : null,
+    g.assumed ? h('div.st-row', { style: { marginTop: '8px' } }, h('a.st-btn.slim', { href: toolOf(g.tool).page }, `Check it: ${toolOf(g.tool).q}`)) : null,
     g.status === 'Now' ? h('div.st-field', { style: { marginTop: '10px' } }, h('div.st-flabel', {}, 'Anything in the way?'), h('div.st-chips', {}, BLOCKS.map(([k, label]) => chip(label, block === k, async () => { await keep({ block: { id: g.id, kind: k } }); draw(); })))) : null,
     g.status === 'Now' && block && block !== 'none' ? h('div.st-note', { role: 'status' }, 'That is the kind of thing a call sorts out. ', human('roadblock')) : null,
     h('div.st-row', { style: { marginTop: '10px' } }, g.status === 'Now' ? h('a.st-btn.primary', { href: toolOf(g.tool).page }, `Work on it: ${toolOf(g.tool).q}`) : null,
       g.status === 'Next' ? btn('Make this my goal', async () => { await keep({ goal: g.id }); draw(); }, 'slim') : null,
-      g.status === 'Skipped' ? btn('Bring it back', flip(g.id), 'slim') : g.status === 'Done' ? null : btn('Doesn\'t apply to me', flip(g.id), 'slim text')));
+      g.status === 'Skipped' ? btn('Bring it back', flip(g.id), 'slim') : g.status === 'Done' && !g.assumed ? null : btn('Doesn\'t apply to me', flip(g.id), 'slim text')));
   return [
     h('div.st-card', {}, h('div.st-eyebrow', {}, 'My path'), h('h1', { style: { fontSize: '1.5rem', margin: '0 0 8px' } }, `${P.done} of ${P.of} steps done`), bar(P.done / P.of), small('One step at a time, in the order that does the most good. Finishing one opens the next.')),
     inv ? h('div.st-note', { role: 'status', id: 'invite' }, inv.kind === 'stalled' ? 'This goal has not moved in a while. That is common, and usually one thing is in the way. ' : 'A step done. That is a real milestone. ', human(inv.kind)) : null,
@@ -209,7 +210,7 @@ function numbers() {
   const openCard = r => h(`div.st-card.ac-ratio${ui.fresh.includes(r.id) ? '.ac-new' : ''}`, { 'data-ratio': r.id }, ui.fresh.includes(r.id) ? h('span.st-tag', {}, 'Just unlocked') : null, h('div.st-eyebrow', {}, r.name), h('div.st-big', {}, show(r)),
     h('p.st-small', { style: { margin: '0 0 6px' } }, [r.where ? `${WHERE[r.where]}. ` : '', r.range].join('')), r.conf ? small(`Built on numbers marked ${r.conf}.`) : null, math(r.math));
   const locked = r => h('div.st-card.st-waiting.ac-ratio', { 'data-ratio': r.id, 'data-locked': '1' }, h('div.st-eyebrow', {}, r.name), h('p', { style: { fontWeight: 700, margin: '0 0 8px' } }, A.lockLine(r)),
-    h('div.st-chips', {}, r.needs.filter(n => A.ASKS[n]).map(n => chip(A.ASKS[n].label, ui.ask === n, () => { ui.ask = n; draw(); document.getElementById('ask')?.scrollIntoView({ block: 'center' }); }))), small(r.range));
+    h('div.st-chips', {}, r.needs.filter(n => A.ASKS[n]).map(n => chip(A.ASKS[n].label, ui.ask === n, () => { ui.ask = n; draw(); document.getElementById('ask')?.scrollIntoView({ block: 'center' }); })), r.needs.includes('match') ? h('a.st-btn.slim', { href: '401k-match.html' }, 'Check my match') : null), small(r.range));
   const open = R.filter(r => r.value != null), shut = R.filter(r => r.value == null);
   return [
     h('div.st-card', {}, h('div.st-eyebrow', {}, 'My numbers'), h('h1', { style: { fontSize: '1.5rem', margin: '0 0 8px' } }, `${open.length} of ${R.length} unlocked`), bar(open.length / R.length), small('Each ratio opens when the numbers behind it are in. Ranges are guides, not grades.')),

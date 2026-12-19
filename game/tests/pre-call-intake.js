@@ -80,7 +80,7 @@
   chk("search engines are asked to pass it over", /<meta name="robots" content="noindex">/.test(page));
   chk(
     "Home is on each screen: the top row of the demo",
-    /id="exit" href="\.\.\/"/.test(era) && /eraTop\(\) \+/.test(js)
+    /id="exit" href="\.\.\/\.\.\/"/.test(era) && /eraTop\(\) \+/.test(js)
   );
   chk(
     "each file every script names is there",
@@ -107,7 +107,7 @@
   chk(
     "era.js is the demo when no page sets it",
     /ERA_P\.result \? ERA_P\.result\(list\) : eraResult\(list\)/.test(era) &&
-      /ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/"/.test(era) &&
+      /ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/\?play=1"/.test(era) &&
       /erPack\(ERA\.A, undefined, !!ERA_P\.lead\)/.test(era)
   );
   chk("the words of the form: no em dash, no verdict word", !/\u2014|mistake|failed|behind|off track/i.test(js));

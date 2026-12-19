@@ -130,11 +130,11 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 9: full test, fix, launch
 
-- [ ] Think-aloud on a phone, seven personas
-- [ ] Every screen checked against the Definition of Done; high and medium issues fixed
-- [ ] TESTING.md and a short script for Eli's friends
-- [ ] Math matches before and after on existing profiles
-- [ ] Re-verified: no 18+ content and no add-on content in the deployed files
+- [x] Think-aloud on a phone, seven personas (seven scripted people at 360 wide, `tools/e2e/persona_walk.cjs`, with Claude reading each screen as a first-time visitor; all seven finish. No real person has tested yet: the friend script in `TESTING.md` is for that)
+- [x] Every screen checked against the Definition of Done; high and medium issues fixed (44 pages by script; one high and five medium fixed, three low listed in `TESTING.md`; point 6 is Eli's call)
+- [x] TESTING.md and a short script for Eli's friends
+- [x] Math matches before and after on existing profiles (19 test households, 96,783 numbers, none differ between `main` and `beta`; the database rows are the same count as before)
+- [x] Re-verified: no 18+ content and no add-on content in the deployed files (searched again Dec 19)
 - [ ] FINAL LAUNCH: Eli's setup items wired, beta merged to main, play.stresslessaboutmoney.com works end to end
 
 ## The run log (before SLAM-LADDER-1)

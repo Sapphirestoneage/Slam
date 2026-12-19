@@ -7,6 +7,7 @@ import { metrics } from './metrics.js';
 import { foo } from './foo.js';
 import { factsOf } from './scorecard.js';
 import { qcMonthlyOf } from './quick.js';
+import { askMatch } from './ask.js';
 import { tagsOf, signalsOf, CONF } from '../profile.js';
 import { STEP_NAMES } from '../registry/foo.js';
 import { RULES, bigEMonthsOf } from '../registry/assumptions.js';
@@ -45,7 +46,9 @@ export function ratiosOf(doc, ref, { now = new Date() } = {}) {
   const out = [];
   const have = a => (ASKS[a]?.key ? !!T[ASKS[a].key] : a === 'age' ? F.x.age > 0 : false); // an answer already in is not asked for again
   const add = (id, name, unit, value, math, range, where, needs, conf) => out.push({ id, name, unit, value: value ?? null, math: value == null ? null : math, range, where: value == null ? null : where, needs: value == null ? [...new Set(needs)].filter(n => !have(n)) : [], conf: value == null ? null : conf });
-  const sr = m.savingsRate.value, match = m.matchMonthly?.value ?? 0, take = x.takeHome;
+  // The match: the job row's own, else the answer of the match tool (401k-match.html keeps its three taps with the plan).
+  const [mp, mc] = String(boxes.match_plan ?? '').split('x').map(Number), tool = askMatch({ grossYear: boxes.match_grossYear, mine: boxes.match_mine, matchPct: mp || null, capPct: mc || null }, ref);
+  const sr = m.savingsRate.value, match = m.matchMonthly?.value ?? (tool.ready ? tool.got / 12 : 0), take = x.takeHome;
   add('savingsRate', 'Savings rate', 'pct', sr, m.savingsRate.text, `${pc(RULES.scoreSaveFull)} or more is a strong pace. Any number above zero is moving forward.`, sr >= RULES.scoreSaveFull ? 'in' : 'out', asksOf(m.savingsRate.needs), c('takeHome', 'gut'));
   const srm = sr != null && take > 0 && match > 0 ? (sr * take + match) / (take + match) : null;
   add('savingsRateMatch', 'Savings rate, with your employer\'s match', 'pct', srm, srm == null ? null : `(${usd(sr * take)} you keep + ${usd(match)} match) divided by (${usd(take)} take-home + ${usd(match)} match) = ${pc(srm)}.`, 'The match is part of your pay. Counting it shows the full pace.', null, sr == null ? asksOf(m.savingsRate.needs) : ['match'], c('takeHome', 'gut'));
@@ -65,7 +68,7 @@ export function ratiosOf(doc, ref, { now = new Date() } = {}) {
   return out;
 }
 // "2 more answers to unlock this": the asks a locked ratio still needs, without the ones that cannot be asked here.
-export const lockLine = r => (r.value != null ? null : r.needs.includes('match') ? 'Unlocks when an employer match is on file.' : `${r.needs.length} more ${r.needs.length === 1 ? 'answer' : 'answers'} to unlock this`);
+export const lockLine = r => (r.value != null ? null : r.needs.includes('match') ? 'One tool unlocks this: the 401(k) match check.' : `${r.needs.length} more ${r.needs.length === 1 ? 'answer' : 'answers'} to unlock this`);
 // The ratios that opened since the list the page last saw. seen: [ids]. Returns the ids that are new.
 export const newlyOpen = (ratios, seen = []) => ratios.filter(r => r.value != null && !seen.includes(r.id)).map(r => r.id);
 
@@ -74,19 +77,23 @@ export const newlyOpen = (ratios, seen = []) => ratios.filter(r => r.value != nu
 export const PATH = [['1', 'efund'], ['2', 'match'], ['3', 'payoff'], ['4', 'efund'], ['5', 'roth'], ['6', 'growth'], ['7', 'jobloss'], ['9', 'fire']];
 // A tool's goal (data/site/tools.json) is one of these steps.
 export const GOAL_STEP = { starter: '1', match: '2', debt: '3', fund: '4', invest: '5', coast: '6', fire: '9' };
+// Why a step is not open yet, in plain words (the plan's own notes name eras a new person has not met).
+const LOCK_WORDS = { 4: 'Opens once the high-interest debt is gone. The target is the Rule of 5: your age divided by 5, in months of spending.', 7: 'Opens when what you have invested can grow to cover retirement with nothing more added.' };
 // site: the account's own notes kept with the plan (settings.site): { skip: { stepId: true }, goal: stepId }.
 // Returns { goals: [{ id, name, sub, get, status, progress, left, date, why, tool }], current, done, of }.
 // status: 'Done' | 'Skipped' | 'Now' | 'Next' | 'Locked'. A skipped step counts as passed, so the next one opens.
 export function pathOf(doc, ref, { now = new Date() } = {}) {
   const site = doc.settings?.site || {}, skip = site.skip || {};
   let F = null; try { F = foo(doc, ref, { now }); } catch { F = null; }
-  const hasNumbers = Object.keys(tagsOf(doc)).length > 0;
+  const hasNumbers = Object.keys(tagsOf(doc)).length > 0, boxes = doc.settings?.start || {}, debtSaid = Object.keys(tagsOf(doc)).some(k => k.startsWith('debt:')) || boxes.payoff_balance != null;
   const goals = PATH.map(([id, tool]) => { const s = F?.steps.find(x => x.id === id) || {}, N = STEP_NAMES[id];
     const base = !hasNumbers ? 'Next' : s.done ? 'Done' : s.locked ? 'Locked' : 'Next';
-    return { id, name: N.headline, sub: `${N.name}: ${N.specifics}`, get: N.get, status: skip[id] ? 'Skipped' : base, progress: !hasNumbers ? 0 : s.done ? 1 : Math.max(0, Math.min(1, s.progress ?? 0)), left: hasNumbers && s.left > 0 ? s.left : null, date: hasNumbers ? s.date ?? null : null, why: s.prereq?.text ?? s.note ?? null, tool }; });
+    // Done only because nothing was ever said about it (no match answered, no debt entered): the path says so and offers the check.
+    const assumed = base === 'Done' && !skip[id] && ((id === '2' && boxes.match_plan == null) || (id === '3' && !debtSaid));
+    return { assumed, id, name: N.headline, sub: `${N.name}: ${N.specifics}`, get: N.get, status: skip[id] ? 'Skipped' : base, progress: !hasNumbers ? 0 : s.done ? 1 : Math.max(0, Math.min(1, s.progress ?? 0)), left: hasNumbers && s.left > 0 ? s.left : null, date: hasNumbers ? s.date ?? null : null, why: LOCK_WORDS[id] ?? 'Opens when the steps before it are done.', tool }; });
   const open = goals.filter(g => g.status === 'Next'), pinned = open.find(g => g.id === site.goal), current = pinned ?? open[0] ?? null;
   if (current) current.status = 'Now';
-  return { goals, current, done: goals.filter(g => g.status === 'Done' || g.status === 'Skipped').length, of: goals.length };
+  return { goals, current, done: goals.filter(g => (g.status === 'Done' && !g.assumed) || g.status === 'Skipped').length, of: goals.length };
 }
 // A goal with no progress for this long, or a big milestone, is a moment to offer a human (Run 7). progressLog:
 // [{ at (ISO), id, progress }], one entry a visit. Returns { kind: 'stalled' | 'milestone', goal } or null.

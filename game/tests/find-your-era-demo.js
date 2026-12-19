@@ -330,7 +330,7 @@ CB_AUTO.on = false;
   );
   chk(
     "each screen has the way out, Home, and the result has one primary button and a small Back",
-    /function eraTop\(\)[\s\S]*?<a class="linkbtn" id="exit" href="\.\.\/"/.test(view) &&
+    /function eraTop\(\)[\s\S]*?<a class="linkbtn" id="exit" href="\.\.\/\.\.\/"/.test(view) &&
       (view.match(/eraTop\(\) \+/g) || []).length === 2 &&
       (
         view
@@ -364,7 +364,7 @@ CB_AUTO.on = false;
   );
   chk(
     "the button goes to the game by a relative address",
-    /location\.href = ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/"/.test(view)
+    /location\.href = ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/\?play=1"/.test(view)
   );
   chk(
     "the line Education, not advice is the one line of trust.js",
