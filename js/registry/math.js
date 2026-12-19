@@ -506,6 +506,7 @@ export const MATH = [
       // Run 6: the account's view over the same engines (the numbers on file, the ratios and what each needs, the goal path, Wrapped, the life plan, the payday check-in)
       'account.ASKS', 'account.NUMBER_NAMES', 'account.numbersOf', 'account.RATIOS', 'account.ratiosOf', 'account.lockLine', 'account.newlyOpen', 'account.PATH', 'account.GOAL_STEP', 'account.pathOf', 'account.inviteOf', 'account.nextStepOf', 'account.quickWinOf', 'account.snapshotOf', 'account.changesOf', 'account.wrappedOf', 'account.BUCKET', 'account.CHAPTER_YEARS', 'account.costInDays', 'account.lifePlanOf', 'account.moveOf', 'account.PAYDAY', 'account.paydayOf', 'account.moneyDateIcs',
       // Run 7: the Work with Eli page (the estimate of what coaching could be worth, the brief for the coach, the founding spots line, the progress card)
+      'statement.rowsOfCsv', 'statement.outAsMinus', 'statement.rowsOfPdf', 'statement.splitFromRows', 'statement.splitFromCsv', // a statement file read into the spending map's three numbers
       'coaching.spotsLine', 'coaching.worthOf', 'coaching.briefOf', 'coaching.progressCardOf',
       // Run 8: the admin's funnel view (counts from the database, the drop-off between steps worked out here)
       'funnel.ROADS', 'funnel.STEP_WORDS', 'funnel.funnelOf', 'funnel.biggestDrop'],

@@ -36,8 +36,9 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     for (const q of [...questions, ...tools.filter(t => t.title).map(t => ({ tool: t.id }))]) { // the 20 questions, then the quick games and checkups on the same frame
       const t = tools.find(x => x.id === q.tool), where = `${t.page} (${width})`; errs.length = 0;
       await page.goto(`${BASE}/${t.page}`, { waitUntil: 'load' });
-      try { await page.waitForSelector(t.module === 'canon' ? '#main .st-chips, #main input' : '#main .st-card', { timeout: 8000 }); } catch { fail(where, 'the tool did not draw'); continue; }
+      try { await page.waitForSelector(t.module === 'canon' ? '#main .st-chips, #main input:not([hidden])' : '#main .st-card', { timeout: 8000 }); } catch { fail(where, 'the tool did not draw'); continue; }
       if (!(await page.$('[data-back]'))) fail(where, 'no Back button');
+      if (t.id === 'cardpick') { await page.waitForSelector('#carry #nexttool', { timeout: 8000 }).catch(() => fail(where, 'no next tool at the end')); for (const [sel, what] of [['#carry figure', 'no chart'], ['#carry #math', 'no "Show the math"'], ['#savethis', 'no Save this'], ['#credit', 'no credit line']]) if (!(await page.$(sel))) fail(where, what); }
       if (t.module !== 'canon') { await wide(where); await shot(t.id); if (errs.length) fail(where, errs[0]); continue; }
       // tap the first amount under every number box and the first choice of every question not yet answered
       for (let pass = 0; pass < 12; pass++) {
@@ -109,6 +110,15 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     for (let i = 0; i < 6; i++) { await page.click('#ask .st-btn.primary'); await page.waitForTimeout(30); await page.click('#ask .st-btn.primary'); }
     if (!/of 6/.test(await page.textContent('#answer .st-big').catch(() => ''))) fail('higher-or-lower', 'no score after six rounds');
     await done(`higher-or-lower.html (${width})`, 'quiz-hilo');
+    // the spending map reads a statement file: the boxes fill, the answer shows, and the note says what was read
+    errs.length = 0; await page.evaluate(() => localStorage.clear());
+    await page.goto(`${BASE}/where-does-my-money-go.html`, { waitUntil: 'load' }); await page.waitForSelector('#statement');
+    await page.setInputFiles('#statementfile', require('node:path').join(__dirname, '../../fixtures/import/rocket-money-nov.csv'));
+    await page.waitForSelector('#statementnote', { timeout: 8000 }).catch(() => fail('statement', 'no note after the file was read'));
+    await page.waitForSelector('#answer.hero', { timeout: 4000 }).catch(() => fail('statement', 'the file did not give an answer'));
+    if (!/Read 23 rows/.test(await page.textContent('#statement').catch(() => ''))) fail('statement', 'the note does not say how many rows were read');
+    if (!(await page.$('#nexttool')) || !(await page.$('#savethis'))) fail('statement', 'no next step after the file');
+    await wide(`where-does-my-money-go.html with a statement (${width})`); await shot('tool-statement'); if (errs.length) fail('statement', errs[0]);
     // a shared result opens for someone else with the card and a way to find their own
     await page.evaluate(() => localStorage.clear()); await page.goto(`${BASE}/money-personality.html?r=water&from=share`, { waitUntil: 'load' }); await page.waitForSelector('#ask');
     if (!/Water: the Feeler/.test(await page.textContent('#ask'))) fail('shared result', 'the card of the shared result does not show');

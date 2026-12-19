@@ -102,3 +102,16 @@ test('Back goes back inside the site, and home when the person came from elsewhe
   assert.equal(backTarget(`${o}/faq.html`, o, 1), 'home', 'a new tab has nothing to go back to');
   assert.equal(backTarget('not an address', o, 3), 'home');
 });
+
+// Coaching and education, not investment advice: no page, data file or script of the public site names a fund, a
+// stock or a coin to buy (SLAM-LADDER-1, Run 1). The tools talk about kinds of accounts and kinds of funds only.
+test('no page of the public site names a stock or a fund to buy', async () => {
+  const { readdirSync, readFileSync: rd } = await import('node:fs');
+  const root = new URL('../', import.meta.url);
+  const pages = readdirSync(root).filter(f => f.endsWith('.html') && /data-theme="sapphire"/.test(rd(new URL(f, root), 'utf8')));
+  const data = ['data/site', 'data/site/quiz', 'js/site'].flatMap(d => readdirSync(new URL(d, root), { withFileTypes: true }).filter(e => e.isFile()).map(e => `${d}/${e.name}`));
+  const files = [...pages, ...data, 'js/solo/ask.js', 'js/solo/calc.js', 'js/math/account.js', 'js/math/coaching.js'];
+  const PICK = /\b(VTI|VOO|VTSAX|VFIAX|VTWAX|FXAIX|FSKAX|FZROX|SWTSX|SWPPX|SPY|QQQ|VXUS|BND|SCHD|AAPL|TSLA|NVDA|AMZN|GOOG|MSFT|Bitcoin|Ethereum|Dogecoin)\b/i;
+  assert.ok(pages.length >= 40, `${pages.length} pages of the site were read`);
+  for (const f of files) { const m = PICK.exec(rd(new URL(f, root), 'utf8')); assert.equal(m, null, `${f} names ${m?.[0]}`); }
+});

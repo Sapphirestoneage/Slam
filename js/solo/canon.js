@@ -5,7 +5,8 @@
 // its fold. No verdict words: a rule of thumb is a line someone drew, shown next to your number.
 import { calcPage } from './calc.js';
 import { homeCostCards } from './homecost.js';
-import { money } from './shell.js';
+import { money, h, btn } from './shell.js';
+import { offer } from '../profile.js';
 import { QUICK_SPECS } from './quick.js'; // the quick calculators (run Not built, groups 1 to 5, Part 2), drawn the same way
 import { GIG_SPECS } from './gig.js'; // working for yourself (run Not built, groups 1 to 5, Part 5), drawn the same way
 import { FW_SPECS } from './canonfw.js'; // Eli's frameworks and the canon (run Not built, groups 1 to 5, Part 4), drawn the same way
@@ -19,6 +20,37 @@ const x1 = v => `${+v.toFixed(1)}x`, cents = v => `$${v.toFixed(2)}`;
 const AGES = [22, 25, 30, 35, 40, 45, 50, 55, 60], PAY = [3000, 4000, 5000, 6500, 8000, 10000], GROSS_MONTH = [3500, 5000, 6500, 8000, 10000, 12500], GROSS_YEAR = [40000, 60000, 80000, 100000, 150000, 200000];
 const age = (label = 'Your age') => ({ key: 'age', label, options: AGES.map(a => [String(a), a]) });
 const paceWords = R => `In today's dollars, at ${pct(R.realReturn, 1)} a year after inflation${R.withdrawalRate ? ` and taking out ${pct(R.withdrawalRate, 1)} a year` : ''}, the same as the whole plan.`;
+
+// The spending map can read a statement file in place of typing (question 8 of the front page). The file is read on
+// this device (js/math/statement.js), three numbers are kept, the rows are dropped. Pay goes through the one profile
+// tagged as an upload; needs and wants are this page's own boxes.
+const fileNote = { text: '', math: null };
+async function readStatement(api, file) {
+  const say = (text, math = null) => { fileNote.text = text; fileNote.math = math; api.render(); };
+  try {
+    const { splitFromCsv, splitFromRows, rowsOfPdf } = await import('../math/statement.js');
+    let R;
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      const [{ pdfPages }, { pdfRows }] = await Promise.all([import('../import/pdf-text.js'), import('../../app/js/math/pdf.js')]);
+      R = splitFromRows(rowsOfPdf(pdfRows(await pdfPages(await file.arrayBuffer(), { max: 30 }))), api.ref);
+    } else R = splitFromCsv(await file.text(), api.ref);
+    if (R.problem) return say(R.problem);
+    api.remember({ split_needs: R.needs, split_wants: R.wants, ...(R.takeHome ? { split_takeHome: null } : {}) });
+    if (R.takeHome) { const kept = !offer(api.store, 'takeHome', R.takeHome, { source: 'statement', conf: 'Close' }).wrote; if (kept) api.remember({ split_takeHome: R.takeHome }); }
+    say(`Read ${R.rows} rows covering ${R.days} days from ${R.name}. The boxes below are filled with an average month. Change any of them.`,
+      [`Needs: ${big(R.needs)} a month. Wants: ${big(R.wants)} a month.${R.takeHome ? ` Pay found: ${big(R.takeHome)} a month.` : ' No paycheck was found, so the pay box is yours to fill.'}`,
+        `Every row is matched to a category by its words. ${pct(R.looseShare)} of the spending had no match and is counted as a want.`,
+        R.leftOut ? `${R.leftOut} rows were left out: transfers, card payments and money in that is not pay.` : null,
+        ...R.tops.map(t => `${t.label}: ${big(t.value)} a month, counted as a ${t.want ? 'want' : 'need'}.`)].filter(Boolean));
+  } catch { say('That file could not be read. A CSV export of transactions from your bank, card, Rocket Money or Monarch works best.'); }
+}
+const statementCard = api => h('details.st-card.st-fold', { id: 'statement', open: !!fileNote.text },
+  h('summary', {}, 'Have a statement? Let it fill the boxes'),
+  h('p.st-small', {}, 'Pick a CSV or PDF of transactions from your bank or card, or an export from Rocket Money or Monarch. It is read on this device and never sent anywhere. Only three numbers are kept.'),
+  btn('Choose a file', () => document.getElementById('statementfile').click(), 'slim'),
+  h('input', { type: 'file', id: 'statementfile', accept: '.csv,.pdf,text/csv,application/pdf', hidden: true, 'aria-label': 'A statement file', onChange: e => { const f = e.target.files?.[0]; if (f) readStatement(api, f); } }),
+  fileNote.text ? h('p.st-small', { id: 'statementnote', role: 'status', style: { margin: '10px 0 0' } }, fileNote.text) : null,
+  fileNote.math ? h('details.st-fold', {}, h('summary', {}, 'Show the math'), h('ol.st-math', {}, fileNote.math.map(m => h('li.st-small', {}, m)))) : null);
 
 const SPECS = {
   years: {
@@ -81,10 +113,12 @@ const SPECS = {
   split: {
     title: 'Where does each dollar go?', why: 'One simple split, half to needs, some to wants, the rest kept, is the most quoted budget there is. Three numbers show how yours compares.',
     fields: [{ key: 'takeHome', plan: 'takeHome', label: 'What lands in your account in a month', picks: PAY, help: 'After taxes.' }, { key: 'needs', label: 'Needs in a month', picks: v => (v.takeHome > 0 ? [0.4, 0.5, 0.6, 0.7, 0.8].map(s => Math.round(v.takeHome * s / 50) * 50) : [1500, 2500, 3500, 4500]), help: 'Home, food, getting around, bills, insurance, minimum debt payments.' }, { key: 'wants', label: 'Wants in a month', picks: v => (v.takeHome > 0 ? [0.1, 0.2, 0.3, 0.4].map(s => Math.round(v.takeHome * s / 50) * 50) : [300, 600, 1000, 1500]), help: 'Eating out, trips, hobbies, upgrades: what you could stop and still be fine.' }],
+    first: api => (document.documentElement.dataset.site ? [statementCard(api)] : []),
     run: v => splitOf(v),
     chart: R => ({ kind: 'bars', caption: 'Where a month of pay goes', items: [{ label: 'Needs', value: R.needs, text: `${money(R.needs)} · ${pct(R.shares.needs)}`, tone: 'soft' }, { label: 'Wants', value: R.wants, text: `${money(R.wants)} · ${pct(R.shares.wants)}`, tone: 'second' }, { label: 'Kept', value: Math.max(0, R.left), text: `${money(R.left)} · ${pct(R.shares.left)}` }] }),
     answer: R => ({ lead: 'Of every dollar that lands, needs take', big: pct(R.shares.needs), line: `Wants take ${pct(R.shares.wants)} and ${R.left >= 0 ? `${pct(R.shares.left)} is kept (${money(R.left)} a month)` : `${money(-R.left)} more goes out than comes in`}. The 50/30/20 split of ${money(R.takeHome)} would be ${big(R.marks.needs)}, ${big(R.marks.wants)} and ${big(R.marks.left)}.`,
       rows: [['Needs', `the rule's line is 50%: ${big(R.marks.needs)}`, `${money(R.needs)} · ${pct(R.shares.needs)}`], ['Wants', `the rule's line is 30%: ${big(R.marks.wants)}`, `${money(R.wants)} · ${pct(R.shares.wants)}`], ['Kept, or paying debt down faster', `the rule's line is 20%: ${big(R.marks.left)}`, `${money(R.left)} · ${pct(R.shares.left)}`]],
+      math: [`Needs: ${money(R.needs)} of ${money(R.takeHome)} is ${pct(R.shares.needs)}.`, `Wants: ${money(R.wants)} of ${money(R.takeHome)} is ${pct(R.shares.wants)}.`, `Kept: ${money(R.takeHome)} minus ${money(R.needs)} minus ${money(R.wants)} is ${money(R.left)}, or ${pct(R.shares.left)}.`, `The rule's lines: 50%, 30% and 20% of ${money(R.takeHome)}.`],
       fold: [['Whose idea this is, and where it bends', 'The 50/30/20 rule is from All Your Worth by Elizabeth Warren and Amelia Warren Tyagi. It works on take-home pay.', 'Where rent is high or pay is low, needs run past half for almost everyone, and that is the place you live talking, not something you did. People aiming to stop work early usually keep far more than 20%.']] }),
   },
   home: {

@@ -12,11 +12,16 @@ import { cardPlanOf, addHeldCard } from '../cardplan.js';
 import { issuerName } from '../math/cards.js';
 import { RULES } from '../registry/assumptions.js';
 import * as P from '../math/cardplan.js';
+import { chartEl } from '../site/chart.js';
+import { track } from '../site/track.js';
+import { TRUST_LINE } from '../trust.js';
 
 const $ = id => document.getElementById(id);
 const SCORES = [['fair', 'Under 670'], ['good', '670 to 739'], ['excellent', '740 or more']];
 const LEVEL = { fits: 'Fits', maybe: 'Maybe', later: 'Later' };
-const UI = { open: {}, year: {}, all: false, bank: null, adding: null };
+const UI = { open: {}, year: {}, all: false, bank: null, adding: null, note: '' };
+const SITE_ID = document.documentElement.dataset.site ?? null; // a page of the public site: it ends like every other tool
+let site = null;
 const TOWARD = [['cushion', 'A first cushion'], ['roth', 'A Roth IRA'], ['invest', 'Invest it']]; // what is unfolded on this visit: not part of the plan
 let lib = null, off = null, tools = null, drill = null;
 
@@ -196,12 +201,28 @@ function draw(api) {
     return $('plain-fold')?.querySelector('summary'); };
   goNext = () => { const t = targetOf(); if (!t) return; t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if (t.tagName === 'SUMMARY') t.focus({ preventScroll: true }); };
 
+  // The public page ends like every tool of the site: one picture, the next tool, Save this, Share this. The link
+  // shared opens the tool with nothing of this person's in it.
+  const me = () => site?.tools.find(t => t.id === SITE_ID) ?? null;
+  const tail = () => { const nextTool = site?.tools.find(t => t.id === me()?.next) ?? null, total = R.slots.used + R.slots.left;
+    const copy = async () => { track('chart_shared', SITE_ID, { once: false }); const url = `${location.origin}${location.pathname}?from=share`; try { await navigator.clipboard.writeText(url); UI.note = 'Link copied. It opens this tool with none of your answers in it.'; } catch { UI.note = url; } api.render(); };
+    return h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'What next?'),
+      chartEl({ kind: 'bars', caption: `New cards in the last ${off.rules.chase524.months} months, of the ${total} that ${off.rules.chase524.issuer} is reported to allow`, items: [{ label: 'Opened', value: R.slots.used, text: String(R.slots.used), tone: 'soft' }, { label: 'Still open to you', value: R.slots.left, text: String(R.slots.left) }] }),
+      h('details.st-fold', { id: 'math' }, h('summary', {}, 'Show the math'), h('ol.st-math', {}, [`${off.rules.chase524.words}. You said ${R.slots.used} were opened in it.`, `${total} minus ${R.slots.used} leaves ${R.slots.left}.`, 'The move at the top of this page is the first one on the list that fits your cards, your spending and your score range.'].map(m => h('li.st-small', {}, m)))),
+      nextTool ? h('div.st-row', { style: { marginTop: '10px' } }, h('a.st-btn.primary.big', { id: 'nexttool', href: nextTool.page }, `Next: ${nextTool.q} ›`)) : null,
+      h('div.st-row', { style: { marginTop: '10px' } }, h('a.st-btn.slim', { id: 'savethis', href: `account.html?from=${SITE_ID}`, onClick: () => track('save_tapped', SITE_ID, { once: false }) }, 'Save this'), btn('Share this', copy, 'slim')),
+      h('p.st-small', { id: 'sharenote', role: 'status', style: { margin: '8px 0 0', overflowWrap: 'anywhere' } }, UI.note),
+      h('p.st-small.st-soft', { style: { margin: '8px 0 0' } }, 'Your answers are kept on this device. Save this puts them on every device you sign in on.'),
+      h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE),
+      h('p.st-small', { style: { margin: '10px 0 0' } }, h('a', { href: 'library.html' }, 'Browse all tools'))); };
+
   const y = window.scrollY;
   $('main').replaceChildren(...[
     h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'Part of your plan'), h('h1', {}, 'Is this card right for me?'), h('p', { style: { marginBottom: 0 } }, 'Your next move, the move after it, and what each card opens and uses, worked out from your own plan. It will also tell you when the answer is no card at all.')),
     next(), built(), held(), dates(), plain(), practice(), pairs(),
-    h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'These answers are saved in your plan, so the link carries them.'),
-      h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await pack(api.store.doc)}`; }, 'slim')))].filter(Boolean));
+    SITE_ID ? tail() : h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'These answers are saved in your plan, so the link carries them.'),
+      h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await pack(api.store.doc)}`; }, 'slim'))),
+    SITE_ID && me()?.credit ? h('p.st-small.st-soft', { id: 'credit', style: { margin: '4px 4px 0' } }, `Where this comes from: ${me().credit}`) : null].filter(Boolean));
   foot();
   window.scrollTo(0, y);
   if (R.who === 'Me') { const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, last = all().last, cur = { line: R.line, left: R.slots.left, at: today };
@@ -219,6 +240,7 @@ function draw(api) {
 let watch = null, goNext = () => {};
 const json = r => r.json();
 let API = null;
+if (SITE_ID) { fetch('data/site/tools.json').then(json).then(t => { site = t; track('tool_opened', SITE_ID); if (document.documentElement.dataset.question) track('question_opened', SITE_ID); API?.render(); }).catch(() => null); }
 Promise.all([fetch('data/library/cards.json').then(json), fetch('data/library/card-offers.json').then(json), fetch('data/library/card-tools.json').then(json), fetch('data/library/card-drill.json').then(json)])
   .then(([a, b, c, e]) => { lib = a; off = b; tools = c; drill = e; if (API) API.render(); })
   .catch(() => $('main').replaceChildren(...[h('div.st-card', {}, h('h1', {}, 'Is this card right for me?'), h('p', {}, 'The card list did not load. Refresh the page to try again.'))].filter(Boolean)));

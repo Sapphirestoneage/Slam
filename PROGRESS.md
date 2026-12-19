@@ -24,13 +24,13 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] Privacy page
 - [x] Terms page
 - [x] Guarantee terms page
-- [ ] "Coaching and education, not investment advice" on results and recommendations; no stock or fund picks (the line is now on every footer of the site, the web app and the game; still to do: the line on each result card of the new tool frame in Run 4, and a scan of every public page for a fund or stock by name)
+- [x] "Coaching and education, not investment advice" on results and recommendations; no stock or fund picks (the line is on every footer and on every result card of the tool frame and the quizzes; `test/site-pages.test.js` reads every page, data file and script of the public site and fails when one names a fund, a stock or a coin)
 - [x] About Eli page
 - [x] Security pass: row level security (own data only; coach sees only people sharing)
 - [x] "Delete my account" and "Download my data" in settings (the game has Delete my account and both products export; the account's Me page of Run 6 is where both go, and the privacy page already points there)
 - [x] 18+ confirmation tap at sign-up
 - [x] Admin "Export all data" button and BACKUPS.md
-- [ ] Link previews for every page, quiz result and tool; favicon; friendly 404; fast load; contrast and text sizes (done for the six pages about SLAM, with the favicon, the preview image `img/share.png` and the 404 page; tools, quiz results and the home page get theirs in Runs 3 to 5 from the same `head()` of `tools/site_pages.mjs`)
+- [x] Link previews for every page, quiz result and tool; favicon; friendly 404; fast load; contrast and text sizes (every one of the 45 pages has its own title, description and the preview image from the one `head()` of `tools/site_pages.mjs`; a shared quiz result opens with the quiz's own preview, decision 112)
 - [x] "Report a problem" button, short FAQ, contact email
 
 ### Run 2: one profile, guest mode, data in
@@ -39,7 +39,7 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] Every value stores source and confidence; more exact wins, then newer (`js/profile.js`, `test/profile.test.js`)
 - [x] Guest mode: everything works signed out, saved on device; guest data moves into the account at sign-up (`js/solo/shell.js` guest, `js/sync.js` foldGuest)
 - [x] Return visit banner (`js/site/welcome.js`, shown on the home page and the Library by `js/site/home.js`)
-- [ ] Imports (statement CSV/PDF, Rocket Money export, photo, intake CSV) write into the same profile with tags (spreadsheet, intake form and tax return already tag their rows; the statement file reader joins with the spending map, Run 3 Q8; no photo import exists)
+- [x] Imports (statement CSV/PDF, Rocket Money export, photo, intake CSV) write into the same profile with tags (spreadsheet, intake form and tax return already tag their rows; a statement CSV or PDF and a Rocket Money or Monarch export are read on the spending map and tagged as an upload, `js/math/statement.js`; there was never a photo import to carry over, decision 113)
 
 ### Run 3: question-first front page and the Library
 
@@ -52,11 +52,11 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] Q5 How big should my emergency fund be? (Rule of 5)
 - [x] Q6 Am I on track to retire?
 - [x] Q7 What's my FIRE number?
-- [ ] Q8 Where does my money actually go? (the page works on three numbers, the 50/30/20 map; the statement file reader that fills it is not built yet)
+- [x] Q8 Where does my money actually go? (the 50/30/20 map on three numbers, or on a statement file read on the device; Show the math on both)
 - [x] Q9 How much can I spend guilt-free?
 - [x] Q10 Am I leaving free 401(k) money on the table?
 - [x] Q11 Roth or traditional?
-- [ ] Q12 Which credit card is right for me? (the card checker runs inside the new frame; it does not yet end with the chart, Next tool, Save this and Share this)
+- [x] Q12 Which credit card is right for me? (the card checker now ends like every tool: a chart, Show the math, Next tool, Save this, Share this, the trust line and where it comes from)
 - [x] Q13 How many hours of my life does this cost?
 - [x] Q14 What does $100 a month turn into?
 - [x] Q15 Should I rent or buy?
