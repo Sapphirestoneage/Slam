@@ -19,6 +19,7 @@ import { SITE } from './config.js';
 import { track, refOf } from './track.js';
 import { shareCard, sendCard } from './share.js';
 import * as A from '../math/account.js';
+import { progressCardOf } from '../math/coaching.js';
 
 const main = document.getElementById('main'), WORK = document.documentElement.dataset.work === '1', JOIN = '#/join/';
 const TABS = [['home', 'Home'], ['path', 'My path'], ['numbers', 'My numbers'], ['me', 'Me']], VIEWS = [...TABS.map(t => t[0]), 'wrapped', 'life'];
@@ -71,7 +72,7 @@ async function visit() {
   ui.changes = A.changesOf(prev, now);
   const g = A.pathOf(store.doc, ref).current, log = site().log || [], last = log.findLast?.(e => e.id === g?.id);
   const entry = g && (!last || last.at.slice(0, 10) !== day) ? [{ at: now.at, id: g.id, progress: Math.round(g.progress * 1000) / 1000 }] : [];
-  if (S.last?.at.slice(0, 10) !== day || entry.length) await keep({ snap: { prev, last: S.last?.at.slice(0, 10) === day ? S.last : now }, log: [...log, ...entry].slice(-40) });
+  if (S.last?.at.slice(0, 10) !== day || entry.length) await keep({ snap: { first: S.first ?? now, prev, last: S.last?.at.slice(0, 10) === day ? S.last : now }, log: [...log, ...entry].slice(-40) });
 }
 
 // ---- small pieces ----
@@ -133,6 +134,7 @@ function home() {
   return [
     ui.from ? h('div.st-card.hero', { id: 'saved' }, h('div.st-eyebrow', {}, 'Saved'), h('h2', { style: { margin: '0 0 6px' } }, ui.from.q), h('p', {}, signed ? 'Your answer is in your plan, on every device you sign in on.' : 'Your answer is in your plan on this device.'),
       h('div.st-row', {}, G ? btn('Make this my goal', async () => { const skip = { ...(site().skip || {}) }; delete skip[G]; await keep({ goal: G, skip }); ui.from = null; const P = A.pathOf(store.doc, ref), mine = P.goals.find(g => g.id === G); ui.note = P.current?.id === G ? 'That is your goal now.' : mine?.status === 'Done' ? 'That step is already done. Here is the one after it.' : `${mine?.name ?? 'That step'} opens after the one before it. Your goal now: ${P.current?.name.toLowerCase() ?? 'none'}.`; go('path'); }, 'primary') : null, signed ? null : btn('Save it on every device', () => go('me'), G ? 'slim' : 'primary'), h('a.st-btn.slim', { href: ui.from.page }, 'Back to the tool'))) : null,
+    proof(),
     coach() ? h('div.st-note', { role: 'status' }, 'Coach view. This is a plan someone shared with you. Mark a number Exact once you have checked it.') : null,
     ui.changes.length ? h('div.st-card', { id: 'changed' }, h('div.st-eyebrow', {}, 'What changed since last time'), h('ul', { style: { margin: '0', paddingLeft: '20px' } }, ui.changes.slice(1).map(c => h('li', {}, c))), small(ui.changes[0].replace(':', '.'))) : null,
     win ? h('div.st-card', { id: 'win' }, h('div.st-eyebrow', {}, win.done ? 'Your first win' : `Your first win · ${win.daysLeft} ${win.daysLeft === 1 ? 'day' : 'days'} left this week`), h('p', { style: { fontWeight: 700, margin: '0 0 8px' } }, win.line), bar(win.have / win.of), small(`${win.have} of ${win.of} numbers in.`)) : null,
@@ -149,6 +151,20 @@ function home() {
     signed || !numbers.length ? null : h('p.st-small', { style: { textAlign: 'center' } }, 'Kept on this device. ', h('a', { href: '#me', onClick: e => { e.preventDefault(); go('me'); } }, 'Save it on every device')),
     !signed && !numbers.length && !ui.from ? signIn() : null,
   ];
+}
+// Proof, with consent (Run 7). The coach asks in one tap; the client answers by taps and decides what may be shown.
+const PROOF_LINES = ['I feel clearer about my money', 'I finally have a plan I trust', 'I stopped avoiding my numbers', 'My partner and I are on the same page'];
+function proof() {
+  const ask = site().ask, P = site().proof, say = h('span.st-small', { role: 'status' }, '');
+  if (coach()) { const C = progressCardOf(site().snap?.first, A.snapshotOf(store.doc, ref), P || {});
+    return h('div.st-card', { id: 'proof' }, h('h2', { style: { marginTop: 0 } }, 'Proof'), P ? h('div', {}, h('p', { style: { fontWeight: 700 } }, `"${P.line}"`), small(P.name ? `${P.name} said you may share this with their first name.` : 'You may share this without a name.', false),
+      C ? h('div', { style: { marginTop: '10px' } }, h('div.st-flabel', {}, C.title), h('ul', { style: { margin: '0 0 8px', paddingLeft: '20px' } }, C.lines.map(l => h('li', {}, l))), h('div.st-row', {}, btn('Save the card as a picture', async () => { const out = await sendCard(await shareCard({ title: C.title, big: C.lines[0], line: C.lines.slice(1).join(' · '), withNumbers: !!P.numbers }), { name: 'progress-card.png' }); say.textContent = out === 'saved' ? 'Picture saved.' : ''; }, 'slim'), say), small(P.numbers ? 'They said the amounts may be shown.' : 'Amounts are left out: they did not agree to show them.')) : null)
+      : ask ? small(`Asked on ${ask.at}. Their answer shows here.`, false) : h('div', {}, h('p', {}, 'At a milestone, ask for one line about how it is going. They answer by taps and choose what you may show.'), h('div.st-row', {}, btn('Ask for a testimonial', async () => { await keep({ ask: { at: new Date().toISOString().slice(0, 10) } }); draw(); }, 'slim')))); }
+  if (!ask || P) return null;
+  return h('div.st-card.hero', { id: 'proofask' }, h('div.st-eyebrow', {}, 'Eli asked'), h('h2', { style: { margin: '0 0 8px' } }, 'How is it going? One tap.'), h('div.st-chips', {}, PROOF_LINES.map(l => chip(l, ui.proofLine === l, () => { ui.proofLine = l; draw(); }))),
+    ui.proofLine ? h('div', { style: { marginTop: '10px' } }, h('label.st-check', {}, h('input', { type: 'checkbox', id: 'proofname', onChange: e => { ui.proofName = e.target.checked; } }), 'Eli may share this with my first name'), h('label.st-check', {}, h('input', { type: 'checkbox', id: 'proofnumbers', onChange: e => { ui.proofNumbers = e.target.checked; } }), 'A progress card may show my amounts (debt paid, cushion gained)'),
+      small('Both are off unless you tick them. Without them, your line is shared with no name and no amounts.'), h('div.st-row', { style: { marginTop: '8px' } }, btn('Send it to Eli', async () => { await keep({ proof: { ok: true, line: ui.proofLine, name: ui.proofName ? device.loadAccount()?.name ?? null : null, numbers: !!ui.proofNumbers, at: new Date().toISOString().slice(0, 10) } }); ui.note = 'Sent. Thank you.'; draw(); }, 'primary'))) : null,
+    h('div.st-row', { style: { marginTop: '8px' } }, btn('Not now', async () => { await keep({ ask: null }); draw(); }, 'slim text')));
 }
 // Three taps on payday, and the monthly money date as a calendar file.
 function payday() {

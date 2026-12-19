@@ -1,0 +1,576 @@
+{
+ "note": "Written by tools/mail_content.mjs from the site's data files. Do not edit by hand: edit the quiz or tool, then run the tool.",
+ "site": {
+  "name": "Stress Less About Money",
+  "origin": "https://play.stresslessaboutmoney.com",
+  "coach": "stresslessaboutmoney@gmail.com"
+ },
+ "story": {
+  "ready": false,
+  "subject": "A client story",
+  "lines": [
+   "PLACEHOLDER for Eli: a short, true client story with permission. Three or four sentences."
+  ]
+ },
+ "content": {
+  "personality": {
+   "title": "What's your money personality?",
+   "lines": [
+    "Eight taps, under two minutes. Find your money element (Water, Earth, Air, Fire or Spirit), its strength and its blind spot. Free, no sign-up."
+   ],
+   "page": "money-personality.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "personality:water": {
+   "title": "Water: the Feeler",
+   "lines": [
+    "Money lands in your body first. You feel a number before you think about it.",
+    "That makes you kind, generous and quick to sense when something is off."
+   ],
+   "strength": "You read the feeling under a money choice, yours and other people's.",
+   "blind": "putting off the numbers when they feel heavy",
+   "page": "money-personality.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "personality:earth": {
+   "title": "Earth: the Keeper",
+   "lines": [
+    "You save first and keep a cushion. Safe comes before fun.",
+    "People around you lean on how steady you are."
+   ],
+   "strength": "A surprise bill does not knock you over. You were ready.",
+   "blind": "holding so much in cash that your money never gets to grow",
+   "page": "money-personality.html",
+   "tool": {
+    "q": "How big should my emergency fund be?",
+    "page": "emergency-fund-size.html"
+   }
+  },
+  "personality:air": {
+   "title": "Air: the Planner",
+   "lines": [
+    "You compare, plan ahead and like to know the numbers.",
+    "A good spreadsheet makes you calm."
+   ],
+   "strength": "You find the smarter option that other people walk past.",
+   "blind": "researching for so long that the decision never gets made",
+   "page": "money-personality.html",
+   "tool": {
+    "q": "Pay off debt or invest?",
+    "page": "pay-off-debt-or-invest.html"
+   }
+  },
+  "personality:fire": {
+   "title": "Fire: the Driver",
+   "lines": [
+    "You push: for freedom, for more, for sooner.",
+    "A goal with a date on it lights you up."
+   ],
+   "strength": "When you decide, things move. Income, debt payoff, big goals.",
+   "blind": "going so hard at the goal that today gets skipped",
+   "page": "money-personality.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  },
+  "personality:spirit": {
+   "title": "Spirit: the Seeker",
+   "lines": [
+    "You care what the money is for, more than how much there is.",
+    "Enough is a real number to you."
+   ],
+   "strength": "You do not chase more for its own sake, so you are hard to sell to.",
+   "blind": "skipping the boring details that make the meaningful life possible",
+   "page": "money-personality.html",
+   "tool": {
+    "q": "Am I on track to retire?",
+    "page": "on-track-to-retire.html"
+   }
+  },
+  "firetype": {
+   "title": "What kind of FIRE are you?",
+   "lines": [
+    "Lean, Fat, Coast, Barista or SPARKS? Ten taps give your FIRE type and a four-character FI Address that says where you are on the way. Free, no sign-up."
+   ],
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  },
+  "firetype:lean": {
+   "title": "Lean FIRE",
+   "lines": [
+    "You want out early, and you are happy to live small to get there.",
+    "Your number is lower than most people's, so your finish line is closer."
+   ],
+   "strength": "You know the difference between what you need and what you were told to want.",
+   "blind": "a plan so tight that one surprise bends it",
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  },
+  "firetype:fat": {
+   "title": "Fat FIRE",
+   "lines": [
+    "You want freedom with room to spare: travel, good food, help for family.",
+    "Your number is bigger, so income and time are your main tools."
+   ],
+   "strength": "You are honest about the life you want, so you will not quit halfway.",
+   "blind": "a finish line that keeps moving further out",
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "Am I on track to retire?",
+    "page": "on-track-to-retire.html"
+   }
+  },
+  "firetype:coast": {
+   "title": "Coast FIRE",
+   "lines": [
+    "Save hard early, then let time do the rest while you work for today's bills only.",
+    "Once you cross the line, every job choice gets lighter."
+   ],
+   "strength": "You use time, the one thing nobody can buy more of.",
+   "blind": "not knowing if you have already crossed the line",
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "firetype:barista": {
+   "title": "Barista FIRE",
+   "lines": [
+    "Part-time work you like, with your investments covering the rest.",
+    "You get your time back years before the full number."
+   ],
+   "strength": "You do not need all or nothing. A good-enough plan today beats a perfect one later.",
+   "blind": "health insurance and benefits, the part of the plan nobody likes to price",
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "How many hours of my life does this cost?",
+    "page": "real-hourly-wage.html"
+   }
+  },
+  "firetype:sparks": {
+   "title": "SPARKS",
+   "lines": [
+    "You want to leave the job to build your own thing, with your investments already set to grow on their own.",
+    "For you, the goal is not to stop working. It is to work on what is yours."
+   ],
+   "strength": "You have a reason bigger than a number.",
+   "blind": "jumping before the runway is long enough",
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "What if I lose my job?",
+    "page": "lose-my-job.html"
+   }
+  },
+  "twins": {
+   "title": "Are you and your person money twins?",
+   "lines": [
+    "Eight taps each. Send your link to a partner, friend or roommate and see your money match percent, where you click and where you clash. Free, no sign-up."
+   ],
+   "page": "money-twins.html",
+   "tool": {
+    "q": "Should we combine money?",
+    "page": "combine-money.html"
+   }
+  },
+  "mirror": {
+   "title": "The Money Mirror: what really drives you?",
+   "lines": [
+    "Go one layer deeper than your money element. Nine types, a few taps, and the pattern under your money habits. Free, no sign-up."
+   ],
+   "page": "money-mirror.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "collapse": {
+   "title": "Quantum Collapse: what's your one first move?",
+   "lines": [
+    "Two to five taps. Each one cuts the plans still possible, until one first move is left. Free, no sign-up."
+   ],
+   "page": "quantum-collapse.html",
+   "tool": {
+    "q": "What should I do with a raise or bonus?",
+    "page": "raise-or-bonus.html"
+   }
+  },
+  "city-nyc": {
+   "title": "What kind of New Yorker are you with money?",
+   "lines": [
+    "Seven taps. Hustler, Deal Hunter, Regular, Nester or Five-Year Planner: your New York money type and the one move that fits it. Free, no sign-up."
+   ],
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "Can I afford this apartment?",
+    "page": "can-i-afford-this-apartment.html"
+   }
+  },
+  "city-nyc:hustle": {
+   "title": "The Hustler",
+   "lines": [
+    "You came for the career, and you treat the city as the cost of doing business.",
+    "Income is your lever, and you pull it."
+   ],
+   "strength": "Your pay grows faster than your rent.",
+   "blind": "spending that climbs as fast as the pay does",
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "What should I do with a raise or bonus?",
+    "page": "raise-or-bonus.html"
+   }
+  },
+  "city-nyc:deal": {
+   "title": "The Deal Hunter",
+   "lines": [
+    "You know the $3 coffee, the free museum night and the apartment nobody else found.",
+    "You live well here for less than anyone believes."
+   ],
+   "strength": "You get the city at a discount.",
+   "blind": "saving on small things while the big money sits still",
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "city-nyc:scene": {
+   "title": "The Regular",
+   "lines": [
+    "The restaurants, the shows, the people: that is why you pay this rent.",
+    "You spend on nights you will remember."
+   ],
+   "strength": "You use the city you are paying for.",
+   "blind": "not knowing what a month of going out adds up to",
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "city-nyc:nest": {
+   "title": "The Nester",
+   "lines": [
+    "Home is the splurge. A good apartment makes the rest of the city bearable.",
+    "You would rather host than go out."
+   ],
+   "strength": "You spend the most on where you spend the most time.",
+   "blind": "rent that takes more of your pay than you think",
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "Can I afford this apartment?",
+    "page": "can-i-afford-this-apartment.html"
+   }
+  },
+  "city-nyc:exit": {
+   "title": "The Five-Year Planner",
+   "lines": [
+    "You are here to earn city pay and save it, then take it somewhere cheaper.",
+    "You have a date in mind, or at least a number."
+   ],
+   "strength": "You have a plan, and the city is one step in it.",
+   "blind": "skipping so much now that the five years feel like a sentence",
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  },
+  "hilo": {
+   "title": "Higher or Lower: what does it really grow to?",
+   "lines": [
+    "Six quick rounds. Guess what small monthly amounts turn into over time, then see the real math. Free, no sign-up."
+   ],
+   "page": "higher-or-lower.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "era": {
+   "title": "Find your era (60 seconds)",
+   "lines": [
+    "Six or seven taps. Your money era and the first move that fits it."
+   ],
+   "page": "game/era/",
+   "tool": null
+  },
+  "rent": {
+   "title": "Can I afford this apartment?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "can-i-afford-this-apartment.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "debtinvest": {
+   "title": "Pay off debt or invest?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "pay-off-debt-or-invest.html",
+   "tool": {
+    "q": "How fast out of card debt?",
+    "page": "credit-card-payoff.html"
+   }
+  },
+  "payoff": {
+   "title": "How fast out of card debt?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "credit-card-payoff.html",
+   "tool": {
+    "q": "How big should my emergency fund be?",
+    "page": "emergency-fund-size.html"
+   }
+  },
+  "agecheck": {
+   "title": "Am I behind for my age?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "am-i-behind-for-my-age.html",
+   "tool": {
+    "q": "Am I on track to retire?",
+    "page": "on-track-to-retire.html"
+   }
+  },
+  "efund": {
+   "title": "How big should my emergency fund be?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "emergency-fund-size.html",
+   "tool": {
+    "q": "What if I lose my job?",
+    "page": "lose-my-job.html"
+   }
+  },
+  "retire": {
+   "title": "Am I on track to retire?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "on-track-to-retire.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  },
+  "fire": {
+   "title": "What's my FIRE number?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "fire-number.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "spendmap": {
+   "title": "Where does my money go?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "where-does-my-money-go.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "freespend": {
+   "title": "How much can I spend guilt-free?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "guilt-free-spending.html",
+   "tool": {
+    "q": "How big should my emergency fund be?",
+    "page": "emergency-fund-size.html"
+   }
+  },
+  "match": {
+   "title": "Am I missing free 401(k) money?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "401k-match.html",
+   "tool": {
+    "q": "Roth or traditional?",
+    "page": "roth-or-traditional.html"
+   }
+  },
+  "roth": {
+   "title": "Roth or traditional?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "roth-or-traditional.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "cardpick": {
+   "title": "Which credit card is right for me?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "which-credit-card.html",
+   "tool": {
+    "q": "How fast out of card debt?",
+    "page": "credit-card-payoff.html"
+   }
+  },
+  "wage": {
+   "title": "How many hours of my life does this cost?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "real-hourly-wage.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "growth": {
+   "title": "What does $100 a month turn into?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "100-a-month.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  },
+  "rentbuy": {
+   "title": "Should I rent or buy?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "rent-or-buy.html",
+   "tool": {
+    "q": "Can I afford this apartment?",
+    "page": "can-i-afford-this-apartment.html"
+   }
+  },
+  "combine": {
+   "title": "Should we combine money?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "combine-money.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
+  },
+  "feexray": {
+   "title": "Am I paying my advisor too much?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "advisor-fee.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "uneven": {
+   "title": "How do I budget with uneven income?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "uneven-income.html",
+   "tool": {
+    "q": "How big should my emergency fund be?",
+    "page": "emergency-fund-size.html"
+   }
+  },
+  "jobloss": {
+   "title": "What if I lose my job?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "lose-my-job.html",
+   "tool": {
+    "q": "How big should my emergency fund be?",
+    "page": "emergency-fund-size.html"
+   }
+  },
+  "windfall": {
+   "title": "What should I do with a raise or bonus?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "raise-or-bonus.html",
+   "tool": {
+    "q": "Am I missing free 401(k) money?",
+    "page": "401k-match.html"
+   }
+  },
+  "matters": {
+   "title": "What matters most: starting earlier, earning more, or adding $100?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "what-matters-most.html",
+   "tool": {
+    "q": "What does $100 a month turn into?",
+    "page": "100-a-month.html"
+   }
+  },
+  "zombie": {
+   "title": "Zombie apocalypse: how long would I last?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "zombie-apocalypse.html",
+   "tool": {
+    "q": "How big should my emergency fund be?",
+    "page": "emergency-fund-size.html"
+   }
+  },
+  "score": {
+   "title": "What's my money score?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "money-score.html",
+   "tool": {
+    "q": "What's my biggest lever?",
+    "page": "biggest-lever.html"
+   }
+  },
+  "lever": {
+   "title": "What's my biggest lever?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "biggest-lever.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
+   }
+  }
+ }
+}

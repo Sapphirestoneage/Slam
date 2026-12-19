@@ -117,7 +117,8 @@ export function quickWinOf(doc, ref, { since = null, now = new Date() } = {}) {
 // A snapshot of the numbers that matter, kept at each visit, and what moved since the last one.
 export function snapshotOf(doc, ref, { now = new Date() } = {}) {
   const m = metrics(doc, ref, { now }), P = pathOf(doc, ref, { now });
-  return { at: now.toISOString(), netWorth: m.netWorth.value, cushion: m.runwayMonths.value, savingsRate: m.savingsRate.value, steps: P.done, numbers: Object.keys(tagsOf(doc)).length };
+  const ds = m.inputs.debts || [], debt = ds.length ? ds.reduce((t, d) => t + (d.balance ?? 0), 0) : null; // for the progress card (js/math/coaching.js)
+  return { at: now.toISOString(), netWorth: m.netWorth.value, cushion: m.runwayMonths.value, savingsRate: m.savingsRate.value, debt, steps: P.done, numbers: Object.keys(tagsOf(doc)).length };
 }
 export function changesOf(before, after) {
   if (!before || !after) return [];

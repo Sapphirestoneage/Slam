@@ -1,0 +1,124 @@
+{
+ "note": "The words of the Work with Eli page, the questions before a call and the prep page. node tools/site_pages.mjs writes work.html and booked.html from this file. No prices go on the site. {PROGRAM} and {EMAIL} come from js/site/config.js. testimonials: add { \"quote\": \"...\", \"name\": \"First name, city\" } and the section shows by itself.",
+ "eyebrow": "Work with Eli",
+ "headline": "Know you're okay, and know your next move",
+ "lead": "One free 45-minute call. You leave with a clear picture of where you stand and the one move that matters most, whether or not we work together after.",
+ "proof": [
+  "Money coach",
+  "Former Big 4 auditor",
+  "250+ people coached",
+  "AFC in progress",
+  "Guest on BiggerPockets Money"
+ ],
+ "testimonials": [],
+ "stackTitle": "{PROGRAM}",
+ "stackLead": "What we build together, in order:",
+ "stack": [
+  {
+   "name": "Your spending map, built with you",
+   "line": "Where every dollar goes, sorted in one sitting. No shame, no spreadsheet homework."
+  },
+  {
+   "name": "Your full plan, with a FIRE date",
+   "line": "The order to do things in, what each step frees up, and the date work becomes a choice."
+  },
+  {
+   "name": "A partner money session",
+   "line": "One session for the two of you, so the plan is shared and not carried by one person.",
+   "bonus": true
+  },
+  {
+   "name": "A fee X-Ray",
+   "line": "Every fee you pay on your investments, in dollars, and which ones can go."
+  },
+  {
+   "name": "Monthly money dates, plus a free yearly reset",
+   "line": "A short check-in each month keeps it moving. Once a year we redo the whole plan at no charge."
+  },
+  {
+   "name": "Eli's bank and card bonus map",
+   "line": "Which bank and card bonuses fit your spending, in what order, with the dates to act."
+  }
+ ],
+ "guarantees": [
+  {
+   "name": "Money Setup Day",
+   "quote": "If I don't find you at least my fee in bank bonuses, card bonuses, or cut fees, you don't pay.",
+   "line": "Its fee rolls over toward the full program if you join within 30 days."
+  },
+  {
+   "name": "{PROGRAM}",
+   "quote": "Do the homework, and if you don't feel clearer by session 3, full refund.",
+   "line": "The terms of both promises are on the guarantee page."
+  }
+ ],
+ "bookTitle": "Book your free call",
+ "bookLead": "Five taps first, so the call starts where you are. Then you pick a time.",
+ "questions": [
+  {
+   "id": "going",
+   "q": "What's going on?",
+   "options": [
+    "Debt I want gone",
+    "I earn well and have little to show",
+    "A big decision is coming",
+    "My partner and I see money differently",
+    "I want a plan to stop working one day",
+    "Not sure, I just feel stuck"
+   ]
+  },
+  {
+   "id": "worry",
+   "q": "What worries you most?",
+   "options": [
+    "Running out in an emergency",
+    "Never being able to retire",
+    "Fighting about money",
+    "A wrong turn that costs a lot",
+    "Not knowing what I don't know"
+   ]
+  },
+  {
+   "id": "tried",
+   "q": "What have you tried?",
+   "options": [
+    "Budget apps",
+    "Books, podcasts and videos",
+    "A financial advisor",
+    "Spreadsheets of my own",
+    "Nothing yet"
+   ]
+  },
+  {
+   "id": "timing",
+   "q": "When do you want to start?",
+   "options": [
+    "This month",
+    "In the next three months",
+    "Just looking for now"
+   ]
+  },
+  {
+   "id": "paid",
+   "q": "If the call helps, are you open to paid coaching?",
+   "options": [
+    "Yes",
+    "Maybe, depending on the fit",
+    "No, the free call only"
+   ]
+  }
+ ],
+ "prepTitle": "You're almost set. Here is how to prep",
+ "prepLead": "Ten minutes of prep makes the 45 minutes count.",
+ "bring": [
+  "A rough idea of what comes in each month and what goes out",
+  "The balances of your accounts and debts. Rough is fine.",
+  "Your partner, if the money is shared",
+  "The one question you most want answered"
+ ],
+ "think": [
+  "If money were handled, what would you do differently next year?",
+  "What have you been putting off looking at?",
+  "What would make this call worth it for you?"
+ ]
+}

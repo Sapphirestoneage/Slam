@@ -270,3 +270,19 @@ All read on 2026-11-25, through search results quoting the pages, and through Su
   "Rate limits", https://supabase.com/docs/guides/auth/rate-limits
 - Whether people must confirm their email is set on `/dashboard/project/<project>/auth/providers`: Supabase,
   "Password-based Auth", https://supabase.com/docs/guides/auth/passwords
+
+## The public site's emails (added 2026-12-19, SLAM-LADDER-1)
+
+The site sends four kinds of email. All of them wait on the steps above (a Resend account and a proved domain).
+
+1. **Sign-in links** for the free account (`account.html`). These are Supabase's own emails. In Supabase: Authentication, Emails, SMTP Settings, turn on custom SMTP with Resend's values (host `smtp.resend.com`, port 465, user `resend`, password: the Resend key, pasted there and nowhere else). Then in Authentication, URL Configuration, add `https://play.stresslessaboutmoney.com/account.html` (and the beta preview address) to the redirect list. In the Magic Link template, keep the link and add the code `{{ .Token }}` so a person can type it when the link opens on another device.
+2. **"Email me my full result"**, the follow-ups, and **the brief before a call**. These go through the function `mail`, which is already deployed. It sends nothing until it has its two secrets. In Supabase: Edge Functions, Secrets, add `RESEND_API_KEY` (the Resend key) and `MAIL_FROM` (for example `Eli at Stress Less About Money <hello@mail.stresslessaboutmoney.com>`). Optional: `COACH_EMAIL` (where briefs go; the default is the contact address) and `SITE_ORIGIN` (only if the site moves).
+3. **Continue with Google.** In Supabase: Authentication, Sign In / Providers, Google, with a client id and secret from Google Cloud. When a test sign-in works, set `GOOGLE_READY: true` in `js/site/config.js`.
+4. **The reminder the day before a call** is Calendly's own (Calendly, the event, Workflows or Notifications). Put the prep page in it: `https://play.stresslessaboutmoney.com/booked.html`. In the event's settings, "Redirect to an external site" after booking can point to `https://play.stresslessaboutmoney.com/booked.html?booked=1`, which also counts the booking in the funnel.
+
+The follow-up emails go out two days apart. Those that are due are sent whenever someone asks for a result and whenever the admin page is opened. For a fixed daily send, turn on the `pg_cron` and `pg_net` extensions and schedule one call a day to the function with the body `{"kind":"tick"}`; it needs no key.
+
+The words of the emails come from `data/site/mail.json`, which `node tools/mail_content.mjs` writes from the quizzes and tools. Email 3 (a client story) is skipped until `STORY.ready` is true in that tool.
+
+To try it once the secrets are in: finish a quiz on the site, open "Email me my full result", tick the box, send to your own address.
+

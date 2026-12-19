@@ -31,7 +31,7 @@ test('each page on disk is what the tool writes today', () => {
 test('the pages the prompt asks for are there', () => {
   const files = pages().map(p => p.file);
   for (const f of ['privacy.html', 'terms.html', 'guarantee.html', 'about.html', 'faq.html', '404.html']) assert.ok(files.includes(f), f);
-  for (const [href] of FOOT_LINKS.filter(l => l[0] !== './')) assert.ok(files.includes(href), `the foot links to ${href}`);
+  for (const [href] of FOOT_LINKS.filter(l => l[0] !== './')) assert.ok(files.includes(href) || href === 'work.html', `the foot links to ${href}`); // work.html is written from data/site/work.json (test/coaching.test.js)
 });
 
 test('each page has a title, a description, link preview tags, an icon, and the dark sapphire look', () => {

@@ -110,3 +110,15 @@ Each one is also a `DECISION (Nov 29 2026)` comment in the code, with how to und
 98. Run 6: `data/cloud.json` now holds the database's public address and public key (the same two the game ships; no secret). The web app's older pages (`one.html`) gain the same sign-in. The game's privacy page and the trust test say so.
 99. Run 6: the migration of the public site is applied to the live database (accounts, plans, members, funnel, site settings, email list, call requests). The security advisor shows nothing new.
 100. Run 6: the 36% debt line reuses the lender rule already in the registry (`lenderBack`). Two new rules: a goal counts as stalled after 60 days, and the first win shows for 7 days.
+101. Run 7: every "Book a call" button on the site goes to the five questions on Work with Eli first, then to Calendly. The words of the page, the questions and the prep list are one data file (`data/site/work.json`).
+102. Run 7: "What this could be worth to you" adds a typical bank bonus, a typical card bonus (never beside card debt) and the first-year fee the X-Ray found. The two bonus amounts ($300 and $200) are placeholders in the rules registry for Eli to set from his bonus map. It shows only with numbers on the device.
+103. Run 7: the reminder the day before a call is Calendly's own reminder, with the prep page linked in it. The site does not know the time of a booking without a paid Calendly feature. A booking is counted when Calendly sends the person back to the prep page, or when they tap "I picked a time".
+104. Run 7: the brief carries the person's saved numbers only while a ticked box says so. The taps and quiz types always go.
+105. Run 7: the testimonial request is one tap in coach view. The client answers by taps (four ready lines) and two boxes, both off: share with my first name, show my amounts. A progress card exists only after their yes.
+106. Run 7: the testimonials section of Work with Eli shows nothing until `testimonials` in the data file has an entry. No invented quotes.
+107. Run 8: one mail function sends every site email and is the only writer of the email list. It sends only words from the site's own file (`data/site/mail.json`), never text a visitor typed, so it cannot be used to send someone else's message.
+108. Run 8: follow-ups are two days apart. With no scheduler switched on in the database, the ones that are due go out whenever anyone asks for a result and whenever the admin page opens. A daily schedule is three lines of setup in docs/EMAIL-SETUP.md.
+109. Run 8: email 3 (a client story) is skipped until Eli writes a real one. The series is then four emails.
+110. Run 8: the funnel counts people by a random id on each device. The database hands the admin page counts only; the drop-off between steps is worked out in `js/math/funnel.js` along four roads (tools to a call, quizzes, sharing, the account).
+111. Run 8: the admin page of the site is `admin.html`. It is closed unless the database says the person signed in is the admin. It sets the founding spots, shows the funnel and partner report, lists call requests, and exports all data.
+

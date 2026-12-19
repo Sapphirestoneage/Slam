@@ -51,5 +51,7 @@ export function cloudOf(config, { fetcher = null, ls = globalThis.localStorage, 
     joinSpace: id => up('space_members', { space_id: id }, 'space_id,member').then(() => true),
     // a database function by name (delete_my_account), and the address that starts a sign-in with Google
     rpc: (fn, body = {}) => rest(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(body) }),
+    // a table by its address, for the admin page; the database's own rules decide what comes back
+    rest,
     oauthUrl: (provider, redirect) => `${config.url}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirect)}` };
 }

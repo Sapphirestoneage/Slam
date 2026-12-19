@@ -16,7 +16,7 @@ import { withLine } from './csp.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const TRUST = 'Coaching and education, not investment advice.'; // the same line as js/trust.js (a test compares)
-export const FOOT_LINKS = [['./', 'Home'], ['about.html', 'About Eli'], ['faq.html', 'Questions and contact'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms'], ['guarantee.html', 'Guarantees']];
+export const FOOT_LINKS = [['./', 'Home'], ['work.html', 'Work with Eli'], ['about.html', 'About Eli'], ['faq.html', 'Questions and contact'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms'], ['guarantee.html', 'Guarantees']];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // {EMAIL} and the like, from the settings
@@ -135,7 +135,7 @@ export function renderTool(q, tool) {
 <span id="step" hidden></span>${cards ? '\n<button class="st-btn slim cp-go" id="go" type="button" hidden></button>' : ''}` });
 }
 const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools that give a straight answer in under a minute: rent, debt, emergency fund, FIRE number, 401(k) match and more. No sign-up. Coaching when you want a human.' };
-const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html'].includes(f);
+const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html', 'work.html'].includes(f);
 export function renderHome() {
   const qs = questions(), tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
   const doors = [['quizzes.html', 'Take a quiz', 'Two minutes, all taps. Find your money type.'], ['library.html', 'Browse all tools', 'Every calculator, by topic.'], ['work.html', 'Work with Eli', 'A free 45-minute call to see if coaching fits.']].filter(d => exists(d[0]));
@@ -194,6 +194,70 @@ export function renderAccount() {
 <div class="st-card hero"><h1>My account</h1><p>${esc(ACCOUNT.description)}</p><p class="si-small">Your account is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
 }
+// Work with Eli (Run 7), laid out by the value equation: the outcome, the proof, what you get, the promises, the
+// spots left, then the booking questions. The words are data/site/work.json. No price is on the page.
+export const workFile = () => json('data/site/work.json');
+const WORK = { file: 'work.html', title: 'Work with Eli: know you\'re okay, and know your next move', description: 'Money coaching with Eli, a former Big 4 auditor who has coached 250+ people. It starts with a free 45-minute call. Two plain guarantees.' };
+export function renderWork() {
+  const W = workFile();
+  return shell(WORK, { attrs: ' data-work="1"', css: ['css/start.css'], topOpts: { links: [['library.html', 'All tools']] }, scripts: ['js/site/work.js'],
+    main: `<main class="si-main" id="main">
+<p class="si-eyebrow">${esc(W.eyebrow)}</p>
+<h1>${esc(W.headline)}</h1>
+<p class="si-lead">${inline(W.lead)}</p>
+<p class="si-row"><a class="si-btn primary" href="#book">Book a free 45-minute call</a></p>
+<p class="si-spots" data-spots hidden></p>
+<ul class="si-proof" aria-label="About Eli">
+${W.proof.map(p => `<li>${esc(p)}</li>`).join('\n')}
+</ul>
+${W.testimonials.length ? `<h2>What clients say</h2>\n${W.testimonials.map(t => `<div class="si-card"><p><b>"${inline(t.quote)}"</b></p><p class="si-small">${esc(t.name)}</p></div>`).join('\n')}\n` : ''}<div data-worth></div>
+<h2>${inline(W.stackTitle)}</h2>
+<p>${inline(W.stackLead)}</p>
+<ol class="si-stack">
+${W.stack.map(x => `<li><b>${inline(x.name)}</b>${x.bonus ? ' <span class="si-tag">Bonus</span>' : ''}<span>${inline(x.line)}</span></li>`).join('\n')}
+</ol>
+<h2>Two guarantees</h2>
+${W.guarantees.map(g => `<div class="si-card"><p class="si-eyebrow">${inline(g.name)}</p><p><b>"${inline(g.quote)}"</b></p><p class="si-small">${inline(g.line)}</p></div>`).join('\n')}
+<p class="si-small"><a href="guarantee.html">Read the terms of both guarantees</a></p>
+<h2 id="book">${esc(W.bookTitle)}</h2>
+<p>${inline(W.bookLead)}</p>
+<div class="st-main si-book" data-book>
+<noscript><p><a class="si-btn primary" href="${SITE.CALENDLY_URL}" target="_blank" rel="noopener noreferrer">Pick a time</a></p></noscript>
+</div>
+<p class="si-small">The call is free. ${TRUST} No stock or fund is picked for you.</p>
+</main>` });
+}
+// After the questions: how to prep. Calendly can send people here once they pick a time (Eli's setup).
+const BOOKED = { file: 'booked.html', title: 'How to prep for your call', description: 'What to bring to your free call with Eli, and three things to think about first.', noindex: true };
+export function renderBooked() {
+  const W = workFile();
+  return shell(BOOKED, { attrs: ' data-booked="1"', css: ['css/start.css'], topOpts: { links: [['library.html', 'All tools']] }, scripts: ['js/site/work.js'],
+    main: `<main class="si-main" id="main">
+<p class="si-eyebrow">Your free call</p>
+<h1>${esc(W.prepTitle)}</h1>
+<p class="si-lead">${inline(W.prepLead)}</p>
+<div data-picked></div>
+<h2>What to bring</h2>
+<ul>
+${W.bring.map(x => `<li>${inline(x)}</li>`).join('\n')}
+</ul>
+<h2>Three things to think about</h2>
+<ol>
+${W.think.map(x => `<li>${inline(x)}</li>`).join('\n')}
+</ol>
+<p>Your calendar invite has the link for the call, and a reminder comes the day before.</p>
+<p class="si-row"><a class="si-btn primary" href="quizzes.html">Take a quiz while you wait</a><a class="si-btn" href="./">Back to the home page</a></p>
+<p class="si-small">Need to change the time? Use the link in your calendar invite, or write to <a href="mailto:${SITE.COACH_EMAIL}">${SITE.COACH_EMAIL}</a>.</p>
+</main>` });
+}
+// The admin page (Eli only; the database refuses everyone else): the founding spots, the funnel, call requests, export.
+const ADMIN = { file: 'admin.html', title: 'Admin', description: 'The admin page of Stress Less About Money.', noindex: true };
+export function renderAdmin() {
+  return shell(ADMIN, { css: ['css/start.css'], topOpts: { links: [['account.html', 'My account']] }, scripts: ['js/site/admin.js'],
+    main: `<main class="st-main si-tool" id="main" tabindex="-1">
+<div class="st-card hero"><h1>Admin</h1><p class="si-small">Loading. This page needs JavaScript and an admin sign-in.</p></div>
+</main>` });
+}
 // Every page this tool writes: [file, html].
 export function allPages() {
   const tools = toolsFile().tools, out = pages().map(p => [p.file, render(p)]);
@@ -202,8 +266,9 @@ export function allPages() {
   for (const t of tools.filter(x => x.title)) out.push([t.page, renderTool({ n: 0, q: t.q, title: t.title, description: t.description }, t)]);
   for (const q of quizFile().quizzes.filter(x => x.kind !== 'link')) out.push([q.page, renderQuiz(q)]);
   out.push(['index.html', renderHome()], ['library.html', renderLibrary()], ['quizzes.html', renderQuizzes()]);
-  const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account is not in the sitemap
-  out.push(['account.html', renderAccount()]);
+  out.push(['work.html', renderWork()]);
+  const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account and the prep page are not in the sitemap
+  out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()]);
   out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.ORIGIN}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
   return out;
 }

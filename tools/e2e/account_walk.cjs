@@ -1,6 +1,7 @@
 // The account (account.html) on a phone 360 wide, then at 1280: a guest adds numbers by taps, ratios unlock with
 // their math, the path skips and brings back a step, Wrapped turns to its last card (no dollar amount in the summary),
-// the life plan takes a bucket item and moves it, a tool's Save this becomes a goal, and practice mode signs in, keeps
+// the life plan takes a bucket item and moves it, a tool's Save this becomes a goal, Work with Eli takes five taps to
+// the time picker and the prep page, and practice mode signs in, keeps
 // the guest's numbers, and deletes the account. No console error, nothing wider than the screen.
 // Run: node tools/e2e/account_walk.cjs   (serves the repository itself)   Env: WALK_OUT (a folder for screenshots).
 let chromium;
@@ -86,6 +87,25 @@ const OUT = process.env.WALK_OUT || null, WIDTHS = (process.env.WALK_WIDTHS || '
     await page.click('#saved button:has-text("Make this my goal")'); await page.waitForSelector('.ac-goal');
     if (!(await page.$('.st-note'))) fail('goal', 'no word on what the tap did');
     await check('goal');
+    // Work with Eli: no price, the worth estimate from the guest's numbers, five taps, then the time and the prep page
+    await page.goto(`${BASE}/work.html`, { waitUntil: 'load' }); await page.waitForSelector('#qualify', { timeout: 8000 });
+    const words = await text('#main');
+    if (!/Know you're okay, and know your next move/.test(words)) fail('work', 'the headline');
+    for (const g of ["If I don't find you at least my fee in bank bonuses, card bonuses, or cut fees, you don't pay.", "Do the homework, and if you don't feel clearer by session 3, full refund."]) if (!words.includes(g)) fail('work', `a guarantee is not word for word: ${g.slice(0, 30)}`);
+    if (/\$\d/.test(words.replace(await text('#worth'), ''))) fail('work', 'a dollar amount outside the worth estimate');
+    if (!(await page.$('#worth details summary'))) fail('work', 'the worth estimate has no Show the math');
+    await check('work');
+    for (let i = 0; i < 5; i++) { if (i === 2 && !(await page.$('#qualify button:has-text("Back")'))) fail('work', 'no Back inside the questions'); await page.click('#qualify .st-chip >> nth=0'); await page.waitForTimeout(120); }
+    if (!(await page.$('#sendnumbers'))) fail('work', 'no say over sending the saved numbers');
+    await page.click('#review button:has-text("Send and pick a time")'); await page.waitForSelector('#calendly');
+    if (!/^https:\/\/calendly\.com\/stresslessaboutmoney\/free-money-fit-call\?utm_source=slam/.test(await page.getAttribute('#calendly', 'href'))) fail('work', 'the time picker is not the Calendly address');
+    await check('work-time');
+    await page.goto(`${BASE}/booked.html`, { waitUntil: 'load' }); await page.waitForSelector('[data-picked] button');
+    if (!/What to bring/.test(await text('#main')) || !/Three things to think about/.test(await text('#main'))) fail('booked', 'the prep page is missing a part');
+    await page.click('[data-picked] button:has-text("I picked a time")'); if (!/You are booked/.test(await text('[data-picked]'))) fail('booked', 'no word after picking a time');
+    await check('booked');
+    await page.goto(`${BASE}/account.html#path`, { waitUntil: 'load' }); await page.waitForSelector('.ac-goal');
+    if (!(await page.$('a[href="work.html"]:has-text("Want a human to look at this?")'))) fail('path', 'no way to a human on the path');
     // Practice mode: tick 18 or older, an email, the code; the guest's numbers are in the account; then delete it
     await page.goto(`${BASE}/account.html?practice#me`, { waitUntil: 'load' }); await page.waitForSelector('#signin');
     if (await page.$('#email')) fail('me', 'the email box shows before the 18 or older tick');
@@ -99,6 +119,18 @@ const OUT = process.env.WALK_OUT || null, WIDTHS = (process.env.WALK_WIDTHS || '
     await page.click('#mydata button:has-text("Delete my account")'); await page.click('#mydata button:has-text("Yes, delete it all")'); await page.waitForURL(u => !/account\.html/.test(String(u)), { timeout: 8000 }).catch(() => fail('me', 'deleting did not leave the account'));
     const left = await page.evaluate(() => Object.keys(localStorage).filter(k => k === 'slam.account' || k.startsWith('slam.space.') || k === 'slam.session'));
     if (left.length) fail('me', `after deleting, the device still holds ${left.join(', ')}`);
+    // The admin page: closed to a visitor; in practice mode the admin sets the spots and reads the funnel
+    await page.goto(`${BASE}/admin.html`, { waitUntil: 'load' }); await page.waitForSelector('#main a[href="account.html#me"]');
+    if (await page.$('#funnel')) fail('admin', 'the funnel shows to a visitor');
+    await page.goto(`${BASE}/account.html?practice#me`, { waitUntil: 'load' }); await page.waitForSelector('#signin');
+    await page.check('#adult'); await page.fill('#email', 'admin@example.com'); await page.click('#signin button:has-text("Email me a link")'); await page.waitForSelector('#code'); await page.fill('#code', '123456'); await page.click('#signin button:has-text("Sign in")'); await page.waitForSelector('#next', { timeout: 8000 });
+    await page.goto(`${BASE}/admin.html`, { waitUntil: 'load' }); await page.waitForSelector('#funnel', { timeout: 8000 });
+    await page.click('#spots .st-chip:has-text("7")'); await page.waitForTimeout(200);
+    if (!/Saved: 7 of 10/.test(await text('#main'))) fail('admin', 'the spots did not save');
+    if (!/Got an answer/.test(await text('#funnel')) || !/78%/.test(await text('#funnel'))) fail('admin', 'the funnel shows no drop-off');
+    if (!/moishehouse/.test(await text('#partners'))) fail('admin', 'no partner report');
+    await page.click('#funnel .st-chip:has-text("30 days")'); await page.waitForTimeout(200);
+    await check('admin');
     await ctx.close();
     console.log(`account walk at ${width}: done`);
   }

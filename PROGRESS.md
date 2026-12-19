@@ -20,7 +20,7 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 1: foundations and trust
 
-- [ ] Config file (CALENDLY_URL, COACH_EMAIL, PROGRAM_NAME, FOUNDING_SPOTS_LEFT from Supabase, legal placeholders) (`js/site/config.js` is written and tested; reading the founding spots left from the database comes with the admin setting in Run 7)
+- [x] Config file (CALENDLY_URL, COACH_EMAIL, PROGRAM_NAME, FOUNDING_SPOTS_LEFT from Supabase, legal placeholders) (`js/site/config.js` is written and tested; reading the founding spots left from the database comes with the admin setting in Run 7)
 - [x] Privacy page
 - [x] Terms page
 - [x] Guarantee terms page
@@ -65,7 +65,7 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] Q18 How do I budget with uneven income?
 - [x] Q19 What if I lose my job?
 - [x] Q20 What should I do with a raise or bonus?
-- [ ] "Take a quiz", "Browse all tools" (the Library), "Work with Eli", small "Sign in" (Browse all tools is live; the doors to quizzes, Work with Eli and Sign in appear on the home page by themselves once those pages exist: Runs 5, 6, 7)
+- [x] "Take a quiz", "Browse all tools" (the Library), "Work with Eli", small "Sign in" (Browse all tools is live; the doors to quizzes, Work with Eli and Sign in appear on the home page by themselves once those pages exist: Runs 5, 6, 7)
 
 ### Run 4: every tool to the benchmark, two modes
 
@@ -82,8 +82,8 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] Money personality (five elements) with "Go deeper" Money Mirror (`money-personality.html`, `money-mirror.html`)
 - [x] What kind of FIRE are you (FI Address code) with Quantum Collapse follow-up (`what-kind-of-fire.html`, `quantum-collapse.html`)
 - [x] Money compatibility for any pair (invite link, match percent, each controls what the other sees) (`money-twins.html`)
-- [ ] Every result names one problem coaching fixes, linked to Work with Eli (the line is on every result; its button appears when `work.html` exists, Run 7)
-- [ ] Result cards: share image (no dollar amounts), link back, "Try this tool next", "Email me my full result" (all four are on every result; the email sends once the mail function of Run 8 exists)
+- [x] Every result names one problem coaching fixes, linked to Work with Eli (the line is on every result; its button appears when `work.html` exists, Run 7)
+- [x] Result cards: share image (no dollar amounts), link back, "Try this tool next", "Email me my full result" (all four are on every result; the email sends once the mail function of Run 8 exists) (Run 8: the mail function is deployed; it sends once the email key is in the database's secrets, which is on Eli's setup list)
 - [x] Quick game: Higher or Lower (`higher-or-lower.html`)
 - [x] Quick game: What matters most? (`what-matters-most.html`)
 - [x] Quick game: Zombie apocalypse (`zombie-apocalypse.html`)
@@ -111,22 +111,22 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 7: coaching (tier 3)
 
-- [ ] Work with Eli page (value equation layout, no prices, founding spots)
-- [ ] Guarantee texts (Money Setup Day, program)
-- [ ] "What this could be worth to you" estimate
-- [ ] Booking flow: tap-only qualifying questions, then Calendly; brief emailed to the coach
-- [ ] Confirmation page with "How to prep"; reminder email the day before
-- [ ] Coaching invites (stalled goal, milestone, roadblock; "Want a human to look at this?")
-- [ ] Coach side: coach mode default, mark numbers Exact, client types, goals and ratios before the first call, admin sets founding spots
-- [ ] Proof: one-tap testimonial request and consent-based progress card
+- [x] Work with Eli page (value equation layout, no prices, founding spots)
+- [x] Guarantee texts (Money Setup Day, program)
+- [x] "What this could be worth to you" estimate
+- [x] Booking flow: tap-only qualifying questions, then Calendly; brief emailed to the coach (the brief is kept for the admin page at once; the email copy goes once the email key is set)
+- [x] Confirmation page with "How to prep"; reminder email the day before (the reminder the day before is Calendly's own: decision 103)
+- [x] Coaching invites (stalled goal, milestone, roadblock; "Want a human to look at this?")
+- [x] Coach side: coach mode default, mark numbers Exact, client types, goals and ratios before the first call, admin sets founding spots
+- [x] Proof: one-tap testimonial request and consent-based progress card
 
 ### Run 8: email, partners, funnel
 
-- [ ] Email via Resend (key in Supabase secrets); emails stored with consent
-- [ ] 5-email follow-up with one-click unsubscribe
-- [ ] Partner links: ?ref=name remembered and attached to events and bookings
-- [ ] Table funnel_events with all steps, row level security
-- [ ] Admin funnel view (7 days, 30 days, all time; drop-off; top items; partner report)
+- [x] Email via Resend (key in Supabase secrets); emails stored with consent (built and deployed with no key in code; Eli adds the key as a secret, docs/EMAIL-SETUP.md)
+- [x] 5-email follow-up with one-click unsubscribe (email 3, the client story, is skipped until Eli writes it)
+- [x] Partner links: ?ref=name remembered and attached to events and bookings
+- [x] Table funnel_events with all steps, row level security
+- [x] Admin funnel view (7 days, 30 days, all time; drop-off; top items; partner report)
 
 ### Run 9: full test, fix, launch
 

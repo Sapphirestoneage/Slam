@@ -133,3 +133,15 @@ li { margin-bottom: 6px; }
 @keyframes ac-pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ac-new, .ac-pop { animation: none; } }
 .ac-wrap { min-height: 320px; } .ac-wrap .st-big { color: var(--good); overflow-wrap: anywhere; }
+
+/* ---- Work with Eli (Run 7): the proof strip, the stack, the spots line ---- */
+.si-proof { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.si-proof li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-input); font-size: .875rem; font-weight: 600; }
+.si-stack { margin: 0 0 16px; padding-left: 22px; } .si-stack li { margin-bottom: 12px; } .si-stack li > span:last-child { display: block; color: var(--text-2); }
+.si-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--good); color: var(--good); font-size: .75rem; font-weight: 700; vertical-align: 1px; }
+.si-spots { font-weight: 700; color: var(--good); margin: 4px 0 0; }
+.si-book.st-main { padding: 0; margin: 0; max-width: none; }
+/* The admin page: a plain table and a brief as written. */
+.ad-table { width: 100%; border-collapse: collapse; font-size: .9375rem; } .ad-table th, .ad-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border-row); } .ad-table th { color: var(--text-2); font-size: .8125rem; }
+.ad-brief { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .875rem; margin: 6px 0 0; }
+.si-main .si-book.st-main { padding: 0; margin: 0; max-width: none; }

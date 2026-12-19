@@ -648,6 +648,11 @@ test('the funnel: anyone adds a step, nobody adds one in another name or with a 
   assert.equal((await db.root(`select count(*)::int as n from funnel_events where created_at > now() - interval '1 minute'`)).rows[0].n, 1, 'the time is the database\'s');
   assert.equal(rows(await db.as(P.admin, 'select * from funnel_events')), 1);
   for (const who of [VISITOR, P.out, P.cal]) assert.ok(keptOut(await db.as(who, 'select * from funnel_events')), `${who ?? 'a visitor'} read the funnel`);
+  // the admin's counts (20261219130000_admin_funnel.sql): steps, items and partner links, and no id of a device
+  const f = (await db.as(P.admin, 'select admin_funnel(7) as f')).rows[0].f;
+  assert.deepEqual(f.steps, [{ step: 'tool_opened', people: 1, events: 1 }]);
+  assert.equal(f.items.length, 0); assert.equal(f.refs.length, 0); assert.doesNotMatch(JSON.stringify(f), /[0-9a-f]{8}-[0-9a-f]{4}-/);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok((await db.as(who, 'select admin_funnel(7)')).refused, `${who ?? 'a visitor'} read the funnel's counts`);
   await db.root(`insert into funnel_events (anonymous_id, step) select '${id('a')}', 'tool_opened' from generate_series(1, 19999)`);
   assert.match((await db.as(VISITOR, `insert into funnel_events (anonymous_id, step) values ('${id('a')}', 'tool_opened')`)).refused, /too many rows/);
 });
