@@ -172,7 +172,7 @@ The rules of this pattern:
 
 ## 7. Add-ons (locked content)
 
-Two add-ons contain content for specific players. Only the administrator can turn them on, for each player. Their source code is not in this repository. The files `x1.json` and `x2.json` contain the content in encrypted form. The keys are in the database, and the database rules release a key only to a player with permission. `docs/game-addons.sql` contains the database tables and rules.
+An add-on contains content for specific players. Only the administrator can turn one on, for each player. The source code is not in this repository, and since 2026-12-19 no sealed file is on the website: the content is in the database in encrypted form (`content_packs`, `payload.d`), in the same row as its key. The keys are in the database, and the database rules release a key only to a player with permission. `docs/game-addons.sql` contains the database tables and rules.
 
 The code of an add-on runs in the same global scope as the game, and it can call each function of the game. Thus:
 

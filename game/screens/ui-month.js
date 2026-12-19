@@ -93,7 +93,7 @@ function finishMonth() {
       eta,
       d.pending ? "Almost: confirm " + eraN(d.rawEra) + " with real balances" : null,
     ].concat(got.slice(0, 3)),
-    d.era < before.era ? "Shit happens. The way back is a Heroic comeback." : null
+    d.era < before.era ? "Setbacks happen. The way back is a Heroic comeback." : null
   );
 }
 

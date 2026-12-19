@@ -32,7 +32,7 @@ Each file has the name of its feature.
 
 | Test file | Feature | Script that it examines |
 |-----------|---------|-------------------------|
-| `addon-sealed-files.js` | The sealed add-on files (needs private files) | `account/addon.js`, `x1.json`, `x2.json` |
+| `addon-sealed-files.js` | The sealed add-on texts (part 2 needs private files) | `account/addon.js` |
 | `coming-soon.js` | The card "Coming soon": a tap with no action, an action or a screen that throws, a Menu row with no action, a failed probe in What's built; and a Menu row stays open | `core/soon.js`, `screens/ui.js`, `screens/planner.js`, `screens/ux.js` (uxPop), `features/built.js` |
 | `layout-from-admin.js` | The live layout from the admin app: the built-in Menu with no live release, a module that is off hides its Menu row, the rows that never hide, the load (the number first, the copy on the device, a database with no such function), and the database file read as text (a player can call two functions only) | `account/layout.js`, `screens/planner.js` (menuItems), `supabase/admin/003_publish.sql` |
 | `founding-share-whats-new.js` | Founding Testers (the mark and the one-time card come only from the answer of the database), the personal share link (`?ref=code`), the patch notes "What's new", the admin section, and the database file read as text (the grants, the row rules, the limit of 50) | `features/founding.js`, `data/patchnotes.js`, `account/supa.js` (suRef, suRefKeep), `account/foundadmin.js`, `admin.html` |
@@ -188,7 +188,7 @@ On 2026-11-22 the list is empty: all checks pass. Add a failure to the list only
 
 The add-on source is not in this repository. Thus the tests of the add-on content are not here.
 
-- `addon-sealed-files.js` has two parts. Part 1 runs in each copy: a sealed file shows no readable word and opens to nothing with a made-up key, no file that a new account loads names a sealed file, the database rules (read as text) give a key only to an account with permission or to the admin, and a new account with a stand-in database gets no add-on in the menu, the glossary, the themes or the built list. Part 2 needs the private folder with the add-on source (the environment variable `SLAM_PACKS_DIR` gives its path). With no such folder, part 2 prints `SKIP`.
+- `addon-sealed-files.js` has two parts. Part 1 runs in each copy: no sealed file is in `game/` (the sealed text is in the database since 2026-12-19), a sealed text shows no readable word and opens only with its own key, no file that a new account loads names a sealed file, the database rules (read as text) give a key only to an account with permission or to the admin, and a new account with a stand-in database gets no add-on in the menu, the glossary, the themes or the built list. Part 2 needs the private folder with the add-on source (the environment variable `SLAM_PACKS_DIR` gives its path). With no such folder, part 2 prints `SKIP`.
 - To load the add-ons for the other tests, set the environment variable `SLAM_PACKS_BOOT` (see the header of `harness.cjs`).
 | `character-reveal-and-element.js` | The character reveal after setup: strengths, weak spots, the money element, two questions | `features/element.js` |
 | `gear-slots.js` | The states of a gear slot: want, need, not interested, can't have, inactive | `core/engine2.js`, `features/games.js` |

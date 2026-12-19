@@ -555,6 +555,7 @@
         t =>
           ![
             "content_packs",
+            "content_packs_shelf",
             "app_admins",
             "card_library",
             "admin_audit",

@@ -6222,9 +6222,7 @@
    ],
    "files": [
     "game/account/addon.js",
-    "game/account/gate.js",
-    "game/x1.json",
-    "game/x2.json"
+    "game/account/gate.js"
    ],
    "field_count": 1
   }

@@ -62,7 +62,7 @@
   "why_note": "why is the text of an \"i\" button, or the line \"why the game asks\" that is shown with a question. A plain help line under a question is in help, and why stays null.",
   "io_note": "io is \"asks\" (the player gives something) or \"shows\" (the game shows something).",
   "coverage_note": "Written by hand from the code: the opening, the rest of setup, Home, My Money, Next Steps, Me, the account, the admin page, the coach page, add-ons. Found by scans and marked confidence \"low\": questions drawn with q(), kitAsk(), typed inputs, stat tiles, and the question lists LIFE, KN_ASK, STG_FACTS, HH_QUESTIONS, ASK, AK_*. Not covered: chips and buttons drawn by other code in about 100 feature files (see AUDIT.md, \"What this audit did not cover\").",
-  "addon_note": "The two add-ons are sealed files. They are named here only as addon:x1 and addon:x2 (the names of the files game/x1.json and game/x2.json). Their fields cannot be listed from this repository."
+  "addon_note": "Add-ons are sealed texts in the database. They are named here only as addon:x1 and addon:x2. Their fields cannot be listed from this repository."
  },
  "screens": [
   {
@@ -6062,7 +6062,7 @@
    "when": {
     "stage": "any",
     "step_number": null,
-    "shown_if": "Only for the owner account (ADX.own) on the profile sheet. Each add-on comes as a sealed file (game/x1.json, game/x2.json) and a key from the database."
+    "shown_if": "Only for the owner account (ADX.own) on the profile sheet. Each add-on comes as a sealed text and a key, both from the database."
    },
    "how": "Actions aoset, aofar, aogrant write c.x.ao for the person. Demo mode (adplain, G.plain) shows the standard look and no add-ons.",
    "who": [
@@ -6076,7 +6076,7 @@
    "status": "live",
    "source": "game/account/addon.js:532",
    "confidence": "low",
-   "note": "The add-on content is sealed. This repository cannot list the fields inside an add-on. \"addon:x1\" and \"addon:x2\" are the names of the two sealed files, used here as neutral ids.",
+   "note": "The add-on content is sealed. This repository cannot list the fields inside an add-on. \"addon:x1\" and \"addon:x2\" are neutral ids.",
    "io": "asks"
   },
   {

@@ -63,7 +63,7 @@ const changed = r => (r.refused ? `refused: ${r.refused}` : r.count);
 // "kept out": the database said no, or said yes and touched nothing (row security hides the row).
 const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0);
 
-const TABLES = ['account_setup', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs',
+const TABLES = ['account_setup', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf',
   'first_numbers', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
   'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures'];
@@ -118,7 +118,7 @@ test('a visitor can call two functions: the check of an invite link and the read
   for (const f of fns.filter(x => x.definer)) assert.match(f.config, /search_path=public, pg_temp/, `${f.sig} does not pin its search path`);
   // Trigger and helper functions are called by nobody.
   const closed = ['audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
-    'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp'];
+    'shelve_pack', 'unshelve_pack', 'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp'];
   for (const f of fns.filter(x => closed.some(c => x.sig.startsWith(c + '(')))) assert.equal(f.signed, false, `${f.sig} can be called by a signed-in person`);
   const r = await attempt(VISITOR, `select live_invite_check('tok-of-cal-0123456789') as c`);
   assert.equal(r.rows[0].c.state, 'open');
@@ -330,6 +330,28 @@ test('deleting your account takes everything of yours and nothing of anyone else
     (select count(*) from games)::int as other_games, (select count(*) from plans)::int as other_plans, (select count(*) from auth.users)::int as other_accounts`);
   assert.deepEqual(left.rows[0], { account: 0, games: 0, plans: 0, homework: 0, notes: 0, reports: 0, sessions: 0, lines: 0, ties: 0, fails: 0, other_games: 3, other_plans: 2, other_accounts: 7 });
   assert.ok((await attempt(VISITOR, 'select delete_my_account()')).refused);
+});
+
+test('a shelved add-on is served to nobody, and only the owner of the database shelves one or brings it back', async () => {
+  await attempt(P.admin, 'select 1');
+  for (const who of [VISITOR, P.out, P.ana, P.cal, P.admin]) {
+    assert.ok((await db.as(who, 'select * from content_packs_shelf')).refused, 'the shelf is closed');
+    assert.ok((await db.as(who, `select shelve_pack('extra')`)).refused, 'the app cannot shelve');
+    assert.ok((await db.as(who, `select unshelve_pack('extra')`)).refused, 'the app cannot bring one back');
+  }
+  await db.root(`select shelve_pack('extra', 'a test')`);
+  assert.equal(rows(await db.as(P.ana, 'select * from content_packs')), 0, 'the holder no longer gets it');
+  assert.equal(rows(await db.as(P.admin, 'select * from content_packs')), 0, 'nor does the admin');
+  assert.equal((await db.root('select payload from content_packs_shelf')).rows.length, 1, 'the row and its key are kept');
+  await db.root(`select unshelve_pack('extra')`);
+  assert.equal(rows(await db.as(P.admin, 'select * from content_packs')), 1);
+  const { readFileSync } = await import('node:fs');
+  const undo = readFileSync(new URL('../supabase/undo/20261219100000_packs_shelf.sql', import.meta.url), 'utf8');
+  await db.root(`select shelve_pack('extra', 'a test')`);
+  assert.equal((await db.root(undo)).refused, undefined, 'the undo runs');
+  assert.equal(rows(await db.as(P.admin, 'select * from content_packs')), 1, 'the undo brings a shelved add-on back');
+  const mig = readFileSync(new URL('../supabase/migrations/20261219100000_packs_shelf.sql', import.meta.url), 'utf8');
+  assert.equal((await db.root(mig)).refused, undefined, 'and the migration runs again after it');
 });
 
 // ---- The seven additions of 2026-12-13 (supabase/migrations/202612131*.sql). Each has its undo in supabase/undo. ----
