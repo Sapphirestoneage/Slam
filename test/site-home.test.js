@@ -57,7 +57,9 @@ test('the home page, top to bottom, in the words of the prompt', () => {
   assert.match(friends, /href="money-twins\.html"/); assert.match(friends, /href="account\.html#me"/, 'sharing a plan is on the Me tab of the account');
   assert.deepEqual([...(/<div class="si-three">([\s\S]*?)<\/div>/.exec(main)[1]).matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['money-personality.html', 'what-kind-of-fire.html', 'money-twins.html']);
   for (const fact of ['Financial coach', 'Former Big 4 auditor', '250+ people coached', 'AFC in progress', 'BiggerPockets Money guest']) assert.ok(w.includes(fact), fact);
-  assert.match(main, /class="si-photo si-photo-empty" role="img" aria-label="Eli's photo goes here"/, 'a marked place for the photo until one is named in js/site/config.js');
+  const photo = (read('js/site/config.js').match(/ELI_PHOTO: '([^']*)'/) || [])[1];
+  if (photo) assert.ok(main.includes(`<img class="si-photo" src="${photo}" alt="Eli"`), "Eli's photo, named in js/site/config.js");
+  else assert.match(main, /class="si-photo si-photo-empty" role="img" aria-label="Eli's photo goes here"/, 'a marked place for the photo until one is named in js/site/config.js');
   assert.match(main, /<input type="email" id="tipmail"/); assert.equal((main.match(/type="email"/g) || []).length, 1, 'one email box');
   assert.doesNotMatch(page + JSON.stringify(H), /\u2014|\u2013/, 'no em dash');
   assert.doesNotMatch(w.replace('What does $100 a month turn into?', ''), /\$\s?\d/, 'no price on the home page');
