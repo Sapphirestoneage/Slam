@@ -1,0 +1,10 @@
+// Cloudflare (Dec 19 2026): the site is served as static files by a Worker named "slam".
+// No server code runs; .assetsignore keeps everything that is not part of the site out of the upload.
+{
+  "name": "slam",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"
+  }
+}
