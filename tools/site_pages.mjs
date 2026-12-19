@@ -16,7 +16,7 @@ import { withLine } from './csp.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const TRUST = 'Coaching and education, not investment advice.'; // the same line as js/trust.js (a test compares)
-export const FOOT_LINKS = [['./', 'Home'], ['work.html', 'Work with Eli'], ['about.html', 'About Eli'], ['faq.html', 'Questions and contact'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms'], ['guarantee.html', 'Guarantees']];
+export const FOOT_LINKS = [['./', 'Home'], ['work.html', 'Work with Eli'], ['about.html', 'About Eli'], ['faq.html', 'Help and contact'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms'], ['guarantee.html', 'Guarantees']];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // {EMAIL} and the like, from the settings
@@ -66,10 +66,17 @@ export function head(page, base = '') {
     `<link rel="stylesheet" href="${base}css/site.css">`,
   ].join('\n');
 }
-// The top bar: the logo and the name go home, then a small link or two, then one Back button (not on the home page).
-export const top = (base = '', { back = true, links = [] } = {}) => `<header class="si-top">
-<a class="si-brand" href="${base || './'}"><img src="${base}img/logo-192.png" alt="" width="36" height="36"><span>${esc(SITE.NAME)}</span></a>
-${links.map(([href, label]) => `<a class="si-toplink" href="${base}${href}">${esc(label)}</a>\n`).join('')}${back ? `<a class="si-back" href="${base || './'}" data-back>Back</a>\n` : ''}</header>`;
+// The top bar of every page (SLAM-HOME-1, the trunk test): the logo, the name and the tagline go home; then the
+// sections (Questions, Quizzes, Work with Eli, Sign in), with the one this page belongs to marked; and one Back
+// button (not on the home page). `at` is the id of the page's section in data/site/home.json, or null.
+const json = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
+export const homeFile = () => json('data/site/home.json');
+export const top = (base = '', { back = true, at = null, self = false } = {}) => { const H = homeFile(); return `<header class="si-top">
+<a class="si-brand" href="${base || './'}"><img src="${base}img/logo-192.png" alt="" width="36" height="36"><span><b>${esc(SITE.NAME)}</b><small>${esc(H.tagline)}</small></span></a>
+${back ? `<a class="si-back" href="${base || './'}" data-back>Back</a>\n` : ''}<nav class="si-nav" aria-label="Sections">
+${H.nav.map(n => `<a href="${base}${n.href}"${n.id === at ? ` aria-current="${self ? 'page' : 'true'}"` : ''}${n.id === 'account' ? ' data-account-link' : ''}>${esc(n.label)}</a>`).join('\n')}
+</nav>
+</header>`; };
 // The foot: the links, the trust line with the contact address, and a place for the report button.
 export const foot = (base = '') => `<footer class="si-foot">
 <nav aria-label="About this site">${FOOT_LINKS.map(([href, label]) => `<a href="${base}${href === './' ? (base ? '' : './') : href}">${label}</a>`).join('')}</nav>
@@ -87,7 +94,7 @@ export function render(page) {
 ${head(page, base)}
 </head>
 <body>
-${top(base)}
+${top(base, { at: page.section ?? null })}
 <main class="si-main" id="main">
 <p class="si-eyebrow">${esc(page.eyebrow)}</p>
 <h1>${esc(page.title)}</h1>
@@ -106,7 +113,6 @@ ${foot(base)}
 export const pages = () => JSON.parse(readFileSync(join(ROOT, 'data/site/pages.json'), 'utf8')).pages;
 
 // ---- The home page, the Library and one page a question (SLAM-LADDER-1, Run 3) ----
-const json = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 export const questions = () => json('data/site/questions.json').questions;
 export const toolsFile = () => json('data/site/tools.json');
 const shell = (page, { attrs = '', topOpts = {}, main, scripts = [], css = [] }) => withLine(`<!doctype html>
@@ -128,32 +134,99 @@ ${[...scripts, 'js/site/chrome.js', 'js/report/page.js'].map(src => `<script typ
 export function renderTool(q, tool) {
   const page = { file: tool.page, title: q.title, description: q.description };
   const cards = tool.module === 'cards'; // the card checker has its own sheet and a guide button
-  return shell(page, { attrs: ` data-tool="${tool.tool}" data-site="${tool.id}" data-question="${q.n}"`, css: cards ? ['css/start.css', 'css/cardplan.css'] : ['css/start.css'], topOpts: { links: [['library.html', 'All tools']] }, scripts: [`js/solo/${tool.module}.js`],
+  return shell(page, { attrs: ` data-tool="${tool.tool}" data-site="${tool.id}" data-question="${q.n}"`, css: cards ? ['css/start.css', 'css/cardplan.css'] : ['css/start.css'], topOpts: { at: ['Quick games', 'Checkups'].includes(tool.group) ? 'quizzes' : 'questions' }, scripts: [`js/solo/${tool.module}.js`],
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
-<div class="st-card hero"><h1>${esc(q.q)}</h1><p>${esc(q.description)}</p><p class="si-small">The tool is loading. If it does not appear, turn on JavaScript and reload.</p></div>
+<div class="st-card hero"><h1>${esc(q.q)}</h1><p${q.intro ? ' data-intro' : ''}>${esc(q.intro ?? q.description)}</p><p class="si-small">The tool is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>
 <span id="step" hidden></span>${cards ? '\n<button class="st-btn slim cp-go" id="go" type="button" hidden></button>' : ''}` });
 }
-const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools that give a straight answer in under a minute: rent, debt, emergency fund, FIRE number, 401(k) match and more. No sign-up. Coaching when you want a human.' };
+const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools, plus a real coach when you want one. Straight answers to 20 money questions, with the math shown. No sign-up.' };
 const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html', 'work.html'].includes(f);
+// The search box of the home page and of the Questions page. With no JavaScript it opens the Questions page, which lists everything.
+const searchBox = H => `<form class="si-search" role="search" action="library.html" method="get" data-search>
+<label class="si-vh" for="q">${esc(H.search.label)}</label>
+<input type="search" id="q" name="q" placeholder="${esc(H.search.placeholder)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="results">
+<button class="si-btn primary" type="submit">${esc(H.search.button)}</button>
+</form>
+<div class="si-results" id="results" data-results data-none="${esc(H.search.none)}" data-all="${esc(H.search.all)}" role="region" aria-live="polite" aria-label="Search results" hidden></div>`;
+// Eli's picture, or a marked place for it until ELI_PHOTO in js/site/config.js names a file.
+const photo = H => (SITE.ELI_PHOTO ? `<img class="si-photo" src="${esc(SITE.ELI_PHOTO)}" alt="${esc(H.eli.photoAlt)}" width="112" height="112">` : `<div class="si-photo si-photo-empty" role="img" aria-label="${esc(H.eli.placeholder)}"><span>${esc(H.eli.placeholder)}</span></div>`);
+// The home page (SLAM-HOME-1): what the site is, a search box, six questions up front, the rest folded, one "Start
+// here", then why (the mission and three rules), how, the quizzes, the weekly tip, the call and who Eli is.
 export function renderHome() {
-  const qs = questions(), tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
-  const doors = [['quizzes.html', 'Take a quiz', 'Two minutes, all taps. Find your money type.'], ['library.html', 'Browse all tools', 'Every calculator, by topic.'], ['work.html', 'Work with Eli', 'A free 45-minute call to see if coaching fits.']].filter(d => exists(d[0]));
-  return shell(HOME, { topOpts: { back: false, links: exists('account.html') ? [['account.html', 'Sign in']] : [] }, scripts: ['js/site/home.js'],
-    main: `<main class="si-main" id="main">
-<p class="si-eyebrow">Free. No sign-up.</p>
-<h1>What's your money question?</h1>
-<p class="si-lead">Tap one. You get a straight answer in under a minute, with the math shown.</p>
+  const H = homeFile(), Q = json('data/site/questions.json'), qs = Q.questions, tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
+  const top6 = Q.top.map(id => qs.find(q => q.tool === id)), quiz = id => quizFile().quizzes.find(z => z.id === id);
+  return shell(HOME, { topOpts: { back: false }, scripts: ['js/site/home.js'],
+    main: `<main class="si-main si-home" id="main">
+<h1>${esc(H.hero.title)}</h1>
+<p class="si-lead">${esc(H.hero.line)}</p>
 <div data-welcome-slot></div>
-<ol class="si-qs">
-${qs.map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')}
-</ol>
-<div class="si-doors">
-${doors.map(([href, name, line]) => `<a class="si-door" href="${href}"><b>${name}</b><span>${line}</span></a>`).join('\n')}
+${searchBox(H)}
+<ul class="si-six">
+${top6.map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')}
+</ul>
+<details class="si-fold si-all" id="all">
+<summary>${esc(H.all)}</summary>
+<div>
+${Q.topics.map(t => `<h2>${esc(t)}</h2>\n<ul class="si-qs">\n${qs.filter(q => q.topic === t).map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
 </div>
+</details>
+<p class="si-start"><a class="si-btn wide" href="${H.start.href}">${esc(H.start.label)}</a><span class="si-small">${esc(H.start.line)}</span></p>
+<section class="si-band" aria-labelledby="mission">
+<h2 class="si-mission" id="mission">${esc(H.mission)}</h2>
+<ol class="si-rules">
+${H.rules.map(r => `<li><b>${esc(r.name)}</b><span>${inline(r.line)}</span></li>`).join('\n')}
+</ol>
+</section>
+<section aria-labelledby="how">
+<h2 id="how">${esc(H.howTitle)}</h2>
+<div class="si-pair">
+${H.how.map(x => `<div class="si-card"><b>${esc(x.name)}</b><span>${esc(x.line)}</span></div>`).join('\n')}
+</div>
+</section>
+<section aria-labelledby="quizzes">
+<h2 id="quizzes">${esc(H.quizTitle)}</h2>
+<div class="si-three">
+${H.quizzes.map(z => `<a class="si-door" href="${quiz(z.id).page}"><b>${esc(z.name)}</b><span>${esc(z.line)}</span></a>`).join('\n')}
+</div>
+</section>
+<section class="si-card si-tip" aria-labelledby="tip" data-tip data-ok="${esc(H.tip.ok)}" data-off="${esc(H.tip.off)}" data-bad="${esc(H.tip.bad)}">
+<h2 id="tip">${esc(H.tip.title)}</h2>
+<div class="si-tiprow">
+<label class="si-vh" for="tipmail">${esc(H.tip.label)}</label>
+<input type="email" id="tipmail" autocomplete="email" inputmode="email" placeholder="${esc(H.tip.placeholder)}">
+<button class="si-btn primary" type="button" data-tip-go>${esc(H.tip.button)}</button>
+</div>
+<p class="si-small" data-tip-say role="status">${esc(H.tip.line)}</p>
+</section>
+<section class="si-card si-workcard" aria-labelledby="work">
+<h2 id="work">${esc(H.work.title)}</h2>
+<p><b>${esc(H.work.line)}</b></p>
+<p>${esc(H.work.pricing)}</p>
+<p class="si-row"><a class="si-btn primary" href="work.html">${esc(H.work.button)}</a></p>
+</section>
+<section class="si-eli" aria-labelledby="eli">
+${photo(H)}
+<div>
+<h2 id="eli">${esc(H.eli.title)}</h2>
+<p>${esc(H.eli.bio)}</p>
+<p class="si-small"><a href="about.html">${esc(H.eli.more)}</a></p>
+</div>
+</section>
 </main>` });
 }
-const LIBRARY = { file: 'library.html', title: 'The Library: every free money tool', description: 'Every free calculator on Stress Less About Money, by topic: spending, home, debt, safety, investing and the big picture. No sign-up.' };
+// What the search box looks through: the 20 questions, every other tool, the quizzes and games, and the call with Eli.
+// t: the words shown; d: one line under them; w: extra words to match (data/site/tools.json "words").
+export function searchIndex() {
+  const tools = toolsFile().tools, asked = new Set(questions().map(q => q.tool)), short = d => String(d || '').replace(/\s*Free, no sign-up\.$/, '');
+  return [
+    ...questions().map(q => { const t = tools.find(x => x.id === q.tool); return { t: q.q, href: t.page, k: 'Question', d: short(q.description), w: t.words || '' }; }),
+    ...tools.filter(t => !asked.has(t.id)).map(t => ({ t: t.q, href: t.page, k: ['Quick games', 'Checkups'].includes(t.group) ? 'Quiz' : 'Tool', d: short(t.description), w: t.words || '' })),
+    ...listed().map(z => ({ t: z.title, href: z.page, k: 'Quiz', d: short(z.description), w: 'quiz' })),
+    { t: homeFile().work.title, href: 'work.html', k: 'Coaching', d: homeFile().work.line, w: 'coach coaching call human help book talk person' },
+  ];
+}
+const LIBRARY = { file: 'library.html', title: 'Every money question and free tool', description: 'Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, your future, your safety net, work and pay. No sign-up.' };
 const quizFile = () => json('data/site/quizzes.json');
 const listed = () => quizFile().quizzes.filter(q => !q.hidden);
 // What a group of the Library holds: its tools, then its quizzes and games. [[href, words], ...]
@@ -161,27 +234,26 @@ const inGroup = g => [...toolsFile().tools.filter(t => t.group === g).map(t => [
 const groupList = groups => groups.filter(g => inGroup(g).length).map(g => `<h2>${esc(g)}</h2>\n<ul class="si-qs">\n${inGroup(g).map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n');
 const PLAY = ['Quizzes', 'Quick games', 'Checkups', 'Local editions']; // the groups of quizzes.html
 export function renderLibrary() {
-  return shell(LIBRARY, { topOpts: { links: exists('account.html') ? [['account.html', 'Sign in']] : [] }, scripts: ['js/site/home.js'],
+  return shell(LIBRARY, { topOpts: { at: 'questions', self: true }, scripts: ['js/site/home.js'],
     main: `<main class="si-main" id="main">
-<p class="si-eyebrow">The Library</p>
-<h1>Every tool, by topic</h1>
-<p class="si-lead">All free. Each one gives a plain answer, a chart and the math behind it.</p>
+<h1>Every question and tool</h1>
+<p class="si-lead">All free. Each gives a plain answer, a chart and the math.</p>
+${searchBox(homeFile())}
 ${groupList(toolsFile().groups)}
 </main>` });
 }
 const QUIZZES = { file: 'quizzes.html', title: 'Money quizzes and quick games', description: 'Free money quizzes, all taps, under two minutes: your money personality, your FIRE type, a money match for any two people, quick games and checkups. No sign-up.' };
 export function renderQuizzes() {
-  return shell(QUIZZES, { topOpts: { links: [['library.html', 'All tools']] }, scripts: ['js/site/home.js'],
+  return shell(QUIZZES, { topOpts: { at: 'quizzes', self: true }, scripts: ['js/site/home.js'],
     main: `<main class="si-main" id="main">
-<p class="si-eyebrow">Free. No sign-up.</p>
-<h1>Take a quiz</h1>
-<p class="si-lead">All taps, under two minutes each. You get a result you can share and one thing to try next.</p>
+<h1>Quizzes</h1>
+<p class="si-lead">All taps, under two minutes each. Free, no sign-up.</p>
 ${groupList(PLAY)}
 </main>` });
 }
 // A quiz's own page: the words inside <main> show before the script draws the quiz.
 export function renderQuiz(q) {
-  return shell({ file: q.page, title: q.title, description: q.description }, { attrs: ` data-quiz="${q.id}"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { links: [['quizzes.html', 'All quizzes']] }, scripts: ['js/site/quiz.js'],
+  return shell({ file: q.page, title: q.title, description: q.description }, { attrs: ` data-quiz="${q.id}"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { at: 'quizzes' }, scripts: ['js/site/quiz.js'],
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>${esc(q.title)}</h1><p>${esc(q.description)}</p><p class="si-small">The quiz is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
@@ -189,7 +261,7 @@ export function renderQuiz(q) {
 // The account: one page, drawn by js/site/account.js. Not for search results: what it shows is the person's own.
 const ACCOUNT = { file: 'account.html', title: 'My account', description: 'Your numbers, your path and your quiz results in one place, saved on every device. Free.', noindex: true };
 export function renderAccount() {
-  return shell(ACCOUNT, { attrs: ` data-account="1"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { links: [['library.html', 'Library']] }, scripts: ['js/site/account.js'],
+  return shell(ACCOUNT, { attrs: ` data-account="1"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { at: 'account', self: true }, scripts: ['js/site/account.js'],
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>My account</h1><p>${esc(ACCOUNT.description)}</p><p class="si-small">Your account is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
@@ -200,7 +272,7 @@ export const workFile = () => json('data/site/work.json');
 const WORK = { file: 'work.html', title: 'Work with Eli: know you\'re okay, and know your next move', description: 'Money coaching with Eli, a former Big 4 auditor who has coached 250+ people. It starts with a free 45-minute call. Two plain guarantees.' };
 export function renderWork() {
   const W = workFile();
-  return shell(WORK, { attrs: ' data-work="1"', css: ['css/start.css'], topOpts: { links: [['library.html', 'All tools']] }, scripts: ['js/site/work.js'],
+  return shell(WORK, { attrs: ' data-work="1"', css: ['css/start.css'], topOpts: { at: 'work', self: true }, scripts: ['js/site/work.js'],
     main: `<main class="si-main" id="main">
 <p class="si-eyebrow">${esc(W.eyebrow)}</p>
 <h1>${esc(W.headline)}</h1>
@@ -231,7 +303,7 @@ ${W.guarantees.map(g => `<div class="si-card"><p class="si-eyebrow">${inline(g.n
 const BOOKED = { file: 'booked.html', title: 'How to prep for your call', description: 'What to bring to your free call with Eli, and three things to think about first.', noindex: true };
 export function renderBooked() {
   const W = workFile();
-  return shell(BOOKED, { attrs: ' data-booked="1"', css: ['css/start.css'], topOpts: { links: [['library.html', 'All tools']] }, scripts: ['js/site/work.js'],
+  return shell(BOOKED, { attrs: ' data-booked="1"', css: ['css/start.css'], topOpts: { at: 'work' }, scripts: ['js/site/work.js'],
     main: `<main class="si-main" id="main">
 <p class="si-eyebrow">Your free call</p>
 <h1>${esc(W.prepTitle)}</h1>
@@ -253,7 +325,7 @@ ${W.think.map(x => `<li>${inline(x)}</li>`).join('\n')}
 // The admin page (Eli only; the database refuses everyone else): the founding spots, the funnel, call requests, export.
 const ADMIN = { file: 'admin.html', title: 'Admin', description: 'The admin page of Stress Less About Money.', noindex: true };
 export function renderAdmin() {
-  return shell(ADMIN, { css: ['css/start.css'], topOpts: { links: [['account.html', 'My account']] }, scripts: ['js/site/admin.js'],
+  return shell(ADMIN, { css: ['css/start.css'], topOpts: {}, scripts: ['js/site/admin.js'],
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>Admin</h1><p class="si-small">Loading. This page needs JavaScript and an admin sign-in.</p></div>
 </main>` });
@@ -269,6 +341,7 @@ export function allPages() {
   out.push(['work.html', renderWork()]);
   const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account and the prep page are not in the sitemap
   out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()]);
+  out.push(['data/site/search.json', JSON.stringify(searchIndex(), null, 1) + '\n']);
   out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.ORIGIN}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
   return out;
 }

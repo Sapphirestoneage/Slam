@@ -34,6 +34,9 @@
         { "fold": "If you ask for your result by email", "a": [
           { "p": "Your email address, which result you asked for, and the time you ticked the box. You get your result and a few short follow-ups. Every email has a one-tap unsubscribe, and after it no more are sent. The emails are sent through Resend, an email service." }
         ] },
+        { "fold": "If you ask for the weekly money tip", "a": [
+          { "p": "Your email address and the time you tapped the button. You get one short email a week. Every email has a one-tap unsubscribe, and after it no more are sent." }
+        ] },
         { "fold": "If you book a free call", "a": [
           { "p": "Your five tap answers go to Eli. If you leave the box ticked, the numbers saved on your device go with them, so the call starts where you are. You pick the time on Calendly, which keeps your name and email under its own privacy policy." }
         ] },
@@ -92,7 +95,7 @@
       ]
     },
     {
-      "file": "guarantee.html",
+      "file": "guarantee.html", "section": "work",
       "title": "The guarantees",
       "description": "Two plain promises that come with coaching at Stress Less About Money, and the terms that go with them.",
       "eyebrow": "Guarantees",
@@ -118,7 +121,7 @@
       ]
     },
     {
-      "file": "about.html",
+      "file": "about.html", "section": "work",
       "title": "About Eli",
       "description": "Eli is a money coach and former Big 4 auditor who has coached 250+ people. Stress Less About Money is his set of free tools and his coaching.",
       "eyebrow": "About",
@@ -145,9 +148,9 @@
     },
     {
       "file": "faq.html",
-      "title": "Questions and contact",
+      "title": "Help and contact",
       "description": "Short answers about Stress Less About Money: what is free, what an account saves, who sees your numbers, and how to reach a person.",
-      "eyebrow": "Questions",
+      "eyebrow": "Help",
       "lead": "Short answers. Tap one to open it.",
       "body": [
         { "fold": "Is it really free?", "a": [ { "p": "Yes. Every tool and quiz is free and needs no account. A free account only adds memory: it saves your numbers so you do not type them twice. Coaching is the paid part, and the first call is free." } ] },
@@ -171,7 +174,7 @@
       "noindex": true,
       "absolute": true,
       "body": [
-        { "btns": [ ["Go to the home page", "/", "primary"], ["Questions and contact", "/faq.html", ""] ] }
+        { "btns": [ ["Go to the home page", "/", "primary"], ["Help and contact", "/faq.html", ""] ] }
       ]
     }
   ]

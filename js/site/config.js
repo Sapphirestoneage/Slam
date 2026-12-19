@@ -11,6 +11,7 @@ export const SITE = {
   COACH_EMAIL: 'stresslessaboutmoney@gmail.com', // the contact address on every page, and where a booking brief goes
   PROGRAM_NAME: 'The 90-Day Stress-Less Money Plan', // a placeholder Eli may rename
   FOUNDING_SPOTS_TOTAL: 10, // "X of 10 founding spots left". X is read from the database (set on the admin page)
+  ELI_PHOTO: '', // Eli's picture on the home page: a file in img/ (say 'img/eli.jpg', square, 224 wide or more). Empty shows a marked place for it.
   // Sign-in. false until Google sign-in is switched on in the database's settings (Eli's setup); the button shows when true.
   GOOGLE_READY: false,
   // Legal pages: true while their text is a placeholder for Eli to replace. Each page then says so at its top.

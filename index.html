@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://twuxggigsfsdczsyvupk.supabase.co; manifest-src 'self'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's your money question?: Stress Less About Money</title>
-<meta name="description" content="Free money tools that give a straight answer in under a minute: rent, debt, emergency fund, FIRE number, 401(k) match and more. No sign-up. Coaching when you want a human.">
+<meta name="description" content="Free money tools, plus a real coach when you want one. Straight answers to 20 money questions, with the math shown. No sign-up.">
 <link rel="canonical" href="https://play.stresslessaboutmoney.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stress Less About Money">
 <meta property="og:title" content="What's your money question?">
-<meta property="og:description" content="Free money tools that give a straight answer in under a minute: rent, debt, emergency fund, FIRE number, 401(k) match and more. No sign-up. Coaching when you want a human.">
+<meta property="og:description" content="Free money tools, plus a real coach when you want one. Straight answers to 20 money questions, with the math shown. No sign-up.">
 <meta property="og:url" content="https://play.stresslessaboutmoney.com/">
 <meta property="og:image" content="https://play.stresslessaboutmoney.com/img/share.png">
 <meta property="og:image:width" content="1200">
@@ -27,44 +27,125 @@
 </head>
 <body>
 <header class="si-top">
-<a class="si-brand" href="./"><img src="img/logo-192.png" alt="" width="36" height="36"><span>Stress Less About Money</span></a>
-<a class="si-toplink" href="account.html">Sign in</a>
+<a class="si-brand" href="./"><img src="img/logo-192.png" alt="" width="36" height="36"><span><b>Stress Less About Money</b><small>Free money tools, plus a real coach when you want one.</small></span></a>
+<nav class="si-nav" aria-label="Sections">
+<a href="library.html">Questions</a>
+<a href="quizzes.html">Quizzes</a>
+<a href="work.html">Work with Eli</a>
+<a href="account.html" data-account-link>Sign in</a>
+</nav>
 </header>
-<main class="si-main" id="main">
-<p class="si-eyebrow">Free. No sign-up.</p>
+<main class="si-main si-home" id="main">
 <h1>What's your money question?</h1>
-<p class="si-lead">Tap one. You get a straight answer in under a minute, with the math shown.</p>
+<p class="si-lead">Straight answers. Math shown. No sign-up.</p>
 <div data-welcome-slot></div>
-<ol class="si-qs">
+<form class="si-search" role="search" action="library.html" method="get" data-search>
+<label class="si-vh" for="q">Search the questions and tools</label>
+<input type="search" id="q" name="q" placeholder="Try: car, rent, debt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="results">
+<button class="si-btn primary" type="submit">Search</button>
+</form>
+<div class="si-results" id="results" data-results data-none="Nothing matches that yet. Try one word, like rent or debt." data-all="See every question and tool" role="region" aria-live="polite" aria-label="Search results" hidden></div>
+<ul class="si-six">
 <li><a href="can-i-afford-this-apartment.html">Can I afford this apartment?</a></li>
 <li><a href="pay-off-debt-or-invest.html">Should I pay off debt or invest?</a></li>
 <li><a href="credit-card-payoff.html">How fast can I get out of credit card debt?</a></li>
-<li><a href="am-i-behind-for-my-age.html">Am I behind for my age?</a></li>
 <li><a href="emergency-fund-size.html">How big should my emergency fund be?</a></li>
 <li><a href="on-track-to-retire.html">Am I on track to retire?</a></li>
-<li><a href="fire-number.html">What's my FIRE number?</a></li>
+<li><a href="where-does-my-money-go.html">Where does my money actually go?</a></li>
+</ul>
+<details class="si-fold si-all" id="all">
+<summary>See all 20 questions</summary>
+<div>
+<h2>Debt and credit</h2>
+<ul class="si-qs">
+<li><a href="pay-off-debt-or-invest.html">Should I pay off debt or invest?</a></li>
+<li><a href="credit-card-payoff.html">How fast can I get out of credit card debt?</a></li>
+<li><a href="which-credit-card.html">Which credit card is right for me?</a></li>
+</ul>
+<h2>Spending</h2>
+<ul class="si-qs">
 <li><a href="where-does-my-money-go.html">Where does my money actually go?</a></li>
 <li><a href="guilt-free-spending.html">How much can I spend guilt-free?</a></li>
-<li><a href="401k-match.html">Am I leaving free 401(k) money on the table?</a></li>
-<li><a href="roth-or-traditional.html">Roth or traditional?</a></li>
-<li><a href="which-credit-card.html">Which credit card is right for me?</a></li>
 <li><a href="real-hourly-wage.html">How many hours of my life does this cost?</a></li>
-<li><a href="100-a-month.html">What does $100 a month turn into?</a></li>
+</ul>
+<h2>Home</h2>
+<ul class="si-qs">
+<li><a href="can-i-afford-this-apartment.html">Can I afford this apartment?</a></li>
 <li><a href="rent-or-buy.html">Should I rent or buy?</a></li>
 <li><a href="combine-money.html">Should my partner and I combine money?</a></li>
+</ul>
+<h2>Your future</h2>
+<ul class="si-qs">
+<li><a href="am-i-behind-for-my-age.html">Am I behind for my age?</a></li>
+<li><a href="on-track-to-retire.html">Am I on track to retire?</a></li>
+<li><a href="fire-number.html">What's my FIRE number?</a></li>
+<li><a href="401k-match.html">Am I leaving free 401(k) money on the table?</a></li>
+<li><a href="roth-or-traditional.html">Roth or traditional?</a></li>
+<li><a href="100-a-month.html">What does $100 a month turn into?</a></li>
 <li><a href="advisor-fee.html">Am I paying my advisor too much?</a></li>
-<li><a href="uneven-income.html">How do I budget with uneven income?</a></li>
+</ul>
+<h2>Safety net</h2>
+<ul class="si-qs">
+<li><a href="emergency-fund-size.html">How big should my emergency fund be?</a></li>
 <li><a href="lose-my-job.html">What if I lose my job?</a></li>
+</ul>
+<h2>Work and pay</h2>
+<ul class="si-qs">
+<li><a href="uneven-income.html">How do I budget with uneven income?</a></li>
 <li><a href="raise-or-bonus.html">What should I do with a raise or bonus?</a></li>
-</ol>
-<div class="si-doors">
-<a class="si-door" href="quizzes.html"><b>Take a quiz</b><span>Two minutes, all taps. Find your money type.</span></a>
-<a class="si-door" href="library.html"><b>Browse all tools</b><span>Every calculator, by topic.</span></a>
-<a class="si-door" href="work.html"><b>Work with Eli</b><span>A free 45-minute call to see if coaching fits.</span></a>
+</ul>
 </div>
+</details>
+<p class="si-start"><a class="si-btn wide" href="game/era/">Not sure what to ask? Start here</a><span class="si-small">A 60-second check finds your money era and your first move.</span></p>
+<section class="si-band" aria-labelledby="mission">
+<h2 class="si-mission" id="mission">Most of us have money problems. The goal is to get to where your problems aren't money problems.</h2>
+<ol class="si-rules">
+<li><b>Money is a language nobody taught us.</b><span>The more you know about your money self, the better off you are.</span></li>
+<li><b>Anxiety lives in the unknown.</b><span>Stress only gets solved by facing it.</span></li>
+<li><b>Money is better with friends.</b><span>Take the <a href="money-twins.html">Money twins quiz</a> with someone, or <a href="account.html#me">share your plan</a>.</span></li>
+</ol>
+</section>
+<section aria-labelledby="how">
+<h2 id="how">How it works</h2>
+<div class="si-pair">
+<div class="si-card"><b>Simple, with the right tools.</b><span>One question, one tool, one straight answer.</span></div>
+<div class="si-card"><b>Everything is linked.</b><span>Every answer you give feeds the next tool, so you never start over.</span></div>
+</div>
+</section>
+<section aria-labelledby="quizzes">
+<h2 id="quizzes">Quizzes</h2>
+<div class="si-three">
+<a class="si-door" href="money-personality.html"><b>Money personality</b><span>Eight taps. Your money element.</span></a>
+<a class="si-door" href="what-kind-of-fire.html"><b>What kind of FIRE</b><span>Ten taps. Your FIRE type.</span></a>
+<a class="si-door" href="money-twins.html"><b>Money twins</b><span>Eight taps each. Your match percent.</span></a>
+</div>
+</section>
+<section class="si-card si-tip" aria-labelledby="tip" data-tip data-ok="You're on the list. Every email has a one-tap way out." data-off="The weekly tip is not switched on yet, so your address was not kept. Please try again soon." data-bad="That does not look like an email address.">
+<h2 id="tip">A weekly money tip, by email</h2>
+<div class="si-tiprow">
+<label class="si-vh" for="tipmail">Your email</label>
+<input type="email" id="tipmail" autocomplete="email" inputmode="email" placeholder="you@example.com">
+<button class="si-btn primary" type="button" data-tip-go>Send me the tip</button>
+</div>
+<p class="si-small" data-tip-say role="status">One short email a week. One tap unsubscribes.</p>
+</section>
+<section class="si-card si-workcard" aria-labelledby="work">
+<h2 id="work">Work with Eli</h2>
+<p><b>A free 45-minute call. You leave with one real next step.</b></p>
+<p>If coaching is a fit, I'll walk you through the options and pricing on the call.</p>
+<p class="si-row"><a class="si-btn primary" href="work.html">Book a free call</a></p>
+</section>
+<section class="si-eli" aria-labelledby="eli">
+<div class="si-photo si-photo-empty" role="img" aria-label="Eli's photo goes here"><span>Eli's photo goes here</span></div>
+<div>
+<h2 id="eli">Who is Eli?</h2>
+<p>Financial coach. Former Big 4 auditor. 250+ people coached. AFC in progress. BiggerPockets Money guest.</p>
+<p class="si-small"><a href="about.html">More about Eli</a></p>
+</div>
+</section>
 </main>
 <footer class="si-foot">
-<nav aria-label="About this site"><a href="./">Home</a><a href="work.html">Work with Eli</a><a href="about.html">About Eli</a><a href="faq.html">Questions and contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="guarantee.html">Guarantees</a></nav>
+<nav aria-label="About this site"><a href="./">Home</a><a href="work.html">Work with Eli</a><a href="about.html">About Eli</a><a href="faq.html">Help and contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="guarantee.html">Guarantees</a></nav>
 <p>Coaching and education, not investment advice. Contact: <a href="mailto:stresslessaboutmoney@gmail.com">stresslessaboutmoney@gmail.com</a></p>
 <div data-report-slot></div>
 </footer>

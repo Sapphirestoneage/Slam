@@ -26,7 +26,7 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     const links = await page.$$eval('.si-qs a', as => as.map(a => a.getAttribute('href')));
     if (links.length !== 20) fail('home', `${links.length} questions, not 20`);
     for (const l of links) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `${l} does not exist`);
-    for (const l of await page.$$eval('.si-door, .si-toplink', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `a door to ${l}, which does not exist`);
+    for (const l of await page.$$eval('.si-door, .si-nav a, .si-six a, .si-start a', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `a door to ${l}, which does not exist`);
     if (!/What's your money question\?/.test(await page.textContent('h1'))) fail('home', 'the headline');
     await wide('home'); await shot('home');
     await page.goto(`${BASE}/library.html`, { waitUntil: 'load' });

@@ -571,6 +571,17 @@
     "q": "What's my FIRE number?",
     "page": "fire-number.html"
    }
+  },
+  "car": {
+   "title": "How much car fits my pay?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "how-much-car.html",
+   "tool": {
+    "q": "How much can I spend guilt-free?",
+    "page": "guilt-free-spending.html"
+   }
   }
  }
 }

@@ -1,13 +1,12 @@
 {
- "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its short name on buttons and in the Library. group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. After a change: node tools/site_pages.mjs.",
+ "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its short name on buttons and in the Library. group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). After a change: node tools/site_pages.mjs.",
  "groups": [
+  "Debt and credit",
   "Spending",
   "Home",
-  "Debt",
-  "Safety",
-  "Investing",
-  "Big picture",
-  "Partner",
+  "Your future",
+  "Safety net",
+  "Work and pay",
   "Quizzes",
   "Quick games",
   "Checkups",
@@ -28,7 +27,8 @@
    "unlocks": [
     "housing"
    ],
-   "next": "freespend"
+   "next": "freespend",
+   "words": "rent apartment lease landlord housing move"
   },
   {
    "id": "debtinvest",
@@ -36,11 +36,12 @@
    "module": "canon",
    "page": "pay-off-debt-or-invest.html",
    "q": "Pay off debt or invest?",
-   "group": "Debt",
+   "group": "Debt and credit",
    "fills": [],
    "goal": "debt",
    "unlocks": [],
-   "next": "payoff"
+   "next": "payoff",
+   "words": "debt invest loan student loans pay off extra"
   },
   {
    "id": "payoff",
@@ -48,13 +49,14 @@
    "module": "canon",
    "page": "credit-card-payoff.html",
    "q": "How fast out of card debt?",
-   "group": "Debt",
+   "group": "Debt and credit",
    "fills": [],
    "goal": "debt",
    "unlocks": [
     "debtToIncome"
    ],
-   "next": "efund"
+   "next": "efund",
+   "words": "credit card debt payoff interest apr balance"
   },
   {
    "id": "agecheck",
@@ -62,14 +64,15 @@
    "module": "canon",
    "page": "am-i-behind-for-my-age.html",
    "q": "Am I behind for my age?",
-   "group": "Big picture",
+   "group": "Your future",
    "fills": [],
    "goal": null,
    "unlocks": [
     "netWorth"
    ],
    "next": "retire",
-   "credit": "the formula is from The Millionaire Next Door (Thomas Stanley and William Danko); the adjustment for people under 40 is The Money Guy Show's."
+   "credit": "the formula is from The Millionaire Next Door (Thomas Stanley and William Danko); the adjustment for people under 40 is The Money Guy Show's.",
+   "words": "net worth age compare savings"
   },
   {
    "id": "efund",
@@ -77,7 +80,7 @@
    "module": "canon",
    "page": "emergency-fund-size.html",
    "q": "How big should my emergency fund be?",
-   "group": "Safety",
+   "group": "Safety net",
    "fills": [
     "gut"
    ],
@@ -86,7 +89,8 @@
     "cushion",
     "ruleOf5"
    ],
-   "next": "jobloss"
+   "next": "jobloss",
+   "words": "emergency fund savings cushion rainy day"
   },
   {
    "id": "retire",
@@ -94,7 +98,7 @@
    "module": "canon",
    "page": "on-track-to-retire.html",
    "q": "Am I on track to retire?",
-   "group": "Big picture",
+   "group": "Your future",
    "fills": [
     "gut",
     "invested"
@@ -103,7 +107,8 @@
    "unlocks": [
     "toFi"
    ],
-   "next": "fire"
+   "next": "fire",
+   "words": "retire retirement 401k savings pension"
   },
   {
    "id": "fire",
@@ -111,7 +116,7 @@
    "module": "canon",
    "page": "fire-number.html",
    "q": "What's my FIRE number?",
-   "group": "Big picture",
+   "group": "Your future",
    "fills": [
     "gut",
     "invested"
@@ -120,7 +125,8 @@
    "unlocks": [
     "toFi"
    ],
-   "next": "growth"
+   "next": "growth",
+   "words": "fire financial independence retire early number"
   },
   {
    "id": "spendmap",
@@ -137,7 +143,8 @@
     "savingsRate"
    ],
    "next": "freespend",
-   "credit": "the 50/30/20 rule is from All Your Worth (Elizabeth Warren and Amelia Warren Tyagi)."
+   "credit": "the 50/30/20 rule is from All Your Worth (Elizabeth Warren and Amelia Warren Tyagi).",
+   "words": "budget spending 50/30/20 needs wants statement"
   },
   {
    "id": "freespend",
@@ -154,7 +161,8 @@
     "freeToSpend",
     "savingsRate"
    ],
-   "next": "efund"
+   "next": "efund",
+   "words": "spend guilt free fun money budget"
   },
   {
    "id": "match",
@@ -162,13 +170,14 @@
    "module": "canon",
    "page": "401k-match.html",
    "q": "Am I missing free 401(k) money?",
-   "group": "Investing",
+   "group": "Your future",
    "fills": [],
    "goal": "match",
    "unlocks": [
     "savingsRateMatch"
    ],
-   "next": "roth"
+   "next": "roth",
+   "words": "401k match employer free money"
   },
   {
    "id": "roth",
@@ -176,11 +185,12 @@
    "module": "canon",
    "page": "roth-or-traditional.html",
    "q": "Roth or traditional?",
-   "group": "Investing",
+   "group": "Your future",
    "fills": [],
    "goal": null,
    "unlocks": [],
-   "next": "growth"
+   "next": "growth",
+   "words": "roth traditional ira 401k tax"
   },
   {
    "id": "cardpick",
@@ -188,12 +198,13 @@
    "module": "cards",
    "page": "which-credit-card.html",
    "q": "Which credit card is right for me?",
-   "group": "Debt",
+   "group": "Debt and credit",
    "fills": [],
    "goal": null,
    "unlocks": [],
    "next": "payoff",
-   "credit": "card terms are each issuer's own published terms, read on the date shown beside each card."
+   "credit": "card terms are each issuer's own published terms, read on the date shown beside each card.",
+   "words": "credit card rewards points annual fee cash back"
   },
   {
    "id": "wage",
@@ -208,7 +219,8 @@
    "goal": null,
    "unlocks": [],
    "next": "freespend",
-   "credit": "the real hourly wage is step 2 of Your Money or Your Life (Vicki Robin and Joe Dominguez)."
+   "credit": "the real hourly wage is step 2 of Your Money or Your Life (Vicki Robin and Joe Dominguez).",
+   "words": "wage hourly hours pay cost time job"
   },
   {
    "id": "growth",
@@ -216,11 +228,12 @@
    "module": "canon",
    "page": "100-a-month.html",
    "q": "What does $100 a month turn into?",
-   "group": "Investing",
+   "group": "Your future",
    "fills": [],
    "goal": "invest",
    "unlocks": [],
-   "next": "fire"
+   "next": "fire",
+   "words": "invest monthly compound growth"
   },
   {
    "id": "rentbuy",
@@ -232,7 +245,8 @@
    "fills": [],
    "goal": null,
    "unlocks": [],
-   "next": "rent"
+   "next": "rent",
+   "words": "rent buy house home mortgage down payment"
   },
   {
    "id": "combine",
@@ -240,11 +254,12 @@
    "module": "canon",
    "page": "combine-money.html",
    "q": "Should we combine money?",
-   "group": "Partner",
+   "group": "Home",
    "fills": [],
    "goal": null,
    "unlocks": [],
-   "next": "freespend"
+   "next": "freespend",
+   "words": "partner couple marriage joint accounts split bills"
   },
   {
    "id": "feexray",
@@ -252,13 +267,14 @@
    "module": "canon",
    "page": "advisor-fee.html",
    "q": "Am I paying my advisor too much?",
-   "group": "Investing",
+   "group": "Your future",
    "fills": [
     "invested"
    ],
    "goal": null,
    "unlocks": [],
-   "next": "growth"
+   "next": "growth",
+   "words": "advisor fee aum investment fees"
   },
   {
    "id": "uneven",
@@ -266,11 +282,12 @@
    "module": "canon",
    "page": "uneven-income.html",
    "q": "How do I budget with uneven income?",
-   "group": "Spending",
+   "group": "Work and pay",
    "fills": [],
    "goal": "fund",
    "unlocks": [],
-   "next": "efund"
+   "next": "efund",
+   "words": "uneven irregular income freelance gig budget"
   },
   {
    "id": "jobloss",
@@ -278,7 +295,7 @@
    "module": "canon",
    "page": "lose-my-job.html",
    "q": "What if I lose my job?",
-   "group": "Safety",
+   "group": "Safety net",
    "fills": [
     "gut"
    ],
@@ -286,7 +303,8 @@
    "unlocks": [
     "cushion"
    ],
-   "next": "efund"
+   "next": "efund",
+   "words": "job loss laid off unemployment layoff runway"
   },
   {
    "id": "windfall",
@@ -294,11 +312,12 @@
    "module": "canon",
    "page": "raise-or-bonus.html",
    "q": "What should I do with a raise or bonus?",
-   "group": "Big picture",
+   "group": "Work and pay",
    "fills": [],
    "goal": null,
    "unlocks": [],
-   "next": "match"
+   "next": "match",
+   "words": "raise bonus windfall tax refund extra money"
   },
   {
    "id": "matters",
@@ -312,7 +331,8 @@
    "fills": [],
    "goal": null,
    "unlocks": [],
-   "next": "growth"
+   "next": "growth",
+   "words": "game start early earn more invest"
   },
   {
    "id": "zombie",
@@ -332,7 +352,8 @@
     "cushion",
     "ruleOf5"
    ],
-   "next": "efund"
+   "next": "efund",
+   "words": "game emergency months cash last"
   },
   {
    "id": "score",
@@ -354,7 +375,8 @@
     "housingShare",
     "cushion"
    ],
-   "next": "lever"
+   "next": "lever",
+   "words": "score checkup health grade"
   },
   {
    "id": "lever",
@@ -375,7 +397,24 @@
     "savingsRate",
     "fiShare"
    ],
-   "next": "fire"
+   "next": "fire",
+   "words": "lever checkup spend less earn more years"
+  },
+  {
+   "id": "car",
+   "tool": "car",
+   "module": "canon",
+   "page": "how-much-car.html",
+   "q": "How much car fits my pay?",
+   "group": "Spending",
+   "title": "How much car fits my pay? The 20/3/8 rule",
+   "description": "Your pay before taxes gives the most car that fits: 20% down, paid off in 3 years, payments at 8% of pay or less. Free, no sign-up.",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "freespend",
+   "credit": "the 20/3/8 rule is The Money Guy Show's (Brian Preston and Bo Hanson).",
+   "words": "car auto vehicle truck loan payment price afford 20/3/8"
   }
  ]
 }

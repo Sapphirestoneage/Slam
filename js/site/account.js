@@ -276,7 +276,7 @@ function me() {
       ui.sureDelete ? null : btn(signed ? 'Delete my account' : 'Forget this device', () => { ui.sureDelete = true; draw(); }, 'slim')),
       ui.sureDelete ? h('div.st-note', { role: 'alert' }, signed ? 'This removes your account and everything saved with it, for good. ' : 'This removes everything kept on this device. ', btn('Yes, delete it all', erase, 'slim'), btn('Keep it', () => { ui.sureDelete = false; draw(); }, 'slim text')) : null,
       small('The download is one file with everything you saved.')),
-    h('p.st-small', {}, h('a', { href: 'privacy.html' }, 'Privacy'), ' · ', h('a', { href: 'faq.html' }, 'Questions and contact'), ' · ', h('a', { href: `mailto:${SITE.COACH_EMAIL}` }, SITE.COACH_EMAIL)),
+    h('p.st-small', {}, h('a', { href: 'privacy.html' }, 'Privacy'), ' · ', h('a', { href: 'faq.html' }, 'Help and contact'), ' · ', h('a', { href: `mailto:${SITE.COACH_EMAIL}` }, SITE.COACH_EMAIL)),
   ];
 }
 

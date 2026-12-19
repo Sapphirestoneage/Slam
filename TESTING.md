@@ -29,6 +29,71 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## The Krug walk of the new home page (SLAM-HOME-1, Dec 19 2026)
+
+`node tools/e2e/krug_walk.cjs` walks a phone 360 wide by 640 high. It passed: three tasks, and the trunk test on 45
+pages. The script says where the words are. Whether a stranger understands them is Claude's reading of the
+screenshot, not a person's. Tasks 1 to 3 are in the friend script at the end for a real person to try.
+
+| # | Task | What happened | Result |
+|---|---|---|---|
+| 1 | After 5 seconds on the home page, say in one sentence what the site is | The first screen reads, top to bottom: "Stress Less About Money. Free money tools, plus a real coach when you want one." then "What's your money question? Straight answers. Math shown. No sign-up." That is 31 words, with the search box and the first question button in view and nothing to scroll for. Claude's one sentence as a stranger: "Free tools that answer money questions and show the math, and a coach if I want a person." | Passed by script; a person has not done it |
+| 2 | Find "how much car fits my pay" using only search | After the 12 keys of "how much car" the first result is "How much car fits my pay?". One tap opens a page with that name. Enter keeps the results on screen. A search that finds nothing says so and offers the full list. | Passed, after two fixes below |
+| 3 | From a deep tool page, get to Work with Eli without Back | On the car tool with an answer on screen, "Work with Eli" is in the top bar. One tap opens it, marked as the section you are in, with "Book a free 45-minute call" on the first screen. | Passed |
+
+The trunk test, on each of the 45 written pages at 360: the site's name and tagline, one page name, Questions,
+Quizzes, Work with Eli and Sign in in one row with every link 44 high or more and none cut off, one section marked at
+most, a top bar no taller than 120, and nothing wider than the screen. All 45 pass. No Menu button was needed.
+
+### What failed on the way, and the fix
+
+- Task 2 could not be done at all: the car tool was only in the older library, which the public site does not link
+  to. It is now a tool of the public site (`how-much-car.html`) with a chart and "Show the math".
+- Typing "ca" found every question that starts with "Can". Small words (can, how, much, my) are no longer searched.
+- A tool page did not always show the name that was tapped: "Am I behind for my age?" opened a page named "Is my net
+  worth keeping up with my pay?". Each page now shows the question as its name, with one short line under it.
+- On the first draw the phone top bar squeezed the name into a column one word wide. The name now takes the first
+  row and the four links take the second.
+- "Questions" meant two things (the money questions, and "Questions and contact"). The second is now "Help and
+  contact".
+- Two older walks looked for the old list of 20 on the home page. They now tap the six buttons.
+
+### Known and left
+
+- "Start here" opens the era check in the game's own look, which has no top bar (question 703).
+- The weekly tip box answers "not switched on yet" until the mail function is deployed (question 700).
+- The older tool pages are not in search and do not have the top bar (question 702).
+
+### Checks run for SLAM-HOME-1
+
+| Check | Result |
+|---|---|
+| `node --test` (through `npm test`) | 2,252 tests, 0 failed (7 skipped, 3 to do) |
+| `node tools/e2e/csp.cjs` | 142 pages, nothing refused |
+| `node tools/e2e/krug_walk.cjs` | passed at 360 |
+| `node tools/e2e/site_walk.cjs` | passed at 360 |
+| `node tools/e2e/persona_walk.cjs` | seven people finished; 45 pages passed |
+| `node tools/e2e/account_walk.cjs` | passed at 360 and 1280 |
+| `node tools/e2e/a11y_pages.cjs` | 140 pages, no rule broken |
+| `node tools/e2e/layout.cjs` | still running when this was committed; its result is in the commit after |
+
+### QA.md scores for the screens SLAM-HOME-1 touched
+
+| Category | Home page | Top bar (every page) | Search | Car tool | Work with Eli |
+|---|---|---|---|---|---|
+| 1 Works | None | None | None | None | None |
+| 2 Right | None (words tested: `test/site-home.test.js`) | None (section marks tested) | None (tested) | None: same math as before, by `carFitsOf` | None |
+| 3 One answer | None | None | None | None | None |
+| 4 Looks right | Low: a marked empty box where Eli's photo goes | None | None | None | None |
+| 5 Obvious | None | None | None | None | None |
+| 6 Findable | Low: 14 questions are one tap away, in the fold or by search | None | Low: the older tools are not found | None | None |
+| 7 Easy | None | None: one tap to any section | None: results as you type | None | None |
+| 8 Plain words | Low: "FIRE" in a quiz card has no gloss | None | None | None | None |
+| 9 Tells you | Medium: the weekly tip says "not switched on yet" until the function is deployed | None | None: says when nothing matches | None | None |
+| 10 Fits everywhere | None at 360, 390, 1280 and 1440 | None at 360 to 1440 | None | None | None |
+| 11 Fast | None: one small file for search | None | None | None | None |
+| 12 Coachable | For Eli | For Eli | For Eli | For Eli | For Eli |
+
 ## The seven people
 
 | # | Who | Task | Taps | Result |
@@ -117,7 +182,8 @@ Say first: "I'm testing the site, not you. There are no wrong moves. Please say 
 4. "Take any quiz that looks fun." (Time it. Under two minutes?)
 5. "Send your result to me." (Do they find sharing. Do they worry it shows their numbers.)
 6. "Say you wanted to keep what you just did. What would you do?" (Do they find Save this. What do they expect an account to cost or ask for.)
-7. "Find out what working with me looks like." (Do they find Work with Eli. Stop them before they book.)
+7. "Find out what working with me looks like." (Do they find Work with Eli from where they are, without Back. Stop them before they book.)
+8. "You're looking at a car. Find out how much car fits your pay, using only the search box." (What do they type. Is the first result the one they tap.)
 
 Then ask three questions:
 

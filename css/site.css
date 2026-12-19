@@ -14,13 +14,28 @@ p { margin: 0 0 12px; }
 ul { margin: 0 0 12px; padding-left: 20px; }
 li { margin-bottom: 6px; }
 
-/* The top bar: the logo and the name go home; one way back; a small Sign in at the far end. */
-.si-top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border-row); }
-.si-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 800; letter-spacing: -.01em; margin-right: auto; }
-.si-brand img { width: 36px; height: 36px; border-radius: 50%; }
-.si-brand span { line-height: 1.1; }
-.si-toplink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
-.si-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+/* The top bar of every page: the logo, the name and the tagline go home; one way back; then the sections, with the
+   one this page belongs to marked. On a phone the sections are one row of their own under the name. */
+.si-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 6px 12px 0; border-bottom: 1px solid var(--border-row); }
+.si-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); text-decoration: none; margin-right: auto; min-width: 0; flex: 1 1 60%; }
+.si-brand img { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+.si-brand span { display: grid; gap: 2px; min-width: 0; }
+.si-brand b { font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+.si-brand small { font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--text-2); }
+.si-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.si-nav { display: flex; flex: 1 0 100%; justify-content: space-between; gap: 2px; }
+.si-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: .9375rem; font-weight: 700; white-space: nowrap; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
+.si-nav a:hover { color: var(--link); }
+.si-nav a[aria-current] { color: var(--link); border-bottom-color: var(--link); }
+@media (min-width: 900px) {
+  .si-top { flex-wrap: nowrap; padding: 6px 20px 0; gap: 16px; }
+  .si-brand { flex: 0 1 auto; }
+  .si-nav { flex: 0 0 auto; justify-content: flex-end; gap: 8px; margin: 0; order: 2; }
+  .si-nav a { padding: 0 10px; }
+  .si-back { order: 3; }
+}
+/* For a screen reader only: a label a sighted person does not need because the box says it. */
+.si-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .si-main { max-width: 720px; margin: 0 auto; padding: 16px 14px 32px; outline: none; }
 .si-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 0 0 6px; }
@@ -58,19 +73,82 @@ li { margin-bottom: 6px; }
 @media (min-width: 700px) { h1 { font-size: 2.1rem; } .si-main { padding-top: 28px; } }
 @media print { .si-top, .si-foot { display: none; } body { background: #fff; color: #000; } }
 
-/* The home page: the questions as one list of big rows to tap, then three doors. */
+/* A list of questions: big rows to tap (the Questions page, the Quizzes page, "See all 20 questions"). */
 .si-qs { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
 .si-qs li { margin: 0; }
 .si-qs a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); font-weight: 700; text-decoration: none; line-height: 1.25; }
 .si-qs a::after { content: '›'; margin-left: auto; color: var(--link); font-size: 1.4rem; line-height: 1; }
 .si-qs a:hover { border-color: var(--link); }
-.si-doors { display: grid; gap: 10px; }
 .si-door { display: block; padding: 14px 16px; border: 1px solid var(--link); border-radius: 12px; background: var(--primary-light); color: var(--text); text-decoration: none; }
 .si-door b { display: block; font-size: 1.05rem; }
 .si-door span { color: var(--text-2); font-size: .9rem; }
 .si-welcome { border-color: var(--good); }
 .si-welcome .si-lead { color: var(--text); }
-@media (min-width: 700px) { .si-qs { grid-template-columns: 1fr 1fr; } .si-doors { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 700px) { .si-qs { grid-template-columns: 1fr 1fr; } }
+
+/* The search box: a bordered box and a button that says Search. What is found shows right under it. */
+.si-search { display: flex; gap: 8px; margin: 0 0 12px; }
+.si-search input, .si-tiprow input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 8px 12px; border: 2px solid var(--border-input); border-radius: 12px; background: var(--computed); color: var(--text); font: inherit; }
+.si-search input::placeholder, .si-tiprow input::placeholder { color: var(--text-2); opacity: 1; }
+.si-search input:focus, .si-tiprow input:focus { border-color: var(--link); outline: none; }
+.si-search .si-btn { min-height: 48px; }
+.si-results { margin: 0 0 16px; padding: 8px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); }
+.si-results > p { margin: 6px 8px; }
+.si-results > a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 8px; }
+.si-hits { list-style: none; margin: 0; padding: 0; }
+.si-hits li { margin: 0; border-top: 1px solid var(--border-row); }
+.si-hits li:first-child { border-top: 0; }
+.si-hits a { display: grid; gap: 2px; min-height: 48px; padding: 10px 8px; border-radius: 8px; color: var(--text); text-decoration: none; }
+.si-hits a:hover, .si-hits a:focus-visible { background: var(--primary-light); }
+.si-hits b { font-weight: 700; line-height: 1.25; }
+.si-hits span { font-size: .8125rem; color: var(--text-2); line-height: 1.35; }
+
+/* The home page (SLAM-HOME-1). Six questions up front as large buttons, the rest folded, one "Start here"; then why,
+   how, the quizzes, the weekly tip, the call and who Eli is. Every section has the same space above it. */
+.si-home > section { margin-top: 36px; }
+.si-home h2 { font-size: 1.25rem; margin-bottom: 12px; }
+.si-six { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.si-six li { margin: 0; }
+.si-six a { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 12px 16px; border: 1px solid var(--link); border-radius: 12px; background: var(--primary-light); color: var(--text); font-size: 1.0625rem; font-weight: 700; text-decoration: none; line-height: 1.25; }
+.si-six a::after { content: '›'; margin-left: auto; color: var(--link); font-size: 1.5rem; line-height: 1; }
+.si-six a:hover { background: var(--primary); color: var(--on-primary); }
+.si-six a:hover::after { color: var(--on-primary); }
+.si-all > div h2 { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 14px 0 8px; }
+.si-all > div h2:first-child { margin-top: 4px; }
+.si-all .si-qs { margin-bottom: 0; }
+.si-all .si-qs a { background: var(--bg); }
+.si-start { display: grid; gap: 6px; margin: 12px 0 0; text-align: center; }
+.si-start .si-btn { min-height: 52px; border-width: 2px; }
+.si-band { padding: 24px 16px; border: 1px solid var(--border-row); border-radius: 12px; background: var(--card); }
+.si-home h2.si-mission { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 20px; }
+.si-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: rule; }
+.si-rules li { margin: 0; display: grid; grid-template-columns: 32px 1fr; gap: 2px 12px; counter-increment: rule; }
+.si-rules li::before { content: counter(rule); grid-row: 1 / span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--good); color: var(--good); font-weight: 800; }
+.si-rules b { font-size: 1.0625rem; line-height: 1.3; align-self: center; }
+.si-rules span { grid-column: 2; color: var(--text-2); }
+.si-pair, .si-three { display: grid; gap: 10px; }
+.si-pair .si-card { margin: 0; display: grid; gap: 4px; align-content: start; }
+.si-pair .si-card b { font-size: 1.0625rem; }
+.si-pair .si-card span { color: var(--text-2); }
+.si-tip, .si-workcard { padding: 20px 16px; }
+.si-home .si-card h2 { margin-bottom: 10px; }
+.si-tiprow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.si-tiprow input { flex-basis: 200px; }
+.si-tiprow .si-btn { min-height: 48px; flex: 1 0 auto; }
+.si-workcard { border-color: var(--link); }
+.si-eli { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: start; }
+.si-photo { width: 112px; height: 112px; border-radius: 12px; object-fit: cover; }
+.si-photo-empty { display: grid; place-items: center; padding: 8px; border: 2px dashed var(--border-input); background: var(--card); color: var(--text-2); font-size: .8125rem; font-weight: 600; text-align: center; line-height: 1.3; }
+.si-eli h2 { margin-bottom: 6px; }
+@media (min-width: 700px) {
+  .si-home > h1 { font-size: 2.6rem; }
+  .si-six { grid-template-columns: 1fr 1fr; }
+  .si-pair { grid-template-columns: 1fr 1fr; }
+  .si-three { grid-template-columns: repeat(3, 1fr); }
+  .si-band { padding: 32px 28px; }
+  .si-home h2.si-mission { font-size: 1.9rem; }
+  .si-tiprow .si-btn { flex: 0 0 auto; }
+}
 
 /* A tool inside the site's frame. The tool's own sheet (start.css) draws its cards; these lines fit it to the dark
    sapphire look: text you can read on a dark card, buttons that still look like buttons. */

@@ -1,0 +1,240 @@
+[
+ {
+  "t": "Can I afford this apartment?",
+  "href": "can-i-afford-this-apartment.html",
+  "k": "Question",
+  "d": "Two numbers tell you if the rent fits your pay, how much room is left each month, and the income a landlord will ask to see.",
+  "w": "rent apartment lease landlord housing move"
+ },
+ {
+  "t": "Should I pay off debt or invest?",
+  "href": "pay-off-debt-or-invest.html",
+  "k": "Question",
+  "d": "Three taps show whether your extra dollars do more against your debt or in the market, with the 8% line most planners use.",
+  "w": "debt invest loan student loans pay off extra"
+ },
+ {
+  "t": "How fast can I get out of credit card debt?",
+  "href": "credit-card-payoff.html",
+  "k": "Question",
+  "d": "See the month your card is paid off, what it costs in interest, and what an extra $100 a month does.",
+  "w": "credit card debt payoff interest apr balance"
+ },
+ {
+  "t": "Am I behind for my age?",
+  "href": "am-i-behind-for-my-age.html",
+  "k": "Question",
+  "d": "Put your age, pay and net worth next to the best-known formula, adjusted for people under 40. A number to steer by, not a grade.",
+  "w": "net worth age compare savings"
+ },
+ {
+  "t": "How big should my emergency fund be?",
+  "href": "emergency-fund-size.html",
+  "k": "Question",
+  "d": "Your age divided by 5 is the months of spending to hold. Three taps give you your number and how far along you are.",
+  "w": "emergency fund savings cushion rainy day"
+ },
+ {
+  "t": "Am I on track to retire?",
+  "href": "on-track-to-retire.html",
+  "k": "Question",
+  "d": "See what your savings are on pace to reach by 65, next to what your life costs, and the monthly amount that closes any gap.",
+  "w": "retire retirement 401k savings pension"
+ },
+ {
+  "t": "What's my FIRE number?",
+  "href": "fire-number.html",
+  "k": "Question",
+  "d": "Your spending times 25 is the amount that makes work optional. See your number, how far along you are, and how many years it takes.",
+  "w": "fire financial independence retire early number"
+ },
+ {
+  "t": "Where does my money actually go?",
+  "href": "where-does-my-money-go.html",
+  "k": "Question",
+  "d": "Needs, wants and what you keep, next to the 50/30/20 split. Three numbers show where each dollar goes.",
+  "w": "budget spending 50/30/20 needs wants statement"
+ },
+ {
+  "t": "How much can I spend guilt-free?",
+  "href": "guilt-free-spending.html",
+  "k": "Question",
+  "d": "Pay the bills, pay your future, and the rest is yours. See your guilt-free amount by month, week and day.",
+  "w": "spend guilt free fun money budget"
+ },
+ {
+  "t": "Am I leaving free 401(k) money on the table?",
+  "href": "401k-match.html",
+  "k": "Question",
+  "d": "Three taps show the match you get, the match you could get, and what the gap grows to.",
+  "w": "401k match employer free money"
+ },
+ {
+  "t": "Roth or traditional?",
+  "href": "roth-or-traditional.html",
+  "k": "Question",
+  "d": "Three taps compare the tax on your last dollar today with the rate you expect later, and show which account leaves you more.",
+  "w": "roth traditional ira 401k tax"
+ },
+ {
+  "t": "Which credit card is right for me?",
+  "href": "which-credit-card.html",
+  "k": "Question",
+  "d": "Check a card against how you actually spend: what the rewards are worth to you after the fee.",
+  "w": "credit card rewards points annual fee cash back"
+ },
+ {
+  "t": "How many hours of my life does this cost?",
+  "href": "real-hourly-wage.html",
+  "k": "Question",
+  "d": "Your pay after the hours and costs the job really takes. Then any price becomes hours of your life.",
+  "w": "wage hourly hours pay cost time job"
+ },
+ {
+  "t": "What does $100 a month turn into?",
+  "href": "100-a-month.html",
+  "k": "Question",
+  "d": "Pick an amount and a number of years. See what you put in, what it grows to, and what it could pay you each month.",
+  "w": "invest monthly compound growth"
+ },
+ {
+  "t": "Should I rent or buy?",
+  "href": "rent-or-buy.html",
+  "k": "Question",
+  "d": "Three taps compare renting and buying with every cost counted, and give the year buying pulls ahead.",
+  "w": "rent buy house home mortgage down payment"
+ },
+ {
+  "t": "Should my partner and I combine money?",
+  "href": "combine-money.html",
+  "k": "Question",
+  "d": "Three taps point to the set-up that fits you two, and two numbers split the shared bills fairly.",
+  "w": "partner couple marriage joint accounts split bills"
+ },
+ {
+  "t": "Am I paying my advisor too much?",
+  "href": "advisor-fee.html",
+  "k": "Question",
+  "d": "See a yearly advisory fee in dollars over 10, 20 or 30 years, next to the same money without it.",
+  "w": "advisor fee aum investment fees"
+ },
+ {
+  "t": "How do I budget with uneven income?",
+  "href": "uneven-income.html",
+  "k": "Question",
+  "d": "Three numbers set a steady amount to pay yourself and the buffer that covers slow months.",
+  "w": "uneven irregular income freelance gig budget"
+ },
+ {
+  "t": "What if I lose my job?",
+  "href": "lose-my-job.html",
+  "k": "Question",
+  "d": "Two numbers show how many months you are covered, and what unemployment pay and a spending cut add.",
+  "w": "job loss laid off unemployment layoff runway"
+ },
+ {
+  "t": "What should I do with a raise or bonus?",
+  "href": "raise-or-bonus.html",
+  "k": "Question",
+  "d": "Enjoy some, and send the rest to the next step of your plan. Three taps split it for you.",
+  "w": "raise bonus windfall tax refund extra money"
+ },
+ {
+  "t": "What matters most: starting earlier, earning more, or adding $100?",
+  "href": "what-matters-most.html",
+  "k": "Quiz",
+  "d": "A quick game with your own age: start 3 years earlier, earn 3 points more a year, or add $100 a month. See which one wins for you.",
+  "w": "game start early earn more invest"
+ },
+ {
+  "t": "Zombie apocalypse: how long would I last?",
+  "href": "zombie-apocalypse.html",
+  "k": "Quiz",
+  "d": "The pay stops today. Three taps show how many months your cash carries you, next to other people and the Rule of 5.",
+  "w": "game emergency months cash last"
+ },
+ {
+  "t": "What's my money score?",
+  "href": "money-score.html",
+  "k": "Quiz",
+  "d": "Seven quick numbers give one money score out of 10 and the single move that raises it the most, with the math shown.",
+  "w": "score checkup health grade"
+ },
+ {
+  "t": "What's my biggest lever?",
+  "href": "biggest-lever.html",
+  "k": "Quiz",
+  "d": "Three numbers show which lever buys back the most years: spending less, earning more or keeping more of your growth.",
+  "w": "lever checkup spend less earn more years"
+ },
+ {
+  "t": "How much car fits my pay?",
+  "href": "how-much-car.html",
+  "k": "Tool",
+  "d": "Your pay before taxes gives the most car that fits: 20% down, paid off in 3 years, payments at 8% of pay or less.",
+  "w": "car auto vehicle truck loan payment price afford 20/3/8"
+ },
+ {
+  "t": "What's your money personality?",
+  "href": "money-personality.html",
+  "k": "Quiz",
+  "d": "Eight taps, under two minutes. Find your money element (Water, Earth, Air, Fire or Spirit), its strength and its blind spot.",
+  "w": "quiz"
+ },
+ {
+  "t": "What kind of FIRE are you?",
+  "href": "what-kind-of-fire.html",
+  "k": "Quiz",
+  "d": "Lean, Fat, Coast, Barista or SPARKS? Ten taps give your FIRE type and a four-character FI Address that says where you are on the way.",
+  "w": "quiz"
+ },
+ {
+  "t": "Are you and your person money twins?",
+  "href": "money-twins.html",
+  "k": "Quiz",
+  "d": "Eight taps each. Send your link to a partner, friend or roommate and see your money match percent, where you click and where you clash.",
+  "w": "quiz"
+ },
+ {
+  "t": "The Money Mirror: what really drives you?",
+  "href": "money-mirror.html",
+  "k": "Quiz",
+  "d": "Go one layer deeper than your money element. Nine types, a few taps, and the pattern under your money habits.",
+  "w": "quiz"
+ },
+ {
+  "t": "Quantum Collapse: what's your one first move?",
+  "href": "quantum-collapse.html",
+  "k": "Quiz",
+  "d": "Two to five taps. Each one cuts the plans still possible, until one first move is left.",
+  "w": "quiz"
+ },
+ {
+  "t": "What kind of New Yorker are you with money?",
+  "href": "new-yorker-money-quiz.html",
+  "k": "Quiz",
+  "d": "Seven taps. Hustler, Deal Hunter, Regular, Nester or Five-Year Planner: your New York money type and the one move that fits it.",
+  "w": "quiz"
+ },
+ {
+  "t": "Higher or Lower: what does it really grow to?",
+  "href": "higher-or-lower.html",
+  "k": "Quiz",
+  "d": "Six quick rounds. Guess what small monthly amounts turn into over time, then see the real math.",
+  "w": "quiz"
+ },
+ {
+  "t": "Find your era (60 seconds)",
+  "href": "game/era/",
+  "k": "Quiz",
+  "d": "Six or seven taps. Your money era and the first move that fits it.",
+  "w": "quiz"
+ },
+ {
+  "t": "Work with Eli",
+  "href": "work.html",
+  "k": "Coaching",
+  "d": "A free 45-minute call. You leave with one real next step.",
+  "w": "coach coaching call human help book talk person"
+ }
+]

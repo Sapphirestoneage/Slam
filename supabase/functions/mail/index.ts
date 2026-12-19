@@ -6,6 +6,7 @@
 //   POST { kind: 'result', email, consent: true, item, result }   "Email me my full result": keeps the address with
 //        its consent, sends email 1, and lines up the follow-ups (2 a lesson, 3 a client story when one is written,
 //        4 a free tool, 5 an invite to the free call), two days apart.
+//   POST { kind: 'tip', email, consent: true }   the weekly money tip: keeps the address with its yes. No series.
 //   POST { kind: 'brief', anonymous_id }    the one-page brief of the newest call request of that device, to the coach.
 //   POST { kind: 'tick' }                   sends the follow-ups that are due. Safe for anyone to call: it only sends
 //                                           what is already due, to people who asked.
@@ -109,6 +110,22 @@ Deno.serve(async (req: Request) => {
     const ok = await advance(row, 1);
     tick(5).catch(() => {}); // a visit also moves along anyone whose next email is due
     return reply(ok ? 200 : 503, { sent: ok });
+  }
+  // The weekly money tip (the box on the home page): keeps the address with its yes, under the item "weeklytip". No
+  // follow-up series goes to this row (step 5, nothing due). It is kept before the email service is switched on, so
+  // the list is there on the day the first tip goes out; a hello is sent only when the service is on.
+  if (body?.kind === "tip") {
+    const email = String(body.email ?? "").trim().toLowerCase();
+    if (!okEmail(email) || body.consent !== true) return reply(400, { error: "an address and a yes are needed" });
+    const hour = new Date(Date.now() - 3600000).toISOString(), n = await db(`email_list?select=id&consent_at=gte.${hour}`, { headers: { Prefer: "count=exact" }, method: "HEAD" });
+    if (Number((n.headers.get("content-range") ?? "/0").split("/")[1]) >= CAP_HOUR) return reply(429, { error: "too many this hour" });
+    const was = await db(`email_list?select=id,unsubscribed_at&email=eq.${encodeURIComponent(email)}&item=eq.weeklytip`), old = was.ok ? (await was.json())[0] : null;
+    if (old && !old.unsubscribed_at) return reply(200, { kept: true, sent: false }); // already on the list: nothing new to write or send
+    const fields = { email, item: "weeklytip", result: null, ref: okId(body.ref) ? body.ref : null, anonymous_id: /^[0-9a-f-]{36}$/.test(String(body.anonymous_id ?? "")) ? body.anonymous_id : null, consent_at: new Date().toISOString(), unsubscribed_at: null, step: 5, next_at: null };
+    const w = await db(old ? `email_list?id=eq.${old.id}` : "email_list", { method: old ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(fields) }), row = w.ok ? (await w.json())[0] : null;
+    if (!row) return reply(500, { error: "not kept" });
+    const ok = await send(email, "You are on the weekly money tip list", ["You asked for the weekly money tip from Stress Less About Money.", "It is one short email a week. The next one comes to this address."], ["Open the site", SITE.origin], `${SELF}?u=${row.unsub_token}`);
+    return reply(200, { kept: true, sent: ok });
   }
   return reply(400, { error: "kind?" });
 });

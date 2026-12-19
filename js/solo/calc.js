@@ -23,6 +23,9 @@ import { TRUST_LINE } from '../trust.js';
 // A page without the name (the older library) keeps its own last card.
 const SITE_ID = globalThis.document?.documentElement.dataset.site ?? null;
 const SITE = SITE_ID ? fetch('data/site/tools.json').then(r => r.json()).catch(() => null) : Promise.resolve(null);
+// The page's own name and line, as the generator wrote them from data/site/questions.json: the tool shows these, so
+// the title on the page is the question that was tapped (the trunk test: every page says what it is).
+const OWN = SITE_ID ? { title: document.querySelector?.('#main h1')?.textContent || null, intro: document.querySelector?.('#main [data-intro]')?.textContent || null } : {};
 let shared = SITE_ID ? readValues(globalThis.location?.search) : null; // a shared answer: shown, never saved, until a box is changed
 
 const $ = id => document.getElementById(id);
@@ -95,7 +98,7 @@ function calcPageWith(id, spec, site) {
       h('h2', { style: { marginTop: 0 } }, spec.boxes ?? (spec.fields.length === 1 ? 'One number' : 'A few numbers')), modeRow, shown().map(field));
     const carry = spec.keep ? spec.keep(api) : me ? tail(api, values) : h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'Your link keeps this answer.'),
       h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await api.packed()}`; }, 'slim')));
-    $('main').replaceChildren(h('div.st-card.hero', {}, h('div.st-eyebrow', {}, spec.eyebrow ?? 'One thing, done right'), h('h1', {}, spec.title), h('p', { style: { marginBottom: 0 } }, spec.why)), ...(spec.first ? spec.first(api) : []), ...[inputs, card].filter(Boolean), ...(spec.more ? spec.more(api) : []), carry, me && (spec.credit ?? me.credit) ? h('p.st-small.st-soft', { id: 'credit', style: { margin: '4px 4px 0' } }, `Where this comes from: ${spec.credit ?? me.credit}`) : null); // more: a page's own cards after the answer (home.html: buying and renting)
+    $('main').replaceChildren(h('div.st-card.hero', {}, me ? null : h('div.st-eyebrow', {}, spec.eyebrow ?? 'One thing, done right'), h('h1', {}, OWN.title ?? spec.title), h('p', { style: { marginBottom: 0 } }, OWN.intro ?? spec.why)), ...(spec.first ? spec.first(api) : []), ...[inputs, card].filter(Boolean), ...(spec.more ? spec.more(api) : []), carry, me && (spec.credit ?? me.credit) ? h('p.st-small.st-soft', { id: 'credit', style: { margin: '4px 4px 0' } }, `Where this comes from: ${spec.credit ?? me.credit}`) : null); // more: a page's own cards after the answer (home.html: buying and renting)
     spec.drawn?.(api);
     const empty = inputs && shown().find(f => !f.options && !f.optional && get(f) == null);
     if (empty) inputs.querySelector(`#f_${empty.key}`)?.closest('.in')?.classList.add('st-pulse');

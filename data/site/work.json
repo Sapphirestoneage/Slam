@@ -2,7 +2,7 @@
  "note": "The words of the Work with Eli page, the questions before a call and the prep page. node tools/site_pages.mjs writes work.html and booked.html from this file. No prices go on the site. {PROGRAM} and {EMAIL} come from js/site/config.js. testimonials: add { \"quote\": \"...\", \"name\": \"First name, city\" } and the section shows by itself.",
  "eyebrow": "Work with Eli",
  "headline": "Know you're okay, and know your next move",
- "lead": "One free 45-minute call. You leave with a clear picture of where you stand and the one move that matters most, whether or not we work together after.",
+ "lead": "A free 45-minute call. You leave with one real next step, whether or not we work together after.",
  "proof": [
   "Money coach",
   "Former Big 4 auditor",
@@ -12,19 +12,19 @@
  ],
  "testimonials": [],
  "stackTitle": "{PROGRAM}",
- "stackLead": "What we build together, in order:",
+ "stackLead": "What we build together:",
  "stack": [
   {
    "name": "Your spending map, built with you",
-   "line": "Where every dollar goes, sorted in one sitting. No shame, no spreadsheet homework."
+   "line": "Where every dollar goes, sorted in one sitting."
   },
   {
    "name": "Your full plan, with a FIRE date",
-   "line": "The order to do things in, what each step frees up, and the date work becomes a choice."
+   "line": "What to do, in what order, and the date work becomes a choice."
   },
   {
    "name": "A partner money session",
-   "line": "One session for the two of you, so the plan is shared and not carried by one person.",
+   "line": "One session for the two of you, so the plan is shared.",
    "bonus": true
   },
   {
@@ -33,7 +33,7 @@
   },
   {
    "name": "Monthly money dates, plus a free yearly reset",
-   "line": "A short check-in each month keeps it moving. Once a year we redo the whole plan at no charge."
+   "line": "A short check-in each month. Once a year we redo the whole plan at no charge."
   },
   {
    "name": "Eli's bank and card bonus map",
@@ -53,7 +53,7 @@
   }
  ],
  "bookTitle": "Book your free call",
- "bookLead": "Five taps first, so the call starts where you are. Then you pick a time.",
+ "bookLead": "Five taps, then you pick a time.",
  "questions": [
   {
    "id": "going",

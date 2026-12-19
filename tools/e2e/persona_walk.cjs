@@ -72,7 +72,7 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
   });
 
   await person('3 guest with the apartment question, then an account', async p => {
-    await p.go('index.html', '.si-qs a');
+    await p.go('index.html', '.si-six a');
     await p.want(/What's your money question\?/.test(await p.text('main, #main')), 'the home page does not lead with the question');
     await p.look('3-home');
     await p.tap('a[href="can-i-afford-this-apartment.html"]'); await p.page.waitForSelector('#main .st-chips');
@@ -149,7 +149,7 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
   });
 
   await person('7 partner-link visitor', async p => {
-    await p.go('index.html?ref=moishehouse', '.si-qs a');
+    await p.go('index.html?ref=moishehouse', '.si-six a');
     await p.tap('a[href="emergency-fund-size.html"]'); await p.page.waitForSelector('#main .st-chips');
     await p.want((await p.page.evaluate(() => localStorage.getItem('slam.ref'))) === 'moishehouse', 'the partner word was not remembered on the next page');
     await p.go('work.html', '#qualify');
