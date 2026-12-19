@@ -378,3 +378,11 @@ for each part.
 ## RUN 16b: Ready for the Nov 30 event (Nov 29 2026)
 
 - The four scan fixes of the readiness audit (Start while loading, the pinned sign-in library, "Not asked yet", the first move that follows the pick). The FI date by the FI number of each year's age (`yearsToFi` in `game/core/engine.js`, the same in `tools/audit/engine2game.py` and in each card that compares dates). `game/MATH-GAME.md` and `game/tests/math-sources-and-worked-example.js` (27 checks). Guards on `sharpskip`, `sharpdone`, `shuse`. Decisions 18 to 26, questions 667.
+
+## Dec 18 2026: the ladder, batch 1 (branch beta)
+
+- The plan for going public is in `LADDER.md` (decided with Eli tonight). All of it is built on the `beta` branch.
+- New front door `ask.html`: "What's your money question?", 20 questions from `data/front-questions.json`, each opening
+  the tool that answers it, with topic chips, a search box and three doors (quiz, library, Work with Eli).
+- `game/data/offer.js` holds Eli's booking link (the new 45-minute Money Fit Call), his two guarantees and the founding
+  cohort note. No price, by his decision; the offer test now checks that no price is in code.

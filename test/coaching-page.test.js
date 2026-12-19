@@ -10,11 +10,12 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const page = read('coaching/index.html'), offerSrc = read('game/data/offer.js');
 const words = page.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ');
 
-test('the offer is one file of settings, and each one is empty until the owner fills it', () => {
+test('the offer is one file of settings: no price in code, the rest in the owner\'s words (Eli, Dec 18 2026)', () => {
   const box = {};
   vm.runInNewContext(`${offerSrc}\nthis.O = COACH_OFFER;`, box);
   assert.deepEqual(Object.keys(box.O).sort(), ['bookUrl', 'cohort', 'fee', 'guarantee', 'plan', 'what']);
-  for (const [k, v] of Object.entries(box.O)) assert.equal(v, null, `${k} is a placeholder: no value is made up in code`);
+  assert.equal(box.O.fee, null, 'no price on the site (Eli, Dec 18 2026)'); assert.equal(box.O.plan, null, 'no payment-plan line without a price');
+  for (const [k, v] of Object.entries(box.O)) assert.ok(v === null || typeof v === 'string', `${k} is text from Eli or empty`);
   assert.match(page, /<script src="\.\.\/game\/data\/offer\.js"><\/script>/, 'the page reads the same file as the game');
 });
 

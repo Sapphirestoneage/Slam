@@ -1,0 +1,26 @@
+{
+  "note": "The questions on the front door (ask.html), in order. Each opens the tool that answers it. Eli edits this list; nothing else needs to change.",
+  "questions": [
+    { "q": "Can I afford this apartment?", "page": "apartment.html", "tag": "home" },
+    { "q": "Should I pay off debt or invest first?", "page": "first.html", "tag": "debt" },
+    { "q": "When will I be out of debt?", "page": "debt.html", "tag": "debt" },
+    { "q": "How do I compare to people my age?", "page": "peers.html", "tag": "future" },
+    { "q": "How much cash should I keep for emergencies?", "page": "swan.html", "tag": "safety" },
+    { "q": "Could I stop saving and still retire?", "page": "coast.html", "tag": "future" },
+    { "q": "How much do I need to never have to work again?", "page": "end.html", "tag": "future" },
+    { "q": "Where does my money actually go?", "page": "split.html", "tag": "spending" },
+    { "q": "Where does my month stand?", "page": "glance.html", "tag": "spending" },
+    { "q": "Is this credit card right for me?", "page": "cards.html", "tag": "debt" },
+    { "q": "What do I really make an hour?", "page": "wage.html", "tag": "work" },
+    { "q": "What does this habit really cost me?", "page": "habit.html", "tag": "spending" },
+    { "q": "What if I had started earlier?", "page": "timemachine.html", "tag": "future" },
+    { "q": "How much home fits my pay?", "page": "home.html", "tag": "home" },
+    { "q": "How much car fits my pay?", "page": "car.html", "tag": "spending" },
+    { "q": "How should we split the rent?", "page": "roommates.html", "tag": "home" },
+    { "q": "Should I trust this money advice?", "page": "trust.html", "tag": "safety" },
+    { "q": "How much of each payment should I set aside for tax?", "page": "setaside.html", "tag": "work" },
+    { "q": "What if I lost my job?", "page": "jobless.html", "tag": "safety" },
+    { "q": "Can I afford to leave my job or start a business?", "page": "leave.html", "tag": "work" }
+  ],
+  "tags": { "debt": "Debt and credit", "spending": "Spending", "home": "Home", "future": "The future", "safety": "Safety net", "work": "Work and pay" }
+}

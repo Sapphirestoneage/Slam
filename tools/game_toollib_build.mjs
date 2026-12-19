@@ -23,6 +23,7 @@ const SKIP = {
   'start.html': 'the whole plan of the web app: a second home for the same numbers the game keeps',
   'pro.html': 'for coaches and planners; a player never sees a coach feature',
   'staples.html': 'a page of example numbers for the owner, not a tool',
+  'ask.html': 'the question-first front door of the website: it links to the tools, it is not one tool',
 };
 // Add-on pages (Eli, Nov 27 2026): a fold of the front door that is an add-on is off for standard players, like the
 // other add-ons. Its pages are held out of the game: not in the list, not in the menu, not in Find a tool, and their

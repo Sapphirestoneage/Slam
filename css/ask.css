@@ -1,0 +1,14 @@
+/* The front door (ask.html): the questions first, then three doors. Shares start.css. */
+.ask-signin { margin-left: auto; color: var(--primary); }
+.ask-hero { margin-bottom: 12px; }
+.ask-find { margin: 12px 0; }
+.ask-find input { width: 100%; min-height: 48px; font: inherit; font-size: 1rem; padding: 0 12px; border: 2px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); }
+.ask-list { list-style: none; padding: 0; margin: 12px 0 24px; display: grid; gap: 8px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .ask-list { grid-template-columns: 1fr 1fr; } }
+.ask-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px; border: 2px solid var(--border-row); border-radius: 12px; background: var(--card); color: var(--text); font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
+.ask-list a:hover, .ask-list a:focus-visible { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.ask-list a::after { content: "\203A"; color: var(--primary); font-size: 1.4rem; line-height: 1; }
+.ask-doors { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .ask-doors { grid-template-columns: repeat(3, 1fr); } }
+.ask-door { display: block; color: var(--text); text-decoration: none; margin: 0; }
+.ask-door:hover, .ask-door:focus-visible { border-color: var(--primary); }

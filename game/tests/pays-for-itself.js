@@ -67,8 +67,8 @@
     Object.keys(COACH_OFFER).includes("fee") && fee0 === null
   );
   chk(
-    "no value of the offer is filled in code",
-    Object.values(COACH_OFFER).every(v => v === null)
+    "no price is filled in code (Eli, Dec 18 2026: no prices on the site; the other values are his words)",
+    COACH_OFFER.fee === null && COACH_OFFER.plan === null && Object.values(COACH_OFFER).every(v => v === null || typeof v === "string")
   );
 
   /* 1. A PLAYER NEVER SEES IT */
