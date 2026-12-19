@@ -75,7 +75,15 @@
       "from": 158000,
       "to": 173000
     },
-    "source": "IRS news release IR-2026-136 (Nov 12 2026) and Notice 2026-66: for 2027 the 401(k) employee limit is $25,500, the IRA limit is $7,500, and the Roth IRA income phase-out for single filers runs from $158,000 to $173,000. Given by Eli in the prompt SLAM-TOOLS-1 on Dec 19 2026; irs.gov does not open from the build machine, so the notice itself was not read here. Used by the guided retirement calculator (js/math/retireplan.js). The 2026 limits stay in limits. Not in the spec Reference data tab yet."
+    "rothIncomeJoint": { "from": 250000, "to": 260000 },
+    "rothIncomeSeparate": { "from": 0, "to": 10000 },
+    "catchUpAge": 50,
+    "k401CatchUp": 8500,
+    "k401CatchUpHigher": 11750,
+    "k401CatchUpHigherFrom": 60,
+    "k401CatchUpHigherTo": 63,
+    "iraCatchUp": 1100,
+    "source": "IRS news release IR-2026-136 (Nov 12 2026) and Notice 2026-66: for 2027 the 401(k) employee limit is $25,500, the IRA limit is $7,500, and the Roth IRA income phase-out for single filers runs from $158,000 to $173,000. Given by Eli in the prompt SLAM-TOOLS-1 on Dec 19 2026; irs.gov does not open from the build machine, so the notice itself was not read here. Used by the guided retirement calculator (js/math/retireplan.js). The 2026 limits stay in limits. Not in the spec Reference data tab yet. Added in SLAM-TOOLS-2 (Eli, Dec 19 2026, same release and notice, again as given and not read here): the Roth IRA phase-out is $250,000 to $260,000 married filing jointly and $0 to $10,000 married filing separately; the catch-up from age 50 is $8,500 in a 401(k), or $11,750 at ages 60 to 63, and $1,100 in an IRA."
   },
   "limits": {
     "401k": {

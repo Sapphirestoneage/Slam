@@ -88,6 +88,33 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   ok(/Step [57] of 7/i.test(await p.innerText('#main .st-eyebrow')), 'person 3 moves on');
   await p.close();
 
+  // SLAM-TOOLS-2: the catch-up, the married Roth IRA range, and the invested guess that follows the age
+  console.log('(3b) 55, Max both: the catch-up totals; married above $250,000: the married note; 30 next to 50: another invested guess');
+  p = await person();
+  await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_both');
+  ok(/\$8,500/.test(await p.innerText('#ask')) && /\$11,750/.test(await p.innerText('#ask')) && /\$1,100/.test(await p.innerText('#ask')), 'the first screen names the catch-up amounts');
+  await p.click('#start_both'); await stepIs(p, 2);
+  ok(/\$21,000/.test(await p.innerText('#filled')) && /2,750 a month/.test(await p.innerText('#filled')), 'at the grey age of 30: $21,000 invested and the standard $2,750 a month');
+  await next(p, 'Show my chart', 3); await next(p, 'Make it real', 4);
+  await change(p, 'age', { chip: '50' });
+  ok(/\$133,000/.test(await p.innerText('#row_invested')) && /Guess/.test(await p.innerText('#row_invested')), 'at 50 the invested guess is $133,000, still marked Guess');
+  await change(p, 'age', { chip: '55' });
+  ok(/\$239,000/.test(await p.innerText('#row_invested')), 'at 55 it is $239,000');
+  ok(/3,550 a month/.test(await p.innerText('#row_monthly')), 'Max both at 55 is $3,550 a month ($42,600 a year)');
+  const cu = await p.innerText('#catchup');
+  ok(/\$8,500 more in a 401\(k\)/.test(cu) && /\$1,100 more in an IRA/.test(cu) && /\$42,600 a year/.test(cu), 'a note names the catch-up and the total');
+  await change(p, 'age', { chip: '60' }); ok(/\$11,750 more in a 401\(k\)/.test(await p.innerText('#catchup')), 'at 60 the higher 401(k) catch-up');
+  await change(p, 'invested', { chip: '$100,000' }); await change(p, 'age', { chip: '55' });
+  ok(/\$100,000/.test(await p.innerText('#row_invested')), 'an amount the person set does not move with the age');
+  await change(p, 'income', { type: '255000' }); await p.waitForSelector('#rothnote');
+  ok(/filing on your own/.test(await p.innerText('#rothnote')) && /married, filing together/.test(await p.innerText('#rothnote')), 'filing not known: both main ranges are spoken to');
+  await p.click('#row_filing .st-chip:text-is("Married, together")'); await p.waitForTimeout(80);
+  ok(/married, filing together, a direct Roth IRA contribution may be smaller/.test(await p.innerText('#rothnote')), 'married, $255,000: the married note');
+  await p.click('#rothnote .st-wayinfo'); const info = await p.innerText('#rothnote [role=note]');
+  ok(/\$250,000 to \$260,000/.test(info) && !/\$158,000/.test(info), 'its "i" gives the married range only');
+  await fitsOn(p, 'the catch-up and the married note'); await shot(p, 'retire-4c-catch-up-married');
+  await p.close();
+
   console.log('(4) Start here, as a person in era 6, lands on the guided calculator');
   p = await person();
   const tools = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'site', 'era.json'), 'utf8')).tools;
@@ -106,7 +133,7 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   await p.goto(BASE + '/library.html'); await p.waitForSelector('#main h1'); await fitsOn(p, 'the tools page'); await shot(p, 'tools-page');
   const text = await p.innerText('#main');
   ok(!!(await p.$('#main input[type=search]')), 'a search box on top');
-  ok(/Most used/.test(text), 'Most used');
+  ok(/Most used/.test(text), 'Most used'); ok((await p.innerText('#main h1')) === 'Tools' && /Pick the question you have\./.test(text), 'the heading is Tools');
   for (const g of ['Debt and credit', 'Spending', 'Home', 'Your future', 'Safety net', 'Work and pay', 'Together']) ok(text.includes(g), `category: ${g}`);
   ok(text.indexOf('Most used') < text.indexOf('Debt and credit'), 'Most used comes before the categories');
   await p.click('#main a[href="on-track-to-retire.html"]'); await p.waitForSelector('#start_roth'); ok(true, 'a card opens its tool');

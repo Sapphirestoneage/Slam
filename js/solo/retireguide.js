@@ -12,7 +12,7 @@ import { chartEl } from '../site/chart.js';
 import { readValues, shareUrl } from '../site/share.js';
 import { track, refOf } from '../site/track.js';
 import { TRUST_LINE } from '../trust.js';
-import { RP_RULES, rpLimits, rpStartMonthly, rpRoth, rpRun, rpFill, rpLeak, rpLevers, rpChoice } from '../math/retireplan.js';
+import { RP_RULES, RP_FILINGS, rpLimits, rpRoth, rpRun, rpFill, rpChange, rpBase, rpLeak, rpLevers, rpChoice } from '../math/retireplan.js';
 
 const ID = 'retire', STEPS = 7;
 const $ = id => document.getElementById(id);
@@ -37,7 +37,9 @@ const OK = { age: v => v >= 16 && v <= 100, retireAge: v => v >= 16 && v <= 100,
 const fits = (key, v) => v != null && Number.isFinite(v) && v >= 0 && (OK[key] ? OK[key](v) : true);
 
 function draw(api) {
-  const L = rpLimits(api.ref), S = { ...(shared ? fromShared(shared, api.ref) : api.mine().rg) };
+  const S = { ...(shared ? fromShared(shared, api.ref) : api.mine().rg) };
+  const mem0 = api.mine(), ageOnFile = mem0.retire_age ?? Object.entries(mem0).find(([k, v]) => /_age$/.test(k) && typeof v === 'number')?.[1] ?? null;
+  const L = rpLimits(api.ref, S.plan?.age ?? ageOnFile), filing = RP_FILINGS.includes(S.filing) ? S.filing : S.filing == null && RP_FILINGS.includes(mem0.roth_filing) ? mem0.roth_filing : null;
   const keep = patch => { const next = { ...S, ...patch }; shared = null; api.remember({ rg: next }); };
   const go = (step, patch = {}) => { ui.open = null; ui.info = false; keep({ step, ...patch }); api.render(); const m = $('main'); m.focus({ preventScroll: true }); globalThis.scrollTo?.(0, 0); };
   const step = S.plan ? Math.min(STEPS, Math.max(2, S.step || 2)) : 1, P = S.plan, R = P ? rpRun(P) : null;
@@ -67,20 +69,26 @@ function draw(api) {
     h('details.st-fold', { id: 'math' }, h('summary', {}, 'Show the math'), h('ol.st-math', {}, math(r).map(m => h('li.st-small', {}, m)))), h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE));
 
   // ---- the Roth IRA income note (only when the plan uses a Roth IRA) ----
-  const usesRoth = S.start === 'roth' || S.start === 'both', roth = usesRoth ? rpRoth(S.income ?? null, api.ref) : null;
-  const rothInfo = `A Roth IRA has an income limit. For ${L.year}, a single filer can put in the full ${big(L.ira)} with income under ${big(L.rothFrom)}. From ${big(L.rothFrom)} to ${big(L.rothTo)} the amount shrinks, and at ${big(L.rothTo)} or more a direct contribution is not allowed. Other filing statuses have other limits.`;
-  const rothNote = !roth || !roth.status || roth.status === 'full' ? null : h('div.st-card.rg-note', { id: 'rothnote', role: 'status' },
-    h('div.rg-noteq', {}, h('p', { style: { margin: 0, fontWeight: 700 } }, roth.status === 'none' ? `With income of ${big(S.income)}, a direct Roth IRA contribution may not be allowed for ${L.year}.` : `With income of ${big(S.income)}, a direct Roth IRA contribution may be smaller than the full ${big(L.ira)} for ${L.year}.`),
+  const usesRoth = S.start === 'roth' || S.start === 'both', roth = usesRoth ? rpRoth(S.income ?? null, api.ref, filing) : null;
+  const FILING = { single: 'filing on your own', joint: 'married, filing together', apart: 'married, filing apart' };
+  const range = g => (g.from > 0 ? `${big(g.from)} to ${big(g.to)}` : `up to ${big(g.to)}`);
+  const rothInfo = roth ? `A Roth IRA has an income limit. For ${L.year}, the amount you can put in shrinks across a range of income and reaches nothing at its top: ${roth.ranges.map(g => `${FILING[g.filing]}, ${range(g)}`).join('; ')}.${roth.filing ? '' : ' Married, filing apart, the range is lower. Tell us how you file under Make it real and this shows your range only.'}` : '';
+  const STATUS = { full: 'the full amount is allowed', partial: 'a direct Roth IRA contribution may be smaller than the full amount', none: 'a direct Roth IRA contribution may not be allowed' };
+  const rothLine = () => (roth.filing ? `With income of ${big(S.income)}, ${FILING[roth.filing]}, ${STATUS[roth.status]} for ${L.year}.` : `With income of ${big(S.income)}, for ${L.year}: ${roth.ranges.map(g => `${FILING[g.filing]}, ${STATUS[g.status]}`).join('; ')}.`);
+  const rothNote = !roth || !roth.ranges.some(g => g.status && g.status !== 'full') ? null : h('div.st-card.rg-note', { id: 'rothnote', role: 'status' },
+    h('div.rg-noteq', {}, h('p', { style: { margin: 0, fontWeight: 700 } }, rothLine()),
       h('button.st-wayinfo', { type: 'button', title: 'What this means', 'aria-label': 'What this means: the Roth IRA income limit', 'aria-expanded': ui.info ? 'true' : 'false', onClick: () => { ui.info = !ui.info; api.render(); } }, 'i')),
     ui.info ? h('p.st-readout', { role: 'note' }, rothInfo) : null, h('p.st-small.st-soft', { style: { margin: '6px 0 0' } }, 'The plan below still uses the amount you picked. This page does not say what to do about it.'));
+  // the catch-up, named when the limit the person tapped includes it
+  const catchUp = !P || !S.maxed || !(L.iraUp || L.k401Up) ? null : h('p.st-small.st-readout', { id: 'catchup', role: 'note' }, `At ${P.age} the ${L.year} limit includes the catch-up for people ${L.catchUpAge} and older: ${[S.start !== 'roth' ? `${big(L.k401Up)} more in a 401(k)` : null, S.start !== 'k401' ? `${big(L.iraUp)} more in an IRA` : null].filter(Boolean).join(' and ')}. That makes ${big(S.start === 'roth' ? L.ira : S.start === 'k401' ? L.k401 : L.both)} a year.`);
 
   // ---- step 1: the starting point ----
   const begin = (start, amount = null) => {
-    const mem = api.mine(), age = mem.retire_age ?? Object.entries(mem).find(([k, v]) => /_age$/.test(k) && typeof v === 'number')?.[1] ?? null, inv = onFile(api.store.doc, 'invested', { ref: api.ref }).invested ?? null;
-    const F = rpFill(start, amount, api.ref, { age, invested: inv });
+    const age = ageOnFile, inv = onFile(api.store.doc, 'invested', { ref: api.ref }).invested ?? null, spendMonth = onFile(api.store.doc, 'spending', { ref: api.ref }).gut ?? null;
+    const F = rpFill(start, amount, api.ref, { age, invested: inv, spendMonth });
     if (!F) return;
     ui.own = false; ui.goal = false;
-    go(2, { start, amount, plan: F.plan, base: F.plan, guess: F.guess, conf: { ...(age != null ? { age: 'Close' } : {}), ...(inv != null ? { invested: 'Close' } : {}), [start === 'goal' ? 'spendYear' : 'monthly']: 'Close' }, round: 0, picks: [], income: null });
+    go(2, { start, amount, plan: F.plan, base: null, maxed: ['roth', 'k401', 'both'].includes(start), filing: null, guess: F.guess, conf: { ...(age != null ? { age: 'Close' } : {}), ...(inv != null ? { invested: 'Close' } : {}), ...(start !== 'goal' && !F.guess.spendYear ? { spendYear: 'Close' } : {}), [start === 'goal' ? 'spendYear' : 'monthly']: 'Close' }, round: 0, picks: [], income: null });
   };
   const amountBox = (id, label, picks, onUse, unit) => { let typed = null; const use = btn('Use this amount', () => { if (typed > 0) onUse(typed); }, 'primary');
     use.disabled = true; return h('div.rg-other', { id }, numBox(label, null, picks, (v, typing) => { if (!typing && v != null) return onUse(v); typed = v; use.disabled = !(v > 0); }, { id: `${id}_box`, help: unit }), use); };
@@ -93,20 +101,20 @@ function draw(api) {
       ui.own ? amountBox('own', 'What you put in each month', [100, 250, 500, 1000, 1500], v => begin('own', v), 'Tap an amount, or type your own.') : null,
       h('button.st-btn.big.rg-start', { type: 'button', id: 'start_goal', 'aria-expanded': ui.goal ? 'true' : 'false', onClick: () => { ui.goal = !ui.goal; ui.own = false; api.render(); } }, h('b', {}, 'Start from the goal'), h('span', {}, 'I want an amount a year in retirement')),
       ui.goal ? amountBox('goal', 'What you want to spend a year in retirement', [40000, 60000, 80000, 100000], v => begin('goal', v), 'Tap an amount. For another amount, type it in the box.') : null),
-    h('p.st-small.st-soft', { style: { margin: '12px 0 0' } }, `The limits are the IRS limits for ${L.year}. People 50 or older may put in more; this uses the standard limit.`));
+    h('p.st-small.st-soft', { style: { margin: '12px 0 0' } }, `The limits are the IRS limits for ${L.year}${L.iraUp ? `, with the catch-up for your age (${ageOnFile})` : ''}. From ${L.catchUpAge} the catch-up is added once you give your age: ${big(L.k401CatchUp)} more in a 401(k) (${big(L.k401CatchUpHigher)} at ${L.higherFrom} to ${L.higherTo}) and ${big(L.iraCatchUp)} more in an IRA.`));
 
   // ---- step 2: the rest, filled in so the plan holds ----
   const rowsShown = ROWS.filter(r => !r.optional || P?.[r.key]);
   const filled = () => h('div.st-card', { id: 'filled' }, h('h2', { style: { marginTop: 0 } }, 'Your plan, with the rest filled in'),
-    h('p.st-small.st-soft', {}, S.start === 'goal' ? 'You gave the goal. The monthly saving is worked out so the goal is met at 65. Everything in grey is a typical value, marked Guess.' : 'You gave the amount. The age you stop is the first age your savings cover a typical retirement, and the yearly spending is what they pay then. Everything in grey is a typical value, marked Guess.'),
+    h('p.st-small.st-soft', {}, S.start === 'goal' ? 'You gave the goal. The monthly saving is worked out so the goal is met at 65. Everything in grey is a typical value, marked Guess.' : S.guess?.spendYear ? 'You gave the amount. The age you stop is the first age your savings cover a typical retirement, and the yearly spending is what they pay then. Everything in grey is a typical value, marked Guess.' : 'You gave the amount. The yearly spending is what you spend today, from your own numbers, and the age you stop is the first age your savings cover it. Everything in grey is a typical value, marked Guess.'),
     h('ul.rg-rows', {}, rowsShown.map(r => h(`li${tagOf(r.key) === 'Guess' ? '.rg-guess' : ''}`, {}, h('span.rg-lab', {}, r.label), h('span.rg-val', {}, r.show(P[r.key])), tag(tagOf(r.key))))),
     h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, `Growth of ${pct(P.r)} a year is after inflation, so every amount is in today's dollars. You can change both rates in step 4.`));
 
   // ---- step 4: make it real ----
   const setValue = (r, v, typing) => {
     if (!fits(r.key, v)) return;
-    const plan = { ...S.plan, [r.key]: v }; if (plan.retireAge < plan.age) plan.retireAge = plan.age;
-    Object.assign(S, { plan, guess: { ...S.guess, [r.key]: false }, conf: { ...S.conf, [r.key]: typing ? 'Exact' : 'Close' }, round: 0 });
+    const maxed = !!S.maxed && r.key !== 'monthly', plan = rpChange(S.plan, r.key, v, api.ref, { guess: S.guess, start: S.start, maxed });
+    Object.assign(S, { plan, maxed, guess: { ...S.guess, [r.key]: false }, conf: { ...S.conf, [r.key]: typing ? 'Exact' : 'Close' }, round: 0 });
     keep({});
     if (r.key === 'invested' && !typing) offer(api.store, 'invested', v, { source: 'tool' });
     if (!typing) { ui.open = null; return api.render(); }
@@ -120,22 +128,25 @@ function draw(api) {
     return h(`li${open ? '.rg-open' : ''}`, { id: 'row_income' }, h('span.rg-lab', {}, 'Your income a year (optional)'), h('span.rg-val', {}, S.income == null ? 'Not entered' : big(S.income)), null,
       h('button.st-btn.slim', { type: 'button', 'aria-expanded': open ? 'true' : 'false', 'aria-label': `${open ? 'Close' : 'Change'}: your income a year`, onClick: () => { ui.open = open ? null : 'income'; api.render(); } }, open ? 'Close' : 'Change'),
       open ? h('div.rg-edit', {}, numBox('Your income a year, before tax', S.income ?? null, [60000, 100000, 140000, 180000, 220000], (v, typing) => { S.income = v; keep({}); if (!typing) { ui.open = null; api.render(); } else api.save(); }, { id: 'f_income', help: 'Only used to check the Roth IRA income limit. It does not change the plan.' })) : null); };
+  const filingRow = () => h('li', { id: 'row_filing' }, h('span.rg-lab', {}, 'How you file your taxes (optional)'),
+    h('div.rg-edit', {}, h('div.st-chips', {}, [['On my own', 'single'], ['Married, together', 'joint'], ['Married, apart', 'apart'], ['I\'m not sure', 'unsure']].map(([label, v]) => chip(label, (filing ?? (S.filing === 'unsure' ? 'unsure' : null)) === v, () => { keep({ filing: v }); api.render(); }))),
+      h('p.st-small.st-soft', { style: { margin: '6px 0 0' } }, 'Only used to pick the Roth IRA income range. Not sure: both main ranges show.')));
   const real = () => { const left = ROWS.filter(r => tagOf(r.key) === 'Guess' && !r.optional).length;
     // leaving a box that was typed in redraws the rows and the note (a tap on a button inside the page redraws by itself)
     return h('div.st-card', { id: 'real', onFocusout: e => { const t = e.relatedTarget; if (e.target.tagName === 'INPUT' && (!t || !$('main').contains(t))) setTimeout(() => { ui.open = null; api.render(); }, 0); } }, h('h2', { style: { marginTop: 0 } }, 'Make it real'), h('p.st-small.st-soft', {}, left ? `${left} ${left === 1 ? 'value is' : 'values are'} still a guess. Change any that is not you. The chart follows.` : 'Nothing here is a guess now.'),
-      h('ul.rg-rows', {}, ROWS.map(realRow), usesRoth ? incomeRow() : null)); };
+      h('ul.rg-rows', {}, ROWS.map(realRow), usesRoth ? incomeRow() : null, usesRoth ? filingRow() : null)); };
 
   // ---- step 5: find the leak ----
-  const leak = () => { const K = rpLeak(P, S.base), levers = rpLevers(P, api.ref), top = levers[0];
+  const leak = () => { const K = rpLeak(P, rpBase(S.start, S.amount, api.ref)), levers = rpLevers(P, api.ref), top = levers[0];
     if (K.closed) return h('div.st-card', { id: 'leak' }, h('h2', { style: { marginTop: 0 } }, 'No leak to find'), h('p', { style: { marginBottom: 0 } }, gapWords(R)));
     const wide = K.causes.filter(c => c.amount > RP_RULES.closed), help = K.causes.filter(c => c.amount < -RP_RULES.closed);
     return h('div.st-card', { id: 'leak' }, h('h2', { style: { marginTop: 0 } }, 'Where the gap comes from'), h('p.rg-gap', {}, gapWords(R)),
       chartEl({ kind: 'bars', caption: 'The gap, split into its causes, in dollars a year of retirement spending', items: [...wide.map(c => ({ label: c.label, value: c.amount, text: `${near(c.amount, 100)} a year` })), ...help.map(c => ({ label: c.label, value: c.amount, text: `gives back ${near(-c.amount, 100)}`, tone: 'second' }))] }),
-      h('p.st-small.st-soft', {}, `Each cause is measured against the plan from step 2, the one that held. Added up${help.length ? ', less what gives back' : ''}, they come to the whole gap: ${near(K.sum, 100)} a year.`),
+      h('p.st-small.st-soft', {}, `Each cause is measured against the same start made at ${RP_RULES.leakStartAge}, with a typical amount saved by then. That plan holds, so what differs is the gap. Added up${help.length ? ', less what gives back' : ''}, they come to the whole gap: ${near(K.sum, 100)} a year.`),
       top ? h('p', { id: 'lever', style: { fontWeight: 700, marginBottom: 0 } }, `Your biggest lever: ${leverName[top.id]}. The one change that matters most: ${top.fix ? `${moveWords(top.fix).toLowerCase()}, and the gap is closed.` : `one more step of it closes about ${near(top.closes, 100)} a year of the gap.`}`) : null); };
 
   // ---- step 6: this or that ----
-  const pick = m => { keep({ plan: { ...P, ...m.patch }, guess: { ...S.guess, ...Object.fromEntries(Object.keys(m.patch).map(k => [k, false])) }, conf: { ...S.conf, ...Object.fromEntries(Object.keys(m.patch).map(k => [k, 'Close'])) }, round: (S.round || 0) + 1, picks: [...(S.picks || []), keepWords(m)] }); api.render(); $('main').focus({ preventScroll: true }); };
+  const pick = m => { keep({ maxed: S.maxed && m.patch.monthly == null, plan: { ...P, ...m.patch }, guess: { ...S.guess, ...Object.fromEntries(Object.keys(m.patch).map(k => [k, false])) }, conf: { ...S.conf, ...Object.fromEntries(Object.keys(m.patch).map(k => [k, 'Close'])) }, round: (S.round || 0) + 1, picks: [...(S.picks || []), keepWords(m)] }); api.render(); $('main').focus({ preventScroll: true }); };
   const choice = () => { const C = rpChoice(P, S.round || 0, api.ref);
     if (!C) return h('div.st-card', { id: 'choice' }, h('h2', { style: { marginTop: 0 } }, R.closed ? 'The gap is closed' : 'No more moves to offer'), h('p', { style: { marginBottom: 0 } }, R.closed ? gapWords(R) : 'With no years left to add, the two things that move this are in step 4: when you stop, and what you want to spend.'));
     const option = (m, id) => h('button.st-btn.big.rg-option', { type: 'button', id, onClick: () => pick(m) }, h('b', {}, keepWords(m)), h('span', {}, m.closes ? 'Closes the gap' : `Gap after: ${near(m.gapAfter, 100)} a year`));
@@ -162,9 +173,9 @@ function draw(api) {
   const sharedNote = shared ? h('p.st-small.st-mode', { role: 'status' }, 'You opened a shared plan. Change anything to make it your own. Nothing here is saved until you do.') : null;
   const screens = {
     1: () => [h('div.st-card.hero', {}, h('div.st-eyebrow', {}, `Step 1 of ${STEPS}`), h('h1', {}, 'Am I on track to retire?'), h('p', { style: { marginBottom: 0 } }, 'One tap to start. You get a chart, your gap, and the moves that close it.')), startCard()],
-    2: () => [head('The rest, filled in so the plan holds', answer(R)), sharedNote, rothNote, filled(), nav(btn('Show my chart', () => go(3), 'primary big'))],
+    2: () => [head('The rest, filled in so the plan holds', answer(R)), sharedNote, rothNote, filled(), catchUp, nav(btn('Show my chart', () => go(3), 'primary big'))],
     3: () => [head('Your chart', null), live(R), nav(btn('Make it real', () => go(4), 'primary big'))],
-    4: () => [head('Make it real', 'The grey values are guesses. Change the ones that are not you.'), rothNote, live(R, { gap: true }), real(), nav(btn(R.closed ? 'See my plan' : 'Find the leak', () => go(R.closed ? 7 : 5), 'primary big'))],
+    4: () => [head('Make it real', 'The grey values are guesses. Change the ones that are not you.'), rothNote, live(R, { gap: true }), catchUp, real(), nav(btn(R.closed ? 'See my plan' : 'Find the leak', () => go(R.closed ? 7 : 5), 'primary big'))],
     5: () => [head('Find the leak', null), leak(), nav(btn(R.closed ? 'See my plan' : 'Close the gap: this or that', () => go(R.closed ? 7 : 6), 'primary big'))],
     6: () => [head('This or that', null), choice(), live(R, { gap: true }), nav(btn(R.closed ? 'See my plan' : 'That\'s enough', () => go(7), R.closed ? 'primary big' : 'big'))],
     7: () => [head('Your plan', 'Where you landed, and what you picked on the way.'), rothNote, live(R, { gap: true }), summary(), carry(), h('div.st-row.rg-nav', {}, btn('Back', () => go(R.closed ? 4 : 6), 'slim'), btn('Start over', () => go(1, { plan: null, base: null, picks: [], round: 0, income: null }), 'slim'))],
@@ -180,7 +191,7 @@ function fromShared(v, ref) {
   if (!F) return {};
   const plan = { ...F.plan }; for (const r of ROWS) if (fits(r.key, v[r.key])) plan[r.key] = v[r.key];
   if (plan.retireAge < plan.age) plan.retireAge = plan.age;
-  return { start: v.start, amount: v.amount ?? null, plan, base: F.plan, guess: {}, conf: {}, step: 3, round: 0, picks: [], income: typeof v.income === 'number' ? v.income : null };
+  return { start: v.start, amount: v.amount ?? null, plan, base: null, guess: {}, conf: {}, step: 3, round: 0, picks: [], income: typeof v.income === 'number' ? v.income : null };
 }
 
 track('tool_opened', ID);

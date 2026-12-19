@@ -262,11 +262,46 @@ Pass.
 | 5 Obvious | Low: "withdrawal rate" needs its "i" to be understood | None | None | None | None | None |
 | 6 Findable | None | None | None | None | None | None |
 | 7 Easy | None: one tap to a chart | None | None | Low: one more tap, nothing is pre-tapped | None | None |
-| 8 Plain words | Low: "biggest lever" is Eli's phrase from the prompt; a stranger may not use it | Low: the heading is still "Every question and tool" | None | None | None | None |
+| 8 Plain words | Low: "biggest lever" is Eli's phrase from the prompt; a stranger may not use it | None (headed "Tools" since SLAM-TOOLS-2) | None | None | None | None |
 | 9 Tells you | None | None | None | None: says when it assumed On my own | None | None |
 | 10 Fits everywhere | None | None | None | None | None | None |
 | 11 Fast | None | None | None | None | None | None |
 | 12 Coachable | None: Work with Eli is on the last screen | None | None | None | None | None |
+
+## Catch-up, married Roth range, the guess that follows the age (SLAM-TOOLS-2, Dec 19 2026)
+
+Part (3b) of `node tools/e2e/tools_walk.cjs`, a phone 360 wide. It passed. Read by script and by Claude from the
+screenshot (`docs/shots/tools-1/retire-4c-catch-up-married.png`), not by a person.
+
+| Step | What the person sees | Result |
+|---|---|---|
+| Open the calculator | The first screen names the catch-up: $8,500 more in a 401(k) ($11,750 at 60 to 63), $1,100 more in an IRA | Pass |
+| Tap Max both | At the grey age of 30: $2,750 a month, $21,000 invested (Guess) | Pass |
+| Age 50 | The invested guess is $133,000, still marked Guess | Pass |
+| Age 55 | $239,000 invested; $3,550 a month; a note: "$8,500 more in a 401(k) and $1,100 more in an IRA. That makes $42,600 a year." | Pass |
+| Age 60 | The note says $11,750 more in a 401(k) | Pass |
+| Tap $100,000 invested, then age 55 | The amount the person set stays | Pass |
+| Income $255,000, filing not given | The note speaks to both: filing on your own, and married filing together | Pass |
+| Tap Married, together | "married, filing together, a direct Roth IRA contribution may be smaller than the full amount"; the "i" gives $250,000 to $260,000 only | Pass |
+| The tools page | Headed "Tools", "Pick the question you have." | Pass |
+
+Checks: `npm test` 2,291 tests, 0 failed; `npm run test:game` not run again (no game file changed); CSP 144 pages,
+nothing refused; start walk and site walk passed at 360; layout walk: the same 16 small findings as before, none on a page this prompt touched.
+
+| Category | Guided calculator | Tools page |
+|---|---|---|
+| 1 Works | None | None: reads the live count function; fixed six until 20 opens |
+| 2 Right | Low: the 2027 numbers are as given, not read from the IRS; the invested table is not checked against the Fed's own | None |
+| 3 One answer | None: the invested guess follows the age now | None |
+| 4 Looks right | None | None |
+| 5 Obvious | Low: the leak can show two "gives back" lines next to one cause, which takes a second read | None |
+| 6 Findable | None | None |
+| 7 Easy | None | None |
+| 8 Plain words | Low: "catch-up" is the IRS word; the note says who it is for | None |
+| 9 Tells you | None: the catch-up and the filing each have a note | None |
+| 10 Fits everywhere | None at 360 | None |
+| 11 Fast | None | None |
+| 12 Coachable | None | None |
 
 ## The seven people
 

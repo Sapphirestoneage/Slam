@@ -243,8 +243,8 @@ export function renderLibrary() {
   const cards = toolCards(), M = toolsFile().mostUsed, most = M.fixed.map(id => { const c = cards.find(x => x.id === id); if (!c) throw new Error(`tools.json mostUsed: ${id} has no card on the tools page`); return c; });
   return shell(LIBRARY, { topOpts: { at: 'questions', self: true }, scripts: ['js/site/home.js', 'js/site/tools.js'],
     main: `<main class="si-main si-toolspage" id="main">
-<h1>Every question and tool</h1>
-<p class="si-lead">All free. Each gives a plain answer, a chart and the math.</p>
+<h1>Tools</h1>
+<p class="si-lead">Pick the question you have.</p>
 ${searchBox(homeFile())}
 <section aria-labelledby="most">
 <h2 id="most">Most used</h2>

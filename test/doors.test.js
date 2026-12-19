@@ -658,11 +658,11 @@ test('the funnel: anyone adds a step, nobody adds one in another name or with a 
   await db.root(`insert into funnel_events (anonymous_id, step, item) values ('${id('b')}', 'tool_opened', 'efund')`); await db.root(`update funnel_events set created_at = now() - interval '45 days' where item = 'efund'`);
   for (const who of [VISITOR, P.out, P.admin]) {
     const got = await db.as(who, 'select * from tool_counts()');
-    assert.deepEqual(got.rows, [{ item: 'fire', opens: 2 }], `${who ?? 'a visitor'}: tools opened in the last 30 days; no quiz, no step without a tool, no tool opened 45 days ago`);
+    assert.deepEqual(got.rows, [{ item: 'fire', opens: 2 }, { item: 'twins', opens: 1 }], `${who ?? 'a visitor'}: tools opened and quizzes started in the last 30 days; no step without a tool, no tool opened 45 days ago`);
     assert.deepEqual(Object.keys(got.rows[0]), ['item', 'opens']); assert.doesNotMatch(JSON.stringify(got.rows), /[0-9a-f]{8}-[0-9a-f]{4}-|moishehouse/, 'no id of a device, no partner word');
   }
-  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(90)')), 2, 'a longer look, 90 days at most');
-  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(100000)')), 2); assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(null)')), 1);
+  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(90)')), 3, 'a longer look, 90 days at most');
+  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(100000)')), 3); assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(null)')), 2);
   for (const who of [VISITOR, P.out]) assert.ok(keptOut(await db.as(who, 'select * from funnel_events')), 'the rows themselves stay closed');
   await db.root(`delete from funnel_events where anonymous_id = '${id('b')}'`);
   await db.root(`insert into funnel_events (anonymous_id, step) select '${id('a')}', 'tool_opened' from generate_series(1, 19999)`);

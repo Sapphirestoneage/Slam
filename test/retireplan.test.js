@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RP_RULES, RP_STARTS, RP_CAUSES, rpLimits, rpStartMonthly, rpTypicalInvested, rpRoth, rpSaving, rpSpending, rpAge, rpRun, rpFill, rpLeak, rpLevers, rpChoice } from '../js/math/retireplan.js';
+import { RP_RULES, RP_STARTS, RP_CAUSES, rpLimits, rpStartMonthly, rpTypicalInvested, rpRoth, rpSaving, rpSpending, rpAge, rpRun, rpFill, rpChange, rpBase, rpLeak, rpLevers, rpChoice } from '../js/math/retireplan.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url), 'utf8'));
 const near = (a, b, by = 1) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`);
@@ -11,7 +11,7 @@ const P0 = { age: 35, retireAge: 65, invested: 50000, monthly: 500, spendYear: 8
 
 test('the 2027 limits come from the reference file, with their source', () => {
   const L = rpLimits(ref);
-  assert.deepEqual(L, { year: 2027, ira: 7500, k401: 25500, both: 33000, rothFrom: 158000, rothTo: 173000 });
+  assert.deepEqual([L.year, L.ira, L.k401, L.both, L.iraUp, L.k401Up, L.rothFrom, L.rothTo], [2027, 7500, 25500, 33000, 0, 0, 158000, 173000]);
   assert.match(ref.limits2027.source, /IR-2026-136/);
   assert.match(ref.limits2027.source, /Notice 2026-66/);
   assert.equal(rpStartMonthly('roth', ref), 625);
@@ -222,4 +222,63 @@ test('the page of question 6 is the guided calculator, and eras 6 and 7 open it'
   assert.match(view, /TRUST_LINE/);
   for (const fn of ['rpRun', 'rpFill', 'rpLeak', 'rpLevers', 'rpChoice', 'rpRoth']) assert.match(view, new RegExp(`\\b${fn}\\(`), `the page shows what ${fn} returns`);
   assert.doesNotMatch(view, /\*\*|Math\.pow|qcGrow/, 'no growth math in the view');
+});
+
+// ---------- SLAM-TOOLS-2 ----------
+test('the catch-up: from 50 the max is higher, and higher again in a 401(k) at 60 to 63', () => {
+  assert.deepEqual([rpLimits(ref, 49).k401, rpLimits(ref, 49).ira, rpLimits(ref, 49).both], [25500, 7500, 33000]);
+  assert.deepEqual([rpLimits(ref, 50).k401, rpLimits(ref, 50).ira], [34000, 8600]);
+  assert.deepEqual([rpLimits(ref, 55).both, rpLimits(ref, 55).k401Up, rpLimits(ref, 55).iraUp], [42600, 8500, 1100]);
+  for (const a of [60, 61, 62, 63]) assert.equal(rpLimits(ref, a).k401, 25500 + 11750, `at ${a} the higher catch-up replaces the $8,500`);
+  assert.deepEqual([rpLimits(ref, 59).k401, rpLimits(ref, 64).k401, rpLimits(ref, 63).ira], [34000, 34000, 8600]);
+  assert.equal(rpLimits(ref).both, 33000, 'no age: the standard limits');
+  assert.equal(rpStartMonthly('both', ref, 55), 42600 / 12);
+  assert.equal(rpFill('both', null, ref, { age: 55 }).plan.monthly, 3550);
+  assert.match(ref.limits2027.source, /catch-up/);
+});
+
+test('the Roth IRA note by filing: the known range, or the two main ones', () => {
+  const j = rpRoth(255000, ref, 'joint');
+  assert.deepEqual([j.filing, j.ranges.length, j.from, j.to, j.status], ['joint', 1, 250000, 260000, 'partial']);
+  assert.equal(rpRoth(249999, ref, 'joint').status, 'full'); assert.equal(rpRoth(260000, ref, 'joint').status, 'none');
+  assert.equal(rpRoth(5000, ref, 'apart').status, 'partial'); assert.equal(rpRoth(10000, ref, 'apart').status, 'none');
+  const u = rpRoth(200000, ref, 'unsure');
+  assert.equal(u.filing, null); assert.deepEqual(u.ranges.map(g => [g.filing, g.from, g.to, g.status]), [['single', 158000, 173000, 'none'], ['joint', 250000, 260000, 'full']]);
+  assert.equal(rpRoth(200000, ref, 'single').ranges.length, 1);
+});
+
+test('a contribution start aims at the person\'s own yearly spending when it is known; $60,000 is only the fallback', () => {
+  const own = rpFill('roth', null, ref, { spendMonth: 4000 });
+  assert.equal(own.plan.spendYear, 48000); assert.equal(own.guess.spendYear, false);
+  assert.equal(own.plan.retireAge, rpAge({ ...own.plan }), 'the age to stop is the first age that covers it'); assert.ok(rpRun(own.plan).closed);
+  assert.ok(own.plan.retireAge < rpFill('roth', null, ref).plan.retireAge, 'a smaller aim is reached sooner');
+  assert.equal(rpFill('roth', null, ref).guess.spendYear, true);
+  // given later, in Make it real: the grey age to stop moves to cover it; an age the person set stays
+  const F = rpFill('roth', null, ref), next = rpChange(F.plan, 'spendYear', 90000, ref, { guess: F.guess, start: 'roth', maxed: true });
+  assert.ok(next.retireAge > F.plan.retireAge && rpRun(next).closed);
+  assert.equal(rpChange(F.plan, 'spendYear', 90000, ref, { guess: { ...F.guess, retireAge: false }, start: 'roth' }).retireAge, F.plan.retireAge);
+});
+
+test('a new age moves the grey invested guess and a max start, and leaves the person\'s own numbers alone', () => {
+  const F = rpFill('both', null, ref);
+  const at50 = rpChange(F.plan, 'age', 50, ref, { guess: F.guess, start: 'both', maxed: true });
+  assert.equal(F.plan.invested, 21000); assert.equal(at50.invested, 133000); assert.equal(at50.monthly, 42600 / 12);
+  assert.equal(rpChange(F.plan, 'age', 35, ref, { guess: F.guess, start: 'both', maxed: true }).invested, 61200);
+  const mine = rpChange({ ...F.plan, invested: 5000, monthly: 900 }, 'age', 50, ref, { guess: { ...F.guess, invested: false }, start: 'both', maxed: false });
+  assert.deepEqual([mine.invested, mine.monthly], [5000, 900]);
+  assert.equal(rpChange(F.plan, 'age', 90, ref, { guess: F.guess }).retireAge, 90, 'the age to stop is never before today');
+});
+
+test('the leak measures Starting later against starting at 25, and still adds back to the gap within $1', () => {
+  assert.equal(RP_RULES.leakStartAge, 25);
+  for (const [start, amount] of [['goal', 80000], ['roth', null], ['k401', null], ['both', null], ['own', 400]]) {
+    const base = rpBase(start, amount, ref);
+    assert.equal(base.age, 25); assert.ok(Math.abs(rpRun(base).gapYear) <= RP_RULES.closed, 'the plan it is measured against holds');
+    for (const age of [22, 30, 35, 45, 58]) for (const extra of [{}, { spendYear: 95000 }, { monthly: 150, fee: 0.01 }, { retireAge: 60, r: 0.05 }]) {
+      const P = { ...rpFill(start, amount, ref, { age }).plan, ...extra }; if (P.retireAge < P.age) continue;
+      const L = rpLeak(P, base);
+      assert.ok(Math.abs(L.sum - rpRun(P).gapYear) <= 1, `${start} at ${age}: the causes add back to the gap`);
+      const c = L.causes.find(x => x.id === 'age'); assert.equal(c.label, age > 25 ? 'Starting later' : 'Starting earlier');
+    }
+  }
 });

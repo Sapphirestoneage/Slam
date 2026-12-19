@@ -15,8 +15,9 @@ import { qcGrow, qcMonthlyOf } from './quick.js';
 // Expenditure Survey 2024 (quoted in reference-2026.json retirementPhases.source). retireAgeMin and retireAgeMax: the
 // ages the fill and the "work longer" lever stay inside. ageMax: where the search for "the age it gets there" stops.
 // nudgeYears, nudgeMonthly, nudgeSpend: one standard step of each lever, used only to rank the levers by size.
+// leakStartAge: the age the leak measures "Starting later" against: a first full-time job after school (SLAM-TOOLS-2).
 // roundMonthly, roundSpend: a lever's change is rounded up to this, so a card reads "$340 more", not "$338.17".
-export const RP_RULES = { ageGuess: 30, retireAgeGuess: 65, spendGuess: 60000, retireAgeMin: 50, retireAgeMax: 80, ageMax: 100, nudgeYears: 1, nudgeMonthly: 100, nudgeSpend: 5000, roundMonthly: 10, roundSpend: 500, closed: 0.5 };
+export const RP_RULES = { ageGuess: 30, retireAgeGuess: 65, spendGuess: 60000, retireAgeMin: 50, retireAgeMax: 80, ageMax: 100, nudgeYears: 1, nudgeMonthly: 100, nudgeSpend: 5000, roundMonthly: 10, roundSpend: 500, closed: 0.5, leakStartAge: 25 };
 export const RP_SOURCE = 'SLAM-TOOLS-1, Part B (Eli, Dec 19 2026): the guided retirement calculator; js/math/retireplan.js';
 export const RP_STARTS = ['roth', 'k401', 'both', 'own', 'goal'];
 // A cause of the gap, by which way it pushes: [it widens the gap, it narrows the gap].
@@ -35,15 +36,19 @@ const FACTORS = ['monthly', 'age', 'spendYear', 'invested', 'assume', 'fee', 're
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const up = (v, step) => Math.ceil((v - 1e-9) / step) * step;
 
-// The 2027 limits (data/reference-2026.json limits2027) and the plan's own pace (presets).
-export function rpLimits(ref) {
-  const L = ref.limits2027;
-  return { year: L.year, ira: L.ira, k401: L.k401, both: L.ira + L.k401, rothFrom: L.rothIncomeSingle.from, rothTo: L.rothIncomeSingle.to };
+// The 2027 limits (data/reference-2026.json limits2027) for a person of an age, and the plan's own pace (presets).
+// From 50 the catch-up is added: more in a 401(k) (a higher amount at 60 to 63) and more in an IRA. No age given: the
+// standard limits. iraUp and k401Up are the catch-up inside each total (0 under 50).
+export function rpLimits(ref, age = null) {
+  const L = ref.limits2027, old = num(age) && age >= L.catchUpAge;
+  const iraUp = old ? L.iraCatchUp : 0, k401Up = !old ? 0 : age >= L.k401CatchUpHigherFrom && age <= L.k401CatchUpHigherTo ? L.k401CatchUpHigher : L.k401CatchUp;
+  return { year: L.year, ira: L.ira + iraUp, k401: L.k401 + k401Up, both: L.ira + iraUp + L.k401 + k401Up, iraUp, k401Up, catchUpAge: L.catchUpAge, k401CatchUp: L.k401CatchUp, k401CatchUpHigher: L.k401CatchUpHigher, higherFrom: L.k401CatchUpHigherFrom, higherTo: L.k401CatchUpHigherTo, iraCatchUp: L.iraCatchUp,
+    rothFrom: L.rothIncomeSingle.from, rothTo: L.rothIncomeSingle.to };
 }
 export const rpPace = ref => ({ r: ref.presets.realReturn.default, wr: ref.presets.withdrawalRate.default });
-// What a starting tap puts in each month: the Roth IRA limit, the 401(k) limit, or both, over 12 months.
-export function rpStartMonthly(start, ref) {
-  const L = rpLimits(ref);
+// What a starting tap puts in each month: the Roth IRA limit, the 401(k) limit, or both, for the age, over 12 months.
+export function rpStartMonthly(start, ref, age = null) {
+  const L = rpLimits(ref, age);
   return start === 'roth' ? L.ira / 12 : start === 'k401' ? L.k401 / 12 : start === 'both' ? L.both / 12 : null;
 }
 // The typical amount invested at an age (Survey of Consumer Finances, reference-2026.json typicalInvested).
@@ -51,11 +56,17 @@ export function rpTypicalInvested(age, ref) {
   const rows = ref.typicalInvested.byAge;
   return rows.reduce((got, [from, amount]) => (age >= from ? amount : got), rows[0][1]);
 }
-// A direct Roth IRA contribution at an income, for a single filer: 'full' under the phase-out, 'partial' inside it,
-// 'none' at its top or over. The page says so in plain words and gives no advice beyond that.
-export function rpRoth(income, ref) {
-  const L = rpLimits(ref);
-  return { year: L.year, from: L.rothFrom, to: L.rothTo, status: !num(income) ? null : income < L.rothFrom ? 'full' : income < L.rothTo ? 'partial' : 'none' };
+// A direct Roth IRA contribution at an income. filing: 'single', 'joint' (married, together), 'apart' (married,
+// separately), or null when it is not known. Each range reads 'full' under the phase-out, 'partial' inside it, 'none'
+// at its top or over. With the filing known, `ranges` is that one range; not known, the two main ones (single and
+// joint). status is the one to speak to: the known filing's, or the single filer's when it is not known.
+// The page says so in plain words and gives no advice beyond that.
+export const RP_FILINGS = ['single', 'joint', 'apart'];
+export function rpRoth(income, ref, filing = null) {
+  const L = ref.limits2027, all = { single: L.rothIncomeSingle, joint: L.rothIncomeJoint, apart: L.rothIncomeSeparate };
+  const known = RP_FILINGS.includes(filing) ? filing : null;
+  const ranges = (known ? [known] : ['single', 'joint']).map(id => ({ filing: id, from: all[id].from, to: all[id].to, status: !num(income) ? null : income < all[id].from ? 'full' : income < all[id].to ? 'partial' : 'none' }));
+  return { year: L.year, filing: known, ranges, from: ranges[0].from, to: ranges[0].to, status: ranges[0].status };
 }
 
 const yearsOf = P => Math.max(0, P.retireAge - P.age);
@@ -90,31 +101,54 @@ export function rpRun(P) {
 }
 
 // Fill the rest so the plan holds. start: one of RP_STARTS; amount: the monthly amount ('own') or the yearly goal
-// ('goal'); known: numbers already on file (age, invested), used in place of a guess.
-// From a contribution: retirement spending starts at the typical guess, the retirement age is the first age that
-// covers it, and the spending is then set to what that balance pays, so the plan holds to the dollar.
+// ('goal'); known: numbers already on file (age, invested, spendYear), used in place of a guess.
+// From a contribution: the retirement age is the first age that covers the person's own yearly spending when it is
+// known, and that spending is kept. Not known: the aim is the typical guess, and the spending is then set to what the
+// balance pays at that age, so the plan holds to the dollar.
 // From the goal: the monthly saving is solved so the goal is met at 65.
 // Returns { plan, guess } where guess names every value that was filled in, not given.
 export function rpFill(start, amount, ref, known = {}) {
   if (!RP_STARTS.includes(start)) return null;
   const { r, wr } = rpPace(ref), age = num(known.age) ? known.age : RP_RULES.ageGuess, invested = num(known.invested) ? known.invested : rpTypicalInvested(age, ref);
-  const guess = { age: !num(known.age), invested: !num(known.invested), retireAge: true, r: true, wr: true, spendYear: start !== 'goal', monthly: start === 'goal' };
-  const P = { age, retireAge: Math.max(RP_RULES.retireAgeGuess, age), invested, monthly: 0, spendYear: RP_RULES.spendGuess, r, wr, fee: 0 };
+  const own = num(known.spendYear) && known.spendYear > 0 ? known.spendYear : num(known.spendMonth) && known.spendMonth > 0 ? known.spendMonth * 12 : null; // what they spend a month today, over a year
+  const guess = { age: !num(known.age), invested: !num(known.invested), retireAge: true, r: true, wr: true, spendYear: start !== 'goal' && own == null, monthly: start === 'goal' };
+  const P = { age, retireAge: Math.max(RP_RULES.retireAgeGuess, age), invested, monthly: 0, spendYear: own ?? RP_RULES.spendGuess, r, wr, fee: 0 };
   if (start === 'goal') {
     if (!num(amount) || amount <= 0) return null;
     P.spendYear = amount; P.monthly = rpSaving(P) ?? 0;
   } else {
-    P.monthly = start === 'own' ? amount : rpStartMonthly(start, ref);
+    P.monthly = start === 'own' ? amount : rpStartMonthly(start, ref, age);
     if (!num(P.monthly) || P.monthly < 0) return null;
     const there = rpAge(P), lo = Math.max(RP_RULES.retireAgeMin, age);
     P.retireAge = Math.min(RP_RULES.retireAgeMax, Math.max(lo, there ?? RP_RULES.retireAgeMax));
-    P.spendYear = rpSpending(P);
+    if (own == null) P.spendYear = rpSpending(P);
   }
   return { plan: P, guess };
 }
+// The age to stop that a contribution plan aims at: the first age the savings cover the spending, inside the ages the
+// fill stays in.
+const aimAge = P => Math.min(RP_RULES.retireAgeMax, Math.max(RP_RULES.retireAgeMin, P.age, rpAge(P) ?? RP_RULES.retireAgeMax));
+// One value of the plan changed by the person. What follows it, while it is still nobody's own number:
+//   a new age moves the grey "invested" guess to the typical amount for that age, and a "max" start to the limit for
+//   that age (the catch-up from 50); the person's own spending, on a contribution start, moves the grey age to stop to
+//   the first age that covers it. guess: which values are still a guess. start: the starting tap. maxed: the monthly
+//   amount is still the limit the tap put in.
+export function rpChange(P, key, value, ref, { guess = {}, start = null, maxed = false } = {}) {
+  const plan = { ...P, [key]: value };
+  if (key === 'age') {
+    if (guess.invested) plan.invested = rpTypicalInvested(value, ref);
+    if (maxed && rpStartMonthly(start, ref, value) != null) plan.monthly = rpStartMonthly(start, ref, value);
+  }
+  if (key === 'spendYear' && guess.retireAge && start !== 'goal') plan.retireAge = aimAge(plan);
+  if (plan.retireAge < plan.age) plan.retireAge = plan.age;
+  return plan;
+}
+// The plan the leak is measured against: the same starting tap, filled in for a person who starts at leakStartAge
+// with the typical amount for that age. It holds to the dollar, so every dollar of gap is a difference from it.
+export const rpBase = (start, amount, ref) => rpFill(start, amount, ref, { age: RP_RULES.leakStartAge })?.plan ?? null;
 
-// Find the leak: the gap split into causes. Each cause is one way the plan now differs from `base`, the plan that was
-// filled in at the start. The split is the Shapley value of each difference (its effect averaged over every order in
+// Find the leak: the gap split into causes. Each cause is one way the plan now differs from `base` (rpBase: the
+// same start at 25). The split is the Shapley value of each difference (its effect averaged over every order in
 // which the differences could be made), so the causes always add back to the whole gap: sum of causes = gap.
 // A starting plan that did not hold to the dollar is its own line ('base').
 export function rpLeak(P, base) {
@@ -155,7 +189,7 @@ function moveOf(P, id, target, ref) {
     return by > 0 ? { id, by, to: P.spendYear - by, patch: { spendYear: P.spendYear - by } } : null;
   }
   if (id === 'max401k') {
-    const to = rpLimits(ref).k401 / 12;
+    const to = rpLimits(ref, P.age).k401 / 12;
     return P.monthly < to - 1 && yearsOf(P) > 0 ? { id, by: to - P.monthly, to, patch: { monthly: to } } : null;
   }
   return null;
