@@ -5,7 +5,7 @@ Run CC-1, item 7 (Nov 27 2026). Made for the event of Nov 30 2026 in New York.
 ## What it is
 
 - `index.html`: one small page. A visitor taps six or seven answers and sees one result: the era, one line on why, the first move, and one button, "Start my first move" (run 16). A small Back is under it, and Home is at the top of each screen. No typing, no account. Nothing is sent: the page makes no network request after it loads. While it loads it asks for the font of the game (Google Fonts), as the game does.
-- `print.html`: one US Letter page with a QR code, to print and hand out. The QR code holds `https://play.stresslessaboutmoney.com/game/era/`.
+- `print.html`: one US Letter page with a QR code, to print and hand out. The QR code holds `https://play.stresslessaboutmoney.com/find-your-era.html`, the same check in the look of the public site (Eli, Dec 19 2026). A page printed before that date still opens `game/era/`.
 - `era.js`: the screens of the page. It shows what `../features/erain.js` returns.
 - `gamecopy.js`: a generated file. Do not edit it.
 - `gamelook.css`: a generated file. Do not edit it. It is the look of the game (colors, font, buttons, chips, cards, the pulse): a copy of style lines of `game/index.html`. The page adds only its own layout.

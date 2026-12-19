@@ -381,7 +381,7 @@ CB_AUTO.on = false;
   );
   chk(
     "the print page names the demo's address in words and holds one QR picture",
-    /play\.stresslessaboutmoney\.com\/game\/era\//.test(print) && (print.match(/<svg/g) || []).length === 1
+    /play\.stresslessaboutmoney\.com\/find-your-era\.html/.test(print) && (print.match(/<svg/g) || []).length === 1
   );
 
   G = clone(G0);

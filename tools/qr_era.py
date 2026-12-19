@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import qr_slam  # noqa: E402
 
-LINK = "https://play.stresslessaboutmoney.com/game/era/"
+LINK = "https://play.stresslessaboutmoney.com/find-your-era.html"
 PAGE = os.path.join(HERE, "..", "game", "era", "print.html")
 MARK = re.compile(r"(<!-- QR:START[^>]*-->)(.*?)(<!-- QR:END -->)", re.S)
 
