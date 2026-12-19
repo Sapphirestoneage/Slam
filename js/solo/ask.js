@@ -4,7 +4,7 @@
 // whose idea it is. The math is js/math/ask.js, with tests. No verdict words: a rule is a line someone drew.
 import { money } from './shell.js';
 import { hbRun, hbBreakeven, hbFivePercent } from '../math/homebuy.js';
-import { askRent, askDebtInvest, askPayoff, askFund, askRetire, askFire, askFreeSpend, askMatch, askRoth, askGrow, askCombine, askFee, askUneven, askJobLoss, askWindfall, ASK_STEPS, askMatters, askZombie, askScore, askLever } from '../math/ask.js';
+import { askRent, askDebtInvest, askPayoff, askFund, askFire, askFreeSpend, askMatch, askRoth, askGrow, askCombine, askFee, askUneven, askJobLoss, askWindfall, ASK_STEPS, askMatters, askZombie, askScore, askLever } from '../math/ask.js';
 
 const big = v => money(Math.round(v)), pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, one = v => +v.toFixed(1);
 const span = m => (m == null ? 'more than 70 years' : m < 24 ? `${m} ${m === 1 ? 'month' : 'months'}` : `${one(m / 12)} years`);
@@ -87,18 +87,7 @@ export const ASK_SPECS = {
     chart: R => (R.cash == null ? null : bars('Months of spending saved', [{ label: 'You have', value: R.have, text: `${one(R.have)} months` }], { value: R.months, label: `the Rule of 5, ${one(R.months)} months` })),
     credit: 'the Rule of 5 is Eli\'s rule of thumb (SLAM): an older household has more that can go wrong and takes longer to replace a paycheck.',
   },
-  retire: {
-    title: 'Am I on track to retire?', why: 'Four numbers show what you are on pace for at 65, next to what your life costs.',
-    fields: [age(), invested, { key: 'monthly', label: 'What you add to it in a month', picks: [0, 200, 500, 1000, 1500, 2500], help: 'Your part and any match from work.' }, spending('What you would want to spend in a month once you stop working, in today\'s money.')],
-    picks: [{ key: 'retireAge', label: 'Stop working at', options: [55, 60, 65, 70].map(a => [String(a), a]), start: 65 }],
-    run: (v, ref) => askRetire(v, ref),
-    answer: R => (R.now ? { lead: `At ${R.age} you are at or past ${R.retireAge}, the age picked, so there are no more years to add. You have`, big: big(R.at), line: R.onTrack ? `That covers ${money(R.spending)} a month with room: it could pay about ${big(R.pays)} a month. You need ${big(R.need)}.` : `It could pay about ${big(R.pays)} a month. Covering ${money(R.spending)} a month takes ${big(R.need)}, so the gap is ${big(R.gap)}. A later age below, or a smaller monthly number, changes it.`,
-      math: [`${money(R.spending)} a month is ${big(R.spending * 12)} a year. Divided by ${pct(R.wr, 1)} = ${big(R.need)} needed.`, `${big(R.at)} times ${pct(R.wr, 1)} a year = ${big(R.pays)} a month it could pay.`] }
-      : { lead: R.onTrack ? `Yes. By ${R.retireAge} you are on pace for` : `Not yet. By ${R.retireAge} you are on pace for`, big: big(R.at), line: R.onTrack ? `That covers ${money(R.spending)} a month with room: it could pay about ${big(R.pays)} a month. You need ${big(R.need)}.` : `You need ${big(R.need)} to cover ${money(R.spending)} a month. Adding ${big(R.more)} more a month closes the gap, or working a little longer does.`,
-      math: [`${money(R.spending)} a month is ${big(R.spending * 12)} a year. Divided by ${pct(R.wr, 1)} = ${big(R.need)} needed.`, `${money(R.invested)} today plus ${money(R.monthly)} a month for ${R.years} years grows to ${big(R.at)}.`, pace(R), `${big(R.at)} times ${pct(R.wr, 1)} a year = ${big(R.pays)} a month it could pay.`] }),
-    chart: R => (R.now ? bars('What you have next to what you need', [{ label: 'You have', value: R.at, text: big(R.at) }], { value: R.need, label: `what you need, ${big(R.need)}` }) : { kind: 'line', caption: `Your savings from ${R.age} to ${R.retireAge}`, from: `Age ${R.age}`, to: `Age ${R.retireAge}`, series: [{ name: 'On your pace', points: R.path, text: big(R.at) }, { name: 'What you need', points: R.path.map(() => R.need), tone: 'second', dash: true, text: big(R.need) }] }),
-    credit: 'the 4% rule comes from William Bengen\'s 1994 study and the Trinity Study; it is a planning line, not a promise.',
-  },
+  // Question 6, "Am I on track to retire?", is the guided calculator (js/solo/retireguide.js, SLAM-TOOLS-1), not a spec here.
   fire: {
     title: 'What\'s my FIRE number?', why: 'FIRE means Financial Independence, Retire Early: enough invested that work is a choice. One number gets you yours.',
     fields: [spending('Everything, in a normal month. This is the number that matters most.'), { ...invested, optional: true }, { key: 'monthly', label: 'What you invest in a month', picks: [0, 250, 500, 1000, 2000, 3000], optional: true }],
@@ -134,11 +123,12 @@ export const ASK_SPECS = {
   },
   roth: {
     title: 'Roth or traditional?', why: 'Both are the same account with the tax at a different end. A few taps compare your tax rate now with the one you expect later.',
-    fields: [{ key: 'grossYear', label: 'Your pay in a year, before taxes', picks: GROSS }, { key: 'filing', label: 'How you file your taxes', options: [['On my own', 'single'], ['Married, together', 'joint'], ['Married, apart', 'apart'], ['Head of household', 'head']], start: 'single', help: 'Head of household: not married, and paying most of the cost of a home for a child or a relative. Never filed and not married: On my own.' },
+    fields: [{ key: 'grossYear', label: 'Your pay in a year, before taxes', picks: GROSS }, { key: 'filing', label: 'How you file your taxes', options: [['On my own', 'single'], ['Married, together', 'joint'], ['Married, apart', 'apart'], ['Head of household', 'head'], ['I\'m not sure', 'unsure']], help: 'Head of household: not married, and paying most of the cost of a home for a child or a relative. Never filed and not married: On my own. Not sure: it is worked out as On my own.' },
       { key: 'later', label: 'Your tax rate once you stop working, next to today\'s', options: [['Lower', 'lower'], ['About the same', 'same'], ['Higher', 'higher'], ['I\'m not sure', 'unsure']], help: 'Nobody knows this one for sure. Most people spend less and pay less later. Lower and higher are worked out one tax bracket under or over yours.' }],
     run: (v, ref) => askRoth(v, ref),
     answer: R => ({ lead: R.pick === 'roth' ? 'Roth looks better for you.' : R.pick === 'traditional' ? 'Traditional looks better for you.' : 'It is a tie on taxes.', big: R.unsure ? `${pct(R.now)} now, later not known` : `${pct(R.now)} now, ${pct(R.later)} later`,
       line: R.pick === 'roth' ? `You pay ${pct(R.now)} on your last dollar today and expect ${pct(R.later)} later, so paying the tax now is cheaper. On ${money(R.amount)} of pay that is ${big(R.diff)} more to spend in ${R.years} years.` : R.pick === 'traditional' ? `You pay ${pct(R.now)} on your last dollar today and expect ${pct(R.later)} later, so putting the tax off is cheaper. On ${money(R.amount)} of pay that is ${big(R.diff)} more to spend in ${R.years} years.` : R.unsure ? 'With no guess about later, the two are worked out at the same rate, and then the math comes out the same. Many people split it, or pick Roth because money you can take out tax-free later is simpler to plan around.' : 'The math comes out the same. Many people split it, or pick Roth because money you can take out tax-free later is simpler to plan around.',
+      small: R.filingUnsure ? 'You were not sure how you file, so this uses the tax brackets for filing on your own.' : null,
       math: [`Your pay less the standard deduction puts your last dollar in the ${pct(R.now)} bracket.`, `Roth: ${money(R.amount)} less ${pct(R.now)} tax, grown ${R.years} years = ${big(R.roth)} to spend.`, `Traditional: ${money(R.amount)} grown ${R.years} years, less ${pct(R.later)} tax = ${big(R.trad)} to spend.`, 'This compares federal income tax only. A match from work always goes in as traditional.'] }),
     chart: R => bars(`${money(R.amount)} of pay, after tax, in ${R.years} years`, [{ label: 'Roth', value: R.roth, text: big(R.roth) }, { label: 'Traditional', value: R.trad, text: big(R.trad), tone: 'second' }]),
     credit: 'the brackets are the IRS tables for 2026. Comparing today\'s rate with tomorrow\'s is the standard test (Bogleheads; The Money Guy Show).',

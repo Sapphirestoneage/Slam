@@ -73,6 +73,13 @@ test('every question tool answers made-up numbers with a sentence, a chart, the 
     assert.ok(A.math?.length || A.rows?.length, `${t.id}: the math`);
     assert.ok(spec.credit || t.credit, `${t.id}: a credit`);
   }
+  // SLAM-TOOLS-1: the rent split takes 2 to 12 people, and a filing answer of "I'm not sure" says what it used
+  const many = n => ({ ...V, how: 'equal', people: n });
+  assert.equal(ALL.roommates.run(many(12), ref, null).rows.length, 12); assert.equal(ALL.roommates.run(many(13), ref, null).ready, false); assert.match(ALL.roommates.waiting(many(13)), /2 and 12/);
+  assert.ok(ALL.roommates.fields.some(f => f.key === 'size12') && !ALL.roommates.fields.some(f => f.key === 'size13'));
+  const RU = ALL.roth.run({ ...V, filing: 'unsure' }, ref, null);
+  assert.match(ALL.roth.answer(RU, V).small, /not sure how you file/); assert.equal(ALL.roth.answer(ALL.roth.run(V, ref, null), V).small, null);
+  assert.ok(ALL.roth.fields.find(f => f.key === 'filing').options.some(([label, v]) => label === 'I\'m not sure' && v === 'unsure'));
 });
 test('chart sizes: bars share one scale with the line, lines share one scale', () => {
   const B = barsOf([{ label: 'a', value: 50 }, { label: 'b', value: 100 }], { value: 200, label: 'x' });

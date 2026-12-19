@@ -166,7 +166,7 @@ test('start at the finish line: each answer unlocks the next step, backwards to 
 
 import { COLLAPSE, collapseOf } from '../js/collapse.js';
 test('quantum collapse: every question is path-changing, the meter is honest arithmetic, and early exits skip the rest', () => {
-  assert.equal(collapseOf({}).total, 6 * 5 * 4 * 4 * 4); assert.equal(collapseOf({}).left, 6 * 5 * 4); // nothing gated yet counts until its gate opens
+  assert.equal(collapseOf({}).total, 6 * 5 * 5 * 4 * 4); assert.equal(collapseOf({}).left, 6 * 5 * 5); // nothing gated yet counts until its gate opens
   assert.equal(collapseOf({}).next.id, 'work');
   const behind = collapseOf({ work: 'job', press: 'behind' }); // being behind settles it: no cushion, match or goal question
   assert.equal(behind.done, true); assert.equal(behind.shortened, true); assert.equal(behind.left, 1); assert.equal(behind.move.id, 'stabilize'); assert.equal(behind.move.page, 'runway'); assert.equal(behind.mirror, 'guide');
@@ -177,6 +177,11 @@ test('quantum collapse: every question is path-changing, the meter is honest ari
   const fin = collapseOf({ work: 'job', press: 'none', cushion: '6', match: 'all', want: 'enjoy' }); assert.equal(fin.move.id, 'finish'); assert.equal(fin.mirror, 'enjoy'); assert.equal(fin.move.page, 'end');
   assert.equal(collapseOf({ work: 'job', press: 'none', cushion: '3', match: 'some', want: 'date' }).move.id, 'match');
   assert.equal(collapseOf({ work: 'job', press: 'none', cushion: '0', match: 'all', want: 'date' }).move.id, 'cushion');
+  // SLAM-TOOLS-1: "I'm not sure" about the cushion is never read as a range: the move is to find the number
+  const un = collapseOf({ work: 'job', press: 'none', cushion: 'unsure', match: 'all', want: 'date' }); assert.equal(un.move.id, 'know'); assert.equal(un.move.page, 'runway'); assert.equal(un.mirror, 'date');
+  assert.equal(collapseOf({ work: 'job', press: 'cards', cushion: 'unsure', match: 'some' }).move.id, 'know', 'before the match and the debt, like a cushion of less than a month');
+  assert.match(collapseOf({ work: 'job', press: 'cards', cushion: 'unsure', match: 'all' }).notes[0], /once you know your cushion/);
+  assert.equal(collapseOf({ work: 'between', press: 'none', cushion: 'unsure' }).move.id, 'bridge'); assert.equal(collapseOf({ work: 'self', press: 'thin', cushion: 'unsure' }).move.id, 'know');
   const bridge = collapseOf({ work: 'between', press: 'none', cushion: '1' }); assert.equal(bridge.move.id, 'bridge'); assert.equal(bridge.shortened, true);
   const pslf = collapseOf({ work: 'job', press: 'forgive', cushion: '3', match: 'all', want: 'safe' }); assert.match(pslf.notes[0], /forgiveness track/); assert.notEqual(pslf.move.id, 'debt'); // never told to rush forgiven loans
   assert.match(collapseOf({ work: 'both', press: 'cards', cushion: '1', match: 'unsure' }).notes.join(' '), /Ask HR.*tax money aside/s);

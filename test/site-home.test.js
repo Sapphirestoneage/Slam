@@ -40,7 +40,7 @@ test('the section marked is the one the page belongs to', () => {
 
 test('the home page, top to bottom, in the words of the prompt', () => {
   const page = read('index.html'), main = /<main[\s\S]*<\/main>/.exec(page)[0], w = text(main);
-  const order = ["What's your money question?", 'Straight answers. Math shown. No sign-up.', 'role="search"', 'class="si-six"', 'See all 20 questions', 'Not sure what to ask? Start here',
+  const order = ["What's your money question?", 'Straight answers. Math shown. No sign-up.', 'role="search"', 'class="si-six"', 'See all questions', 'Not sure what to ask? Start here',
     "Most of us have money problems. The goal is to get to where your problems aren't money problems.", 'Money is a language nobody taught us.', 'The more you know about your money self, the better off you are.',
     'Anxiety lives in the unknown.', 'Stress only gets solved by facing it.', 'Money is better with friends.', 'How it works', 'Simple, with the right tools.', 'One question, one tool, one straight answer.',
     'Everything is linked.', 'Every answer you give feeds the next tool, so you never start over.', 'class="si-three"', 'data-tip', 'A free 45-minute call. You leave with one real next step.',
@@ -48,11 +48,11 @@ test('the home page, top to bottom, in the words of the prompt', () => {
   let from = 0; for (const part of order) { const i = main.indexOf(part, from); assert.ok(i >= 0, `"${part}" is on the page, after what comes before it`); from = i; }
   const six = [...main.matchAll(/<ul class="si-six">([\s\S]*?)<\/ul>/g)][0][1];
   assert.deepEqual([...six.matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]), ['Can I afford this apartment?', 'Should I pay off debt or invest?', 'How fast can I get out of credit card debt?', 'How big should my emergency fund be?', 'Am I on track to retire?', 'Where does my money actually go?']);
-  const all = /<details class="si-fold si-all" id="all">([\s\S]*?)<\/details>/.exec(main)[0];
-  assert.doesNotMatch(all, /<details[^>]* open/, 'the full list is closed until tapped');
-  assert.deepEqual([...all.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]), ['Debt and credit', 'Spending', 'Home', 'Together', 'Your future', 'Safety net', 'Work and pay']);
-  assert.equal((all.match(/<li>/g) || []).length, 22, 'all 20 questions, each under one header, plus the rent split and the Money twins quiz under Together');
-  const together = /<h2>Together<\/h2>\s*<ul class="si-qs">([\s\S]*?)<\/ul>/.exec(all)[1];
+  assert.match(main, /<a class="si-btn wide" id="all" href="library\.html">See all questions<\/a>/, 'SLAM-TOOLS-1: one button to the tools page, with no count in its words');
+  const lib = /<main[\s\S]*<\/main>/.exec(read('library.html'))[0];
+  assert.deepEqual([...lib.matchAll(/<h2 id="cat-[^"]+">([^<]+)<\/h2>/g)].map(m => m[1]), ['Debt and credit', 'Spending', 'Home', 'Your future', 'Safety net', 'Work and pay', 'Together']);
+  for (const q of Q.questions) assert.ok(lib.includes(`data-card="${q.tool}"`), `${q.q} has a card on the tools page`);
+  const together = /<h2 id="cat-together">[\s\S]*?<ul class="si-tools">([\s\S]*?)<\/ul>/.exec(lib)[1];
   assert.deepEqual([...together.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['combine-money.html', 'split-the-rent.html', 'money-twins.html'], 'SLAM-HOME-2: partner money, splitting rent and the Money twins quiz sit under Together');
   assert.match(main, /href="find-your-era\.html">Not sure what to ask\? Start here</, 'Start here opens the 60-second era check, on the site');
   assert.doesNotMatch(main, /href="game\//, 'SLAM-HOME-2: no link of the home page opens the game');

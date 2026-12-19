@@ -21,16 +21,20 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     page.on('pageerror', e => errs.push(String(e)));
     const wide = async where => { const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 1) fail(where, `${over}px wider than the screen at ${width}`); };
     const shot = async name => { if (OUT) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `${name}-${width}.png`), fullPage: true }); } };
-    // the home page: 20 questions, each a link to a page that exists
+    // the home page: six questions and a button to the tools page (SLAM-TOOLS-1), each a link to a page that exists
     await page.goto(`${BASE}/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(300);
-    const links = await page.$$eval('.si-qs a', as => as.map(a => a.getAttribute('href')));
-    if (links.length !== 20) fail('home', `${links.length} questions, not 20`);
-    for (const l of links) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `${l} does not exist`);
-    for (const l of await page.$$eval('.si-door, .si-nav a, .si-six a, .si-start a', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `a door to ${l}, which does not exist`);
+    if ((await page.$$('.si-six a')).length !== 6) fail('home', 'not six questions up front');
+    if ((await page.getAttribute('#all', 'href')) !== 'library.html' || /\d/.test(await page.textContent('#all'))) fail('home', 'the button to all questions');
+    for (const l of await page.$$eval('.si-door, .si-nav a, .si-six a, .si-start a, .si-allq a', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `a door to ${l}, which does not exist`);
     if (!/What's your money question\?/.test(await page.textContent('h1'))) fail('home', 'the headline');
     await wide('home'); await shot('home');
     await page.goto(`${BASE}/library.html`, { waitUntil: 'load' });
-    if ((await page.$$('.si-qs a')).length < 20) fail('library', 'fewer than 20 tools');
+    // the tools page: six cards under Most used, then a card for each question, each a link to a page that exists
+    if ((await page.$$('.si-most a.si-tool')).length !== 6) fail('library', 'not six cards under Most used');
+    const cards = await page.$$eval('[data-cats] a.si-tool', as => as.map(a => a.getAttribute('href')));
+    for (const q of questions) if (!cards.includes(tools.find(t => t.id === q.tool).page)) fail('library', `no card for ${q.tool}`);
+    for (const l of cards) if (!fs.existsSync(path.join(ROOT, l))) fail('library', `${l} does not exist`);
+    const cut = await page.$$eval('a.si-tool', as => as.filter(a => a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().height < 44).length); if (cut) fail('library', `${cut} cards cut off or too small to tap`);
     if (!(await page.$('[data-back]'))) fail('library', 'no Back button');
     await wide('library'); await shot('library');
     for (const q of [...questions, ...tools.filter(t => t.title).map(t => ({ tool: t.id }))]) { // the 20 questions, then the quick games and checkups on the same frame

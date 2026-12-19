@@ -9,7 +9,7 @@
  ],
  "hero": { "title": "What's your money question?", "line": "Straight answers. Math shown. No sign-up." },
  "search": { "label": "Search the questions and tools", "placeholder": "Try: car, rent, debt", "button": "Search", "none": "Nothing matches that yet. Try one word, like rent or debt.", "all": "See every question and tool" },
- "all": "See all 20 questions",
+ "all": "See all questions",
  "start": { "label": "Not sure what to ask? Start here", "href": "find-your-era.html", "line": "A 60-second check finds your money era and your first move." },
  "mission": "Most of us have money problems. The goal is to get to where your problems aren't money problems.",
  "rules": [

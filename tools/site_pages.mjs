@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE } from '../js/site/config.js';
 import { withLine } from './csp.mjs';
+import { RULES } from '../js/registry/assumptions.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const TRUST = 'Coaching and education, not investment advice.'; // the same line as js/trust.js (a test compares)
@@ -140,7 +141,7 @@ export function renderTool(q, tool) {
 </main>
 <span id="step" hidden></span>${cards ? '\n<button class="st-btn slim cp-go" id="go" type="button" hidden></button>' : ''}` });
 }
-const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools, plus a real coach when you want one. Straight answers to 20 money questions, with the math shown. No sign-up.' };
+const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools, plus a real coach when you want one. Straight answers to your money questions, with the math shown. No sign-up.' };
 const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html', 'work.html'].includes(f);
 // The search box of the home page and of the Questions page. With no JavaScript it opens the Questions page, which lists everything.
 const searchBox = H => `<form class="si-search" role="search" action="library.html" method="get" data-search>
@@ -151,13 +152,11 @@ const searchBox = H => `<form class="si-search" role="search" action="library.ht
 <div class="si-results" id="results" data-results data-none="${esc(H.search.none)}" data-all="${esc(H.search.all)}" role="region" aria-live="polite" aria-label="Search results" hidden></div>`;
 // Eli's picture, or a marked place for it until ELI_PHOTO in js/site/config.js names a file.
 const photo = H => (SITE.ELI_PHOTO ? `<img class="si-photo" src="${esc(SITE.ELI_PHOTO)}" alt="${esc(H.eli.photoAlt)}" width="112" height="112">` : `<div class="si-photo si-photo-empty" role="img" aria-label="${esc(H.eli.placeholder)}"><span>${esc(H.eli.placeholder)}</span></div>`);
-// The home page (SLAM-HOME-1): what the site is, a search box, six questions up front, the rest folded, one "Start
-// here", then why (the mission and three rules), how, the quizzes, the weekly tip, the call and who Eli is.
+// The home page (SLAM-HOME-1): what the site is, a search box, six questions up front, a button to the tools page
+// with all of them (SLAM-TOOLS-1; no count in its words), one "Start here", then why (the mission and three rules), how, the quizzes, the weekly tip, the call and who Eli is.
 export function renderHome() {
   const H = homeFile(), Q = json('data/site/questions.json'), qs = Q.questions, tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
   const top6 = Q.top.map(id => qs.find(q => q.tool === id)), quiz = id => quizFile().quizzes.find(z => z.id === id);
-  // what else sits under a header (questions.json "more"): a tool that is not one of the 20, or a quiz
-  const also = id => { const t = tools.find(x => x.id === id), z = quiz(id); if (!t && !z) throw new Error(`questions.json more: ${id} is not a tool or a quiz`); return t ? [t.page, t.q] : [z.page, `Quiz: ${z.title}`]; };
   return shell(HOME, { topOpts: { back: false }, scripts: ['js/site/home.js'],
     main: `<main class="si-main si-home" id="main">
 <h1>${esc(H.hero.title)}</h1>
@@ -167,12 +166,7 @@ ${searchBox(H)}
 <ul class="si-six">
 ${top6.map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')}
 </ul>
-<details class="si-fold si-all" id="all">
-<summary>${esc(H.all)}</summary>
-<div>
-${Q.topics.map(t => `<h2>${esc(t)}</h2>\n<ul class="si-qs">\n${[...qs.filter(q => q.topic === t).map(q => [page(q.tool), q.q]), ...(Q.more?.[t] || []).map(also)].map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
-</div>
-</details>
+<p class="si-allq"><a class="si-btn wide" id="all" href="library.html">${esc(H.all)}</a></p>
 <p class="si-start"><a class="si-btn wide" href="${H.start.href}">${esc(H.start.label)}</a><span class="si-small">${esc(H.start.line)}</span></p>
 <section class="si-band" aria-labelledby="mission">
 <h2 class="si-mission" id="mission">${esc(H.mission)}</h2>
@@ -228,22 +222,42 @@ export function searchIndex() {
     { t: homeFile().work.title, href: 'work.html', k: 'Coaching', d: homeFile().work.line, w: 'coach coaching call human help book talk person' },
   ];
 }
-const LIBRARY = { file: 'library.html', title: 'Every money question and free tool', description: 'Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, your future, your safety net, work and pay. No sign-up.' };
+const LIBRARY = { file: 'library.html', title: 'Every money question and free tool', description: 'Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, together, your future, your safety net, work and pay. No sign-up.' };
 const quizFile = () => json('data/site/quizzes.json');
 const listed = () => quizFile().quizzes.filter(q => !q.hidden);
 // What a group of the Library holds: its tools, then its quizzes and games. [[href, words], ...]
 const inGroup = g => [...toolsFile().tools.filter(t => t.group === g).map(t => [t.page, t.q]), ...listed().filter(q => (q.shelf ?? q.group) === g).map(q => [q.page, q.title])];
-const groupList = groups => groups.filter(g => inGroup(g).length).map(g => `<h2>${esc(g)}</h2>\n<ul class="si-qs">\n${inGroup(g).map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n');
 const PLAY = ['Quizzes', 'Quick games', 'Checkups', 'Local editions']; // the groups of quizzes.html
+// The tools page (SLAM-TOOLS-1, Part A): the search box, "Most used" (six large cards), then every public tool by
+// category. A card is one link: the question, one short line, and a small tag with its category. The six under Most
+// used are the fixed list of data/site/tools.json; js/site/tools.js swaps in the most opened once there are enough.
+const CATS = () => toolsFile().groups.filter(g => !PLAY.includes(g));
+// Every card of the page: { id, href, title, line, cat }. A question's line is its intro; else "lines" in tools.json.
+export function toolCards() {
+  const T = toolsFile(), Q = json('data/site/questions.json'), intro = id => Q.questions.find(q => q.tool === id)?.intro ?? T.lines?.[id];
+  const line = id => { const l = intro(id); if (!l) throw new Error(`the tools page has no short line for ${id}: add intro in questions.json or lines in tools.json`); return l; };
+  return CATS().flatMap(cat => [...T.tools.filter(t => t.group === cat).map(t => ({ id: t.id, href: t.page, title: Q.questions.find(q => q.tool === t.id)?.q ?? t.q, line: line(t.id), cat })), ...listed().filter(q => q.shelf === cat).map(q => ({ id: q.id, href: q.page, title: q.title, line: line(q.id), cat }))]);
+}
+const toolCard = (c, mark = true) => `<a class="si-tool" href="${c.href}"${mark ? ` data-card="${c.id}"` : ''}><b>${esc(c.title)}</b><span>${esc(c.line)}</span><small>${esc(c.cat)}</small></a>`;
 export function renderLibrary() {
-  return shell(LIBRARY, { topOpts: { at: 'questions', self: true }, scripts: ['js/site/home.js'],
-    main: `<main class="si-main" id="main">
+  const cards = toolCards(), M = toolsFile().mostUsed, most = M.fixed.map(id => { const c = cards.find(x => x.id === id); if (!c) throw new Error(`tools.json mostUsed: ${id} has no card on the tools page`); return c; });
+  return shell(LIBRARY, { topOpts: { at: 'questions', self: true }, scripts: ['js/site/home.js', 'js/site/tools.js'],
+    main: `<main class="si-main si-toolspage" id="main">
 <h1>Every question and tool</h1>
 <p class="si-lead">All free. Each gives a plain answer, a chart and the math.</p>
 ${searchBox(homeFile())}
-${groupList(toolsFile().groups)}
+<section aria-labelledby="most">
+<h2 id="most">Most used</h2>
+<ul class="si-tools si-most" data-most data-fixed="${M.fixed.join(',')}" data-days="${RULES.mostUsedDays}">
+${most.map(c => `<li>${toolCard(c, false)}</li>`).join('\n')}
+</ul>
+</section>
+<div data-cats>
+${CATS().map(cat => `<section aria-labelledby="cat-${slug(cat)}">\n<h2 id="cat-${slug(cat)}">${esc(cat)}</h2>\n<ul class="si-tools">\n${cards.filter(c => c.cat === cat).map(c => `<li>${toolCard(c)}</li>`).join('\n')}\n</ul>\n</section>`).join('\n')}
+</div>
 </main>` });
 }
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const QUIZZES = { file: 'quizzes.html', title: 'Money quizzes and quick games', description: 'Free money quizzes, all taps, under two minutes: your money personality, your FIRE type, a money match for any two people, quick games and checkups. No sign-up.' };
 export function renderQuizzes() {
   return shell(QUIZZES, { topOpts: { at: 'quizzes', self: true }, scripts: ['js/site/home.js'],

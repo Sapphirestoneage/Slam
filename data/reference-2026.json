@@ -67,6 +67,16 @@
     "taxSetAside": 0.25,
     "retireAge": 65
   },
+  "limits2027": {
+    "year": 2027,
+    "k401": 25500,
+    "ira": 7500,
+    "rothIncomeSingle": {
+      "from": 158000,
+      "to": 173000
+    },
+    "source": "IRS news release IR-2026-136 (Nov 12 2026) and Notice 2026-66: for 2027 the 401(k) employee limit is $25,500, the IRA limit is $7,500, and the Roth IRA income phase-out for single filers runs from $158,000 to $173,000. Given by Eli in the prompt SLAM-TOOLS-1 on Dec 19 2026; irs.gov does not open from the build machine, so the notice itself was not read here. Used by the guided retirement calculator (js/math/retireplan.js). The 2026 limits stay in limits. Not in the spec Reference data tab yet."
+  },
   "limits": {
     "401k": {
       "base": 24500,

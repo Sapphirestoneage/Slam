@@ -11,7 +11,7 @@ import { metrics } from '../math/metrics.js';
 const pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, big = v => money(Math.round(v)), cents = v => `$${v.toFixed(2)}`;
 const opt = (list, f = String) => list.map(v => [f(v), v]);
 // How should we split the rent: the most people the page draws boxes for, and whether a typed count fits.
-const ROOMIES = 10, ROOMIE_NS = Array.from({ length: ROOMIES }, (_, i) => i + 1), roomiesOk = n => Number.isInteger(n) && n >= 2 && n <= ROOMIES;
+const ROOMIES = 12, ROOMIE_NS = Array.from({ length: ROOMIES }, (_, i) => i + 1), roomiesOk = n => Number.isInteger(n) && n >= 2 && n <= ROOMIES;
 const rates = list => opt(list, v => pct(v, v < 0.01 && v > 0 ? 2 : 1));
 const months = v => (v == null ? 'a long time' : v >= 24 ? `${(v / 12).toFixed(1)} years` : `${v.toFixed(1)} months`);
 const hrs = v => `${v} ${v === 1 ? 'hour' : 'hours'}`;

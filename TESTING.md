@@ -174,6 +174,100 @@ most, a top bar no taller than 120, and nothing wider than the screen. All 45 pa
 | 11 Fast | None: one small file for search | None | None | None | None |
 | 12 Coachable | For Eli | For Eli | For Eli | For Eli | For Eli |
 
+## The guided retirement calculator and the tools page (SLAM-TOOLS-1, Dec 19 2026)
+
+`node tools/e2e/tools_walk.cjs` walks a phone 360 wide. It passed (60 checks). The script checks the words, the
+numbers and the links on every step, and that nothing runs off the side. Whether a stranger understands a screen is
+Claude's reading of the screenshots, not a person's. The screenshots are in `docs/shots/tools-1/`.
+
+### (1) A 24-year-old taps "Max my Roth IRA" and fixes two guesses
+
+| Step | What the person sees | Result |
+|---|---|---|
+| Open "Am I on track to retire?" | Step 1 of 7: five ways to start, each one tap. The top bar of the site. | Pass |
+| Tap Max my Roth IRA | Step 2: $625 a month (the 2027 limit of $7,500), and the rest in grey marked Guess: age 30, $21,000 invested, stop at 68, about $64,400 a year, 7% growth, 4% withdrawal | Pass |
+| See the chart | Step 3: a growth curve, the target line, "At this pace you reach $1,609,888 by 68, enough for $64,396 a year." and Show the math | Pass |
+| Make it real: type age 24, tap an invested amount | Age reads Exact, invested reads Close. The chart and the sentence follow. The gap line shows dollars a year and years. | Pass |
+| Go on | Starting six years sooner leaves no gap. The last screen has Save this, Share this and Work with Eli | Pass |
+
+### (2) A 35-year-old starts from $80,000 a year and plays this or that
+
+| Step | What the person sees | Result |
+|---|---|---|
+| Tap Start from the goal | Chips $40,000, $60,000, $80,000, $100,000 and a box for another amount | Pass |
+| Tap $80,000 | The goal is kept; the saving is worked out (about $1,040 a month from 30 to 65) | Pass |
+| Change age to 35 | A gap opens: about $25,100 a year short, or 5 more years | Pass |
+| Find the leak | One bar that names the cause, "Starting later". One line: "Your biggest lever: ___. The one change that matters most: ___." | Pass |
+| This or that | Two choices on a card. Each pick redraws the chart and the gap. The gap closed after 3 cards. | Pass |
+| The plan | Every pick is listed. Share this leaves the amounts out unless the box is ticked. A reload keeps the plan. | Pass |
+
+### (3) Income above the Roth IRA phase-out
+
+| Step | What the person sees | Result |
+|---|---|---|
+| Max my Roth IRA, then Make it real | An income row (asked only when the plan uses a Roth IRA). No note before an income is given. | Pass |
+| Income $200,000 | "a direct Roth IRA contribution may not be allowed", with an "i" that gives $158,000 to $173,000 for 2027. No advice. | Pass |
+| Income $100,000 | The note goes away | Pass |
+| Go on | The rest of the steps work the same | Pass |
+
+### (4) Start here, as a person in era 6
+
+Under 25, spends $2,000 to $2,999, 6 months or more of cash, no debts, $10,000 to $49,999 invested, saves $250 to
+$499 a month, puts in the most allowed. The result is Quiet Quitting FI, and its first move opens
+`on-track-to-retire.html`, the guided calculator. Pass. (`node tools/e2e/start_walk.cjs` still passes too.)
+
+### (5) The tools page
+
+A search box on top, then Most used (six cards), then Debt and credit, Spending, Home, Your future, Safety net,
+Work and pay, Together. A card opens its tool. The home page has no count, and "See all questions" opens this page.
+Pass.
+
+### What failed on the way, and the fix
+
+- The start buttons had their words centered, which read as five headlines. They are left-aligned now.
+- At 360 the rows of "Make it real" wrapped the Change button under the value. A row is three columns now.
+- A typed income did not redraw the Roth IRA note until the next tap. Leaving the box redraws it.
+- The last screen repeated the answer sentence twice. One of them is gone.
+- The page description of the calculator was longer than search engines show (170 characters). It is 161.
+
+### Known and left
+
+- The grey guess for what is invested does not follow a changed age (question 708e).
+- "Most used" shows the fixed six until the count function is applied to the live database (question 708a).
+- The HOME-1 scores below mention "the fold" on the home page. It is a button to the tools page now.
+- No person has walked any of this.
+
+### Checks run for SLAM-TOOLS-1
+
+| Check | Command | Result |
+|---|---|---|
+| Every test | `npm test` | 2,286 tests, 2,277 pass, 0 failed (6 skipped, 3 to do) |
+| The game's tests | `npm run test:game` | 176 files, 7,197 checks, 0 failed |
+| Content security policy | `node tools/e2e/csp.cjs` | 144 pages, nothing refused |
+| The pages are current | `node tools/site_pages.mjs --check` | 49 pages current |
+| This walk | `node tools/e2e/tools_walk.cjs` | passed at 360 |
+| Start here | `node tools/e2e/start_walk.cjs` | passed at 360 |
+| The public site | `node tools/e2e/site_walk.cjs`, `krug_walk.cjs` | passed at 360 |
+| Layout | `node tools/e2e/layout.cjs` | nothing overflowing, covered or unlabeled; the same 16 small findings as before (nine planner placeholders, six rows of `start.html#/tune`, one dropdown on `debt.html`), none on a page this prompt touched |
+| Other widths | the calculator and the tools page at 390, 1280 and 1440 | nothing runs off the side |
+
+### QA.md scores for the screens SLAM-TOOLS-1 touched
+
+| Category | Guided calculator | Tools page | Home page | Roth or traditional | Rent split | Quantum Collapse |
+|---|---|---|---|---|---|---|
+| 1 Works | None | Low: Most used is the fixed list until the function is live | None | None | None | None |
+| 2 Right | Low: the 2027 limits are as given, not read from the IRS | None | None | None | None | None |
+| 3 One answer | Low: the invested guess does not follow the age | None | None | None | None | None |
+| 4 Looks right | None | None | None | None | None | None |
+| 5 Obvious | Low: "withdrawal rate" needs its "i" to be understood | None | None | None | None | None |
+| 6 Findable | None | None | None | None | None | None |
+| 7 Easy | None: one tap to a chart | None | None | Low: one more tap, nothing is pre-tapped | None | None |
+| 8 Plain words | Low: "biggest lever" is Eli's phrase from the prompt; a stranger may not use it | Low: the heading is still "Every question and tool" | None | None | None | None |
+| 9 Tells you | None | None | None | None: says when it assumed On my own | None | None |
+| 10 Fits everywhere | None | None | None | None | None | None |
+| 11 Fast | None | None | None | None | None | None |
+| 12 Coachable | None: Work with Eli is on the last screen | None | None | None | None | None |
+
 ## The seven people
 
 | # | Who | Task | Taps | Result |

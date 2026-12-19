@@ -110,11 +110,11 @@ test('nobody changes or removes a row in the tables a visitor can add to', async
     }
 });
 
-test('a visitor can call two functions: the check of an invite link and the read of a share link', async () => {
+test('a visitor can call three functions: the check of an invite link, the read of a share link, and the counts of the tools page', async () => {
   const { rows: fns } = await db.root(`select p.oid::regprocedure::text as sig, has_function_privilege('anon', p.oid, 'execute') as anon,
     has_function_privilege('authenticated', p.oid, 'execute') as signed, p.prosecdef as definer, coalesce(p.proconfig::text, '') as config
     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' order by 1`);
-  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'plan_link_read(text)']);
+  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'plan_link_read(text)', 'tool_counts(integer)']);
   // A function that runs with the owner's rights pins where it looks names up.
   for (const f of fns.filter(x => x.definer)) assert.match(f.config, /search_path=public, pg_temp/, `${f.sig} does not pin its search path`);
   // Trigger and helper functions are called by nobody.
@@ -653,6 +653,18 @@ test('the funnel: anyone adds a step, nobody adds one in another name or with a 
   assert.deepEqual(f.steps, [{ step: 'tool_opened', people: 1, events: 1 }]);
   assert.equal(f.items.length, 0); assert.equal(f.refs.length, 0); assert.doesNotMatch(JSON.stringify(f), /[0-9a-f]{8}-[0-9a-f]{4}-/);
   for (const who of [VISITOR, P.out, P.cal]) assert.ok((await db.as(who, 'select admin_funnel(7)')).refused, `${who ?? 'a visitor'} read the funnel's counts`);
+  // the tools page's Most used (20261219140000_tool_counts.sql): anyone reads a tool's code and a count, and nothing else
+  await db.root(`insert into funnel_events (anonymous_id, step, item, ref) values ('${id('b')}', 'tool_opened', 'fire', 'moishehouse'), ('${id('b')}', 'tool_opened', 'fire', null), ('${id('b')}', 'quiz_started', 'twins', null)`);
+  await db.root(`insert into funnel_events (anonymous_id, step, item) values ('${id('b')}', 'tool_opened', 'efund')`); await db.root(`update funnel_events set created_at = now() - interval '45 days' where item = 'efund'`);
+  for (const who of [VISITOR, P.out, P.admin]) {
+    const got = await db.as(who, 'select * from tool_counts()');
+    assert.deepEqual(got.rows, [{ item: 'fire', opens: 2 }], `${who ?? 'a visitor'}: tools opened in the last 30 days; no quiz, no step without a tool, no tool opened 45 days ago`);
+    assert.deepEqual(Object.keys(got.rows[0]), ['item', 'opens']); assert.doesNotMatch(JSON.stringify(got.rows), /[0-9a-f]{8}-[0-9a-f]{4}-|moishehouse/, 'no id of a device, no partner word');
+  }
+  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(90)')), 2, 'a longer look, 90 days at most');
+  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(100000)')), 2); assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(null)')), 1);
+  for (const who of [VISITOR, P.out]) assert.ok(keptOut(await db.as(who, 'select * from funnel_events')), 'the rows themselves stay closed');
+  await db.root(`delete from funnel_events where anonymous_id = '${id('b')}'`);
   await db.root(`insert into funnel_events (anonymous_id, step) select '${id('a')}', 'tool_opened' from generate_series(1, 19999)`);
   assert.match((await db.as(VISITOR, `insert into funnel_events (anonymous_id, step) values ('${id('a')}', 'tool_opened')`)).refused, /too many rows/);
 });

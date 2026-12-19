@@ -130,6 +130,8 @@ test('Roth or traditional: four ways to file, and later as a word', () => {
   assert.equal(unsure.pick, 'either'); assert.equal(unsure.unsure, true); assert.equal(unsure.later, unsure.now);
   assert.equal(askRoth({ grossYear: 20000, later: 'lower' }, ref).later, 0, 'under the lowest bracket is 0%');
   assert.equal(askRoth({ grossYear: 2000000, later: 'higher' }, ref).pick, 'either', 'no bracket over the highest');
+  const fu = askRoth({ grossYear: 80000, filing: 'unsure', later: 'same' }, ref), own = askRoth({ grossYear: 80000, filing: 'single', later: 'same' }, ref);
+  assert.equal(fu.filingUnsure, true, 'not sure how I file is said in the result'); assert.equal(fu.now, own.now); assert.equal(fu.roth, own.roth); assert.equal(own.filingUnsure, false);
   assert.equal(askRoth({ grossYear: 80000, later: 'soon' }, ref).ready, false); assert.equal(askRoth({ grossYear: 80000, filing: 'other', later: 'same' }, ref).ready, false);
 });
 test('combine: a talk not had yet and a not sure sit in the middle', () => {

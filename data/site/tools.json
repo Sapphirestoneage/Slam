@@ -1,13 +1,24 @@
 {
  "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its short name on buttons and in the Library. group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). After a change: node tools/site_pages.mjs.",
+ "mostUsed": {
+  "note": "The tools page shows these six under Most used until the tools were opened enough times (the rules mostUsedDays and mostUsedMinOpens in js/registry/assumptions.js). Ids of this file.",
+  "fixed": ["retire", "rent", "payoff", "efund", "debtinvest", "spendmap"]
+ },
+ "lines": {
+  "note": "The one short line on a card of the tools page, for a tool or quiz whose question has no intro in data/site/questions.json. Ids of this file or of data/site/quizzes.json.",
+  "cardpick": "A few taps. You see which kind of card fits how you spend.",
+  "car": "Your pay and a few taps. You get a price that fits.",
+  "splitrent": "The rent and the rooms. You get a fair share for each of you.",
+  "twins": "Eight taps each. You get your match percent."
+ },
  "groups": [
   "Debt and credit",
   "Spending",
   "Home",
-  "Together",
   "Your future",
   "Safety net",
   "Work and pay",
+  "Together",
   "Quizzes",
   "Quick games",
   "Checkups",
@@ -96,7 +107,7 @@
   {
    "id": "retire",
    "tool": "retire",
-   "module": "canon",
+   "module": "retireguide",
    "page": "on-track-to-retire.html",
    "q": "Am I on track to retire?",
    "group": "Your future",

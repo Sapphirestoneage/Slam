@@ -96,14 +96,16 @@ export function askMatch({ grossYear = null, mine = null, matchPct = null, capPc
 // today's (under the lowest is 0%; over the highest there is none, so it stays), 'same' and 'unsure' are today's rate.
 export function askRoth({ grossYear = null, filing = 'single', later = null, amount = 1000, years = 30 } = {}, ref) {
   const WORDS = ['lower', 'same', 'higher', 'unsure'];
-  if (!pos(grossYear) || !(num(later) ? later <= 1 : WORDS.includes(later))) return { ready: false };
-  const apart = filing === 'apart', table = apart ? ref.tax.brackets.joint.map(([from, rate]) => [from / 2, rate]) : ref.tax.brackets[filing], deduction = apart ? ref.tax.standardDeduction.joint / 2 : ref.tax.standardDeduction[filing];
+  if (filing == null || !pos(grossYear) || !(num(later) ? later <= 1 : WORDS.includes(later))) return { ready: false }; // no filing tapped yet: nothing is assumed (SLAM-TOOLS-1)
+  // "I'm not sure" how I file is worked out as filing on your own, and the result says so (filingUnsure).
+  const filingUnsure = filing === 'unsure', as = filingUnsure ? 'single' : filing;
+  const apart = as === 'apart', table = apart ? ref.tax.brackets.joint.map(([from, rate]) => [from / 2, rate]) : ref.tax.brackets[as], deduction = apart ? ref.tax.standardDeduction.joint / 2 : ref.tax.standardDeduction[as];
   if (!table || deduction == null) return { ready: false };
   const taxable = Math.max(0, grossYear - deduction), now = byBrackets(taxable, table).marginal;
   const rates = table.map(b => b[1]), at = rates.indexOf(now);
   const then = num(later) ? later : later === 'lower' ? (at > 0 ? rates[at - 1] : 0) : later === 'higher' ? rates[Math.min(rates.length - 1, at + 1)] : now;
   const g = (1 + paceOf(ref).r) ** years, roth = amount * (1 - now) * g, trad = amount * g * (1 - then);
-  return { ready: true, grossYear, filing, now, later: then, said: later, unsure: later === 'unsure', amount, years, roth, trad, diff: Math.abs(roth - trad), pick: then > now ? 'roth' : then < now ? 'traditional' : 'either' };
+  return { ready: true, grossYear, filing, filingUnsure, now, later: then, said: later, unsure: later === 'unsure', amount, years, roth, trad, diff: Math.abs(roth - trad), pick: then > now ? 'roth' : then < now ? 'traditional' : 'either' };
 }
 
 // 14. What does $100 a month turn into? Year by year, with what was put in beside what it grew to.

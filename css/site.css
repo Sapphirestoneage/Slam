@@ -226,3 +226,21 @@ li { margin-bottom: 6px; }
 /* Start here (find-your-era.html): the question with its "i" beside it; answers as wide as their words. */
 .si-eraq { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; } .si-eraq .st-quizq { margin-top: 10px; } .si-eraq .st-wayinfo { margin: 6px 0 0; }
 #ask .st-chips .st-chip { white-space: normal; text-align: left; line-height: 1.2; padding: 6px 14px; }
+
+/* The tools page (SLAM-TOOLS-1): one card a tool. The whole card is the link: the question, one short line, a small
+   tag with its category. Most used: six larger cards on the accent tint. */
+.si-toolspage { max-width: 960px; }
+.si-toolspage h2 { margin: 22px 0 10px; }
+.si-tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.si-tools li { margin: 0; display: grid; }
+.si-tool { display: grid; gap: 6px; align-content: start; min-height: 96px; padding: 14px 16px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); text-decoration: none; }
+.si-tool b { font-size: 1.0625rem; line-height: 1.25; overflow-wrap: anywhere; }
+.si-tool span { color: var(--text-2); font-size: .9rem; line-height: 1.35; }
+.si-tool small { justify-self: start; align-self: end; margin-top: 2px; padding: 1px 8px; border: 1px solid var(--border-input); border-radius: 999px; color: var(--text-2); font-size: .75rem; font-weight: 700; }
+.si-tool:hover, .si-tool:focus-visible { border-color: var(--link); }
+.si-most .si-tool { min-height: 120px; border-color: var(--link); background: var(--primary-light); }
+.si-most .si-tool b { font-size: 1.1875rem; }
+.si-allq { margin: 0; }
+.si-allq .si-btn { min-height: 52px; }
+@media (min-width: 620px) { .si-tools { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .si-tools { grid-template-columns: repeat(3, 1fr); } }

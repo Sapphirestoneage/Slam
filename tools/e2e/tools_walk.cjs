@@ -1,0 +1,124 @@
+// The walk for SLAM-TOOLS-1, on a phone 360 wide: the guided retirement calculator and the tools page.
+//   (1) a 24-year-old taps "Max my Roth IRA" and fixes two guesses;
+//   (2) a 35-year-old starts from "$80,000 a year" and plays this or that until the gap closes;
+//   (3) someone with income above the Roth IRA phase-out sees the plain note and its "i";
+//   (4) Start here, answered as a person in era 6, lands on the guided calculator;
+//   (5) the tools page: search, Most used, every category, and a card opens its tool.
+// Nobody may get stuck, and nothing may run off the side.
+// Use: node tools/e2e/tools_walk.cjs            (serves the repository itself; no set-up, no network)
+//      WALK_OUT=some/folder node tools/e2e/tools_walk.cjs   keeps a screenshot of every step
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const local = require('./local.cjs');
+
+const OUT = process.env.WALK_OUT || null, bad = [];
+const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if (!yes) bad.push(what); };
+
+(async () => {
+  if (OUT) fs.mkdirSync(OUT, { recursive: true });
+  const BASE = await local.base(8797), b = await local.launch(chromium);
+  const person = async () => { const p = await (await b.newContext({ viewport: { width: 360, height: 640 } })).newPage(); p.on('pageerror', e => bad.push('page error: ' + e.message)); return p; };
+  const shot = async (p, name) => { if (OUT) await p.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true }); };
+  const fitsOn = async (p, where) => ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, `${where}: nothing runs off the side at 360`);
+  const stepIs = async (p, n) => { await p.waitForFunction(k => document.querySelector('#main .st-eyebrow')?.textContent.trim().toLowerCase() === `step ${k} of 7`, n); };
+  const next = async (p, words, n, name) => { await p.click(`#main button:has-text("${words}")`); await stepIs(p, n); await fitsOn(p, `step ${n}`); if (name) await shot(p, name); };
+  const change = async (p, key, { chip = null, type = null }) => { await p.click(`#row_${key} > button`); if (chip) await p.click(`#row_${key} .st-chip:text-is("${chip}")`); else { await p.fill(`#f_${key}`, type); await p.locator(`#f_${key}`).blur(); } await p.waitForTimeout(80); };
+  const gap = p => p.innerText('#gap');
+
+  console.log('(1) 24, Max my Roth IRA, fixes two guesses');
+  let p = await person();
+  await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_roth'); await fitsOn(p, 'step 1'); await shot(p, 'retire-1-start');
+  ok((await p.$$('.rg-start')).length === 5, 'five ways to start, one tap each');
+  await p.click('#start_roth'); await stepIs(p, 2); await fitsOn(p, 'step 2'); await shot(p, 'retire-2-filled');
+  ok((await p.$$('#filled .rg-guess')).length >= 5, 'the rest is filled in grey and marked Guess');
+  ok(/625 a month/.test(await p.innerText('#filled')), 'the Roth IRA limit is $625 a month');
+  await next(p, 'Show my chart', 3, 'retire-3-chart');
+  ok(/At this pace you reach \$[\d,]+ by \d+, enough for \$[\d,]+ a year\./.test(await p.innerText('#answer')), 'one plain sentence on top of the chart');
+  ok(!!(await p.$('#answer .sc-line')) && !!(await p.$('#math')), 'a growth curve, the target line and Show the math');
+  await next(p, 'Make it real', 4);
+  const before = await p.innerText('#answer .rg-answer');
+  await change(p, 'age', { type: '24' }); await change(p, 'invested', { chip: '$0' });
+  ok(/Exact/.test(await p.innerText('#row_age')) && /Close/.test(await p.innerText('#row_invested')), 'a typed value reads Exact and a tapped one reads Close');
+  ok((await p.innerText('#answer .rg-answer')) !== before, 'the chart and the answer follow the change');
+  ok(/gap/i.test(await gap(p)), 'the gap shows in dollars a year and in years'); await fitsOn(p, 'step 4, changed'); await shot(p, 'retire-4-make-it-real');
+  if (await p.$('#main button:has-text("Find the leak")')) { await next(p, 'Find the leak', 5); await next(p, 'this or that', 6); for (let i = 0; i < 8 && await p.$('#opt_a'); i++) { await p.click('#opt_a'); await p.waitForTimeout(80); } }
+  await p.click('#main button:has-text("See my plan")'); await stepIs(p, 7); await fitsOn(p, 'step 7');
+  ok(/No gap/.test(await gap(p)), 'person 1 ends with the gap closed');
+  ok(/account\.html/.test(await p.getAttribute('#savethis', 'href')) && /work\.html/.test(await p.getAttribute('#workwith', 'href')), 'Save this and Work with Eli are on the last screen');
+  await p.close();
+
+  console.log('(2) 35, starts from $80,000 a year, plays this or that until the gap closes');
+  p = await person();
+  await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_goal');
+  await p.click('#start_goal'); await p.waitForSelector('#goal'); await shot(p, 'retire-1b-goal');
+  ok((await p.$$eval('#goal .st-chip', c => c.map(x => x.textContent))).join() === '$40,000,$60,000,$80,000,$100,000', 'goal chips: $40k, $60k, $80k, $100k, and a box for another amount');
+  await p.click('#goal .st-chip:text-is("$80,000")'); await stepIs(p, 2);
+  ok(/\$80,000 a year/.test(await p.innerText('#filled')), 'the goal is kept, the monthly saving is worked out');
+  await next(p, 'Show my chart', 3); await next(p, 'Make it real', 4);
+  await change(p, 'age', { chip: '35' });
+  ok(/short/.test(await gap(p)), 'starting at 35 opens a gap');
+  await next(p, 'Find the leak', 5, 'retire-5-find-the-leak');
+  ok(/Starting later/.test(await p.innerText('#leak')), 'the leak names its cause');
+  ok(/Your biggest lever: .+\. The one change that matters most: .+/.test(await p.innerText('#lever')), 'one line: the biggest lever and the one change');
+  await next(p, 'this or that', 6, 'retire-6-this-or-that');
+  ok(!!(await p.$('#opt_a')) && !!(await p.$('#opt_b')), 'two choices on a card');
+  let cards = 0;
+  for (; cards < 8 && await p.$('#opt_a'); cards++) { const was = await gap(p); await p.click(cards % 2 ? '#opt_a' : '#opt_b'); await p.waitForTimeout(80); ok((await gap(p)) !== was, `card ${cards + 1}: the pick redraws the chart and the gap`); }
+  ok(/No gap/.test(await gap(p)), `the gap is closed after ${cards} cards`); await shot(p, 'retire-6b-gap-closed');
+  await next(p, 'See my plan', 7, 'retire-7-plan');
+  ok((await p.$$('#summary .rg-picks li')).length === cards, 'the summary lists every pick');
+  await p.click('#main button:has-text("Share this")');
+  ok(!(await p.isChecked('#withnumbers')), 'Share this hides the amounts unless the box is ticked');
+  await p.waitForTimeout(400); await p.reload(); await stepIs(p, 7); ok(true, 'the plan is still there after a reload');
+  await p.close();
+
+  console.log('(3) income above the Roth IRA phase-out');
+  p = await person();
+  await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_roth'); await p.click('#start_roth'); await stepIs(p, 2);
+  await next(p, 'Show my chart', 3); await next(p, 'Make it real', 4);
+  ok(!(await p.$('#rothnote')), 'no note before an income is entered');
+  await change(p, 'income', { type: '200000' }); await p.waitForSelector('#rothnote');
+  ok(/may not be allowed/.test(await p.innerText('#rothnote')), 'it says plainly that a direct Roth IRA contribution may not be allowed');
+  await p.click('#rothnote .st-wayinfo');
+  ok(/\$158,000/.test(await p.innerText('#rothnote [role=note]')) && /\$173,000/.test(await p.innerText('#rothnote [role=note]')), 'the "i" note gives the 2027 phase-out');
+  await fitsOn(p, 'the Roth IRA note'); await shot(p, 'retire-4b-roth-income');
+  await change(p, 'income', { chip: '$100,000' }); ok(!(await p.$('#rothnote')), 'under the phase-out the note goes away');
+  await p.click(`#main button:has-text("${(await p.$('#main button:has-text("Find the leak")')) ? 'Find the leak' : 'See my plan'}")`); await p.waitForTimeout(100);
+  ok(/Step [57] of 7/i.test(await p.innerText('#main .st-eyebrow')), 'person 3 moves on');
+  await p.close();
+
+  console.log('(4) Start here, as a person in era 6, lands on the guided calculator');
+  p = await person();
+  const tools = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'site', 'era.json'), 'utf8')).tools;
+  ok(tools['6'] === 'retire' && tools['7'] === 'retire', 'eras 6 and 7 name the retirement tool as their first move');
+  await p.goto(BASE + '/index.html'); await p.click('.si-start a'); await p.waitForSelector('#ask .st-chip');
+  const tap = async t => { await p.click(`#ask .st-chip:text-is("${t}")`); await p.waitForTimeout(60); };
+  for (const t of process.env.ERA6 ? process.env.ERA6.split('|') : ERA6) { if (t === 'Next') await p.click('#ask .st-btn.primary'); else await tap(t); }
+  await p.waitForSelector('#answer');
+  console.log(`     result: ${(await p.textContent('#answer h1, #answer h2')).trim()}; first move opens ${await p.getAttribute('#nexttool', 'href')}`);
+  ok((await p.getAttribute('#nexttool', 'href')) === 'on-track-to-retire.html', 'the first move opens on-track-to-retire.html');
+  await p.click('#nexttool'); await p.waitForSelector('#start_roth'); ok(true, 'and that page is the guided calculator'); await fitsOn(p, 'the calculator, from Start here');
+  await p.close();
+
+  console.log('(5) the tools page');
+  p = await person();
+  await p.goto(BASE + '/library.html'); await p.waitForSelector('#main h1'); await fitsOn(p, 'the tools page'); await shot(p, 'tools-page');
+  const text = await p.innerText('#main');
+  ok(!!(await p.$('#main input[type=search]')), 'a search box on top');
+  ok(/Most used/.test(text), 'Most used');
+  for (const g of ['Debt and credit', 'Spending', 'Home', 'Your future', 'Safety net', 'Work and pay', 'Together']) ok(text.includes(g), `category: ${g}`);
+  ok(text.indexOf('Most used') < text.indexOf('Debt and credit'), 'Most used comes before the categories');
+  await p.click('#main a[href="on-track-to-retire.html"]'); await p.waitForSelector('#start_roth'); ok(true, 'a card opens its tool');
+  await p.goto(BASE + '/index.html');
+  ok(!/\b20 (money )?questions\b/.test(await p.innerText('body')), 'the home page has no hard-coded count');
+  await p.click('#main a:has-text("See all questions")'); await p.waitForURL(/library\.html/); ok(true, '"See all questions" opens the tools page');
+  await p.close();
+
+  await b.close();
+  console.log(bad.length ? `\n${bad.length} failed:\n  ${bad.join('\n  ')}` : '\ntools walk: passed at 360');
+  process.exit(bad.length ? 1 : 0);
+})().catch(e => { console.log('FAILED', e.message); process.exit(1); });
+
+// The answers of a person in era 6 on the era check (the chips of find-your-era.html, in order).
+const ERA6 = ['Under 25', '$2,000 to $2,999', '6 months or more', 'None of these', 'Next', '$10,000 to $49,999', '$250 to $499', 'Yes, the most allowed'];

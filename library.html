@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://twuxggigsfsdczsyvupk.supabase.co; manifest-src 'self'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Every money question and free tool: Stress Less About Money</title>
-<meta name="description" content="Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, your future, your safety net, work and pay. No sign-up.">
+<meta name="description" content="Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, together, your future, your safety net, work and pay. No sign-up.">
 <link rel="canonical" href="https://play.stresslessaboutmoney.com/library.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stress Less About Money">
 <meta property="og:title" content="Every money question and free tool">
-<meta property="og:description" content="Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, your future, your safety net, work and pay. No sign-up.">
+<meta property="og:description" content="Every question and free calculator on Stress Less About Money, by topic: debt, spending, home, together, your future, your safety net, work and pay. No sign-up.">
 <meta property="og:url" content="https://play.stresslessaboutmoney.com/library.html">
 <meta property="og:image" content="https://play.stresslessaboutmoney.com/img/share.png">
 <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
 <a href="account.html" data-account-link>Sign in</a>
 </nav>
 </header>
-<main class="si-main" id="main">
+<main class="si-main si-toolspage" id="main">
 <h1>Every question and tool</h1>
 <p class="si-lead">All free. Each gives a plain answer, a chart and the math.</p>
 <form class="si-search" role="search" action="library.html" method="get" data-search>
@@ -45,73 +45,77 @@
 <button class="si-btn primary" type="submit">Search</button>
 </form>
 <div class="si-results" id="results" data-results data-none="Nothing matches that yet. Try one word, like rent or debt." data-all="See every question and tool" role="region" aria-live="polite" aria-label="Search results" hidden></div>
-<h2>Debt and credit</h2>
-<ul class="si-qs">
-<li><a href="pay-off-debt-or-invest.html">Pay off debt or invest?</a></li>
-<li><a href="credit-card-payoff.html">How fast out of card debt?</a></li>
-<li><a href="which-credit-card.html">Which credit card is right for me?</a></li>
+<section aria-labelledby="most">
+<h2 id="most">Most used</h2>
+<ul class="si-tools si-most" data-most data-fixed="retire,rent,payoff,efund,debtinvest,spendmap" data-days="30">
+<li><a class="si-tool" href="on-track-to-retire.html"><b>Am I on track to retire?</b><span>One tap to start. You get a chart, your gap, and the moves that close it.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="can-i-afford-this-apartment.html"><b>Can I afford this apartment?</b><span>Two numbers. You get a yes or a not yet, and what is left each month.</span><small>Home</small></a></li>
+<li><a class="si-tool" href="credit-card-payoff.html"><b>How fast can I get out of credit card debt?</b><span>Three numbers. You get the month the card is gone, and what it costs.</span><small>Debt and credit</small></a></li>
+<li><a class="si-tool" href="emergency-fund-size.html"><b>How big should my emergency fund be?</b><span>Three taps. You get your number, in months and in dollars.</span><small>Safety net</small></a></li>
+<li><a class="si-tool" href="pay-off-debt-or-invest.html"><b>Should I pay off debt or invest?</b><span>A few taps. You get which one comes first, on your rate.</span><small>Debt and credit</small></a></li>
+<li><a class="si-tool" href="where-does-my-money-go.html"><b>Where does my money actually go?</b><span>Three numbers. You see where each dollar goes.</span><small>Spending</small></a></li>
 </ul>
-<h2>Spending</h2>
-<ul class="si-qs">
-<li><a href="where-does-my-money-go.html">Where does my money go?</a></li>
-<li><a href="guilt-free-spending.html">How much can I spend guilt-free?</a></li>
-<li><a href="real-hourly-wage.html">How many hours of my life does this cost?</a></li>
-<li><a href="how-much-car.html">How much car fits my pay?</a></li>
+</section>
+<div data-cats>
+<section aria-labelledby="cat-debt-and-credit">
+<h2 id="cat-debt-and-credit">Debt and credit</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="pay-off-debt-or-invest.html" data-card="debtinvest"><b>Should I pay off debt or invest?</b><span>A few taps. You get which one comes first, on your rate.</span><small>Debt and credit</small></a></li>
+<li><a class="si-tool" href="credit-card-payoff.html" data-card="payoff"><b>How fast can I get out of credit card debt?</b><span>Three numbers. You get the month the card is gone, and what it costs.</span><small>Debt and credit</small></a></li>
+<li><a class="si-tool" href="which-credit-card.html" data-card="cardpick"><b>Which credit card is right for me?</b><span>A few taps. You see which kind of card fits how you spend.</span><small>Debt and credit</small></a></li>
 </ul>
-<h2>Home</h2>
-<ul class="si-qs">
-<li><a href="can-i-afford-this-apartment.html">Can I afford this apartment?</a></li>
-<li><a href="rent-or-buy.html">Should I rent or buy?</a></li>
+</section>
+<section aria-labelledby="cat-spending">
+<h2 id="cat-spending">Spending</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="where-does-my-money-go.html" data-card="spendmap"><b>Where does my money actually go?</b><span>Three numbers. You see where each dollar goes.</span><small>Spending</small></a></li>
+<li><a class="si-tool" href="guilt-free-spending.html" data-card="freespend"><b>How much can I spend guilt-free?</b><span>Three numbers. You get what is yours to spend, with no guilt.</span><small>Spending</small></a></li>
+<li><a class="si-tool" href="real-hourly-wage.html" data-card="wage"><b>How many hours of my life does this cost?</b><span>Your pay and your hours. Then any price becomes hours of your life.</span><small>Spending</small></a></li>
+<li><a class="si-tool" href="how-much-car.html" data-card="car"><b>How much car fits my pay?</b><span>Your pay and a few taps. You get a price that fits.</span><small>Spending</small></a></li>
 </ul>
-<h2>Together</h2>
-<ul class="si-qs">
-<li><a href="combine-money.html">Should we combine money?</a></li>
-<li><a href="split-the-rent.html">How should we split the rent?</a></li>
-<li><a href="money-twins.html">Are you and your person money twins?</a></li>
+</section>
+<section aria-labelledby="cat-home">
+<h2 id="cat-home">Home</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="can-i-afford-this-apartment.html" data-card="rent"><b>Can I afford this apartment?</b><span>Two numbers. You get a yes or a not yet, and what is left each month.</span><small>Home</small></a></li>
+<li><a class="si-tool" href="rent-or-buy.html" data-card="rentbuy"><b>Should I rent or buy?</b><span>Three taps. You get the year buying pulls ahead.</span><small>Home</small></a></li>
 </ul>
-<h2>Your future</h2>
-<ul class="si-qs">
-<li><a href="am-i-behind-for-my-age.html">Am I behind for my age?</a></li>
-<li><a href="on-track-to-retire.html">Am I on track to retire?</a></li>
-<li><a href="fire-number.html">What's my FIRE number?</a></li>
-<li><a href="401k-match.html">Am I missing free 401(k) money?</a></li>
-<li><a href="roth-or-traditional.html">Roth or traditional?</a></li>
-<li><a href="100-a-month.html">What does $100 a month turn into?</a></li>
-<li><a href="advisor-fee.html">Am I paying my advisor too much?</a></li>
+</section>
+<section aria-labelledby="cat-your-future">
+<h2 id="cat-your-future">Your future</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="am-i-behind-for-my-age.html" data-card="agecheck"><b>Am I behind for my age?</b><span>Three numbers. You see where you stand for your age and pay.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="on-track-to-retire.html" data-card="retire"><b>Am I on track to retire?</b><span>One tap to start. You get a chart, your gap, and the moves that close it.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="fire-number.html" data-card="fire"><b>What's my FIRE number?</b><span>FIRE is Financial Independence, Retire Early. One number gets you yours.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="401k-match.html" data-card="match"><b>Am I leaving free 401(k) money on the table?</b><span>Three taps. You see if you are getting all of your match.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="roth-or-traditional.html" data-card="roth"><b>Roth or traditional?</b><span>A few taps. You see which account leaves you more.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="100-a-month.html" data-card="growth"><b>What does $100 a month turn into?</b><span>Two taps. You see what a monthly amount grows to.</span><small>Your future</small></a></li>
+<li><a class="si-tool" href="advisor-fee.html" data-card="feexray"><b>Am I paying my advisor too much?</b><span>Three taps. You see the fee in dollars.</span><small>Your future</small></a></li>
 </ul>
-<h2>Safety net</h2>
-<ul class="si-qs">
-<li><a href="emergency-fund-size.html">How big should my emergency fund be?</a></li>
-<li><a href="lose-my-job.html">What if I lose my job?</a></li>
+</section>
+<section aria-labelledby="cat-safety-net">
+<h2 id="cat-safety-net">Safety net</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="emergency-fund-size.html" data-card="efund"><b>How big should my emergency fund be?</b><span>Three taps. You get your number, in months and in dollars.</span><small>Safety net</small></a></li>
+<li><a class="si-tool" href="lose-my-job.html" data-card="jobloss"><b>What if I lose my job?</b><span>Two numbers. You see how many months you are covered.</span><small>Safety net</small></a></li>
 </ul>
-<h2>Work and pay</h2>
-<ul class="si-qs">
-<li><a href="uneven-income.html">How do I budget with uneven income?</a></li>
-<li><a href="raise-or-bonus.html">What should I do with a raise or bonus?</a></li>
+</section>
+<section aria-labelledby="cat-work-and-pay">
+<h2 id="cat-work-and-pay">Work and pay</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="uneven-income.html" data-card="uneven"><b>How do I budget with uneven income?</b><span>Three numbers. You get a steady amount to pay yourself.</span><small>Work and pay</small></a></li>
+<li><a class="si-tool" href="raise-or-bonus.html" data-card="windfall"><b>What should I do with a raise or bonus?</b><span>Three taps. You get a split: some to enjoy, the rest to your plan.</span><small>Work and pay</small></a></li>
 </ul>
-<h2>Quizzes</h2>
-<ul class="si-qs">
-<li><a href="money-personality.html">What's your money personality?</a></li>
-<li><a href="what-kind-of-fire.html">What kind of FIRE are you?</a></li>
-<li><a href="money-mirror.html">The Money Mirror: what really drives you?</a></li>
-<li><a href="quantum-collapse.html">Quantum Collapse: what's your one first move?</a></li>
+</section>
+<section aria-labelledby="cat-together">
+<h2 id="cat-together">Together</h2>
+<ul class="si-tools">
+<li><a class="si-tool" href="combine-money.html" data-card="combine"><b>Should my partner and I combine money?</b><span>Three taps. You get the set-up that fits you two, and a fair split.</span><small>Together</small></a></li>
+<li><a class="si-tool" href="split-the-rent.html" data-card="splitrent"><b>How should we split the rent?</b><span>The rent and the rooms. You get a fair share for each of you.</span><small>Together</small></a></li>
+<li><a class="si-tool" href="money-twins.html" data-card="twins"><b>Are you and your person money twins?</b><span>Eight taps each. You get your match percent.</span><small>Together</small></a></li>
 </ul>
-<h2>Quick games</h2>
-<ul class="si-qs">
-<li><a href="what-matters-most.html">What matters most: starting earlier, earning more, or adding $100?</a></li>
-<li><a href="zombie-apocalypse.html">Zombie apocalypse: how long would I last?</a></li>
-<li><a href="higher-or-lower.html">Higher or Lower: what does it really grow to?</a></li>
-</ul>
-<h2>Checkups</h2>
-<ul class="si-qs">
-<li><a href="money-score.html">What's my money score?</a></li>
-<li><a href="biggest-lever.html">What's my biggest lever?</a></li>
-<li><a href="find-your-era.html">Find your era (60 seconds)</a></li>
-</ul>
-<h2>Local editions</h2>
-<ul class="si-qs">
-<li><a href="new-yorker-money-quiz.html">What kind of New Yorker are you with money?</a></li>
-</ul>
+</section>
+</div>
 </main>
 <footer class="si-foot">
 <nav aria-label="About this site"><a href="./">Home</a><a href="work.html">Work with Eli</a><a href="about.html">About Eli</a><a href="faq.html">Help and contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="guarantee.html">Guarantees</a></nav>
@@ -119,6 +123,7 @@
 <div data-report-slot></div>
 </footer>
 <script type="module" src="js/site/home.js"></script>
+<script type="module" src="js/site/tools.js"></script>
 <script type="module" src="js/site/chrome.js"></script>
 <script type="module" src="js/report/page.js"></script>
 </body>

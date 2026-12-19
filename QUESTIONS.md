@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 708. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 709. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (23)
+### December 2026: open (24)
 
 | # | What it is about |
 |---|---|
+| [708](docs/questions/2026-12.md#q708) | SLAM-TOOLS-1 (Dec 19 2026): what I chose on the way, say if any is wrong. |
 | [699](docs/questions/2026-12.md#q699) | (Dec 19 2026, SLAM-LADDER-1 Runs 6 to 9) (a) Game mode opens the game, and the game still keeps its own save beside the  |
 | [698](docs/questions/2026-12.md#q698) | (Dec 19 2026, SLAM-LADDER-1 Run 5, the quizzes) (a) Zombie apocalypse says that 54% of US adults have three months of ex |
 | [697](docs/questions/2026-12.md#q697) | SLAM-LADDER-1, Runs 3 and 4 (Dec 19 2026), about the 20 question tools. (a) Raise or bonus: the tool says enjoy 10% of a |
@@ -65,11 +66,10 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered in part (7)
+### December 2026: answered in part (6)
 
 | # | What it is about |
 |---|---|
-| [707](docs/questions/2026-12.md#q707) | SLAM-HOME-2 (Dec 19 2026): what I chose on the way, say if any is wrong. |
 | [706](docs/questions/2026-12.md#q706) | Eli's photo and the bio line. |
 | [700](docs/questions/2026-12.md#q700) | The weekly tip: deploy the mail function, and who sends the tip? |
 | [683](docs/questions/2026-12.md#q683) | SLAM app, your answers to 682 are built (Dec 12 2026): the calls I made on the way. |
@@ -77,10 +77,11 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (10)
+### December 2026: answered (11)
 
 | # | What it is about |
 |---|---|
+| [707](docs/questions/2026-12.md#q707) | SLAM-HOME-2 (Dec 19 2026): what I chose on the way, say if any is wrong. |
 | [705](docs/questions/2026-12.md#q705) | Do the six headers hold the right questions? |
 | [704](docs/questions/2026-12.md#q704) | "Questions and contact" is now "Help and contact". OK? |
 | [703](docs/questions/2026-12.md#q703) | "Start here" opens the game's era check. Is that the right door? |

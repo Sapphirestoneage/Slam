@@ -1,5 +1,5 @@
 {
- "note": "The 20 questions of the home page, in order. Eli can edit the words here; then run: node tools/site_pages.mjs. q is what the home page shows; slug is the page's file name; tool is the tool's id in tools.json; title and description are what a search result or a pasted link shows. topic is its header under \"See all 20 questions\". more: what else sits under a header, after its questions (an id of data/site/tools.json or of data/site/quizzes.json). intro is the one line under the title on its own page (short: what you give, what you get); a question without one shows the tool's own line.",
+ "note": "The 20 questions of the home page, in order. Eli can edit the words here; then run: node tools/site_pages.mjs. q is what the home page shows; slug is the page's file name; tool is the tool's id in tools.json; title and description are what a search result or a pasted link shows. topic is its header on the tools page (library.html), the same word as the tool's group in tools.json. intro is the one line under the title on its own page and on its card of the tools page (short: what you give, what you get); a question without one shows the tool's own line.",
  "questions": [
   {
    "n": 1,
@@ -56,10 +56,10 @@
    "q": "Am I on track to retire?",
    "slug": "on-track-to-retire",
    "tool": "retire",
-   "title": "Am I on track to retire? A four-number check",
-   "description": "See what your savings are on pace to reach by 65, next to what your life costs, and the monthly amount that closes any gap. Free, no sign-up.",
+   "title": "Am I on track to retire? A guided retirement calculator",
+   "description": "Start from maxing a Roth IRA or 401(k), or from a yearly goal. See your growth chart, your gap, where it comes from and the moves that close it. Free, no sign-up.",
    "topic": "Your future",
-   "intro": "Four numbers. You see what you are on pace for at 65."
+   "intro": "One tap to start. You get a chart, your gap, and the moves that close it."
   },
   {
    "n": 7,
@@ -209,14 +209,13 @@
   "retire",
   "spendmap"
  ],
- "more": { "Together": ["splitrent", "twins"] },
  "topics": [
   "Debt and credit",
   "Spending",
   "Home",
-  "Together",
   "Your future",
   "Safety net",
-  "Work and pay"
+  "Work and pay",
+  "Together"
  ]
 }

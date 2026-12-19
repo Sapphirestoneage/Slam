@@ -16,6 +16,7 @@ import { AR_RULES, AR_SOURCE } from '../math/askrank.js';
 import { QC_CUT_RULE, QC_CUT_SOURCE } from '../math/quick.js';
 import { CR_VEST, CR_VEST_SOURCE, CR_RULES } from '../math/career.js';
 import { TP_RULES, TP_RULES_SOURCE } from '../math/trip.js';
+import { RP_RULES, RP_SOURCE } from '../math/retireplan.js';
 import { IV_RULES, IV_SOURCES, IV_GUIDE_SOURCE, ivGuide } from '../math/invest.js';
 import { CO_RULES, CO_SOURCES } from '../math/coachfee.js';
 const ivGuideAt = age => ivGuide(age, 65).stock;
@@ -68,6 +69,9 @@ export const RULES = {
   peerCushionMonths: 3, peerCushionShare: 0.54, scoreSaveFull: 0.2, scoreInvestFull: 0.15, scoreDebtZeroMonths: 6, scoreHousingZero: 0.5,
   // Run 6 (Dec 19 2026), the account (js/math/account.js): the days with no progress after which a goal counts as stalled, and the days of the week-one win.
   stallDays: 60, quickWinDays: 7,
+  // SLAM-TOOLS-1 (Dec 19 2026), the tools page (js/math/mostused.js): "Most used" counts the opens of the last this many days,
+  // and shows the fixed list until the opens add up to this many.
+  mostUsedDays: 30, mostUsedMinOpens: 20,
   // The spending map read from a statement: the categories that count as wants. Every other matched category is a need.
   splitWants: ['Dining out', 'Coffee and snacks', 'Work lunches', 'Rideshare', 'Streaming', 'Music', 'Apps and cloud', 'Memberships', 'News', 'Gym or fitness', 'Personal care', 'Tech', 'Clothes', 'Entertainment', 'Nights out', 'Hobbies', 'Travel', 'Gifts', 'Dates', 'Other wants', 'Furniture and home', 'Giving', 'Wants, travel, gifts'],
   // Run 7 (Dec 19 2026), "What this could be worth to you" on the Work with Eli page (js/math/coaching.js): a typical
@@ -341,6 +345,23 @@ export const ASSUMPTIONS = [
   { id: 'rules.investGuideFar', name: 'InvestGuideFar', label: 'The age guide: stock share 25 years or more before the stop age', unit: 'pct', get: () => ivGuideAt(30), source: IV_GUIDE_SOURCE, date: '2026-11-26' },
   { id: 'rules.investGuideStop', name: 'InvestGuideStop', label: 'The age guide: stock share at the stop age', unit: 'pct', get: () => ivGuideAt(65), source: IV_GUIDE_SOURCE, date: '2026-11-26' },
   { id: 'rules.investGuideLate', name: 'InvestGuideLate', label: 'The age guide: stock share seven years after the stop age', unit: 'pct', get: () => ivGuideAt(72), source: IV_GUIDE_SOURCE, date: '2026-11-26' },
+  { id: 'limits2027.year', name: 'Limits2027_year', label: 'The year of the limits the guided retirement calculator uses', unit: 'number', get: r => r.limits2027.year, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-1', date: '2026-12-19' },
+  { id: 'limits2027.k401', name: 'Limit2027_401k', label: '401(k) employee limit, 2027', unit: 'money', get: r => r.limits2027.k401, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-1', date: '2026-12-19' },
+  { id: 'limits2027.ira', name: 'Limit2027_IRA', label: 'IRA limit (Roth or traditional), 2027', unit: 'money', get: r => r.limits2027.ira, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-1', date: '2026-12-19' },
+  { id: 'limits2027.rothIncomeSingle.from', name: 'RothIncome2027_from', label: 'Roth IRA phase-out starts, single, 2027', unit: 'money', get: r => r.limits2027.rothIncomeSingle.from, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-1', date: '2026-12-19' },
+  { id: 'limits2027.rothIncomeSingle.to', name: 'RothIncome2027_to', label: 'Roth IRA phase-out ends, single, 2027', unit: 'money', get: r => r.limits2027.rothIncomeSingle.to, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-1', date: '2026-12-19' },
+  { id: 'rules.retirePlanAgeGuess', name: 'RetirePlanAgeGuess', label: 'Guided retirement: the age filled in until the person gives one (a Guess)', unit: 'number', get: () => RP_RULES.ageGuess, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanRetireAgeGuess', name: 'RetirePlanRetireAgeGuess', label: 'Guided retirement: the retirement age filled in when starting from a goal (a Guess)', unit: 'number', get: () => RP_RULES.retireAgeGuess, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanSpendGuess', name: 'RetirePlanSpendGuess', label: 'Guided retirement: the yearly retirement spending the fill aims at when starting from a contribution (the middle goal chip; BLS CEX 2024: $65,354 at 65 to 74)', unit: 'money', get: () => RP_RULES.spendGuess, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanRetireAgeMin', name: 'RetirePlanRetireAgeMin', label: 'Guided retirement: the earliest retirement age the fill picks', unit: 'number', get: () => RP_RULES.retireAgeMin, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanRetireAgeMax', name: 'RetirePlanRetireAgeMax', label: 'Guided retirement: the latest retirement age the fill or the work-longer lever picks', unit: 'number', get: () => RP_RULES.retireAgeMax, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanAgeMax', name: 'RetirePlanAgeMax', label: 'Guided retirement: where the search for the age the goal is reached stops', unit: 'number', get: () => RP_RULES.ageMax, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanNudgeYears', name: 'RetirePlanNudgeYears', label: 'Guided retirement: one standard step of working longer, in years, for ranking the levers', unit: 'number', get: () => RP_RULES.nudgeYears, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanNudgeMonthly', name: 'RetirePlanNudgeMonthly', label: 'Guided retirement: one standard step of saving more a month, for ranking the levers', unit: 'money', get: () => RP_RULES.nudgeMonthly, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanNudgeSpend', name: 'RetirePlanNudgeSpend', label: 'Guided retirement: one standard step of spending less a year in retirement, for ranking the levers', unit: 'money', get: () => RP_RULES.nudgeSpend, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanRoundMonthly', name: 'RetirePlanRoundMonthly', label: 'Guided retirement: a monthly change on a card is rounded up to this', unit: 'money', get: () => RP_RULES.roundMonthly, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanRoundSpend', name: 'RetirePlanRoundSpend', label: 'Guided retirement: a yearly spending change on a card is rounded up to this', unit: 'money', get: () => RP_RULES.roundSpend, source: RP_SOURCE, date: '2026-12-19' },
+  { id: 'rules.retirePlanClosed', name: 'RetirePlanClosed', label: 'Guided retirement: a gap of this many dollars a year or less counts as closed', unit: 'money', get: () => RP_RULES.closed, source: RP_SOURCE, date: '2026-12-19' },
   { id: 'rules.tripFirstK', name: 'TripFirstK', label: 'The FIRE journey: the stage First $1k, cash set aside', unit: 'money', get: () => TP_RULES.firstK, source: `${TP_RULES_SOURCE}; js/math/trip.js`, date: '2026-11-25' },
   { id: 'rules.tripK100', name: 'TripK100', label: 'The FIRE journey: the stage $100k, net worth', unit: 'money', get: () => TP_RULES.k100, source: `${TP_RULES_SOURCE}; js/math/trip.js`, date: '2026-11-25' },
   { id: 'rules.wayCutLine', name: 'WayCutLine', label: 'Compare the ways: a year counts as a cut when it pays under this share of what the way aims to pay', unit: 'pct', get: () => WAY_CUT_LINE, source: RULE('js/math/withdraw.js'), date: '2026-11-25' },
@@ -380,6 +401,8 @@ export const ASSUMPTIONS = [
   { id: 'rules.worthCardBonus', name: 'WorthCardBonus', label: 'Work with Eli: a typical welcome bonus on a card with no yearly fee, in the same estimate', unit: 'money', get: () => RULES.worthCardBonus, source: RULE('js/math/coaching.js worthOf; welcome offers on cash back cards with no yearly fee in 2026 are about $200 after $500 to $1,000 of spending (the issuers\' own pages, read for the card checker Nov 14 2026); a placeholder for Eli to set'), date: '2026-12-19' },
   { id: 'rules.stallDays', name: 'StallDays', label: 'My path: a goal with no progress for this many days is offered a human look', unit: 'number', get: () => RULES.stallDays, source: RULE('js/math/account.js inviteOf; SLAM-LADDER-1, Run 7: "a goal with no progress for 60+ days"'), date: '2026-12-19' },
   { id: 'rules.quickWinDays', name: 'QuickWinDays', label: 'A new account: the days in which the week-one win shows', unit: 'number', get: () => RULES.quickWinDays, source: RULE('js/math/account.js quickWinOf; SLAM-LADDER-1, Run 6: "one small, completable win in the first 7 days"'), date: '2026-12-19' },
+  { id: 'rules.mostUsedDays', name: 'MostUsedDays', label: 'The tools page: Most used counts the opens of the last this many days', unit: 'number', get: () => RULES.mostUsedDays, source: RULE('js/math/mostused.js; SLAM-TOOLS-1, Part A: "the 30-day counts of tool_opened"'), date: '2026-12-19' },
+  { id: 'rules.mostUsedMinOpens', name: 'MostUsedMinOpens', label: 'The tools page: the fixed list shows until the tools were opened this many times', unit: 'number', get: () => RULES.mostUsedMinOpens, source: RULE('js/math/mostused.js; SLAM-TOOLS-1, Part A: "Until there are 20+ opens, show this fixed list"'), date: '2026-12-19' },
   { id: 'rules.splitWants', name: 'SplitWants', label: 'A statement read for the spending map: the categories counted as wants (the rest are needs)', unit: 'list', get: () => RULES.splitWants, source: RULE('js/math/statement.js splitFromRows; the needs and wants of the 50/30/20 rule in All Your Worth (Warren and Tyagi, 2005): a want is what could stop and life still runs. SLAM-LADDER-1, Run 3, question 8'), date: '2026-12-19' },
   { id: 'rules.peerCushionMonths', name: 'PeerCushionMonths', label: 'Zombie apocalypse: the months of spending the national survey asks about', unit: 'number', get: () => RULES.peerCushionMonths, source: RULE('js/math/ask.js askZombie; Federal Reserve, Economic Well-Being of U.S. Households in 2023 (published May 2024): the survey asks about three months of expenses'), date: '2026-12-19' },
   { id: 'rules.peerCushionShare', name: 'PeerCushionShare', label: 'Zombie apocalypse: the share of US adults who say they have three months of expenses set aside', unit: 'pct', get: () => RULES.peerCushionShare, source: RULE('js/math/ask.js askZombie; Federal Reserve, Economic Well-Being of U.S. Households in 2023 (published May 2024): 54 percent; to be checked against the newest report (QUESTIONS 698)'), date: '2026-12-19' },
@@ -706,6 +729,7 @@ export const REFERENCE_LISTS = {
   'typicalInvested.who': 'who the medians describe', 'typicalInvested.source': 'the source of the table (SCF 2025, read through a web search)', 'typicalInvested.date': 'the day it was read',
   'typicalCardLimit.byAge': 'the Card_limit table', 'typicalCardLimit.source': 'the source of the typical card limits (Experian, June 2026)',
   'limits.rothIncome.note': 'a note on the Roth income limit',
+  'limits2027.source': 'where the 2027 limits come from',
   'typicalHome.about': 'what the typical home prices are for (the SLAM app)', 'typicalHome.usSource': 'the source of the US median', 'typicalHome.NYSource': 'the source of the New York State median', 'typicalHome.NYCSource': 'the source of the New York City median', 'typicalHome.date': 'the day they were read',
   'healthAfter65.about': 'what the block is for (health and insurance after 65 in the SLAM app)',
   'healthAfter65.partD.asOf': 'the year the number is for', 'healthAfter65.partD.shown': 'the short source line the app shows under the number', 'healthAfter65.partD.source': 'the full source of the number',
