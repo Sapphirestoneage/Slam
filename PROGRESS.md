@@ -15,7 +15,7 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] 18+ content saved on branch `archive-18plus`
 - [x] 18+ content removed from the app (themes, wording, assets, flags, references)
 - [x] Per-person add-on content out of deployed files (in Supabase, served only to enabled accounts); deployed build searched
-- [ ] /game/ retired: redirects to the new home (the redirect is built and tested, `game/core/retire.js`; checked off when the new home exists at `/`, Run 3)
+- [x] /game/ retired: redirects to the new home (`game/core/retire.js`; the new home is `index.html`, the coach's planner moved to `planner.html`)
 - [x] Existing profiles carry over untouched, coach mode still on (checked)
 
 ### Run 1: foundations and trust
@@ -38,43 +38,43 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [ ] One profile, one field registry; every quiz and tool reads and writes through it (built: `js/profile.js`, the calculators' plan boxes go through it; checked off when the quizzes of Run 5 write their results through `signal`)
 - [x] Every value stores source and confidence; more exact wins, then newer (`js/profile.js`, `test/profile.test.js`)
 - [x] Guest mode: everything works signed out, saved on device; guest data moves into the account at sign-up (`js/solo/shell.js` guest, `js/sync.js` foldGuest)
-- [ ] Return visit banner (logic and words built and tested in `js/site/welcome.js`; checked off when the home page of Run 3 shows it)
+- [x] Return visit banner (`js/site/welcome.js`, shown on the home page and the Library by `js/site/home.js`)
 - [ ] Imports (statement CSV/PDF, Rocket Money export, photo, intake CSV) write into the same profile with tags (spreadsheet, intake form and tax return already tag their rows; the statement file reader joins with the spending map, Run 3 Q8; no photo import exists)
 
 ### Run 3: question-first front page and the Library
 
-- [ ] Questions data file (20 questions) and the home page "What's your money question?"
-- [ ] A page for each question with a search-friendly title and description
-- [ ] Q1 Can I afford this apartment?
-- [ ] Q2 Should I pay off debt or invest?
-- [ ] Q3 How fast can I get out of credit card debt?
-- [ ] Q4 Am I behind for my age?
-- [ ] Q5 How big should my emergency fund be? (Rule of 5)
-- [ ] Q6 Am I on track to retire?
-- [ ] Q7 What's my FIRE number?
-- [ ] Q8 Where does my money actually go?
-- [ ] Q9 How much can I spend guilt-free?
-- [ ] Q10 Am I leaving free 401(k) money on the table?
-- [ ] Q11 Roth or traditional?
-- [ ] Q12 Which credit card is right for me?
-- [ ] Q13 How many hours of my life does this cost?
-- [ ] Q14 What does $100 a month turn into?
-- [ ] Q15 Should I rent or buy?
-- [ ] Q16 Should my partner and I combine money?
-- [ ] Q17 Am I paying my advisor too much?
-- [ ] Q18 How do I budget with uneven income?
-- [ ] Q19 What if I lose my job?
-- [ ] Q20 What should I do with a raise or bonus?
-- [ ] "Take a quiz", "Browse all tools" (the Library), "Work with Eli", small "Sign in"
+- [x] Questions data file (20 questions) and the home page "What's your money question?" (`data/site/questions.json`, `index.html`)
+- [x] A page for each question with a search-friendly title and description (one page a question, written by `node tools/site_pages.mjs`; `sitemap.xml`)
+- [x] Q1 Can I afford this apartment?
+- [x] Q2 Should I pay off debt or invest?
+- [x] Q3 How fast can I get out of credit card debt?
+- [x] Q4 Am I behind for my age?
+- [x] Q5 How big should my emergency fund be? (Rule of 5)
+- [x] Q6 Am I on track to retire?
+- [x] Q7 What's my FIRE number?
+- [ ] Q8 Where does my money actually go? (the page works on three numbers, the 50/30/20 map; the statement file reader that fills it is not built yet)
+- [x] Q9 How much can I spend guilt-free?
+- [x] Q10 Am I leaving free 401(k) money on the table?
+- [x] Q11 Roth or traditional?
+- [ ] Q12 Which credit card is right for me? (the card checker runs inside the new frame; it does not yet end with the chart, Next tool, Save this and Share this)
+- [x] Q13 How many hours of my life does this cost?
+- [x] Q14 What does $100 a month turn into?
+- [x] Q15 Should I rent or buy?
+- [x] Q16 Should my partner and I combine money?
+- [x] Q17 Am I paying my advisor too much?
+- [x] Q18 How do I budget with uneven income?
+- [x] Q19 What if I lose my job?
+- [x] Q20 What should I do with a raise or bonus?
+- [ ] "Take a quiz", "Browse all tools" (the Library), "Work with Eli", small "Sign in" (Browse all tools is live; the doors to quizzes, Work with Eli and Sign in appear on the home page by themselves once those pages exist: Runs 5, 6, 7)
 
 ### Run 4: every tool to the benchmark, two modes
 
-- [ ] Tool layout: plain-sentence answer, one live chart, "Show the math", credits
-- [ ] Two modes: calculator signed out; pre-filled "Using your numbers" signed in, try other numbers without overwriting
-- [ ] "Share this": URL that reopens the tool with the same inputs (amounts off by default) and a share image
-- [ ] One config per tool: fields it fills, goal it creates, what it unlocks, next tool
-- [ ] Every result ends with "Next tool" and "Save this"
-- [ ] Tools that cannot meet the bar hidden from public pages and listed in DECISIONS.md
+- [x] Tool layout: plain-sentence answer, one live chart, "Show the math", credits (`js/solo/calc.js`, `js/site/chart.js`; 19 of the 20, see Q12)
+- [x] Two modes: calculator signed out; pre-filled "Using your numbers" signed in, try other numbers without overwriting ("Using your numbers" and "Try other numbers" in `js/solo/calc.js`)
+- [x] "Share this": URL that reopens the tool with the same inputs (amounts off by default) and a share image (`js/site/share.js`)
+- [x] One config per tool: fields it fills, goal it creates, what it unlocks, next tool (`data/site/tools.json`)
+- [ ] Every result ends with "Next tool" and "Save this" (both are on every result; Save this opens `account.html`, which Run 6 builds, so this is checked off then)
+- [x] Tools that cannot meet the bar hidden from public pages and listed in DECISIONS.md (DECISIONS 73)
 
 ### Run 5: quizzes
 

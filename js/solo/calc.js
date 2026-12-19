@@ -13,41 +13,89 @@
 import { boot, h, btn, chip, money, numBox, copyLink, foot } from './shell.js';
 import { onFile } from '../journey.js';
 import { offer } from '../profile.js';
+import { chartEl } from '../site/chart.js';
+import { readValues, shareUrl, shareCard, sendCard } from '../site/share.js';
+import { track, refOf } from '../site/track.js';
+import { TRUST_LINE } from '../trust.js';
+
+// A page of the public site names its tool (<html data-site="rent">). Its row in data/site/tools.json (the one config
+// of every tool) says the next tool and whose idea it is; the page then ends with Next tool, Save this and Share this.
+// A page without the name (the older library) keeps its own last card.
+const SITE_ID = globalThis.document?.documentElement.dataset.site ?? null;
+const SITE = SITE_ID ? fetch('data/site/tools.json').then(r => r.json()).catch(() => null) : Promise.resolve(null);
+let shared = SITE_ID ? readValues(globalThis.location?.search) : null; // a shared answer: shown, never saved, until a box is changed
 
 const $ = id => document.getElementById(id);
 const PLAN = { takeHome: ['income', 'takeHome'], spending: ['spending', 'gut'], invested: ['invested', 'invested'] };
-export function calcPage(id, spec) {
+export function calcPage(id, spec) { return SITE.then(site => calcPageWith(id, spec, site)); }
+function calcPageWith(id, spec, site) {
+  const me = site?.tools.find(t => t.id === SITE_ID) ?? null, next = me ? site.tools.find(t => t.id === me.next) ?? null : null, ui = { share: false, withNumbers: false, note: '' };
+  if (me) { track('tool_opened', me.id); if (/[?&]from=share/.test(location.search)) track('arrived_from_share', me.id); if (document.documentElement.dataset.question) track('question_opened', me.id); }
   function draw(api) {
     foot(); const step = $('step'); if (step) step.textContent = 'On its own';
     const key = k => `${id}_${k}`, mem = () => api.mine();
     // a plan box goes through the one profile (js/profile.js): more exact wins, then newer. When the number on file
     // stays (a statement or the coach was more exact), the typed one is used for this page only and nothing is overwritten.
-    const get = f => (f.plan ? mem()[key(f.key)] ?? onFile(api.store.doc, PLAN[f.plan][0], { ref: api.ref })[PLAN[f.plan][1]] ?? null : mem()[key(f.key)] ?? f.start ?? null);
-    const put = (f, v) => { if (!f.plan) return api.remember({ [key(f.key)]: v }); if (v == null) return api.remember({ [key(f.key)]: null }); const kept = !offer(api.store, PLAN[f.plan][1], v, { source: 'tool' }).wrote; api.remember({ [key(f.key)]: kept ? v : null }); };
-    const values = (over = {}) => ({ ...Object.fromEntries(spec.fields.map(f => [f.key, get(f)])), ...Object.fromEntries((spec.picks || []).map(p => [p.key, mem()[key(p.key)] ?? p.start])), ...over });
+    const filed = f => onFile(api.store.doc, PLAN[f.plan][0], { ref: api.ref })[PLAN[f.plan][1]] ?? null, trying = () => mem()[key('try')] === true;
+    const get = f => (shared && f.key in shared ? shared[f.key] : f.plan ? mem()[key(f.key)] ?? filed(f) : mem()[key(f.key)] ?? f.start ?? null);
+    // Trying other numbers keeps every box on this page only. Otherwise a plan box goes through the one profile.
+    const put = (f, v) => { if (shared) { const rest = { ...shared }; delete rest[f.key]; shared = Object.keys(rest).length ? rest : null; }
+      if (!f.plan || trying() || v == null) return api.remember({ [key(f.key)]: v });
+      const kept = !offer(api.store, PLAN[f.plan][1], v, { source: 'tool' }).wrote; api.remember({ [key(f.key)]: kept ? v : null }); };
+    const values = (over = {}) => ({ ...Object.fromEntries(spec.fields.map(f => [f.key, get(f)])), ...Object.fromEntries((spec.picks || []).map(p => [p.key, (shared && p.key in shared ? shared[p.key] : null) ?? mem()[key(p.key)] ?? p.start])), ...over });
+    let last = null; // the answer on screen, for the share picture
     const answerCard = (over = {}) => {
       if (!spec.run) return null;
       const V = values(over), R = spec.run(V, api.ref, api);
       if (!R.ready) return h('div.st-card', { id: 'answer' }, h('h2', { style: { marginTop: 0 } }, 'Your answer shows here'), h('p.st-soft', { style: { marginBottom: 0 } }, spec.waiting ?? 'Fill in the boxes above and it appears. Rough numbers are fine.'));
       const A = spec.answer(R, V);
       if (!A) return null;
-      return h('div.st-card.hero', { id: 'answer', 'aria-live': 'polite' }, h('div.st-eyebrow', {}, 'Your answer'), h('div.st-soft', {}, A.lead), A.pair ? h('div.st-pair', {}, A.pair.map(([label, value]) => h('div', {}, h('div.st-small.st-soft', {}, label), h('div.st-big', {}, value)))) : h('div.st-big', {}, A.big), h('p', { style: { fontWeight: 700 } }, A.line),
+      last = { A, V }; if (me) track('result_shown', me.id);
+      return h('div.st-card.hero', { id: 'answer', 'aria-live': 'polite' }, h('div.st-eyebrow', {}, 'Your answer'), h('div.st-soft', {}, A.lead), A.pair ? h('div.st-pair', {}, A.pair.map(([label, value]) => h('div', {}, h('div.st-small.st-soft', {}, label), h('div.st-big', {}, value)))) : h('div.st-big', {}, A.big), h('p', { style: { fontWeight: 700 } }, A.line), chartEl(spec.chart?.(R, V) ?? null),
         (spec.picks || []).map(p => h('div.st-field', {}, h('div.st-flabel', {}, p.label), h('div.st-chips', {}, p.options.map(([label, v]) => chip(label, V[p.key] === v, () => { api.remember({ [key(p.key)]: v }); api.render(); }))))),
         A.rows?.length ? h('ul.st-list', {}, A.rows.map(([label, small, value]) => h('li', {}, h('span.dot', {}, ''), h('span', {}, label, small ? h('small', {}, small) : null), h('span.when', {}, value)))) : null,
         A.small ? h('p.st-small.st-soft', {}, A.small) : null,
-        (A.fold || []).map(([summary, ...paras]) => h('details.st-fold', {}, h('summary', {}, summary), paras.map(p => h('p.st-small', {}, p)))));
+        A.math?.length ? h('details.st-fold', { id: 'math' }, h('summary', {}, 'Show the math'), h('ol.st-math', {}, A.math.map(m => h('li.st-small', {}, m)))) : null,
+        (A.fold || []).map(([summary, ...paras]) => h('details.st-fold', {}, h('summary', {}, summary), paras.map(p => h('p.st-small', {}, p)))),
+        me ? h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE) : null);
+    };
+    // The last card of a public tool: one next step, Save this, Share this. Save and share show once there is an answer.
+    const tail = (api, values) => {
+      const ready = !!last, V = values(), mine = Object.fromEntries([...spec.fields.map(f => [f.key, V[f.key]]), ...(spec.picks || []).map(p => [p.key, V[p.key]])]);
+      const url = () => shareUrl({ origin: location.origin, path: location.pathname, values: mine, withNumbers: ui.withNumbers, ref: refOf(location.search) });
+      const say = t => { ui.note = t; const n = $('sharenote'); if (n) n.textContent = t; };
+      const copy = async () => { track('chart_shared', me.id, { once: false }); try { await navigator.clipboard.writeText(url()); say(ui.withNumbers ? 'Link copied. It opens this tool with your numbers in it.' : 'Link copied. It opens this tool with no numbers in it.'); } catch { say(url()); } };
+      const picture = async () => { track('chart_shared', me.id, { once: false }); const blob = await shareCard({ title: spec.title, big: last.A.pair ? last.A.pair.map(p => p[1]).join(' / ') : last.A.big, line: last.A.line, withNumbers: ui.withNumbers }); const how = await sendCard(blob, { name: `slam-${me.id}.png`, url: url() }); say(how === 'saved' ? 'Picture saved to your downloads.' : how === 'shared' ? 'Shared.' : ''); };
+      const panel = !ui.share ? null : h('div.st-share', { id: 'sharepanel' },
+        h('label.st-check', {}, h('input', { type: 'checkbox', id: 'withnumbers', checked: ui.withNumbers, onChange: e => { ui.withNumbers = e.target.checked; say(''); } }), h('span', {}, 'Include my numbers')),
+        h('p.st-small.st-soft', { style: { margin: '4px 0 8px' } }, 'Off: the link opens the tool empty and the picture hides every dollar amount.'),
+        h('div.st-row', {}, btn('Copy link', copy, 'slim'), btn('Share a picture', picture, 'slim')), h('p.st-small', { id: 'sharenote', role: 'status', style: { margin: '8px 0 0', overflowWrap: 'anywhere' } }, ui.note));
+      return h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'What next?'),
+        next ? h('div.st-row', {}, h('a.st-btn.primary.big', { id: 'nexttool', href: next.page }, `Next: ${next.q} ›`)) : null,
+        ready ? h('div.st-row', { style: { marginTop: '10px' } }, h('a.st-btn.slim', { id: 'savethis', href: `account.html?from=${me.id}`, onClick: () => track('save_tapped', me.id, { once: false }) }, 'Save this'), btn(ui.share ? 'Close sharing' : 'Share this', () => { ui.share = !ui.share; ui.note = ''; api.render(); }, 'slim')) : null,
+        ready ? h('p.st-small.st-soft', { style: { margin: '8px 0 0' } }, 'Your answers are kept on this device. Save this puts them on every device you sign in on.') : null,
+        panel, h('p.st-small', { style: { margin: '10px 0 0' } }, h('a', { href: 'library.html' }, 'Browse all tools')));
     };
     const shown = () => { const V = values(); return spec.fields.filter(f => !f.when || f.when(V)); }; // when: a field that only shows for some answers (roommates: the third room)
     let card = answerCard();
     const set = f => (v, typing) => { put(f, v); if (!typing) return api.render(); api.save(); const fresh = answerCard({ [f.key]: v }); if (card && fresh) { card.replaceWith(fresh); card = fresh; } spec.typed?.(api); };
+    const lab = f => (typeof f.label === 'function' ? f.label(values()) : f.label);
     const field = f => (f.options
-      ? h('div.st-field', {}, h('div.st-flabel', {}, f.label), h('div.st-chips', {}, (typeof f.options === 'function' ? f.options(values(), api.ref, api) : f.options).map(([label, v]) => chip(label, get(f) === v, () => { put(f, v); api.render(); }))), f.help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, f.help) : null)
-      : numBox(f.label, get(f), typeof f.picks === 'function' ? f.picks(values(), api.ref) : f.picks, set(f), { id: `f_${f.key}`, help: typeof f.help === 'function' ? f.help(values(), api.ref) : f.help, unit: f.unit }));
+      ? h('div.st-field', {}, h('div.st-flabel', {}, lab(f)), h('div.st-chips', {}, (typeof f.options === 'function' ? f.options(values(), api.ref, api) : f.options).map(([label, v]) => chip(label, get(f) === v, () => { put(f, v); api.render(); }))), f.help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, f.help) : null)
+      : numBox(lab(f), get(f), typeof f.picks === 'function' ? f.picks(values(), api.ref) : f.picks, set(f), { id: `f_${f.key}`, help: typeof f.help === 'function' ? f.help(values(), api.ref) : f.help, unit: f.unit }));
+    // Using your numbers: a plan box that opened filled from the profile says so, with a way to try other numbers
+    // that changes nothing on file.
+    ui.mineAtOpen ??= spec.fields.some(f => f.plan && filed(f) != null); // on file when the page opened, not typed here a moment ago
+    const mineOn = !shared && ui.mineAtOpen;
+    const tryOff = () => { api.remember({ [key('try')]: null, ...Object.fromEntries(spec.fields.filter(f => f.plan).map(f => [key(f.key), null])) }); api.render(); };
+    const modeRow = shared ? h('p.st-small.st-mode', { role: 'status' }, 'You opened a shared answer. Change any box to try your own numbers. Nothing here is saved to your plan until you do.')
+      : trying() ? h('div.st-row.st-mode', {}, h('span.st-small', {}, 'Trying other numbers. Your saved numbers are not changed.'), btn('Back to my numbers', tryOff, 'slim'))
+      : mineOn && me ? h('div.st-row.st-mode', {}, h('span.st-tag', {}, 'Using your numbers'), btn('Try other numbers', () => { api.remember({ [key('try')]: true }); api.render(); }, 'slim')) : null;
     const inputs = !spec.fields.length ? null : h('div.st-card', { onFocusout: e => { const t = e.relatedTarget, main = $('main'); if (!t || t === main || !main.contains(t)) setTimeout(() => api.render(), 0); } },
-      h('h2', { style: { marginTop: 0 } }, spec.boxes ?? (spec.fields.length === 1 ? 'One number' : 'A few numbers')), shown().map(field));
-    const carry = spec.keep ? spec.keep(api) : h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'Your link keeps this answer.'),
+      h('h2', { style: { marginTop: 0 } }, spec.boxes ?? (spec.fields.length === 1 ? 'One number' : 'A few numbers')), modeRow, shown().map(field));
+    const carry = spec.keep ? spec.keep(api) : me ? tail(api, values) : h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'Your link keeps this answer.'),
       h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await api.packed()}`; }, 'slim')));
-    $('main').replaceChildren(h('div.st-card.hero', {}, h('div.st-eyebrow', {}, spec.eyebrow ?? 'One thing, done right'), h('h1', {}, spec.title), h('p', { style: { marginBottom: 0 } }, spec.why)), ...(spec.first ? spec.first(api) : []), ...[inputs, card].filter(Boolean), ...(spec.more ? spec.more(api) : []), carry); // more: a page's own cards after the answer (home.html: buying and renting)
+    $('main').replaceChildren(h('div.st-card.hero', {}, h('div.st-eyebrow', {}, spec.eyebrow ?? 'One thing, done right'), h('h1', {}, spec.title), h('p', { style: { marginBottom: 0 } }, spec.why)), ...(spec.first ? spec.first(api) : []), ...[inputs, card].filter(Boolean), ...(spec.more ? spec.more(api) : []), carry, me && (spec.credit ?? me.credit) ? h('p.st-small.st-soft', { id: 'credit', style: { margin: '4px 4px 0' } }, `Where this comes from: ${spec.credit ?? me.credit}`) : null); // more: a page's own cards after the answer (home.html: buying and renting)
     spec.drawn?.(api);
     const empty = inputs && shown().find(f => !f.options && !f.optional && get(f) == null);
     if (empty) inputs.querySelector(`#f_${empty.key}`)?.closest('.in')?.classList.add('st-pulse');

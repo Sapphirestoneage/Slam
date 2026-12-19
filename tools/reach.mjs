@@ -83,7 +83,7 @@ const allText = [...pages, ...code, join(ROOT, 'README.md')].filter(existsSync).
 const extra = ['sitemap.xml', 'manifest.webmanifest', 'sw.js', '404.html'].map(f => join(ROOT, f)).filter(existsSync).map(f => [f, read(f)]);
 const orphans = pages.filter(p => {
   const name = rel(p);
-  if (name === 'index.html') return false;
+  if (name === 'planner.html') return false;
   const slug = name.replace(/\.html$/, '');
   const link = new RegExp(`['"\`/(]${slug}\\.html|['"\`]${slug}['"\`]`);
   return ![...allText, ...extra].some(([f, s]) => f !== p && link.test(s));

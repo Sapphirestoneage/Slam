@@ -1,0 +1,300 @@
+{
+ "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its short name on buttons and in the Library. group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. After a change: node tools/site_pages.mjs.",
+ "groups": [
+  "Spending",
+  "Home",
+  "Debt",
+  "Safety",
+  "Investing",
+  "Big picture",
+  "Partner"
+ ],
+ "tools": [
+  {
+   "id": "rent",
+   "tool": "rent",
+   "module": "canon",
+   "page": "can-i-afford-this-apartment.html",
+   "q": "Can I afford this apartment?",
+   "group": "Home",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [
+    "housing"
+   ],
+   "next": "freespend"
+  },
+  {
+   "id": "debtinvest",
+   "tool": "debtinvest",
+   "module": "canon",
+   "page": "pay-off-debt-or-invest.html",
+   "q": "Pay off debt or invest?",
+   "group": "Debt",
+   "fills": [],
+   "goal": "debt",
+   "unlocks": [],
+   "next": "payoff"
+  },
+  {
+   "id": "payoff",
+   "tool": "payoff",
+   "module": "canon",
+   "page": "credit-card-payoff.html",
+   "q": "How fast out of card debt?",
+   "group": "Debt",
+   "fills": [],
+   "goal": "debt",
+   "unlocks": [
+    "debtToIncome"
+   ],
+   "next": "efund"
+  },
+  {
+   "id": "agecheck",
+   "tool": "worth",
+   "module": "canon",
+   "page": "am-i-behind-for-my-age.html",
+   "q": "Am I behind for my age?",
+   "group": "Big picture",
+   "fills": [],
+   "goal": null,
+   "unlocks": [
+    "netWorth"
+   ],
+   "next": "retire",
+   "credit": "the formula is from The Millionaire Next Door (Thomas Stanley and William Danko); the adjustment for people under 40 is The Money Guy Show's."
+  },
+  {
+   "id": "efund",
+   "tool": "efund",
+   "module": "canon",
+   "page": "emergency-fund-size.html",
+   "q": "How big should my emergency fund be?",
+   "group": "Safety",
+   "fills": [
+    "gut"
+   ],
+   "goal": "fund",
+   "unlocks": [
+    "cushion",
+    "ruleOf5"
+   ],
+   "next": "jobloss"
+  },
+  {
+   "id": "retire",
+   "tool": "retire",
+   "module": "canon",
+   "page": "on-track-to-retire.html",
+   "q": "Am I on track to retire?",
+   "group": "Big picture",
+   "fills": [
+    "gut",
+    "invested"
+   ],
+   "goal": "invest",
+   "unlocks": [
+    "toFi"
+   ],
+   "next": "fire"
+  },
+  {
+   "id": "fire",
+   "tool": "fire",
+   "module": "canon",
+   "page": "fire-number.html",
+   "q": "What's my FIRE number?",
+   "group": "Big picture",
+   "fills": [
+    "gut",
+    "invested"
+   ],
+   "goal": "invest",
+   "unlocks": [
+    "toFi"
+   ],
+   "next": "growth"
+  },
+  {
+   "id": "spendmap",
+   "tool": "split",
+   "module": "canon",
+   "page": "where-does-my-money-go.html",
+   "q": "Where does my money go?",
+   "group": "Spending",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [
+    "savingsRate"
+   ],
+   "next": "freespend",
+   "credit": "the 50/30/20 rule is from All Your Worth (Elizabeth Warren and Amelia Warren Tyagi)."
+  },
+  {
+   "id": "freespend",
+   "tool": "freespend",
+   "module": "canon",
+   "page": "guilt-free-spending.html",
+   "q": "How much can I spend guilt-free?",
+   "group": "Spending",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [
+    "freeToSpend",
+    "savingsRate"
+   ],
+   "next": "efund"
+  },
+  {
+   "id": "match",
+   "tool": "match",
+   "module": "canon",
+   "page": "401k-match.html",
+   "q": "Am I missing free 401(k) money?",
+   "group": "Investing",
+   "fills": [],
+   "goal": "match",
+   "unlocks": [
+    "savingsRateMatch"
+   ],
+   "next": "roth"
+  },
+  {
+   "id": "roth",
+   "tool": "roth",
+   "module": "canon",
+   "page": "roth-or-traditional.html",
+   "q": "Roth or traditional?",
+   "group": "Investing",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "growth"
+  },
+  {
+   "id": "cardpick",
+   "tool": "cards",
+   "module": "cards",
+   "page": "which-credit-card.html",
+   "q": "Which credit card is right for me?",
+   "group": "Debt",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "payoff",
+   "credit": "card terms are each issuer's own published terms, read on the date shown beside each card."
+  },
+  {
+   "id": "wage",
+   "tool": "wage",
+   "module": "canon",
+   "page": "real-hourly-wage.html",
+   "q": "How many hours of my life does this cost?",
+   "group": "Spending",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [],
+   "next": "freespend",
+   "credit": "the real hourly wage is step 2 of Your Money or Your Life (Vicki Robin and Joe Dominguez)."
+  },
+  {
+   "id": "growth",
+   "tool": "growth",
+   "module": "canon",
+   "page": "100-a-month.html",
+   "q": "What does $100 a month turn into?",
+   "group": "Investing",
+   "fills": [],
+   "goal": "invest",
+   "unlocks": [],
+   "next": "fire"
+  },
+  {
+   "id": "rentbuy",
+   "tool": "rentbuy",
+   "module": "canon",
+   "page": "rent-or-buy.html",
+   "q": "Should I rent or buy?",
+   "group": "Home",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "rent"
+  },
+  {
+   "id": "combine",
+   "tool": "combine",
+   "module": "canon",
+   "page": "combine-money.html",
+   "q": "Should we combine money?",
+   "group": "Partner",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "freespend"
+  },
+  {
+   "id": "feexray",
+   "tool": "feexray",
+   "module": "canon",
+   "page": "advisor-fee.html",
+   "q": "Am I paying my advisor too much?",
+   "group": "Investing",
+   "fills": [
+    "invested"
+   ],
+   "goal": null,
+   "unlocks": [],
+   "next": "growth"
+  },
+  {
+   "id": "uneven",
+   "tool": "uneven",
+   "module": "canon",
+   "page": "uneven-income.html",
+   "q": "How do I budget with uneven income?",
+   "group": "Spending",
+   "fills": [],
+   "goal": "fund",
+   "unlocks": [],
+   "next": "efund"
+  },
+  {
+   "id": "jobloss",
+   "tool": "jobloss",
+   "module": "canon",
+   "page": "lose-my-job.html",
+   "q": "What if I lose my job?",
+   "group": "Safety",
+   "fills": [
+    "gut"
+   ],
+   "goal": "fund",
+   "unlocks": [
+    "cushion"
+   ],
+   "next": "efund"
+  },
+  {
+   "id": "windfall",
+   "tool": "windfall",
+   "module": "canon",
+   "page": "raise-or-bonus.html",
+   "q": "What should I do with a raise or bonus?",
+   "group": "Big picture",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "match"
+  }
+ ]
+}

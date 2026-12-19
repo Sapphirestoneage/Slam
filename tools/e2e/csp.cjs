@@ -35,7 +35,7 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
       await page.goto(`${base}/${file.split('\\').join('/')}`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForTimeout(kind === 'web' ? 700 : 1500);
       // A few taps, so parts that load on a tap (a sheet, a chart, a file reader) are tried too.
-      const taps = kind === 'game' ? 60 : kind === 'app' ? 25 : file === 'index.html' ? 40 : 6;
+      const taps = kind === 'game' ? 60 : kind === 'app' ? 25 : file === 'planner.html' ? 40 : 6;
       for (let i = 0; i < taps; i++) {
         const did = await page.evaluate(k => {
           const all = [...document.querySelectorAll('button, [data-a], [role="button"], summary, a[href^="#"]')].filter(el => el.checkVisibility && el.checkVisibility() && !/sign out|delete|remove|start over|reset/i.test(el.textContent));
@@ -48,7 +48,7 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
       }
       // The spreadsheet library comes from another site the first time a spreadsheet is made or read. No tap above
       // is sure to reach it, so it is tried here by name: load it, write a workbook, read it back.
-      if (file === 'index.html') {
+      if (file === 'planner.html') {
         const cell = await page.evaluate(async () => {
           const { loadExcelJS } = await import(location.origin + '/js/sheet/load.js');
           const X = await loadExcelJS();

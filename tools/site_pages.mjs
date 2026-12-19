@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
-// Writes the pages about SLAM (privacy, terms, guarantees, about, questions, the "not found" page) as plain .html
-// files, from data/site/pages.json and the settings in js/site/config.js. A plain file loads fast, reads without
+// Writes the public site as plain .html files: the home page and one page a question (data/site/questions.json), the
+// Library (data/site/tools.json), and the pages about SLAM (privacy, terms, guarantees, about, questions, the "not
+// found" page; data/site/pages.json), with the settings in js/site/config.js. A plain file loads fast, reads without
 // JavaScript, and gives a link preview its title, description and image.
 // Run: node tools/site_pages.mjs           write every page, with its content security policy
 //      node tools/site_pages.mjs --check   change nothing; exit 1 when a page is missing or out of date
@@ -65,11 +66,10 @@ export function head(page, base = '') {
     `<link rel="stylesheet" href="${base}css/site.css">`,
   ].join('\n');
 }
-// The top bar: the logo and the name go home, and one Back button.
-export const top = (base = '') => `<header class="si-top">
+// The top bar: the logo and the name go home, then a small link or two, then one Back button (not on the home page).
+export const top = (base = '', { back = true, links = [] } = {}) => `<header class="si-top">
 <a class="si-brand" href="${base || './'}"><img src="${base}img/logo-192.png" alt="" width="36" height="36"><span>${esc(SITE.NAME)}</span></a>
-<a class="si-back" href="${base || './'}" data-back>Back</a>
-</header>`;
+${links.map(([href, label]) => `<a class="si-toplink" href="${base}${href}">${esc(label)}</a>\n`).join('')}${back ? `<a class="si-back" href="${base || './'}" data-back>Back</a>\n` : ''}</header>`;
 // The foot: the links, the trust line with the contact address, and a place for the report button.
 export const foot = (base = '') => `<footer class="si-foot">
 <nav aria-label="About this site">${FOOT_LINKS.map(([href, label]) => `<a href="${base}${href === './' ? (base ? '' : './') : href}">${label}</a>`).join('')}</nav>
@@ -105,16 +105,88 @@ ${foot(base)}
 
 export const pages = () => JSON.parse(readFileSync(join(ROOT, 'data/site/pages.json'), 'utf8')).pages;
 
+// ---- The home page, the Library and one page a question (SLAM-LADDER-1, Run 3) ----
+const json = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
+export const questions = () => json('data/site/questions.json').questions;
+export const toolsFile = () => json('data/site/tools.json');
+const shell = (page, { attrs = '', topOpts = {}, main, scripts = [], css = [] }) => withLine(`<!doctype html>
+<html lang="en" data-theme="sapphire"${attrs}>
+<head>
+${head(page).replace('<link rel="stylesheet" href="css/site.css">', [...css, 'css/site.css'].map(c => `<link rel="stylesheet" href="${c}">`).join('\n'))}
+</head>
+<body>
+${top('', topOpts)}
+${main}
+${foot('')}
+${[...scripts, 'js/site/chrome.js', 'js/report/page.js'].map(src => `<script type="module" src="${src}"></script>`).join('\n')}
+</body>
+</html>
+`, 'web');
+
+// A question's own page: the tool that answers it, under a title and description written for a search result. The
+// words inside <main> are what shows before the script has drawn the tool (and to a reader with no JavaScript).
+export function renderTool(q, tool) {
+  const page = { file: tool.page, title: q.title, description: q.description };
+  const cards = tool.module === 'cards'; // the card checker has its own sheet and a guide button
+  return shell(page, { attrs: ` data-tool="${tool.tool}" data-site="${tool.id}" data-question="${q.n}"`, css: cards ? ['css/start.css', 'css/cardplan.css'] : ['css/start.css'], topOpts: { links: [['library.html', 'All tools']] }, scripts: [`js/solo/${tool.module}.js`],
+    main: `<main class="st-main si-tool" id="main" tabindex="-1">
+<div class="st-card hero"><h1>${esc(q.q)}</h1><p>${esc(q.description)}</p><p class="si-small">The tool is loading. If it does not appear, turn on JavaScript and reload.</p></div>
+</main>
+<span id="step" hidden></span>${cards ? '\n<button class="st-btn slim cp-go" id="go" type="button" hidden></button>' : ''}` });
+}
+const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools that give a straight answer in under a minute: rent, debt, emergency fund, FIRE number, 401(k) match and more. No sign-up. Coaching when you want a human.' };
+const exists = f => existsSync(join(ROOT, f)) || f === 'library.html';
+export function renderHome() {
+  const qs = questions(), tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
+  const doors = [['quizzes.html', 'Take a quiz', 'Two minutes, all taps. Find your money type.'], ['library.html', 'Browse all tools', 'Every calculator, by topic.'], ['work.html', 'Work with Eli', 'A free 45-minute call to see if coaching fits.']].filter(d => exists(d[0]));
+  return shell(HOME, { topOpts: { back: false, links: exists('account.html') ? [['account.html', 'Sign in']] : [] }, scripts: ['js/site/home.js'],
+    main: `<main class="si-main" id="main">
+<p class="si-eyebrow">Free. No sign-up.</p>
+<h1>What's your money question?</h1>
+<p class="si-lead">Tap one. You get a straight answer in under a minute, with the math shown.</p>
+<div data-welcome-slot></div>
+<ol class="si-qs">
+${qs.map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')}
+</ol>
+<div class="si-doors">
+${doors.map(([href, name, line]) => `<a class="si-door" href="${href}"><b>${name}</b><span>${line}</span></a>`).join('\n')}
+</div>
+</main>` });
+}
+const LIBRARY = { file: 'library.html', title: 'The Library: every free money tool', description: 'Every free calculator on Stress Less About Money, by topic: spending, home, debt, safety, investing and the big picture. No sign-up.' };
+export function renderLibrary() {
+  const { groups, tools } = toolsFile(), qz = existsSync(join(ROOT, 'data/site/quizzes.json')) ? json('data/site/quizzes.json').quizzes.filter(q => !q.hidden) : [];
+  const kinds = [['quiz', 'Quizzes'], ['game', 'Quick games'], ['checkup', 'Checkups']];
+  return shell(LIBRARY, { topOpts: { links: exists('account.html') ? [['account.html', 'Sign in']] : [] }, scripts: ['js/site/home.js'],
+    main: `<main class="si-main" id="main">
+<p class="si-eyebrow">The Library</p>
+<h1>Every tool, by topic</h1>
+<p class="si-lead">All free. Each one gives a plain answer, a chart and the math behind it.</p>
+${groups.map(g => `<h2>${esc(g)}</h2>\n<ul class="si-qs">\n${tools.filter(t => t.group === g).map(t => `<li><a href="${t.page}">${esc(t.q)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
+${kinds.filter(([k]) => qz.some(q => q.kind === k)).map(([k, name]) => `<h2>${name}</h2>\n<ul class="si-qs">\n${qz.filter(q => q.kind === k).map(q => `<li><a href="${q.page}">${esc(q.title)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
+</main>` });
+}
+// Every page this tool writes: [file, html].
+export function allPages() {
+  const tools = toolsFile().tools, out = pages().map(p => [p.file, render(p)]);
+  for (const q of questions()) { const t = tools.find(x => x.id === q.tool); if (!t) throw new Error(`question ${q.n} names a tool that is not in data/site/tools.json: ${q.tool}`); out.push([t.page, renderTool(q, t)]); }
+  out.push(['index.html', renderHome()], ['library.html', renderLibrary()]);
+  const listed = out.map(([f]) => f).filter(f => f !== '404.html');
+  out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.ORIGIN}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
+  return out;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check');
   let changed = 0;
-  for (const page of pages()) {
-    const path = join(ROOT, page.file), next = render(page);
+  const all = allPages();
+  for (const [file, next] of all) {
+    const path = join(ROOT, file);
     if (existsSync(path) && readFileSync(path, 'utf8') === next) continue;
     changed++;
-    if (check) console.log(`${page.file}: missing or out of date`);
+    if (check) console.log(`${file}: missing or out of date`);
     else writeFileSync(path, next);
   }
-  console.log(check ? (changed ? 'run: node tools/site_pages.mjs' : `the ${pages().length} pages about SLAM are current`) : `pages about SLAM: ${changed} of ${pages().length} written`);
+  console.log(check ? (changed ? 'run: node tools/site_pages.mjs' : `the ${all.length} pages of the public site are current`) : `the public site: ${changed} of ${all.length} pages written`);
   if (check && changed) process.exit(1);
 }

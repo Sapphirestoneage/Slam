@@ -576,7 +576,7 @@ async function newContext(browser) {
   }
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
-  await page.goto(`${BASE}/#/home/session`, { waitUntil: 'load' }); await settle(page, 700);
+  await page.goto(`${BASE}/planner.html#/home/session`, { waitUntil: 'load' }); await settle(page, 700);
   return { ctx, page };
 }
 // Fast Track with simple numbers, scanning each step; finish only when asked.
@@ -696,7 +696,7 @@ async function fixedBill(page) {
 }
 
 async function runClient(page, client) {
-  const home = `${BASE}/#/home/session`;
+  const home = `${BASE}/planner.html#/home/session`;
   for (const width of WIDTHS) {
     for (const theme of THEMES) {
       console.log(`  ${client} at ${width} ${theme}...`);

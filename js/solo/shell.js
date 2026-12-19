@@ -39,10 +39,11 @@ export async function boot(id, draw, opts = {}) {
   const priv = !!opts.private;
   const mine = priv ? () => hardOf(store.doc, id) : () => store.doc.settings?.start || {};
   const remember = priv ? patch => store.setDoc('settings', { [HARD_PART]: { ...(store.doc.settings?.[HARD_PART] || {}), [id]: { ...mine(), ...patch } } }) : patch => store.setDoc('settings', { start: { ...mine(), ...patch } });
+  const blank = () => !store.doc.records.length && !Object.keys(mine()).length; // nothing answered yet: no plan is made on the device for a page that was only opened
   let timer = null, packed = null, wrote = priv && mine().keep === true; // a private page writes nothing until something is kept
   const out = () => pack(keptOnly(store.doc));
   // the address follows the answers, a beat behind the typing
-  const save = () => { if (priv && !wrote && mine().keep !== true) return; wrote = true; clearTimeout(timer); timer = setTimeout(async () => { packed = await out(); history.replaceState(null, '', `${location.pathname}${location.search}${HERE}${packed}`); const sp = activeSpace(device.loadAccount() ?? guest()); if (sp) { device.saveSpace(sp.id, packed); up?.push(sp.id); } }, 250); };
+  const save = () => { if (priv && !wrote && mine().keep !== true) return; wrote = true; clearTimeout(timer); timer = setTimeout(async () => { packed = await out(); history.replaceState(null, '', `${location.pathname}${location.search}${HERE}${packed}`); const sp = activeSpace(device.loadAccount() ?? (blank() ? null : guest())); if (sp) { device.saveSpace(sp.id, packed); up?.push(sp.id); } }, 250); };
   const link = async () => { packed = await out(); return `${location.origin}${location.pathname}${HERE}${packed}`; };
   const nextUrl = async () => carryUrl(me.next, await out());
   const api = { store, ref, me, mine, remember, save, link, nextUrl, packed: out, private: priv, render: () => { draw(api); save(); } };
@@ -84,4 +85,4 @@ export function gameWords(api) {
   if (own != null) return own === true;
   try { return JSON.parse(localStorage.getItem('slamgame4') || 'null')?.gamer === true; } catch { return false; }
 }
-export const foot = () => document.getElementById('foot').replaceChildren(trustFoot('Your answers stay in your browser and in the link you choose to share.'));
+export const foot = () => document.getElementById('foot')?.replaceChildren(trustFoot('Your answers stay in your browser and in the link you choose to share.'));

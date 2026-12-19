@@ -1041,7 +1041,7 @@ function foot() {
     h('input', { type: 'file', accept: '.json,application/json', id: 'load-file', class: 'st-file', onChange: async e => { const f = e.target.files[0]; if (!f) return;
       try { const doc = importFile(await f.text()); saveClient(adapter, doc); open(doc); ui.loadNote = null; go('plan'); } catch (err) { ui.loadNote = err.message || 'That file could not be read.'; foot(); } } }),
     ui.loadNote ? h('span', { role: 'alert' }, ui.loadNote) : null,
-    h('a.st-btn.slim', { href: 'index.html' }, 'Open the full app'),
+    h('a.st-btn.slim', { href: 'planner.html' }, 'Open the full app'),
     ui.confirmReset ? h('span.st-row', {}, 'Start a new plan? This one stays saved in the full app.', btn('Yes, start over', over, 'slim primary'), btn('Keep this one', () => { ui.confirmReset = false; foot(); }, 'slim'))
       : btn('Start over', () => { ui.confirmReset = true; foot(); }, 'slim'));
 }

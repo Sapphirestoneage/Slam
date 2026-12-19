@@ -63,7 +63,7 @@ export function readCard({ def, read, data, sn = {}, today, on }) {
     fold('Show the math', h('ul.st-small', {}, h('li', {}, `The quiz counts ${Math.round(read.quizWeight * 100)}% now: it shares out as other evidence comes in.`),
       h('li', {}, `Half-life ${SN_RULES.halfLife} days. A label shows when ${SN_RULES.agree} sources agree over about ${SN_RULES.labelDays} days of your money (${read.days} so far).`),
       ...read.families.flatMap(f => f.order.slice(0, 4).map(id => h('li', {}, `${def.traits.find(t => t.id === id).name}: ${Math.round((read.engine.scores[id] || 0) * 10) / 10}`))))),
-    h('p.st-small.st-soft', {}, h('a', { href: 'index.html#/report' }, 'What a pattern costs, in dollars: the Mistake audit (opt-in, on Report)')),
+    h('p.st-small.st-soft', {}, h('a', { href: 'planner.html#/report' }, 'What a pattern costs, in dollars: the Mistake audit (opt-in, on Report)')),
     h('div.st-field', {}, h('div.st-flabel', {}, `Who sees your read: ${sn.show ? 'Me, and anyone I show my plan' : 'Me only'}`),
       h('div.st-chips', {}, chip('Me only', !sn.show, () => on.show(false)), chip('Show my read', !!sn.show, () => on.show(true))),
       h('div.st-small.st-soft', { style: { marginTop: '4px' } }, 'Me only keeps it out of a coach\'s screens, a partner\'s view and every shared copy. Even when shown, your check-ins stay home.')));

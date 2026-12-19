@@ -19,7 +19,7 @@ test('every footer of the web app shows the line and links to the privacy page',
   for (const f of ['js/solo/shell.js', 'js/solo/hub.js', 'js/solo/debt.js']) assert.match(read(f), /replaceChildren\(trustFoot\(/, f);
   const start = read('js/start/app.js');
   assert.ok(start.includes('${TRUST_LINE}') && start.includes("h('a', { href: PRIVACY_URL }, 'Privacy')"), 'the start page');
-  for (const f of ['index.html', 'staples.html']) { const t = read(f); assert.ok(t.includes(LINE) && t.includes('href="game/privacy.html"'), f); }
+  for (const f of ['planner.html', 'staples.html']) { const t = read(f); assert.ok(t.includes(LINE) && t.includes('href="game/privacy.html"'), f); }
   // each page with a footer slot gets it from one of the scripts above
   const pages = readdirSync(new URL('../', import.meta.url)).filter(f => /\.html$/.test(f));
   for (const f of pages) assert.ok(/id="foot"/.test(read(f)) || read(f).includes(LINE), `${f} has a footer with the line`);
@@ -38,12 +38,12 @@ test('what the privacy page says about the web app is true: no account on a serv
 test('the privacy page names each outside host that a page of either app loads from', () => {
   const page = read('game/privacy.html');
   const hosts = new Set();
-  for (const f of ['index.html', 'start.html', 'game/index.html', 'game/privacy.html'])
+  for (const f of ['planner.html', 'start.html', 'game/index.html', 'game/privacy.html'])
     for (const m of read(f).matchAll(/(?:src|href)="https:\/\/([a-z0-9.-]+)\//g)) hosts.add(m[1]);
   const named = { 'fonts.googleapis.com': 'Google Fonts', 'fonts.gstatic.com': 'Google Fonts', 'cdn.jsdelivr.net': 'jsDelivr', 'cdnjs.cloudflare.com': 'cdnjs' };
   for (const h of hosts) assert.ok(named[h] && page.includes(named[h]), `${h} is named on the privacy page`);
   assert.ok(page.includes('GitHub') && page.includes('Supabase'));
   // and no tracking script in the pages or the scripts of the game
-  for (const f of ['index.html', 'start.html', 'game/index.html', 'game/privacy.html', 'js/app.js'])
+  for (const f of ['planner.html', 'start.html', 'game/index.html', 'game/privacy.html', 'js/app.js'])
     assert.doesNotMatch(read(f), /gtag\(|google-analytics|googletagmanager|plausible|posthog|mixpanel|hotjar|sendBeacon/, f);
 });
