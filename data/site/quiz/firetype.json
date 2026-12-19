@@ -1,0 +1,57 @@
+{
+  "note": "What kind of FIRE are you? Three taps here pick the FIRE type. The seven taps of the FI Address (js/quiz/skins/address.js) follow and make the four-character code. Edit any word here; the address characters are edited in js/registry/identity.js.",
+  "id": "firetype",
+  "extends": "address",
+  "name": "What kind of FIRE are you?",
+  "blurb": "Ten taps. Your FIRE type and your four-character FI Address.",
+  "intro": ["FIRE means Financial Independence, Retire Early: enough invested that work is a choice.", "Ten taps give you your FIRE type and a four-character address that says where you are on the way."],
+  "axis": { "id": "flavor", "name": "FIRE type", "tie": "coast" },
+  "traits": [
+    { "id": "lean", "name": "Lean FIRE", "group": "flavor" }, { "id": "fat", "name": "Fat FIRE", "group": "flavor" }, { "id": "coast", "name": "Coast FIRE", "group": "flavor" },
+    { "id": "barista", "name": "Barista FIRE", "group": "flavor" }, { "id": "sparks", "name": "SPARKS", "group": "flavor" }
+  ],
+  "questions": [
+    { "id": "life", "axis": "flavor", "ask": "The life after full-time work. Which one is yours?", "options": [
+      { "id": "simple", "label": "Small and simple, as soon as possible", "add": { "lean": 3 } },
+      { "id": "roomy", "label": "Roomy: travel, dinners out, help for family", "add": { "fat": 3 } },
+      { "id": "ease", "label": "I like my work. I just want the pressure off", "add": { "coast": 3 } },
+      { "id": "part", "label": "Part-time work I enjoy", "add": { "barista": 3 } },
+      { "id": "build", "label": "Building my own thing, full time", "add": { "sparks": 3 } } ] },
+    { "id": "trade", "axis": "flavor", "ask": "Which trade would you make?", "options": [
+      { "id": "less", "label": "Spend less now to be done years sooner", "add": { "lean": 2 } },
+      { "id": "longer", "label": "Work longer for a bigger life later", "add": { "fat": 2 } },
+      { "id": "early", "label": "Save hard early, then let it grow on its own", "add": { "coast": 2 } },
+      { "id": "half", "label": "Half the hours for half the pay", "add": { "barista": 2 } },
+      { "id": "bet", "label": "A pay cut to bet on my own idea", "add": { "sparks": 2 } } ] },
+    { "id": "monday", "axis": "flavor", "ask": "A Monday, ten years from now. What are you doing?", "options": [
+      { "id": "hike", "label": "Whatever I want. It costs almost nothing", "add": { "lean": 2 } },
+      { "id": "trip", "label": "Somewhere far away, and not checking prices", "add": { "fat": 2 } },
+      { "id": "job", "label": "The same work, with no fear of losing it", "add": { "coast": 2 } },
+      { "id": "shift", "label": "A short shift, then the afternoon is mine", "add": { "barista": 2 } },
+      { "id": "launch", "label": "Working on the thing I started", "add": { "sparks": 2 } } ] }
+  ],
+  "cards": {
+    "lean": { "title": "Lean FIRE", "lines": ["You want out early, and you are happy to live small to get there.", "Your number is lower than most people's, so your finish line is closer."],
+      "strength": "You know the difference between what you need and what you were told to want.",
+      "blind": "a plan so tight that one surprise bends it",
+      "coach": "Your blind spot is a plan so tight that one surprise bends it. Building in room without adding years is something I work on with Lean FIRE people all the time.", "tool": "fire" },
+    "fat": { "title": "Fat FIRE", "lines": ["You want freedom with room to spare: travel, good food, help for family.", "Your number is bigger, so income and time are your main tools."],
+      "strength": "You are honest about the life you want, so you will not quit halfway.",
+      "blind": "a finish line that keeps moving further out",
+      "coach": "Your blind spot is a finish line that keeps moving further out. Naming what enough is, in dollars, is the first thing I do with Fat FIRE people.", "tool": "retire" },
+    "coast": { "title": "Coast FIRE", "lines": ["Save hard early, then let time do the rest while you work for today's bills only.", "Once you cross the line, every job choice gets lighter."],
+      "strength": "You use time, the one thing nobody can buy more of.",
+      "blind": "not knowing if you have already crossed the line",
+      "coach": "Your blind spot is not knowing if you have already crossed the line. Finding your Coast number is one of the first things I do with clients.", "tool": "growth" },
+    "barista": { "title": "Barista FIRE", "lines": ["Part-time work you like, with your investments covering the rest.", "You get your time back years before the full number."],
+      "strength": "You do not need all or nothing. A good-enough plan today beats a perfect one later.",
+      "blind": "health insurance and benefits, the part of the plan nobody likes to price",
+      "coach": "Your blind spot is health insurance and benefits, the part of the plan nobody likes to price. I price it with Barista FIRE people so the plan holds.", "tool": "wage" },
+    "sparks": { "title": "SPARKS", "lines": ["You want to leave the job to build your own thing, with your investments already set to grow on their own.", "For you, the goal is not to stop working. It is to work on what is yours."],
+      "strength": "You have a reason bigger than a number.",
+      "blind": "jumping before the runway is long enough",
+      "coach": "Your blind spot is jumping before the runway is long enough. Planning the launch window is exactly what I help SPARKS people with.", "tool": "jobloss" }
+  },
+  "want": { "button": "Now tap it as who you want to be", "title": "Quantum Collapse: now, and who you want to be", "line": "The same ten taps, answered as the you of five years from now. You see which characters of your address change. Those are the moves.", "same": "Your two addresses match. You are already living as who you want to be. The next move is to keep going.", "next": "Find the one first move" },
+  "core": { "how": "Three taps pick the FIRE type: the one with the most points. Seven taps make the address, one character at a time. No dollar amounts are asked." }
+}

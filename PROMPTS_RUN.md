@@ -6,3 +6,4 @@ Each time a named prompt is started or resumed, one line goes here. Older prompt
 |-----------|---------|--------------------|---------------------|
 | SLAM-LADDER-1 | v5 | Started | 2026-12-19 03:10 |
 | SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (later the same day) |
+| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (third sitting, after the context was summarized) |

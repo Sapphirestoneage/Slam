@@ -63,10 +63,10 @@ const changed = r => (r.refused ? `refused: ${r.refused}` : r.count);
 // "kept out": the database said no, or said yes and touched nothing (row security hides the row).
 const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0);
 
-const TABLES = ['account_setup', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf',
-  'first_numbers', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
+const TABLES = ['account_setup', 'accounts', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'call_requests', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf', 'email_list',
+  'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
-  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures'];
+  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'site_settings', 'space_members', 'spaces'];
 
 test('the list of tables here is the list in the database (a new table needs its doors tried)', async () => {
   const { rows: found } = await db.root(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1`);
@@ -80,6 +80,7 @@ test('a visitor reads the card library and the changes to the questions, and not
     const r = await attempt(VISITOR, `select * from ${t}`);
     if (t === 'card_library') assert.equal(rows(r), 1);
     else if (t === 'question_edits') assert.equal(rows(r), 0, 'the questions are public; no change is in the scene');
+    else if (t === 'site_settings') assert.deepEqual(r.rows.map(x => x.key), ['founding_spots_left'], 'a visitor reads the founding spots left and no other key');
     else assert.ok(r.refused, `a visitor read ${t}`);
   }
 });
@@ -92,7 +93,7 @@ test('a visitor adds a report, a step, a first number and a link open, and nothi
   // not in someone's name, not already marked fixed
   assert.ok((await attempt(VISITOR, `insert into reports (type, note, owner) values ('bug', 'as Ana', '${P.ana}')`)).refused);
   assert.ok((await attempt(VISITOR, `insert into reports (type, note, status) values ('bug', 'x', 'fixed')`)).refused);
-  for (const t of TABLES.filter(x => !['reports', 'app_steps', 'first_numbers', 'link_opens'].includes(x)))
+  for (const t of TABLES.filter(x => !['reports', 'app_steps', 'first_numbers', 'link_opens', 'funnel_events', 'call_requests'].includes(x)))
     assert.ok((await attempt(VISITOR, `insert into ${t} default values`)).refused, `a visitor added to ${t}`);
 });
 
@@ -103,7 +104,7 @@ test('nobody but the owner of the database can empty a table (truncate ignores r
 
 test('nobody changes or removes a row in the tables a visitor can add to', async () => {
   for (const who of [VISITOR, P.out, P.cal])
-    for (const t of ['reports', 'app_steps', 'first_numbers', 'link_opens', 'save_failures', 'admin_audit', 'app_admins']) {
+    for (const t of ['reports', 'app_steps', 'first_numbers', 'link_opens', 'save_failures', 'admin_audit', 'app_admins', 'funnel_events', 'call_requests', 'email_list']) {
       assert.ok(keptOut(await attempt(who, `delete from ${t}`)), `${who ?? 'a visitor'} deleted from ${t}`);
       assert.ok(keptOut(await attempt(who, `update ${t} set ${t === 'app_admins' ? 'email' : 'id'} = ${t === 'app_admins' ? 'email' : 'id'}`)), `${who ?? 'a visitor'} updated ${t}`);
     }
@@ -117,7 +118,7 @@ test('a visitor can call two functions: the check of an invite link and the read
   // A function that runs with the owner's rights pins where it looks names up.
   for (const f of fns.filter(x => x.definer)) assert.match(f.config, /search_path=public, pg_temp/, `${f.sig} does not pin its search path`);
   // Trigger and helper functions are called by nobody.
-  const closed = ['audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
+  const closed = ['spaces_sweep', 'funnel_events_guard', 'call_requests_guard', 'audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
     'shelve_pack', 'unshelve_pack', 'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp'];
   for (const f of fns.filter(x => closed.some(c => x.sig.startsWith(c + '(')))) assert.equal(f.signed, false, `${f.sig} can be called by a signed-in person`);
   const r = await attempt(VISITOR, `select live_invite_check('tok-of-cal-0123456789') as c`);
@@ -592,4 +593,88 @@ test('plans change live on a call (2026-12-15): the file only adds plans to the 
   } finally {
     await one.close();
   }
+});
+
+// ---- The public site (supabase/migrations/20261219120000_public_site.sql) ----
+const SITE = `
+insert into accounts (owner, data) values ('${P.ana}', '{"name": "Ana"}'), ('${P.ben}', '{"name": "Ben"}');
+insert into spaces (id, packed) values ('space-of-ana-0001', 'ana-plan'), ('space-ana-and-cal', 'shared-plan'), ('space-of-ben-0001', 'ben-plan');
+insert into space_members (space_id, member) values ('space-of-ana-0001', '${P.ana}'), ('space-ana-and-cal', '${P.ana}'), ('space-ana-and-cal', '${P.cal}'), ('space-of-ben-0001', '${P.ben}');
+insert into site_settings (key, value) values ('private_note', '"x"');
+insert into email_list (email, item, result) values ('ana@example.com', 'personality', 'water');
+`;
+const site = async (who, sql) => { await db.root(`truncate auth.users, app_admins, content_packs, admin_audit, card_library, first_numbers, link_opens, app_steps, reg_modules, save_failures, coach_notes, spaces, funnel_events, call_requests, email_list restart identity cascade; delete from site_settings where key <> 'founding_spots_left'; ${SCENE} ${SITE}`); return db.as(who, sql); };
+
+test('the site account: yours alone; a plan opens for its members (a partner or a coach who joined) and nobody else', async () => {
+  assert.equal(rows(await site(P.ana, 'select * from accounts')), 1);
+  assert.equal(rows(await site(P.ben, 'select * from accounts')), 1);
+  assert.equal(rows(await site(P.out, 'select * from accounts')), 0);
+  assert.equal(rows(await site(P.admin, 'select * from accounts')), 0, 'the admin does not read accounts through the site');
+  assert.ok(keptOut(await site(P.ben, `update accounts set data = '{}' where owner = '${P.ana}'`)));
+  assert.ok((await site(P.out, `insert into accounts (owner, data) values ('${P.ana}', '{}')`)).refused, 'an account in someone else\'s name');
+  assert.equal(rows(await site(P.ana, 'select * from spaces')), 2);
+  assert.equal(rows(await site(P.cal, 'select * from spaces')), 1, 'the coach reads the plan shared with him, and only that one');
+  assert.equal((await site(P.cal, 'select packed from spaces')).rows[0].packed, 'shared-plan');
+  assert.equal(rows(await site(P.eve, 'select * from spaces')), 0, 'another coach reads nothing');
+  assert.equal(rows(await site(P.out, 'select * from spaces')), 0);
+  assert.equal(changed(await site(P.cal, `update spaces set packed = 'by-coach' where id = 'space-ana-and-cal'`)), 1, 'a member writes');
+  assert.ok(keptOut(await site(P.cal, `update spaces set packed = 'x' where id = 'space-of-ana-0001'`)), 'a coach does not write a plan that was not shared');
+  assert.ok(keptOut(await site(P.out, `update spaces set packed = 'x'`)));
+  assert.ok(keptOut(await site(P.out, 'delete from spaces')), 'nobody deletes a plan through the API');
+  assert.ok((await site(P.out, `insert into space_members (space_id, member) values ('space-of-ana-0001', '${P.ben}')`)).refused, 'nobody adds someone else to a plan');
+  assert.equal(rows(await site(P.cal, 'select * from space_members')), 1, 'a member sees their own memberships only');
+  assert.ok((await site(VISITOR, 'select is_space_member(\'space-of-ana-0001\')')).refused);
+});
+
+test('the site account: leaving a plan, and deleting the account, take the plans nobody else is on', async () => {
+  assert.equal(changed(await site(P.cal, `delete from space_members where space_id = 'space-ana-and-cal'`)), 1, 'a coach leaves');
+  assert.equal((await db.root('select count(*)::int as n from spaces')).rows[0].n, 3, 'the plan stays for its other member');
+  assert.ok(keptOut(await site(P.cal, `delete from space_members where member = '${P.ana}'`)), 'nobody removes another member');
+  await site(P.ana, 'select delete_my_account()');
+  const left = (await db.root(`select (select count(*) from accounts)::int as accounts, (select string_agg(id, ',' order by id) from spaces) as spaces, (select count(*) from space_members)::int as members`)).rows[0];
+  assert.deepEqual(left, { accounts: 1, spaces: 'space-ana-and-cal,space-of-ben-0001', members: 2 }, 'her own plan is gone; the shared one stays for the coach; Ben is untouched');
+});
+
+test('the funnel: anyone adds a step, nobody adds one in another name or with a step that is not on the list, only the admin reads', async () => {
+  const row = `'${id('a')}', 'tool_opened', 'rent'`;
+  assert.equal(changed(await site(VISITOR, `insert into funnel_events (anonymous_id, step, item) values (${row})`)), 1);
+  assert.equal(changed(await site(P.ana, `insert into funnel_events (anonymous_id, step, item, user_id, ref) values (${row}, '${P.ana}', 'moishehouse')`)), 1);
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step, item, user_id) values (${row}, '${P.ana}')`)).refused, 'a step in someone\'s name');
+  assert.ok((await site(P.out, `insert into funnel_events (anonymous_id, step, item, user_id) values (${row}, '${P.ana}')`)).refused);
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step) values ('${id('a')}', 'made_up')`)).refused);
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step, item) values ('${id('a')}', 'tool_opened', 'My rent is $2,000')`)).refused, 'free text as the item');
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step, ref) values ('${id('a')}', 'tool_opened', 'Not A Ref!')`)).refused);
+  await site(VISITOR, `insert into funnel_events (anonymous_id, step, created_at) values ('${id('a')}', 'tool_opened', '2020-01-01')`);
+  assert.equal((await db.root(`select count(*)::int as n from funnel_events where created_at > now() - interval '1 minute'`)).rows[0].n, 1, 'the time is the database\'s');
+  assert.equal(rows(await db.as(P.admin, 'select * from funnel_events')), 1);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok(keptOut(await db.as(who, 'select * from funnel_events')), `${who ?? 'a visitor'} read the funnel`);
+  await db.root(`insert into funnel_events (anonymous_id, step) select '${id('a')}', 'tool_opened' from generate_series(1, 19999)`);
+  assert.match((await db.as(VISITOR, `insert into funnel_events (anonymous_id, step) values ('${id('a')}', 'tool_opened')`)).refused, /too many rows/);
+});
+
+test('the site settings: a visitor reads the founding spots left, the admin sets it, nobody else changes anything', async () => {
+  assert.deepEqual((await site(VISITOR, `select value from site_settings where key = 'founding_spots_left'`)).rows, [{ value: 10 }]);
+  assert.equal(rows(await site(P.out, 'select * from site_settings')), 1, 'a signed-in person sees the public key only');
+  assert.equal(rows(await site(P.admin, 'select * from site_settings')), 2);
+  assert.equal(changed(await site(P.admin, `update site_settings set value = '7' where key = 'founding_spots_left'`)), 1);
+  for (const who of [VISITOR, P.out, P.cal]) {
+    assert.ok(keptOut(await site(who, `update site_settings set value = '0'`)), `${who ?? 'a visitor'} changed a setting`);
+    assert.ok((await site(who, `insert into site_settings (key, value) values ('x', '1')`)).refused);
+    assert.ok(keptOut(await site(who, 'delete from site_settings')));
+  }
+});
+
+test('the email list and the call requests: nobody reads an address but the admin; anyone asks for a call', async () => {
+  for (const who of [VISITOR, P.out, P.ana, P.cal]) {
+    assert.ok(keptOut(await site(who, 'select * from email_list')), `${who ?? 'a visitor'} read the email list`);
+    assert.ok((await site(who, `insert into email_list (email) values ('x@example.com')`)).refused, 'only the mail function adds an address');
+  }
+  assert.equal(rows(await site(P.admin, 'select * from email_list')), 1);
+  assert.ok((await site(VISITOR, `insert into call_requests (anonymous_id, answers, user_id) values ('${id('a')}', '{}', '${P.ana}')`)).refused);
+  assert.equal(changed(await site(VISITOR, `insert into call_requests (anonymous_id, answers) values ('${id('a')}', '{"worry": "debt"}')`)), 1);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok(keptOut(await db.as(who, 'select * from call_requests')), `${who ?? 'a visitor'} read the call requests`);
+  assert.equal(rows(await db.as(P.admin, 'select * from call_requests')), 1);
+  const file = (await site(P.admin, 'select admin_backup_site() as b')).rows[0].b;
+  for (const k of ['site_accounts', 'spaces', 'space_members', 'site_settings', 'email_list', 'call_requests']) assert.ok(Array.isArray(file[k]), `the site file has ${k}`);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok((await site(who, 'select admin_backup_site()')).refused);
 });

@@ -106,3 +106,16 @@ li { margin-bottom: 6px; }
 .sc-cap { font-size: .8125rem; color: var(--text-2); margin-top: 8px; }
 /* Accent-colored words inside a tool read as the lighter link color on a dark card (4.5 to 1 or better). */
 :root[data-theme="sapphire"] .cp-see, :root[data-theme="sapphire"] .st-fold > summary, :root[data-theme="sapphire"] .st-main a:not(.st-btn) { color: var(--link); }
+
+/* ---- Quiz pages (Run 5): the code of a result, its characters one by one, two lists side by side ---- */
+.st-code { font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 800; letter-spacing: .18em; margin: 2px 0 10px; color: var(--good); }
+.st-code.two { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; letter-spacing: .12em; } .st-code.two i { font-style: normal; color: var(--ink-soft, inherit); }
+.st-chars { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.st-chars li { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; }
+.st-chars li > b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--good); color: var(--good); font-size: 1.1rem; }
+.st-chars li > span:only-child { grid-column: 1 / -1; }
+.st-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 12px 0; } .st-two ul { margin: 4px 0 0; padding-left: 18px; } .st-two li { margin-bottom: 6px; }
+@media (max-width: 520px) { .st-two { grid-template-columns: 1fr; } }
+[data-quiz] .st-readout { margin: 10px 0; }
+[data-quiz] input[type="email"] { width: 100%; min-height: 44px; padding: 8px 12px; }
+[data-quiz] #carry h2:not(:first-child) { margin-top: 20px; }

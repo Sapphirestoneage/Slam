@@ -33,7 +33,7 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     if ((await page.$$('.si-qs a')).length < 20) fail('library', 'fewer than 20 tools');
     if (!(await page.$('[data-back]'))) fail('library', 'no Back button');
     await wide('library'); await shot('library');
-    for (const q of questions) {
+    for (const q of [...questions, ...tools.filter(t => t.title).map(t => ({ tool: t.id }))]) { // the 20 questions, then the quick games and checkups on the same frame
       const t = tools.find(x => x.id === q.tool), where = `${t.page} (${width})`; errs.length = 0;
       await page.goto(`${BASE}/${t.page}`, { waitUntil: 'load' });
       try { await page.waitForSelector(t.module === 'canon' ? '#main .st-chips, #main input' : '#main .st-card', { timeout: 8000 }); } catch { fail(where, 'the tool did not draw'); continue; }
@@ -66,6 +66,53 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
       await wide(where); await shot(t.id);
       if (errs.length) fail(where, errs[0]);
     }
+    // the quizzes: the list, then each one tapped through to a result that ends with a next tool, sharing and Back
+    const quizzes = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site/quizzes.json'), 'utf8')).quizzes;
+    await page.goto(`${BASE}/quizzes.html`, { waitUntil: 'load' });
+    for (const l of await page.$$eval('.si-qs a', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l.endsWith('/') ? `${l}index.html` : l))) fail('quizzes', `${l} does not exist`);
+    await wide('quizzes'); await shot('quizzes');
+    const done = async (where, name) => {
+      const has = async sel => !!(await page.$(sel)), text = (await page.textContent('#main')).replace(/\s+/g, ' ');
+      if (/NaN|undefined|\bnull\b|\u2014/.test(text)) fail(where, `the result reads "${text.slice(0, 160)}"`);
+      for (const [sel, what] of [['#nexttool', 'no tool to try next'], ['#share', 'no sharing'], ['#answer details', 'no "Show the math"'], ['#coach', 'no coaching line'], ['#mailme', 'no "Email me my full result"'], ['[data-back]', 'no Back button']]) if (!(await has(sel))) fail(where, what);
+      if (!/not investment advice/.test(text)) fail(where, 'no trust line');
+      await wide(where); await shot(name); if (errs.length) fail(where, errs[0]);
+    };
+    const tapThrough = async pick => { for (let i = 0; i < 30 && !(await page.$('#answer')); i++) { const bs = await page.$$('.st-quizrows button, .st-quizcards button, .st-quizscale button'); if (!bs.length) break; await bs[Math.min(pick(i), bs.length - 1)].click(); await page.waitForTimeout(30); } };
+    for (const z of quizzes.filter(x => x.kind === 'quiz' && x.id !== 'twins')) {
+      const where = `${z.page} (${width})`; errs.length = 0; const t0 = Date.now();
+      await page.goto(`${BASE}/${z.page}`, { waitUntil: 'load' }); await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: 'load' });
+      try { await page.waitForSelector('#ask .st-btn.primary', { timeout: 8000 }); } catch { fail(where, 'the quiz did not draw'); continue; }
+      await page.click('#ask .st-btn.primary'); await tapThrough(() => 0);
+      if (!(await page.$('#answer'))) { fail(where, 'no result after every tap'); continue; }
+      if (Date.now() - t0 > 120000) fail(where, 'longer than two minutes');
+      await done(where, `quiz-${z.id}`);
+      if (z.id === 'firetype') { await page.click('#want .st-btn.primary'); await tapThrough(() => 9); if (!(await page.$('#want .st-code.two'))) fail(where, 'now and who you want to be: no two addresses'); await shot('quiz-firetype-want'); }
+    }
+    // the pair quiz: A taps and gets an invite link; B opens it, taps, and sees the match and a link to send back
+    errs.length = 0;
+    await page.goto(`${BASE}/money-twins.html`, { waitUntil: 'load' }); await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: 'load' });
+    await page.click('#ask .st-btn.primary'); await tapThrough(() => 0);
+    if (!(await page.$('#invite'))) fail('twins', 'no invite link after the first person finishes');
+    await shot('quiz-twins-invite');
+    await page.goto(`${BASE}/money-twins.html?a=00000000`, { waitUntil: 'load' }); await page.click('#ask .st-btn.primary'); await tapThrough(i => i % 4);
+    const pc = await page.textContent('#answer .st-big').catch(() => '');
+    if (pc !== '50%') fail('twins', `the match reads "${pc}", not 50%`);
+    if (!(await page.$('#sendback'))) fail('twins', 'no way to send the match back');
+    if (!/kept private/.test(await page.textContent('#answer'))) fail('twins', 'the first person\'s answers show though they did not allow it');
+    await done(`money-twins.html (${width})`, 'quiz-twins-match');
+    await page.goto(`${BASE}/money-twins.html?a=00000000s&b=01230123`, { waitUntil: 'load' }); await page.waitForSelector('#answer');
+    if (/kept private\. Them/.test(await page.textContent('#answer'))) fail('twins', 'the first person allowed their answers and they do not show');
+    // Higher or Lower: six rounds, then a score
+    errs.length = 0;
+    await page.goto(`${BASE}/higher-or-lower.html`, { waitUntil: 'load' }); await page.click('#ask .st-btn.primary');
+    for (let i = 0; i < 6; i++) { await page.click('#ask .st-btn.primary'); await page.waitForTimeout(30); await page.click('#ask .st-btn.primary'); }
+    if (!/of 6/.test(await page.textContent('#answer .st-big').catch(() => ''))) fail('higher-or-lower', 'no score after six rounds');
+    await done(`higher-or-lower.html (${width})`, 'quiz-hilo');
+    // a shared result opens for someone else with the card and a way to find their own
+    await page.evaluate(() => localStorage.clear()); await page.goto(`${BASE}/money-personality.html?r=water&from=share`, { waitUntil: 'load' }); await page.waitForSelector('#ask');
+    if (!/Water: the Feeler/.test(await page.textContent('#ask'))) fail('shared result', 'the card of the shared result does not show');
+    await page.evaluate(() => localStorage.clear());
     // a shared link opens with the sender's numbers and writes nothing to this device's plan
     await ctx.clearCookies(); await page.evaluate(() => localStorage.clear());
     const v = Buffer.from(JSON.stringify({ takeHome: 5000, rent: 1410 })).toString('base64url');

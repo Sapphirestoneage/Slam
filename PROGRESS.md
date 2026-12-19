@@ -35,7 +35,7 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 2: one profile, guest mode, data in
 
-- [ ] One profile, one field registry; every quiz and tool reads and writes through it (built: `js/profile.js`, the calculators' plan boxes go through it; checked off when the quizzes of Run 5 write their results through `signal`)
+- [x] One profile, one field registry; every quiz and tool reads and writes through it (`js/profile.js`; the calculators' plan boxes go through `offer`, every quiz result through `signal` by `keepSignal` in `js/solo/shell.js`)
 - [x] Every value stores source and confidence; more exact wins, then newer (`js/profile.js`, `test/profile.test.js`)
 - [x] Guest mode: everything works signed out, saved on device; guest data moves into the account at sign-up (`js/solo/shell.js` guest, `js/sync.js` foldGuest)
 - [x] Return visit banner (`js/site/welcome.js`, shown on the home page and the Library by `js/site/home.js`)
@@ -78,19 +78,19 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 5: quizzes
 
-- [ ] One quiz engine (questions, weights, results in data files)
-- [ ] Money personality (five elements) with "Go deeper" Money Mirror
-- [ ] What kind of FIRE are you (FI Address code) with Quantum Collapse follow-up
-- [ ] Money compatibility for any pair (invite link, match percent, each controls what the other sees)
-- [ ] Every result names one problem coaching fixes, linked to Work with Eli
-- [ ] Result cards: share image (no dollar amounts), link back, "Try this tool next", "Email me my full result"
-- [ ] Quick game: Higher or Lower
-- [ ] Quick game: What matters most?
-- [ ] Quick game: Zombie apocalypse
-- [ ] Checkup: Find your era
-- [ ] Checkup: Biggest lever X-Ray
-- [ ] Checkup: Money score with "how to raise it the most"
-- [ ] Local edition: New Yorker quiz as a city template
+- [x] One quiz engine (questions, weights, results in data files) (`js/math/quizcore.js`; `data/site/quizzes.json`, `data/site/quiz/*.json`; drawn by `js/site/quiz.js`)
+- [x] Money personality (five elements) with "Go deeper" Money Mirror (`money-personality.html`, `money-mirror.html`)
+- [x] What kind of FIRE are you (FI Address code) with Quantum Collapse follow-up (`what-kind-of-fire.html`, `quantum-collapse.html`)
+- [x] Money compatibility for any pair (invite link, match percent, each controls what the other sees) (`money-twins.html`)
+- [ ] Every result names one problem coaching fixes, linked to Work with Eli (the line is on every result; its button appears when `work.html` exists, Run 7)
+- [ ] Result cards: share image (no dollar amounts), link back, "Try this tool next", "Email me my full result" (all four are on every result; the email sends once the mail function of Run 8 exists)
+- [x] Quick game: Higher or Lower (`higher-or-lower.html`)
+- [x] Quick game: What matters most? (`what-matters-most.html`)
+- [x] Quick game: Zombie apocalypse (`zombie-apocalypse.html`)
+- [x] Checkup: Find your era (`game/era/`, as it was; Home and its button now lead into the new site)
+- [x] Checkup: Biggest lever X-Ray (`biggest-lever.html`)
+- [x] Checkup: Money score with "how to raise it the most" (`money-score.html`)
+- [x] Local edition: New Yorker quiz as a city template (`new-yorker-money-quiz.html`, `data/site/quiz/city-nyc.json`)
 
 ### Run 6: account (tier 2)
 

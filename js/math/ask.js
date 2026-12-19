@@ -140,3 +140,82 @@ export function askWindfall({ amount = null, kind = 'bonus', step = null } = {},
   const later = kind === 'raise' ? qcInvested(work, paceOf(ref).r, 120) : work * (1 + paceOf(ref).r) ** 10;
   return { ready: true, amount, kind, step, stepName: ASK_STEPS.find(s => s[0] === step)?.[1] ?? null, share, enjoy, work, later, starter: RULES.littleE };
 }
+
+// ---- Quick games and checkups (SLAM-LADDER-1, Run 5) ----
+// What matters most? Three changes to one plan, each worked the same way: start three years earlier, earn three points
+// more a year, or add $100 a month. `winner` is the one that ends with the most.
+export const ASK_MATTERS = { years: 3, rate: 0.03, more: 100 };
+export function askMatters({ age = null, monthly = null, retireAge = 65 } = {}, ref) {
+  if (!pos(age) || !pos(monthly) || !(retireAge > age)) return { ready: false };
+  const { r } = paceOf(ref), years = retireAge - age, end = (m, rate, y) => qcGrow(0, m, 12 * qcMonthlyOf(rate), y * 12), base = end(monthly, r, years);
+  const options = [
+    { id: 'early', label: `Start ${ASK_MATTERS.years} years earlier`, total: end(monthly, r, years + ASK_MATTERS.years) },
+    { id: 'rate', label: `Earn ${ASK_MATTERS.rate * 100} points more a year`, total: end(monthly, r + ASK_MATTERS.rate, years) },
+    { id: 'more', label: `Add $${ASK_MATTERS.more} a month`, total: end(monthly + ASK_MATTERS.more, r, years) },
+  ].map(o => ({ ...o, extra: o.total - base }));
+  return { ready: true, age, monthly, retireAge, years, base, options, winner: [...options].sort((a, b) => b.total - a.total)[0], r };
+}
+
+// Zombie apocalypse: the pay stops today. How many months the cash covers, next to the Rule of 5 for the age and to
+// the share of US adults who say they have three months set aside.
+export function askZombie({ cash = null, spending = null, age = null } = {}) {
+  if (!num(cash) || !pos(spending) || !pos(age)) return { ready: false };
+  const months = cash / spending, target = bigEMonthsOf(age);
+  return { ready: true, cash, spending, age, months, days: Math.floor(months * 30.44), target, gap: Math.max(0, target * spending - cash), past: months >= target,
+    peerMonths: RULES.peerCushionMonths, peerShare: RULES.peerCushionShare, withPeers: months >= RULES.peerCushionMonths };
+}
+
+// Money score: one number out of 10 from five parts worth 2 points each. Each part climbs in a straight line from 0 to
+// its full mark. `raise` is the part with the most points still open, and what full marks there would take.
+export function askScore({ takeHome = null, spending = null, housing = null, cash = null, debt = null, investing = null, age = null } = {}) {
+  if (!pos(takeHome) || !pos(spending) || !num(housing) || !num(cash) || !num(debt) || !num(investing) || !pos(age)) return { ready: false };
+  const clamp = v => Math.max(0, Math.min(1, v)), target = bigEMonthsOf(age);
+  const parts = [
+    { id: 'gap', name: 'Spending less than you earn', share: clamp((takeHome - spending) / takeHome / RULES.scoreSaveFull), full: `keeping ${RULES.scoreSaveFull * 100}% of take-home`, need: Math.max(0, spending - takeHome * (1 - RULES.scoreSaveFull)), unit: 'less spending a month' },
+    { id: 'home', name: 'Housing that leaves room', share: clamp((RULES.scoreHousingZero - housing / takeHome) / (RULES.scoreHousingZero - RULES.housingLine)), full: `housing at ${RULES.housingLine * 100}% of take-home or less`, need: Math.max(0, housing - takeHome * RULES.housingLine), unit: 'less housing a month' },
+    { id: 'cushion', name: 'A cushion in cash', share: clamp(cash / (target * spending)), full: `${target} months of spending in cash (your age divided by 5)`, need: Math.max(0, target * spending - cash), unit: 'more in cash' },
+    { id: 'debt', name: 'No heavy debt', share: clamp(1 - debt / (takeHome * RULES.scoreDebtZeroMonths)), full: 'no card or other high-interest debt', need: debt, unit: 'of debt to clear' },
+    { id: 'invest', name: 'Investing for later', share: clamp(investing / takeHome / RULES.scoreInvestFull), full: `investing ${RULES.scoreInvestFull * 100}% of take-home`, need: Math.max(0, takeHome * RULES.scoreInvestFull - investing), unit: 'more invested a month' },
+  ].map(p => ({ ...p, points: Math.round(p.share * 20) / 10, max: 2 }));
+  const score = Math.round(parts.reduce((s, p) => s + p.points, 0) * 10) / 10, raise = [...parts].sort((a, b) => (b.max - b.points) - (a.max - a.points))[0];
+  return { ready: true, score, max: 10, parts, raise: raise.points < raise.max ? raise : null };
+}
+
+// Biggest lever X-Ray: the years until the investments cover the spending, and how many of them each of three levers
+// takes away. Spending less counts twice: more to invest, and a smaller amount to reach.
+export const ASK_LEVERS = { step: 0.1, fee: 0.01 };
+export function askLever({ takeHome = null, spending = null, invested = null } = {}, ref) {
+  if (!pos(takeHome) || !pos(spending) || !num(invested)) return { ready: false };
+  if (takeHome <= spending) return { ready: true, short: true, takeHome, spending, invested, gap: spending - takeHome };
+  const { r, wr } = paceOf(ref);
+  const yearsTo = (pay, spend, rate) => { const need = spend * 12 / wr, rm = qcMonthlyOf(rate), add = pay - spend; let b = invested, n = 0; while (b < need && n < RULES.maxMonths) { b = b * (1 + rm) + add; n += 1; } return b >= need ? n / 12 : null; };
+  const base = yearsTo(takeHome, spending, r), s = ASK_LEVERS.step;
+  const levers = [
+    { id: 'spend', label: `Spend ${s * 100}% less`, years: yearsTo(takeHome, spending * (1 - s), r), what: spending * s },
+    { id: 'earn', label: `Earn ${s * 100}% more`, years: yearsTo(takeHome * (1 + s), spending, r), what: takeHome * s },
+    { id: 'fees', label: `Keep ${ASK_LEVERS.fee * 100} point more of your growth`, years: yearsTo(takeHome, spending, r + ASK_LEVERS.fee), what: null },
+  ].map(l => ({ ...l, saved: base == null || l.years == null ? null : base - l.years }));
+  return { ready: true, takeHome, spending, invested, base, levers, top: [...levers].sort((a, b) => (b.saved ?? -1) - (a.saved ?? -1))[0], r, wr };
+}
+
+// Higher or Lower: one round is a monthly amount, a number of years and a guess. The answer is what the monthly amount
+// really grows to at the plan's pace, so nothing in the game is a number someone typed in.
+export function askHiLo(round, ref) {
+  const total = askGrow({ monthly: round.monthly, years: round.years }, ref).total;
+  return { ...round, total, answer: total > round.guess ? 'higher' : 'lower' };
+}
+
+// Money twins: two people's taps on the same questions. Each question's answers sit in order along one line, so the
+// distance between two taps is how far apart the pair is on it. The match is 100 less the average distance.
+// a, b: { questionId: optionIndex }. Returns { ready, percent, rows, click (closest two), clash (widest two), starter }.
+export function askTwins(def, a = {}, b = {}) {
+  const rows = (def.questions || []).filter(q => a[q.id] != null && b[q.id] != null).map(q => {
+    const span = q.options.length - 1, gap = Math.abs(a[q.id] - b[q.id]) / span;
+    return { id: q.id, topic: q.topic, gap, mine: q.options[a[q.id]], theirs: q.options[b[q.id]], starter: q.starter };
+  });
+  if (rows.length < (def.questions || []).length || !rows.length) return { ready: false };
+  const percent = Math.round(100 * (1 - rows.reduce((s, r) => s + r.gap, 0) / rows.length));
+  const near = [...rows].sort((x, y) => x.gap - y.gap), far = [...rows].sort((x, y) => y.gap - x.gap);
+  const band = (def.bands || []).find(x => percent >= x.from) ?? null;
+  return { ready: true, percent, rows, click: near.slice(0, 2), clash: far.filter(r => r.gap > 0).slice(0, 2), starter: far[0].gap > 0 ? far[0].starter : def.sameStarter, band };
+}

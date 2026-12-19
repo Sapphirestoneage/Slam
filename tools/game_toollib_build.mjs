@@ -31,6 +31,8 @@ const SKIP = {
 // The public site's own pages (SLAM-LADDER-1): one page a question, each named in data/site/tools.json. They are the
 // site's front door, reached from the Library link of an account, not from inside the game.
 for (const t of JSON.parse(readFileSync(new URL('data/site/tools.json', root), 'utf8')).tools) SKIP[t.page] = 'a question page of the public site (data/site/tools.json)';
+for (const q of JSON.parse(readFileSync(new URL('data/site/quizzes.json', root), 'utf8')).quizzes) SKIP[q.page] = 'a quiz page of the public site (data/site/quizzes.json)';
+SKIP['quizzes.html'] = 'the list of quizzes of the public site';
 // Add-on pages (Eli, Nov 27 2026): a fold of the front door that is an add-on is off for standard players, like the
 // other add-ons. Its pages are held out of the game: not in the list, not in the menu, not in Find a tool, and their
 // names are not in the game's data file. --held prints them for the test. Excluded here, not yet switchable: the

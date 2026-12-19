@@ -28,6 +28,8 @@ export function rowOf(step, item, { anon, ref = null, user = null, at = new Date
 const load = ls => safe(() => JSON.parse(ls.getItem(QUEUE) || '[]')) || [];
 const keep = (ls, q) => safe(() => ls.setItem(QUEUE, JSON.stringify(q.slice(-MAX))));
 let cfgP = null;
+// Where the database is: the same public address and public key the game uses (game/account/supa.js). Not a secret.
+export const supa = () => cfg();
 const cfg = () => (cfgP ??= fetch(new URL('../../game/account/supa.js', import.meta.url)).then(r => (r.ok ? r.text() : '')).then(t => { const url = /SUPA_URL = "([^"]+)"/.exec(t), key = /SUPA_KEY = "([^"]+)"/.exec(t); return url && key ? { url: url[1], key: key[1] } : null; }).catch(() => null));
 export async function flush(ls = globalThis.localStorage, send = null) {
   const q = load(ls); if (!q.length) return 0;

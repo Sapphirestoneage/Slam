@@ -7,7 +7,11 @@
   "Safety",
   "Investing",
   "Big picture",
-  "Partner"
+  "Partner",
+  "Quizzes",
+  "Quick games",
+  "Checkups",
+  "Local editions"
  ],
  "tools": [
   {
@@ -295,6 +299,83 @@
    "goal": null,
    "unlocks": [],
    "next": "match"
+  },
+  {
+   "id": "matters",
+   "tool": "matters",
+   "module": "canon",
+   "page": "what-matters-most.html",
+   "q": "What matters most: starting earlier, earning more, or adding $100?",
+   "group": "Quick games",
+   "title": "What matters most? Start earlier, earn more or add $100 a month",
+   "description": "A quick game with your own age: start 3 years earlier, earn 3 points more a year, or add $100 a month. See which one wins for you. Free, no sign-up.",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "growth"
+  },
+  {
+   "id": "zombie",
+   "tool": "zombie",
+   "module": "canon",
+   "page": "zombie-apocalypse.html",
+   "q": "Zombie apocalypse: how long would I last?",
+   "group": "Quick games",
+   "title": "Zombie apocalypse: how many months would your money last?",
+   "description": "The pay stops today. Three taps show how many months your cash carries you, next to other people and the Rule of 5. Free, no sign-up.",
+   "fills": [
+    "gut",
+    "savings"
+   ],
+   "goal": "fund",
+   "unlocks": [
+    "cushion",
+    "ruleOf5"
+   ],
+   "next": "efund"
+  },
+  {
+   "id": "score",
+   "tool": "score",
+   "module": "canon",
+   "page": "money-score.html",
+   "q": "What's my money score?",
+   "group": "Checkups",
+   "title": "What's my money score? One number out of 10",
+   "description": "Seven quick numbers give one money score out of 10 and the single move that raises it the most, with the math shown. Free, no sign-up.",
+   "fills": [
+    "takeHome",
+    "gut",
+    "savings"
+   ],
+   "goal": null,
+   "unlocks": [
+    "savingsRate",
+    "housingShare",
+    "cushion"
+   ],
+   "next": "lever"
+  },
+  {
+   "id": "lever",
+   "tool": "lever",
+   "module": "canon",
+   "page": "biggest-lever.html",
+   "q": "What's my biggest lever?",
+   "group": "Checkups",
+   "title": "Biggest lever X-Ray: spend less, earn more or keep more growth?",
+   "description": "Three numbers show which lever buys back the most years: spending less, earning more or keeping more of your growth. Free, no sign-up.",
+   "fills": [
+    "takeHome",
+    "gut",
+    "invested"
+   ],
+   "goal": null,
+   "unlocks": [
+    "savingsRate",
+    "fiShare"
+   ],
+   "next": "fire"
   }
  ]
 }

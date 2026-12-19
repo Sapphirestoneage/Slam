@@ -46,7 +46,7 @@ function eraFoot() {
 }
 /* The top row of each screen (run 16, A5): the name of the page, and the way out to the game's first screen. */
 function eraTop() {
-  return `<header class="row top"><div class="eyebrow">${esc(ERA_P.name || "Find your era")}</div><a class="linkbtn" id="exit" href="../" aria-label="Home: leave this page and open the game">⌂ Home</a></header>`;
+  return `<header class="row top"><div class="eyebrow">${esc(ERA_P.name || "Find your era")}</div><a class="linkbtn" id="exit" href="../../" aria-label="Home: leave this page and open the home page of the site">⌂ Home</a></header>`;
 }
 function eraQuestion(list, i) {
   const q = list[i],
@@ -157,7 +157,7 @@ function eraTap(t) {
         console.warn("Find your era: the answers were not kept.", e);
       }
       if (ERA.kept) {
-        location.href = ERA_P.to ? ERA_P.to() : "../";
+        location.href = ERA_P.to ? ERA_P.to() : "../?play=1";
         return;
       }
     }

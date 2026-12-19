@@ -4,7 +4,7 @@
 // whose idea it is. The math is js/math/ask.js, with tests. No verdict words: a rule is a line someone drew.
 import { money } from './shell.js';
 import { hbRun, hbBreakeven, hbFivePercent } from '../math/homebuy.js';
-import { askRent, askDebtInvest, askPayoff, askFund, askRetire, askFire, askFreeSpend, askMatch, askRoth, askGrow, askCombine, askFee, askUneven, askJobLoss, askWindfall, ASK_STEPS } from '../math/ask.js';
+import { askRent, askDebtInvest, askPayoff, askFund, askRetire, askFire, askFreeSpend, askMatch, askRoth, askGrow, askCombine, askFee, askUneven, askJobLoss, askWindfall, ASK_STEPS, askMatters, askZombie, askScore, askLever } from '../math/ask.js';
 
 const big = v => money(Math.round(v)), pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, one = v => +v.toFixed(1);
 const span = m => (m == null ? 'more than 70 years' : m < 24 ? `${m} ${m === 1 ? 'month' : 'months'}` : `${one(m / 12)} years`);
@@ -194,5 +194,47 @@ export const ASK_SPECS = {
       math: [`${pct(R.share)} of ${money(R.amount)} = ${big(R.enjoy)} to enjoy.`, `${money(R.amount)} minus ${big(R.enjoy)} = ${big(R.work)} to the next step.`, 'The order: a starter cushion, the full match, debt at 8% or more, the full emergency fund, then investing.'] }),
     chart: R => bars('The split', [{ label: 'Enjoy', value: R.enjoy, text: big(R.enjoy), tone: 'second' }, { label: 'Next step', value: R.work, text: big(R.work) }]),
     credit: 'the order of steps is The Money Guy Show\'s Financial Order of Operations; saving half of every raise is a long-standing rule of thumb.',
+  },
+  // ---- Quick games and checkups (Run 5): the same frame, so each has its sentence, chart, math, Share and Next ----
+  matters: {
+    title: 'What matters most?', why: 'Start three years earlier, earn three points more, or add $100 a month. Guess which one wins for you, then tap your age.',
+    fields: [{ key: 'age', label: 'Your age', options: AGES.filter(a => a[1] < 60) }, { key: 'monthly', label: 'What you invest in a month', picks: [100, 250, 500, 1000, 2000], start: 250 }],
+    run: (v, ref) => askMatters(v, ref),
+    answer: R => ({ lead: `At ${R.age}, investing ${money(R.monthly)} a month until 65, the one that matters most is`, big: R.winner.label, line: `It adds about ${big(R.winner.extra)} by 65. ${R.winner.id === 'rate' ? 'Nobody controls the market, but fees and a steady hand are in your control.' : R.winner.id === 'early' ? 'Time does the heavy lifting, so the best day to start is today.' : 'At your age, what you add counts for more than how long it sits.'}`,
+      rows: R.options.map(o => [o.label, `${big(o.total)} at 65`, `+${big(o.extra)}`]),
+      math: [`As things are: ${money(R.monthly)} a month for ${R.years} years grows to ${big(R.base)}.`, ...R.options.map(o => `${o.label}: ${big(o.total)}, which is ${big(o.extra)} more.`), pace(R)] }),
+    chart: R => bars('What each change adds by 65', R.options.map(o => ({ label: o.label, value: o.extra, text: `+${big(o.extra)}`, tone: o.id === R.winner.id ? undefined : 'second' }))),
+    credit: 'the three-way comparison is a classic of the FIRE community; the lever game in SLAM is Eli\'s.',
+  },
+  zombie: {
+    title: 'Zombie apocalypse: how long would you last?', why: 'The pay stops today. Three taps show how many months your cash carries you, next to other people.',
+    fields: [{ key: 'age', label: 'Your age', options: AGES }, { key: 'cash', label: 'Cash you could reach this week', picks: [0, 1000, 5000, 10000, 20000, 40000], help: 'Checking and savings. Not investments.' }, spending('What it takes to get through a month.')],
+    run: v => askZombie(v),
+    answer: R => ({ lead: 'With no pay coming in, you would last about', big: R.months < 2 ? `${R.days} days` : `${one(R.months)} months`,
+      line: `${R.withPeers ? `That puts you with the ${pct(R.peerShare)} of US adults who have ${R.peerMonths} months set aside.` : `About ${pct(R.peerShare)} of US adults say they have ${R.peerMonths} months set aside.`} ${R.past ? `It is past the Rule of 5 for your age, ${one(R.target)} months.` : `The Rule of 5 for your age is ${one(R.target)} months, so ${big(R.gap)} more gets you there.`}`,
+      math: [`${money(R.cash)} divided by ${money(R.spending)} a month = ${one(R.months)} months, about ${R.days} days.`, `Rule of 5: age ${R.age} divided by 5 = ${one(R.target)} months.`, `The survey: Federal Reserve, Economic Well-Being of U.S. Households in 2023. ${pct(R.peerShare)} of adults said they had ${R.peerMonths} months of expenses set aside.`] }),
+    chart: R => bars('Months you would last', [{ label: 'You', value: R.months, text: `${one(R.months)} months` }, { label: 'The survey\'s line', value: R.peerMonths, text: `${R.peerMonths} months`, tone: 'second' }], { value: R.target, label: `the Rule of 5, ${one(R.target)} months` }),
+    credit: 'the Rule of 5 is Eli\'s rule of thumb (SLAM); the zombie framing is from Mr. Money Mustache readers; the peer number is the Federal Reserve\'s.',
+  },
+  score: {
+    title: 'What\'s my money score?', why: 'Seven quick numbers, one score out of 10, and the one move that raises it the most.',
+    fields: [{ key: 'age', label: 'Your age', options: AGES }, takeHome, spending(), { key: 'housing', label: 'Rent or mortgage in a month', picks: [0, 1000, 1500, 2000, 2500, 3500], help: 'Your share.' }, { key: 'cash', label: 'Cash you could reach this week', picks: [0, 1000, 5000, 10000, 20000, 40000] }, { key: 'heavyDebt', label: 'Card and other high-interest debt', picks: [0, 2000, 5000, 10000, 20000, 40000], help: 'Not a mortgage. Not low-rate student loans.' }, { key: 'investing', label: 'What you invest in a month', picks: [0, 200, 500, 1000, 1500, 2500], help: 'Your part of a 401(k) counts.' }],
+    run: v => askScore({ ...v, debt: v.heavyDebt }),
+    answer: R => ({ lead: 'Your money score is', big: `${R.score} out of ${R.max}`, line: R.raise ? `To raise it the most: ${R.raise.name.toLowerCase()}. Full marks there is ${R.raise.full}, which is ${big(R.raise.need)} ${R.raise.unit}.` : 'Every part is at full marks. The work now is keeping it there.',
+      rows: R.parts.map(p => [p.name, `Full marks: ${p.full}`, `${p.points} of ${p.max}`]),
+      math: ['Five parts, 2 points each. Each part climbs in a straight line from 0 to its full mark.', ...R.parts.map(p => `${p.name}: ${pct(p.share)} of the way to ${p.full} = ${p.points} points.`), `Added up: ${R.score} out of ${R.max}. The score is a snapshot of habits, not of you.`] }),
+    chart: R => bars('Points for each part, out of 2', R.parts.map(p => ({ label: p.name, value: p.points, text: `${p.points}`, tone: R.raise && p.id === R.raise.id ? undefined : 'second' })), { value: 2, label: 'full marks' }),
+    credit: 'one score out of 10 is from the show Financial Audit (Caleb Hammer). The formula is SLAM\'s own, not the show\'s.',
+  },
+  lever: {
+    title: 'What\'s my biggest lever?', why: 'Spend less, earn more or keep more of your growth: three numbers show which one buys back the most years.',
+    fields: [takeHome, spending(), invested],
+    run: (v, ref) => askLever(v, ref),
+    answer: R => (R.short ? { lead: 'Right now spending is at or over take-home, so nothing is being invested yet. Your biggest lever is', big: 'Close the gap', line: `${R.gap > 0 ? `That is ${big(R.gap)} a month. ` : ''}Once a little is left over each month, come back and the three levers have something to move.`, math: [`${money(R.takeHome)} coming in, ${money(R.spending)} going out.`] } : { lead: R.base == null ? 'On this path the finish is more than 70 years out. Your biggest lever is' : `You are about ${one(R.base)} years from work being a choice. Your biggest lever is`, big: R.top.label,
+      line: R.top.saved > 0 ? `It takes about ${one(R.top.saved)} years off${R.top.what ? `, and is ${big(R.top.what)} a month` : ''}.` : 'Each lever is small on its own here. Two together move it.',
+      rows: R.levers.map(l => [l.label, l.years == null ? 'more than 70 years' : `${one(l.years)} years to go`, l.saved > 0 ? `${one(l.saved)} years sooner` : 'about the same']),
+      math: [`The finish line: ${money(R.spending)} a month times 12, divided by ${pct(R.wr, 1)} = ${big(R.spending * 12 / R.wr)}.`, `Today: ${money(R.invested)} invested, adding ${money(R.takeHome - R.spending)} a month.`, 'Spending less counts twice: more to invest each month, and a smaller finish line.', pace(R)] }),
+    chart: R => (R.short ? null : bars('Years each lever takes off', R.levers.map(l => ({ label: l.label, value: Math.max(0, l.saved ?? 0), text: l.saved > 0 ? `${one(l.saved)} years` : '0', tone: l.id === R.top.id ? undefined : 'second' })))),
+    credit: 'the savings-rate math is from Mr. Money Mustache\'s "Shockingly Simple Math"; the lever X-Ray is Eli\'s (SLAM).',
   },
 };

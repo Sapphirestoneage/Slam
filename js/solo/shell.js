@@ -11,6 +11,7 @@ import { deviceAdapter, activeSpace, newAccount } from '../accounts.js';
 import { cloudConfig, cloudOf } from '../cloud.js';
 import { pusher } from '../sync.js';
 import { keptOnly, hardOf, HARD_PART } from '../hard.js';
+import { signal } from '../profile.js';
 export const device = deviceAdapter();
 // signed in: every save on the device follows to the server a beat later
 let up = null; cloudConfig().then(cfg => { const cloud = cloudOf(cfg); if (cloud?.signedIn()) up = pusher(device, cloud); }).catch(() => {});
@@ -23,6 +24,17 @@ const HERE = '#/d/';
 // A guest's answers are kept on this device from the first one: a plan of their own, with no name, email or sign-in.
 // Signing up later moves it into the account (js/sync.js foldGuest).
 const guest = () => { const a = newAccount('Me'); return device.saveAccount(a) ? a : null; };
+
+// A quiz result is kept in the same plan on this device, beside the numbers (js/profile.js signal). A guest's plan is
+// made here at the first result. Returns false when this browser keeps nothing.
+export async function keepSignal(quiz, result, extra = {}) {
+  const sp = activeSpace(device.loadAccount() ?? guest()); if (!sp) return false;
+  let doc = null; const kept = device.loadSpace(sp.id); if (kept) { try { doc = await unpack(kept); } catch { doc = null; } }
+  const store = new Store(doc ?? newHousehold({ name: 'My plan' }));
+  signal(store, quiz, result, extra);
+  device.saveSpace(sp.id, await pack(keptOnly(store.doc))); up?.push(sp.id);
+  return true;
+}
 
 // opts.private (the hard-moment pages, js/solo/hard.js): the page's answers live in settings.hard[id], and nothing is
 // written (not the address, not this device) until the person turns on Keep this; every save and every link carries
