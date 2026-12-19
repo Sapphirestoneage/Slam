@@ -5,15 +5,18 @@
 The prompt's resume rule reads this list: continue from the first unchecked item, never redo a checked one. An item
 is checked only when it meets the prompt's Definition of Done. The older run log follows below the list.
 
+Notes of the runs: `INVENTORY.md` (what existed on Dec 19), `DECISIONS.md` from 46, `QUESTIONS.md` from 696.
+The profiles in the database were counted before and after Run 0 (4 accounts, 4 games, 1 plan, 2 coaches): the same.
+
 ### Run 0: inventory, beta, cleanup
 
-- [ ] INVENTORY.md: every tool, quiz, ratio, Wrapped piece, auth, coach mode, admin, add-on, import route, with state
-- [ ] Branch `beta` created and pushed
-- [ ] 18+ content saved on branch `archive-18plus`
-- [ ] 18+ content removed from the app (themes, wording, assets, flags, references)
-- [ ] Per-person add-on content out of deployed files (in Supabase, served only to enabled accounts); deployed build searched
-- [ ] /game/ retired: redirects to the new home
-- [ ] Existing profiles carry over untouched, coach mode still on (checked)
+- [x] INVENTORY.md: every tool, quiz, ratio, Wrapped piece, auth, coach mode, admin, add-on, import route, with state
+- [x] Branch `beta` created and pushed
+- [x] 18+ content saved on branch `archive-18plus`
+- [x] 18+ content removed from the app (themes, wording, assets, flags, references)
+- [x] Per-person add-on content out of deployed files (in Supabase, served only to enabled accounts); deployed build searched
+- [ ] /game/ retired: redirects to the new home (the redirect is built and tested, `game/core/retire.js`; checked off when the new home exists at `/`, Run 3)
+- [x] Existing profiles carry over untouched, coach mode still on (checked)
 
 ### Run 1: foundations and trust
 

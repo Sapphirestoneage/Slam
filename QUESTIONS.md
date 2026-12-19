@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 696. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 697. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (19)
+### December 2026: open (20)
 
 | # | What it is about |
 |---|---|
+| [696](docs/questions/2026-12.md#q696) | SLAM-LADDER-1, Run 0 (Dec 19 2026): six things only Eli can decide. |
 | [695](docs/questions/2026-12.md#q695) | Live call, Dec 15 2026: small calls I made, tell me if any is wrong. |
 | [694](docs/questions/2026-12.md#q694) | Live call, Dec 15 2026: to do by hand before the first live call. |
 | [693](docs/questions/2026-12.md#q693) | Live call, Dec 15 2026: the real fix for the sleeping database is Supabase Pro. |
