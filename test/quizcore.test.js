@@ -345,3 +345,18 @@ test('Quantum collapse in the game: the same questions and rules as js/collapse.
   const page = read('js/solo/quiz.js');
   assert.match(page, /WEB_SKINS\.map/); assert.match(page, /where !== 'game'/, 'the web app keeps its own first screen for it');
 });
+
+test('nothing in front (SLAM-HOME-2): an open answer adds no points, and no type is claimed when it leaves no leader', () => {
+  const { qzOpen } = QZ;
+  assert.equal(qzOpen(0, false, false), true, 'no points'); assert.equal(qzOpen(2, true, true), true, 'a tie after an open answer');
+  assert.equal(qzOpen(2, true, false), false, 'a plain tie keeps the tie rule'); assert.equal(qzOpen(2, false, true), false, 'a leader stands');
+  const E = skinOf('enneagram'), none = Object.fromEntries(E.questions.map(q => [q.id, 'n'])), R = qzResult(E, none), C = qzCard(E, R);
+  for (const q of E.questions) assert.equal(q.options.filter(o => o.open).length, 1, q.id);
+  assert.equal(R.ready, true); assert.equal(R.id, 'open'); assert.equal(R.open, true); assert.equal(R.confidence.level, 'Guess'); assert.equal(C.title, 'No clear type yet'); assert.equal(C.also, null);
+  assert.equal(qzFeed(E, R, null).ask, false, 'an open result leans on no element');
+  assert.equal(qzResult(E, { ...none, e1: 'a' }).id, 't1');
+  // the FI Address: a character with nothing in front is "?", and the card still has two lines and a next step
+  const A = skinOf('address'), RA = qzResult(A, { work: 'job', invested: 'unsure', goal: 'no', numbers: 'unsure', feel: 'unsure', earn: 'unsure', spend: 'unsure' }), CA = qzCard(A, RA);
+  assert.equal(RA.code, '?J??'); assert.equal(RA.open, true); assert.ok(CA.lines.length >= 2 && CA.light && CA.next.skill);
+  assert.equal(qzResult(A, { work: 'job', invested: 'some', goal: 'no', numbers: 'building', feel: 'calm', earn: 'yes', spend: 'no' }).code, 'LJK↑', 'sure answers read as before');
+});

@@ -156,6 +156,8 @@ const photo = H => (SITE.ELI_PHOTO ? `<img class="si-photo" src="${esc(SITE.ELI_
 export function renderHome() {
   const H = homeFile(), Q = json('data/site/questions.json'), qs = Q.questions, tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
   const top6 = Q.top.map(id => qs.find(q => q.tool === id)), quiz = id => quizFile().quizzes.find(z => z.id === id);
+  // what else sits under a header (questions.json "more"): a tool that is not one of the 20, or a quiz
+  const also = id => { const t = tools.find(x => x.id === id), z = quiz(id); if (!t && !z) throw new Error(`questions.json more: ${id} is not a tool or a quiz`); return t ? [t.page, t.q] : [z.page, `Quiz: ${z.title}`]; };
   return shell(HOME, { topOpts: { back: false }, scripts: ['js/site/home.js'],
     main: `<main class="si-main si-home" id="main">
 <h1>${esc(H.hero.title)}</h1>
@@ -168,7 +170,7 @@ ${top6.map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')
 <details class="si-fold si-all" id="all">
 <summary>${esc(H.all)}</summary>
 <div>
-${Q.topics.map(t => `<h2>${esc(t)}</h2>\n<ul class="si-qs">\n${qs.filter(q => q.topic === t).map(q => `<li><a href="${page(q.tool)}">${esc(q.q)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
+${Q.topics.map(t => `<h2>${esc(t)}</h2>\n<ul class="si-qs">\n${[...qs.filter(q => q.topic === t).map(q => [page(q.tool), q.q]), ...(Q.more?.[t] || []).map(also)].map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
 </div>
 </details>
 <p class="si-start"><a class="si-btn wide" href="${H.start.href}">${esc(H.start.label)}</a><span class="si-small">${esc(H.start.line)}</span></p>
@@ -230,7 +232,7 @@ const LIBRARY = { file: 'library.html', title: 'Every money question and free to
 const quizFile = () => json('data/site/quizzes.json');
 const listed = () => quizFile().quizzes.filter(q => !q.hidden);
 // What a group of the Library holds: its tools, then its quizzes and games. [[href, words], ...]
-const inGroup = g => [...toolsFile().tools.filter(t => t.group === g).map(t => [t.page, t.q]), ...listed().filter(q => q.group === g).map(q => [q.page, q.title])];
+const inGroup = g => [...toolsFile().tools.filter(t => t.group === g).map(t => [t.page, t.q]), ...listed().filter(q => (q.shelf ?? q.group) === g).map(q => [q.page, q.title])];
 const groupList = groups => groups.filter(g => inGroup(g).length).map(g => `<h2>${esc(g)}</h2>\n<ul class="si-qs">\n${inGroup(g).map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n');
 const PLAY = ['Quizzes', 'Quick games', 'Checkups', 'Local editions']; // the groups of quizzes.html
 export function renderLibrary() {
@@ -248,7 +250,7 @@ export function renderQuizzes() {
     main: `<main class="si-main" id="main">
 <h1>Quizzes</h1>
 <p class="si-lead">All taps, under two minutes each. Free, no sign-up.</p>
-${groupList(PLAY)}
+${PLAY.map(g => [g, listed().filter(q => q.group === g)]).filter(([, qs]) => qs.length || inGroup(g).length).map(([g, qs]) => `<h2>${esc(g)}</h2>\n<ul class="si-qs">\n${[...toolsFile().tools.filter(t => t.group === g).map(t => [t.page, t.q]), ...qs.map(q => [q.page, q.title])].map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
 </main>` });
 }
 // A quiz's own page: the words inside <main> show before the script draws the quiz.
@@ -257,6 +259,19 @@ export function renderQuiz(q) {
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>${esc(q.title)}</h1><p>${esc(q.description)}</p><p class="si-small">The quiz is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
+}
+// Start here: the 60-second era check (SLAM-HOME-2), in the website's look under the site's top bar. It opens on
+// question 1. The era rule is the engine's own: the page loads the same plain scripts as the game's era page, then
+// js/site/era.js draws what they return. The words inside <main> show before the script draws the first question.
+const ERA_SCRIPTS = ['engine', 'engine-map', 'engine-trees', 'engine-kinds', 'engine-profile', 'engine-routines', 'engine-words', 'engine-derive', 'engine-conditions', 'engine-moves', 'engine-samples', 'engine-time', 'engine-timecost', 'engine-life', 'engine-whatif', 'engine-lifeqs', 'engine-shapes', 'peers', 'withdraw', 'paylayers'].map(f => `game/core/${f}.js`).concat(['game/era/gamecopy.js', 'game/features/erain.js']);
+export const eraFile = () => json('data/site/era.json');
+export function renderEra() {
+  const E = eraFile();
+  return shell({ file: E.page, title: E.title, description: E.description }, { attrs: ' data-era="1"', css: ['css/start.css'], topOpts: { at: 'quizzes' }, scripts: ['js/site/era.js'],
+    main: `<main class="st-main si-tool" id="main" tabindex="-1">
+<div class="st-card hero"><h1>${esc(E.title)}</h1><p>${esc(E.description)}</p><p class="si-small" data-loading>The first question is loading. If it does not appear, turn on JavaScript and reload.</p></div>
+</main>
+${ERA_SCRIPTS.map(src => `<script src="${src}"></script>`).join('\n')}` });
 }
 // The account: one page, drawn by js/site/account.js. Not for search results: what it shows is the person's own.
 const ACCOUNT = { file: 'account.html', title: 'My account', description: 'Your numbers, your path and your quiz results in one place, saved on every device. Free.', noindex: true };
@@ -338,7 +353,7 @@ export function allPages() {
   for (const t of tools.filter(x => x.title)) out.push([t.page, renderTool({ n: 0, q: t.q, title: t.title, description: t.description }, t)]);
   for (const q of quizFile().quizzes.filter(x => x.kind !== 'link')) out.push([q.page, renderQuiz(q)]);
   out.push(['index.html', renderHome()], ['library.html', renderLibrary()], ['quizzes.html', renderQuizzes()]);
-  out.push(['work.html', renderWork()]);
+  out.push(['work.html', renderWork()], [eraFile().page, renderEra()]);
   const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account and the prep page are not in the sitemap
   out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()]);
   out.push(['data/site/search.json', JSON.stringify(searchIndex(), null, 1) + '\n']);

@@ -57,8 +57,11 @@ function draw(api) {
   // a credit's Use it tap: on the card's own row when the card is held, with the journey's choices when it is only being weighed
   const creditTaps = (id, label) => { const card = cardOf(id), held = R.held.find(x => x.card.id === id), uses = R.useOf(id);
     if (!card?.credits?.some(c => c.value > 0)) return null;
-    const flip = c => { const next = { ...uses, [c.id]: uses[c.id] === 'Use' ? null : 'Use' }; if (held) onRow(held.row, { cardUse: next }); else mine({ uses: { ...cp().uses, [id]: next } }); };
-    return question(label, card.credits.filter(c => c.value > 0).map(c => chip(`${c.name}, ${money(c.value)}`, uses[c.id] === 'Use', () => flip(c)))); };
+    // "None of these" (SLAM-HOME-2) is the person's own no: it clears every Use, and tapping a credit clears it
+    const list = card.credits.filter(c => c.value > 0), none = cp().noUses?.[id] === true && !list.some(c => uses[c.id] === 'Use'), setNone = on => ({ noUses: { ...cp().noUses, [id]: on ? true : null } });
+    const flip = c => { const next = { ...uses, [c.id]: uses[c.id] === 'Use' ? null : 'Use' }; if (held) { api.store.update(held.row.id, { cardUse: next }); mine(setNone(false)); } else mine({ uses: { ...cp().uses, [id]: next }, ...setNone(false) }); };
+    const clear = () => { const next = Object.fromEntries(list.map(c => [c.id, null])); if (held) { api.store.update(held.row.id, { cardUse: { ...uses, ...next } }); mine(setNone(!none)); } else mine({ uses: { ...cp().uses, [id]: { ...uses, ...next } }, ...setNone(!none) }); };
+    return question(label, [...list.map(c => chip(`${c.name}, ${money(c.value)}`, uses[c.id] === 'Use', () => flip(c))), chip('None of these', none, clear)]); };
 
   const next = () => {
     const spendKnown = R.inputs.spend.monthly != null;
@@ -112,12 +115,13 @@ function draw(api) {
         line('Growth and withdrawal', `${+(R.rr * 100).toFixed(1)}% and ${+(R.wr * 100).toFixed(1)}%`, from('From your plan'))),
       h('div.st-row', { style: { marginTop: '12px' } }, btn('Change these in my plan', async () => { location.href = carryUrl('plan', await pack(api.store.doc)); }, 'slim')),
       I.carryTap ? h('div.st-row', { style: { marginTop: '8px' } }, btn('I no longer carry a card balance', () => shared({ carry: null }), 'slim'), btn('Add the balance to my plan', async () => { location.href = carryUrl('debt', await pack(api.store.doc)); }, 'slim')) : null,
-      I.spend.fromBudget || I.spend.canCharge ? null : withId('q-spend', question('Until the Budget has them: what you put on cards in a month', [500, 1000, 2000, 4000].map(v => chip(v === 4000 ? '$4,000 or more' : `About ${money(v)}`, I.spendTap === v, () => mine({ spend: I.spendTap === v ? null : v }))))),
-      I.score.fromProfile ? null : withId('q-score', question('Until your score is in the plan', SCORES.map(([v, l]) => chip(l, cp().score === v, () => mine({ score: cp().score === v ? null : v }))))),
+      I.spend.fromBudget || I.spend.canCharge ? null : withId('q-spend', question('Until the Budget has them: what you put on cards in a month (tap the closest)', [500, 1000, 2000, 4000].map(v => chip(v === 4000 ? '$4,000 or more' : v === 500 ? '$500 or less' : `About ${money(v)}`, I.spendTap === v, () => mine({ spend: I.spendTap === v ? null : v }))))),
+      I.score.fromProfile ? null : withId('q-score', question('Until your score is in the plan', [...SCORES.map(([v, l]) => chip(l, cp().score === v, () => mine({ score: cp().score === v ? null : v, scoreUnsure: null }))), chip('I\'m not sure', !cp().score && cp().scoreUnsure === true, () => mine({ score: null, scoreUnsure: cp().scoreUnsure ? null : true }))])),
       h('div', { style: { marginTop: '14px' } }, fold('tune', 'Fine-tune: business cards, point value, airline and hotel points, other cards', [
-      question('A business or side income?', [chip('Yes', I.business === true, () => mine({ business: I.business === true ? null : true })), chip('No', I.business === false, () => mine({ business: I.business === false ? null : false }))]),
+      question('Do you have a business or side income?', [chip('Yes', I.business === true, () => mine({ business: I.business === true ? null : true })), chip('No', I.business === false, () => mine({ business: I.business === false ? null : false }))]),
       question('What a Chase point is worth to you', [[null, 'Cash, 1 cent'], [0.0125, '1.25 cents'], [0.015, '1.5 cents'], [0.02, '2 cents']].map(([v, l]) => chip(l, I.tv === v, () => shared({ tv: v })))),
-      question('Airline and hotel points you would really use', Object.entries(off.units).filter(([k, u]) => k !== 'cash' && !u.transferable).map(([k, u]) => chip(u.name, I.programs.includes(k), () => mine({ programs: I.programs.includes(k) ? I.programs.filter(v => v !== k) : [...I.programs, k] })))),
+      question('Airline and hotel points you would really use', [...Object.entries(off.units).filter(([k, u]) => k !== 'cash' && !u.transferable).map(([k, u]) => chip(u.name, I.programs.includes(k), () => mine({ programs: I.programs.includes(k) ? I.programs.filter(v => v !== k) : [...I.programs, k], noPrograms: null }))),
+        chip('None of these', !I.programs.length && cp().noPrograms === true, () => mine({ programs: [], noPrograms: cp().noPrograms && !I.programs.length ? null : true }))]),
       h('div.st-small.st-soft', {}, 'Their cards stay out of your moves until you tap one. Miles you would not use are worth nothing to you.'),
       h('div.cp-q', {}, h('div.st-flabel', {}, 'Other cards opened in the last two years that are not on your list'),
         I.openedOther.length ? h('div.st-chips', {}, I.openedOther.map((d, i) => h('button.st-chip.cp-chipx', { type: 'button', title: 'Remove this one', 'aria-label': `Remove the card opened ${monthSay(d)}`, onClick: () => mine({ opened: I.openedOther.filter((_, j) => j !== i) }) }, `${monthSay(d)} ×`))) : null,

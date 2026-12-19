@@ -114,6 +114,8 @@ Deno.serve(async (req: Request) => {
   // The weekly money tip (the box on the home page): keeps the address with its yes, under the item "weeklytip". No
   // follow-up series goes to this row (step 5, nothing due). It is kept before the email service is switched on, so
   // the list is there on the day the first tip goes out; a hello is sent only when the service is on.
+  // SLAM-HOME-2 (Eli): this branch stays ready to deploy and goes live once the Resend key exists. The weekly tip
+  // will be Eli's best "tip of the day" of that week.
   if (body?.kind === "tip") {
     const email = String(body.email ?? "").trim().toLowerCase();
     if (!okEmail(email) || body.consent !== true) return reply(400, { error: "an address and a yes are needed" });
@@ -124,7 +126,7 @@ Deno.serve(async (req: Request) => {
     const fields = { email, item: "weeklytip", result: null, ref: okId(body.ref) ? body.ref : null, anonymous_id: /^[0-9a-f-]{36}$/.test(String(body.anonymous_id ?? "")) ? body.anonymous_id : null, consent_at: new Date().toISOString(), unsubscribed_at: null, step: 5, next_at: null };
     const w = await db(old ? `email_list?id=eq.${old.id}` : "email_list", { method: old ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(fields) }), row = w.ok ? (await w.json())[0] : null;
     if (!row) return reply(500, { error: "not kept" });
-    const ok = await send(email, "You are on the weekly money tip list", ["You asked for the weekly money tip from Stress Less About Money.", "It is one short email a week. The next one comes to this address."], ["Open the site", SITE.origin], `${SELF}?u=${row.unsub_token}`);
+    const ok = await send(email, "You are on the weekly money tip list", ["You asked for the weekly money tip from Stress Less About Money.", "It is one email a week: Eli's best money tip of that week. The next one comes to this address."], ["Open the site", SITE.origin], `${SELF}?u=${row.unsub_token}`);
     return reply(200, { kept: true, sent: ok });
   }
   return reply(400, { error: "kind?" });

@@ -221,7 +221,7 @@ export function carFitsOf({ grossMonthly = null, price = null, apr = 0.07 } = {}
 // 40 the formula runs hard on people who have had little time, so The Money Guy Show's version is shown beside it:
 // age x pay / (10 + the years until 40), doubled for the same mark.
 export function expectedWorthOf({ age = null, grossYear = null, netWorth = null } = {}) {
-  if (!(age > 0) || !(grossYear > 0) || netWorth == null) return { ready: false };
+  if (!(age > 0 && age <= 120) || !(grossYear > 0) || netWorth == null) return { ready: false };
   const expected = age * grossYear / 10, toForty = Math.max(0, 40 - age), adjusted = age * grossYear / (10 + toForty);
   return { ready: true, age, grossYear, netWorth, expected, twice: expected * 2, ratio: netWorth / expected, young: age < 40, toForty, adjusted, adjustedTwice: adjusted * 2, adjustedRatio: netWorth / adjusted };
 }
@@ -230,7 +230,7 @@ export function expectedWorthOf({ age = null, grossYear = null, netWorth = null 
 // less what the job costs, over every hour the job takes (M17). Hours are a week; a month is 52 / 12 weeks.
 export const WEEKS_A_MONTH = 52 / 12;
 export function realWageOf({ takeHome = null, hoursWeek = null, commuteWeek = 0, costs = 0 } = {}) {
-  if (!(takeHome > 0) || !(hoursWeek > 0)) return { ready: false };
+  if (!(takeHome > 0) || !(hoursWeek > 0) || hoursWeek + (commuteWeek ?? 0) > 168) return { ready: false }; // a week has 168 hours
   const paid = hoursWeek * WEEKS_A_MONTH, commute = (commuteWeek ?? 0) * WEEKS_A_MONTH, work = costs ?? 0;
   const real = realHourlyWage({ takeHome, workCosts: work, paidHours: paid, commuteHours: commute }).value, stated = takeHome / paid;
   return { ready: true, takeHome, hoursWeek, commuteWeek: commuteWeek ?? 0, costs: work, hours: paid + commute, real, stated, share: real / stated, hoursPer100: real > 0 ? 100 / real : null };

@@ -10,7 +10,7 @@
  "hero": { "title": "What's your money question?", "line": "Straight answers. Math shown. No sign-up." },
  "search": { "label": "Search the questions and tools", "placeholder": "Try: car, rent, debt", "button": "Search", "none": "Nothing matches that yet. Try one word, like rent or debt.", "all": "See every question and tool" },
  "all": "See all 20 questions",
- "start": { "label": "Not sure what to ask? Start here", "href": "game/era/", "line": "A 60-second check finds your money era and your first move." },
+ "start": { "label": "Not sure what to ask? Start here", "href": "find-your-era.html", "line": "A 60-second check finds your money era and your first move." },
  "mission": "Most of us have money problems. The goal is to get to where your problems aren't money problems.",
  "rules": [
   { "name": "Money is a language nobody taught us.", "line": "The more you know about your money self, the better off you are." },
@@ -28,8 +28,8 @@
   { "id": "firetype", "name": "What kind of FIRE", "line": "Ten taps. Your FIRE type." },
   { "id": "twins", "name": "Money twins", "line": "Eight taps each. Your match percent." }
  ],
- "tip": { "title": "A weekly money tip, by email", "label": "Your email", "placeholder": "you@example.com", "button": "Send me the tip", "line": "One short email a week. One tap unsubscribes.",
+ "tip": { "title": "A weekly money tip, by email", "label": "Your email", "placeholder": "you@example.com", "button": "Send me the tip", "line": "One email a week. Unsubscribe anytime.",
   "ok": "You're on the list. Every email has a one-tap way out.", "off": "The weekly tip is not switched on yet, so your address was not kept. Please try again soon.", "bad": "That does not look like an email address." },
  "work": { "title": "Work with Eli", "line": "A free 45-minute call. You leave with one real next step.", "pricing": "If coaching is a fit, I'll walk you through the options and pricing on the call.", "button": "Book a free call" },
- "eli": { "title": "Who is Eli?", "bio": "Financial coach. Former Big 4 auditor. 250+ people coached. AFC in progress. BiggerPockets Money guest.", "photoAlt": "Eli", "placeholder": "Eli's photo goes here", "more": "More about Eli" }
+ "eli": { "title": "Who is Eli?", "bio": "I'm Eli. I was an auditor at Deloitte, I've coached 250+ people through their money, and I'm working toward my AFC. I built this so money stops being a mystery.", "photoAlt": "Eli", "placeholder": "Eli's photo goes here", "more": "More about Eli" }
 }

@@ -50,7 +50,7 @@ function calcPageWith(id, spec, site) {
     const answerCard = (over = {}) => {
       if (!spec.run) return null;
       const V = values(over), R = spec.run(V, api.ref, api);
-      if (!R.ready) return h('div.st-card', { id: 'answer' }, h('h2', { style: { marginTop: 0 } }, 'Your answer shows here'), h('p.st-soft', { style: { marginBottom: 0 } }, spec.waiting ?? 'Fill in the boxes above and it appears. Rough numbers are fine.'));
+      if (!R.ready) return h('div.st-card', { id: 'answer' }, h('h2', { style: { marginTop: 0 } }, 'Your answer shows here'), h('p.st-soft', { style: { marginBottom: 0 } }, (typeof spec.waiting === 'function' ? spec.waiting(V, R) : spec.waiting) ?? 'Fill in the boxes above and it appears. Rough numbers are fine.'));
       const A = spec.answer(R, V);
       if (!A) return null;
       last = { A, V }; if (me) track('result_shown', me.id);
@@ -85,7 +85,7 @@ function calcPageWith(id, spec, site) {
     const lab = f => (typeof f.label === 'function' ? f.label(values()) : f.label);
     const field = f => (f.options
       ? h('div.st-field', {}, h('div.st-flabel', {}, lab(f)), h('div.st-chips', {}, (typeof f.options === 'function' ? f.options(values(), api.ref, api) : f.options).map(([label, v]) => chip(label, get(f) === v, () => { put(f, v); api.render(); }))), f.help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, f.help) : null)
-      : numBox(lab(f), get(f), typeof f.picks === 'function' ? f.picks(values(), api.ref) : f.picks, set(f), { id: `f_${f.key}`, help: typeof f.help === 'function' ? f.help(values(), api.ref) : f.help, unit: f.unit }));
+      : numBox(lab(f), get(f), typeof f.picks === 'function' ? f.picks(values(), api.ref) : f.picks, set(f), { id: `f_${f.key}`, help: typeof f.help === 'function' ? f.help(values(), api.ref) : f.help, unit: f.unit, scale: f.scale, plain: f.plain }));
     // Using your numbers: a plan box that opened filled from the profile says so, with a way to try other numbers
     // that changes nothing on file.
     ui.mineAtOpen ??= spec.fields.some(f => f.plan && filed(f) != null); // on file when the page opened, not typed here a moment ago

@@ -6,9 +6,9 @@ import { qzFlow, qzRule, qzPaths } from './math/quizcore.js';
 
 // Each `when` is a condition of the one quiz engine (js/math/quizcore.js): data, not a function.
 export const COLLAPSE = [
-  { id: 'work', ask: 'How does money come in right now?', options: [['job', 'A paycheck job'], ['self', 'I work for myself'], ['both', 'Both'], ['between', 'Between jobs'], ['student', 'In school'], ['retired', 'Retired']] },
+  { id: 'work', ask: 'How does money come in right now?', options: [['job', 'A paycheck job'], ['self', 'I work for myself'], ['both', 'Both'], ['between', 'No pay right now: between jobs or at home'], ['student', 'In school'], ['retired', 'Retired']] },
   { id: 'press', ask: 'Which one is pressing on you most?', options: [['behind', 'Bills past due'], ['cards', 'Card or payday debt'], ['forgive', 'Student loans I hope to have forgiven'], ['thin', 'No cushion if something breaks'], ['none', 'None of these']] },
-  { id: 'cushion', ask: 'If the money stopped, how long could you cover your bills?', when: { press: { not: 'behind' } }, options: [['0', 'Under a month'], ['1', '1 to 3 months'], ['3', '3 to 6 months'], ['6', 'More than 6']] },
+  { id: 'cushion', ask: 'If the money stopped, how long could you cover your bills?', when: { press: { not: 'behind' } }, options: [['0', 'Less than 1 month'], ['1', '1 to 2 months'], ['3', '3 to 5 months'], ['6', '6 months or more']] },
   { id: 'match', ask: 'Does your job add money to a retirement plan when you do?', when: { work: ['job', 'both'], press: { not: 'behind' } }, options: [['all', 'Yes, and I get all of it'], ['some', 'Yes, but not all of it'], ['no', 'No'], ['unsure', 'Not sure']] },
   { id: 'want', ask: 'What do you want most from your money?', when: { press: ['none', 'forgive'] }, options: [['date', 'To stop having to work'], ['safe', 'To feel safe'], ['enjoy', 'To enjoy more of it now'], ['guide', 'Just tell me what to do']] },
 ];

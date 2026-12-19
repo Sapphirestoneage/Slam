@@ -29,6 +29,85 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## The walk of Start here and of "none" answers (SLAM-HOME-2, Dec 19 2026)
+
+`node tools/e2e/start_walk.cjs` walks a phone 360 wide by 640 high. It passed. The script checks the words and the
+links on every step. Whether a stranger understands them is Claude's reading of the screenshots, not a person's.
+
+### What Start here loaded before
+
+The button linked to `game/era/`. That page is drawn with the game's style sheet (its font, colors and pulse), has
+no top bar, opens on a hero that says "The game turns it into your real picture", and its last button, "Start my
+first move", opens the game's Home. The words "New game" were not found on any screen of that flow.
+
+### (a) Start here, with no debt and no retirement account
+
+| Step | What the person sees | Result |
+|---|---|---|
+| Tap "Not sure what to ask? Start here" | `find-your-era.html`: the top bar (logo, tagline, Questions, Quizzes, Work with Eli, Sign in) and question 1, "How old are you?". No intro screen. | Pass |
+| Age: 30 to 34 | Question 2, monthly spending, in whole-dollar ranges | Pass |
+| Spending: $3,000 to $3,999 | Question 3, how long cash would last | Pass |
+| Cash: 1 to 2 months | Question 4, debts. Next is grey until something is tapped. | Pass |
+| Debts: Car loan, then None of these | None of these clears Car loan. Tapping Student loans clears None of these. | Pass |
+| None of these, Next | Question 5, invested | Pass |
+| Invested: I'm not sure | Question 6, monthly saving (the typical amount for the age is used) | Pass |
+| Saving: I'm not sure | Question 7, "Do you put the most the law allows into your retirement accounts each year?" The "i" explains a 401(k) and an IRA. | Pass |
+| I don't have a retirement account | The result: the era (Debt Free), one sentence why, one first move with a button to `emergency-fund-size.html`, then Save this and Work with Eli. | Pass |
+| Tap the first move | The emergency fund tool, with the top bar | Pass |
+
+On every step: the word "game" is not on the screen, no link goes into `game/`, nothing runs off the side, and the
+browser never asked for the game's page or its style sheet.
+
+### (b) One headline quiz, "none" every time
+
+Money personality, all eight questions answered "None of these fit me". Each question moved on. The result is the
+card "No clear element yet", which names no element and still offers a next tool. The other four quizzes with new
+answers (FIRE type, Money twins, Money Mirror, the New York quiz) were walked the same way while they were changed:
+each reached a result that says nothing is in front, and Back one and Take it again still worked.
+
+### Found and fixed on the way
+
+- The era check's ranges shared their edges (the top of one was the bottom of the next). They are whole dollars now:
+  "$2,000 to $2,999".
+- "1 to 3 months" and "3 to 6 months" shared an edge. The five answers now read from "Less than 1 week" to
+  "6 months or more".
+- With eight chips in a row the last one ran off a 360 screen. The chips wrap.
+- The age chips of six tools stopped at 60, so a person of 67 had no answer. Age is a box that takes any age.
+
+### Known and left
+
+- The printed QR code still opens the game's own era page (question 707b).
+- The weekly tip answers "not switched on yet" until the Resend key exists and the mail function is deployed.
+- Tools outside the public site still ask by taps only. They wait for the new look.
+
+### Checks run for SLAM-HOME-2
+
+| Check | Result |
+|---|---|
+| `node --test` (through `npm test`) | 2,264 tests, 0 failed (7 skipped, 3 to do) |
+| `npm run test:game` | 176 files, 7,197 checks, 0 failed |
+| `node tools/e2e/csp.cjs` | 144 pages, nothing refused |
+| `node tools/e2e/start_walk.cjs` | passed at 360 |
+| `node tools/e2e/layout.cjs` | nothing overflowing, covered or unlabeled; the same 16 small findings as before (nine placeholders in the planner, six rows of `start.html#/tune`, one dropdown on `debt.html`). One new finding, the card checker's "None of these" chip read as a column, was a chip row and the walk now knows it. |
+| The touched pages at 1440, 1280 and 390 | nothing runs off the side |
+
+### QA.md scores for the screens SLAM-HOME-2 touched
+
+| Category | Start here (era check) | Home page | Tool questions | Quizzes | Work with Eli questions |
+|---|---|---|---|---|---|
+| 1 Works | None | None | None | None | None |
+| 2 Right | None: one era rule, tested (`test/site-era.test.js`, the game's own checks) | None | None: same math, new answers tested (`test/ask.test.js`, `test/solo.test.js`) | None: open answers tested (`test/quizcore.test.js`) | None |
+| 3 One answer | None | None | Low: Roth filing has no "I'm not sure" | Low: Quantum Collapse cushion has no "I'm not sure" | None |
+| 4 Looks right | None | Low: the box where Eli's photo goes | None | None | None |
+| 5 Obvious | None: question 1 is the first screen | None | None | Low: "?" in an FI Address needs its "Still open" line to be read | None |
+| 6 Findable | None | None: Together is a header | Low: rent split is listed under Together, outside the count of 20 | None | None |
+| 7 Easy | None: seven taps and one Next | None | Low: debt or invest needs one more tap than before | None | None |
+| 8 Plain words | None | None | None | Low: "FIRE" has no gloss on its card | None |
+| 9 Tells you | None: Next is grey until a tap, and a line says what to tap | Medium: the weekly tip is not switched on yet | None: over 168 hours and age 65+ say why | None: an open result says so | None |
+| 10 Fits everywhere | None at 360; layout walk at 390, 1280, 1440 | None | None | None | None |
+| 11 Fast | None: the engine's scripts, no chart | None | None | None | None |
+| 12 Coachable | For Eli | For Eli | For Eli | For Eli | For Eli |
+
 ## The Krug walk of the new home page (SLAM-HOME-1, Dec 19 2026)
 
 `node tools/e2e/krug_walk.cjs` walks a phone 360 wide by 640 high. It passed: three tasks, and the trunk test on 45

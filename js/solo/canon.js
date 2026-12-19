@@ -18,7 +18,7 @@ import { workYearsOf, coastOf, COAST_AGES, dollarLaterOf, carFitsOf, CAR_RATES, 
 const pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, yrs = v => (v == null ? 'more than 70 years' : `${v < 10 ? v.toFixed(1) : Math.round(v)} years`), big = v => money(Math.round(v));
 const x1 = v => `${+v.toFixed(1)}x`, cents = v => `$${v.toFixed(2)}`;
 const AGES = [22, 25, 30, 35, 40, 45, 50, 55, 60], PAY = [3000, 4000, 5000, 6500, 8000, 10000], GROSS_MONTH = [3500, 5000, 6500, 8000, 10000, 12500], GROSS_YEAR = [40000, 60000, 80000, 100000, 150000, 200000];
-const age = (label = 'Your age') => ({ key: 'age', label, options: AGES.map(a => [String(a), a]) });
+const age = (label = 'Your age') => ({ key: 'age', label, picks: AGES, unit: 'years', plain: true }); // a box, so any age fits (SLAM-HOME-2)
 const paceWords = R => `In today's dollars, at ${pct(R.realReturn, 1)} a year after inflation${R.withdrawalRate ? ` and taking out ${pct(R.withdrawalRate, 1)} a year` : ''}, the same as the whole plan.`;
 
 // The spending map can read a statement file in place of typing (question 8 of the front page). The file is read on
@@ -106,8 +106,9 @@ const SPECS = {
   },
   wage: {
     title: 'What do I really make an hour?', why: 'A job takes more hours than it pays for, and costs money to hold. Your real wage is what every hour of your life actually trades for.',
-    fields: [{ key: 'takeHome', plan: 'takeHome', label: 'What lands in your account in a month', picks: PAY, help: 'After taxes.' }, { key: 'hoursWeek', label: 'Hours you work in a normal week', options: [20, 30, 40, 45, 50, 60].map(a => [String(a), a]) }, { key: 'commuteWeek', label: 'Hours a week getting there and back, and getting ready', start: 0, options: [0, 2, 5, 8, 10, 15].map(a => [String(a), a]), help: 'Both directions, the whole week. Working from home is 0.' }, { key: 'costs', label: 'What the job costs you in a month', picks: [0, 50, 150, 300, 500], start: 0, help: 'Commuting, work clothes, lunches out, anything you only pay because of the job.', optional: true }],
+    fields: [{ key: 'takeHome', plan: 'takeHome', label: 'What lands in your account in a month', picks: PAY, help: 'After taxes.' }, { key: 'hoursWeek', label: 'Hours you work in a normal week', picks: [20, 30, 40, 45, 50, 60], unit: 'hours', plain: true }, { key: 'commuteWeek', label: 'Hours a week getting there and back, and getting ready', start: 0, picks: [0, 2, 5, 8, 10, 15], unit: 'hours', plain: true, help: 'Both directions, the whole week. Working from home is 0.' }, { key: 'costs', label: 'What the job costs you in a month', picks: [0, 50, 150, 300, 500], start: 0, help: 'Commuting, work clothes, lunches out, anything you only pay because of the job.', optional: true }],
     run: v => realWageOf(v),
+    waiting: v => ((v.hoursWeek ?? 0) + (v.commuteWeek ?? 0) > 168 ? 'A week has 168 hours. Check the two hour boxes.' : null),
     chart: R => ({ kind: 'bars', caption: 'An hour of your life, on paper and for real', items: [{ label: 'On paper', value: R.stated, text: cents(R.stated), tone: 'second' }, { label: 'For real', value: R.real, text: cents(R.real) }] }),
     answer: R => ({ lead: 'Every hour your job takes pays you', big: cents(R.real), line: `On paper it is ${cents(R.stated)} an hour. Counting ${Math.round(R.hours)} hours a month and ${money(R.costs)} of costs, it is ${pct(R.share)} of that.${R.hoursPer100 ? ` Something that costs $100 costs you ${R.hoursPer100.toFixed(1)} hours.` : ''}`,
       rows: [['On paper', 'take-home over paid hours', cents(R.stated)], ['For real', 'less costs, over every hour', cents(R.real)]],

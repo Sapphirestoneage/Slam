@@ -10,7 +10,7 @@
   "t": "Should I pay off debt or invest?",
   "href": "pay-off-debt-or-invest.html",
   "k": "Question",
-  "d": "Three taps show whether your extra dollars do more against your debt or in the market, with the 8% line most planners use.",
+  "d": "A few taps show whether your extra dollars do more against your debt or in the market, with the 8% line most planners use.",
   "w": "debt invest loan student loans pay off extra"
  },
  {
@@ -73,7 +73,7 @@
   "t": "Roth or traditional?",
   "href": "roth-or-traditional.html",
   "k": "Question",
-  "d": "Three taps compare the tax on your last dollar today with the rate you expect later, and show which account leaves you more.",
+  "d": "A few taps compare the tax on your last dollar today with the rate you expect later, and show which account leaves you more.",
   "w": "roth traditional ira 401k tax"
  },
  {
@@ -175,6 +175,13 @@
   "w": "car auto vehicle truck loan payment price afford 20/3/8"
  },
  {
+  "t": "How should we split the rent?",
+  "href": "split-the-rent.html",
+  "k": "Tool",
+  "d": "The rent and who lives there give each person's share: equally, by room size or by income, with the shared bills.",
+  "w": "rent split roommate roommates housemate share room bills fair partner"
+ },
+ {
   "t": "What's your money personality?",
   "href": "money-personality.html",
   "k": "Quiz",
@@ -225,7 +232,7 @@
  },
  {
   "t": "Find your era (60 seconds)",
-  "href": "game/era/",
+  "href": "find-your-era.html",
   "k": "Quiz",
   "d": "Six or seven taps. Your money era and the first move that fits it.",
   "w": "quiz"

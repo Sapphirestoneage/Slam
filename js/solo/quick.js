@@ -10,6 +10,8 @@ import { metrics } from '../math/metrics.js';
 
 const pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, big = v => money(Math.round(v)), cents = v => `$${v.toFixed(2)}`;
 const opt = (list, f = String) => list.map(v => [f(v), v]);
+// How should we split the rent: the most people the page draws boxes for, and whether a typed count fits.
+const ROOMIES = 10, ROOMIE_NS = Array.from({ length: ROOMIES }, (_, i) => i + 1), roomiesOk = n => Number.isInteger(n) && n >= 2 && n <= ROOMIES;
 const rates = list => opt(list, v => pct(v, v < 0.01 && v > 0 ? 2 : 1));
 const months = v => (v == null ? 'a long time' : v >= 24 ? `${(v / 12).toFixed(1)} years` : `${v.toFixed(1)} months`);
 const hrs = v => `${v} ${v === 1 ? 'hour' : 'hours'}`;
@@ -222,15 +224,21 @@ export const QUICK_SPECS = {
     title: 'How should we split the rent?', why: 'Equal is simple, but rooms and pay are not always equal. Split the rent by room size or by income, and the shared bills too, on the same engine the whole plan uses for a household.',
     fields: [{ key: 'rent', label: 'The whole rent a month', picks: [1800, 2500, 3200, 4000, 5000] },
       { key: 'bills', label: 'Shared bills a month', picks: [0, 100, 200, 350], start: 0, optional: true, help: 'Utilities, internet, the shared supplies.' },
-      { key: 'people', label: 'How many of you', options: opt([2, 3, 4]), start: 2 },
+      // SLAM-HOME-2: a box, so a house of five or more fits. The page draws a room and a pay box for up to ROOMIES people.
+      { key: 'people', label: 'How many of you share the rent, you included', picks: [2, 3, 4, 5, 6], start: 2, unit: 'people', plain: true, help: `A whole number from 2 to ${ROOMIES}.` },
       { key: 'how', label: 'Split the rent', options: Object.entries(QC_SPLIT).map(([k, label]) => [label, k]), start: 'size' },
-      { key: 'billsHow', label: 'Split the bills', options: [['Equally', 'equal'], ['The same way as the rent', 'same']], start: 'equal' },
-      ...[1, 2, 3, 4].map(n => ({ key: `size${n}`, label: n === 1 ? 'Your room' : `Room ${n}`, unit: 'sq ft', picks: [80, 100, 130, 160, 200], when: v => v.how === 'size' && n <= v.people, help: n === 1 ? 'Square feet, or count floor tiles: it only needs to be the same for every room.' : null })),
-      ...[1, 2, 3, 4].map(n => ({ key: `income${n}`, label: n === 1 ? 'Your take-home a month' : `Person ${n}'s take-home a month`, picks: [2000, 3500, 5000, 7000], when: v => v.how === 'income' && n <= v.people }))],
-    run: v => qcRoommates({ rent: v.rent, bills: v.bills, how: v.how, billsHow: v.billsHow, people: Array.from({ length: v.people }, (_, i) => ({ id: i === 0 ? 'Me' : `P${i + 1}`, name: i === 0 ? 'You' : `Person ${i + 1}`, size: v[`size${i + 1}`], income: v[`income${i + 1}`] })) }),
+      // with the rent split equally the two answers would mean the same thing, so the question is not asked then
+      { key: 'billsHow', label: 'Split the bills', options: [['Equally', 'equal'], ['The same way as the rent', 'same']], start: 'equal', when: v => v.how !== 'equal' },
+      ...ROOMIE_NS.map(n => ({ key: `size${n}`, label: n === 1 ? 'Your room' : `Room ${n}`, unit: 'sq ft', picks: [80, 100, 130, 160, 200], when: v => v.how === 'size' && n <= v.people, help: n === 1 ? 'Square feet, or count floor tiles: it only needs to be the same for every room.' : null })),
+      ...ROOMIE_NS.map(n => ({ key: `income${n}`, label: n === 1 ? 'Your take-home a month' : `Person ${n}'s take-home a month`, picks: [2000, 3500, 5000, 7000], when: v => v.how === 'income' && n <= v.people }))],
+    run: v => (!roomiesOk(v.people) ? { ready: false } : qcRoommates({ rent: v.rent, bills: v.bills, how: v.how, billsHow: v.how === 'equal' ? 'equal' : v.billsHow, people: Array.from({ length: v.people }, (_, i) => ({ id: i === 0 ? 'Me' : `P${i + 1}`, name: i === 0 ? 'You' : `Person ${i + 1}`, size: v[`size${i + 1}`], income: v[`income${i + 1}`] })) })),
+    waiting: v => (v.people != null && !roomiesOk(v.people) ? `This tool splits between 2 and ${ROOMIES} people. Put a whole number in that range.` : null),
     answer: R => ({ lead: `Split ${QC_SPLIT[R.how].toLowerCase()}, your part a month is`, big: big(R.me.total), line: `${big(R.me.rent)} of the rent (${pct(R.me.rentShare)})${R.bills ? ` and ${big(R.me.bills)} of the bills` : ''}. Split equally it would be ${big(R.equal)} each.`,
       rows: R.rows.map(p => [p.name, `${pct(p.rentShare)} of the rent${R.bills ? `, ${pct(p.billShare)} of the bills` : ''}`, big(p.total)]),
+      math: [`Your share of the rent: ${pct(R.me.rentShare)} of ${money(R.rent)} = ${big(R.me.rent)}.`, ...(R.bills ? [`Your share of the bills: ${pct(R.me.billShare)} of ${money(R.bills)} = ${big(R.me.bills)}.`] : []), `Split equally: ${money(R.rent + R.bills)} divided by ${R.rows.length} = ${big(R.equal)} each.`],
       fold: [['Whose way is fair', 'There is no one fair split. By room size pays for the space each person gets; by income asks each person for the same share of their pay. Many households pick one for rent and split bills equally.', 'Whatever you choose, write it down with the date and what happens when someone moves out.']] }),
+    chart: R => ({ kind: 'bars', caption: 'What each person pays a month', items: R.rows.map((p, n) => ({ label: p.name, value: p.total, text: big(p.total), tone: n === 0 ? undefined : 'second' })), mark: { value: R.equal, label: `an equal split, ${big(R.equal)} each` } }),
+    credit: 'splitting by room size and by share of pay are the two common fairness rules; the shares use the same split as the whole plan.',
   },
   w4: {
     title: 'Will I get a refund or owe, and what do I change on my W-4?', why: 'Withholding is a guess made each paycheck. Your pay stub and the year\'s tax show where it lands, and the one W-4 line that evens it out.',

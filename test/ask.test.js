@@ -99,3 +99,47 @@ test('raise or bonus: a tenth of a bonus and half of a raise to enjoy, the rest 
   assert.equal(Rz.enjoy, 200); assert.equal(Rz.work, 200); assert.ok(Rz.later > 200 * 120);
   assert.equal(ASK_STEPS.length, 5);
 });
+
+// SLAM-HOME-2: every tap question has one right answer for everyone, so the math takes the new answers and any
+// number a person can type in a box.
+test('any number a person can type: an answer or "not ready", never a broken number', () => {
+  const late = askRetire({ age: 75, invested: 300000, monthly: 0, spending: 3000, retireAge: 65 }, ref);
+  assert.equal(late.ready, true); assert.equal(late.now, true); assert.equal(late.years, 0); assert.equal(late.at, 300000); assert.equal(late.gap, late.need - 300000); assert.deepEqual(late.path, [300000]);
+  assert.equal(askRetire({ age: 18, invested: 0, monthly: 100, spending: 3000 }, ref).years, 47);
+  assert.equal(askRetire({ age: 130, invested: 0, monthly: 100, spending: 3000 }, ref).ready, false);
+  assert.equal(askFund({ age: 75, spending: 3000 }).months, 15); assert.equal(askFund({ age: 400, spending: 3000 }).ready, false);
+  assert.equal(askDebtInvest({ apr: 0, extra: 200 }, ref).pick, 'invest'); assert.equal(askDebtInvest({ apr: 0.6, extra: 200 }, ref).pick, 'debt'); assert.equal(askDebtInvest({ apr: 7, extra: 200 }, ref).ready, false);
+  const free = askPayoff({ balance: 5000, apr: 0, payment: 200 }); assert.equal(free.months, 25); assert.equal(free.interest, 0);
+  assert.equal(askPayoff({ balance: 5000, apr: 3, payment: 200 }).ready, false);
+  assert.equal(askFee({ invested: 100000, fee: 1.5 }, ref).ready, false);
+  for (const R of [late, free, askPayoff({ balance: 5000, apr: 0.6, payment: 200 }), askMatch({ grossYear: 80000, mine: 0.6, matchPct: 1, capPct: 0.04 }, ref)]) assert.doesNotMatch(JSON.stringify(R), /NaN|Infinity/);
+});
+test('match: a job with no match leaves nothing behind, whatever goes in', () => {
+  const R = askMatch({ grossYear: 80000, mine: 0.03, noMatch: true }, ref);
+  assert.equal(R.ready, true); assert.equal(R.none, true); assert.equal(R.full, 0); assert.equal(R.left, 0);
+  assert.equal(askMatch({ noMatch: true }, ref).ready, true);
+  assert.equal(askMatch({ grossYear: 80000, mine: 0.03 }, ref).ready, false, 'not sure about the match: nothing is worked out');
+});
+test('Roth or traditional: four ways to file, and later as a word', () => {
+  assert.equal(askRoth({ grossYear: 80000, filing: 'head', later: 'same' }, ref).now, 0.12);
+  // married filing apart: half the joint table, the same as on your own until the top bracket
+  assert.equal(askRoth({ grossYear: 80000, filing: 'apart', later: 'same' }, ref).now, askRoth({ grossYear: 80000, filing: 'single', later: 'same' }, ref).now);
+  assert.equal(askRoth({ grossYear: 500000, filing: 'apart', later: 'same' }, ref).now, 0.37); assert.equal(askRoth({ grossYear: 500000, filing: 'single', later: 'same' }, ref).now, 0.35);
+  const low = askRoth({ grossYear: 80000, later: 'lower' }, ref), high = askRoth({ grossYear: 80000, later: 'higher' }, ref), unsure = askRoth({ grossYear: 80000, later: 'unsure' }, ref);
+  assert.equal(low.later, 0.12); assert.equal(low.pick, 'traditional'); assert.equal(high.later, 0.24); assert.equal(high.pick, 'roth');
+  assert.equal(unsure.pick, 'either'); assert.equal(unsure.unsure, true); assert.equal(unsure.later, unsure.now);
+  assert.equal(askRoth({ grossYear: 20000, later: 'lower' }, ref).later, 0, 'under the lowest bracket is 0%');
+  assert.equal(askRoth({ grossYear: 2000000, later: 'higher' }, ref).pick, 'either', 'no bracket over the highest');
+  assert.equal(askRoth({ grossYear: 80000, later: 'soon' }, ref).ready, false); assert.equal(askRoth({ grossYear: 80000, filing: 'other', later: 'same' }, ref).ready, false);
+});
+test('combine: a talk not had yet and a not sure sit in the middle', () => {
+  assert.equal(askCombine({ goals: 'unsaid', debt: 'unsure', own: 'some' }).score, 0);
+  assert.equal(askCombine({ goals: 'yes', debt: 'unsure', own: 'none' }).model, 'one');
+  assert.equal(askCombine({ goals: 'no', debt: 'unsure', own: 'lots' }).model, 'apart');
+  assert.equal(askCombine({ goals: 'unsaid', debt: 'no', own: 'none' }).model, 'one');
+});
+test('raise or bonus: not sure which step starts at the top of the order', () => {
+  const R = askWindfall({ amount: 5000, kind: 'bonus', step: 'unsure' }, ref);
+  assert.equal(R.step, ASK_STEPS[0][0]); assert.equal(R.stepName, ASK_STEPS[0][1]); assert.equal(R.unsure, true);
+  assert.equal(askWindfall({ amount: 5000, kind: 'bonus', step: 'debt' }, ref).unsure, false);
+});

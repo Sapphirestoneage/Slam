@@ -315,7 +315,8 @@ function scan(opt) {
   const KIND_WORD = k => ({ box: 'box', 'box.pct': 'percent box', 'box.note': 'note box', select: 'dropdown', toggle: 'toggle', status: 'status pill', 'button.caret': 'Details button', 'button.menu-btn': '... button', 'button.will-get': 'Will get it button', 'button.from-btn': 'From button' }[k] || k.replace('button.', '').replace(/^btn$/, 'button') + (k.startsWith('button.') && k !== 'button.btn' ? ' button' : ''));
   const ctrlsIn = el => [...el.querySelectorAll(CTRLS)].filter(c => vis(c) && !c.parentElement.closest('label.field, .field, .seg, button, a.btn, [role=button], .pop') && !c.closest('tr.more, .pop'));
   // A row of answer chips (tap picks, timing chips) is one answer, not a column: column leaves its chips out.
-  const lined = c => !c.matches('.pick, .tag') && !c.closest('.picks, .tap-pick, .timing-chips, .day-grid');
+  // The same for a question of the card checker (.cp-q): its chips wrap, and "None of these" ends each row wherever the row ends.
+  const lined = c => !c.matches('.pick, .tag') && !c.closest('.picks, .tap-pick, .timing-chips, .day-grid, .cp-q .st-chips');
   const rowSets = () => {
     if (rowsCache) return rowsCache;
     const sets = [];

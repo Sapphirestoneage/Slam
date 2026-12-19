@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-19. Files: 280. Lines: 133,067. Top-level functions: 3338. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-19. Files: 280. Lines: 133,235. Top-level functions: 3338. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -77,11 +77,11 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 63 | `core/cjcore.js` | 133 | 8 | 0 | 0 | The Confidence and Joy check (run CC-1, item 18, Nov 28 2026): the math of two tap scales, 1 to 10 |
 | 64 | `core/coachfee.js` | 84 | 3 | 0 | 0 | The coaching fee math (run CC-1, items 21 and 22): what a first call found (fees, bonuses, interest saved) next to the one fee of the coach, and one p... |
 | 65 | `data/offer.js` | 27 | 0 | 0 | 0 | The coaching offer of the owner, in one place (run CC-1, items 21 and 22, Nov 28 2026) |
-| 66 | `core/quizcore.js` | 560 | 21 | 0 | 0 | The one quiz engine: the questions a set of answers leads to, the scoring (with scores from outside as an input), ties, the top two, the confidence le... |
+| 66 | `core/quizcore.js` | 582 | 21 | 0 | 0 | The one quiz engine: the questions a set of answers leads to, the scoring (with scores from outside as an input), ties, the top two, the confidence le... |
 | 67 | `core/sins.js` | 1,075 | 51 | 0 | 0 | The money sins read: the evidence of four sources (the quiz, the ledger, the one-tap check-ins, the reactions to the app) as weighted pieces that fade... |
 | 68 | `core/frameworks.js` | 383 | 24 | 3 | 0 | The math of Eli's frameworks and the canon: the SWAN number, the Second Mouse checklist, the Trust Framework, the Advice translator, the Baby Steps, t... |
 | 69 | `core/canonmath.js` | 160 | 10 | 1 | 0 | The canon rows finished in Part 21: the F-You money meter, the Money Guy's nine, the hand-off check of the hourly value of your time, the noodle budge... |
-| 70 | `data/quizskins.js` | 9,032 | 0 | 0 | 0 | Data only. The quiz skins of the one quiz engine (letters, address, houses, avatars, sheet, pyramid, mountain, stars, sins, scripts, enneagram, fire, ... |
+| 70 | `data/quizskins.js` | 9,174 | 0 | 0 | 0 | Data only. The quiz skins of the one quiz engine (letters, address, houses, avatars, sheet, pyramid, mountain, stars, sins, scripts, enneagram, fire, ... |
 | 71 | `account/gate.js` | 83 | 8 | 0 | 0 | Add-ons, part 1 of 2. Some parts of the game are not in these files |
 | 72 | `screens/ui.js` | 93 | 5 | 0 | 0 | The base of the interface: the saved game (G), load() and save(), the active profile C(), and the words for money (money, signed, esc, nice) |
 | 73 | `screens/ui-themes.js` | 270 | 8 | 4 | 0 | The themes: a look (colors, type) and a voice (words) for each world, and the functions that read the active theme |
@@ -264,7 +264,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 250 | `features/life.js` | 549 | 25 | 6 | 0 | Five play parts (run Not built, groups 1 to 5, Part 10b) |
 | 251 | `features/hunt.js` | 331 | 8 | 4 | 0 | Two games on real rules (run Not built, groups 1 to 5, Part 10b) |
 | 252 | `features/feel.js` | 530 | 15 | 4 | 0 | Game feel (run Finish everything partly built, Part 20) |
-| 253 | `features/erain.js` | 332 | 18 | 0 | 0 | The 60-second demo "Find your era" (era/index.html, run CC-1, item 7, Nov 27 2026), and the way its answers come into the game |
+| 253 | `features/erain.js` | 336 | 18 | 0 | 0 | The 60-second demo "Find your era" (era/index.html, run CC-1, item 7, Nov 27 2026), and the way its answers come into the game |
 | 254 | `features/guild.js` | 264 | 12 | 4 | 0 | People, inside the profiles of this game (run Not built, groups 1 to 5, Part 10b) |
 | 255 | `features/hhold.js` | 822 | 27 | 7 | 0 | Households together (run Finish everything partly built, Part 12) |
 | 256 | `features/lockset.js` | 153 | 1 | 2 | 0 | The settings sheet of App lock and passkeys (run Not built, groups 1 to 5, Part 10b): set a PIN by taps (twice, to be sure), add this device's own loc... |

@@ -103,11 +103,19 @@ const fold = (label, lines) => h('details.st-fold.st-math', {}, h('summary', {},
     const said = (who, row) => (who ? row.label : 'kept private');
     const match = (mine, theirs, mineShow, theirsShow, back) => {
       const M = askTwins(def, mine, theirs), row = r => h('li', {}, h('strong', {}, r.topic), h('div.st-small.st-soft', {}, `You: ${said(mineShow, r.mine)}. Them: ${said(theirsShow, r.theirs)}.`));
+      const left = M.skipped.length ? `Left out, because one of you tapped "I'm not sure": ${M.skipped.map(x => x.topic).join(', ')}.` : null;
+      // every question left out: no percent and no name for the pair, only what happened and one thing to talk about
+      if (M.percent == null) return draw(h('div.st-card.hero', { id: 'answer' }, h('div.st-eyebrow', {}, entry.title), h('h1', {}, 'Nothing to compare yet'),
+        h('p', {}, 'On every question, at least one of you tapped "I\'m not sure". So there is no match percent to show.'), readout('One thing to talk about', M.starter),
+        fold('Show the math', [left, def.core.how])),
+      back, coachCard(def.coach),
+      tail({ tool: def.tool }, { title: entry.title, big: 'Nothing to compare yet', line: 'Eight taps each. See how you two match on money.', url: `${here()}?from=share`, text: entry.title }), small());
       draw(h('div.st-card.hero', { id: 'answer' }, h('div.st-eyebrow', {}, entry.title), h('p', { style: { margin: 0 } }, 'Your money match is'), h('div.st-big', {}, `${M.percent}%`),
         h('h1', {}, M.band.name), h('p', {}, M.band.line),
         h('div.st-two', {}, h('div', {}, h('strong', {}, 'Where you click'), h('ul', {}, M.click.map(row))), h('div', {}, h('strong', {}, 'Where you clash'), M.clash.length ? h('ul', {}, M.clash.map(row)) : h('p.st-small', {}, 'Nowhere. Same tap on every question.'))),
+        left ? h('p.st-small.st-soft', { id: 'leftout' }, left) : null,
         readout('One thing to talk about', M.starter),
-        fold('Show the math', [...M.rows.map(r => `${r.topic}: ${Math.round(r.gap * 100)}% apart`), def.core.how])),
+        fold('Show the math', [...M.rows.map(r => `${r.topic}: ${Math.round(r.gap * 100)}% apart`), left, def.core.how])),
       back, coachCard(def.coach),
       tail({ tool: def.tool }, { title: entry.title, big: `${M.percent}% · ${M.band.name}`, line: M.band.line, url: `${here()}?from=share`, text: `We are a ${M.percent}% money match. ${entry.title}` }), small());
     };
@@ -119,7 +127,7 @@ const fold = (label, lines) => h('details.st-fold.st-math', {}, h('summary', {},
         try { if (navigator.share) { await navigator.share({ text, url: url() }); return; } } catch { /* closed the sheet: the copy below still works */ }
         try { await navigator.clipboard.writeText(url()); say.textContent = 'Invite link copied. Send it to your person.'; } catch { say.replaceChildren(h('input', { readonly: '', value: url(), 'aria-label': 'Your invite link', style: { width: '100%' } })); } };
       draw(h('div.st-card.hero', { id: 'answer' }, h('div.st-eyebrow', {}, 'Your side is done'), h('h1', {}, 'Now invite your person'),
-        h('p', {}, 'Your money style, one word a topic:'), h('div.st-chips', {}, style.map(s => h('span.st-tag', { title: s.topic }, s.word))),
+        style.some(s => s.word) ? [h('p', {}, 'Your money style, one word a topic:'), h('div.st-chips', {}, style.filter(s => s.word).map(s => h('span.st-tag', { title: s.topic }, s.word)))] : h('p', {}, 'You tapped "I\'m not sure" on every question, so there is no style to show yet. You can still send the link, or take it again.'),
         h('p', {}, 'Send the link to anyone. When they finish, they see your match and send it back to you with one tap.'),
         h('label.st-check', {}, h('input', { type: 'checkbox', id: 'showmine', onChange: e => { show = e.target.checked; } }), h('span', {}, 'Let them see my answers one by one')),
         h('p.st-small.st-soft', { style: { margin: '4px 0 8px' } }, 'Off: they see the match percent and the topics, not what you tapped.'),

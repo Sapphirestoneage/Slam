@@ -31,7 +31,7 @@ test('Work with Eli: the headline, both guarantees word for word, the stack, and
 });
 test('the questions before a call: five, all taps, and they cover what the run names', () => {
   assert.deepEqual(W.questions.map(q => q.id), ['going', 'worry', 'tried', 'timing', 'paid']);
-  for (const q of W.questions) { assert.ok(q.options.length >= 3 && q.options.length <= 6, q.id); assert.match(q.q, /\?$/); }
+  for (const q of W.questions) { assert.ok(q.options.length >= 3 && q.options.length <= 7, q.id); assert.match(q.q, /\?$/); }
   const js = read('js/site/work.js');
   assert.doesNotMatch(js, /textarea|type: 'text'/, 'no typing'); assert.match(js, /SITE\.CALENDLY_URL/); assert.match(js, /qualify_finished/); assert.match(js, /call_booked/);
   assert.equal(SITE.CALENDLY_URL, 'https://calendly.com/stresslessaboutmoney/free-money-fit-call');
@@ -53,7 +53,7 @@ test('the brief for the coach: the taps and quiz types always, amounts only when
   const s = plan(); signal(s, 'personality', 'water', { title: 'Water: the Feeler' });
   const answers = Object.fromEntries(W.questions.map(q => [q.id, q.options[0]]));
   const lean = briefOf({ answers, questions: W.questions, doc: s.doc, ref, sendNumbers: false, refName: 'moishehouse', now: new Date('2026-12-19T12:00:00Z') });
-  assert.match(lean, /Came through: moishehouse/); assert.match(lean, /What's going on\? Debt I want gone/); assert.match(lean, /personality: Water: the Feeler/); assert.doesNotMatch(lean, /\$/);
+  assert.match(lean, /Came through: moishehouse/); assert.match(lean, /What is the main thing going on\? Debt I want gone/); assert.match(lean, /personality: Water: the Feeler/); assert.doesNotMatch(lean, /\$/);
   const full = briefOf({ answers, questions: W.questions, doc: s.doc, ref, sendNumbers: true });
   assert.match(full, /Take-home pay a month: \$5,000 \(Close\)/); assert.match(full, /Savings rate: 20%/); assert.match(full, /steps done/); assert.ok(full.length < 6000);
 });

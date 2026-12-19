@@ -5,10 +5,10 @@
   "name": "What kind of FIRE are you?",
   "blurb": "Ten taps. Your FIRE type and your four-character FI Address.",
   "intro": ["FIRE means Financial Independence, Retire Early: enough invested that work is a choice.", "Ten taps give you your FIRE type and a four-character address that says where you are on the way."],
-  "axis": { "id": "flavor", "name": "FIRE type", "tie": "coast" },
+  "axis": { "id": "flavor", "name": "FIRE type", "tie": "coast", "none": "open" },
   "traits": [
     { "id": "lean", "name": "Lean FIRE", "group": "flavor" }, { "id": "fat", "name": "Fat FIRE", "group": "flavor" }, { "id": "coast", "name": "Coast FIRE", "group": "flavor" },
-    { "id": "barista", "name": "Barista FIRE", "group": "flavor" }, { "id": "sparks", "name": "SPARKS", "group": "flavor" }
+    { "id": "barista", "name": "Barista FIRE", "group": "flavor" }, { "id": "sparks", "name": "SPARKS", "group": "flavor" }, { "id": "open", "name": "Still open", "group": "flavor" }
   ],
   "questions": [
     { "id": "life", "axis": "flavor", "ask": "The life after full-time work. Which one is yours?", "options": [
@@ -16,19 +16,22 @@
       { "id": "roomy", "label": "Roomy: travel, dinners out, help for family", "add": { "fat": 3 } },
       { "id": "ease", "label": "I like my work. I just want the pressure off", "add": { "coast": 3 } },
       { "id": "part", "label": "Part-time work I enjoy", "add": { "barista": 3 } },
-      { "id": "build", "label": "Building my own thing, full time", "add": { "sparks": 3 } } ] },
+      { "id": "build", "label": "Building my own thing, full time", "add": { "sparks": 3 } },
+      { "id": "unsure", "label": "I'm not sure yet", "add": {}, "open": true } ] },
     { "id": "trade", "axis": "flavor", "ask": "Which trade would you make?", "options": [
       { "id": "less", "label": "Spend less now to be done years sooner", "add": { "lean": 2 } },
       { "id": "longer", "label": "Work longer for a bigger life later", "add": { "fat": 2 } },
       { "id": "early", "label": "Save hard early, then let it grow on its own", "add": { "coast": 2 } },
       { "id": "half", "label": "Half the hours for half the pay", "add": { "barista": 2 } },
-      { "id": "bet", "label": "A pay cut to bet on my own idea", "add": { "sparks": 2 } } ] },
+      { "id": "bet", "label": "A pay cut to bet on my own idea", "add": { "sparks": 2 } },
+      { "id": "unsure", "label": "I'm not sure yet", "add": {}, "open": true } ] },
     { "id": "monday", "axis": "flavor", "ask": "A Monday, ten years from now. What are you doing?", "options": [
       { "id": "hike", "label": "Whatever I want. It costs almost nothing", "add": { "lean": 2 } },
       { "id": "trip", "label": "Somewhere far away, and not checking prices", "add": { "fat": 2 } },
       { "id": "job", "label": "The same work, with no fear of losing it", "add": { "coast": 2 } },
       { "id": "shift", "label": "A short shift, then the afternoon is mine", "add": { "barista": 2 } },
-      { "id": "launch", "label": "Working on the thing I started", "add": { "sparks": 2 } } ] }
+      { "id": "launch", "label": "Working on the thing I started", "add": { "sparks": 2 } },
+      { "id": "unsure", "label": "I'm not sure yet", "add": {}, "open": true } ] }
   ],
   "cards": {
     "lean": { "title": "Lean FIRE", "lines": ["You want out early, and you are happy to live small to get there.", "Your number is lower than most people's, so your finish line is closer."],
@@ -50,8 +53,10 @@
     "sparks": { "title": "SPARKS", "lines": ["You want to leave the job to build your own thing, with your investments already set to grow on their own.", "For you, the goal is not to stop working. It is to work on what is yours."],
       "strength": "You have a reason bigger than a number.",
       "blind": "jumping before the runway is long enough",
-      "coach": "Your blind spot is jumping before the runway is long enough. Planning the launch window is exactly what I help SPARKS people with.", "tool": "jobloss" }
+      "coach": "Your blind spot is jumping before the runway is long enough. Planning the launch window is exactly what I help SPARKS people with.", "tool": "jobloss" },
+    "open": { "title": "Your FIRE type is still open", "lines": ["You are not sure yet what life after full-time work looks like, so this quiz does not pick a type for you.", "That is a fine place to start. The number comes first, and the kind of life can come later."],
+      "coach": "Not knowing which kind of FIRE fits is where most people start. Finding your number first, then the life around it, is what I do with clients.", "tool": "fire" }
   },
   "want": { "button": "Now tap it as who you want to be", "title": "Quantum Collapse: now, and who you want to be", "line": "The same ten taps, answered as the you of five years from now. You see which characters of your address change. Those are the moves.", "same": "Your two addresses match. You are already living as who you want to be. The next move is to keep going.", "next": "Find the one first move" },
-  "core": { "how": "Three taps pick the FIRE type: the one with the most points. Seven taps make the address, one character at a time. No dollar amounts are asked." }
+  "core": { "how": "Three taps pick the FIRE type: the one with the most points. Seven taps make the address, one character at a time. \"I'm not sure\" adds no points: when nothing is in front, the type or the character stays open and shows as a question mark. No dollar amounts are asked." }
 }

@@ -4,6 +4,7 @@
   "Debt and credit",
   "Spending",
   "Home",
+  "Together",
   "Your future",
   "Safety net",
   "Work and pay",
@@ -254,7 +255,7 @@
    "module": "canon",
    "page": "combine-money.html",
    "q": "Should we combine money?",
-   "group": "Home",
+   "group": "Together",
    "fills": [],
    "goal": null,
    "unlocks": [],
@@ -415,6 +416,22 @@
    "next": "freespend",
    "credit": "the 20/3/8 rule is The Money Guy Show's (Brian Preston and Bo Hanson).",
    "words": "car auto vehicle truck loan payment price afford 20/3/8"
+  },
+  {
+   "id": "splitrent",
+   "tool": "roommates",
+   "module": "canon",
+   "page": "split-the-rent.html",
+   "q": "How should we split the rent?",
+   "group": "Together",
+   "title": "How should we split the rent? By room size, by income, or equally",
+   "description": "The rent and who lives there give each person's share: equally, by room size or by income, with the shared bills. Free, no sign-up.",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "combine",
+   "credit": "splitting by room size or by share of income are the two common fairness rules; there is no one fair split.",
+   "words": "rent split roommate roommates housemate share room bills fair partner"
   }
  ]
 }

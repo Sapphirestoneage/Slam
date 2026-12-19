@@ -391,6 +391,7 @@ test('real hourly wage: take-home less the job\'s costs, over every hour the job
   const paid = 40 * 52 / 12, all = 45 * 52 / 12;
   assert.ok(Math.abs(a.stated - 4000 / paid) < 1e-9); assert.ok(Math.abs(a.real - 3800 / all) < 1e-9); assert.ok(Math.abs(a.hoursPer100 - 100 / a.real) < 1e-9); assert.ok(a.share < 1);
   assert.equal(realWageOf({ takeHome: 4000 }).ready, false);
+  assert.equal(realWageOf({ takeHome: 4000, hoursWeek: 160, commuteWeek: 10 }).ready, false, 'more hours than a week has (SLAM-HOME-2: the hours are a box now)');
 });
 test('50/30/20: the shares and the marks', async () => {
   const { splitOf } = await import('../js/solo.js');

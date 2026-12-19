@@ -9,8 +9,8 @@
    INPUT       The answers of the demo, as one plain object A: { age, spend, inv, save (the number of
                the range chip of the entry, CB_RNG; or "typ" for spend, inv and save: "I'm not sure",
                the typical value for the age), cush (one id of erCushOpts), debts (names of DEBT_KINDS),
-               tax ("yes", "some" or "no") }. An answer of "I'm not sure" with no typical value is left out. In the game: the device storage (ER_KEY).
-   OUTPUT      Data: ER_KEY, ER_V, ER_DAYS, ER_TYP, ER_QS, ER_TAX, ER_WORDS. Math: erCushOpts, erClean, erCb, erTyp,
+               tax ("yes", "some", "no" or "none") }. An answer of "I'm not sure" with no typical value is left out. In the game: the device storage (ER_KEY).
+   OUTPUT      Data: ER_KEY, ER_V, ER_DAYS, ER_TYP, ER_QS, ER_TAX, ER_WORDS. Math: erTaxOf, erCushOpts, erClean, erCb, erTyp,
                erBase, erProfile, erName, erNext, erResult, erAsked, erPack, erUnpack. Part of a function
                in a different file: erIn (cbStart in couldbe.js, wnLeave in wants.js). Storage: erRead, erDrop, erSigned.
    DEPENDS ON  core/engine.js (newChar, derive, applyTypical, eraSteps, ERAS, NODES, COVER, DEBT_KINDS,
@@ -40,12 +40,16 @@ const ER_KEY = "slam.era",
   ER_V = 1,
   ER_DAYS = 1;
 /* The answers of the question about tax-friendly accounts (the words of run 16, C8), and the value of c.tax for
-   each. "I'm not sure" (NOT_SURE) is the fourth choice of every question: the screen adds it (era.js). */
+   each. Run SLAM-HOME-2: the words say "the most the law allows", and a fourth answer, no retirement account, counts
+   like nothing yet (erTaxOf). "I'm not sure" (NOT_SURE) is the last choice of every question: the screen adds it (era.js). */
 const ER_TAX = [
-  ["Yes, the max", "yes"],
-  ["Some", "some"],
-  ["Not yet", "no"],
+  ["Yes, the most allowed", "yes"],
+  ["Some, but less than the most", "some"],
+  ["Nothing yet", "no"],
+  ["I don't have a retirement account", "none"],
 ];
+/* The value of c.tax for an answer (run SLAM-HOME-2): no retirement account counts like nothing yet. */
+const erTaxOf = t => (t === "none" ? "no" : t);
 /* The questions, in order. kind cb: a range question of the entry (its words and chips are CB_QS and CB_RNG).
    kind one: one tap. kind many: tap each that fits, then Next. when: the question is asked only then. */
 const ER_QS = [
@@ -61,15 +65,15 @@ const ER_QS = [
     id: "debts",
     kind: "many",
     l: "Do you owe money on any of these?",
-    h: "Tap each kind you have. No amounts. Do not count a home loan here.",
+    h: "Tap each kind you have, or None of these. No amounts. Do not count a home loan here.",
   },
   { id: "inv", kind: "cb" },
   { id: "save", kind: "cb" },
   {
     id: "tax",
     kind: "one",
-    l: "Do you put the max into your 401(k) or IRA each year?",
-    h: "A 401(k) and an IRA are accounts for when you are older. The law sets the most you can put in each year. That is the max.",
+    l: "Do you put the most the law allows into your retirement accounts each year?",
+    h: "A 401(k) and an IRA are retirement accounts: money you put away for when you are older. The law sets the most you can put in each year.",
     when: A => {
       const a = erCb(A).inv;
       return !!a && a.v > 0;
@@ -152,7 +156,7 @@ function erBase(A0) {
         cu && cu.cover ? { cover: cu.cover } : {},
         A.debts ? { debtKinds: A.debts.slice() } : {},
         /* an answer about the tax-friendly accounts is the player's own: applyTypical() keeps it */
-        A.tax && has ? { tax: A.tax, sharp: { low: false, match: false, tax: true } } : {}
+        A.tax && has ? { tax: erTaxOf(A.tax), sharp: { low: false, match: false, tax: true } } : {}
       )
     );
   /* which setup answers came from the demo, so that the rest of setup shows them filled (openSetupCb in couldbe.js).

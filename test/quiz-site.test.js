@@ -56,7 +56,9 @@ test('every quiz: twelve taps at most (under two minutes), and every path ends o
 test('the data files of the site: each card has a strength, a blind spot, and a coaching line that names it', () => {
   for (const f of ['personality', 'firetype', 'city-nyc']) {
     const d = json(`data/site/quiz/${f}.json`);
-    for (const [id, c] of Object.entries(d.cards)) {
+    // the card named open shows when nothing is in front: it claims no type, so it has no strength and no blind spot
+    assert.ok(d.cards.open.title && d.cards.open.lines.length === 2 && !d.cards.open.strength && !d.cards.open.blind && TOOLS.some(t => t.id === d.cards.open.tool), `${f}: the open card`);
+    for (const [id, c] of Object.entries(d.cards).filter(([k]) => k !== 'open')) {
       assert.ok(c.title && c.lines.length >= 2 && c.lines.length <= 3 && c.strength && c.blind, `${f}: ${id}`);
       assert.ok(c.coach.includes(c.blind), `${f}: ${id} coaching line names the blind spot`);
     }
@@ -64,9 +66,47 @@ test('the data files of the site: each card has a strength, a blind spot, and a 
   }
   const p = json('data/site/quiz/personality.json');
   assert.equal(p.questions.length, 8);
-  for (const c of Object.values(p.cards)) assert.ok(c.strong.length && c.weak.length, 'strong against and weak against');
+  for (const [id, c] of Object.entries(p.cards)) if (id !== 'open') assert.ok(c.strong.length && c.weak.length, 'strong against and weak against');
   // each element can win
   for (const el of p.traits.map(t => t.id)) { const a = Object.fromEntries(p.questions.map(q => [q.id, (q.options.find(o => o.add[el] === 2) ?? q.options[0]).id])); assert.equal(siteCard(p, a).id, el); }
+});
+
+test('none of these and not sure (SLAM-HOME-2): every question of a headline quiz has one, and tapping it every time ends on an honest card', () => {
+  // personality and the New York quiz: the last answer of each question adds no points; all of them name no type
+  for (const f of ['personality', 'city-nyc']) {
+    const d = json(`data/site/quiz/${f}.json`), none = Object.fromEntries(d.questions.map(q => [q.id, q.options.at(-1).id]));
+    for (const q of d.questions) { assert.equal(q.options.filter(o => o.open).length, 1, `${f} ${q.id}: one none answer`); assert.deepEqual(q.options.at(-1).add, {}); }
+    const C = siteCard(d, none);
+    assert.equal(C.id, 'open'); assert.equal(C.strength, null); assert.equal(C.blind, null); assert.deepEqual(C.ranked, []); assert.ok(C.coach && TOOLS.some(t => t.id === C.tool));
+    assert.match(C.confidence.why, /none of these/);
+    // one real answer among the nones is in front: that type is named
+    const first = d.questions[0].options[0], one = siteCard(d, { ...none, [d.questions[0].id]: first.id });
+    assert.equal(one.id, Object.keys(first.add)[0]);
+    // two types tied for first after a none answer: nothing is in front
+    const [q1, q2] = d.questions, pick = (q, t) => q.options.find(o => o.add[t] === 2).id, [t1, t2] = d.traits.map(t => t.id);
+    assert.equal(siteCard(d, { ...none, [q1.id]: pick(q1, t1), [q2.id]: pick(q2, t2) }).id, 'open');
+    assert.equal(sharedCard(d, 'open').title, d.cards.open.title);
+  }
+  // what kind of FIRE: all unsure leaves the type open and three of the four characters open; work always has an answer
+  const e = ALL.quizzes.find(q => q.id === 'firetype'), def = defOf(e);
+  for (const q of def.questions.filter(x => x.id !== 'work' && x.id !== 'goal')) assert.equal(q.options.filter(o => o.open).length, 1, `firetype ${q.id}: one not sure answer`);
+  const unsure = { life: 'unsure', trade: 'unsure', monday: 'unsure', work: 'between', invested: 'unsure', goal: 'no', numbers: 'unsure', feel: 'unsure', earn: 'unsure', spend: 'unsure' };
+  const U = siteCard(def, unsure, e, ALL);
+  assert.equal(U.id, 'open'); assert.equal(U.title, 'Your FIRE type is still open'); assert.equal(U.code, '?P??'); assert.deepEqual(U.ranked, []);
+  assert.ok(U.chars.every(c => c.word), 'an open character still has words');
+  assert.equal(siteCard(def, { ...unsure, life: 'simple' }, e, ALL).id, 'lean', 'one real answer names the type');
+  assert.equal(siteCard(def, { ...unsure, life: 'simple', trade: 'longer' }, e, ALL).id, 'lean', 'more points win');
+  assert.equal(siteCard(def, { ...unsure, trade: 'less', monday: 'trip' }, e, ALL).id, 'open', 'a tie after a not sure names no type');
+  // the characters: a real answer still shows when the other tap of its pair was not sure and it can stand alone
+  const code = a => siteCard(def, { ...unsure, ...a }, e, ALL).code;
+  assert.equal(code({ goal: 'fi' }), 'LP??', 'a named goal is Learning, whatever is invested');
+  assert.equal(code({ invested: 'none' }), 'NP??');
+  assert.equal(code({ numbers: 'building' }), '?P??', 'the state needs the feeling too');
+  assert.equal(code({ numbers: 'building', feel: 'calm' }), '?PK?');
+  assert.equal(code({ earn: 'yes' }), '?P?↑', 'can earn more stands alone');
+  assert.equal(code({ spend: 'yes' }), '?P?↓');
+  assert.equal(code({ earn: 'no' }), '?P??', 'not really, and not sure about the other lever: open');
+  assert.equal(code({ earn: 'yes', spend: 'yes' }), '?P?↕');
 });
 
 test('what kind of FIRE: three taps pick the type, seven make the four characters, each one explained', () => {
@@ -94,6 +134,21 @@ test('money twins: the link holds one digit a question; the match is 100 for the
   assert.equal(M.percent, 75); assert.equal(M.band.name, 'Close cousins'); assert.deepEqual(M.clash.map(r => r.id), ['t4', 't8']); assert.equal(M.starter, def.questions[3].starter);
   assert.equal(askTwins(def, same, { t1: 0 }).ready, false);
   assert.deepEqual(twinStyle(def, same).map(s => s.word), def.questions.map(q => q.left));
+  // I'm not sure (SLAM-HOME-2): the fifth answer is not on the line. A question where either one tapped it is left out.
+  for (const q of def.questions) { assert.equal(q.options.length, 5); assert.equal(q.options[4].open, true); assert.equal(q.options.filter(o => o.open).length, 1); }
+  const unsure = Object.fromEntries(def.questions.map(q => [q.id, 4]));
+  assert.equal(twinPack(def, unsure), '44444444'); assert.deepEqual(twinRead(def, '44444444'), { answers: unsure, show: false });
+  assert.deepEqual(twinRead(def, '01230123').answers.t4, 3, 'a link from before the fifth answer still reads');
+  const one = askTwins(def, same, { ...far, t1: 4 });
+  assert.equal(one.percent, 0); assert.equal(one.rows.length, 7); assert.deepEqual(one.skipped, [{ id: 't1', topic: def.questions[0].topic }]);
+  assert.equal(askTwins(def, { ...same, t2: 4 }, same).percent, 100, 'the rest still match');
+  assert.equal(askTwins(def, same, far).rows[0].gap, 1, 'opposite ends of the four are still 1 apart');
+  for (const N of [askTwins(def, unsure, same), askTwins(def, same, unsure), askTwins(def, unsure, unsure)]) {
+    assert.equal(N.ready, true); assert.equal(N.percent, null); assert.equal(N.band, null); assert.deepEqual(N.rows, []); assert.equal(N.skipped.length, 8); assert.equal(N.starter, def.openStarter);
+  }
+  assert.deepEqual(twinStyle(def, unsure).map(s => s.word), def.questions.map(() => null), 'not sure has no side');
+  assert.deepEqual(twinStyle(def, far).map(s => s.word), def.questions.map(q => q.right));
+  assert.deepEqual(twinStyle(def, Object.fromEntries(def.questions.map(q => [q.id, 2]))).map(s => s.word), def.questions.map(q => q.right));
   assert.equal(def.bands.at(-1).from, 0);
 });
 

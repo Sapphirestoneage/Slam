@@ -1,5 +1,5 @@
 {
- "note": "The 20 questions of the home page, in order. Eli can edit the words here; then run: node tools/site_pages.mjs. q is what the home page shows; slug is the page's file name; tool is the tool's id in tools.json; title and description are what a search result or a pasted link shows. topic is its header under \"See all 20 questions\". intro is the one line under the title on its own page (short: what you give, what you get); a question without one shows the tool's own line.",
+ "note": "The 20 questions of the home page, in order. Eli can edit the words here; then run: node tools/site_pages.mjs. q is what the home page shows; slug is the page's file name; tool is the tool's id in tools.json; title and description are what a search result or a pasted link shows. topic is its header under \"See all 20 questions\". more: what else sits under a header, after its questions (an id of data/site/tools.json or of data/site/quizzes.json). intro is the one line under the title on its own page (short: what you give, what you get); a question without one shows the tool's own line.",
  "questions": [
   {
    "n": 1,
@@ -17,9 +17,9 @@
    "slug": "pay-off-debt-or-invest",
    "tool": "debtinvest",
    "title": "Should I pay off debt or invest? The order that works",
-   "description": "Three taps show whether your extra dollars do more against your debt or in the market, with the 8% line most planners use. Free, no sign-up.",
+   "description": "A few taps show whether your extra dollars do more against your debt or in the market, with the 8% line most planners use. Free, no sign-up.",
    "topic": "Debt and credit",
-   "intro": "Three taps. You get which one comes first, on your rate."
+   "intro": "A few taps. You get which one comes first, on your rate."
   },
   {
    "n": 3,
@@ -107,9 +107,9 @@
    "slug": "roth-or-traditional",
    "tool": "roth",
    "title": "Roth or traditional? Compare your tax rate now and later",
-   "description": "Three taps compare the tax on your last dollar today with the rate you expect later, and show which account leaves you more. Free, no sign-up.",
+   "description": "A few taps compare the tax on your last dollar today with the rate you expect later, and show which account leaves you more. Free, no sign-up.",
    "topic": "Your future",
-   "intro": "Three taps. You see which account leaves you more."
+   "intro": "A few taps. You see which account leaves you more."
   },
   {
    "n": 12,
@@ -157,7 +157,7 @@
    "tool": "combine",
    "title": "Should we combine finances? Three set-ups that work",
    "description": "Three taps point to the set-up that fits you two, and two numbers split the shared bills fairly. Free, no sign-up.",
-   "topic": "Home",
+   "topic": "Together",
    "intro": "Three taps. You get the set-up that fits you two, and a fair split."
   },
   {
@@ -209,10 +209,12 @@
   "retire",
   "spendmap"
  ],
+ "more": { "Together": ["splitrent", "twins"] },
  "topics": [
   "Debt and credit",
   "Spending",
   "Home",
+  "Together",
   "Your future",
   "Safety net",
   "Work and pay"

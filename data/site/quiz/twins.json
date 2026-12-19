@@ -1,5 +1,5 @@
 {
-  "note": "Are you and your person money twins? Eight taps each. The answers of a question sit in order along one line (left to right), so the distance between two taps is how far apart two people are. Math: js/math/ask.js askTwins. Edit any word here.",
+  "note": "Are you and your person money twins? Eight taps each. The first four answers of a question sit in order along one line (left to right), so the distance between two taps is how far apart two people are. The fifth, I'm not sure (open), is not on the line: a question where either person taps it is left out of the match. Math: js/math/ask.js askTwins. Edit any word here.",
   "id": "twins",
   "name": "Are you and your person money twins?",
   "blurb": "Eight taps each. A match percent, where you click, where you clash, and one thing to talk about.",
@@ -9,21 +9,21 @@
   "result": { "by": "top" },
   "questions": [
     { "id": "t1", "topic": "Saving and spending", "left": "Saver", "right": "Spender", "ask": "A surprise $1,000 lands. First instinct?", "starter": "If $1,000 landed tomorrow, what would each of us do with it, and why?", "options": [
-      { "id": "0", "label": "Save all of it" }, { "id": "1", "label": "Save most, enjoy a little" }, { "id": "2", "label": "Enjoy most, save a little" }, { "id": "3", "label": "Enjoy all of it" } ] },
+      { "id": "0", "label": "Save or pay down debt with all of it" }, { "id": "1", "label": "Save half or more, enjoy the rest" }, { "id": "2", "label": "Enjoy more than half, save the rest" }, { "id": "3", "label": "Enjoy all of it" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t2", "topic": "Planning", "left": "Planner", "right": "Free spirit", "ask": "How do you like to run a month of money?", "starter": "What is one money thing you wish we planned, and one you wish we left alone?", "options": [
-      { "id": "0", "label": "Every dollar planned" }, { "id": "1", "label": "A loose plan" }, { "id": "2", "label": "A check-in now and then" }, { "id": "3", "label": "No plan. It works out" } ] },
+      { "id": "0", "label": "Every dollar planned" }, { "id": "1", "label": "A loose plan" }, { "id": "2", "label": "A check-in now and then" }, { "id": "3", "label": "No plan. It works out" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t3", "topic": "Risk", "left": "Steady", "right": "Bold", "ask": "Investing should feel like:", "starter": "How would each of us feel if our investments dropped by a third for a year?", "options": [
-      { "id": "0", "label": "Safe and steady, nothing else" }, { "id": "1", "label": "Mostly steady" }, { "id": "2", "label": "Some swings are fine" }, { "id": "3", "label": "Big swings for a big upside" } ] },
+      { "id": "0", "label": "Safe and steady, nothing else" }, { "id": "1", "label": "Mostly steady" }, { "id": "2", "label": "Some swings are fine" }, { "id": "3", "label": "Big swings for a big upside" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t4", "topic": "Debt", "left": "Debt-averse", "right": "Debt-relaxed", "ask": "Debt is:", "starter": "What did each of us learn about debt growing up?", "options": [
-      { "id": "0", "label": "Never okay" }, { "id": "1", "label": "Only for a home" }, { "id": "2", "label": "A tool, sometimes" }, { "id": "3", "label": "Part of life" } ] },
+      { "id": "0", "label": "Never okay" }, { "id": "1", "label": "Only for a home" }, { "id": "2", "label": "A tool, sometimes" }, { "id": "3", "label": "Part of life" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t5", "topic": "Sharing", "left": "All in", "right": "Independent", "ask": "With a partner, money works best:", "starter": "What would feel fair to each of us: one pot, two pots, or three?", "options": [
-      { "id": "0", "label": "All shared" }, { "id": "1", "label": "Mostly shared" }, { "id": "2", "label": "Mostly separate" }, { "id": "3", "label": "All separate" } ] },
+      { "id": "0", "label": "All shared" }, { "id": "1", "label": "Mostly shared" }, { "id": "2", "label": "Mostly separate" }, { "id": "3", "label": "All separate" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t6", "topic": "Talking about it", "left": "Talker", "right": "Private", "ask": "How often do you want to talk about money?", "starter": "What would make a money talk feel easy for each of us?", "options": [
-      { "id": "0", "label": "Every week" }, { "id": "1", "label": "Every month" }, { "id": "2", "label": "When something comes up" }, { "id": "3", "label": "As little as possible" } ] },
+      { "id": "0", "label": "Every week" }, { "id": "1", "label": "Every month" }, { "id": "2", "label": "When something comes up" }, { "id": "3", "label": "As little as possible" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t7", "topic": "Checking in", "left": "Check first", "right": "Just buy it", "ask": "Buying something without checking in first is fine up to:", "starter": "What is our number for buying something without a heads-up?", "options": [
-      { "id": "0", "label": "$50" }, { "id": "1", "label": "$200" }, { "id": "2", "label": "$500" }, { "id": "3", "label": "Any amount" } ] },
+      { "id": "0", "label": "Under $100" }, { "id": "1", "label": "$100 to $299" }, { "id": "2", "label": "$300 to $999" }, { "id": "3", "label": "$1,000 or more" }, { "id": "4", "label": "I'm not sure", "open": true } ] },
     { "id": "t8", "topic": "Work and the long run", "left": "Out early", "right": "Love the work", "ask": "Work, in the long run:", "starter": "If money were handled, what would each of us do with a normal Tuesday?", "options": [
-      { "id": "0", "label": "Stop as early as I can" }, { "id": "1", "label": "Slow down early" }, { "id": "2", "label": "A normal career" }, { "id": "3", "label": "Work as long as I can" } ] }
+      { "id": "0", "label": "Stop as early as I can" }, { "id": "1", "label": "Slow down early" }, { "id": "2", "label": "A normal career" }, { "id": "3", "label": "Work as long as I can" }, { "id": "4", "label": "I'm not sure", "open": true } ] }
   ],
   "bands": [
     { "from": 85, "name": "Money twins", "line": "You two see money almost the same way. Watch the habits you share: nobody is there to balance them." },
@@ -31,8 +31,9 @@
     { "from": 45, "name": "Complements", "line": "You cover each other's gaps. It works when each of you knows what the other one brings." },
     { "from": 0, "name": "Opposites", "line": "You see money very differently. That is common, and it can balance well once it is said out loud." }
   ],
+  "openStarter": "On every question, one of you tapped \"I'm not sure\". Pick one topic and ask each other: what would make this easier to answer?",
   "sameStarter": "You answered the same on everything. What is one money thing you both avoid?",
   "coach": "A different view of money is the #1 thing couples bring to me. One session with both of you turns the clash into a plan.",
   "tool": "combine",
-  "core": { "how": "Each question's answers sit in order on one line. Two taps on the same answer are 0 apart, on opposite ends 1 apart. The match is 100 minus the average distance, as a percent." }
+  "core": { "how": "Each question's answers sit in order on one line. Two taps on the same answer are 0 apart, on opposite ends 1 apart. The match is 100 minus the average distance, as a percent. A question where either of you tapped \"I'm not sure\" is left out." }
 }

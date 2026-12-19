@@ -1,5 +1,5 @@
 {
- "note": "Every quiz, quick game and checkup of the public site. kind: quiz (drawn by js/site/quiz.js from def or skin), hilo (the game), link (a page that already exists). group is its heading in the Library and on quizzes.html. tool: the tool to try next (an id of data/site/tools.json) when a result names none. hidden: true keeps it off every public list. After a change: node tools/site_pages.mjs.",
+ "note": "Every quiz, quick game and checkup of the public site. kind: quiz (drawn by js/site/quiz.js from def or skin), hilo (the game), link (a page that already exists). group is its heading in the Library and on quizzes.html. tool: the tool to try next (an id of data/site/tools.json) when a result names none. shelf: its header on the Questions page and under See all 20 questions, when that is not its group (Money twins sits under Together there and under Quizzes on quizzes.html). hidden: true keeps it off every public list. After a change: node tools/site_pages.mjs.",
  "coach": "Knowing your type is step one. Turning it into a plan you can follow is what I do with clients.",
  "quizzes": [
   {
@@ -30,6 +30,7 @@
    "group": "Quizzes",
    "page": "money-twins.html",
    "def": "twins",
+   "shelf": "Together",
    "title": "Are you and your person money twins?",
    "description": "Eight taps each. Send your link to a partner, friend or roommate and see your money match percent, where you click and where you clash. Free, no sign-up.",
    "tool": "combine"
@@ -78,7 +79,7 @@
    "id": "era",
    "kind": "link",
    "group": "Checkups",
-   "page": "game/era/",
+   "page": "find-your-era.html",
    "title": "Find your era (60 seconds)",
    "description": "Six or seven taps. Your money era and the first move that fits it."
   }

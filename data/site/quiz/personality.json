@@ -1,5 +1,5 @@
 {
-  "note": "The short money personality quiz of the public site. Eight taps, five elements. Each answer adds points to one or two elements (add). The cards are the results. Edit any word here; run node --test after.",
+  "note": "The short money personality quiz of the public site. Eight taps, five elements. Each answer adds points to one or two elements (add). The last answer of each question, None of these fit me, adds none (open). The cards are the results; the card named open shows when nothing is in front. Edit any word here; run node --test after.",
   "id": "personality",
   "name": "What's your money personality?",
   "blurb": "Eight taps. Your money element, its strength and its blind spot.",
@@ -8,56 +8,64 @@
   "traits": [
     { "id": "water", "name": "Water" }, { "id": "earth", "name": "Earth" }, { "id": "air", "name": "Air" }, { "id": "fire", "name": "Fire" }, { "id": "spirit", "name": "Spirit" }
   ],
-  "result": { "by": "top" },
+  "result": { "by": "top", "none": "open" },
   "questions": [
     { "id": "p1", "ask": "Payday lands. What do you do first?", "options": [
       { "id": "a", "label": "Move some to savings", "add": { "earth": 2 } },
       { "id": "b", "label": "Check it against my plan", "add": { "air": 2 } },
       { "id": "c", "label": "Feel relief, then deal with it later", "add": { "water": 2 } },
       { "id": "d", "label": "Put it toward the big goal", "add": { "fire": 2 } },
-      { "id": "e", "label": "Think about who or what it is for", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "Think about who or what it is for", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p2", "ask": "A surprise bill shows up. Your first reaction?", "options": [
       { "id": "a", "label": "A knot in my stomach", "add": { "water": 2 } },
       { "id": "b", "label": "Fine, that is what the cushion is for", "add": { "earth": 2 } },
       { "id": "c", "label": "I open a spreadsheet", "add": { "air": 2 } },
       { "id": "d", "label": "I look for a way to earn it back", "add": { "fire": 2 } },
-      { "id": "e", "label": "It is only money. Bigger things matter", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "It is only money. Bigger things matter", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p3", "ask": "Which sounds most like a great money day?", "options": [
       { "id": "a", "label": "Hitting a number I set for myself", "add": { "fire": 2 } },
       { "id": "b", "label": "Seeing the savings balance go up", "add": { "earth": 2 } },
       { "id": "c", "label": "Finding a smarter way to do something", "add": { "air": 2 } },
       { "id": "d", "label": "Spending on a day I will remember", "add": { "water": 1, "spirit": 1 } },
-      { "id": "e", "label": "Giving to someone who needed it", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "Giving to someone who needed it", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p4", "ask": "A big purchase. How do you decide?", "options": [
       { "id": "a", "label": "Compare everything, then compare again", "add": { "air": 2 } },
       { "id": "b", "label": "Go with how it feels", "add": { "water": 2 } },
       { "id": "c", "label": "Only if the savings stay untouched", "add": { "earth": 2 } },
       { "id": "d", "label": "If it gets me ahead, yes, fast", "add": { "fire": 2 } },
-      { "id": "e", "label": "Ask if it fits the life I want", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "Ask if it fits the life I want", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p5", "ask": "What keeps you up at night about money?", "options": [
       { "id": "a", "label": "Not having enough if something goes wrong", "add": { "earth": 2 } },
       { "id": "b", "label": "That I am not moving fast enough", "add": { "fire": 2 } },
       { "id": "c", "label": "That I missed a better option", "add": { "air": 2 } },
       { "id": "d", "label": "A money talk I am putting off", "add": { "water": 2 } },
-      { "id": "e", "label": "That I am working for the wrong things", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "That I am working for the wrong things", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p6", "ask": "Your budget style?", "options": [
       { "id": "a", "label": "Every dollar has a job", "add": { "air": 2 } },
       { "id": "b", "label": "Save first, spend what is left", "add": { "earth": 2 } },
       { "id": "c", "label": "One big goal, everything bends to it", "add": { "fire": 2 } },
       { "id": "d", "label": "I know roughly, by feel", "add": { "water": 2 } },
-      { "id": "e", "label": "Spend on what matters, skip the rest", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "Spend on what matters, skip the rest", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p7", "ask": "A friend asks for money advice. You say:", "options": [
       { "id": "a", "label": "How do you feel about it?", "add": { "water": 2 } },
       { "id": "b", "label": "Build a cushion first", "add": { "earth": 2 } },
       { "id": "c", "label": "Let's run the numbers", "add": { "air": 2 } },
       { "id": "d", "label": "Go earn more", "add": { "fire": 2 } },
-      { "id": "e", "label": "What do you want it for?", "add": { "spirit": 2 } } ] },
+      { "id": "e", "label": "What do you want it for?", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] },
     { "id": "p8", "ask": "What is money for, mostly?", "options": [
       { "id": "a", "label": "Feeling safe", "add": { "earth": 2 } },
       { "id": "b", "label": "Freedom, as soon as possible", "add": { "fire": 2 } },
       { "id": "c", "label": "Options, and making smart choices", "add": { "air": 2 } },
       { "id": "d", "label": "Feeling good, and sharing that", "add": { "water": 2 } },
-      { "id": "e", "label": "A life that means something", "add": { "spirit": 2 } } ] }
+      { "id": "e", "label": "A life that means something", "add": { "spirit": 2 } },
+      { "id": "n", "label": "None of these fit me", "add": {}, "open": true } ] }
   ],
   "cards": {
     "water": { "title": "Water: the Feeler", "lines": ["Money lands in your body first. You feel a number before you think about it.", "That makes you kind, generous and quick to sense when something is off."],
@@ -84,7 +92,10 @@
       "strength": "You do not chase more for its own sake, so you are hard to sell to.",
       "blind": "skipping the boring details that make the meaningful life possible",
       "strong": ["Knowing what enough looks like", "Giving, and spending on what matters"], "weak": ["Tracking and paperwork", "Planning for the far future"],
-      "coach": "Your blind spot is skipping the boring details that make the meaningful life possible. That's the #1 thing I help Spirit types with.", "tool": "retire" }
+      "coach": "Your blind spot is skipping the boring details that make the meaningful life possible. That's the #1 thing I help Spirit types with.", "tool": "retire" },
+    "open": { "title": "No clear element yet", "lines": ["Your taps did not put one element in front, so this quiz does not name one for you.", "That is a fair result. Five boxes do not fit everyone, and your numbers will say more than a label."],
+      "next": { "label": "Start with one real number: where your money goes in a month" },
+      "coach": "Not seeing yourself in the answers is common. On a free call we start from your own words and numbers, not from a type.", "tool": "spendmap" }
   },
-  "core": { "how": "Each tap adds 2 points to one element (one answer splits them). Your element is the one with the most points." }
+  "core": { "how": "Each tap adds 2 points to one element (one answer splits them). \"None of these fit me\" adds no points. Your element is the one with the most points. When no element has points, or two tie for first after a \"none\" answer, no element is named." }
 }

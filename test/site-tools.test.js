@@ -61,7 +61,7 @@ test('every question tool answers made-up numbers with a sentence, a chart, the 
   const ref = json('data/reference-2026.json');
   const V = { takeHome: 5000, rent: 1600, apr: 0.22, match: false, extra: 200, balance: 5000, payment: 200, age: 30, spending: 3500, cash: 6000, invested: 40000, monthly: 500, retireAge: 65, bills: 3000, saving: 600,
     grossYear: 80000, mine: 0.03, plan: '0.5x0.06', filing: 'single', later: 0.12, years: 30, goals: 'yes', debt: 'yes', own: 'some', theirs: 4000, shared: 3000, fee: 0.01, low: 2500, typical: 5000, weekly: 0, cut: 0,
-    kind: 'bonus', amount: 5000, step: 'debt', price: 400000, stay: 7, downPct: 20, netWorth: 60000, hoursWeek: 40, commuteWeek: 5, costs: 150, needs: 3000, wants: 1000, grossMonthly: 6500, otherDebt: 300, housing: 1800, heavyDebt: 3000, investing: 400 };
+    kind: 'bonus', amount: 5000, step: 'debt', price: 400000, stay: 7, downPct: 20, netWorth: 60000, hoursWeek: 40, commuteWeek: 5, costs: 150, needs: 3000, wants: 1000, grossMonthly: 6500, otherDebt: 300, housing: 1800, heavyDebt: 3000, investing: 400, people: 2, how: 'size', billsHow: 'equal', size1: 130, size2: 100 };
   for (const t of T.tools.filter(x => x.module === 'canon')) {
     const spec = ALL[t.tool]; assert.ok(spec, t.tool);
     const R = spec.run({ ...V, ...(t.tool === 'combine' ? { mine: 6000 } : {}), ...(t.tool === 'windfall' ? {} : {}) }, ref, null);

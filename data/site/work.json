@@ -57,14 +57,15 @@
  "questions": [
   {
    "id": "going",
-   "q": "What's going on?",
+   "q": "What is the main thing going on?",
    "options": [
     "Debt I want gone",
     "I earn well and have little to show",
     "A big decision is coming",
     "My partner and I see money differently",
     "I want a plan to stop working one day",
-    "Not sure, I just feel stuck"
+    "Something else",
+    "I'm not sure. I just feel stuck"
    ]
   },
   {
@@ -75,17 +76,19 @@
     "Never being able to retire",
     "Fighting about money",
     "A wrong turn that costs a lot",
-    "Not knowing what I don't know"
+    "Not knowing what I don't know",
+    "None of these"
    ]
   },
   {
    "id": "tried",
-   "q": "What have you tried?",
+   "q": "What have you tried the most?",
    "options": [
     "Budget apps",
     "Books, podcasts and videos",
     "A financial advisor",
     "Spreadsheets of my own",
+    "Something else",
     "Nothing yet"
    ]
   },
@@ -94,8 +97,9 @@
    "q": "When do you want to start?",
    "options": [
     "This month",
-    "In the next three months",
-    "Just looking for now"
+    "In 1 to 3 months",
+    "More than 3 months from now",
+    "I'm not sure. Just looking for now"
    ]
   },
   {
@@ -103,7 +107,7 @@
    "q": "If the call helps, are you open to paid coaching?",
    "options": [
     "Yes",
-    "Maybe, depending on the fit",
+    "Maybe. It depends on the fit",
     "No, the free call only"
    ]
   }

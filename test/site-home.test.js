@@ -50,13 +50,18 @@ test('the home page, top to bottom, in the words of the prompt', () => {
   assert.deepEqual([...six.matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]), ['Can I afford this apartment?', 'Should I pay off debt or invest?', 'How fast can I get out of credit card debt?', 'How big should my emergency fund be?', 'Am I on track to retire?', 'Where does my money actually go?']);
   const all = /<details class="si-fold si-all" id="all">([\s\S]*?)<\/details>/.exec(main)[0];
   assert.doesNotMatch(all, /<details[^>]* open/, 'the full list is closed until tapped');
-  assert.deepEqual([...all.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]), ['Debt and credit', 'Spending', 'Home', 'Your future', 'Safety net', 'Work and pay']);
-  assert.equal((all.match(/<li>/g) || []).length, 20, 'all 20 questions, each under one header');
-  assert.match(main, /href="game\/era\/">Not sure what to ask\? Start here</, 'Start here opens the 60-second era check');
+  assert.deepEqual([...all.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]), ['Debt and credit', 'Spending', 'Home', 'Together', 'Your future', 'Safety net', 'Work and pay']);
+  assert.equal((all.match(/<li>/g) || []).length, 22, 'all 20 questions, each under one header, plus the rent split and the Money twins quiz under Together');
+  const together = /<h2>Together<\/h2>\s*<ul class="si-qs">([\s\S]*?)<\/ul>/.exec(all)[1];
+  assert.deepEqual([...together.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['combine-money.html', 'split-the-rent.html', 'money-twins.html'], 'SLAM-HOME-2: partner money, splitting rent and the Money twins quiz sit under Together');
+  assert.match(main, /href="find-your-era\.html">Not sure what to ask\? Start here</, 'Start here opens the 60-second era check, on the site');
+  assert.doesNotMatch(main, /href="game\//, 'SLAM-HOME-2: no link of the home page opens the game');
   const friends = /Money is better with friends\.<\/b><span>(.*?)<\/span>/.exec(main)[1];
   assert.match(friends, /href="money-twins\.html"/); assert.match(friends, /href="account\.html#me"/, 'sharing a plan is on the Me tab of the account');
   assert.deepEqual([...(/<div class="si-three">([\s\S]*?)<\/div>/.exec(main)[1]).matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['money-personality.html', 'what-kind-of-fire.html', 'money-twins.html']);
-  for (const fact of ['Financial coach', 'Former Big 4 auditor', '250+ people coached', 'AFC in progress', 'BiggerPockets Money guest']) assert.ok(w.includes(fact), fact);
+  assert.ok(w.includes("I'm Eli. I was an auditor at Deloitte, I've coached 250+ people through their money, and I'm working toward my AFC. I built this so money stops being a mystery."), "SLAM-HOME-2: the bio in Eli's own voice, facts word for word");
+  assert.match(main, /data-tip-go>Send me the tip<\/button>\s*<\/div>\s*<p class="si-small" data-tip-say role="status">One email a week\. Unsubscribe anytime\.<\/p>/, 'SLAM-HOME-2: one line under the tip button');
+  assert.doesNotMatch(/<section class="si-card si-tip"[\s\S]*?<\/section>/.exec(main)[0], /type="checkbox"/, 'no tick box: the button is the yes');
   const photo = (read('js/site/config.js').match(/ELI_PHOTO: '([^']*)'/) || [])[1];
   if (photo) assert.ok(main.includes(`<img class="si-photo" src="${photo}" alt="Eli"`), "Eli's photo, named in js/site/config.js");
   else assert.match(main, /class="si-photo si-photo-empty" role="img" aria-label="Eli's photo goes here"/, 'a marked place for the photo until one is named in js/site/config.js');
@@ -73,7 +78,7 @@ test('search: by the words of the question, best first, as the person types', ()
   for (const q of Q.questions) { const page = T.tools.find(t => t.id === q.tool).page; assert.ok(I.some(i => i.href === page && i.t === q.q), q.q); assert.equal(first(q.q), page, `typing the question finds it: ${q.q}`); }
   for (const t of T.tools) assert.ok(I.some(i => i.href === t.page), `${t.id} can be found`);
   assert.equal(first('how much car fits my pay'), 'how-much-car.html'); assert.equal(first('car'), 'how-much-car.html'); assert.ok(searchOf(I, 'ca').some(i => i.href === 'how-much-car.html') && !searchOf(I, 'ca').some(i => i.href === 'can-i-afford-this-apartment.html'), 'the start of a word is enough, and "Can" is not a topic');
-  assert.deepEqual(searchOf(I, 'rent').slice(0, 2).map(i => i.href).sort(), ['can-i-afford-this-apartment.html', 'rent-or-buy.html']); assert.equal(first('401k match'), '401k-match.html'); assert.equal(first('laid off'), 'lose-my-job.html');
+  assert.deepEqual(searchOf(I, 'rent').slice(0, 3).map(i => i.href).sort(), ['can-i-afford-this-apartment.html', 'rent-or-buy.html', 'split-the-rent.html']); assert.equal(first('401k match'), '401k-match.html'); assert.equal(first('laid off'), 'lose-my-job.html');
   assert.equal(first('Emergency  FUND!'), 'emergency-fund-size.html'); assert.equal(first('coach'), 'work.html'); assert.equal(first('twins'), 'money-twins.html');
   assert.deepEqual(searchOf(I, ''), []); assert.deepEqual(searchOf(I, 'how much is my'), [], 'small words alone find nothing'); assert.deepEqual(searchOf(I, 'zzzz'), []); assert.deepEqual(searchOf(null, 'car'), []);
   assert.ok(searchOf(I, 'debt').length >= 2 && searchOf(I, 'a e i o u s t').length <= 8, 'eight results at most');

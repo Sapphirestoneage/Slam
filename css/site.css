@@ -223,3 +223,6 @@ li { margin-bottom: 6px; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: .9375rem; } .ad-table th, .ad-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border-row); } .ad-table th { color: var(--text-2); font-size: .8125rem; }
 .ad-brief { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .875rem; margin: 6px 0 0; }
 .si-main .si-book.st-main { padding: 0; margin: 0; max-width: none; }
+/* Start here (find-your-era.html): the question with its "i" beside it; answers as wide as their words. */
+.si-eraq { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; } .si-eraq .st-quizq { margin-top: 10px; } .si-eraq .st-wayinfo { margin: 6px 0 0; }
+#ask .st-chips .st-chip { white-space: normal; text-align: left; line-height: 1.2; padding: 6px 14px; }

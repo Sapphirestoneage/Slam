@@ -15,7 +15,7 @@
                request, no measurement. A link inside the demo is relative, so the page works at each
                address of the game.
    ========================================================================= */
-const ERA = { A: {}, at: 0, info: "", kept: true, un: {}, stay: "" };
+const ERA = { A: {}, at: 0, info: "", kept: true, un: {}, none: {}, stay: "" };
 /* A second page can ask the same questions with its own words (run CC-1, item 11: intake/index.html sets
    window.ERA_PAGE before this file loads). name: the name at the top. hero: [the title, the line under it]. foot:
    the line about where the answers are kept. result(list): the HTML of the last screen. lead: true when the answers
@@ -54,7 +54,9 @@ function eraQuestion(list, i) {
     cur = ERA.A[q.id],
     many = q.kind === "many",
     on = v => (many ? (cur || []).includes(v) : cur === v),
-    un = !!ERA.un[q.id];
+    un = !!ERA.un[q.id],
+    /* run SLAM-HOME-2: "None of these" is an answer of its own. It is on after its tap, until a kind is tapped. */
+    none = many && !!ERA.none[q.id] && !(cur || []).length;
   return (
     eraTop() +
     (i === 0
@@ -63,13 +65,13 @@ function eraQuestion(list, i) {
     `<div class="dots" aria-hidden="true">${list.map((x, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("")}</div>` +
     `<section class="card"><div class="small muted">Question ${i + 1} of ${list.length}</div>` +
     `<h2 class="ql">${esc(Q.l)} ${eraI("q", Q.l)}</h2>${eraNote("q", Q.h)}` +
-    `<div class="chips">${Q.opts.map(o => `<button class="chip ${on(o.v) ? "on" : ""}" data-a="${many ? "tog" : "pick"}" data-v="${esc(o.v)}" aria-pressed="${on(o.v)}">${esc(o.l)}</button>`).join("")}<button class="chip ${un ? "on" : ""}" data-a="unsure" aria-pressed="${un}">${esc(NOT_SURE)}</button></div>` +
+    `<div class="chips">${Q.opts.map(o => `<button class="chip ${on(o.v) ? "on" : ""}" data-a="${many ? "tog" : "pick"}" data-v="${esc(o.v)}" aria-pressed="${on(o.v)}">${esc(o.l)}</button>`).join("")}${many ? `<button class="chip ${none ? "on" : ""}" data-a="none" aria-pressed="${none}">None of these</button>` : ""}<button class="chip ${un ? "on" : ""}" data-a="unsure" aria-pressed="${un}">${esc(NOT_SURE)}</button></div>` +
     `<div class="tiny muted" id="tapone">${esc(TAP_ONE)}</div>` +
     (ERA.stay === q.id
       ? `<div class="note" role="status">${q.id === "age" ? "Your age is the one answer this needs. Your best guess is fine." : "There is no typical amount for your age yet. Pick the closest one. Your best guess is fine."}</div>`
       : "") +
     (many
-      ? `<div class="tiny muted">Tap each kind you have, then Next.</div><button class="primary wide" data-a="next">${(cur || []).length ? "Next" : "None of these"}</button>`
+      ? `<div class="tiny muted">Tap each kind you have, or None of these. Then Next.</div><button class="primary wide" data-a="next" ${(cur || []).length || none ? "" : "disabled"}>Next</button>`
       : "") +
     `</section>` +
     (i > 0
@@ -138,8 +140,14 @@ function eraTap(t) {
       /* an answer that takes a later question away also takes its answer away */
       ER_QS.filter(x => x.when && !x.when(ERA.A)).forEach(x => delete ERA.A[x.id]);
       ERA.at++;
+    } else if (a === "none" && q) {
+      /* None of these: it clears each kind that was tapped. A tap on a kind clears it (tog, below). */
+      delete ERA.un[q.id];
+      ERA.none[q.id] = !ERA.none[q.id] || !!(ERA.A[q.id] || []).length;
+      ERA.A[q.id] = [];
     } else if (a === "tog" && q) {
       delete ERA.un[q.id];
+      delete ERA.none[q.id];
       const cur = ERA.A[q.id] || [],
         v = t.dataset.v;
       ERA.A[q.id] = cur.includes(v) ? cur.filter(x => x !== v) : cur.concat([v]);

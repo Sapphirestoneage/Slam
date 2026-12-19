@@ -9,50 +9,57 @@
   "traits": [
     { "id": "hustle", "name": "The Hustler" }, { "id": "deal", "name": "The Deal Hunter" }, { "id": "scene", "name": "The Regular" }, { "id": "nest", "name": "The Nester" }, { "id": "exit", "name": "The Five-Year Planner" }
   ],
-  "result": { "by": "top" },
+  "result": { "by": "top", "none": "open" },
   "questions": [
     { "id": "n1", "ask": "Why are you in New York?", "options": [
       { "id": "a", "label": "The career. Nowhere else has it", "add": { "hustle": 2 } },
       { "id": "b", "label": "The city itself: food, shows, people", "add": { "scene": 2 } },
       { "id": "c", "label": "It is home. My people are here", "add": { "nest": 2 } },
       { "id": "d", "label": "To stack money, then go", "add": { "exit": 2 } },
-      { "id": "e", "label": "I found a way to make it cheap", "add": { "deal": 2 } } ] },
+      { "id": "e", "label": "I found a way to make it cheap", "add": { "deal": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] },
     { "id": "n2", "ask": "Your apartment is:", "options": [
       { "id": "a", "label": "A deal I will never give up", "add": { "deal": 2 } },
       { "id": "b", "label": "Where I sleep. I am never there", "add": { "scene": 1, "hustle": 1 } },
       { "id": "c", "label": "The splurge. Home matters most", "add": { "nest": 2 } },
       { "id": "d", "label": "Roommates, on purpose, to save", "add": { "exit": 2 } },
-      { "id": "e", "label": "Close to work. Time is money", "add": { "hustle": 2 } } ] },
+      { "id": "e", "label": "Close to work. Time is money", "add": { "hustle": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] },
     { "id": "n3", "ask": "Friday night:", "options": [
       { "id": "a", "label": "A reservation I booked a month ago", "add": { "scene": 2 } },
       { "id": "b", "label": "Happy hour. I know every one", "add": { "deal": 2 } },
       { "id": "c", "label": "Friends over at my place", "add": { "nest": 2 } },
       { "id": "d", "label": "Working, or a side gig", "add": { "hustle": 2 } },
-      { "id": "e", "label": "In. That is $80 toward the plan", "add": { "exit": 2 } } ] },
+      { "id": "e", "label": "In. That is $80 toward the plan", "add": { "exit": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] },
     { "id": "n4", "ask": "A $7 coffee:", "options": [
       { "id": "a", "label": "Part of the day. Worth it", "add": { "scene": 2 } },
       { "id": "b", "label": "I know where it is $3", "add": { "deal": 2 } },
       { "id": "c", "label": "I make it at home, in a nice cup", "add": { "nest": 2 } },
       { "id": "d", "label": "Fuel. I do not think about it", "add": { "hustle": 2 } },
-      { "id": "e", "label": "I did the math on that once", "add": { "exit": 2 } } ] },
+      { "id": "e", "label": "I did the math on that once", "add": { "exit": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] },
     { "id": "n5", "ask": "Rent goes up $300. You:", "options": [
       { "id": "a", "label": "Ask for a raise", "add": { "hustle": 2 } },
       { "id": "b", "label": "Negotiate, or find a better deal", "add": { "deal": 2 } },
       { "id": "c", "label": "Pay it. I love this place", "add": { "nest": 2 } },
       { "id": "d", "label": "Go out a bit less", "add": { "scene": 2 } },
-      { "id": "e", "label": "Move the leave date up", "add": { "exit": 2 } } ] },
+      { "id": "e", "label": "Move the leave date up", "add": { "exit": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] },
     { "id": "n6", "ask": "The subway is down. You:", "options": [
       { "id": "a", "label": "Take a car. I have somewhere to be", "add": { "hustle": 2 } },
       { "id": "b", "label": "Walk. It is free", "add": { "deal": 2 } },
       { "id": "c", "label": "Go home and stay there", "add": { "nest": 2 } },
       { "id": "d", "label": "Find the bar nearest the station", "add": { "scene": 2 } },
-      { "id": "e", "label": "Add it to my list of reasons", "add": { "exit": 2 } } ] },
+      { "id": "e", "label": "Add it to my list of reasons", "add": { "exit": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] },
     { "id": "n7", "ask": "Five years from now:", "options": [
       { "id": "a", "label": "Same city, bigger title", "add": { "hustle": 2 } },
       { "id": "b", "label": "Same apartment, same rent, I hope", "add": { "deal": 2 } },
       { "id": "c", "label": "Owning a place here", "add": { "nest": 2 } },
       { "id": "d", "label": "Still here, still out four nights a week", "add": { "scene": 2 } },
-      { "id": "e", "label": "Somewhere cheaper, with what I saved", "add": { "exit": 2 } } ] }
+      { "id": "e", "label": "Somewhere cheaper, with what I saved", "add": { "exit": 2 } },
+      { "id": "n", "label": "None of these", "add": {}, "open": true } ] }
   ],
   "cards": {
     "hustle": { "title": "The Hustler", "lines": ["You came for the career, and you treat the city as the cost of doing business.", "Income is your lever, and you pull it."],
@@ -69,7 +76,10 @@
       "coach": "Your blind spot is rent that takes more of your pay than you think. Finding the rent that fits is the #1 thing I help Nesters with.", "tool": "rent" },
     "exit": { "title": "The Five-Year Planner", "lines": ["You are here to earn city pay and save it, then take it somewhere cheaper.", "You have a date in mind, or at least a number."],
       "strength": "You have a plan, and the city is one step in it.", "blind": "skipping so much now that the five years feel like a sentence",
-      "coach": "Your blind spot is skipping so much now that the five years feel like a sentence. A plan that leaves room to live is the #1 thing I help Five-Year Planners with.", "tool": "fire" }
+      "coach": "Your blind spot is skipping so much now that the five years feel like a sentence. A plan that leaves room to live is the #1 thing I help Five-Year Planners with.", "tool": "fire" },
+    "open": { "title": "No clear type yet", "lines": ["Your taps did not put one type in front, so this quiz does not name one for you.", "Five types do not fit every New Yorker. Your rent and your pay will say more than a label."],
+      "next": { "label": "Start with the rent: does it fit your pay?" },
+      "coach": "Not seeing yourself in the answers is common. On a free call we start from your own numbers, not from a type.", "tool": "rent" }
   },
-  "core": { "how": "Each tap adds 2 points to one type (one answer splits them). Your type is the one with the most points." }
+  "core": { "how": "Each tap adds 2 points to one type (one answer splits them). \"None of these\" adds no points. Your type is the one with the most points. When no type has points, or two tie for first after a \"none\" answer, no type is named." }
 }

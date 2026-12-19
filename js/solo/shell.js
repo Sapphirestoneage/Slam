@@ -72,10 +72,13 @@ export function copyLink(api, label = 'Copy my link') {
 
 // One number: a box, and amounts to tap under it. onSet(value or null) on every change; picks are plain numbers.
 // unit: a box for a count, not money (hours, uses, square feet): no $ in front, the unit after, picks as plain numbers.
-export function numBox(label, value, picks, onSet, { id = null, help = null, unit = null } = {}) {
-  const show = v => (unit ? `${Number(v).toLocaleString('en-US')} ${v === 1 ? unit.replace(/s$/, '') : unit}` : money(v));
-  const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', id, 'aria-label': label, value: value == null ? '' : Number(value).toLocaleString('en-US'),
-    onInput: e => { const n = e.target.value.replace(/[^\d.]/g, ''); onSet(n === '' ? null : Number(n), true); }, onKeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+// scale: the box shows the kept value times this (unit '%' with scale 100: the box takes 7.5, the value kept is 0.075).
+// plain: the picks show as bare numbers (an age reads 30, not "30 years"); the unit still sits after the box.
+export function numBox(label, value, picks, onSet, { id = null, help = null, unit = null, scale = 1, plain = false } = {}) {
+  const out = v => +(Number(v) * scale).toFixed(4), back = n => Math.round(n / scale * 1e8) / 1e8; // no 7.000000000000001
+  const show = v => (unit === '%' ? `${out(v)}%` : plain ? out(v).toLocaleString('en-US') : unit ? `${out(v).toLocaleString('en-US')} ${out(v) === 1 ? unit.replace(/s$/, '') : unit}` : money(v));
+  const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', id, 'aria-label': label, value: value == null ? '' : out(value).toLocaleString('en-US'),
+    onInput: e => { const n = e.target.value.replace(/[^\d.]/g, ''); onSet(n === '' || Number.isNaN(Number(n)) ? null : back(Number(n)), true); }, onKeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
   return h('div.st-field', {}, h('div.st-flabel', {}, label), h('div.st-box.narrow', {}, h('div.in', {}, unit ? null : h('span', {}, '$'), input, unit ? h('span', { style: { whiteSpace: 'nowrap', flexShrink: 0, fontSize: '15px' } }, unit) : null)),
     h('div.st-chips', { style: { marginTop: '8px' } }, picks.map(v => chip(show(v), value === v, () => onSet(v, false)))), help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, help) : null);
 }

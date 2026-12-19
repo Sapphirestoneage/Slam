@@ -94,6 +94,20 @@
     "page": "on-track-to-retire.html"
    }
   },
+  "personality:open": {
+   "title": "No clear element yet",
+   "lines": [
+    "Your taps did not put one element in front, so this quiz does not name one for you.",
+    "That is a fair result. Five boxes do not fit everyone, and your numbers will say more than a label."
+   ],
+   "strength": null,
+   "blind": null,
+   "page": "money-personality.html",
+   "tool": {
+    "q": "Where does my money go?",
+    "page": "where-does-my-money-go.html"
+   }
+  },
   "firetype": {
    "title": "What kind of FIRE are you?",
    "lines": [
@@ -173,6 +187,20 @@
    "tool": {
     "q": "What if I lose my job?",
     "page": "lose-my-job.html"
+   }
+  },
+  "firetype:open": {
+   "title": "Your FIRE type is still open",
+   "lines": [
+    "You are not sure yet what life after full-time work looks like, so this quiz does not pick a type for you.",
+    "That is a fine place to start. The number comes first, and the kind of life can come later."
+   ],
+   "strength": null,
+   "blind": null,
+   "page": "what-kind-of-fire.html",
+   "tool": {
+    "q": "What's my FIRE number?",
+    "page": "fire-number.html"
    }
   },
   "twins": {
@@ -289,6 +317,20 @@
     "page": "fire-number.html"
    }
   },
+  "city-nyc:open": {
+   "title": "No clear type yet",
+   "lines": [
+    "Your taps did not put one type in front, so this quiz does not name one for you.",
+    "Five types do not fit every New Yorker. Your rent and your pay will say more than a label."
+   ],
+   "strength": null,
+   "blind": null,
+   "page": "new-yorker-money-quiz.html",
+   "tool": {
+    "q": "Can I afford this apartment?",
+    "page": "can-i-afford-this-apartment.html"
+   }
+  },
   "hilo": {
    "title": "Higher or Lower: what does it really grow to?",
    "lines": [
@@ -305,7 +347,7 @@
    "lines": [
     "Six or seven taps. Your money era and the first move that fits it."
    ],
-   "page": "game/era/",
+   "page": "find-your-era.html",
    "tool": null
   },
   "rent": {
@@ -581,6 +623,17 @@
    "tool": {
     "q": "How much can I spend guilt-free?",
     "page": "guilt-free-spending.html"
+   }
+  },
+  "splitrent": {
+   "title": "How should we split the rent?",
+   "lines": [
+    "Your answer is waiting on the page, with the math behind it."
+   ],
+   "page": "split-the-rent.html",
+   "tool": {
+    "q": "Should we combine money?",
+    "page": "combine-money.html"
    }
   }
  }
