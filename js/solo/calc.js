@@ -11,7 +11,8 @@
 // mode); its `keep(api)` card stands in for the link card, `first(api)` cards come before the boxes, and a spec with no
 // boxes or no run shows only its own cards.
 import { boot, h, btn, chip, money, numBox, copyLink, foot } from './shell.js';
-import { answer, onFile } from '../journey.js';
+import { onFile } from '../journey.js';
+import { offer } from '../profile.js';
 
 const $ = id => document.getElementById(id);
 const PLAN = { takeHome: ['income', 'takeHome'], spending: ['spending', 'gut'], invested: ['invested', 'invested'] };
@@ -19,8 +20,10 @@ export function calcPage(id, spec) {
   function draw(api) {
     foot(); const step = $('step'); if (step) step.textContent = 'On its own';
     const key = k => `${id}_${k}`, mem = () => api.mine();
-    const get = f => (f.plan ? onFile(api.store.doc, PLAN[f.plan][0], { ref: api.ref })[PLAN[f.plan][1]] ?? null : mem()[key(f.key)] ?? f.start ?? null);
-    const put = (f, v) => { if (f.plan) answer(api.store, PLAN[f.plan][0], { [PLAN[f.plan][1]]: v }); else api.remember({ [key(f.key)]: v }); };
+    // a plan box goes through the one profile (js/profile.js): more exact wins, then newer. When the number on file
+    // stays (a statement or the coach was more exact), the typed one is used for this page only and nothing is overwritten.
+    const get = f => (f.plan ? mem()[key(f.key)] ?? onFile(api.store.doc, PLAN[f.plan][0], { ref: api.ref })[PLAN[f.plan][1]] ?? null : mem()[key(f.key)] ?? f.start ?? null);
+    const put = (f, v) => { if (!f.plan) return api.remember({ [key(f.key)]: v }); if (v == null) return api.remember({ [key(f.key)]: null }); const kept = !offer(api.store, PLAN[f.plan][1], v, { source: 'tool' }).wrote; api.remember({ [key(f.key)]: kept ? v : null }); };
     const values = (over = {}) => ({ ...Object.fromEntries(spec.fields.map(f => [f.key, get(f)])), ...Object.fromEntries((spec.picks || []).map(p => [p.key, mem()[key(p.key)] ?? p.start])), ...over });
     const answerCard = (over = {}) => {
       if (!spec.run) return null;

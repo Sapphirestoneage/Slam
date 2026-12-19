@@ -6,7 +6,7 @@ import { newHousehold } from '../records.js';
 import { pack, unpack } from '../start/link.js';
 import { newAccount, switchTo, removeSpace, deviceAdapter } from '../accounts.js';
 import { cloudConfig, cloudOf } from '../cloud.js';
-import { pullAll, stampKey } from '../sync.js';
+import { pullAll, stampKey, foldGuest } from '../sync.js';
 import { money, btn } from './shell.js';
 import { cardOf, setCard, addClient, stampCard, rosterOf, practiceOf, summaryOf, markOf, addMark, sinceOf } from '../pro.js';
 import { movedWords } from './moved.js';
@@ -26,7 +26,7 @@ const box = (id, label, value, help, attrs = {}) => h('div.st-box', {}, h('label
 let pulled = false;
 
 async function draw() {
-  if (cloud?.signedIn() && !pulled) { try { if (!device.loadAccount()) device.saveAccount(newAccount((cloud.email() || 'Me').split('@')[0])); await pullAll(device, cloud); } catch { ui.note = 'Could not reach the server just now. This list is what this device last saw.'; } pulled = true; }
+  if (cloud?.signedIn() && !pulled) { try { if (!device.loadAccount()) device.saveAccount(newAccount((cloud.email() || 'Me').split('@')[0])); await pullAll(device, cloud); await foldGuest(device, cloud, { pack, unpack }); } catch { ui.note = 'Could not reach the server just now. This list is what this device last saw.'; } pulled = true; }
   let acct = device.loadAccount();
   const docs = {}, stamps = {}, seen = {};
   for (const s of acct?.spaces || []) { const p = device.loadSpace(s.id); try { docs[s.id] = p ? await unpack(p) : null; } catch { docs[s.id] = null; } stamps[s.id] = num(stampKey(s.id)); seen[s.id] = num(SEEN(s.id)); }

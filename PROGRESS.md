@@ -35,11 +35,11 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 2: one profile, guest mode, data in
 
-- [ ] One profile, one field registry; every quiz and tool reads and writes through it
-- [ ] Every value stores source and confidence; more exact wins, then newer
-- [ ] Guest mode: everything works signed out, saved on device; guest data moves into the account at sign-up
-- [ ] Return visit banner
-- [ ] Imports (statement CSV/PDF, Rocket Money export, photo, intake CSV) write into the same profile with tags
+- [ ] One profile, one field registry; every quiz and tool reads and writes through it (built: `js/profile.js`, the calculators' plan boxes go through it; checked off when the quizzes of Run 5 write their results through `signal`)
+- [x] Every value stores source and confidence; more exact wins, then newer (`js/profile.js`, `test/profile.test.js`)
+- [x] Guest mode: everything works signed out, saved on device; guest data moves into the account at sign-up (`js/solo/shell.js` guest, `js/sync.js` foldGuest)
+- [ ] Return visit banner (logic and words built and tested in `js/site/welcome.js`; checked off when the home page of Run 3 shows it)
+- [ ] Imports (statement CSV/PDF, Rocket Money export, photo, intake CSV) write into the same profile with tags (spreadsheet, intake form and tax return already tag their rows; the statement file reader joins with the spending map, Run 3 Q8; no photo import exists)
 
 ### Run 3: question-first front page and the Library
 

@@ -7,7 +7,7 @@ import { fmt } from '../math/result.js';
 import { Store, newHousehold } from '../records.js';
 import { pack, unpack } from '../start/link.js';
 import { soloOf, carryUrl, SOLO } from '../solo.js';
-import { deviceAdapter, activeSpace } from '../accounts.js';
+import { deviceAdapter, activeSpace, newAccount } from '../accounts.js';
 import { cloudConfig, cloudOf } from '../cloud.js';
 import { pusher } from '../sync.js';
 import { keptOnly, hardOf, HARD_PART } from '../hard.js';
@@ -20,6 +20,9 @@ export const money = v => fmt.money(v);
 export const btn = (label, onClick, kind = '') => h(`button.st-btn${kind ? '.' + kind.split(' ').join('.') : ''}`, { type: 'button', onClick }, label);
 export const chip = (label, on, onClick) => h('button.st-chip', { type: 'button', 'aria-pressed': on ? 'true' : 'false', onClick }, label);
 const HERE = '#/d/';
+// A guest's answers are kept on this device from the first one: a plan of their own, with no name, email or sign-in.
+// Signing up later moves it into the account (js/sync.js foldGuest).
+const guest = () => { const a = newAccount('Me'); return device.saveAccount(a) ? a : null; };
 
 // opts.private (the hard-moment pages, js/solo/hard.js): the page's answers live in settings.hard[id], and nothing is
 // written (not the address, not this device) until the person turns on Keep this; every save and every link carries
@@ -39,7 +42,7 @@ export async function boot(id, draw, opts = {}) {
   let timer = null, packed = null, wrote = priv && mine().keep === true; // a private page writes nothing until something is kept
   const out = () => pack(keptOnly(store.doc));
   // the address follows the answers, a beat behind the typing
-  const save = () => { if (priv && !wrote && mine().keep !== true) return; wrote = true; clearTimeout(timer); timer = setTimeout(async () => { packed = await out(); history.replaceState(null, '', `${location.pathname}${location.search}${HERE}${packed}`); const sp = activeSpace(device.loadAccount()); if (sp) { device.saveSpace(sp.id, packed); up?.push(sp.id); } }, 250); };
+  const save = () => { if (priv && !wrote && mine().keep !== true) return; wrote = true; clearTimeout(timer); timer = setTimeout(async () => { packed = await out(); history.replaceState(null, '', `${location.pathname}${location.search}${HERE}${packed}`); const sp = activeSpace(device.loadAccount() ?? guest()); if (sp) { device.saveSpace(sp.id, packed); up?.push(sp.id); } }, 250); };
   const link = async () => { packed = await out(); return `${location.origin}${location.pathname}${HERE}${packed}`; };
   const nextUrl = async () => carryUrl(me.next, await out());
   const api = { store, ref, me, mine, remember, save, link, nextUrl, packed: out, private: priv, render: () => { draw(api); save(); } };
