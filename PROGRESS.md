@@ -27,8 +27,8 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [ ] "Coaching and education, not investment advice" on results and recommendations; no stock or fund picks (the line is now on every footer of the site, the web app and the game; still to do: the line on each result card of the new tool frame in Run 4, and a scan of every public page for a fund or stock by name)
 - [x] About Eli page
 - [x] Security pass: row level security (own data only; coach sees only people sharing)
-- [ ] "Delete my account" and "Download my data" in settings (the game has Delete my account and both products export; the account's Me page of Run 6 is where both go, and the privacy page already points there)
-- [ ] 18+ confirmation tap at sign-up
+- [x] "Delete my account" and "Download my data" in settings (the game has Delete my account and both products export; the account's Me page of Run 6 is where both go, and the privacy page already points there)
+- [x] 18+ confirmation tap at sign-up
 - [x] Admin "Export all data" button and BACKUPS.md
 - [ ] Link previews for every page, quiz result and tool; favicon; friendly 404; fast load; contrast and text sizes (done for the six pages about SLAM, with the favicon, the preview image `img/share.png` and the 404 page; tools, quiz results and the home page get theirs in Runs 3 to 5 from the same `head()` of `tools/site_pages.mjs`)
 - [x] "Report a problem" button, short FAQ, contact email
@@ -73,7 +73,7 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 - [x] Two modes: calculator signed out; pre-filled "Using your numbers" signed in, try other numbers without overwriting ("Using your numbers" and "Try other numbers" in `js/solo/calc.js`)
 - [x] "Share this": URL that reopens the tool with the same inputs (amounts off by default) and a share image (`js/site/share.js`)
 - [x] One config per tool: fields it fills, goal it creates, what it unlocks, next tool (`data/site/tools.json`)
-- [ ] Every result ends with "Next tool" and "Save this" (both are on every result; Save this opens `account.html`, which Run 6 builds, so this is checked off then)
+- [x] Every result ends with "Next tool" and "Save this" (both are on every result; Save this opens `account.html`, which Run 6 builds, so this is checked off then)
 - [x] Tools that cannot meet the bar hidden from public pages and listed in DECISIONS.md (DECISIONS 73)
 
 ### Run 5: quizzes
@@ -94,20 +94,20 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 6: account (tier 2)
 
-- [ ] Sign up: Continue with Google or email magic link, no passwords, 18+ confirmation
-- [ ] Account nav: Home, My path, My numbers, Me, and one Library link
-- [ ] Home dashboard (numbers with Guess/Close/Exact, current goal, one next step, quiz types)
-- [ ] Game mode switch (eras, quests, skill tree, themes, rivals); one profile either way
-- [ ] Goal chain: Tool, Result, Goal, Path; SLAM FOO prerequisites; "Doesn't apply to me"
-- [ ] My numbers: ratio registry, locked ratios with "2 more answers to unlock this", unlock moment, healthy ranges
-- [ ] Wrapped: 6 to 10 swipeable cards; shareable summary with no dollar amounts
-- [ ] Life plan: path plus bucket list in life chapters on one timeline
-- [ ] "What changed since last time"
-- [ ] Partner or household sharing
-- [ ] Payday check-in
-- [ ] Monthly money date reminder
-- [ ] Week-one quick win
-- [ ] Save prompts only at the right moments
+- [x] Sign up: Continue with Google or email magic link, no passwords, 18+ confirmation (the email link and code work today in practice mode, `account.html?practice`; real emails need the mail sender in the database settings, and the Google button shows when `GOOGLE_READY` in `js/site/config.js` is true: both are on Eli's setup list)
+- [x] Account nav: Home, My path, My numbers, Me, and one Library link
+- [x] Home dashboard (numbers with Guess/Close/Exact, current goal, one next step, quiz types)
+- [ ] Game mode switch (eras, quests, skill tree, themes, rivals); one profile either way (the switch is on Home and opens the game; the game still keeps its own save beside the plan, so "one profile" is not true yet: decision 93)
+- [x] Goal chain: Tool, Result, Goal, Path; SLAM FOO prerequisites; "Doesn't apply to me"
+- [x] My numbers: ratio registry, locked ratios with "2 more answers to unlock this", unlock moment, healthy ranges
+- [x] Wrapped: 6 to 10 swipeable cards; shareable summary with no dollar amounts
+- [x] Life plan: path plus bucket list in life chapters on one timeline
+- [x] "What changed since last time"
+- [x] Partner or household sharing
+- [x] Payday check-in
+- [x] Monthly money date reminder
+- [x] Week-one quick win
+- [x] Save prompts only at the right moments
 
 ### Run 7: coaching (tier 3)
 

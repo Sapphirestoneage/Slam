@@ -21,6 +21,8 @@ export function demoServer({ store, now = () => Date.now(), ttl = 3600 } = {}) {
     if (!path.startsWith('/rest/v1/')) return done(404, {});
     if (!who) return done(401, { message: 'JWT expired' });
     const table = path.slice(9), member = id => db.members.includes(`${id}|${who}`), eq = k => (u.searchParams.get(k) || '').replace(/^eq\./, '');
+    // the database's delete_my_account: the account, its memberships, and each plan nobody else is in
+    if (table === 'rpc/delete_my_account') { const mine = db.members.filter(k => k.endsWith(`|${who}`)).map(k => k.split('|')[0]); db.members = db.members.filter(k => !k.endsWith(`|${who}`)); for (const id of mine) if (!db.members.some(k => k.startsWith(`${id}|`))) delete db.spaces[id]; delete db.accounts[who]; return done(200, null); }
     if (table === 'accounts') { if (method === 'GET') return done(200, db.accounts[who] ? [{ data: db.accounts[who] }] : []); db.accounts[who] = body.data; return done(201, null); }
     if (table === 'spaces') { const id = eq('id');
       if (method === 'GET') return done(200, member(id) && db.spaces[id] ? [db.spaces[id]] : []);

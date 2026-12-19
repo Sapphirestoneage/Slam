@@ -1,7 +1,7 @@
 // Trust (run Launch ready, Part 4): the one line "Coaching and education, not investment advice." is the same in the web
 // app and in the game, every footer of the web app shows it with the way to the privacy page, and the privacy page
-// says only what the code does: the web app keeps its answers in the browser (data/cloud.json is empty, so no account
-// on a server), and the game's page is game/privacy.html.
+// says only what the code does: with no account the web app keeps its answers in the browser; an account (data/cloud.json:
+// the public address and key) is described on privacy.html. The game's page is game/privacy.html.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -26,13 +26,17 @@ test('every footer of the web app shows the line and links to the privacy page',
   assert.match(read('js/trust.js'), /PRIVACY_URL = 'game\/privacy\.html'/);
 });
 
-test('what the privacy page says about the web app is true: no account on a server today', () => {
+test('what the privacy pages say about the web app is true: nothing leaves the device without an account, and an account is described', () => {
+  // data/cloud.json holds the public address and public key of the accounts (the same two the game ships). No secret.
   const cloud = JSON.parse(read('data/cloud.json'));
-  assert.equal(cloud.url, '', 'the web app has no server address. When this changes, game/privacy.html must say what the server stores.');
-  assert.equal(cloud.key, '');
+  assert.match(cloud.url, /^https:\/\/[a-z0-9]+\.supabase\.co$/);
+  assert.match(cloud.key, /^sb_publishable_/, 'a public key only: never a secret or service key');
   const page = read('game/privacy.html');
-  assert.match(page, /The web app has no accounts on a server today/);
+  assert.match(page, /With no account, the web app sends your numbers nowhere/);
   assert.match(page, /answers travel inside that link/);
+  // the site's own privacy page says what an account stores, who sees it and how to delete it
+  const site = read('privacy.html');
+  for (const words of ['Your email address', 'What you save: your numbers, your answers, your goals and your quiz results', 'Delete my account', 'Download my data']) assert.ok(site.includes(words), words);
 });
 
 test('the privacy page names each outside host that a page of either app loads from', () => {

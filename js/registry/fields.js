@@ -524,6 +524,7 @@ export const NOT_IN_SHEET = {
   'assumptions.lifeHealth': 'a Lifetime plan choice on the self-serve journey (health cover a month before 65); the lifetime engine (M9U) is app-only, so the sheet has no use for it yet',
   'assumptions.lifeEras': 'a Lifetime plan choice on the self-serve journey (whether spending drifts with age); the lifetime engine (M9U) is app-only, so the sheet has no use for it yet',
   'assumptions.lifeRetireAge': 'a Lifetime plan choice on the self-serve journey (the age work stops, when picked); the lifetime engine (M9U) is app-only, so the sheet has no use for it yet',
+  'settings.site': 'the account\'s own notes on the public site (the goal picked, steps skipped, what is in the way, ratios seen, the last visit\'s snapshot, the bucket list, payday check-ins, Game mode): screen choices and a log, not money inputs',
   'settings.start': 'the self-serve journey\'s own choices (what brought you here, what matters most, a home priced, drills ticked, the last statement read): screen choices, not money inputs',
   'settings.fastTrack': 'the last Fast Track run, kept to compare',
   'settings.exercises': 'the answers of the money exercises, by exercise id (the letter from your calm self and Home › Exercises, js/exercises/catalog.js): the person\'s own words and who sees them, Me only by default, not money inputs',

@@ -135,7 +135,7 @@ export function renderTool(q, tool) {
 <span id="step" hidden></span>${cards ? '\n<button class="st-btn slim cp-go" id="go" type="button" hidden></button>' : ''}` });
 }
 const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools that give a straight answer in under a minute: rent, debt, emergency fund, FIRE number, 401(k) match and more. No sign-up. Coaching when you want a human.' };
-const exists = f => existsSync(join(ROOT, f)) || f === 'library.html' || f === 'quizzes.html';
+const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html'].includes(f);
 export function renderHome() {
   const qs = questions(), tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
   const doors = [['quizzes.html', 'Take a quiz', 'Two minutes, all taps. Find your money type.'], ['library.html', 'Browse all tools', 'Every calculator, by topic.'], ['work.html', 'Work with Eli', 'A free 45-minute call to see if coaching fits.']].filter(d => exists(d[0]));
@@ -186,6 +186,14 @@ export function renderQuiz(q) {
 <div class="st-card hero"><h1>${esc(q.title)}</h1><p>${esc(q.description)}</p><p class="si-small">The quiz is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
 }
+// The account: one page, drawn by js/site/account.js. Not for search results: what it shows is the person's own.
+const ACCOUNT = { file: 'account.html', title: 'My account', description: 'Your numbers, your path and your quiz results in one place, saved on every device. Free.', noindex: true };
+export function renderAccount() {
+  return shell(ACCOUNT, { attrs: ` data-account="1"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { links: [['library.html', 'Library']] }, scripts: ['js/site/account.js'],
+    main: `<main class="st-main si-tool" id="main" tabindex="-1">
+<div class="st-card hero"><h1>My account</h1><p>${esc(ACCOUNT.description)}</p><p class="si-small">Your account is loading. If it does not appear, turn on JavaScript and reload.</p></div>
+</main>` });
+}
 // Every page this tool writes: [file, html].
 export function allPages() {
   const tools = toolsFile().tools, out = pages().map(p => [p.file, render(p)]);
@@ -194,7 +202,8 @@ export function allPages() {
   for (const t of tools.filter(x => x.title)) out.push([t.page, renderTool({ n: 0, q: t.q, title: t.title, description: t.description }, t)]);
   for (const q of quizFile().quizzes.filter(x => x.kind !== 'link')) out.push([q.page, renderQuiz(q)]);
   out.push(['index.html', renderHome()], ['library.html', renderLibrary()], ['quizzes.html', renderQuizzes()]);
-  const listed = out.map(([f]) => f).filter(f => f !== '404.html');
+  const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account is not in the sitemap
+  out.push(['account.html', renderAccount()]);
   out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.ORIGIN}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
   return out;
 }

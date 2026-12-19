@@ -48,5 +48,8 @@ export function cloudOf(config, { fetcher = null, ls = globalThis.localStorage, 
       try { await rest(`spaces?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ packed: row.packed, updated_at: row.updated_at }) }).then(rows => { if (!rows?.length) throw new Error('new'); }); }
       catch { await rest('spaces', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }); await up('space_members', { space_id: id }, 'space_id,member'); }
       return true; },
-    joinSpace: id => up('space_members', { space_id: id }, 'space_id,member').then(() => true) };
+    joinSpace: id => up('space_members', { space_id: id }, 'space_id,member').then(() => true),
+    // a database function by name (delete_my_account), and the address that starts a sign-in with Google
+    rpc: (fn, body = {}) => rest(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(body) }),
+    oauthUrl: (provider, redirect) => `${config.url}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirect)}` };
 }

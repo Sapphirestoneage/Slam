@@ -119,3 +119,17 @@ li { margin-bottom: 6px; }
 [data-quiz] .st-readout { margin: 10px 0; }
 [data-quiz] input[type="email"] { width: 100%; min-height: 44px; padding: 8px 12px; }
 [data-quiz] #carry h2:not(:first-child) { margin-top: 20px; }
+
+/* ---- The account (Run 6): its tabs, a line of a list, a locked ratio, the unlock moment ---- */
+.ac-nav { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; margin: 0 0 14px; }
+.ac-tab { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; border-radius: 12px; border: 2px solid var(--border-input); background: var(--card); color: var(--text); font-weight: 700; font-size: .9375rem; text-decoration: none; white-space: nowrap; }
+:root[data-theme="sapphire"] .st-main a.ac-tab { color: var(--text); }
+:root[data-theme="sapphire"] .st-main a.ac-tab[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.ac-list { list-style: none; margin: 0; padding: 0; } .ac-list > li { padding: 10px 0; border-top: 1px solid var(--border-row); } .ac-list > li:first-child { border-top: 0; padding-top: 0; }
+.ac-line { display: flex; align-items: center; gap: 10px; } .ac-line > span:first-child { flex: 1 1 auto; min-width: 0; display: grid; } .ac-line small { color: var(--text-2); font-size: .8125rem; }
+.ac-val { white-space: nowrap; } button.ac-sure { background: transparent; cursor: pointer; font-family: inherit; min-height: 44px; }
+.ac-ratio .st-big { color: var(--good); } .ac-goal[data-status="Done"], .ac-goal[data-status="Skipped"] { opacity: .8; }
+.ac-new { border-color: var(--good); animation: ac-pop .6s ease-out; } .ac-pop { animation: ac-pop .6s ease-out; }
+@keyframes ac-pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ac-new, .ac-pop { animation: none; } }
+.ac-wrap { min-height: 320px; } .ac-wrap .st-big { color: var(--good); overflow-wrap: anywhere; }
