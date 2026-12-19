@@ -1,0 +1,11 @@
+# Not part of the website: kept out of the Cloudflare upload (wrangler.jsonc).
+.git
+.github
+.wrangler
+node_modules
+fixtures
+supabase
+test
+tests
+tools
+wrangler.jsonc
