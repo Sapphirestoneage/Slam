@@ -241,7 +241,9 @@ CB_AUTO.on = false;
     W.step === "end" &&
       !/data-a="cbrest"/.test(h) &&
       !/data-a="cbsave"|data-a="cbshare"/.test(h) &&
-      !/coach|session|book a call/i.test(text(h)) &&
+      !/coach|session|book a call/i.test(
+        text(h).split(TRUST_LINE).join("")
+      ) /* the advice line itself says "Coaching" */ &&
       (h.match(/class="primary/g) || []).length === 1 &&
       (h.match(/data-a="cbgo"/g) || []).length === 1 &&
       /data-a="cbgo" data-v="prev"/.test(h)

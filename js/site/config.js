@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The settings of the public site, in one place. Eli changes a value here and every page follows
+// (the written pages after `node tools/site_pages.mjs`). No secret goes in this file: a key for email or sign-in
+// lives in the database's own secrets, never in code.
+export const SITE = {
+  NAME: 'Stress Less About Money',
+  SHORT: 'SLAM',
+  ORIGIN: 'https://play.stresslessaboutmoney.com', // where the site lives; link previews need the full address
+  // Coaching
+  CALENDLY_URL: 'https://calendly.com/stresslessaboutmoney/free-money-fit-call', // the free 45-minute call
+  COACH_EMAIL: 'stresslessaboutmoney@gmail.com', // the contact address on every page, and where a booking brief goes
+  PROGRAM_NAME: 'The 90-Day Stress-Less Money Plan', // a placeholder Eli may rename
+  FOUNDING_SPOTS_TOTAL: 10, // "X of 10 founding spots left". X is read from the database (set on the admin page)
+  // Legal pages: true while their text is a placeholder for Eli to replace. Each page then says so at its top.
+  LEGAL_PLACEHOLDER: true,
+  LEGAL_UPDATED: 'December 19, 2026',
+};

@@ -368,7 +368,7 @@ CB_AUTO.on = false;
   );
   chk(
     "the line Education, not advice is the one line of trust.js",
-    /TRUST_LINE/.test(view) && !/not financial advice/i.test(view + page)
+    /TRUST_LINE/.test(view) && !/not investment advice/i.test(view + page)
   );
   chk("a tap, not a typed answer: the page has no input field", !/<input|<textarea|<select/i.test(page + view));
   const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "game_era_build.mjs"), "--check"], {

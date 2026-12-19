@@ -1,6 +1,6 @@
 /* ============================================================================
    SLAM the Game, test: tests/trust-and-privacy.js
-   PURPOSE     Examine the trust part: the one line "Education and tools, not financial advice.", the
+   PURPOSE     Examine the trust part: the one line "Coaching and education, not investment advice.", the
                privacy page and its links, the calm words for each answer of the sign-in service (with a
                stand-in for the service), the switch EMAIL_READY in its two states, how "Share with my
                coach" starts for the two arrivals (a public link, the invite of a coach), "Delete my
@@ -29,7 +29,7 @@
     )
   );
   /* THE LINE AND THE LINKS */
-  chk("the line is the exact one", TRUST_LINE === "Education and tools, not financial advice.");
+  chk("the line is the exact one", TRUST_LINE === "Coaching and education, not investment advice.");
   chk("the line under the sheets starts with it: one line, not two", EDU.indexOf(TRUST_LINE) === 0);
   chk(
     "the game has no second wording of the line",

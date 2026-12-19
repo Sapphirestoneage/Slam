@@ -20,18 +20,18 @@ The profiles in the database were counted before and after Run 0 (4 accounts, 4 
 
 ### Run 1: foundations and trust
 
-- [ ] Config file (CALENDLY_URL, COACH_EMAIL, PROGRAM_NAME, FOUNDING_SPOTS_LEFT from Supabase, legal placeholders)
-- [ ] Privacy page
-- [ ] Terms page
-- [ ] Guarantee terms page
-- [ ] "Coaching and education, not investment advice" on results and recommendations; no stock or fund picks
-- [ ] About Eli page
+- [ ] Config file (CALENDLY_URL, COACH_EMAIL, PROGRAM_NAME, FOUNDING_SPOTS_LEFT from Supabase, legal placeholders) (`js/site/config.js` is written and tested; reading the founding spots left from the database comes with the admin setting in Run 7)
+- [x] Privacy page
+- [x] Terms page
+- [x] Guarantee terms page
+- [ ] "Coaching and education, not investment advice" on results and recommendations; no stock or fund picks (the line is now on every footer of the site, the web app and the game; still to do: the line on each result card of the new tool frame in Run 4, and a scan of every public page for a fund or stock by name)
+- [x] About Eli page
 - [ ] Security pass: row level security (own data only; coach sees only people sharing)
-- [ ] "Delete my account" and "Download my data" in settings
+- [ ] "Delete my account" and "Download my data" in settings (the game has Delete my account and both products export; the account's Me page of Run 6 is where both go, and the privacy page already points there)
 - [ ] 18+ confirmation tap at sign-up
 - [ ] Admin "Export all data" button and BACKUPS.md
-- [ ] Link previews for every page, quiz result and tool; favicon; friendly 404; fast load; contrast and text sizes
-- [ ] "Report a problem" button, short FAQ, contact email
+- [ ] Link previews for every page, quiz result and tool; favicon; friendly 404; fast load; contrast and text sizes (done for the six pages about SLAM, with the favicon, the preview image `img/share.png` and the 404 page; tools, quiz results and the home page get theirs in Runs 3 to 5 from the same `head()` of `tools/site_pages.mjs`)
+- [x] "Report a problem" button, short FAQ, contact email
 
 ### Run 2: one profile, guest mode, data in
 

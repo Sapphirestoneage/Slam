@@ -150,7 +150,7 @@ async function setup(page, tap, step) {
     await tap('#door summary');
     const what = await step('what is this open');
     chk(`${tag}: What is this? has the advice line, the privacy link and the blank FIRE sheet button`,
-      /Education and tools, not financial advice\./.test(what) && /Privacy: what is stored and who sees it/.test(what) &&
+      /Coaching and education, not investment advice\./.test(what) && /Privacy: what is stored and who sees it/.test(what) &&
       (await page.locator('#door a.door-link').getAttribute('href')) === './privacy.html' && (await page.locator('#door a.door-sheet').count()) === 1);
     await tap('#door summary');
     chk(`${tag}: What is this? closes again`, !(await page.locator('#door details').evaluate(d => d.open)));
@@ -165,7 +165,7 @@ async function setup(page, tap, step) {
     chk(`${tag}: then the first of four questions, with no typing`, /Question 1 of 4/.test(await page.locator('#ov').innerText()) && !(await page.locator('#ov input:visible').count()));
     for (const [q, i] of [['age', 2], ['spend', 2], ['inv', 2], ['save', 3]]) { await tap(`#ov [data-a=cbset][data-q=${q}][data-i="${i}"]`); await page.waitForTimeout(600); }
     const first = await step('what it is');
-    chk(`${tag}: the first number after the four answers, with What it could be beside it`, /What it is/i.test(first) && /What it could be/i.test(first) && /equal until you count something/.test(first) && /Education and tools, not financial advice\./.test(first));
+    chk(`${tag}: the first number after the four answers, with What it could be beside it`, /What it is/i.test(first) && /What it could be/i.test(first) && /equal until you count something/.test(first) && /Coaching and education, not investment advice\./.test(first));
     await tap('#ov [data-a=cbgo][data-v=next]'); await page.waitForTimeout(600);
     const chart = await step('the layer chart');
     chk(`${tag}: the layer chart, with its layers and what is not covered yet`, (await page.locator('#ov svg.dkstack').isVisible()) && /Social Security/.test(chart) && /Not covered yet/.test(chart));
@@ -209,7 +209,7 @@ async function setup(page, tap, step) {
     await tap('#ov [data-a=doorsave]');
     const up = await step('sign-up');
     chk(`${tag}: sign-up: sharing starts off for a public link`, /Share with my coach starts off/i.test(up), up.slice(0, 600));
-    chk(`${tag}: sign-up: the advice line and the privacy link`, /Education and tools, not financial advice\./.test(up) && (await page.locator('#su-gate a[href="./privacy.html"]').count()) >= 1);
+    chk(`${tag}: sign-up: the advice line and the privacy link`, /Coaching and education, not investment advice\./.test(up) && (await page.locator('#su-gate a[href="./privacy.html"]').count()) >= 1);
     chk(`${tag}: sign-up: one filled button, and a way back`, (await page.locator('#su-gate .su-go').count()) === 1 && (await page.locator('#su-gate [data-door-back]').isVisible()));
     await tap('#su-gate [data-m=in]');
     const inn = await step('sign-in');

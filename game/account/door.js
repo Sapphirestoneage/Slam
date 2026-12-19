@@ -132,7 +132,7 @@ function doorHtml(wait) {
  <p>A money game by a money coach. You tap your answers and it shows where you stand and one next step.</p>
  <p>It is free.</p>
  <p>Nothing is typed. Nothing is saved to an account until you choose to make one.</p>
- <p><b>${typeof TRUST_LINE === "string" ? TRUST_LINE : "Education and tools, not financial advice."}</b></p>
+ <p><b>${typeof TRUST_LINE === "string" ? TRUST_LINE : "Coaching and education, not investment advice."}</b></p>
  ${typeof TRUST_PAGE === "string" ? `<p><a class="door-link" href="${TRUST_PAGE}">Privacy: what is stored and who sees it</a></p>` : ""}
  ${doorFireBtn()}
  </div></details>

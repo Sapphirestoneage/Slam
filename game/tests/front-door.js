@@ -102,7 +102,7 @@
     "it is free, nothing typed, nothing saved until you choose",
     /It is free\./.test(L) && /Nothing is typed\. Nothing is saved to an account until you choose/.test(L)
   );
-  chk("the line: Education and tools, not financial advice.", L.includes("Education and tools, not financial advice."));
+  chk("the line: Coaching and education, not investment advice.", L.includes("Coaching and education, not investment advice."));
   chk(
     "the blank FIRE sheet button is the shared one (firelink.js), with the template copy link",
     L.includes(doorFireBtn()) &&

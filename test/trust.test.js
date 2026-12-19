@@ -1,4 +1,4 @@
-// Trust (run Launch ready, Part 4): the one line "Education and tools, not financial advice." is the same in the web
+// Trust (run Launch ready, Part 4): the one line "Coaching and education, not investment advice." is the same in the web
 // app and in the game, every footer of the web app shows it with the way to the privacy page, and the privacy page
 // says only what the code does: the web app keeps its answers in the browser (data/cloud.json is empty, so no account
 // on a server), and the game's page is game/privacy.html.
@@ -6,11 +6,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const LINE = 'Education and tools, not financial advice.';
+const LINE = 'Coaching and education, not investment advice.';
 
 test('the line is one sentence, the same in the web app and in the game', () => {
-  assert.match(read('js/trust.js'), /export const TRUST_LINE = 'Education and tools, not financial advice\.';/);
-  assert.match(read('game/account/trust.js'), /const TRUST_LINE = "Education and tools, not financial advice\.";/);
+  assert.match(read('js/trust.js'), /export const TRUST_LINE = 'Coaching and education, not investment advice\.';/);
+  assert.match(read('game/account/trust.js'), /const TRUST_LINE = "Coaching and education, not investment advice\.";/);
   for (const f of ['js/solo/shell.js', 'js/solo/hub.js', 'js/solo/debt.js', 'js/start/app.js'])
     assert.doesNotMatch(read(f), /Education, not advice|not personal financial advice/, `${f} has no second wording`);
 });

@@ -12,7 +12,7 @@
                (js/solo/hub.js) and of SOLO in js/solo.js. tools/game_toollib_build.mjs makes it. Add a
                page to the front door, then run the tool. game/tests/first-week.js fails when a page at
                the top of the repository is in neither list.
-   SOURCE-HASH  d9e63303620e91c5
+   SOURCE-HASH  e142a99e1141841f
    ========================================================================= */
 const TOOL_LIB_GROUPS = [["path","The path, one thing at a time"],["explore","Bigger tools"],["small","Small calculators"],["quick","Quick calculators"],["frameworks","Frameworks"],["gig","Working for yourself"],["family","Family money"],["estate","Estate and marriage"],["hard","Hard moments"]];
 const TOOL_LIB = [
@@ -89,5 +89,5 @@ const TOOL_LIB = [
   ["heirs.html","What would my people receive?","estate"],
   ["married.html","Married or partners?","estate"],
 ];
-const TOOL_LIB_SKIP = {"index.html":"the web app itself, not one tool","start.html":"the whole plan of the web app: a second home for the same numbers the game keeps","pro.html":"for coaches and planners; a player never sees a coach feature","staples.html":"a page of example numbers for the owner, not a tool"};
+const TOOL_LIB_SKIP = {"index.html":"the web app itself, not one tool","start.html":"the whole plan of the web app: a second home for the same numbers the game keeps","pro.html":"for coaches and planners; a player never sees a coach feature","staples.html":"a page of example numbers for the owner, not a tool","privacy.html":"a page about the site, not a tool","terms.html":"a page about the site, not a tool","guarantee.html":"a page about the site, not a tool","about.html":"a page about the site, not a tool","faq.html":"a page about the site, not a tool","404.html":"the page for an address that does not exist"};
 const TOOL_LIB_HELD = 11;
