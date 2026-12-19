@@ -75,7 +75,8 @@ most, a top bar no taller than 120, and nothing wider than the screen. All 45 pa
 | `node tools/e2e/persona_walk.cjs` | seven people finished; 45 pages passed |
 | `node tools/e2e/account_walk.cjs` | passed at 360 and 1280 |
 | `node tools/e2e/a11y_pages.cjs` | 140 pages, no rule broken |
-| `node tools/e2e/layout.cjs` | still running when this was committed; its result is in the commit after |
+| `node tools/e2e/layout.cjs` | nothing overflowing, covered or unlabeled; the same 16 small findings as Run 9 (nine placeholders in the planner, six rows of `start.html#/tune`, one dropdown on `debt.html`), none on a page this prompt touched |
+| `npm run test:game` | 176 files, 7,195 checks, 0 failed |
 
 ### QA.md scores for the screens SLAM-HOME-1 touched
 
