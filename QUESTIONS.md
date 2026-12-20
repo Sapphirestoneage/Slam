@@ -37,11 +37,10 @@ it files the paragraph under its month and adds its line below.
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (36)
+### December 2026: open (35)
 
 | # | What it is about |
 |---|---|
-| [725](docs/questions/2026-12.md#q725) | SLAM-INVITE-6 (Dec 20 2026). |
 | [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
 | [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
 | [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
@@ -78,10 +77,11 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered in part (7)
+### December 2026: answered in part (8)
 
 | # | What it is about |
 |---|---|
+| [725](docs/questions/2026-12.md#q725) | SLAM-INVITE-6 (Dec 20 2026). |
 | [716](docs/questions/2026-12.md#q716) | SLAM-INVITE-5 (Dec 20 2026). (a) The mail function's role has no read or write on any table of the live project, so resu |
 | [706](docs/questions/2026-12.md#q706) | Eli's photo and the bio line. |
 | [700](docs/questions/2026-12.md#q700) | The weekly tip: deploy the mail function, and who sends the tip? |

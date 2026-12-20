@@ -1,7 +1,7 @@
 -- Deleting an account also takes its address off the weekly tip (SLAM-INVITE-6, 2026-12-20): out of the waiting
 -- table (tip_waiting) and off the tip list (email_list, item weeklytip). Everything else the function does is as it
 -- was in 20261212100000_doors.sql, word for word. Who may call it does not change.
--- CHANGES AN EXISTING FUNCTION: waits for Eli's yes before it is applied to the live database.
+-- CHANGES AN EXISTING FUNCTION. Eli said yes (question 725a); applied to the live database 2026-12-20.
 -- Undo: supabase/undo/20261220190000_delete_account_tips.sql.
 create or replace function public.delete_my_account() returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare
