@@ -141,7 +141,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=09e14b54')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=299db0b2')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -355,7 +355,15 @@ export const loadGlobal = (src, name) =>
     document.head.append(s);
   }));
 
+// Where each screen was scrolled to, and which of its folds were open, by address. A screen drawn again (after a
+// change) or come back to from a question (Change on Profile, then back) opens at the same spot, never at the top.
+const spots = new Map();
+let lastRoute = null;
+
 export function mount(root, ...kids) {
+  const route = (globalThis.location?.hash ?? '').split('?')[0];
+  if (lastRoute)
+    spots.set(lastRoute, { y: globalThis.scrollY ?? 0, open: [...root.querySelectorAll('details')].map(d => d.open) });
   const list = kids.flat();
   // Once the plan has been shown, every screen has the Menu button: in its own top bar, or in a slim one when the
   // screen has none.
@@ -367,7 +375,13 @@ export function mount(root, ...kids) {
     'railed',
     list.some(k => k?.classList?.contains('rail'))
   );
-  window.scrollTo?.(0, 0);
+  const back = spots.get(route),
+    again = route === lastRoute || (lastRoute?.startsWith('#/q/') && !route.startsWith('#/q/'));
+  lastRoute = route;
+  if (!back || !again) return window.scrollTo?.(0, 0);
+  const folds = [...root.querySelectorAll('details')];
+  if (folds.length === back.open.length) folds.forEach((d, i) => (d.open = back.open[i]));
+  window.scrollTo?.(0, back.y);
 }
 
 // Hand the person a file made on this device (a sheet of their plan).

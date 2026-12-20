@@ -30,17 +30,22 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 714. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 719. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (27)
+### December 2026: open (32)
 
 | # | What it is about |
 |---|---|
+| [718](docs/questions/2026-12.md#q718) | Living with parents: the FI number uses the future place. |
+| [717](docs/questions/2026-12.md#q717) | Unemployment is typed by the week first. |
+| [716](docs/questions/2026-12.md#q716) | Big e counts debt minimums too. |
+| [715](docs/questions/2026-12.md#q715) | Big e for a couple uses only the first person's age. |
+| [714](docs/questions/2026-12.md#q714) | A roommate who splits costs but is not on the plan. |
 | [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |
 | [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
 | [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |
