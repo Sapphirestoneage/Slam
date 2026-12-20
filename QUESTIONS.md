@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 719. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 720. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (32)
+### December 2026: open (33)
 
 | # | What it is about |
 |---|---|
+| [719](docs/questions/2026-12.md#q719) | Where the Undo bar sits. |
 | [718](docs/questions/2026-12.md#q718) | Living with parents: the FI number uses the future place. |
 | [717](docs/questions/2026-12.md#q717) | Unemployment is typed by the week first. |
 | [716](docs/questions/2026-12.md#q716) | Big e counts debt minimums too. |
