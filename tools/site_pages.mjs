@@ -73,6 +73,7 @@ export function head(page, base = '') {
 const json = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 export const homeFile = () => json('data/site/home.json');
 export const navFile = () => json('data/site/nav.json');
+export const tipsFile = () => json('data/site/tips.json');
 export const blogPosts = () => json('data/site/blog.json').posts;
 // The last label of the strip and the last link of the menu: Blog once there are enough posts, Tips until then.
 export const lastLabel = (posts = blogPosts()) => { const N = navFile(); return posts.length >= N.blog.from ? N.blog : N.tips; };
@@ -331,8 +332,19 @@ export function renderTips() {
 <h1>${esc(N.tipsPage.title)}</h1>
 <p class="si-lead">${esc(N.tipsPage.lead)}</p>
 ${tipForm(H)}
-<p class="si-row"><a class="si-btn" href="library.html">Browse the tools</a></p>
+${pastTips()}<p class="si-row"><a class="si-btn" href="library.html">Browse the tools</a></p>
 </main>` });
+}
+// Past tips (data/site/tips.json), newest first, each folded to its title. Nothing is written while the file is empty.
+const tipDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export function pastTips(tips = tipsFile().tips) {
+  const list = [...tips].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  if (!list.length) return '';
+  return `<section id="past" aria-labelledby="past-h">
+<h2 id="past-h">Past tips</h2>
+${list.map(t => `<details class="si-fold"><summary>${esc(t.title)}</summary><div>\n<p class="si-small">${esc(tipDay(t.date))}</p>\n${[].concat(t.body).map(p => `<p>${esc(p)}</p>`).join('\n')}\n</div></details>`).join('\n')}
+</section>
+`;
 }
 // The blog: written only once there are enough posts (data/site/blog.json).
 const BLOG = { file: 'blog.html', title: 'Blog: short reads on money', description: 'Short reads from Eli on the money questions people ask most.' };

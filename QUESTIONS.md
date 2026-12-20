@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 712. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 713. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (25)
+### December 2026: open (26)
 
 | # | What it is about |
 |---|---|
+| [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
 | [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |
 | [710](docs/questions/2026-12.md#q710) | SLAM-NAV-1 (Dec 19 2026): what I chose on the way, say if any is wrong. |
 | [699](docs/questions/2026-12.md#q699) | (Dec 19 2026, SLAM-LADDER-1 Runs 6 to 9) (a) Game mode opens the game, and the game still keeps its own save beside the  |

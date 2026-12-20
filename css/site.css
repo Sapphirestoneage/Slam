@@ -23,6 +23,8 @@ li { margin-bottom: 6px; }
 .si-brand span { display: grid; gap: 2px; min-width: 0; }
 .si-brand b { font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
 .si-brand small { font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--text-2); }
+/* Scrolled past the page's heading (js/site/chrome.js): the tagline hides and the bar is about 56px on a phone. */
+.si-top.slim { padding-top: 4px; padding-bottom: 4px; } .si-top.slim .si-brand { min-height: 47px; } .si-top.slim .si-brand small { display: none; }
 .si-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; }
 .si-icon:hover { border-color: var(--link); }
 .si-icon .si-x, .si-icon[aria-expanded="true"] .si-bars { display: none; }
@@ -240,6 +242,8 @@ li { margin-bottom: 6px; }
 .si-book.st-main { padding: 0; margin: 0; max-width: none; }
 /* The admin page: a plain table and a brief as written. */
 .ad-table { width: 100%; border-collapse: collapse; font-size: .9375rem; } .ad-table th, .ad-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border-row); } .ad-table th { color: var(--text-2); font-size: .8125rem; }
+/* On a phone the five columns share the card's width, and a long link name wraps, so the card never runs wide. */
+@media (max-width: 480px) { .ad-table { table-layout: fixed; } .ad-table th, .ad-table td { padding-right: 4px; overflow-wrap: anywhere; } .ad-table th:first-child { width: 34%; } }
 .ad-brief { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .875rem; margin: 6px 0 0; }
 .si-main .si-book.st-main { padding: 0; margin: 0; max-width: none; }
 /* Start here (find-your-era.html): the question with its "i" beside it; answers as wide as their words. */

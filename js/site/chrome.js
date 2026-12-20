@@ -28,6 +28,18 @@ if (typeof document !== 'undefined') {
   const strip = document.querySelector('[data-strip]');
   const fade = () => strip?.classList.toggle('more', strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 2);
   if (strip) { fade(); strip.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade); strip.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
+  // The top bar: once the page's heading has scrolled under it, the tagline hides and the bar is slim. Back at the
+  // top of the page the tagline returns. The height the bar gives up is kept under it, so the page does not jump.
+  const bar = document.querySelector('.si-top'), hero = document.querySelector('main h1');
+  const slim = () => {
+    if (!bar) return;
+    const want = bar.classList.contains('slim') ? scrollY > 4 : !!hero && hero.getBoundingClientRect().bottom < bar.offsetHeight;
+    if (want === bar.classList.contains('slim')) return;
+    const tall = () => bar.getBoundingClientRect().height, before = tall(); // to the part of a pixel, so nothing shifts
+    bar.classList.toggle('slim', want);
+    bar.style.marginBottom = want ? `${before - tall()}px` : '';
+  };
+  slim(); addEventListener('scroll', slim, { passive: true }); addEventListener('resize', () => { if (bar?.classList.contains('slim')) { bar.classList.remove('slim'); bar.style.marginBottom = ''; } slim(); });
   // The search button opens the tools page at its search box.
   const find = () => { if (location.hash === '#q') { setMenu(false); document.getElementById('q')?.focus(); } };
   find(); addEventListener('hashchange', find);

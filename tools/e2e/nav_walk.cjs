@@ -95,6 +95,47 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   const into = []; for (const f of fs.readdirSync(path.join(__dirname, '../..')).filter(x => x.endsWith('.html'))) { const t = fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'); if (/<header class="si-top">/.test(t) && /href="\/?game\//.test(t)) into.push(f); }
   ok(into.length === 0, `no public page links into game/${into.length ? ': ' + into.join(', ') : ''}`);
 
+  // ---- SLAM-NAV-2 ----
+  console.log('(5) a first-time visitor in the guided calculator: a spending range, "80% of today", the chart');
+  const fresh = async () => { const c = await b.newContext({ viewport: { width: 390, height: 800 } }), q = await c.newPage(); q.on('pageerror', e => bad.push('page error: ' + e.message)); await q.goto(BASE + '/on-track-to-retire.html'); await q.waitForSelector('#start_roth'); return q; };
+  const wide = async (q, where) => ok((await q.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${where}: nothing runs off the side at 390`);
+  let q = await fresh();
+  await q.click('#start_roth'); await q.waitForSelector('#askspend');
+  ok((await q.$$eval('#askspend .st-chips .st-chip', els => els.map(e => e.textContent.trim()).join(' | '))) === 'Under $3,000 a month | $3,000 to $4,999 | $5,000 to $7,999 | $8,000 or more', 'four one-tap ranges that never share an edge');
+  ok(!(await q.isVisible('#spendbox_box')) && (await q.isVisible('#askspend button:text-is("Skip")')), 'the exact box is folded away, and Skip is a button');
+  ok(await q.isVisible('.rg-nav button:text-is("Back")'), 'the step has its own Back');
+  await wide(q, 'the spending question'); if (OUT) await q.screenshot({ path: path.join(OUT, 'nav-2-spend-question.png'), fullPage: true });
+  await q.click('#askspend .st-chip:text-is("$3,000 to $4,999")'); await q.waitForSelector('#aim');
+  ok(/48,000 a year/.test(await q.innerText('#filled')), 'the plan aims at today\'s spending: $48,000 a year');
+  await q.click('#aim .st-chip:text-is("80% of today")'); await q.waitForFunction(() => /38,400 a year/.test(document.querySelector('#filled')?.innerText || ''));
+  ok(true, '"80% of today" moves the aim to $38,400 a year');
+  await q.click('#typical_i'); ok(/among people who have retirement accounts/.test(await q.innerText('#typical_note')), 'the "i" on the grey invested amount says whose typical amount it is');
+  await wide(q, 'the filled plan'); if (OUT) await q.screenshot({ path: path.join(OUT, 'nav-2-filled-80.png'), fullPage: true });
+  await q.click('button:text-is("Show my chart")'); await q.waitForSelector('#answer svg, #answer canvas, #answer .st-chart');
+  ok(/step 3 of 7/i.test(await q.innerText('#main .st-eyebrow')), 'and reaches the chart (3 taps after the start)');
+  await q.context().close();
+
+  console.log('(6) another first-time visitor taps Skip');
+  q = await fresh(); await q.click('#start_roth'); await q.waitForSelector('#askspend'); await q.click('#askspend button:text-is("Skip")'); await q.waitForSelector('#skipnote');
+  ok(/typical \$60,000 a year/.test(await q.innerText('#skipnote')), 'Skip says in grey that it uses a typical $60,000 a year');
+  ok(!(await q.$('#aim')), 'no spending chips without an answer');
+  await q.click('button:text-is("Show my chart")'); await q.waitForFunction(() => /step 3 of 7/i.test(document.querySelector('#main .st-eyebrow')?.innerText || '')); ok(true, 'and reaches the chart');
+  await q.context().close();
+
+  console.log('(7) the top bar shrinks on scroll, and the page does not jump');
+  await p.goto(BASE + '/index.html'); await p.waitForSelector('.si-top');
+  const read = () => p.evaluate(() => { const bar = document.querySelector('.si-top'), foot = document.querySelector('.si-foot'); return { h: bar.offsetHeight, slim: bar.classList.contains('slim'), tag: getComputedStyle(bar.querySelector('small')).display !== 'none', foot: Math.round(foot.getBoundingClientRect().top + scrollY), tall: document.documentElement.scrollHeight }; });
+  const at0 = await read();
+  ok(!at0.slim && at0.tag, `at the top the tagline shows (bar ${at0.h}px)`);
+  await p.evaluate(() => scrollTo(0, 900)); await p.waitForFunction(() => document.querySelector('.si-top').classList.contains('slim'));
+  const down = await read();
+  ok(!down.tag && down.h <= 58, `scrolled past the heading the tagline hides and the bar is ${down.h}px`);
+  ok(down.foot === at0.foot && down.tall === at0.tall, 'nothing under the bar moved: the page did not jump');
+  ok((await p.evaluate(() => scrollY)) === 900, 'and the scroll position stayed where it was');
+  if (OUT) await p.screenshot({ path: path.join(OUT, 'nav-2-bar-slim.png') });
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => !document.querySelector('.si-top').classList.contains('slim'));
+  const back = await read(); ok(back.tag && back.h === at0.h && back.foot === at0.foot, 'back at the top the tagline returns');
+
   await b.close();
   console.log(bad.length ? `\n${bad.length} failed:\n  ${bad.join('\n  ')}` : '\nnav walk: passed at 390');
   process.exit(bad.length ? 1 : 0);

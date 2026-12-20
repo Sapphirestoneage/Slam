@@ -22,6 +22,15 @@ import { qcGrow, qcMonthlyOf } from './quick.js';
 export const RP_RULES = { ageGuess: 30, retireAgeGuess: 65, spendGuess: 60000, retireAgeMin: 50, retireAgeMax: 80, ageMax: 100, nudgeYears: 1, nudgeMonthly: 100, nudgeSpend: 5000, roundMonthly: 10, roundSpend: 500, closed: 0.5, leakStartAge: 25, spendShare: 0.8 };
 export const RP_SOURCE = 'SLAM-TOOLS-1, Part B (Eli, Dec 19 2026): the guided retirement calculator; js/math/retireplan.js';
 export const RP_STARTS = ['roth', 'k401', 'both', 'own', 'goal'];
+// What someone spends a month today, as one-tap ranges (SLAM-NAV-2, Eli, Dec 20 2026). use: the amount a tap stands
+// for: the middle of the range, and for the two open ends a round amount $500 inside the edge and $1,000 past it.
+export const RP_SPEND_RANGES = [
+  { id: 'u3', label: 'Under $3,000 a month', use: 2500 },
+  { id: '3to5', label: '$3,000 to $4,999', use: 4000 },
+  { id: '5to8', label: '$5,000 to $7,999', use: 6500 },
+  { id: '8up', label: '$8,000 or more', use: 9000 },
+];
+export const rpSpendOf = id => RP_SPEND_RANGES.find(x => x.id === id)?.use ?? null;
 // A cause of the gap, by which way it pushes: [it widens the gap, it narrows the gap].
 export const RP_CAUSES = {
   monthly: ['Saving less than the plan needs', 'Saving more than the plan needs'],

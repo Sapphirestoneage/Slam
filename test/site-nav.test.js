@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { allPages, navFile, stripLabels, lastLabel, quizCards, toolsFile, top, menu } from '../tools/site_pages.mjs';
+import { allPages, navFile, stripLabels, lastLabel, quizCards, toolsFile, tipsFile, pastTips, top, menu } from '../tools/site_pages.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const html = allPages().filter(([f]) => f.endsWith('.html'));
@@ -75,4 +75,27 @@ test('the frame script: the menu, Escape, a tap outside, the fade and the search
   const js = readFileSync(new URL('js/site/chrome.js', ROOT), 'utf8');
   for (const need of ['data-menu-btn', "'Escape'", 'aria-expanded', 'data-when', "classList.toggle('more'", "location.hash === '#q'"]) assert.ok(js.includes(need), need);
   assert.match(top('', { strip: false }), /<\/header>$/);
+});
+
+// SLAM-NAV-2
+test('Past tips: newest first, each folded to its title, and nothing at all while the file is empty', () => {
+  assert.equal(pastTips([]), '');
+  const out = pastTips([{ title: 'Older tip', date: '2026-12-01', body: 'One.' }, { title: 'Newer <tip>', date: '2026-12-15', body: ['Two.', 'Three.'] }]);
+  assert.ok(out.indexOf('Newer') < out.indexOf('Older tip'));
+  assert.match(out, /<h2 id="past-h">Past tips<\/h2>/); assert.equal(out.match(/<details class="si-fold">/g).length, 2); assert.ok(!/<details[^>]* open/.test(out));
+  assert.match(out, /Newer &lt;tip&gt;/); assert.match(out, /Dec 15, 2026/); assert.match(out, /<p>Three\.<\/p>/);
+  const page = html.find(([f]) => f === 'tips.html')[1];
+  assert.equal(/Past tips/.test(page), tipsFile().tips.length > 0);
+});
+
+test('the top bar goes slim once the page is scrolled, and gives its height back so the page does not jump', () => {
+  const js = readFileSync(new URL('js/site/chrome.js', ROOT), 'utf8'), css = readFileSync(new URL('css/site.css', ROOT), 'utf8');
+  assert.match(js, /classList\.toggle\('slim', want\)/); assert.match(js, /marginBottom = want \?/);
+  assert.match(css, /\.si-top\.slim \.si-brand small \{ display: none; \}/);
+});
+
+test('no Back in the top bar, so each step-by-step public tool keeps its own Back inside its steps', () => {
+  assert.ok(!/data-back|>Back</.test(top('')));
+  for (const [file, word] of [['js/solo/retireguide.js', "btn('Back'"], ['js/site/era.js', 'Back one'], ['js/site/quiz.js', 'onBack'], ['js/solo/quiz.js', 'Back'], ['js/site/work.js', 'Back']])
+    assert.ok(readFileSync(new URL(file, ROOT), 'utf8').includes(word), `${file} has its own Back`);
 });

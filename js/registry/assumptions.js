@@ -16,7 +16,7 @@ import { AR_RULES, AR_SOURCE } from '../math/askrank.js';
 import { QC_CUT_RULE, QC_CUT_SOURCE } from '../math/quick.js';
 import { CR_VEST, CR_VEST_SOURCE, CR_RULES } from '../math/career.js';
 import { TP_RULES, TP_RULES_SOURCE } from '../math/trip.js';
-import { RP_RULES, RP_SOURCE } from '../math/retireplan.js';
+import { RP_RULES, RP_SOURCE, RP_SPEND_RANGES } from '../math/retireplan.js';
 import { IV_RULES, IV_SOURCES, IV_GUIDE_SOURCE, ivGuide } from '../math/invest.js';
 import { CO_RULES, CO_SOURCES } from '../math/coachfee.js';
 const ivGuideAt = age => ivGuide(age, 65).stock;
@@ -361,6 +361,7 @@ export const ASSUMPTIONS = [
   { id: 'limits2027.k401CatchUpHigherTo', name: 'CatchUp2027_higherTo', label: 'The last age of the higher 401(k) catch-up, 2027', unit: 'number', get: r => r.limits2027.k401CatchUpHigherTo, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-2', date: '2026-12-19' },
   { id: 'limits2027.iraCatchUp', name: 'CatchUp2027_IRA', label: 'IRA catch-up from age 50, 2027', unit: 'money', get: r => r.limits2027.iraCatchUp, source: 'IRS IR-2026-136 (Nov 12 2026), Notice 2026-66; given by Eli, SLAM-TOOLS-2', date: '2026-12-19' },
   { id: 'rules.retirePlanSpendShare', name: 'RetirePlanSpendShare', label: 'Guided retirement: the one-tap share of today\'s spending to aim at in retirement (work costs, payroll taxes and retirement saving stop)', unit: 'percent', get: () => RP_RULES.spendShare, source: 'SLAM-NAV-1, Part 0, answer 2 (Eli, Dec 19 2026); js/math/retireplan.js', date: '2026-12-19' },
+  ...RP_SPEND_RANGES.map((x, i) => ({ id: `rules.retirePlanSpendRange${i + 1}`, name: `RetirePlanSpendRange${i + 1}`, label: `Guided retirement: the amount a tap on "${x.label}" stands for (the middle of the range; the open ends use a round amount near the edge)`, unit: 'money', get: () => x.use, source: 'SLAM-NAV-2, answer 7 (Eli, Dec 20 2026); js/math/retireplan.js, RP_SPEND_RANGES', date: '2026-12-20' })),
   { id: 'rules.retirePlanLeakStartAge', name: 'RetirePlanLeakStartAge', label: 'Guided retirement: the starting age the leak measures Starting later against (a first full-time job after school)', unit: 'number', get: () => RP_RULES.leakStartAge, source: 'SLAM-TOOLS-2, answer 8 (Eli, Dec 19 2026); js/math/retireplan.js', date: '2026-12-19' },
   { id: 'rules.retirePlanAgeGuess', name: 'RetirePlanAgeGuess', label: 'Guided retirement: the age filled in until the person gives one (a Guess)', unit: 'number', get: () => RP_RULES.ageGuess, source: RP_SOURCE, date: '2026-12-19' },
   { id: 'rules.retirePlanRetireAgeGuess', name: 'RetirePlanRetireAgeGuess', label: 'Guided retirement: the retirement age filled in when starting from a goal (a Guess)', unit: 'number', get: () => RP_RULES.retireAgeGuess, source: RP_SOURCE, date: '2026-12-19' },
@@ -673,7 +674,7 @@ export const TABLES = [
     rows: r => r.typicalPay.byAge, source: 'BLS, median usual weekly earnings of full-time wage and salary workers by age, third quarter 2026; read through two web searches on Dec 12 2026 that agree, the second quoting BLS Table 3 (bls.gov not reachable from the build, so not read from the BLS page itself)', date: '2026-12-12' },
   // Run SLAM-ONBOARD-1 (Nov 27 2026): the chip "No idea, use typical" of the game's opening (game/features/couldbe.js, cbTypical).
   { id: 'Typical_invested', label: 'Typical amount invested by age: the median retirement account balance among families that have one (the game: No idea, use typical)', columns: [['from', 'Age from', 'number'], ['median', 'Median balance', 'money']],
-    rows: r => r.typicalInvested.byAge, source: 'Federal Reserve Board, Survey of Consumer Finances 2025 (released Oct 9 2026): retirement accounts, median for families that hold them, by age of the reference person; read through a web search on Nov 27 2026 from summaries of the Fed tables, not yet checked against the Fed\'s own table', date: '2026-11-27' },
+    rows: r => r.typicalInvested.byAge, source: 'Federal Reserve SCF 2025, median among families with retirement accounts (all five bands checked by Eli, SLAM-NAV-2)', date: '2026-12-19' },
   { id: 'Typical', label: 'Typical APR by debt type (Not sure)', columns: [['type', 'Debt type', 'text'], ['apr', 'APR', 'pct']],
     rows: r => Object.entries(r.typicalRates), source: FED, date: '2026-08-07' },
   { id: 'Consumer', label: 'Consumer debt types (left out of liquid net worth)', columns: [['type', 'Debt type', 'text']],
@@ -743,7 +744,7 @@ export const REFERENCE_LISTS = {
   'limits.rothIncome.note': 'a note on the Roth income limit',
   'limits2027.source': 'where the 2027 limits come from',
   'limits2027.checked': 'when and against what the 2027 limits were confirmed',
-  'typicalInvested.toCheck': 'which rows of the invested-by-age table are still to check against the Fed\'s own table',
+  'typicalInvested.checked': 'when and against what the invested-by-age table was confirmed',
   'typicalHome.about': 'what the typical home prices are for (the SLAM app)', 'typicalHome.usSource': 'the source of the US median', 'typicalHome.NYSource': 'the source of the New York State median', 'typicalHome.NYCSource': 'the source of the New York City median', 'typicalHome.date': 'the day they were read',
   'healthAfter65.about': 'what the block is for (health and insurance after 65 in the SLAM app)',
   'healthAfter65.partD.asOf': 'the year the number is for', 'healthAfter65.partD.shown': 'the short source line the app shows under the number', 'healthAfter65.partD.source': 'the full source of the number',

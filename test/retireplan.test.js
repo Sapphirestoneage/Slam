@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RP_RULES, RP_STARTS, RP_CAUSES, rpLimits, rpStartMonthly, rpTypicalInvested, rpRoth, rpSaving, rpSpending, rpAge, rpRun, rpFill, rpChange, rpBase, rpLeak, rpLevers, rpChoice } from '../js/math/retireplan.js';
+import { RP_RULES, RP_SPEND_RANGES, rpSpendOf, RP_STARTS, RP_CAUSES, rpLimits, rpStartMonthly, rpTypicalInvested, rpRoth, rpSaving, rpSpending, rpAge, rpRun, rpFill, rpChange, rpBase, rpLeak, rpLevers, rpChoice } from '../js/math/retireplan.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url), 'utf8'));
 const near = (a, b, by = 1) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`);
@@ -33,7 +33,7 @@ test('a direct Roth IRA contribution by income: full, partial inside the phase-o
 
 test('typical invested follows the age rows of the reference file', () => {
   assert.equal(rpTypicalInvested(24, ref), 21000);
-  assert.equal(rpTypicalInvested(35, ref), 61200);
+  assert.equal(rpTypicalInvested(35, ref), 61000);
   assert.equal(rpTypicalInvested(50, ref), 133000);
 });
 
@@ -261,7 +261,7 @@ test('a new age moves the grey invested guess and a max start, and leaves the pe
   const F = rpFill('both', null, ref);
   const at50 = rpChange(F.plan, 'age', 50, ref, { guess: F.guess, start: 'both', maxed: true });
   assert.equal(F.plan.invested, 21000); assert.equal(at50.invested, 133000); assert.equal(at50.monthly, 42600 / 12);
-  assert.equal(rpChange(F.plan, 'age', 35, ref, { guess: F.guess, start: 'both', maxed: true }).invested, 61200);
+  assert.equal(rpChange(F.plan, 'age', 35, ref, { guess: F.guess, start: 'both', maxed: true }).invested, 61000);
   const mine = rpChange({ ...F.plan, invested: 5000, monthly: 900 }, 'age', 50, ref, { guess: { ...F.guess, invested: false }, start: 'both', maxed: false });
   assert.deepEqual([mine.invested, mine.monthly], [5000, 900]);
   assert.equal(rpChange(F.plan, 'age', 90, ref, { guess: F.guess }).retireAge, 90, 'the age to stop is never before today');
@@ -305,4 +305,25 @@ test('the leak: what gives back is its own group, and leaks less what is working
     const Q = { ...rpFill('both', null, ref, { age }).plan, ...extra }, K = rpLeak(Q, rpBase('both', null, ref));
     assert.ok(Math.abs(K.leaked - K.back - rpRun(Q).gapYear) <= 1, `at ${age}: leaks less what is working is the gap`);
   }
+});
+
+// SLAM-NAV-2: what a first-time visitor spends a month, asked as one-tap ranges.
+test('the spending ranges: four, they never share an edge, and each tap stands for an amount inside its range', () => {
+  assert.deepEqual(RP_SPEND_RANGES.map(x => x.label), ['Under $3,000 a month', '$3,000 to $4,999', '$5,000 to $7,999', '$8,000 or more']);
+  const edges = [[0, 2999], [3000, 4999], [5000, 7999], [8000, Infinity]];
+  RP_SPEND_RANGES.forEach((x, i) => { assert.ok(x.use >= edges[i][0] && x.use <= edges[i][1], x.label); if (i) assert.equal(edges[i][0], edges[i - 1][1] + 1); });
+  assert.equal(rpSpendOf('3to5'), 4000); assert.equal(rpSpendOf('nope'), null);
+  // A range, then "80% of today": the plan aims at that share of the year's spending, and it is not a guess.
+  const all = rpFill('roth', null, ref, { spendMonth: rpSpendOf('3to5') }), part = rpFill('roth', null, ref, { spendMonth: rpSpendOf('3to5'), share: RP_RULES.spendShare });
+  assert.equal(all.plan.spendYear, 48000); assert.equal(part.plan.spendYear, 38400); assert.equal(all.guess.spendYear, false);
+  assert.ok(part.plan.retireAge <= all.plan.retireAge, 'a smaller aim is reached no later');
+  // Skip: the typical aim, marked as a guess.
+  const skipped = rpFill('roth', null, ref, {});
+  assert.equal(skipped.guess.spendYear, true); assert.equal(RP_RULES.spendGuess, 60000);
+});
+
+test('the invested-by-age table is the checked one (Fed SCF 2025), with no band left to check', () => {
+  assert.deepEqual(ref.typicalInvested.byAge, [[0, 21000], [35, 61000], [45, 133000], [55, 239000], [65, 257000]]);
+  assert.equal(ref.typicalInvested.source, 'Federal Reserve SCF 2025, median among families with retirement accounts');
+  assert.equal(ref.typicalInvested.date, '2026-12-19'); assert.ok(ref.typicalInvested.checked); assert.equal(ref.typicalInvested.toCheck, undefined);
 });

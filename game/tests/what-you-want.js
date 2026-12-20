@@ -232,7 +232,7 @@ CB_AUTO.on = false;
     ) &&
       /Bureau of Labor Statistics/.test(T.spend.source) &&
       /Bureau of Economic Analysis/.test(T.saveRate.source) &&
-      /Survey of Consumer Finances 2025/.test(T.inv.source)
+      /Federal Reserve SCF 2025/.test(T.inv.source)
   );
   const sp = cbTypical("spend", 32),
     iv = cbTypical("inv", 32),
@@ -327,7 +327,7 @@ CB_AUTO.on = false;
   chk(
     "the math of the reveal names the sources",
     /Bureau of Labor Statistics/.test(h) &&
-      /Survey of Consumer Finances 2025/.test(h) &&
+      /Federal Reserve SCF 2025/.test(h) &&
       /Bureau of Economic Analysis/.test(h)
   );
   chk("the reveal has no junk", junk(h) === "", junk(h));

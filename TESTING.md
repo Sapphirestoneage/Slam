@@ -29,6 +29,38 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## The spending question, the slim bar and the admin page (SLAM-NAV-2, Dec 20 2026)
+
+`node tools/e2e/nav_walk.cjs` walks a phone 390 wide; parts (5), (6) and (7) are new. Screenshots: `docs/shots/nav-2/`.
+
+- **(5) A first-time visitor** taps "Max my Roth IRA", is asked what they spend a month (four ranges, a folded exact
+  box, Skip, and the step's own Back), taps "$3,000 to $4,999" and sees a plan that aims at $48,000 a year. "80% of
+  today" moves it to $38,400. The "i" on the grey invested amount says whose typical amount it is. "Show my chart"
+  reaches the chart: 4 taps from the page.
+- **(6) Another taps Skip:** the plan says in grey that it uses a typical $60,000 a year, shows no spending chips, and
+  reaches the chart in 3 taps.
+- **(7) The home page scrolled:** the bar is 63px at the top and 56px once the heading is under it; the tagline
+  hides. The footer's place on the page, the page's height and the scroll position are the same before and after,
+  so nothing jumps. Back at the top the tagline returns.
+- **The admin page at 360:** `node tools/e2e/account_walk.cjs` has 0 findings (it had 1: the page ran 9px wide).
+
+Scores against `QA.md` for the calculator's step 2, the top bar and the tips page (Claude's reading, not a person's):
+
+| # | Category | Score | Note |
+|---|----------|-------|------|
+| 1 | Purpose clear | Pass | "About what do you spend a month today?" with one line on why it is asked. |
+| 2 | One main action | Pass | Four taps of equal weight, Skip beside them; no filled button until the plan shows. |
+| 3 | Plain words | Pass | |
+| 4 | Buttons look like buttons | Pass | Skip and "Answer it" are bordered buttons. |
+| 5 | Inputs and labels | Pass | The exact box has its label above and its helper below. |
+| 6 | Collapsed by default | Pass | The exact box and each past tip are folded. |
+| 7 | Fits 390 | Pass | Also 360 for the admin page. |
+| 8 | Errors and dead ends | Pass | Skip is always there; a skipped question can be answered later. |
+| 9 | Keyboard and screen reader | Pass | The "i" says whether it is open; the note is a note. |
+| 10 | No red, no verdict words | Pass | |
+| 11 | One right answer | Pass | The ranges never share an edge and cover every amount; Skip is the "I'd rather not say". |
+| 12 | Nothing jumps | Pass | Measured: the page under the bar does not move when the bar slims. |
+
 ## File links: add a person, text the link, they join (SLAM-INVITE-1, Dec 20 2026)
 
 Three things were tried.

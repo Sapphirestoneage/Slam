@@ -22,15 +22,17 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   const shot = async (p, name) => { if (OUT) await p.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true }); };
   const fitsOn = async (p, where) => ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, `${where}: nothing runs off the side at 360`);
   const stepIs = async (p, n) => { await p.waitForFunction(k => document.querySelector('#main .st-eyebrow')?.textContent.trim().toLowerCase() === `step ${k} of 7`, n); };
+  // A first-time visitor is asked what they spend a month before the rest is filled in (SLAM-NAV-2). Skip keeps the typical plan.
+  const skip = async p => { if (await p.$('#askspend')) await p.click('#askspend button:text-is("Skip")'); await p.waitForSelector('#filled'); };
   const next = async (p, words, n, name) => { await p.click(`#main button:has-text("${words}")`); await stepIs(p, n); await fitsOn(p, `step ${n}`); if (name) await shot(p, name); };
-  const change = async (p, key, { chip = null, type = null }) => { await p.click(`#row_${key} > button`); if (chip) await p.click(`#row_${key} .st-chip:text-is("${chip}")`); else { await p.fill(`#f_${key}`, type); await p.locator(`#f_${key}`).blur(); } await p.waitForTimeout(80); };
+  const change = async (p, key, { chip = null, type = null }) => { await p.click(`#row_${key} > button.st-btn`); if (chip) await p.click(`#row_${key} .st-chip:text-is("${chip}")`); else { await p.fill(`#f_${key}`, type); await p.locator(`#f_${key}`).blur(); } await p.waitForTimeout(80); };
   const gap = p => p.innerText('#gap');
 
   console.log('(1) 24, Max my Roth IRA, fixes two guesses');
   let p = await person();
   await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_roth'); await fitsOn(p, 'step 1'); await shot(p, 'retire-1-start');
   ok((await p.$$('.rg-start')).length === 5, 'five ways to start, one tap each');
-  await p.click('#start_roth'); await stepIs(p, 2); await fitsOn(p, 'step 2'); await shot(p, 'retire-2-filled');
+  await p.click('#start_roth'); await stepIs(p, 2); await skip(p); await fitsOn(p, 'step 2'); await shot(p, 'retire-2-filled');
   ok((await p.$$('#filled .rg-guess')).length >= 5, 'the rest is filled in grey and marked Guess');
   ok(/625 a month/.test(await p.innerText('#filled')), 'the Roth IRA limit is $625 a month');
   await next(p, 'Show my chart', 3, 'retire-3-chart');
@@ -78,7 +80,7 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
 
   console.log('(3) income above the Roth IRA phase-out');
   p = await person();
-  await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_roth'); await p.click('#start_roth'); await stepIs(p, 2);
+  await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_roth'); await p.click('#start_roth'); await stepIs(p, 2); await skip(p);
   await next(p, 'Show my chart', 3); await next(p, 'Make it real', 4);
   ok(!(await p.$('#rothnote')), 'no note before an income is entered');
   await change(p, 'income', { type: '200000' }); await p.waitForSelector('#rothnote');
@@ -103,7 +105,7 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   p = await person();
   await p.goto(BASE + '/on-track-to-retire.html'); await p.waitForSelector('#start_both');
   ok(/\$8,500/.test(await p.innerText('#ask')) && /\$11,750/.test(await p.innerText('#ask')) && /\$1,100/.test(await p.innerText('#ask')), 'the first screen names the catch-up amounts');
-  await p.click('#start_both'); await stepIs(p, 2);
+  await p.click('#start_both'); await stepIs(p, 2); await skip(p);
   ok(/\$21,000/.test(await p.innerText('#filled')) && /2,750 a month/.test(await p.innerText('#filled')), 'at the grey age of 30: $21,000 invested and the standard $2,750 a month');
   await next(p, 'Show my chart', 3); await next(p, 'Make it real', 4);
   await change(p, 'age', { chip: '50' });
