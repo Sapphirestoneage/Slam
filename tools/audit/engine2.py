@@ -1508,6 +1508,65 @@ def family_check(fn, x, o, ck):
         ck('NY 529 deducted', o['deducted'], d, 1e-9); ck('NY 529 saved', o['saved'], None if y['rate'] is None else d * y['rate'], 1e-9)
 
 
+
+def fx_norm(e):
+    """One effect of the contract (js/math/effects.js), read the way the contract says."""
+    start = max(0, int(round(e.get('start') or 0)))
+    end = e.get('end')
+    end = None if end is None or e['kind'] == 'oneTime' else max(start, int(round(end)))
+    return {**e, 'start': start, 'end': end, 'growth': e.get('growth') or 0}
+
+
+def fx_months(e, months):
+    """An effect month by month, stepped forward a month at a time (SLAM uses closed forms)."""
+    e = fx_norm(e); out = [0.0] * months
+    last = months if e['end'] is None else min(months, e['end'])
+    if e['kind'] == 'oneTime':
+        if e['start'] < months: out[e['start']] = e['amount']
+    elif e['kind'] == 'monthly':
+        v = e['amount']
+        for m in range(e['start'], last):
+            if m > e['start'] and (m - e['start']) % 12 == 0: v *= 1 + e['growth']
+            out[m] = v
+    elif e['kind'] == 'asset':
+        v, g = e['amount'], (1 + e['growth']) ** (1 / 12)
+        for m in range(e['start'], last):
+            out[m] = v; v *= g
+    else:   # a debt: interest for the month, then the level payment that clears it by the end
+        b, i = e['amount'], e['growth'] / 12
+        if e['end'] is None:
+            for m in range(e['start'], months): out[m] = b
+        else:
+            n = e['end'] - e['start']
+            if n == 0: return out
+            pay = b / n if i == 0 else None
+            if pay is None:   # the level payment by bisection: the one that leaves nothing after n months
+                lo, hi = 0.0, b * (1 + i) ** n
+                for _ in range(200):
+                    mid = (lo + hi) / 2; r = b
+                    for _k in range(n): r = r * (1 + i) - mid
+                    if r > 0: lo = mid
+                    else: hi = mid
+                pay = (lo + hi) / 2
+            for m in range(e['start'], last):
+                out[m] = max(0.0, b); b = b * (1 + i) - pay
+    return out
+
+
+def fx_check(x, o, ck):
+    ok = [e for e in x['list'] if e['amount'] != 0 and not (e['kind'] in ('debt', 'asset') and e['amount'] < 0)]
+    n = x['months']; rows = [(fx_norm(e), fx_months(e, n)) for e in ok]
+    cash = [sum(r[m] for e, r in rows if e['kind'] in ('monthly', 'oneTime')) for m in range(n)]
+    debt = [sum(r[m] for e, r in rows if e['kind'] == 'debt') for m in range(n)]
+    asset = [sum(r[m] for e, r in rows if e['kind'] == 'asset' and e.get('as') != 'cash') for m in range(n)]
+    at = [m for m in (0, 1, 11, 12, 13, n // 2, n - 1) if m < n]
+    for j, m in enumerate(at):
+        ck(f'cash in month {m}', o['cash'][j], cash[m], 0.01); ck(f'debt in month {m}', o['debt'][j], debt[m], 0.01); ck(f'assets in month {m}', o['asset'][j], asset[m], 0.01)
+    ck('all the cash moved', o['cashSum'], sum(cash), 0.5)
+    ck('cash needed up front', o['upFront'], max(0, -sum(e['amount'] for e, _ in rows if e['kind'] == 'oneTime' and e['start'] == 0)), 0.01)
+    ck('cash set aside', o['setAside'], sum(e['amount'] for e, _ in rows if e['kind'] == 'asset' and e.get('as') == 'cash'), 0.01)
+
+
 def quick_check(fn, x, o, ck, law):
     """The quick calculators (M8Q), worked out again: closed forms where SLAM steps, and the other way round."""
     def fv(start, monthly, rate, n):
@@ -3116,6 +3175,8 @@ def run(cases, ref, il=None):
                     L['tax_gap_years'] += 1
                     if abs(y['tax_gap']) > abs(L['worst_tax_gap']):
                         L['worst_tax_gap'] = y['tax_gap']; L['worst_tax_case'] = {'age': y['age'], 'input': x}
+        elif fn == 'fxTimeline':
+            fx_check(x, o, ck)
         elif fn == 'wayHistory':
             mine = way_history(x['cycles'], x['tolerate'])
             for name in ('n', 'ok', 'worst', 'cutsWorst'):

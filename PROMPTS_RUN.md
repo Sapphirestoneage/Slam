@@ -29,3 +29,4 @@ The one prompt log. Each time a named prompt is started, resumed or done, one li
 | SLAM-INVITE-3 | v1 | Done | 2026-12-20 06:10 | One prompt log, sent tips and tip queue live, the weekly tip screen on the admin page, the line for someone new and Settings, links from the current address (question 714) |
 | SLAM-INVITE-4 | v1 | Started | 2026-12-20 05:18 | |
 | SLAM-INVITE-4 | v1 | Done | 2026-12-20 07:20 | One address setting, the mail function deployed (not_set_up until the key), "Open: " and the short name, the Settings screen, the standing rule on migrations (question 715) |
+| NEXTQ-1 | v1 | Started | 2026-12-20 | The next question on every calculator, and stacking tools |
