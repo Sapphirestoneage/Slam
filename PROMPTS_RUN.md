@@ -33,3 +33,5 @@ The one prompt log. Each time a named prompt is started, resumed or done, one li
 | SLAM-INVITE-5 | v1 | Done | 2026-12-20 06:37 | The weekly tip sign-up keeps the address (waiting, then one confirm email), "App settings" in the menu, the mail function's missing table grants found (question 716) |
 | NEXTQ-1 | v1 | Started | 2026-12-20 | The next question on every calculator, and stacking tools |
 | NEXTQ-1 | v1 | Done | 2026-12-20 | Effects, the ripple math, growth rates, The next question, Stack it and My stack, on six tools (questions 717 to 724) |
+| SLAM-INVITE-6 | v1 | Started | 2026-12-20 16:00 | |
+| SLAM-INVITE-6 | v1 | Done | 2026-12-20 | The mail function's table grants applied live; "Email me a link" on the app sign-in; tip confirm links end after 14 days; account delete clears the tip tables (migration waits for a yes); the admin tips count line (question 725) |

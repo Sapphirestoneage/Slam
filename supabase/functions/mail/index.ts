@@ -19,6 +19,8 @@
 //   POST { kind: 'tick' }                   sends the follow-ups that are due. Safe for anyone to call: it only sends
 //                                           what is already due, to people who asked.
 //   GET or POST ?u=<token>                  one-click unsubscribe.
+//   GET ?c=<token>                          the confirm link of the weekly tip. Good for 14 days; after that a tap
+//                                           sends one fresh confirm email and confirms nothing (SLAM-INVITE-6).
 //
 // Until the key of the email service exists (RESEND_API_KEY), every branch that would send answers
 // { status: 'not_set_up' } and changes nothing: nothing is lined up, no tip is saved. The one thing kept is a weekly
@@ -40,7 +42,7 @@ async function words() {
 }
 const DB = env("SUPABASE_URL"), SERVICE = env("SUPABASE_SERVICE_ROLE_KEY"), RESEND = env("RESEND_API_KEY");
 const FROM = env("MAIL_FROM") || `${SITE.name} <onboarding@resend.dev>`, COACH = env("COACH_EMAIL") || SITE.coach;
-const SELF = `${DB}/functions/v1/mail`, GAP_DAYS = 2, CAP_HOUR = 60;
+const SELF = `${DB}/functions/v1/mail`, GAP_DAYS = 2, CAP_HOUR = 60, LINK_DAYS = 14;
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const NOT_SET_UP = () => reply(200, { status: "not_set_up", sent: false }); // no email key yet: nothing is sent, kept or changed
 const reply = (status: number, body: any) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -87,6 +89,8 @@ async function tick(limit: number) {
   return sent;
 }
 
+// The confirm email of the weekly tip: one button, whose link carries the row's token.
+const confirmMail = (row: any) => send(row.email, "Confirm your weekly money tip", ["You asked for the weekly money tip from Stress Less About Money: one short email a week.", "Tap the button to confirm. Until you do, no tip is sent to this address.", "If this was not you, do nothing: no more emails come to this address."], ["Yes, send me the tip", `${SELF}?c=${row.token}`], null);
 // The one confirm email to each address that is waiting for the weekly tip (table tip_waiting). It runs by itself
 // whenever the function is called and the email key exists: nothing waits for a new deploy. Each address is marked
 // "asked" BEFORE its email goes, so two calls at the same moment never email one address twice. If the email does
@@ -98,7 +102,7 @@ async function askWaiting(limit: number) {
   const c = await db(`tip_waiting?id=in.(${ids.join(",")})&status=eq.waiting`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "asked", asked_at: new Date().toISOString() }) }), rows = c.ok ? await c.json() : [];
   let sent = 0;
   for (const row of rows) {
-    const ok = await send(row.email, "Confirm your weekly money tip", ["You asked for the weekly money tip from Stress Less About Money: one short email a week.", "Tap the button to confirm. Until you do, no tip is sent to this address.", "If this was not you, do nothing: no more emails come to this address."], ["Yes, send me the tip", `${SELF}?c=${row.token}`], null);
+    const ok = await confirmMail(row);
     if (ok) sent++; else await db(`tip_waiting?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ status: "waiting", asked_at: null }) });
   }
   return sent;
@@ -108,6 +112,16 @@ async function askWaiting(limit: number) {
 async function confirmTip(token: string) {
   const r = await db(`tip_waiting?select=*&token=eq.${token}`), row = r.ok ? (await r.json())[0] : null;
   if (!row) return page("That link does not work anymore. You can ask for the weekly tip again on the site.");
+  // A confirm link works for LINK_DAYS days from the day its email went (SLAM-INVITE-6). A tap after that confirms
+  // nothing: the row gets a new token, so the old link is dead for good, and ONE fresh confirm email goes. A second
+  // resend cannot follow within a day: the old link no longer finds the row, and the new one is good for 14 days.
+  // The change is made only where the old token still stands, so two taps at once send one email.
+  if (row.status !== "confirmed" && Date.now() - Date.parse(row.asked_at ?? row.consent_at) > LINK_DAYS * 86400000) {
+    const c = await db(`tip_waiting?id=eq.${row.id}&token=eq.${row.token}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ token: crypto.randomUUID(), status: "asked", asked_at: new Date().toISOString() }) }), fresh = c.ok ? (await c.json())[0] : null;
+    if (fresh && await confirmMail(fresh)) return page("That link expired. We just sent you a new one.");
+    if (fresh) await db(`tip_waiting?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ token: row.token, status: row.status, asked_at: row.asked_at ?? null }) }); // the email did not go: as it was
+    return page("That link expired. You can ask for the weekly tip again on the site.");
+  }
   if (row.status !== "confirmed") {
     const was = await db(`email_list?select=id&email=eq.${encodeURIComponent(row.email)}&item=eq.weeklytip`), old = was.ok ? (await was.json())[0] : null;
     const fields = { email: row.email, item: "weeklytip", result: null, ref: row.ref, anonymous_id: row.anonymous_id, consent_at: new Date().toISOString(), unsubscribed_at: null, step: 5, next_at: null };

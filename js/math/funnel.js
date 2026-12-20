@@ -31,3 +31,10 @@ export function biggestDrop(road) {
   const worst = road.steps.filter(s => s.lost > 0).sort((a, b) => b.lost - a.lost)[0];
   return worst ? `${worst.lost} ${worst.lost === 1 ? 'person' : 'people'} stopped before "${worst.words}".` : null;
 }
+
+// The weekly tip in two counts, for the admin page (SLAM-INVITE-6): addresses still to confirm (waiting, or asked and
+// not yet tapped) and addresses confirmed. rows: [{ status }] of the table tip_waiting. Counts only, no addresses.
+export function tipCounts(rows) {
+  const list = Array.isArray(rows) ? rows : [], confirmed = list.filter(r => r?.status === 'confirmed').length;
+  return { waiting: list.length - confirmed, confirmed };
+}

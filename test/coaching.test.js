@@ -92,3 +92,13 @@ test('the admin page: closed unless the database says admin, and it sets the spo
   for (const words of ['7 days', '30 days', 'All time', 'Partner links', 'Call requests', 'Export all data']) assert.ok(js.includes(words), words);
   assert.match(read('admin.html'), /noindex/);
 });
+
+// SLAM-INVITE-6: the admin page's one line about the weekly tip. Counts only.
+test('the weekly tip in two counts: still to confirm (waiting or asked), and confirmed', async () => {
+  const { tipCounts } = await import('../js/math/funnel.js');
+  assert.deepEqual(tipCounts([{ status: 'waiting' }, { status: 'asked' }, { status: 'confirmed' }, { status: 'confirmed' }]), { waiting: 2, confirmed: 2 });
+  assert.deepEqual(tipCounts(null), { waiting: 0, confirmed: 0 });
+  const page = (await import('node:fs')).readFileSync(new URL('../js/site/admin.js', import.meta.url), 'utf8');
+  assert.match(page, /tip_waiting\?select=status'/, 'the page asks for the status alone, never an address');
+  assert.match(page, /`Tips: \$\{ui\.tipCounts\.waiting\} waiting, \$\{ui\.tipCounts\.confirmed\} confirmed`/);
+});

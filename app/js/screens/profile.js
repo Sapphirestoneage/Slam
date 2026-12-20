@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Profile: everything the person has told the app, on one page, each line with a Change button. The rows come from
 // math/audit.js (profile); this file only draws them. The account (save, share, sign out) and Export are at the bottom.
-import { h, btn, bar, rail, mount, status } from '../ui.js?v=7d5a0069';
-import * as store from '../store.js?v=7d5a0069';
-import { profile } from '../math/audit.js?v=7d5a0069';
-import { accountCard, startOver } from './account.js?v=7d5a0069';
+import { h, btn, bar, rail, mount, status } from '../ui.js?v=1f837d73';
+import * as store from '../store.js?v=1f837d73';
+import { profile } from '../math/audit.js?v=1f837d73';
+import { accountCard, startOver } from './account.js?v=1f837d73';
 
 // Which groups are open stays while the person goes off to change a line and comes back.
 const open = new Set();

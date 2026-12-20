@@ -6,19 +6,19 @@
 import { h, btn, chip } from '../solo/shell.js';
 import { cloudConfig, cloudOf } from '../cloud.js';
 import { SITE } from './config.js';
-import { funnelOf, biggestDrop } from '../math/funnel.js';
+import { funnelOf, biggestDrop, tipCounts } from '../math/funnel.js';
 import { tipCard } from './tipqueue.js';
 
 const main = document.getElementById('main'), cfg = await cloudConfig(), cloud = cloudOf(cfg);
-const ui = { days: 7, funnel: null, spots: null, calls: [], note: '', list: 0, tips: null };
+const ui = { days: 7, funnel: null, spots: null, calls: [], note: '', list: 0, tips: null, tipCounts: { waiting: 0, confirmed: 0 } };
 const card = (...kids) => h('div.st-card', {}, ...kids), pct = v => `${Math.round(v * 100)}%`;
 const download = (name, text) => { const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); };
 const closed = line => main.replaceChildren(card(h('h1', { style: { marginTop: 0 } }, 'Admin'), h('p', {}, line), h('div.st-row', {}, h('a.st-btn.primary', { href: 'account.html#me' }, 'Sign in'), h('a.st-btn.slim', { href: './' }, 'Home'))));
 
 async function load() {
-  const [funnel, spots, calls, list] = await Promise.all([cloud.rpc('admin_funnel', { days: ui.days }), cloud.rest('site_settings?key=eq.founding_spots_left&select=value'), cloud.rest('call_requests?select=created_at,ref,answers,brief&order=created_at.desc&limit=30'), cloud.rest('email_list?select=id&unsubscribed_at=is.null')]);
+  const [funnel, spots, calls, list, waiting] = await Promise.all([cloud.rpc('admin_funnel', { days: ui.days }), cloud.rest('site_settings?key=eq.founding_spots_left&select=value'), cloud.rest('call_requests?select=created_at,ref,answers,brief&order=created_at.desc&limit=30'), cloud.rest('email_list?select=id&unsubscribed_at=is.null'), cloud.rest('tip_waiting?select=status').catch(() => [])]);
   if (!cloud.demo) fetch(`${cfg.url}/functions/v1/mail`, { method: 'POST', headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, 'Content-Type': 'application/json' }, body: '{"kind":"tick"}' }).catch(() => {}); // follow-up emails that are due go out when the admin page opens
-  ui.funnel = funnelOf(funnel); ui.spots = Number(spots?.[0]?.value ?? NaN); ui.calls = calls || []; ui.list = (list || []).length;
+  ui.funnel = funnelOf(funnel); ui.spots = Number(spots?.[0]?.value ?? NaN); ui.calls = calls || []; ui.list = (list || []).length; ui.tipCounts = tipCounts(waiting);
 }
 const setSpots = async n => { await cloud.rest('site_settings?key=eq.founding_spots_left', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ value: n, updated_at: new Date().toISOString() }) }); ui.spots = n; ui.note = `Saved: ${n} of ${SITE.FOUNDING_SPOTS_TOTAL} founding spots left. The Work with Eli page shows it now.`; draw(); };
 const exportAll = async () => { const [site, game] = await Promise.all([cloud.rpc('admin_backup_site'), cloud.rpc('admin_backup').catch(() => null)]); download(`slam-export-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ site, game }, null, 2)); };
@@ -28,6 +28,7 @@ function draw() {
   main.replaceChildren(
     ui.note ? h('p.st-note', { role: 'status' }, ui.note) : null,
     h('div.st-card', { id: 'spots' }, h('h2', { style: { marginTop: 0 } }, 'Founding spots left'), h('div.st-chips', {}, Array.from({ length: SITE.FOUNDING_SPOTS_TOTAL + 1 }, (_, n) => chip(String(n), ui.spots === n, () => setSpots(n)))), h('p.st-small.st-soft', { style: { margin: '8px 0 0' } }, `The Work with Eli page says "X of ${SITE.FOUNDING_SPOTS_TOTAL} founding spots left".`)),
+    h('p.st-small', { id: 'tipcounts', style: { margin: '0 0 8px' } }, `Tips: ${ui.tipCounts.waiting} waiting, ${ui.tipCounts.confirmed} confirmed`),
     ui.tips,
     h('div.st-card', { id: 'funnel' }, h('h2', { style: { marginTop: 0 } }, 'The funnel'), h('div.st-chips', {}, [[7, '7 days'], [30, '30 days'], [null, 'All time']].map(([d, label]) => chip(label, ui.days === d, async () => { ui.days = d; await load(); draw(); }))),
       F.empty ? h('p', { style: { marginTop: '12px' } }, 'No visits counted in this window yet.') : h('div', {}, F.roads.map(r => h('div', { style: { marginTop: '14px' } }, h('div.st-flabel', {}, r.name),

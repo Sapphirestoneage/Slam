@@ -37,7 +37,8 @@ export function demoServer({ store, now = () => Date.now(), ttl = 3600 } = {}) {
       if (method === 'POST') { db.tips.push({ id: `tip-${now()}-${db.tips.length}`, ...body }); return done(201, null); }
       if (method === 'PATCH') { db.tips = db.tips.map(t => (t.id === id ? { ...t, ...body } : t)); return done(204, null); }
       if (method === 'DELETE') { db.tips = db.tips.filter(t => t.id !== id); return done(204, null); } }
-    if (table.startsWith('rpc/admin_') || table === 'call_requests' || table === 'email_list') { if (!admin) return done(403, {});
+    if (table.startsWith('rpc/admin_') || table === 'call_requests' || table === 'email_list' || table === 'tip_waiting') { if (!admin) return done(403, {});
+      if (table === 'tip_waiting') return done(200, [{ status: 'waiting' }, { status: 'asked' }, { status: 'confirmed' }]); // practice: statuses only, as the admin page asks
       if (table === 'rpc/admin_funnel') return done(200, { steps: [['tool_opened', 40], ['result_shown', 31], ['save_tapped', 9], ['account_created', 6], ['coaching_tapped', 4], ['qualify_finished', 3], ['call_booked', 2], ['quiz_started', 25], ['quiz_finished', 21], ['email_given', 5]].map(([step, people]) => ({ step, people, events: people })), items: [{ step: 'tool_opened', item: 'rent', people: 14 }, { step: 'tool_opened', item: 'payoff', people: 9 }, { step: 'quiz_finished', item: 'personality', people: 12 }, { step: 'question_opened', item: 'rent', people: 11 }], refs: [{ ref: 'moishehouse', step: 'tool_opened', people: 7 }, { ref: 'moishehouse', step: 'call_booked', people: 1 }], emails: 5, calls: 3 });
       if (table === 'call_requests') return done(200, [{ created_at: new Date(now()).toISOString(), ref: 'moishehouse', answers: { going: 'Debt I want gone' }, brief: 'Free call request\n\nTheir answers\n- What\'s going on? Debt I want gone' }]);
       if (table === 'email_list') return done(200, [{ id: 1 }, { id: 2 }]);

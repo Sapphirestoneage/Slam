@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=7d5a0069';
-import { forecast } from './forecast.js?v=7d5a0069';
-import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=7d5a0069';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=7d5a0069';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=7d5a0069';
-import { ladder, retiredDraw } from './flow.js?v=7d5a0069';
-import { safeToSpend, nextGoal } from './safe.js?v=7d5a0069';
-import { addMonths, monthYear, money } from './fmt.js?v=7d5a0069';
-import { candidates, debtPlan } from './moves.js?v=7d5a0069';
-import { RULES } from './rules.js?v=7d5a0069';
+import { path, currentStep } from './path.js?v=1f837d73';
+import { forecast } from './forecast.js?v=1f837d73';
+import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=1f837d73';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=1f837d73';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=1f837d73';
+import { ladder, retiredDraw } from './flow.js?v=1f837d73';
+import { safeToSpend, nextGoal } from './safe.js?v=1f837d73';
+import { addMonths, monthYear, money } from './fmt.js?v=1f837d73';
+import { candidates, debtPlan } from './moves.js?v=1f837d73';
+import { RULES } from './rules.js?v=1f837d73';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.

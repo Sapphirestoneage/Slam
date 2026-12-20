@@ -4,7 +4,7 @@
 -- keep an address for a result, put a confirmed address on the email list, unsubscribe anyone, read a call request
 -- for the brief, or save a sent tip. This grants exactly what supabase/functions/mail/index.ts does, and no more.
 -- Nothing changes for a visitor or a signed-in person: their rules are untouched, and no page holds this role's key.
--- CHANGES EXISTING TABLES (their grants): waits for Eli's yes before it is applied to the live database.
+-- CHANGES EXISTING TABLES (their grants). Eli said yes in SLAM-INVITE-6; applied to the live database 2026-12-20.
 -- Undo: supabase/undo/20261220170000_mail_function_tables.sql.
 grant select, insert, update on public.email_list to service_role;   -- keep an address, move the series along, unsubscribe
 grant select on public.call_requests to service_role;                -- the brief of a free call request, to the coach

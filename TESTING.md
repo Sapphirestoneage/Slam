@@ -55,7 +55,7 @@ Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step
   refused; the invite, tip screen, account and site walks still pass; layout walk: the same 16 known findings
   (9 clipped, 7 column), none on a page this prompt touched.
 - **Not tried:** a real confirm email and a real tap on its link (there is no email key), and the confirm and
-  unsubscribe steps on the live database (they need the grant that waits for Eli, question 716).
+  unsubscribe steps on the live database (the grant they need was applied in SLAM-INVITE-6, question 716).
 
 Scores against `QA.md` (Claude's reading): the tip box passes all 12 at 390: one box, one button, one line that
 says what happened. The app sign-in screen passes 11 of 12: the new line sits under an empty gap left for messages

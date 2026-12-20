@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=7d5a0069';
-import * as store from '../store.js?v=7d5a0069';
-import * as auth from '../auth.js?v=7d5a0069';
-import { withDevice } from '../math/actual.js?v=7d5a0069';
-import { brief } from '../math/levels.js?v=7d5a0069';
-import { focusAll } from '../math/focus.js?v=7d5a0069';
-import { fillBlanks } from '../math/together.js?v=7d5a0069';
-import { coachParts, filledNote } from './together.js?v=7d5a0069';
-import { steps } from '../flow.js?v=7d5a0069';
-import { modeSwitch, buildNote } from '../live.js?v=7d5a0069';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=1f837d73';
+import * as store from '../store.js?v=1f837d73';
+import * as auth from '../auth.js?v=1f837d73';
+import { withDevice } from '../math/actual.js?v=1f837d73';
+import { brief } from '../math/levels.js?v=1f837d73';
+import { focusAll } from '../math/focus.js?v=1f837d73';
+import { fillBlanks } from '../math/together.js?v=1f837d73';
+import { coachParts, filledNote } from './together.js?v=1f837d73';
+import { steps } from '../flow.js?v=1f837d73';
+import { modeSwitch, buildNote } from '../live.js?v=1f837d73';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -94,6 +94,29 @@ export function settings(root, go) {
   );
 }
 
+// The app was opened from a sign-in link: carry on as after any sign-in, or say the link did not work.
+export async function linkArrival(go) {
+  if (auth.A.user && !auth.cameByLink().failed) return afterSignIn(true, go);
+  toast('That sign-in link did not work. Tap Email me a link for a new one.');
+}
+
+// What follows any sign-in, by password or by a link from an email: the plan on the account meets the answers on
+// this device. isNew: a new account, private until its owner turns coach on.
+export async function afterSignIn(isNew, go) {
+  store.setWho(auth.A.user.email.split('@')[0]);
+  const mine = await auth.loadMine(),
+    started = await auth.claimStarts();
+  // A new account is private until its owner turns coach on. A file the coach started is coach-on from the start.
+  if (isNew && !mine) store.change(pp => (pp.share = started.length > 0), null);
+  if (mine?.data?.a && Object.keys(mine.data.a).length && !Object.keys(store.get().a).length)
+    store.replace(withDevice(mine.data, store.get()));
+  // What was filled in for them fills only the blanks; their own answers win.
+  for (const f of started) store.replace(fillBlanks(store.get(), f));
+  await auth.saveMine(store.get(), store.get().share !== false);
+  if (started.length) toast('Your coach filled in some answers for you. Profile shows each one: is it right?');
+  go(auth.pendingClaim() ? 'join' : 'plan'); // a file link waits: the join page finishes it
+}
+
 export function signin(root, go) {
   let isNew = true;
   const email = h('input', {
@@ -116,18 +139,12 @@ export function signin(root, go) {
       msg.textContent = err;
       return;
     }
-    store.setWho(email.value.trim().split('@')[0]);
-    const mine = await auth.loadMine(),
-      started = await auth.claimStarts();
-    // A new account is private until its owner turns coach on. A file the coach started is coach-on from the start.
-    if (isNew && !mine) store.change(pp => (pp.share = started.length > 0), null);
-    if (mine?.data?.a && Object.keys(mine.data.a).length && !Object.keys(store.get().a).length)
-      store.replace(withDevice(mine.data, store.get()));
-    // What was filled in for them fills only the blanks; their own answers win.
-    for (const f of started) store.replace(fillBlanks(store.get(), f));
-    await auth.saveMine(store.get(), store.get().share !== false);
-    if (started.length) toast('Your coach filled in some answers for you. Profile shows each one: is it right?');
-    go(auth.pendingClaim() ? 'join' : 'plan'); // a file link waits: the join page finishes it
+    await afterSignIn(isNew, go);
+  };
+  const link = async () => {
+    msg.textContent = 'One moment...';
+    const err = await auth.sendLink(email.value.trim());
+    msg.textContent = err ?? `Check ${email.value.trim()} for a sign-in link. Open it on this device and you are in.`;
   };
   const tabs = h('div', { class: 'seg' });
   const drawTabs = () => {
@@ -176,12 +193,14 @@ export function signin(root, go) {
         h('label', { class: 'label' }, 'Password'),
         pw,
         btn('Continue', go1, 'primary wide'),
+        h('p', { class: 'muted', style: 'margin: 12px 0 6px' }, 'No password, or made your account on the website?'),
+        Object.assign(btn('Email me a link', link, 'ghost wide'), { id: 'emaillink' }),
         msg,
-        // The website has its own sign-in (a link by email, no password). The two are not joined yet (SLAM-INVITE-5).
+        // The same account works on the website and here; each keeps its own sign-in on the device (SLAM-INVITE-6).
         h(
           'p',
           { class: 'muted', id: 'appsignin' },
-          "This is the app's own sign-in, with its own password. It is separate from the website's."
+          "Use your password, or get a sign-in link by email. The app keeps its own sign-in, separate from the website's."
         )
       )
     )

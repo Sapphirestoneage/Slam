@@ -95,7 +95,7 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   await p.click('#m-account ul:not([hidden]) a:has-text("App settings")'); await p.waitForURL(/\/app\/#\/settings$/); await p.waitForSelector('#settings, main .card');
   ok(/Settings/.test(await p.innerText('body')) && await p.isVisible('button:has-text("Sign in")'), '"App settings" opens the app\'s Settings screen; signed in on the website only, it offers the app\'s sign-in');
   await p.click('button:has-text("Sign in")'); await p.waitForSelector('#appsignin');
-  ok(/app's own sign-in, with its own password/.test(await p.innerText('#appsignin')), 'the app sign-in says it is the app\'s own, apart from the website\'s');
+  ok(/get a sign-in link by email. The app keeps its own sign-in, separate from the website's/.test(await p.innerText('#appsignin')), 'the app sign-in says the app keeps its own sign-in'); ok(await p.locator('#emaillink').isVisible(), 'Email me a link is a button on the app sign-in');
   if (process.env.WALK_OUT) await p.screenshot({ path: path.join(process.env.WALK_OUT, 'app-sign-in.png') });
   await p.goto(BASE + '/tips.html');
   await p.evaluate(() => localStorage.removeItem('slam.session'));

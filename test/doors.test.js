@@ -783,6 +783,20 @@ test('sent tips: anyone reads them, and nobody but the mail function adds, chang
   await db.root('delete from sent_tips');
 });
 
+// SLAM-INVITE-6: an account that is deleted gets no more tips.
+test('deleting your account takes your address off the weekly tip (the waiting table and the tip list), and nobody else\'s', async () => {
+  await attempt(P.admin, 'select 1');
+  const mail = (await db.root(`select email from auth.users where id = '${P.ana}'`)).rows[0].email;
+  await db.root(`delete from tip_waiting; delete from email_list;
+    insert into tip_waiting (email, status) values ('${mail}', 'confirmed'), ('other@example.com', 'waiting');
+    insert into email_list (email, item) values ('${mail}', 'weeklytip'), ('other@example.com', 'weeklytip')`);
+  await db.as(P.ana, 'select delete_my_account()');
+  const left = (await db.root(`select (select string_agg(email, ',') from tip_waiting) as waiting, (select string_agg(email, ',') from email_list where item = 'weeklytip') as tips,
+    (select count(*) from auth.users where id = '${P.ana}')::int as account`)).rows[0];
+  assert.deepEqual(left, { waiting: 'other@example.com', tips: 'other@example.com', account: 0 });
+  await db.root('delete from tip_waiting; delete from email_list');
+});
+
 // SLAM-INVITE-5: the addresses waiting for the weekly tip. Only the mail function writes; only the admin reads.
 test('the waiting tip list: nobody but the mail function adds, changes or removes an address, and only the admin reads it', async () => {
   await attempt(P.admin, 'select 1');

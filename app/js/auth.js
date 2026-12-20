@@ -2,8 +2,8 @@
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
 // are public by design.
-import { forAccount } from './math/actual.js?v=7d5a0069';
-import { newToken, hashToken } from './math/invite.js?v=7d5a0069';
+import { forAccount } from './math/actual.js?v=1f837d73';
+import { newToken, hashToken } from './math/invite.js?v=1f837d73';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
@@ -29,6 +29,13 @@ async function begin() {
   if (!globalThis.supabase?.createClient) return A; // the library did not load: the app still works, saved here only
   // The sign-in renews itself while the page is open, and is kept across reloads, so a call never ends in a sign-out.
   A.sb = globalThis.supabase.createClient(URL, KEY, { auth: { autoRefreshToken: true, persistSession: true } });
+  // Opened from a sign-in link in an email: the link's own sign-in is taken here, once.
+  if (arrived?.access_token) {
+    const r = await A.sb.auth
+      .setSession({ access_token: arrived.access_token, refresh_token: arrived.refresh_token })
+      .catch(() => ({ error: true }));
+    arrived.failed = !!r.error;
+  }
   const { data } = await A.sb.auth.getSession();
   A.user = data.session?.user ?? null;
   if (A.user) A.coach = await isCoach();
@@ -71,6 +78,43 @@ async function isCoach() {
   const q = await A.sb.from('coaches').select('user_id').eq('user_id', A.user.id);
   A.admin = (await A.sb.rpc('is_admin')).data === true;
   return A.admin || (!q.error && q.data.length > 0);
+}
+
+// "Email me a link" (SLAM-INVITE-6): the same sign-in link by email the website sends, so an account made on the
+// website gets into the app with the same address. The link comes back to this page, which takes it in (arrive,
+// then begin). The app keeps its own sign-in on this device; the website's is not touched.
+export const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v ?? ''));
+export async function sendLink(
+  email,
+  back = typeof location === 'undefined' ? null : `${location.origin}${location.pathname}`
+) {
+  if (!okEmail(email)) return 'Type your email first, then tap Email me a link.';
+  await start();
+  if (!A.sb) return 'The sign-in could not load. Check your connection and try again.';
+  const r = await A.sb.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, ...(back ? { emailRedirectTo: back } : {}) },
+  });
+  return r.error ? r.error.message : null;
+}
+// The address of a page opened from that link ends in "#access_token=..." (or "#error=..." when the link is old).
+export const fromLink = hash => /^#(access_token|error|error_code)=/.test(String(hash ?? ''));
+let arrived = null;
+export function arrive(hash) {
+  const q = new URLSearchParams(String(hash).replace(/^#/, ''));
+  arrived = {
+    access_token: q.get('access_token'),
+    refresh_token: q.get('refresh_token'),
+    failed: !q.get('access_token'),
+  };
+  return arrived;
+}
+export const cameByLink = () => arrived;
+// On opening: a sign-in link is taken in before any screen reads the address, and the address is tidied.
+export function takeLink() {
+  if (!fromLink(location.hash)) return;
+  arrive(location.hash);
+  history.replaceState(null, '', `${location.pathname}${location.search}#/signin`);
 }
 
 // The shortest password a new account may have. Checked here, whatever the sign-in service itself would accept.

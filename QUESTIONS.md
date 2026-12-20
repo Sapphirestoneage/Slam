@@ -30,7 +30,7 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 725. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 726. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
@@ -41,6 +41,7 @@ Newest month first. The number opens the full text.
 
 | # | What it is about |
 |---|---|
+| [725](docs/questions/2026-12.md#q725) | SLAM-INVITE-6 (Dec 20 2026). |
 | [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
 | [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
 | [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
@@ -49,7 +50,6 @@ Newest month first. The number opens the full text.
 | [719](docs/questions/2026-12.md#q719) | NEXTQ-1 (Dec 20 2026): three small choices in the ladders. |
 | [718](docs/questions/2026-12.md#q718) | NEXTQ-1 (Dec 20 2026): the balance transfer on the card payoff tool. |
 | [717](docs/questions/2026-12.md#q717) | NEXTQ-1 (Dec 20 2026): how fast costs rise. |
-| [716](docs/questions/2026-12.md#q716) | SLAM-INVITE-5 (Dec 20 2026). (a) The mail function's role has no read or write on any table of the live project, so resu |
 | [715](docs/questions/2026-12.md#q715) | SLAM-INVITE-4 (Dec 20 2026). (a) With no email key the weekly tip sign-up box now keeps no address ("change nothing"), s |
 | [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
 | [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |
@@ -78,10 +78,11 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered in part (6)
+### December 2026: answered in part (7)
 
 | # | What it is about |
 |---|---|
+| [716](docs/questions/2026-12.md#q716) | SLAM-INVITE-5 (Dec 20 2026). (a) The mail function's role has no read or write on any table of the live project, so resu |
 | [706](docs/questions/2026-12.md#q706) | Eli's photo and the bio line. |
 | [700](docs/questions/2026-12.md#q700) | The weekly tip: deploy the mail function, and who sends the tip? |
 | [683](docs/questions/2026-12.md#q683) | SLAM app, your answers to 682 are built (Dec 12 2026): the calls I made on the way. |

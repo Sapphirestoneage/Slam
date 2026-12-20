@@ -113,3 +113,31 @@ test('with the key, a new sign-up is asked to confirm at once; an email that fai
 test('the function never writes an address to a log', () => {
   assert.doesNotMatch(SRC, /console\.(log|error|warn|info|debug)/);
 });
+
+// SLAM-INVITE-6: a confirm link is good for 14 days.
+test('a confirm link older than 14 days confirms nothing: one fresh email goes, the old link is dead, the new one works', async () => {
+  const w = await world({ key: true }), days = n => new Date(Date.now() - n * 86400000).toISOString(), OLD = '44444444-4444-4444-8444-444444444444', OK = '55555555-5555-4555-8555-555555555555';
+  w.tables.tip_waiting.push({ id: 1, email: 'old@example.com', status: 'asked', consent_at: days(20), asked_at: days(15), token: OLD, ref: null, anonymous_id: null },
+    { id: 2, email: 'intime@example.com', status: 'asked', consent_at: days(20), asked_at: days(13), token: OK, ref: null, anonymous_id: null });
+  assert.match(await w.get(`c=${OLD}`), /That link expired\. We just sent you a new one\./);
+  assert.equal(w.tables.email_list.length, 0, 'an expired link puts nobody on the list');
+  assert.deepEqual(w.mails.map(m => [m.to[0], m.subject]), [['old@example.com', 'Confirm your weekly money tip']], 'one fresh confirm email');
+  const row = w.tables.tip_waiting[0], fresh = row.token;
+  assert.notEqual(fresh, OLD); assert.ok(w.mails[0].html.includes(`?c=${fresh}`), 'the new email carries the new link');
+  assert.ok(Date.now() - Date.parse(row.asked_at) < 60000, 'the 14 days start again from the new email');
+  // tapping the old link again, the same day or any day: no second email
+  assert.match(await w.get(`c=${OLD}`), /does not work anymore/); assert.match(await w.get(`c=${OLD}`), /does not work anymore/);
+  assert.equal(w.mails.length, 1, 'at most one resend: the old link no longer finds the address');
+  assert.match(await w.get(`c=${fresh}`), /You are confirmed/);
+  assert.deepEqual(w.tables.email_list.map(r => r.email), ['old@example.com']);
+  // 13 days is in time
+  assert.match(await w.get(`c=${OK}`), /You are confirmed/); assert.equal(w.mails.length, 1);
+});
+
+test('an expired link when the fresh email cannot go: nothing changes, and the page says to ask again', async () => {
+  const w = await world({ key: true, mailFails: true }), OLD = '66666666-6666-4666-8666-666666666666', asked = new Date(Date.now() - 30 * 86400000).toISOString();
+  w.tables.tip_waiting.push({ id: 1, email: 'old@example.com', status: 'asked', consent_at: asked, asked_at: asked, token: OLD, ref: null, anonymous_id: null });
+  assert.match(await w.get(`c=${OLD}`), /That link expired\. You can ask for the weekly tip again on the site\./);
+  assert.deepEqual([w.tables.tip_waiting[0].token, w.tables.tip_waiting[0].asked_at, w.tables.tip_waiting[0].status], [OLD, asked, 'asked']);
+  assert.equal(w.tables.email_list.length, 0);
+});

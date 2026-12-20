@@ -509,7 +509,7 @@ export const MATH = [
       'statement.rowsOfCsv', 'statement.outAsMinus', 'statement.rowsOfPdf', 'statement.splitFromRows', 'statement.splitFromCsv', // a statement file read into the spending map's three numbers
       'coaching.spotsLine', 'coaching.worthOf', 'coaching.briefOf', 'coaching.progressCardOf',
       // Run 8: the admin's funnel view (counts from the database, the drop-off between steps worked out here)
-      'funnel.ROADS', 'funnel.STEP_WORDS', 'funnel.funnelOf', 'funnel.biggestDrop',
+      'funnel.ROADS', 'funnel.STEP_WORDS', 'funnel.funnelOf', 'funnel.biggestDrop', 'funnel.tipCounts',
       // NEXTQ-1: the effects contract (what a tool's answer does to money over time), so any tool can be set beside any other
       'ripple.ripplePace', 'ripple.investedDifference', 'ripple.costVsRetirement', 'ripple.delayToGoal', 'ripple.hoursOfWork', 'ripple.costGrowthOf', // the shared next questions
       'ripple.fiChange', 'nextq.NQ_YEARS', 'nextq.NQ_FLIPS', 'nextq.nqRentBuy', 'nextq.nqPayoff', 'nextq.nqCar', 'nextq.nqFund', 'nextq.nqDebtInvest', 'nextq.nqWindfall', 'stack.STACK_SLOTS', 'stack.STACK_YEARS', 'stack.stackRun', 'stack.stackTotals', 'stack.stackConflicts', 'stack.pairsWell', 'stack.stackMove', 'stack.stackBar', 'stack.stackWhen', // stacking: several answers on one timeline
