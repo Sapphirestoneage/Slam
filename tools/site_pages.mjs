@@ -382,6 +382,16 @@ export function renderAccount() {
 <div class="st-card hero"><h1>My account</h1><p>${esc(ACCOUNT.description)}</p><p class="si-small">Your account is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
 }
+// My stack (NEXTQ-1): the answers a person set side by side, on one timeline. Drawn by js/site/stack.js on the tool
+// shell. Not for search results: what it shows is the person's own.
+const STACK = { file: 'stack.html', title: 'My stack', description: 'Your answers from different tools on one timeline: monthly cash flow, net worth in 5, 10 and 20 years, and your FI date.', noindex: true };
+export function renderStack() {
+  return shell(STACK, { attrs: ' data-stack="1"', css: ['css/start.css'], topOpts: { at: 'questions' }, scripts: ['js/site/stack.js'],
+    main: `<main class="st-main si-tool" id="main" tabindex="-1">
+<div class="st-card hero"><h1>My stack</h1><p>${esc(STACK.description)}</p><p class="si-small">Your stack is loading. If it does not appear, turn on JavaScript and reload.</p></div>
+</main>
+<span id="step" hidden></span>` });
+}
 // Work with Eli (Run 7), laid out by the value equation: the outcome, the proof, what you get, the promises, the
 // spots left, then the booking questions. The words are data/site/work.json. No price is on the page.
 export const workFile = () => json('data/site/work.json');
@@ -457,7 +467,7 @@ export function allPages() {
   if (lastLabel().label === 'Blog') out.push(['blog.html', renderBlog()]);
   out.push(['work.html', renderWork()], [eraFile().page, renderEra()]);
   const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account and the prep page are not in the sitemap
-  out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()]);
+  out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()], ['stack.html', renderStack()]);
   out.push(['data/site/search.json', JSON.stringify(searchIndex(), null, 1) + '\n']);
   out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.PUBLIC_URL}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
   return out;

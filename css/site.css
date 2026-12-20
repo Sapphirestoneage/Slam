@@ -286,3 +286,21 @@ li { margin-bottom: 6px; }
 .st-rung > summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
 .st-rung .st-math { margin-bottom: 12px; }
 @media (max-width: 420px) { .st-rnum { font-size: 1.05rem; } }
+/* NEXTQ-1: My stack (stack.html) and the Stack it row of a tool */
+.sk-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 18px; margin: 8px 0 4px; }
+.sk-num { font-size: 1.5rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.sk-pieces, .sk-links, .sk-checks { list-style: none; margin: 0; padding: 0; }
+.sk-checks li, .sk-links li { padding: 8px 0; }
+.sk-checks li + li, .sk-links li + li { border-top: 2px solid var(--border-row); }
+.sk-piece { border: 2px solid var(--border-row); border-radius: 14px; padding: 12px; margin: 10px 0 0; background: var(--card); }
+.sk-piece.sk-drag { opacity: .7; }
+.sk-piece.sk-drop { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.sk-head { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
+.sk-name small { display: block; color: var(--text-2); }
+.sk-grip { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--border-input); background: var(--card); color: var(--text); font-size: 1.3rem; cursor: grab; touch-action: none; }
+.sk-grip:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.sk-track { position: relative; height: 10px; border-radius: 999px; background: var(--border-row); margin: 10px 0 8px; overflow: hidden; }
+.sk-bar { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--primary); }
+.sk-scale { display: flex; justify-content: space-between; }
+.sk-acts { margin-top: 8px; flex-wrap: wrap; gap: 8px; }
+#stackit .st-chips { margin-top: 8px; }

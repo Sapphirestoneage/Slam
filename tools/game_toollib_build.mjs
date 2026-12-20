@@ -35,6 +35,7 @@ for (const q of JSON.parse(readFileSync(new URL('data/site/quizzes.json', root),
 SKIP['quizzes.html'] = 'the list of quizzes of the public site';
 for (const f of ['resources.html', 'tips.html', 'blog.html']) SKIP[f] = 'a page of the public site (Resources, the weekly tips, the blog)';
 for (const f of ['account.html', 'admin.html', 'booked.html', 'work.html']) SKIP[f] = 'a page of the public site (the account, the admin page, the prep page, Work with Eli)';
+SKIP['stack.html'] = 'a page of the public site (My stack: answers set on one timeline)';
 // Add-on pages (Eli, Nov 27 2026): a fold of the front door that is an add-on is off for standard players, like the
 // other add-ons. Its pages are held out of the game: not in the list, not in the menu, not in Find a tool, and their
 // names are not in the game's data file. --held prints them for the test. Excluded here, not yet switchable: the

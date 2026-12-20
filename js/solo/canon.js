@@ -12,10 +12,12 @@ import { GIG_SPECS } from './gig.js'; // working for yourself (run Not built, gr
 import { FW_SPECS } from './canonfw.js'; // Eli's frameworks and the canon (run Not built, groups 1 to 5, Part 4), drawn the same way
 import { FAMILY_SPECS } from './family.js'; // family money (run Not built, groups 1 to 5, Part 8), drawn the same way
 import { OWN_SPECS } from './ownpath.js'; // your own path, private pages (run Not built, groups 1 to 5, Part 6), drawn the same way
-import { ASK_SPECS } from './ask.js'; // the front page's questions (SLAM-LADDER-1, Run 3), drawn the same way
+import { ASK_SPECS, once, needs, fiRung } from './ask.js'; // the front page's questions (SLAM-LADDER-1, Run 3), drawn the same way
+import { nqCar } from '../math/nextq.js';
 import { workYearsOf, coastOf, COAST_AGES, dollarLaterOf, carFitsOf, CAR_RATES, expectedWorthOf, realWageOf, splitOf, homeFitsOf } from '../solo.js';
 
 const pct = (v, d = 0) => `${+(v * 100).toFixed(d)}%`, yrs = v => (v == null ? 'more than 70 years' : `${v < 10 ? v.toFixed(1) : Math.round(v)} years`), big = v => money(Math.round(v));
+const carNext = once((R, who) => nqCar(R, R, who));
 const x1 = v => `${+v.toFixed(1)}x`, cents = v => `$${v.toFixed(2)}`;
 const AGES = [22, 25, 30, 35, 40, 45, 50, 55, 60], PAY = [3000, 4000, 5000, 6500, 8000, 10000], GROSS_MONTH = [3500, 5000, 6500, 8000, 10000, 12500], GROSS_YEAR = [40000, 60000, 80000, 100000, 150000, 200000];
 const age = (label = 'Your age') => ({ key: 'age', label, picks: AGES, unit: 'years', plain: true }); // a box, so any age fits (SLAM-HOME-2)
@@ -83,9 +85,20 @@ const SPECS = {
   },
   car: {
     title: 'How much car fits my pay?', why: 'A car loan is the easiest place to overspend without noticing. One rule of thumb turns your pay into a price.',
-    fields: [{ key: 'grossMonthly', label: 'Your pay in a month, before taxes', picks: GROSS_MONTH, help: 'The top line of a pay stub, in a month. Yearly salary divided by 12.' }, { key: 'price', label: 'A price you are looking at', picks: [10000, 18000, 25000, 35000, 50000], help: 'Leave it empty to see the most that fits.', optional: true }],
+    fields: [{ key: 'grossMonthly', label: 'Your pay in a month, before taxes', picks: GROSS_MONTH, help: 'The top line of a pay stub, in a month. Yearly salary divided by 12.' }, { key: 'price', label: 'A price you are looking at', picks: [10000, 18000, 25000, 35000, 50000], help: 'Leave it empty to see the most that fits.', optional: true },
+      { key: 'carInsurance', label: 'Car insurance in a month', picks: [80, 120, 160, 220, 300], help: 'Leave it empty to leave it out.', optional: true, grow: 'carInsurance' }, { key: 'running', label: 'Gas and upkeep in a month', picks: [100, 150, 250, 400], help: 'Fuel or charging, oil, tires, repairs. Leave it empty to leave it out.', optional: true }],
     picks: [{ key: 'apr', label: 'Loan rate', start: 0.07, options: CAR_RATES.map(r => [pct(r), r]) }],
-    run: v => carFitsOf(v),
+    run: v => ({ ...carFitsOf(v), insurance: v.carInsurance ?? 0, running: v.running ?? 0, insuranceGrowth: v.carInsurance > 0 ? v.carInsuranceGrowth ?? 0 : 0 }),
+    ladder: [
+      { q: 'What is the payment?', answer: (V, who, R) => { const N = carNext(R, who); return { text: `${big(N.payment)} a month for ${N.months} months, after ${big(N.down)} down.`, number: `${big(N.payment)} a month`, math: [`${big(N.price)} less ${big(N.down)} down is a ${big(N.loan)} loan.`, `${N.months} payments at ${pct(R.apr)} a year come to ${big(N.interest)} of interest.`] }; } },
+      { q: 'What does it really cost in a year?', answer: (V, who, R) => { const N = carNext(R, who), extra = N.insurance + N.running > 0; return { text: extra ? `${big(N.yearly)} a year while the loan runs, then ${big(N.afterLoan)} a year to keep it going.` : `${big(N.yearly)} a year in payments alone. Add insurance and gas in the boxes above to count them.`, number: `${big(N.yearly)} a year`,
+        math: [`Payments: ${big(N.payment)} times 12 = ${big(N.payment * 12)}.`, ...(N.insurance ? [`Insurance: ${big(N.insurance * 12)} a year${N.insuranceGrowth ? `, rising about ${pct(N.insuranceGrowth, 1)} a year` : ''}.`] : []), ...(N.running ? [`Gas and upkeep: ${big(N.running * 12)} a year.`] : []), 'What the car loses in value each year is not counted here.'] }; } },
+      { q: 'What if I keep my car, or buy used?', answer: (V, who, R) => { const N = carNext(R, who); return N.keep == null ? null : { text: `Keep the car you have and invest the down payment and the payments: about ${big(N.keep)} in ${N.years} years. A used car at ${big(N.usedPrice)}, half the price: about ${big(N.used)}.`, number: big(N.keep),
+        math: [`${big(N.down)} today and ${big(N.payment)} a month for ${N.months} months, invested at 7% a year after inflation, then left alone until year ${N.years}.`, 'The used car costs half, so half as much is left to invest.', 'In today\'s dollars. Repairs on an older car are not counted.'] }; } },
+      { q: 'How much later is work optional?', answer: (V, who, R) => { const N = carNext(R, who); return fiRung(N.fi, 'This car moves', [`${big(N.down)} leaves your investments today, and ${big(N.payment)} a month is not invested for ${N.months} months.`]); } },
+      { q: 'How many hours of work is it?', answer: (V, who, R) => { const N = carNext(R, who), H = N.hours; return !H.ready ? needs('your pay') : { text: `About ${Math.round(H.hours)} hours of work, at ${money(Math.round(H.hourly))} an hour.`, number: `${Math.round(H.hours)} hours`, math: [`The price plus the loan interest: ${big(N.price + N.interest)}.`, `Divided by ${money(Math.round(H.hourly))} an hour = ${Math.round(H.hours)} hours, about ${+(H.weeks).toFixed(1)} work weeks.`, who.hourlyFrom === 'wage' ? 'The hourly rate is your real hourly wage, from the wage tool.' : 'The hourly rate is your take-home pay over a usual month of work. The wage tool gives your real one.'] }; } }],
+    effects: (V, R, who) => { const N = carNext(R, who); return [{ kind: 'oneTime', amount: -N.down, label: 'Down payment' }, { kind: 'monthly', amount: -N.payment, end: N.months, label: 'Car payment' }, { kind: 'debt', amount: N.loan, growth: R.apr, end: N.months, label: 'The car loan' },
+      ...(N.insurance + N.running > 0 ? [{ kind: 'monthly', amount: -(N.insurance + N.running), growth: N.insuranceGrowth, label: 'Insurance, gas and upkeep' }] : [])]; },
     chart: R => (R.price ? { kind: 'bars', caption: 'This payment next to the 8% line', items: [{ label: 'This car', value: R.payment, text: `${big(R.payment)} a month` }], mark: { value: R.maxPayment, label: `8% of your pay, ${big(R.maxPayment)} a month` } }
       : { kind: 'bars', caption: 'What the most car that fits is made of', items: [{ label: '20% down', value: R.maxDown, text: big(R.maxDown), tone: 'second' }, { label: 'The loan', value: R.maxLoan, text: big(R.maxLoan) }] }),
     answer: R => ({ lead: R.price ? `A ${money(R.price)} car, with 20% down over 3 years, is a payment of` : 'By the 20/3/8 rule, the most car that fits is about', big: R.price ? `${big(R.payment)} a month` : big(R.maxPrice),

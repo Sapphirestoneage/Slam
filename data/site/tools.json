@@ -1,5 +1,5 @@
 {
- "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its question, on buttons and in the Library. short: its short name (two or three words), for the button at the end of a weekly tip (Open: Card payoff). group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). After a change: node tools/site_pages.mjs.",
+ "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its question, on buttons and in the Library. short: its short name (two or three words), for the button at the end of a weekly tip (Open: Card payoff). group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). io: what it reads or gives, in the words of ioWords, so My stack can say which tools pair well. stack: true when its answer can be stacked (its spec has effects). After a change: node tools/site_pages.mjs.",
  "mostUsed": {
   "note": "The tools page shows these six under Most used until the tools were opened enough times (the rules mostUsedDays and mostUsedMinOpens in js/registry/assumptions.js). Ids of this file.",
   "fixed": ["retire", "rent", "payoff", "efund", "debtinvest", "spendmap"]
@@ -41,7 +41,8 @@
     "housing"
    ],
    "next": "freespend",
-   "words": "rent apartment lease landlord housing move"
+   "words": "rent apartment lease landlord housing move",
+   "io": ["pay", "rent"]
   },
   {
    "id": "debtinvest",
@@ -55,7 +56,9 @@
    "goal": "debt",
    "unlocks": [],
    "next": "payoff",
-   "words": "debt invest loan student loans pay off extra"
+   "words": "debt invest loan student loans pay off extra",
+   "io": ["debt", "rate", "extra", "investing"],
+   "stack": true
   },
   {
    "id": "payoff",
@@ -71,7 +74,9 @@
     "debtToIncome"
    ],
    "next": "efund",
-   "words": "credit card debt payoff interest apr balance"
+   "words": "credit card debt payoff interest apr balance",
+   "io": ["debt", "rate", "payment"],
+   "stack": true
   },
   {
    "id": "agecheck",
@@ -88,7 +93,8 @@
    ],
    "next": "retire",
    "credit": "the formula is from The Millionaire Next Door (Thomas Stanley and William Danko); the adjustment for people under 40 is The Money Guy Show's.",
-   "words": "net worth age compare savings"
+   "words": "net worth age compare savings",
+   "io": ["age", "netWorth"]
   },
   {
    "id": "efund",
@@ -107,7 +113,9 @@
     "ruleOf5"
    ],
    "next": "jobloss",
-   "words": "emergency fund savings cushion rainy day"
+   "words": "emergency fund savings cushion rainy day",
+   "io": ["age", "spending", "cash"],
+   "stack": true
   },
   {
    "id": "retire",
@@ -126,7 +134,8 @@
     "toFi"
    ],
    "next": "fire",
-   "words": "retire retirement 401k savings pension"
+   "words": "retire retirement 401k savings pension",
+   "io": ["age", "spending", "investing"]
   },
   {
    "id": "fire",
@@ -145,7 +154,8 @@
     "toFi"
    ],
    "next": "growth",
-   "words": "fire financial independence retire early number"
+   "words": "fire financial independence retire early number",
+   "io": ["spending", "investing"]
   },
   {
    "id": "spendmap",
@@ -164,7 +174,8 @@
    ],
    "next": "freespend",
    "credit": "the 50/30/20 rule is from All Your Worth (Elizabeth Warren and Amelia Warren Tyagi).",
-   "words": "budget spending 50/30/20 needs wants statement"
+   "words": "budget spending 50/30/20 needs wants statement",
+   "io": ["pay", "spending"]
   },
   {
    "id": "freespend",
@@ -183,7 +194,8 @@
     "savingsRate"
    ],
    "next": "efund",
-   "words": "spend guilt free fun money budget"
+   "words": "spend guilt free fun money budget",
+   "io": ["pay", "spending", "extra"]
   },
   {
    "id": "match",
@@ -199,7 +211,8 @@
     "savingsRateMatch"
    ],
    "next": "roth",
-   "words": "401k match employer free money"
+   "words": "401k match employer free money",
+   "io": ["pay", "investing"]
   },
   {
    "id": "roth",
@@ -213,7 +226,8 @@
    "goal": null,
    "unlocks": [],
    "next": "growth",
-   "words": "roth traditional ira 401k tax"
+   "words": "roth traditional ira 401k tax",
+   "io": ["pay", "investing"]
   },
   {
    "id": "cardpick",
@@ -228,7 +242,8 @@
    "unlocks": [],
    "next": "payoff",
    "credit": "card terms are each issuer's own published terms, read on the date shown beside each card.",
-   "words": "credit card rewards points annual fee cash back"
+   "words": "credit card rewards points annual fee cash back",
+   "io": ["spending", "debt"]
   },
   {
    "id": "wage",
@@ -245,7 +260,8 @@
    "unlocks": [],
    "next": "freespend",
    "credit": "the real hourly wage is step 2 of Your Money or Your Life (Vicki Robin and Joe Dominguez).",
-   "words": "wage hourly hours pay cost time job"
+   "words": "wage hourly hours pay cost time job",
+   "io": ["pay", "hours"]
   },
   {
    "id": "growth",
@@ -259,7 +275,8 @@
    "goal": "invest",
    "unlocks": [],
    "next": "fire",
-   "words": "invest monthly compound growth"
+   "words": "invest monthly compound growth",
+   "io": ["extra", "investing"]
   },
   {
    "id": "rentbuy",
@@ -273,7 +290,9 @@
    "goal": null,
    "unlocks": [],
    "next": "rent",
-   "words": "rent buy house home mortgage down payment"
+   "words": "rent buy house home mortgage down payment",
+   "io": ["rent", "home", "cash"],
+   "stack": true
   },
   {
    "id": "combine",
@@ -287,7 +306,8 @@
    "goal": null,
    "unlocks": [],
    "next": "freespend",
-   "words": "partner couple marriage joint accounts split bills"
+   "words": "partner couple marriage joint accounts split bills",
+   "io": ["pay", "spending"]
   },
   {
    "id": "feexray",
@@ -303,7 +323,8 @@
    "goal": null,
    "unlocks": [],
    "next": "growth",
-   "words": "advisor fee aum investment fees"
+   "words": "advisor fee aum investment fees",
+   "io": ["investing"]
   },
   {
    "id": "uneven",
@@ -317,7 +338,8 @@
    "goal": "fund",
    "unlocks": [],
    "next": "efund",
-   "words": "uneven irregular income freelance gig budget"
+   "words": "uneven irregular income freelance gig budget",
+   "io": ["pay", "spending", "cash"]
   },
   {
    "id": "jobloss",
@@ -335,7 +357,8 @@
     "cushion"
    ],
    "next": "efund",
-   "words": "job loss laid off unemployment layoff runway"
+   "words": "job loss laid off unemployment layoff runway",
+   "io": ["cash", "spending"]
   },
   {
    "id": "windfall",
@@ -349,7 +372,9 @@
    "goal": null,
    "unlocks": [],
    "next": "match",
-   "words": "raise bonus windfall tax refund extra money"
+   "words": "raise bonus windfall tax refund extra money",
+   "io": ["pay", "extra"],
+   "stack": true
   },
   {
    "id": "matters",
@@ -365,7 +390,8 @@
    "goal": null,
    "unlocks": [],
    "next": "growth",
-   "words": "game start early earn more invest"
+   "words": "game start early earn more invest",
+   "io": ["age", "investing"]
   },
   {
    "id": "zombie",
@@ -387,7 +413,8 @@
     "ruleOf5"
    ],
    "next": "efund",
-   "words": "game emergency months cash last"
+   "words": "game emergency months cash last",
+   "io": ["cash", "spending", "age"]
   },
   {
    "id": "score",
@@ -411,7 +438,8 @@
     "cushion"
    ],
    "next": "lever",
-   "words": "score checkup health grade"
+   "words": "score checkup health grade",
+   "io": ["pay", "spending", "cash", "debt", "investing"]
   },
   {
    "id": "lever",
@@ -434,7 +462,8 @@
     "fiShare"
    ],
    "next": "fire",
-   "words": "lever checkup spend less earn more years"
+   "words": "lever checkup spend less earn more years",
+   "io": ["pay", "spending", "investing"]
   },
   {
    "id": "car",
@@ -451,7 +480,9 @@
    "unlocks": [],
    "next": "freespend",
    "credit": "the 20/3/8 rule is The Money Guy Show's (Brian Preston and Bo Hanson).",
-   "words": "car auto vehicle truck loan payment price afford 20/3/8"
+   "words": "car auto vehicle truck loan payment price afford 20/3/8",
+   "io": ["pay", "car", "payment", "cash"],
+   "stack": true
   },
   {
    "id": "splitrent",
@@ -468,7 +499,25 @@
    "unlocks": [],
    "next": "combine",
    "credit": "splitting by room size or by share of income are the two common fairness rules; there is no one fair split.",
-   "words": "rent split roommate roommates housemate share room bills fair partner"
+   "words": "rent split roommate roommates housemate share room bills fair partner",
+   "io": ["rent", "pay"]
   }
- ]
+ ],
+ "ioWords": {
+  "note": "The plain words for io, as My stack shows them (Pairs well with).",
+  "pay": "your pay",
+  "rent": "rent",
+  "debt": "debt",
+  "rate": "an interest rate",
+  "extra": "money left over each month",
+  "investing": "investing",
+  "age": "your age",
+  "netWorth": "net worth",
+  "spending": "your spending",
+  "cash": "your cash",
+  "hours": "your hours",
+  "home": "a home",
+  "car": "a car",
+  "payment": "a monthly payment"
+ }
 }

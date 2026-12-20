@@ -119,3 +119,19 @@ export function moveIn(store, guest) {
   });
   return out;
 }
+
+// ---- My stack (NEXTQ-1, step 5): the answers set side by side, kept with the plan ----
+// profile.stack = { main: [piece], sim1: [...], sim2: [...], sim3: [...] }. A piece is one tool's answer:
+// { tool, name, page, values (the tool's own boxes), effects (js/math/effects.js), at }. Main is the stack the person
+// means to live; Sim 1, 2 and 3 are for trying. A tool has one piece a slot: stacking it again takes the old one's place.
+export const STACK_KEYS = ['main', 'sim1', 'sim2', 'sim3'];
+export const stackOf = (doc, slot = 'main') => doc?.profile?.stack?.[slot] || [];
+const stackSet = (store, slot, list) => { if (!STACK_KEYS.includes(slot)) throw new Error(`profile: no stack called ${slot}`); store.setDoc('profile', { stack: { ...(store.doc.profile?.stack || {}), [slot]: list } }); };
+export function stackPut(store, slot, piece) {
+  if (!piece?.tool || !Array.isArray(piece.effects)) return false;
+  const list = stackOf(store.doc, slot), at = list.findIndex(p => p.tool === piece.tool), next = { ...piece, at: piece.at ?? store.now() };
+  stackSet(store, slot, at < 0 ? [...list, next] : list.map((p, i) => (i === at ? next : p)));
+  return true;
+}
+export const stackTake = (store, slot, tool) => stackSet(store, slot, stackOf(store.doc, slot).filter(p => p.tool !== tool));
+export const stackOrder = (store, slot, list) => stackSet(store, slot, list);

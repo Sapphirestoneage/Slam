@@ -15,6 +15,9 @@
 // `ladder`: the next questions, [{ q, answer(values, profile, result) -> { text, number, math } or null }], shown under
 // the answer: one sentence and one number a rung, the math behind a tap. profile is js/math/account.js whoOf: the
 // plan's own age, pay, goal and real hourly wage where they are on file.
+// `effects(values, result, profile)`: what the answer does to money over time (js/math/effects.js). A tool that has it
+// shows Stack it under its answer: one tap sets the answer in the stack last used (Main at first), then Main, Sim 1,
+// Sim 2 or Sim 3 can be picked. The stack is kept by js/profile.js and shown on stack.html.
 import { boot, h, btn, chip, money, numBox, copyLink, foot } from './shell.js';
 import { onFile } from '../journey.js';
 import { offer } from '../profile.js';
@@ -24,6 +27,9 @@ import { track, refOf } from '../site/track.js';
 import { TRUST_LINE } from '../trust.js';
 import { costGrowthOf } from '../math/ripple.js';
 import { whoOf } from '../math/account.js';
+import { effectsOf } from '../math/effects.js';
+import { STACK_SLOTS } from '../math/stack.js';
+import { stackOf, stackPut, stackTake } from '../profile.js';
 
 // A page of the public site names its tool (<html data-site="rent">). Its row in data/site/tools.json (the one config
 // of every tool) says the next tool and whose idea it is; the page then ends with Next tool, Save this and Share this.
@@ -67,6 +73,20 @@ function calcPageWith(id, spec, site) {
           h('summary', {}, h('span.st-rq', {}, x.q), h('span.st-rtext', {}, x.a.text), h('span.st-rnum', {}, x.a.number)),
           h('div.st-small.st-soft', { style: { margin: '2px 0 4px' } }, 'The math'), h('ol.st-math', {}, (x.a.math || []).map(m => h('li.st-small', {}, m))))));
     };
+    // Stack it: the answer as a piece of My stack. One tap adds it; the four chips say where it sits and move it.
+    const stackCard = (R, V) => {
+      if (!me || !spec.effects) return null;
+      const fx = effectsOf(spec.effects(V, R, whoOf(api.store.doc, api.ref)));
+      if (!fx.length) return null;
+      const mine = mineOf(V), sig = JSON.stringify(mine), at = ui.stacked?.sig === sig ? ui.stacked.slot : null, name = id => STACK_SLOTS.find(x => x[0] === id)[1];
+      // the link carries the file itself, so a tap that follows Stack it at once still finds the piece there
+      const add = id => { if (at && at !== id) stackTake(api.store, at, me.id); stackPut(api.store, id, { tool: me.id, name: me.short, page: me.page, values: mine, effects: fx }); api.remember({ stack_slot: id }); ui.stacked = { sig, slot: id }; api.render(); };
+      return h('div.st-card', { id: 'stackit' }, h('h2', { style: { marginTop: 0 } }, 'Stack it'),
+        at ? h('p', { role: 'status', style: { margin: '0 0 10px' } }, `Added to ${name(at)}.`) : h('p.st-small', { style: { margin: '0 0 10px' } }, 'Set this answer beside your other answers and see what they add up to.'),
+        at ? h('div.st-row', {}, h('a.st-btn.primary', { id: 'seestack', href: `stack.html?slot=${at}`, onClick: async e => { e.preventDefault(); const u = await api.link(); location.href = `stack.html?slot=${at}${u.slice(u.indexOf('#'))}`; } }, 'See my stack ›')) : h('div.st-row', {}, btn('Stack it', () => add(mem().stack_slot ?? 'main'), 'primary')),
+        at ? h('div.st-field', { style: { margin: '12px 0 0' } }, h('div.st-flabel', { id: 'slotlabel' }, 'Which stack it is in'), h('div.st-chips', { role: 'group', 'aria-labelledby': 'slotlabel' }, STACK_SLOTS.map(([id, label]) => chip(label, at === id, () => add(id)))),
+          h('div.st-small.st-soft', { style: { marginTop: '4px' } }, 'Main is the one you mean to live. Sim 1, 2 and 3 are for trying things out.')) : null);
+    };
     const answerCard = (over = {}) => {
       if (!spec.run) return null;
       const V = values(over), R = spec.run(V, api.ref, api);
@@ -80,7 +100,7 @@ function calcPageWith(id, spec, site) {
         A.small ? h('p.st-small.st-soft', {}, A.small) : null,
         A.math?.length ? h('details.st-fold', { id: 'math' }, h('summary', {}, 'Show the math'), h('ol.st-math', {}, A.math.map(m => h('li.st-small', {}, m)))) : null,
         (A.fold || []).map(([summary, ...paras]) => h('details.st-fold', {}, h('summary', {}, summary), paras.map(p => h('p.st-small', {}, p)))),
-        me ? h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE) : null), ladderCard(R, V));
+        me ? h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE) : null), ladderCard(R, V), stackCard(R, V));
     };
     // The last card of a public tool: one next step, Save this, Share this. Save and share show once there is an answer.
     const tail = (api, values) => {
@@ -97,7 +117,7 @@ function calcPageWith(id, spec, site) {
         next ? h('div.st-row', {}, h('a.st-btn.primary.big', { id: 'nexttool', href: next.page }, `Next: ${next.q} ›`)) : null,
         ready ? h('div.st-row', { style: { marginTop: '10px' } }, h('a.st-btn.slim', { id: 'savethis', href: `account.html?from=${me.id}`, onClick: () => track('save_tapped', me.id, { once: false }) }, 'Save this'), btn(ui.share ? 'Close sharing' : 'Share this', () => { ui.share = !ui.share; ui.note = ''; api.render(); }, 'slim')) : null,
         ready ? h('p.st-small.st-soft', { style: { margin: '8px 0 0' } }, 'Your answers are kept on this device. Save this puts them on every device you sign in on.') : null,
-        panel, h('p.st-small', { style: { margin: '10px 0 0' } }, h('a', { href: 'library.html' }, 'Browse all tools')));
+        panel, h('p.st-small', { style: { margin: '10px 0 0' } }, h('a', { href: 'library.html' }, 'Browse all tools'), STACK_SLOTS.some(([id]) => stackOf(api.store.doc, id).length) ? [' · ', h('a', { href: 'stack.html' }, 'My stack')] : null));
     };
     const shown = () => { const V = values(); return spec.fields.filter(f => !f.when || f.when(V)); }; // when: a field that only shows for some answers (roommates: the third room)
     let card = answerCard();
@@ -120,7 +140,7 @@ function calcPageWith(id, spec, site) {
     ui.mineAtOpen ??= spec.fields.some(f => f.plan && filed(f) != null); // on file when the page opened, not typed here a moment ago
     const mineOn = !shared && ui.mineAtOpen;
     const tryOff = () => { api.remember({ [key('try')]: null, ...Object.fromEntries(spec.fields.filter(f => f.plan).map(f => [key(f.key), null])) }); api.render(); };
-    const modeRow = shared ? h('p.st-small.st-mode', { role: 'status' }, 'You opened a shared answer. Change any box to try your own numbers. Nothing here is saved to your plan until you do.')
+    const modeRow = shared ? h('p.st-small.st-mode', { role: 'status' }, /[?&]from=stack/.test(location.search) ? 'These are the numbers of a piece of your stack. Change a box, then tap Stack it to update the piece.' : 'You opened a shared answer. Change any box to try your own numbers. Nothing here is saved to your plan until you do.')
       : trying() ? h('div.st-row.st-mode', {}, h('span.st-small', {}, 'Trying other numbers. Your saved numbers are not changed.'), btn('Back to my numbers', tryOff, 'slim'))
       : mineOn && me ? h('div.st-row.st-mode', {}, h('span.st-tag', {}, 'Using your numbers'), btn('Try other numbers', () => { api.remember({ [key('try')]: true }); api.render(); }, 'slim')) : null;
     const inputs = !spec.fields.length ? null : h('div.st-card', { onFocusout: e => { const t = e.relatedTarget, main = $('main'); if (!t || t === main || !main.contains(t)) setTimeout(() => api.render(), 0); } },

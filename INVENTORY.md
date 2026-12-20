@@ -23,6 +23,8 @@ All of these are drawn by one renderer (`js/solo/calc.js`) from a spec, or by a 
 tests. **None has a chart. None has link preview tags. Most have a fold that explains the rule and names whose idea
 it is, and "Copy my link"; few say "Show the math" in those words.** So against the new bar every one is **rough**.
 
+NEXTQ-1 (Dec 20 2026): a spec can carry `ladder` (The next question, under the answer) and `effects` (Stack it). Six public tools have both: rent or buy, card payoff, how much car, emergency fund size, debt or invest, raise or bonus. `stack.html` (My stack) sets stacked answers on one timeline. Math: `js/math/effects.js`, `ripple.js`, `stack.js`, `nextq.js`. Walk: `node tools/e2e/nextq_walk.cjs`.
+
 | Group (spec file) | Pages |
 |-------------------|-------|
 | Canon (`js/solo/canon.js`) | `years`, `coast`, `dollar`, `car`, `worth`, `wage`, `split`, `home` |

@@ -52,6 +52,31 @@ export function hoursOfWork(dollars = null, hourly = null) {
   return { ready: true, hours, days: hours / 8, weeks: hours / 40, hourly };
 }
 
+// What a change does to two dates: the month investments cover spending (FI) and the month they would get there by
+// the age work stops with nothing more added (Coast). All in today's dollars at the real return.
+// who: { invested, monthly (what is left over a month), spending, age, retireAge }.
+// change: { oneTime at month `at`, monthly from `start` to `end` (null: for good), spending (more spent a month, for good) }.
+// Returns { ready, fi: { before, after, months }, coast: { before, after, months } }; a month is null when it is past
+// 70 years or the age is not known (coast), and months is after less before (under zero: sooner).
+export function fiChange(who = {}, change = {}, pace = {}) {
+  const { r, wr } = pace;
+  if (!fin(who.invested) || !fin(who.monthly) || !(who.spending > 0) || !fin(r) || !(wr > 0)) return { ready: false };
+  const rm = (1 + r) ** (1 / 12), stop = who.age > 0 ? Math.round(((who.retireAge ?? 65) - who.age) * 12) : null;
+  const when = ch => {
+    const target = (who.spending + (ch?.spending ?? 0)) * 12 / wr; let inv = who.invested, fi = null, coast = null;
+    for (let m = 0; m <= 840; m++) {
+      if (fi == null && inv >= target) fi = m;
+      if (coast == null && stop != null && inv * (1 + r) ** (Math.max(0, stop - m) / 12) >= target) coast = m;
+      let add = who.monthly;
+      if (ch) { if (m >= (ch.start ?? 0) && (ch.end == null || m < ch.end)) add += ch.monthly ?? 0; if (m === (ch.at ?? 0)) add += ch.oneTime ?? 0; }
+      inv = inv * rm + add;
+    }
+    return { fi, coast };
+  };
+  const b = when(null), a = when(change), less = (x, y) => (x == null || y == null ? null : x - y);
+  return { ready: true, fi: { before: b.fi, after: a.fi, months: less(a.fi, b.fi) }, coast: { before: b.coast, after: a.coast, months: less(a.coast, b.coast) } };
+}
+
 // How fast a recurring cost usually rises in a year (the reference file's costGrowth, each with its source and date).
 // key: rent, propertyTax, homeInsurance, hoa, maintenance, carInsurance. guess: no dated source yet. null: no such cost.
 export function costGrowthOf(ref, key) {

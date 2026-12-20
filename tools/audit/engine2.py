@@ -1567,6 +1567,59 @@ def fx_check(x, o, ck):
     ck('cash set aside', o['setAside'], sum(e['amount'] for e, _ in rows if e['kind'] == 'asset' and e.get('as') == 'cash'), 0.01)
 
 
+
+def stack_check(x, o, ck, law):
+    """My stack (js/math/stack.js), run a second time: each piece's effects laid out month by month first, then the
+    five rules of the run applied in order, with every amount kept in the dollars of its own month."""
+    P = law['presets']; r, infl, wr = P['realReturn']['default'], P['inflation']['default'], P['withdrawalRate']['default']
+    grow, n, little, max_wait = ((1 + r) * (1 + infl)) ** (1 / 12), x['months'], 1000, 120
+    b = {k: (v or 0) for k, v in x['base'].items()}
+    ps = []
+    for p in x['pieces']:
+        es = [fx_norm(e) for e in p['effects'] if e['amount'] != 0]
+        up = max(0, -sum(e['amount'] for e in es if e['kind'] == 'oneTime' and e['start'] == 0))
+        aside = sum(e['amount'] for e in es if e['kind'] == 'asset' and e.get('as') == 'cash')
+        rows = [(e, fx_months(e, n)) for e in es]
+        ps.append({'rows': rows, 'up': up, 'aside': aside, 'start': None if up > 0 or aside > 0 else 0, 'scale': 1.0, 'short': False,
+                   'monthly0': sum(e['amount'] for e in es if e['kind'] == 'monthly' and e['start'] == 0)})
+    waiting = [p for p in ps if p['start'] is None]
+    file_debt = max(0, b['debt'] - sum(e['amount'] for p in ps for e, _ in p['rows'] if e['kind'] == 'debt'))
+    def tot(m, want):
+        t = 0.0
+        for p in ps:
+            if p['start'] is None or m < p['start']: continue
+            t += sum(row[m - p['start']] for e, row in p['rows'] if want(e)) * p['scale']
+        return t
+    is_cash = lambda e: e['kind'] in ('monthly', 'oneTime')
+    cash, inv, fi, low, worth = b['cash'], b['invested'], None, None, []
+    for m in range(n):
+        price = (1 + infl) ** (m / 12); spare = (b['takeHome'] - b['spending']) * price
+        held = lambda: max(little, sum(p['aside'] for p in ps if p['start'] is not None)) * price
+        while waiting:
+            p = waiting[0]; enough = cash - p['up'] * price >= held() - 0.005
+            if not enough and m < max_wait and spare + tot(m, is_cash) > 0: break
+            p['start'], p['scale'], p['short'] = m, price, not enough; waiting.pop(0)
+        flow = spare + tot(m, is_cash); cash += flow
+        target = (held() + waiting[0]['up'] * price) * (1 + infl) ** (1 / 12) if waiting else held()
+        put = min(max(flow, 0), max(0, cash - target)); cash -= put; inv = inv * grow + put
+        worth.append((cash + inv + tot(m, lambda e: e['kind'] == 'asset' and e.get('as') != 'cash') - tot(m, lambda e: e['kind'] == 'debt')) / price - file_debt)
+        need = b['spending'] - tot(m, lambda e: e['kind'] == 'monthly' and e.get('as') != 'income') / price
+        if fi is None and b['spending'] > 0 and inv / price >= need * 12 / wr: fi = m
+        if low is None and x['base']['cash'] is not None and cash < little * price - 0.5 and cash < b['cash'] - 0.5: low = m
+    for i, p in enumerate(ps):
+        ck(f'piece {i} starts', o['starts'][i], p['start'], 0); ck(f'piece {i} short of cash', o['short'][i], p['short'])
+    ck('monthly cash flow', o['flowNow'], b['takeHome'] - b['spending'] + sum(p['monthly0'] for p in ps), 0.01)
+    for y in (5, 10, 20):
+        ck(f'net worth at {y} years', o[f'at{y}'], worth[y * 12], 1)
+    ck('the FI month', o['fiMonth'], fi, 0); ck('the first month cash is low', o['lowMonth'], low, 0)
+    ck('cash at the end', o['cashEnd'], cash / (1 + infl) ** ((n - 1) / 12), 1); ck('invested at the end', o['investedEnd'], inv / (1 + infl) ** ((n - 1) / 12), 1)
+    users = [p for p in ps if p['up'] > 0 or p['aside'] > 0]; kinds = []
+    if users and x['base']['cash'] is None: kinds.append('noCash')
+    elif len(users) > 1 and sum(p['up'] + p['aside'] for p in users) > b['cash']: kinds.append('sameCash')
+    if low is not None: kinds.append('lowCash')
+    ck('what to look at', o['conflicts'] == ','.join(kinds), True)
+
+
 def quick_check(fn, x, o, ck, law):
     """The quick calculators (M8Q), worked out again: closed forms where SLAM steps, and the other way round."""
     def fv(start, monthly, rate, n):
@@ -2278,7 +2331,8 @@ def run(cases, ref, il=None):
                 v = price * G ** (m - 1)
                 pmi = loan * x['pmiPct'] / 1200 if under and left(m - 1) > 0.8 * price else 0.0
                 pi = pay if m <= n else 0.0
-                return pi + v * (x['taxPct'] + x['maintPct']) / 1200 + (x['insYear'] / 12 + x['hoa'] + x['repairsYear'] / 12) * G ** (m - 1) + pmi, pmi
+                F = lambda k: (G if x.get(k) is None else (1 + x[k] / 100) ** (1 / 12)) ** (m - 1)   # a cost with its own growth rises at it; without one it follows the home
+                return pi + price * x['taxPct'] / 1200 * F('taxGrowthPct') + price * x['maintPct'] / 1200 * F('maintGrowthPct') + x['insYear'] / 12 * F('insGrowthPct') + x['hoa'] * F('hoaGrowthPct') + x['repairsYear'] / 12 * G ** (m - 1) + pmi, pmi
             rent = lambda m: (x['rent'] + x['rentIns']) * Gr ** (m - 1)
             ck('principal and interest', o['pmt'], pay, max(0.01, pay * 1e-9))
             f = o['first']
@@ -3206,6 +3260,26 @@ def run(cases, ref, il=None):
         elif fn == 'rpHours':
             hrs = x['dollars'] / x['hourly']
             ck('hours', o['hours'], hrs, 1e-9); ck('days', o['days'], hrs / 8, 1e-9); ck('weeks', o['weeks'], hrs / 40, 1e-9)
+        elif fn == 'rpFi':
+            w, c = x['who'], x['change']; r, wr = x['pace']['r'], x['pace']['wr']
+            def when(ch):
+                target = (w['spending'] + (ch.get('spending') or 0 if ch else 0)) * 12 / wr
+                stop = None if w.get('age') is None else round((w['retireAge'] - w['age']) * 12)
+                inv, fi, coast = w['invested'], None, None
+                for m in range(0, 841):
+                    if fi is None and inv >= target: fi = m
+                    if coast is None and stop is not None and inv * (1 + r) ** (max(0, stop - m) / 12) >= target: coast = m
+                    add = w['monthly']
+                    if ch:
+                        if m >= (ch.get('start') or 0) and (ch.get('end') is None or m < ch['end']): add += ch.get('monthly') or 0
+                        if m == (ch.get('at') or 0): add += ch.get('oneTime') or 0
+                    inv = inv * (1 + r) ** (1 / 12) + add
+                return fi, coast
+            b, a = when(None), when(c)
+            ck('FI month before', o['fiBefore'], b[0], 0); ck('FI month after', o['fiAfter'], a[0], 0)
+            ck('coast month before', o['coastBefore'], b[1], 0); ck('coast month after', o['coastAfter'], a[1], 0)
+        elif fn == 'stackRun':
+            stack_check(x, o, ck, ref)
         elif fn == 'wayHistory':
             mine = way_history(x['cycles'], x['tolerate'])
             for name in ('n', 'ok', 'worst', 'cutsWorst'):

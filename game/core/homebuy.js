@@ -111,18 +111,22 @@ function hbRun(x = {}) {
   const hg = Math.pow(1 + hbN(x.homeGrowthPct) / 100, 1 / 12) - 1, rg = Math.pow(1 + hbN(x.rentGrowthPct) / 100, 1 / 12) - 1;
   const compare = x.rent != null, once = down + (x.price * hbN(x.closingPct)) / 100, sell = 1 - hbN(x.sellingPct) / 100;
   let fvBuy = once, fvRent = 0, bal = loan, value = x.price, rent = hbN(x.rent), rentIns = hbN(x.rentIns), up = 1, sumMore = 0, pmiMonths = 0, ownSum = 0, rentSum = 0;
+  // A cost with its own yearly growth (taxGrowthPct, insGrowthPct, hoaGrowthPct, maintGrowthPct) rises at that rate
+  // from its first month. Left out, it follows the home's value, as before.
+  const own = k => (x[k] == null ? null : Math.pow(1 + x[k] / 100, 1 / 12) - 1), tg = own('taxGrowthPct'), ig = own('insGrowthPct'), og = own('hoaGrowthPct'), mg = own('maintGrowthPct');
+  let upT = 1, upI = 1, upH = 1, upM = 1;
   let first = null, firstRent = null;
   const dBuy = [-fvBuy + value * sell - bal], dRent = compare ? [0] : null, byYear = [];
   for (let m = 1; m <= months; m++) {
     const pi = bal > 0 ? Math.min(pmt, bal * (1 + lr)) : 0, interest = bal * lr;
     const pmi = under20 && bal > HB_RULES.pmiUntil * x.price ? (loan * hbN(x.pmiPct)) / 1200 : 0;
-    const line = { pi, tax: (value * hbN(x.taxPct)) / 1200, ins: (hbN(x.insYear) / 12) * up, pmi, hoa: hbN(x.hoa) * up, maint: (value * hbN(x.maintPct)) / 1200, repairs: (hbN(x.repairsYear) / 12) * up };
+    const line = { pi, tax: ((tg == null ? value : x.price * upT) * hbN(x.taxPct)) / 1200, ins: (hbN(x.insYear) / 12) * (ig == null ? up : upI), pmi, hoa: hbN(x.hoa) * (og == null ? up : upH), maint: ((mg == null ? value : x.price * upM) * hbN(x.maintPct)) / 1200, repairs: (hbN(x.repairsYear) / 12) * up };
     line.total = line.pi + line.tax + line.ins + line.pmi + line.hoa + line.maint + line.repairs;
     const rentOut = rent + rentIns;
     if (m === 1) { first = line; firstRent = compare ? { rent, ins: rentIns, total: rentOut } : null; }
     if (pmi > 0) pmiMonths += 1;
     bal = Math.max(0, bal - (pi - interest));
-    value *= 1 + hg; up *= 1 + hg;
+    value *= 1 + hg; up *= 1 + hg; upT *= 1 + (tg ?? 0); upI *= 1 + (ig ?? 0); upH *= 1 + (og ?? 0); upM *= 1 + (mg ?? 0);
     fvBuy = fvBuy * (1 + rr) + line.total;
     fvRent = fvRent * (1 + rr) + rentOut;
     sumMore += line.total - rentOut; ownSum += line.total; rentSum += rentOut;

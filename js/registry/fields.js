@@ -177,6 +177,7 @@ export const AREAS = [
       f('later', "I'll find it later", 'text', { sheet: { skip: 'homework flags on profile answers; the Homework list in SLAM' } }),
       // SLAM-LADDER-1 Run 2 (js/profile.js): quiz results, kept as soft signals beside the numbers and never as a money number.
       f('signals', 'Quiz results', 'list', { sheet: { skip: 'quiz results are soft signals, not numbers; they show on the result cards and the account home' } }),
+      f('stack', 'My stack', 'list', { sheet: { skip: 'NEXTQ-1: tool answers set side by side (Main, Sim 1, 2, 3) on stack.html; each is a what-if on a tool page, not a row of the household' } }),
       f('laterDue', "I'll find it later: due", 'text', { sheet: { skip: 'homework due dates; the Homework list in SLAM' } }),
       f('incomeGaps', 'Income gaps', 'text', { sheet: { skip: 'its own tab: Income gaps' } }),
       f('people', 'People in the plan', 'text', { sheet: { skip: 'its own tab: People' } }), // batch 49
