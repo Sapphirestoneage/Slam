@@ -54,7 +54,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `learnedAt` | When a file was last added. | `math/actual.js` | none |
 | `joy` | Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device). | `math/actual.js`, `math/bookin.js`, `screens/joy.js` | `math/joy.js` |
 | `curve` | The step each line sits on, by group or 'place:name': 'survival', 'comforts', 'luxuries' or 'past'. | `math/actual.js`, `screens/joy.js` | `math/joy.js` |
-| `share` | Share the plan with the coach. On unless turned off. | `screens/account.js` | `main.js` |
+| `share` | Share the plan with the coach. On unless turned off. | `screens/account.js`, `screens/invite.js` | `main.js` |
 | `sharePlaces` | Also save the names of places to the account. Off unless turned on. | `screens/account.js` | `math/actual.js` |
 | `email` | Set on the saved copy only, so a coach's list can show who it is. | none | `auth.js`, `screens/session.js`, `screens/together.js` |
 

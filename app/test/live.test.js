@@ -7,7 +7,8 @@ import { changes, recapText, lead, sideBySide, summary, suggestedSteps, netWorth
 import { whatIf } from '../js/math/outlook.js';
 
 const NOW = new Date(2026, 11, 15, 12);
-const house = id => JSON.parse(readFileSync(new URL(`../../tests/golden/households/${id}.json`, import.meta.url), 'utf8'));
+const house = id =>
+  JSON.parse(readFileSync(new URL(`../../tests/golden/households/${id}.json`, import.meta.url), 'utf8'));
 
 test('what changed in a call: answers by their short name, list lines by their name, nothing else', () => {
   const was = house('F'),
@@ -25,7 +26,11 @@ test('what changed in a call: answers by their short name, list lines by their n
 
 test('the recap lists the changes and the picked steps, numbered, with no em dash', () => {
   const p = house('F'),
-    text = recapText(p, { changed: [{ line: 'Fun: $650 to $300' }], steps: ['Open a Roth IRA', ' ', 'Log spending'] }, NOW);
+    text = recapText(
+      p,
+      { changed: [{ line: 'Fun: $650 to $300' }], steps: ['Open a Roth IRA', ' ', 'Log spending'] },
+      NOW
+    );
   assert.match(text, /- Fun: \$650 to \$300/);
   assert.match(text, /1\. Open a Roth IRA\n2\. Log spending/);
   assert.ok(!text.includes(String.fromCharCode(8212))); // no em dash

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { simPlan, tryIn, promote } from '../math/scen.js?v=b055b5fe';
-import { RETURNS } from '../math/outlook.js?v=b055b5fe';
-import { returnOf } from '../math/retire.js?v=b055b5fe';
-import { sideBySide, changes, suggestedSteps, recapText, summary } from '../math/live.js?v=b055b5fe';
-import { money } from '../math/fmt.js?v=b055b5fe';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=090f8a2a';
+import * as store from '../store.js?v=090f8a2a';
+import { simPlan, tryIn, promote } from '../math/scen.js?v=090f8a2a';
+import { RETURNS } from '../math/outlook.js?v=090f8a2a';
+import { returnOf } from '../math/retire.js?v=090f8a2a';
+import { sideBySide, changes, suggestedSteps, recapText, summary } from '../math/live.js?v=090f8a2a';
+import { money } from '../math/fmt.js?v=090f8a2a';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
@@ -198,7 +198,11 @@ export function endCall(root, go, data, start, email, now = new Date()) {
               () => true,
               () => false
             );
-            toast(copied ? 'Recap copied and saved to their history.' : 'Saved to their history. Select the recap to copy it.');
+            toast(
+              copied
+                ? 'Recap copied and saved to their history.'
+                : 'Saved to their history. Select the recap to copy it.'
+            );
           },
           'primary'
         ),

@@ -100,6 +100,7 @@ The parts you will meet most:
 | `screens.css` | Rules that belong to one screen, under the name of its file in `js/screens/`. |
 | `shell.css` | What sits around every screen: the L (behind Menu on a phone, always there on the desk), the desk layout from 1100 wide, paper. |
 | `js/main.js` | Starts the app and picks the screen for each address. A screen's file is fetched when it is first opened; the rest follow in the background. |
+| `join/index.html` | The address a texted file link opens (`app/join?t=TOKEN`). It hands the token to the app's join screen. |
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/terms.js` | One glossary: turns the money terms in a line of text into taps that open the plain meaning. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
@@ -132,6 +133,8 @@ The parts you will meet most:
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
 | `js/math/focus.js` | The line that answers "What brought you here today?". |
 | `js/math/together.js` | A plan with other people in it: what a started file fills in, the progress line with no numbers, the copy a share link shows, and the admin's changes laid over the shipped questions. |
+| `js/math/invite.js` | A file link: the random token and its sha256, the link and the text message Eli sends, and the words on a person's status chip. |
+| `js/math/qr.js` | A QR code for a short link, made here so no link is sent to another service: bytes only, sizes 1 to 6. |
 | `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, goals in rank order, net worth marks. |
 | `js/math/todo.js` | Things to do: the five sizes, the mix of quick and big, a date in words on each, what was set aside, and "Keep doing this". |
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
@@ -177,7 +180,8 @@ The parts you will meet most:
 | `js/screens/ask.js` | One question per screen. |
 | `js/screens/life.js` | The life view in three views (Timeline, List, Road), the taps for a Want date, and ranking the goals by dragging. |
 | `js/screens/road.js` | The road as a graphic: nine steps in a line with "you are here". Beside it, SPARKS and the giving switch. |
-| `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's started files and progress list, the admin's question editor. |
+| `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's progress list, the admin's question editor. |
+| `js/screens/invite.js` | File links: the admin's "Add a person" card (copy the link, text it, show its QR code, new link, cancel link) and the join page the link opens. |
 | `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
 | `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share, Tasks. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |

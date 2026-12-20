@@ -13,3 +13,4 @@ One row for each numbered prompt.
 | EA-683 | Answers to 683 | 2026-12-12 | done |
 | RT-1213 | Run-through with made-up people, and the 16 fixes | 2026-12-13 | done |
 | EA-UX | Answers to the UX pass questions (609 to 622), by taps | 2026-12-13 | done (question 685) |
+| SLAM-INVITE-1 | File links: add a person by name, text a one-time link (copy, text, QR), they make a login and take the file. Migration written and tested, not applied live | 2026-12-20 | done (question 711) |

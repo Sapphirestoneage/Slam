@@ -13,3 +13,4 @@ Each time a named prompt is started or resumed, one line goes here. Older prompt
 | SLAM-TOOLS-1 | v1 | Done | 2026-12-19 21:15 |
 | SLAM-TOOLS-2 | v1 | Done | 2026-12-19 22:14 |
 | SLAM-NAV-1 | v2 (with Part 0; v1 was stopped before starting) | Done | 2026-12-19 23:22 |
+| SLAM-INVITE-1 | v1 | Done | 2026-12-20 01:10 |

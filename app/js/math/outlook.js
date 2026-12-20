@@ -11,15 +11,15 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=b055b5fe';
-import { retirement, returnOf, drawOf } from './retire.js?v=b055b5fe';
-import { debtPlan } from './moves.js?v=b055b5fe';
-import { labelOf, ladder } from './flow.js?v=b055b5fe';
-import { forecast } from './forecast.js?v=b055b5fe';
-import { rangeFor } from './sharpen.js?v=b055b5fe';
-import { taxes } from './tax.js?v=b055b5fe';
-import { RULES } from './rules.js?v=b055b5fe';
-import { money, pct } from './fmt.js?v=b055b5fe';
+} from './picture.js?v=090f8a2a';
+import { retirement, returnOf, drawOf } from './retire.js?v=090f8a2a';
+import { debtPlan } from './moves.js?v=090f8a2a';
+import { labelOf, ladder } from './flow.js?v=090f8a2a';
+import { forecast } from './forecast.js?v=090f8a2a';
+import { rangeFor } from './sharpen.js?v=090f8a2a';
+import { taxes } from './tax.js?v=090f8a2a';
+import { RULES } from './rules.js?v=090f8a2a';
+import { money, pct } from './fmt.js?v=090f8a2a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan

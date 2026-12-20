@@ -57,7 +57,7 @@ const ALWAYS = { 'default-src': ["'none'"], 'base-uri': ["'none'"], 'form-action
 
 export function pages() {
   const html = (dir, kind) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter(f => f.endsWith('.html')).map(f => [join(dir, f), kind]) : []);
-  return [...html('', 'web'), ...html('app', 'app'), ...html('game', 'game'), ...['era', 'registry', 'intake'].flatMap(d => html(join('game', d), 'game'))];
+  return [...html('', 'web'), ...html('app', 'app'), ...html(join('app', 'join'), 'app'), ...html('game', 'game'), ...['era', 'registry', 'intake'].flatMap(d => html(join('game', d), 'game'))];
 }
 
 const INLINE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js 'sha256-FYsX/1XYJQhlGNxG+EwK+amIZ4LVjbqoxN7Zg+/F5iI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://twuxggigsfsdczsyvupk.supabase.co wss://twuxggigsfsdczsyvupk.supabase.co; manifest-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your SLAM plan</title>
+<link rel="icon" href="../../game/favicon-32.png">
+</head>
+<body>
+<p>Opening your plan...</p>
+<script>
+// The link Eli texts is {site}/app/join?t=TOKEN. This hands the token to the app's join screen (js/screens/invite.js)
+// and leaves no copy of it in the browser's history. It works with or without a / after "join".
+const token = new URLSearchParams(location.search).get('t') || '';
+location.replace(location.pathname.replace(/join\/?(index\.html)?$/, '') + '#/join/' + encodeURIComponent(token));
+</script>
+</body>
+</html>

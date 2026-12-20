@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import * as auth from '../auth.js?v=b055b5fe';
-import { withDevice } from '../math/actual.js?v=b055b5fe';
-import { brief } from '../math/levels.js?v=b055b5fe';
-import { focusAll } from '../math/focus.js?v=b055b5fe';
-import { fillBlanks } from '../math/together.js?v=b055b5fe';
-import { coachParts, filledNote } from './together.js?v=b055b5fe';
-import { steps } from '../flow.js?v=b055b5fe';
-import { modeSwitch, buildNote } from '../live.js?v=b055b5fe';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=090f8a2a';
+import * as store from '../store.js?v=090f8a2a';
+import * as auth from '../auth.js?v=090f8a2a';
+import { withDevice } from '../math/actual.js?v=090f8a2a';
+import { brief } from '../math/levels.js?v=090f8a2a';
+import { focusAll } from '../math/focus.js?v=090f8a2a';
+import { fillBlanks } from '../math/together.js?v=090f8a2a';
+import { coachParts, filledNote } from './together.js?v=090f8a2a';
+import { steps } from '../flow.js?v=090f8a2a';
+import { modeSwitch, buildNote } from '../live.js?v=090f8a2a';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
@@ -95,7 +95,7 @@ export function signin(root, go) {
     for (const f of started) store.replace(fillBlanks(store.get(), f));
     await auth.saveMine(store.get(), store.get().share !== false);
     if (started.length) toast('Your coach filled in some answers for you. Profile shows each one: is it right?');
-    go('plan');
+    go(auth.pendingClaim() ? 'join' : 'plan'); // a file link waits: the join page finishes it
   };
   const tabs = h('div', { class: 'seg' });
   const drawTabs = () => {

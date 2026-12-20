@@ -29,6 +29,41 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## File links: add a person, text the link, they join (SLAM-INVITE-1, Dec 20 2026)
+
+Three things were tried.
+
+1. **The database's rules** (`test/doors.test.js`, the last test, on a scratch database built from the migration):
+   only the admin makes, reads or cancels a link; a visitor learns the name and the status and nothing else; the
+   first look is stamped; the table holds the hash, not the token, and the hash is not a working token; a new person
+   gets a coach-on plan; a second person gets "used"; the same person can finish a claim cut off half way; expired;
+   cancelled; a new link works and the old one does not; someone with a plan keeps their plan and their coach setting.
+2. **The words and the token** (`app/test/invite.test.js`): the token, its sha256 (the same one the database makes),
+   the link, the text message, the status chip, and the QR code.
+3. **The screens** (`node tools/e2e/invite_walk.cjs`, a phone 390 wide, 44 checks, passed): create, open, new
+   sign-up, claim; the email confirmed on another device; the same link twice; expired; cancelled; a link replaced by
+   a newer one; a link that never was; someone who already has a plan (their answers win); already signed in.
+   The walk's database is a stand-in kept in the script, so it shows that the screens ask and say the right things,
+   not that the live database does. The live flow has not been tried: the migration is not applied yet.
+   Screenshots: `docs/shots/invite-1/`.
+
+Scores against `QA.md` for the coach page's People card and the join page (Claude's reading, not a person's):
+
+| # | Category | Score | Note |
+|---|----------|-------|------|
+| 1 | Purpose clear | Pass | "Add a person"; "Hi Sam, Eli set up your plan. Make a login to see it." |
+| 2 | One main action | Pass | One filled button on each screen; the link card has the three asked for. |
+| 3 | Plain words | Pass | No "invite", "token" or "claim" on screen. |
+| 4 | Buttons look like buttons | Pass | "Text it" is a link drawn as a button, 56px high. |
+| 5 | Inputs and labels | Pass | Borders show; the label sits above, the helper line below. |
+| 6 | Collapsed by default | Pass | The name field and the QR code are folded away. |
+| 7 | Fits 390 | Pass | No sideways scroll on the coach page, the join page, Profile. 1280 and 1440 not looked at by eye. Severity: low. |
+| 8 | Errors and dead ends | Pass | Every link that does not work says so and offers a way on. |
+| 9 | Keyboard and screen reader | Minor | The link card is announced (role status). The QR picture has a label but no text version beside it other than the link. Severity: low. |
+| 10 | No red, no verdict words | Pass | |
+| 11 | Privacy | Pass | The token is never stored, never in history, never sent to another service. |
+| 12 | Speed | Pass | The invite screens load only when opened. |
+
 ## The walk of Start here and of "none" answers (SLAM-HOME-2, Dec 19 2026)
 
 `node tools/e2e/start_walk.cjs` walks a phone 360 wide by 640 high. It passed. The script checks the words and the

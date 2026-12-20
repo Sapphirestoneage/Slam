@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=b055b5fe';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=b055b5fe';
-import { ladder } from './flow.js?v=b055b5fe';
-import { money, num, monthYear } from './fmt.js?v=b055b5fe';
+import { candidates, setAside, payday } from './moves.js?v=090f8a2a';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=090f8a2a';
+import { ladder } from './flow.js?v=090f8a2a';
+import { money, num, monthYear } from './fmt.js?v=090f8a2a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };

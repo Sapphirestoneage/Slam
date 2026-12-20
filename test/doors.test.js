@@ -64,7 +64,7 @@ const changed = r => (r.refused ? `refused: ${r.refused}` : r.count);
 const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0);
 
 const TABLES = ['account_setup', 'accounts', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'call_requests', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf', 'email_list',
-  'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
+  'file_invites', 'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
   'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'site_settings', 'space_members', 'spaces'];
 
@@ -110,16 +110,16 @@ test('nobody changes or removes a row in the tables a visitor can add to', async
     }
 });
 
-test('a visitor can call three functions: the check of an invite link, the read of a share link, and the counts of the tools page', async () => {
+test('a visitor can call four functions: the check of an invite link, the name on a file link, the read of a share link, and the counts of the tools page', async () => {
   const { rows: fns } = await db.root(`select p.oid::regprocedure::text as sig, has_function_privilege('anon', p.oid, 'execute') as anon,
     has_function_privilege('authenticated', p.oid, 'execute') as signed, p.prosecdef as definer, coalesce(p.proconfig::text, '') as config
     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' order by 1`);
-  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'plan_link_read(text)', 'tool_counts(integer)']);
+  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'peek_invite(text)', 'plan_link_read(text)', 'tool_counts(integer)']);
   // A function that runs with the owner's rights pins where it looks names up.
   for (const f of fns.filter(x => x.definer)) assert.match(f.config, /search_path=public, pg_temp/, `${f.sig} does not pin its search path`);
   // Trigger and helper functions are called by nobody.
   const closed = ['spaces_sweep', 'funnel_events_guard', 'call_requests_guard', 'audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
-    'shelve_pack', 'unshelve_pack', 'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp'];
+    'shelve_pack', 'unshelve_pack', 'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp', 'file_invite_status'];
   for (const f of fns.filter(x => closed.some(c => x.sig.startsWith(c + '(')))) assert.equal(f.signed, false, `${f.sig} can be called by a signed-in person`);
   const r = await attempt(VISITOR, `select live_invite_check('tok-of-cal-0123456789') as c`);
   assert.equal(r.rows[0].c.state, 'open');
@@ -566,6 +566,9 @@ test('each of the seven additions has an undo that runs, and puts the rules back
   assert.equal(added.length, 7);
   const one = await scratch();
   try {
+    // The file links of 2026-12-20 lean on plan_starts, so their undo runs first.
+    const later = '20261220100000_file_invites.sql';
+    await one.root(readFileSync(new URL(`undo/${later}`, dir), 'utf8'));
     for (const f of [...added].reverse()) {
       const r = await one.root(readFileSync(new URL(`undo/${f}`, dir), 'utf8'));
       assert.equal(r.refused, undefined, `the undo of ${f}`);
@@ -576,7 +579,7 @@ test('each of the seven additions has an undo that runs, and puts the rules back
     assert.deepEqual(rules.map(r => r.policyname), ['admin reads all plans', 'coach reads shared plans', 'players own their plan']);
     assert.equal((await one.root(`select column_default as d from information_schema.columns where table_name = 'plans' and column_name = 'share_with_coach'`)).rows[0].d, 'true');
     // And each runs again after its undo.
-    for (const f of added) assert.equal((await one.root(readFileSync(new URL(`migrations/${f}`, dir), 'utf8'))).refused, undefined, f);
+    for (const f of [...added, later]) assert.equal((await one.root(readFileSync(new URL(`migrations/${f}`, dir), 'utf8'))).refused, undefined, f);
   } finally {
     await one.close();
   }
@@ -694,4 +697,71 @@ test('the email list and the call requests: nobody reads an address but the admi
   const file = (await site(P.admin, 'select admin_backup_site() as b')).rows[0].b;
   for (const k of ['site_accounts', 'spaces', 'space_members', 'site_settings', 'email_list', 'call_requests']) assert.ok(Array.isArray(file[k]), `the site file has ${k}`);
   for (const who of [VISITOR, P.out, P.cal]) assert.ok((await site(who, 'select admin_backup_site()')).refused);
+});
+
+// SLAM-INVITE-1: a file made with a name, and the one-time link that hands it over.
+test('a file link: the admin makes it, a visitor learns only the name, one signed-in person claims it once', async () => {
+  const hash = t => `encode(sha256(convert_to('${t}', 'UTF8')), 'hex')`, TOK = 'tok-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  const peek = async (who, t = TOK) => (await db.as(who, `select peek_invite('${t}') as c`)).rows[0].c;
+  const claim = async (who, t = TOK) => (await db.as(who, `select claim_file('${t}') as c`)).rows?.[0].c;
+  const file = async (name, data = '{"a": {"age": 41}}') => (await db.as(P.admin, `insert into plan_starts (name, data) values ('${name}', '${data}') returning id`)).rows[0].id;
+  const link = (f, name, t, extra = '', vals = '') => `insert into file_invites (file_id, display_name, token_hash${extra}) values ('${f}', '${name}', ${hash(t)}${vals})`;
+  await attempt(P.admin, 'select 1'); // a fresh scene
+  // a file needs a name or an email
+  assert.ok((await db.as(P.admin, `insert into plan_starts (data) values ('{}')`)).refused, 'a file with no name and no email');
+  const f1 = await file('Sam');
+  // only the admin makes a link, in their own name, unopened and unclaimed, for 14 days at most
+  for (const who of [VISITOR, P.out, P.ana, P.cal]) assert.ok((await db.as(who, link(f1, 'Sam', 'x'))).refused, `${who ?? 'a visitor'} made a link`);
+  assert.equal(changed(await db.as(P.admin, link(f1, 'Sam', TOK))), 1);
+  assert.ok((await db.as(P.admin, link(f1, 'Sam', 'y', ', claimed_by', `, '${P.out}'`))).refused, 'a link made already claimed');
+  assert.ok((await db.as(P.admin, link(f1, 'Sam', 'y', ', expires_at', `, now() + interval '90 days'`))).refused, 'a link good for longer than 14 days');
+  assert.ok((await db.as(P.admin, link(f1, 'Sam', 'y', ', token_hash', `, 'tok-raw'`))).refused, 'a raw token where the hash goes');
+  // the table: the admin only
+  assert.equal(rows(await db.as(P.admin, 'select * from file_invites')), 1);
+  for (const who of [VISITOR, P.out, P.ana, P.cal, P.eve]) {
+    assert.ok(keptOut(await db.as(who, 'select * from file_invites')), `${who ?? 'a visitor'} read the links`);
+    assert.ok(keptOut(await db.as(who, 'update file_invites set revoked_at = now()')), `${who ?? 'a visitor'} cancelled a link`);
+    assert.ok(keptOut(await db.as(who, 'delete from file_invites')));
+  }
+  assert.ok((await db.as(P.admin, `update file_invites set claimed_by = '${P.admin}'`)).refused, 'the admin cannot mark a link claimed');
+  assert.ok((await db.as(P.admin, `update file_invites set expires_at = now() + interval '1 year'`)).refused, 'nor make it last longer');
+  const kept = (await db.root('select token_hash from file_invites')).rows[0].token_hash;
+  assert.match(kept, /^[0-9a-f]{64}$/); assert.ok(!kept.includes('AAAA'), 'the raw token is not in the table');
+  // a visitor: the name and the status, nothing else; the first look is noted
+  assert.deepEqual(await peek(VISITOR, 'no-such-token'), { status: 'not_found' });
+  assert.deepEqual(await peek(VISITOR, kept), { status: 'not_found' }, 'the hash from the table is not a working token');
+  assert.equal((await db.root('select opened_at from file_invites')).rows[0].opened_at, null);
+  assert.deepEqual(await peek(VISITOR), { display_name: 'Sam', status: 'ok' });
+  const opened = (await db.root('select opened_at from file_invites')).rows[0].opened_at; assert.ok(opened);
+  assert.deepEqual(await peek(P.out), { display_name: 'Sam', status: 'ok' });
+  assert.equal(String((await db.root('select opened_at from file_invites')).rows[0].opened_at), String(opened), 'only the first look is stamped');
+  // claiming: signed in only
+  assert.ok((await db.as(VISITOR, `select claim_file('${TOK}')`)).refused, 'a visitor claimed a file');
+  assert.deepEqual(await claim(P.out, 'no-such-token'), { status: 'not_found' });
+  // a new person (no plan yet): the file is theirs, coach on, and what was filled in comes back
+  assert.deepEqual(await claim(P.out), { status: 'ok', display_name: 'Sam', merged: false, data: { a: { age: 41 } } });
+  assert.deepEqual((await db.root(`select share_with_coach as s, data from plans where owner = '${P.out}'`)).rows[0], { s: true, data: {} });
+  const row = (await db.root('select claimed_by, claimed_email, claimed_at is not null as at from file_invites')).rows[0];
+  assert.deepEqual(row, { claimed_by: P.out, claimed_email: 'out@example.com', at: true });
+  assert.equal((await db.root(`select claimed_by from plan_starts where id = '${f1}'`)).rows[0].claimed_by, P.out, 'the coach-made file is archived: it left the waiting list');
+  // claim twice: someone else gets "used"; the same person gets the same answer again (a claim cut off can finish)
+  assert.deepEqual(await claim(P.ben), { status: 'used' });
+  assert.deepEqual(await peek(VISITOR), { display_name: 'Sam', status: 'used' });
+  assert.equal((await claim(P.out)).status, 'ok'); assert.deepEqual((await claim(P.out)).data, { a: { age: 41 } });
+  assert.equal((await db.root(`select count(*)::int as n from plans where owner = '${P.ben}' and share_with_coach`)).rows[0].n, 0, 'a refused claim changed nothing');
+  // expired
+  const f2 = await file('Old'); await db.as(P.admin, link(f2, 'Old', 'tok-old'));
+  await db.root(`update file_invites set expires_at = now() - interval '1 minute' where display_name = 'Old'`);
+  assert.deepEqual(await peek(VISITOR, 'tok-old'), { display_name: 'Old', status: 'expired' }); assert.deepEqual(await claim(P.ben, 'tok-old'), { status: 'expired' });
+  // revoked by the admin (New link, Cancel link)
+  const f3 = await file('Gone'); await db.as(P.admin, link(f3, 'Gone', 'tok-gone'));
+  assert.equal(changed(await db.as(P.admin, `update file_invites set revoked_at = now() where display_name = 'Gone'`)), 1);
+  assert.deepEqual(await peek(VISITOR, 'tok-gone'), { display_name: 'Gone', status: 'revoked' }); assert.deepEqual(await claim(P.ben, 'tok-gone'), { status: 'revoked' });
+  await db.as(P.admin, link(f3, 'Gone', 'tok-gone-2'));
+  assert.deepEqual(await peek(VISITOR, 'tok-gone-2'), { display_name: 'Gone', status: 'ok' }, 'the new link works; the old one does not');
+  // someone who already has a plan (Ben keeps coach off): their plan and their choice stay; the app merges what comes back
+  assert.deepEqual(await claim(P.ben, 'tok-gone-2'), { status: 'ok', display_name: 'Gone', merged: true, data: { a: { age: 41 } } });
+  assert.deepEqual((await db.root(`select share_with_coach as s, data from plans where owner = '${P.ben}'`)).rows[0], { s: false, data: { a: { age: 40 } } });
+  // the old way, by email, still hands over a file started before
+  assert.ok((await db.as(P.out, 'select * from file_invites')).rows.length === 0);
 });

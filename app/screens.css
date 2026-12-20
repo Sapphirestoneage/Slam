@@ -1183,3 +1183,60 @@ details.whatif[open] > summary h2 {
     margin-top: 16px;
   }
 }
+
+/* File links (js/screens/invite.js): the Add a person button and its one field, the card with a person's link and
+   its three buttons, the QR code, a person's row in the list, and the join page. */
+.addp > summary {
+  list-style: none;
+  text-align: center;
+}
+.addp > summary::-webkit-details-marker {
+  display: none;
+}
+.addp .form {
+  margin-top: 10px;
+}
+.addp .row input {
+  flex: 1;
+  min-width: 0;
+}
+.invite {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--panel2);
+}
+.invite3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.invite3 .btn {
+  min-height: 56px;
+  padding-inline: 6px;
+  text-align: center;
+  text-decoration: none;
+  display: grid;
+  place-items: center;
+}
+.qr {
+  display: block;
+  width: min(100%, 280px);
+  margin: 0 auto;
+  border-radius: var(--r-s);
+  background: var(--on-fill);
+  fill: var(--ink);
+}
+.person {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.person .row {
+  flex-wrap: wrap;
+}
+.join .card {
+  text-align: left;
+}
