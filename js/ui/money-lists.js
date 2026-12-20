@@ -202,7 +202,7 @@ function k401FirstPass(ctx, r, up, link) {
   return h('div.stack.k401-first', { style: { gap: '8px' } },
     h('span.row-line', { style: { gap: '16px', alignItems: 'flex-start', flexWrap: 'wrap' } }, // batch 13: boxes level at the top; wraps instead of running off the page
       labelled('401(k) a paycheck', moneyInput(olderPct ? null : perPaycheck, y => up({ k401Paycheck: y, contributionPct: null }), {
-        hint: 'Add amount' }),
+        hint: 'Add amount', width: 136 }),
       { note: fromAcct ? 'From your 401(k)' : olderPct ? `Set as ${pct(v.contributionPct)} of pay${x?.gross && n ? ` (about ${money(x.gross * v.contributionPct / n)})` : ''}; type dollars to replace it` : 'Pay stub: 401(k) line', later: L(ctx, r, 'k401Paycheck') }),
       labelled('Employer match?', link.incomeTiersFrom && tiers.length
         ? h('span.computed', { title: 'Set on your 401(k)' }, tiers.map((t, i) => `${pct(t.rate)} of the ${i ? 'next' : 'first'} ${pct(t.upTo)}`).join(', '))
@@ -245,10 +245,10 @@ function incomeTertiary(ctx, r, up) {
   const v = r.values;
   const taxed = !!incomeRowOf(ctx.metrics(), r)?.taxType && r.type !== 'Platform'; // batch 27: a platform pays no paycheck, so nothing comes out of one
   return [
-    applies('hsaFsa', { g }) && taxed ? labelled(`${g.hsa ? 'HSA' : 'FSA'} a paycheck`, moneyInput(v.hsaFsa, y => up({ hsaFsa: y }), { hint: 'Add amount' }), { later: L(ctx, r, 'hsaFsa') }) : null,
+    applies('hsaFsa', { g }) && taxed ? labelled(`${g.hsa ? 'HSA' : 'FSA'} a paycheck`, moneyInput(v.hsaFsa, y => up({ hsaFsa: y }), { hint: 'Amount', width: 136 }), { later: L(ctx, r, 'hsaFsa') }) : null,
     applies('equity', { g }) && taxed ? labelled('ESPP % and discount; RSUs', textInput(v.equity, y => up({ equity: y }), { hint: 'e.g. 10%, 15% off; 200 RSUs vest Mar', width: 320 }), { later: L(ctx, r, 'equity') }) : null,
     taxed ? labelled('Raise % a year', pctInput(v.raisePct, y => up({ raisePct: y }), { hint: 'e.g. 3' }), { later: L(ctx, r, 'raisePct') }) : null,
-    applies('otherPretax', { g }) && taxed ? labelled('Other before-tax a paycheck', moneyInput(v.otherPretax, y => up({ otherPretax: y }), { hint: 'Commuter, life', width: 150 }), { later: L(ctx, r, 'otherPretax') }) : null,
+    applies('otherPretax', { g }) && taxed ? labelled('Other before-tax a paycheck', moneyInput(v.otherPretax, y => up({ otherPretax: y }), { hint: 'Commuter, life', width: 156 }), { later: L(ctx, r, 'otherPretax') }) : null,
     labelled('Coach notes', textInput(r.privateNote, y => up({ privateNote: y }), { hint: 'Add a private note', width: 320 }))];
 }
 function incomeStrip(ctx, m) {
@@ -453,7 +453,7 @@ function assetSecondary(ctx, r, up) {
     // Batch 48 (QUESTIONS 368): a workplace plan says which job it is from; Old job lists it under Fire drill › Stranded money.
     WORKPLACE.includes(r.type) ? labelled('From which job', toggle(['Current job', 'Old job'], v.planJob ?? null, x => up({ planJob: x }), { label: 'From which job', clearable: true, key: `${r.id}:planJob` }),
       { tip: 'An old job\'s plan is listed under Fire drill, Stranded money, with what can be done with it' }) : null,
-    is401k(r) ? null : labelled('Putting in', h('span.row-line', { style: { gap: '6px', flexWrap: 'wrap' } }, moneyInput(v.contribution, x => up({ contribution: x }), { hint: 'Add amount' }),
+    is401k(r) ? null : labelled('Putting in', h('span.row-line', { style: { gap: '6px', flexWrap: 'wrap' } }, moneyInput(v.contribution, x => up({ contribution: x }), { hint: 'Add amount', width: 136 }),
       toggle(['Paycheck', 'Year'], v.contributionPer ?? 'Year', x => up({ contributionPer: x }), { label: 'Per' })), { later: later('contribution') }),
     asksTaxType(r.type) ? labelled('Pretax, Roth or both', toggle(['Pretax', 'Roth', 'Both'], v.taxType ?? null, x => up({ taxType: x }), { label: 'Pretax or Roth' }), { later: later('taxType') })
       : known ? labelled('Pretax or Roth', h('span.computed', { title: 'Set by the account type' }, known === 'Roth' ? 'Roth: taxed now, tax-free later' : 'Pretax: tax break now, taxed when taken out')) : null,
@@ -463,7 +463,7 @@ function assetSecondary(ctx, r, up) {
       v.balance != null ? button('Same as the balance', { size: 'small', onClick: () => up({ rothBasis: v.balance }) }) : null,
       moneyInput(v.rothBasis ?? null, x => up({ rothBasis: x }), { hint: 'Add amount' })),
     { tip: 'What you have put in. It comes out any time with no tax or penalty; only the growth waits for 59 and a half', later: later('rothBasis') })) : null,
-    asksTaxType(r.type) ? labelled('Unvested', moneyInput(v.unvested, x => up({ unvested: x }), { hint: 'Add amount' }), { note: 'Shown, not counted in net worth', later: later('unvested') }) : null,
+    asksTaxType(r.type) ? labelled('Unvested', moneyInput(v.unvested, x => up({ unvested: x }), { hint: 'Add amount', width: 136 }), { note: 'Shown, not counted in net worth', later: later('unvested') }) : null,
     limitUsed({ contributions: 0, type: r.type, age: 30 }, ctx.ref).value !== null ? labelled('Limit used this year', h('span.computed', {}, lim.value === null ? `Needs ${lim.needs[0]}` : `${value(lim)} of ${money(lim.limit)}${employerHsa ? `, with ${money(employerHsa)} from your employer` : ''}`)) : null];
 }
 function assetTertiary(ctx, r, up) {
@@ -640,7 +640,7 @@ export function taxesScreen(ctx) {
         parkProfile(ctx.store, 'lastYearAmount')),
       labelled('W-4 filing status', tapPick(['Single or married filing separately', 'Married filing jointly', 'Head of household'], p.w4Status ?? null, v => set({ w4Status: v }), { label: 'W-4 filing status', key: 'tax:w4' }),
         { note: 'Step 1(c) on your W-4', ...parkProfile(ctx.store, 'w4Status') }),
-      labelled('Extra withheld a paycheck', moneyInput(p.w4Extra ?? null, v => set({ w4Extra: v }), { hint: 'Add amount', key: 'tax:w4extra' }), { note: 'Step 4(c) on your W-4', ...parkProfile(ctx.store, 'w4Extra') })),
+      labelled('Extra withheld a paycheck', moneyInput(p.w4Extra ?? null, v => set({ w4Extra: v }), { hint: 'Add amount', key: 'tax:w4extra', width: 136 }), { note: 'Step 4(c) on your W-4', ...parkProfile(ctx.store, 'w4Extra') })),
     (() => { const f = withholdingFlag({ lastYear: p.lastYearTax, amount: p.lastYearAmount ?? null }); return f ? h('div.nudge', { style: { marginTop: '12px' } }, f.text) : null; })(),
     // Batch 15, item 3: quarterly estimates from the real rates (SE tax in), with the four due dates (they are on the calendar).
     q ? h('div.nudge.quarterly', { style: { marginTop: '12px' } }, h('strong', {}, `Set aside ${Math.round((q.rate ?? 0) * 100)} cents of each self-employment dollar: ${money(q.each)} a quarter.`),

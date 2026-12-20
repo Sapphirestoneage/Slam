@@ -316,7 +316,7 @@ function scan(opt) {
   const ctrlsIn = el => [...el.querySelectorAll(CTRLS)].filter(c => vis(c) && !c.parentElement.closest('label.field, .field, .seg, button, a.btn, [role=button], .pop') && !c.closest('tr.more, .pop'));
   // A row of answer chips (tap picks, timing chips) is one answer, not a column: column leaves its chips out.
   // The same for a question of the card checker (.cp-q): its chips wrap, and "None of these" ends each row wherever the row ends.
-  const lined = c => !c.matches('.pick, .tag') && !c.closest('.picks, .tap-pick, .timing-chips, .day-grid, .cp-q .st-chips');
+  const lined = c => !c.matches('.pick, .tag') && !c.closest('.picks, .tap-pick, .timing-chips, .day-grid, .cp-q .st-chips, .st-field > .st-chips'); // a field's chips sit in one grid of equal columns; a chip with words ("Nothing") is matched by its words, which shifted the count of the row
   const rowSets = () => {
     if (rowsCache) return rowsCache;
     const sets = [];

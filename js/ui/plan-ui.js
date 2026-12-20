@@ -650,7 +650,7 @@ export function scenariosScreen(app, ctx) {
       S.labelled('Retire by (age)', S.stepper(p.fiAge ?? C.current.fiAge ?? null, v => propose({ fiAge: v === C.current.fiAge ? null : v }), { min: 30, max: 80, label: 'Proposed retire-by age', key: 'prop:fiAge' })),
       S.labelled('Surplus invested', S.toggle([[true, 'Yes'], [false, 'No']], p.investSurplus ?? null, v => propose({ investSurplus: v }), { label: 'Proposed surplus invested', clearable: true })),
       S.labelled('Extra to debt a month', S.moneyInput(p.extraDebt ?? null, v => propose({ extraDebt: v }), { hint: 'Add extra', key: 'prop:extra' })),
-      S.labelled('Extra income a month', S.moneyInput(p.extraIncome ?? null, v => propose({ extraIncome: v }), { hint: 'Add income', key: 'prop:income' })))); // batch 12: Use the gap fills it
+      S.labelled('Extra income a month', S.moneyInput(p.extraIncome ?? null, v => propose({ extraIncome: v }), { hint: 'Add income', key: 'prop:income', width: 136 })))); // batch 12: Use the gap fills it
   const fmt = (r, v) => (v == null ? '–' : r.unit === 'money' ? S.amount(ctx, v) : r.unit === 'pct' ? pct(v) : r.unit === 'month' ? monthName(v, 'short') : String(v));
   // Batch 37 (Q320): past the card room the month cannot be covered, so the cell says when, not a number.
   const cellOf = (r, k) => (r.full?.[k] ? h('span.has-tip', { title: 'The shortfall fills the room on the cards by then; How we got this shows it' }, `Card full ${monthName(r.full[k], 'short')}`) : fmt(r, r[k]));
