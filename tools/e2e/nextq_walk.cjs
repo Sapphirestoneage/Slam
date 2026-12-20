@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// NEXTQ-1: walks the six tools that carry "The next question" and "Stack it", then My stack, at 390 and 1280 wide.
+// NEXTQ-1: walks the six tools that carry "The next question" and "Stack it", then My stack, at 390, 1280 and 1440 wide.
 // For each tool: fill the boxes from a link, open every rung, tap Stack it. Then stack.html with three pieces: move
 // one, remove none. It counts the taps from a tool's answer to a three-piece stack, and fails on a console error, a
 // page wider than the screen, or a rung with no number. Serves the repository itself (local.cjs): no set-up, no network.
@@ -10,7 +10,7 @@ const TOOLS = [['rent-or-buy.html', { price: 400000, rent: 2000, stay: 7, downPc
 const pack = v => Buffer.from(JSON.stringify(v)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 (async () => {
   const BASE = await local.base(8793), browser = await local.launch(chromium), bad = [];
-  for (const width of [390, 1280]) {
+  for (const width of [390, 1280, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 } }), page = await ctx.newPage(); let taps = 0;
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) bad.push(`${width} console: ${m.text()}`); });
     page.on('pageerror', e => bad.push(`${width} page error: ${e}`));

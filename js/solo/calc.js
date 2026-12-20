@@ -71,7 +71,8 @@ function calcPageWith(id, spec, site) {
       return h('div.st-card', { id: 'ladder' }, h('h2', { style: { marginTop: 0 } }, 'The next question'), h('p.st-small.st-soft', { style: { margin: '0 0 6px' } }, 'Tap one to show the math.'),
         rungs.map((x, i) => h('details.st-rung', { open: ui.rung === i, onToggle: e => { ui.rung = e.target.open ? i : ui.rung === i ? null : ui.rung; } },
           h('summary', {}, h('span.st-rq', {}, x.q), h('span.st-rtext', {}, x.a.text), h('span.st-rnum', {}, x.a.number)),
-          h('div.st-small.st-soft', { style: { margin: '2px 0 4px' } }, 'The math'), h('ol.st-math', {}, (x.a.math || []).map(m => h('li.st-small', {}, m))))));
+          h('div.st-small.st-soft', { style: { margin: '2px 0 4px' } }, 'The math'), h('ol.st-math', {}, (x.a.math || []).map(m => h('li.st-small', {}, m))))),
+        rungs.some(x => x.a.number === 'Add your numbers') ? h('p.st-small', { id: 'laddernumbers', style: { margin: '10px 0 0' } }, h('a', { href: 'account.html#numbers' }, 'Add your numbers'), ' and every question here gets an answer.') : null);
     };
     // Stack it: the answer as a piece of My stack. One tap adds it; the four chips say where it sits and move it.
     const stackCard = (R, V) => {
