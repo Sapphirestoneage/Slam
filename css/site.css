@@ -274,3 +274,15 @@ li { margin-bottom: 6px; }
 .st-grow { margin-top: 2px; }
 .st-grow > summary .st-typical { color: var(--text-2); font-weight: 500; }
 .st-grow .st-field { margin: 6px 0 8px; }
+/* NEXTQ-1: the next question. One rung: the question, one sentence, one number; a tap opens the math */
+.st-rung { border-top: 2px solid var(--border-row); }
+.st-rung > summary { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; cursor: pointer; padding: 12px 0; min-height: 44px; list-style: none; }
+.st-rung > summary::-webkit-details-marker { display: none; }
+.st-rq { grid-column: 1 / -1; font-size: .875rem; font-weight: 700; color: var(--link, var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
+.st-rq::before { content: "\25B8"; display: inline-block; width: 1.1em; text-decoration: none; }
+.st-rung[open] .st-rq::before { content: "\25BE"; }
+.st-rtext { min-width: 0; }
+.st-rnum { font-weight: 800; font-size: 1.15rem; text-align: right; max-width: 11ch; overflow-wrap: anywhere; }
+.st-rung > summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+.st-rung .st-math { margin-bottom: 12px; }
+@media (max-width: 420px) { .st-rnum { font-size: 1.05rem; } }

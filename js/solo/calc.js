@@ -12,6 +12,9 @@
 // boxes or no run shows only its own cards.
 // A cost box with `grow` (rent, carInsurance: a key of the reference file's costGrowth) carries a yearly rise, folded
 // under the box and grey as typical until the person taps their own. It reaches run() as `<key>Growth` (NEXTQ-1).
+// `ladder`: the next questions, [{ q, answer(values, profile, result) -> { text, number, math } or null }], shown under
+// the answer: one sentence and one number a rung, the math behind a tap. profile is js/math/account.js whoOf: the
+// plan's own age, pay, goal and real hourly wage where they are on file.
 import { boot, h, btn, chip, money, numBox, copyLink, foot } from './shell.js';
 import { onFile } from '../journey.js';
 import { offer } from '../profile.js';
@@ -20,6 +23,7 @@ import { readValues, shareUrl, shareCard, sendCard } from '../site/share.js';
 import { track, refOf } from '../site/track.js';
 import { TRUST_LINE } from '../trust.js';
 import { costGrowthOf } from '../math/ripple.js';
+import { whoOf } from '../math/account.js';
 
 // A page of the public site names its tool (<html data-site="rent">). Its row in data/site/tools.json (the one config
 // of every tool) says the next tool and whose idea it is; the page then ends with Next tool, Save this and Share this.
@@ -54,6 +58,15 @@ function calcPageWith(id, spec, site) {
     let last = null; // the answer on screen, for the share picture
     // this tool's own boxes, for a shared link: a yearly rise goes along only when it is the person's own
     const mineOf = V => Object.fromEntries([...spec.fields.map(f => [f.key, V[f.key]]), ...(spec.picks || []).map(p => [p.key, V[p.key]]), ...grows.filter(g => ownGrow(g) != null).map(g => [g.key, V[g.key]])]);
+    // The next question: each rung is one sentence and one number; a tap opens its math.
+    const ladderCard = (R, V) => {
+      const who = spec.ladder?.length ? whoOf(api.store.doc, api.ref) : null, rungs = (spec.ladder || []).map(l => ({ q: l.q, a: l.answer(V, who, R) })).filter(x => x.a);
+      if (!rungs.length) return null;
+      return h('div.st-card', { id: 'ladder' }, h('h2', { style: { marginTop: 0 } }, 'The next question'), h('p.st-small.st-soft', { style: { margin: '0 0 6px' } }, 'Tap one to show the math.'),
+        rungs.map((x, i) => h('details.st-rung', { open: ui.rung === i, onToggle: e => { ui.rung = e.target.open ? i : ui.rung === i ? null : ui.rung; } },
+          h('summary', {}, h('span.st-rq', {}, x.q), h('span.st-rtext', {}, x.a.text), h('span.st-rnum', {}, x.a.number)),
+          h('div.st-small.st-soft', { style: { margin: '2px 0 4px' } }, 'The math'), h('ol.st-math', {}, (x.a.math || []).map(m => h('li.st-small', {}, m))))));
+    };
     const answerCard = (over = {}) => {
       if (!spec.run) return null;
       const V = values(over), R = spec.run(V, api.ref, api);
@@ -61,13 +74,13 @@ function calcPageWith(id, spec, site) {
       const A = spec.answer(R, V);
       if (!A) return null;
       last = { A, V }; if (me) track('result_shown', me.id);
-      return h('div.st-card.hero', { id: 'answer', 'aria-live': 'polite' }, h('div.st-eyebrow', {}, 'Your answer'), h('div.st-soft', {}, A.lead), A.pair ? h('div.st-pair', {}, A.pair.map(([label, value]) => h('div', {}, h('div.st-small.st-soft', {}, label), h('div.st-big', {}, value)))) : h('div.st-big', {}, A.big), h('p', { style: { fontWeight: 700 } }, A.line), chartEl(spec.chart?.(R, V) ?? null),
+      return h('div', { id: 'answerwrap' }, h('div.st-card.hero', { id: 'answer', 'aria-live': 'polite' }, h('div.st-eyebrow', {}, 'Your answer'), h('div.st-soft', {}, A.lead), A.pair ? h('div.st-pair', {}, A.pair.map(([label, value]) => h('div', {}, h('div.st-small.st-soft', {}, label), h('div.st-big', {}, value)))) : h('div.st-big', {}, A.big), h('p', { style: { fontWeight: 700 } }, A.line), chartEl(spec.chart?.(R, V) ?? null),
         (spec.picks || []).map(p => h('div.st-field', {}, h('div.st-flabel', {}, p.label), h('div.st-chips', {}, p.options.map(([label, v]) => chip(label, V[p.key] === v, () => { api.remember({ [key(p.key)]: v }); api.render(); }))))),
         A.rows?.length ? h('ul.st-list', {}, A.rows.map(([label, small, value]) => h('li', {}, h('span.dot', {}, ''), h('span', {}, label, small ? h('small', {}, small) : null), h('span.when', {}, value)))) : null,
         A.small ? h('p.st-small.st-soft', {}, A.small) : null,
         A.math?.length ? h('details.st-fold', { id: 'math' }, h('summary', {}, 'Show the math'), h('ol.st-math', {}, A.math.map(m => h('li.st-small', {}, m)))) : null,
         (A.fold || []).map(([summary, ...paras]) => h('details.st-fold', {}, h('summary', {}, summary), paras.map(p => h('p.st-small', {}, p)))),
-        me ? h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE) : null);
+        me ? h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE) : null), ladderCard(R, V));
     };
     // The last card of a public tool: one next step, Save this, Share this. Save and share show once there is an answer.
     const tail = (api, values) => {

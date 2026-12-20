@@ -11,6 +11,8 @@ import { askMatch } from './ask.js';
 import { tagsOf, signalsOf, CONF } from '../profile.js';
 import { STEP_NAMES } from '../registry/foo.js';
 import { RULES, bigEMonthsOf } from '../registry/assumptions.js';
+import { ripplePace } from './ripple.js';
+import { realWageOf } from '../solo.js';
 
 // ---- the numbers of the plan, and the taps that fill them ----
 // An ask is one thing the account can ask for by taps. key: the plan number it writes (js/profile.js). tool: the tool
@@ -203,4 +205,20 @@ export function paydayOf(doc, ref, { pay = 'same', share = null, now = new Date(
 export function moneyDateIcs({ day = 1, start = new Date(), url = '' } = {}) {
   const d = new Date(Date.UTC(start.getFullYear(), start.getMonth() + (start.getDate() >= day ? 1 : 0), day)), s = d.toISOString().slice(0, 10).replace(/-/g, '');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Stress Less About Money//Money date//EN', 'BEGIN:VEVENT', `UID:money-date-${s}@stresslessaboutmoney.com`, `DTSTAMP:${s}T090000Z`, `DTSTART;VALUE=DATE:${s}`, `RRULE:FREQ=MONTHLY;BYMONTHDAY=${day}`, 'SUMMARY:Money date', `DESCRIPTION:Fifteen minutes. Open your path and check one number. ${url}`, 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Money date', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+
+// ---- Who is asking (NEXTQ-1): the person behind a tool's next questions ----
+// What the plan has on file that a next question can use: age, the age work stops (the plan's own, else 65), pay,
+// spending, cash, investments, debt, the real hourly wage (the wage tool's boxes when they are filled, else take-home
+// over a usual month of hours), and the goal of now with what is left for it each month. null where nothing is on file.
+export function whoOf(doc, ref, { now = new Date() } = {}) {
+  const T = tagsOf(doc), v = k => T[k]?.value ?? null, boxes = doc.settings?.start || {};
+  let x = {}; try { x = metrics(doc, ref, { now }).inputs; } catch { x = {}; }
+  const takeHome = v('takeHome'), spending = v('gut'), cash = v('checking') == null && v('savings') == null ? null : (v('checking') ?? 0) + (v('savings') ?? 0);
+  const debts = Object.keys(T).filter(k => k.startsWith('debt:')), spare = takeHome != null && spending != null ? takeHome - spending : null;
+  const wage = realWageOf({ takeHome, hoursWeek: boxes.wage_hoursWeek, commuteWeek: boxes.wage_commuteWeek ?? 0, costs: boxes.wage_costs ?? 0 });
+  let g = null; try { g = debts.length || takeHome != null || cash != null ? pathOf(doc, ref, { now }).current : null; } catch { g = null; }
+  return { age: x.age ?? null, retireAge: x.retireAge ?? ref.defaults.retireAge, takeHome, spending, spare, cash, invested: v('invested'), debt: debts.length ? debts.reduce((t, k) => t + T[k].value, 0) : null,
+    hourly: wage.ready ? wage.real : takeHome > 0 ? takeHome / ref.hoursPerMonthFallback : null, hourlyFrom: wage.ready ? 'wage' : takeHome > 0 ? 'usual' : null,
+    goal: g ? { id: g.id, name: g.name, left: g.left ?? null, monthly: spare > 0 ? spare : null } : null, pace: ripplePace(ref) };
 }
