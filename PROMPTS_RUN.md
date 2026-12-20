@@ -1,18 +1,29 @@
 # Prompts run
 
-Each time a named prompt is started or resumed, one line goes here. Older prompts are in `docs/PROMPT_LOG.md`.
+The one prompt log. Each time a named prompt is started, resumed or done, one line goes here, in date order.
 
-| Prompt ID | Version | Started or resumed | Date and time (UTC) |
-|-----------|---------|--------------------|---------------------|
-| SLAM-LADDER-1 | v5 | Started | 2026-12-19 03:10 |
-| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (later the same day) |
-| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (third sitting, after the context was summarized) |
-| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (fourth sitting, after the context was summarized again) |
-| SLAM-HOME-1 | v2 (replaces v1, never run) | Started | 2026-12-19 13:02 |
-| SLAM-HOME-2 | v1 | Done | 2026-12-19 18:19 |
-| SLAM-TOOLS-1 | v1 | Done | 2026-12-19 21:15 |
-| SLAM-TOOLS-2 | v1 | Done | 2026-12-19 22:14 |
-| SLAM-NAV-1 | v2 (with Part 0; v1 was stopped before starting) | Done | 2026-12-19 23:22 |
-| SLAM-INVITE-1 | v1 | Done | 2026-12-20 01:10 |
-| SLAM-NAV-2 | v1 | Done | 2026-12-20 01:10 |
-| SLAM-INVITE-2 | v1 | Done | 2026-12-20 03:33 |
+| Prompt ID | Version | Started or resumed | Date and time (UTC) | What |
+|-----------|---------|--------------------|---------------------|------|
+| SG-001 | v1 | Done | 2026-11-24 | Strategy Engine |
+| OB-001 | v1 | Replaced by OB-002 | 2026-12-12 | Overnight batch, Stage 1 and 2 |
+| OB-002 | v1 | Done (question 680) | 2026-12-12 | Overnight batch, long list (replaces OB-001, carries on from piece 3) |
+| EA-680 | v1 | Done (question 681) | 2026-12-12 | Answers to 680 |
+| EA-681 | v1 | Done (question 682) | 2026-12-12 | Answers to 681 |
+| EA-682 | v1 | Done (question 683) | 2026-12-12 | Answers to 682 |
+| EA-683 | v1 | Done | 2026-12-12 | Answers to 683 |
+| RT-1213 | v1 | Done | 2026-12-13 | Run-through with made-up people, and the 16 fixes |
+| EA-UX | v1 | Done (question 685) | 2026-12-13 | Answers to the UX pass questions (609 to 622), by taps |
+| SLAM-LADDER-1 | v5 | Started | 2026-12-19 03:10 |  |
+| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (later the same day) |  |
+| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (third sitting, after the context was summarized) |  |
+| SLAM-LADDER-1 | v5 | Resumed | 2026-12-19 (fourth sitting, after the context was summarized again) |  |
+| SLAM-HOME-1 | v2 (replaces v1, never run) | Started | 2026-12-19 13:02 |  |
+| SLAM-HOME-2 | v1 | Done | 2026-12-19 18:19 |  |
+| SLAM-TOOLS-1 | v1 | Done | 2026-12-19 21:15 |  |
+| SLAM-TOOLS-2 | v1 | Done | 2026-12-19 22:14 |  |
+| SLAM-NAV-1 | v2 (with Part 0; v1 was stopped before starting) | Done | 2026-12-19 23:22 |  |
+| SLAM-INVITE-1 | v1 | Done | 2026-12-20 01:10 | File links: add a person by name, text a one-time link (copy, text, QR), they make a login and take the file. Migration written and tested, not applied live |
+| SLAM-NAV-2 | v1 | Done | 2026-12-20 01:10 | Spending question at step 2, slim top bar, Past tips, checked Fed table, admin fits 360 |
+| SLAM-INVITE-2 | v1 | Done | 2026-12-20 03:33 | Answers to 711 and 712, sent tips table, the invite migration applied live |
+| SLAM-INVITE-3 | v1 | Started | 2026-12-20 04:34 | |
+| SLAM-INVITE-3 | v1 | Done | 2026-12-20 06:10 | One prompt log, sent tips and tip queue live, the weekly tip screen on the admin page, the line for someone new and Settings, links from the current address (question 714) |

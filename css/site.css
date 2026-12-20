@@ -244,6 +244,8 @@ li { margin-bottom: 6px; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: .9375rem; } .ad-table th, .ad-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border-row); } .ad-table th { color: var(--text-2); font-size: .8125rem; }
 /* On a phone the five columns share the card's width, and a long link name wraps, so the card never runs wide. */
 @media (max-width: 480px) { .ad-table { table-layout: fixed; } .ad-table th, .ad-table td { padding-right: 4px; overflow-wrap: anywhere; } .ad-table th:first-child { width: 34%; } }
+.ad-in { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 2px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; } textarea.ad-in { resize: vertical; line-height: 1.45; } .ad-in:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ad-tip { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; } .ad-tip > .si-fold { flex: 1; min-width: 0; margin: 0; } .ad-tip > .ad-move { flex: none; width: 48px; min-height: 48px; padding: 0; font-size: 1.125rem; }
 .ad-brief { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .875rem; margin: 6px 0 0; }
 .si-main .si-book.st-main { padding: 0; margin: 0; max-width: none; }
 /* Start here (find-your-era.html): the question with its "i" beside it; answers as wide as their words. */

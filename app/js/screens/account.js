@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=8f08fe1a';
-import * as store from '../store.js?v=8f08fe1a';
-import * as auth from '../auth.js?v=8f08fe1a';
-import { withDevice } from '../math/actual.js?v=8f08fe1a';
-import { brief } from '../math/levels.js?v=8f08fe1a';
-import { focusAll } from '../math/focus.js?v=8f08fe1a';
-import { fillBlanks } from '../math/together.js?v=8f08fe1a';
-import { coachParts, filledNote } from './together.js?v=8f08fe1a';
-import { steps } from '../flow.js?v=8f08fe1a';
-import { modeSwitch, buildNote } from '../live.js?v=8f08fe1a';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=e4fdb5cd';
+import * as store from '../store.js?v=e4fdb5cd';
+import * as auth from '../auth.js?v=e4fdb5cd';
+import { withDevice } from '../math/actual.js?v=e4fdb5cd';
+import { brief } from '../math/levels.js?v=e4fdb5cd';
+import { focusAll } from '../math/focus.js?v=e4fdb5cd';
+import { fillBlanks } from '../math/together.js?v=e4fdb5cd';
+import { coachParts, filledNote } from './together.js?v=e4fdb5cd';
+import { steps } from '../flow.js?v=e4fdb5cd';
+import { modeSwitch, buildNote } from '../live.js?v=e4fdb5cd';
 
-// Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
+// Signed in: Settings (what is shared with the coach, and Sign out); the join screen sends people here by that name.
+// Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
   const p = store.get();
   const tick = (label, on, set) =>
@@ -20,9 +21,9 @@ export function accountCard(go) {
     ? h(
         'details',
         { class: 'card fold' },
-        h('summary', {}, `Signed in: ${auth.A.user.email}`),
-        h('p', { class: 'small' }, 'Eli can\u2019t see your numbers unless you turn coach on.'),
-        tick(' Coach on: my coach can see my plan and fill things in with me', p.share !== false, e => {
+        h('summary', {}, `Settings: signed in as ${auth.A.user.email}`),
+        h('p', { class: 'small' }, 'Eli sees your numbers only while this is ticked.'),
+        tick(' Eli can see this plan, and can fill things in with me (coach on)', p.share !== false, e => {
           store.change(pp => {
             pp.share = e.target.checked;
           });

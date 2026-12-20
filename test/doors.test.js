@@ -66,7 +66,7 @@ const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0
 const TABLES = ['account_setup', 'accounts', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'call_requests', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf', 'email_list',
   'file_invites', 'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
-  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'sent_tips', 'site_settings', 'space_members', 'spaces'];
+  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'sent_tips', 'site_settings', 'space_members', 'spaces', 'tip_queue'];
 
 test('the list of tables here is the list in the database (a new table needs its doors tried)', async () => {
   const { rows: found } = await db.root(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1`);
@@ -780,5 +780,41 @@ test('sent tips: anyone reads them, and nobody but the mail function adds, chang
   }
   assert.equal((await db.root('select count(*)::int as n from sent_tips')).rows[0].n, 2);
   assert.ok((await db.root(`select 1`)).rows, 'the owner of the database (the function\'s key) is not held back by these rules');
+  await db.root('delete from sent_tips');
+});
+
+// SLAM-INVITE-3: the queue of weekly tips. Only the admin reads, adds, changes or removes one; a sent tip keeps its link.
+test('the tip queue: only the admin reads, adds, changes or removes a tip, and it starts with twelve', async () => {
+  await attempt(P.admin, 'select 1');
+  const { readFileSync, existsSync } = await import('node:fs');
+  const first = (await db.root('select title, body, link from tip_queue order by position')).rows;
+  if (first.length) { // the twelve first tips: plain words, and each points to a public page that exists
+    assert.equal(first.length, 12);
+    for (const t of first) {
+      assert.ok(existsSync(new URL(`../${t.link}`, import.meta.url)), `${t.title}: ${t.link} is a page of the site`);
+      assert.ok(!/[\u2014\u2013]/.test(t.title + t.body), `${t.title}: no long dashes`);
+      const n = t.body.split(/(?<=[.?!])\s+/).length;
+      assert.ok(n >= 2 && n <= 4, `${t.title}: ${n} sentences`);
+    }
+  }
+  await db.root(`delete from tip_queue; insert into tip_queue (position, title, body, link) values (1, 'One', 'Words. More words.', 'fire-number.html'), (2, 'Two', 'Words. More words.', null)`);
+  for (const who of [VISITOR, P.out, P.cal]) {
+    const r = await db.as(who, 'select * from tip_queue');
+    assert.ok(r.refused || r.rows.length === 0, `${who ?? 'a visitor'} read the queue`);
+    assert.ok((await db.as(who, `insert into tip_queue (title, body) values ('Mine', 'Words.')`)).refused, `${who ?? 'a visitor'} added a tip`);
+    assert.ok(keptOut(await db.as(who, `update tip_queue set title = 'Changed'`)), `${who ?? 'a visitor'} changed a tip`);
+    assert.ok(keptOut(await db.as(who, 'delete from tip_queue')), `${who ?? 'a visitor'} removed a tip`);
+  }
+  assert.deepEqual((await db.as(P.admin, 'select title from tip_queue order by position')).rows.map(r => r.title), ['One', 'Two']);
+  assert.equal(changed(await db.as(P.admin, `insert into tip_queue (position, title, body, link) values (3, 'Three', 'Words.', 'money-twins.html')`)), 1);
+  assert.equal(changed(await db.as(P.admin, `update tip_queue set position = 0 where title = 'Three'`)), 1);
+  assert.equal(changed(await db.as(P.admin, `delete from tip_queue where title = 'Two'`)), 1);
+  assert.ok((await db.as(P.admin, `insert into tip_queue (title, body, link) values ('Bad', 'Words.', 'https://elsewhere.example/x')`)).refused, 'a link is a page of the site, never another address');
+  assert.ok((await db.as(P.admin, `insert into tip_queue (title, body) values (E'Two\\nlines', 'Words.')`)).refused, 'a title is one line');
+  await db.root(`insert into sent_tips (title, body, link) values ('Sent', 'Words.', 'fire-number.html')`);
+  assert.deepEqual((await db.as(VISITOR, 'select link from sent_tips')).rows, [{ link: 'fire-number.html' }]);
+  const undo = readFileSync(new URL('../supabase/undo/20261220140000_tip_queue.sql', import.meta.url), 'utf8'), again = readFileSync(new URL('../supabase/migrations/20261220140000_tip_queue.sql', import.meta.url), 'utf8');
+  assert.equal((await db.root(undo)).refused, undefined, 'the undo runs');
+  assert.equal((await db.root(again)).refused, undefined, 'and the migration runs again after it');
   await db.root('delete from sent_tips');
 });

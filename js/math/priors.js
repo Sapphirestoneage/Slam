@@ -56,6 +56,8 @@ const inBand = (ages, age) => !ages || (age != null && (ages[0] == null || age >
 // closest one: its own place counts most, then its household type, then the age band. So a person living alone reads
 // the CE one-person row (all ages) before the age band's row of every household size, a NY renter reads New York's
 // rent, and anyone else the national all-ages row (which says so). Null when nothing fits.
+// A source in the words a person reads: its plain name (shown) when it has one, else its full name. SLAM-INVITE-3.
+export const sourceWords = (data, id) => data?.sources?.[id]?.shown ?? data?.sources?.[id]?.name ?? id;
 export function rowFor(data, field, age = null, { place = null, household = null } = {}) {
   let best = null, top = -1;
   const places = placesOf(place);
@@ -138,7 +140,7 @@ export function typicalOf(data, field, { age = null, place = null, household = n
   const pct = r.median != null && r.p25 != null && r.p75 != null;
   const likely = c * f, lo = pct ? r.p25 * f : likely * low, hi = pct ? r.p75 * f : likely * high;
   const by = r.median != null ? 'median' : 'mean';
-  const src = data.sources?.[r.source]?.name ?? r.source;
+  const src = sourceWords(data, r.source);
   const band = r.ratio?.band ?? sh?.band ?? r.band;
   const at = r.household === 'Solo' ? `living alone${r.ratio ? ` at ${band}` : ''}` : r.place != null ? `in ${r.area ?? r.place}` : r.ages ? `at ${r.band}` : sh?.band ? `at ${sh.band}${sh.household === 'Solo' ? ', living alone' : ''}` : sh?.household === 'Solo' ? 'living alone' : 'at all ages';
   const where = r.place != null ? '' : p ? `, scaled for ${p.area ?? p.place} (${p.table})` : ', national';
@@ -191,7 +193,7 @@ export function shareOf(data, field, age = null) {
   const r = rowFor(data, field, age);
   if (!r || r.share == null) return null;
   const what = { cover400: 'could cover a $400 emergency with cash', emergency3mo: 'have three months of expenses in emergency savings' }[field] ?? field;
-  return { share: r.share, band: r.band, who: r.who, source: data.sources?.[r.source]?.name ?? r.source, table: r.table, link: r.link, year: r.year,
+  return { share: r.share, band: r.band, who: r.who, source: sourceWords(data, r.source), table: r.table, link: r.link, year: r.year,
     text: `About ${Math.round(r.share * 100)}% of ${r.who} ${what}` };
 }
 

@@ -53,5 +53,7 @@ export function cloudOf(config, { fetcher = null, ls = globalThis.localStorage, 
     rpc: (fn, body = {}) => rest(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(body) }),
     // a table by its address, for the admin page; the database's own rules decide what comes back
     rest,
+    // a function of the project by name (the mail function), as the person signed in; null when it does not answer
+    fn: (name, body = {}) => fetcher(`${config.url}/functions/v1/${name}`, { method: 'POST', headers: head(), body: JSON.stringify(body) }).then(r => (r.ok ? r.json() : null)).catch(() => null),
     oauthUrl: (provider, redirect) => `${config.url}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirect)}` };
 }

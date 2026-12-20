@@ -128,7 +128,7 @@ function peSheet() {
   );
   const likeCard = dkCard(
     "People like you",
-    `<div class="stack" style="gap:6px">${P.map(p => `<div class="tile tiny"><div class="small">${esc(p.text)}</div><div class="muted">${p.byAge ? "Your age group" : "All households"}. ${esc(p.source.publisher + ", " + p.source.name + " (" + p.source.year + ")")}</div></div>`).join("")}</div>`,
+    `<div class="stack" style="gap:6px">${P.map(p => `<div class="tile tiny"><div class="small">${esc(p.text)}</div><div class="muted">${p.byAge ? "Your age group" : "All households"}. ${esc((p.source.publisher ? p.source.publisher + ", " : "") + p.source.name + " (" + p.source.year + ")")}</div></div>`).join("")}</div>`,
     {
       cap: "Published shares and middles, at your age where the table has an age split. What is common, not what anyone should be.",
     }

@@ -551,6 +551,7 @@
       /* first_numbers (run CC-1, item 8) has no owner column: seconds, taps, the version, signed in or not */
       /* link_opens (Nov 29 2026) has no owner column either: a random id, the time, the ref of the link */
       /* app_steps (Dec 4 2026, the SLAM app) has no owner column either: a random id, the name of the step, the time */
+      /* tip_queue (Dec 20 2026) holds the weekly tips the admin wrote and has not sent yet: no person in it */
       /* sent_tips (Dec 20 2026) holds the weekly tips that were emailed: a title, the words, the day */
       .filter(
         t =>
@@ -564,6 +565,7 @@
             "link_opens",
             "app_steps",
             "sent_tips",
+            "tip_queue",
           ].includes(t)
       )
       /* or the database itself takes the rows with the account: each column of the table that points at an

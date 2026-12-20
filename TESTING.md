@@ -29,6 +29,31 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## The weekly tip screen, the line for someone new, Settings (SLAM-INVITE-3, Dec 20 2026)
+
+- **Door tests** (`test/doors.test.js`, 38 tests): the new table `tip_queue` is read, added to, changed and emptied
+  by the admin only; a link that is not a page of the site is refused; a title of two lines is refused; a sent tip
+  keeps its link and a visitor reads it; the undo runs and the migration runs again after it.
+- **Live, as a visitor with the public key** (after both migrations were applied): `sent_tips` reads (200, an empty
+  list); adding, changing and removing a sent tip are refused (401). `tip_queue` is refused on reading, adding and
+  removing (401). Twelve tips are in the queue.
+- **`node tools/e2e/tip_walk.cjs`** (390 wide, practice mode, passed): the admin opens the screen on "Next tip" with
+  the title and the words in bordered boxes; edits the title and words and saves (still there after a reload);
+  moves one tip down and another up, which makes it the next tip; adds a tip with its tool, edits it, removes it;
+  the send button is there, switched off, and reads "Sending turns on when email is set up". Every tap target is 44
+  high or more, nothing is wider than the screen, no console error.
+- **`node tools/e2e/invite_walk.cjs`** (390 wide, passed): Sam, who is new, reads "Eli can see this plan. You can
+  change that in Settings." on the join screen and again on the one-button screen, is not asked the question,
+  lands on Profile, opens "Settings" at its foot and finds the switch "Eli can see this plan" on. Turning it off
+  there turns coach off for the plan, and on again.
+- **Not walked:** a real send (the email service is not set up), and the recap and calendar links in a browser
+  (they are tested as functions for the workers.dev address and the real one).
+
+Scores against `QA.md` (Claude's reading): the weekly tip screen passes 11 of 12. One main action (the wide filled
+button); boxes with borders and their helper text below; the queue folded to titles; plain words; fits 390. Low:
+after a tap on an arrow the screen redraws, so the keyboard's place goes back to the top of the card. The claim
+screen and Settings pass all 12.
+
 ## Answers to 711 and 712: the question on the claim screen, Joined, sent tips, the bar (SLAM-INVITE-2, Dec 20 2026)
 
 - **Door tests** (`test/doors.test.js`, 37 tests): the new table `sent_tips` is read by anyone and added to, changed

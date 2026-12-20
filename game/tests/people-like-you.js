@@ -60,7 +60,7 @@
       ov().includes("Savings rate") &&
       ov().includes("Household pay") &&
       ov().includes("People like you") &&
-      ov().includes("Survey of Consumer Finances") &&
+      ov().includes("Federal Reserve survey of family finances") &&
       ov().includes("Bureau of Economic Analysis") &&
       clean(ov()),
     junk(ov())

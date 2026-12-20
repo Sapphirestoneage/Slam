@@ -3,6 +3,7 @@
 // Personal amounts are off by default: the plain link opens the tool empty and the picture hides every dollar amount.
 // With "Include my numbers" on, the link carries this tool's boxes (and nothing else of the plan) after "?v=".
 // packValues, readValues, maskMoney and shareUrl are pure.
+import { SITE } from './config.js';
 const enc = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const dec = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 export const packValues = values => enc(JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, v]) => v != null && (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean')))));
@@ -22,7 +23,7 @@ export function shareUrl({ origin, path, values = null, withNumbers = false, ref
 
 // The picture: 1200 by 630, dark sapphire, the logo, the question, the answer (amounts hidden unless asked), the site.
 function wrap(ctx, text, max) { const words = String(text).split(/\s+/), lines = []; let line = ''; for (const w of words) { const t = line ? `${line} ${w}` : w; if (ctx.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; } if (line) lines.push(line); return lines; }
-export async function shareCard({ title, big = '', line = '', site = 'play.stresslessaboutmoney.com', logo = 'img/logo-192.png', withNumbers = false, doc = globalThis.document }) {
+export async function shareCard({ title, big = '', line = '', site = globalThis.location?.host || new URL(SITE.ORIGIN).host, logo = 'img/logo-192.png', withNumbers = false, doc = globalThis.document }) {
   const c = doc.createElement('canvas'); c.width = 1200; c.height = 630;
   const x = c.getContext('2d'), show = t => (withNumbers ? String(t ?? '') : maskMoney(t));
   x.fillStyle = '#050B24'; x.fillRect(0, 0, 1200, 630);

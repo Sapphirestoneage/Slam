@@ -45,7 +45,7 @@ export function peRow(rows = [], field, age = null) {
 export function peSource(data = {}, row = null) {
   if (!row) return null;
   const S = (data && data.sources && data.sources[row.source]) || {};
-  const name = S.name || row.source, by = S.publisher || null;
+  const name = S.shown || S.name || row.source, by = S.shown ? null : S.publisher || null; // a plain name says who published it
   const when = row.period || row.year || null;
   return { id: row.source, name, publisher: by, table: row.table || null, year: row.year || null, period: row.period || null, released: S.released || null, link: row.link || S.link || null,
     line: `${by ? `${by}, ` : ''}${name}${row.table ? `: ${row.table}` : ''}${when ? ` (${when}${S.released ? `, released ${S.released}` : ''})` : ''}` };

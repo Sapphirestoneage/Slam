@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=8f08fe1a';
-import { labelOf } from './flow.js?v=8f08fe1a';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=8f08fe1a';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=8f08fe1a';
-import { thingsToDo } from './todo.js?v=8f08fe1a';
-import { audit, profile } from './audit.js?v=8f08fe1a';
-import { learned } from './actual.js?v=8f08fe1a';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=8f08fe1a';
-import { brief } from './levels.js?v=8f08fe1a';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=8f08fe1a';
+import { steps, laterLevels, itemName } from '../flow.js?v=e4fdb5cd';
+import { labelOf } from './flow.js?v=e4fdb5cd';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=e4fdb5cd';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=e4fdb5cd';
+import { thingsToDo } from './todo.js?v=e4fdb5cd';
+import { audit, profile } from './audit.js?v=e4fdb5cd';
+import { learned } from './actual.js?v=e4fdb5cd';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=e4fdb5cd';
+import { brief } from './levels.js?v=e4fdb5cd';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=e4fdb5cd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -111,7 +111,8 @@ export function bars(p, data, now = new Date()) {
 
 // A recap to paste into an email after the session.
 /** @param {Plan} p */
-export function recap(p, { homework = [], next = null } = {}, now = new Date()) {
+// link: the app's own address (math/invite.js appHome), from the screen; with none the last line is left out.
+export function recap(p, { homework = [], next = null, link = null } = {}, now = new Date()) {
   const b = brief(p),
     look = outlook(p, now),
     left = leftOver(p).v,
@@ -127,7 +128,7 @@ export function recap(p, { homework = [], next = null } = {}, now = new Date()) 
       ...(homework.length ? homework : thingsToDo(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
       next ? `\nNext session: ${next}` : null,
       '',
-      'Your plan: https://play.stresslessaboutmoney.com/app/',
+      link ? `Your plan: ${link}` : null,
     ];
   return lines.filter(l => l != null).join('\n');
 }

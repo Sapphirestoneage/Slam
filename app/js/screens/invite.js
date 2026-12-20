@@ -2,13 +2,13 @@
 // File links. The admin's side: "Add a person" (a name is enough), the card with their link (copy it, text it,
 // show it as a QR code) and the list of people with where each link stands. The person's side: the join page the
 // link opens. The words and the token come from math/invite.js; the database calls are in auth.js.
-import { h, btn, mount, toast } from '../ui.js?v=8f08fe1a';
-import * as store from '../store.js?v=8f08fe1a';
-import * as auth from '../auth.js?v=8f08fe1a';
-import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=8f08fe1a';
-import { qr } from '../math/qr.js?v=8f08fe1a';
-import { fillBlanks } from '../math/together.js?v=8f08fe1a';
-import { withDevice } from '../math/actual.js?v=8f08fe1a';
+import { h, btn, mount, toast } from '../ui.js?v=e4fdb5cd';
+import * as store from '../store.js?v=e4fdb5cd';
+import * as auth from '../auth.js?v=e4fdb5cd';
+import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=e4fdb5cd';
+import { qr } from '../math/qr.js?v=e4fdb5cd';
+import { fillBlanks } from '../math/together.js?v=e4fdb5cd';
+import { withDevice } from '../math/actual.js?v=e4fdb5cd';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The link as a QR code: one square of the picture for each square of the grid, with a quiet edge around it.
@@ -198,6 +198,10 @@ export async function join(root, go, fromLink) {
     go('profile');
   };
   const hasAnswers = p => Object.keys(p?.a ?? {}).length > 0;
+  // Someone new is not asked: the file is coach-on. One line says so and names where the switch is (Settings, the
+  // card at the foot of Profile: screens/account.js).
+  const eliSees = () =>
+    h('p', { class: 'muted', id: 'elisees' }, 'Eli can see this plan. You can change that in Settings.');
   // The one screen a signed-in person sees. With a plan of their own it asks one thing, Yes picked to begin with.
   const offer = async () => {
     const mine = await auth.loadMine(),
@@ -235,10 +239,10 @@ export async function join(root, go, fromLink) {
             h(
               'p',
               { class: 'muted small' },
-              'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this on Profile at any time.'
+              'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this in Settings at any time.'
             )
           )
-        : null,
+        : eliSees(),
       btn('Add this plan to my account', () => take(has ? see : true), 'primary wide')
     );
     return has;
@@ -250,12 +254,14 @@ export async function join(root, go, fromLink) {
   const email = h('input', { type: 'email', autocomplete: 'email', id: 'jmail', placeholder: 'you@email.com' }),
     pw = h('input', { type: 'password', id: 'jpw', placeholder: 'At least 8 characters' }),
     msg = h('p', { class: 'msg', role: 'status' }),
+    sees = eliSees(),
     send = btn('', null, 'primary wide'),
     flip = btn('', null, 'ghost small');
   const words = () => {
     pw.autocomplete = isNew ? 'new-password' : 'current-password';
     send.textContent = isNew ? 'Make my login' : 'Sign in';
     flip.textContent = isNew ? 'I already have a login' : 'I am new here';
+    sees.hidden = !isNew || hasAnswers(store.get()); // someone with a plan is asked instead, after signing in
   };
   flip.onclick = () => ((isNew = !isNew), words());
   send.onclick = async () => {
@@ -272,6 +278,7 @@ export async function join(root, go, fromLink) {
   page(
     h('h1', {}, `Hi ${name}, Eli set up your plan.`),
     h('p', {}, 'Make a login to see it.'),
+    sees,
     h(
       'section',
       { class: 'card form' },

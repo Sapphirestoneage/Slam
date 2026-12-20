@@ -112,7 +112,7 @@ test('the range: the median (or mean) times the stated spread, with its basis', 
   assert.equal(r.by, 'median'); near(r.likely, 8200 * k);
   near(r.low, 8200 * k * RULES.typicalLow); near(r.high, 8200 * k * RULES.typicalHigh);
   assert.equal(r.allAges, false); assert.equal(r.place, 'national');
-  assert.match(r.basis, /Typical at 25 to 34: \$4,666 to \$11,664\. Survey of Consumer Finances 2025.*Table 3.*median \$8,200 among the 98\.7%.*, shaped for 25 to 34 like spending \(0\.95 of all ages\)/);
+  assert.match(r.basis, /Typical at 25 to 34: \$4,666 to \$11,664\. Federal Reserve survey of family finances, 2025.*Table 3.*median \$8,200 among the 98\.7%.*, shaped for 25 to 34 like spending \(0\.95 of all ages\)/);
   assert.equal(typicalOf(data, 'cash').likely, 8200, 'no age: all ages');
   const s = typicalOf(data, 'spending', { age: 28 });
   near(s.likely, (74475 - 10701) / 12); assert.equal(s.by, 'mean'); assert.equal(s.band, '25 to 34');

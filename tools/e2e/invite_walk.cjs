@@ -156,6 +156,7 @@ function answer(method, url, headers, body) {
   ok(hops === 1, 'the link went through the host\'s "/" redirect');
   ok(sam.url().endsWith(`/app/#/join/${token}`), 'the link lands on the join page of the app');
   ok(/Hi Sam, Eli set up your plan\.\s*Make a login to see it\./.test(await words(sam)), '"Hi Sam, Eli set up your plan. Make a login to see it."');
+  ok(await sam.isVisible('#elisees') && /Eli can see this plan\. You can change that in Settings\./.test(await words(sam)), 'someone new reads "Eli can see this plan. You can change that in Settings."');
   await fits(sam, 'the join page'); await shot(sam, 'invite-2-join');
   await sam.fill('#jmail', 'sam@example.com'); await sam.fill('#jpw', 'sams-password'); await sam.click('button:text-is("Make my login")');
   await sam.waitForFunction(() => /Check your email/.test(document.body.innerText));
@@ -167,6 +168,7 @@ function answer(method, url, headers, body) {
   await signIn(laptop, 'sam@example.com', 'sams-password');
   await laptop.waitForSelector('button:text-is("Add this plan to my account")');
   ok(true, 'on the other device, after sign-in: one button, "Add this plan to my account"');
+  ok(!(await laptop.$('#letsee')) && await laptop.isVisible('#elisees'), 'someone new is not asked; the one line says Eli can see the plan');
   await laptop.click('button:text-is("Add this plan to my account")');
   await laptop.waitForFunction(() => location.hash === '#/profile');
   await laptop.waitForFunction(() => /Filled in for you\. Is this right\?/.test(document.body.textContent));
@@ -175,6 +177,15 @@ function answer(method, url, headers, body) {
   ok(db.plans[samId].data.a.age === 41 && db.plans[samId].share_with_coach === true, 'the plan is saved to the account with what Eli filled in, coach on');
   ok(db.cleared === 1 && (await laptop.evaluate(() => sessionStorage.getItem('slam_claim'))) === null, 'the token is cleared from the account and the tab');
   await fits(laptop, 'Profile after joining'); await shot(laptop, 'invite-3-filled-in');
+  // The line named Settings: it is the card at the foot of Profile, and the switch in it is on.
+  await laptop.click('details.fold > summary:has-text("Settings")');
+  const sw = laptop.locator('details.fold:has(summary:has-text("Settings")) label.check:has-text("Eli can see this plan") input');
+  ok(await sw.isChecked(), 'Sam opens Settings on Profile and finds the switch "Eli can see this plan", on');
+  await sw.uncheck(); await laptop.waitForTimeout(300);
+  ok(db.plans[samId].share_with_coach === false, 'turning it off there turns coach off for the plan');
+  await sw.check(); await laptop.waitForTimeout(300);
+  ok(db.plans[samId].share_with_coach === true, 'and on again');
+  await fits(laptop, 'Settings open'); await shot(laptop, 'invite-5-settings');
   await eli.reload(); await eli.waitForSelector('.person');
   ok(/Sam\s*Joined \(sam@example\.com, \w{3} \d+\)/.test(await words(eli)), 'Eli sees "Joined" with the email and the date');
 

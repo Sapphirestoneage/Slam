@@ -91,10 +91,10 @@ function draw(api) {
   const P = pePatterns({ age, data: PRI }, money);
   const likeCard = h('div.st-card', { id: 'pe-like' }, h('h2', { style: { marginTop: 0 } }, 'People like you'),
     h('p.st-small.st-soft', {}, age == null ? 'Tap your age above and the lines with an age split show your age group.' : 'At your age where the table has an age split; for all households where it does not.'),
-    h('ul.st-list', {}, P.map(p => h('li', {}, h('span.dot', {}, ''), h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, p.text, h('small', {}, `${p.byAge ? 'Your age group' : 'All households'}. ${p.source.publisher}, ${p.source.name} (${p.source.year})`))))));
+    h('ul.st-list', {}, P.map(p => h('li', {}, h('span.dot', {}, ''), h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, p.text, h('small', {}, `${p.byAge ? 'Your age group' : 'All households'}. ${p.source.publisher ? `${p.source.publisher}, ` : ''}${p.source.name} (${p.source.year})`))))));
 
   const sources = h('div.st-card', { id: 'pe-sources' }, fold('pe-src', 'Where these numbers come from',
-    h('ul.st-list', {}, Object.values(PRI.sources).filter(s => ['scf2025', 'shed2025', 'p60289', 'bea202609'].some(k => PRI.sources[k] === s)).map(s => h('li', {}, h('span.dot', {}, ''), h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, s.name, h('small', {}, `${s.publisher}${s.released ? `, released ${s.released}` : ''}`), s.read ? h('small', {}, s.read) : null, h('small', {}, s.link))))),
+    h('ul.st-list', {}, Object.values(PRI.sources).filter(s => ['scf2025', 'shed2025', 'p60289', 'bea202609'].some(k => PRI.sources[k] === s)).map(s => h('li', {}, h('span.dot', {}, ''), h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, s.shown ?? s.name, h('small', {}, `${s.publisher}${s.released ? `, released ${s.released}` : ''}`), s.read ? h('small', {}, s.read) : null, h('small', {}, s.link))))),
     h('p.st-small.st-soft', {}, `Numbers as of ${PRI.asOf}. Not yet, with no dated table reachable: savings rate by age, income by age and its percentiles, net worth percentiles by age.`)));
 
   $('main').replaceChildren(hero, taps, nwCard, saveCard, payCard, nextCard, likeCard, sources, keepCard(api));

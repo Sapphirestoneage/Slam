@@ -22,6 +22,11 @@ export async function hashToken(token) {
 /** @param {string} appUrl @param {string} token @returns {string} */
 export const joinLink = (appUrl, token) => new URL(`join?t=${token}`, appUrl.split('#')[0]).href;
 
+// The app's own front door, from the address it is open at now ({site}/app/). Links the app writes into a recap or a
+// calendar note use this, so they work on the beta address today and on the real one after launch.
+/** @param {string} appUrl @returns {string} */
+export const appHome = appUrl => new URL('./', appUrl.split('#')[0]).href;
+
 /** @param {string} name @param {string} link @returns {string} */
 export const inviteText = (name, link) =>
   `Hey ${name}, I set up your Stress Less About Money plan. Tap to make your login and finish it: ${link}`;

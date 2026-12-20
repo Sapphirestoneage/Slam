@@ -27,6 +27,14 @@ export function demoServer({ store, now = () => Date.now(), ttl = 3600 } = {}) {
     const admin = who === 'admin@example.com';
     if (table === 'rpc/is_admin') return done(200, admin);
     if (table === 'site_settings') { db.spots ??= 10; if (method === 'PATCH') { if (!admin) return done(403, {}); db.spots = body.value; return done(204, null); } return done(200, [{ value: db.spots }]); }
+    // the queue of weekly tips, in practice mode: three tips the admin can edit, move, add to and remove
+    if (table === 'tip_queue') { if (!admin) return done(403, {});
+      db.tips ??= [['Write down one number', 'Anxiety lives in the unknown. Look up one number you have been avoiding.', 'credit-card-payoff.html'], ['Know where it goes', 'For one week, notice where your money goes.', 'where-does-my-money-go.html'], ['Name your cushion', 'Find out how many months yours would cover.', 'emergency-fund-size.html']].map(([title, body, link], i) => ({ id: `tip-${i + 1}`, title, body, link, position: i + 1 }));
+      const id = eq('id');
+      if (method === 'GET') return done(200, [...db.tips].sort((a, b) => a.position - b.position));
+      if (method === 'POST') { db.tips.push({ id: `tip-${now()}-${db.tips.length}`, ...body }); return done(201, null); }
+      if (method === 'PATCH') { db.tips = db.tips.map(t => (t.id === id ? { ...t, ...body } : t)); return done(204, null); }
+      if (method === 'DELETE') { db.tips = db.tips.filter(t => t.id !== id); return done(204, null); } }
     if (table.startsWith('rpc/admin_') || table === 'call_requests' || table === 'email_list') { if (!admin) return done(403, {});
       if (table === 'rpc/admin_funnel') return done(200, { steps: [['tool_opened', 40], ['result_shown', 31], ['save_tapped', 9], ['account_created', 6], ['coaching_tapped', 4], ['qualify_finished', 3], ['call_booked', 2], ['quiz_started', 25], ['quiz_finished', 21], ['email_given', 5]].map(([step, people]) => ({ step, people, events: people })), items: [{ step: 'tool_opened', item: 'rent', people: 14 }, { step: 'tool_opened', item: 'payoff', people: 9 }, { step: 'quiz_finished', item: 'personality', people: 12 }, { step: 'question_opened', item: 'rent', people: 11 }], refs: [{ ref: 'moishehouse', step: 'tool_opened', people: 7 }, { ref: 'moishehouse', step: 'call_booked', people: 1 }], emails: 5, calls: 3 });
       if (table === 'call_requests') return done(200, [{ created_at: new Date(now()).toISOString(), ref: 'moishehouse', answers: { going: 'Debt I want gone' }, brief: 'Free call request\n\nTheir answers\n- What\'s going on? Debt I want gone' }]);

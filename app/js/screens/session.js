@@ -2,13 +2,14 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=8f08fe1a';
-import * as auth from '../auth.js?v=8f08fe1a';
-import { agenda, recap, sheet } from '../math/coach.js?v=8f08fe1a';
-import { thingsToDo } from '../math/todo.js?v=8f08fe1a';
-import { calLink } from './outlook.js?v=8f08fe1a';
-import * as store from '../store.js?v=8f08fe1a';
-import { sessionCard } from './setup.js?v=8f08fe1a';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=e4fdb5cd';
+import * as auth from '../auth.js?v=e4fdb5cd';
+import { agenda, recap, sheet } from '../math/coach.js?v=e4fdb5cd';
+import { thingsToDo } from '../math/todo.js?v=e4fdb5cd';
+import { calLink } from './outlook.js?v=e4fdb5cd';
+import { appHome } from '../math/invite.js?v=e4fdb5cd';
+import * as store from '../store.js?v=e4fdb5cd';
+import { sessionCard } from './setup.js?v=e4fdb5cd';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -157,7 +158,11 @@ export async function session(root, go, data, client, now = new Date()) {
           btn(
             'Copy the recap for an email',
             async () => {
-              const text = recap(p, { homework, next: next ? day(next).toLocaleDateString() : null }, now);
+              const text = recap(
+                p,
+                { homework, next: next ? day(next).toLocaleDateString() : null, link: appHome(location.href) },
+                now
+              );
               await navigator.clipboard?.writeText(text);
               toast('Recap copied. Paste it into an email.');
             },

@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import { allPages, navFile, stripLabels, lastLabel, quizCards, toolsFile, top, menu } from '../tools/site_pages.mjs';
 
 const ROOT = new URL('..', import.meta.url);
@@ -81,8 +83,9 @@ test('the frame script: the menu, Escape, a tap outside, the fade and the search
 test('Past tips: read from the table of sent tips, newest first, each folded to its title, hidden while there is none', async () => {
   const { sentTips, showPastTips } = await import('../js/site/tips.js');
   assert.deepEqual(sentTips(null), []); assert.deepEqual(sentTips([{ title: '', body: 'x', sent_on: '2026-12-01' }, { title: 'No day', body: 'x' }]), []);
-  const rows = [{ title: 'Older tip', body: 'One.', sent_on: '2026-12-01' }, { title: 'Newer <tip>', body: 'Two.\n\nThree.', sent_on: '2026-12-15' }];
-  assert.deepEqual(sentTips(rows), [{ title: 'Newer <tip>', day: 'Dec 15, 2026', paragraphs: ['Two.', 'Three.'] }, { title: 'Older tip', day: 'Dec 1, 2026', paragraphs: ['One.'] }]);
+  const rows = [{ title: 'Older tip', body: 'One.', sent_on: '2026-12-01' }, { title: 'Newer <tip>', body: 'Two.\n\nThree.', sent_on: '2026-12-15', link: 'fire-number.html' }];
+  assert.equal(sentTips([{ title: 'T', body: 'B', sent_on: '2026-12-01', link: 'https://elsewhere.example/' }])[0].link, null, 'a link is a page of this site or nothing');
+  assert.deepEqual(sentTips(rows), [{ title: 'Newer <tip>', day: 'Dec 15, 2026', paragraphs: ['Two.', 'Three.'], link: 'fire-number.html' }, { title: 'Older tip', day: 'Dec 1, 2026', paragraphs: ['One.'], link: null }]);
   const page = html.find(([f]) => f === 'tips.html')[1];
   assert.match(page, /<section id="past" data-past hidden aria-labelledby="past-h">\n<h2 id="past-h">Past tips<\/h2>/, 'the section is written hidden');
   assert.match(page, /src="js\/site\/tips\.js/); assert.ok(!existsSync(new URL('data/site/tips.json', ROOT)), 'the file is no longer the source');
@@ -114,4 +117,50 @@ test('the mail function sends the weekly tip for the admin only, and keeps it in
   assert.ok(part.indexOf('rpc/is_admin') < part.indexOf('"admin only"') && part.indexOf('"admin only"') < part.indexOf('send('), 'the admin is checked before anything is sent');
   assert.ok(part.indexOf('if (!RESEND)') < part.indexOf('db("sent_tips"'), 'nothing is kept while the email service is off');
   assert.ok(part.indexOf('if (!sent)') < part.indexOf('db("sent_tips"'), 'a tip is kept only when it went out');
+});
+
+// SLAM-INVITE-3
+test('the weekly tip screen: the queue in order, a move changes only the rows that move, and a tip is checked before it is saved', async () => {
+  const { queueOf, moveTip, tipCheck } = await import('../js/site/tips.js');
+  const rows = [{ id: 'c', position: 3 }, { id: 'a', position: 1 }, { id: 'b', position: 2 }, null];
+  assert.deepEqual(queueOf(rows).map(t => t.id), ['a', 'b', 'c']); assert.deepEqual(queueOf(null), []);
+  assert.deepEqual(moveTip(rows, 'c', -1), [{ id: 'c', position: 2 }, { id: 'b', position: 3 }], 'up: the two swap');
+  assert.deepEqual(moveTip(rows, 'a', 1), [{ id: 'b', position: 1 }, { id: 'a', position: 2 }], 'down: the next tip changes');
+  assert.deepEqual(moveTip(rows, 'a', -1), []); assert.deepEqual(moveTip(rows, 'c', 1), []); assert.deepEqual(moveTip(rows, 'nobody', 1), []);
+  const tied = [{ id: 'x', position: 0, created_at: '2026-12-02' }, { id: 'y', position: 0, created_at: '2026-12-01' }];
+  assert.deepEqual(queueOf(tied).map(t => t.id), ['y', 'x'], 'a tie goes by the day it was written');
+  assert.deepEqual(moveTip(tied, 'x', -1), [{ id: 'x', position: 1 }, { id: 'y', position: 2 }], 'a tie is numbered afresh');
+  assert.equal(tipCheck({ title: 'A title', body: 'Words. More words.', link: 'fire-number.html' }), null); assert.equal(tipCheck({ title: 'A title', body: 'Words.' }), null);
+  assert.match(tipCheck({ title: ' ', body: 'Words.' }), /title/); assert.match(tipCheck({ title: 'Two\nlines', body: 'Words.' }), /one line/);
+  assert.match(tipCheck({ title: 'T', body: '' }), /2 to 4 short sentences/); assert.match(tipCheck({ title: 'T', body: 'B', link: 'https://x.example' }), /from the list/);
+  // The screen: the send button is there and switched off, with its reason, until the mail function says email is set up.
+  const view = readFileSync(new URL('js/site/tipqueue.js', ROOT), 'utf8'), fn = readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8');
+  assert.ok(view.includes("'Sending turns on when email is set up'") && view.includes('disabled: S.ready ? null : true'), 'disabled, not hidden');
+  assert.ok(view.includes("kind: 'tip_ready'") && view.includes("kind: 'send_tip'") && fn.includes('if (body?.kind === "tip_ready") return reply(200, { ready: Boolean(RESEND) });'));
+  assert.ok(view.indexOf('if (!r?.sent)') < view.indexOf("method: 'DELETE'", view.indexOf('const send =')), 'a tip leaves the queue only after it was sent');
+  assert.ok(readFileSync(new URL('js/site/admin.js', ROOT), 'utf8').includes('tipCard(cloud)'));
+});
+
+test('the twelve first tips: plain words, 2 to 4 short sentences, each ending with a public tool that exists', () => {
+  const sql = readFileSync(new URL('supabase/migrations/20261220140000_tip_queue.sql', ROOT), 'utf8');
+  const tips = [...sql.matchAll(/^ {2}\((\d+), '([^']+)', '([^']+)', '([a-z0-9-]+\.html)'\),?$/gm)].map(m => ({ title: m[2], body: m[3], link: m[4] }));
+  assert.equal(tips.length, 12);
+  const pub = new Set([...toolsFile().tools.map(t => t.page), ...JSON.parse(readFileSync(new URL('data/site/quizzes.json', ROOT), 'utf8')).quizzes.map(q => q.page)]);
+  for (const t of tips) {
+    assert.ok(pub.has(t.link) && existsSync(new URL(t.link, ROOT)), `${t.title}: ${t.link} is a public tool`);
+    const n = t.body.split(/(?<=[.?!])\s+/).length; assert.ok(n >= 2 && n <= 4, `${t.title}: ${n} sentences`);
+    assert.ok(!/[\u2014\u2013]/.test(t.title + t.body), `${t.title}: no long dashes`);
+    assert.ok(!/\b(good|bad|behind|ahead|fail|wrong|right choice|should|must|buy|sell|stock|fund|invest|return|guarantee)\w*\b/i.test(`${t.title} ${t.body}`.replace('right tools', '')), `${t.title}: no verdict and nothing that reads as investment advice`);
+  }
+  assert.equal(new Set(tips.map(t => t.link)).size, 12, 'twelve different tools');
+});
+
+test('no script of the app or the site names the real domain: links are built from the address the page is open at', () => {
+  const { readdirSync, statSync } = require('node:fs');
+  const walk = dir => readdirSync(new URL(dir, ROOT)).flatMap(f => (statSync(new URL(dir + f, ROOT)).isDirectory() ? walk(`${dir}${f}/`) : [dir + f]));
+  // Config and docs may name it: js/site/config.js (ORIGIN, which the pages' link previews, the sitemap and
+  // data/site/mail.json are written from), CNAME, the mail function's default for SITE_ORIGIN, and the .md files.
+  const files = [...walk('app/'), ...walk('js/'), 'tools/site_pages.mjs', 'tools/csp.mjs'].filter(f => /\.(js|mjs|cjs|html|css|json)$/.test(f) && !f.startsWith('app/test/') && f !== 'js/site/config.js');
+  assert.ok(files.length > 300);
+  for (const f of files) assert.ok(!readFileSync(new URL(f, ROOT), 'utf8').includes('play.stresslessaboutmoney.com'), `${f} names the real domain`);
 });

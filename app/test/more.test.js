@@ -11,6 +11,7 @@ import { runSim } from '../js/math/sims.js';
 import { levelPayment, repay, planPayments } from '../js/math/sims-money.js';
 import { afterWork } from '../js/math/later.js';
 import { agenda, recap, sheet } from '../js/math/coach.js';
+import { appHome } from '../js/math/invite.js';
 import * as old from '../../js/math/studentloan.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
@@ -201,6 +202,13 @@ test('the recap lists the homework, or the next moves when there is none', () =>
   assert.match(text, /1\. Open a high-yield savings account/);
   assert.match(text, /Next session: 12\/15\/2026/);
   assert.match(recap(p, {}, NOW), /1\. \w+/);
+  // SLAM-INVITE-3: the link in the recap is the address the app is open at, and with none the line is left out.
+  assert.ok(!text.includes('Your plan:'));
+  assert.match(
+    recap(p, { link: appHome('https://slam.example.workers.dev/app/index.html#/session') }, NOW),
+    /Your plan: https:\/\/slam\.example\.workers\.dev\/app\/$/
+  );
+  assert.equal(appHome('https://play.example.com/app/#/plan'), 'https://play.example.com/app/');
   assert.ok(!text.includes(String.fromCharCode(8212)));
 });
 
