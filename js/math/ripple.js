@@ -51,3 +51,10 @@ export function hoursOfWork(dollars = null, hourly = null) {
   const hours = dollars / hourly;
   return { ready: true, hours, days: hours / 8, weeks: hours / 40, hourly };
 }
+
+// How fast a recurring cost usually rises in a year (the reference file's costGrowth, each with its source and date).
+// key: rent, propertyTax, homeInsurance, hoa, maintenance, carInsurance. guess: no dated source yet. null: no such cost.
+export function costGrowthOf(ref, key) {
+  const G = ref?.costGrowth, rate = G?.rates?.[key];
+  return fin(rate) ? { key, rate, source: G.sources[key], date: G.date, guess: G.guess.includes(key) } : null;
+}

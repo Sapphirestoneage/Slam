@@ -10,6 +10,8 @@
 // A private spec (the hard moments, js/solo/hard.js) keeps nothing until the person turns on Keep this (boot's private
 // mode); its `keep(api)` card stands in for the link card, `first(api)` cards come before the boxes, and a spec with no
 // boxes or no run shows only its own cards.
+// A cost box with `grow` (rent, carInsurance: a key of the reference file's costGrowth) carries a yearly rise, folded
+// under the box and grey as typical until the person taps their own. It reaches run() as `<key>Growth` (NEXTQ-1).
 import { boot, h, btn, chip, money, numBox, copyLink, foot } from './shell.js';
 import { onFile } from '../journey.js';
 import { offer } from '../profile.js';
@@ -17,6 +19,7 @@ import { chartEl } from '../site/chart.js';
 import { readValues, shareUrl, shareCard, sendCard } from '../site/share.js';
 import { track, refOf } from '../site/track.js';
 import { TRUST_LINE } from '../trust.js';
+import { costGrowthOf } from '../math/ripple.js';
 
 // A page of the public site names its tool (<html data-site="rent">). Its row in data/site/tools.json (the one config
 // of every tool) says the next tool and whose idea it is; the page then ends with Next tool, Save this and Share this.
@@ -45,8 +48,12 @@ function calcPageWith(id, spec, site) {
     const put = (f, v) => { if (shared) { const rest = { ...shared }; delete rest[f.key]; shared = Object.keys(rest).length ? rest : null; }
       if (!f.plan || trying() || v == null) return api.remember({ [key(f.key)]: v });
       const kept = !offer(api.store, PLAN[f.plan][1], v, { source: 'tool' }).wrote; api.remember({ [key(f.key)]: kept ? v : null }); };
-    const values = (over = {}) => ({ ...Object.fromEntries(spec.fields.map(f => [f.key, get(f)])), ...Object.fromEntries((spec.picks || []).map(p => [p.key, (shared && p.key in shared ? shared[p.key] : null) ?? mem()[key(p.key)] ?? p.start])), ...over });
+    const grows = spec.fields.filter(f => f.grow).map(f => ({ key: `${f.key}Growth`, of: f, typical: costGrowthOf(api.ref, f.grow) }));
+    const ownGrow = g => (shared && g.key in shared ? shared[g.key] : mem()[key(g.key)] ?? null);
+    const values = (over = {}) => ({ ...Object.fromEntries(spec.fields.map(f => [f.key, get(f)])), ...Object.fromEntries(grows.map(g => [g.key, ownGrow(g) ?? g.typical?.rate ?? 0])), ...Object.fromEntries((spec.picks || []).map(p => [p.key, (shared && p.key in shared ? shared[p.key] : null) ?? mem()[key(p.key)] ?? p.start])), ...over, ...Object.fromEntries(grows.filter(g => g.key in over && over[g.key] == null).map(g => [g.key, g.typical?.rate ?? 0])) }); // an emptied rise box falls back to typical
     let last = null; // the answer on screen, for the share picture
+    // this tool's own boxes, for a shared link: a yearly rise goes along only when it is the person's own
+    const mineOf = V => Object.fromEntries([...spec.fields.map(f => [f.key, V[f.key]]), ...(spec.picks || []).map(p => [p.key, V[p.key]]), ...grows.filter(g => ownGrow(g) != null).map(g => [g.key, V[g.key]])]);
     const answerCard = (over = {}) => {
       if (!spec.run) return null;
       const V = values(over), R = spec.run(V, api.ref, api);
@@ -64,7 +71,7 @@ function calcPageWith(id, spec, site) {
     };
     // The last card of a public tool: one next step, Save this, Share this. Save and share show once there is an answer.
     const tail = (api, values) => {
-      const ready = !!last, V = values(), mine = Object.fromEntries([...spec.fields.map(f => [f.key, V[f.key]]), ...(spec.picks || []).map(p => [p.key, V[p.key]])]);
+      const ready = !!last, V = values(), mine = mineOf(V);
       const url = () => shareUrl({ origin: location.origin, path: location.pathname, values: mine, withNumbers: ui.withNumbers, ref: refOf(location.search) });
       const say = t => { ui.note = t; const n = $('sharenote'); if (n) n.textContent = t; };
       const copy = async () => { track('chart_shared', me.id, { once: false }); try { await navigator.clipboard.writeText(url()); say(ui.withNumbers ? 'Link copied. It opens this tool with your numbers in it.' : 'Link copied. It opens this tool with no numbers in it.'); } catch { say(url()); } };
@@ -83,9 +90,18 @@ function calcPageWith(id, spec, site) {
     let card = answerCard();
     const set = f => (v, typing) => { put(f, v); if (!typing) return api.render(); api.save(); const fresh = answerCard({ [f.key]: v }); if (card && fresh) { card.replaceWith(fresh); card = fresh; } spec.typed?.(api); };
     const lab = f => (typeof f.label === 'function' ? f.label(values()) : f.label);
+    // The yearly rise of a cost box: folded, grey as typical until tapped, the source under the box.
+    const pc1 = v => `${+(v * 100).toFixed(1)}%`;
+    const growBox = g => { const own = ownGrow(g), T = g.typical, v = own ?? T?.rate ?? 0, gf = { key: g.key };
+      return h('details.st-fold.st-grow', { id: `g_${g.of.key}`, open: ui.grow === g.key, onToggle: e => { ui.grow = e.target.open ? g.key : ui.grow === g.key ? null : ui.grow; } },
+        h('summary', {}, 'Goes up each year: ', h(`span${own == null ? '.st-typical' : ''}`, {}, own == null ? `${pc1(v)}, typical` : pc1(v))),
+        numBox('How much it goes up in a year', v, [...new Set([T?.rate, 0, 0.02, 0.03, 0.04, 0.05])].filter(x => x != null).sort((a, b) => a - b), set(gf), { id: `f_${g.key}`, unit: '%', scale: 100,
+          help: !T ? null : T.guess ? `${pc1(T.rate)} is a starting guess. There is no dated source for this one yet.` : `Typical: ${pc1(T.rate)} a year. ${T.source.split(':')[0]}, read ${T.date}.` }),
+        own != null ? btn('Back to typical', () => { put(gf, null); api.render(); }, 'slim') : null); };
+    const withGrow = (f, el) => { const g = grows.find(x => x.of === f); if (g) el.append(growBox(g)); return el; };
     const field = f => (f.options
       ? h('div.st-field', {}, h('div.st-flabel', {}, lab(f)), h('div.st-chips', {}, (typeof f.options === 'function' ? f.options(values(), api.ref, api) : f.options).map(([label, v]) => chip(label, get(f) === v, () => { put(f, v); api.render(); }))), f.help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, f.help) : null)
-      : numBox(lab(f), get(f), typeof f.picks === 'function' ? f.picks(values(), api.ref) : f.picks, set(f), { id: `f_${f.key}`, help: typeof f.help === 'function' ? f.help(values(), api.ref) : f.help, unit: f.unit, scale: f.scale, plain: f.plain }));
+      : withGrow(f, numBox(lab(f), get(f), typeof f.picks === 'function' ? f.picks(values(), api.ref) : f.picks, set(f), { id: `f_${f.key}`, help: typeof f.help === 'function' ? f.help(values(), api.ref) : f.help, unit: f.unit, scale: f.scale, plain: f.plain })));
     // Using your numbers: a plan box that opened filled from the profile says so, with a way to try other numbers
     // that changes nothing on file.
     ui.mineAtOpen ??= spec.fields.some(f => f.plan && filed(f) != null); // on file when the page opened, not typed here a moment ago

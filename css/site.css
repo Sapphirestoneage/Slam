@@ -269,3 +269,8 @@ li { margin-bottom: 6px; }
 .si-allq .si-btn { min-height: 52px; }
 @media (min-width: 620px) { .si-tools { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) { .si-tools { grid-template-columns: repeat(3, 1fr); } }
+
+/* NEXTQ-1: the yearly rise of a cost box, folded under the box; grey while it is the typical rate */
+.st-grow { margin-top: 2px; }
+.st-grow > summary .st-typical { color: var(--text-2); font-weight: 500; }
+.st-grow .st-field { margin: 6px 0 8px; }

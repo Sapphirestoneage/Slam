@@ -511,7 +511,7 @@ export const MATH = [
       // Run 8: the admin's funnel view (counts from the database, the drop-off between steps worked out here)
       'funnel.ROADS', 'funnel.STEP_WORDS', 'funnel.funnelOf', 'funnel.biggestDrop',
       // NEXTQ-1: the effects contract (what a tool's answer does to money over time), so any tool can be set beside any other
-      'ripple.ripplePace', 'ripple.investedDifference', 'ripple.costVsRetirement', 'ripple.delayToGoal', 'ripple.hoursOfWork', // the shared next questions
+      'ripple.ripplePace', 'ripple.investedDifference', 'ripple.costVsRetirement', 'ripple.delayToGoal', 'ripple.hoursOfWork', 'ripple.costGrowthOf', // the shared next questions
       'effects.EFFECT_KINDS', 'effects.effect', 'effects.effectsOf', 'effects.effectAt', 'effects.timelineOf', 'effects.upFrontOf', 'effects.setAsideOf',
       // SLAM-TOOLS-1, Part B: the guided retirement calculator (the fill around one starting tap, the three solves, the gap split into causes that add back to the whole gap, the levers by size, the two-choice cards)
       'retireplan.RP_RULES', 'retireplan.RP_SOURCE', 'retireplan.RP_STARTS', 'retireplan.RP_SPEND_RANGES', 'retireplan.rpSpendOf', 'retireplan.RP_CAUSES', 'retireplan.rpLimits', 'retireplan.rpPace', 'retireplan.rpStartMonthly', 'retireplan.rpTypicalInvested', 'retireplan.rpRoth', 'retireplan.rpSaving', 'retireplan.rpSpending', 'retireplan.rpAge', 'retireplan.rpRun', 'retireplan.rpFill', 'retireplan.rpChange', 'retireplan.rpBase', 'retireplan.RP_FILINGS', 'retireplan.rpLeak', 'retireplan.rpLevers', 'retireplan.rpChoice'],

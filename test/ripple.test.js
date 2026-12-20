@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ripplePace, investedDifference, costVsRetirement, delayToGoal, hoursOfWork } from '../js/math/ripple.js';
+import { ripplePace, investedDifference, costVsRetirement, delayToGoal, hoursOfWork, costGrowthOf } from '../js/math/ripple.js';
 import { qcInvested } from '../js/math/quick.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url), 'utf8'));
@@ -44,4 +44,12 @@ test('hours of work at the real hourly wage', () => {
   const r = hoursOfWork(1000, 25);
   assert.equal(r.hours, 40); assert.equal(r.days, 5); assert.equal(r.weeks, 1);
   assert.equal(hoursOfWork(1000, 0).ready, false);
+});
+
+test('each yearly cost rise has a source and a date, or is marked a guess', () => {
+  const keys = ['rent', 'propertyTax', 'homeInsurance', 'hoa', 'maintenance', 'carInsurance'];
+  assert.deepEqual(Object.keys(ref.costGrowth.rates), keys);
+  for (const k of keys) { const g = costGrowthOf(ref, k); assert.ok(g.rate > 0 && g.rate < 0.2 && g.source.length > 20 && /^\d{4}-\d{2}-\d{2}$/.test(g.date), k); assert.equal(g.guess, /^Guess for Eli/.test(g.source), `${k}: a rate with no source says Guess for Eli`); }
+  assert.deepEqual(keys.filter(k => costGrowthOf(ref, k).guess), ['hoa', 'maintenance']);
+  assert.equal(costGrowthOf(ref, 'groceries'), null);
 });
