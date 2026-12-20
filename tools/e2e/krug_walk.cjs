@@ -24,7 +24,7 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
   // 1. the first screen of the home page
   await page.goto(`${BASE}/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(400);
   const first = await page.evaluate(fold => { const seen = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= fold ? e.textContent.trim() : null; };
-    return { name: seen('.si-brand b'), tagline: seen('.si-brand small'), h1: seen('h1'), line: seen('.si-lead'), search: seen('.si-search input') !== null, button: seen('.si-search button'), question: seen('.si-six a'), words: [...document.querySelectorAll('.si-top, h1, .si-lead')].map(e => e.textContent).join(' ').split(/\s+/).filter(Boolean).length }; }, FOLD);
+    return { name: seen('.si-brand b'), tagline: seen('.si-brand small'), h1: seen('h1'), line: seen('.si-lead'), search: seen('.si-search input') !== null, button: seen('.si-search button'), question: seen('.si-six a'), words: [...document.querySelectorAll('.si-top, .si-strip, h1, .si-lead')].map(e => e.innerText) /* what shows: the closed menu is not read */.join(' ').split(/\s+/).filter(Boolean).length }; }, FOLD);
   if (first.name !== 'Stress Less About Money') fail('task 1', 'the name of the site is not on the first screen');
   if (first.tagline !== tagline) fail('task 1', 'the tagline is not on the first screen');
   if (first.h1 !== "What's your money question?") fail('task 1', 'the question is not on the first screen');
@@ -60,31 +60,33 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
   await page.goto(`${BASE}/how-much-car.html`, { waitUntil: 'load' }); await page.waitForSelector('#main .st-chips');
   await page.click('#main .st-chip'); await page.waitForSelector('#answer.hero', { timeout: 4000 }).catch(() => fail('task 3', 'no answer on the car tool'));
   await page.evaluate(() => scrollTo(0, 0));
-  const link = await page.$('.si-nav a[href="work.html"]');
-  if (!link) fail('task 3', 'no Work with Eli in the top bar');
+  await page.click('[data-menu-btn]');
+  const link = await page.$('.si-menu a.si-btn[href="work.html"]');
+  if (!link) fail('task 3', 'no Work with Eli button in the menu');
   else { await link.click(); await page.waitForLoadState('load');
     if (!/work\.html$/.test(new URL(page.url()).pathname)) fail('task 3', `the tap went to ${page.url()}`);
-    if ((await page.getAttribute('.si-nav a[href="work.html"]', 'aria-current')) !== 'page') fail('task 3', 'Work with Eli is not marked as the page you are on');
+    if ((await page.getAttribute('.si-strip a[href="resources.html"]', 'aria-current')) !== 'true') fail('task 3', 'Resources is not marked as the section you are in');
     if (!(await page.$('a[href="#book"]'))) fail('task 3', 'no way to book on the first screen of Work with Eli'); }
-  console.log('task 3: from the car tool with an answer showing, one tap on "Work with Eli" in the top bar opens it, marked as the current section.');
+  console.log('task 3: from the car tool with an answer showing, the menu button, then "Work with Eli", opens it, with Resources marked as the section.');
   await shot('3-work');
 
   // the trunk test on every written page
   const pages = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && /<header class="si-top">/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   for (const f of pages) {
     await page.goto(`${BASE}/${f}`, { waitUntil: 'load' }); await page.waitForTimeout(f === 'account.html' || f === 'admin.html' ? 700 : 250);
-    const d = await page.evaluate(() => { const nav = [...document.querySelectorAll('.si-nav a')], tops = new Set(nav.map(a => Math.round(a.getBoundingClientRect().top)));
+    const d = await page.evaluate(() => { const nav = [...document.querySelectorAll('.si-strip a')], tops = new Set(nav.map(a => Math.round(a.getBoundingClientRect().top)));
       return { over: document.documentElement.scrollWidth - innerWidth, name: document.querySelector('.si-brand b')?.textContent, tag: document.querySelector('.si-brand small')?.getBoundingClientRect().height > 0, tagSize: parseFloat(getComputedStyle(document.querySelector('.si-brand small')).fontSize),
         nav: nav.map(a => a.textContent), rows: tops.size, small: nav.filter(a => a.getBoundingClientRect().height < 44).length, cut: nav.filter(a => a.getBoundingClientRect().right > innerWidth + 1).length, h1: [...document.querySelectorAll('h1')].map(h => h.textContent.trim()), marked: nav.filter(a => a.hasAttribute('aria-current')).length, bar: document.querySelector('.si-top').getBoundingClientRect().height }; });
     if (d.over > 1) fail(f, `${d.over}px wider than the screen`);
     if (d.name !== 'Stress Less About Money' || !d.tag) fail(f, 'the name or the tagline is missing');
     if (d.tagSize < 12) fail(f, 'the tagline is under 12px');
-    if (d.nav.slice(0, 3).join('|') !== 'Questions|Quizzes|Work with Eli' || d.nav.length !== 4) fail(f, `the sections read ${d.nav.join(', ')}`);
-    if (d.rows !== 1) fail(f, `the sections take ${d.rows} rows`);
+    const inside = f === 'account.html' || f === 'admin.html'; // the top bar only
+    if (!inside && (d.nav.slice(0, 3).join('|') !== 'Tools|Quizzes|Resources' || d.nav.length !== 5)) fail(f, `the sections read ${d.nav.join(', ')}`);
+    if (!inside && d.rows !== 1) fail(f, `the sections take ${d.rows} rows`);
     if (d.small) fail(f, 'a section link is under 44 high'); if (d.cut) fail(f, 'a section link is cut off');
     if (d.h1.length !== 1 || !d.h1[0]) fail(f, `the page has ${d.h1.length} names`);
     if (d.marked > 1) fail(f, 'two sections marked');
-    if (d.bar > 120) fail(f, `the top bar is ${Math.round(d.bar)}px high`);
+    if (d.bar > 84) fail(f, `the top bar is ${Math.round(d.bar)}px high`);
   }
   await browser.close();
   console.log(fails.length ? `\n${fails.length} problems.` : `\nThe Krug walk passed at ${WIDTH} wide: three tasks, and the trunk test on ${pages.length} pages.`);

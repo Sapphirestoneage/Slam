@@ -1,7 +1,7 @@
 // The public site, on a phone 360 wide: the home page, the Library and every question's tool. On each tool page the
 // walk taps the first choice of every box, then checks the DEFINITION OF DONE it can see: an answer, a chart, "Show
 // the math", the credit line, one next step, Save this and Share this, nothing wider than the screen, no console
-// error, and a Back button. It also opens a shared link and checks that nothing of it is saved.
+// error, and the menu button. It also opens a shared link and checks that nothing of it is saved.
 // Run: node tools/e2e/site_walk.cjs   (serves the repository itself)   Env: WALK_OUT (a folder for screenshots).
 let chromium;
 try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catch { ({ chromium } = require('playwright')); }
@@ -25,7 +25,7 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     await page.goto(`${BASE}/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(300);
     if ((await page.$$('.si-six a')).length !== 6) fail('home', 'not six questions up front');
     if ((await page.getAttribute('#all', 'href')) !== 'library.html' || /\d/.test(await page.textContent('#all'))) fail('home', 'the button to all questions');
-    for (const l of await page.$$eval('.si-door, .si-nav a, .si-six a, .si-start a, .si-allq a', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `a door to ${l}, which does not exist`);
+    for (const l of await page.$$eval('.si-door, .si-strip a, .si-six a, .si-start a, .si-allq a', as => as.map(a => a.getAttribute('href')))) if (!fs.existsSync(path.join(ROOT, l))) fail('home', `a door to ${l}, which does not exist`);
     if (!/What's your money question\?/.test(await page.textContent('h1'))) fail('home', 'the headline');
     await wide('home'); await shot('home');
     await page.goto(`${BASE}/library.html`, { waitUntil: 'load' });
@@ -34,14 +34,14 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     const cards = await page.$$eval('[data-cats] a.si-tool', as => as.map(a => a.getAttribute('href')));
     for (const q of questions) if (!cards.includes(tools.find(t => t.id === q.tool).page)) fail('library', `no card for ${q.tool}`);
     for (const l of cards) if (!fs.existsSync(path.join(ROOT, l))) fail('library', `${l} does not exist`);
-    const cut = await page.$$eval('a.si-tool', as => as.filter(a => a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().height < 44).length); if (cut) fail('library', `${cut} cards cut off or too small to tap`);
-    if (!(await page.$('[data-back]'))) fail('library', 'no Back button');
+    const cut = await page.$$eval('a.si-tool', as => as.filter(a => a.offsetParent && (a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().height < 44)).length); if (cut) fail('library', `${cut} cards cut off or too small to tap`);
+    if (!(await page.$('[data-menu-btn]'))) fail('library', 'no menu button');
     await wide('library'); await shot('library');
     for (const q of [...questions, ...tools.filter(t => t.title).map(t => ({ tool: t.id }))]) { // the 20 questions, then the quick games and checkups on the same frame
       const t = tools.find(x => x.id === q.tool), where = `${t.page} (${width})`; errs.length = 0;
       await page.goto(`${BASE}/${t.page}`, { waitUntil: 'load' });
       try { await page.waitForSelector(t.module === 'canon' ? '#main .st-chips, #main input:not([hidden])' : '#main .st-card', { timeout: 8000 }); } catch { fail(where, 'the tool did not draw'); continue; }
-      if (!(await page.$('[data-back]'))) fail(where, 'no Back button');
+      if (!(await page.$('[data-menu-btn]'))) fail(where, 'no menu button');
       if (t.id === 'cardpick') { await page.waitForSelector('#carry #nexttool', { timeout: 8000 }).catch(() => fail(where, 'no next tool at the end')); for (const [sel, what] of [['#carry figure', 'no chart'], ['#carry #math', 'no "Show the math"'], ['#savethis', 'no Save this'], ['#credit', 'no credit line']]) if (!(await page.$(sel))) fail(where, what); }
       if (t.module !== 'canon') { await wide(where); await shot(t.id); if (errs.length) fail(where, errs[0]); continue; }
       // tap the first amount under every number box and the first choice of every question not yet answered
@@ -79,7 +79,7 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
     const done = async (where, name) => {
       const has = async sel => !!(await page.$(sel)), text = (await page.textContent('#main')).replace(/\s+/g, ' ');
       if (/NaN|undefined|\bnull\b|\u2014/.test(text)) fail(where, `the result reads "${text.slice(0, 160)}"`);
-      for (const [sel, what] of [['#nexttool', 'no tool to try next'], ['#share', 'no sharing'], ['#answer details', 'no "Show the math"'], ['#coach', 'no coaching line'], ['#mailme', 'no "Email me my full result"'], ['[data-back]', 'no Back button']]) if (!(await has(sel))) fail(where, what);
+      for (const [sel, what] of [['#nexttool', 'no tool to try next'], ['#share', 'no sharing'], ['#answer details', 'no "Show the math"'], ['#coach', 'no coaching line'], ['#mailme', 'no "Email me my full result"'], ['[data-menu-btn]', 'no menu button']]) if (!(await has(sel))) fail(where, what);
       if (!/not investment advice/.test(text)) fail(where, 'no trust line');
       await wide(where); await shot(name); if (errs.length) fail(where, errs[0]);
     };

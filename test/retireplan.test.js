@@ -253,10 +253,8 @@ test('a contribution start aims at the person\'s own yearly spending when it is 
   assert.equal(own.plan.retireAge, rpAge({ ...own.plan }), 'the age to stop is the first age that covers it'); assert.ok(rpRun(own.plan).closed);
   assert.ok(own.plan.retireAge < rpFill('roth', null, ref).plan.retireAge, 'a smaller aim is reached sooner');
   assert.equal(rpFill('roth', null, ref).guess.spendYear, true);
-  // given later, in Make it real: the grey age to stop moves to cover it; an age the person set stays
-  const F = rpFill('roth', null, ref), next = rpChange(F.plan, 'spendYear', 90000, ref, { guess: F.guess, start: 'roth', maxed: true });
-  assert.ok(next.retireAge > F.plan.retireAge && rpRun(next).closed);
-  assert.equal(rpChange(F.plan, 'spendYear', 90000, ref, { guess: { ...F.guess, retireAge: false }, start: 'roth' }).retireAge, F.plan.retireAge);
+  // the one-tap "80% of today"
+  assert.equal(RP_RULES.spendShare, 0.8); assert.equal(rpFill('roth', null, ref, { spendMonth: 4000, share: RP_RULES.spendShare }).plan.spendYear, 38400);
 });
 
 test('a new age moves the grey invested guess and a max start, and leaves the person\'s own numbers alone', () => {
@@ -280,5 +278,31 @@ test('the leak measures Starting later against starting at 25, and still adds ba
       assert.ok(Math.abs(L.sum - rpRun(P).gapYear) <= 1, `${start} at ${age}: the causes add back to the gap`);
       const c = L.causes.find(x => x.id === 'age'); assert.equal(c.label, age > 25 ? 'Starting later' : 'Starting earlier');
     }
+  }
+});
+
+// ---------- SLAM-NAV-1, Part 0 ----------
+test('the grey guesses are solved once, by the fill: changing spending in Make it real changes the gap', () => {
+  for (const start of ['roth', 'k401', 'both']) {
+    const F = rpFill(start, null, ref), before = rpRun(F.plan);
+    assert.ok(before.closed, 'the plan from step 2 holds');
+    const more = rpChange(F.plan, 'spendYear', F.plan.spendYear + 20000, ref, { guess: F.guess, start, maxed: true }), after = rpRun(more);
+    assert.equal(more.retireAge, F.plan.retireAge, 'the age to stop is not solved again');
+    assert.ok(!after.closed && Math.abs(after.gapYear - 20000) < 1, `${start}: $20,000 more a year opens a $20,000 gap`);
+    const less = rpRun(rpChange(F.plan, 'spendYear', F.plan.spendYear - 10000, ref, { guess: F.guess, start }));
+    assert.ok(less.gapYear < before.gapYear - 9999, 'and less spending leaves room');
+  }
+  const G = rpFill('goal', 80000, ref), g = rpChange(G.plan, 'spendYear', 100000, ref, { guess: G.guess, start: 'goal' });
+  assert.equal(g.monthly, G.plan.monthly, 'the monthly saving is not solved again'); assert.ok(rpRun(g).gapYear > 19999);
+});
+
+test('the leak: what gives back is its own group, and leaks less what is working is the whole gap within $1', () => {
+  const base = rpBase('goal', 80000, ref), P = { ...rpFill('goal', 80000, ref, { age: 35 }).plan };
+  const L = rpLeak(P, base);
+  assert.ok(L.leaks.length && L.working.length, 'a 35-year-old: something widens the gap and something is already working');
+  assert.ok(L.leaks.every(c => c.amount > 0) && L.working.every(c => c.amount < 0)); assert.ok(L.back > 0);
+  for (const age of [22, 30, 35, 45, 58]) for (const extra of [{}, { spendYear: 95000 }, { monthly: 150, fee: 0.01 }]) {
+    const Q = { ...rpFill('both', null, ref, { age }).plan, ...extra }, K = rpLeak(Q, rpBase('both', null, ref));
+    assert.ok(Math.abs(K.leaked - K.back - rpRun(Q).gapYear) <= 1, `at ${age}: leaks less what is working is the gap`);
   }
 });

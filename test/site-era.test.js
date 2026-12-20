@@ -25,7 +25,7 @@ test('Start here opens the era check on the site, and no written page links into
 test('the page: the top bar of the site, the look of the website, no word "game" and no game stylesheet', () => {
   const page = read(E.page), top = page.slice(page.indexOf('<header class="si-top">'), page.indexOf('</header>'));
   assert.ok(top.includes('<b>Stress Less About Money</b><small>'));
-  for (const n of H.nav) assert.ok(top.includes(`href="${n.href}"`) && top.includes(`>${n.label}</a>`), n.label);
+  for (const label of ['Tools', 'Quizzes', 'Resources', 'Sign in']) assert.ok(page.includes(`>${label}</a>`), label);
   assert.ok(page.includes('<link rel="stylesheet" href="css/site.css">')); assert.ok(!page.includes('gamelook') && !page.includes('<body data-color'));
   assert.doesNotMatch(text(page), /\bgames?\b/i, 'no word "game" on the page');
   assert.doesNotMatch(JSON.stringify({ ...E, note: '' }), /\bgames?\b|\u2014|\u2013/i, 'none in the words file either');

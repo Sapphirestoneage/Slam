@@ -16,8 +16,10 @@ import { qcGrow, qcMonthlyOf } from './quick.js';
 // ages the fill and the "work longer" lever stay inside. ageMax: where the search for "the age it gets there" stops.
 // nudgeYears, nudgeMonthly, nudgeSpend: one standard step of each lever, used only to rank the levers by size.
 // leakStartAge: the age the leak measures "Starting later" against: a first full-time job after school (SLAM-TOOLS-2).
+// spendShare: the one-tap "80% of today" for retirement spending: a common planning line, since work costs, payroll
+// taxes and saving for retirement itself stop (SLAM-NAV-1, Part 0).
 // roundMonthly, roundSpend: a lever's change is rounded up to this, so a card reads "$340 more", not "$338.17".
-export const RP_RULES = { ageGuess: 30, retireAgeGuess: 65, spendGuess: 60000, retireAgeMin: 50, retireAgeMax: 80, ageMax: 100, nudgeYears: 1, nudgeMonthly: 100, nudgeSpend: 5000, roundMonthly: 10, roundSpend: 500, closed: 0.5, leakStartAge: 25 };
+export const RP_RULES = { ageGuess: 30, retireAgeGuess: 65, spendGuess: 60000, retireAgeMin: 50, retireAgeMax: 80, ageMax: 100, nudgeYears: 1, nudgeMonthly: 100, nudgeSpend: 5000, roundMonthly: 10, roundSpend: 500, closed: 0.5, leakStartAge: 25, spendShare: 0.8 };
 export const RP_SOURCE = 'SLAM-TOOLS-1, Part B (Eli, Dec 19 2026): the guided retirement calculator; js/math/retireplan.js';
 export const RP_STARTS = ['roth', 'k401', 'both', 'own', 'goal'];
 // A cause of the gap, by which way it pushes: [it widens the gap, it narrows the gap].
@@ -101,7 +103,7 @@ export function rpRun(P) {
 }
 
 // Fill the rest so the plan holds. start: one of RP_STARTS; amount: the monthly amount ('own') or the yearly goal
-// ('goal'); known: numbers already on file (age, invested, spendYear), used in place of a guess.
+// ('goal'); known: numbers already on file (age, invested, spendYear or spendMonth with a share of it), used in place of a guess.
 // From a contribution: the retirement age is the first age that covers the person's own yearly spending when it is
 // known, and that spending is kept. Not known: the aim is the typical guess, and the spending is then set to what the
 // balance pays at that age, so the plan holds to the dollar.
@@ -110,7 +112,7 @@ export function rpRun(P) {
 export function rpFill(start, amount, ref, known = {}) {
   if (!RP_STARTS.includes(start)) return null;
   const { r, wr } = rpPace(ref), age = num(known.age) ? known.age : RP_RULES.ageGuess, invested = num(known.invested) ? known.invested : rpTypicalInvested(age, ref);
-  const own = num(known.spendYear) && known.spendYear > 0 ? known.spendYear : num(known.spendMonth) && known.spendMonth > 0 ? known.spendMonth * 12 : null; // what they spend a month today, over a year
+  const own = num(known.spendYear) && known.spendYear > 0 ? known.spendYear : num(known.spendMonth) && known.spendMonth > 0 ? known.spendMonth * 12 * (num(known.share) && known.share > 0 ? known.share : 1) : null; // what they spend a month today, over a year; share: all of it, or the 80% chip
   const guess = { age: !num(known.age), invested: !num(known.invested), retireAge: true, r: true, wr: true, spendYear: start !== 'goal' && own == null, monthly: start === 'goal' };
   const P = { age, retireAge: Math.max(RP_RULES.retireAgeGuess, age), invested, monthly: 0, spendYear: own ?? RP_RULES.spendGuess, r, wr, fee: 0 };
   if (start === 'goal') {
@@ -125,13 +127,10 @@ export function rpFill(start, amount, ref, known = {}) {
   }
   return { plan: P, guess };
 }
-// The age to stop that a contribution plan aims at: the first age the savings cover the spending, inside the ages the
-// fill stays in.
-const aimAge = P => Math.min(RP_RULES.retireAgeMax, Math.max(RP_RULES.retireAgeMin, P.age, rpAge(P) ?? RP_RULES.retireAgeMax));
 // One value of the plan changed by the person. What follows it, while it is still nobody's own number:
 //   a new age moves the grey "invested" guess to the typical amount for that age, and a "max" start to the limit for
-//   that age (the catch-up from 50); the person's own spending, on a contribution start, moves the grey age to stop to
-//   the first age that covers it. guess: which values are still a guess. start: the starting tap. maxed: the monthly
+//   that age (the catch-up from 50). Nothing is solved again here: the grey values are solved once, by the fill, and
+//   after that a change moves the chart and shows as a gap (SLAM-NAV-1, Part 0). guess: which values are still a guess. start: the starting tap. maxed: the monthly
 //   amount is still the limit the tap put in.
 export function rpChange(P, key, value, ref, { guess = {}, start = null, maxed = false } = {}) {
   const plan = { ...P, [key]: value };
@@ -139,7 +138,6 @@ export function rpChange(P, key, value, ref, { guess = {}, start = null, maxed =
     if (guess.invested) plan.invested = rpTypicalInvested(value, ref);
     if (maxed && rpStartMonthly(start, ref, value) != null) plan.monthly = rpStartMonthly(start, ref, value);
   }
-  if (key === 'spendYear' && guess.retireAge && start !== 'goal') plan.retireAge = aimAge(plan);
   if (plan.retireAge < plan.age) plan.retireAge = plan.age;
   return plan;
 }
@@ -168,7 +166,9 @@ export function rpLeak(P, base) {
   if (Math.abs(was.gapYear) > RP_RULES.closed) causes.push({ id: 'base', amount: was.gapYear });
   for (const c of causes) c.label = RP_CAUSES[c.id][c.amount >= 0 ? 0 : 1];
   causes.sort((a, b) => b.amount - a.amount);
-  return { ready: true, gap: now.gapYear, gapYears: now.gapYears, closed: now.closed, causes, sum: causes.reduce((s, c) => s + c.amount, 0) + (Math.abs(was.gapYear) > RP_RULES.closed ? 0 : was.gapYear) };
+  // leaks: the causes that widen the gap. working: the ones that give some back, with their total (`back`, over 0).
+  const leaks = causes.filter(c => c.amount > RP_RULES.closed), working = causes.filter(c => c.amount < -RP_RULES.closed);
+  return { ready: true, gap: now.gapYear, gapYears: now.gapYears, closed: now.closed, causes, leaks, working, back: -working.reduce((t, c) => t + c.amount, 0), leaked: leaks.reduce((t, c) => t + c.amount, 0), sum: causes.reduce((s, c) => s + c.amount, 0) + (Math.abs(was.gapYear) > RP_RULES.closed ? 0 : was.gapYear) };
 }
 
 // One lever moved far enough to close `target` dollars a year of the gap. null when the lever cannot do it.

@@ -110,7 +110,7 @@ test('the page: four tabs, sign-in with no password and an 18 or older tick, and
   const page = read('js/site/account.js'), html = read('account.html');
   assert.match(page, /\['home', 'Home'\], \['path', 'My path'\], \['numbers', 'My numbers'\], \['me', 'Me'\]/);
   assert.match(page, /I am 18 or older/); assert.doesNotMatch(page, /type: 'password'/); assert.match(page, /Continue with Google/); assert.match(page, /delete_my_account/); assert.match(page, /Download my data/);
-  assert.match(html, /noindex/); assert.match(html, /href="library\.html"/); assert.doesNotMatch(read('sitemap.xml'), /account\.html/);
+  assert.match(html, /noindex/); assert.match(html, /href="library\.html#/, "the menu leads to the tools"); assert.doesNotMatch(read('sitemap.xml'), /account\.html/);
   for (const f of ['js/site/account.js', 'js/math/account.js']) assert.doesNotMatch(read(f), /\u2014/, `${f}: no em dash`);
   for (const word of ['Want a human to look at this?', 'Doesn\\\'t apply to me', 'Make this my goal', 'Game mode', 'What changed since last time']) assert.ok(page.includes(word), word);
 });

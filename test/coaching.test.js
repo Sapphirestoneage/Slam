@@ -25,7 +25,7 @@ test('Work with Eli: the headline, both guarantees word for word, the stack, and
   assert.ok(page.includes('rolls over toward the full program if you join within 30 days'));
   assert.equal(W.stack.length, 6); for (const words of ['spending map', 'FIRE date', 'partner money session', 'fee X-Ray', 'free yearly reset', 'bank and card bonus map']) assert.ok(page.toLowerCase().includes(words.toLowerCase()), words);
   assert.ok(page.includes(SITE.PROGRAM_NAME)); assert.match(page, /data-spots hidden/); assert.match(page, /Coaching and education, not investment advice\./);
-  for (const f of ['work.html', 'booked.html', 'guarantee.html', 'about.html', 'faq.html']) assert.doesNotMatch(read(f), /\$\s?\d|\d+\s?(dollars|USD)|per (session|month|hour)/i, `${f} names no price`);
+  for (const f of ['work.html', 'booked.html', 'guarantee.html', 'about.html', 'faq.html']) assert.doesNotMatch(read(f).replace(/<div class="si-menu"[\s\S]*?<\/header>/, ''), /\$\s?\d|\d+\s?(dollars|USD)|per (session|month|hour)/i, `${f} names no price`); // the menu names every quiz, one with an amount in its name
   for (const p of W.proof) assert.ok(page.includes(p), p);
   assert.deepEqual(W.testimonials, [], 'the testimonials section is ready to fill and shows nothing until it is');
 });

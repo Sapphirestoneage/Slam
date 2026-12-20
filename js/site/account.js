@@ -293,6 +293,9 @@ function draw() {
 addEventListener('hashchange', () => { if (location.hash.startsWith(JOIN)) return location.reload(); const t = location.hash.slice(1); if (VIEWS.includes(t) && t !== ui.tab) { ui.tab = t; ui.ask = null; draw(); } });
 
 await sync(); await open(); await visit();
+// "Sign out" in the menu of every page lands here. It only acts for someone who is signed in, whose numbers are in the account.
+if (location.hash === '#signout') { let signedIn = false; try { signedIn = !!JSON.parse(localStorage.getItem('slam.session') || 'null')?.access_token; } catch { /* not signed in */ }
+  if (signedIn && cloud) { cloud.signOut(); wipeDevice(); location.replace('./'); } else history.replaceState(null, '', location.pathname); }
 ui.tab = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
 document.title = `My account: ${SITE.NAME}`;
 draw();

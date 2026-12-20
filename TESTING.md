@@ -303,6 +303,74 @@ nothing refused; start walk and site walk passed at 360; layout walk: the same 1
 | 11 Fast | None | None |
 | 12 Coachable | None | None |
 
+## The top bar, the label strip and the menu (SLAM-NAV-1, Dec 19 2026)
+
+`node tools/e2e/nav_walk.cjs` walks a phone 390 wide. It passed. Taps are counted by the script. Whether a stranger
+finds the labels obvious is Claude's reading of the screenshots (`docs/shots/nav-1/`), not a person's.
+
+| Task | The path | Taps | Result |
+|---|---|---|---|
+| (1) The credit card payoff tool, by the strip only | Tools, then the card "How fast can I get out of credit card debt?" | 2 | Pass |
+| (2) The same tool, by the three-bar menu only | Menu, Tools, Debt and credit: the tools page opens at that heading with the card on the screen. The card is the 4th tap. | 3 to see it, 4 to open it | One tap over the target (question 710c) |
+| (3) Signed out: how to book the free call | Resources, Free Money Fit Call: the booking part of Work with Eli | 2 | Pass |
+| (3) again, by the menu | Menu, Resources, Free Money Fit Call | 3 | Pass |
+| (4) Guided calculator: change spending in Make it real | In `tools_walk.cjs`: the plan holds, $100,000 a year opens "short of $100,000", the age to stop and the savings stay, $40,000 closes it | not counted | Pass |
+
+Also checked by the walk: the menu starts closed and every section starts folded; an X replaces the three bars;
+opening one section leaves the others open; Escape closes the panel and gives the focus back to the button; Enter and
+Tab work it from the keyboard; a tap outside closes it; search and the menu are 44px buttons; the five labels are on
+one line at 390, each 44 high; the page's label is bold and underlined; the strip scrolls away and the bar stays; at
+300 wide the strip scrolls sideways with a fade and still does not wrap; signed in, the label reads My account and
+the menu lists My results, My plan, My Wrapped, Sign out; no public page links into `game/`.
+
+### What failed on the way, and the fix
+
+- A link to a tools category landed with its heading behind the bar. Linked parts now land under it.
+- Three older tests and four older walks described the old bar (Back, "Questions", "Work with Eli" in the row). They
+  now describe the new one.
+- A word check flagged "the person behind this" on the Resources page. It reads "who made this".
+- The tools page's card check counted the unseen quiz cards as too small. It measures the cards that show.
+
+### Known and left
+
+- By the menu the tool is 4 taps, not 3 (question 710c).
+- The bar is about 80px high on a phone and stays on screen (question 710e).
+- The "80% of today" chip was tested in the math, not tapped in a browser: the walk has no spending on file.
+- `admin.html` runs 9px wide at 360 once the funnel shows (`account_walk.cjs`). It did before this prompt.
+- No person has walked any of this.
+
+### Checks run for SLAM-NAV-1
+
+| Check | Command | Result |
+|---|---|---|
+| Every test | `npm test` | 2,299 tests, 2,290 pass, 0 failed (6 skipped, 3 to do) |
+| The game's tests | `npm run test:game` | 176 files, 7,197 checks, 0 failed |
+| Content security policy | `node tools/e2e/csp.cjs` | 146 pages, nothing refused |
+| Accessibility rules | `node tools/e2e/a11y_pages.cjs` | no rule broken on any page |
+| This walk | `node tools/e2e/nav_walk.cjs` | passed at 390 |
+| The calculator and tools page | `node tools/e2e/tools_walk.cjs` | passed at 360 |
+| Start here, the public site, Krug, seven people | `start_walk`, `site_walk`, `krug_walk`, `persona_walk` | all passed at 360 |
+| The account | `node tools/e2e/account_walk.cjs` | 1 finding: the admin page, 9px wide at 360 (there before) |
+| Other widths | twelve pages at 1440, 1280 and 390, menu fully open | nothing runs off the side; the panel fits the screen |
+| Layout | `node tools/e2e/layout.cjs` | the same 16 small findings as before, none on a page this prompt touched |
+
+### QA.md scores for the screens SLAM-NAV-1 touched
+
+| Category | Top bar and strip | Three-bar menu | Quizzes page | Resources and Tips | Guided calculator |
+|---|---|---|---|---|---|
+| 1 Works | None | None | None | None | None |
+| 2 Right | None | None | None | None | Low: four age bands of the invested table are still to check |
+| 3 One answer | None | None | None | None | None |
+| 4 Looks right | Low: the bar is about 80px on a phone | None | None | None | None |
+| 5 Obvious | None | Low: "Tips" sits alone under the folded sections | None | None | None |
+| 6 Findable | None: a tool in 2 taps by the strip | Low: a tool is 4 taps by the menu | None | None | None |
+| 7 Easy | Low: no Back in the bar any more | None | None | None | None |
+| 8 Plain words | None | None | Low: "Quick games" is still a heading | None | None |
+| 9 Tells you | None: the page's label is bold and underlined | None: an X while open | None | None | None: a change shows as a gap |
+| 10 Fits everywhere | None at 1440, 1280, 390 and 300 | None | None | None | None |
+| 11 Fast | None | None | None | None | None |
+| 12 Coachable | None | None: Work with Eli is the button at the foot | None | None: the free call is one tap | None |
+
 ## The seven people
 
 | # | Who | Task | Taps | Result |

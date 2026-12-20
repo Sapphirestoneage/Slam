@@ -33,8 +33,9 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   await p.click('.si-start a');
   await p.waitForSelector('#ask .st-chip');
   ok(/\/find-your-era\.html/.test(p.url()), 'Start here opens find-your-era.html');
-  const bar = await p.$$eval('.si-top a', a => a.map(x => x.textContent.trim()));
-  for (const name of ['Questions', 'Quizzes', 'Work with Eli', 'Sign in']) ok(bar.some(t => t.includes(name)), `top bar has ${name}`);
+  const bar = await p.$$eval('.si-strip a', a => a.map(x => x.textContent.trim()));
+  for (const name of ['Tools', 'Quizzes', 'Resources', 'Sign in', 'Tips']) ok(bar.some(t => t.includes(name)), `the strip has ${name}`);
+  ok(!!(await p.$('.si-top .si-brand img')) && !!(await p.$('.si-top [data-menu-btn]')), 'the top bar: the logo and the menu button');
   ok(/how old/i.test(await title()), 'the first screen is question 1, with no intro in front of it');
   await noGame('question 1');
   await tap('30 to 34'); await noGame('question 2');

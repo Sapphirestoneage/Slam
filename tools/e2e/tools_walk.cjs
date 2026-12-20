@@ -60,6 +60,9 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   ok(/short/.test(await gap(p)), 'starting at 35 opens a gap');
   await next(p, 'Find the leak', 5, 'retire-5-find-the-leak');
   ok(/Starting later/.test(await p.innerText('#leak')), 'the leak names its cause');
+  const work = await p.$eval('#working', d => ({ open: d.open, words: d.querySelector('summary').textContent }));
+  ok(!work.open && /^What's already working: gives back \$[\d,]+ a year$/.test(work.words), 'what gives back is one folded row, "What\'s already working"');
+  ok(!/gives back/.test(await p.innerText('#leak figure')), 'the bars that show are only what widens the gap');
   ok(/Your biggest lever: .+\. The one change that matters most: .+/.test(await p.innerText('#lever')), 'one line: the biggest lever and the one change');
   await next(p, 'this or that', 6, 'retire-6-this-or-that');
   ok(!!(await p.$('#opt_a')) && !!(await p.$('#opt_b')), 'two choices on a card');
@@ -84,6 +87,13 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   ok(/\$158,000/.test(await p.innerText('#rothnote [role=note]')) && /\$173,000/.test(await p.innerText('#rothnote [role=note]')), 'the "i" note gives the 2027 phase-out');
   await fitsOn(p, 'the Roth IRA note'); await shot(p, 'retire-4b-roth-income');
   await change(p, 'income', { chip: '$100,000' }); ok(!(await p.$('#rothnote')), 'under the phase-out the note goes away');
+  // SLAM-NAV-1: the plan from step 2 is fixed; a change in Make it real moves the chart and shows as a gap
+  const gap0 = await gap(p), stop0 = await p.innerText('#row_retireAge .rg-val'), said0 = await p.innerText('#answer .rg-answer');
+  ok(/No gap/.test(gap0), 'before: the plan from step 2 holds');
+  await change(p, 'spendYear', { chip: '$100,000' });
+  ok(/short of \$100,000/.test(await gap(p)) && (await gap(p)) !== gap0, 'more spending in Make it real opens a gap');
+  ok((await p.innerText('#row_retireAge .rg-val')) === stop0 && (await p.innerText('#answer .rg-answer')) === said0, 'the age to stop and the savings are not solved again');
+  await change(p, 'spendYear', { chip: '$40,000' }); ok(/No gap/.test(await gap(p)), 'less spending closes it again'); await change(p, 'spendYear', { chip: '$100,000' }); await shot(p, 'retire-4d-spending-moves-the-gap');
   await p.click(`#main button:has-text("${(await p.$('#main button:has-text("Find the leak")')) ? 'Find the leak' : 'See my plan'}")`); await p.waitForTimeout(100);
   ok(/Step [57] of 7/i.test(await p.innerText('#main .st-eyebrow')), 'person 3 moves on');
   await p.close();

@@ -33,6 +33,7 @@ const SKIP = {
 for (const t of JSON.parse(readFileSync(new URL('data/site/tools.json', root), 'utf8')).tools) SKIP[t.page] = 'a question page of the public site (data/site/tools.json)';
 for (const q of JSON.parse(readFileSync(new URL('data/site/quizzes.json', root), 'utf8')).quizzes) SKIP[q.page] = 'a quiz page of the public site (data/site/quizzes.json)';
 SKIP['quizzes.html'] = 'the list of quizzes of the public site';
+for (const f of ['resources.html', 'tips.html', 'blog.html']) SKIP[f] = 'a page of the public site (Resources, the weekly tips, the blog)';
 for (const f of ['account.html', 'admin.html', 'booked.html', 'work.html']) SKIP[f] = 'a page of the public site (the account, the admin page, the prep page, Work with Eli)';
 // Add-on pages (Eli, Nov 27 2026): a fold of the front door that is an add-on is off for standard players, like the
 // other add-ons. Its pages are held out of the game: not in the list, not in the menu, not in Find a tool, and their

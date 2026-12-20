@@ -26,9 +26,9 @@ const OUT = process.env.WALK_OUT || null, WIDTHS = (process.env.WALK_WIDTHS || '
     await page.goto(`${BASE}/account.html`, { waitUntil: 'load' }); await page.waitForSelector('.ac-nav', { timeout: 8000 });
     const tabs = await page.$$eval('.ac-tab', as => as.map(a => a.textContent));
     if (tabs.join('|') !== 'Home|My path|My numbers|Me') fail('home', `tabs: ${tabs.join('|')}`);
-    if (!(await page.$('.si-nav a[href="library.html"]'))) fail('home', 'no Questions link');
+    if (!(await page.$('.si-menu a[href^="library.html"]'))) fail('home', 'no way to the tools in the menu');
     if (/null|undefined/.test(await page.textContent('#main'))) fail('home', 'the word null or undefined on the page');
-    if (!(await page.$('[data-back]'))) fail('home', 'no Back button');
+    if (!(await page.$('[data-menu-btn]'))) fail('home', 'no menu button');
     if (!/Add one number/.test(await text('#next'))) fail('home', 'the first next step is not a number to add');
     if (!(await page.$('#signin'))) fail('home', 'a new guest is not offered an account');
     await check('empty');

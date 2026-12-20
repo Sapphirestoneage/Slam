@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toolCards } from '../tools/site_pages.mjs';
+import { toolCards, quizCards } from '../tools/site_pages.mjs';
 import { mostUsed } from '../js/math/mostused.js';
 import { RULES } from '../js/registry/assumptions.js';
 import { showMostUsed } from '../js/site/tools.js';
@@ -21,7 +21,9 @@ test('the page: search on top, Most used, then the seven categories in order, ev
   const together = /<h2 id="cat-together">[\s\S]*?<ul class="si-tools">([\s\S]*?)<\/ul>/.exec(main)[1];
   assert.deepEqual([...together.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['combine-money.html', 'split-the-rent.html', 'money-twins.html']);
   const all = [...main.matchAll(/<a class="si-tool" href="([^"]+)"(?: data-card="([^"]+)")?><b>([^<]+)<\/b><span>([^<]+)<\/span><small>([^<]+)<\/small><\/a>/g)];
-  assert.equal(all.length, cards.length + 6, 'every card has a title, one line and a tag, and the whole card is the link');
+  const unseen = /<ul hidden data-quizcards>([\s\S]*?)<\/ul>/.exec(main)[1], quizIds = [...unseen.matchAll(/data-card="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(quizIds.sort(), quizCards().map(c => c.id).filter(id => !IDS.includes(id)).sort(), 'every public quiz is in the page\'s data, unseen, so it can rank in Most used (SLAM-NAV-1)');
+  assert.equal(all.length, cards.length + 6 + quizIds.length, 'every card has a title, one line and a tag, and the whole card is the link');
   assert.equal((main.match(/class="si-tool"/g) || []).length, all.length);
   for (const t of T.tools.filter(x => !['Quick games', 'Checkups'].includes(x.group))) assert.ok(IDS.includes(t.id), `${t.id} has a card`);
   for (const t of T.tools.filter(x => ['Quick games', 'Checkups'].includes(x.group))) assert.ok(!IDS.includes(t.id), `${t.id} stays on the Quizzes page`);

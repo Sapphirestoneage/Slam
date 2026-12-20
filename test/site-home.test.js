@@ -16,26 +16,25 @@ const text = s => s.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&a
 
 test('every written page: the tagline under the name, the four sections, and one main heading that names the page', () => {
   assert.equal(H.tagline, 'Free money tools, plus a real coach when you want one.');
-  assert.deepEqual(H.nav.map(n => n.label), ['Questions', 'Quizzes', 'Work with Eli', 'Sign in']);
+  assert.equal(H.nav, undefined, 'the sections are in data/site/nav.json since SLAM-NAV-1 (test/site-nav.test.js)');
   assert.ok(html.length >= 45);
   for (const [f, page] of html) {
     const bar = /<header class="si-top">[\s\S]*?<\/header>/.exec(page)?.[0] ?? '';
     assert.ok(bar.includes(`<small>${H.tagline}</small>`), `${f}: the tagline`);
     assert.match(bar, /<a class="si-brand" href="(\.\/|\/)"><img src="\/?img\/logo-192\.png"/, `${f}: the logo and the name go home`);
-    for (const n of H.nav) assert.ok(bar.includes(`href="${f === '404.html' ? '/' : ''}${n.href}"`) && bar.includes(`>${n.label}</a>`), `${f}: ${n.label}`);
     assert.equal((page.match(/<h1[ >]/g) || []).length, 1, `${f}: one page name`);
     assert.ok((bar.match(/aria-current/g) || []).length <= 1, `${f}: one section marked at most`);
   }
 });
 
 test('the section marked is the one the page belongs to', () => {
-  const at = f => / href="([^"]+)" aria-current="(?:page|true)"/.exec(/<nav class="si-nav"[\s\S]*?<\/nav>/.exec(html.find(([x]) => x === f)[1])[0])?.[1] ?? null;
+  const at = f => / href="([^"]+)" aria-current="(?:page|true)"/.exec(/<nav class="si-strip"[\s\S]*?<\/nav>/.exec(html.find(([x]) => x === f)[1])?.[0] ?? '')?.[1] ?? null;
   assert.equal(at('index.html'), null, 'the home page is no section: the logo is home');
-  assert.equal(at('library.html'), 'library.html'); assert.equal(at('quizzes.html'), 'quizzes.html'); assert.equal(at('work.html'), 'work.html'); assert.equal(at('account.html'), 'account.html');
+  assert.equal(at('library.html'), 'library.html'); assert.equal(at('quizzes.html'), 'quizzes.html'); assert.equal(at('work.html'), 'resources.html'); assert.equal(at('resources.html'), 'resources.html'); assert.equal(at('tips.html'), 'tips.html'); assert.equal(at('account.html'), null, 'the account has the top bar and no strip');
   for (const q of Q.questions) assert.equal(at(T.tools.find(t => t.id === q.tool).page), 'library.html', q.q);
   assert.equal(at('how-much-car.html'), 'library.html'); assert.equal(at('money-score.html'), 'quizzes.html'); assert.equal(at('money-twins.html'), 'quizzes.html');
-  assert.equal(at('booked.html'), 'work.html'); assert.equal(at('about.html'), 'work.html'); assert.equal(at('privacy.html'), null);
-  assert.match(top('', { at: 'work', self: true }), /href="work\.html" aria-current="page"/); assert.match(top('', { at: 'work' }), /href="work\.html" aria-current="true"/);
+  assert.equal(at('booked.html'), 'resources.html'); assert.equal(at('about.html'), 'resources.html'); assert.equal(at('privacy.html'), null);
+  assert.match(top('', { at: 'quizzes', self: true }), /href="quizzes\.html" aria-current="page"/); assert.match(top('', { at: 'work' }), /href="resources\.html" aria-current="true"/);
 });
 
 test('the home page, top to bottom, in the words of the prompt', () => {

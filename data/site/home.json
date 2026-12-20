@@ -1,12 +1,6 @@
 {
  "note": "The words of the home page and of the top bar of every page. Eli can edit them here; then run: node tools/site_pages.mjs. The six questions up front and their headers are in data/site/questions.json (top, topics). The three quizzes are ids of data/site/quizzes.json. The photo: put a file in img/ and name it in ELI_PHOTO of js/site/config.js.",
  "tagline": "Free money tools, plus a real coach when you want one.",
- "nav": [
-  { "id": "questions", "href": "library.html", "label": "Questions" },
-  { "id": "quizzes", "href": "quizzes.html", "label": "Quizzes" },
-  { "id": "work", "href": "work.html", "label": "Work with Eli" },
-  { "id": "account", "href": "account.html", "label": "Sign in" }
- ],
  "hero": { "title": "What's your money question?", "line": "Straight answers. Math shown. No sign-up." },
  "search": { "label": "Search the questions and tools", "placeholder": "Try: car, rent, debt", "button": "Search", "none": "Nothing matches that yet. Try one word, like rent or debt.", "all": "See every question and tool" },
  "all": "See all questions",

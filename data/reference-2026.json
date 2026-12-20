@@ -69,6 +69,7 @@
   },
   "limits2027": {
     "year": 2027,
+    "checked": "2026-12-19: the 2027 limits, the catch-up amounts and the Roth IRA income ranges here were confirmed by Eli against IRS news release IR-2026-136 (SLAM-NAV-1, Part 0).",
     "k401": 25500,
     "ira": 7500,
     "rothIncomeSingle": {
@@ -588,6 +589,7 @@
     "source": "Experian, What's the Average Credit Limit on a Credit Card? (June 2026 data; by generation: Gen Z 18 to 29, Millennials 30 to 45, Gen X 46 to 61, Baby Boomers 62 to 80, Silent 81 and up)"
   },
   "typicalInvested": {
+    "toCheck": "Under 35 ($21,000) matches the Fed's newest Survey of Consumer Finances (Eli, Dec 19 2026). The four older bands (35 to 44, 45 to 54, 55 to 64, 65 to 74) are to check against the Fed's own table: federalreserve.gov did not open from the build machine on Dec 19 2026 (SLAM-NAV-1, Part 0), so the numbers are kept as read on Nov 27 2026.",
     "about": "Run SLAM-ONBOARD-1 (Nov 27 2026): the chip No idea, use typical on the question About how much do you have invested? of the game's opening (game/features/couldbe.js, cbTypical). The row for the player's age is the amount, as a Guess. No row from age 75: the chip does not show there.",
     "byAge": [[0, 21000], [35, 61200], [45, 133000], [55, 239000], [65, 257000]],
     "to": 74,

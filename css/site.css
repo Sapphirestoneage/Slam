@@ -14,25 +14,44 @@ p { margin: 0 0 12px; }
 ul { margin: 0 0 12px; padding-left: 20px; }
 li { margin-bottom: 6px; }
 
-/* The top bar of every page: the logo, the name and the tagline go home; one way back; then the sections, with the
-   one this page belongs to marked. On a phone the sections are one row of their own under the name. */
-.si-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 6px 12px 0; border-bottom: 1px solid var(--border-row); }
-.si-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); text-decoration: none; margin-right: auto; min-width: 0; flex: 1 1 60%; }
+/* The top bar of every page (SLAM-NAV-1): the logo, the name and the tagline go home; search and the three-bar menu
+   on the right, each a button 44 or more on a side. The bar stays while the page scrolls. The menu opens as a panel
+   under it. Under the bar, the label strip: one row that scrolls away with the page and never wraps. */
+.si-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--border-row); }
+.si-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); text-decoration: none; margin-right: auto; min-width: 0; flex: 1 1 auto; }
 .si-brand img { width: 36px; height: 36px; border-radius: 50%; flex: none; }
 .si-brand span { display: grid; gap: 2px; min-width: 0; }
 .si-brand b { font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
 .si-brand small { font-size: .75rem; font-weight: 500; line-height: 1.25; color: var(--text-2); }
-.si-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-.si-nav { display: flex; flex: 1 0 100%; justify-content: space-between; gap: 2px; }
-.si-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: .9375rem; font-weight: 700; white-space: nowrap; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
-.si-nav a:hover { color: var(--link); }
-.si-nav a[aria-current] { color: var(--link); border-bottom-color: var(--link); }
+.si-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-input); border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; }
+.si-icon:hover { border-color: var(--link); }
+.si-icon .si-x, .si-icon[aria-expanded="true"] .si-bars { display: none; }
+.si-icon[aria-expanded="true"] .si-x { display: block; }
+.si-menu { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 62px); max-height: calc(100dvh - 62px); overflow-y: auto; display: grid; gap: 6px; padding: 10px 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border-input); box-shadow: 0 12px 24px rgba(0, 0, 0, .35); }
+.si-menu[hidden] { display: none; }
+.si-msec { border-bottom: 1px solid var(--border-row); }
+.si-mhead { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 6px; border: 0; background: none; color: var(--text); font: inherit; font-size: 1.0625rem; font-weight: 700; text-align: left; cursor: pointer; }
+.si-mhead span { transition: transform .15s; }
+.si-mhead[aria-expanded="true"] span { transform: rotate(180deg); }
+.si-menu ul { list-style: none; margin: 0 0 8px; padding: 0 6px; }
+.si-menu ul[hidden] { display: none; }
+.si-menu li { margin: 0; }
+.si-menu li a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--text); text-decoration: none; border-radius: 8px; }
+.si-menu li a:hover { color: var(--link); text-decoration: underline; }
+.si-mlink { display: flex; align-items: center; min-height: 48px; padding: 0 6px; color: var(--text); font-size: 1.0625rem; font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--border-row); }
+.si-menu > .si-btn { margin-top: 8px; }
+/* a link to a part of a page lands under the bar, not behind it */
+:target, #q { scroll-margin-top: 96px; }
+.si-strip { display: flex; gap: 4px; justify-content: space-between; padding: 0 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; border-bottom: 1px solid var(--border-row); }
+.si-strip::-webkit-scrollbar { display: none; }
+.si-strip.more { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+.si-strip a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: .9375rem; font-weight: 500; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
+.si-strip a:hover { color: var(--link); }
+.si-strip a[aria-current] { font-weight: 800; border-bottom-color: var(--link); }
 @media (min-width: 900px) {
-  .si-top { flex-wrap: nowrap; padding: 6px 20px 0; gap: 16px; }
-  .si-brand { flex: 0 1 auto; }
-  .si-nav { flex: 0 0 auto; justify-content: flex-end; gap: 8px; margin: 0; order: 2; }
-  .si-nav a { padding: 0 10px; }
-  .si-back { order: 3; }
+  .si-top { padding: 6px 20px; }
+  .si-strip { justify-content: flex-start; gap: 20px; padding: 0 20px; }
+  .si-menu { left: auto; width: 380px; border-left: 1px solid var(--border-input); border-radius: 0 0 0 12px; }
 }
 /* For a screen reader only: a label a sighted person does not need because the box says it. */
 .si-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -71,7 +90,7 @@ li { margin-bottom: 6px; }
 .si-foot .rp-btn, .si-foot button { font: inherit; }
 
 @media (min-width: 700px) { h1 { font-size: 2.1rem; } .si-main { padding-top: 28px; } }
-@media print { .si-top, .si-foot { display: none; } body { background: #fff; color: #000; } }
+@media print { .si-top, .si-strip, .si-foot { display: none; } body { background: #fff; color: #000; } }
 
 /* A list of questions: big rows to tap (the Questions page, the Quizzes page, "See all 20 questions"). */
 .si-qs { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }

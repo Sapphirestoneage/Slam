@@ -29,14 +29,28 @@
 <body>
 <header class="si-top">
 <a class="si-brand" href="./"><img src="img/logo-192.png" alt="" width="36" height="36"><span><b>Stress Less About Money</b><small>Free money tools, plus a real coach when you want one.</small></span></a>
-<a class="si-back" href="./" data-back>Back</a>
-<nav class="si-nav" aria-label="Sections">
-<a href="library.html" aria-current="true">Questions</a>
-<a href="quizzes.html">Quizzes</a>
-<a href="work.html">Work with Eli</a>
-<a href="account.html" data-account-link>Sign in</a>
-</nav>
+<a class="si-icon" href="library.html#q" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+<button class="si-icon" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu"><svg class="si-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="si-x" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<div class="si-menu" id="menu" data-menu hidden>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-tools">Tools<span aria-hidden="true">▾</span></button>
+<div id="m-tools" hidden><ul><li><a href="library.html#cat-debt-and-credit">Debt and credit</a></li><li><a href="library.html#cat-spending">Spending</a></li><li><a href="library.html#cat-home">Home</a></li><li><a href="library.html#cat-your-future">Your future</a></li><li><a href="library.html#cat-safety-net">Safety net</a></li><li><a href="library.html#cat-work-and-pay">Work and pay</a></li><li><a href="library.html#cat-together">Together</a></li></ul></div></div>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-quizzes">Quizzes<span aria-hidden="true">▾</span></button>
+<div id="m-quizzes" hidden><ul><li><a href="money-personality.html">What's your money personality?</a></li><li><a href="what-kind-of-fire.html">What kind of FIRE are you?</a></li><li><a href="money-twins.html">Are you and your person money twins?</a></li><li><a href="money-mirror.html">The Money Mirror: what really drives you?</a></li><li><a href="quantum-collapse.html">Quantum Collapse: what's your one first move?</a></li><li><a href="what-matters-most.html">What matters most: starting earlier, earning more, or adding $100?</a></li><li><a href="zombie-apocalypse.html">Zombie apocalypse: how long would I last?</a></li><li><a href="higher-or-lower.html">Higher or Lower: what does it really grow to?</a></li><li><a href="money-score.html">What's my money score?</a></li><li><a href="biggest-lever.html">What's my biggest lever?</a></li><li><a href="find-your-era.html">Find your era (60 seconds)</a></li><li><a href="new-yorker-money-quiz.html">What kind of New Yorker are you with money?</a></li></ul></div></div>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-resources">Resources<span aria-hidden="true">▾</span></button>
+<div id="m-resources" hidden><ul><li><a href="faq.html">Help and contact</a></li><li><a href="about.html">About Eli</a></li><li><a href="work.html#book">Free Money Fit Call</a></li><li><a href="tips.html">Weekly tips</a></li></ul></div></div>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-account">Account<span aria-hidden="true">▾</span></button>
+<div id="m-account" hidden><ul data-when="out"><li><a href="account.html">Sign in</a></li><li><a href="account.html">Make a free account</a></li></ul><ul data-when="in" hidden><li><a href="account.html#home">My results</a></li><li><a href="account.html#path">My plan</a></li><li><a href="account.html#wrapped">My Wrapped</a></li><li><a href="account.html#signout">Sign out</a></li></ul></div></div>
+<a class="si-mlink" href="tips.html">Tips</a>
+<a class="si-btn primary wide" href="work.html">Work with Eli</a>
+</div>
 </header>
+<nav class="si-strip" aria-label="Sections" data-strip>
+<a href="library.html" aria-current="true">Tools</a>
+<a href="quizzes.html">Quizzes</a>
+<a href="resources.html">Resources</a>
+<a href="account.html" data-account-link="My account">Sign in</a>
+<a href="tips.html">Tips</a>
+</nav>
 <main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>Am I on track to retire?</h1><p data-intro>One tap to start. You get a chart, your gap, and the moves that close it.</p><p class="si-small">The tool is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>

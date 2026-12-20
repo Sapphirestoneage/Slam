@@ -11,7 +11,8 @@ import { TRUST_LINE } from '../js/trust.js';
 import { backTarget } from '../js/site/chrome.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const words = html => html.replace(/<head>[\s\S]*?<\/head>/, '').replace(/<[^>]+>/g, ' ');
+const words = html => html.replace(/<head>[\s\S]*?<\/head>/, '').replace(/<div class="si-menu"[\s\S]*?<\/header>/, '') // the menu names every quiz; it has its own test
+ .replace(/<[^>]+>/g, ' ');
 
 test('the settings of the site have what the prompt names, and no secret', () => {
   assert.equal(SITE.CALENDLY_URL, 'https://calendly.com/stresslessaboutmoney/free-money-fit-call');
@@ -46,7 +47,7 @@ test('each page has a title, a description, link preview tags, an icon, and the 
     assert.match(html, /<link rel="icon"[^>]*href="\/?img\/favicon-32\.png">/, p.file);
     assert.match(html, /<meta http-equiv="Content-Security-Policy"/, p.file);
     assert.equal((html.match(/<h1>/g) || []).length, 1, `${p.file}: one main heading`);
-    assert.match(html, /data-back/, `${p.file}: a Back button`);
+    assert.match(html, /data-menu-btn/, `${p.file}: the menu button`);
   }
   assert.ok(existsSync(new URL('../img/share.png', import.meta.url)), 'the preview image');
   for (const f of ['favicon-32.png', 'favicon-64.png', 'apple-touch-icon.png', 'logo-192.png']) assert.ok(existsSync(new URL(`../img/${f}`, import.meta.url)), f);

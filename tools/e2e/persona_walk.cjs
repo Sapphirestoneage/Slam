@@ -42,7 +42,7 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
   await person('1 stranger from a shared quiz card', async p => {
     await p.go('money-personality.html?r=water&from=share', '#ask');
     await p.want(/Water: the Feeler/.test(await p.text('#ask')), 'the shared card does not show the result that was shared');
-    await p.want(p.has('[data-back]'), 'no Back button on the shared card');
+    await p.want(p.has('[data-menu-btn]'), 'no menu button on the shared card');
     await p.look('1-shared-card');
     await p.tap('#ask .st-btn.primary'); await p.quiz(i => i % 3);
     await p.want(p.has('#answer'), 'no result of their own');
@@ -50,7 +50,7 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
     await p.want(!/\$\d/.test(await p.text('#answer')), 'a dollar amount on a quiz result card');
     await p.look('1-own-result');
     await p.tap('#nexttool'); await p.page.waitForSelector('#main .st-card');
-    await p.want(p.has('[data-back]'), 'the next tool has no Back');
+    await p.want(p.has('[data-strip]'), 'the next tool has no label strip');
   });
 
   await person('2 two friends, the pair quiz', async p => {
@@ -166,13 +166,13 @@ const ROOT = path.join(__dirname, '..', '..'), OUT = process.env.WALK_OUT || nul
   page.on('pageerror', e => errs.push(String(e)));
   for (const f of pages) {
     errs.length = 0; await page.goto(`${BASE}/${f}`, { waitUntil: 'load' }); await page.waitForTimeout(350);
-    const d = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, logo: !!document.querySelector('header img[src*="logo"], .si-top img[src*="logo"]'), back: !!document.querySelector('[data-back]'), dash: /\u2014/.test(document.body.textContent), trust: /not investment advice/.test(document.body.textContent),
+    const d = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, logo: !!document.querySelector('header img[src*="logo"], .si-top img[src*="logo"]'), back: !!document.querySelector('[data-menu-btn]'), dash: /\u2014/.test(document.body.textContent), trust: /not investment advice/.test(document.body.textContent),
       small: [...document.querySelectorAll('main *, #main *')].filter(e => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).length,
       next: document.querySelectorAll('main a[href], #main a[href], main button, #main button').length }));
     const home = f === 'index.html';
     if (d.over > 1) fail(f, `${d.over}px wider than the screen`);
     if (!d.logo) fail(f, 'no SLAM logo at the top');
-    if (!d.back && !home) fail(f, 'no Back button');
+    if (!d.back && !home) fail(f, 'no menu button');
     if (d.dash) fail(f, 'an em dash');
     if (!d.trust) fail(f, 'no trust line');
     if (d.small) fail(f, `${d.small} pieces of text under 12px`);

@@ -44,7 +44,7 @@ test('a question page: its own title and description, the tool it runs, the fram
   for (const q of Q) {
     const t = T.tools.find(x => x.id === q.tool), html = read(t.page);
     assert.ok(html.includes(`data-tool="${t.tool}" data-site="${t.id}" data-question="${q.n}"`), t.page);
-    assert.ok(html.includes('data-theme="sapphire"') && html.includes('Content-Security-Policy') && html.includes('data-back') && html.includes('og:image'), t.page);
+    assert.ok(html.includes('data-theme="sapphire"') && html.includes('Content-Security-Policy') && html.includes('data-menu-btn') && html.includes('og:image'), t.page);
     assert.ok(html.includes(`<script type="module" src="js/solo/${t.module}.js"></script>`), t.page);
     assert.ok(html.includes('<link rel="canonical"'), t.page);
   }

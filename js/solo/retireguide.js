@@ -83,12 +83,12 @@ function draw(api) {
   const catchUp = !P || !S.maxed || !(L.iraUp || L.k401Up) ? null : h('p.st-small.st-readout', { id: 'catchup', role: 'note' }, `At ${P.age} the ${L.year} limit includes the catch-up for people ${L.catchUpAge} and older: ${[S.start !== 'roth' ? `${big(L.k401Up)} more in a 401(k)` : null, S.start !== 'k401' ? `${big(L.iraUp)} more in an IRA` : null].filter(Boolean).join(' and ')}. That makes ${big(S.start === 'roth' ? L.ira : S.start === 'k401' ? L.k401 : L.both)} a year.`);
 
   // ---- step 1: the starting point ----
-  const begin = (start, amount = null) => {
+  const begin = (start, amount = null, share = 1) => {
     const age = ageOnFile, inv = onFile(api.store.doc, 'invested', { ref: api.ref }).invested ?? null, spendMonth = onFile(api.store.doc, 'spending', { ref: api.ref }).gut ?? null;
-    const F = rpFill(start, amount, api.ref, { age, invested: inv, spendMonth });
+    const F = rpFill(start, amount, api.ref, { age, invested: inv, spendMonth, share });
     if (!F) return;
     ui.own = false; ui.goal = false;
-    go(2, { start, amount, plan: F.plan, base: null, maxed: ['roth', 'k401', 'both'].includes(start), filing: null, guess: F.guess, conf: { ...(age != null ? { age: 'Close' } : {}), ...(inv != null ? { invested: 'Close' } : {}), ...(start !== 'goal' && !F.guess.spendYear ? { spendYear: 'Close' } : {}), [start === 'goal' ? 'spendYear' : 'monthly']: 'Close' }, round: 0, picks: [], income: null });
+    go(2, { start, amount, share, today: start !== 'goal' && !F.guess.spendYear, plan: F.plan, base: null, maxed: ['roth', 'k401', 'both'].includes(start), filing: null, guess: F.guess, conf: { ...(age != null ? { age: 'Close' } : {}), ...(inv != null ? { invested: 'Close' } : {}), ...(start !== 'goal' && !F.guess.spendYear ? { spendYear: 'Close' } : {}), [start === 'goal' ? 'spendYear' : 'monthly']: 'Close' }, round: 0, picks: [], income: null });
   };
   const amountBox = (id, label, picks, onUse, unit) => { let typed = null; const use = btn('Use this amount', () => { if (typed > 0) onUse(typed); }, 'primary');
     use.disabled = true; return h('div.rg-other', { id }, numBox(label, null, picks, (v, typing) => { if (!typing && v != null) return onUse(v); typed = v; use.disabled = !(v > 0); }, { id: `${id}_box`, help: unit }), use); };
@@ -108,6 +108,7 @@ function draw(api) {
   const filled = () => h('div.st-card', { id: 'filled' }, h('h2', { style: { marginTop: 0 } }, 'Your plan, with the rest filled in'),
     h('p.st-small.st-soft', {}, S.start === 'goal' ? 'You gave the goal. The monthly saving is worked out so the goal is met at 65. Everything in grey is a typical value, marked Guess.' : S.guess?.spendYear ? 'You gave the amount. The age you stop is the first age your savings cover a typical retirement, and the yearly spending is what they pay then. Everything in grey is a typical value, marked Guess.' : 'You gave the amount. The yearly spending is what you spend today, from your own numbers, and the age you stop is the first age your savings cover it. Everything in grey is a typical value, marked Guess.'),
     h('ul.rg-rows', {}, rowsShown.map(r => h(`li${tagOf(r.key) === 'Guess' ? '.rg-guess' : ''}`, {}, h('span.rg-lab', {}, r.label), h('span.rg-val', {}, r.show(P[r.key])), tag(tagOf(r.key))))),
+    S.today ? h('div.st-field', { id: 'aim' }, h('div.st-flabel', {}, 'Retirement spending to aim at'), h('div.st-chips', {}, chip('Today\'s spending', (S.share ?? 1) === 1, () => begin(S.start, S.amount, 1)), chip(`${pct(RP_RULES.spendShare)} of today`, S.share === RP_RULES.spendShare, () => begin(S.start, S.amount, RP_RULES.spendShare)))) : null,
     h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, `Growth of ${pct(P.r)} a year is after inflation, so every amount is in today's dollars. You can change both rates in step 4.`));
 
   // ---- step 4: make it real ----
@@ -139,10 +140,11 @@ function draw(api) {
   // ---- step 5: find the leak ----
   const leak = () => { const K = rpLeak(P, rpBase(S.start, S.amount, api.ref)), levers = rpLevers(P, api.ref), top = levers[0];
     if (K.closed) return h('div.st-card', { id: 'leak' }, h('h2', { style: { marginTop: 0 } }, 'No leak to find'), h('p', { style: { marginBottom: 0 } }, gapWords(R)));
-    const wide = K.causes.filter(c => c.amount > RP_RULES.closed), help = K.causes.filter(c => c.amount < -RP_RULES.closed);
     return h('div.st-card', { id: 'leak' }, h('h2', { style: { marginTop: 0 } }, 'Where the gap comes from'), h('p.rg-gap', {}, gapWords(R)),
-      chartEl({ kind: 'bars', caption: 'The gap, split into its causes, in dollars a year of retirement spending', items: [...wide.map(c => ({ label: c.label, value: c.amount, text: `${near(c.amount, 100)} a year` })), ...help.map(c => ({ label: c.label, value: c.amount, text: `gives back ${near(-c.amount, 100)}`, tone: 'second' }))] }),
-      h('p.st-small.st-soft', {}, `Each cause is measured against the same start made at ${RP_RULES.leakStartAge}, with a typical amount saved by then. That plan holds, so what differs is the gap. Added up${help.length ? ', less what gives back' : ''}, they come to the whole gap: ${near(K.sum, 100)} a year.`),
+      chartEl({ kind: 'bars', caption: 'What widens the gap, in dollars a year of retirement spending', items: K.leaks.map(c => ({ label: c.label, value: c.amount, text: `${near(c.amount, 100)} a year` })) }),
+      K.working.length ? h('details.st-fold', { id: 'working' }, h('summary', {}, `What's already working: gives back ${near(K.back, 100)} a year`),
+        chartEl({ kind: 'bars', caption: 'What narrows the gap, in dollars a year', items: K.working.map(c => ({ label: c.label, value: -c.amount, text: `gives back ${near(-c.amount, 100)}`, tone: 'second' })) })) : null,
+      h('p.st-small.st-soft', {}, `Each cause is measured against the same start made at ${RP_RULES.leakStartAge}, with a typical amount saved by then. That plan holds, so what differs is the gap. ${K.working.length ? `${near(K.leaked, 100)} less the ${near(K.back, 100)} that is already working` : 'Added up, the causes'} come to the whole gap: ${near(K.sum, 100)} a year.`),
       top ? h('p', { id: 'lever', style: { fontWeight: 700, marginBottom: 0 } }, `Your biggest lever: ${leverName[top.id]}. The one change that matters most: ${top.fix ? `${moveWords(top.fix).toLowerCase()}, and the gap is closed.` : `one more step of it closes about ${near(top.closes, 100)} a year of the gap.`}`) : null); };
 
   // ---- step 6: this or that ----

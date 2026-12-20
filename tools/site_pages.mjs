@@ -72,12 +72,40 @@ export function head(page, base = '') {
 // button (not on the home page). `at` is the id of the page's section in data/site/home.json, or null.
 const json = f => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 export const homeFile = () => json('data/site/home.json');
-export const top = (base = '', { back = true, at = null, self = false } = {}) => { const H = homeFile(); return `<header class="si-top">
+export const navFile = () => json('data/site/nav.json');
+export const blogPosts = () => json('data/site/blog.json').posts;
+// The last label of the strip and the last link of the menu: Blog once there are enough posts, Tips until then.
+export const lastLabel = (posts = blogPosts()) => { const N = navFile(); return posts.length >= N.blog.from ? N.blog : N.tips; };
+export const stripLabels = (posts = blogPosts()) => [...navFile().strip, lastLabel(posts)];
+// Which label a page belongs under (the old section names still work).
+const SECTION = { questions: 'tools', work: 'resources' };
+const ICON = { search: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  bars: '<svg class="si-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  x: '<svg class="si-x" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' };
+// The three-bar menu: the whole map. Every section is a heading button that folds open; all start closed.
+export function menu(base = '') {
+  const N = navFile(), last = lastLabel(), a = (l, extra = '') => `<li><a href="${base}${l.href}"${extra}>${esc(l.label)}</a></li>`;
+  const sec = (id, label, body) => `<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-${id}">${label}<span aria-hidden="true">▾</span></button>\n<div id="m-${id}" hidden>${body}</div></div>`;
+  return `<div class="si-menu" id="menu" data-menu hidden>
+${sec('tools', 'Tools', `<ul>${CATS().map(c => a({ label: c, href: `library.html#cat-${slug(c)}` })).join('')}</ul>`)}
+${sec('quizzes', 'Quizzes', `<ul>${quizCards().map(c => a({ label: c.title, href: c.href })).join('')}</ul>`)}
+${sec('resources', 'Resources', `<ul>${N.resources.map(l => a(l)).join('')}</ul>`)}
+${sec('account', 'Account', `<ul data-when="out">${N.account.out.map(l => a(l)).join('')}</ul><ul data-when="in" hidden>${N.account.in.map(l => a(l)).join('')}</ul>`)}
+<a class="si-mlink" href="${base}${last.href}">${esc(last.label)}</a>
+<a class="si-btn primary wide" href="${base}${N.work.href}">${esc(N.work.label)}</a>
+</div>`;
+}
+// The top bar (the logo goes home; search and the menu on the right; it stays while the page scrolls) and, under it,
+// the label strip (it scrolls away with the page). at: the label this page belongs under. strip: false inside the account.
+export const top = (base = '', { at = null, self = false, strip = true } = {}) => { const H = homeFile(), N = navFile(), on = SECTION[at] ?? at; return `<header class="si-top">
 <a class="si-brand" href="${base || './'}"><img src="${base}img/logo-192.png" alt="" width="36" height="36"><span><b>${esc(SITE.NAME)}</b><small>${esc(H.tagline)}</small></span></a>
-${back ? `<a class="si-back" href="${base || './'}" data-back>Back</a>\n` : ''}<nav class="si-nav" aria-label="Sections">
-${H.nav.map(n => `<a href="${base}${n.href}"${n.id === at ? ` aria-current="${self ? 'page' : 'true'}"` : ''}${n.id === 'account' ? ' data-account-link' : ''}>${esc(n.label)}</a>`).join('\n')}
-</nav>
-</header>`; };
+<a class="si-icon" href="${base}${N.search.href}" aria-label="${esc(N.search.label)}" title="${esc(N.search.label)}">${ICON.search}</a>
+<button class="si-icon" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu">${ICON.bars}${ICON.x}</button>
+${menu(base)}
+</header>${strip ? `
+<nav class="si-strip" aria-label="Sections" data-strip>
+${stripLabels().map(n => `<a href="${base}${n.href}"${n.id === on ? ` aria-current="${self ? 'page' : 'true'}"` : ''}${n.signedIn ? ` data-account-link="${esc(n.signedIn)}"` : ''}>${esc(n.label)}</a>`).join('\n')}
+</nav>` : ''}`; };
 // The foot: the links, the trust line with the contact address, and a place for the report button.
 export const foot = (base = '') => `<footer class="si-foot">
 <nav aria-label="About this site">${FOOT_LINKS.map(([href, label]) => `<a href="${base}${href === './' ? (base ? '' : './') : href}">${label}</a>`).join('')}</nav>
@@ -142,7 +170,7 @@ export function renderTool(q, tool) {
 <span id="step" hidden></span>${cards ? '\n<button class="st-btn slim cp-go" id="go" type="button" hidden></button>' : ''}` });
 }
 const HOME = { file: 'index.html', title: 'What\'s your money question?', description: 'Free money tools, plus a real coach when you want one. Straight answers to your money questions, with the math shown. No sign-up.' };
-const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html', 'work.html'].includes(f);
+const exists = f => existsSync(join(ROOT, f)) || ['library.html', 'quizzes.html', 'account.html', 'work.html', 'resources.html', 'tips.html'].includes(f);
 // The search box of the home page and of the Questions page. With no JavaScript it opens the Questions page, which lists everything.
 const searchBox = H => `<form class="si-search" role="search" action="library.html" method="get" data-search>
 <label class="si-vh" for="q">${esc(H.search.label)}</label>
@@ -154,10 +182,20 @@ const searchBox = H => `<form class="si-search" role="search" action="library.ht
 const photo = H => (SITE.ELI_PHOTO ? `<img class="si-photo" src="${esc(SITE.ELI_PHOTO)}" alt="${esc(H.eli.photoAlt)}" width="112" height="112">` : `<div class="si-photo si-photo-empty" role="img" aria-label="${esc(H.eli.placeholder)}"><span>${esc(H.eli.placeholder)}</span></div>`);
 // The home page (SLAM-HOME-1): what the site is, a search box, six questions up front, a button to the tools page
 // with all of them (SLAM-TOOLS-1; no count in its words), one "Start here", then why (the mission and three rules), how, the quizzes, the weekly tip, the call and who Eli is.
+// The weekly tip: one box and one button (js/site/home.js sends it).
+const tipForm = H => `<section class="si-card si-tip" aria-labelledby="tip" data-tip data-ok="${esc(H.tip.ok)}" data-off="${esc(H.tip.off)}" data-bad="${esc(H.tip.bad)}">
+<h2 id="tip">${esc(H.tip.title)}</h2>
+<div class="si-tiprow">
+<label class="si-vh" for="tipmail">${esc(H.tip.label)}</label>
+<input type="email" id="tipmail" autocomplete="email" inputmode="email" placeholder="${esc(H.tip.placeholder)}">
+<button class="si-btn primary" type="button" data-tip-go>${esc(H.tip.button)}</button>
+</div>
+<p class="si-small" data-tip-say role="status">${esc(H.tip.line)}</p>
+</section>`;
 export function renderHome() {
   const H = homeFile(), Q = json('data/site/questions.json'), qs = Q.questions, tools = toolsFile().tools, page = t => tools.find(x => x.id === t).page;
   const top6 = Q.top.map(id => qs.find(q => q.tool === id)), quiz = id => quizFile().quizzes.find(z => z.id === id);
-  return shell(HOME, { topOpts: { back: false }, scripts: ['js/site/home.js'],
+  return shell(HOME, { topOpts: {}, scripts: ['js/site/home.js'],
     main: `<main class="si-main si-home" id="main">
 <h1>${esc(H.hero.title)}</h1>
 <p class="si-lead">${esc(H.hero.line)}</p>
@@ -186,15 +224,7 @@ ${H.how.map(x => `<div class="si-card"><b>${esc(x.name)}</b><span>${esc(x.line)}
 ${H.quizzes.map(z => `<a class="si-door" href="${quiz(z.id).page}"><b>${esc(z.name)}</b><span>${esc(z.line)}</span></a>`).join('\n')}
 </div>
 </section>
-<section class="si-card si-tip" aria-labelledby="tip" data-tip data-ok="${esc(H.tip.ok)}" data-off="${esc(H.tip.off)}" data-bad="${esc(H.tip.bad)}">
-<h2 id="tip">${esc(H.tip.title)}</h2>
-<div class="si-tiprow">
-<label class="si-vh" for="tipmail">${esc(H.tip.label)}</label>
-<input type="email" id="tipmail" autocomplete="email" inputmode="email" placeholder="${esc(H.tip.placeholder)}">
-<button class="si-btn primary" type="button" data-tip-go>${esc(H.tip.button)}</button>
-</div>
-<p class="si-small" data-tip-say role="status">${esc(H.tip.line)}</p>
-</section>
+${tipForm(H)}
 <section class="si-card si-workcard" aria-labelledby="work">
 <h2 id="work">${esc(H.work.title)}</h2>
 <p><b>${esc(H.work.line)}</b></p>
@@ -254,17 +284,67 @@ ${most.map(c => `<li>${toolCard(c, false)}</li>`).join('\n')}
 </section>
 <div data-cats>
 ${CATS().map(cat => `<section aria-labelledby="cat-${slug(cat)}">\n<h2 id="cat-${slug(cat)}">${esc(cat)}</h2>\n<ul class="si-tools">\n${cards.filter(c => c.cat === cat).map(c => `<li>${toolCard(c)}</li>`).join('\n')}\n</ul>\n</section>`).join('\n')}
+<ul hidden data-quizcards>
+${quizCards().filter(c => !cards.some(x => x.id === c.id)).map(c => `<li>${toolCard(c)}</li>`).join('\n')}
+</ul>
 </div>
 </main>` });
 }
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const QUIZZES = { file: 'quizzes.html', title: 'Money quizzes and quick games', description: 'Free money quizzes, all taps, under two minutes: your money personality, your FIRE type, a money match for any two people, quick games and checkups. No sign-up.' };
+// Every public quiz, quick game and checkup as a card: { id, href, title, line, cat }. The line is the first sentence
+// of its description. The id is the code its page logs, so it can rank in Most used.
+const firstLine = s => String(s).split(/(?<=[.?!])\s/)[0];
+export function quizCards() {
+  const T = toolsFile();
+  return PLAY.flatMap(g => [...T.tools.filter(t => t.group === g).map(t => ({ id: t.id, href: t.page, title: t.q, line: T.lines?.[t.id] ?? firstLine(t.description), cat: g })), ...listed().filter(q => q.group === g).map(q => ({ id: q.id, href: q.page, title: q.title, line: T.lines?.[q.id] ?? firstLine(q.description), cat: g }))]);
+}
 export function renderQuizzes() {
+  const cards = quizCards();
   return shell(QUIZZES, { topOpts: { at: 'quizzes', self: true }, scripts: ['js/site/home.js'],
-    main: `<main class="si-main" id="main">
+    main: `<main class="si-main si-toolspage" id="main">
 <h1>Quizzes</h1>
 <p class="si-lead">All taps, under two minutes each. Free, no sign-up.</p>
-${PLAY.map(g => [g, listed().filter(q => q.group === g)]).filter(([, qs]) => qs.length || inGroup(g).length).map(([g, qs]) => `<h2>${esc(g)}</h2>\n<ul class="si-qs">\n${[...toolsFile().tools.filter(t => t.group === g).map(t => [t.page, t.q]), ...qs.map(q => [q.page, q.title])].map(([href, words]) => `<li><a href="${href}">${esc(words)}</a></li>`).join('\n')}\n</ul>`).join('\n')}
+${PLAY.filter(g => cards.some(c => c.cat === g)).map(g => `<section aria-labelledby="cat-${slug(g)}">\n<h2 id="cat-${slug(g)}">${esc(g)}</h2>\n<ul class="si-tools">\n${cards.filter(c => c.cat === g).map(c => `<li>${toolCard(c)}</li>`).join('\n')}\n</ul>\n</section>`).join('\n')}
+</main>` });
+}
+// Resources: help, Eli, the free call and the weekly tip, one card each, then the tip box itself.
+const RESOURCES = { file: 'resources.html', title: 'Resources: help, about Eli, a free call and weekly tips', description: 'Help and contact, who Eli is, the free 45-minute Money Fit Call, and a weekly money tip by email. Free, no sign-up.' };
+export function renderResources() {
+  const N = navFile(), H = homeFile();
+  return shell(RESOURCES, { topOpts: { at: 'resources', self: true }, scripts: ['js/site/home.js'],
+    main: `<main class="si-main si-toolspage" id="main">
+<h1>${esc(N.resourcesPage.title)}</h1>
+<p class="si-lead">${esc(N.resourcesPage.lead)}</p>
+<ul class="si-tools">
+${N.resources.map(l => `<li><a class="si-tool" href="${l.href}"><b>${esc(l.label)}</b><span>${esc(l.line)}</span></a></li>`).join('\n')}
+</ul>
+${tipForm(H)}
+</main>` });
+}
+// Weekly tips: where the Tips label goes until the blog has enough posts.
+const TIPS = { file: 'tips.html', title: 'A weekly money tip, by email', description: 'One short money tip a week from Eli, by email. Free. Unsubscribe anytime.' };
+export function renderTips() {
+  const N = navFile(), H = homeFile();
+  return shell(TIPS, { topOpts: { at: 'tips', self: true }, scripts: ['js/site/home.js'],
+    main: `<main class="si-main" id="main">
+<h1>${esc(N.tipsPage.title)}</h1>
+<p class="si-lead">${esc(N.tipsPage.lead)}</p>
+${tipForm(H)}
+<p class="si-row"><a class="si-btn" href="library.html">Browse the tools</a></p>
+</main>` });
+}
+// The blog: written only once there are enough posts (data/site/blog.json).
+const BLOG = { file: 'blog.html', title: 'Blog: short reads on money', description: 'Short reads from Eli on the money questions people ask most.' };
+export function renderBlog() {
+  const N = navFile();
+  return shell(BLOG, { topOpts: { at: 'tips', self: true }, scripts: ['js/site/home.js'],
+    main: `<main class="si-main si-toolspage" id="main">
+<h1>${esc(N.blogPage.title)}</h1>
+<p class="si-lead">${esc(N.blogPage.lead)}</p>
+<ul class="si-tools">
+${blogPosts().map(p => `<li><a class="si-tool" href="${esc(p.href)}"><b>${esc(p.title)}</b><span>${esc(p.line)}</span><small>${esc(p.date)}</small></a></li>`).join('\n')}
+</ul>
 </main>` });
 }
 // A quiz's own page: the words inside <main> show before the script draws the quiz.
@@ -290,7 +370,7 @@ ${ERA_SCRIPTS.map(src => `<script src="${src}"></script>`).join('\n')}` });
 // The account: one page, drawn by js/site/account.js. Not for search results: what it shows is the person's own.
 const ACCOUNT = { file: 'account.html', title: 'My account', description: 'Your numbers, your path and your quiz results in one place, saved on every device. Free.', noindex: true };
 export function renderAccount() {
-  return shell(ACCOUNT, { attrs: ` data-account="1"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { at: 'account', self: true }, scripts: ['js/site/account.js'],
+  return shell(ACCOUNT, { attrs: ` data-account="1"${exists('work.html') ? ' data-work="1"' : ''}`, css: ['css/start.css'], topOpts: { at: 'account', self: true, strip: false }, scripts: ['js/site/account.js'],
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>My account</h1><p>${esc(ACCOUNT.description)}</p><p class="si-small">Your account is loading. If it does not appear, turn on JavaScript and reload.</p></div>
 </main>` });
@@ -301,7 +381,7 @@ export const workFile = () => json('data/site/work.json');
 const WORK = { file: 'work.html', title: 'Work with Eli: know you\'re okay, and know your next move', description: 'Money coaching with Eli, a former Big 4 auditor who has coached 250+ people. It starts with a free 45-minute call. Two plain guarantees.' };
 export function renderWork() {
   const W = workFile();
-  return shell(WORK, { attrs: ' data-work="1"', css: ['css/start.css'], topOpts: { at: 'work', self: true }, scripts: ['js/site/work.js'],
+  return shell(WORK, { attrs: ' data-work="1"', css: ['css/start.css'], topOpts: { at: 'work' }, scripts: ['js/site/work.js'],
     main: `<main class="si-main" id="main">
 <p class="si-eyebrow">${esc(W.eyebrow)}</p>
 <h1>${esc(W.headline)}</h1>
@@ -354,7 +434,7 @@ ${W.think.map(x => `<li>${inline(x)}</li>`).join('\n')}
 // The admin page (Eli only; the database refuses everyone else): the founding spots, the funnel, call requests, export.
 const ADMIN = { file: 'admin.html', title: 'Admin', description: 'The admin page of Stress Less About Money.', noindex: true };
 export function renderAdmin() {
-  return shell(ADMIN, { css: ['css/start.css'], topOpts: {}, scripts: ['js/site/admin.js'],
+  return shell(ADMIN, { css: ['css/start.css'], topOpts: { strip: false }, scripts: ['js/site/admin.js'],
     main: `<main class="st-main si-tool" id="main" tabindex="-1">
 <div class="st-card hero"><h1>Admin</h1><p class="si-small">Loading. This page needs JavaScript and an admin sign-in.</p></div>
 </main>` });
@@ -366,7 +446,8 @@ export function allPages() {
   // a tool that answers none of the 20 questions (a quick game, a checkup) carries its own title and description
   for (const t of tools.filter(x => x.title)) out.push([t.page, renderTool({ n: 0, q: t.q, title: t.title, description: t.description }, t)]);
   for (const q of quizFile().quizzes.filter(x => x.kind !== 'link')) out.push([q.page, renderQuiz(q)]);
-  out.push(['index.html', renderHome()], ['library.html', renderLibrary()], ['quizzes.html', renderQuizzes()]);
+  out.push(['index.html', renderHome()], ['library.html', renderLibrary()], ['quizzes.html', renderQuizzes()], ['resources.html', renderResources()], ['tips.html', renderTips()]);
+  if (lastLabel().label === 'Blog') out.push(['blog.html', renderBlog()]);
   out.push(['work.html', renderWork()], [eraFile().page, renderEra()]);
   const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account and the prep page are not in the sitemap
   out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()]);

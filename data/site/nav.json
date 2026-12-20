@@ -1,0 +1,26 @@
+{
+ "note": "The navigation of every public page (SLAM-NAV-1): the label strip under the top bar and the three-bar menu. tools/site_pages.mjs writes both into every page. The last label is Blog once data/site/blog.json lists 3 posts or more; until then it is Tips.",
+ "strip": [
+  { "id": "tools", "label": "Tools", "href": "library.html" },
+  { "id": "quizzes", "label": "Quizzes", "href": "quizzes.html" },
+  { "id": "resources", "label": "Resources", "href": "resources.html" },
+  { "id": "account", "label": "Sign in", "signedIn": "My account", "href": "account.html" }
+ ],
+ "tips": { "id": "tips", "label": "Tips", "href": "tips.html" },
+ "blog": { "id": "tips", "label": "Blog", "href": "blog.html", "from": 3 },
+ "resources": [
+  { "label": "Help and contact", "href": "faq.html", "line": "Answers to common questions, and how to reach Eli." },
+  { "label": "About Eli", "href": "about.html", "line": "Who built this, and why." },
+  { "label": "Free Money Fit Call", "href": "work.html#book", "line": "45 minutes with Eli, free. Pick a time." },
+  { "label": "Weekly tips", "href": "tips.html", "line": "One email a week. Unsubscribe anytime." }
+ ],
+ "account": {
+  "out": [ { "label": "Sign in", "href": "account.html" }, { "label": "Make a free account", "href": "account.html" } ],
+  "in": [ { "label": "My results", "href": "account.html#home" }, { "label": "My plan", "href": "account.html#path" }, { "label": "My Wrapped", "href": "account.html#wrapped" }, { "label": "Sign out", "href": "account.html#signout" } ]
+ },
+ "work": { "label": "Work with Eli", "href": "work.html" },
+ "search": { "label": "Search", "href": "library.html#q" },
+ "resourcesPage": { "title": "Resources", "lead": "Help, who made this, and a free call when you want one." },
+ "tipsPage": { "title": "Weekly tips", "lead": "Eli's best money tip of the week, by email." },
+ "blogPage": { "title": "Blog", "lead": "Short reads on the money questions people ask most." }
+}
