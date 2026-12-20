@@ -10,11 +10,16 @@
 //   POST { kind: 'send_tip', title, body, link }   the admin only: sends this week's tip to the list and keeps it in
 //        the table sent_tips, which the Tips page reads (SLAM-INVITE-2). A tip is kept only when it was sent. link is
 //        the page of one public tool (a file name of the site); the email's button opens it.
-//   POST { kind: 'tip_ready' }              is sending switched on? The admin page asks before it offers the button.
+//        button: the words on that button ("Open: " and the tool's short name), from the admin page.
+//   POST { kind: 'tip_ready' }              is sending switched on? { status: 'ready' } or { status: 'not_set_up' }.
 //   POST { kind: 'brief', anonymous_id }    the one-page brief of the newest call request of that device, to the coach.
 //   POST { kind: 'tick' }                   sends the follow-ups that are due. Safe for anyone to call: it only sends
 //                                           what is already due, to people who asked.
 //   GET or POST ?u=<token>                  one-click unsubscribe.
+//
+// Until the key of the email service exists (RESEND_API_KEY), every branch that would send answers
+// { status: 'not_set_up' } and changes nothing: no address is kept, nothing is lined up, no tip is saved. The day the
+// key is added, the same deployed function starts sending; no new deploy is needed (SLAM-INVITE-4).
 //
 // Every email's words come from the site's own file data/site/mail.json (written by tools/mail_content.mjs), read
 // from the live site. Nothing a visitor types is put in an email, so the function cannot be used to send someone
@@ -33,6 +38,7 @@ const DB = env("SUPABASE_URL"), SERVICE = env("SUPABASE_SERVICE_ROLE_KEY"), RESE
 const FROM = env("MAIL_FROM") || `${SITE.name} <onboarding@resend.dev>`, COACH = env("COACH_EMAIL") || SITE.coach;
 const SELF = `${DB}/functions/v1/mail`, GAP_DAYS = 2, CAP_HOUR = 60;
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
+const NOT_SET_UP = () => reply(200, { status: "not_set_up", sent: false }); // no email key yet: nothing is sent, kept or changed
 const reply = (status: number, body: any) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const page = (text: string) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${SITE.name}</title><body style="font-family:system-ui,sans-serif;background:#050B24;color:#fff;padding:32px;max-width:480px;margin:auto"><h1 style="font-size:22px">${text}</h1><p><a style="color:#9db8ff" href="${SITE.origin}">Back to ${SITE.name}</a></p>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 const db = (path: string, init: any = {}) => fetch(`${DB}/rest/v1/${path}`, { ...init, headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json", ...(init.headers || {}) } });
@@ -92,6 +98,7 @@ Deno.serve(async (req: Request) => {
   if (body?.kind === "tick") return reply(200, { sent: await tick(20) });
 
   if (body?.kind === "brief") {
+    if (!RESEND) return NOT_SET_UP();
     if (!/^[0-9a-f-]{36}$/.test(String(body.anonymous_id ?? ""))) return reply(400, { error: "no id" });
     const since = new Date(Date.now() - 5 * 60000).toISOString();
     const r = await db(`call_requests?select=id,ref,brief&anonymous_id=eq.${body.anonymous_id}&created_at=gte.${since}&order=created_at.desc&limit=1`), row = r.ok ? (await r.json())[0] : null;
@@ -103,7 +110,7 @@ Deno.serve(async (req: Request) => {
   if (body?.kind === "result") {
     const email = String(body.email ?? "").trim().toLowerCase();
     if (!okEmail(email) || body.consent !== true || !okId(body.item) || (body.result != null && !okId(body.result))) return reply(400, { error: "an address, the consent tick and a result are needed" });
-    if (!RESEND) return reply(503, { sent: false, error: "email is not switched on yet" });
+    if (!RESEND) return NOT_SET_UP();
     const hour = new Date(Date.now() - 3600000).toISOString(), n = await db(`email_list?select=id&consent_at=gte.${hour}`, { headers: { Prefer: "count=exact" }, method: "HEAD" });
     if (Number((n.headers.get("content-range") ?? "/0").split("/")[1]) >= CAP_HOUR) return reply(429, { error: "too many this hour" });
     const was = await db(`email_list?select=id,consent_at&email=eq.${encodeURIComponent(email)}&item=eq.${body.item}`), old = was.ok ? (await was.json())[0] : null;
@@ -116,13 +123,14 @@ Deno.serve(async (req: Request) => {
     return reply(ok ? 200 : 503, { sent: ok });
   }
   // The weekly money tip (the box on the home page): keeps the address with its yes, under the item "weeklytip". No
-  // follow-up series goes to this row (step 5, nothing due). It is kept before the email service is switched on, so
-  // the list is there on the day the first tip goes out; a hello is sent only when the service is on.
+  // follow-up series goes to this row (step 5, nothing due). Before the email service is switched on nothing is kept
+  // (SLAM-INVITE-4): the page says the tip is not sending yet.
   // SLAM-HOME-2 (Eli): this branch stays ready to deploy and goes live once the Resend key exists. The weekly tip
   // will be Eli's best "tip of the day" of that week.
   if (body?.kind === "tip") {
     const email = String(body.email ?? "").trim().toLowerCase();
     if (!okEmail(email) || body.consent !== true) return reply(400, { error: "an address and a yes are needed" });
+    if (!RESEND) return NOT_SET_UP();
     const hour = new Date(Date.now() - 3600000).toISOString(), n = await db(`email_list?select=id&consent_at=gte.${hour}`, { headers: { Prefer: "count=exact" }, method: "HEAD" });
     if (Number((n.headers.get("content-range") ?? "/0").split("/")[1]) >= CAP_HOUR) return reply(429, { error: "too many this hour" });
     const was = await db(`email_list?select=id,unsubscribed_at&email=eq.${encodeURIComponent(email)}&item=eq.weeklytip`), old = was.ok ? (await was.json())[0] : null;
@@ -136,19 +144,20 @@ Deno.serve(async (req: Request) => {
   // This week's tip, to everyone on the weekly list, then kept for the Tips page (table sent_tips). The admin only:
   // the caller's own sign-in is asked "is this the admin?". The words are Eli's, typed by Eli. A tip is kept only
   // when at least one email went out. Like the branch above, it waits for the Resend key (SLAM-HOME-2).
-  if (body?.kind === "tip_ready") return reply(200, { ready: Boolean(RESEND) });
+  if (body?.kind === "tip_ready") return reply(200, { status: RESEND ? "ready" : "not_set_up" });
   if (body?.kind === "send_tip") {
     const who = await fetch(`${DB}/rest/v1/rpc/is_admin`, { method: "POST", headers: { apikey: SERVICE, Authorization: req.headers.get("authorization") ?? "", "Content-Type": "application/json" }, body: "{}" });
     if (!who.ok || (await who.json()) !== true) return reply(403, { error: "admin only" });
     const title = String(body.title ?? "").trim(), tip = String(body.body ?? "").trim(), link = /^[a-z0-9-]{1,60}\.html$/.test(String(body.link ?? "")) ? String(body.link) : null;
     if (!title || title.length > 140 || /[\n\r]/.test(title) || !tip || tip.length > 4000) return reply(400, { error: "a title and the tip are needed" });
-    if (!RESEND) return reply(503, { error: "the email service is not on yet" });
+    if (!RESEND) return NOT_SET_UP();
+    const button = /^Open: [A-Za-z0-9 $()'&,.-]{1,40}$/.test(String(body.button ?? "")) ? String(body.button) : "Open the tool";
     const list = await db("email_list?select=email,unsub_token&item=eq.weeklytip&unsubscribed_at=is.null"), rows = list.ok ? await list.json() : [];
     let sent = 0;
-    for (const r of rows) if (await send(r.email, title, tip.split(/\n\s*\n/), link ? ["Open the tool", `${SITE.origin}/${link}`] : ["Open the site", SITE.origin], `${SELF}?u=${r.unsub_token}`)) sent++;
+    for (const r of rows) if (await send(r.email, title, tip.split(/\n\s*\n/), link ? [button, `${SITE.origin}/${link}`] : ["Open the site", SITE.origin], `${SELF}?u=${r.unsub_token}`)) sent++;
     if (!sent) return reply(503, { sent: 0 });
     const kept = await db("sent_tips", { method: "POST", body: JSON.stringify({ title, body: tip, link }) });
-    return reply(200, { sent, kept: kept.ok });
+    return reply(200, { status: "sent", sent, kept: kept.ok });
   }
   return reply(400, { error: "kind?" });
 });

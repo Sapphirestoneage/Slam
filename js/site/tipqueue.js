@@ -5,7 +5,7 @@
 // in sent_tips for the Tips page, and then this screen takes the tip out of the queue. Until email is set up the
 // button is there, switched off, and says so. The order and the checks are in js/site/tips.js.
 import { h, btn } from '../solo/shell.js';
-import { queueOf, moveTip, tipCheck } from './tips.js';
+import { queueOf, moveTip, tipCheck, tipButton } from './tips.js';
 
 const WAITING = 'Sending turns on when email is set up';
 
@@ -18,7 +18,7 @@ export async function tipCard(cloud) {
   const pagesOf = async () => { // the public tools and quizzes a tip can point to
     const got = r => (r.ok ? r.json() : {}), none = () => ({});
     const [t, q] = await Promise.all([fetch('data/site/tools.json').then(got).catch(none), fetch('data/site/quizzes.json').then(got).catch(none)]);
-    return [...(t.tools ?? []).map(x => [x.page, x.q]), ...(q.quizzes ?? []).filter(x => !x.hidden).map(x => [x.page, x.title ?? x.q])].filter(([page, name]) => page && name);
+    return [...(t.tools ?? []), ...(q.quizzes ?? []).filter(x => !x.hidden)].map(x => [x.page, x.short ?? x.q ?? x.title]).filter(([page, name]) => page && name);
   };
   const say = async (note, work) => { try { await work(); await read(); S.note = note; } catch { S.note = 'That did not save. Check your connection and try again.'; } draw(); };
 
@@ -30,7 +30,7 @@ export async function tipCard(cloud) {
       h('option', { value: '' }, 'No tool'), tip.link && !known ? h('option', { value: tip.link, selected: true }, tip.link) : null,
       S.pages.map(([page, name]) => h('option', { value: page, selected: page === tip.link ? true : null }, name)));
     const field = (label, box, help) => h('div.st-field', {}, h('label.st-flabel', { for: box.id, style: { display: 'block' } }, label), box, help ? h('p.st-small.st-soft', { style: { margin: '4px 0 0' } }, help) : null);
-    return { el: h('div', {}, field('Title', title, 'One line.'), field('The tip', body, '2 to 4 short sentences.'), field('The tool it ends with', link, 'The email and the Tips page show a button that opens it.')),
+    return { el: h('div', {}, field('Title', title, 'One line.'), field('The tip', body, '2 to 4 short sentences.'), field('The tool it ends with', link, 'The email and the Tips page end with a button: "Open: " and this name.')),
       value: () => ({ title: title.value.trim(), body: body.value.trim(), link: link.value || null }) };
   };
   const save = (tip, v) => { const miss = tipCheck(v); if (miss) { S.note = miss; return draw(); } S.edit = null;
@@ -45,7 +45,8 @@ export async function tipCard(cloud) {
   const send = async (tip, v) => {
     const miss = tipCheck(v); if (miss) { S.note = miss; return draw(); }
     S.note = 'Sending...'; draw();
-    const r = await cloud.fn('mail', { kind: 'send_tip', ...v });
+    const r = await cloud.fn('mail', { kind: 'send_tip', ...v, button: tipButton(v.link, Object.fromEntries(S.pages)) });
+    if (r?.status === 'not_set_up') { S.ready = false; S.note = 'Email is not set up yet, so nothing was sent. The tip stays in the queue.'; return draw(); }
     if (!r?.sent) { S.note = 'The tip did not go out, so it stays in the queue. Try again in a minute.'; return draw(); }
     return say(`Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}. It is on the Tips page now.`, () => cloud.rest(`tip_queue?id=eq.${tip.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }));
   };
@@ -60,7 +61,7 @@ export async function tipCard(cloud) {
       return h('div.ad-tip', {},
         h('details.si-fold', { open: editing || S.open === tip.id ? true : null, onToggle: e => { S.open = e.target.open ? tip.id : S.open === tip.id ? null : S.open; } }, h('summary', {}, tip.title),
           editing ? h('div', {}, b.el, h('div.st-row', {}, btn('Save', () => save(tip, b.value()), 'primary'), btn('Cancel', () => { S.edit = null; draw(); }, 'slim')))
-            : h('div', {}, h('p', {}, tip.body), name ? h('p.st-small.st-soft', {}, `Ends with: ${name}`) : null,
+            : h('div', {}, h('p', {}, tip.body), name ? h('p.st-small.st-soft', {}, `Ends with the button "Open: ${name}"`) : null,
               h('div.st-row', {}, btn('Edit', () => { S.edit = tip.id; S.note = ''; draw(); }, 'slim'), btn('Remove', () => remove(tip), 'slim')))),
         h('button.st-btn.slim.ad-move', { type: 'button', 'aria-label': `Move up: ${tip.title}`, onClick: () => move(tip, -1) }, '\u2191'),
         h('button.st-btn.slim.ad-move', { type: 'button', 'aria-label': `Move down: ${tip.title}`, disabled: i === rest.length - 1 ? true : null, onClick: () => move(tip, 1) }, '\u2193'));
@@ -77,7 +78,7 @@ export async function tipCard(cloud) {
       fresh ? h('div', { id: 'newtip', style: { marginTop: '12px' } }, h('h3', { style: { margin: '0 0 8px' } }, 'A new tip'), fresh.el, h('div.st-row', {}, btn('Add to the queue', () => add(fresh.value()), 'primary'), btn('Cancel', () => { S.adding = false; draw(); }, 'slim')))
         : h('div.st-row', { style: { marginTop: '12px' } }, btn('Add a tip', () => { S.adding = true; S.note = ''; draw(); document.getElementById('newtitle')?.focus(); })));
   }
-  try { [S.pages] = await Promise.all([pagesOf(), read()]); S.ready = (await cloud.fn('mail', { kind: 'tip_ready' }))?.ready === true; draw(); }
+  try { [S.pages] = await Promise.all([pagesOf(), read()]); S.ready = (await cloud.fn('mail', { kind: 'tip_ready' }))?.status === 'ready'; /* 'not_set_up' until the email key exists */ draw(); }
   catch { card.replaceChildren(h('h2', { style: { marginTop: 0 } }, 'Weekly tip'), h('p', {}, 'The tips could not be read just now. Try again in a minute.')); }
   return card;
 }

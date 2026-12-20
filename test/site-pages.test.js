@@ -96,7 +96,7 @@ test('a line of text: escaped first, then bold and links; a link to another site
 });
 
 test('Back goes back inside the site, and home when the person came from elsewhere', () => {
-  const o = 'https://play.stresslessaboutmoney.com';
+  const o = SITE.PUBLIC_URL;
   assert.equal(backTarget(`${o}/faq.html`, o, 3), 'back');
   assert.equal(backTarget('https://www.google.com/', o, 3), 'home');
   assert.equal(backTarget('', o, 5), 'home', 'a pasted link has no page before it');

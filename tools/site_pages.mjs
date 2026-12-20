@@ -41,7 +41,7 @@ export function block(b) {
 // The tags in the head: the title and description a search result shows, and what a pasted link previews as.
 // `base` is '' for a page at the top of the site and '/' for the "not found" page, which shows at any address.
 export function head(page, base = '') {
-  const title = `${page.title}: ${SITE.NAME}`, url = `${SITE.ORIGIN}/${page.file === 'index.html' ? '' : page.file}`, image = `${SITE.ORIGIN}/${page.image || 'img/share.png'}`;
+  const title = `${page.title}: ${SITE.NAME}`, url = `${SITE.PUBLIC_URL}/${page.file === 'index.html' ? '' : page.file}`, image = `${SITE.PUBLIC_URL}/${page.image || 'img/share.png'}`;
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -323,6 +323,8 @@ ${tipForm(H)}
 </main>` });
 }
 // Weekly tips: where the Tips label goes until the blog has enough posts.
+// The short name of each public tool and quiz by its page, for the button at the end of a tip ("Open: Card payoff").
+export const tipNames = () => Object.fromEntries([...toolsFile().tools, ...json('data/site/quizzes.json').quizzes].filter(x => x.page && x.short).map(x => [x.page, x.short]));
 const TIPS = { file: 'tips.html', title: 'A weekly money tip, by email', description: 'One short money tip a week from Eli, by email. Free. Unsubscribe anytime.' };
 export function renderTips() {
   const N = navFile(), H = homeFile();
@@ -334,7 +336,7 @@ export function renderTips() {
 ${tipForm(H)}
 <section id="past" data-past hidden aria-labelledby="past-h">
 <h2 id="past-h">Past tips</h2>
-<div data-past-list></div>
+<div data-past-list data-names="${esc(JSON.stringify(tipNames()))}"></div>
 </section>
 <p class="si-row"><a class="si-btn" href="library.html">Browse the tools</a></p>
 </main>` });
@@ -457,7 +459,7 @@ export function allPages() {
   const listed = out.map(([f]) => f).filter(f => f !== '404.html'); // the account and the prep page are not in the sitemap
   out.push(['account.html', renderAccount()], ['booked.html', renderBooked()], ['admin.html', renderAdmin()]);
   out.push(['data/site/search.json', JSON.stringify(searchIndex(), null, 1) + '\n']);
-  out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.ORIGIN}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
+  out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(f => `<url><loc>${SITE.PUBLIC_URL}/${f === 'index.html' ? '' : f}</loc></url>`).join('\n')}\n</urlset>\n`]);
   return out;
 }
 

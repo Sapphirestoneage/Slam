@@ -4,6 +4,7 @@
  "quizzes": [
   {
    "id": "personality",
+   "short": "Money personality",
    "kind": "quiz",
    "group": "Quizzes",
    "page": "money-personality.html",
@@ -15,6 +16,7 @@
   },
   {
    "id": "firetype",
+   "short": "Kind of FIRE",
    "kind": "quiz",
    "group": "Quizzes",
    "page": "what-kind-of-fire.html",
@@ -26,6 +28,7 @@
   },
   {
    "id": "twins",
+   "short": "Money twins",
    "kind": "quiz",
    "group": "Quizzes",
    "page": "money-twins.html",
@@ -37,6 +40,7 @@
   },
   {
    "id": "mirror",
+   "short": "Money Mirror",
    "kind": "quiz",
    "group": "Quizzes",
    "page": "money-mirror.html",
@@ -47,6 +51,7 @@
   },
   {
    "id": "collapse",
+   "short": "Quantum Collapse",
    "kind": "quiz",
    "group": "Quizzes",
    "page": "quantum-collapse.html",
@@ -57,6 +62,7 @@
   },
   {
    "id": "city-nyc",
+   "short": "New Yorker quiz",
    "kind": "quiz",
    "group": "Local editions",
    "page": "new-yorker-money-quiz.html",
@@ -67,6 +73,7 @@
   },
   {
    "id": "hilo",
+   "short": "Higher or Lower",
    "kind": "hilo",
    "group": "Quick games",
    "page": "higher-or-lower.html",
@@ -77,6 +84,7 @@
   },
   {
    "id": "era",
+   "short": "Find your era",
    "kind": "link",
    "group": "Checkups",
    "page": "find-your-era.html",

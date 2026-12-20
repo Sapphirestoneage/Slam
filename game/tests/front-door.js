@@ -415,7 +415,7 @@
   UX_NOSAMPLE = false;
 
   /* 8. The link for the slide */
-  chk("the link for the slide is the address of the game", DOOR_LINK === "https://play.stresslessaboutmoney.com/game/");
+  chk("the link for the slide is the address of the game", DOOR_LINK === window.QR_URL && /^https:\/\/[a-z.]+\/game\/$/.test(DOOR_LINK));
   const idx = fs.readFileSync(GAME_DIR + "index.html", "utf8");
   chk(
     "What is this? links the privacy page, with the words of the trust file",

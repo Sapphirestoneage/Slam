@@ -29,6 +29,24 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## One address, the mail function deployed, the tip button, the Settings screen (SLAM-INVITE-4, Dec 20 2026)
+
+- **The deployed mail function, asked live with the public key:** "is sending on?" answers `{"status":"not_set_up"}`;
+  a result, a weekly tip sign-up and a brief each answer `{"status":"not_set_up","sent":false}`; sending a tip as a
+  visitor is refused (403, admin only). After those calls the email list holds no test address, no tip is saved,
+  and the queue still holds its 12 tips.
+- **`node tools/e2e/tip_walk.cjs`** (390 wide, passed): the send button is there, switched off, with "Sending turns
+  on when email is set up"; the walk also asks the deployed function and reads `not_set_up`. An opened tip says
+  "Ends with the button "Open: 401(k) match"".
+- **`node tools/e2e/invite_walk.cjs`** (390 wide, passed): the Settings card is gone from Profile; one row opens the
+  Settings screen, which shows who is signed in, the switch and Sign out. Sam turns coach off and on there. Bo, who
+  has seen his plan, opens Settings from the app's menu (Menu, More, Settings) and turns coach off and on.
+- **Not walked:** the "Settings" line in the public site's three-bar menu (it is tested as a link to the app's
+  screen), and the game's share links in a browser (the game's own checks cover them).
+
+Scores against `QA.md` (Claude's reading): the Settings screen passes all 12: one switch, one button, extras folded
+under "More", fits 390. The tip screen is as scored before (11 of 12).
+
 ## The weekly tip screen, the line for someone new, Settings (SLAM-INVITE-3, Dec 20 2026)
 
 - **Door tests** (`test/doors.test.js`, 38 tests): the new table `tip_queue` is read, added to, changed and emptied

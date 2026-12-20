@@ -176,7 +176,7 @@ function payday() {
     h('div.st-row', {}, btn('Done for this payday', async () => { await keep({ payday: [...(site().payday || []), P].slice(-12) }); ui.open = 'payday'; draw(); }, 'slim')), last ? small(`Last check-in: ${last.at}.`) : null));
 }
 const moneyDate = () => h('details.st-fold', { id: 'moneydate' }, h('summary', {}, 'Monthly money date'), h('div', {}, h('p', {}, 'Fifteen minutes, once a month: open your path and check one number.'),
-  h('div.st-row', {}, btn('Add it to my calendar', () => download('money-date.ics', A.moneyDateIcs({ url: `${SITE.ORIGIN}/account.html` }), 'text/calendar'), 'slim')), small('It repeats on the 1st of each month. Your calendar sends the reminder.')));
+  h('div.st-row', {}, btn('Add it to my calendar', () => download('money-date.ics', A.moneyDateIcs({ url: new URL('account.html', location.href).href }), 'text/calendar'), 'slim')), small('It repeats on the 1st of each month. Your calendar sends the reminder.')));
 
 // ---- My path ----
 const STATUS = { Done: 'Done', Skipped: 'Skipped', Now: 'Your goal now', Next: 'Up next', Locked: 'Opens later' };
@@ -226,7 +226,7 @@ function wrapped() {
   const W = A.wrappedOf(store.doc, ref), n = W.cards.length, i = Math.min(ui.card, n - 1), c = W.cards[i], last = i === n - 1, say = h('span.st-small', { role: 'status' }, '');
   const turn = d => { ui.card = Math.max(0, Math.min(n - 1, i + d)); draw(); };
   let x0 = null;
-  const text = `${W.summary.join('\n')}\n${SITE.ORIGIN}`;
+  const text = `${W.summary.join('\n')}\n${new URL('./', location.href).href}`;
   return [h('div.st-card.hero.ac-wrap', { id: 'wrapcard', tabindex: '0', onTouchstart: e => { x0 = e.touches[0].clientX; }, onTouchend: e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); }, onKeydown: e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); } },
     h('div.st-eyebrow', {}, `Wrapped · ${i + 1} of ${n}`), h('h2', { style: { margin: '0 0 4px' } }, c.title), h('div.st-big', {}, c.big), h('p', {}, c.line),
     c.ask ? h('div.st-row', {}, h('a.st-btn.slim', { href: c.ask }, 'Take the quiz')) : null,

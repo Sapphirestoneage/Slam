@@ -13,9 +13,17 @@ docs/LAUNCH-LINK.md: test/launch-link.test.js fails when the three differ. When 
 all three, then run this file again. No web service is used: the picture is made on this machine.
 """
 import os
+import re
 import sys
 
-LINK = "https://play.stresslessaboutmoney.com/game/"
+
+def public_url():
+    """The one public address, from js/site/config.js (PUBLIC_URL). Printed things use it; nothing else names it."""
+    cfg = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "js", "site", "config.js"), encoding="utf-8").read()
+    return re.search(r"PUBLIC_URL: '([^']+)'", cfg).group(1).rstrip("/")
+
+
+LINK = public_url() + "/game/"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "qr-slam.png")
 MIN_WIDTH = 1000  # pixels
 QUIET = 4  # modules of white around the code (the QR standard asks for 4)

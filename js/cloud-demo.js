@@ -18,6 +18,8 @@ export function demoServer({ store, now = () => Date.now(), ttl = 3600 } = {}) {
     if (path === '/auth/v1/verify') return db.codes[body.email] === body.token ? done(200, session(body.email)) : done(403, { msg: 'Token has expired or is invalid' });
     if (path === '/auth/v1/token') { const m = /^ref\.(.+)$/.exec(body.refresh_token || ''); return m ? done(200, session(unb64(m[1]))) : done(400, {}); }
     if (path === '/auth/v1/user') return who ? done(200, { id: `u-${who}`, email: who }) : done(401, {});
+    // the mail function in practice mode answers as the real one does before the email key exists
+    if (u.pathname.endsWith('/functions/v1/mail')) return done(200, { status: 'not_set_up', sent: false });
     if (!path.startsWith('/rest/v1/')) return done(404, {});
     if (!who) return done(401, { message: 'JWT expired' });
     const table = path.slice(9), member = id => db.members.includes(`${id}|${who}`), eq = k => (u.searchParams.get(k) || '').replace(/^eq\./, '');

@@ -13,13 +13,16 @@ export function sentTips(rows) {
     .map(r => ({ title: r.title, day: day(r.sent_on), paragraphs: r.body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean), link: TIP_LINK.test(r.link ?? '') ? r.link : null }));
 }
 
+// The words on the button at the end of a tip: "Open: " and the tool's short name (data/site/tools.json, short).
+export const tipButton = (link, names = {}) => (names?.[link] ? `Open: ${names[link]}` : 'Open the tool');
 export async function showPastTips(doc = globalThis.document, { load = null } = {}) {
   const past = doc?.querySelector('[data-past]'); if (!past) return 0;
   const ask = load ?? (async () => { const c = await supa(); if (!c) return null; const r = await fetch(`${c.url}/rest/v1/sent_tips?select=title,body,sent_on,link&order=sent_on.desc,created_at.desc&limit=200`, { headers: { apikey: c.key, Authorization: `Bearer ${c.key}` } }); return r.ok ? r.json() : null; });
   const tips = sentTips(await Promise.resolve().then(ask).catch(() => null));
   if (!tips.length) return 0;
   const el = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  past.querySelector('[data-past-list]').replaceChildren(...tips.map(t => { const d = el('details', 'si-fold'), body = el('div'); body.append(el('p', 'si-small', t.day), ...t.paragraphs.map(p => el('p', '', p))); if (t.link) { const a = el('a', 'si-btn', 'Open the tool'); a.href = t.link; body.append(a); } d.append(el('summary', '', t.title), body); return d; }));
+  const list = past.querySelector('[data-past-list]'); let names = {}; try { names = JSON.parse(list.dataset?.names ?? '{}'); } catch { /* plain words then */ }
+  list.replaceChildren(...tips.map(t => { const d = el('details', 'si-fold'), body = el('div'); body.append(el('p', 'si-small', t.day), ...t.paragraphs.map(p => el('p', '', p))); if (t.link) { const a = el('a', 'si-btn', tipButton(t.link, names)); a.href = t.link; body.append(a); } d.append(el('summary', '', t.title), body); return d; }));
   past.hidden = false;
   return tips.length;
 }

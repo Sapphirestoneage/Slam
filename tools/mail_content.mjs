@@ -23,7 +23,7 @@ export function content() {
   for (const t of tools) out[t.id] = { title: t.q, lines: ['Your answer is waiting on the page, with the math behind it.'], page: t.page, tool: toolOf(t.next) };
   return out;
 }
-export const file = () => JSON.stringify({ note: 'Written by tools/mail_content.mjs from the site\'s data files. Do not edit by hand: edit the quiz or tool, then run the tool.', site: { name: SITE.NAME, origin: SITE.ORIGIN, coach: SITE.COACH_EMAIL }, story: STORY, content: content() }, null, 1) + '\n';
+export const file = () => JSON.stringify({ note: 'Written by tools/mail_content.mjs from the site\'s data files. Do not edit by hand: edit the quiz or tool, then run the tool.', site: { name: SITE.NAME, origin: SITE.PUBLIC_URL, coach: SITE.COACH_EMAIL }, story: STORY, content: content() }, null, 1) + '\n';
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const path = ROOT + 'data/site/mail.json', next = file(), same = existsSync(path) && readFileSync(path, 'utf8') === next;
   if (process.argv.includes('--check')) { console.log(same ? 'the mail content is current' : 'run: node tools/mail_content.mjs'); process.exit(same ? 0 : 1); }

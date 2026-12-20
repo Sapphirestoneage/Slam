@@ -14,7 +14,7 @@ export function mailBody({ email, consent, kind = 'result', item = null, result 
 }
 export async function sendMail(body, { cfg = supa, post = fetch } = {}) {
   const c = await cfg(); if (!c || !body) return false;
-  return post(`${c.url}/functions/v1/mail`, { method: 'POST', headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.ok).catch(() => false);
+  return post(`${c.url}/functions/v1/mail`, { method: 'POST', headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => { if (!r.ok) return false; const j = await Promise.resolve(r.json?.()).catch(() => null); return j?.status !== 'not_set_up'; }).catch(() => false); // not_set_up: the email key is not there yet, nothing was sent or kept
 }
 // The folded box under a result. item: the quiz or tool id. result: the result's id.
 export function mailSlot(item, result) {

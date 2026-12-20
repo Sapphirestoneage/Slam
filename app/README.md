@@ -212,7 +212,7 @@ The parts you will meet most:
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the summary to print as a PDF, the gentle way in on Today. |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
-| `js/screens/account.js` | The account card on Profile, sign-in, and the coach's list of clients. |
+| `js/screens/account.js` | The row at the foot of Profile that opens Settings, the Settings screen (who is signed in, the coach switch, Sign out), sign-in, and the coach's list of clients. |
 | `js/screens/profile.js` | The Profile tab: every answer in its group, each with a Change button, and things to check. |
 
 Three things are borrowed from the rest of the repository, so there is one copy of each: the skill tree

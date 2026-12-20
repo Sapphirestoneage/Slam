@@ -30,7 +30,7 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 715. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 716. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
@@ -41,7 +41,7 @@ Newest month first. The number opens the full text.
 
 | # | What it is about |
 |---|---|
-| [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
+| [715](docs/questions/2026-12.md#q715) | SLAM-INVITE-4 (Dec 20 2026). (a) With no email key the weekly tip sign-up box now keeps no address ("change nothing"), s |
 | [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
 | [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |
 | [710](docs/questions/2026-12.md#q710) | SLAM-NAV-1 (Dec 19 2026): what I chose on the way, say if any is wrong. |
@@ -80,10 +80,11 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (14)
+### December 2026: answered (15)
 
 | # | What it is about |
 |---|---|
+| [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
 | [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |
 | [709](docs/questions/2026-12.md#q709) | SLAM-TOOLS-2 (Dec 19 2026): what I chose on the way, say if any is wrong. |
 | [708](docs/questions/2026-12.md#q708) | SLAM-TOOLS-1 (Dec 19 2026): what I chose on the way, say if any is wrong. |

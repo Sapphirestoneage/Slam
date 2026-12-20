@@ -39,7 +39,7 @@
   );
   chk(
     "the friend message says the age, never an amount, and carries the link",
-    /optional for me at \d+/.test(T.text) && !/\$/.test(T.text) && T.url === HL_URL
+    /optional for me at \d+/.test(T.text) && !/\$/.test(T.text) && T.url === fdLink("")
   );
   chk(
     "the ref of a link is cleaned",

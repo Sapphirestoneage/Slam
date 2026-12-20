@@ -177,10 +177,12 @@ function answer(method, url, headers, body) {
   ok(db.plans[samId].data.a.age === 41 && db.plans[samId].share_with_coach === true, 'the plan is saved to the account with what Eli filled in, coach on');
   ok(db.cleared === 1 && (await laptop.evaluate(() => sessionStorage.getItem('slam_claim'))) === null, 'the token is cleared from the account and the tab');
   await fits(laptop, 'Profile after joining'); await shot(laptop, 'invite-3-filled-in');
-  // The line named Settings: it is the card at the foot of Profile, and the switch in it is on.
-  await laptop.click('details.fold > summary:has-text("Settings")');
-  const sw = laptop.locator('details.fold:has(summary:has-text("Settings")) label.check:has-text("Eli can see this plan") input');
-  ok(await sw.isChecked(), 'Sam opens Settings on Profile and finds the switch "Eli can see this plan", on');
+  // Settings is its own small screen. The foot of Profile has one row that opens it; the switch in it is on.
+  ok(!(await laptop.$('details.fold > summary:has-text("Settings")')), 'the Settings card is gone from Profile');
+  await laptop.click('#tosettings button'); await laptop.waitForFunction(() => location.hash === '#/settings'); await laptop.waitForSelector('#settings');
+  ok(/Signed in as\s*sam@example\.com/.test(await laptop.textContent('#whoami')) && await laptop.isVisible('#settings button:text-is("Sign out")'), 'Settings shows who is signed in, the coach switch and Sign out');
+  const sw = laptop.locator('#settings label.check:has-text("Eli can see this plan") input');
+  ok(await sw.isChecked(), 'Sam opens Settings from the foot of Profile and finds the switch "Eli can see this plan", on');
   await sw.uncheck(); await laptop.waitForTimeout(300);
   ok(db.plans[samId].share_with_coach === false, 'turning it off there turns coach off for the plan');
   await sw.check(); await laptop.waitForTimeout(300);
@@ -234,13 +236,23 @@ function answer(method, url, headers, body) {
   ok(db.files.at(-1).claimed_at, 'the file Eli made is put away (claimed)');
   // The other answer: Bo had coach off, leaves Yes picked, and Eli sees the plan.
   const bo = account('bo@example.com', 'bos-password');
-  db.plans[bo.id] = { owner: bo.id, data: { a: { age: 44 }, st: { age: 'exact' }, share: false, started: '2026-11-01T00:00:00.000Z', at: '2026-11-01T00:00:00.000Z' }, share_with_coach: false, updated_at: '2026-11-01T00:00:00.000Z' };
+  db.plans[bo.id] = { owner: bo.id, data: { a: { age: 44 }, st: { age: 'exact' }, share: false, revealed: true, started: '2026-11-01T00:00:00.000Z', at: '2026-11-01T00:00:00.000Z' }, share_with_coach: false, updated_at: '2026-11-01T00:00:00.000Z' };
   const forBo = await add('Bo'); db.files.at(-1).data = { a: { home: 'rent' } };
   const boPage = await device(); await signIn(boPage, 'bo@example.com', 'bos-password'); await boPage.waitForFunction(() => !location.hash.includes('signin'));
   await boPage.goto(forBo); await boPage.waitForSelector('#letsee');
   ok(!(await boPage.isVisible('#jmail')), 'already signed in: no login form, the question and one button');
   await boPage.click('button:text-is("Add this plan to my account")'); await boPage.waitForFunction(() => location.hash === '#/profile'); await boPage.waitForTimeout(400);
   ok(db.plans[bo.id].share_with_coach === true && db.plans[bo.id].data.share === true && db.plans[bo.id].data.a.age === 44, '"Yes": Eli sees the plan, and his own answers stay');
+  // Bo has seen his plan, so he has the app's Menu. Settings is in it, under More; the claim line links there too.
+  await boPage.waitForFunction(() => location.hash === '#/profile');
+  await boPage.evaluate(() => { location.hash = '#/plan'; }); await boPage.waitForSelector('.menubtn');
+  await boPage.click('.menubtn'); await boPage.click('.drawer summary:text-is("More")'); await boPage.click('.drawer button:text-is("Settings")');
+  await boPage.waitForSelector('#settings');
+  const boSw = boPage.locator('#settings label.check:has-text("Eli can see this plan") input');
+  ok(await boSw.isChecked(), 'a signed-in person opens Settings from the menu (Menu, More, Settings): the switch is on');
+  await boSw.uncheck(); await boPage.waitForTimeout(300); ok(db.plans[bo.id].share_with_coach === false, 'coach off from Settings');
+  await boSw.check(); await boPage.waitForTimeout(300); ok(db.plans[bo.id].share_with_coach === true, 'and on again');
+  await fits(boPage, 'Settings from the menu'); await shot(boPage, 'invite-6-settings-menu');
 
   console.log('(6) 30 days after joining, a person moves to the folded "Joined" section');
   db.files.find(f => f.name === 'Sam').claimed_at = new Date(Date.now() - 31 * 864e5).toISOString();

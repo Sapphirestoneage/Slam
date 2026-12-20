@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // File links: the token and its hash, the link, the text message, the status chip, and the QR code.
+import { SITE } from '../../js/site/config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -73,7 +74,7 @@ test('the chip: Not opened, Opened, Joined with the email and the day, Expired, 
 });
 
 test('the QR code: the right size, the three corner squares, and too long a text gives none', () => {
-  const link = 'https://play.stresslessaboutmoney.com/app/join?t=' + 'aB3-_'.repeat(8) + 'xyz';
+  const link = `${SITE.PUBLIC_URL}/app/join?t=` + 'aB3-_'.repeat(8) + 'xyz'; // the picture was read back for this exact link
   const g = qr(link),
     n = g.length;
   assert.equal(n, 37, 'a link of this length takes size 5');
@@ -127,8 +128,5 @@ test('the link is built from the address the app is open at, never a fixed domai
     joinLink('https://slam.stresslessaboutmoney.workers.dev/app/#/coach', 'T'),
     'https://slam.stresslessaboutmoney.workers.dev/app/join?t=T'
   );
-  assert.equal(
-    joinLink('https://play.stresslessaboutmoney.com/app/', 'T'),
-    'https://play.stresslessaboutmoney.com/app/join?t=T'
-  );
+  assert.equal(joinLink('https://play.example.com/app/', 'T'), 'https://play.example.com/app/join?t=T');
 });

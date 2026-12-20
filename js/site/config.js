@@ -5,7 +5,9 @@
 export const SITE = {
   NAME: 'Stress Less About Money',
   SHORT: 'SLAM',
-  ORIGIN: 'https://play.stresslessaboutmoney.com', // where the site lives; link previews need the full address
+  // The one public address (SLAM-INVITE-4). Only what is printed or meant to last uses it: QR codes, the print page,
+  // link previews, the sitemap, emails. Every link, share and text on a screen uses the address the page is open at.
+  PUBLIC_URL: 'https://play.stresslessaboutmoney.com',
   // Coaching
   CALENDLY_URL: 'https://calendly.com/stresslessaboutmoney/free-money-fit-call', // the free 45-minute call
   COACH_EMAIL: 'stresslessaboutmoney@gmail.com', // the contact address on every page, and where a booking brief goes

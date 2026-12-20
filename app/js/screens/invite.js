@@ -2,13 +2,13 @@
 // File links. The admin's side: "Add a person" (a name is enough), the card with their link (copy it, text it,
 // show it as a QR code) and the list of people with where each link stands. The person's side: the join page the
 // link opens. The words and the token come from math/invite.js; the database calls are in auth.js.
-import { h, btn, mount, toast } from '../ui.js?v=e4fdb5cd';
-import * as store from '../store.js?v=e4fdb5cd';
-import * as auth from '../auth.js?v=e4fdb5cd';
-import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=e4fdb5cd';
-import { qr } from '../math/qr.js?v=e4fdb5cd';
-import { fillBlanks } from '../math/together.js?v=e4fdb5cd';
-import { withDevice } from '../math/actual.js?v=e4fdb5cd';
+import { h, btn, mount, toast } from '../ui.js?v=3ba92076';
+import * as store from '../store.js?v=3ba92076';
+import * as auth from '../auth.js?v=3ba92076';
+import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=3ba92076';
+import { qr } from '../math/qr.js?v=3ba92076';
+import { fillBlanks } from '../math/together.js?v=3ba92076';
+import { withDevice } from '../math/actual.js?v=3ba92076';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The link as a QR code: one square of the picture for each square of the grid, with a quiet edge around it.
@@ -199,9 +199,15 @@ export async function join(root, go, fromLink) {
   };
   const hasAnswers = p => Object.keys(p?.a ?? {}).length > 0;
   // Someone new is not asked: the file is coach-on. One line says so and names where the switch is (Settings, the
-  // card at the foot of Profile: screens/account.js).
+  // screen #/settings: screens/account.js).
   const eliSees = () =>
-    h('p', { class: 'muted', id: 'elisees' }, 'Eli can see this plan. You can change that in Settings.');
+    h(
+      'p',
+      { class: 'muted', id: 'elisees' },
+      'Eli can see this plan. You can change that in ',
+      h('a', { href: '#/settings' }, 'Settings'),
+      '.'
+    );
   // The one screen a signed-in person sees. With a plan of their own it asks one thing, Yes picked to begin with.
   const offer = async () => {
     const mine = await auth.loadMine(),
@@ -239,7 +245,9 @@ export async function join(root, go, fromLink) {
             h(
               'p',
               { class: 'muted small' },
-              'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this in Settings at any time.'
+              'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this in ',
+              h('a', { href: '#/settings' }, 'Settings'),
+              ' at any time.'
             )
           )
         : eliSees(),

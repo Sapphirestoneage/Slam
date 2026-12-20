@@ -163,7 +163,7 @@ function amFunnelHTML(G1, T) {
                   .map(k => esc(k) + " " + refs[k])
                   .join(", ")}</p>`
               : ""
-          }<p class="muted">Add ?ref=a-name to a link (for example play.stresslessaboutmoney.com/game/?ref=friends) to see which link brought people.</p>`
+          }<p class="muted">Add ?ref=a-name to a link (for example ${esc(typeof fdLink === "function" ? fdLink("friends") : "?ref=friends")}) to see which link brought people.</p>`
         : `<p class="muted">Opens wait for the database file ${esc(typeof FN_OPEN_FILE === "string" ? FN_OPEN_FILE : "")} (supabase/migrations). Accounts so far: <b>${acc}</b>.</p>`
     }</div></details>`;
   } catch (e) {

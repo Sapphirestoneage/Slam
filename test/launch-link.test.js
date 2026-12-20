@@ -1,25 +1,25 @@
-// The link for the slide (the front door of SLAM the Game) is written in three places: docs/LAUNCH-LINK.md,
-// DOOR_LINK in game/account/door.js, and LINK in tools/qr_slam.py (which makes docs/qr-slam.png and the QR code
-// inside the game, game/data/qr.js). They must be the
+// The link for the slide (the front door of SLAM the Game) is PUBLIC_URL of js/site/config.js plus /game/. The QR tool
+// (tools/qr_slam.py) reads it there and writes docs/qr-slam.png and game/data/qr.js; the game's DOOR_LINK reads
+// game/data/qr.js; docs/LAUNCH-LINK.md names it in words. They must be the
 // same, and the picture must be a PNG of at least 1000 pixels. The read-back of the picture is in the tool
 // (python3 tools/qr_slam.py --check): it needs OpenCV, which this test does not ask for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { SITE } from '../js/site/config.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url));
 const doc = read('docs/LAUNCH-LINK.md').toString();
 const door = read('game/account/door.js').toString();
 const tool = read('tools/qr_slam.py').toString();
 
-test('the link for the slide is the same in the doc, in the game and in the QR tool', () => {
+test('the link for the slide is the public address of the config, in the doc, in the game and in the QR tool', () => {
   const inDoc = (doc.match(/\*\*The link:\*\* (\S+)/) || [])[1];
-  const inGame = (door.match(/const DOOR_LINK = "([^"]+)"/) || [])[1];
-  const inTool = (tool.match(/^LINK = "([^"]+)"/m) || [])[1];
-  assert.ok(inDoc && inGame && inTool, 'each place has the link');
-  assert.equal(inGame, inDoc, 'game/account/door.js');
-  assert.equal(inTool, inDoc, 'tools/qr_slam.py');
-  assert.match(inDoc, /^https:\/\/play\.stresslessaboutmoney\.com\/game\/$/, 'the public address of the game');
+  assert.equal(inDoc, `${SITE.PUBLIC_URL}/game/`, 'docs/LAUNCH-LINK.md names PUBLIC_URL of js/site/config.js');
+  assert.match(door, /const DOOR_LINK = window\.QR_URL;/, 'the game reads it from data/qr.js');
+  assert.match(tool, /^LINK = public_url\(\) \+ "\/game\/"$/m, 'the QR tool reads it from the config');
+  const page = read('game/index.html').toString();
+  assert.ok(page.indexOf('data/qr.js') < page.indexOf('account/door.js'), 'data/qr.js loads before the front door reads it');
   assert.ok(read('docs/RELEASE.md').toString().includes(inDoc), 'docs/RELEASE.md names the same public link');
 });
 

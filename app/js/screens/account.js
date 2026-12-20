@@ -1,54 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=e4fdb5cd';
-import * as store from '../store.js?v=e4fdb5cd';
-import * as auth from '../auth.js?v=e4fdb5cd';
-import { withDevice } from '../math/actual.js?v=e4fdb5cd';
-import { brief } from '../math/levels.js?v=e4fdb5cd';
-import { focusAll } from '../math/focus.js?v=e4fdb5cd';
-import { fillBlanks } from '../math/together.js?v=e4fdb5cd';
-import { coachParts, filledNote } from './together.js?v=e4fdb5cd';
-import { steps } from '../flow.js?v=e4fdb5cd';
-import { modeSwitch, buildNote } from '../live.js?v=e4fdb5cd';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=3ba92076';
+import * as store from '../store.js?v=3ba92076';
+import * as auth from '../auth.js?v=3ba92076';
+import { withDevice } from '../math/actual.js?v=3ba92076';
+import { brief } from '../math/levels.js?v=3ba92076';
+import { focusAll } from '../math/focus.js?v=3ba92076';
+import { fillBlanks } from '../math/together.js?v=3ba92076';
+import { coachParts, filledNote } from './together.js?v=3ba92076';
+import { steps } from '../flow.js?v=3ba92076';
+import { modeSwitch, buildNote } from '../live.js?v=3ba92076';
 
-// Signed in: Settings (what is shared with the coach, and Sign out); the join screen sends people here by that name.
-// Not signed in: one line that offers to save the plan.
+// At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
+// to save the plan.
 export function accountCard(go) {
-  const p = store.get();
-  const tick = (label, on, set) =>
-    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: on ? true : null, onchange: set }), label);
   return auth.A.user
     ? h(
-        'details',
-        { class: 'card fold' },
-        h('summary', {}, `Settings: signed in as ${auth.A.user.email}`),
-        h('p', { class: 'small' }, 'Eli sees your numbers only while this is ticked.'),
-        tick(' Eli can see this plan, and can fill things in with me (coach on)', p.share !== false, e => {
-          store.change(pp => {
-            pp.share = e.target.checked;
-          });
-          auth.saveMine(store.get(), e.target.checked);
-        }),
-        // The names of places from bank files are personal: off unless the person turns it on.
-        tick(' Also save the names of places from my bank files (my coach can then see them)', p.sharePlaces, e => {
-          store.change(pp => {
-            pp.sharePlaces = e.target.checked;
-          });
-          auth.saveMine(store.get());
-        }),
-        h(
-          'div',
-          { class: 'row' },
-          btn(
-            'Sign out',
-            async () => {
-              await auth.signOut();
-              go('profile');
-            },
-            'ghost small'
-          ),
-          clearOut(go)
-        )
+        'section',
+        { class: 'card slim', id: 'tosettings' },
+        h('div', {}, h('strong', {}, 'Settings'), h('small', { class: 'muted' }, `Signed in as ${auth.A.user.email}`)),
+        btn('Open', () => go('settings'), 'ghost small', { 'aria-label': 'Open: Settings' })
       )
     : h(
         'section',
@@ -61,6 +32,66 @@ export function accountCard(go) {
         ),
         btn('Save', () => go('signin'), 'primary small')
       );
+}
+
+// Settings (#/settings): who is signed in, the coach switch, Sign out. The menu, the foot of Profile and the join
+// screen's line "You can change that in Settings." all open it. Less-used switches are folded under "More".
+export function settings(root, go) {
+  const p = store.get(),
+    user = auth.A.user;
+  const tick = (label, on, set) =>
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: on ? true : null, onchange: set }), label);
+  const signedIn = () => [
+    h(
+      'section',
+      { class: 'card form', id: 'settings' },
+      h('p', { id: 'whoami' }, 'Signed in as ', h('strong', {}, user.email)),
+      tick(' Eli can see this plan, and can fill things in with me (coach on)', p.share !== false, e => {
+        store.change(pp => {
+          pp.share = e.target.checked;
+        });
+        auth.saveMine(store.get(), e.target.checked);
+      }),
+      h('p', { class: 'muted small' }, 'Eli sees your numbers only while this is ticked.'),
+      btn(
+        'Sign out',
+        async () => {
+          await auth.signOut();
+          go('profile');
+        },
+        'ghost wide'
+      )
+    ),
+    h(
+      'details',
+      { class: 'card fold' },
+      h('summary', {}, 'More'),
+      // The names of places from bank files are personal: off unless the person turns it on.
+      tick(' Also save the names of places from my bank files (my coach can then see them)', p.sharePlaces, e => {
+        store.change(pp => {
+          pp.sharePlaces = e.target.checked;
+        });
+        auth.saveMine(store.get());
+      }),
+      h('div', { class: 'row' }, clearOut(go))
+    ),
+  ];
+  mount(
+    root,
+    bar('Settings', back),
+    h(
+      'main',
+      { class: 'menu' },
+      user
+        ? signedIn()
+        : h(
+            'section',
+            { class: 'card form' },
+            h('p', {}, 'Sign in to see your settings. Without an account your plan lives in this browser only.'),
+            btn('Sign in', () => go('signin'), 'primary wide')
+          )
+    )
+  );
 }
 
 export function signin(root, go) {

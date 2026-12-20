@@ -89,7 +89,7 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   await p.evaluate(() => localStorage.setItem('slam.session', JSON.stringify({ access_token: 'walk', user: 'walk' }))); await p.goto(BASE + '/tips.html'); await p.waitForSelector('[data-strip]');
   ok((await p.innerText('.si-strip a[data-account-link]')) === 'My account' && (await p.getAttribute('.si-strip a[aria-current]', 'href')) === 'tips.html', 'signed in: the label reads My account; Tips is marked on the tips page');
   await p.click('[data-menu-btn]'); await p.click('.si-mhead:has-text("Account")');
-  ok((await p.$$eval('#m-account ul:not([hidden]) a', as => as.map(a => a.textContent).join('|'))) === 'My results|My plan|My Wrapped|Sign out', 'signed in: My results, My plan, My Wrapped, Sign out');
+  ok((await p.$$eval('#m-account ul:not([hidden]) a', as => as.map(a => a.textContent).join('|'))) === 'My results|My plan|My Wrapped|Settings|Sign out', 'signed in: My results, My plan, My Wrapped, Settings, Sign out');
   await p.evaluate(() => localStorage.removeItem('slam.session'));
   // no page of the public site links into the game
   const into = []; for (const f of fs.readdirSync(path.join(__dirname, '../..')).filter(x => x.endsWith('.html'))) { const t = fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'); if (/<header class="si-top">/.test(t) && /href="\/?game\//.test(t)) into.push(f); }

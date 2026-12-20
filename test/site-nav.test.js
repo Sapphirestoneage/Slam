@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { SITE } from '../js/site/config.js';
 const require = createRequire(import.meta.url);
 import { allPages, navFile, stripLabels, lastLabel, quizCards, toolsFile, top, menu } from '../tools/site_pages.mjs';
 
@@ -43,7 +44,7 @@ test('the menu: the tool categories, every public quiz by name, the resources, a
   const lib = html.find(([f]) => f === 'library.html')[1]; for (const h of hrefs(part('tools'))) assert.ok(lib.includes(`id="${h.split('#')[1]}"`), `the tools page has ${h}`);
   assert.deepEqual(names(part('quizzes')), quizCards().map(c => c.title)); assert.ok(quizCards().length >= 12);
   assert.deepEqual(names(part('resources')), ['Help and contact', 'About Eli', 'Free Money Fit Call', 'Weekly tips']);
-  assert.match(part('account'), /<ul data-when="out">.*Sign in.*Make a free account.*<\/ul><ul data-when="in" hidden>.*My results.*My plan.*My Wrapped.*Sign out.*<\/ul>/);
+  assert.match(part('account'), /<ul data-when="out">.*Sign in.*Make a free account.*<\/ul><ul data-when="in" hidden>.*My results.*My plan.*My Wrapped.*Settings.*Sign out.*<\/ul>/);
 });
 
 test('every public quiz has a card on the Quizzes page, in the card style of the tools page', () => {
@@ -136,7 +137,7 @@ test('the weekly tip screen: the queue in order, a move changes only the rows th
   // The screen: the send button is there and switched off, with its reason, until the mail function says email is set up.
   const view = readFileSync(new URL('js/site/tipqueue.js', ROOT), 'utf8'), fn = readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8');
   assert.ok(view.includes("'Sending turns on when email is set up'") && view.includes('disabled: S.ready ? null : true'), 'disabled, not hidden');
-  assert.ok(view.includes("kind: 'tip_ready'") && view.includes("kind: 'send_tip'") && fn.includes('if (body?.kind === "tip_ready") return reply(200, { ready: Boolean(RESEND) });'));
+  assert.ok(view.includes("kind: 'tip_ready'") && view.includes("kind: 'send_tip'") && fn.includes('if (body?.kind === "tip_ready") return reply(200, { status: RESEND ? "ready" : "not_set_up" });'));
   assert.ok(view.indexOf('if (!r?.sent)') < view.indexOf("method: 'DELETE'", view.indexOf('const send =')), 'a tip leaves the queue only after it was sent');
   assert.ok(readFileSync(new URL('js/site/admin.js', ROOT), 'utf8').includes('tipCard(cloud)'));
 });
@@ -155,12 +156,54 @@ test('the twelve first tips: plain words, 2 to 4 short sentences, each ending wi
   assert.equal(new Set(tips.map(t => t.link)).size, 12, 'twelve different tools');
 });
 
-test('no script of the app or the site names the real domain: links are built from the address the page is open at', () => {
-  const { readdirSync, statSync } = require('node:fs');
-  const walk = dir => readdirSync(new URL(dir, ROOT)).flatMap(f => (statSync(new URL(dir + f, ROOT)).isDirectory() ? walk(`${dir}${f}/`) : [dir + f]));
-  // Config and docs may name it: js/site/config.js (ORIGIN, which the pages' link previews, the sitemap and
-  // data/site/mail.json are written from), CNAME, the mail function's default for SITE_ORIGIN, and the .md files.
-  const files = [...walk('app/'), ...walk('js/'), 'tools/site_pages.mjs', 'tools/csp.mjs'].filter(f => /\.(js|mjs|cjs|html|css|json)$/.test(f) && !f.startsWith('app/test/') && f !== 'js/site/config.js');
-  assert.ok(files.length > 300);
-  for (const f of files) assert.ok(!readFileSync(new URL(f, ROOT), 'utf8').includes('play.stresslessaboutmoney.com'), `${f} names the real domain`);
+// SLAM-INVITE-4
+test('the real domain is named in the config and the docs only; everything else is written from the config', () => {
+  const { execFileSync } = require('node:child_process');
+  const files = execFileSync('git', ['ls-files'], { cwd: new URL('.', ROOT), maxBuffer: 1 << 26 }).toString().split('\n').filter(f => /\.(js|mjs|cjs|ts|py|html|css|json|xml|sql|jsonc|toml)$/.test(f) || f === 'CNAME');
+  assert.ok(files.length > 1500);
+  const host = new URL(SITE.PUBLIC_URL).host, named = files.filter(f => existsSync(new URL(f, ROOT)) && readFileSync(new URL(f, ROOT), 'utf8').includes(host));
+  // What may hold it. The config; then files that a tool writes from the config, or that this test holds to it:
+  const WRITTEN = [/^[a-z0-9-]+\.html$/, /^sitemap\.xml$/, /^data\/site\/mail\.json$/, // tools/site_pages.mjs, tools/mail_content.mjs (their --check runs in the tests)
+    /^CNAME$/, /^game\/data\/qr\.js$/, /^game\/era\/print\.html$/, // the host's own file; tools/qr_slam.py and tools/qr_era.py (printed QR codes)
+    /^game\/index\.html$/, /^supabase\/functions\/mail\/index\.ts$/]; // the game's link preview; the function's stand-in for its SITE_ORIGIN setting
+  assert.deepEqual(named.filter(f => f !== 'js/site/config.js' && !WRITTEN.some(w => w.test(f))), [], 'a file names the real domain: use SITE.PUBLIC_URL for print, the page\'s own address on screen');
+  // And each of those holds the address of the config, not another one.
+  assert.equal(readFileSync(new URL('CNAME', ROOT), 'utf8').trim(), host);
+  assert.ok(readFileSync(new URL('game/data/qr.js', ROOT), 'utf8').includes(`window.QR_URL = "${SITE.PUBLIC_URL}/game/";`));
+  assert.ok(readFileSync(new URL('game/era/print.html', ROOT), 'utf8').includes(`${host}/find-your-era.html<`));
+  assert.ok(readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8').includes(`env("SITE_ORIGIN") || "${SITE.PUBLIC_URL}"`));
+  for (const m of readFileSync(new URL('game/index.html', ROOT), 'utf8').matchAll(/https:\/\/[a-z.]*stresslessaboutmoney\.com/g)) assert.equal(m[0], SITE.PUBLIC_URL);
+  // On a screen, links are built from the address the page is open at: no script reads PUBLIC_URL but the writers.
+  const readers = files.filter(f => /\.(js|mjs|cjs)$/.test(f) && !/(^|\/)tests?\//.test(f) && readFileSync(new URL(f, ROOT), 'utf8').includes('PUBLIC_URL'));
+  assert.deepEqual(readers.sort(), ['js/site/config.js', 'tools/mail_content.mjs', 'tools/site_pages.mjs']);
+});
+
+test('the mail function: with no email key every send branch answers not_set_up before it reads or writes anything', () => {
+  const fn = readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8');
+  assert.match(fn, /const NOT_SET_UP = \(\) => reply\(200, \{ status: "not_set_up", sent: false \}\);/);
+  for (const kind of ['brief', 'result', 'tip', 'send_tip']) {
+    const at = fn.indexOf(`if (body?.kind === "${kind}") {`), part = fn.slice(at, fn.indexOf('\n  }\n', at)), stop = part.indexOf('if (!RESEND) return NOT_SET_UP();');
+    assert.ok(at > 0 && stop > 0, `${kind} has the stop`);
+    assert.ok(!/await db\(|await send\(|advance\(/.test(part.slice(0, stop)), `${kind}: nothing is read, kept or sent before the stop`);
+  }
+});
+
+test('the button at the end of a tip reads "Open: " and the tool\'s short name; every public tool and quiz has one', async () => {
+  const { tipButton } = await import('../js/site/tips.js'), { tipNames } = await import('../tools/site_pages.mjs');
+  const names = tipNames(), all = [...toolsFile().tools, ...JSON.parse(readFileSync(new URL('data/site/quizzes.json', ROOT), 'utf8')).quizzes];
+  for (const x of all) { assert.ok(x.short && x.short.length <= 24 && x.short.split(' ').length <= 4, `${x.id} has a short name`); assert.match(`Open: ${x.short}`, /^Open: [A-Za-z0-9 $()'&,.-]{1,40}$/, `${x.id}: the mail function takes it`); }
+  assert.equal(new Set(all.map(x => x.short)).size, all.length, 'no two share a short name');
+  assert.equal(tipButton('credit-card-payoff.html', names), 'Open: Card payoff'); assert.equal(tipButton('gone.html', names), 'Open the tool');
+  assert.ok(html.find(([f]) => f === 'tips.html')[1].includes('credit-card-payoff.html&quot;:&quot;Card payoff&quot;'), 'the Tips page carries the names');
+  assert.ok(readFileSync(new URL('js/site/tipqueue.js', ROOT), 'utf8').includes('button: tipButton(v.link'), 'the admin screen sends the same words to the email');
+});
+
+test('Settings is its own screen of the app, and the site menu, the app menu, Profile and the claim line all open it', () => {
+  const read = f => readFileSync(new URL(f, ROOT), 'utf8'), acct = read('app/js/screens/account.js');
+  assert.match(acct, /export function settings\(root, go\)/); assert.ok(read('app/js/main.js').includes("route === 'settings'"));
+  for (const need of ["'Signed in as '", 'Eli can see this plan, and can fill things in with me (coach on)', "'Sign out'"]) assert.ok(acct.includes(need), need);
+  assert.ok(read('app/js/ui.js').includes("['settings', 'Settings']"), 'the app\'s own menu');
+  assert.ok(navFile().account.in.some(l => l.label === 'Settings' && l.href === 'app/#/settings'), 'the three-bar menu, Account');
+  assert.ok(acct.includes("go('settings')") && !read('app/js/screens/profile.js').includes("'Your account'"), 'Profile keeps one row that opens it');
+  assert.ok(read('app/js/screens/invite.js').includes("h('a', { href: '#/settings' }, 'Settings')"), 'the claim line links to it');
 });

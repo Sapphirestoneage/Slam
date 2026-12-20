@@ -1,5 +1,5 @@
 {
- "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its short name on buttons and in the Library. group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). After a change: node tools/site_pages.mjs.",
+ "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its question, on buttons and in the Library. short: its short name (two or three words), for the button at the end of a weekly tip (Open: Card payoff). group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). After a change: node tools/site_pages.mjs.",
  "mostUsed": {
   "note": "The tools page shows these six under Most used until the tools were opened enough times (the rules mostUsedDays and mostUsedMinOpens in js/registry/assumptions.js). Ids of this file.",
   "fixed": ["retire", "rent", "payoff", "efund", "debtinvest", "spendmap"]
@@ -27,6 +27,7 @@
  "tools": [
   {
    "id": "rent",
+   "short": "Apartment check",
    "tool": "rent",
    "module": "canon",
    "page": "can-i-afford-this-apartment.html",
@@ -44,6 +45,7 @@
   },
   {
    "id": "debtinvest",
+   "short": "Debt or invest",
    "tool": "debtinvest",
    "module": "canon",
    "page": "pay-off-debt-or-invest.html",
@@ -57,6 +59,7 @@
   },
   {
    "id": "payoff",
+   "short": "Card payoff",
    "tool": "payoff",
    "module": "canon",
    "page": "credit-card-payoff.html",
@@ -72,6 +75,7 @@
   },
   {
    "id": "agecheck",
+   "short": "Savings by age",
    "tool": "worth",
    "module": "canon",
    "page": "am-i-behind-for-my-age.html",
@@ -88,6 +92,7 @@
   },
   {
    "id": "efund",
+   "short": "Emergency fund",
    "tool": "efund",
    "module": "canon",
    "page": "emergency-fund-size.html",
@@ -106,6 +111,7 @@
   },
   {
    "id": "retire",
+   "short": "When can I retire",
    "tool": "retire",
    "module": "retireguide",
    "page": "on-track-to-retire.html",
@@ -124,6 +130,7 @@
   },
   {
    "id": "fire",
+   "short": "FIRE number",
    "tool": "fire",
    "module": "canon",
    "page": "fire-number.html",
@@ -142,6 +149,7 @@
   },
   {
    "id": "spendmap",
+   "short": "Where money goes",
    "tool": "split",
    "module": "canon",
    "page": "where-does-my-money-go.html",
@@ -160,6 +168,7 @@
   },
   {
    "id": "freespend",
+   "short": "Guilt-free spending",
    "tool": "freespend",
    "module": "canon",
    "page": "guilt-free-spending.html",
@@ -178,6 +187,7 @@
   },
   {
    "id": "match",
+   "short": "401(k) match",
    "tool": "match",
    "module": "canon",
    "page": "401k-match.html",
@@ -193,6 +203,7 @@
   },
   {
    "id": "roth",
+   "short": "Roth or traditional",
    "tool": "roth",
    "module": "canon",
    "page": "roth-or-traditional.html",
@@ -206,6 +217,7 @@
   },
   {
    "id": "cardpick",
+   "short": "Card picker",
    "tool": "cards",
    "module": "cards",
    "page": "which-credit-card.html",
@@ -220,6 +232,7 @@
   },
   {
    "id": "wage",
+   "short": "Real hourly wage",
    "tool": "wage",
    "module": "canon",
    "page": "real-hourly-wage.html",
@@ -236,6 +249,7 @@
   },
   {
    "id": "growth",
+   "short": "$100 a month",
    "tool": "growth",
    "module": "canon",
    "page": "100-a-month.html",
@@ -249,6 +263,7 @@
   },
   {
    "id": "rentbuy",
+   "short": "Rent or buy",
    "tool": "rentbuy",
    "module": "canon",
    "page": "rent-or-buy.html",
@@ -262,6 +277,7 @@
   },
   {
    "id": "combine",
+   "short": "Combine money",
    "tool": "combine",
    "module": "canon",
    "page": "combine-money.html",
@@ -275,6 +291,7 @@
   },
   {
    "id": "feexray",
+   "short": "Advisor fee check",
    "tool": "feexray",
    "module": "canon",
    "page": "advisor-fee.html",
@@ -290,6 +307,7 @@
   },
   {
    "id": "uneven",
+   "short": "Uneven income",
    "tool": "uneven",
    "module": "canon",
    "page": "uneven-income.html",
@@ -303,6 +321,7 @@
   },
   {
    "id": "jobloss",
+   "short": "Job loss plan",
    "tool": "jobloss",
    "module": "canon",
    "page": "lose-my-job.html",
@@ -320,6 +339,7 @@
   },
   {
    "id": "windfall",
+   "short": "Raise or bonus",
    "tool": "windfall",
    "module": "canon",
    "page": "raise-or-bonus.html",
@@ -333,6 +353,7 @@
   },
   {
    "id": "matters",
+   "short": "What matters most",
    "tool": "matters",
    "module": "canon",
    "page": "what-matters-most.html",
@@ -348,6 +369,7 @@
   },
   {
    "id": "zombie",
+   "short": "Zombie apocalypse",
    "tool": "zombie",
    "module": "canon",
    "page": "zombie-apocalypse.html",
@@ -369,6 +391,7 @@
   },
   {
    "id": "score",
+   "short": "Money score",
    "tool": "score",
    "module": "canon",
    "page": "money-score.html",
@@ -392,6 +415,7 @@
   },
   {
    "id": "lever",
+   "short": "Biggest lever",
    "tool": "lever",
    "module": "canon",
    "page": "biggest-lever.html",
@@ -414,6 +438,7 @@
   },
   {
    "id": "car",
+   "short": "How much car",
    "tool": "car",
    "module": "canon",
    "page": "how-much-car.html",
@@ -430,6 +455,7 @@
   },
   {
    "id": "splitrent",
+   "short": "Split the rent",
    "tool": "roommates",
    "module": "canon",
    "page": "split-the-rent.html",

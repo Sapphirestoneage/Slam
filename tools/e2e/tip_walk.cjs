@@ -33,6 +33,12 @@ const OUT = process.env.WALK_OUT || null, WIDTH = Number(process.env.WALK_WIDTH 
   const box = await send.boundingBox(); ok(box.height >= 44 && box.width > WIDTH * 0.7, 'it is one big button');
   ok((await titles()).join('|') === 'Know where it goes|Name your cushion', 'under it, the queue: each tip folded to its title');
   await shot('tips-1-next-tip');
+  // The same question, asked of the function that is deployed today (with the site's public key): email is not set up.
+  try {
+    const key = fs.readFileSync(path.join(__dirname, '../../app/js/auth.js'), 'utf8').match(/sb_publishable_[A-Za-z0-9_-]+/)[0];
+    const out = require('child_process').execFileSync('curl', ['-s', '-m', '20', '-X', 'POST', 'https://twuxggigsfsdczsyvupk.supabase.co/functions/v1/mail', '-H', `apikey: ${key}`, '-H', `Authorization: Bearer ${key}`, '-H', 'Content-Type: application/json', '-d', '{"kind":"tip_ready"}']).toString();
+    ok(JSON.parse(out).status === 'not_set_up', `the deployed mail function answers ${out.trim()}, which is what keeps the button off`);
+  } catch (e) { console.log(`  --   the deployed function was not asked (no network here): ${String(e.message).slice(0, 80)}`); }
 
   await page.fill('#nexttitle', 'Look up one number'); await page.fill('#nextbody', 'Anxiety lives in the unknown. Look up one number today.');
   await page.click('#nexttip button:has-text("Save changes")'); await page.waitForFunction(() => /Saved: Look up one number/.test(document.getElementById('tipnote')?.textContent ?? ''));
@@ -49,7 +55,7 @@ const OUT = process.env.WALK_OUT || null, WIDTH = Number(process.env.WALK_WIDTH 
   await page.selectOption('#newlink', '401k-match.html'); await page.click('#newtip button:has-text("Add to the queue")');
   await page.waitForFunction(() => /Added to the end/.test(document.getElementById('tipnote')?.textContent ?? ''));
   ok((await titles()).at(-1) === 'Ask about the match', 'a new tip goes to the end of the queue');
-  await page.click('#tipqueue .ad-tip:last-child summary'); ok(/Ends with: Am I missing free 401\(k\) money\?/.test(await page.textContent('#tipqueue .ad-tip:last-child')), 'opened, it shows its words and the tool it ends with');
+  await page.click('#tipqueue .ad-tip:last-child summary'); ok(/Ends with the button "Open: 401\(k\) match"/.test(await page.textContent('#tipqueue .ad-tip:last-child')), 'opened, it shows its words and the tool it ends with');
   await page.click('#tipqueue .ad-tip:last-child button:has-text("Edit")'); await page.fill('#tipqueue .ad-tip:last-child input', 'Ask HR about the match');
   await page.click('#tipqueue .ad-tip:last-child button:has-text("Save")'); await page.waitForFunction(() => /Saved: Ask HR/.test(document.getElementById('tipnote')?.textContent ?? ''));
   ok((await titles()).at(-1) === 'Ask HR about the match', 'Edit opens its boxes and Save keeps the change');

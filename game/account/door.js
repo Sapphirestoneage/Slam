@@ -24,11 +24,12 @@
                action "flag"); fbScreen() there names this screen "front door". One primary button (Start). The landing never shows to a person who is signed in, and
                never to a visitor who already has a game on this device. The address of the page is not
                changed, so link marks such as ?ref= and ?as= stay for the files that read them.
-               tools/qr_slam.py makes docs/qr-slam.png from DOOR_LINK; test/launch-link.test.js compares
-               the link here, in the tool and in docs/LAUNCH-LINK.md.
+               DOOR_LINK is QR_URL of data/qr.js (loaded before this file). tools/qr_slam.py writes that
+               file and docs/qr-slam.png from the public address of js/site/config.js; test/launch-link.test.js
+               compares them with docs/LAUNCH-LINK.md.
    STATE       DOOR (done, want, el, guest, shown, saved, sit).
    ========================================================================= */
-const DOOR_LINK = "https://play.stresslessaboutmoney.com/game/";
+const DOOR_LINK = window.QR_URL; /* data/qr.js, written from the one public address of the site config */
 const DOOR = { done: null, want: "", el: null, guest: false, shown: false, sit: "" };
 
 function doorGet(k) {
