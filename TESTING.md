@@ -29,6 +29,26 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## Answers to 711 and 712: the question on the claim screen, Joined, sent tips, the bar (SLAM-INVITE-2, Dec 20 2026)
+
+- **Door tests** (`test/doors.test.js`, 37 tests): the new table `sent_tips` is read by anyone and added to, changed
+  or removed by nobody signed in or out. The invite test still holds that only the token's sha256 is stored.
+- **Live, as a visitor with the public key** (after the invite migration was applied): the rows of `file_invites`
+  are refused (401), adding a row is refused (401), `claim_file` is refused (401), and `peek_invite` answers a
+  made-up token with `{"status": "not_found"}` and nothing else.
+- **`node tools/e2e/invite_walk.cjs`** (390 wide, passed): the link goes through a redirect from `/app/join?t=` to
+  `/app/join/?t=` as the host makes it, and still lands on the join screen with its token. Someone with a plan is
+  asked "Let Eli see this plan?" with Yes picked; "Not now" leaves coach off, Yes turns it on, and nothing is
+  taken before the button is tapped. A person who joined 31 days ago sits in the folded "Joined: 1" section.
+- **`node tools/e2e/nav_walk.cjs`** (390 wide, passed): scrolling down the bar is 56px, scrolling up 200px the full
+  bar is back mid-page, down again it slims again. The footer's place, the page's height and the scroll position
+  are the same every time. At step 2, "Using your $4,000 a month." shows with Change, and Change asks again.
+- **Not walked:** the line for spending that was already on file before the calculator opened (the same line, fed
+  from the saved amount). It was read in the code, not seen in a browser.
+
+Scores against `QA.md` (Claude's reading): the claim screen passes all 12; one main action (the filled button), the
+question has exactly two answers and one is always picked. The People list passes; "Joined" is folded by default.
+
 ## The spending question, the slim bar and the admin page (SLAM-NAV-2, Dec 20 2026)
 
 `node tools/e2e/nav_walk.cjs` walks a phone 390 wide; parts (5), (6) and (7) are new. Screenshots: `docs/shots/nav-2/`.

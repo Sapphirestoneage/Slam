@@ -66,7 +66,7 @@ const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0
 const TABLES = ['account_setup', 'accounts', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'call_requests', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf', 'email_list',
   'file_invites', 'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
-  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'site_settings', 'space_members', 'spaces'];
+  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'sent_tips', 'site_settings', 'space_members', 'spaces'];
 
 test('the list of tables here is the list in the database (a new table needs its doors tried)', async () => {
   const { rows: found } = await db.root(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1`);
@@ -75,11 +75,12 @@ test('the list of tables here is the list in the database (a new table needs its
   assert.deepEqual(open, [], 'a table without row security');
 });
 
-test('a visitor reads the card library and the changes to the questions, and nothing else', async () => {
+test('a visitor reads the card library, the changes to the questions and the tips that were sent, and nothing else', async () => {
   for (const t of TABLES) {
     const r = await attempt(VISITOR, `select * from ${t}`);
     if (t === 'card_library') assert.equal(rows(r), 1);
     else if (t === 'question_edits') assert.equal(rows(r), 0, 'the questions are public; no change is in the scene');
+    else if (t === 'sent_tips') assert.equal(rows(r), 0, 'sent tips are public; none is in the scene');
     else if (t === 'site_settings') assert.deepEqual(r.rows.map(x => x.key), ['founding_spots_left'], 'a visitor reads the founding spots left and no other key');
     else assert.ok(r.refused, `a visitor read ${t}`);
   }
@@ -764,4 +765,20 @@ test('a file link: the admin makes it, a visitor learns only the name, one signe
   assert.deepEqual((await db.root(`select share_with_coach as s, data from plans where owner = '${P.ben}'`)).rows[0], { s: false, data: { a: { age: 40 } } });
   // the old way, by email, still hands over a file started before
   assert.ok((await db.as(P.out, 'select * from file_invites')).rows.length === 0);
+});
+
+// SLAM-INVITE-2: the tips that were sent. Anyone reads them; only the mail function (the project's own key) adds one.
+test('sent tips: anyone reads them, and nobody but the mail function adds, changes or removes one', async () => {
+  await attempt(P.admin, 'select 1');
+  await db.root(`insert into sent_tips (title, body, sent_on) values ('Older', 'One.', '2026-12-01'), ('Newer', 'Two.', '2026-12-15')`);
+  for (const who of [VISITOR, P.out, P.cal, P.admin]) {
+    const r = await db.as(who, 'select title, body, sent_on from sent_tips order by sent_on desc');
+    assert.deepEqual(r.rows.map(x => x.title), ['Newer', 'Older'], `${who ?? 'a visitor'} reads the sent tips`);
+    assert.ok((await db.as(who, `insert into sent_tips (title, body) values ('Mine', 'Words.')`)).refused, `${who ?? 'a visitor'} added a tip`);
+    assert.ok(keptOut(await db.as(who, `update sent_tips set title = 'Changed'`)), `${who ?? 'a visitor'} changed a tip`);
+    assert.ok(keptOut(await db.as(who, 'delete from sent_tips')), `${who ?? 'a visitor'} removed a tip`);
+  }
+  assert.equal((await db.root('select count(*)::int as n from sent_tips')).rows[0].n, 2);
+  assert.ok((await db.root(`select 1`)).rows, 'the owner of the database (the function\'s key) is not held back by these rules');
+  await db.root('delete from sent_tips');
 });

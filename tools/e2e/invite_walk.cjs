@@ -1,7 +1,8 @@
 // The walk for SLAM-INVITE-1, on a phone 390 wide: Eli adds a person by name, gets their link (copy, text, QR),
 // and the person opens it, makes a login and takes the file. Then the ways a link stops working.
 //   create, open, new sign-up, claim; claim twice; expired; cancelled; someone who already has a plan (their
-//   answers win); and the email confirmed on another device.
+//   answers win, and they choose whether Eli sees it); the email confirmed on another device; the host's "/"
+//   redirect; and the folded Joined section.
 // The database is a stand-in kept in this file (the real rules are tried in test/doors.test.js): the walk shows
 // that the screens ask the right things of it and say the right words back.
 // Use: node tools/e2e/invite_walk.cjs            (serves the repository itself; no set-up, no network)
@@ -148,7 +149,11 @@ function answer(method, url, headers, body) {
   console.log('(2) Sam opens the link and makes a login; the email is confirmed on another device');
   db.confirm = true;
   const sam = await device();
+  // The host (Cloudflare) answers /app/join?t=... with a redirect to /app/join/?t=... The token has to come through.
+  let hops = 0;
+  await sam.route(u => u.pathname === '/app/join', r => { hops += 1; const u = new URL(r.request().url()); return r.fulfill({ status: 307, headers: { location: `${u.origin}/app/join/${u.search}` } }); });
   await sam.goto(link); await sam.waitForSelector('h1');
+  ok(hops === 1, 'the link went through the host\'s "/" redirect');
   ok(sam.url().endsWith(`/app/#/join/${token}`), 'the link lands on the join page of the app');
   ok(/Hi Sam, Eli set up your plan\.\s*Make a login to see it\./.test(await words(sam)), '"Hi Sam, Eli set up your plan. Make a login to see it."');
   await fits(sam, 'the join page'); await shot(sam, 'invite-2-join');
@@ -204,17 +209,35 @@ function answer(method, url, headers, body) {
   const anaPage = await device(); await anaPage.goto(forAna); await anaPage.waitForSelector('#jmail');
   await anaPage.click('button:text-is("I already have a login")');
   await anaPage.fill('#jmail', 'ana@example.com'); await anaPage.fill('#jpw', 'anas-password'); await anaPage.click('button:text-is("Sign in")');
-  await anaPage.waitForFunction(() => location.hash === '#/profile');
-  await anaPage.waitForTimeout(400);
+  await anaPage.waitForSelector('#letsee');
+  ok(/Let Eli see this plan\?/.test(await words(anaPage)), 'she is asked one thing: "Let Eli see this plan?"');
+  ok((await anaPage.getAttribute('#letsee button:text-is("Yes")', 'aria-pressed')) === 'true' && (await anaPage.getAttribute('#letsee button:text-is("Not now")', 'aria-pressed')) === 'false', 'Yes is picked to begin with');
+  ok(!db.files.at(-1).claimed_at, 'nothing is taken until she taps the button');
+  await fits(anaPage, 'the question'); await shot(anaPage, 'invite-4-let-eli-see');
+  await anaPage.click('#letsee button:text-is("Not now")'); await anaPage.click('button:text-is("Add this plan to my account")');
+  await anaPage.waitForFunction(() => location.hash === '#/profile'); await anaPage.waitForTimeout(400);
   const saved = db.plans[ana.id];
   ok(saved.data.a.age === 30 && saved.data.a.home === 'own', 'her age stays 30 (hers wins); the blank (her home) is filled');
   ok(saved.data.filled?.home === 'ask' && !saved.data.filled?.age, 'only the filled answer asks "Is this right?"');
-  ok(saved.share_with_coach === false, 'she keeps her own choice about the coach');
+  ok(saved.share_with_coach === false && saved.data.share === false, '"Not now": Eli does not see her plan');
   ok(db.files.at(-1).claimed_at, 'the file Eli made is put away (claimed)');
-  // Signed in already: one button.
-  const forAna2 = await add('Ana again');
-  await anaPage.goto(forAna2); await anaPage.waitForSelector('button:text-is("Add this plan to my account")');
-  ok((await anaPage.locator('main button').count()) === 1 && !(await anaPage.isVisible('#jmail')), 'already signed in: one button, "Add this plan to my account"');
+  // The other answer: Bo had coach off, leaves Yes picked, and Eli sees the plan.
+  const bo = account('bo@example.com', 'bos-password');
+  db.plans[bo.id] = { owner: bo.id, data: { a: { age: 44 }, st: { age: 'exact' }, share: false, started: '2026-11-01T00:00:00.000Z', at: '2026-11-01T00:00:00.000Z' }, share_with_coach: false, updated_at: '2026-11-01T00:00:00.000Z' };
+  const forBo = await add('Bo'); db.files.at(-1).data = { a: { home: 'rent' } };
+  const boPage = await device(); await signIn(boPage, 'bo@example.com', 'bos-password'); await boPage.waitForFunction(() => !location.hash.includes('signin'));
+  await boPage.goto(forBo); await boPage.waitForSelector('#letsee');
+  ok(!(await boPage.isVisible('#jmail')), 'already signed in: no login form, the question and one button');
+  await boPage.click('button:text-is("Add this plan to my account")'); await boPage.waitForFunction(() => location.hash === '#/profile'); await boPage.waitForTimeout(400);
+  ok(db.plans[bo.id].share_with_coach === true && db.plans[bo.id].data.share === true && db.plans[bo.id].data.a.age === 44, '"Yes": Eli sees the plan, and his own answers stay');
+
+  console.log('(6) 30 days after joining, a person moves to the folded "Joined" section');
+  db.files.find(f => f.name === 'Sam').claimed_at = new Date(Date.now() - 31 * 864e5).toISOString();
+  await eli.reload(); await eli.waitForSelector('details.joined');
+  ok((await eli.textContent('details.joined > summary')).trim() === 'Joined: 1' && !(await eli.evaluate(() => document.querySelector('details.joined').open)), 'a folded section "Joined: 1"');
+  ok(!(await eli.locator('.person', { hasText: 'Sam' }).first().isVisible()), 'Sam is not in the open list');
+  await eli.click('details.joined > summary'); ok(await eli.locator('details.joined .person', { hasText: 'Sam' }).isVisible(), 'and is still there when the section is opened: nothing is deleted');
+  await fits(eli, 'the people list');
 
   await b.close();
   console.log(bad.length ? `\n${bad.length} finding(s):\n- ${bad.join('\n- ')}` : '\nThe invite walk passed.');

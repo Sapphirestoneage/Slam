@@ -7,6 +7,8 @@
 //        its consent, sends email 1, and lines up the follow-ups (2 a lesson, 3 a client story when one is written,
 //        4 a free tool, 5 an invite to the free call), two days apart.
 //   POST { kind: 'tip', email, consent: true }   the weekly money tip: keeps the address with its yes. No series.
+//   POST { kind: 'send_tip', title, body }   the admin only: sends this week's tip to the list and keeps it in the
+//        table sent_tips, which the Tips page reads (SLAM-INVITE-2). A tip is kept only when it was sent.
 //   POST { kind: 'brief', anonymous_id }    the one-page brief of the newest call request of that device, to the coach.
 //   POST { kind: 'tick' }                   sends the follow-ups that are due. Safe for anyone to call: it only sends
 //                                           what is already due, to people who asked.
@@ -128,6 +130,22 @@ Deno.serve(async (req: Request) => {
     if (!row) return reply(500, { error: "not kept" });
     const ok = await send(email, "You are on the weekly money tip list", ["You asked for the weekly money tip from Stress Less About Money.", "It is one email a week: Eli's best money tip of that week. The next one comes to this address."], ["Open the site", SITE.origin], `${SELF}?u=${row.unsub_token}`);
     return reply(200, { kept: true, sent: ok });
+  }
+  // This week's tip, to everyone on the weekly list, then kept for the Tips page (table sent_tips). The admin only:
+  // the caller's own sign-in is asked "is this the admin?". The words are Eli's, typed by Eli. A tip is kept only
+  // when at least one email went out. Like the branch above, it waits for the Resend key (SLAM-HOME-2).
+  if (body?.kind === "send_tip") {
+    const who = await fetch(`${DB}/rest/v1/rpc/is_admin`, { method: "POST", headers: { apikey: SERVICE, Authorization: req.headers.get("authorization") ?? "", "Content-Type": "application/json" }, body: "{}" });
+    if (!who.ok || (await who.json()) !== true) return reply(403, { error: "admin only" });
+    const title = String(body.title ?? "").trim(), tip = String(body.body ?? "").trim();
+    if (!title || title.length > 140 || !tip || tip.length > 4000) return reply(400, { error: "a title and the tip are needed" });
+    if (!RESEND) return reply(503, { error: "the email service is not on yet" });
+    const list = await db("email_list?select=email,unsub_token&item=eq.weeklytip&unsubscribed_at=is.null"), rows = list.ok ? await list.json() : [];
+    let sent = 0;
+    for (const r of rows) if (await send(r.email, title, tip.split(/\n\s*\n/), ["Open the site", SITE.origin], `${SELF}?u=${r.unsub_token}`)) sent++;
+    if (!sent) return reply(503, { sent: 0 });
+    const kept = await db("sent_tips", { method: "POST", body: JSON.stringify({ title, body: tip }) });
+    return reply(200, { sent, kept: kept.ok });
   }
   return reply(400, { error: "kind?" });
 });

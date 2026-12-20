@@ -3,14 +3,14 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=44679c39';
-import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=44679c39';
-import { val, couple, spending, both, payOf } from './picture.js?v=44679c39';
-import { drawOf, returnOf, basics } from './retire.js?v=44679c39';
-import { taxes, taxOn } from './tax.js?v=44679c39';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=44679c39';
-import { forecast } from './forecast.js?v=44679c39';
-import { money, pct } from './fmt.js?v=44679c39';
+import { REF } from './ref.js?v=8f08fe1a';
+import { RULES, NEEDS, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=8f08fe1a';
+import { val, couple, spending, both, payOf } from './picture.js?v=8f08fe1a';
+import { drawOf, returnOf, basics } from './retire.js?v=8f08fe1a';
+import { taxes, taxOn } from './tax.js?v=8f08fe1a';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=8f08fe1a';
+import { forecast } from './forecast.js?v=8f08fe1a';
+import { money, pct } from './fmt.js?v=8f08fe1a';
 import {
   benchmarkAt,
   medicareAt,
@@ -20,7 +20,7 @@ import {
   healthPile,
   healthPlan,
   fiSay,
-} from './after.js?v=44679c39';
+} from './after.js?v=8f08fe1a';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 

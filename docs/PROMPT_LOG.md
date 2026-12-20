@@ -14,3 +14,5 @@ One row for each numbered prompt.
 | RT-1213 | Run-through with made-up people, and the 16 fixes | 2026-12-13 | done |
 | EA-UX | Answers to the UX pass questions (609 to 622), by taps | 2026-12-13 | done (question 685) |
 | SLAM-INVITE-1 | File links: add a person by name, text a one-time link (copy, text, QR), they make a login and take the file. Migration written and tested, not applied live | 2026-12-20 | done (question 711) |
+| SLAM-NAV-2 | Spending question at step 2, slim top bar, Past tips, checked Fed table, admin fits 360 | 2026-12-20 | done (question 712) |
+| SLAM-INVITE-2 | Answers to 711 and 712, sent tips table, the invite migration applied live | 2026-12-20 | done (question 713; the sent tips migration is not applied yet) |

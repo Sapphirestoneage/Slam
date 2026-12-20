@@ -595,6 +595,7 @@
     "to": 74,
     "who": "families that have a retirement account: the median balance among them, by age of the reference person",
     "source": "Federal Reserve SCF 2025, median among families with retirement accounts",
+    "shown": "Federal Reserve survey of family finances, 2025: the typical amount among families with retirement accounts",
     "date": "2026-12-19"
   },
   "hoursPerMonthFallback": 173,

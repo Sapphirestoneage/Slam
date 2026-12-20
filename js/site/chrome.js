@@ -28,18 +28,22 @@ if (typeof document !== 'undefined') {
   const strip = document.querySelector('[data-strip]');
   const fade = () => strip?.classList.toggle('more', strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 2);
   if (strip) { fade(); strip.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade); strip.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
-  // The top bar: once the page's heading has scrolled under it, the tagline hides and the bar is slim. Back at the
-  // top of the page the tagline returns. The height the bar gives up is kept under it, so the page does not jump.
+  // The top bar: scrolling down, once the page's heading is under it, the tagline hides and the bar is slim. Scrolling
+  // up, or back at the top, the full bar returns. The height the bar gives up is kept under it, so the page does not jump.
   const bar = document.querySelector('.si-top'), hero = document.querySelector('main h1');
+  let lastY = scrollY;
   const slim = () => {
     if (!bar) return;
-    const want = bar.classList.contains('slim') ? scrollY > 4 : !!hero && hero.getBoundingClientRect().bottom < bar.offsetHeight;
-    if (want === bar.classList.contains('slim')) return;
-    const tall = () => bar.getBoundingClientRect().height, before = tall(); // to the part of a pixel, so nothing shifts
+    const y = scrollY, moved = y - lastY, is = bar.classList.contains('slim');
+    if (Math.abs(moved) < 6 && y > 4) return; // a wobble of the finger is not a change of direction
+    lastY = y;
+    const want = y > 4 && moved > 0 && !!hero && hero.getBoundingClientRect().bottom < bar.getBoundingClientRect().height;
+    if (want === is) return;
+    const tall = () => bar.getBoundingClientRect().height, before = tall() + (parseFloat(bar.style.marginBottom) || 0); // to the part of a pixel, so nothing shifts
     bar.classList.toggle('slim', want);
     bar.style.marginBottom = want ? `${before - tall()}px` : '';
   };
-  slim(); addEventListener('scroll', slim, { passive: true }); addEventListener('resize', () => { if (bar?.classList.contains('slim')) { bar.classList.remove('slim'); bar.style.marginBottom = ''; } slim(); });
+  addEventListener('scroll', slim, { passive: true }); addEventListener('resize', () => { if (bar?.classList.contains('slim')) { bar.classList.remove('slim'); bar.style.marginBottom = ''; } });
   // The search button opens the tools page at its search box.
   const find = () => { if (location.hash === '#q') { setMenu(false); document.getElementById('q')?.focus(); } };
   find(); addEventListener('hashchange', find);

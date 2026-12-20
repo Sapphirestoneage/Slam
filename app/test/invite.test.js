@@ -3,7 +3,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { newToken, hashToken, joinLink, inviteText, smsHref, inviteStatus, newestByFile } from '../js/math/invite.js';
+import {
+  newToken,
+  hashToken,
+  joinLink,
+  inviteText,
+  smsHref,
+  inviteStatus,
+  newestByFile,
+  splitJoined,
+  JOINED_FOLD_DAYS,
+} from '../js/math/invite.js';
 import { qr } from '../js/math/qr.js';
 
 test('a token is 32 random bytes, safe in a link, and never the same twice', () => {
@@ -88,4 +98,37 @@ test('the QR code: the right size, the three corner squares, and too long a text
     .update(g.map(r => r.map(Number).join('')).join(''))
     .digest('hex');
   assert.equal(sum.slice(0, 16), 'ce9ccedddfaf21bc');
+});
+
+test('someone who joined moves to the folded Joined section 30 days after, and nobody is dropped', () => {
+  const now = new Date('2026-12-20T12:00:00Z');
+  const files = [
+    { id: 'waiting', claimed_at: null },
+    { id: 'last-week', claimed_at: '2026-12-13T12:00:00Z' },
+    { id: 'day-29', claimed_at: '2026-11-21T13:00:00Z' },
+    { id: 'day-30', claimed_at: '2026-11-20T12:00:00Z' },
+    { id: 'long-ago', claimed_at: '2026-06-01T12:00:00Z' },
+  ];
+  const { current, joined } = splitJoined(files, now);
+  assert.equal(JOINED_FOLD_DAYS, 30);
+  assert.deepEqual(
+    current.map(f => f.id),
+    ['waiting', 'last-week', 'day-29']
+  );
+  assert.deepEqual(
+    joined.map(f => f.id),
+    ['day-30', 'long-ago']
+  );
+  assert.equal(current.length + joined.length, files.length);
+});
+
+test('the link is built from the address the app is open at, never a fixed domain', () => {
+  assert.equal(
+    joinLink('https://slam.stresslessaboutmoney.workers.dev/app/#/coach', 'T'),
+    'https://slam.stresslessaboutmoney.workers.dev/app/join?t=T'
+  );
+  assert.equal(
+    joinLink('https://play.stresslessaboutmoney.com/app/', 'T'),
+    'https://play.stresslessaboutmoney.com/app/join?t=T'
+  );
 });

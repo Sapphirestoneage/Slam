@@ -745,6 +745,7 @@ export const REFERENCE_LISTS = {
   'limits2027.source': 'where the 2027 limits come from',
   'limits2027.checked': 'when and against what the 2027 limits were confirmed',
   'typicalInvested.checked': 'when and against what the invested-by-age table was confirmed',
+  'typicalInvested.shown': 'the source of the invested-by-age table in the words a player or visitor reads',
   'typicalHome.about': 'what the typical home prices are for (the SLAM app)', 'typicalHome.usSource': 'the source of the US median', 'typicalHome.NYSource': 'the source of the New York State median', 'typicalHome.NYCSource': 'the source of the New York City median', 'typicalHome.date': 'the day they were read',
   'healthAfter65.about': 'what the block is for (health and insurance after 65 in the SLAM app)',
   'healthAfter65.partD.asOf': 'the year the number is for', 'healthAfter65.partD.shown': 'the short source line the app shows under the number', 'healthAfter65.partD.source': 'the full source of the number',

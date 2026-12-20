@@ -23,7 +23,7 @@ export const PE_QUARTERS = ['Under the 25th', '25th to the middle', 'Middle to t
 export const PE_NOT_YET = {
   savingByAge: 'Savings rate by age: not yet. No dated official table by age could be reached; the line above is the whole country.',
   incomeByAge: 'Income by age and its percentiles: not yet. The Census table by age of householder (HINC-02) could not be reached and dated from here; the line above is all households.',
-  netWorthPct: 'Net worth percentiles by age: not yet. The SCF report gives the middle and the average for each age group, and the 25th, 75th and 90th only for all households.',
+  netWorthPct: 'Net worth percentiles by age: not yet. The Federal Reserve survey gives the middle and the average for each age group, and the 25th, 75th and 90th only for all households.',
 };
 
 const peHas = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
@@ -69,7 +69,7 @@ export function peNetWorth(x = {}, money = peMoney0) {
   const quarter = !all ? null : nw < all.p25 ? 1 : nw < all.median ? 2 : nw < all.p75 ? 3 : 4;
   const top10 = !!all && all.p90 != null && nw >= all.p90;
   const line = `The middle of ${band.who} has ${money(m)} of net worth. Yours is ${money(nw)}: ${PE_WORDS[where]}.`;
-  const math = [`SCF 2025, ${band.who}: median ${money(m)}${band.mean != null ? `, average ${money(band.mean)}` : ''}`, `About the middle: within ${pePct(near)} of it (${money(m * (1 - near))} to ${money(m * (1 + near))})`,
+  const math = [`Federal Reserve survey of family finances, 2025, ${band.who}: median ${money(m)}${band.mean != null ? `, average ${money(band.mean)}` : ''}`, `About the middle: within ${pePct(near)} of it (${money(m * (1 - near))} to ${money(m * (1 + near))})`,
     all ? `All households: 25th ${money(all.p25)}, middle ${money(all.median)}, 75th ${money(all.p75)}${all.p90 != null ? `, 90th ${money(all.p90)}` : ''}` : null].filter(Boolean);
   return { ready: true, band, median: m, mean: band.mean ?? null, where, ratio: m > 0 ? nw / m : null, all, quarter, top10, quarterWords: quarter ? `${PE_QUARTERS[quarter - 1]} of all households` : null, line, math };
 }

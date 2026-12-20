@@ -27,7 +27,7 @@ import { PE_RULES, PE_WORDS, peNetWorth } from './peers.js'; // the game loads c
 export const QS_RULES = { cushionFull: 6, cushionOk: 3, marginFull: 0.5, marginLow: 0.1, rhythmFull: 12, capLow: 0.05, capMid: 0.15, capMax: 3, nearShare: PE_RULES.near, moves: 3, judgeKeep: 60 };
 export const QS_SOURCES = {
   rules: "SLAM's own rules of the quest screens (run Not built, groups 1 to 5, Part 10a, Nov 26 2026); Eli to confirm",
-  rank: 'Federal Reserve Board, Survey of Consumer Finances 2025 (released Oct 9 2026): family net worth by age of head, Table 2, and the net worth percentiles, Table A.2 (data/priors-2026.json)',
+  rank: 'Federal Reserve survey of family finances, 2025 (released Oct 9 2026): family net worth by age of head, Table 2, and the net worth percentiles, Table A.2 (data/priors-2026.json)',
   premortem: 'The pre-mortem: imagine the plan did not work out, and ask why (Gary Klein, Performing a Project Premortem, Harvard Business Review, Sept 2007)',
 };
 

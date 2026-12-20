@@ -107,6 +107,9 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   await wide(q, 'the spending question'); if (OUT) await q.screenshot({ path: path.join(OUT, 'nav-2-spend-question.png'), fullPage: true });
   await q.click('#askspend .st-chip:text-is("$3,000 to $4,999")'); await q.waitForSelector('#aim');
   ok(/48,000 a year/.test(await q.innerText('#filled')), 'the plan aims at today\'s spending: $48,000 a year');
+  ok(/Using your \$4,000 a month\./.test(await q.innerText('#using')) && (await q.isVisible('#changespend')), 'one line says "Using your $4,000 a month." with a Change button (SLAM-INVITE-2)');
+  await q.click('#changespend'); await q.waitForSelector('#askspend'); ok(true, 'Change asks the question again');
+  await q.click('#askspend .st-chip:text-is("$3,000 to $4,999")'); await q.waitForSelector('#aim');
   await q.click('#aim .st-chip:text-is("80% of today")'); await q.waitForFunction(() => /38,400 a year/.test(document.querySelector('#filled')?.innerText || ''));
   ok(true, '"80% of today" moves the aim to $38,400 a year');
   await q.click('#typical_i'); ok(/among people who have retirement accounts/.test(await q.innerText('#typical_note')), 'the "i" on the grey invested amount says whose typical amount it is');
@@ -127,14 +130,17 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   const read = () => p.evaluate(() => { const bar = document.querySelector('.si-top'), foot = document.querySelector('.si-foot'); return { h: bar.offsetHeight, slim: bar.classList.contains('slim'), tag: getComputedStyle(bar.querySelector('small')).display !== 'none', foot: Math.round(foot.getBoundingClientRect().top + scrollY), tall: document.documentElement.scrollHeight }; });
   const at0 = await read();
   ok(!at0.slim && at0.tag, `at the top the tagline shows (bar ${at0.h}px)`);
-  await p.evaluate(() => scrollTo(0, 900)); await p.waitForFunction(() => document.querySelector('.si-top').classList.contains('slim'));
-  const down = await read();
-  ok(!down.tag && down.h <= 58, `scrolled past the heading the tagline hides and the bar is ${down.h}px`);
-  ok(down.foot === at0.foot && down.tall === at0.tall, 'nothing under the bar moved: the page did not jump');
-  ok((await p.evaluate(() => scrollY)) === 900, 'and the scroll position stayed where it was');
+  const wheel = async dy => { await p.mouse.move(195, 400); for (let i = 0; i < Math.abs(dy) / 100; i++) { await p.mouse.wheel(0, Math.sign(dy) * 100); await p.waitForTimeout(30); } await p.waitForTimeout(200); };
+  const same = (a, what) => ok(a.foot === at0.foot && a.tall === at0.tall, `${what}: nothing under the bar moved, the page did not jump`);
+  await wheel(900); const down = await read(), yDown = await p.evaluate(() => scrollY);
+  ok(down.slim && !down.tag && down.h <= 58, `scrolling down past the heading the tagline hides and the bar is ${down.h}px`); same(down, 'slim');
   if (OUT) await p.screenshot({ path: path.join(OUT, 'nav-2-bar-slim.png') });
+  await wheel(-200); const up = await read(), yUp = await p.evaluate(() => scrollY);
+  ok(!up.slim && up.tag && up.h === at0.h, 'scrolling up, the full bar with the tagline comes back (SLAM-INVITE-2)'); same(up, 'full again, mid-page');
+  ok(yUp === yDown - 200, `and the scroll position is exactly where the finger put it (${yUp})`);
+  await wheel(300); const again = await read(); ok(again.slim && !again.tag, 'scrolling down again, it slims again'); same(again, 'slim again');
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => !document.querySelector('.si-top').classList.contains('slim'));
-  const back = await read(); ok(back.tag && back.h === at0.h && back.foot === at0.foot, 'back at the top the tagline returns');
+  const back = await read(); ok(back.tag && back.h === at0.h && back.foot === at0.foot, 'back at the top the tagline shows');
 
   await b.close();
   console.log(bad.length ? `\n${bad.length} failed:\n  ${bad.join('\n  ')}` : '\nnav walk: passed at 390');

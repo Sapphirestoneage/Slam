@@ -2,13 +2,13 @@
 // File links. The admin's side: "Add a person" (a name is enough), the card with their link (copy it, text it,
 // show it as a QR code) and the list of people with where each link stands. The person's side: the join page the
 // link opens. The words and the token come from math/invite.js; the database calls are in auth.js.
-import { h, btn, mount, toast } from '../ui.js?v=44679c39';
-import * as store from '../store.js?v=44679c39';
-import * as auth from '../auth.js?v=44679c39';
-import { joinLink, inviteText, smsHref, inviteStatus, newestByFile } from '../math/invite.js?v=44679c39';
-import { qr } from '../math/qr.js?v=44679c39';
-import { fillBlanks } from '../math/together.js?v=44679c39';
-import { withDevice } from '../math/actual.js?v=44679c39';
+import { h, btn, mount, toast } from '../ui.js?v=8f08fe1a';
+import * as store from '../store.js?v=8f08fe1a';
+import * as auth from '../auth.js?v=8f08fe1a';
+import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=8f08fe1a';
+import { qr } from '../math/qr.js?v=8f08fe1a';
+import { fillBlanks } from '../math/together.js?v=8f08fe1a';
+import { withDevice } from '../math/actual.js?v=8f08fe1a';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The link as a QR code: one square of the picture for each square of the grid, with a quiet edge around it.
@@ -60,6 +60,7 @@ function linkCard(name, token) {
 export async function peopleCard(open) {
   const [files, links] = await Promise.all([auth.starts(), auth.invites()]);
   const newest = newestByFile(links),
+    split = splitJoined(files),
     made = h('div', {}),
     name = h('input', { type: 'text', maxlength: 80, autocomplete: 'off', id: 'addname' }),
     msg = h('p', { class: 'msg', role: 'status' });
@@ -137,7 +138,15 @@ export async function peopleCard(open) {
     h('h2', {}, 'People'),
     auth.A.admin ? form : null,
     made,
-    files.length ? h('ul', { class: 'list' }, files.map(row)) : none
+    files.length ? h('ul', { class: 'list' }, split.current.map(row)) : none,
+    split.joined.length
+      ? h(
+          'details',
+          { class: 'fold joined' },
+          h('summary', {}, `Joined: ${split.joined.length}`),
+          h('ul', { class: 'list' }, split.joined.map(row))
+        )
+      : null
   );
 }
 
@@ -172,28 +181,69 @@ export async function join(root, go, fromLink) {
   const name = seen.display_name;
 
   // Signed in: take the file. What Eli filled in fills only the blanks; the person's own answers win.
-  const take = async () => {
+  // see: may Eli see the plan (coach on). A file Eli made for a new person is coach-on; someone who already has a
+  // plan is asked, and their answer sets it.
+  const take = async see => {
     page(h('p', { class: 'muted' }, 'Getting your plan...'));
     const got = await auth.claimFile(token);
     if (got?.status !== 'ok') return gone();
     store.setWho(auth.A.user.email.split('@')[0]);
     const mine = await auth.loadMine();
-    if (mine?.data?.a && Object.keys(mine.data.a).length && !Object.keys(store.get().a).length)
-      store.replace(withDevice(mine.data, store.get()));
+    if (hasAnswers(mine?.data) && !hasAnswers(store.get())) store.replace(withDevice(mine.data, store.get()));
     store.replace(fillBlanks(store.get(), got.data));
-    // A file Eli made is coach-on. Someone who already had a plan keeps the choice they made.
-    if (!got.merged) store.change(p => (p.share = true), null);
-    await auth.saveMine(store.get(), store.get().share !== false);
+    store.change(p => (p.share = see), null);
+    await auth.saveMine(store.get(), see);
     await auth.clearClaim();
     toast('Your plan is here. Each answer Eli filled in asks: is this right?');
     go('profile');
   };
-  if (auth.A.user)
-    return page(
+  const hasAnswers = p => Object.keys(p?.a ?? {}).length > 0;
+  // The one screen a signed-in person sees. With a plan of their own it asks one thing, Yes picked to begin with.
+  const offer = async () => {
+    const mine = await auth.loadMine(),
+      has = hasAnswers(mine?.data) || hasAnswers(store.get());
+    let see = true;
+    const pick = h('div', { class: 'seg two', role: 'group', 'aria-label': 'Let Eli see this plan?' });
+    const draw = () =>
+      pick.replaceChildren(
+        ...[
+          ['Yes', true],
+          ['Not now', false],
+        ].map(([label, v]) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: see === v ? 'on' : '',
+              'aria-pressed': see === v ? 'true' : 'false',
+              onclick: () => ((see = v), draw()),
+            },
+            label
+          )
+        )
+      );
+    draw();
+    page(
       h('h1', {}, `Hi ${name}, Eli set up your plan.`),
       h('p', { class: 'muted' }, `You are signed in as ${auth.A.user.email}.`),
-      btn('Add this plan to my account', take, 'primary wide')
+      has
+        ? h(
+            'section',
+            { class: 'card form', id: 'letsee' },
+            h('strong', {}, 'Let Eli see this plan?'),
+            pick,
+            h(
+              'p',
+              { class: 'muted small' },
+              'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this on Profile at any time.'
+            )
+          )
+        : null,
+      btn('Add this plan to my account', () => take(has ? see : true), 'primary wide')
     );
+    return has;
+  };
+  if (auth.A.user) return offer();
 
   // Signed out: the app's own sign-in, with the token kept on a new account.
   let isNew = true;
@@ -211,7 +261,8 @@ export async function join(root, go, fromLink) {
   send.onclick = async () => {
     msg.textContent = 'One moment...';
     const err = await auth.signIn(email.value.trim(), pw.value, isNew, isNew ? { claim_token: token } : null);
-    if (!err) return take();
+    // Someone new goes straight in, coach on. Someone with a plan of their own is asked first.
+    if (!err) return hasAnswers((await auth.loadMine())?.data) || hasAnswers(store.get()) ? offer() : take(true);
     msg.textContent = /check your email/i.test(err ?? '')
       ? 'Check your email and tap the link in it. Then sign in here, on any device, and your plan will be waiting.'
       : err;

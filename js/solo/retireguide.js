@@ -20,7 +20,7 @@ const big = v => money(Math.round(v)), near = (v, to) => money(Math.round(v / to
 const yearsWords = n => `${n} ${n === 1 ? 'year' : 'years'}`;
 const CREDIT = 'the 4% rule comes from William Bengen\'s 1994 study and the Trinity Study; it is a planning line, not a promise. The growth chart is inspired by Personal Finance Club. The limits are the IRS limits for 2027.';
 const ui = { open: null, info: false, share: false, withNumbers: false, note: '', own: false, goal: false, typical: false };
-const TYPICAL = 'The grey amount is the typical amount for your age among people who have retirement accounts (Federal Reserve, Survey of Consumer Finances 2025). People with no account are not counted.';
+const TYPICAL = 'The grey amount is the typical amount for your age among people who have retirement accounts (Federal Reserve survey of family finances, 2025). People with no account are not counted.';
 let shared = readValues(globalThis.location?.search); // a shared plan: shown, kept only once something is changed
 
 // The rows of "make it real": what each value is called, its amounts to tap, and how its box reads.
@@ -87,12 +87,12 @@ function draw(api) {
   // given: what the spending question got. { month, how: 'Close' (a range) or 'Exact' (typed) }, { skip: true }, or
   // nothing yet. With spending already on file the question is not asked.
   const begin = (start, amount = null, share = 1, given = {}) => {
-    const age = ageOnFile, inv = onFile(api.store.doc, 'invested', { ref: api.ref }).invested ?? null, spendMonth = given.month ?? onFile(api.store.doc, 'spending', { ref: api.ref }).gut ?? null;
+    const age = ageOnFile, inv = onFile(api.store.doc, 'invested', { ref: api.ref }).invested ?? null, fromFile = onFile(api.store.doc, 'spending', { ref: api.ref }).gut ?? null, spendMonth = given.month ?? fromFile;
     const ask = start !== 'goal' && spendMonth == null && !given.skip;
     const F = rpFill(start, amount, api.ref, { age, invested: inv, spendMonth, share });
     if (!F) return;
     ui.own = false; ui.goal = false;
-    go(2, { start, amount, share, ask, skipped: !!given.skip, spendMonth: given.month ?? null, spendHow: given.how ?? null, today: start !== 'goal' && !F.guess.spendYear, plan: F.plan, base: null, maxed: ['roth', 'k401', 'both'].includes(start), filing: null, guess: F.guess, conf: { ...(age != null ? { age: 'Close' } : {}), ...(inv != null ? { invested: 'Close' } : {}), ...(start !== 'goal' && !F.guess.spendYear ? { spendYear: given.how ?? 'Close' } : {}), [start === 'goal' ? 'spendYear' : 'monthly']: 'Close' }, round: 0, picks: [], income: null });
+    go(2, { start, amount, share, ask, skipped: !!given.skip, spendMonth: given.month ?? null, spendHow: given.how ?? null, fileMonth: start !== 'goal' && given.month == null ? fromFile : null, today: start !== 'goal' && !F.guess.spendYear, plan: F.plan, base: null, maxed: ['roth', 'k401', 'both'].includes(start), filing: null, guess: F.guess, conf: { ...(age != null ? { age: 'Close' } : {}), ...(inv != null ? { invested: 'Close' } : {}), ...(start !== 'goal' && !F.guess.spendYear ? { spendYear: given.how ?? 'Close' } : {}), [start === 'goal' ? 'spendYear' : 'monthly']: 'Close' }, round: 0, picks: [], income: null });
   };
   const amountBox = (id, label, picks, onUse, unit) => { let typed = null; const use = btn('Use this amount', () => { if (typed > 0) onUse(typed); }, 'primary');
     use.disabled = true; return h('div.rg-other', { id }, numBox(label, null, picks, (v, typing) => { if (!typing && v != null) return onUse(v); typed = v; use.disabled = !(v > 0); }, { id: `${id}_box`, help: unit }), use); };
@@ -109,6 +109,7 @@ function draw(api) {
 
   // ---- step 2: first, what they spend a month today (one tap, or Skip); then the rest, filled in ----
   const again = S.spendMonth != null ? { month: S.spendMonth, how: S.spendHow } : {};
+  const using = S.start === 'goal' ? null : S.spendMonth ?? S.fileMonth ?? null; // what they spend a month: their answer here, or the one on file
   // the "i" beside a grey "invested" amount: whose typical amount it is
   const typical = r => (r.key !== 'invested' || tagOf('invested') !== 'Guess' ? null : [
     h('button.st-wayinfo', { type: 'button', id: 'typical_i', title: 'Where this amount comes from', 'aria-label': 'Where the grey amount comes from', 'aria-expanded': ui.typical ? 'true' : 'false', onClick: () => { ui.typical = !ui.typical; api.render(); } }, 'i'),
@@ -124,6 +125,7 @@ function draw(api) {
     h('p.st-small.st-soft', {}, S.start === 'goal' ? 'You gave the goal. The monthly saving is worked out so the goal is met at 65. Everything in grey is a typical value, marked Guess.' : S.guess?.spendYear ? 'You gave the amount. The age you stop is the first age your savings cover a typical retirement, and the yearly spending is what they pay then. Everything in grey is a typical value, marked Guess.' : 'You gave the amount. The yearly spending is what you spend today, from your own numbers, and the age you stop is the first age your savings cover it. Everything in grey is a typical value, marked Guess.'),
     h('ul.rg-rows', {}, rowsShown.map(r => h(`li${tagOf(r.key) === 'Guess' ? '.rg-guess' : ''}`, {}, h('span.rg-lab', {}, r.label), h('span.rg-val', {}, r.show(P[r.key])), tag(tagOf(r.key)), typical(r)))),
     S.skipped ? h('p.st-small.st-soft', { id: 'skipnote' }, `You skipped the spending question, so the plan aims at a typical ${big(RP_RULES.spendGuess)} a year. `, h('button.st-btn.slim', { type: 'button', id: 'askagain', onClick: () => { keep({ ask: true }); api.render(); } }, 'Answer it')) : null,
+    using != null ? h('p', { id: 'using', style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } }, h('span', {}, `Using your ${big(using)} a month.`), h('button.st-btn.slim', { type: 'button', id: 'changespend', 'aria-label': 'Change what you spend a month', onClick: () => { keep({ ask: true }); api.render(); } }, 'Change')) : null,
     S.today ? h('div.st-field', { id: 'aim' }, h('div.st-flabel', {}, 'Retirement spending to aim at'), h('div.st-chips', {}, chip('Today\'s spending', (S.share ?? 1) === 1, () => begin(S.start, S.amount, 1, again)), chip(`${pct(RP_RULES.spendShare)} of today`, S.share === RP_RULES.spendShare, () => begin(S.start, S.amount, RP_RULES.spendShare, again)))) : null,
     h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, `Growth of ${pct(P.r)} a year is after inflation, so every amount is in today's dollars. You can change both rates in step 4.`));
 

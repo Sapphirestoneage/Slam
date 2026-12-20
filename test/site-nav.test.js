@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { allPages, navFile, stripLabels, lastLabel, quizCards, toolsFile, tipsFile, pastTips, top, menu } from '../tools/site_pages.mjs';
+import { allPages, navFile, stripLabels, lastLabel, quizCards, toolsFile, top, menu } from '../tools/site_pages.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const html = allPages().filter(([f]) => f.endsWith('.html'));
@@ -78,19 +78,27 @@ test('the frame script: the menu, Escape, a tap outside, the fade and the search
 });
 
 // SLAM-NAV-2
-test('Past tips: newest first, each folded to its title, and nothing at all while the file is empty', () => {
-  assert.equal(pastTips([]), '');
-  const out = pastTips([{ title: 'Older tip', date: '2026-12-01', body: 'One.' }, { title: 'Newer <tip>', date: '2026-12-15', body: ['Two.', 'Three.'] }]);
-  assert.ok(out.indexOf('Newer') < out.indexOf('Older tip'));
-  assert.match(out, /<h2 id="past-h">Past tips<\/h2>/); assert.equal(out.match(/<details class="si-fold">/g).length, 2); assert.ok(!/<details[^>]* open/.test(out));
-  assert.match(out, /Newer &lt;tip&gt;/); assert.match(out, /Dec 15, 2026/); assert.match(out, /<p>Three\.<\/p>/);
+test('Past tips: read from the table of sent tips, newest first, each folded to its title, hidden while there is none', async () => {
+  const { sentTips, showPastTips } = await import('../js/site/tips.js');
+  assert.deepEqual(sentTips(null), []); assert.deepEqual(sentTips([{ title: '', body: 'x', sent_on: '2026-12-01' }, { title: 'No day', body: 'x' }]), []);
+  const rows = [{ title: 'Older tip', body: 'One.', sent_on: '2026-12-01' }, { title: 'Newer <tip>', body: 'Two.\n\nThree.', sent_on: '2026-12-15' }];
+  assert.deepEqual(sentTips(rows), [{ title: 'Newer <tip>', day: 'Dec 15, 2026', paragraphs: ['Two.', 'Three.'] }, { title: 'Older tip', day: 'Dec 1, 2026', paragraphs: ['One.'] }]);
   const page = html.find(([f]) => f === 'tips.html')[1];
-  assert.equal(/Past tips/.test(page), tipsFile().tips.length > 0);
+  assert.match(page, /<section id="past" data-past hidden aria-labelledby="past-h">\n<h2 id="past-h">Past tips<\/h2>/, 'the section is written hidden');
+  assert.match(page, /src="js\/site\/tips\.js/); assert.ok(!existsSync(new URL('data/site/tips.json', ROOT)), 'the file is no longer the source');
+  // On the page: nothing shows with no rows or no answer; with rows the section opens and each tip is folded.
+  const made = [], node = (tag) => ({ tag, kids: [], className: '', textContent: null, append(...k) { this.kids.push(...k); } });
+  const list = { replaceChildren: (...k) => made.push(...k) }, past = { hidden: true, querySelector: () => list };
+  const doc = { querySelector: () => past, createElement: node };
+  assert.equal(await showPastTips(doc, { load: async () => [] }), 0); assert.equal(await showPastTips(doc, { load: async () => { throw new Error('offline'); } }), 0); assert.equal(past.hidden, true);
+  assert.equal(await showPastTips(doc, { load: async () => rows }), 2); assert.equal(past.hidden, false);
+  assert.deepEqual(made.map(d => [d.tag, d.className, d.open, d.kids[0].tag, d.kids[0].textContent]), [['details', 'si-fold', undefined, 'summary', 'Newer <tip>'], ['details', 'si-fold', undefined, 'summary', 'Older tip']]);
 });
 
 test('the top bar goes slim once the page is scrolled, and gives its height back so the page does not jump', () => {
   const js = readFileSync(new URL('js/site/chrome.js', ROOT), 'utf8'), css = readFileSync(new URL('css/site.css', ROOT), 'utf8');
   assert.match(js, /classList\.toggle\('slim', want\)/); assert.match(js, /marginBottom = want \?/);
+  assert.match(js, /moved > 0/, 'it slims on the way down only, so the full bar returns on the way up');
   assert.match(css, /\.si-top\.slim \.si-brand small \{ display: none; \}/);
 });
 
@@ -98,4 +106,12 @@ test('no Back in the top bar, so each step-by-step public tool keeps its own Bac
   assert.ok(!/data-back|>Back</.test(top('')));
   for (const [file, word] of [['js/solo/retireguide.js', "btn('Back'"], ['js/site/era.js', 'Back one'], ['js/site/quiz.js', 'onBack'], ['js/solo/quiz.js', 'Back'], ['js/site/work.js', 'Back']])
     assert.ok(readFileSync(new URL(file, ROOT), 'utf8').includes(word), `${file} has its own Back`);
+});
+
+test('the mail function sends the weekly tip for the admin only, and keeps it in sent_tips only once it was sent', () => {
+  const fn = readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8'), at = fn.indexOf('body?.kind === "send_tip"');
+  assert.ok(at > 0); const part = fn.slice(at, fn.indexOf('return reply(400, { error: "kind?" })'));
+  assert.ok(part.indexOf('rpc/is_admin') < part.indexOf('"admin only"') && part.indexOf('"admin only"') < part.indexOf('send('), 'the admin is checked before anything is sent');
+  assert.ok(part.indexOf('if (!RESEND)') < part.indexOf('db("sent_tips"'), 'nothing is kept while the email service is off');
+  assert.ok(part.indexOf('if (!sent)') < part.indexOf('db("sent_tips"'), 'a tip is kept only when it went out');
 });

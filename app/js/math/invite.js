@@ -54,3 +54,11 @@ export function newestByFile(invites) {
   for (const i of invites ?? []) if (!out[i.file_id] || i.created_at > out[i.file_id].created_at) out[i.file_id] = i;
   return out;
 }
+
+// Someone who joined stays in the list for 30 days, then moves to the folded "Joined" section. Nothing is removed.
+export const JOINED_FOLD_DAYS = 30;
+/** @param {{claimed_at?: string | null}[]} files @returns {{current: object[], joined: object[]}} */
+export function splitJoined(files, now = new Date()) {
+  const old = f => !!f.claimed_at && now.getTime() - new Date(f.claimed_at).getTime() >= JOINED_FOLD_DAYS * 864e5;
+  return { current: files.filter(f => !old(f)), joined: files.filter(old) };
+}

@@ -172,7 +172,7 @@ function peBook(c) {
     I = peIncome({ gross: pgNums(c).gross, data: PE_PRIORS });
   if (N.ready) {
     rows.push({ id: "pe_nw", label: "Net worth", v: d.nw });
-    rows.push({ id: "pe_mid", label: "The middle net worth at your age (SCF 2025)", v: N.median });
+    rows.push({ id: "pe_mid", label: "The middle net worth at your age (Federal Reserve survey, 2025)", v: N.median });
     rows.push({ id: "pe_ratio", label: "Your net worth, of the middle", v: N.ratio, f: "={pe_nw}/{pe_mid}" });
   }
   if (I.ready) {
