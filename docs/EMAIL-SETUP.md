@@ -286,3 +286,15 @@ The words of the emails come from `data/site/mail.json`, which `node tools/mail_
 
 To try it once the secrets are in: finish a quiz on the site, open "Email me my full result", tick the box, send to your own address.
 
+### The weekly tip before and after the key (added 2026-12-20, SLAM-INVITE-5)
+
+Before the key exists, someone who asks for the weekly tip is kept in the table `tip_waiting` and reads "You're on
+the list. We'll email you to confirm once tips start." Nothing is sent.
+
+The day `RESEND_API_KEY` is added, nothing has to be deployed. The next time the admin page is opened (or anyone
+signs up), the mail function sends each waiting address one email, "Confirm your weekly money tip". Only an address
+whose owner taps that email's button goes on the weekly list. No tip goes to anyone else.
+
+One thing must be in place first: the migration `20261220170000_mail_function_tables.sql`, which lets the mail
+function use the email list. Without it the function cannot keep, confirm or unsubscribe an address.
+

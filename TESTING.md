@@ -29,6 +29,38 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## The tip sign-up keeps the address, "App settings" (SLAM-INVITE-5, Dec 20 2026)
+
+- **`test/mail-fn.test.js`** (new, 4 tests): the deployed file itself is run against a stand-in database and a
+  stand-in email service. With no key: the address is kept, waiting, with the date of its yes; a second tap writes
+  nothing; nothing is sent. With the key: each waiting address gets one confirm email and never a second; the tip
+  list stays empty until the link is tapped; a tap puts only that address on the list; an email that fails goes back
+  to waiting; unsubscribing removes the waiting row and a new yes starts again.
+- **Door tests** (`test/doors.test.js`, 39 tests): a visitor, a signed-in person and a coach cannot read, add,
+  change or remove a row of `tip_waiting`; the admin reads and cannot write; the mail function's role holds exactly
+  the grants the function uses and no others.
+- **The deployed mail function (version 4), asked live with the public key:** a tip sign-up answers
+  `{"status":"waiting","kept":true}`; the same address again gives the same answer and still one row; "is sending
+  on?" answers `not_set_up`; a made-up confirm link reads "That link does not work anymore"; reading or adding to
+  `tip_waiting` as a visitor is refused (401). The one test row was then removed; the table and the email list are
+  empty.
+- **`node tools/e2e/tipbox_walk.cjs`** (new, 390 wide, passed; the mail function is a stand-in): the home page box
+  says "You're on the list. We'll email you to confirm once tips start.", with no error and no date; the Tips page
+  and Resources say the same; with email on it says "Check your email. One tap there confirms it."; with no answer
+  it says so and keeps what was typed.
+- **`node tools/e2e/nav_walk.cjs`** (390 wide, passed): signed in on the website, the three-bar menu's Account
+  section shows "App settings"; the line is tapped and opens the app's Settings screen, which offers the app's
+  sign-in; that screen says it is the app's own sign-in.
+- **Checks:** full tests 2,327 (0 failed); app tests 314; game tests 7,197 checks (0 failed); CSP 147 pages, nothing
+  refused; the invite, tip screen, account and site walks still pass; layout walk: the same 16 known findings
+  (9 clipped, 7 column), none on a page this prompt touched.
+- **Not tried:** a real confirm email and a real tap on its link (there is no email key), and the confirm and
+  unsubscribe steps on the live database (they need the grant that waits for Eli, question 716).
+
+Scores against `QA.md` (Claude's reading): the tip box passes all 12 at 390: one box, one button, one line that
+says what happened. The app sign-in screen passes 11 of 12: the new line sits under an empty gap left for messages
+(spacing, low).
+
 ## One address, the mail function deployed, the tip button, the Settings screen (SLAM-INVITE-4, Dec 20 2026)
 
 - **The deployed mail function, asked live with the public key:** "is sending on?" answers `{"status":"not_set_up"}`;

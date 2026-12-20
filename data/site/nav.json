@@ -16,7 +16,7 @@
  ],
  "account": {
   "out": [ { "label": "Sign in", "href": "account.html" }, { "label": "Make a free account", "href": "account.html" } ],
-  "in": [ { "label": "My results", "href": "account.html#home" }, { "label": "My plan", "href": "account.html#path" }, { "label": "My Wrapped", "href": "account.html#wrapped" }, { "label": "Settings", "href": "app/#/settings" }, { "label": "Sign out", "href": "account.html#signout" } ]
+  "in": [ { "label": "My results", "href": "account.html#home" }, { "label": "My plan", "href": "account.html#path" }, { "label": "My Wrapped", "href": "account.html#wrapped" }, { "label": "App settings", "href": "app/#/settings" }, { "label": "Sign out", "href": "account.html#signout" } ]
  },
  "work": { "label": "Work with Eli", "href": "work.html" },
  "search": { "label": "Search", "href": "library.html#q" },

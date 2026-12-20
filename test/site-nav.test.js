@@ -44,7 +44,7 @@ test('the menu: the tool categories, every public quiz by name, the resources, a
   const lib = html.find(([f]) => f === 'library.html')[1]; for (const h of hrefs(part('tools'))) assert.ok(lib.includes(`id="${h.split('#')[1]}"`), `the tools page has ${h}`);
   assert.deepEqual(names(part('quizzes')), quizCards().map(c => c.title)); assert.ok(quizCards().length >= 12);
   assert.deepEqual(names(part('resources')), ['Help and contact', 'About Eli', 'Free Money Fit Call', 'Weekly tips']);
-  assert.match(part('account'), /<ul data-when="out">.*Sign in.*Make a free account.*<\/ul><ul data-when="in" hidden>.*My results.*My plan.*My Wrapped.*Settings.*Sign out.*<\/ul>/);
+  assert.match(part('account'), /<ul data-when="out">.*Sign in.*Make a free account.*<\/ul><ul data-when="in" hidden>.*My results.*My plan.*My Wrapped.*App settings.*Sign out.*<\/ul>/);
 });
 
 test('every public quiz has a card on the Quizzes page, in the card style of the tools page', () => {
@@ -181,7 +181,7 @@ test('the real domain is named in the config and the docs only; everything else 
 test('the mail function: with no email key every send branch answers not_set_up before it reads or writes anything', () => {
   const fn = readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8');
   assert.match(fn, /const NOT_SET_UP = \(\) => reply\(200, \{ status: "not_set_up", sent: false \}\);/);
-  for (const kind of ['brief', 'result', 'tip', 'send_tip']) {
+  for (const kind of ['brief', 'result', 'send_tip']) { // the weekly tip sign-up is kept, waiting (SLAM-INVITE-5)
     const at = fn.indexOf(`if (body?.kind === "${kind}") {`), part = fn.slice(at, fn.indexOf('\n  }\n', at)), stop = part.indexOf('if (!RESEND) return NOT_SET_UP();');
     assert.ok(at > 0 && stop > 0, `${kind} has the stop`);
     assert.ok(!/await db\(|await send\(|advance\(/.test(part.slice(0, stop)), `${kind}: nothing is read, kept or sent before the stop`);
@@ -203,7 +203,7 @@ test('Settings is its own screen of the app, and the site menu, the app menu, Pr
   assert.match(acct, /export function settings\(root, go\)/); assert.ok(read('app/js/main.js').includes("route === 'settings'"));
   for (const need of ["'Signed in as '", 'Eli can see this plan, and can fill things in with me (coach on)', "'Sign out'"]) assert.ok(acct.includes(need), need);
   assert.ok(read('app/js/ui.js').includes("['settings', 'Settings']"), 'the app\'s own menu');
-  assert.ok(navFile().account.in.some(l => l.label === 'Settings' && l.href === 'app/#/settings'), 'the three-bar menu, Account');
+  assert.ok(navFile().account.in.some(l => l.label === 'App settings' && l.href === 'app/#/settings'), 'the three-bar menu, Account (the app has its own sign-in)');
   assert.ok(acct.includes("go('settings')") && !read('app/js/screens/profile.js').includes("'Your account'"), 'Profile keeps one row that opens it');
   assert.ok(read('app/js/screens/invite.js').includes("h('a', { href: '#/settings' }, 'Settings')"), 'the claim line links to it');
 });

@@ -553,6 +553,8 @@
       /* app_steps (Dec 4 2026, the SLAM app) has no owner column either: a random id, the name of the step, the time */
       /* tip_queue (Dec 20 2026) holds the weekly tips the admin wrote and has not sent yet: no person in it */
       /* sent_tips (Dec 20 2026) holds the weekly tips that were emailed: a title, the words, the day */
+      /* tip_waiting (Dec 20 2026) holds an address given on the public site for the weekly tip, with no account:
+         like the email list, it is not tied to a player, and the address leaves it when the person unsubscribes */
       .filter(
         t =>
           ![
@@ -566,6 +568,7 @@
             "app_steps",
             "sent_tips",
             "tip_queue",
+            "tip_waiting",
           ].includes(t)
       )
       /* or the database itself takes the rows with the account: each column of the table that points at an

@@ -5,7 +5,7 @@
 import { refOf, track, anonId } from './track.js';
 import { showWelcome } from './welcome.js';
 import { searchBox } from './search.js';
-import { okEmail, mailBody, sendMail } from './mail.js';
+import { okEmail, mailBody, askMail, tipSays } from './mail.js';
 
 refOf(location.search);
 const signedIn = (() => { try { return !!JSON.parse(localStorage.getItem('slam.session') || 'null')?.access_token; } catch { return false; } })();
@@ -14,16 +14,18 @@ searchBox();
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href="work.html"]'); if (a) track('coaching_tapped', 'home', { once: false }); });
 
 // The weekly money tip: one box and one button. Tapping the button is the yes (its words say what is sent), so the
-// address goes to the mail function with consent. The words on the page are data/site/home.json ("tip").
+// address goes to the mail function with consent. It is kept, waiting, and gets one email to confirm once tips
+// start (SLAM-INVITE-5). The words on the page are data/site/home.json ("tip").
 const tip = document.querySelector('[data-tip]');
 if (tip) {
   const box = tip.querySelector('input'), say = tip.querySelector('[data-tip-say]'), btn = tip.querySelector('[data-tip-go]');
   const go = async () => {
     if (!okEmail(box.value)) { say.textContent = tip.dataset.bad; box.focus(); return; }
     btn.disabled = true; say.textContent = 'Sending.';
-    const ok = await sendMail(mailBody({ email: box.value, consent: true, kind: 'tip', item: 'weeklytip', anon: anonId(), ref: refOf(location.search) }));
+    const answer = await askMail(mailBody({ email: box.value, consent: true, kind: 'tip', item: 'weeklytip', anon: anonId(), ref: refOf(location.search) }));
+    const words = tipSays(answer, tip.dataset), ok = words !== tip.dataset.off; // kept: it waits, or the confirm email is on its way
     if (ok) { track('email_given', 'weeklytip', { once: false }); box.value = ''; }
-    btn.disabled = false; say.textContent = ok ? tip.dataset.ok : tip.dataset.off;
+    btn.disabled = false; say.textContent = words;
   };
   btn.addEventListener('click', go);
   box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });

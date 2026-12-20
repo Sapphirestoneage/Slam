@@ -6,7 +6,10 @@
 //   POST { kind: 'result', email, consent: true, item, result }   "Email me my full result": keeps the address with
 //        its consent, sends email 1, and lines up the follow-ups (2 a lesson, 3 a client story when one is written,
 //        4 a free tool, 5 an invite to the free call), two days apart.
-//   POST { kind: 'tip', email, consent: true }   the weekly money tip: keeps the address with its yes. No series.
+//   POST { kind: 'tip', email, consent: true }   the weekly money tip: keeps the address with its yes and the date,
+//        waiting (table tip_waiting), and answers { status: 'waiting' } (no email key yet) or { status: 'asked' }.
+//        Each waiting address gets ONE confirm email once the key exists; no tip goes to it until it confirms.
+//   GET ?c=<token>                          the confirm link of that email: puts the address on the email list.
 //   POST { kind: 'send_tip', title, body, link }   the admin only: sends this week's tip to the list and keeps it in
 //        the table sent_tips, which the Tips page reads (SLAM-INVITE-2). A tip is kept only when it was sent. link is
 //        the page of one public tool (a file name of the site); the email's button opens it.
@@ -18,8 +21,9 @@
 //   GET or POST ?u=<token>                  one-click unsubscribe.
 //
 // Until the key of the email service exists (RESEND_API_KEY), every branch that would send answers
-// { status: 'not_set_up' } and changes nothing: no address is kept, nothing is lined up, no tip is saved. The day the
-// key is added, the same deployed function starts sending; no new deploy is needed (SLAM-INVITE-4).
+// { status: 'not_set_up' } and changes nothing: nothing is lined up, no tip is saved. The one thing kept is a weekly
+// tip sign-up, which waits (SLAM-INVITE-5). The day the key is added, the same deployed function starts sending and
+// asks each waiting address to confirm; no new deploy is needed (SLAM-INVITE-4). No address is ever written to a log.
 //
 // Every email's words come from the site's own file data/site/mail.json (written by tools/mail_content.mjs), read
 // from the live site. Nothing a visitor types is put in an email, so the function cannot be used to send someone
@@ -83,19 +87,54 @@ async function tick(limit: number) {
   return sent;
 }
 
+// The one confirm email to each address that is waiting for the weekly tip (table tip_waiting). It runs by itself
+// whenever the function is called and the email key exists: nothing waits for a new deploy. Each address is marked
+// "asked" BEFORE its email goes, so two calls at the same moment never email one address twice. If the email does
+// not go, the address goes back to "waiting" for the next call. Returns how many went.
+async function askWaiting(limit: number) {
+  if (!RESEND) return 0;
+  const r = await db(`tip_waiting?select=id&status=eq.waiting&order=consent_at&limit=${limit}`), ids = r.ok ? (await r.json()).map((x: any) => x.id) : [];
+  if (!ids.length) return 0;
+  const c = await db(`tip_waiting?id=in.(${ids.join(",")})&status=eq.waiting`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "asked", asked_at: new Date().toISOString() }) }), rows = c.ok ? await c.json() : [];
+  let sent = 0;
+  for (const row of rows) {
+    const ok = await send(row.email, "Confirm your weekly money tip", ["You asked for the weekly money tip from Stress Less About Money: one short email a week.", "Tap the button to confirm. Until you do, no tip is sent to this address.", "If this was not you, do nothing: no more emails come to this address."], ["Yes, send me the tip", `${SELF}?c=${row.token}`], null);
+    if (ok) sent++; else await db(`tip_waiting?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ status: "waiting", asked_at: null }) });
+  }
+  return sent;
+}
+// A tap on the confirm link: the address goes on the email list as a weekly tip address (step 5: no result series),
+// and its waiting row is marked "confirmed". A second tap changes nothing.
+async function confirmTip(token: string) {
+  const r = await db(`tip_waiting?select=*&token=eq.${token}`), row = r.ok ? (await r.json())[0] : null;
+  if (!row) return page("That link does not work anymore. You can ask for the weekly tip again on the site.");
+  if (row.status !== "confirmed") {
+    const was = await db(`email_list?select=id&email=eq.${encodeURIComponent(row.email)}&item=eq.weeklytip`), old = was.ok ? (await was.json())[0] : null;
+    const fields = { email: row.email, item: "weeklytip", result: null, ref: row.ref, anonymous_id: row.anonymous_id, consent_at: new Date().toISOString(), unsubscribed_at: null, step: 5, next_at: null };
+    const w = await db(old ? `email_list?id=eq.${old.id}` : "email_list", { method: old ? "PATCH" : "POST", body: JSON.stringify(fields) });
+    if (!w.ok) return page("That did not save. Try the link again in a bit.");
+    await db(`tip_waiting?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ status: "confirmed", confirmed_at: new Date().toISOString() }) });
+  }
+  return page("You are confirmed. The weekly money tip comes to this address. Every email has a one-tap way out.");
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const u = new URL(req.url).searchParams.get("u");
   if (u) { // one-click unsubscribe, from the link or from the mail app's own button
     if (!/^[0-9a-f-]{36}$/.test(u)) return page("That link is not complete.");
-    await db(`email_list?unsub_token=eq.${u}`, { method: "PATCH", body: JSON.stringify({ unsubscribed_at: new Date().toISOString(), next_at: null }) });
+    const gone = await db(`email_list?unsub_token=eq.${u}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ unsubscribed_at: new Date().toISOString(), next_at: null }) }), rows = gone.ok ? await gone.json() : [];
+    // off the weekly tip: the address also leaves the waiting table, so a later yes starts again from the top
+    for (const r of rows) if (r.item === "weeklytip") await db(`tip_waiting?email=eq.${encodeURIComponent(r.email)}`, { method: "DELETE" });
     return page("You are unsubscribed. No more emails.");
   }
+  const c = new URL(req.url).searchParams.get("c");
+  if (c) return /^[0-9a-f-]{36}$/.test(c) ? confirmTip(c) : page("That link is not complete."); // the confirm link of the weekly tip
   if (req.method !== "POST") return reply(405, { error: "POST only" });
   let body: any = null; try { body = await req.json(); } catch { return reply(400, { error: "not JSON" }); }
   await words();
 
-  if (body?.kind === "tick") return reply(200, { sent: await tick(20) });
+  if (body?.kind === "tick") { await askWaiting(20); return reply(200, { sent: await tick(20) }); }
 
   if (body?.kind === "brief") {
     if (!RESEND) return NOT_SET_UP();
@@ -122,24 +161,27 @@ Deno.serve(async (req: Request) => {
     tick(5).catch(() => {}); // a visit also moves along anyone whose next email is due
     return reply(ok ? 200 : 503, { sent: ok });
   }
-  // The weekly money tip (the box on the home page): keeps the address with its yes, under the item "weeklytip". No
-  // follow-up series goes to this row (step 5, nothing due). Before the email service is switched on nothing is kept
-  // (SLAM-INVITE-4): the page says the tip is not sending yet.
-  // SLAM-HOME-2 (Eli): this branch stays ready to deploy and goes live once the Resend key exists. The weekly tip
-  // will be Eli's best "tip of the day" of that week.
+  // The weekly money tip (the box on the home page). The address is kept with its yes and the date in the table
+  // tip_waiting, status "waiting", whether or not the email service is switched on (SLAM-INVITE-5). It is not on the
+  // email list yet: askWaiting (above) sends it one confirm email once the key exists, and only a tap on that
+  // email's link puts it on the list. An address already kept (waiting, asked or confirmed) is not written again.
+  // Only this one table is touched here. The answer is the same for an address that is new, waiting or on the list,
+  // so the box cannot be used to find out who signed up.
+  // SLAM-HOME-2 (Eli): the weekly tip will be Eli's best "tip of the day" of that week.
   if (body?.kind === "tip") {
     const email = String(body.email ?? "").trim().toLowerCase();
     if (!okEmail(email) || body.consent !== true) return reply(400, { error: "an address and a yes are needed" });
-    if (!RESEND) return NOT_SET_UP();
-    const hour = new Date(Date.now() - 3600000).toISOString(), n = await db(`email_list?select=id&consent_at=gte.${hour}`, { headers: { Prefer: "count=exact" }, method: "HEAD" });
+    const hour = new Date(Date.now() - 3600000).toISOString(), n = await db(`tip_waiting?select=id&consent_at=gte.${hour}`, { headers: { Prefer: "count=exact" }, method: "HEAD" });
     if (Number((n.headers.get("content-range") ?? "/0").split("/")[1]) >= CAP_HOUR) return reply(429, { error: "too many this hour" });
-    const was = await db(`email_list?select=id,unsubscribed_at&email=eq.${encodeURIComponent(email)}&item=eq.weeklytip`), old = was.ok ? (await was.json())[0] : null;
-    if (old && !old.unsubscribed_at) return reply(200, { kept: true, sent: false }); // already on the list: nothing new to write or send
-    const fields = { email, item: "weeklytip", result: null, ref: okId(body.ref) ? body.ref : null, anonymous_id: /^[0-9a-f-]{36}$/.test(String(body.anonymous_id ?? "")) ? body.anonymous_id : null, consent_at: new Date().toISOString(), unsubscribed_at: null, step: 5, next_at: null };
-    const w = await db(old ? `email_list?id=eq.${old.id}` : "email_list", { method: old ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(fields) }), row = w.ok ? (await w.json())[0] : null;
-    if (!row) return reply(500, { error: "not kept" });
-    const ok = await send(email, "You are on the weekly money tip list", ["You asked for the weekly money tip from Stress Less About Money.", "It is one email a week: Eli's best money tip of that week. The next one comes to this address."], ["Open the site", SITE.origin], `${SELF}?u=${row.unsub_token}`);
-    return reply(200, { kept: true, sent: ok });
+    const was = await db(`tip_waiting?select=id&email=eq.${encodeURIComponent(email)}`);
+    if (!was.ok) return reply(500, { error: "not kept" });
+    if (!(await was.json()).length) { // new here (or back after unsubscribing, which removed the old row)
+      const fields = { email, consent_at: new Date().toISOString(), status: "waiting", ref: okId(body.ref) ? body.ref : null, anonymous_id: /^[0-9a-f-]{36}$/.test(String(body.anonymous_id ?? "")) ? body.anonymous_id : null };
+      const w = await db("tip_waiting", { method: "POST", body: JSON.stringify(fields) });
+      if (!w.ok) return reply(500, { error: "not kept" });
+    }
+    await askWaiting(20);
+    return reply(200, { status: RESEND ? "asked" : "waiting", kept: true });
   }
   // This week's tip, to everyone on the weekly list, then kept for the Tips page (table sent_tips). The admin only:
   // the caller's own sign-in is asked "is this the admin?". The words are Eli's, typed by Eli. A tip is kept only

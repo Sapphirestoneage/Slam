@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 716. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 717. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (27)
+### December 2026: open (28)
 
 | # | What it is about |
 |---|---|
+| [716](docs/questions/2026-12.md#q716) | SLAM-INVITE-5 (Dec 20 2026). (a) The mail function's role has no read or write on any table of the live project, so resu |
 | [715](docs/questions/2026-12.md#q715) | SLAM-INVITE-4 (Dec 20 2026). (a) With no email key the weekly tip sign-up box now keeps no address ("change nothing"), s |
 | [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
 | [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |
