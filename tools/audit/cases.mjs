@@ -51,6 +51,7 @@ import { coFeesAbove, coPaysForItself, coFlatVsAum } from '../../js/math/coachfe
 import { arYearOn, arSwing, arRank, arStop, AR_RULES } from '../../js/math/askrank.js'; // asking fewer questions (run Finish everything partly built, Part 17, M8Y)
 import { gfBackwards, gfPastSelf, gfBottleneck, GF_KINDS } from '../../js/math/feel.js'; // game feel (run Finish everything partly built, Part 20, M8J)
 
+import { investedDifference, costVsRetirement, delayToGoal, hoursOfWork } from '../../js/math/ripple.js'; // the shared next questions (NEXTQ-1, step 2)
 import { timelineOf, upFrontOf, setAsideOf } from '../../js/math/effects.js'; // the effects contract (NEXTQ-1, step 1)
 const [out = '/tmp/slam-audit-cases.json', nArg = '500', seedArg = '20261114'] = process.argv.slice(2);
 const N = Number(nArg), ref = JSON.parse(readFileSync(new URL('../../data/reference-2026.json', import.meta.url)));
@@ -711,6 +712,12 @@ for (let i = 0; i < N; i++) {
   { const one = kind => ({ kind, amount: kind === 'monthly' || kind === 'oneTime' ? (rnd() < 0.7 ? -1 : 1) * money(20, 60000) : money(500, 600000), start: pick([0, 0, 0, 3, 12, 30]), end: rnd() < 0.4 ? null : whole(1, 140), growth: pick([0, 0, 0.02, 0.03, 0.046, 0.07, 0.24, -0.15]), label: kind, ...(kind === 'asset' && rnd() < 0.2 ? { as: 'cash' } : {}) });
     const x = { list: Array.from({ length: whole(1, 6) }, () => one(pick(['monthly', 'oneTime', 'debt', 'asset']))), months: pick([12, 60, 120, 240]) }, T = timelineOf(x.list, x.months), at = [0, 1, 11, 12, 13, Math.floor(x.months / 2), x.months - 1].filter(m => m < x.months);
     add('fxTimeline', x, { cash: at.map(m => T.cash[m]), debt: at.map(m => T.debt[m]), asset: at.map(m => T.asset[m]), cashSum: T.cash.reduce((a, b) => a + b, 0), upFront: upFrontOf(x.list), setAside: setAsideOf(x.list) }); }
+  // The ripple (NEXTQ-1, step 2): a gap invested, the cost at the age work stops, the delay to a goal, hours of work
+  { const x = { monthlyGap: pick([0, 1, -1]) * money(10, 4000), oneTime: pick([0, 1, 1, -1]) * money(100, 200000), years: pick([1, 5, 10, 30, 43]), rate: pick([0, 0.04, 0.07, 0.0914]), gapGrowth: pick([0, 0, 0.02, 0.028, 0.046]) }, r = investedDifference(x.monthlyGap, x.oneTime, x.years, x.rate, x.gapGrowth);
+    add('rpInvested', x, { total: r.total, put: r.put, gain: r.gain, mid: r.path[Math.ceil(x.years / 2)] }); }
+  { const x = { dollars: money(5, 90000), age: whole(18, 70), retireAge: pick([null, 55, 60, 65, 67]), rate: pick([0.05, 0.07]) }, r = costVsRetirement(x.dollars, x.age, x.retireAge, x.rate); add('rpRetire', x, { years: r.years, later: r.later, times: r.times }); }
+  { const x = { what: rnd() < 0.5 ? { dollars: money(20, 50000) } : { monthly: money(10, 1500) }, goal: { left: money(200, 120000), monthly: money(25, 3000) } }, r = delayToGoal(x.what, x.goal); add('rpDelay', x, { months: r.months, never: !!r.never }); }
+  { const x = { dollars: money(5, 90000), hourly: between(4, 140) }, r = hoursOfWork(x.dollars, x.hourly); add('rpHours', x, { hours: r.hours, days: r.days, weeks: r.weeks }); }
 }
 writeFileSync(out, JSON.stringify({ seed: Number(seedArg), perFunction: N, made: new Date().toISOString().slice(0, 10), cases }));
 const count = {}; for (const c of cases) count[c.fn] = (count[c.fn] || 0) + 1;

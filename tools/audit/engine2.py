@@ -3177,6 +3177,35 @@ def run(cases, ref, il=None):
                         L['worst_tax_gap'] = y['tax_gap']; L['worst_tax_case'] = {'age': y['age'], 'input': x}
         elif fn == 'fxTimeline':
             fx_check(x, o, ck)
+        elif fn == 'rpInvested':
+            # the lump by the closed form; each year's level gap as an annuity, grown to the end (SLAM steps month by month)
+            n, rm = x['years'], (1 + x['rate']) ** (1 / 12) - 1
+            total, put, gap, mid_at, mid = x['oneTime'] * (1 + x['rate']) ** n, x['oneTime'], x['monthlyGap'], math.ceil(n / 2), None
+            def upto(yrs):
+                t, g = x['oneTime'] * (1 + x['rate']) ** yrs, x['monthlyGap']
+                for y in range(yrs):
+                    year_end = g * 12 if rm == 0 else g * ((1 + rm) ** 12 - 1) / rm
+                    t += year_end * (1 + x['rate']) ** (yrs - 1 - y); g *= 1 + x['gapGrowth']
+                return t
+            for y in range(n):
+                put += gap * 12; gap *= 1 + x['gapGrowth']
+            total = upto(n)
+            ck('invested, the total', o['total'], total, 0.01); ck('put in', o['put'], put, 0.01); ck('the growth', o['gain'], total - put, 0.01); ck('half way', o['mid'], upto(mid_at), 0.01)
+        elif fn == 'rpRetire':
+            years = max(0, (x['retireAge'] or 65) - x['age']); later = x['dollars']
+            for _ in range(years): later *= 1 + x['rate']
+            ck('years to go', o['years'], years, 0); ck('worth then', o['later'], later, 0.01); ck('times', o['times'], later / x['dollars'], 1e-9)
+        elif fn == 'rpDelay':
+            w, g = x['what'], x['goal']
+            if 'dollars' in w:
+                months, never = -(-w['dollars'] // g['monthly']), False
+            else:
+                slow = g['monthly'] - w['monthly']; never = slow <= 0
+                months = None if never else -(-g['left'] // slow) - -(-g['left'] // g['monthly'])
+            ck('months of delay', o['months'], months, 0); ck('never', o['never'], never)
+        elif fn == 'rpHours':
+            hrs = x['dollars'] / x['hourly']
+            ck('hours', o['hours'], hrs, 1e-9); ck('days', o['days'], hrs / 8, 1e-9); ck('weeks', o['weeks'], hrs / 40, 1e-9)
         elif fn == 'wayHistory':
             mine = way_history(x['cycles'], x['tolerate'])
             for name in ('n', 'ok', 'worst', 'cutsWorst'):
