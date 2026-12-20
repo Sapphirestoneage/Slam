@@ -30,25 +30,26 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 724. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 725. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (35)
+### December 2026: open (36)
 
 | # | What it is about |
 |---|---|
-| [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): where this work sits. |
-| [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
-| [721](docs/questions/2026-12.md#q721) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
-| [720](docs/questions/2026-12.md#q720) | NEXTQ-1 (Dec 20 2026): payoff order on the card payoff tool. |
-| [719](docs/questions/2026-12.md#q719) | NEXTQ-1 (Dec 20 2026): should the Main stack feed the plan? |
-| [718](docs/questions/2026-12.md#q718) | NEXTQ-1 (Dec 20 2026): three small choices in the ladders. |
-| [717](docs/questions/2026-12.md#q717) | NEXTQ-1 (Dec 20 2026): the balance transfer on the card payoff tool. |
-| [716](docs/questions/2026-12.md#q716) | NEXTQ-1 (Dec 20 2026): how fast costs rise. |
+| [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
+| [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
+| [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
+| [721](docs/questions/2026-12.md#q721) | NEXTQ-1 (Dec 20 2026): payoff order on the card payoff tool. |
+| [720](docs/questions/2026-12.md#q720) | NEXTQ-1 (Dec 20 2026): should the Main stack feed the plan? |
+| [719](docs/questions/2026-12.md#q719) | NEXTQ-1 (Dec 20 2026): three small choices in the ladders. |
+| [718](docs/questions/2026-12.md#q718) | NEXTQ-1 (Dec 20 2026): the balance transfer on the card payoff tool. |
+| [717](docs/questions/2026-12.md#q717) | NEXTQ-1 (Dec 20 2026): how fast costs rise. |
+| [716](docs/questions/2026-12.md#q716) | SLAM-INVITE-5 (Dec 20 2026). (a) The mail function's role has no read or write on any table of the live project, so resu |
 | [715](docs/questions/2026-12.md#q715) | SLAM-INVITE-4 (Dec 20 2026). (a) With no email key the weekly tip sign-up box now keeps no address ("change nothing"), s |
 | [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
 | [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |

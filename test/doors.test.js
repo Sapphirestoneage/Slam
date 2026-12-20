@@ -66,7 +66,7 @@ const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0
 const TABLES = ['account_setup', 'accounts', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'call_requests', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf', 'email_list',
   'file_invites', 'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
-  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'sent_tips', 'site_settings', 'space_members', 'spaces', 'tip_queue'];
+  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'sent_tips', 'site_settings', 'space_members', 'spaces', 'tip_queue', 'tip_waiting'];
 
 test('the list of tables here is the list in the database (a new table needs its doors tried)', async () => {
   const { rows: found } = await db.root(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1`);
@@ -781,6 +781,29 @@ test('sent tips: anyone reads them, and nobody but the mail function adds, chang
   assert.equal((await db.root('select count(*)::int as n from sent_tips')).rows[0].n, 2);
   assert.ok((await db.root(`select 1`)).rows, 'the owner of the database (the function\'s key) is not held back by these rules');
   await db.root('delete from sent_tips');
+});
+
+// SLAM-INVITE-5: the addresses waiting for the weekly tip. Only the mail function writes; only the admin reads.
+test('the waiting tip list: nobody but the mail function adds, changes or removes an address, and only the admin reads it', async () => {
+  await attempt(P.admin, 'select 1');
+  await db.root(`insert into tip_waiting (email) values ('waiting@example.com')`);
+  for (const who of [VISITOR, P.out, P.cal]) {
+    assert.ok(keptOut(await db.as(who, 'select * from tip_waiting')), `${who ?? 'a visitor'} read the waiting list`);
+    assert.ok((await db.as(who, `insert into tip_waiting (email) values ('mine@example.com')`)).refused, `${who ?? 'a visitor'} added an address`);
+    assert.ok(keptOut(await db.as(who, `update tip_waiting set status = 'confirmed'`)), `${who ?? 'a visitor'} confirmed an address`);
+    assert.ok(keptOut(await db.as(who, 'delete from tip_waiting')), `${who ?? 'a visitor'} removed an address`);
+  }
+  assert.deepEqual((await db.as(P.admin, 'select email, status from tip_waiting')).rows, [{ email: 'waiting@example.com', status: 'waiting' }]);
+  assert.ok((await db.as(P.admin, `insert into tip_waiting (email) values ('admin@example.com')`)).refused, 'the admin reads and does not write');
+  assert.ok(keptOut(await db.as(P.admin, `update tip_waiting set status = 'confirmed'`)));
+  assert.ok((await db.root(`insert into tip_waiting (email) values ('waiting@example.com')`).catch(e => ({ refused: String(e) }))).refused, 'one row for an address');
+  assert.ok((await db.root(`insert into tip_waiting (email, status) values ('b@example.com', 'sent')`).catch(e => ({ refused: String(e) }))).refused, 'a status is waiting, asked or confirmed');
+  await db.root('delete from tip_waiting');
+  // The mail function works as the project's own role, which holds only what a migration grants it by name.
+  const may = async (t, what) => (await db.root(`select has_table_privilege('service_role', 'public.${t}', '${what}') as ok`)).rows[0].ok;
+  for (const what of ['select', 'insert', 'update', 'delete']) assert.ok(await may('tip_waiting', what), `the mail function may ${what} tip_waiting`);
+  for (const [t, what] of [['email_list', 'select'], ['email_list', 'insert'], ['email_list', 'update'], ['call_requests', 'select'], ['sent_tips', 'insert']]) assert.ok(await may(t, what), `the mail function may ${what} ${t}`);
+  for (const [t, what] of [['email_list', 'delete'], ['sent_tips', 'update'], ['sent_tips', 'delete'], ['call_requests', 'insert'], ['plans', 'select'], ['tip_queue', 'select'], ['file_invites', 'select']]) assert.ok(!(await may(t, what)), `the mail function may not ${what} ${t}`);
 });
 
 // SLAM-INVITE-3: the queue of weekly tips. Only the admin reads, adds, changes or removes one; a sent tip keeps its link.

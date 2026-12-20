@@ -12,10 +12,15 @@ export function mailBody({ email, consent, kind = 'result', item = null, result 
   if (!okEmail(email) || consent !== true) return null;
   return { kind, email: String(email).trim().toLowerCase(), consent: true, item, result, anonymous_id: anon, ref, ...(extra ? { extra } : {}) };
 }
-export async function sendMail(body, { cfg = supa, post = fetch } = {}) {
-  const c = await cfg(); if (!c || !body) return false;
-  return post(`${c.url}/functions/v1/mail`, { method: 'POST', headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => { if (!r.ok) return false; const j = await Promise.resolve(r.json?.()).catch(() => null); return j?.status !== 'not_set_up'; }).catch(() => false); // not_set_up: the email key is not there yet, nothing was sent or kept
+// The mail function's own answer (an object), or null when it did not answer or said no.
+export async function askMail(body, { cfg = supa, post = fetch } = {}) {
+  const c = await cfg(); if (!c || !body) return null;
+  return post(`${c.url}/functions/v1/mail`, { method: 'POST', headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => (r.ok ? (await Promise.resolve(r.json?.()).catch(() => null)) ?? {} : null)).catch(() => null);
 }
+// Did it send? not_set_up: the email key is not there yet, nothing was sent or kept.
+export async function sendMail(body, opts) { const j = await askMail(body, opts); return !!j && j.status !== 'not_set_up'; }
+// The words under the weekly tip box for the mail function's answer. says: { wait, asked, off } (data/site/home.json).
+export const tipSays = (answer, says) => (answer?.status === 'waiting' ? says.wait : answer?.status === 'asked' ? says.asked : says.off);
 // The folded box under a result. item: the quiz or tool id. result: the result's id.
 export function mailSlot(item, result) {
   const say = h('p.st-small', { role: 'status', style: { margin: '6px 0 0' } }, ''), box = h('input', { type: 'email', id: 'mailto', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com', 'aria-label': 'Your email address' }), tick = h('input', { type: 'checkbox', id: 'mailok' });

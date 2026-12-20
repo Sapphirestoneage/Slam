@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=3ba92076';
-import * as store from '../store.js?v=3ba92076';
-import * as auth from '../auth.js?v=3ba92076';
-import { withDevice } from '../math/actual.js?v=3ba92076';
-import { brief } from '../math/levels.js?v=3ba92076';
-import { focusAll } from '../math/focus.js?v=3ba92076';
-import { fillBlanks } from '../math/together.js?v=3ba92076';
-import { coachParts, filledNote } from './together.js?v=3ba92076';
-import { steps } from '../flow.js?v=3ba92076';
-import { modeSwitch, buildNote } from '../live.js?v=3ba92076';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=7d5a0069';
+import * as store from '../store.js?v=7d5a0069';
+import * as auth from '../auth.js?v=7d5a0069';
+import { withDevice } from '../math/actual.js?v=7d5a0069';
+import { brief } from '../math/levels.js?v=7d5a0069';
+import { focusAll } from '../math/focus.js?v=7d5a0069';
+import { fillBlanks } from '../math/together.js?v=7d5a0069';
+import { coachParts, filledNote } from './together.js?v=7d5a0069';
+import { steps } from '../flow.js?v=7d5a0069';
+import { modeSwitch, buildNote } from '../live.js?v=7d5a0069';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -176,7 +176,13 @@ export function signin(root, go) {
         h('label', { class: 'label' }, 'Password'),
         pw,
         btn('Continue', go1, 'primary wide'),
-        msg
+        msg,
+        // The website has its own sign-in (a link by email, no password). The two are not joined yet (SLAM-INVITE-5).
+        h(
+          'p',
+          { class: 'muted', id: 'appsignin' },
+          "This is the app's own sign-in, with its own password. It is separate from the website's."
+        )
       )
     )
   );

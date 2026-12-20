@@ -88,9 +88,10 @@ test('search: by the words of the question, best first, as the person types', ()
 test('the weekly tip: the button is the yes, the address is cleaned, and the mail function keeps it apart from a result', () => {
   assert.deepEqual(mailBody({ email: ' Ada@Example.com ', consent: true, kind: 'tip', item: 'weeklytip', anon: 'a', ref: null }), { kind: 'tip', email: 'ada@example.com', consent: true, item: 'weeklytip', result: null, anonymous_id: 'a', ref: null });
   assert.equal(mailBody({ email: 'not an address', consent: true, kind: 'tip' }), null);
-  const fn = read('supabase/functions/mail/index.ts'), tip = fn.slice(fn.indexOf('body?.kind === "tip"'));
-  assert.match(tip, /body\.consent !== true/); assert.match(tip, /item: "weeklytip"/); assert.match(tip, /step: 5, next_at: null/, 'no result series goes to a tip address');
-  assert.match(tip, /unsub_token/, 'the hello carries the way out');
+  // SLAM-INVITE-5: the address waits (table tip_waiting); only a confirmed one goes on the email list (test/mail-fn.test.js runs it)
+  const fn = read('supabase/functions/mail/index.ts'), tip = fn.slice(fn.indexOf('body?.kind === "tip"'), fn.indexOf('body?.kind === "tip_ready"'));
+  assert.match(tip, /body\.consent !== true/); assert.match(tip, /status: "waiting"/); assert.doesNotMatch(tip, /"email_list"|NOT_SET_UP/, 'the sign-up is kept waiting, never put straight on the list');
+  assert.match(fn.slice(fn.indexOf('async function confirmTip')), /item: "weeklytip"[^\n]*step: 5, next_at: null/, 'no result series goes to a tip address');
   assert.match(read('js/site/home.js'), /kind: 'tip', item: 'weeklytip'/);
   assert.match(text(read('privacy.html')), /If you ask for the weekly money tip/);
 });

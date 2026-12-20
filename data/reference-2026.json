@@ -547,15 +547,15 @@
     "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
   },
   "costGrowth": {
-    "about": "NEXTQ-1 (Dec 20 2026): how fast a recurring cost usually rises in a year. A cost box on a calculator carries its rate, folded under the box and shown grey as typical until the person taps their own. Each rate is the most recent one-year change a dated source prints, not a long-run average (QUESTIONS 716 asks Eli whether to hold to a long-run average instead). A key listed in guess has no dated source: it is a Guess for Eli.",
+    "about": "NEXTQ-1 (Dec 20 2026): how fast a recurring cost usually rises in a year. A cost box on a calculator carries its rate, folded under the box and shown grey as typical until the person taps their own. Each rate is the most recent one-year change a dated source prints, not a long-run average (QUESTIONS 717 asks Eli whether to hold to a long-run average instead). A key listed in guess has no dated source: it is a Guess for Eli.",
     "rates": { "rent": 0.028, "propertyTax": 0.03, "homeInsurance": 0.046, "hoa": 0.03, "maintenance": 0.03, "carInsurance": 0.059 },
     "sources": {
       "rent": "Bureau of Labor Statistics, Consumer Price Index, rent of primary residence, US city average (series CUUR0000SEHA): up 2.8% over the 12 months ending September 2026. Read through a web search of the FRED page on Dec 20 2026; bls.gov was not opened from the build",
       "propertyTax": "ATTOM, 2025 property tax analysis (published April 2026): the average tax bill on a single-family home rose about 3% in 2025, to $4,427. Read through a web search on Dec 20 2026",
       "homeInsurance": "NerdWallet, home insurance pricing report 2026: premiums rose about 4.6% nationally from the first quarter of 2025 to the first quarter of 2026. Other 2026 reports run from 2.2% (Insurify, first half of 2026) to 4.8% (Matic). Read through a web search on Dec 20 2026",
-      "hoa": "Guess for Eli: no dated source was found for the yearly rise of HOA dues. 3% is a placeholder (QUESTIONS 716)",
-      "maintenance": "Guess for Eli: no dated source was found for the yearly rise of home maintenance. 3% is a placeholder, the same pace the rent or buy tool starts home values at (QUESTIONS 716)",
-      "carInsurance": "Bureau of Labor Statistics, Consumer Price Index, motor vehicle insurance: up 5.9% over the 12 months ending February 2026, as quoted in a web search on Dec 20 2026. Premium trackers print far less for 2026 (Insurify about 1%, ValuePenguin 0.67%), so QUESTIONS 716 asks Eli which to hold to"
+      "hoa": "Guess for Eli: no dated source was found for the yearly rise of HOA dues. 3% is a placeholder (QUESTIONS 717)",
+      "maintenance": "Guess for Eli: no dated source was found for the yearly rise of home maintenance. 3% is a placeholder, the same pace the rent or buy tool starts home values at (QUESTIONS 717)",
+      "carInsurance": "Bureau of Labor Statistics, Consumer Price Index, motor vehicle insurance: up 5.9% over the 12 months ending February 2026, as quoted in a web search on Dec 20 2026. Premium trackers print far less for 2026 (Insurify about 1%, ValuePenguin 0.67%), so QUESTIONS 717 asks Eli which to hold to"
     },
     "guess": ["hoa", "maintenance"],
     "date": "2026-12-20"

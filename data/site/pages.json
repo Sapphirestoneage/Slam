@@ -35,7 +35,7 @@
           { "p": "Your email address, which result you asked for, and the time you ticked the box. You get your result and a few short follow-ups. Every email has a one-tap unsubscribe, and after it no more are sent. The emails are sent through Resend, an email service." }
         ] },
         { "fold": "If you ask for the weekly money tip", "a": [
-          { "p": "Your email address and the time you tapped the button. You get one short email a week. Every email has a one-tap unsubscribe, and after it no more are sent." }
+          { "p": "Your email address and the time you tapped the button. You get one email that asks you to confirm, and no tip until you do. After that, one short email a week. Every email has a one-tap unsubscribe, and after it no more are sent." }
         ] },
         { "fold": "If you book a free call", "a": [
           { "p": "Your five tap answers go to Eli. If you leave the box ticked, the numbers saved on your device go with them, so the call starts where you are. You pick the time on Calendly, which keeps your name and email under its own privacy policy." }

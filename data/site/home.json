@@ -23,7 +23,8 @@
   { "id": "twins", "name": "Money twins", "line": "Eight taps each. Your match percent." }
  ],
  "tip": { "title": "A weekly money tip, by email", "label": "Your email", "placeholder": "you@example.com", "button": "Send me the tip", "line": "One email a week. Unsubscribe anytime.",
-  "ok": "You're on the list. Every email has a one-tap way out.", "off": "The weekly tip is not switched on yet, so your address was not kept. Please try again soon.", "bad": "That does not look like an email address." },
+  "wait": "You're on the list. We'll email you to confirm once tips start.", "asked": "Check your email. One tap there confirms it.",
+   "off": "That did not send. Try again in a bit.", "bad": "That does not look like an email address." },
  "work": { "title": "Work with Eli", "line": "A free 45-minute call. You leave with one real next step.", "pricing": "If coaching is a fit, I'll walk you through the options and pricing on the call.", "button": "Book a free call" },
  "eli": { "title": "Who is Eli?", "bio": "I'm Eli. I was an auditor at Deloitte, I've coached 250+ people through their money, and I'm working toward my AFC. I built this so money stops being a mystery.", "photoAlt": "Eli", "placeholder": "Eli's photo goes here", "more": "More about Eli" }
 }

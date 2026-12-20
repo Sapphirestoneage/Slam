@@ -89,7 +89,15 @@ const ok = (yes, what) => { console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}`); if 
   await p.evaluate(() => localStorage.setItem('slam.session', JSON.stringify({ access_token: 'walk', user: 'walk' }))); await p.goto(BASE + '/tips.html'); await p.waitForSelector('[data-strip]');
   ok((await p.innerText('.si-strip a[data-account-link]')) === 'My account' && (await p.getAttribute('.si-strip a[aria-current]', 'href')) === 'tips.html', 'signed in: the label reads My account; Tips is marked on the tips page');
   await p.click('[data-menu-btn]'); await p.click('.si-mhead:has-text("Account")');
-  ok((await p.$$eval('#m-account ul:not([hidden]) a', as => as.map(a => a.textContent).join('|'))) === 'My results|My plan|My Wrapped|Settings|Sign out', 'signed in: My results, My plan, My Wrapped, Settings, Sign out');
+  ok((await p.$$eval('#m-account ul:not([hidden]) a', as => as.map(a => a.textContent).join('|'))) === 'My results|My plan|My Wrapped|App settings|Sign out', 'signed in: My results, My plan, My Wrapped, App settings, Sign out');
+  // SLAM-INVITE-5: the line is tapped, not only read. It opens the app's Settings, which asks for the app's own sign-in.
+  if (process.env.WALK_OUT) { fs.mkdirSync(process.env.WALK_OUT, { recursive: true }); await p.screenshot({ path: path.join(process.env.WALK_OUT, 'menu-app-settings.png') }); }
+  await p.click('#m-account ul:not([hidden]) a:has-text("App settings")'); await p.waitForURL(/\/app\/#\/settings$/); await p.waitForSelector('#settings, main .card');
+  ok(/Settings/.test(await p.innerText('body')) && await p.isVisible('button:has-text("Sign in")'), '"App settings" opens the app\'s Settings screen; signed in on the website only, it offers the app\'s sign-in');
+  await p.click('button:has-text("Sign in")'); await p.waitForSelector('#appsignin');
+  ok(/app's own sign-in, with its own password/.test(await p.innerText('#appsignin')), 'the app sign-in says it is the app\'s own, apart from the website\'s');
+  if (process.env.WALK_OUT) await p.screenshot({ path: path.join(process.env.WALK_OUT, 'app-sign-in.png') });
+  await p.goto(BASE + '/tips.html');
   await p.evaluate(() => localStorage.removeItem('slam.session'));
   // no page of the public site links into the game
   const into = []; for (const f of fs.readdirSync(path.join(__dirname, '../..')).filter(x => x.endsWith('.html'))) { const t = fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'); if (/<header class="si-top">/.test(t) && /href="\/?game\//.test(t)) into.push(f); }

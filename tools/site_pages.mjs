@@ -183,7 +183,7 @@ const photo = H => (SITE.ELI_PHOTO ? `<img class="si-photo" src="${esc(SITE.ELI_
 // The home page (SLAM-HOME-1): what the site is, a search box, six questions up front, a button to the tools page
 // with all of them (SLAM-TOOLS-1; no count in its words), one "Start here", then why (the mission and three rules), how, the quizzes, the weekly tip, the call and who Eli is.
 // The weekly tip: one box and one button (js/site/home.js sends it).
-const tipForm = H => `<section class="si-card si-tip" aria-labelledby="tip" data-tip data-ok="${esc(H.tip.ok)}" data-off="${esc(H.tip.off)}" data-bad="${esc(H.tip.bad)}">
+const tipForm = H => `<section class="si-card si-tip" aria-labelledby="tip" data-tip data-wait="${esc(H.tip.wait)}" data-asked="${esc(H.tip.asked)}" data-off="${esc(H.tip.off)}" data-bad="${esc(H.tip.bad)}">
 <h2 id="tip">${esc(H.tip.title)}</h2>
 <div class="si-tiprow">
 <label class="si-vh" for="tipmail">${esc(H.tip.label)}</label>
