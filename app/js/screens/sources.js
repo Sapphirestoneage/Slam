@@ -2,9 +2,9 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=8f08fe1a';
-import * as store from '../store.js?v=8f08fe1a';
-import { money } from '../math/fmt.js?v=8f08fe1a';
+import { h, btn, chip } from '../ui.js?v=09e14b54';
+import * as store from '../store.js?v=09e14b54';
+import { money } from '../math/fmt.js?v=09e14b54';
 import {
   SOURCE_KINDS,
   SCHOOL,
@@ -15,9 +15,9 @@ import {
   monthly,
   sourceName,
   whoseTaps,
-} from '../math/income.js?v=8f08fe1a';
-import { takeHome } from '../math/picture.js?v=8f08fe1a';
-import { amount } from './amount.js?v=8f08fe1a';
+} from '../math/income.js?v=09e14b54';
+import { takeHome } from '../math/picture.js?v=09e14b54';
+import { amount } from './amount.js?v=09e14b54';
 
 const CHIPS = [
   [500, ''],
@@ -66,6 +66,7 @@ export function sourceList(step, p, next, at = null) {
       on = open.has(s.id),
       m = monthly(s);
     const set = (f, v) => {
+      entry.saveTyped(); // a number typed and not saved yet is kept before the line is drawn again
       edit(s.id, x => (x[f] = v), sourceName(s));
       draw();
     };
@@ -205,6 +206,7 @@ export function sourceList(step, p, next, at = null) {
           btn(
             'Done with this one',
             () => {
+              entry.saveTyped();
               open.delete(s.id);
               draw();
             },

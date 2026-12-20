@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple, goalPlan } from './picture.js?v=8f08fe1a';
-import { retirement, paceLine } from './retire.js?v=8f08fe1a';
-import { forecast } from './forecast.js?v=8f08fe1a';
-import { path, currentStep } from './path.js?v=8f08fe1a';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=8f08fe1a';
-import { thingsToDo } from './todo.js?v=8f08fe1a';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=8f08fe1a';
-import { retiredDraw } from './flow.js?v=8f08fe1a';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=8f08fe1a';
+import { leftOver, cushion, bigE, toPay, takeHome, couple, goalPlan } from './picture.js?v=09e14b54';
+import { retirement, paceLine } from './retire.js?v=09e14b54';
+import { forecast } from './forecast.js?v=09e14b54';
+import { path, currentStep } from './path.js?v=09e14b54';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=09e14b54';
+import { thingsToDo } from './todo.js?v=09e14b54';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=09e14b54';
+import { retiredDraw } from './flow.js?v=09e14b54';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=09e14b54';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -166,5 +166,6 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
       `Your savings cover the ${money(-left)} a month that income does not. That is ${pct(rd.share, 1)} of them ` +
         `a year, inside the share that lasts.${next}`
     );
+  if (left != null && left < 0) return say(`Right now ${money(-left)} more goes out than comes in each month.${next}`);
   return say(left != null ? `You keep ${money(left)} a month.${next}` : next.trim());
 }

@@ -3,10 +3,10 @@
 // only how you answer: a tap becomes one number at once (its middle, "About $2,500"), saved as a Guess, that you can
 // nudge or type over. A typed number is Close. Exact is for sharpening, when the statement is open. Rates, ages and
 // counts keep their plain chips.
-import { h, btn, chip } from '../ui.js?v=8f08fe1a';
-import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=8f08fe1a';
-import { money } from '../math/fmt.js?v=8f08fe1a';
-import { perMonth } from '../math/picture.js?v=8f08fe1a';
+import { h, btn, chip } from '../ui.js?v=09e14b54';
+import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=09e14b54';
+import { money } from '../math/fmt.js?v=09e14b54';
+import { perMonth } from '../math/picture.js?v=09e14b54';
 
 const seg = (label, options, get, set) => {
   const box = h('div', { class: 'seg mini', role: 'group', 'aria-label': label });
@@ -49,7 +49,8 @@ export function amount(step, p, done, next, sharpening) {
     input.value = isRate ? +(cur * 100).toFixed(2) : cur;
   let sure = 'close',
     per = step.q.perStart ?? 'month', // paid by the week (unemployment): one tap says so, and the plan keeps the month (week x 52 / 12)
-    about = null; // the middle of the range just tapped, while the box still holds it
+    about = null, // the middle of the range just tapped, while the box still holds it
+    typed = false; // a number typed in the box and not saved yet
   const note = h('p', { class: 'muted small about', 'aria-live': 'polite' });
   const said = () => {
     const n = parseFloat(String(input.value).replace(/[$,%\s]/g, ''));
@@ -77,6 +78,7 @@ export function amount(step, p, done, next, sharpening) {
   };
   input.addEventListener('keydown', e => e.key === 'Enter' && use());
   input.addEventListener('input', () => {
+    typed = true;
     about = null;
     tell();
   });
@@ -163,7 +165,7 @@ export function amount(step, p, done, next, sharpening) {
         ),
     btn(banded ? 'Next' : 'Use this', use, 'primary')
   );
-  return h(
+  const whole = h(
     'div',
     {},
     step.q.per
@@ -194,4 +196,10 @@ export function amount(step, p, done, next, sharpening) {
     // Every amount can wait: a skipped one is a gap in the plan, never an error (SLAM-LIVECALL-1).
     btn(step.q.skip ?? 'Skip for now', () => done(null, 'skip'), 'ghost wide')
   );
+  // Inside a list line (sources.js), "Done with this one" calls this, so a typed number is kept even when its own
+  // button was not tapped.
+  whole.saveTyped = () => {
+    if (typed && said() != null) use();
+  };
+  return whole;
 }

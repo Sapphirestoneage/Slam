@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=8f08fe1a';
-import * as store from '../store.js?v=8f08fe1a';
-import * as auth from '../auth.js?v=8f08fe1a';
-import { withDevice } from '../math/actual.js?v=8f08fe1a';
-import { brief } from '../math/levels.js?v=8f08fe1a';
-import { focusAll } from '../math/focus.js?v=8f08fe1a';
-import { fillBlanks } from '../math/together.js?v=8f08fe1a';
-import { coachParts, filledNote } from './together.js?v=8f08fe1a';
-import { steps } from '../flow.js?v=8f08fe1a';
-import { modeSwitch, buildNote } from '../live.js?v=8f08fe1a';
+import { h, btn, bar, back, mount, toast } from '../ui.js?v=09e14b54';
+import * as store from '../store.js?v=09e14b54';
+import * as auth from '../auth.js?v=09e14b54';
+import { withDevice } from '../math/actual.js?v=09e14b54';
+import { brief } from '../math/levels.js?v=09e14b54';
+import { focusAll } from '../math/focus.js?v=09e14b54';
+import { fillBlanks } from '../math/together.js?v=09e14b54';
+import { coachParts, filledNote } from './together.js?v=09e14b54';
+import { steps } from '../flow.js?v=09e14b54';
+import { modeSwitch, buildNote } from '../live.js?v=09e14b54';
 
 // Signed in: what is shared with the coach, and Sign out. Not signed in: one line that offers to save the plan.
 export function accountCard(go) {
@@ -156,6 +156,19 @@ export async function coach(root, go, data, open) {
     bar('My clients', () => go('profile')),
     h('main', {}, h('p', { class: 'muted' }, 'Loading...'))
   );
+  // Opened by its address while signed out: the client list needs the coach's account first.
+  if (!auth.A.user)
+    return mount(
+      root,
+      bar('My clients', () => go('profile')),
+      h(
+        'main',
+        { class: 'start' },
+        h('h1', {}, 'Sign in to see your clients'),
+        btn('Sign in', () => go('signin'), 'primary'),
+        btn('Back to my plan', () => go('plan'), 'ghost')
+      )
+    );
   const names = Object.fromEntries(data.questions.map(q => [q.id, q.short])),
     [rows, stops, extra, built] = await Promise.all([
       auth.shared(),

@@ -141,7 +141,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=8f08fe1a')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=09e14b54')).json()).sims);
 // Paper wants the plan itself: open Today with its folds open, then the print window.
 function printPlan() {
   goTo('plan');
@@ -313,10 +313,18 @@ export function historyBar(st) {
 }
 
 // A toast at the bottom: what just happened, with an Undo button for 10 seconds.
-let toastTimer = null;
+let toastTimer = null,
+  toastAt = 0;
+// A toast belongs to the screen it was said on: moving to another screen takes it away, so it never sits over that
+// screen's buttons. One said as the screen changes (like "Your plan is sharper" on the way back) stays.
+if (typeof window !== 'undefined')
+  window.addEventListener('hashchange', () => {
+    if (Date.now() - toastAt > 800) document.querySelector('.toast')?.remove();
+  });
 export function toast(msg, undo, label = 'Undo') {
   document.querySelector('.toast')?.remove();
   clearTimeout(toastTimer);
+  toastAt = Date.now();
   const t = h(
     'div',
     { class: 'toast', role: 'status' },

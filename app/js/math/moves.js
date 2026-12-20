@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=8f08fe1a';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=09e14b54';
 import {
   goalPlans,
   usableCash,
@@ -15,15 +15,15 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=8f08fe1a';
-import { retirement } from './retire.js?v=8f08fe1a';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=8f08fe1a';
-import { payoff } from './debt.js?v=8f08fe1a';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=8f08fe1a';
-import { checkMoves } from './checks.js?v=8f08fe1a';
-import { soloWork } from './income.js?v=8f08fe1a';
-import { slowCheck } from './edges.js?v=8f08fe1a';
-import { REF } from './ref.js?v=8f08fe1a';
+} from './picture.js?v=09e14b54';
+import { retirement } from './retire.js?v=09e14b54';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=09e14b54';
+import { payoff } from './debt.js?v=09e14b54';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=09e14b54';
+import { checkMoves } from './checks.js?v=09e14b54';
+import { soloWork } from './income.js?v=09e14b54';
+import { slowCheck } from './edges.js?v=09e14b54';
+import { REF } from './ref.js?v=09e14b54';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -31,7 +31,8 @@ const up25 = n => Math.ceil(n / 25) * 25;
 const debtLabel = d => {
   const kind = (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name.toLowerCase();
   const what = d.promo ? '0% ' + (d.kind === 'card' ? 'card' : kind) : kind;
-  return d.name || (d.inst ? `${d.inst} ${kind}` : `${what} (${money(d.bal)})`);
+  // With no name or bank: "the $1,800 credit card", or "the 0% card ($7,000)" (two numbers in a row read badly).
+  return d.name || (d.inst ? `${d.inst} ${kind}` : d.promo ? `${what} (${money(d.bal)})` : `${money(d.bal)} ${kind}`);
 };
 // What goes out each month: spending plus debt minimums (take-home minus what is left over).
 /** @param {Plan} p */
@@ -306,8 +307,9 @@ export function candidates(p, now = new Date()) {
       id: 'bige',
       title: `Build your cushion to ${money(be.v)}`,
       why:
-        `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a ` +
-        `high-yield savings account.${fromTo('bige')}`,
+        `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out.` +
+        // Where it goes: the person's own savings account when there is one, else the general advice.
+        (fromTo('bige') || ' Keep it in a high-yield savings account.'),
       date: after,
     });
   }

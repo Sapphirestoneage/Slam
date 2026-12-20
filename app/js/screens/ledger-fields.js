@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { h, chip, btn } from '../ui.js?v=8f08fe1a';
-import * as store from '../store.js?v=8f08fe1a';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=8f08fe1a';
-import { itemName } from '../flow.js?v=8f08fe1a';
-import { afterRate } from '../math/picture.js?v=8f08fe1a';
-import { money } from '../math/fmt.js?v=8f08fe1a';
+import { h, chip, btn } from '../ui.js?v=09e14b54';
+import * as store from '../store.js?v=09e14b54';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=09e14b54';
+import { itemName } from '../flow.js?v=09e14b54';
+import { afterRate } from '../math/picture.js?v=09e14b54';
+import { money } from '../math/fmt.js?v=09e14b54';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],
@@ -308,8 +308,11 @@ export function fieldPickers(page) {
         box,
         has ? h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' }, sure) : null
       ),
-      // A typical value: grey until tapped. Until then the plan uses it and says "assumed" beside it.
-      hint && !has
+      // A hint is either a helper line (a string, shown under the box) or a typical value ({ v, say }): grey until
+      // tapped. Until then the plan uses it and says "assumed" beside it.
+      typeof hint === 'string'
+        ? h('p', { class: 'muted small' }, hint)
+        : hint && !has
         ? btn(
             `${hint.say}. Tap to use it.`,
             () =>

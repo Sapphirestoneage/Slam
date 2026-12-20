@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=8f08fe1a';
-import { forecast } from './forecast.js?v=8f08fe1a';
-import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=8f08fe1a';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=8f08fe1a';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=8f08fe1a';
-import { ladder, retiredDraw } from './flow.js?v=8f08fe1a';
-import { safeToSpend, nextGoal } from './safe.js?v=8f08fe1a';
-import { addMonths, monthYear, money } from './fmt.js?v=8f08fe1a';
-import { candidates, debtPlan } from './moves.js?v=8f08fe1a';
-import { RULES } from './rules.js?v=8f08fe1a';
+import { path, currentStep } from './path.js?v=09e14b54';
+import { forecast } from './forecast.js?v=09e14b54';
+import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=09e14b54';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=09e14b54';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=09e14b54';
+import { ladder, retiredDraw } from './flow.js?v=09e14b54';
+import { safeToSpend, nextGoal } from './safe.js?v=09e14b54';
+import { addMonths, monthYear, money } from './fmt.js?v=09e14b54';
+import { candidates, debtPlan } from './moves.js?v=09e14b54';
+import { RULES } from './rules.js?v=09e14b54';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -149,7 +149,7 @@ export function fourNumbers(p, now = new Date()) {
   const left = leftOver(p),
     safe = safeToSpend(p, now),
     nw = netWorth(p),
-    debts = toPay(p),
+    debts = toPay(p).filter(d => !d.pif), // a card paid in full each month has no payoff date to wait for
     dd = debtDates(p, now),
     months = dd.two ? dd.heavy : dd.all,
     by = m => (m == null ? 'not in view yet' : `by ${monthYear(addMonths(now, m))}`);
@@ -179,7 +179,9 @@ export function fourNumbers(p, now = new Date()) {
       label: 'Debt-free date',
       value: !debts.length ? 'No debt' : months == null ? 'Not in view' : monthYear(addMonths(now, months)),
       sub: !debts.length
-        ? 'Nothing owed that counts here'
+        ? (p.debts ?? []).some(d => d.pif)
+          ? 'Your cards are paid in full each month'
+          : 'Nothing owed that counts here'
         : dd.two
           ? `${HEAVY_GONE}. All debt gone ${by(dd.all)}.${short}`
           : (left.v ?? 0) > 0
