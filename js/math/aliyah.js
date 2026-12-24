@@ -270,3 +270,34 @@ export function aliyahLongRun(x, ref, il, { age, moveAge = age, to = Math.max(67
 export function aliyahYears(x, ref, il) {
   return [1, 2, 3, 4, 5, 6].map(year => { const r = aliyahOf({ ...x, year }, ref, il); return r.ready ? { year, tax: r.il.tax, left: r.il.left } : null; }).filter(Boolean);
 }
+
+// What to look up, ranked by dollars: each number is moved to the ends of its reasonable range (il.lookUpRanges) with
+// everything else held still, and `dollars` is the most the answer moves, a year (or once, for `once`). `fx` is the
+// shekel's year (js/math/shekel.js). `field` is the box on the page that holds it.
+export function aliyahLookUps(x, ref, il, fx = null) {
+  const base = aliyahOf(x, ref, il); if (!base.ready) return [];
+  const L = il.lookUpRanges, sc = x.scenario ?? 'remote', kids = x.kids ?? 0, who = kids > 0 ? 'family' : filingKey(x.filing ?? 'Single') === 'joint' ? 'couple' : 'single', out = [];
+  const move = patch => { const r = aliyahOf({ ...x, ...patch }, ref, il); return r.ready ? Math.abs(r.diffYear - base.diffYear) : 0; };
+  const put = (id, field, tries, more = {}) => { const dollars = Math.max(0, ...tries.map(move)); if (dollars >= 1) out.push({ id, field, dollars, ...more }); };
+  const cost = v => k => ({ spend: { ...x.spend, [k]: { ...x.spend[k], il: v, ilOfUs: null } } });
+  const now = k => { const s = x.spend[k]; return has(s.il) ? s.il : s.us * s.ilOfUs * x.rate; };
+  const share = (k, id) => put(id, `il_${k}`, L.costShare.map(q => cost(now(k) * q)(k)));
+  put('home', 'il_home', L.home[who].map(v => cost(v)('home')));
+  if (sc === 'salary') put('salary', 'salary', L.payShare.map(q => ({ salary: x.salary * q })));
+  if (sc === 'part' || sc === 'partSide') put('part', 'partPay', L.payShare.map(q => ({ partPay: x.partPay * q })));
+  if (sc === 'partSide') put('side', 'side', L.payShare.map(q => ({ side: x.side * q })));
+  if (sc === 'remote') put('remote', 'remoteGross', [{ remoteGross: (x.remoteGross ?? x.usGross) * L.payShare[0] }]);
+  if (sc !== 'none') put('window', 'window', [{ window: !x.window }]);
+  const usPaid = sc === 'remote' ? (x.remoteGross ?? x.usGross) * x.rate / 12 : sc === 'partSide' ? x.side : 0;
+  if (usPaid > 0 && !has(x.niOther) && (x.year ?? 1) <= il.nationalInsurance.usOlimExemption.years) put('insurance', 'niOther', [{ niOther: ilUsPaidInsuranceOf({ monthly: usPaid, job: sc === 'partSide' ? x.partPay : 0, year: il.nationalInsurance.usOlimExemption.years + 1 }, il).total }]);
+  const state = base.sections[3].rows.find(r => r.key === 'state'); // still taxed by the old state: that tax follows the move
+  if (state?.us > 0) out.push({ id: 'state', field: 'place', dollars: state.us * 12 });
+  share('food', 'food'); put('car', 'il_move', [now('move') < L.car ? cost(L.car)('move') : cost(now('move') * L.costShare[0])('move')]);
+  if (kids > 0) put('kids', 'il_kids', [cost(L.preschoolPerChild * kids)('kids'), cost(0)('kids')]);
+  share('health', 'health'); share('rest', 'rest');
+  if (has(x.arnona)) put('arnona', 'arnona', L.arnonaShare.map(q => ({ arnona: x.arnona * q })));
+  if (fx) put('rate', 'rate', [{ rate: fx.year.low }, { rate: fx.year.high }]);
+  if (!has(x.moveCost)) out.push({ id: 'moveCost', field: 'moveCost', dollars: L.moveCost, once: true });
+  if (x.grant > 0) out.push({ id: 'grant', field: 'grant', dollars: x.grant / x.rate, once: true });
+  return out.sort((a, b) => b.dollars - a.dollars);
+}

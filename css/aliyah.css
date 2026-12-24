@@ -84,3 +84,21 @@ details.al-row.sub .al-what { padding-left: 16px; }
   .al-pair { grid-template-columns: minmax(0, 1fr); }
   .al-chart text { font-size: 20px; }
 }
+
+.al-under { margin: -4px 0 8px; }
+.al-asks { margin: 0; padding: 0; list-style: none; counter-reset: ask; }
+.al-ask { border-top: 2px solid var(--border-row); padding: 12px 0; }
+.al-ask p { margin: 4px 0 8px; }
+.al-askhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.al-worth { text-align: right; white-space: nowrap; }
+.al-worth b { font-size: 1.15rem; }
+.al-worth small { display: block; font-size: .8rem; font-weight: 600; color: var(--text-2); }
+.al-size { display: inline-block; border: 2px solid var(--border-input); border-radius: 999px; padding: 0 9px; font-size: .8rem; font-weight: 700; margin-right: 4px; }
+.al-size.big { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.al-size.medium { border-color: var(--primary); color: var(--primary); }
+.al-ask.did strong { color: var(--text-2); }
+
+/* The three steps at the top. */
+.al-step + .al-step { border-top: 2px solid var(--border-row); margin-top: 18px; padding-top: 18px; }
+.al-step h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin: 0 0 12px; }
+.al-n { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 1rem; }

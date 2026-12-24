@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { aliyahOf, aliyahGuesses, aliyahStart, aliyahLongRun, aliyahYears, usTaxAbroadOf, ilUsPaidInsuranceOf, olimPointsOf, ilIncomeTaxOf, ilNationalInsuranceOf, ALIYAH_SCENARIOS, ALIYAH_LINES } from '../js/math/aliyah.js';
+import { shekelOf } from '../js/math/shekel.js';
+import { aliyahLookUps, aliyahOf, aliyahGuesses, aliyahStart, aliyahLongRun, aliyahYears, usTaxAbroadOf, ilUsPaidInsuranceOf, olimPointsOf, ilIncomeTaxOf, ilNationalInsuranceOf, ALIYAH_SCENARIOS, ALIYAH_LINES } from '../js/math/aliyah.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url)));
 const il = JSON.parse(readFileSync(new URL('../data/sources/israel-2026.json', import.meta.url)));
@@ -182,4 +183,30 @@ test('the long run: month by month at the plan\'s return, the help fading, and a
   const late = aliyahLongRun(x, ref, il, { age: 60, moveAge: 65 }); near(late.points[4].go, late.points[4].stay); near(late.points[5].go, late.points[5].stay + 1000 - 5000, 0.01);
   const broke = aliyahLongRun({ ...x, savings: 0, usGross: 30000 }, ref, il, { age: 40 }); assert.equal(broke.stay, 0); assert.equal(broke.stayOut, 40);
   assert.equal(aliyahLongRun({ ...x, scenario: 'none' }, ref, il, { age: 40 }).ready, false);
+});
+
+test('the shekel: the newest day, a year and ten years, and nothing odd gets through', () => {
+  const rates = {}, day = n => new Date(Date.UTC(2026, 11, 24) - n * 864e5).toISOString().slice(0, 10);
+  for (let n = 0; n < 3700; n++) rates[day(n)] = { ILS: n < 365 ? 3 : 4 };
+  const fx = shekelOf(rates, '2026-12-25');
+  assert.equal(fx.date, '2026-12-24'); assert.equal(fx.rate, 3); assert.equal(fx.year.average, 3); assert.equal(fx.year.days, 365); assert.equal(fx.decade.days, 3652); // 2016-12-25 on: ten years with two leap days
+  near(fx.decade.average, (365 * 3 + 3287 * 4) / 3652, 0.001); assert.equal(fx.decade.high, 4);
+  assert.throws(() => shekelOf(rates, '2027-01-20'), /days old/); assert.throws(() => shekelOf({ ...rates, [day(0)]: { ILS: 0 } }, '2026-12-25'), /out of range/);
+  assert.throws(() => shekelOf(rates, '2026-12-25', { date: day(1), rate: 4 }), /by hand/); assert.throws(() => shekelOf({ [day(0)]: { ILS: 3 } }, '2026-12-25'), /too few/);
+  const kept = JSON.parse(readFileSync(new URL('../data/sources/shekel.json', import.meta.url))); assert.ok(kept.rate > 2 && kept.rate < 6 && kept.year.days > 200 && kept.decade.days > 2300);
+});
+
+test('what to look up: dollars from moving one number to the end of its range, the biggest first', () => {
+  const x = { rate: 4, usGross: 100000, scenario: 'salary', salary: 15000, arnona: 400, grant: 20000, spend: { ...same, home: { us: 2305, il: 6000 } } };
+  const L = aliyahLookUps(x, ref, il, { year: { low: 3, high: 5 } }), of = id => L.find(q => q.id === id);
+  // rent, one person: 4,000 to 8,000 shekels, so 2,000 either way: 2,000 x 12 / 4 = 6,000 dollars a year
+  near(of('home').dollars, 6000); near(of('arnona').dollars, 400 * 12 / 4); // up to double
+  assert.deepEqual([of('grant').dollars, of('grant').once], [5000, true]); assert.deepEqual([of('moveCost').dollars, of('moveCost').once], [10000, true]);
+  assert.deepEqual(L.map(q => q.dollars), [...L.map(q => q.dollars)].sort((a, b) => b - a)); assert.ok(!of('insurance') && !of('kids') && !of('state'));
+  const page = readFileSync(new URL('../js/solo/aliyah.js', import.meta.url), 'utf8');
+  for (const id of ['home', 'salary', 'part', 'side', 'remote', 'window', 'insurance', 'state', 'food', 'car', 'kids', 'health', 'rest', 'arnona', 'rate', 'moveCost', 'grant']) assert.match(page, new RegExp(`\\b${id}: \\[`), `${id} has its words`);
+  // a US job kept: the break for Americans is worth the self-employed total less the health part. 100,000 x 4 / 12 = 33,333.33
+  // shekels a month: 7,703 x 4.47% + 25,630.33 x 12.83% = 344.3241 + 3,288.3718 = 3,632.6959, x 12 / 4 = 10,898.0876
+  near(aliyahLookUps({ ...x, scenario: 'remote' }, ref, il).find(q => q.id === 'insurance').dollars, 10898.0876, 0.01);
+  assert.deepEqual(aliyahLookUps({}, ref, il), []);
 });

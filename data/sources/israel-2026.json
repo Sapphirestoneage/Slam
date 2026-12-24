@@ -75,5 +75,11 @@
     "confidence": "one site's example budgets (Numbeo prices and Q2 2026 rents); arnona is a round guess",
     "sources": ["https://visaboards.com/cost-of-living-in-israel"]
   },
+  "lookUpRanges": {
+    "what": "How far each number could reasonably be off, for ranking what to look up. home: the same example budgets with rent at the average of the cheapest and the dearest big city (Be'er Sheva 3,183 and Tel Aviv 7,421 a month, Q2 2026, against 5,086 for the country). Shares are of the amount now on the page.",
+    "home": { "single": [4000, 8000], "couple": [4950, 9950], "family": [6600, 13250] },
+    "car": 2200, "arnonaShare": [0.1, 2], "costShare": [0.75, 1.25], "payShare": [0.8, 1.2], "preschoolPerChild": 4500, "moveCost": 10000,
+    "sources": ["https://visaboards.com/cost-of-living-in-israel"]
+  },
   "notResearchedYet": ["The foreign tax credit in place of the exclusion", "Israeli credit points for children", "National Insurance for a resident with no income", "Required pension saving for the self-employed"]
 }

@@ -1054,6 +1054,7 @@ export const SUPPORT = {
   'aliyah.ilIncomeTaxOf': 'Israeli income tax on a year of earned income: bands, the 0% ceiling, credit points, the extra tax', 'aliyah.ilNationalInsuranceOf': 'National Insurance and health tax at the salaried rates',
   'aliyah.ilUsPaidInsuranceOf': 'health tax, and after five years National Insurance, on income US Social Security is paid on', 'aliyah.usTaxAbroadOf': 'what the US still takes from a citizen living in Israel: the exclusion, then Social Security and self-employment tax',
   'aliyah.aliyahLongRun': 'the two piles by age, staying and moving, invested at the plan\'s return', 'aliyah.aliyahYears': 'taxes and what is left in each of the first six years in Israel',
+  'aliyah.aliyahLookUps': 'what to look up, each with the dollars it could move the answer', 'shekel.shekelOf': 'the newest shekel rate with its one-year and ten-year averages',
   'aliyah.aliyahOf': 'US vs Israel: one month in both, row by row in D.A.I.T.E. order, with what is not priced',
   'cardplan.unlocksTransfers': 'whether a held card allows point transfers (data/library/card-offers.json)', 'cardplan.offerValue': 'dollars a welcome offer is worth, from the dated offers layer; not a sheet number yet (no screen stores it)',
   'cardplan.slotsLeft': 'issuer slots left under the 5/24 rule in card-offers.json', 'cardplan.monthsToEarn': 'months of usual card spending to earn an offer', 'cardplan.firstYearNet': 'offer value less the first-year fee after credits used',

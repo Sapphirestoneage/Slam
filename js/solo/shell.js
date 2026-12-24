@@ -19,6 +19,7 @@ export { h };
 export const money = v => fmt.money(v);
 export const btn = (label, onClick, kind = '') => h(`button.st-btn${kind ? '.' + kind.split(' ').join('.') : ''}`, { type: 'button', onClick }, label);
 export const chip = (label, on, onClick) => h('button.st-chip', { type: 'button', 'aria-pressed': on ? 'true' : 'false', onClick }, label);
+export const DAILY = true; // this copy can read the day's shekel rate (aliyah.html)
 export const KEEP = 'Your link keeps these answers.';
 const HERE = '#/d/';
 

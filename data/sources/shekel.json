@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-24",
+  "rate": 3.303,
+  "year": {
+    "average": 3.075,
+    "low": 2.807,
+    "high": 3.379,
+    "days": 255
+  },
+  "decade": {
+    "average": 3.471,
+    "low": 2.807,
+    "high": 4.08,
+    "days": 2559
+  },
+  "byYear": [
+    {
+      "year": 2017,
+      "average": 3.599
+    },
+    {
+      "year": 2018,
+      "average": 3.595
+    },
+    {
+      "year": 2019,
+      "average": 3.564
+    },
+    {
+      "year": 2020,
+      "average": 3.44
+    },
+    {
+      "year": 2021,
+      "average": 3.229
+    },
+    {
+      "year": 2022,
+      "average": 3.362
+    },
+    {
+      "year": 2023,
+      "average": 3.689
+    },
+    {
+      "year": 2024,
+      "average": 3.702
+    },
+    {
+      "year": 2025,
+      "average": 3.45
+    },
+    {
+      "year": 2026,
+      "average": 3.074
+    }
+  ],
+  "source": "European Central Bank reference rates, through frankfurter.dev"
+}
