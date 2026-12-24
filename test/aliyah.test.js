@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { aliyahOf, aliyahGuesses, aliyahStart, olimPointsOf, ilIncomeTaxOf, ilNationalInsuranceOf, ALIYAH_SCENARIOS, ALIYAH_LINES } from '../js/math/aliyah.js';
+import { aliyahOf, aliyahGuesses, aliyahStart, aliyahLongRun, aliyahYears, usTaxAbroadOf, ilUsPaidInsuranceOf, olimPointsOf, ilIncomeTaxOf, ilNationalInsuranceOf, ALIYAH_SCENARIOS, ALIYAH_LINES } from '../js/math/aliyah.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url)));
 const il = JSON.parse(readFileSync(new URL('../data/sources/israel-2026.json', import.meta.url)));
@@ -64,7 +64,10 @@ test('the faded US costs are the plan\'s level 1 and 2 lines, added up by group'
   assert.deepEqual(aliyahGuesses(ref), { food: 850, home: 2305, move: 670, health: 565, kids: 1000, rest: 1195 });
   assert.deepEqual(ALIYAH_LINES.slice(0, 3).map(l => l[1]), ['Food', 'Accommodation', 'Transportation'], 'F.A.T. first');
   const s = aliyahStart({ checking: 400, savings: 9600 }, ref, il);
-  assert.equal(s.savings, 10000); assert.equal(s.usGross, null, 'no pay on file, no guess'); assert.equal(s.windowFrom, 'Nov 5, 2025'); assert.equal(s.windowTo, 'Dec 31, 2026');
+  assert.equal(s.savings, 10000); assert.equal(s.usGross, null, 'no pay on file, no guess'); assert.equal(s.windowFrom, 'Nov 5, 2025'); assert.equal(s.windowTo, 'Feb 10, 2027');
+  assert.equal(s.spend.food, null, 'no US total, no US lines'); assert.deepEqual(s.ilSpend.food, { ils: 2300 }); assert.deepEqual(s.ilSpend.rest, { of: 1 });
+  // 5,585 is the typical total with no children, so a total of 2,792.50 halves each line
+  assert.equal(aliyahStart({ usSpend: 2792.5 }, ref, il).spend.food, 425);
   assert.equal(aliyahStart({}, ref, il).savings, null);
 });
 
@@ -81,18 +84,18 @@ test('an Israeli salary: $100,000 single in the US against 15,000 shekels a mont
   // Social Security and Medicare 7.65% = 7,650. Tax 20,820 a year = 1,735 a month. Pay 8,333.33. Costs 5,585.
   near(r.us.tax, 1735); near(r.us.left, 100000 / 12 - 1735 - 5585); // 1,013.33
   // Israel: tax 1,329.50 + 1,216.963 = 2,546.463 shekels = 727.5609 dollars. Pay 15,000 / 3.5 = 4,285.7143.
-  near(r.il.taxIls, 2546.463, 1e-6); near(r.il.left, 15000 / 3.5 - 2546.463 / 3.5 - 5585); // -2,026.85
-  near(r.diff, (15000 - 2546.463) / 3.5 - 5585 - (100000 / 12 - 1735 - 5585)); near(r.diffYear, r.diff * 12);
-  assert.equal(Math.round(r.diff), -3040);
+  near(r.il.taxIls, 2546.463, 1e-6); near(r.il.left, 15000 / 3.5 - 2546.463 / 3.5 - 900 / 3.5 - 5585); // pension saving, 900 shekels, comes off too: -2,283.99
+  near(r.diff, (15000 - 2546.463 - 900) / 3.5 - 5585 - (100000 / 12 - 1735 - 5585)); near(r.diffYear, r.diff * 12);
+  assert.equal(Math.round(r.diff), -3297);
   // Savings: 30,000 / 5,585 = 5.37 months in the US. 27,925 after the move / 5,585 = 5 months in Israel.
-  near(r.cushion.monthsUs, 30000 / 5585); assert.equal(r.cushion.monthsIl, 5); near(r.cushion.lasts, 27925 / 2026.8466, 1e-4); assert.equal(r.cushion.grows, null);
-  // Pension is shown, never taken off: 6% of 15,000 = 900.
+  near(r.cushion.monthsUs, 30000 / 5585); assert.equal(r.cushion.monthsIl, 5); near(r.cushion.lasts, 27925 / 2283.9895, 1e-4); assert.equal(r.cushion.grows, null);
+  // Pension: 6% of 15,000 = 900.
   assert.equal(r.pension, 900);
   assert.deepEqual(r.sections.map(s => s.letter).join(''), 'DAITE');
   assert.deepEqual(r.sections.at(-1).rows.map(x => x.key), ['food', 'home', 'arnona', 'move', 'health', 'rest']);
   for (const s of r.sections) for (const row of s.rows) assert.ok(row.math.length > 0, `${row.key} shows its math`);
   // What the data cannot price is said, never guessed.
-  assert.deepEqual(r.notPriced.map(x => x.key), ['usTaxAbroad', 'arnona', 'healthExtra']); // health as a share of the US amount is a stand-in until shekels are typed
+  assert.deepEqual(r.notPriced.map(x => x.key), ['arnona']);
 });
 
 test('kosher changes the food figure on both sides, and only once a share is tapped', () => {
@@ -109,23 +112,28 @@ test('keeping the US job: Israeli tax on the pay in shekels, or none when it is 
   const x = { rate: 3, usGross: 72000, scenario: 'remote', spend: same };
   // 72,000 x 3 / 12 = 18,000 shekels a month = 216,000 a year: 8,412 + 5,124 + 95,280 x 20% = 32,592. Less 9,438 = 23,154.
   const r = aliyahOf(x, ref, il), tax = k => r.sections[3].rows.find(q => q.key === k);
-  near(tax('ilIncome').ilIls, 23154 / 12); assert.equal(tax('ilNi').ilIls, 0, 'not priced until a tap or a number');
-  assert.ok(r.notPriced.some(q => q.key === 'niOther')); assert.ok(r.notPriced.some(q => q.key === 'usTaxAbroad'));
-  // salaried rates on tap: 328.9181 + (18,000 - 7,703) x 12.17% = 328.9181 + 1,253.1449 = 1,582.063.
-  const s = aliyahOf({ ...x, remoteNi: 'salaried' }, ref, il); near(s.sections[3].rows.find(q => q.key === 'ilNi').ilIls, 1582.063, 1e-6); assert.ok(!s.notPriced.some(q => q.key === 'niOther'));
+  near(tax('ilIncome').ilIls, 23154 / 12); // US Social Security is paid on it, so only the health tax: 7,703 x 3.23% + 10,297 x 5.17% = 248.8069 + 532.3549 = 781.1618.
+  near(tax('ilNi').ilIls, 781.1618, 1e-6);
+  // The US still takes Social Security and Medicare: 72,000 x 7.65% = 5,508 a year. No income tax under the exclusion.
+  near(tax('usStill').il, 5508 / 12); assert.deepEqual(r.notPriced.map(q => q.key), ['arnona']);
+  // the same pay as self-employment: 72,000 x 92.35% x 15.3% = 10,173.276 a year, in both countries.
+  const own = aliyahOf({ ...x, self: true }, ref, il); near(own.sections[3].rows.find(q => q.key === 'usStill').il, 10173.276 / 12); near(own.sections[3].rows.find(q => q.key === 'fica').us, 10173.276 / 12);
   const f = aliyahOf({ ...x, remoteTreat: 'foreign', niOther: 600, usTaxAbroad: 3600 }, ref, il);
   assert.equal(f.sections[3].rows.find(q => q.key === 'ilIncome').il, 0); near(f.il.tax, 600 / 3 + 300);
   // a woman in her second year: 2.75 + 3 = 5.75 points = 16,698. 32,592 - 16,698 = 15,894.
   near(aliyahOf({ ...x, resident: 2.75, year: 2 }, ref, il).sections[3].rows.find(q => q.key === 'ilIncome').ilIls, 15894 / 12);
-  // landing in the window, first year: the 2026 ceiling of 1,000,000 covers all of it.
+  // landing in the window, first year: the 2027 ceiling of 1,000,000 covers all of it.
   assert.equal(aliyahOf({ ...x, window: true }, ref, il).sections[3].rows.find(q => q.key === 'ilIncome').il, 0);
 });
 
 test('part-time plus a side income, and no income for a landing period', () => {
   // 6,000 + 4,000 = 10,000 a month = 120,000: 8,412 + 35,880 x 14% = 13,435.20. Less 9,438 = 3,997.20 a year.
-  // National Insurance on the 6,000 job only: 256.20. The side income's is not priced.
+  // National Insurance on the 6,000 job: 256.20. On the side income only the health tax, 1,703 left of the lower band
+  // x 3.23% + 2,297 x 5.17% = 55.0069 + 118.7549 = 173.7618.
   const r = aliyahOf({ rate: 3.5, usGross: 80000, scenario: 'partSide', partPay: 6000, side: 4000, spend: same }, ref, il);
-  near(r.il.taxIls, 3997.2 / 12 + 256.2, 1e-6); assert.ok(r.notPriced.some(q => q.key === 'niOther'));
+  near(r.il.taxIls, 3997.2 / 12 + 256.2 + 173.7618, 1e-6);
+  // US self-employment tax on 4,000 x 12 / 3.5 = 13,714.2857: x 92.35% x 15.3% = 1,937.7669 a year.
+  near(r.sections[3].rows.find(q => q.key === 'usStill').il, 1937.7669 / 12);
   // No income: every month the Israel costs come out of savings. 40,000 - 6 x 5,585 = 6,490 after six months.
   const n = aliyahOf({ rate: 3.5, usGross: 80000, scenario: 'none', landing: 6, savings: 40000, spend: same }, ref, il);
   assert.equal(n.il.income, 0); assert.equal(n.il.left, -5585); near(n.cushion.afterLanding, 6490); near(n.cushion.lasts, 40000 / 5585);
@@ -133,7 +141,7 @@ test('part-time plus a side income, and no income for a landing period', () => {
 
 test('children: the US credit is counted, the Israeli points are named as not priced, and the kids line joins the costs', () => {
   const spend = { ...same, kids: { us: 1000, il: 2000 } };
-  const r = aliyahOf({ rate: 4, usGross: 100000, filing: 'Married jointly', kids: 2, scenario: 'none', spend }, ref, il);
+  const r = aliyahOf({ rate: 4, usGross: 100000, filing: 'Married jointly', kids: 2, scenario: 'salary', salary: 30000, spend }, ref, il);
   // Joint: taxable 67,800: 24,800 x 10% + 43,000 x 12% = 7,640. Credit 2 x 2,200 = 4,400. FICA 7,650. (7,640 - 4,400 + 7,650) / 12.
   near(r.us.tax, (7640 - 4400 + 7650) / 12); assert.ok(r.notPriced.some(q => q.key === 'kidPoints'));
   assert.equal(r.sections.at(-1).rows.find(q => q.key === 'kids').il, 500);
@@ -146,5 +154,32 @@ test('the page is linked from the front door and reads its figures from the date
   const page = read('js/solo/aliyah.js'), math = read('js/math/aliyah.js');
   assert.match(page, /data\/sources\/israel-2026\.json/);
   for (const src of [page, math, read('css/aliyah.css')]) { assert.ok(!src.includes(String.fromCharCode(8212)), 'no em dashes'); assert.doesNotMatch(src, /type="range"|#f00|\bred\b/i, 'no sliders, no red'); }
-  assert.doesNotMatch(math, /0\.0427|0\.1217|7703|51910|2904|84120|7010/, 'no Israeli figure is typed into the math');
+  assert.doesNotMatch(math, /132900|0\.0427|0\.1217|7703|51910|2904|84120|7010/, 'no Israeli figure is typed into the math');
+});
+
+test('US tax from Israel: the exclusion, then the brackets the pay would sit in', () => {
+  // 100,000 from an Israeli employer: all of it excluded, and no US Social Security.
+  assert.equal(usTaxAbroadOf({ israeli: 100000 }, ref, il).total, 0);
+  // 200,000: 132,900 out, 16,100 standard deduction, 51,000 left, taxed from 132,900 to 183,900: all at 24% = 12,240.
+  near(usTaxAbroadOf({ israeli: 200000 }, ref, il).total, 12240);
+});
+
+test('insurance on US-paid income: health only for five years, both parts after', () => {
+  // 10,000: 7,703 x 3.23% + 2,297 x 5.17% = 367.5618; from year 6, 7,703 x 7.7% + 2,297 x 18% = 1,006.591.
+  near(ilUsPaidInsuranceOf({ monthly: 10000, year: 5 }, il).total, 367.5618, 1e-6); near(ilUsPaidInsuranceOf({ monthly: 10000, year: 6 }, il).total, 1006.591, 1e-6);
+});
+
+test('the long run: month by month at the plan\'s return, the help fading, and a pile that never goes under zero', () => {
+  const x = { rate: 3.5, usGross: 100000, scenario: 'salary', salary: 25000, spend: { food: { us: 600, il: 2000 }, home: { us: 1800, il: 5000 }, move: { us: 400, il: 300 }, health: { us: 200, il: 200 }, rest: { us: 600, il: 1500 } }, savings: 12000, moveCost: 5000, grant: 3500, window: true };
+  const run = aliyahLongRun(x, ref, il, { age: 60 }), us = aliyahOf(x, ref, il).us.left, r = 1.07 ** (1 / 12) - 1;
+  assert.equal(ref.presets.realReturn.default, 0.07); assert.equal(run.to, 70); assert.equal(run.points.length, 11);
+  assert.equal(run.points[0].stay, 12000); assert.equal(run.points[0].go, 8000); // less 5,000, plus 3,500 shekels at 3.5
+  near(run.points[1].stay, 12000 * 1.07 + us * (1.07 - 1) / r, 0.01); // the closed form of twelve deposits
+  const y1 = aliyahOf({ ...x, year: 1 }, ref, il), a1 = y1.il.left + y1.pensionUsd; near(run.points[1].go, 8000 * 1.07 + a1 * 0.07 / r, 0.01);
+  // 300,000 shekels a year is under the 2027 to 2029 ceilings, over the 150,000 of 2030, and there is none in 2031
+  const T = aliyahYears(x, ref, il).map(y => y.tax); near(T[0], T[1]); near(T[1], T[2]); assert.ok(T[3] > T[2] && T[4] > T[3] && T[5] > T[4]);
+  // moving later: the same line as staying until then, and no 0% years
+  const late = aliyahLongRun(x, ref, il, { age: 60, moveAge: 65 }); near(late.points[4].go, late.points[4].stay); near(late.points[5].go, late.points[5].stay + 1000 - 5000, 0.01);
+  const broke = aliyahLongRun({ ...x, savings: 0, usGross: 30000 }, ref, il, { age: 40 }); assert.equal(broke.stay, 0); assert.equal(broke.stayOut, 40);
+  assert.equal(aliyahLongRun({ ...x, scenario: 'none' }, ref, il, { age: 40 }).ready, false);
 });

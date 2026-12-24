@@ -192,7 +192,7 @@ const HAND = /'\$' ?\+|"\$" ?\+|\$\$\{/g;
 const KNOWN = {
   // chart axes and short labels ($12k, $1.2M): a scale, not a balance
   'js/ui/afford-ui.js': 1, 'js/ui/cliff-ui.js': 1, 'js/ui/destinations-ui.js': 2, 'js/ui/lists.js': 1, 'js/ui/money-lists.js': 3, 'js/ui/plan-ui.js': 3,
-  'js/ui/report-ui.js': 2, 'js/ui/spending-ui.js': 1, 'js/ui/transitions-ui.js': 1, 'js/ui/truecost-ui.js': 2, 'js/start/charts-ui.js': 3, 'js/start/ways-ui.js': 1,
+  'js/ui/report-ui.js': 2, 'js/ui/spending-ui.js': 1, 'js/ui/transitions-ui.js': 1, 'js/ui/truecost-ui.js': 2, 'js/start/charts-ui.js': 3, 'js/solo/aliyah-charts.js': 3, 'js/start/ways-ui.js': 1,
   'js/start/app.js': 3, 'game/features/blocks.js': 1, 'game/features/odds.js': 1, 'game/features/sim.js': 2, 'game/features/sims/side.js': 1,
   // fixed tap choices and rule amounts ($25, $50, "at least $100", a $15 travel cost): the same for everyone
   'js/ui/shiftpnl-ui.js': 2, 'game/features/ask2.js': 1, 'game/features/ideas4.js': 2, 'game/features/lever.js': 1, 'game/features/sins.js': 1, 'game/features/gig.js': 2,

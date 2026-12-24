@@ -1,5 +1,5 @@
 {
-  "what": "Israel tax and social insurance figures for Aliyah Math (ROADMAP Run 8). Researched Nov 19 2026. Read by js/math/aliyah.js (aliyah.html) since Nov 24 2026; the purchase tax bands and the employer rates are not used by it.",
+  "what": "Israel tax and social insurance figures for Aliyah Math (ROADMAP Run 8). Researched Nov 19 2026, checked again and widened Dec 24 2026 (the 0% window, the US side, National Insurance for US pay, starting prices, the exchange rate). Read by js/math/aliyah.js (aliyah.html) since Nov 24 2026; the purchase tax bands and the employer rates are not used by it.",
   "rule": "Every figure names where it came from and how sure it is. 'primary' was read on a government page. 'secondary' was read on other sites that agree with each other and still needs a look at the Tax Authority's own table before it reaches a client.",
   "currency": "ILS",
   "taxYear": 2026,
@@ -28,11 +28,12 @@
   },
   "olimZeroRate": {
     "what": "A 0% income tax rate on Israeli earned income for new olim and for residents returning after 10 or more years abroad. Passive income (dividends, interest, rent) does not count. It sits on top of the credit points and the foreign income exemption.",
-    "ceilingAnnual": { "2026": 1000000, "2027": 1000000, "2028": 600000, "2029": 350000, "2030": 150000 },
+    "firstYear": 2027,
+    "ceilingAnnual": { "2026": 600000, "2027": 1000000, "2028": 1000000, "2029": 350000, "2030": 150000 },
     "employedByRelativeCapAnnual": 140000,
-    "qualifyingArrival": { "from": "2025-11-05", "to": "2026-12-31", "note": "The government leaflet was read as running to 2027-02-10. Confirm the end date against Tax Authority Circular 07/2026." },
-    "confidence": "secondary, confirm the ceilings and the end date",
-    "sources": ["https://www.cwsisrael.com/israeli-tax-changes-2026-complete-guide/", "https://www.jns.org/news/israel-news/israel-offers-income-tax-break-to-encourage-aliyah", "https://www.gov.il/BlobFolder/generalpage/new-immigrants-france-081026/he/IncomeTax_new-immigrants-english-081026.pdf"]
+    "qualifyingArrival": { "from": "2025-11-05", "to": "2027-02-10", "note": "Moved from Dec 31 2026 to Feb 10 2027 after the October 2026 election. What counts is moving the center of life, not only landing." },
+    "confidence": "the end date is on the Tax Authority's leaflet; the ceilings are secondary, Nefesh B'Nefesh and the Jerusalem Post agree",
+    "sources": ["https://www.nbn.org.il/?p=112875", "https://www.jpost.com/business-and-innovation/banking-and-finance/article-911114", "https://www.cwsisrael.com/israeli-tax-changes-2026-complete-guide/", "https://www.jns.org/news/israel-news/israel-offers-income-tax-break-to-encourage-aliyah", "https://www.gov.il/BlobFolder/generalpage/new-immigrants-france-081026/he/IncomeTax_new-immigrants-english-081026.pdf"]
   },
   "foreignIncomeExemption": {
     "years": 10,
@@ -48,6 +49,8 @@
     "ceilingMonthly": 51910,
     "employee": { "reduced": { "nationalInsurance": 0.0104, "health": 0.0323, "total": 0.0427 }, "full": { "nationalInsurance": 0.07, "health": 0.0517, "total": 0.1217 } },
     "employer": { "reduced": 0.0451, "full": 0.076 },
+    "selfEmployed": { "reduced": { "nationalInsurance": 0.0447, "health": 0.0323, "total": 0.077 }, "full": { "nationalInsurance": 0.1283, "health": 0.0517, "total": 0.18 }, "source": "https://www.btl.gov.il/English%20Homepage/Insurance/Ratesandamount/Pages/Selfemployedperson.aspx" },
+    "usOlimExemption": { "years": 5, "what": "Amendment 262 to the National Insurance Law, passed Feb 25 2026: a new immigrant from the US pays no National Insurance for five years on income that US Social Security tax is paid on. The health tax is still due.", "confidence": "secondary, several sites agree; get it in writing from the local office", "sources": ["https://israellaw.info/articles/bituach-leumi-foreigners-israel", "https://www.pstein.com/blog/this-is-the-best-time-to-make-aliyah/"] },
     "confidence": "primary",
     "sources": ["https://www.btl.gov.il/English%20Homepage/Insurance/Ratesandamount/Pages/forSalaried.aspx", "https://www.btl.gov.il/English%20Homepage/Insurance/Health%20Insurance/Pages/Healthinsurancerates.aspx"]
   },
@@ -56,5 +59,21 @@
     "olimPurchaseTaxSingleHome2026": { "window": "One year before Aliyah to seven years after", "bands": [{ "upTo": 1978745, "rate": 0 }, { "upTo": 6055070, "rate": 0.005 }, { "upTo": 20183565, "rate": 0.08 }], "confidence": "primary", "source": "https://www.gov.il/BlobFolder/generalpage/new-immigrants-france-081026/he/IncomeTax_new-immigrants-english-081026.pdf" },
     "pensionEmployeeTypical": { "rate": 0.06, "confidence": "secondary", "source": "https://www.sfb.co.il/en-us/gross-net-calculator" }
   },
-  "notResearchedYet": ["The US side for a citizen living in Israel: the Foreign Earned Income Exclusion against the Foreign Tax Credit, and the US-Israel totalization rules", "Self-employed National Insurance rates", "Arnona (city tax) and health fund add-on costs", "Cost-of-living figures: Eli has real ones from people living there", "An exchange rate rule: which day's rate, and where it is read from"]
+  "usAbroad": {
+    "what": "The US side for a citizen living in Israel. The foreign earned income exclusion keeps this much pay out of US income tax. The US and Israel have no Social Security (totalization) agreement, so self-employment tax, and Social Security and Medicare on pay from a US employer, are still owed.",
+    "exclusionAnnual": 132900,
+    "confidence": "primary for the exclusion and for the list of agreements, which Israel is not on",
+    "sources": ["https://www.irs.gov/pub/irs-drop/n-26-25.pdf", "https://www.ssa.gov/international/agreements_overview.html"]
+  },
+  "exchangeRate": { "shekelsPerDollar": 3.31, "date": "2026-12-23", "confidence": "the Bank of Israel representative rate of that day was 3.308", "sources": ["https://www.boi.org.il/en/economic-roles/financial-markets/exchange-rates/"] },
+  "salKlita": { "single": 21694, "couple": 41359, "what": "The absorption basket, paid over about the first six months. Children add to it.", "confidence": "secondary, confirm with the Ministry's calculator", "sources": ["https://www.nbn.org.il/life-in-israel/government-services/rights-and-benefits/sal-klita-calculator/", "https://www.cwsisrael.com/sal-klita-eor-employment-israel/"] },
+  "startingPrices": {
+    "what": "Shekels a month to start from, never a claim about anyone's costs. Food is groceries plus eating out and leisure; accommodation is rent, utilities, internet and phone; kids is a school or childcare allowance for the whole family, not full-time private preschool. Everything else starts at the person's own US amount.",
+    "single": { "food": 2300, "home": 5770, "move": 315, "health": 250, "arnona": 300 },
+    "couple": { "food": 3600, "home": 7170, "move": 630, "health": 400, "arnona": 400 },
+    "family": { "food": 5200, "home": 9550, "move": 1000, "health": 600, "kids": 1500, "arnona": 600 },
+    "confidence": "one site's example budgets (Numbeo prices and Q2 2026 rents); arnona is a round guess",
+    "sources": ["https://visaboards.com/cost-of-living-in-israel"]
+  },
+  "notResearchedYet": ["The foreign tax credit in place of the exclusion", "Israeli credit points for children", "National Insurance for a resident with no income", "Required pension saving for the self-employed"]
 }

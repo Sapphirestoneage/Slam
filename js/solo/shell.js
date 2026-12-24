@@ -19,6 +19,7 @@ export { h };
 export const money = v => fmt.money(v);
 export const btn = (label, onClick, kind = '') => h(`button.st-btn${kind ? '.' + kind.split(' ').join('.') : ''}`, { type: 'button', onClick }, label);
 export const chip = (label, on, onClick) => h('button.st-chip', { type: 'button', 'aria-pressed': on ? 'true' : 'false', onClick }, label);
+export const KEEP = 'Your link keeps these answers.';
 const HERE = '#/d/';
 
 // opts.private (the hard-moment pages, js/solo/hard.js): the page's answers live in settings.hard[id], and nothing is
