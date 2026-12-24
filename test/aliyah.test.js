@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shekelOf } from '../js/math/shekel.js';
-import { aliyahLookUps, aliyahOf, aliyahGuesses, aliyahStart, aliyahLongRun, aliyahYears, usTaxAbroadOf, ilUsPaidInsuranceOf, olimPointsOf, ilIncomeTaxOf, ilNationalInsuranceOf, ALIYAH_SCENARIOS, ALIYAH_LINES } from '../js/math/aliyah.js';
+import { aliyahEstimates, aliyahGoals, aliyahLookUps, aliyahOf, aliyahGuesses, aliyahStart, aliyahLongRun, aliyahYears, usTaxAbroadOf, ilUsPaidInsuranceOf, olimPointsOf, ilIncomeTaxOf, ilNationalInsuranceOf, ALIYAH_SCENARIOS, ALIYAH_LINES } from '../js/math/aliyah.js';
 
 const ref = JSON.parse(readFileSync(new URL('../data/reference-2026.json', import.meta.url)));
 const il = JSON.parse(readFileSync(new URL('../data/sources/israel-2026.json', import.meta.url)));
@@ -204,9 +204,27 @@ test('what to look up: dollars from moving one number to the end of its range, t
   assert.deepEqual([of('grant').dollars, of('grant').once], [5000, true]); assert.deepEqual([of('moveCost').dollars, of('moveCost').once], [10000, true]);
   assert.deepEqual(L.map(q => q.dollars), [...L.map(q => q.dollars)].sort((a, b) => b - a)); assert.ok(!of('insurance') && !of('kids') && !of('state'));
   const page = readFileSync(new URL('../js/solo/aliyah.js', import.meta.url), 'utf8');
-  for (const id of ['home', 'salary', 'part', 'side', 'remote', 'window', 'insurance', 'state', 'food', 'car', 'kids', 'health', 'rest', 'arnona', 'rate', 'moveCost', 'grant']) assert.match(page, new RegExp(`\\b${id}: \\[`), `${id} has its words`);
+  for (const id of ['pay', 'spend', 'home', 'salary', 'part', 'side', 'remote', 'window', 'insurance', 'state', 'food', 'car', 'kids', 'health', 'rest', 'arnona', 'rate', 'moveCost', 'grant']) assert.match(page, new RegExp(`\\b${id}: \\[`), `${id} has its words`);
   // a US job kept: the break for Americans is worth the self-employed total less the health part. 100,000 x 4 / 12 = 33,333.33
   // shekels a month: 7,703 x 4.47% + 25,630.33 x 12.83% = 344.3241 + 3,288.3718 = 3,632.6959, x 12 / 4 = 10,898.0876
   near(aliyahLookUps({ ...x, scenario: 'remote' }, ref, il).find(q => q.id === 'insurance').dollars, 10898.0876, 0.01);
   assert.deepEqual(aliyahLookUps({}, ref, il), []);
+});
+
+test('goals: months to a first pile, pay that could go, trips home', () => {
+  const x = { rate: 4, usGross: 100000, scenario: 'salary', salary: 30000, savings: 55850, spend: same }, g = aliyahGoals(x, ref, il), r = aliyahOf(x, ref, il);
+  near(g.us.homeMonths, 50000 / r.us.left); near(g.il.left, r.il.left); assert.equal(g.us.runway, 10); assert.equal(g.us.kids, null); // 55,850 / 5,585
+  // give up exactly that share of the pay and nothing is left over
+  near(aliyahOf({ ...x, usGross: 100000 * (1 - g.us.slack) }, ref, il).us.left, 0, 0.01);
+  assert.equal(g.il.slack, r.il.left > 0 ? g.il.slack : 0); assert.equal(g.il.trips, Math.max(0, Math.floor(r.il.left * 12 / 1100)));
+  const lean = { ...x, spend: Object.fromEntries(Object.keys(same).map(k => [k, { us: 500, il: 1000 }])) }, l = aliyahGoals(lean, ref, il);
+  near(aliyahOf({ ...lean, salary: 30000 * (1 - l.il.slack) }, ref, il).il.left, 0, 0.01); assert.equal(aliyahGoals({}, ref, il), null);
+});
+
+test('I don\'t know: the rough numbers follow the pay, or the paycheck', () => {
+  // 100,000 single: 13,170 federal and 7,650 FICA leave 79,180 a year, 6,598.33 a month; 90% is 5,938.50, to the nearest hundred
+  const e = aliyahEstimates({ usGross: 100000 }, ref, il); assert.equal(e.usSpend, 5900); assert.equal(e.stateTax, 4000);
+  // the average wage: 7,703 is 60% of it, 12,838.33
+  assert.equal(e.salary, 12800); assert.equal(e.partPay, 6400); assert.equal(e.usGross, 60000, 'nothing known: the round typical pay');
+  assert.equal(aliyahEstimates({ takeHome: 79180 / 12 }, ref, il).usGross, 100000, 'the paycheck worked backwards');
 });

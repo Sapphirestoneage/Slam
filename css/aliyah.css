@@ -102,3 +102,34 @@ details.al-row.sub .al-what { padding-left: 16px; }
 .al-step + .al-step { border-top: 2px solid var(--border-row); margin-top: 18px; padding-top: 18px; }
 .al-step h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin: 0 0 12px; }
 .al-n { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 1rem; }
+
+/* Side by side: the US column on the left, Israel on the right, on a phone too. */
+.al-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.al-colhead { position: sticky; top: 56px; z-index: 2; background: var(--card); padding: 8px 0; font-weight: 800; border-bottom: 2px solid var(--border-row); }
+.al-colhead i, .al-where i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.al-colhead i.us, .al-where i.us { background: var(--al-us); }
+.al-colhead i.il, .al-where i.il { background: var(--al-il); }
+.al-side { padding: 14px 0; border-bottom: 1px solid var(--border-row); }
+.al-side:last-child { border-bottom: 0; }
+.al-side > h3 { font-size: 1.02rem; margin: 0 0 8px; }
+.al-cols .st-chips { gap: 6px; display: flex; flex-direction: column; align-items: stretch; }
+.al-cols .st-chip { padding: 4px 10px; font-size: .9rem; }
+.al-bare { margin: 0; }
+.al-bare + .al-bare, .st-chips + .al-bare { margin-top: 8px; }
+.al-bare .st-box { width: 100%; max-width: none; margin: 0; }
+.al-bare .st-small { margin-top: 4px; }
+.al-side .st-fold { margin: 8px 0 0; }
+.al-fig { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.al-fig small { display: block; font-size: .85rem; font-weight: 500; color: var(--text-2); }
+.al-what2 { margin: 6px 0 0; }
+.al-where { font-size: 1.1rem; margin: 0 0 4px; }
+.al-only { border-top: 1px solid var(--border-row); padding: 12px 0; }
+.al-only p { margin: 4px 0 8px; }
+.al-dunno { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.al-dunno .st-chip { border-style: dashed; font-size: .9rem; }
+.al-dunno .st-chip[aria-pressed="true"] { border-style: solid; }
+details.al-only > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+details.al-only > summary::before { content: '\25B8'; color: var(--primary); }
+details.al-only[open] > summary::before { content: '\25BE'; }
+details.al-only > summary .al-size { margin-left: auto; }
+details.al-only { padding: 2px 0; }

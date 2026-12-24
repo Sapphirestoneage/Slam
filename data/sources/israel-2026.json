@@ -81,5 +81,8 @@
     "car": 2200, "arnonaShare": [0.1, 2], "costShare": [0.75, 1.25], "payShare": [0.8, 1.2], "preschoolPerChild": 4500, "moveCost": 10000,
     "sources": ["https://visaboards.com/cost-of-living-in-israel"]
   },
+  "roughEstimates": { "what": "What the page fills in when someone taps I don't know. Round guesses, always shown as guesses.", "usPay": 60000, "spendShareOfTakeHome": 0.9, "stateTaxShareOfPay": 0.04, "partTimeShare": 0.5, "sideMonthly": 2000, "moveCost": 5000,
+    "averageWageNote": "The Israeli salary is the average wage: the reduced National Insurance band ends at 60% of it (National Insurance Institute, 2026).", "reducedBandShareOfAverageWage": 0.6 },
+  "goalAmounts": { "homeStart": 50000, "flightHome": 1100, "what": "Round dollars, not a quote: a first pile toward a home, and one round trip to the US.", "confidence": "round guesses" },
   "notResearchedYet": ["The foreign tax credit in place of the exclusion", "Israeli credit points for children", "National Insurance for a resident with no income", "Required pension saving for the self-employed"]
 }

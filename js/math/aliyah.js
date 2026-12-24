@@ -42,6 +42,16 @@ export function aliyahStart({ takeHome = null, checking = null, savings = null, 
     resident: { man: il.creditPoints.residentBase.man, woman: il.creditPoints.residentBase.woman }, windowFrom: day(il.olimZeroRate.qualifyingArrival.from), windowTo: day(il.olimZeroRate.qualifyingArrival.to) };
 }
 
+// The rough number for each thing a person may not know. The pay comes from a monthly take-home when they know that; the
+// spending is a share of what the pay leaves after tax. Every one is shown as a guess.
+export function aliyahEstimates({ usGross = null, takeHome = null, self = false, filing = 'Single', place = 'none' } = {}, ref, il) {
+  const E = il.roughEstimates, r100 = v => Math.round(v / 100) * 100, where = place === 'NY' ? { state: 'NY' } : place === 'NYC' ? { state: 'NY', nyc: true } : null;
+  const pay = takeHome > 0 ? r100(grossFromTakeHome({ takeHome: takeHome * 12, filingStatus: filing, selfEmployed: !!self, place: where }, ref).value) : E.usPay, gross = usGross ?? pay;
+  const wage = r100(il.nationalInsurance.reducedBandUpToMonthly / E.reducedBandShareOfAverageWage), stateTax = r100(gross * E.stateTaxShareOfPay);
+  const net = takeHomeFromGross({ gross, filingStatus: filing, selfEmployed: !!self, place: where }, ref).value - (place === 'other' ? stateTax : 0);
+  return { usGross: pay, usSpend: r100(net / 12 * E.spendShareOfTakeHome), stateTax, salary: wage, partPay: r100(wage * E.partTimeShare), side: E.sideMonthly, moveCost: E.moveCost };
+}
+
 // The extra credit points of a new immigrant, averaged over one year in Israel (year 1 is months 1 to 12), from the
 // month-by-month schedule: 1 point for 12 months, 3 for 18, 2 for 12, 1 for 12, then none.
 export function olimPointsOf(year, il) {
@@ -282,6 +292,9 @@ export function aliyahLookUps(x, ref, il, fx = null) {
   const cost = v => k => ({ spend: { ...x.spend, [k]: { ...x.spend[k], il: v, ilOfUs: null } } });
   const now = k => { const s = x.spend[k]; return has(s.il) ? s.il : s.us * s.ilOfUs * x.rate; };
   const share = (k, id) => put(id, `il_${k}`, L.costShare.map(q => cost(now(k) * q)(k)));
+  // only when the person said they do not know: a fifth more or less pay, a fifth more or less spending
+  if (x.guessed?.usGross) put('pay', 'usGross', L.payShare.map(q => ({ usGross: x.usGross * q })));
+  if (x.guessed?.usSpend) put('spend', 'usSpend', L.payShare.map(q => ({ spend: Object.fromEntries(Object.entries(x.spend).map(([k, v]) => [k, { ...v, us: v.us == null ? null : v.us * q }])) })));
   put('home', 'il_home', L.home[who].map(v => cost(v)('home')));
   if (sc === 'salary') put('salary', 'salary', L.payShare.map(q => ({ salary: x.salary * q })));
   if (sc === 'part' || sc === 'partSide') put('part', 'partPay', L.payShare.map(q => ({ partPay: x.partPay * q })));
@@ -300,4 +313,19 @@ export function aliyahLookUps(x, ref, il, fx = null) {
   if (!has(x.moveCost)) out.push({ id: 'moveCost', field: 'moveCost', dollars: L.moveCost, once: true });
   if (x.grant > 0) out.push({ id: 'grant', field: 'grant', dollars: x.grant / x.rate, once: true });
   return out.sort((a, b) => b.dollars - a.dollars);
+}
+
+// The numbers behind the goals a person taps, for both sides: what is left, months to a first pile toward a home, how much
+// of the pay could go before bills stop being covered (0 when they are not covered now), months the savings last, trips
+// home a year what is left would pay for, and the kids line. Null where there is nothing to say.
+export function aliyahGoals(x, ref, il) {
+  const base = aliyahOf(x, ref, il); if (!base.ready) return null;
+  const G = il.goalAmounts, sc = x.scenario ?? 'remote', months = left => (left > 0 ? G.homeStart / left : null);
+  const paid = { remote: ['remoteGross'], salary: ['salary'], part: ['partPay'], partSide: ['partPay', 'side'], none: [] }[sc], full = { ...x, remoteGross: x.remoteGross ?? x.usGross };
+  const leftAt = (side, q) => aliyahOf(side === 'us' ? { ...full, usGross: x.usGross * q } : { ...full, ...Object.fromEntries(paid.map(k => [k, full[k] * q])) }, ref, il)[side].left;
+  const slack = side => { if (leftAt(side, 1) <= 0) return 0; let lo = 0, hi = 1; if (leftAt(side, 0) >= 0) return 1; for (let i = 0; i < 30; i++) { const q = (lo + hi) / 2; if (leftAt(side, q) >= 0) hi = q; else lo = q; } return 1 - hi; };
+  const kids = base.sections.at(-1).rows.find(r => r.key === 'kids');
+  return { us: { left: base.us.left, homeMonths: months(base.us.left), slack: slack('us'), runway: base.cushion?.monthsUs ?? null, kids: kids?.us ?? null },
+    il: { left: base.il.left, homeMonths: months(base.il.left), slack: sc === 'none' ? 0 : slack('il'), runway: base.cushion?.monthsIl ?? null, kids: kids?.il ?? null, trips: Math.max(0, Math.floor(base.il.left * 12 / G.flightHome)) },
+    homeStart: G.homeStart, flight: G.flightHome };
 }
