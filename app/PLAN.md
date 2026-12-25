@@ -206,9 +206,9 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `goal_help` | 2 | Sharpen your plan | Will anyone else cover part of that? | amount | `math/goalplans.js` |
 | `goal_when` | 2 | Sharpen your plan | When? | pick | `math/goalplans.js`, `math/onepage.js` |
 | `filing` | 3 | Pay, taxes and Social Security | How do you file your taxes? | pick | `math/onepage.js`, `math/tax.js` |
-| `state` | 3 | Pay, taxes and Social Security | Where do you pay state income tax? | pick | `math/after.js`, `math/audit.js`, `math/book.js`, `math/gaps.js`, `math/homes.js`, `math/onepage.js`, `math/tax.js`, `screens/outlook.js` |
+| `state` | 3 | Pay, taxes and Social Security | Where do you pay state income tax? | pick | `math/after.js`, `math/audit.js`, `math/book.js`, `math/gaps.js`, `math/homes.js`, `math/onepage.js`, `math/paycheck.js`, `math/tax.js`, `screens/outlook.js` |
 | `state_rate` | 3 | Pay, taxes and Social Security | About what is your state's income tax rate? | rate | `math/tax.js` |
-| `gross` | 3 | Pay, taxes and Social Security | What is your pay for a year, before anything comes out? | amount | `math/book.js`, `math/tax.js` |
+| `gross` | 3 | Pay, taxes and Social Security | What is your pay for a year, before anything comes out? | amount | `math/book.js`, `math/paycheck.js`, `math/tax.js` |
 | `roth_split` | 3 | Pay, taxes and Social Security | The money that goes to retirement from your pay: how does it go in? | pick | `math/later.js`, `math/tax.js` |
 | `hsa_ok` | 3 | Pay, taxes and Social Security | Does your health plan come with a health savings account (HSA)? | pick | `math/accounts.js`, `math/tax.js` |
 | `hsa_put` | 3 | Pay, taxes and Social Security | About how much goes into your HSA in a year? | amount | `math/accounts.js`, `math/tax.js` |

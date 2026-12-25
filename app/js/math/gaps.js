@@ -2,13 +2,13 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, payOf, netWorth } from './picture.js?v=eab7920b';
-import { RULES, GONE } from './rules.js?v=eab7920b';
-import { TOTAL, fill } from './guess.js?v=eab7920b';
-import { afterMove } from './edges.js?v=eab7920b';
-import { isRetired } from './income.js?v=eab7920b';
-import { taxes, setAside } from './tax.js?v=eab7920b';
-import { money, pct, addDays } from './fmt.js?v=eab7920b';
+import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, payOf, netWorth } from './picture.js?v=59740305';
+import { RULES, GONE } from './rules.js?v=59740305';
+import { TOTAL, fill } from './guess.js?v=59740305';
+import { afterMove } from './edges.js?v=59740305';
+import { isRetired } from './income.js?v=59740305';
+import { taxes, setAside } from './tax.js?v=59740305';
+import { money, pct, addDays } from './fmt.js?v=59740305';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);

@@ -2,11 +2,11 @@
 // The question editor, for the admin (ticket 12): change a question's wording, help text, short label, typical value
 // and when it shows; drag a set into a new order; add a question; and undo any change from the history. Each save is
 // one row in the database (auth.js addEdit) and is live at once; math/together.js lays the rows over the questions.
-import { h, btn, bar, mount, toast } from '../ui.js?v=eab7920b';
-import * as auth from '../auth.js?v=eab7920b';
-import { NEW_KINDS, notUsedYet, editLine } from '../math/together.js?v=eab7920b';
-import { reorder } from './jobs.js?v=eab7920b';
-import { field, say } from './together.js?v=eab7920b';
+import { h, btn, bar, mount, toast } from '../ui.js?v=59740305';
+import * as auth from '../auth.js?v=59740305';
+import { NEW_KINDS, notUsedYet, editLine } from '../math/together.js?v=59740305';
+import { reorder } from './jobs.js?v=59740305';
+import { field, say } from './together.js?v=59740305';
 
 // data: the questions with every change laid over. reload(): read the changes again and draw.
 export async function editor(root, go, data, reload) {

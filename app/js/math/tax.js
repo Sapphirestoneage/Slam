@@ -6,11 +6,12 @@
 // own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
 // js/math/income.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=eab7920b';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=eab7920b';
-import { val, both, takeHome, spending, rateOf, perMonth } from './picture.js?v=eab7920b';
-import { RETIRE_SPEND } from './rules.js?v=eab7920b';
-import { money, pct } from './fmt.js?v=eab7920b';
+import { REF } from './ref.js?v=59740305';
+import { PAY } from './payref.js?v=59740305';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=59740305';
+import { val, both, takeHome, spending, rateOf, perMonth } from './picture.js?v=59740305';
+import { RETIRE_SPEND } from './rules.js?v=59740305';
+import { money, pct } from './fmt.js?v=59740305';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
@@ -43,6 +44,20 @@ function careCredit({ care, careKids, income, earned, joint }) {
   return (c.top - first - second) * Math.min(care, careKids > 1 ? c.expensesTwo : c.expensesOne, earned);
 }
 
+// The education credit for one student. early: one of the first four years of college (the American Opportunity
+// credit, part of it paid back even with no tax owed). Otherwise the Lifetime Learning credit. Both fade over a
+// range of income. Returns the part that can only lower tax (off) and the part that is paid back (back).
+function educationCredit({ tuition, early, income, joint }) {
+  const e = PAY.education,
+    [from, to] = joint ? e.phase.joint : e.phase.single,
+    kept = Math.min(1, Math.max(0, (to - income) / (to - from)));
+  if (!(tuition > 0) || kept <= 0) return { off: 0, back: 0 };
+  if (!early) return { off: e.llc.rate * Math.min(tuition, e.llc.max) * kept, back: 0 };
+  const a = e.aotc,
+    full = (Math.min(tuition, a.full) + a.nextRate * Math.min(Math.max(0, tuition - a.full), a.next)) * kept;
+  return { off: full * (1 - a.refundable), back: full * a.refundable };
+}
+
 // The saver's credit: 50%, 20% or 10% of up to $2,000 a person put into a retirement account, at lower incomes.
 function saverCredit({ saved, savers, income, filing }) {
   const c = REF.tax.saver,
@@ -57,7 +72,12 @@ function saverCredit({ saved, savers, income, filing }) {
 // loanInterest, propertyTax, mortgageInterest, giving: a year of each, for the deductions. kids: children under 17.
 // care, careKids: a year of child care costs and how many children under 13 it is for. saved, savers: what goes
 // into retirement accounts in the year and how many people it is from. age, partnerAge and year: for the larger
-// deductions at 65 (one of them ends after a set year).
+// deductions at 65 (one of them ends after a set year). unearned: the part of gross that is not from work (a
+// pension, money from an IRA, unemployment): no payroll tax, and it does not count for the earned income credit.
+// adjustments: other amounts that come off income before the deductions (a traditional IRA, an HSA paid in by
+// hand). tuition, tuitionEarly: a year of college costs for one student, and if it is one of the first four years.
+// dependent: someone else can claim this person, so the standard deduction is smaller. mortgageBalance: what is
+// owed on the home, for the limit on the interest that counts.
 export function taxOn({
   gross,
   pretax = 0,
@@ -82,11 +102,17 @@ export function taxOn({
   age = null,
   partnerAge = null,
   year = REF.year,
+  unearned = 0,
+  adjustments = 0,
+  tuition = 0,
+  tuitionEarly = true,
+  dependent = false,
+  mortgageBalance = 0,
 }) {
   const t = REF.tax,
     joint = filing === 'joint',
     // ficaFree: pay that payroll tax does not reach (HSA money taken from pay, a cafeteria plan).
-    wageBase = gross - ficaFree,
+    wageBase = gross - ficaFree - unearned,
     base = selfEmployed ? wageBase * t.selfEmployedBase : wageBase,
     times = selfEmployed ? 2 : 1;
   const socialSecurity = wages ? Math.min(base, t.socialSecurityWageBase) * t.socialSecurityRate * times : 0,
@@ -99,7 +125,7 @@ export function taxOn({
     [from, to] = joint ? [li.jointFrom, li.jointTo] : [li.singleFrom, li.singleTo],
     kept = Math.min(1, Math.max(0, (to - (gross - pretax)) / (to - from))),
     loanOff = Math.min(loanInterest, li.max) * kept;
-  const income = gross - pretax - loanOff,
+  const income = gross - pretax - loanOff - adjustments,
     taxedBenefits = benefitsTaxed(benefits, income - halfSelfEmployed + gains, filing),
     agi = income - halfSelfEmployed + gains + taxedBenefits;
 
@@ -124,13 +150,29 @@ export function taxOn({
       year <= t.seniorBonus.through
         ? seniors * Math.max(0, t.seniorBonus.amount - t.seniorBonus.phaseOutRate * over65)
         : 0;
-  const standard = t.standardDeduction[filing] + extra65 + Math.min(giving, t.giving.noItemize[filing]),
+  // Someone a parent can claim gets a smaller standard deduction: what they earned plus a little, up to the usual.
+  const earnedPay = wages ? gross - unearned : 0,
+    usual = dependent
+      ? Math.min(
+          t.standardDeduction[filing],
+          Math.max(PAY.dependentStandard.floor, earnedPay + PAY.dependentStandard.add)
+        )
+      : t.standardDeduction[filing],
+    // The limit on state and local tax falls at high income, down to a floor. Interest counts on the first part
+    // of a large mortgage only.
+    saltCap = Math.max(PAY.salt.floor, t.saltCap - PAY.salt.phaseRate * Math.max(0, agi - PAY.salt.phaseOver)),
+    interestShare = mortgageBalance > t.mortgageDebtLimit ? t.mortgageDebtLimit / mortgageBalance : 1;
+  const standard = usual + extra65 + Math.min(giving, t.giving.noItemize[filing]),
     listed =
-      Math.min(t.saltCap, state.tax + city.tax + propertyTax) +
-      mortgageInterest +
+      Math.min(saltCap, state.tax + city.tax + propertyTax) +
+      mortgageInterest * interestShare +
       Math.max(0, giving - t.giving.floor * agi),
     itemized = listed > standard,
-    deduction = Math.max(standard, listed) + bonus65;
+    // Business profit: a fifth of it comes off too, under an income line (see payroll-2026.json, qbi).
+    profit = selfEmployed ? Math.max(0, gross - unearned - halfSelfEmployed) : 0,
+    beforeProfit = Math.max(0, agi - gains - Math.max(standard, listed) - bonus65),
+    business = beforeProfit <= PAY.qbi.fullUnder[filing] ? PAY.qbi.rate * Math.min(profit, beforeProfit) : 0,
+    deduction = Math.max(standard, listed) + bonus65 + business;
 
   // Pay, withdrawals and taxed benefits go through the brackets. Gains sit on top with their own three rates.
   const ordinary = Math.max(0, agi - gains - deduction),
@@ -142,15 +184,17 @@ export function taxOn({
     before = fed.tax + gainsTax;
 
   // Credits that can only lower the income tax come first (care, then saving), then the ones that can pay back.
-  const earned = wages ? gross : 0,
+  const earned = earnedPay,
     careBack = Math.min(before, careCredit({ care, careKids, income: agi, earned, joint })),
-    saverBack = Math.min(before - careBack, saverCredit({ saved, savers, income: agi, filing })),
-    owed = before - careBack - saverBack,
+    school = educationCredit({ tuition, early: tuitionEarly, income: agi, joint }),
+    schoolOff = Math.min(before - careBack, school.off),
+    saverBack = Math.min(before - careBack - schoolOff, saverCredit({ saved, savers, income: agi, filing })),
+    owed = before - careBack - schoolOff - saverBack,
     child = kids || others ? childCredit({ kids, others, income: agi, incomeTax: owed, earned, joint }) : 0,
     earnedBack = earnedCredit({ kids, earned, income: agi, joint, age }),
     stateBack = place === 'NY' || place === 'NYC' ? earnedBack * t.eitc.nyShare : 0;
   const payroll = socialSecurity + medicare + extraMedicare,
-    federal = owed - child - earnedBack,
+    federal = owed - child - earnedBack - school.back,
     stateTax = state.tax + city.tax - stateBack,
     total = federal + payroll + stateTax;
   return {
@@ -165,8 +209,39 @@ export function taxOn({
     effective: gross > 0 ? total / gross : 0,
     stateBefore: state.tax + city.tax,
     // earned: the federal earned income credit and New York's share on top of it.
-    credits: { child, earned: earnedBack + stateBack, care: careBack, saver: saverBack },
-    deduction: { itemized, amount: deduction, standard, loanInterest: loanOff, at65: extra65 + bonus65 },
+    credits: {
+      child,
+      earned: earnedBack + stateBack,
+      earnedFederal: earnedBack,
+      care: careBack,
+      saver: saverBack,
+      education: schoolOff + school.back,
+      educationBack: school.back,
+    },
+    deduction: {
+      itemized,
+      amount: deduction,
+      standard,
+      listed,
+      business,
+      loanInterest: loanOff,
+      at65: extra65 + bonus65,
+    },
+    // The steps in between, for the tax view (math/taxview.js) and the paycheck rebuilder (math/paycheck.js).
+    parts: {
+      agi,
+      taxable: ordinary + gainsTaxed,
+      ordinary,
+      rate: fed.marginal,
+      halfSelfEmployed,
+      socialSecurity,
+      medicare,
+      extraMedicare,
+      stateTax: state.tax,
+      cityTax: city.tax,
+      stateBack,
+      afterCredits: owed,
+    },
     benefitsTaxed: taxedBenefits,
   };
 }

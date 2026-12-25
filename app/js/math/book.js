@@ -4,18 +4,18 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=eab7920b';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=eab7920b';
-import { moveOut } from './edges.js?v=eab7920b';
-import { healthPile } from './after.js?v=eab7920b';
-import { returnOf, drawOf } from './retire.js?v=eab7920b';
-import { forecast } from './forecast.js?v=eab7920b';
-import { ownHealth } from './later.js?v=eab7920b';
-import { taxes } from './tax.js?v=eab7920b';
-import { learned, GROUPS } from './actual.js?v=eab7920b';
-import { joy } from './joy.js?v=eab7920b';
-import { itemName } from '../flow.js?v=eab7920b';
-import { labelOf } from './flow.js?v=eab7920b';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=59740305';
+import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=59740305';
+import { moveOut } from './edges.js?v=59740305';
+import { healthPile } from './after.js?v=59740305';
+import { returnOf, drawOf } from './retire.js?v=59740305';
+import { forecast } from './forecast.js?v=59740305';
+import { ownHealth } from './later.js?v=59740305';
+import { taxes } from './tax.js?v=59740305';
+import { learned, GROUPS } from './actual.js?v=59740305';
+import { joy } from './joy.js?v=59740305';
+import { itemName } from '../flow.js?v=59740305';
+import { labelOf } from './flow.js?v=59740305';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
