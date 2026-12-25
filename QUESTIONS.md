@@ -37,11 +37,10 @@ it files the paragraph under its month and adds its line below.
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (36)
+### December 2026: open (35)
 
 | # | What it is about |
 |---|---|
-| [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
 | [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
 | [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
 | [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
@@ -91,10 +90,11 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (15)
+### December 2026: answered (16)
 
 | # | What it is about |
 |---|---|
+| [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
 | [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
 | [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |
 | [709](docs/questions/2026-12.md#q709) | SLAM-TOOLS-2 (Dec 19 2026): what I chose on the way, say if any is wrong. |

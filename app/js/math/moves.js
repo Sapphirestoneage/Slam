@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=d222bb93';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=fd83b2d6';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=d222bb93';
-import { goalPlans } from './goalplans.js?v=d222bb93';
-import { retirement } from './retire.js?v=d222bb93';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=d222bb93';
-import { payoff } from './debt.js?v=d222bb93';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=d222bb93';
-import { checkMoves } from './checks.js?v=d222bb93';
-import { soloWork } from './income.js?v=d222bb93';
-import { slowCheck } from './edges.js?v=d222bb93';
-import { REF } from './ref.js?v=d222bb93';
-import { forecast } from './forecast.js?v=d222bb93';
+} from './picture.js?v=fd83b2d6';
+import { goalPlans } from './goalplans.js?v=fd83b2d6';
+import { retirement } from './retire.js?v=fd83b2d6';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=fd83b2d6';
+import { payoff } from './debt.js?v=fd83b2d6';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=fd83b2d6';
+import { checkMoves } from './checks.js?v=fd83b2d6';
+import { soloWork } from './income.js?v=fd83b2d6';
+import { slowCheck } from './edges.js?v=fd83b2d6';
+import { REF } from './ref.js?v=fd83b2d6';
+import { forecast } from './forecast.js?v=fd83b2d6';
 import {
   taxMove,
   namesMove,
@@ -36,7 +36,7 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=d222bb93';
+} from './gaps.js?v=fd83b2d6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -292,7 +292,11 @@ export function candidates(p, now = new Date()) {
       title: `Build your cushion to ${money(be.v)}`,
       why:
         `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a ` +
-        `high-yield savings account.${fromTo('bige')}`,
+        `high-yield savings account.${fromTo('bige')}` +
+        // Eli's rule (Dec 25 2026): while the cushion fills, investing goes only as far as the match at work.
+        (['getting', 'partly'].includes(p.a?.match)
+          ? ' While it fills, put in just enough at work to get the full match, and no more.'
+          : ''),
       date: at(fc?.bigAt),
       waits: heavy.length > 0,
     });

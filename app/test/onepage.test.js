@@ -158,3 +158,10 @@ test('on pace with money left over: it still gets a job. Moving out short: the p
   assert.match(move(get('spark'), 'spare').why, /moves work optional from about age/);
   assert.equal(move(get('family-home'), 'moveout').title, 'Raise your pay by $750 a month before you move out');
 });
+
+test('while the cushion fills, investing goes only as far as the match', () => {
+  assert.match(move(get('couple-kids'), 'bige').why, /just enough at work to get the full match, and no more/);
+  assert.equal(move(get('couple-kids'), 'invest').waits, true);
+  assert.doesNotMatch(move(get('part-time'), 'bige')?.why ?? '', /full match/); // no match at this job
+  assert.equal(onePage(get('cards'), NOW).steps[0].title, 'Raise your 401(k) to the full match');
+});
