@@ -308,8 +308,9 @@
 .fields .sub {
   display: grid;
   gap: 14px;
-  padding-left: 12px;
-  border-left: 3px solid var(--sap2);
+  padding: 12px;
+  background: var(--panel2);
+  border-radius: var(--r-s);
 }
 .btn.add.on {
   border-style: solid;
@@ -1080,7 +1081,6 @@ details.whatif[open] > summary h2 {
 .gap {
   margin: 4px 0;
   padding: 6px 10px;
-  border-left: 3px solid var(--sap2);
   background: var(--panel2);
   border-radius: var(--r-s);
 }
@@ -1206,8 +1206,8 @@ details.whatif[open] > summary h2 {
   margin-bottom: 14px;
 }
 .stop > div {
-  border-left: 3px solid var(--paper-sap);
-  padding-left: 8px;
+  border-top: 1px solid var(--paper-sap);
+  padding-top: 6px;
 }
 .stop span {
   color: var(--paper-muted);

@@ -16,14 +16,14 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=58bc2e42';
-import { DEBT_KINDS } from './rules.js?v=58bc2e42';
-import { isRetired } from './income.js?v=58bc2e42';
-import { retiredRows } from './retired.js?v=58bc2e42';
-import { unnamed } from './gaps.js?v=58bc2e42';
-import { retirement } from './retire.js?v=58bc2e42';
-import { taxes } from './tax.js?v=58bc2e42';
-import { money, pct, num } from './fmt.js?v=58bc2e42';
+} from './picture.js?v=e979fef6';
+import { DEBT_KINDS } from './rules.js?v=e979fef6';
+import { isRetired } from './income.js?v=e979fef6';
+import { retiredRows } from './retired.js?v=e979fef6';
+import { unnamed } from './gaps.js?v=e979fef6';
+import { retirement } from './retire.js?v=e979fef6';
+import { taxes } from './tax.js?v=e979fef6';
+import { money, pct, num } from './fmt.js?v=e979fef6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.

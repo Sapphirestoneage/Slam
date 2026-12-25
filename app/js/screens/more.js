@@ -2,13 +2,13 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back } from '../ui.js?v=58bc2e42';
-import { loadDecks } from './decks.js?v=58bc2e42';
-import { moreRatios } from '../math/depth.js?v=58bc2e42';
-import * as store from '../store.js?v=58bc2e42';
-import { ratios } from '../math/ratios.js?v=58bc2e42';
-import { cardFit } from '../math/audit.js?v=58bc2e42';
-import { money } from '../math/fmt.js?v=58bc2e42';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=e979fef6';
+import { loadDecks } from './decks.js?v=e979fef6';
+import { moreRatios } from '../math/depth.js?v=e979fef6';
+import * as store from '../store.js?v=e979fef6';
+import { ratios } from '../math/ratios.js?v=e979fef6';
+import { cardFit } from '../math/audit.js?v=e979fef6';
+import { money } from '../math/fmt.js?v=e979fef6';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -47,9 +47,8 @@ export const ratioRows = rows =>
           'div',
           { class: 'r' },
           h('strong', {}, r.show),
-          r.ok == null
-            ? null
-            : h('span', { class: `pill ${r.ok ? 'exact' : 'guess'}` }, r.ok ? 'In range' : 'Room to grow')
+          // A badge marks the exception: a number in range needs none.
+          r.ok === false ? h('span', { class: 'pill guess' }, 'Room to grow') : null
         )
       )
     )
@@ -93,13 +92,13 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=58bc2e42'),
-    import('../../../js/quiz/skins/index.js?v=58bc2e42'),
+    import('../../../js/math/quizcore.js?v=e979fef6'),
+    import('../../../js/quiz/skins/index.js?v=e979fef6'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {
   const top = () => [rail(go)];
-  mount(root, top(), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, top(), h('main', {}, loading()));
   const Q = await loadQuiz().catch(() => null),
     p = store.get();
   if (!Q) return mount(root, top(), h('main', {}, h('p', { class: 'muted' }, 'The quizzes need a connection.')));
@@ -206,7 +205,7 @@ let bank = null,
   shown = 10,
   biz = false;
 export async function cards(root, go) {
-  mount(root, rail(go), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, rail(go), h('main', {}, loading()));
   const lib = await loadGlobal('../game/data/cards2026.js', 'CARDS2026').catch(() => null),
     p = store.get();
   if (!lib)

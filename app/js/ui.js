@@ -141,7 +141,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=58bc2e42')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=e979fef6')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -338,6 +338,19 @@ export const loadGlobal = (src, name) =>
     s.onerror = no;
     document.head.append(s);
   }));
+
+// A row with one button (a slim card, a line of an amount, the step line on Today): a tap anywhere on the row does
+// what the button does. The button stays, so the row still says what a tap will do.
+globalThis.document?.addEventListener('click', e => {
+  const t = e.target;
+  if (!(t instanceof Element) || t.closest('button, a, input, select, textarea, label, summary')) return;
+  const only = t.closest('.card.slim, .skill, .steprow')?.querySelectorAll('button, a.btn');
+  if (only?.length === 1 && !only[0].disabled) only[0].click();
+});
+
+// The one thing every screen shows while it waits: three quiet bars where the content will be.
+export const loading = () =>
+  h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading' }, h('span'), h('span'), h('span'));
 
 export function mount(root, ...kids) {
   const list = kids.flat();

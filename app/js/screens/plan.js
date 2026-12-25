@@ -3,30 +3,30 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=58bc2e42';
-import * as store from '../store.js?v=58bc2e42';
-import { terms } from '../terms.js?v=58bc2e42';
-import { steps, stillOpen } from '../flow.js?v=58bc2e42';
-import { roughLine } from '../math/rough.js?v=58bc2e42';
-import { guesses } from '../math/sharpen.js?v=58bc2e42';
-import { returnOf, drawOf } from '../math/retire.js?v=58bc2e42';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=58bc2e42';
-import { labelOf } from '../math/flow.js?v=58bc2e42';
-import { numberFor } from '../math/moves.js?v=58bc2e42';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=58bc2e42';
-import { focusAll } from '../math/focus.js?v=58bc2e42';
-import { level } from '../math/levels.js?v=58bc2e42';
-import { checkinCard } from './recur.js?v=58bc2e42';
-import { audit } from '../math/audit.js?v=58bc2e42';
-import { road } from './road.js?v=58bc2e42';
-import { todoBox, sessionCard } from './setup.js?v=58bc2e42';
-import { upToCard, logSpend } from './keep.js?v=58bc2e42';
-import { calLink, sharpenCard } from './outlook.js?v=58bc2e42';
-import * as auth from '../auth.js?v=58bc2e42';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=58bc2e42';
-import { lead } from '../math/live.js?v=58bc2e42';
-import { pieces } from '../math/onepage.js?v=58bc2e42';
-import { gentleHero, bigNumbers } from './livecall.js?v=58bc2e42';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=e979fef6';
+import * as store from '../store.js?v=e979fef6';
+import { terms } from '../terms.js?v=e979fef6';
+import { steps, stillOpen } from '../flow.js?v=e979fef6';
+import { roughLine } from '../math/rough.js?v=e979fef6';
+import { guesses } from '../math/sharpen.js?v=e979fef6';
+import { returnOf, drawOf } from '../math/retire.js?v=e979fef6';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=e979fef6';
+import { labelOf } from '../math/flow.js?v=e979fef6';
+import { numberFor } from '../math/moves.js?v=e979fef6';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=e979fef6';
+import { focusAll } from '../math/focus.js?v=e979fef6';
+import { level } from '../math/levels.js?v=e979fef6';
+import { checkinCard } from './recur.js?v=e979fef6';
+import { audit } from '../math/audit.js?v=e979fef6';
+import { road } from './road.js?v=e979fef6';
+import { todoBox, sessionCard } from './setup.js?v=e979fef6';
+import { upToCard, logSpend } from './keep.js?v=e979fef6';
+import { calLink, sharpenCard } from './outlook.js?v=e979fef6';
+import * as auth from '../auth.js?v=e979fef6';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=e979fef6';
+import { lead } from '../math/live.js?v=e979fef6';
+import { pieces } from '../math/onepage.js?v=e979fef6';
+import { gentleHero, bigNumbers } from './livecall.js?v=e979fef6';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -302,7 +302,7 @@ function jobs(p, data, go, now) {
     h(
       'section',
       { class: 'card slim' },
-      h('div', {}, h('strong', {}, title), h('small', { class: 'muted' }, sub)),
+      h('div', {}, h('strong', {}, title), sub ? h('small', { class: 'muted' }, sub) : null),
       btn(label, () => go(to), `${kind} small`)
     );
   return h(
@@ -313,8 +313,8 @@ function jobs(p, data, go, now) {
     first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
     checkinCard(p, go, now),
     sharpenCard(p, data, go, now, true),
-    row('Add a bank or card file', 'Each one teaches your plan what a real month looks like.', 'Add', 'actual'),
-    row(`Level ${L.no} of ${L.of}: ${L.name}`, 'Short skills that move the step you are on.', 'Learn', 'skills'),
+    row('Add a bank or card file', '', 'Add', 'actual'),
+    row(`Level ${L.no} of ${L.of}: ${L.name}`, '', 'Learn', 'skills'),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
   );
 }
@@ -323,12 +323,7 @@ function jobs(p, data, go, now) {
 function pageRow(p, row) {
   const all = pieces(p),
     got = all.filter(x => x.ok).length;
-  return row(
-    'Your one-page plan',
-    `${got} of ${all.length} pieces in. Print it, or save it as a PDF.`,
-    'Open',
-    'onepage'
-  );
+  return row('Your one-page plan', `${got} of ${all.length} pieces in`, 'Open', 'onepage');
 }
 
 // One move: what to do, by when, why, and the three answers to it.
@@ -360,7 +355,7 @@ export function moveCard(m, i, go) {
       'div',
       { class: 'mhead' },
       h('strong', {}, m.title),
-      h('span', { class: 'pill date' }, m.when ?? (m.date ? `by ${when(m.date)}` : 'after move 1'))
+      h('small', { class: 'muted when' }, m.when ?? (m.date ? `by ${when(m.date)}` : 'after move 1'))
     ),
     m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
     h('p', {}, terms(m.why)),

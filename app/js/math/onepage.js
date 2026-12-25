@@ -13,22 +13,22 @@ import {
   cushion,
   bigE,
   savingsRate,
-} from './picture.js?v=58bc2e42';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=58bc2e42';
-import { goalPlans } from './goalplans.js?v=58bc2e42';
-import { retirement, returnOf, drawOf } from './retire.js?v=58bc2e42';
-import { retiredDraw } from './flow.js?v=58bc2e42';
-import { forecast } from './forecast.js?v=58bc2e42';
-import { keyDates, debtDates, safety } from './outlook.js?v=58bc2e42';
-import { ratios } from './ratios.js?v=58bc2e42';
-import { taxes } from './tax.js?v=58bc2e42';
-import { rothLean } from './accounts.js?v=58bc2e42';
-import { candidates, setAside, payday } from './moves.js?v=58bc2e42';
-import { sized } from './todo.js?v=58bc2e42';
-import { unnamed } from './gaps.js?v=58bc2e42';
-import { isRetired } from './income.js?v=58bc2e42';
-import { DEBT_KINDS, GONE } from './rules.js?v=58bc2e42';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=58bc2e42';
+} from './picture.js?v=e979fef6';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=e979fef6';
+import { goalPlans } from './goalplans.js?v=e979fef6';
+import { retirement, returnOf, drawOf } from './retire.js?v=e979fef6';
+import { retiredDraw } from './flow.js?v=e979fef6';
+import { forecast } from './forecast.js?v=e979fef6';
+import { keyDates, debtDates, safety } from './outlook.js?v=e979fef6';
+import { ratios } from './ratios.js?v=e979fef6';
+import { taxes } from './tax.js?v=e979fef6';
+import { rothLean } from './accounts.js?v=e979fef6';
+import { candidates, setAside, payday } from './moves.js?v=e979fef6';
+import { sized } from './todo.js?v=e979fef6';
+import { unnamed } from './gaps.js?v=e979fef6';
+import { isRetired } from './income.js?v=e979fef6';
+import { DEBT_KINDS, GONE } from './rules.js?v=e979fef6';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=e979fef6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const WORK = {
