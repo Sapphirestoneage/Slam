@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=e979fef6';
-import { goalPlan } from './goalplans.js?v=e979fef6';
-import { retirement, paceLine } from './retire.js?v=e979fef6';
-import { forecast } from './forecast.js?v=e979fef6';
-import { path, currentStep } from './path.js?v=e979fef6';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=e979fef6';
-import { thingsToDo } from './todo.js?v=e979fef6';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=e979fef6';
-import { retiredDraw } from './flow.js?v=e979fef6';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=e979fef6';
+import { leftOver, cushion, bigE, toPay, takeHome, couple, blankDebts } from './picture.js?v=703d9df2';
+import { goalPlan } from './goalplans.js?v=703d9df2';
+import { retirement, paceLine } from './retire.js?v=703d9df2';
+import { forecast } from './forecast.js?v=703d9df2';
+import { path, currentStep } from './path.js?v=703d9df2';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=703d9df2';
+import { thingsToDo } from './todo.js?v=703d9df2';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=703d9df2';
+import { retiredDraw } from './flow.js?v=703d9df2';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=703d9df2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -76,6 +76,10 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
   };
   if (why === 'debt') {
     const debts = toPay(p);
+    // A debt on the list with no balance yet: say what is needed, never "you owe nothing".
+    const blank = blankDebts(p).length,
+      has = n => (n === 1 ? '1 debt has its balance' : `${n} debts have their balances`);
+    if (!debts.length && blank) return say(`Your debt-free date shows once ${has(blank)}.`);
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
     const plan = debtPlan(p, now);
     // Your 3 things to do get you there: said only when one of them pays debt down.

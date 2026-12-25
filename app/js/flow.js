@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=e979fef6';
-import { REF } from './math/ref.js?v=e979fef6';
-import { varies } from './math/edges.js?v=e979fef6';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=703d9df2';
+import { REF } from './math/ref.js?v=703d9df2';
+import { varies } from './math/edges.js?v=703d9df2';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -104,14 +104,22 @@ export function answered(step, p) {
   return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';
 }
 
+// The amounts set aside with "Skip for now" that nothing answers yet. A part that a rough total stands in for is not
+// one of them: the total answers it.
+/** @param {Plan} p */
+export function skipped(p, data) {
+  const covered = data.questions.filter(q => q.skips && p.a[q.id] != null).flatMap(q => q.skips);
+  return steps(p, data).filter(s => p.st?.[s.key] === 'skip' && p.a[s.key] == null && !covered.includes(s.key));
+}
+
 // What is still to answer on the way in, by area, for someone who jumped ahead: questions with no answer yet (open)
 // and amounts set aside with "Skip for now" (skipped). A part that a rough total stands in for is not counted: the
 // total answers it. "to" is the first of them, the question a tap on the area opens.
 /** @param {Plan} p */
 export function stillOpen(p, data) {
   const list = steps(p, data),
-    covered = data.questions.filter(q => q.skips && p.a[q.id] != null).flatMap(q => q.skips),
-    set = s => p.st?.[s.key] === 'skip' && p.a[s.key] == null && !covered.includes(s.key);
+    aside = skipped(p, data).map(s => s.key),
+    set = s => aside.includes(s.key);
   const areas = data.rounds
     .filter(r => !r.level)
     .map(r => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=e979fef6';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=703d9df2';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=e979fef6';
-import { goalPlans } from './goalplans.js?v=e979fef6';
-import { retirement } from './retire.js?v=e979fef6';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=e979fef6';
-import { payoff } from './debt.js?v=e979fef6';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=e979fef6';
-import { checkMoves } from './checks.js?v=e979fef6';
-import { soloWork } from './income.js?v=e979fef6';
-import { slowCheck } from './edges.js?v=e979fef6';
-import { REF } from './ref.js?v=e979fef6';
-import { forecast } from './forecast.js?v=e979fef6';
+} from './picture.js?v=703d9df2';
+import { goalPlans } from './goalplans.js?v=703d9df2';
+import { retirement } from './retire.js?v=703d9df2';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=703d9df2';
+import { payoff } from './debt.js?v=703d9df2';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=703d9df2';
+import { checkMoves } from './checks.js?v=703d9df2';
+import { soloWork } from './income.js?v=703d9df2';
+import { slowCheck } from './edges.js?v=703d9df2';
+import { REF } from './ref.js?v=703d9df2';
+import { forecast } from './forecast.js?v=703d9df2';
 import {
   taxMove,
   namesMove,
@@ -36,7 +36,7 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=e979fef6';
+} from './gaps.js?v=703d9df2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;

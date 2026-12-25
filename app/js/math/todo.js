@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=e979fef6';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=e979fef6';
-import { ladder } from './flow.js?v=e979fef6';
-import { money, num, monthYear } from './fmt.js?v=e979fef6';
+import { candidates, setAside, payday } from './moves.js?v=703d9df2';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=703d9df2';
+import { ladder } from './flow.js?v=703d9df2';
+import { money, num, monthYear } from './fmt.js?v=703d9df2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -179,7 +179,7 @@ export function keepDoing(p) {
     put > 0 && `${money(put)} a month goes to retirement`,
     left > 0 && `You spend less than comes in: ${money(left)} is left each month`,
     ld.littlee.done === true && !ld.hold && 'Small surprises are covered',
-    val(p, 'age') != null && !debts.length && 'You owe nothing',
+    val(p, 'age') != null && !debts.length && !blankDebts(p).length && 'You owe nothing',
   ]
     .filter(Boolean)
     .slice(0, 3);

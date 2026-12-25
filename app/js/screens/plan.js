@@ -3,30 +3,29 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=e979fef6';
-import * as store from '../store.js?v=e979fef6';
-import { terms } from '../terms.js?v=e979fef6';
-import { steps, stillOpen } from '../flow.js?v=e979fef6';
-import { roughLine } from '../math/rough.js?v=e979fef6';
-import { guesses } from '../math/sharpen.js?v=e979fef6';
-import { returnOf, drawOf } from '../math/retire.js?v=e979fef6';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=e979fef6';
-import { labelOf } from '../math/flow.js?v=e979fef6';
-import { numberFor } from '../math/moves.js?v=e979fef6';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=e979fef6';
-import { focusAll } from '../math/focus.js?v=e979fef6';
-import { level } from '../math/levels.js?v=e979fef6';
-import { checkinCard } from './recur.js?v=e979fef6';
-import { audit } from '../math/audit.js?v=e979fef6';
-import { road } from './road.js?v=e979fef6';
-import { todoBox, sessionCard } from './setup.js?v=e979fef6';
-import { upToCard, logSpend } from './keep.js?v=e979fef6';
-import { calLink, sharpenCard } from './outlook.js?v=e979fef6';
-import * as auth from '../auth.js?v=e979fef6';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=e979fef6';
-import { lead } from '../math/live.js?v=e979fef6';
-import { pieces } from '../math/onepage.js?v=e979fef6';
-import { gentleHero, bigNumbers } from './livecall.js?v=e979fef6';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=703d9df2';
+import * as store from '../store.js?v=703d9df2';
+import { terms } from '../terms.js?v=703d9df2';
+import { steps, stillOpen } from '../flow.js?v=703d9df2';
+import { roughLine } from '../math/rough.js?v=703d9df2';
+import { guesses } from '../math/sharpen.js?v=703d9df2';
+import { returnOf, drawOf } from '../math/retire.js?v=703d9df2';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=703d9df2';
+import { labelOf } from '../math/flow.js?v=703d9df2';
+import { numberFor } from '../math/moves.js?v=703d9df2';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=703d9df2';
+import { focusAll } from '../math/focus.js?v=703d9df2';
+import { checkinCard } from './recur.js?v=703d9df2';
+import { audit } from '../math/audit.js?v=703d9df2';
+import { road } from './road.js?v=703d9df2';
+import { todoBox, sessionCard } from './setup.js?v=703d9df2';
+import { upToCard, logSpend } from './keep.js?v=703d9df2';
+import { calLink, sharpenCard } from './outlook.js?v=703d9df2';
+import * as auth from '../auth.js?v=703d9df2';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=703d9df2';
+import { lead } from '../math/live.js?v=703d9df2';
+import { checkin } from '../math/outlook.js?v=703d9df2';
+import { gentleHero, bigNumbers } from './livecall.js?v=703d9df2';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -59,38 +58,90 @@ export function plan(root, data, go) {
     h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
     h('h1', {}, came[0] ? terms(came[0].head) : st.line),
     came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
-    stepBar(p, st, go, now),
-    btn('Try a what-if', () => go('whatif'), 'ghost small')
+    stepBar(p, st, go, now)
   );
   // Net worth under zero, or FI more than 20 years off: the next milestone and the first step lead, and the big
   // numbers wait one tap down (SLAM-LIVECALL-1).
   const ld = lead(p, now),
-    top = ld.gentle
-      ? gentleHero(ld, [stepBar(p, st, go, now), btn('Try a what-if', () => go('whatif'), 'ghost small')])
-      : hero,
+    top = ld.gentle ? gentleHero(ld, [stepBar(p, st, go, now)]) : hero,
     big = x => (ld.gentle ? bigNumbers(hero, x) : x);
-  // One thing to do on a phone, with the rest a tap away. All of them on the desk. Then what is going right, and
-  // what was set aside (to bring back).
+  // On a phone Today holds one thing to do; the whole list is one tap away, on Tasks. The desk has room for it all.
+  const list = wholeList(p, go, now, () => go('plan'), wide),
+    more = moves.length - 1 + keepDoing(p).length;
+  const one = h(
+    'section',
+    { class: 'mv' },
+    h('h2', {}, 'Your next thing to do'),
+    h('ol', { class: 'moves' }, moveCard(moves[0], 0, go)),
+    h(
+      'section',
+      { class: 'card slim' },
+      h(
+        'div',
+        {},
+        h('strong', {}, 'Your whole list'),
+        more ? h('small', { class: 'muted' }, `${more} more on it`) : null
+      ),
+      btn('Open', () => go('tasks'), 'ghost small')
+    )
+  );
+  const foot = h(
+    'p',
+    { class: 'muted small' },
+    `Numbers are in today’s dollars. Returns assume ${pct(returnOf(p))} a year after ` +
+      `inflation and a ${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
+  );
+
+  mount(
+    root,
+    rail(go),
+    wide
+      ? h(
+          'main',
+          { class: 'today desk' },
+          sessionCard(p, data, go, () => go('plan')),
+          openBar(p, data, go),
+          roughBar(p, data, go, now),
+          top,
+          upToCard(p, go, now),
+          big(tiles(p, now, go)),
+          h('div', { class: 'deskrow' }, list.move, h('div', {}, coachCard(), jobs(p, data, go, now))),
+          list.why,
+          foot
+        )
+      : h(
+          'main',
+          { class: 'today' },
+          sessionCard(p, data, go, () => go('plan')),
+          openBar(p, data, go),
+          roughBar(p, data, go, now),
+          top,
+          one,
+          coachCard(),
+          big(tiles(p, now, go)),
+          jobs(p, data, go, now),
+          foot
+        )
+  );
+}
+
+// The whole list: every thing to do, what is going right, what was set aside (to bring back), your own to-dos, and
+// what you came for in your order. Tasks shows it on a phone; the desk shows it on Today. "again" redraws the page.
+export function wholeList(p, go, now, again, desk = false) {
+  const moves = thingsToDo(p, now),
+    came = focusAll(p, now);
   const rest = moves.slice(1).map((m, i) => moveCard(m, i + 1, go));
   const keep = keepDoing(p),
     aside = setAsideList(p, now);
   const back = id => () => {
     store.change(pp => delete pp.done[id], 'Back on your list');
-    go('plan');
+    again();
   };
   const move = h(
     'section',
     { class: 'mv' },
-    h('h2', {}, wide && moves.length > 1 ? `Your next ${moves.length} things to do` : 'Your next thing to do'),
-    h('ol', { class: 'moves' }, moveCard(moves[0], 0, go), wide ? rest : null),
-    !wide && rest.length
-      ? h(
-          'details',
-          { class: 'then' },
-          h('summary', {}, rest.length === 1 ? 'Then 1 more' : `Then ${rest.length} more`),
-          h('ol', { class: 'moves from2' }, rest)
-        )
-      : null,
+    h('h2', {}, moves.length > 1 ? `Your next ${moves.length} things to do` : 'Your next thing to do'),
+    h('ol', { class: 'moves' }, moveCard(moves[0], 0, go), rest),
     keep.length
       ? h(
           'div',
@@ -122,7 +173,7 @@ export function plan(root, data, go) {
           )
         )
       : null,
-    todoBox(p, go, () => go('plan'), now)
+    todoBox(p, go, again, now)
   );
   const why = came.length
     ? h(
@@ -144,51 +195,12 @@ export function plan(root, data, go) {
             { class: 'cameline' },
             h('div', { class: 'label' }, x.came),
             h('p', {}, x.line),
-            i ? btn('Move up', () => rank(came, i, go), 'ghost small', { 'aria-label': `Move up: ${x.came}` }) : null
+            i ? btn('Move up', () => rank(came, i, again), 'ghost small', { 'aria-label': `Move up: ${x.came}` }) : null
           )
         )
       )
     : null;
-  const foot = h(
-    'p',
-    { class: 'muted small' },
-    `Numbers are in today’s dollars. Returns assume ${pct(returnOf(p))} a year after ` +
-      `inflation and a ${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
-  );
-
-  mount(
-    root,
-    rail(go),
-    wide
-      ? h(
-          'main',
-          { class: 'today desk' },
-          sessionCard(p, data, go, () => go('plan')),
-          openBar(p, data, go),
-          roughBar(p, data, go, now),
-          top,
-          upToCard(p, go, now),
-          big(tiles(p, now, go)),
-          h('div', { class: 'deskrow' }, move, h('div', {}, coachCard(), jobs(p, data, go, now))),
-          why,
-          foot
-        )
-      : h(
-          'main',
-          { class: 'today' },
-          sessionCard(p, data, go, () => go('plan')),
-          openBar(p, data, go),
-          roughBar(p, data, go, now),
-          top,
-          upToCard(p, go, now),
-          move,
-          coachCard(),
-          big(tiles(p, now, go)),
-          why,
-          jobs(p, data, go, now),
-          foot
-        )
-  );
+  return desk ? { move, why } : [upToCard(p, go, now), move, why];
 }
 
 // Where you are on the road: the nine steps in a line with "you are here", and the step in words.
@@ -296,8 +308,7 @@ function coachCard() {
 
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
-  const L = level(p),
-    first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
+  const first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
       'section',
@@ -309,33 +320,23 @@ function jobs(p, data, go, now) {
     'div',
     { class: 'jobs' },
     h('h2', {}, 'When you have two minutes'),
-    pageRow(p, row),
     first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
-    checkinCard(p, go, now),
+    checkin(p, now).due ? checkinCard(p, go, now) : null,
     sharpenCard(p, data, go, now, true),
-    row('Add a bank or card file', '', 'Add', 'actual'),
-    row(`Level ${L.no} of ${L.of}: ${L.name}`, '', 'Learn', 'skills'),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
   );
 }
 
-// The one-page plan, with how much of it is in.
-function pageRow(p, row) {
-  const all = pieces(p),
-    got = all.filter(x => x.ok).length;
-  return row('Your one-page plan', `${got} of ${all.length} pieces in`, 'Open', 'onepage');
-}
-
 // One move: what to do, by when, why, and the three answers to it.
 // Ranking the wants happens here, after the first plan, when each one shows what it would take.
-function rank(came, i, go) {
+function rank(came, i, again) {
   const order = came.map(x => x.why);
   order.splice(i - 1, 0, ...order.splice(i, 1));
   store.change(pp => {
     pp.a.why = order;
     pp.a.why_ranked = true;
   }, 'Your order is saved');
-  go('plan');
+  again();
 }
 
 const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };

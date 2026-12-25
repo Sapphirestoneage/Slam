@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
+import { PLACES, placeOf } from './places.js?v=703d9df2';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -87,40 +88,9 @@ export const bar = (title, back, right = null) =>
 // Menu button (three bars, top left) and comes out over the page; a phone has no bar at the bottom.
 // Each line: where it goes (a screen, a link, or print) and its name. Everything that is not in the two arms of the L
 // (Learn, Profile, the other tools) is in "More", closed until tapped.
+// What the menu holds beyond the five places (places.js): help, the coach, and the small print.
 export const MENU = {
-  home: ['plan', 'Today'],
-  stuff: [
-    ['path', 'The road'],
-    ['in', 'Money in'],
-    ['out', 'Money out'],
-    ['owe', 'What you owe'],
-    ['have', 'What you have'],
-    ['life', 'Goals and life'],
-    ['ratios', 'My ratios'],
-  ],
-  todo: [
-    ['onepage', 'One-page plan'],
-    ['sims', 'What if'],
-    ['calc', 'Calculators'],
-    ['tasks', 'Tasks'],
-    ['charts', 'Charts'],
-    ['math', 'Show the math'],
-    ['share', 'Share'],
-  ],
-  more: [
-    ['profile', 'Profile'],
-    ['skills', 'Learn'],
-    ['statements', 'Statements'],
-    ['later', 'After work stops'],
-    ['joy', 'Joy per dollar'],
-    ['cards', 'Card vault'],
-    ['quiz', 'Quizzes'],
-    ['actual', 'Bank and card files'],
-    ['checkin', 'Monthly check-in'],
-    ['export', 'Export'],
-  ],
   open: [
-    ['glossary', 'Glossary: money words in plain words'],
     [
       `mailto:stresslessaboutmoney@gmail.com?subject=${encodeURIComponent('Can we look at my SLAM plan together?')}`,
       'Talk it through with a coach',
@@ -141,7 +111,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=e979fef6')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=703d9df2')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -162,18 +132,22 @@ function menuParts(leave) {
         );
   const group = (name, kids) =>
     h('details', { class: 'mgroup' }, h('summary', {}, name), h('div', { class: 'mlist' }, kids));
-  const arm = (cls, name, lines) =>
-    h(
-      'div',
-      { class: `marm ${cls}` },
-      h('div', { class: 'label' }, name),
-      h('div', { class: 'mlist' }, lines.map(line))
-    );
   return {
     side: [
-      who.open ? h('div', { class: 'mlist home' }, line(MENU.home)) : null,
-      who.open ? arm('stuff', 'Your stuff', MENU.stuff) : null,
-      group('More', [...(who.open ? MENU.more : []), ...MENU.open].map(line)),
+      // The five places, each with its screens. The place you are in is open.
+      who.open
+        ? PLACES.map(x =>
+            x.lines.length
+              ? h(
+                  'details',
+                  { class: 'mgroup', open: placeOf(here) === x.id || null },
+                  h('summary', {}, x.name),
+                  h('div', { class: 'mlist' }, [[x.id, `All of ${x.name}`], ...x.lines].map(line))
+                )
+              : h('div', { class: 'mlist home' }, line([x.id, x.name]))
+          )
+        : null,
+      group('Help', MENU.open.map(line)),
       who.coach
         ? group(
             who.admin ? 'Coach and admin' : 'Coach',
@@ -190,7 +164,6 @@ function menuParts(leave) {
         : null,
       h('p', { class: 'mfoot' }, MENU.foot.map(line)),
     ],
-    todo: who.open ? arm('todo', 'Things to do', MENU.todo) : null,
   };
 }
 // The Menu button: three bars and the word, top left of every screen on a phone. It brings the L out over the page:
@@ -225,8 +198,7 @@ function openMenu() {
       { class: 'panel', 'aria-label': 'Your stuff, and more' },
       h('div', { class: 'phead' }, h('strong', {}, 'Menu'), btn('Close', close, 'ghost small')),
       parts.side
-    ),
-    parts.todo
+    )
   );
   document.body.append(panel);
   document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'true');
@@ -265,13 +237,7 @@ export function rail(go) {
     document.querySelector('.toast')?.remove();
     typeof to === 'function' ? to() : go(to);
   });
-  return h(
-    'nav',
-    { class: 'rail', 'aria-label': 'Main' },
-    h('strong', { class: 'brand' }, 'SLAM'),
-    parts.side,
-    parts.todo
-  );
+  return h('nav', { class: 'rail', 'aria-label': 'Main' }, h('strong', { class: 'brand' }, 'SLAM'), parts.side);
 }
 
 // Wide enough for the desk layout: the rail on the left and cards side by side.
@@ -348,6 +314,32 @@ globalThis.document?.addEventListener('click', e => {
   if (only?.length === 1 && !only[0].disabled) only[0].click();
 });
 
+// The bar along the bottom of a phone: the five places, the one you are in marked. Not on a question, the reveal or
+// the front door (one thing to do there), and not on a wide screen, where the rail holds the same five.
+const NO_BAR = /^(q\/|reveal|start|signin|$)/;
+function placeBar() {
+  const here = location.hash.replace(/^#\/?/, '').split('?')[0];
+  if (!nav.who().open || NO_BAR.test(here)) return null;
+  const on = placeOf(here.split('/')[0]);
+  return h(
+    'nav',
+    { class: 'placebar', 'aria-label': 'The five places' },
+    PLACES.map(x =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: on === x.id ? 'on' : '',
+          'aria-current': on === x.id ? 'page' : null,
+          onclick: () => goTo(x.id),
+        },
+        icon(x.icon),
+        h('span', {}, x.name)
+      )
+    )
+  );
+}
+
 // The one thing every screen shows while it waits: three quiet bars where the content will be.
 export const loading = () =>
   h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading' }, h('span'), h('span'), h('span'));
@@ -358,7 +350,10 @@ export function mount(root, ...kids) {
   // screen has none.
   if (nav.who().open && !list.some(k => k?.classList?.contains('bar')))
     list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
+  const places = placeBar();
+  if (places) list.push(places);
   root.replaceChildren(...list);
+  document.body.classList.toggle('barred', !!places);
   // The page makes room for the L (on a wide screen) only on screens that have it.
   document.body.classList.toggle(
     'railed',

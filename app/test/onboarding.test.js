@@ -362,3 +362,24 @@ test('stillOpen: nothing to show once every question has an answer', () => {
   const so = stillOpen(p, data);
   assert.deepEqual([so.open, so.skipped, so.areas.length, so.next], [0, 0, 0, null]);
 });
+
+// On a call: what to ask next.
+test('askNext: open questions first, then guesses to check, then skipped amounts, then the next level', async () => {
+  const { askNext } = await import('../js/math/coach.js');
+  const fresh = { a: { why: ['okay'] }, st: { age: 'skip' }, debts: [], accounts: [] },
+    first = askNext(fresh, data, NOW);
+  assert.equal(first.length, 5);
+  assert.ok(first.every(x => x.why === 'Not answered yet' && /^q\/.+from=call$/.test(x.to)));
+  // Nothing open on the way in: the list moves on to what sharpens the plan, and every line comes back to the call.
+  const done = base(),
+    left = () => steps(done, data).filter(s => !answered(s, done));
+  for (let i = 0; i < 6 && left().length; i++)
+    for (const s of left()) {
+      if (s.q.type === 'ledger') done.a[`${s.q.fill ? s.key : s.q.list}_done`] = true;
+      else if (s.q.type === 'sources') done.a.sources_done = true;
+      else done.a[s.key] = s.q.type === 'amount' || s.q.type === 'rate' ? 1 : s.q.type === 'multi' ? ['x'] : 'x';
+    }
+  const later = askNext(done, data, NOW);
+  assert.ok(later.length > 0 && later.every(x => x.why !== 'Not answered yet' && /from=call/.test(x.to)));
+  assert.ok(later.some(x => /^Level \d/.test(x.why)));
+});

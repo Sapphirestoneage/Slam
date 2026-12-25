@@ -3,9 +3,9 @@
 // sorted into spending groups by the words in their descriptions. Each calendar month they cover is kept as
 // totals (p.months), so every upload adds to what is known: a truer average month, the bills that repeat, the
 // paycheck, and where the plan and real life differ. The rows themselves are never kept. Pure.
-import { RULES } from './rules.js?v=e979fef6';
-import { val, spending } from './picture.js?v=e979fef6';
-import { money, monthYear } from './fmt.js?v=e979fef6';
+import { RULES } from './rules.js?v=703d9df2';
+import { val, spending } from './picture.js?v=703d9df2';
+import { money, monthYear } from './fmt.js?v=703d9df2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const GROUPS = [
@@ -52,9 +52,13 @@ function knownGroup(description, words, mine = {}) {
 // One file's rows with money out as a minus. Banks write it that way; many cards write it as a plus. The side with
 // more rows is taken as money out (a statement is mostly spending).
 export function outAsMinus(rows) {
-  const plus = rows.filter(r => r.amount > 0).length > rows.length / 2;
+  // Pay, a deposit or interest written as plus: the file already has money out as minus (a savings account is mostly
+  // deposits, and is not a card).
+  const bankLike = rows.some(r => r.amount > 0 && IN_WORDS.test(r.description ?? ''));
+  const plus = !bankLike && rows.filter(r => r.amount > 0).length > rows.length / 2;
   return plus ? rows.map(r => ({ ...r, amount: -r.amount })) : rows;
 }
+const IN_WORDS = /payroll|direct dep|\bdeposit|interest (paid|payment|earned)|transfer from|ppd id/i;
 
 const middle = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const cents = v => Math.round(v * 100) / 100;

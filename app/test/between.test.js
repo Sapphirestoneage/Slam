@@ -17,6 +17,7 @@ import { paceLine } from '../js/math/retire.js';
 import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
 import { MENU } from '../js/ui.js';
+import { PLACES, placeOf } from '../js/places.js';
 import { steps, laterLevels, weekChipsOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
@@ -361,26 +362,26 @@ test('11. Profile: every answer in its group, the business apart, assumed number
   assert.ok(pr.check.todo.every(t => t.to && !/from=plan/.test(t.to)));
 });
 
-test('12. the L of ticket 28 is the whole layout, and everything else is inside the menu', () => {
-  // Your stuff down the left, things to do along the bottom. No other bar.
+test('12. the five places are the whole layout: every screen is in exactly one of them', () => {
   assert.deepEqual(
-    MENU.stuff.map(l => l[1]),
-    ['The road', 'Money in', 'Money out', 'What you owe', 'What you have', 'Goals and life', 'My ratios']
+    PLACES.map(x => x.name),
+    ['Today', 'My money', 'Plan', 'What if', 'Me']
   );
-  assert.deepEqual(
-    MENU.todo.map(l => l[1]),
-    ['One-page plan', 'What if', 'Calculators', 'Tasks', 'Charts', 'Show the math', 'Share']
-  );
-  assert.deepEqual(MENU.home, ['plan', 'Today']);
-  // Learn, Profile and every tool the Tools page had are in More, not in the two arms.
-  const arms = [...MENU.stuff, ...MENU.todo].map(l => l[0]),
-    more = [...MENU.more, ...MENU.open].map(l => l[0]);
-  for (const to of ['profile', 'skills', 'statements', 'joy', 'later', 'cards', 'quiz', 'actual', 'checkin', 'export'])
-    assert.ok(more.includes(to) && !arms.includes(to), `${to} belongs in More`);
-  assert.ok(arms.includes('onepage') && arms.includes('ratios') && arms.includes('tasks'));
-  assert.ok(
-    more.some(to => to.startsWith('mailto:')) && more.includes('../game/privacy.html') && more.includes('../game/')
-  );
+  const of = id => PLACES.find(x => x.id === id).lines.map(l => l[0]);
+  // My money is the one place facts are changed; Plan is what they add up to; What if changes nothing.
+  assert.deepEqual(of('money'), ['call', 'in', 'out', 'owe', 'have', 'life', 'actual', 'checkin']);
+  assert.deepEqual(of('results'), ['path', 'onepage', 'tasks', 'ratios', 'statements', 'later', 'charts', 'math']);
+  assert.deepEqual(of('try'), ['whatif', 'sims', 'calc', 'cards', 'joy']);
+  assert.deepEqual(of('me'), ['profile', 'share', 'skills', 'quiz', 'export', 'glossary']);
+  // No screen is in two places, and each one finds its place.
+  const all = PLACES.flatMap(x => x.lines.map(l => l[0]));
+  assert.equal(new Set(all).size, all.length);
+  for (const x of PLACES) for (const [to] of x.lines) assert.equal(placeOf(to), x.id);
+  assert.equal(placeOf('plan'), 'plan');
+  assert.equal(placeOf('q'), null);
+  // Help stays in the menu, outside the five.
+  const help = MENU.open.map(l => l[0]);
+  assert.ok(help.some(to => to.startsWith('mailto:')) && help.includes('../game/privacy.html'));
   // Every simulator has a group, so each one lands under Calculators.
   const sims = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
   assert.ok(sims.length && sims.every(s => s.group && s.title && s.id));

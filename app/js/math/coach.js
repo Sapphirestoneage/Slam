@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName } from '../flow.js?v=e979fef6';
-import { labelOf } from './flow.js?v=e979fef6';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=e979fef6';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=e979fef6';
-import { thingsToDo } from './todo.js?v=e979fef6';
-import { audit, profile } from './audit.js?v=e979fef6';
-import { learned } from './actual.js?v=e979fef6';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=e979fef6';
-import { brief } from './levels.js?v=e979fef6';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=e979fef6';
+import { steps, laterLevels, itemName, answered, skipped } from '../flow.js?v=703d9df2';
+import { labelOf } from './flow.js?v=703d9df2';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=703d9df2';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=703d9df2';
+import { thingsToDo } from './todo.js?v=703d9df2';
+import { audit, profile } from './audit.js?v=703d9df2';
+import { learned } from './actual.js?v=703d9df2';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=703d9df2';
+import { brief } from './levels.js?v=703d9df2';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=703d9df2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -166,4 +166,22 @@ export function sheet(p, data, now = new Date()) {
   for (const d of live('debts'))
     rows.push([labelOf(d), DEBT_KINDS[d.kind]?.name, d.bal, pct(rateOf(d), 2), minimumOf(d)]);
   return rows.map(r => r.map(c => cell(typeof c === 'number' ? Math.round(c * 100) / 100 : c)).join(',')).join('\n');
+}
+
+// On a call: what to ask next, the most useful first. A question still open on the way in; then a number the audit
+// says is a guess or out of date; then an amount that was skipped; then the next sharpening question. Each one:
+// { label, why, to }. "to" opens the question and comes back to the call page.
+export function askNext(p, data, now = new Date(), n = 5) {
+  const ask = (s, why) => ({ label: s.q.short ?? s.ask, why, to: `q/${s.key}?from=call` });
+  const open = steps(p, data)
+    .filter(s => !answered(s, p))
+    .map(s => ask(s, 'Not answered yet'));
+  const checks = audit(p, data, now)
+    .todo.filter(t => t.to.startsWith('q/'))
+    .map(t => ({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call') }));
+  const aside = skipped(p, data).map(s => ask(s, 'Skipped for now'));
+  const level = laterLevels(data).find(l => steps(p, data, l).some(s => !answered(s, p))),
+    sharpen = level ? steps(p, data, level).filter(s => !answered(s, p)) : [],
+    more = sharpen.map(s => ask(s, `Level ${level}: makes the plan more exact`));
+  return [...open, ...checks, ...aside, ...more].slice(0, n);
 }

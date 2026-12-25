@@ -13,22 +13,24 @@ import {
   cushion,
   bigE,
   savingsRate,
-} from './picture.js?v=e979fef6';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=e979fef6';
-import { goalPlans } from './goalplans.js?v=e979fef6';
-import { retirement, returnOf, drawOf } from './retire.js?v=e979fef6';
-import { retiredDraw } from './flow.js?v=e979fef6';
-import { forecast } from './forecast.js?v=e979fef6';
-import { keyDates, debtDates, safety } from './outlook.js?v=e979fef6';
-import { ratios } from './ratios.js?v=e979fef6';
-import { taxes } from './tax.js?v=e979fef6';
-import { rothLean } from './accounts.js?v=e979fef6';
-import { candidates, setAside, payday } from './moves.js?v=e979fef6';
-import { sized } from './todo.js?v=e979fef6';
-import { unnamed } from './gaps.js?v=e979fef6';
-import { isRetired } from './income.js?v=e979fef6';
-import { DEBT_KINDS, GONE } from './rules.js?v=e979fef6';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=e979fef6';
+  blankDebts,
+  blankSay,
+} from './picture.js?v=703d9df2';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=703d9df2';
+import { goalPlans } from './goalplans.js?v=703d9df2';
+import { retirement, returnOf, drawOf } from './retire.js?v=703d9df2';
+import { retiredDraw } from './flow.js?v=703d9df2';
+import { forecast } from './forecast.js?v=703d9df2';
+import { keyDates, debtDates, safety } from './outlook.js?v=703d9df2';
+import { ratios } from './ratios.js?v=703d9df2';
+import { taxes } from './tax.js?v=703d9df2';
+import { rothLean } from './accounts.js?v=703d9df2';
+import { candidates, setAside, payday } from './moves.js?v=703d9df2';
+import { sized } from './todo.js?v=703d9df2';
+import { unnamed } from './gaps.js?v=703d9df2';
+import { isRetired } from './income.js?v=703d9df2';
+import { DEBT_KINDS, GONE } from './rules.js?v=703d9df2';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=703d9df2';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const WORK = {
@@ -63,10 +65,11 @@ export function pieces(p) {
     earning && a.work !== 'job' ? ['Taxes on your own pay', told('tax_aside'), 'tax_aside'] : null,
     ['Spending, by group', split, SPEND_KEYS.find(k => val(p, k) == null) ?? 'actual'],
     ['Costs that come once a year', told('yearly'), 'yearly'],
-    debts.length || !a.debts_done
+    debts.length || blankDebts(p).length || !a.debts_done
       ? [
           'Each debt, with its rate',
-          !!a.debts_done && debts.every(d => !d.rough && (!rateAssumed(d) || rateOf(d) === 0)),
+          // A debt on the list with no balance yet keeps this piece open.
+          !!a.debts_done && !blankDebts(p).length && debts.every(d => !d.rough && (!rateAssumed(d) || rateOf(d) === 0)),
           'debts',
         ]
       : null,
@@ -325,7 +328,9 @@ export function onePage(p, now = new Date()) {
         label: 'Debt, not the mortgage',
         value: money(debts.reduce((s, d) => s + d.bal, 0)),
         sub: !debts.length
-          ? 'Nothing owed'
+          ? blankDebts(p).length
+            ? blankSay(blankDebts(p).length)
+            : 'Nothing owed'
           : left < 0
             ? `Its date comes once the ${money(-left)} gap closes`
             : dd.rest == null

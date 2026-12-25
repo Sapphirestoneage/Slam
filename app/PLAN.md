@@ -195,7 +195,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `accounts_amt` | 1 | What you have | Now the amounts: about how much is in each? | ledger | none |
 | `retire_age` | 1 | Your future and protection | When would you like work to be optional? | amount (years) | `math/after.js`, `math/audit.js`, `math/book.js`, `math/decks.js`, `math/depth.js`, `math/later.js`, `math/onepage.js`, `math/outlook.js`, `math/retire.js`, `math/scen.js`, `math/sims-money.js`, `math/sims.js`, `screens/livecall.js`, `screens/outlook.js` |
 | `deductible` | 1 | Your future and protection | What's your highest deductible? | amount | `math/picture.js` |
-| `life` | 1 | Your future and protection | Do you have life insurance? | pick | `main.js`, `math/gaps.js`, `math/onepage.js`, `math/outlook.js`, `ui.js` |
+| `life` | 1 | Your future and protection | Do you have life insurance? | pick | `main.js`, `math/gaps.js`, `math/onepage.js`, `math/outlook.js`, `places.js` |
 | `benef` | 1 | Your future and protection | Did you name who gets your accounts? | pick | `math/moves.js`, `math/onepage.js`, `math/outlook.js` |
 | `ret_spend` | 2 | Sharpen your plan | Once work is optional, what will you spend compared to now? | pick | `math/after.js`, `math/book.js`, `math/forecast.js`, `math/later.js`, `math/retire.js`, `math/tax.js` |
 | `yearly` | 2 | Sharpen your plan | About how much a year goes to things that don't come every month? | amount (year) | `math/actual.js`, `math/book.js`, `math/onepage.js`, `math/picture.js`, `math/stuff.js` |
