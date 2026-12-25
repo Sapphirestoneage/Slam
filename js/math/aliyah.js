@@ -3,11 +3,10 @@
 // D.A.I.T.E. order (Debts, Assets, Income, Taxes, Expenses) with Food, Accommodation and Transportation first inside
 // Expenses. Every Israeli figure is read from data/sources/israel-2026.json (`il` below), each with its source and how
 // sure it is; every US figure from data/reference-2026.json (`ref`) through the tax functions in js/math/income.js.
-// Nothing is typed in here as a number. Where the data has no figure (the US return of a citizen living in Israel,
-// National Insurance for the self-employed and for pay from abroad, city tax, health add-ons, what things cost in
-// Israel, the exchange rate) the person types it, and until they do it is listed under `notPriced` and counts as 0.
+// Nothing is typed in here as a number. Where the data has no figure (credit points for children, National Insurance with
+// no income, a state other than New York) it is listed under `notPriced` and counts as 0.
 // Each row carries its own "Show the math" lines. Dollars a month unless a name says otherwise.
-import { takeHomeFromGross, grossFromTakeHome, childTaxCredit, filingKey } from './income.js';
+import { takeHomeFromGross, grossFromTakeHome, childTaxCredit, federalTax, fica as ficaOf, filingKey } from './income.js';
 import { fmt } from './result.js';
 
 const usd = v => fmt.money(Math.round(v));
@@ -28,14 +27,29 @@ export function aliyahGuesses(ref) {
   return out;
 }
 
-// What the page opens with. Every one is a Guess: the US costs above, the US pay worked backwards from the plan's
-// take-home (M13), the savings from the plan's checking and savings, and the two figures the taps name (the resident's
-// own credit points and the dates of the 0% window), read from the data.
-export function aliyahStart({ takeHome = null, checking = null, savings = null, filing = 'Single' } = {}, ref, il) {
+// What the page opens with. Every one is a Guess. The US costs are the person's own monthly total, split the way the
+// plan's typical lines split (none until they give the total); the Israeli costs are the data's starting prices for the
+// household, with "Everything else" at the US amount; the US pay is worked backwards from the plan's take-home (M13).
+export function aliyahStart({ takeHome = null, checking = null, savings = null, filing = 'Single', kids = 0, usSpend = null } = {}, ref, il) {
   const day = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-  return { spend: aliyahGuesses(ref), usGross: takeHome > 0 ? grossFromTakeHome({ takeHome: takeHome * 12, filingStatus: filing }, ref).value : null,
+  const typical = aliyahGuesses(ref), lines = ALIYAH_LINES.map(([k]) => k).filter(k => k !== 'kids' || kids > 0), all = lines.reduce((a, k) => a + typical[k], 0);
+  const joint = filingKey(filing) === 'joint', P = il.startingPrices[kids > 0 ? 'family' : joint ? 'couple' : 'single'];
+  return { spend: Object.fromEntries(ALIYAH_LINES.map(([k]) => [k, has(usSpend) && lines.includes(k) ? Math.round(usSpend * typical[k] / all) : null])),
+    ilSpend: Object.fromEntries(ALIYAH_LINES.map(([k]) => [k, has(P[k]) ? { ils: P[k] } : { of: 1 }])), arnona: P.arnona,
+    rate: il.exchangeRate.shekelsPerDollar, rateDay: day(il.exchangeRate.date), grant: joint ? il.salKlita.couple : il.salKlita.single,
+    usGross: takeHome > 0 ? grossFromTakeHome({ takeHome: takeHome * 12, filingStatus: filing }, ref).value : null,
     savings: has(checking) || has(savings) ? (checking ?? 0) + (savings ?? 0) : null,
     resident: { man: il.creditPoints.residentBase.man, woman: il.creditPoints.residentBase.woman }, windowFrom: day(il.olimZeroRate.qualifyingArrival.from), windowTo: day(il.olimZeroRate.qualifyingArrival.to) };
+}
+
+// The rough number for each thing a person may not know. The pay comes from a monthly take-home when they know that; the
+// spending is a share of what the pay leaves after tax. Every one is shown as a guess.
+export function aliyahEstimates({ usGross = null, takeHome = null, self = false, filing = 'Single', place = 'none' } = {}, ref, il) {
+  const E = il.roughEstimates, r100 = v => Math.round(v / 100) * 100, where = place === 'NY' ? { state: 'NY' } : place === 'NYC' ? { state: 'NY', nyc: true } : null;
+  const pay = takeHome > 0 ? r100(grossFromTakeHome({ takeHome: takeHome * 12, filingStatus: filing, selfEmployed: !!self, place: where }, ref).value) : E.usPay, gross = usGross ?? pay;
+  const wage = r100(il.nationalInsurance.reducedBandUpToMonthly / E.reducedBandShareOfAverageWage), stateTax = r100(gross * E.stateTaxShareOfPay);
+  const net = takeHomeFromGross({ gross, filingStatus: filing, selfEmployed: !!self, place: where }, ref).value - (place === 'other' ? stateTax : 0);
+  return { usGross: pay, usSpend: r100(net / 12 * E.spendShareOfTakeHome), stateTax, salary: wage, partPay: r100(wage * E.partTimeShare), side: E.sideMonthly, moveCost: E.moveCost };
 }
 
 // The extra credit points of a new immigrant, averaged over one year in Israel (year 1 is months 1 to 12), from the
@@ -82,14 +96,41 @@ export function ilNationalInsuranceOf({ monthly }, il) {
   return { insurance, health, total: insurance + health, text };
 }
 
+// What Israel takes for National Insurance and health on income US Social Security tax is paid on (a US employer's pay, or
+// self-employment), on top of `job` shekels of Israeli pay that already used up the lower band. For the first years after
+// aliyah the law takes only the health part; after that the self-employed rates. Shekels a month.
+export function ilUsPaidInsuranceOf({ monthly, job = 0, year = 1 }, il) {
+  const N = il.nationalInsurance, S = N.selfEmployed, X = N.usOlimExemption, only = year <= X.years, k = only ? 'health' : 'total';
+  const low = Math.min(monthly, Math.max(0, N.reducedBandUpToMonthly - job)), high = Math.max(0, Math.min(monthly, Math.max(0, N.ceilingMonthly - job)) - low);
+  const total = low * S.reduced[k] + high * S.full[k];
+  return { total, only, text: [only ? `US Social Security tax is paid on this income, so a new immigrant from the US pays only the health tax on it for the first ${X.years} years.` : `After ${X.years} years both parts are due, at the self-employed rates.`,
+    `${ils(low)} at ${pct(S.reduced[k])}${high > 0 ? ` and ${ils(high)} at ${pct(S.full[k])}` : ''} = ${ils(total)} a month.`] };
+}
+
+// What the US still takes in a year from a citizen living in Israel. usPay: from a US employer; own: self-employment;
+// israeli: from an Israeli employer. Dollars a year. Income tax: pay over the exclusion and the standard deduction, taxed
+// in the brackets it would sit in had nothing been excluded (IRS Form 2555 worksheet). Social Security and Medicare stay
+// due on US pay and on self-employment, because the two countries have no agreement. No foreign tax credit is counted.
+export function usTaxAbroadOf({ usPay = 0, own = 0, israeli = 0, filing = 'Single' }, ref, il) {
+  const cap = il.usAbroad.exclusionAnnual, std = ref.tax.standardDeduction[filingKey(filing)], earned = usPay + own + israeli;
+  const on = taxable => federalTax({ gross: taxable + std, filingStatus: filing }, ref).value;
+  const out = Math.min(earned, cap), taxable = Math.max(0, earned - out - std), income = on(taxable + out) - on(out);
+  const pay = usPay > 0 ? ficaOf({ gross: usPay, filingStatus: filing }, ref).value : 0, self = own > 0 ? ficaOf({ gross: own, filingStatus: filing, selfEmployed: true }, ref).value : 0;
+  return { income, payroll: pay, self, total: income + pay + self, text: [
+    `Income tax: up to ${usd(cap)} of pay earned abroad stays out of it. ${taxable > 0 ? `${usd(taxable)} is left over after that and the ${usd(std)} standard deduction: ${usd(income)} a year.` : `On ${usd(earned)} a year nothing is left to tax: $0.`}`,
+    pay > 0 ? `Social Security and Medicare still come out of pay from a US employer: ${usd(pay)} a year.` : null,
+    self > 0 ? `Self-employment tax is still owed on ${usd(own)} of your own work: ${usd(self)} a year. The US and Israel have no agreement that removes it.` : null,
+    `${usd(income + pay + self)} a year is ${usd((income + pay + self) / 12)} a month. It assumes you pass the IRS test for living abroad all year; the foreign tax credit may do better for some.`].filter(Boolean) };
+}
+
 // The whole comparison. `x` holds what the person tapped or typed (see aliyah.html); a blank is null.
 //   rate: shekels to one dollar. filing: 'Single' | 'Married jointly' | 'Head of household'.
 //   place: 'none' | 'NY' | 'NYC' | 'other' (with stateTax, a year, typed). kids: a count.
-//   usGross: US pay a year before tax. otherUs / otherIl: other money a month, after tax ($ and shekels).
-//   scenario: one of ALIYAH_SCENARIOS. remoteGross ($ a year), remoteTreat 'israeli' | 'foreign', remoteNi 'salaried' | null.
-//   salary, partPay, side: shekels a month before tax. niOther: shekels a month the person typed for what is not priced.
+//   usGross: US pay a year before tax. self: it is self-employment, not a W-2. otherUs / otherIl: other money a month, after tax ($ and shekels).
+//   scenario: one of ALIYAH_SCENARIOS. remoteGross ($ a year), remoteTreat 'israeli' | 'foreign'.
+//   salary, partPay, side: shekels a month before tax. niOther: shekels a month typed in place of the worked-out insurance on US-paid income.
 //   resident: the resident's own credit points. year: the year in Israel (1 is the first). window: arrived inside the 0% window.
-//   usTaxAbroad: $ a year still owed to the US. debt: $ a month. savings, moveCost: $. landing: months with no pay.
+//   usTaxAbroad: $ a year still owed to the US, typed in place of the worked-out one. grant: shekels, the absorption basket. debt: $ a month. savings, moveCost: $. landing: months with no pay.
 //   kosher, kosherUs, kosherIl: the toggle and the share kosher food adds on each side (0.2 is 20%).
 //   spend: { food: { us, il, ilOfUs }, ... }: $ a month in the US; in Israel shekels a month, or a share of the US amount.
 //   arnona: shekels a month, typed.
@@ -110,28 +151,29 @@ export function aliyahOf(x, ref, il) {
 
   // ---- Income and taxes, the US as it is today
   const place = x.place === 'NY' ? { state: 'NY' } : x.place === 'NYC' ? { state: 'NY', nyc: true } : null;
-  const T = takeHomeFromGross({ gross: x.usGross, filingStatus: filing, place }, ref);
+  const T = takeHomeFromGross({ gross: x.usGross, filingStatus: filing, selfEmployed: !!x.self, place }, ref);
   const fed = T.federal.value, fica = T.fica.value, state = x.place === 'other' ? (x.stateTax ?? 0) : T.stateTax.state + T.stateTax.local;
   if (x.place === 'other' && !has(x.stateTax)) notPriced.push({ key: 'stateTax', side: 'us', text: 'Your state\'s income tax. Only New York is in the data so far; type what you pay in a year.' });
-  const ctc = kids > 0 ? childTaxCredit({ kids, magi: x.usGross, incomeTax: fed, earned: x.usGross, joint }, ref) : null;
+  const ctc = kids > 0 ? childTaxCredit({ kids, magi: x.usGross - (T.fica.deductibleHalf ?? 0), incomeTax: fed, earned: x.usGross - (T.fica.deductibleHalf ?? 0), joint }, ref) : null;
   const usTax = (fed + fica + state - (ctc?.total ?? 0)) / 12, usPay = x.usGross / 12, usOther = x.otherUs ?? 0;
 
   // ---- Income and taxes, Israel on the scenario tapped
   const year = x.year ?? 1, extra = olimPointsOf(year, il), points = (x.resident ?? il.creditPoints.residentBase.man) + extra;
-  const zeroYear = String(2026 + year - 1), ceiling = x.window ? il.olimZeroRate.ceilingAnnual[zeroYear] ?? null : null;
+  const zeroYear = String(il.olimZeroRate.firstYear + year - 1), ceiling = x.window ? il.olimZeroRate.ceilingAnnual[zeroYear] ?? null : null;
   const pay = sc === 'remote' ? remoteGross * rate / 12 : sc === 'salary' ? x.salary : sc === 'part' || sc === 'partSide' ? x.partPay : 0;
   const side = sc === 'partSide' ? x.side : 0, earned = pay + side;
   const foreign = sc === 'remote' && x.remoteTreat === 'foreign';
   const it = foreign || !earned ? null : ilIncomeTaxOf({ monthly: earned, points, zeroCeiling: ceiling }, il);
-  const salaried = sc === 'salary' || sc === 'part' || sc === 'partSide' || (sc === 'remote' && x.remoteNi === 'salaried');
+  const salaried = sc === 'salary' || sc === 'part' || sc === 'partSide';
   const ni = salaried && pay > 0 ? ilNationalInsuranceOf({ monthly: pay }, il) : null;
-  const loose = sc === 'remote' && !salaried ? 'pay that comes straight from a US employer' : sc === 'partSide' && side > 0 ? 'self-employed income' : sc === 'none' ? 'a resident with no income' : null;
-  if (loose && !has(x.niOther)) notPriced.push({ key: 'niOther', side: 'il', text: `National Insurance and health tax on ${loose}. Those rates are not in the data yet; type what you expect to pay in a month.` });
-  if (!has(x.usTaxAbroad)) notPriced.push({ key: 'usTaxAbroad', side: 'il', text: 'What the US still takes. A US citizen files a US return every year from Israel too. The foreign earned income exclusion, the foreign tax credit and the Social Security agreement are not in the data yet, so this counts as $0 until you type a number.' });
-  if (kids > 0) notPriced.push({ key: 'kidPoints', side: 'il', text: 'Israeli credit points for children. They would lower the income tax; they are not in the data yet.' });
-  const ilTaxIls = (it?.monthly ?? 0) + (ni?.total ?? 0) + (loose ? x.niOther ?? 0 : 0), usStill = (x.usTaxAbroad ?? 0) / 12;
+  const usPaid = sc === 'remote' ? pay : side, paid = usPaid > 0 ? ilUsPaidInsuranceOf({ monthly: usPaid, job: salaried ? pay : 0, year }, il) : null;
+  const niRest = has(x.niOther) ? x.niOther : paid?.total ?? 0;
+  if (sc === 'none' && !has(x.niOther)) notPriced.push({ key: 'niOther', side: 'il', text: 'The small monthly health and National Insurance payment of a resident with no income. New immigrants are usually let off it at first; type it if you know it.' });
+  const yearUsd = v => toUsd(v) * 12, abroad = usTaxAbroadOf({ usPay: sc === 'remote' && !x.self ? remoteGross : 0, own: sc === 'remote' ? (x.self ? remoteGross : 0) : yearUsd(side), israeli: salaried ? yearUsd(pay) : 0, filing }, ref, il);
+  if (kids > 0 && it?.tax > 0) notPriced.push({ key: 'kidPoints', side: 'il', text: 'Israeli credit points for children. They would lower the income tax; they are not in the data yet.' });
+  const ilTaxIls = (it?.monthly ?? 0) + (ni?.total ?? 0) + niRest, usStill = (x.usTaxAbroad ?? abroad.total) / 12;
   const ilPay = toUsd(earned), ilOther = toUsd(x.otherIl ?? 0), ilTax = toUsd(ilTaxIls) + usStill;
-  const pensionRate = il.other.pensionEmployeeTypical.rate, pension = sc === 'salary' || sc === 'part' || sc === 'partSide' ? pay * pensionRate : 0;
+  const pensionRate = il.other.pensionEmployeeTypical.rate, pension = salaried ? pay * pensionRate : 0;
 
   // ---- Expenses: Food, Accommodation, Transportation first, then the rest
   const E = [];
@@ -144,7 +186,7 @@ export function aliyahOf(x, ref, il) {
     E.push({ key: k, label, us, il: ilv, ilIls: ilv * rate, math });
     if (k === 'food' && x.kosher) { if (!has(x.kosherUs)) notPriced.push({ key: 'kosherUs', side: 'us', text: 'What keeping kosher adds to food in the US. No figure for it is in the data; tap a share.' }); if (!has(x.kosherIl)) notPriced.push({ key: 'kosherIl', side: 'il', text: 'What keeping kosher adds to food in Israel. No figure for it is in the data; tap a share.' }); }
     if (k === 'home') { E.push({ key: 'arnona', label: 'Arnona (city tax)', sub: true, us: null, il: toUsd(x.arnona ?? 0), ilIls: x.arnona ?? 0, math: [has(x.arnona) ? `${ils(x.arnona)} a month at ${rate} = ${usd(toUsd(x.arnona))}.` : 'Not typed yet, so it counts as $0.'] }); if (!has(x.arnona)) notPriced.push({ key: 'arnona', side: 'il', text: 'Arnona, the city tax a renter or owner pays in Israel. It is not in the data yet; type yours for a month.' }); }
-    if (k === 'health' && !has(s.il)) notPriced.push({ key: 'healthExtra', side: 'il', text: 'Health fund add-on plans in Israel. Basic cover is paid through the health tax on the Taxes rows; what the add-ons cost is not in the data yet, so type yours on the Health cover row.' });
+    if (k === 'health' && !has(s.il) && !has(s.ilOfUs)) notPriced.push({ key: 'healthExtra', side: 'il', text: 'Health fund add-on plans in Israel. Basic cover is paid through the health tax on the Taxes rows; what the add-ons cost is not in the data yet, so type yours on the Health cover row.' });
   }
   const sum = (rows, side) => rows.reduce((a, r) => a + (r[side] ?? 0), 0);
   const usSpend = sum(E, 'us'), ilSpend = sum(E, 'il'), debt = x.debt ?? 0;
@@ -166,33 +208,33 @@ export function aliyahOf(x, ref, il) {
     { key: 'ilIncome', label: 'Israeli income tax', us: null, il: toUsd(it?.monthly ?? 0), ilIls: it?.monthly ?? 0,
       math: foreign ? [`Counted as foreign income: new immigrants pay no Israeli tax on foreign income for ${il.foreignIncomeExemption.years} years. Whether pay for work done while living in Israel counts as foreign is a question for a cross-border accountant.`]
         : !earned ? ['No earned income, so no income tax.'] : [...it.text, `Credit points: ${+(points - extra).toFixed(2)} as a resident plus ${+extra.toFixed(2)} as a new immigrant in year ${year}.`, x.window && ceiling == null ? 'The 0% rate has no ceiling in the data for that year, so it is not applied.' : null].filter(Boolean) },
-    { key: 'ilNi', label: 'National Insurance and health tax', us: null, il: toUsd((ni?.total ?? 0) + (loose ? x.niOther ?? 0 : 0)), ilIls: (ni?.total ?? 0) + (loose ? x.niOther ?? 0 : 0),
-      math: [...(ni ? ni.text : []), loose ? (has(x.niOther) ? `On ${loose}: ${ils(x.niOther)} a month, as you typed it.` : `On ${loose}: not priced, counts as ₪0 until typed.`) : null].filter(Boolean) },
-    { key: 'usStill', label: 'US tax still owed from Israel', us: null, il: usStill, ilIls: usStill * rate, math: [has(x.usTaxAbroad) ? `${usd(x.usTaxAbroad)} a year, as you typed it, is ${usd(usStill)} a month.` : 'Not priced. A US citizen still files every year; it counts as $0 until you type a number.'] },
+    { key: 'ilNi', label: 'National Insurance and health tax', us: null, il: toUsd((ni?.total ?? 0) + niRest), ilIls: (ni?.total ?? 0) + niRest,
+      math: [...(ni ? ni.text : []), ...(has(x.niOther) ? [`${ils(x.niOther)} a month, as you typed it.`] : paid ? paid.text : ni ? [] : ['Not priced: counts as \u20AA0 until typed.'])] },
+    { key: 'usStill', label: 'US tax still owed from Israel', us: null, il: usStill, ilIls: usStill * rate, math: has(x.usTaxAbroad) ? [`${usd(x.usTaxAbroad)} a year, as you typed it, is ${usd(usStill)} a month.`] : abroad.text },
   ].filter(Boolean);
   const D = [{ key: 'debt', label: 'Debt payments', us: debt, il: debt, ilIls: debt * rate, math: [has(x.debt) ? `${usd(debt)} a month in both: a US debt is still paid in dollars from Israel, which is ${ils(debt * rate)} at ${rate}.` : 'Nothing typed, so $0 in both.'] }];
 
   const usIn = usPay + usOther, ilIn = ilPay + ilOther;
-  const usLeft = usIn - usTax - usSpend - debt, ilLeft = ilIn - ilTax - ilSpend - debt, diff = ilLeft - usLeft;
-  const leftMath = (name, inn, tax, spend, left) => `${name}: ${usd(inn)} in, less ${usd(tax)} tax, ${usd(spend)} costs and ${usd(debt)} debt payments = ${usd(left)} left.`;
+  const usLeft = usIn - usTax - usSpend - debt, pensionUsd = toUsd(pension), ilLeft = ilIn - ilTax - pensionUsd - ilSpend - debt, diff = ilLeft - usLeft;
+  const leftMath = (name, inn, tax, spend, left, put = 0) => `${name}: ${usd(inn)} in, less ${usd(tax)} tax, ${put ? `${usd(put)} into your pension, ` : ''}${usd(spend)} costs and ${usd(debt)} debt payments = ${usd(left)} left.`;
 
   // ---- Assets: what the savings cover, before and after
-  const savings = x.savings ?? null, moveCost = x.moveCost ?? 0, burnUs = usSpend + debt, burnIl = ilSpend + debt;
+  const savings = x.savings ?? null, moveCost = x.moveCost ?? 0, grant = toUsd(x.grant ?? 0), burnUs = usSpend + debt, burnIl = ilSpend + debt;
   let cushion = null;
   if (has(savings)) {
-    const after = Math.max(0, savings - moveCost), landing = sc === 'none' ? x.landing ?? null : null;
-    cushion = { savings, moveCost, after, monthsUs: burnUs > 0 ? savings / burnUs : null, monthsIl: burnIl > 0 ? after / burnIl : null,
+    const after = Math.max(0, savings - moveCost + grant), landing = sc === 'none' ? x.landing ?? null : null;
+    cushion = { savings, moveCost, grant, after, monthsUs: burnUs > 0 ? savings / burnUs : null, monthsIl: burnIl > 0 ? after / burnIl : null,
       lasts: ilLeft < 0 ? after / -ilLeft : null, grows: ilLeft >= 0 ? ilLeft : null,
       landing, afterLanding: has(landing) ? after + ilLeft * landing : null };
     cushion.math = [`${usd(savings)} over ${usd(burnUs)} a month of US costs and debt payments = ${cushion.monthsUs == null ? 'no costs to cover' : `${cushion.monthsUs.toFixed(1)} months`}.`,
-      `${moveCost ? `${usd(savings)} less ${usd(moveCost)} to move = ${usd(after)}; that` : usd(after)} over ${usd(burnIl)} a month of Israel costs and debt payments = ${cushion.monthsIl == null ? 'no costs to cover' : `${cushion.monthsIl.toFixed(1)} months`}.`,
+      `${moveCost || grant ? `${usd(savings)}${moveCost ? ` less ${usd(moveCost)} to move` : ''}${grant ? ` plus ${usd(grant)} of sal klita` : ''} = ${usd(after)}; that` : usd(after)} over ${usd(burnIl)} a month of Israel costs and debt payments = ${cushion.monthsIl == null ? 'no costs to cover' : `${cushion.monthsIl.toFixed(1)} months`}.`,
       ilLeft < 0 ? `On this plan ${usd(-ilLeft)} a month comes out of savings: ${usd(after)} lasts ${cushion.lasts.toFixed(1)} months.` : `On this plan ${usd(ilLeft)} a month is left to add to savings.`,
       has(landing) ? `After ${landing} months of landing: ${usd(after)} ${ilLeft < 0 ? 'less' : 'plus'} ${landing} x ${usd(Math.abs(ilLeft))} = ${usd(cushion.afterLanding)}.` : null].filter(Boolean);
   }
   const A = [
-    { key: 'savings', label: 'Savings you can reach', us: savings, il: has(savings) ? cushion.after : null, ilIls: has(savings) ? cushion.after * rate : null, stock: true, math: has(savings) ? [moveCost ? `${usd(savings)} today, less ${usd(moveCost)} for the move itself, is ${usd(cushion.after)} on landing.` : `${usd(savings)} today. No cost for the move itself is typed.`] : ['Not typed yet. Add it to see how many months it covers.'] },
+    { key: 'savings', label: 'Savings you can reach', us: savings, il: has(savings) ? cushion.after : null, ilIls: has(savings) ? cushion.after * rate : null, stock: true, math: has(savings) ? [`${usd(savings)} today${moveCost ? `, less ${usd(moveCost)} for the move itself` : ''}${grant ? `, plus ${ils(x.grant)} (${usd(grant)}) of sal klita, paid over about the first six months` : ''}, is ${usd(cushion.after)}.${moveCost ? '' : ' No cost for the move itself is typed.'}`] : ['Not typed yet. Add it to see how many months it covers.'] },
     cushion ? { key: 'months', label: 'Months it covers with no pay', us: cushion.monthsUs, il: cushion.monthsIl, months: true, math: cushion.math.slice(0, 2) } : null,
-    pension > 0 ? { key: 'pension', label: 'Into your pension from pay', us: null, il: toUsd(pension), ilIls: pension, info: true, math: [`A typical ${pct(pensionRate)} of ${ils(pay)} = ${ils(pension)} a month. It is your money, but it does not land in your account. It is not taken off the month here, and the tax relief on it is not priced.`] } : null,
+    pension > 0 ? { key: 'pension', label: 'Into your pension from pay', us: null, il: toUsd(pension), ilIls: pension, info: true, math: [`A typical ${pct(pensionRate)} of ${ils(pay)} = ${ils(pension)} a month. It is your money, but it does not land in your account. It is taken off what is left. Your employer adds more on top, and the tax relief on it is not priced.`] } : null,
   ].filter(Boolean);
 
   const sections = [
@@ -204,6 +246,86 @@ export function aliyahOf(x, ref, il) {
   ];
   return { ready: true, rate, scenario: sc, scenarioName: scName, sections, notPriced,
     us: { income: usIn, tax: usTax, spend: usSpend, debt, left: usLeft }, il: { income: ilIn, tax: ilTax, spend: ilSpend, debt, left: ilLeft, leftIls: ilLeft * rate, taxIls: ilTaxIls },
-    diff, diffYear: diff * 12, cushion, pension, points, extraPoints: extra, zeroCeiling: ceiling,
-    math: [leftMath('In the US', usIn, usTax, usSpend, usLeft), leftMath(`In Israel (${scName})`, ilIn, ilTax, ilSpend, ilLeft), `${usd(ilLeft)} less ${usd(usLeft)} = ${usd(diff)} a month, ${usd(diff * 12)} a year.`, `Every shekel amount is turned into dollars at ${rate} shekels to the dollar, the rate you gave.`] };
+    diff, diffYear: diff * 12, cushion, pension, pensionUsd, abroad, points, extraPoints: extra, zeroCeiling: ceiling,
+    math: [leftMath('In the US', usIn, usTax, usSpend, usLeft), leftMath(`In Israel (${scName})`, ilIn, ilTax, ilSpend, ilLeft, pensionUsd), `${usd(ilLeft)} less ${usd(usLeft)} = ${usd(diff)} a month, ${usd(diff * 12)} a year.`, `Every shekel amount is turned into dollars at ${rate} shekels to the dollar, the rate you gave.`] };
+}
+
+// The long run, in today's dollars: what is left each month (and, in Israel, the pension saving out of pay) is invested
+// at the plan's return after inflation, month by month, from today's age to `to`. The person stays until `moveAge`, then
+// lives the Israel side year by year: the immigrant credit points run out, the 0% ceilings step down and end, and the
+// National Insurance exemption ends. The 0% window only counts for a move now. Pay and costs stay level. A pile never
+// goes under zero; the age it first runs out is given. Points: [{ age, stay, go }], one a year.
+export function aliyahLongRun(x, ref, il, { age, moveAge = age, to = Math.max(67, age + 10) } = {}) {
+  const now = aliyahOf({ ...x, year: 1 }, ref, il);
+  if (!now.ready || !has(age) || (x.scenario ?? 'remote') === 'none') return { ready: false };
+  const r = (1 + ref.presets.realReturn.default) ** (1 / 12) - 1, late = moveAge > age, years = {};
+  const israel = n => { const k = Math.min(n, 6); return (years[k] ??= aliyahOf({ ...x, year: k, window: late ? false : x.window }, ref, il)); };
+  const usLeft = now.us.left, oneOff = (x.grant ?? 0) / x.rate - (x.moveCost ?? 0), start = Math.max(0, x.savings ?? 0);
+  let stay = start, go = start, stayOut = null, goOut = null;
+  const points = [];
+  for (let a = age; a <= to; a++) {
+    if (a === moveAge) go = Math.max(0, go + oneOff);
+    points.push({ age: a, stay, go });
+    if (a === to) break;
+    const y = a >= moveAge ? israel(a - moveAge + 1) : null, add = y ? y.il.left + y.pensionUsd : usLeft;
+    for (let m = 0; m < 12; m++) {
+      stay = stay * (1 + r) + usLeft; if (stay < 0) { stay = 0; stayOut ??= a; }
+      go = go * (1 + r) + add; if (go < 0) { go = 0; goOut ??= a; }
+    }
+  }
+  return { ready: true, age, moveAge, to, points, stay, go, diff: go - stay, stayOut, goOut, realReturn: ref.presets.realReturn.default };
+}
+
+// All the taxes a month in Israel (US tax included), and what is left, for each of the first six years.
+export function aliyahYears(x, ref, il) {
+  return [1, 2, 3, 4, 5, 6].map(year => { const r = aliyahOf({ ...x, year }, ref, il); return r.ready ? { year, tax: r.il.tax, left: r.il.left } : null; }).filter(Boolean);
+}
+
+// What to look up, ranked by dollars: each number is moved to the ends of its reasonable range (il.lookUpRanges) with
+// everything else held still, and `dollars` is the most the answer moves, a year (or once, for `once`). `fx` is the
+// shekel's year (js/math/shekel.js). `field` is the box on the page that holds it.
+export function aliyahLookUps(x, ref, il, fx = null) {
+  const base = aliyahOf(x, ref, il); if (!base.ready) return [];
+  const L = il.lookUpRanges, sc = x.scenario ?? 'remote', kids = x.kids ?? 0, who = kids > 0 ? 'family' : filingKey(x.filing ?? 'Single') === 'joint' ? 'couple' : 'single', out = [];
+  const move = patch => { const r = aliyahOf({ ...x, ...patch }, ref, il); return r.ready ? Math.abs(r.diffYear - base.diffYear) : 0; };
+  const put = (id, field, tries, more = {}) => { const dollars = Math.max(0, ...tries.map(move)); if (dollars >= 1) out.push({ id, field, dollars, ...more }); };
+  const cost = v => k => ({ spend: { ...x.spend, [k]: { ...x.spend[k], il: v, ilOfUs: null } } });
+  const now = k => { const s = x.spend[k]; return has(s.il) ? s.il : s.us * s.ilOfUs * x.rate; };
+  const share = (k, id) => put(id, `il_${k}`, L.costShare.map(q => cost(now(k) * q)(k)));
+  // only when the person said they do not know: a fifth more or less pay, a fifth more or less spending
+  if (x.guessed?.usGross) put('pay', 'usGross', L.payShare.map(q => ({ usGross: x.usGross * q })));
+  if (x.guessed?.usSpend) put('spend', 'usSpend', L.payShare.map(q => ({ spend: Object.fromEntries(Object.entries(x.spend).map(([k, v]) => [k, { ...v, us: v.us == null ? null : v.us * q }])) })));
+  put('home', 'il_home', L.home[who].map(v => cost(v)('home')));
+  if (sc === 'salary') put('salary', 'salary', L.payShare.map(q => ({ salary: x.salary * q })));
+  if (sc === 'part' || sc === 'partSide') put('part', 'partPay', L.payShare.map(q => ({ partPay: x.partPay * q })));
+  if (sc === 'partSide') put('side', 'side', L.payShare.map(q => ({ side: x.side * q })));
+  if (sc === 'remote') put('remote', 'remoteGross', [{ remoteGross: (x.remoteGross ?? x.usGross) * L.payShare[0] }]);
+  if (sc !== 'none') put('window', 'window', [{ window: !x.window }]);
+  const usPaid = sc === 'remote' ? (x.remoteGross ?? x.usGross) * x.rate / 12 : sc === 'partSide' ? x.side : 0;
+  if (usPaid > 0 && !has(x.niOther) && (x.year ?? 1) <= il.nationalInsurance.usOlimExemption.years) put('insurance', 'niOther', [{ niOther: ilUsPaidInsuranceOf({ monthly: usPaid, job: sc === 'partSide' ? x.partPay : 0, year: il.nationalInsurance.usOlimExemption.years + 1 }, il).total }]);
+  const state = base.sections[3].rows.find(r => r.key === 'state'); // still taxed by the old state: that tax follows the move
+  if (state?.us > 0) out.push({ id: 'state', field: 'place', dollars: state.us * 12 });
+  share('food', 'food'); put('car', 'il_move', [now('move') < L.car ? cost(L.car)('move') : cost(now('move') * L.costShare[0])('move')]);
+  if (kids > 0) put('kids', 'il_kids', [cost(L.preschoolPerChild * kids)('kids'), cost(0)('kids')]);
+  share('health', 'health'); share('rest', 'rest');
+  if (has(x.arnona)) put('arnona', 'arnona', L.arnonaShare.map(q => ({ arnona: x.arnona * q })));
+  if (fx) put('rate', 'rate', [{ rate: fx.year.low }, { rate: fx.year.high }]);
+  if (!has(x.moveCost)) out.push({ id: 'moveCost', field: 'moveCost', dollars: L.moveCost, once: true });
+  if (x.grant > 0) out.push({ id: 'grant', field: 'grant', dollars: x.grant / x.rate, once: true });
+  return out.sort((a, b) => b.dollars - a.dollars);
+}
+
+// The numbers behind the goals a person taps, for both sides: what is left, months to a first pile toward a home, how much
+// of the pay could go before bills stop being covered (0 when they are not covered now), months the savings last, trips
+// home a year what is left would pay for, and the kids line. Null where there is nothing to say.
+export function aliyahGoals(x, ref, il) {
+  const base = aliyahOf(x, ref, il); if (!base.ready) return null;
+  const G = il.goalAmounts, sc = x.scenario ?? 'remote', months = left => (left > 0 ? G.homeStart / left : null);
+  const paid = { remote: ['remoteGross'], salary: ['salary'], part: ['partPay'], partSide: ['partPay', 'side'], none: [] }[sc], full = { ...x, remoteGross: x.remoteGross ?? x.usGross };
+  const leftAt = (side, q) => aliyahOf(side === 'us' ? { ...full, usGross: x.usGross * q } : { ...full, ...Object.fromEntries(paid.map(k => [k, full[k] * q])) }, ref, il)[side].left;
+  const slack = side => { if (leftAt(side, 1) <= 0) return 0; let lo = 0, hi = 1; if (leftAt(side, 0) >= 0) return 1; for (let i = 0; i < 30; i++) { const q = (lo + hi) / 2; if (leftAt(side, q) >= 0) hi = q; else lo = q; } return 1 - hi; };
+  const kids = base.sections.at(-1).rows.find(r => r.key === 'kids');
+  return { us: { left: base.us.left, homeMonths: months(base.us.left), slack: slack('us'), runway: base.cushion?.monthsUs ?? null, kids: kids?.us ?? null },
+    il: { left: base.il.left, homeMonths: months(base.il.left), slack: sc === 'none' ? 0 : slack('il'), runway: base.cushion?.monthsIl ?? null, kids: kids?.il ?? null, trips: Math.max(0, Math.floor(base.il.left * 12 / G.flightHome)) },
+    homeStart: G.homeStart, flight: G.flightHome };
 }

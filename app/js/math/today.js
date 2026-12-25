@@ -1,18 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=fd83b2d6';
-import { forecast } from './forecast.js?v=fd83b2d6';
-import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=fd83b2d6';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=fd83b2d6';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=fd83b2d6';
-import { ladder, retiredDraw } from './flow.js?v=fd83b2d6';
-import { safeToSpend, nextGoal } from './safe.js?v=fd83b2d6';
-import { addMonths, monthYear, money } from './fmt.js?v=fd83b2d6';
-import { candidates, debtPlan } from './moves.js?v=fd83b2d6';
-import { DEBT_KINDS } from './rules.js?v=fd83b2d6';
-import { drawTile } from './retired.js?v=fd83b2d6';
-import { netWorthPath } from './live.js?v=fd83b2d6';
+import { path, currentStep } from './path.js?v=e8d86679';
+import { forecast } from './forecast.js?v=e8d86679';
+import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=e8d86679';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=e8d86679';
+import {
+  littleE,
+  bigE,
+  leftOver,
+  spending,
+  minimums,
+  toPay,
+  isHeavy,
+  val,
+  netWorth,
+  blankDebts,
+  blankSay,
+} from './picture.js?v=e8d86679';
+import { ladder, retiredDraw } from './flow.js?v=e8d86679';
+import { safeToSpend, nextGoal } from './safe.js?v=e8d86679';
+import { addMonths, monthYear, money } from './fmt.js?v=e8d86679';
+import { candidates, debtPlan } from './moves.js?v=e8d86679';
+import { DEBT_KINDS } from './rules.js?v=e8d86679';
+import { drawTile } from './retired.js?v=e8d86679';
+import { netWorthPath } from './live.js?v=e8d86679';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -199,16 +211,20 @@ export function fourNumbers(p, now = new Date()) {
     {
       label: 'Debt-free date',
       value: !debts.length
-        ? house
-          ? 'Only the mortgage'
-          : 'No debt'
+        ? blankDebts(p).length
+          ? 'Not yet'
+          : house
+            ? 'Only the mortgage'
+            : 'No debt'
         : months == null
           ? 'Not in view'
           : monthYear(addMonths(now, months)),
       sub: !debts.length
-        ? house
-          ? 'Everything else is paid'
-          : 'Nothing owed that counts here'
+        ? blankDebts(p).length
+          ? blankSay(blankDebts(p).length)
+          : house
+            ? 'Everything else is paid'
+            : 'Nothing owed that counts here'
         : dd.two
           ? `${HEAVY_GONE}. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
           : (left.v ?? 0) > 0

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=fd83b2d6';
-import { money, num } from './fmt.js?v=fd83b2d6';
-import { fill, fillSay } from './guess.js?v=fd83b2d6';
-import { sourceIncome } from './income.js?v=fd83b2d6';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=e8d86679';
+import { money, num } from './fmt.js?v=e8d86679';
+import { fill, fillSay } from './guess.js?v=e8d86679';
+import { sourceIncome } from './income.js?v=e8d86679';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=fd83b2d6';
+import { setAside } from './tax.js?v=e8d86679';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -177,6 +177,13 @@ export const isFederal = d => d.kind === 'student' && (d.fed ?? !PRIVATE_LENDERS
 
 /** @param {Plan} p */
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
+
+// A debt on the list with no balance typed yet. It is not "nothing owed": the plan waits for its number.
+/** @param {Plan} p */
+export const blankDebts = p =>
+  (p.debts || []).filter(d => d.bal == null && !d.pif && !d.biz && !GONE.includes(d.status));
+// "your credit card" for one, "your 3 debts" for more: how a page names them.
+export const blankSay = n => (n === 1 ? '1 debt needs its balance' : `${n} debts need their balances`);
 
 // A business debt the person pays from their own pocket for now ("Who pays it right now?": Me). Its minimum is part
 // of the personal month; its balance stays on the business side of net worth.

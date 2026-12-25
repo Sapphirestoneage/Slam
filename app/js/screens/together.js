@@ -2,12 +2,12 @@
 // A plan with other people in it: the people on the plan and the share link (both on the Share page), the read-only
 // page a link opens, and the coach's files and progress list. The words and the copies come from math/together.js;
 // the database calls are in auth.js. A part whose table is not in the database yet shows empty, and the app carries on.
-import { h, btn, mount, toast } from '../ui.js?v=fd83b2d6';
-import * as store from '../store.js?v=fd83b2d6';
-import * as auth from '../auth.js?v=fd83b2d6';
-import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=fd83b2d6';
-import { road } from './road.js?v=fd83b2d6';
-import { peopleCard as peopleFiles } from './invite.js?v=fd83b2d6';
+import { h, btn, mount, toast, loading } from '../ui.js?v=e8d86679';
+import * as store from '../store.js?v=e8d86679';
+import * as auth from '../auth.js?v=e8d86679';
+import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=e8d86679';
+import { road } from './road.js?v=e8d86679';
+import { peopleCard as peopleFiles } from './invite.js?v=e8d86679';
 
 export const field = (label, attrs) =>
   h('label', { class: 'tfield' }, h('span', { class: 'small muted' }, label), h('input', attrs));
@@ -153,7 +153,7 @@ export function linkCard(again) {
 
 // What someone with the link sees. No sign-in, nothing to tap but the road.
 export async function sharedScreen(root, token) {
-  mount(root, h('main', { class: 'plan' }, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, h('main', { class: 'plan' }, loading()));
   await auth.start();
   const got = await auth.readLink(token),
     v = got?.view;

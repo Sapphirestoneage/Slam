@@ -105,7 +105,8 @@ The parts you will meet most:
 | `js/terms.js` | One glossary: turns the money terms in a line of text into taps that open the plain meaning. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
-| `js/ui.js` | The parts every screen uses: `h`, button, chip, the L (`MENU`: your stuff, things to do, More), the Menu button and the rail, toast. |
+| `js/ui.js` | The parts every screen uses: `h`, button, chip, the Menu button, the rail, the bar of the five places on a phone, toast. |
+| `js/places.js` | The five places (Today, My money, Plan, What if, Me) and which screen is in which. The bar, the menu and the rail are drawn from it. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/live.js` | On a live call: client mode and the bigger text, the save light and the queue of saves waiting for the connection, who else has the plan open (Supabase Realtime), the note after a new build. |
 | `js/chart.js` | One small line chart. |
@@ -157,6 +158,7 @@ The parts you will meet most:
 | `js/math/after.js` | Spending after work stops as two lines: everyday spending by age, and health and insurance by age (own cover, then Medicare), with long-term care as a what-if. The health part of the FI number for any stopping age. |
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |
+| `js/math/bankfile.js` | Reads a bank or card file however the bank wrote it: commas, tabs or semicolons, summary lines above the header, no header, a misleading column name. |
 | `js/math/pdf.js` | Rows from the text of a PDF statement: a line that starts with a date and ends with an amount. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
@@ -188,6 +190,8 @@ The parts you will meet most:
 | `js/screens/invite.js` | File links: the admin's "Add a person" card (copy the link, text it, show its QR code, new link, cancel link) and the join page the link opens. |
 | `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
 | `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share, Tasks. |
+| `js/screens/place.js` | The page of one place: its screens as rows. On My money each row carries its number. |
+| `js/screens/call.js` | On a call: where the plan stands, what to ask next (most useful first), and everything they told you by area. Each question comes back here. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
 | `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |

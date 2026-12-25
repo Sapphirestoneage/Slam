@@ -53,7 +53,6 @@ p {
 }
 .tip {
   background: var(--panel2);
-  border-left: 3px solid var(--good);
   padding: 8px 12px;
   border-radius: var(--r-s);
 }
@@ -166,7 +165,6 @@ a.btn.wide {
 }
 .iline {
   background: var(--panel2);
-  border-left: 3px solid var(--sap2);
   padding: 8px 12px;
   border-radius: var(--r-s);
 }
@@ -382,6 +380,31 @@ textarea:focus-visible {
   border-color: var(--good);
   color: var(--good);
 }
+/* The one loading look (ui.js loading()). */
+.skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 8px 0;
+}
+.skeleton > span {
+  height: 44px;
+  border-radius: var(--r-s);
+  background: var(--panel2);
+  animation: wait 1.2s ease-in-out infinite alternate;
+}
+.skeleton > span:last-child {
+  width: 60%;
+}
+@keyframes wait {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton > span {
+    animation: none;
+  }
+}
 /* ==== Cards and tiles ====
    A card is a box of content. A slim card is one line with a button. A tile is one number (ui.js tile()). */
 .tiles {
@@ -436,6 +459,13 @@ textarea:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
+}
+/* One button in the row: the whole row is the target (main.js passes the tap on). */
+:is(.card.slim, .skill, .steprow):has(.btn):not(:has(.btn ~ .btn)) {
+  cursor: pointer;
+}
+:is(.card.slim, .skill):has(.btn):not(:has(.btn ~ .btn)):hover {
+  border-color: var(--sap2);
 }
 .card.slim small {
   display: block;

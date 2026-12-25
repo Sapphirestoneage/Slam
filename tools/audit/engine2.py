@@ -2087,8 +2087,13 @@ def run(cases, ref, il=None):
             fed, _, _ = law.federal(x['usGross'], 0, x['filing']); pay, _, _, _ = law.payroll(x['usGross'], x['filing'], False)
             us = (x['usGross'] - fed - pay) / 12 - x['usSpend'] - x['debt']
             pts = il_points(il, il['creditPoints']['residentBase']['man'], x['year'])
-            net = x['salary'] - il_tax(il, x['salary'], pts, None) / 12 - il_ni(il, x['salary'])[0] - x['ilSpend']
-            isr = net / x['rate'] - (x['usTaxAbroad'] or 0) / 12 - x['debt']
+            net = x['salary'] * (1 - il['other']['pensionEmployeeTypical']['rate']) - il_tax(il, x['salary'], pts, None) / 12 - il_ni(il, x['salary'])[0] - x['ilSpend']
+            # the US side: pay over the exclusion, taxed on top of it. The tax on the whole return's pay, less the tax on a
+            # return whose taxable income is the excluded part (its pay is that plus the standard deduction)
+            pay_us = x['salary'] * 12 / x['rate']; cap = min(pay_us, il['usAbroad']['exclusionAnnual'])
+            std = ref['tax']['standardDeduction']['joint' if x['filing'] == 'Married jointly' else 'single']
+            still = x['usTaxAbroad'] if x['usTaxAbroad'] is not None else max(0.0, law.federal(max(pay_us, cap + std), 0, x['filing'])[0] - law.federal(cap + std, 0, x['filing'])[0])
+            isr = net / x['rate'] - still / 12 - x['debt']
             ck('left in the US', o['usLeft'], us); ck('left in Israel', o['ilLeft'], isr); ck('the gap', o['diff'], isr - us)
             after = max(0, x['savings'] - x['moveCost']); out_us, out_il = x['usSpend'] + x['debt'], x['ilSpend'] / x['rate'] + x['debt']
             ck('months covered, US', o['monthsUs'], x['savings'] / out_us, 1e-6); ck('months covered, Israel', o['monthsIl'], after / out_il, 1e-6)

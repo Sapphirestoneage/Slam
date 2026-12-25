@@ -7,7 +7,7 @@ import { takeHome, leftOver, littleE } from '../js/math/picture.js';
 import { path } from '../js/math/path.js';
 import { nextMoves, candidates } from '../js/math/moves.js';
 import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
-import { steps, roundMap, subMap, because, progress, answered, bandsOf } from '../js/flow.js';
+import { steps, roundMap, subMap, because, progress, answered, bandsOf, stillOpen } from '../js/flow.js';
 import { checkMoves } from '../js/math/checks.js';
 import { safety } from '../js/math/outlook.js';
 
@@ -326,4 +326,60 @@ test('an amount screen offers ranges, and a range is one number: its middle', ()
     ]).bands.length,
     0
   );
+});
+
+// Jumping ahead of the questions: Today lists what is still open and what was skipped, by area.
+test('stillOpen: open questions and skipped amounts by area, and the question to pick up at', () => {
+  const p = { a: { why: ['okay'], work: 'job' }, st: { age: 'skip' }, debts: [], accounts: [] },
+    so = stillOpen(p, data),
+    you = so.areas.find(r => r.id === 'you');
+  assert.equal(so.skipped, 1);
+  assert.equal(you.skipped, 1);
+  assert.ok(you.open > 0 && so.open > you.open, 'other areas are open too');
+  assert.equal(so.next, steps(p, data).find(s => !answered(s, p)).key);
+  assert.ok(
+    so.areas.every(r => r.to),
+    'each area names the question a tap opens'
+  );
+});
+test('stillOpen: a rough total answers its parts, so they are not counted as skipped', () => {
+  const p = { a: { spend_total: 3000 }, st: {}, debts: [], accounts: [] };
+  for (const k of data.questions.find(q => q.id === 'spend_total').skips) p.st[k] = 'skip';
+  assert.equal(stillOpen(p, data).skipped, 0);
+  delete p.a.spend_total;
+  assert.equal(stillOpen(p, data).skipped, 5);
+});
+test('stillOpen: nothing to show once every question has an answer', () => {
+  const p = base(),
+    left = () => steps(p, data).filter(s => !answered(s, p));
+  // Answer whatever is open with a stand-in of the right shape, as many times as new questions open.
+  for (let i = 0; i < 6 && left().length; i++)
+    for (const s of left()) {
+      if (s.q.type === 'ledger') p.a[`${s.q.fill ? s.key : s.q.list}_done`] = true;
+      else if (s.q.type === 'sources') p.a.sources_done = true;
+      else p.a[s.key] = s.q.type === 'amount' || s.q.type === 'rate' ? 1 : s.q.type === 'multi' ? ['x'] : 'x';
+    }
+  const so = stillOpen(p, data);
+  assert.deepEqual([so.open, so.skipped, so.areas.length, so.next], [0, 0, 0, null]);
+});
+
+// On a call: what to ask next.
+test('askNext: open questions first, then guesses to check, then skipped amounts, then the next level', async () => {
+  const { askNext } = await import('../js/math/coach.js');
+  const fresh = { a: { why: ['okay'] }, st: { age: 'skip' }, debts: [], accounts: [] },
+    first = askNext(fresh, data, NOW);
+  assert.equal(first.length, 5);
+  assert.ok(first.every(x => x.why === 'Not answered yet' && /^q\/.+from=call$/.test(x.to)));
+  // Nothing open on the way in: the list moves on to what sharpens the plan, and every line comes back to the call.
+  const done = base(),
+    left = () => steps(done, data).filter(s => !answered(s, done));
+  for (let i = 0; i < 6 && left().length; i++)
+    for (const s of left()) {
+      if (s.q.type === 'ledger') done.a[`${s.q.fill ? s.key : s.q.list}_done`] = true;
+      else if (s.q.type === 'sources') done.a.sources_done = true;
+      else done.a[s.key] = s.q.type === 'amount' || s.q.type === 'rate' ? 1 : s.q.type === 'multi' ? ['x'] : 'x';
+    }
+  const later = askNext(done, data, NOW);
+  assert.ok(later.length > 0 && later.every(x => x.why !== 'Not answered yet' && /from=call/.test(x.to)));
+  assert.ok(later.some(x => /^Level \d/.test(x.why)));
 });

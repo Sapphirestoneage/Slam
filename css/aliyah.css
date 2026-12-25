@@ -47,3 +47,89 @@ details.al-row.sub .al-what { padding-left: 16px; }
   details.al-sec > summary .al-chev { grid-column: 3; grid-row: 1; }
   .al-letter { width: 36px; height: 36px; }
 }
+
+/* The pictures: the US is always the first color, Israel the second (a pair checked for color-blind eyes, light and dark). */
+:root { --al-us: #257de0; --al-il: #f47230; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --al-us: #338ced; --al-il: #e76624; } }
+:root[data-theme="dark"], :root[data-theme="sapphire"] { --al-us: #338ced; --al-il: #e76624; }
+.al-over { margin: 24px 0 10px; }
+.al-key { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: .875rem; font-weight: 600; margin-bottom: 10px; }
+.al-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.al-key i.us, .al-lane i.us { background: var(--al-us); }
+.al-key i.il, .al-lane i.il { background: var(--al-il); }
+.al-pair { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border-row); }
+.al-pair:first-child { border-top: 0; }
+.al-pair > span { font-weight: 600; font-size: .95rem; }
+.al-barline { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 8px; align-items: center; font-size: .875rem; }
+.al-barline + .al-barline { margin-top: 2px; }
+.al-barline b { text-align: right; }
+.al-lane i { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.al-bars > p { margin: 8px 0 0; }
+.al-chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.al-chart:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+.al-chart .grid { stroke: var(--border-row); stroke-width: 1; }
+.al-chart .hair { stroke: var(--text-2); stroke-width: 1; }
+.al-chart text { fill: var(--text-2); font: 600 13px var(--font); }
+.al-chart text.end { fill: var(--text); font-weight: 700; }
+.al-chart .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.al-chart .ln.us { stroke: var(--al-us); } .al-chart .ln.il { stroke: var(--al-il); }
+.al-chart .dot { stroke: var(--card); stroke-width: 2; }
+.al-chart .dot.us { fill: var(--al-us); } .al-chart .dot.il { fill: var(--al-il); }
+.al-read { margin: 6px 0 10px; font-weight: 600; min-height: 1.45em; }
+.al-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .925rem; }
+.al-table th, .al-table td { padding: 8px 4px; text-align: right; border-top: 1px solid var(--border-row); font-weight: 600; }
+.al-table thead th { border-top: 0; color: var(--text-2); font-size: .85rem; vertical-align: bottom; }
+.al-table th:first-child { text-align: left; }
+@media (max-width: 480px) {
+  .al-pair { grid-template-columns: minmax(0, 1fr); }
+  .al-chart text { font-size: 20px; }
+}
+
+.al-under { margin: -4px 0 8px; }
+.al-asks { margin: 0; padding: 0; list-style: none; counter-reset: ask; }
+.al-ask { border-top: 2px solid var(--border-row); padding: 12px 0; }
+.al-ask p { margin: 4px 0 8px; }
+.al-askhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.al-worth { text-align: right; white-space: nowrap; }
+.al-worth b { font-size: 1.15rem; }
+.al-worth small { display: block; font-size: .8rem; font-weight: 600; color: var(--text-2); }
+.al-size { display: inline-block; border: 2px solid var(--border-input); border-radius: 999px; padding: 0 9px; font-size: .8rem; font-weight: 700; margin-right: 4px; }
+.al-size.big { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.al-size.medium { border-color: var(--primary); color: var(--primary); }
+.al-ask.did strong { color: var(--text-2); }
+
+/* The three steps at the top. */
+.al-step + .al-step { border-top: 2px solid var(--border-row); margin-top: 18px; padding-top: 18px; }
+.al-step h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin: 0 0 12px; }
+.al-n { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 1rem; }
+
+/* Side by side: the US column on the left, Israel on the right, on a phone too. */
+.al-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.al-colhead { position: sticky; top: 56px; z-index: 2; background: var(--card); padding: 8px 0; font-weight: 800; border-bottom: 2px solid var(--border-row); }
+.al-colhead i, .al-where i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.al-colhead i.us, .al-where i.us { background: var(--al-us); }
+.al-colhead i.il, .al-where i.il { background: var(--al-il); }
+.al-side { padding: 14px 0; border-bottom: 1px solid var(--border-row); }
+.al-side:last-child { border-bottom: 0; }
+.al-side > h3 { font-size: 1.02rem; margin: 0 0 8px; }
+.al-cols .st-chips { gap: 6px; display: flex; flex-direction: column; align-items: stretch; }
+.al-cols .st-chip { padding: 4px 10px; font-size: .9rem; }
+.al-bare { margin: 0; }
+.al-bare + .al-bare, .st-chips + .al-bare { margin-top: 8px; }
+.al-bare .st-box { width: 100%; max-width: none; margin: 0; }
+.al-bare .st-small { margin-top: 4px; }
+.al-side .st-fold { margin: 8px 0 0; }
+.al-fig { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.al-fig small { display: block; font-size: .85rem; font-weight: 500; color: var(--text-2); }
+.al-what2 { margin: 6px 0 0; }
+.al-where { font-size: 1.1rem; margin: 0 0 4px; }
+.al-only { border-top: 1px solid var(--border-row); padding: 12px 0; }
+.al-only p { margin: 4px 0 8px; }
+.al-dunno { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.al-dunno .st-chip { border-style: dashed; font-size: .9rem; }
+.al-dunno .st-chip[aria-pressed="true"] { border-style: solid; }
+details.al-only > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+details.al-only > summary::before { content: '\25B8'; color: var(--primary); }
+details.al-only[open] > summary::before { content: '\25BE'; }
+details.al-only > summary .al-size { margin-left: auto; }
+details.al-only { padding: 2px 0; }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, rail, mount, loadGlobal } from '../ui.js?v=fd83b2d6';
-import * as store from '../store.js?v=fd83b2d6';
-import { level, skillsFor } from '../math/levels.js?v=fd83b2d6';
+import { h, btn, rail, mount, loadGlobal, loading } from '../ui.js?v=e8d86679';
+import * as store from '../store.js?v=e8d86679';
+import { level, skillsFor } from '../math/levels.js?v=e8d86679';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 
@@ -31,7 +31,7 @@ const row = (s, again) =>
 
 // Learn: your level, the skills for the step you are on, then the whole tree with every group closed.
 export async function skills(root, go) {
-  mount(root, rail(go), h('main', {}, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, rail(go), h('main', {}, loading()));
   const S = await loadTree().catch(() => null),
     did = store.get().skills ?? {},
     L = level(store.get());

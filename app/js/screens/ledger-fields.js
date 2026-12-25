@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { h, chip, btn } from '../ui.js?v=fd83b2d6';
-import * as store from '../store.js?v=fd83b2d6';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=fd83b2d6';
-import { itemName } from '../flow.js?v=fd83b2d6';
-import { afterRate } from '../math/picture.js?v=fd83b2d6';
-import { money } from '../math/fmt.js?v=fd83b2d6';
+import { h, chip, btn } from '../ui.js?v=e8d86679';
+import * as store from '../store.js?v=e8d86679';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=e8d86679';
+import { itemName } from '../flow.js?v=e8d86679';
+import { afterRate } from '../math/picture.js?v=e8d86679';
+import { money, typed } from '../math/fmt.js?v=e8d86679';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],
@@ -270,7 +270,7 @@ export function fieldPickers(page) {
       value: has && !chips.some(([v]) => v === cur) ? (isPct ? +(cur * 100).toFixed(2) : cur) : '',
     });
     box.onchange = () => {
-      const n = parseFloat(box.value.replace(/[$,%\s]/g, ''));
+      const n = typed(box.value);
       if (Number.isFinite(n) && n >= 0)
         edit(x.id, y => {
           y[f] = isPct ? n / 100 : n;

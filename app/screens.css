@@ -308,8 +308,9 @@
 .fields .sub {
   display: grid;
   gap: 14px;
-  padding-left: 12px;
-  border-left: 3px solid var(--sap2);
+  padding: 12px;
+  background: var(--panel2);
+  border-radius: var(--r-s);
 }
 .btn.add.on {
   border-style: solid;
@@ -644,10 +645,6 @@ input.count {
 }
 .move.first {
   border-color: var(--sap);
-}
-.moves.from2 {
-  counter-reset: m 1;
-  margin-top: 10px;
 }
 .then > summary {
   margin-top: 8px;
@@ -1080,7 +1077,6 @@ details.whatif[open] > summary h2 {
 .gap {
   margin: 4px 0;
   padding: 6px 10px;
-  border-left: 3px solid var(--sap2);
   background: var(--panel2);
   border-radius: var(--r-s);
 }
@@ -1206,8 +1202,8 @@ details.whatif[open] > summary h2 {
   margin-bottom: 14px;
 }
 .stop > div {
-  border-left: 3px solid var(--paper-sap);
-  padding-left: 8px;
+  border-top: 1px solid var(--paper-sap);
+  padding-top: 6px;
 }
 .stop span {
   color: var(--paper-muted);
@@ -1329,6 +1325,9 @@ details.whatif[open] > summary h2 {
   }
   .sblock {
     margin-bottom: 8px;
+  }
+  .srows li {
+    padding: 1.5px 0;
   }
   .srows li {
     padding: 1.5px 0;

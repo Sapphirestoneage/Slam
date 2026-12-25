@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast } from '../ui.js?v=fd83b2d6';
-import * as store from '../store.js?v=fd83b2d6';
-import * as auth from '../auth.js?v=fd83b2d6';
-import { withDevice } from '../math/actual.js?v=fd83b2d6';
-import { brief } from '../math/levels.js?v=fd83b2d6';
-import { focusAll } from '../math/focus.js?v=fd83b2d6';
-import { fillBlanks } from '../math/together.js?v=fd83b2d6';
-import { coachParts, filledNote } from './together.js?v=fd83b2d6';
-import { steps } from '../flow.js?v=fd83b2d6';
-import { modeSwitch, buildNote } from '../live.js?v=fd83b2d6';
+import { h, btn, bar, back, mount, toast, loading } from '../ui.js?v=e8d86679';
+import * as store from '../store.js?v=e8d86679';
+import * as auth from '../auth.js?v=e8d86679';
+import { withDevice } from '../math/actual.js?v=e8d86679';
+import { brief } from '../math/levels.js?v=e8d86679';
+import { focusAll } from '../math/focus.js?v=e8d86679';
+import { fillBlanks } from '../math/together.js?v=e8d86679';
+import { coachParts, filledNote } from './together.js?v=e8d86679';
+import { steps } from '../flow.js?v=e8d86679';
+import { modeSwitch, buildNote } from '../live.js?v=e8d86679';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -211,7 +211,7 @@ export async function coach(root, go, data, open) {
   mount(
     root,
     bar('My clients', () => go('profile')),
-    h('main', {}, h('p', { class: 'muted' }, 'Loading...'))
+    h('main', {}, loading())
   );
   const names = Object.fromEntries(data.questions.map(q => [q.id, q.short])),
     [rows, stops, extra, built] = await Promise.all([
@@ -322,4 +322,19 @@ export function startOver(go) {
     'link'
   );
   return b;
+}
+
+// Client mode hides the list of clients and the editor: this page says so, with the way out.
+export function clientModeOn(root, go, off) {
+  mount(
+    root,
+    h(
+      'main',
+      { class: 'start' },
+      h('h1', {}, 'Client mode is on'),
+      h('p', { class: 'muted' }, 'Your client list is hidden while it is on.'),
+      btn('Turn off client mode', off),
+      btn('Back to the plan', () => go('plan'), 'ghost')
+    )
+  );
 }
