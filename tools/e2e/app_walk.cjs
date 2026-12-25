@@ -73,7 +73,18 @@ const PICKS = [
   if (await page.locator('.menubtn').count()) errors.push('the Menu shows on Start, before the plan has been shown');
   await page.getByRole('button', { name: 'Find out' }).click();
   await page.waitForTimeout(200);
-  if (await page.locator('.menubtn').count()) errors.push('the Menu shows on a question, before the plan has been shown');
+  // From the first question on, the Menu is there: a person can jump ahead to any stage and come back.
+  if (!(await page.locator('.menubtn').count())) errors.push('no Menu on the first question: there is no way to jump ahead');
+  for (const to of ['actual', 'onepage', 'path', 'charts', 'sims', 'whatif', 'export']) {
+    await page.goto(`${BASE}/app/#/${to}`); await page.waitForTimeout(250);
+    if (!page.url().includes(`#/${to}`)) errors.push(`jump ahead: ${to} sent the person to ${page.url().split('#')[1]}`);
+    if (/Something broke|did not load|NaN|undefined/.test(await page.locator('#app').innerText())) errors.push(`jump ahead: ${to} shows a broken page`);
+  }
+  await page.goto(`${BASE}/app/#/plan`); await page.waitForSelector('.openbar');
+  if (!/questions still open/.test(await page.locator('.openbar').innerText())) errors.push('jump ahead: Today does not say what is still open');
+  if (/Exact numbers/.test(await page.locator('#app').innerText())) errors.push('jump ahead: Today says "Exact numbers" with questions open');
+  await page.getByRole('button', { name: 'Pick up where I left off' }).click(); await page.waitForSelector('main.ask h1');
+  if (!/brought you here/.test(await page.locator('main.ask h1').textContent())) errors.push('jump ahead: "Pick up where I left off" did not go back to the first open question');
   let taps = 1, screens = 0;
   for (; screens < 40; screens++) {
     await page.waitForTimeout(120);

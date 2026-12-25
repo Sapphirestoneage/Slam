@@ -16,14 +16,14 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=1829ec8f';
-import { DEBT_KINDS } from './rules.js?v=1829ec8f';
-import { isRetired } from './income.js?v=1829ec8f';
-import { retiredRows } from './retired.js?v=1829ec8f';
-import { unnamed } from './gaps.js?v=1829ec8f';
-import { retirement } from './retire.js?v=1829ec8f';
-import { taxes } from './tax.js?v=1829ec8f';
-import { money, pct, num } from './fmt.js?v=1829ec8f';
+} from './picture.js?v=58bc2e42';
+import { DEBT_KINDS } from './rules.js?v=58bc2e42';
+import { isRetired } from './income.js?v=58bc2e42';
+import { retiredRows } from './retired.js?v=58bc2e42';
+import { unnamed } from './gaps.js?v=58bc2e42';
+import { retirement } from './retire.js?v=58bc2e42';
+import { taxes } from './tax.js?v=58bc2e42';
+import { money, pct, num } from './fmt.js?v=58bc2e42';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -156,7 +156,7 @@ function allRatios(p, mode) {
         prog,
         pct(prog),
         prog >= 1,
-        `100% = ${money(ret.fi)} invested: ${ret.fiSay}`,
+        ret.fi == null ? 'Needs what you spend in a month' : `100% = ${money(ret.fi)} invested: ${ret.fiSay}`,
         'The 4% rule (Trinity Study)',
         ret.how,
         1
@@ -363,7 +363,7 @@ function allRatios(p, mode) {
       saved,
       saved == null ? '?' : `${num(saved)}x yearly pay`,
       saved != null && byAge != null && saved >= byAge,
-      `${num(byAge)}x yearly pay by age ${age}`,
+      age == null ? 'Needs your age' : `${num(byAge)}x yearly pay by age ${age}`,
       `Fidelity${tx ? '' : ' (uses take-home as pay)'}`,
       ret.how,
       byAge

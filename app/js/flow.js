@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=1829ec8f';
-import { REF } from './math/ref.js?v=1829ec8f';
-import { varies } from './math/edges.js?v=1829ec8f';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=58bc2e42';
+import { REF } from './math/ref.js?v=58bc2e42';
+import { varies } from './math/edges.js?v=58bc2e42';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -102,6 +102,33 @@ export function answered(step, p) {
   if (step.q.type === 'sources') return p.a.sources_done === true;
   const v = p.a[step.key];
   return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';
+}
+
+// What is still to answer on the way in, by area, for someone who jumped ahead: questions with no answer yet (open)
+// and amounts set aside with "Skip for now" (skipped). A part that a rough total stands in for is not counted: the
+// total answers it. "to" is the first of them, the question a tap on the area opens.
+/** @param {Plan} p */
+export function stillOpen(p, data) {
+  const list = steps(p, data),
+    covered = data.questions.filter(q => q.skips && p.a[q.id] != null).flatMap(q => q.skips),
+    set = s => p.st?.[s.key] === 'skip' && p.a[s.key] == null && !covered.includes(s.key);
+  const areas = data.rounds
+    .filter(r => !r.level)
+    .map(r => {
+      const mine = list.filter(s => s.round === r.id),
+        open = mine.filter(s => !answered(s, p)),
+        skipped = mine.filter(set);
+      return {
+        id: r.id,
+        title: r.short ?? r.title,
+        open: open.length,
+        skipped: skipped.length,
+        to: (open[0] ?? skipped[0])?.key ?? null,
+      };
+    })
+    .filter(r => r.to);
+  const sum = k => areas.reduce((n, r) => n + r[k], 0);
+  return { areas, open: sum('open'), skipped: sum('skipped'), next: nextOpen(p, data)?.key ?? null };
 }
 
 /** @param {Plan} p */

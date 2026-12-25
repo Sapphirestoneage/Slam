@@ -141,7 +141,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=1829ec8f')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=58bc2e42')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -171,9 +171,9 @@ function menuParts(leave) {
     );
   return {
     side: [
-      who.revealed ? h('div', { class: 'mlist home' }, line(MENU.home)) : null,
-      who.revealed ? arm('stuff', 'Your stuff', MENU.stuff) : null,
-      group('More', [...(who.revealed ? MENU.more : []), ...MENU.open].map(line)),
+      who.open ? h('div', { class: 'mlist home' }, line(MENU.home)) : null,
+      who.open ? arm('stuff', 'Your stuff', MENU.stuff) : null,
+      group('More', [...(who.open ? MENU.more : []), ...MENU.open].map(line)),
       who.coach
         ? group(
             who.admin ? 'Coach and admin' : 'Coach',
@@ -190,7 +190,7 @@ function menuParts(leave) {
         : null,
       h('p', { class: 'mfoot' }, MENU.foot.map(line)),
     ],
-    todo: who.revealed ? arm('todo', 'Things to do', MENU.todo) : null,
+    todo: who.open ? arm('todo', 'Things to do', MENU.todo) : null,
   };
 }
 // The Menu button: three bars and the word, top left of every screen on a phone. It brings the L out over the page:
@@ -232,9 +232,9 @@ function openMenu() {
   document.querySelector('.menubtn')?.setAttribute('aria-expanded', 'true');
   panel.querySelector('button')?.focus();
 }
-// Hidden until the plan has been shown once: before that there is one thing to do, the questions.
+// Hidden on the front door. From the first question on it is there, so a person can jump ahead to any stage.
 const menuBtn = () =>
-  nav.who().revealed
+  nav.who().open
     ? h(
         'button',
         {
@@ -341,9 +341,9 @@ export const loadGlobal = (src, name) =>
 
 export function mount(root, ...kids) {
   const list = kids.flat();
-  // Once the plan has been shown, every screen has the Menu button: in its own top bar, or in a slim one when the
+  // Once the person has started, every screen has the Menu button: in its own top bar, or in a slim one when the
   // screen has none.
-  if (nav.who().revealed && !list.some(k => k?.classList?.contains('bar')))
+  if (nav.who().open && !list.some(k => k?.classList?.contains('bar')))
     list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
   root.replaceChildren(...list);
   // The page makes room for the L (on a wide screen) only on screens that have it.
