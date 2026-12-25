@@ -154,4 +154,42 @@ export const PAY = {
       ],
     },
   },
+  NY: {
+    dependentStandard: 3100,
+    recapture: {
+      over: 107650,
+      span: 50000,
+    },
+    pensionExclusion: {
+      amount: 20000,
+      age: 60,
+    },
+    childCredit: {
+      each: 500,
+      phaseOver: {
+        single: 75000,
+        joint: 110000,
+        head: 75000,
+      },
+      per1000: 16.5,
+    },
+    careShare: 0.2,
+    schoolTax: {
+      fixed: {
+        single: 63,
+        joint: 125,
+        head: 63,
+      },
+      fixedUpTo: 250000,
+      reduction: {
+        single: [21, 12000],
+        joint: [37, 21600],
+        head: [30, 14400],
+      },
+      rate: 0.00228,
+      lowRate: 0.00171,
+      reductionUpTo: 500000,
+    },
+    dependentExemption: 1000,
+  },
 };

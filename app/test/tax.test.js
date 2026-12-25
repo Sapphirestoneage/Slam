@@ -68,7 +68,14 @@ test('taxOn matches the older income math, for each filing status and place', ()
             assert.ok(got.federalBefore < fed.value, `itemized or business ${tag}`);
           else near(got.federalBefore, fed.value, `federal ${tag}`);
           near(got.payroll, pay.value, `payroll ${tag}`);
-          near(got.stateBefore, st.state + st.local, `state ${tag}`);
+          // New York now has rules the older math does not (test/proof.test.js checks them against an independent
+          // answer): the take-back of low rates, the city school tax credits, the self-employed deduction.
+          if (place === 'none') near(got.stateBefore, st.state + st.local, `state ${tag}`);
+          else
+            assert.ok(
+              Math.abs(got.stateBefore - st.state - st.local) < 0.25 * (st.state + st.local) + 200,
+              `state ${tag}`
+            );
         }
 });
 

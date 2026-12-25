@@ -5,11 +5,11 @@
 // No tax rule is written here. The brackets, the standard deduction, Social Security, Medicare and state tax all
 // come from tax.js and ref.js. The rules that are only about paychecks (how a W-4 is read, which lines lower which
 // tax, the state programs) are data: app/data/payroll-2026.json, with a source and a date for each. Pure.
-import { REF } from './ref.js?v=59740305';
-import { PAY } from './payref.js?v=59740305';
-import { byBrackets } from './shared/taxcore.js?v=59740305';
-import { taxOn } from './tax.js?v=59740305';
-import { money, pct } from './fmt.js?v=59740305';
+import { REF } from './ref.js?v=c27f5063';
+import { PAY } from './payref.js?v=c27f5063';
+import { byBrackets } from './shared/taxcore.js?v=c27f5063';
+import { taxOn } from './tax.js?v=c27f5063';
+import { money, pct } from './fmt.js?v=c27f5063';
 
 export const PERIODS = PAY.periods;
 export const PRETAX = PAY.pretax.lines;
@@ -36,13 +36,11 @@ export function federalWithholding({ taxable, every, filing = 'single', w4 = {} 
   const n = PERIODS[every] ?? 26,
     year = taxable * n + (w4.a ?? 0) - (w4.b ?? 0),
     t = REF.tax;
-  // A ticked Step 2 box: a couple is taxed by the single table, and everyone else by half of their own table.
-  const joint2 = w4.step2 && filing === 'joint',
-    half = w4.step2 && !joint2,
-    table = joint2 ? 'single' : filing,
-    standard = t.standardDeduction[table] / (half ? PAY.withholding.step2Halves : 1),
+  // A ticked Step 2 box (two jobs in the household): half the standard deduction and half of every bracket.
+  const half = !!w4.step2,
+    standard = t.standardDeduction[filing] / (half ? PAY.withholding.step2Halves : 1),
     over = Math.max(0, year - standard),
-    tax = half ? byBrackets(over * 2, t.brackets[table]).tax / 2 : byBrackets(over, t.brackets[table]).tax,
+    tax = half ? byBrackets(over * 2, t.brackets[filing]).tax / 2 : byBrackets(over, t.brackets[filing]).tax,
     each = Math.max(0, tax - (w4.step3 ?? 0)) / n + (w4.c ?? 0);
   return {
     v: cents(each),

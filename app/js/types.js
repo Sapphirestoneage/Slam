@@ -167,7 +167,12 @@
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.
  * @property {boolean} [sharePlaces] Also save the names of places to the account. Off unless turned on.
  * @property {string} [pageName] The name printed at the top of the one-page plan.
- * @property {string} [email] Set on the saved copy only, so a coach's list can show who it is.
+ * @property {any} [pay] One paycheck, as the paycheck page holds it: gross, every, w4 { step2, step3, a, b, c },
+ *   pretax and after (each line of one paycheck), stub (the lines of the real stub, to compare), and st (how sure
+ *   each number is).
+ * @property {any} [taxx] What the tax view knows beyond the answers: ira and hsaDirect (paid in by hand), tuition
+ *   and tuitionEarly, benefits, pension and withdrawals (a year, once retired), benchmark (the marketplace plan for
+ *   a year), withheld (box 2 of a W-2), left and earlier (a job that started mid-year), and st.
  */
 
 export {};

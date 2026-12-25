@@ -52,7 +52,9 @@ export const HOUSEHOLDS = [
     wages: 12500,
     pay: { every: 'two_weeks', gross: 480.77, w4: w4(), pretax: pre(), roth401k: 0 },
     // A parent can claim this person as a dependent: no. They support themselves.
-    assets: 8100,
+    // Assets were 8,100 at first. The $2,000 in the side business's checking account is theirs too (a sole owner),
+    // so it is counted (see the mismatch log in WORKED.md).
+    assets: 10100,
     debts: 0,
   },
   {
@@ -237,7 +239,9 @@ export const HOUSEHOLDS = [
       roth401k: 0,
     },
     assets: 119000,
-    debts: 0,
+    // Debts were 0 at first. The card is paid in full each month, but today's $4,100 balance is still owed (see
+    // the mismatch log in WORKED.md).
+    debts: 4100,
   },
   {
     id: 'unsure',

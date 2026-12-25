@@ -41,7 +41,7 @@ test('the W-4: Step 2 halves the table, Step 3 takes credits off, Step 4(c) adds
   const base = { taxable: 4000, every: 'two_weeks', filing: 'joint' };
   // Joint, 104,000 a year: less 32,200 is 71,800; 2,480 + 12% of 47,000 = 8,120.
   near(federalWithholding(base).v, 8120 / 26, 'joint');
-  // Step 2 ticked: a couple goes by the single table. Less 16,100 is 87,900; 5,800 + 22% of 37,500 = 14,050.
+  // Step 2 ticked: half the deduction and half of every bracket. Less 16,100 is 87,900; 14,050 in tax.
   near(federalWithholding({ ...base, w4: { step2: true } }).v, 14050 / 26, 'joint, two jobs');
   near(federalWithholding({ ...base, w4: { step3: 4400 } }).v, (8120 - 4400) / 26, 'two children');
   near(federalWithholding({ ...base, w4: { c: 50 } }).v, 8120 / 26 + 50, 'extra each paycheck');
