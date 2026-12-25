@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 726. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 727. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (35)
+### December 2026: open (36)
 
 | # | What it is about |
 |---|---|
+| [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
 | [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
 | [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
 | [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |

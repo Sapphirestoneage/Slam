@@ -138,7 +138,7 @@ const PICKS = [
   });
   menu.arms = await page.locator('.drawer .marm .mlist > button').allTextContents();
   menu.more = await page.locator('.drawer .mgroup .mlist > button').allTextContents();
-  if (menu.open || menu.tools < 25 || !menu.l || menu.arms.join() !== 'The road,Money in,Money out,What you owe,What you have,Goals and life,My ratios,What if,Calculators,Tasks,Charts,Show the math,Share'
+  if (menu.open || menu.tools < 25 || !menu.l || menu.arms.join() !== 'The road,Money in,Money out,What you owe,What you have,Goals and life,My ratios,One-page plan,What if,Calculators,Tasks,Charts,Show the math,Share'
     || menu.more.slice(0, 2).join() !== 'Profile,Learn') errors.push(`menu: ${JSON.stringify(menu)}`);
   await page.keyboard.press('Escape'); await page.waitForSelector('.panel', { state: 'detached' });
   // The L (ticket 28): every tab of "your stuff" and "things to do" opens its page from the menu.

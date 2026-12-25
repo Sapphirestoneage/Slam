@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=1f837d73';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=d222bb93';
 import {
   val,
   usableCash,
@@ -15,18 +15,18 @@ import {
   toPay,
   isHeavy,
   minimumOf,
-  goalPlans,
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=1f837d73';
-import { ladder } from './flow.js?v=1f837d73';
-import { basics, monthsTo } from './retire.js?v=1f837d73';
-import { healthPlan, healthPile } from './after.js?v=1f837d73';
-import { debtPlan } from './moves.js?v=1f837d73';
-import { EFFECTS } from './sims.js?v=1f837d73';
-import { moveOut } from './edges.js?v=1f837d73';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=1f837d73';
+} from './picture.js?v=d222bb93';
+import { goalPlans } from './goalplans.js?v=d222bb93';
+import { ladder } from './flow.js?v=d222bb93';
+import { basics, monthsTo } from './retire.js?v=d222bb93';
+import { healthPlan, healthPile } from './after.js?v=d222bb93';
+import { debtPlan } from './moves.js?v=d222bb93';
+import { EFFECTS } from './sims.js?v=d222bb93';
+import { moveOut } from './edges.js?v=d222bb93';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=d222bb93';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -52,7 +52,11 @@ export function timeline(p, now = new Date()) {
     for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) add(monthsUntil(s.start, now), e);
   }
   // Each goal with a cost and a date is set aside each month until then.
-  for (const goal of goalPlans(p, now)) add(0, { months: goal.months, spend: goal.monthly });
+  // It starts once the heavy debt is gone. The cash it already has leaves on the day it is spent.
+  for (const goal of goalPlans(p, now)) {
+    add(goal.starts, { months: goal.months - goal.starts, spend: goal.monthly });
+    if (goal.mine) add(goal.months, { months: 0, once: goal.mine });
+  }
   // Between jobs: the pay of the next job starts when it is expected to.
   const nextPay = val(p, 'next_pay');
   if (p.a?.work === 'between' && nextPay != null) {

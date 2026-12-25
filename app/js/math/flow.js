@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=1f837d73';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=d222bb93';
 import {
   val,
   takeHome,
@@ -13,9 +13,9 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=1f837d73';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=1f837d73';
-import { money, addDays } from './fmt.js?v=1f837d73';
+} from './picture.js?v=d222bb93';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=d222bb93';
+import { money, addDays } from './fmt.js?v=d222bb93';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -251,7 +251,7 @@ export function runway(p, cash, outgo, now = new Date()) {
           short,
           title: open
             ? 'Your cash covers the gap while that money keeps coming'
-            : `Your cash covers the gap: ${say(last)} months`,
+            : `Hold spending near ${money(outgo)}: your cash covers the gap`,
           why: `${line} You expect the next job in about ${mos(until)}.${afterLine}`,
         };
   }

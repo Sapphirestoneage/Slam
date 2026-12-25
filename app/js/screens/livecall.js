@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1f837d73';
-import * as store from '../store.js?v=1f837d73';
-import { simPlan, tryIn, promote } from '../math/scen.js?v=1f837d73';
-import { RETURNS } from '../math/outlook.js?v=1f837d73';
-import { returnOf } from '../math/retire.js?v=1f837d73';
-import { sideBySide, changes, suggestedSteps, recapText, summary } from '../math/live.js?v=1f837d73';
-import { money } from '../math/fmt.js?v=1f837d73';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=d222bb93';
+import * as store from '../store.js?v=d222bb93';
+import { simPlan, tryIn, promote } from '../math/scen.js?v=d222bb93';
+import { RETURNS } from '../math/outlook.js?v=d222bb93';
+import { returnOf } from '../math/retire.js?v=d222bb93';
+import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=d222bb93';
+import { money } from '../math/fmt.js?v=d222bb93';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
@@ -224,45 +224,6 @@ export function endCall(root, go, data, start, email, now = new Date()) {
       )
     )
   );
-}
-
-// ---- The summary to print ----
-// One to two pages: the numbers now, goals, the timeline to FI, next steps. The print style shows only this.
-export function printSummary(p, who, now = new Date()) {
-  const s = summary(p, now),
-    table = rows =>
-      h(
-        'ul',
-        { class: 'list stmt' },
-        rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))
-      ),
-    page = h(
-      'section',
-      { class: 'printsum' },
-      h('h1', {}, `SLAM plan${who ? `: ${who}` : ''}`),
-      h('p', { class: 'muted' }, s.day),
-      h('h2', {}, 'Where you stand'),
-      table(s.numbers),
-      s.goals.length ? [h('h2', {}, 'Goals'), table(s.goals)] : null,
-      h('h2', {}, 'Timeline'),
-      table(s.timeline),
-      h('h2', {}, 'Next steps'),
-      h(
-        'ol',
-        {},
-        s.steps.map(x => h('li', {}, x))
-      ),
-      h('p', { class: 'muted small' }, 'Numbers are in today’s dollars. Not investment advice.')
-    );
-  document.body.append(page);
-  document.documentElement.classList.add('printing');
-  const done = () => {
-    page.remove();
-    document.documentElement.classList.remove('printing');
-    removeEventListener('afterprint', done);
-  };
-  addEventListener('afterprint', done);
-  window.print();
 }
 
 // ---- The gentle way in ----

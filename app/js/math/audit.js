@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
-// The Profile page reads from here too: every answer in its group, with how sure it is. Also the card math: is this
-// card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=1f837d73';
-import { labelOf, MONTHS_FOR } from './flow.js?v=1f837d73';
-import { sourceChecks, sourceName, monthly } from './income.js?v=1f837d73';
-import { GONE, DEBT_KINDS } from './rules.js?v=1f837d73';
-import { REF } from './ref.js?v=1f837d73';
+// The Profile page reads from here too: every answer in its group. Also the card math: is this card right for me. Pure.
+import { steps, answered, laterLevels } from '../flow.js?v=d222bb93';
+import { labelOf, MONTHS_FOR } from './flow.js?v=d222bb93';
+import { sourceChecks, sourceName, monthly } from './income.js?v=d222bb93';
+import { GONE, DEBT_KINDS } from './rules.js?v=d222bb93';
+import { REF } from './ref.js?v=d222bb93';
 import {
   val,
   realDebts,
@@ -18,9 +17,11 @@ import {
   rateAssumed,
   minimumOf,
   promoLeft,
-} from './picture.js?v=1f837d73';
-import { takeHome, business, GOALS } from './picture.js?v=1f837d73';
-import { money, pct, num } from './fmt.js?v=1f837d73';
+  takeHome,
+  business,
+} from './picture.js?v=d222bb93';
+import { GOALS } from './goalplans.js?v=d222bb93';
+import { money, pct, num } from './fmt.js?v=d222bb93';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -148,7 +149,7 @@ export function audit(p, data, now = new Date()) {
   return { items, ok: items.filter(i => i.state === 'ok').length, of: items.length, todo };
 }
 
-// ---- The Profile page: everything the person has told the app, in the groups they think in. ----
+// The Profile page: everything the person has told the app, in the groups they think in.
 export const GROUPS = [
   ['you', 'About you'],
   ['in', 'Money in'],
@@ -179,8 +180,7 @@ const PLACE = {
   retire_age: 'later',
   behind: 'owe',
 };
-// What goes to retirement from pay, and the job's match, are part of the pay (item 678 c).
-const PAY = /^(p_)?(retire_monthly|match|match_amt)$/,
+const PAY = /^(p_)?(retire_monthly|match|match_amt)$/, // part of the pay (item 678 c)
   LATER = /^(p_)?(ss_pia|stop)$/;
 const SURE = ['guess', 'close', 'exact'];
 const sureOf = st => (SURE.includes(st) ? st : null);

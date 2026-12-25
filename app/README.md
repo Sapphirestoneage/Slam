@@ -136,6 +136,10 @@ The parts you will meet most:
 | `js/math/invite.js` | A file link: the random token and its sha256, the link and the text message Eli sends, and the words on a person's status chip. |
 | `js/math/qr.js` | A QR code for a short link, made here so no link is sent to another service: bytes only, sizes 1 to 6. |
 | `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, goals in rank order, net worth marks. |
+| `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
+| `js/math/goalplans.js` | Goals with a cost and a date as a monthly amount, after what others cover and cash above the cushion. |
+| `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
+| `js/math/onepage.js` | The one-page plan, and the checklist of what a planner would ask for. |
 | `js/math/todo.js` | Things to do: the five sizes, the mix of quick and big, a date in words on each, what was set aside, and "Keep doing this". |
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |
@@ -168,7 +172,7 @@ The parts you will meet most:
 | `js/math/depth.js` | The deeper looks a deck card shows: Lean to Fat, two plans, the safety net with family help, bracket room, go-go spending, two ages, the oxygen mask rule, the Conscious Spending Plan, the score, the investment X-ray, Return on Hassle, and the second engine. Also four extra ratios. |
 | `js/math/scen.js` | Experiments: Main and Sim 1, 2, 3 (what each tries on, and promoting one to Main), and the levers for a goal. |
 | `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow), the investments statement, "Here's where you're up to", the cash flow calendar, the budget passes and the "Still true?" premises. |
-| `js/math/live.js` | A live call: what changed during the call, the recap, the what-if next to the real plan, the gentle way in when the big numbers are far off, the one-page summary. |
+| `js/math/live.js` | A live call: what changed during the call, the recap, the what-if next to the real plan and the gentle way in when the big numbers are far off. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
 
 **Screens (`js/screens/`): show what the math returns**
@@ -209,7 +213,8 @@ The parts you will meet most:
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
-| `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the summary to print as a PDF, the gentle way in on Today. |
+| `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
+| `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
 | `js/screens/account.js` | The row at the foot of Profile that opens Settings, the Settings screen (who is signed in, the coach switch, Sign out), sign-in, and the coach's list of clients. |

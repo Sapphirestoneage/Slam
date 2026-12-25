@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The ratios a planner looks at, each with a benchmark range and where it comes from. Two sets: Traditional (the usual
-// personal-finance rules of thumb) and FIRE (financial independence, retire early). Words stay neutral: "In range"
-// or "Room to grow", never a verdict.
+// The ratios a planner looks at, each with a benchmark range and its source: the traditional rules of thumb, and
+// FIRE (financial independence, retire early). Words stay neutral: "In range" or "Room to grow".
 import {
   val,
   bucket,
@@ -17,11 +16,14 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=1f837d73';
-import { DEBT_KINDS } from './rules.js?v=1f837d73';
-import { retirement } from './retire.js?v=1f837d73';
-import { taxes } from './tax.js?v=1f837d73';
-import { money, pct, num } from './fmt.js?v=1f837d73';
+} from './picture.js?v=d222bb93';
+import { DEBT_KINDS } from './rules.js?v=d222bb93';
+import { isRetired } from './income.js?v=d222bb93';
+import { retiredRows } from './retired.js?v=d222bb93';
+import { unnamed } from './gaps.js?v=d222bb93';
+import { retirement } from './retire.js?v=d222bb93';
+import { taxes } from './tax.js?v=d222bb93';
+import { money, pct, num } from './fmt.js?v=d222bb93';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -43,9 +45,8 @@ export function timesByAge(age) {
   return 10;
 }
 
-// goal: the benchmark as a number. bar: where you are on a scale from 0 to twice the goal, so the goal sits in the
-// middle.
-const row = (id, label, v, show, ok, target, source, how, goal = null) => ({
+// goal: the benchmark as a number. bar: 0 to twice the goal, so the goal sits in the middle.
+export const row = (id, label, v, show, ok, target, source, how, goal = null) => ({
   id,
   label,
   v,
@@ -57,8 +58,7 @@ const row = (id, label, v, show, ok, target, source, how, goal = null) => ({
   bar: v == null || !goal ? null : Math.max(0, Math.min(1, v / (2 * goal))),
 });
 const RULE = 'Common planner guideline';
-// The rows built on a year of pay. Between jobs they use the pay of the next job, or wait until it is known.
-const ON_PAY = ['retire', 'nw', 'housing', 'back'];
+const ON_PAY = ['retire', 'nw', 'housing', 'back']; // between jobs: on the next job's pay, or on hold until it is known
 const onHold = r => ({
   ...r,
   v: null,
@@ -70,6 +70,7 @@ const onHold = r => ({
 
 /** @param {Plan} p */
 export function ratios(p, mode = 'traditional') {
+  if (isRetired(p)) return retiredRows(p, allRatios(p, 'traditional'));
   const rows = allRatios(p, mode),
     between = p.a?.work === 'between';
   return between && val(p, 'next_pay') == null ? rows.map(r => (ON_PAY.includes(r.id) ? onHold(r) : r)) : rows;
@@ -91,7 +92,8 @@ function allRatios(p, mode) {
   const debts = realDebts(p),
     debtPay = [...debts, ...mineToPay(p)].some(d => !(DEBT_KINDS[d.kind] ?? {}).inSpending) ? minimums(p).v : 0;
   const of = (x, y) => (y && x != null ? x / y : null),
-    dti = of(debtPay, t);
+    dti = of(debtPay, t),
+    roof = home == null ? null : home + (debtPay ?? 0);
   // Lenders and HUD measure on pay before tax. Once the tax questions are answered these two rows do too.
   const tx = next == null && taxes(p),
     pay = next ?? (tx ? tx.gross / 12 : t),
@@ -224,7 +226,8 @@ function allRatios(p, mode) {
   // The fuller set: where the money goes (50/30/20), what lenders look at, and how the balance sheet is built.
   const s = spending(p).v,
     fun = val(p, 'spend_fun'),
-    needs = s == null || fun == null ? null : s - fun + (debtPay ?? 0),
+    // Part of a rough total has no name yet: it cannot be called a need or a want.
+    needs = s == null || fun == null || unnamed(p) > s * 0.05 ? null : s - fun + (debtPay ?? 0),
     cash = usableCash(p),
     owe = debts.reduce((x, d) => x + d.bal, 0);
   const assets =
@@ -264,7 +267,9 @@ function allRatios(p, mode) {
       of(needs, t) <= 0.5,
       '50% of take-home or less',
       'The 50/30/20 rule (Warren and Tyagi, All Your Worth)',
-      `Everything you spend except fun, plus debt minimums: ${money(needs)} / ${money(t)} take-home.`,
+      needs == null
+        ? 'Needs your spending split into its groups.'
+        : `Everything you spend except fun, plus debt minimums: ${money(needs)} / ${money(t)} take-home.`,
       0.5
     ),
     row(
@@ -303,9 +308,9 @@ function allRatios(p, mode) {
     row(
       'back',
       'Housing plus debt payments',
-      of((home ?? 0) + (debtPay ?? 0), pay),
-      pct(of((home ?? 0) + (debtPay ?? 0), pay)),
-      of((home ?? 0) + (debtPay ?? 0), pay) <= 0.36,
+      of(roof, pay),
+      pct(of(roof, pay)),
+      of(roof, pay) <= 0.36,
       '36% of income or less',
       `The 28/36 rule lenders use${onGross}`,
       `(${money(home)} + ${money(debtPay)}) / ${money(pay)} ${payName}.`,

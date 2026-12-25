@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=1f837d73';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=d222bb93';
 import {
-  goalPlans,
   usableCash,
   cashInterest,
   takeHome,
@@ -15,15 +14,29 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=1f837d73';
-import { retirement } from './retire.js?v=1f837d73';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=1f837d73';
-import { payoff } from './debt.js?v=1f837d73';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=1f837d73';
-import { checkMoves } from './checks.js?v=1f837d73';
-import { soloWork } from './income.js?v=1f837d73';
-import { slowCheck } from './edges.js?v=1f837d73';
-import { REF } from './ref.js?v=1f837d73';
+} from './picture.js?v=d222bb93';
+import { goalPlans } from './goalplans.js?v=d222bb93';
+import { retirement } from './retire.js?v=d222bb93';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=d222bb93';
+import { payoff } from './debt.js?v=d222bb93';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=d222bb93';
+import { checkMoves } from './checks.js?v=d222bb93';
+import { soloWork } from './income.js?v=d222bb93';
+import { slowCheck } from './edges.js?v=d222bb93';
+import { REF } from './ref.js?v=d222bb93';
+import { forecast } from './forecast.js?v=d222bb93';
+import {
+  taxMove,
+  namesMove,
+  moveOutMove,
+  lifeMove,
+  paperMoves,
+  spareMove,
+  gapWhy,
+  goalWhy,
+  feeMoves,
+  accountMoves,
+} from './gaps.js?v=d222bb93';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -51,12 +64,19 @@ export function candidates(p, now = new Date()) {
     heavy = debts.filter(isHeavy),
     ld = ladder(p),
     lives = retiredDraw(p)?.ok;
-  const spare = left != null && left > 0 ? left : 0;
-  const by = (gap, monthly) => (monthly > 0 ? addMonths(now, Math.max(1, Math.ceil(gap / monthly))) : null);
+  const spare = left != null && left > 0 ? left : 0,
+    goals = goalPlans(p, now),
+    // One set of dates: the forecast knows about goals and freed payments, so a move and the timeline never differ.
+    fc = spare ? forecast(p, now) : null,
+    at = m => (m == null ? null : addMonths(now, Math.max(1, m)));
 
   const earning = ['job', 'gigs', 'self'].includes(p.a?.work),
     outgo = takeOut(p);
-  if (left != null && left <= 0 && !earning && outgo && !lives) add(runway(p, cash, outgo, now));
+  /** @type {any} */
+  const run = left != null && left <= 0 && !earning && outgo && !lives ? runway(p, cash, outgo, now) : null,
+    // Cash carries a person between jobs to the next one: the gap is planned for, not one more thing to fix.
+    bridged = run?.until && run.short === 0 && !run.open;
+  if (run) add(run);
   if (p.a?.work === 'between' && takeHome(p).v === 0)
     add({
       id: 'benefits',
@@ -66,16 +86,23 @@ export function candidates(p, now = new Date()) {
         'Payments usually count from the week you apply, so sooner is worth more.',
       date: addDays(now, 7),
     });
-  else if (left != null && left <= 0 && !lives) {
+  else if (left != null && left <= 0 && !lives && !bridged) {
     const x = up25(-left + 50);
     add({
       id: 'freeup',
       title: `Close the ${money(-left)} gap`,
-      why: `Aim for ${money(x)} so there is a little room. Look at Fun and Bills first: they are the easiest to move.`,
+      why: gapWhy(
+        p,
+        x,
+        debts.reduce((s, d) => s + minimumOf(d), 0)
+      ),
       date: addDays(now, 30),
     });
   }
   checkMoves(p, now).forEach(add);
+  const tax = taxMove(p, now),
+    names = namesMove(p, now);
+  if (tax) add(tax);
   // Paused student loans have no payment to automate yet.
   const due = debts.reduce((s, d) => s + (p.a?.loans_paused === 'yes' && d.kind === 'student' ? 0 : minimumOf(d)), 0);
   if (due > 0 && p.a?.autopay !== 'yes')
@@ -114,7 +141,7 @@ export function candidates(p, now = new Date()) {
         `Get to ${money(ld.littlee.need)} in savings so a small surprise never goes on a card.` +
         (spare ? ` At ${money(spare)} a month.` : '') +
         fromTo('littlee'),
-      date: by(ld.buffer.gap + leGap, spare),
+      date: at(fc?.littleAt),
     });
   const slow = slowCheck(p);
   if (slow && !slow.ok && spare)
@@ -190,19 +217,17 @@ export function candidates(p, now = new Date()) {
         'guess which that is. A few minutes, and every date gets sharper.',
       date: addDays(now, 7),
     });
+  if (names) add(names);
   // Each goal with a cost and a year becomes a monthly amount, set aside on its own.
-  for (const goal of goalPlans(p, now))
+  for (const goal of goals)
     add({
       id: goal.id,
-      title: `Set aside ${money(goal.monthly)} a month for ${goal.name}`,
-      why:
-        `${money(goal.cost)} by ${goal.by}: that's ${goal.months} months. ` +
-        (goal.fits
-          ? 'It fits in what is left over. '
-          : `With your goals together it's more than the ${money(Math.max(0, left ?? 0))} left over now, ` +
-            `so a date or a cost may need to move. `) +
-        `Keep it in its own savings account so it doesn't get spent.`,
-      date: addDays(now, 14),
+      title: goal.monthly
+        ? `Set aside ${money(goal.monthly)} a month for ${goal.name}`
+        : `Keep ${money(goal.mine)} aside for ${goal.name}`,
+      why: goalWhy(goal, left),
+      date: goal.starts ? at(goal.starts) : addDays(now, 14),
+      waits: goal.starts > 0,
     });
   if (heavy.length && !heavy.some(d => d.rough)) {
     const plan = debtPlan(p, now);
@@ -229,13 +254,10 @@ export function candidates(p, now = new Date()) {
         date: at && spare ? addMonths(now, at) : null,
       });
   }
-  if ((p.a?.dependents || []).some(x => x !== 'none' && x !== 'pet') && p.a?.life !== 'yes')
-    add({
-      id: 'life',
-      title: 'Get term life insurance',
-      why: 'Someone counts on your income. Term life is usually cheap when you are young and healthy.',
-      date: addDays(now, 30),
-    });
+  const life = lifeMove(p, now),
+    out1 = moveOutMove(p, now);
+  if (life) add(life);
+  if (out1) add(out1);
   if (p.a?.benef === 'no')
     add({
       id: 'benef',
@@ -243,17 +265,7 @@ export function candidates(p, now = new Date()) {
       why: 'Five minutes on each account site. Without it, money can get stuck in court.',
       date: addDays(now, 14),
     });
-  for (const d of (p.debts || []).filter(x => x.kind === 'card' && x.status === 'idle' && (x.fee ?? 0) > 0)) {
-    const name = d.name || [d.inst, 'card'].filter(Boolean).join(' ');
-    add({
-      id: `fee-${d.id}`,
-      title: `Downgrade or cancel the ${name} before its fee`,
-      why:
-        `It costs ${money(d.fee)} a year and you're not using it. Ask ${d.inst || 'the bank'} to ` +
-        `switch it to a no-fee card so your credit history stays.`,
-      date: addDays(now, 30),
-    });
-  }
+  feeMoves(p, now).forEach(add);
   const ci = cashInterest(p),
     hysa = (p.accounts || []).find(x => x.kind === 'hysa' && !GONE_.includes(x.status));
   // Leave a month of what goes out (the hub floor when known) in checking; move the rest.
@@ -271,68 +283,56 @@ export function candidates(p, now = new Date()) {
         `for the same safety. Keep ${money(floor)} in checking so nothing bounces.`,
       date: addDays(now, 14),
     });
-  for (const x of (p.accounts || []).filter(a => !GONE_.includes(a.status))) {
-    const name = x.name || [x.inst, x.kind === 'hysa' ? 'high-yield savings' : x.kind].filter(Boolean).join(' ');
-    if ((x.bonus ?? 0) > 0 && x.bonusBy) {
-      const [y, m] = x.bonusBy.split('-').map(Number),
-        due = new Date(y, m - 1, 1);
-      if (due > now)
-        add({
-          id: `bonus-${x.id}`,
-          title: `Finish the ${money(x.bonus)} bonus at ${name}`,
-          why:
-            `Meet the deposit or activity requirement before ` +
-            `${due.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}, then note when it pays out.`,
-          date: due,
-        });
-    }
-    if ((x.mfee ?? 0) > 0 && (!x.minbal || (x.bal ?? 0) < x.minbal))
-      add({
-        id: `mfee-${x.id}`,
-        title: `Stop the ${money(x.mfee)} monthly fee at ${name}`,
-        why:
-          `That's ${money(x.mfee * 12)} a year.` +
-          (x.minbal
-            ? ` Keeping ${money(x.minbal)} in it waives the fee.`
-            : ' Ask how to waive it, or move to a no-fee account.'),
-        date: addDays(now, 14),
-      });
-  }
+  accountMoves(p, now).forEach(add);
   const be = bigE(p);
   // While cash is draining with no income, big e waits: the runway move comes first.
   if (be.v != null && ld.bige.gap > 0 && !(left != null && left <= 0 && !earning)) {
-    const after = heavy.length ? null : by(ld.buffer.gap + ld.bige.gap, spare);
     add({
       id: 'bige',
       title: `Build your cushion to ${money(be.v)}`,
       why:
         `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out. Keep it in a ` +
         `high-yield savings account.${fromTo('bige')}`,
-      date: after,
+      date: at(fc?.bigAt),
+      waits: heavy.length > 0,
     });
   }
   const ret = retirement(p, now);
-  const more = Math.min(up25(ret.gap ?? 0), Math.floor(spare / 25) * 25),
+  // The same dollar is never sent to two places: investing waits for the heavy debt and big e, and what goals take
+  // each month comes off first.
+  const aside = goals.reduce((s, g) => s + (g.starts ? 0 : g.monthly), 0),
+    waits = heavy.length > 0 || ld.bige.gap > 0,
+    free = !spare ? 0 : waits ? spare + heavy.reduce((s, d) => s + minimumOf(d), 0) : Math.max(0, spare - aside),
+    more = Math.min(waits ? Infinity : up25(ret.gap ?? 0), Math.floor(free / 25) * 25),
     part = more < up25(ret.gap ?? 0);
+  const extra = waits ? null : spareMove(p, ret, free, now);
+  if (extra) add(extra);
   if (ret.fi && !ret.onTrack && more > 0 && !['between', 'student', 'none', 'retired'].includes(p.a?.work))
     add({
       id: 'invest',
-      title: `Invest ${money(more)} more a month`,
+      title: waits ? `Then invest ${money(more)} a month` : `Invest ${money(more)} more a month`,
       why:
-        (part
-          ? `That is what is left over each month` +
-            (ret.planAge ? `, and it gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '. ') +
-            `Getting there by ${ret.stop} would take ${money(up25(ret.gap))} more a month. `
-          : `That gets you to your FI number (${money(ret.fiStop)}) by ${ret.stop ?? RULES.retireAge}. `) +
+        (waits
+          ? `Once ${heavy.length ? 'the high-interest debt is gone and ' : ''}your cushion is full, that much is ` +
+            `free each month. ` +
+            (ret.planAge ? `It gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '')
+          : part
+            ? `That is what is left over each month` +
+              (ret.planAge ? `, and it gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '. ') +
+              `Getting there by ${ret.stop} would take ${money(up25(ret.gap))} more a month. `
+            : `That gets you to your FI number (${money(ret.fiStop)}) by ${ret.stop ?? RULES.retireAge}. `) +
         (soloWork(p)
           ? 'Working for yourself, your account from work is a solo 401(k) or a SEP IRA: a solo 401(k) takes up to ' +
             `${money(REF.limits.k401.base)} a year from you, plus more from your business. A Roth IRA works beside either.`
           : p.a?.match === 'getting'
             ? 'A Roth IRA is the usual next account.'
             : 'Start with a Roth IRA.'),
-      date: addDays(now, 30),
+      date: waits ? at(fc?.bigAt) : addDays(now, 30),
+      waits,
     });
-  return out;
+  paperMoves(p, now).forEach(add);
+  // What waits its turn goes after everything that can start now.
+  return [...out.filter(m => !m.waits), ...out.filter(m => m.waits)];
 }
 
 // The one debt plan every screen shows: spare money fills the hub buffer and little e first, then goes to heavy

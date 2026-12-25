@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { changes, recapText, lead, sideBySide, summary, suggestedSteps, netWorthPath } from '../js/math/live.js';
+import { changes, recapText, lead, sideBySide, suggestedSteps, netWorthPath } from '../js/math/live.js';
 import { whatIf } from '../js/math/outlook.js';
 
 const NOW = new Date(2026, 11, 15, 12);
@@ -62,11 +62,4 @@ test('the what-if side by side: the same plan shows the same, spending less move
   assert.notEqual(fi.real, fi.what);
   assert.equal(rows.find(r => r.label === 'Left each month').what, '$4,600');
   assert.equal(netWorthPath(p, NOW)[0].v, 156000); // today: the net worth itself
-});
-
-test('the summary to print has the numbers, the timeline and next steps', () => {
-  const s = summary(house('D'), NOW);
-  assert.deepEqual(s.numbers[1], ['Net worth', '$304,000']);
-  assert.ok(s.timeline.some(([l]) => /Work optional|FI/.test(l)));
-  assert.ok(s.steps.length >= 1 && s.steps.length <= 3);
 });

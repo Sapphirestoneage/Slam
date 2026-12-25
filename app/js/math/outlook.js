@@ -11,15 +11,16 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=1f837d73';
-import { retirement, returnOf, drawOf } from './retire.js?v=1f837d73';
-import { debtPlan } from './moves.js?v=1f837d73';
-import { labelOf, ladder } from './flow.js?v=1f837d73';
-import { forecast } from './forecast.js?v=1f837d73';
-import { rangeFor } from './sharpen.js?v=1f837d73';
-import { taxes } from './tax.js?v=1f837d73';
-import { RULES } from './rules.js?v=1f837d73';
-import { money, pct } from './fmt.js?v=1f837d73';
+} from './picture.js?v=d222bb93';
+import { retirement, returnOf, drawOf } from './retire.js?v=d222bb93';
+import { debtPlan } from './moves.js?v=d222bb93';
+import { labelOf, ladder } from './flow.js?v=d222bb93';
+import { forecast } from './forecast.js?v=d222bb93';
+import { rangeFor } from './sharpen.js?v=d222bb93';
+import { taxes } from './tax.js?v=d222bb93';
+import { isRetired } from './income.js?v=d222bb93';
+import { RULES, DEBT_KINDS } from './rules.js?v=d222bb93';
+import { money, pct } from './fmt.js?v=d222bb93';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -33,8 +34,11 @@ export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
     ),
     hm = plan.debts.filter(d => ids.has(d.id)).map(d => d.doneAt);
   const heavy = hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
-    all = toPay(p).length ? plan.months : null;
-  return { heavy, all, two: heavy != null && (all == null || heavy < all) };
+    all = toPay(p).length ? plan.months : null,
+    // Everything but a mortgage, which has its own long date.
+    rm = plan.debts.filter(d => !DEBT_KINDS[toPay(p).find(x => x.id === d.id)?.kind]?.inSpending).map(d => d.doneAt),
+    rest = !rm.length ? null : rm.every(m => m != null) ? Math.max(...rm) : null;
+  return { heavy, all, rest, two: heavy != null && (rest == null || heavy < rest) };
 }
 export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 
@@ -69,7 +73,7 @@ export function keyDates(p, now = new Date()) {
         return { id, label, m: metric(p, now), metric };
       })
       .filter(d => d.m),
-    ret.fi != null ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
+    ret.fi != null && !isRetired(p) ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
   ].filter(Boolean);
 }
 
