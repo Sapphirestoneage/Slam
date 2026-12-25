@@ -3,29 +3,30 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { terms } from '../terms.js?v=b055b5fe';
-import { steps, answered } from '../flow.js?v=b055b5fe';
-import { roughLine } from '../math/rough.js?v=b055b5fe';
-import { guesses } from '../math/sharpen.js?v=b055b5fe';
-import { returnOf, drawOf } from '../math/retire.js?v=b055b5fe';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=b055b5fe';
-import { labelOf } from '../math/flow.js?v=b055b5fe';
-import { numberFor } from '../math/moves.js?v=b055b5fe';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=b055b5fe';
-import { focusAll } from '../math/focus.js?v=b055b5fe';
-import { level } from '../math/levels.js?v=b055b5fe';
-import { checkinCard } from './recur.js?v=b055b5fe';
-import { audit } from '../math/audit.js?v=b055b5fe';
-import { road } from './road.js?v=b055b5fe';
-import { todoBox, sessionCard } from './setup.js?v=b055b5fe';
-import { upToCard, logSpend } from './keep.js?v=b055b5fe';
-import { calLink, sharpenCard } from './outlook.js?v=b055b5fe';
-import * as auth from '../auth.js?v=b055b5fe';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=b055b5fe';
-import { lead } from '../math/live.js?v=b055b5fe';
-import { gentleHero, bigNumbers } from './livecall.js?v=b055b5fe';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=1829ec8f';
+import * as store from '../store.js?v=1829ec8f';
+import { terms } from '../terms.js?v=1829ec8f';
+import { steps, answered } from '../flow.js?v=1829ec8f';
+import { roughLine } from '../math/rough.js?v=1829ec8f';
+import { guesses } from '../math/sharpen.js?v=1829ec8f';
+import { returnOf, drawOf } from '../math/retire.js?v=1829ec8f';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=1829ec8f';
+import { labelOf } from '../math/flow.js?v=1829ec8f';
+import { numberFor } from '../math/moves.js?v=1829ec8f';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=1829ec8f';
+import { focusAll } from '../math/focus.js?v=1829ec8f';
+import { level } from '../math/levels.js?v=1829ec8f';
+import { checkinCard } from './recur.js?v=1829ec8f';
+import { audit } from '../math/audit.js?v=1829ec8f';
+import { road } from './road.js?v=1829ec8f';
+import { todoBox, sessionCard } from './setup.js?v=1829ec8f';
+import { upToCard, logSpend } from './keep.js?v=1829ec8f';
+import { calLink, sharpenCard } from './outlook.js?v=1829ec8f';
+import * as auth from '../auth.js?v=1829ec8f';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=1829ec8f';
+import { lead } from '../math/live.js?v=1829ec8f';
+import { pieces } from '../math/onepage.js?v=1829ec8f';
+import { gentleHero, bigNumbers } from './livecall.js?v=1829ec8f';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -288,12 +289,25 @@ function jobs(p, data, go, now) {
     'div',
     { class: 'jobs' },
     h('h2', {}, 'When you have two minutes'),
+    pageRow(p, row),
     first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
     checkinCard(p, go, now),
     sharpenCard(p, data, go, now, true),
     row('Add a bank or card file', 'Each one teaches your plan what a real month looks like.', 'Add', 'actual'),
     row(`Level ${L.no} of ${L.of}: ${L.name}`, 'Short skills that move the step you are on.', 'Learn', 'skills'),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
+  );
+}
+
+// The one-page plan, with how much of it is in.
+function pageRow(p, row) {
+  const all = pieces(p),
+    got = all.filter(x => x.ok).length;
+  return row(
+    'Your one-page plan',
+    `${got} of ${all.length} pieces in. Print it, or save it as a PDF.`,
+    'Open',
+    'onepage'
   );
 }
 

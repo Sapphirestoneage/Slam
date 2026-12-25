@@ -165,6 +165,7 @@
  *   'comforts', 'luxuries' or 'past'.
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.
  * @property {boolean} [sharePlaces] Also save the names of places to the account. Off unless turned on.
+ * @property {string} [pageName] The name printed at the top of the one-page plan.
  * @property {string} [email] Set on the saved copy only, so a coach's list can show who it is.
  */
 

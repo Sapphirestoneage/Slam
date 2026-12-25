@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=b055b5fe';
-import { money, num, monthYear, addMonths } from './fmt.js?v=b055b5fe';
-import { fill, fillSay } from './guess.js?v=b055b5fe';
-import { sourceIncome } from './income.js?v=b055b5fe';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=1829ec8f';
+import { money, num } from './fmt.js?v=1829ec8f';
+import { fill, fillSay } from './guess.js?v=1829ec8f';
+import { sourceIncome } from './income.js?v=1829ec8f';
+// tax.js reads this file too: each uses the other only inside a function, never while loading.
+import { setAside } from './tax.js?v=1829ec8f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -70,7 +72,11 @@ export const payOf = (p, pre) => {
     if (amt == null || !every) return { v: null };
     const k = PAYS_A_MONTH[every] ?? 1;
     const how = k === 1 ? `${money(amt)} a month` : `${money(amt)} a paycheck x ${num(k, 2)} = ${money(amt * k)}`;
-    base = { v: amt * k, how };
+    // Nobody takes tax out of this pay: what the tax will be comes off before anything is spent.
+    const t = pre ? null : setAside(p);
+    base = t
+      ? { v: amt * k - t.month, how: `${how}, less ${money(t.month)} to set aside for taxes` }
+      : { v: amt * k, how };
   }
   if (base.v == null || src.v == null) return { v: null };
   return src.n ? { v: base.v + src.v, how: `${base.how} + ${src.how} = ${money(base.v + src.v)}` } : base;
@@ -353,44 +359,3 @@ export function cashInterest(p) {
       `= ${money(year)} a year.`,
   };
 }
-
-// Level 2: one goal (a home, a wedding...) as a monthly amount.
-export const GOALS = {
-  home: 'a home',
-  wedding: 'the wedding',
-  baby: 'a baby',
-  car: 'a car',
-  travel: 'the trip',
-  school: 'school',
-  tuition: 'the kids\u2019 tuition',
-  other: 'your goal',
-};
-const GOAL_YEARS = { y1: 1, y2: 2, y3: 3, y5: 5 };
-// Every goal with a cost and a date: the one from the sharpening questions, then any added on the plan
-// (p.goals: [{ id, kind, cost, when }]). Each becomes a monthly amount. fits: this goal and the ones before it
-// fit in what is left over.
-/** @param {Plan} p */
-export function goalPlans(p, now = new Date()) {
-  const left = leftOver(p).v,
-    first = { id: 'goal', kind: p.a?.goal_kind, cost: val(p, 'goal_amt'), when: p.a?.goal_when };
-  let used = 0;
-  return [first, ...(p.goals ?? [])]
-    .filter(g => GOALS[g.kind] && g.cost != null && GOAL_YEARS[g.when])
-    .map(g => {
-      const months = GOAL_YEARS[g.when] * 12,
-        monthly = Math.ceil(g.cost / months / 10) * 10;
-      used += monthly;
-      return {
-        id: g.id,
-        name: GOALS[g.kind],
-        cost: g.cost,
-        months,
-        monthly,
-        by: monthYear(addMonths(now, months)),
-        fits: left != null && used <= left,
-      };
-    });
-}
-// The first goal (the one the plan talks about most).
-/** @param {Plan} p */
-export const goalPlan = (p, now = new Date()) => goalPlans(p, now)[0] ?? null;

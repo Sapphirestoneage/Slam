@@ -1140,46 +1140,197 @@ details.whatif[open] > summary h2 {
 .todos {
   margin-top: 14px;
 }
-/* ==== A live call (screens/livecall.js) ====
-   The what-if banner and the side-by-side table, the coach's buttons on a client's plan, the big numbers one tap
-   down, and the summary that only shows on paper. */
-.whatifbar {
-  border: 1px solid var(--warn);
-  border-radius: var(--r);
-  margin-bottom: 12px;
-  font-weight: 600;
+/* The one-page plan (js/screens/onepage.js): a sheet of paper on the screen, and the only thing that prints. */
+.sready {
+  display: grid;
+  gap: 6px;
 }
-.cmp {
+.sready progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--good);
+}
+.sname {
   display: grid;
   gap: 4px;
+  margin: 12px 0;
 }
-.cmprow {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--edge);
-  overflow-wrap: anywhere;
+.sheet {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: var(--r-s);
+  padding: 20px 16px;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
-.cmprow.head {
-  color: var(--muted);
-  font-size: var(--t-s);
+.sheet h1 {
+  margin: 0;
+  font-size: 1.375rem;
+  color: var(--paper-sap);
 }
-.cmprow.moved strong {
-  color: var(--good);
+.sheet h2 {
+  margin: 0 0 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--paper-sap);
+  font-size: 0.875rem;
+  color: var(--paper-sap);
 }
-.callbar {
-  gap: 6px;
+.sheet p {
+  margin: 0;
+}
+.sheet small {
+  display: block;
+  color: var(--paper-muted);
+}
+.shead {
+  display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
 }
-.printsum {
-  display: none;
+.shead p,
+.sday span {
+  color: var(--paper-muted);
+}
+.sday {
+  display: grid;
+}
+.sheet .sline {
+  margin: 12px 0;
+  font-size: 1rem;
+}
+.stop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stop > div {
+  border-left: 3px solid var(--paper-sap);
+  padding-left: 8px;
+}
+.stop span {
+  color: var(--paper-muted);
+}
+.stop strong {
+  display: block;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.sblock {
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+.ssteps {
+  margin: 0;
+  padding-left: 20px;
+}
+.ssteps li {
+  margin-bottom: 5px;
+}
+.ssteps li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ssteps li > div > span {
+  flex: none;
+  max-width: 40%;
+  text-align: right;
+}
+.ssteps p {
+  color: var(--paper-muted);
+}
+.srows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.srows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+.srows strong {
+  flex: none;
+  max-width: 50%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.smark {
+  flex: none;
+  color: var(--paper-muted);
+}
+.srows strong .smark {
+  display: block;
+  font-weight: 400;
+}
+.smark.yes {
+  color: var(--paper-good);
+}
+.sheet .sfine {
+  margin-top: 6px;
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+}
+@media (min-width: 760px) {
+  .sheet {
+    padding: 28px;
+  }
+  .stop {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .scols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+@page {
+  size: letter;
+  margin: 0.45in;
 }
 @media print {
-  .printing .printsum {
-    display: block;
+  .sheet {
+    padding: 0;
+    border-radius: 0;
+    font-size: 8.5pt;
+    line-height: 1.28;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
-  .printsum h2 {
-    margin-top: 16px;
+  .sheet h1 {
+    font-size: 15pt;
+  }
+  .sheet h2 {
+    font-size: 9pt;
+  }
+  .sheet .sline {
+    margin: 6px 0;
+    font-size: 9.5pt;
+  }
+  .stop {
+    grid-template-columns: repeat(5, 1fr);
+    margin-bottom: 8px;
+  }
+  .stop strong {
+    font-size: 11pt;
+  }
+  .sheet small,
+  .sheet .sfine {
+    font-size: 7.5pt;
+  }
+  .scols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .sblock {
+    margin-bottom: 8px;
+  }
+  .srows li {
+    padding: 1.5px 0;
   }
 }

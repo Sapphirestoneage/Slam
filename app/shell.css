@@ -250,6 +250,8 @@ summary:focus-visible {
 /* One page to print or save as PDF: the plan only, light paper. */
 @media print {
   html {
+    color-scheme: light;
+    background: var(--paper);
     font-size: 12px;
   }
   body {
@@ -378,10 +380,6 @@ summary:focus-visible {
   .livepill,
   .savestate,
   .presence {
-    display: none !important;
-  }
-  .printing #app,
-  .printing .histbar {
     display: none !important;
   }
 }

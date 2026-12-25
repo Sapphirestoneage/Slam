@@ -23,6 +23,14 @@
   --good: #63e0c0; /* progress, done */
   --warn: #ffb648; /* needs attention */
 
+  /* The one-page plan is a sheet of white paper, on the screen and printed */
+  --paper: #fff;
+  --paper-ink: #101a3a;
+  --paper-muted: #4d5a80;
+  --paper-line: #d5dcef;
+  --paper-sap: #1f3fae;
+  --paper-good: #0c6b55;
+
   /* Corners */
   --r: 12px; /* a card, a button */
   --r-m: 10px; /* a part inside a card */

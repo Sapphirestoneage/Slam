@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { goalPlans, goalPlan, isFederal } from '../js/math/picture.js';
+import { isFederal } from '../js/math/picture.js';
+import { goalPlans, goalPlan } from '../js/math/goalplans.js';
 import { forecast } from '../js/math/forecast.js';
 import { candidates } from '../js/math/moves.js';
 import { runSim } from '../js/math/sims.js';

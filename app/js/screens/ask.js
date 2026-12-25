@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=b055b5fe';
-import { ledger } from './ledger.js?v=b055b5fe';
-import { sharpened } from './outlook.js?v=b055b5fe';
-import { amount } from './amount.js?v=b055b5fe';
-import { totalLink } from './total.js?v=b055b5fe';
-import { sourceList } from './sources.js?v=b055b5fe';
-import { roughPlan, typicalOf } from '../math/rough.js?v=b055b5fe';
-import { terms } from '../terms.js?v=b055b5fe';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1829ec8f';
+import * as store from '../store.js?v=1829ec8f';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=1829ec8f';
+import { ledger } from './ledger.js?v=1829ec8f';
+import { sharpened } from './outlook.js?v=1829ec8f';
+import { amount } from './amount.js?v=1829ec8f';
+import { totalLink } from './total.js?v=1829ec8f';
+import { sourceList } from './sources.js?v=1829ec8f';
+import { roughPlan, typicalOf } from '../math/rough.js?v=1829ec8f';
+import { terms } from '../terms.js?v=1829ec8f';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -22,8 +22,8 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   const i = list.indexOf(step),
     pr = progress(p, data, key);
   // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  const home = ['profile', 'tasks'].includes(from) ? from : 'plan';
-  from = ['done', 'profile', 'tasks'].includes(from) ? 'plan' : from;
+  const home = ['profile', 'tasks', 'onepage'].includes(from) ? from : 'plan';
+  from = ['done', 'profile', 'tasks', 'onepage'].includes(from) ? 'plan' : from;
   const back = () =>
     from === 'plan' || (level > 1 && i === 0)
       ? go(home)

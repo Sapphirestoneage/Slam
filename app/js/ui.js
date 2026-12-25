@@ -99,6 +99,7 @@ export const MENU = {
     ['ratios', 'My ratios'],
   ],
   todo: [
+    ['onepage', 'One-page plan'],
     ['sims', 'What if'],
     ['calc', 'Calculators'],
     ['tasks', 'Tasks'],
@@ -117,7 +118,6 @@ export const MENU = {
     ['actual', 'Bank and card files'],
     ['checkin', 'Monthly check-in'],
     ['export', 'Export'],
-    ['print', 'Print or save as PDF'],
   ],
   open: [
     ['glossary', 'Glossary: money words in plain words'],
@@ -141,15 +141,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=b055b5fe')).json()).sims);
-// Paper wants the plan itself: open Today with its folds open, then the print window.
-function printPlan() {
-  goTo('plan');
-  setTimeout(() => {
-    document.querySelectorAll('main.today details:not(.math)').forEach(d => (d.open = true));
-    window.print();
-  }, 300);
-}
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=1829ec8f')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -164,7 +156,7 @@ function menuParts(leave) {
             type: 'button',
             class: here === to ? 'on' : '',
             'aria-current': here === to ? 'page' : null,
-            onclick: () => (to === 'print' ? leave(printPlan) : leave(to)),
+            onclick: () => leave(to),
           },
           name
         );

@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=b055b5fe';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=b055b5fe';
-import { ladder } from './flow.js?v=b055b5fe';
-import { money, num, monthYear } from './fmt.js?v=b055b5fe';
+import { candidates, setAside, payday } from './moves.js?v=1829ec8f';
+import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=1829ec8f';
+import { ladder } from './flow.js?v=1829ec8f';
+import { money, num, monthYear } from './fmt.js?v=1829ec8f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -27,6 +27,12 @@ const SIZE = {
   invest: 'h1',
   fee: 'h1',
   life: 'pm',
+  taxpot: 'h1',
+  whereto: 'h1',
+  spare: 'h1',
+  disability: 'h1',
+  proxy: 'h1',
+  will: 'pm',
   freeup: 'pm',
 };
 const DAY = 864e5;
@@ -35,11 +41,14 @@ const DAY = 864e5;
 // math says they are done at today's pace.
 export function sized(m, now = new Date()) {
   const days = m.date ? (m.date.getTime() - now.getTime()) / DAY : null,
-    size = SIZE[m.id.split('-')[0]] ?? (days != null && days <= 92 ? 'wk' : 'big'),
+    size = (m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big'),
     quick = QUICK.includes(size);
   const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
-  const when =
-    days == null
+  const when = m.waits
+    ? m.date
+      ? `${m.id === 'bige' ? 'Saved by' : 'Starts'} ${monthYear(m.date)}`
+      : 'Starts after the first one'
+    : days == null
       ? 'Starts after the first one'
       : quick
         ? days <= 8
@@ -74,7 +83,7 @@ const openMoves = (p, now) => {
   const open = candidates(p, now)
     .filter(m => !setAside(p, m.id, now))
     .map(m => sized(m, now));
-  return { open, big: open.find(m => !m.quick) };
+  return { open, big: open.find(m => !m.quick && !m.waits) };
 };
 /** @param {Plan} p */
 export function laterList(p, now = new Date()) {

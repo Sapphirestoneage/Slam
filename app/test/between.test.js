@@ -369,7 +369,7 @@ test('12. the L of ticket 28 is the whole layout, and everything else is inside 
   );
   assert.deepEqual(
     MENU.todo.map(l => l[1]),
-    ['What if', 'Calculators', 'Tasks', 'Charts', 'Show the math', 'Share']
+    ['One-page plan', 'What if', 'Calculators', 'Tasks', 'Charts', 'Show the math', 'Share']
   );
   assert.deepEqual(MENU.home, ['plan', 'Today']);
   // Learn, Profile and every tool the Tools page had are in More, not in the two arms.
@@ -377,7 +377,7 @@ test('12. the L of ticket 28 is the whole layout, and everything else is inside 
     more = [...MENU.more, ...MENU.open].map(l => l[0]);
   for (const to of ['profile', 'skills', 'statements', 'joy', 'later', 'cards', 'quiz', 'actual', 'checkin', 'export'])
     assert.ok(more.includes(to) && !arms.includes(to), `${to} belongs in More`);
-  assert.ok(more.includes('print') && arms.includes('ratios') && arms.includes('tasks'));
+  assert.ok(arms.includes('onepage') && arms.includes('ratios') && arms.includes('tasks'));
   assert.ok(
     more.some(to => to.startsWith('mailto:')) && more.includes('../game/privacy.html') && more.includes('../game/')
   );

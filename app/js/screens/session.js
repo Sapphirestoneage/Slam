@@ -2,13 +2,13 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=b055b5fe';
-import * as auth from '../auth.js?v=b055b5fe';
-import { agenda, recap, sheet } from '../math/coach.js?v=b055b5fe';
-import { thingsToDo } from '../math/todo.js?v=b055b5fe';
-import { calLink } from './outlook.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { sessionCard } from './setup.js?v=b055b5fe';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=1829ec8f';
+import * as auth from '../auth.js?v=1829ec8f';
+import { agenda, recap, sheet } from '../math/coach.js?v=1829ec8f';
+import { thingsToDo } from '../math/todo.js?v=1829ec8f';
+import { calLink } from './outlook.js?v=1829ec8f';
+import * as store from '../store.js?v=1829ec8f';
+import { sessionCard } from './setup.js?v=1829ec8f';
 
 const WHEN = [
   [14, 'In 2 weeks'],

@@ -2,15 +2,16 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy, goalPlans } from './picture.js?v=b055b5fe';
-import { forecast } from './forecast.js?v=b055b5fe';
-import { debtPlan } from './moves.js?v=b055b5fe';
-import { path, currentStep } from './path.js?v=b055b5fe';
-import { thingsToDo } from './todo.js?v=b055b5fe';
-import { fourNumbers } from './today.js?v=b055b5fe';
-import { keyDates } from './outlook.js?v=b055b5fe';
-import { labelOf } from './flow.js?v=b055b5fe';
-import { money, monthYear, addMonths } from './fmt.js?v=b055b5fe';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=1829ec8f';
+import { goalPlans } from './goalplans.js?v=1829ec8f';
+import { forecast } from './forecast.js?v=1829ec8f';
+import { debtPlan } from './moves.js?v=1829ec8f';
+import { path, currentStep } from './path.js?v=1829ec8f';
+import { thingsToDo } from './todo.js?v=1829ec8f';
+import { fourNumbers } from './today.js?v=1829ec8f';
+import { keyDates } from './outlook.js?v=1829ec8f';
+import { labelOf } from './flow.js?v=1829ec8f';
+import { money, monthYear, addMonths } from './fmt.js?v=1829ec8f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -146,20 +147,4 @@ export function sideBySide(p, q, now = new Date()) {
         }))
       : []),
   ];
-}
-
-// The one- to two-page summary a coach prints or saves as a PDF: the snapshot numbers, goals, the timeline to FI,
-// and next steps.
-/** @param {Plan} p */
-export function summary(p, now = new Date()) {
-  return {
-    day: now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    numbers: fourNumbers(p, now).map(n => [n.label, n.value]),
-    goals: goalPlans(p, now).map(g => [`Money for ${g.name}`, `${money(g.cost)} by ${g.by}`]),
-    timeline: keyDates(p, now)
-      .filter(d => d.m != null)
-      .sort((x, y) => x.m - y.m)
-      .map(d => [d.label, d.m <= 0 ? 'Done' : monthYear(addMonths(now, d.m))]),
-    steps: thingsToDo(p, now, 3).map(m => m.title),
-  };
 }
