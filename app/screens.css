@@ -1330,3 +1330,27 @@ details.whatif[open] > summary h2 {
     padding: 1.5px 0;
   }
 }
+
+/* What to gather (screens/gather.js): one card for each paper still needed. */
+.card.need {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.card.need p {
+  margin: 0;
+}
+.card.need .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.where > summary {
+  cursor: pointer;
+  color: var(--sap2);
+  font-weight: 650;
+}
+main.gather > .btn {
+  margin-bottom: 4px;
+}

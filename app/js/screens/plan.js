@@ -3,29 +3,30 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=703d9df2';
-import * as store from '../store.js?v=703d9df2';
-import { terms } from '../terms.js?v=703d9df2';
-import { steps, stillOpen } from '../flow.js?v=703d9df2';
-import { roughLine } from '../math/rough.js?v=703d9df2';
-import { guesses } from '../math/sharpen.js?v=703d9df2';
-import { returnOf, drawOf } from '../math/retire.js?v=703d9df2';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=703d9df2';
-import { labelOf } from '../math/flow.js?v=703d9df2';
-import { numberFor } from '../math/moves.js?v=703d9df2';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=703d9df2';
-import { focusAll } from '../math/focus.js?v=703d9df2';
-import { checkinCard } from './recur.js?v=703d9df2';
-import { audit } from '../math/audit.js?v=703d9df2';
-import { road } from './road.js?v=703d9df2';
-import { todoBox, sessionCard } from './setup.js?v=703d9df2';
-import { upToCard, logSpend } from './keep.js?v=703d9df2';
-import { calLink, sharpenCard } from './outlook.js?v=703d9df2';
-import * as auth from '../auth.js?v=703d9df2';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=703d9df2';
-import { lead } from '../math/live.js?v=703d9df2';
-import { checkin } from '../math/outlook.js?v=703d9df2';
-import { gentleHero, bigNumbers } from './livecall.js?v=703d9df2';
+import { gather } from '../math/gather.js?v=8553006c';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=8553006c';
+import * as store from '../store.js?v=8553006c';
+import { terms } from '../terms.js?v=8553006c';
+import { steps, stillOpen } from '../flow.js?v=8553006c';
+import { roughLine } from '../math/rough.js?v=8553006c';
+import { guesses } from '../math/sharpen.js?v=8553006c';
+import { returnOf, drawOf } from '../math/retire.js?v=8553006c';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=8553006c';
+import { labelOf } from '../math/flow.js?v=8553006c';
+import { numberFor } from '../math/moves.js?v=8553006c';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=8553006c';
+import { focusAll } from '../math/focus.js?v=8553006c';
+import { checkinCard } from './recur.js?v=8553006c';
+import { audit } from '../math/audit.js?v=8553006c';
+import { road } from './road.js?v=8553006c';
+import { todoBox, sessionCard } from './setup.js?v=8553006c';
+import { upToCard, logSpend } from './keep.js?v=8553006c';
+import { calLink, sharpenCard } from './outlook.js?v=8553006c';
+import * as auth from '../auth.js?v=8553006c';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=8553006c';
+import { lead } from '../math/live.js?v=8553006c';
+import { checkin } from '../math/outlook.js?v=8553006c';
+import { gentleHero, bigNumbers } from './livecall.js?v=8553006c';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -308,7 +309,8 @@ function coachCard() {
 
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
-  const first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
+  const need = gather(p),
+    first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
       'section',
@@ -322,6 +324,7 @@ function jobs(p, data, go, now) {
     h('h2', {}, 'When you have two minutes'),
     first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
     checkin(p, now).due ? checkinCard(p, go, now) : null,
+    need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
     sharpenCard(p, data, go, now, true),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
   );

@@ -17,6 +17,7 @@ export const PLACES = [
     says: 'The one place your numbers are changed. Everything else is worked out from here.',
     lines: [
       ['call', 'On a call: what to ask next'],
+      ['gather', 'What to gather'],
       ['in', 'Money in'],
       ['out', 'Money out'],
       ['owe', 'What you owe'],

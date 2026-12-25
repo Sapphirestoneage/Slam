@@ -7,7 +7,7 @@ try { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); } catc
 const local = require('./local.cjs');
 const fs = require('node:fs');
 const OUT = process.env.WALK_OUT || null, ONLY = process.argv[2];
-const TABS = ['plan', 'onepage', 'path', 'in', 'out', 'owe', 'have', 'life', 'ratios', 'tasks', 'charts', 'math', 'statements', 'later', 'whatif', 'profile', 'money', 'results', 'try', 'me', 'call'];
+const TABS = ['plan', 'onepage', 'path', 'in', 'out', 'owe', 'have', 'life', 'ratios', 'tasks', 'charts', 'math', 'statements', 'later', 'whatif', 'profile', 'money', 'results', 'try', 'me', 'call', 'gather'];
 
 (async () => {
   const BASE = await local.base(8537), { CLIENTS } = await import('../../app/test/clients.js');

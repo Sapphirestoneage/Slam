@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=703d9df2';
-import * as store from '../store.js?v=703d9df2';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=703d9df2';
-import { ledger } from './ledger.js?v=703d9df2';
-import { sharpened } from './outlook.js?v=703d9df2';
-import { amount } from './amount.js?v=703d9df2';
-import { totalLink } from './total.js?v=703d9df2';
-import { sourceList } from './sources.js?v=703d9df2';
-import { roughPlan, typicalOf } from '../math/rough.js?v=703d9df2';
-import { terms } from '../terms.js?v=703d9df2';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=8553006c';
+import * as store from '../store.js?v=8553006c';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=8553006c';
+import { ledger } from './ledger.js?v=8553006c';
+import { sharpened } from './outlook.js?v=8553006c';
+import { amount } from './amount.js?v=8553006c';
+import { totalLink } from './total.js?v=8553006c';
+import { sourceList } from './sources.js?v=8553006c';
+import { roughPlan, typicalOf } from '../math/rough.js?v=8553006c';
+import { terms } from '../terms.js?v=8553006c';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -22,8 +22,8 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   const i = list.indexOf(step),
     pr = progress(p, data, key);
   // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  const home = ['profile', 'tasks', 'onepage', 'call'].includes(from) ? from : 'plan';
-  from = ['done', 'profile', 'tasks', 'onepage', 'call'].includes(from) ? 'plan' : from;
+  const home = ['profile', 'tasks', 'onepage', 'call', 'gather'].includes(from) ? from : 'plan';
+  from = ['done', 'profile', 'tasks', 'onepage', 'call', 'gather'].includes(from) ? 'plan' : from;
   const back = () =>
     from === 'plan' || (level > 1 && i === 0)
       ? go(home)
