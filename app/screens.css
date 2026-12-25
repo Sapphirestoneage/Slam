@@ -1354,3 +1354,21 @@ details.whatif[open] > summary h2 {
 main.gather > .btn {
   margin-bottom: 4px;
 }
+
+/* How far you have come (screens/progress.js). */
+main.progress .tiles {
+  margin: 10px 0;
+}
+main.progress .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+main.progress .amt {
+  text-align: right;
+  white-space: nowrap;
+}
+main.progress .amt small {
+  display: block;
+}

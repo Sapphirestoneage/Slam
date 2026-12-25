@@ -34,6 +34,7 @@ export const PLACES = [
     says: 'What your numbers add up to. Nothing here is typed.',
     lines: [
       ['path', 'The road'],
+      ['progress', 'How far you\u2019ve come'],
       ['onepage', 'One-page plan'],
       ['tasks', 'Tasks'],
       ['ratios', 'My ratios'],

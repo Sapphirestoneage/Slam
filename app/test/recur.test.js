@@ -47,7 +47,10 @@ test('check-in: a snapshot each time, due after 30 days, and what moved since th
   const p = base();
   assert.equal(checkin(p, NOW).due, true);
   p.history = [snapshot(p, new Date(2026, 10, 1))];
-  assert.deepEqual(p.history[0], { at: '2026-11-01', nw: 63000, cash: 9000, inv: 60000, owe: 6000 });
+  // The snapshot also keeps what came in and went out that month, as the plan had it (math/progress.js reads them).
+  const { in: cameIn, out: wentOut, ...rest } = p.history[0];
+  assert.deepEqual(rest, { at: '2026-11-01', nw: 63000, cash: 9000, inv: 60000, owe: 6000 });
+  assert.ok((cameIn == null || cameIn > 0) && (wentOut == null || wentOut > 0));
   assert.equal(checkin(p, NOW).due, true);
   assert.equal(checkin(p, new Date(2026, 10, 20)).due, false);
   p.debts[0].bal = 5200;

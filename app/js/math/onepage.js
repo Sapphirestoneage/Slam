@@ -15,22 +15,22 @@ import {
   savingsRate,
   blankDebts,
   blankSay,
-} from './picture.js?v=8553006c';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=8553006c';
-import { goalPlans } from './goalplans.js?v=8553006c';
-import { retirement, returnOf, drawOf } from './retire.js?v=8553006c';
-import { retiredDraw } from './flow.js?v=8553006c';
-import { forecast } from './forecast.js?v=8553006c';
-import { keyDates, debtDates, safety } from './outlook.js?v=8553006c';
-import { ratios } from './ratios.js?v=8553006c';
-import { taxes } from './tax.js?v=8553006c';
-import { rothLean } from './accounts.js?v=8553006c';
-import { candidates, setAside, payday } from './moves.js?v=8553006c';
-import { sized } from './todo.js?v=8553006c';
-import { unnamed } from './gaps.js?v=8553006c';
-import { isRetired } from './income.js?v=8553006c';
-import { DEBT_KINDS, GONE } from './rules.js?v=8553006c';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=8553006c';
+} from './picture.js?v=fc92d1f7';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=fc92d1f7';
+import { goalPlans } from './goalplans.js?v=fc92d1f7';
+import { retirement, returnOf, drawOf } from './retire.js?v=fc92d1f7';
+import { retiredDraw } from './flow.js?v=fc92d1f7';
+import { forecast } from './forecast.js?v=fc92d1f7';
+import { keyDates, debtDates, safety } from './outlook.js?v=fc92d1f7';
+import { ratios } from './ratios.js?v=fc92d1f7';
+import { taxes } from './tax.js?v=fc92d1f7';
+import { rothLean } from './accounts.js?v=fc92d1f7';
+import { candidates, setAside, payday } from './moves.js?v=fc92d1f7';
+import { sized } from './todo.js?v=fc92d1f7';
+import { unnamed } from './gaps.js?v=fc92d1f7';
+import { isRetired } from './income.js?v=fc92d1f7';
+import { DEBT_KINDS, GONE } from './rules.js?v=fc92d1f7';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=fc92d1f7';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const WORK = {

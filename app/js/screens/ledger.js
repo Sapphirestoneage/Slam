@@ -3,15 +3,15 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=8553006c';
-import * as store from '../store.js?v=8553006c';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=8553006c';
-import { reorder } from './jobs.js?v=8553006c';
-import { itemName } from '../flow.js?v=8553006c';
-import { money } from '../math/fmt.js?v=8553006c';
-import { adder } from './ledger-add.js?v=8553006c';
-import { totalRow } from './total.js?v=8553006c';
-import { lineEditor, missing } from './ledger-line.js?v=8553006c';
+import { h, btn } from '../ui.js?v=fc92d1f7';
+import * as store from '../store.js?v=fc92d1f7';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=fc92d1f7';
+import { reorder } from './jobs.js?v=fc92d1f7';
+import { itemName } from '../flow.js?v=fc92d1f7';
+import { money } from '../math/fmt.js?v=fc92d1f7';
+import { adder } from './ledger-add.js?v=fc92d1f7';
+import { totalRow } from './total.js?v=fc92d1f7';
+import { lineEditor, missing } from './ledger-line.js?v=fc92d1f7';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],

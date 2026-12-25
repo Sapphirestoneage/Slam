@@ -2,12 +2,12 @@
 // On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
 // list of what to ask, the most useful first (math/coach.js askNext). Under it, everything they have told you, by
 // area: tap an area, then Change on a line. Every question opened from here comes back here.
-import { h, btn, rail, mount, status } from '../ui.js?v=8553006c';
-import * as store from '../store.js?v=8553006c';
-import { askNext } from '../math/coach.js?v=8553006c';
-import { profile } from '../math/audit.js?v=8553006c';
-import { standing } from '../math/today.js?v=8553006c';
-import { stillOpen } from '../flow.js?v=8553006c';
+import { h, btn, rail, mount, status } from '../ui.js?v=fc92d1f7';
+import * as store from '../store.js?v=fc92d1f7';
+import { askNext } from '../math/coach.js?v=fc92d1f7';
+import { profile } from '../math/audit.js?v=fc92d1f7';
+import { standing } from '../math/today.js?v=fc92d1f7';
+import { stillOpen } from '../flow.js?v=fc92d1f7';
 
 const here = to => to.replace(/from=\w+/, 'from=call');
 // One line with one button: the whole row is the target (ui.js).
@@ -20,7 +20,7 @@ const row = (label, small, right, word, to, go) =>
     btn(word, () => go(to), 'ghost small', { 'aria-label': `${word}: ${label}` })
   );
 
-export function call(root, data, go, now = new Date()) {
+export function call(root, go, data, now = new Date()) {
   const p = store.get(),
     asks = askNext(p, data, now),
     so = stillOpen(p, data),

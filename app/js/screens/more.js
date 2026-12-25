@@ -2,13 +2,13 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=8553006c';
-import { loadDecks } from './decks.js?v=8553006c';
-import { moreRatios } from '../math/depth.js?v=8553006c';
-import * as store from '../store.js?v=8553006c';
-import { ratios } from '../math/ratios.js?v=8553006c';
-import { cardFit } from '../math/audit.js?v=8553006c';
-import { money } from '../math/fmt.js?v=8553006c';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=fc92d1f7';
+import { loadDecks } from './decks.js?v=fc92d1f7';
+import { moreRatios } from '../math/depth.js?v=fc92d1f7';
+import * as store from '../store.js?v=fc92d1f7';
+import { ratios } from '../math/ratios.js?v=fc92d1f7';
+import { cardFit } from '../math/audit.js?v=fc92d1f7';
+import { money } from '../math/fmt.js?v=fc92d1f7';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -92,8 +92,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=8553006c'),
-    import('../../../js/quiz/skins/index.js?v=8553006c'),
+    import('../../../js/math/quizcore.js?v=fc92d1f7'),
+    import('../../../js/quiz/skins/index.js?v=fc92d1f7'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

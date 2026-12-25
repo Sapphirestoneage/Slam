@@ -370,7 +370,17 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   const of = id => PLACES.find(x => x.id === id).lines.map(l => l[0]);
   // My money is the one place facts are changed; Plan is what they add up to; What if changes nothing.
   assert.deepEqual(of('money'), ['call', 'gather', 'in', 'out', 'owe', 'have', 'life', 'actual', 'checkin']);
-  assert.deepEqual(of('results'), ['path', 'onepage', 'tasks', 'ratios', 'statements', 'later', 'charts', 'math']);
+  assert.deepEqual(of('results'), [
+    'path',
+    'progress',
+    'onepage',
+    'tasks',
+    'ratios',
+    'statements',
+    'later',
+    'charts',
+    'math',
+  ]);
   assert.deepEqual(of('try'), ['whatif', 'sims', 'calc', 'cards', 'joy']);
   assert.deepEqual(of('me'), ['profile', 'share', 'skills', 'quiz', 'export', 'glossary']);
   // No screen is in two places, and each one finds its place.

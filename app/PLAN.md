@@ -24,7 +24,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `revealed` | The plan has been shown once: the menu is open from then on. | `screens/reveal.js` | `main.js`, `screens/profile.js` |
 | `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | none | `screens/reveal.js` |
 | `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
-| `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/keep.js`, `math/outlook.js` |
+| `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/keep.js`, `math/outlook.js`, `math/progress.js` |
 | `life` | The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank order, and the view last picked. | `screens/life.js` | `math/life.js` |
 | `filled` | What someone else entered (a coach, or a file started for the person), by question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'. | `math/together.js`, `screens/profile.js`, `store.js` | none |
 | `people` | The people on the plan beyond the person and a partner. | `screens/together.js` | `math/income.js` |
@@ -48,7 +48,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |
 | `later` | The choices on "After work stops". | `screens/later.js`, `screens/ledger-line.js` | `math/after.js`, `math/audit.js`, `math/book.js`, `screens/export.js` |
 | `goals` | Goals beyond the first one. | `screens/goals.js` | `math/audit.js`, `math/goalplans.js` |
-| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/gather.js`, `math/life.js`, `math/outlook.js`, `math/safe.js`, `screens/actual.js` |
+| `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/gather.js`, `math/life.js`, `math/outlook.js`, `math/progress.js`, `math/safe.js`, `screens/actual.js` |
 | `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/joy.js`, `screens/actual.js` |
 | `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/actual.js`, `screens/actual.js` | none |
 | `paySeen` | The paycheck the files showed. | `math/actual.js` | `screens/actual.js` |
