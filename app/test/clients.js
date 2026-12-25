@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Sixteen made-up clients, one for each kind of household Eli coaches. No real person's numbers are here. The tests
+// Twenty-four made-up clients, one for each kind of household Eli coaches. No real person's numbers are here. The tests
 // and the browser walk (tools/e2e/clients_walk.cjs) both use them, so a fix that helps one and breaks another shows.
 const spend = (home, food, move, bills, fun) => ({
   spend_home: home,
@@ -341,5 +341,162 @@ export const CLIENTS = [
     },
     [acct('checking', 2000, { rough: true })],
     [{ id: 'd1', kind: 'other', bal: 9000, rough: true }]
+  ),
+  client(
+    'three-adults',
+    'Three adults in one home: a couple and a brother who pays a share',
+    {
+      age: 44,
+      p_age: 43,
+      couple: 'yes',
+      ...job('two_weeks', 2500),
+      p_work: 'job',
+      p_pay_every: 'two_weeks',
+      p_pay_amt: 1900,
+      match: 'getting',
+      match_amt: 150,
+      retire_monthly: 300,
+      dependents: ['partner'],
+      home: 'own',
+      ...spend(2900, 1300, 600, 500, 600),
+    },
+    [acct('checking', 5200), acct('savings', 9000), acct('k401', 96000), acct('home', 410000)],
+    [debt('mortgage', 268000, 0.0625)],
+    {
+      people: [{ id: 'p1', name: 'Brother' }],
+      sources: [{ id: 's1', kind: 'family', amt: 700, per: 'month', ends: 'on' }],
+    }
+  ),
+  client(
+    'no-income',
+    'No income right now, living on savings, caring for a parent at home',
+    {
+      age: 52,
+      why: ['stress', 'cushion'],
+      works: ['caring'],
+      work: 'caring',
+      health: 'market',
+      cover: 'm6',
+      ...spend(1400, 450, 150, 300, 150),
+    },
+    [acct('checking', 3100), acct('savings', 41000), acct('ira', 88000)]
+  ),
+  client(
+    'high-income',
+    'Couple with very high pay in the city, two kids, a large mortgage',
+    {
+      age: 45,
+      p_age: 44,
+      couple: 'yes',
+      ...job('twice', 11800),
+      p_work: 'job',
+      p_pay_every: 'twice',
+      p_pay_amt: 6100,
+      match: 'getting',
+      match_amt: 1200,
+      retire_monthly: 2040,
+      p_retire_monthly: 2040,
+      p_match_amt: 800,
+      dependents: ['partner', 'kids'],
+      life: 'work',
+      home: 'own',
+      benef: 'yes',
+      ...spend(9800, 3200, 1100, 1900, 5000),
+    },
+    [
+      acct('checking', 64000),
+      acct('hysa', 180000, { apy: 0.04 }),
+      acct('k401', 910000),
+      acct('brokerage', 640000),
+      acct('home', 2400000),
+    ],
+    [debt('mortgage', 1150000, 0.055)]
+  ),
+  client(
+    'two-states',
+    'Lives in one state and works in another',
+    {
+      age: 36,
+      ...job('two_weeks', 2950),
+      match: 'getting',
+      match_amt: 200,
+      retire_monthly: 400,
+      ...spend(2000, 650, 480, 350, 500),
+    },
+    [acct('checking', 4800), acct('hysa', 12000, { apy: 0.04 }), acct('k401', 52000)],
+    [debt('car', 17500, 0.074)]
+  ),
+  client(
+    'job-change',
+    'Changed jobs in the middle of the year, with a raise',
+    {
+      age: 33,
+      ...job('two_weeks', 3400),
+      match: 'getting',
+      match_amt: 220,
+      retire_monthly: 440,
+      ...spend(2400, 700, 200, 350, 800),
+    },
+    [acct('checking', 6100), acct('savings', 8000), acct('k401', 47000), acct('ira', 23000)],
+    [debt('student', 12500, 0.045)]
+  ),
+  client(
+    'variable',
+    'A paycheck that changes: base pay plus commission',
+    {
+      age: 29,
+      ...job('two_weeks', 2300),
+      pay_every: 'varies',
+      pay_amt: 5000,
+      tax_aside: 'yes',
+      slow_month: 3300,
+      match: 'partly',
+      match_amt: 80,
+      retire_monthly: 160,
+      ...spend(1700, 600, 350, 300, 700),
+    },
+    [acct('checking', 2900), acct('savings', 4000), acct('k401', 15000)],
+    [debt('card', 4800, 0.27), debt('car', 11000, 0.089)]
+  ),
+  client(
+    'retired-couple',
+    'Retired couple, 68 and 66: Social Security, a pension and savings',
+    {
+      age: 68,
+      p_age: 66,
+      couple: 'yes',
+      works: ['retired'],
+      work: 'retired',
+      p_work: 'none',
+      dependents: ['partner'],
+      health: 'gov',
+      home: 'own',
+      benef: 'yes',
+      ...spend(1500, 900, 400, 600, 1100),
+    },
+    [acct('checking', 15000), acct('savings', 60000), acct('ira', 720000), acct('roth', 90000), acct('home', 510000)],
+    [],
+    {
+      sources: [
+        { id: 's1', kind: 'other', amt: 4300, per: 'month', ends: 'on' },
+        { id: 's2', kind: 'other', amt: 1250, per: 'month', ends: 'on' },
+      ],
+    }
+  ),
+  client(
+    'head-hsa',
+    'Head of household, one child in day care, an HSA at work',
+    {
+      age: 34,
+      ...job('two_weeks', 1750),
+      match: 'getting',
+      match_amt: 90,
+      retire_monthly: 180,
+      dependents: ['kids'],
+      life: 'no',
+      ...spend(1500, 650, 300, 280, 250),
+    },
+    [acct('checking', 1500), acct('savings', 2800), acct('k401', 9000), acct('hsa', 2100)],
+    [debt('card', 1900, 0.24)]
   ),
 ];
