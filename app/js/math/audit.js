@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=e8d86679';
-import { labelOf, MONTHS_FOR } from './flow.js?v=e8d86679';
-import { sourceChecks, sourceName, monthly } from './income.js?v=e8d86679';
-import { GONE, DEBT_KINDS } from './rules.js?v=e8d86679';
-import { REF } from './ref.js?v=e8d86679';
+import { steps, answered, laterLevels } from '../flow.js?v=eab7920b';
+import { labelOf, MONTHS_FOR } from './flow.js?v=eab7920b';
+import { sourceChecks, sourceName, monthly } from './income.js?v=eab7920b';
+import { GONE, DEBT_KINDS } from './rules.js?v=eab7920b';
+import { REF } from './ref.js?v=eab7920b';
 import {
   val,
   realDebts,
@@ -19,9 +19,9 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=e8d86679';
-import { GOALS } from './goalplans.js?v=e8d86679';
-import { money, pct, num } from './fmt.js?v=e8d86679';
+} from './picture.js?v=eab7920b';
+import { GOALS } from './goalplans.js?v=eab7920b';
+import { money, pct, num } from './fmt.js?v=eab7920b';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };

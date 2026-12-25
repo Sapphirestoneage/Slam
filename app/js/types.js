@@ -141,6 +141,7 @@
  *   spending group it was for in g). Newest first.
  * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
  *   moved from one spending group's amount to another's, for this month only (math/safe.js).
+ * @property {Record<string, string>} [gather] What to gather: the person's own tick on a line, by item id: 'have' or 'na'.
  * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
  * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
  * @property {{at: string, text: string}[]} [recaps] The recaps a coach sent after a call (End call), the last 20.

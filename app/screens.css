@@ -1390,3 +1390,45 @@ details.whatif[open] > summary h2 {
 .join .card {
   text-align: left;
 }
+
+/* What to gather (screens/gather.js): one card for each paper still needed. */
+.card.need {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.card.need p {
+  margin: 0;
+}
+.card.need .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.where > summary {
+  cursor: pointer;
+  color: var(--sap2);
+  font-weight: 650;
+}
+main.gather > .btn {
+  margin-bottom: 4px;
+}
+
+/* How far you have come (screens/progress.js). */
+main.progress .tiles {
+  margin: 10px 0;
+}
+main.progress .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+main.progress .amt {
+  text-align: right;
+  white-space: nowrap;
+}
+main.progress .amt small {
+  display: block;
+}

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=e8d86679';
-import * as store from '../store.js?v=e8d86679';
-import { simPlan, tryIn, promote } from '../math/scen.js?v=e8d86679';
-import { RETURNS } from '../math/outlook.js?v=e8d86679';
-import { returnOf } from '../math/retire.js?v=e8d86679';
-import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=e8d86679';
-import { money } from '../math/fmt.js?v=e8d86679';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=eab7920b';
+import * as store from '../store.js?v=eab7920b';
+import { simPlan, tryIn, promote } from '../math/scen.js?v=eab7920b';
+import { RETURNS } from '../math/outlook.js?v=eab7920b';
+import { returnOf } from '../math/retire.js?v=eab7920b';
+import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=eab7920b';
+import { money } from '../math/fmt.js?v=eab7920b';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
