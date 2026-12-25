@@ -84,6 +84,18 @@
     "one line only, and only one banner",
     (h.match(/class="depline"/g) || []).length === 1 && DEPX.line.txt.split(".").length === 2
   );
+  {
+    const keepW = W;
+    DEPX.n = 0;
+    W = { kind: "me" };
+    sheet(() => "<p>A sheet</p>");
+    render();
+    chk("with a sheet open the line waits, so it covers no button", !!DEPX.line && !app().includes('class="depline"'));
+    X("close");
+    W = keepW;
+    render();
+    chk("the line shows when the sheet is closed", app().includes('class="depline"'));
+  }
   X("depok");
   chk("Got it puts it away", !DEPX.line && !app().includes('class="depline"'));
   c.x.taxPct = 22;

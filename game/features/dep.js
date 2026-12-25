@@ -185,10 +185,12 @@ function depCheck() {
     DEPX.busy = false;
   }
 }
-/* Part of render() in ui.js. After a change, shows one line that says what else the change moved. The line goes away after four draws. */
+/* Part of render() in ui.js. After a change, shows one line that says what else the change moved. The line waits while a sheet is open. It goes away after four draws. */
 function renderDep() {
   try {
     depCheck();
+    /* A sheet is open: the line waits. On top of a sheet it covered the button Report (Dec 25 2026). */
+    if (typeof SH !== "undefined" && SH) return;
     if (DEPX.line) {
       if (++DEPX.n > 4) DEPX.line = null;
       else {
