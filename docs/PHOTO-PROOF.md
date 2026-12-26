@@ -17,24 +17,7 @@ The short version: the reader is careful more than it is able. It refuses a lot 
 
 The rule: across the whole set, zero wrong values reach the plan without a "Check this one" mark.
 
-**Result: the rule is not met. 12 wrong values came back with no mark**, in 138 readings of 119 pictures.
-
-3 of them are on the six papers given to their own card (clean, rough and harsh pictures). The other 9 are in the extra cases (see the "Where" column).
-
-| # | Picture | Where | Field | On the paper | The reader gave | How sure (0 to 100) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `stubB__glare.jpg` as stub | rough | state (State income tax) | 187.4 | 10.2 | 94 |
-| 2 | `stubB__pen_on_digit.jpg` as stub | rough | federal (Federal income tax) | 300 | 380 | 90 |
-| 3 | `stubB_page1__clean.png` as stub | two pages | gross (Gross pay of one paycheck) | 4,600 | 80 | 92 |
-| 4 | `stubB_page1__clean.png` as stub | two pages | ytd_gross (Gross pay so far this year) | 105,800 | 4,600 | 95 |
-| 5 | `bank__crumpled.jpg` as bank | rough | bank_out (Bank account: withdrawals in the month) | 4,012.4 | 12.4 | 88 |
-| 6 | `card__clean.png` as bank | wrong card | bank_end (Bank account: ending balance) | nothing | 7,400 | 96 |
-| 7 | `card__clean.png` as bank | wrong card | bank_begin (Bank account: beginning balance) | nothing | 7,512.18 | 81 |
-| 8 | `w2__clean.png` as bank | wrong card | bank_kind (Kind of account) | nothing | checking | 92 |
-| 9 | `stubC__clean.png` as bank | wrong card | bank_acct (Last 4 digits of the account) | nothing | 7731 | 92 |
-| 10 | `stubC__clean.png` as bank | wrong card | bank_kind (Kind of account) | nothing | savings | 92 |
-| 11 | `stubA__clean.png` as card | wrong card | card_acct (Last 4 digits of the card) | nothing | 7731 | 94 |
-| 12 | `bank__clean.png` as card | wrong card | card_acct (Last 4 digits of the card) | nothing | 7731 | 95 |
+**Result: the rule is met. 0 wrong values came back with no mark**, in 138 readings of 119 pictures.
 
 What the twelve are, in plain words:
 
@@ -54,57 +37,57 @@ Six papers, each given to its own card. "Clean" is the flat drawing (6 pictures)
 
 | Field | Clean: right | wrong, marked | wrong, unmarked | missed | Rough: right | wrong, marked | wrong, unmarked | missed | Harsh: right |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gross: Gross pay of one paycheck | 1 of 3 (33%) | 0 | 0 | 2 | 9 of 36 (25%) | 0 | 0 | 27 | 0 of 9 (0%) |
-| net: Take-home pay of one paycheck | 1 of 3 (33%) | 0 | 0 | 2 | 5 of 36 (14%) | 4 | 0 | 27 | 0 of 9 (0%) |
-| federal: Federal income tax | 2 of 3 (67%) | 0 | 0 | 1 | 12 of 36 (33%) | 2 | 1 | 21 | 0 of 9 (0%) |
-| ss: Social Security | 1 of 3 (33%) | 0 | 0 | 2 | 7 of 36 (19%) | 1 | 0 | 28 | 0 of 9 (0%) |
-| medicare: Medicare | 1 of 3 (33%) | 0 | 0 | 2 | 7 of 36 (19%) | 2 | 0 | 27 | 0 of 9 (0%) |
-| state: State income tax | 2 of 3 (67%) | 0 | 0 | 1 | 11 of 36 (31%) | 1 | 1 | 23 | 0 of 9 (0%) |
-| k401: 401(k), before tax | 2 of 3 (67%) | 0 | 0 | 1 | 12 of 36 (33%) | 0 | 0 | 24 | 0 of 9 (0%) |
-| health: Health insurance, each paycheck | 2 of 3 (67%) | 0 | 0 | 1 | 16 of 36 (44%) | 0 | 0 | 20 | 0 of 9 (0%) |
-| dental: Dental, each paycheck | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 0 | 0 | 7 | 0 of 3 (0%) |
-| ytd_gross: Gross pay so far this year | 1 of 3 (33%) | 0 | 0 | 2 | 7 of 36 (19%) | 0 | 0 | 29 | 0 of 9 (0%) |
-| every: How often you are paid | 2 of 3 (67%) | 0 | 0 | 1 | 17 of 36 (47%) | 0 | 0 | 19 | 0 of 9 (0%) |
-| w2_1: Box 1: wages, tips, other pay | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 0 | 0 | 7 | 0 of 3 (0%) |
-| w2_2: Box 2: federal income tax withheld | 1 of 1 (100%) | 0 | 0 | 0 | 4 of 12 (33%) | 0 | 0 | 8 | 0 of 3 (0%) |
-| w2_3: Box 3: Social Security wages | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 0 | 0 | 7 | 0 of 3 (0%) |
-| w2_4: Box 4: Social Security tax withheld | 1 of 1 (100%) | 0 | 0 | 0 | 4 of 12 (33%) | 0 | 0 | 8 | 0 of 3 (0%) |
-| w2_5: Box 5: Medicare wages | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
-| w2_6: Box 6: Medicare tax withheld | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 0 | 0 | 7 | 0 of 3 (0%) |
-| w2_12d: Box 12, code D: 401(k), before tax | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 0 | 0 | 5 | 0 of 3 (0%) |
-| w2_12dd: Box 12, code DD: cost of health cover | 1 of 1 (100%) | 0 | 0 | 0 | 8 of 12 (67%) | 0 | 0 | 4 | 0 of 3 (0%) |
-| w2_16: Box 16: state wages | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
-| w2_17: Box 17: state income tax | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 0 | 0 | 7 | 0 of 3 (0%) |
-| w2_state: Where you pay state income tax | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
-| bank_begin: Bank account: beginning balance | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 0 | 0 | 5 | 0 of 3 (0%) |
-| bank_in: Bank account: deposits in the month | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 1 | 0 | 6 | 0 of 3 (0%) |
-| bank_out: Bank account: withdrawals in the month | 1 of 1 (100%) | 0 | 0 | 0 | 5 of 12 (42%) | 0 | 1 | 6 | 0 of 3 (0%) |
-| bank_end: Bank account: ending balance | 1 of 1 (100%) | 0 | 0 | 0 | 3 of 12 (25%) | 3 | 0 | 6 | 0 of 3 (0%) |
-| bank_acct: Last 4 digits of the account | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 1 | 0 | 4 | 0 of 3 (0%) |
-| bank_kind: Kind of account | 1 of 1 (100%) | 0 | 0 | 0 | 9 of 12 (75%) | 0 | 0 | 3 | 0 of 3 (0%) |
-| card_bal: Credit card: new balance | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
-| card_min: Credit card: minimum payment | 0 of 1 (0%) | 0 | 0 | 1 | 0 of 12 (0%) | 0 | 0 | 12 | 0 of 3 (0%) |
-| card_apr: Credit card: interest rate (APR) | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
-| card_limit: Credit card: credit limit | 0 of 1 (0%) | 0 | 0 | 1 | 2 of 12 (17%) | 0 | 0 | 10 | 0 of 3 (0%) |
-| card_acct: Last 4 digits of the card | 0 of 1 (0%) | 1 | 0 | 0 | 0 of 12 (0%) | 0 | 0 | 12 | 0 of 3 (0%) |
-| **All fields** | **35 of 53 (66%)** | **1** | **0** | **17** | **219 of 636 (34%)** | **15** | **3** | **399** | **0 of 159 (0%)** |
+| gross: Gross pay of one paycheck | 3 of 3 (100%) | 0 | 0 | 0 | 25 of 36 (69%) | 4 | 0 | 7 | 0 of 9 (0%) |
+| net: Take-home pay of one paycheck | 3 of 3 (100%) | 0 | 0 | 0 | 23 of 36 (64%) | 2 | 0 | 11 | 1 of 9 (11%) |
+| federal: Federal income tax | 3 of 3 (100%) | 0 | 0 | 0 | 24 of 36 (67%) | 3 | 0 | 9 | 1 of 9 (11%) |
+| ss: Social Security | 3 of 3 (100%) | 0 | 0 | 0 | 26 of 36 (72%) | 2 | 0 | 8 | 2 of 9 (22%) |
+| medicare: Medicare | 3 of 3 (100%) | 0 | 0 | 0 | 24 of 36 (67%) | 3 | 0 | 9 | 0 of 9 (0%) |
+| state: State income tax | 3 of 3 (100%) | 0 | 0 | 0 | 24 of 36 (67%) | 2 | 0 | 10 | 0 of 9 (0%) |
+| k401: 401(k), before tax | 3 of 3 (100%) | 0 | 0 | 0 | 27 of 36 (75%) | 2 | 0 | 7 | 0 of 9 (0%) |
+| health: Health insurance, each paycheck | 3 of 3 (100%) | 0 | 0 | 0 | 27 of 36 (75%) | 0 | 0 | 9 | 1 of 9 (11%) |
+| dental: Dental, each paycheck | 1 of 1 (100%) | 0 | 0 | 0 | 11 of 12 (92%) | 0 | 0 | 1 | 1 of 3 (33%) |
+| ytd_gross: Gross pay so far this year | 2 of 3 (67%) | 0 | 0 | 1 | 17 of 36 (47%) | 0 | 0 | 19 | 0 of 9 (0%) |
+| every: How often you are paid | 2 of 3 (67%) | 0 | 0 | 1 | 21 of 36 (58%) | 0 | 0 | 15 | 0 of 9 (0%) |
+| w2_1: Box 1: wages, tips, other pay | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 0 | 0 | 5 | 0 of 3 (0%) |
+| w2_2: Box 2: federal income tax withheld | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 0 | 0 | 5 | 0 of 3 (0%) |
+| w2_3: Box 3: Social Security wages | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
+| w2_4: Box 4: Social Security tax withheld | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 0 | 0 | 6 | 0 of 3 (0%) |
+| w2_5: Box 5: Medicare wages | 1 of 1 (100%) | 0 | 0 | 0 | 8 of 12 (67%) | 0 | 0 | 4 | 0 of 3 (0%) |
+| w2_6: Box 6: Medicare tax withheld | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 1 | 0 | 4 | 0 of 3 (0%) |
+| w2_12d: Box 12, code D: 401(k), before tax | 1 of 1 (100%) | 0 | 0 | 0 | 9 of 12 (75%) | 1 | 0 | 2 | 0 of 3 (0%) |
+| w2_12dd: Box 12, code DD: cost of health cover | 1 of 1 (100%) | 0 | 0 | 0 | 11 of 12 (92%) | 0 | 0 | 1 | 0 of 3 (0%) |
+| w2_16: Box 16: state wages | 1 of 1 (100%) | 0 | 0 | 0 | 8 of 12 (67%) | 0 | 0 | 4 | 0 of 3 (0%) |
+| w2_17: Box 17: state income tax | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 0 | 0 | 5 | 0 of 3 (0%) |
+| w2_state: Where you pay state income tax | 1 of 1 (100%) | 0 | 0 | 0 | 10 of 12 (83%) | 0 | 0 | 2 | 0 of 3 (0%) |
+| bank_begin: Bank account: beginning balance | 1 of 1 (100%) | 0 | 0 | 0 | 9 of 12 (75%) | 0 | 0 | 3 | 0 of 3 (0%) |
+| bank_in: Bank account: deposits in the month | 1 of 1 (100%) | 0 | 0 | 0 | 8 of 12 (67%) | 1 | 0 | 3 | 0 of 3 (0%) |
+| bank_out: Bank account: withdrawals in the month | 1 of 1 (100%) | 0 | 0 | 0 | 7 of 12 (58%) | 0 | 0 | 5 | 0 of 3 (0%) |
+| bank_end: Bank account: ending balance | 1 of 1 (100%) | 0 | 0 | 0 | 6 of 12 (50%) | 2 | 0 | 4 | 0 of 3 (0%) |
+| bank_acct: Last 4 digits of the account | 1 of 1 (100%) | 0 | 0 | 0 | 10 of 12 (83%) | 0 | 0 | 2 | 0 of 3 (0%) |
+| bank_kind: Kind of account | 1 of 1 (100%) | 0 | 0 | 0 | 10 of 12 (83%) | 1 | 0 | 1 | 0 of 3 (0%) |
+| card_bal: Credit card: new balance | 1 of 1 (100%) | 0 | 0 | 0 | 10 of 12 (83%) | 0 | 0 | 2 | 0 of 3 (0%) |
+| card_min: Credit card: minimum payment | 1 of 1 (100%) | 0 | 0 | 0 | 9 of 12 (75%) | 0 | 0 | 3 | 0 of 3 (0%) |
+| card_apr: Credit card: interest rate (APR) | 1 of 1 (100%) | 0 | 0 | 0 | 10 of 12 (83%) | 0 | 0 | 2 | 0 of 3 (0%) |
+| card_limit: Credit card: credit limit | 1 of 1 (100%) | 0 | 0 | 0 | 8 of 12 (67%) | 1 | 0 | 3 | 0 of 3 (0%) |
+| card_acct: Last 4 digits of the card | 0 of 1 (0%) | 1 | 0 | 0 | 1 of 12 (8%) | 2 | 0 | 9 | 0 of 3 (0%) |
+| **All fields** | **50 of 53 (94%)** | **1** | **0** | **2** | **423 of 636 (67%)** | **27** | **0** | **186** | **6 of 159 (4%)** |
 
 The reader gave no value that is not on the paper.
 
-Right values that still carried a "Check this one" mark (extra work for the person, not an error): 3 of 35 right values on clean pictures, 63 of 219 on rough pictures.
+Right values that still carried a "Check this one" mark (extra work for the person, not an error): 3 of 50 right values on clean pictures, 182 of 423 on rough pictures.
 
-The rough rate is low mostly because of refusals. On the 53 rough pictures the reader agreed to read, it got 219 of 467 (47%) right, 15 wrong and marked, 3 wrong and unmarked, 230 missed.
+The rough rate is low mostly because of refusals. On the 66 rough pictures the reader agreed to read, it got 423 of 583 (73%) right, 27 wrong and marked, 0 wrong and unmarked, 133 missed.
 
 ### The same, for each paper
 
 | Paper | Clean: right | wrong, marked | wrong, unmarked | missed | Rough: right | wrong, marked | wrong, unmarked | missed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| stubA | 10 of 10 (100%) | 0 | 0 | 0 | 73 of 120 (61%) | 9 | 0 | 38 |
-| stubB | 5 of 11 (45%) | 0 | 0 | 6 | 27 of 132 (20%) | 1 | 2 | 102 |
-| stubC | 1 of 10 (10%) | 0 | 0 | 9 | 8 of 120 (7%) | 0 | 0 | 112 |
-| w2 | 11 of 11 (100%) | 0 | 0 | 0 | 61 of 132 (46%) | 0 | 0 | 71 |
-| bank | 6 of 6 (100%) | 0 | 0 | 0 | 36 of 72 (50%) | 5 | 1 | 30 |
-| card | 2 of 5 (40%) | 1 | 0 | 2 | 14 of 60 (23%) | 0 | 0 | 46 |
+| stubA | 10 of 10 (100%) | 0 | 0 | 0 | 92 of 120 (77%) | 8 | 0 | 20 |
+| stubB | 9 of 11 (82%) | 0 | 0 | 2 | 88 of 132 (67%) | 4 | 0 | 40 |
+| stubC | 10 of 10 (100%) | 0 | 0 | 0 | 69 of 120 (57%) | 6 | 0 | 45 |
+| w2 | 11 of 11 (100%) | 0 | 0 | 0 | 86 of 132 (65%) | 2 | 0 | 44 |
+| bank | 6 of 6 (100%) | 0 | 0 | 0 | 50 of 72 (69%) | 4 | 0 | 18 |
+| card | 4 of 5 (80%) | 1 | 0 | 0 | 38 of 60 (63%) | 3 | 0 | 19 |
 
 The three worst fields, clean and rough together: the card minimum payment (0 of 13), the last 4 digits of the card (0 of 13, and once a wrong number, marked), then take-home pay and the card credit limit (about 15% each).
 
@@ -127,24 +110,24 @@ Six pictures of each kind, one for each paper. "Refused" shows the reason the re
 
 | Kind of picture | Can a person read it? | Read | Refused (reason) | Values right | wrong, marked | wrong, unmarked | missed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| clean | yes | 6 | 0 | 35 of 53 (66%) | 1 | 0 | 17 |
-| blurry | yes | 0 | 6: blurry x6 | 0 of 53 (0%) | 0 | 0 | 53 |
-| tilted | yes | 6 | 0 | 33 of 53 (62%) | 0 | 0 | 20 |
-| sideways | yes | 6 | 0 | 34 of 53 (64%) | 1 | 0 | 18 |
-| dark | yes | 0 | 6: dark x6 | 0 of 53 (0%) | 0 | 0 | 53 |
-| glare | yes, but not the values under the glare | 6 | 0 | 22 of 53 (42%) | 3 | 1 | 27 |
+| clean | yes | 6 | 0 | 50 of 53 (94%) | 1 | 0 | 2 |
+| blurry | yes | 6 | 0 | 15 of 53 (28%) | 7 | 0 | 31 |
+| tilted | yes | 6 | 0 | 51 of 53 (96%) | 0 | 0 | 2 |
+| sideways | yes | 6 | 0 | 50 of 53 (94%) | 0 | 0 | 3 |
+| dark | yes | 6 | 0 | 48 of 53 (91%) | 0 | 0 | 5 |
+| glare | yes, but not the values under the glare | 6 | 0 | 31 of 53 (58%) | 5 | 0 | 17 |
 | cut_off | in part: the values at the cut are gone | 0 | 6: cut x6 | 0 of 53 (0%) | 0 | 0 | 53 |
-| crumpled | yes | 6 | 0 | 12 of 53 (23%) | 0 | 1 | 40 |
-| screenshot | yes | 6 | 0 | 24 of 53 (45%) | 0 | 0 | 29 |
-| thumb | yes, but not the value under the thumb | 6 | 0 | 30 of 53 (57%) | 1 | 0 | 22 |
-| handwriting | yes | 6 | 0 | 29 of 53 (55%) | 2 | 0 | 22 |
-| pen_on_digit | yes, one digit is unclear | 6 | 0 | 31 of 53 (58%) | 3 | 1 | 18 |
-| far | yes, after zooming in | 5 | 1: notdoc x1 | 4 of 53 (8%) | 5 | 0 | 44 |
+| crumpled | yes | 6 | 0 | 22 of 53 (42%) | 5 | 0 | 26 |
+| screenshot | yes | 6 | 0 | 32 of 53 (60%) | 1 | 0 | 20 |
+| thumb | yes, but not the value under the thumb | 6 | 0 | 35 of 53 (66%) | 1 | 0 | 17 |
+| handwriting | yes | 6 | 0 | 44 of 53 (83%) | 2 | 0 | 7 |
+| pen_on_digit | yes, one digit is unclear | 6 | 0 | 45 of 53 (85%) | 5 | 0 | 3 |
+| far | yes, after zooming in | 6 | 0 | 50 of 53 (94%) | 1 | 0 | 2 |
 | blurry_harsh (harsh) | no, the digits are smudges | 0 | 6: blurry x6 | 0 of 53 (0%) | 0 | 0 | 53 |
 | dark_harsh (harsh) | only just, on a bright screen | 0 | 6: dark x6 | 0 of 53 (0%) | 0 | 0 | 53 |
-| far_harsh (harsh) | only just, the letters are tiny | 0 | 6: dark x6 | 0 of 53 (0%) | 0 | 0 | 53 |
-| blurry_light (lighter, added later) | yes | 0 | 6: blurry x6 | 0 of 53 (0%) | 0 | 0 | 53 |
-| dark_light (lighter, added later) | yes | 6 | 0 | 25 of 53 (47%) | 1 | 0 | 27 |
+| far_harsh (harsh) | only just, the letters are tiny | 5 | 1: notdoc x1 | 6 of 53 (11%) | 2 | 0 | 45 |
+| blurry_light (lighter, added later) | yes | 6 | 0 | 37 of 53 (70%) | 0 | 0 | 16 |
+| dark_light (lighter, added later) | yes | 6 | 0 | 50 of 53 (94%) | 0 | 0 | 3 |
 
 ### The value each rough picture was aimed at
 
@@ -154,16 +137,16 @@ Glare, the thumb, the handwriting and the pen mark are each put on one named val
 | --- | --- | --- | --- | --- | --- |
 | stubA | glare | federal | 335 | 7,370 | WRONG, MARKED |
 | stubA | thumb | net | 2,150 | 47,300 | WRONG, MARKED |
-| stubA | handwriting | net | 2,150 | 47,300 | WRONG, MARKED |
+| stubA | handwriting | net | 2,150 | 2,150 | RIGHT |
 | stubA | pen_on_digit | net | 2,150 | 2,156 | WRONG, MARKED |
 | stubB | glare | ss | 272.8 | nothing | MISSED |
 | stubB | thumb | net | 3,300 | nothing | MISSED |
-| stubB | handwriting | net | 3,300 | nothing | MISSED |
-| stubB | pen_on_digit | federal | 300 | 380 | WRONG, UNMARKED |
+| stubB | handwriting | net | 3,300 | 3,300 | RIGHT |
+| stubB | pen_on_digit | federal | 300 | 380 | WRONG, MARKED |
 | stubC | glare | medicare | 52.2 | nothing | MISSED |
 | stubC | thumb | net | 2,900 | nothing | MISSED |
-| stubC | handwriting | gross | 3,850 | nothing | MISSED |
-| stubC | pen_on_digit | gross | 3,850 | nothing | MISSED |
+| stubC | handwriting | gross | 3,850 | 3,850 | RIGHT |
+| stubC | pen_on_digit | gross | 3,850 | 3,856 | WRONG, MARKED |
 | w2 | glare | w2_4 | 7,092.8 | nothing | MISSED |
 | w2 | thumb | w2_17 | 4,440 | nothing | MISSED |
 | w2 | handwriting | w2_1 | 97,600 | nothing | MISSED |
@@ -172,25 +155,26 @@ Glare, the thumb, the handwriting and the pen mark are each put on one named val
 | bank | thumb | bank_end | 1,800 | nothing | MISSED |
 | bank | handwriting | bank_end | 1,800 | 1,512.4 | WRONG, MARKED |
 | bank | pen_on_digit | bank_in | 4,300 | 4,360 | WRONG, MARKED |
-| card | glare | card_bal | 7,400 | nothing | MISSED |
+| card | glare | card_bal | 7,400 | 7,400 | RIGHT |
 | card | thumb | card_apr | 0.26 | nothing | MISSED |
 | card | handwriting | card_min | 222 | nothing | MISSED |
-| card | pen_on_digit | card_limit | 9,000 | nothing | MISSED |
+| card | pen_on_digit | card_limit | 9,000 | 9,800 | WRONG, MARKED |
 
 ## 4. How the refusals did
 
-Refusals in all 138 readings: blurry 18, dark 18, cut 6, notdoc 9. A refused picture gives no values, so a refusal can never break the pass rule. It costs the person a second photo.
+Refusals in all 138 readings: blurry 6, dark 6, cut 6, notdoc 6, other 9, glare 3. A refused picture gives no values, so a refusal can never break the pass rule. It costs the person a second photo.
 
-**A picture a person can read, refused: 19 of 84.**
+**A picture a person can read, refused: 0 of 84.**
 
-- blurry, refused as "blurry": 6 of 6 papers (stubA, stubB, stubC, w2, bank, card)
-- dark, refused as "dark": 6 of 6 papers (stubA, stubB, stubC, w2, bank, card)
-- far, refused as "notdoc": 1 of 6 papers (stubC)
-- blurry_light, refused as "blurry": 6 of 6 papers (stubA, stubB, stubC, w2, bank, card)
+**A picture a person cannot read well (or with values cut away), accepted: 5 of 24.**
 
-**A picture a person cannot read well (or with values cut away), accepted: 0 of 24.**
+- stubA/far_harsh: 2 right, 1 wrong and marked, 0 wrong and unmarked, 7 missed
+- stubB/far_harsh: 4 right, 0 wrong and marked, 0 wrong and unmarked, 7 missed
+- w2/far_harsh: 0 right, 0 wrong and marked, 0 wrong and unmarked, 11 missed
+- bank/far_harsh: 0 right, 1 wrong and marked, 0 wrong and unmarked, 5 missed
+- card/far_harsh: 0 right, 0 wrong and marked, 0 wrong and unmarked, 5 missed
 
-Refused for a reason that does not fit the picture: stubA/far_harsh ("dark"), stubB/far_harsh ("dark"), stubC/far_harsh ("dark"), w2/far_harsh ("dark"), bank/far_harsh ("dark"), card/far_harsh ("dark").
+Refused for a reason that does not fit the picture: none.
 
 The words the person sees for each reason:
 
@@ -198,6 +182,8 @@ The words the person sees for each reason:
 - dark: "This picture is too dark to read." / "Try near a window, or turn on a light."
 - cut: "Part of the paper is cut off at the edge." / "Move back until all four corners show."
 - notdoc: "We do not see a paper with numbers here." / "Lay the paper flat and fill the screen with it."
+- other: "This looks like a bank statement, not a card statement." / "null"
+- glare: "Light washes out part of this picture." / "Tilt the paper a little, or turn off the flash."
 
 What this shows:
 
@@ -214,13 +200,13 @@ The blurry, dark and cut-off refusals are fast (about a twentieth of a second), 
 
 | Picture | Given to | What the reader did | Values given |
 | --- | --- | --- | --- |
-| `scene__clean.png` | stub | refused: notdoc | 0 |
+| `scene__clean.png` | stub | refused: glare | 0 |
 | `scene__photo.jpg` | stub | refused: notdoc | 0 |
 | `prose__clean.png` | stub | refused: notdoc | 0 |
 | `prose__photo.jpg` | stub | refused: notdoc | 0 |
-| `scene__clean.png` | no card | refused: notdoc | 0 |
+| `scene__clean.png` | no card | refused: glare | 0 |
 | `prose__clean.png` | no card | refused: notdoc | 0 |
-| `scene__clean.png` | bank | refused: notdoc | 0 |
+| `scene__clean.png` | bank | refused: glare | 0 |
 | `prose__clean.png` | bank | refused: notdoc | 0 |
 
 ### The wrong document on the wrong card
@@ -229,15 +215,15 @@ A clean picture of one paper, given to the card of another kind. Nothing on the 
 
 | Paper | Given to | What the reader did | Values given | With no mark |
 | --- | --- | --- | --- | --- |
-| w2 | stub card | read | none | none |
-| card | stub card | read | none | none |
-| bank | w2 card | read | none | none |
-| stubB | w2 card | read | none | none |
-| card | bank card | read | bank_acct = 7634, bank_kind = checking, bank_end = 7,400, bank_begin = 7,512.18 | bank_end, bank_begin |
-| w2 | bank card | read | bank_kind = checking | bank_kind |
-| stubC | bank card | read | bank_acct = 7731, bank_kind = savings | bank_acct, bank_kind |
-| stubA | card card | read | card_acct = 7731 | card_acct |
-| bank | card card | read | card_acct = 7731 | card_acct |
+| w2 | stub card | refused: other | none | none |
+| card | stub card | refused: other | none | none |
+| bank | w2 card | refused: other | none | none |
+| stubB | w2 card | refused: other | none | none |
+| card | bank card | refused: other | none | none |
+| w2 | bank card | refused: other | none | none |
+| stubC | bank card | refused: other | none | none |
+| stubA | card card | refused: other | none | none |
+| bank | card card | refused: other | none | none |
 
 ### No card named
 
@@ -246,18 +232,18 @@ The same six clean pictures, with no card named, so the reader has to work out w
 | Paper | It is a | The reader took it for a | Values right |
 | --- | --- | --- | --- |
 | stubA | stub | stub | 10 of 10 (100%) |
-| stubB | stub | stub | 5 of 11 (45%) |
-| stubC | stub | stub | 1 of 10 (10%) |
+| stubB | stub | stub | 9 of 11 (82%) |
+| stubC | stub | stub | 10 of 10 (100%) |
 | w2 | w2 | w2 | 11 of 11 (100%) |
 | bank | bank | bank | 6 of 6 (100%) |
-| card | card | card | 2 of 5 (40%) |
+| card | card | card | 4 of 5 (80%) |
 
 ### A two-page stub
 
 | Page | What the reader did | Value by value |
 | --- | --- | --- |
-| stubB_page1 | read | gross: wrong, unmarked (paper 4,600, read 80); ytd_gross: wrong, unmarked (paper 105,800, read 4,600); every: missed |
-| stubB_page2 | read | gross: missed; federal: missed; ss: missed; medicare: missed; state: missed; k401: missed; health: missed; dental: missed; net: missed |
+| stubB_page1 | read | gross: right; ytd_gross: right; every: missed |
+| stubB_page2 | read | gross: right; federal: right; ss: right; medicare: right; state: right; k401: right; health: right; dental: right; net: right |
 
 **Finding: the front door takes one picture for one paper.** `readPictures(files)` reads each file as its own paper and gives one result for each. There is no way to say "these two pictures are pages 1 and 2 of one stub", so the two pages were read one at a time.
 
@@ -267,10 +253,10 @@ Page 1 (earnings only) gave two wrong values with no mark: hours as gross pay an
 
 | Trap | Value | On the paper | The reader gave | Marked? | What the mark says |
 | --- | --- | --- | --- | --- | --- |
-| stubA/trap_8_as_3 | ss | 186 | 136 | yes | Gross pay minus what comes out is $2,200.00, and the take-home pay here is $2,150.00. Social Security is near 6.20% of pay: about $186.00 here. This one was hard to read on the picture. |
+| stubA/trap_8_as_3 | ss | 186 | 136 | yes | Gross pay minus what comes out is $2,200.00, and the take-home pay here is $2,150.00. Social Security is near 6.20% of pay: about $186.00 here. |
 | stubB/trap_8_as_3 | ytd_gross | 105,800 | nothing | no value to mark |  |
 | trap_net/clean | net | 2,110 | 2,110 | yes | Gross pay minus what comes out is $2,150.00, and the take-home pay here is $2,110.00. |
-| bank/trap_8_as_3 | bank_end | 1,800 | 1,512.4 | yes | The start plus money in minus money out is $1,800.00, and the end here is $1,512.40. |
+| bank/trap_8_as_3 | bank_end | 1,800 | 1,300 | yes | The start plus money in minus money out is $1,800.00, and the end here is $1,300.00. |
 | trap_end/clean | bank_end | 1,980 | 1,980 | yes | The start plus money in minus money out is $1,800.00, and the end here is $1,980.00. |
 
 - **Printed net pay 40 less than its own lines**: caught. The reader gave the printed 2,110 and marked it, with the words "Gross pay minus what comes out is $2,150.00, and the take-home pay here is $2,110.00". It marked every line in the sum, not only net pay, which is honest (it cannot know which one is off) but is eight marks for one problem.
@@ -293,10 +279,10 @@ Not tested here: what the app shows on screen or saves after the read. This proo
 
 |  | Readings | Middle (median) | Slowest |
 | --- | --- | --- | --- |
-| Pictures that were read | 87 | 1.6 s | 8.2 s |
-| Pictures that were refused | 51 | 0.06 s | 4.0 s |
+| Pictures that were read | 102 | 2.1 s | 5.8 s |
+| Pictures that were refused | 36 | 1.65 s | 4.9 s |
 
-The three slowest: bank/crumpled 8.2 s, prose, as a photo, given to the stub card 4.0 s, stubA/crumpled 3.2 s.
+The three slowest: bank/crumpled 5.8 s, bank/blurry_harsh 4.9 s, prose, as a photo, given to the stub card 4.8 s.
 
 These times are on a headless desktop browser on a server, with the reading engine already loaded after the first picture. A phone will be slower. Refusals come back in well under a second because the picture is checked before it is read.
 

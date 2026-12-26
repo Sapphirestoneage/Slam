@@ -7,15 +7,15 @@
 //   4. readDoc   the reader for that kind (docpaper.js, docstatement.js) finds the values
 // Nothing reads a line before scrub has run on it, so no Social Security number can reach a value, the screen or
 // the plan. What is done with the values (where they go, what they replace) is docfields.js. Pure.
-import { readStub, readW2, readReturn } from './docpaper.js?v=511a1b4c';
-import { readBank, readCard, readInvest, readLoan, readBenefits } from './docstatement.js?v=511a1b4c';
-import { fieldOf } from './doclist.js?v=511a1b4c';
-export { DOCS, FIELDS, SOURCE, KIND_NAME } from './doclist.js?v=511a1b4c';
+import { readStub, readW2, readReturn } from './docpaper.js?v=a8fa482c';
+import { readBank, readCard, readInvest, readLoan, readBenefits } from './docstatement.js?v=a8fa482c';
+import { fieldOf } from './doclist.js?v=a8fa482c';
+export { DOCS, FIELDS, SOURCE, KIND_NAME } from './doclist.js?v=a8fa482c';
 
 // A Social Security number: 123-45-6789 or 123 45 6789 (digits or a mask), or 9 digits after the words.
 const SSN_NAME = String.raw`\b(ssn|ss#|ss no\.?|social security(?: (?:number|no\.?|#))?|soc\.? sec\.?(?: (?:number|no\.?|#))?)`,
   SSN_WORDS = new RegExp(SSN_NAME + String.raw`([^\d\n]{0,30}?)\d{3}[-. ]?\d{2}[-. ]?\d{4}(?!\d)`, 'gi'),
-  SSN_SHAPE = /(?<![\w-])[\dxX*#]{3}[- ][\dxX*#]{2}[- ]\d{4}(?![\w-])/g;
+  SSN_SHAPE = /(?<![\w-])[\dxX*#]{3}[-. ][\dxX*#]{2}[-. ]\d{4}(?![\w-])/g;
 // An account number: the digits after the word account, acct, card number, loan number and the like, in one run or
 // in groups (1234-5678-9012, 600412-778-0931). A group that is the start of an amount (5,000.00) is not part of it.
 // With no word in front: 16 digits in fours, 9 or more digits in groups joined by dashes, or 8 or more in one run.
@@ -141,13 +141,17 @@ const WORDS = {
 };
 const ENOUGH = 3;
 
+// How strongly the words say each kind of document: [{ kind, n }], the most points first.
+export function kindPoints(lines) {
+  const text = (lines ?? []).map(scrub).join('\n');
+  return Object.entries(WORDS)
+    .map(([kind, list]) => ({ kind, n: list.reduce((sum, [worth, re]) => sum + (re.test(text) ? worth : 0), 0) }))
+    .sort((a, b) => b.n - a.n);
+}
 // Which document these lines are: 'stub', 'w2', 'return', 'bank', 'card', 'invest', 'loan' or 'benefits'.
 // null when the words do not say.
 export function kindOf(lines) {
-  const text = (lines ?? []).map(scrub).join('\n');
-  const points = Object.entries(WORDS)
-    .map(([kind, list]) => ({ kind, n: list.reduce((sum, [worth, re]) => sum + (re.test(text) ? worth : 0), 0) }))
-    .sort((a, b) => b.n - a.n);
+  const points = kindPoints(lines);
   return points[0].n >= ENOUGH && points[0].n > points[1].n ? points[0].kind : null;
 }
 

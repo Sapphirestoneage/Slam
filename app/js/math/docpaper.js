@@ -48,17 +48,18 @@ export function last4(lines) {
   return null;
 }
 // Labels on one line and their amounts on the line under it, in the same order (a statement printed as boxes).
-// cells: [k or null, label, '$' or '%']. Only when the line under has as many amounts as the line has labels of
-// that kind: a count that does not fit is left alone. Gives { k: { v, line } }.
+// cells: [k or null, label, '$' (when left out) or '%']. Only when the line under has as many amounts as the line has
+// labels of that kind: a count that does not fit is left alone. row: which of the two lines under is meant (a stub
+// prints one for this period and one for the year so far); left out, the line right under. Gives { k: { v, line } }.
 export const PCT = /\d{1,2}(?:\.\d{1,3})?\s?%/g,
   BOXED = /\$\d[\d,]*(?:\.\d{2})?|(?<![\w.])\d[\d,]*\.\d{2}(?!\d)/g;
-export function under(lines, cells) {
+export function under(lines, cells, row = null) {
   const out = {};
   lines.forEach((line, i) => {
-    const below = lines[i + 1] ?? '';
+    const below = lines.slice(i + 1, i + (row ? 3 : 2)).find(row ?? Boolean) ?? '';
     if (seen(PCT, line) || seen(BOXED, line) || !below) return;
     const names = cells
-      .map(([k, re, unit]) => ({ k, unit, at: re.exec(line)?.index ?? -1 }))
+      .map(([k, re, unit = '$']) => ({ k, unit, at: re.exec(line)?.index ?? -1 }))
       .filter(x => x.at >= 0)
       .sort((a, b) => a.at - b.at);
     for (const unit of ['$', '%']) {
@@ -113,14 +114,34 @@ function rhythm(lines) {
   return null;
 }
 
-// A pay stub. This period's column comes before the year so far.
+// A stub printed as a strip: the names on one line (GROSS FIT SS MED SIT 401K MED INS NET PAY) and the amounts under
+// them in the same order, on a line for this period and often on one for the year so far (see under).
+/** @type {[string | null, RegExp][]} */
+const STRIP = [
+  ['gross', /\b(?:total )?gross(?: pay| earnings)?\b/i],
+  ['federal', /\b(?:fitw?|fed(?:eral)?(?: (?:income )?(?:tax|w\/?h|withholding))?)\b/i],
+  ['ss', /\b(?:ss|oasdi|soc(?:ial)?\.? sec(?:urity)?)\b/i],
+  ['medicare', /\bmed(?:icare)?\b(?! ins)/i],
+  ['state', /\b(?:sitw?|state(?: (?:income )?tax)?)\b/i],
+  ['k401', /\b401\s?\(?k\)?/i],
+  ['health', /\b(?:med(?:ical)? ins\w*|health(?: ins\w*)?)\b/i],
+  [null, /\btotal deductions\b/i],
+  ['net', /\bnet (?:pay|check)\b/i],
+];
+const YEAR = /\b(?:ytd|year)\b/i,
+  STRIP_YEAR = STRIP.map(([k, re]) => [k === 'gross' ? 'ytd_gross' : null, re]);
+
+// A pay stub. This period's column comes before the year so far. A total line that prints the hours first (80.00
+// 4,600.00 105,800.00) has three amounts side by side: this period is the second, the year so far the third.
 const CITY = /\b(?:city|local|nyc|municipal|cit)\b[^\d]*?(?:tax|withholding|w\/h|res\w*)/i;
 export function readStub(lines) {
-  const gross = /\b(?:gross (?:pay|earnings|wages)|total gross|total earnings)\b/i;
-  return listOf({
+  const gross = /\b(?:gross (?:pay|earnings|wages)|total gross|total earnings)\b/i,
+    wide = after(lines, gross, { nth: 2 }),
+    box = { ...under(lines, STRIP_YEAR, l => YEAR.test(l)), ...under(lines, STRIP, l => !YEAR.test(l)) };
+  const read = {
     net: after(lines, /\b(?:net (?:pay|check|amount)|take[- ]home(?: pay)?)\b/i),
     every: rhythm(lines),
-    gross: after(lines, gross),
+    gross: after(lines, gross, { nth: wide ? 1 : 0 }),
     federal: after(
       lines,
       /\b(?:federal (?:income )?(?:tax|withholding)|fed(?:eral)? (?:w\/?h\w*|with\w*|inc\w* tax|tax)|fitw?)\b/i
@@ -145,8 +166,9 @@ export function readStub(lines) {
     vision: after(lines, /\bvision\b/i),
     hsa: after(lines, /\b(?:hsa|health savings(?: account)?)\b(?!\s*(?:employer|er\b))/i),
     fsa: after(lines, /\b(?:fsa|flex\w* spending(?: account)?)\b/i),
-    ytd_gross: after(lines, gross, { nth: 1 }),
-  });
+    ytd_gross: wide ?? after(lines, gross, { nth: 1 }),
+  };
+  return listOf(Object.fromEntries(Object.keys({ ...read, ...box }).map(k => [k, read[k] ?? box[k]])));
 }
 
 // A W-2 is a grid: the name of a box, and its amount beside it or on the line under it.

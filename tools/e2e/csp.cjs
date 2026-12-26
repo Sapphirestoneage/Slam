@@ -72,7 +72,7 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
             .forEach((line, i) => g.fillText(line, 50, 70 + i * 70));
           return c.toDataURL('image/png').split(',')[1];
         });
-        const got = await page.evaluate(readInPage, { b64, type: 'image/png', name: 'stub.png', kind: 'stub', stamp: stampOf() }).catch(e => ({ why: String(e.message).slice(0, 120), values: [] }));
+        const got = await page.evaluate(readInPage, { pages: [{ b64, type: 'image/png', name: 'stub.png' }], kind: 'stub', stamp: stampOf() }).catch(e => ({ why: String(e.message).slice(0, 120), values: [] }));
         const net = got.values.find(x => x.k === 'net')?.v ?? got.refused ?? got.why;
         if (net !== 2058.75) errors.push(`${file}: the picture reader did not run under the policy (${net})`);
         else picture = true;

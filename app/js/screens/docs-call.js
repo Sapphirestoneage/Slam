@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Bring your documents: "Read it to me", for a call. The person reads the paper aloud and the planner taps the
-// numbers in: one field at a time, in the order the paper prints them, with a large number pad. Next keeps the
-// number (Close, so it shows in the card's list with Yes and Change) and moves down. The number checks of
-// math/docsums.js run on what is in so far: a value that does not add up is marked "Check this one".
-// The keyboard works too: digits, Backspace, Enter.
-import { h, btn, chip } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { terms } from '../terms.js?v=511a1b4c';
-import { enter } from '../math/docfields.js?v=511a1b4c';
-import { show } from '../math/doccheck.js?v=511a1b4c';
-import { numberChecks, inOrder } from '../math/docsums.js?v=511a1b4c';
+// Bring your documents: "Read it to me", for a call. The person reads the paper aloud and the planner taps the numbers in: one field at a
+// time, in the order the paper prints them, with a large number pad. Next keeps the number (Close, so it shows in the card's list with
+// Yes and Change) and moves down. The number checks of math/docsums.js run on what is in so far: a value that does not add up is marked
+// "Check this one". The keyboard works too: digits, Backspace, Enter.
+import { h, btn, chip } from '../ui.js?v=a8fa482c';
+import * as store from '../store.js?v=a8fa482c';
+import { terms } from '../terms.js?v=a8fa482c';
+import { enter } from '../math/docfields.js?v=a8fa482c';
+import { show } from '../math/doccheck.js?v=a8fa482c';
+import { numberChecks, inOrder } from '../math/docsums.js?v=a8fa482c';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};

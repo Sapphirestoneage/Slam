@@ -30,17 +30,20 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 782. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 785. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (90)
+### December 2026: open (93)
 
 | # | What it is about |
 |---|---|
+| [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
+| [783](docs/questions/2026-12.md#q783) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |
+| [782](docs/questions/2026-12.md#q782) | SLAM-PHOTO-1: after the fix of the picture reader the app's own code is over its limit of 32,000 lines (the run prints t |
 | [781](docs/questions/2026-12.md#q781) | SLAM-PHOTO-1: the app page's policy now allows compiled code from this site (`'wasm-unsafe-eval'`) and a worker from thi |
 | [780](docs/questions/2026-12.md#q780) | SLAM-PHOTO-1: a picture of a bank or card statement gives its totals (start, in, out, end, last 4) and not its dated row |
 | [779](docs/questions/2026-12.md#q779) | SLAM-PHOTO-1: the limits for blurry, dark, glare and cut off were set on drawn pictures only. A soft picture made three  |

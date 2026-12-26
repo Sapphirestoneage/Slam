@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A picture of a paper, checked before it is read. Everything here works on plain numbers: the picture as shades of
-// grey, one number (0 black to 255 white) for each dot. No page, no canvas, no file.
-//   gray          the dots of a canvas (4 numbers each) as shades of grey
-//   checkPicture  null when the picture can be read, else why not: one of the keys of REFUSE
-//   tilt          how many degrees the lines of print lean, so the screen can turn the picture straight
-// Pure.
+// A picture of a paper, checked before it is read. Everything here works on plain numbers: the picture as shades of grey, one number (0
+// black to 255 white) for each dot, and how coloured each dot is. No page, no canvas, no file.
+// Each part says above itself what it gives. Pure.
 
 // Why a picture is not read: one plain reason and one tip for each.
 export const REFUSE = {
@@ -22,11 +19,15 @@ const MIN_SIDE = 420, // dots on the short side: under this the print is too sma
   SHARP = 0.42, // how crisp the edges of the print are (found by trying sharp and blurred pictures)
   EDGE = 40; // a step in brightness this big is the edge of a letter
 
-/** The dots of a canvas (three colors and see-through for each) as shades of grey: { g, w, h }. */
+/** The dots of a canvas (three colours and see-through for each) as { g: shades of grey, c: how coloured, w, h }. */
 export function gray(rgba, w, h) {
-  const g = new Uint8Array(w * h);
-  for (let i = 0; i < g.length; i++) g[i] = (rgba[i * 4] * 77 + rgba[i * 4 + 1] * 150 + rgba[i * 4 + 2] * 29) >> 8;
-  return { g, w, h };
+  const g = new Uint8Array(w * h),
+    c = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) {
+    g[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8;
+    c[i] = Math.max(rgba[j], rgba[j + 1], rgba[j + 2]) - Math.min(rgba[j], rgba[j + 1], rgba[j + 2]);
+  }
+  return { g, c, w, h };
 }
 
 // The shade that this share of the dots is darker than (0.5: the middle shade).
@@ -37,12 +38,10 @@ function shadeAt(g, share) {
   return 255;
 }
 
-// How crisp the edges are: at each edge, how fast the step itself changes, against how big the step is. A sharp
-// letter gives about 1, a blurred one much less. Also the share of the dots that are an edge.
+// How crisp the edges are: at each edge, how fast the step itself changes, against how big the step is. A sharp letter gives about 1, a
+// blurred one much less. Also the share of the dots that are an edge.
 function edges({ g, w, h }) {
-  let steps = 0,
-    bends = 0,
-    n = 0;
+  let [steps, bends, n] = [0, 0, 0];
   for (let y = 1; y < h - 1; y++)
     for (let x = 1; x < w - 1; x++) {
       const i = y * w + x,
@@ -55,15 +54,12 @@ function edges({ g, w, h }) {
   return { crisp: steps ? bends / steps : 0, share: n / (w * h) };
 }
 
-// Print that runs off one side: along a thin strip at that side, the shade flips between print and paper many
-// times (twice for each line of print that reaches the side). A desk around the paper is one dark band, and an
-// empty margin is one light band: neither flips.
+// Print that runs off one side: along a thin strip at that side, the shade flips between print and paper many times (twice for each line
+// of print that reaches the side). A desk around the paper is one dark band, and an empty margin is one light band: neither flips.
 function runsOff({ g, w, h }, ink) {
   const deep = Math.max(3, Math.round(Math.min(w, h) * 0.012)),
     flips = (len, at) => {
-      let n = 0,
-        dark = 0,
-        was = false;
+      let [n, dark, was] = [0, 0, false];
       for (let i = 0; i < len; i++) {
         let is = false;
         for (let d = 1; d <= deep && !is; d++) is = at(i, d) < ink;
@@ -81,27 +77,93 @@ function runsOff({ g, w, h }, ink) {
   );
 }
 
-/** Can this picture be read? null for yes, else a key of REFUSE. The first trouble found is the one named. */
+// The shades of the print and of the paper: the darkest dots, and the light ones (a paper far away is a small part).
+const inkAndPaper = g => ({ low: shadeAt(g, 0.002), high: shadeAt(g, 0.97) });
+
+/** Where the paper is: the rows and columns where many dots are as light as paper. { x0, y0, x1, y1 } in dots. */
+export function paperBox({ g, w, h }) {
+  const { low, high } = inkAndPaper(g),
+    rows = new Uint32Array(h),
+    cols = new Uint32Array(w),
+    ends = n => [n.findIndex(v => v >= Math.max(...n) / 2), n.findLastIndex(v => v >= Math.max(...n) / 2)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (g[y * w + x] > (low + high) / 2) (rows[y]++, cols[x]++);
+  const [[x0, x1], [y0, y1]] = [ends(cols), ends(rows)];
+  return { x0, y0, x1, y1 };
+}
+
+/** Can this picture be tried? null for yes, else a key of REFUSE. The first trouble found is the one named. */
 export function checkPicture(img) {
   if (Math.min(img.w, img.h) < MIN_SIDE) return 'small';
-  const low = shadeAt(img.g, 0.002), // print covers little of a paper: the darkest dots are the print
-    mid = shadeAt(img.g, 0.5),
-    high = shadeAt(img.g, 0.9);
-  if (high < DARK) return 'dark';
-  if (high - low < FLAT) return mid > 200 ? 'glare' : 'notdoc';
+  const { low, high } = inkAndPaper(img.g),
+    mid = shadeAt(img.g, 0.5);
+  if (high < DARK / 2) return 'dark';
+  if (high - low < FLAT) return mid > 200 ? 'glare' : high < DARK ? 'dark' : 'notdoc';
   // A bright spot: a part of the picture is pure white while the paper around it is not.
   let hot = 0;
   for (let i = 0; i < img.g.length; i++) if (img.g[i] >= HOT) hot++;
   if (mid < 232 && hot / img.g.length > 0.05 && hot / img.g.length < 0.5) return 'glare';
-  const e = edges(img);
-  // Light and dark parts but hardly an edge between them: nothing is in focus.
-  if (e.share < 0.002 || e.crisp < SHARP) return 'blurry';
+  // Light and dark parts but hardly an edge between them: nothing is in focus. (A softer picture is tried: the reading tells whether it
+  // can be read, and whyNot names the reason when it cannot.)
+  if (edges(img).share < 0.002) return 'blurry';
   return runsOff(img, (low + high) / 2) ? 'cut' : null;
 }
+/** The reading found no words on this picture. Why, most likely? A key of REFUSE. */
+export const whyNot = img => (inkAndPaper(img.g).high < DARK ? 'dark' : edges(img).crisp < SHARP ? 'blurry' : 'notdoc');
 
-// How many degrees the lines of print lean from level: 0 for a straight picture, about 90 for one on its side.
-// Each dot on the edge of a letter is counted on the row it would fall on if the picture were turned by an angle.
-// At the right angle the dots pile up on the rows of print and leave the gaps between them empty.
+/**
+ * The shades for the reading. Each dot is set against the paper around it (the lightest dot of its small square), so
+ * a shadow or a dim room does not hide the print: paper comes out white and print black. What is not paper (a desk)
+ * comes out white too. Then every long straight line, a rule of a table, is made paper.
+ */
+export function forReading({ g, w, h }) {
+  const { low, high } = inkAndPaper(g),
+    across = Math.ceil(w / 16),
+    paper = new Uint8Array(across * Math.ceil(h / 16)),
+    square = i => ((i / w) >> 4) * across + ((i % w) >> 4);
+  for (let i = 0; i < g.length; i++) if (g[i] > paper[square(i)]) paper[square(i)] = g[i];
+  const lit = i => (paper[square(i)] < low + (high - low) * 0.4 ? 1 : (g[i] - low) / (paper[square(i)] - low)),
+    was = Uint8ClampedArray.from(g, (_, i) => lit(i) * 255),
+    out = was.slice(),
+    long = Math.round(Math.max(w, h) * 0.04),
+    // A run of dark dots longer than any letter is wide, along a row (side: one dot down) or a column (side: one across).
+    wipe = (len, n, at, side) => {
+      for (let j = 0; j < n; j++)
+        for (let i = 0, from = -1; i <= len; i++) {
+          const dark = i < len && was[at(i, j)] < 210;
+          if (dark && from < 0) from = i;
+          if (dark || from < 0) continue;
+          if (i - from >= long)
+            for (let k = from; k < i; k++) out[at(k, j)] = out[at(k, j) - side] = out[at(k, j) + side] = 255;
+          from = -1;
+        }
+    };
+  wipe(w, h, (x, y) => y * w + x, w);
+  wipe(h, w, (y, x) => y * w + x, 1);
+  return out;
+}
+
+/**
+ * Is the picture unclean where a value was read (b: { x0, y0, x1, y1 } in dots)? lit: the shades of forReading, c: how
+ * coloured each dot is. 'pen': ink of another colour is on it. 'washed': some of its print is much fainter than print
+ * should be (glare, a fold, the shadow of a thumb). Else null.
+ */
+export function spoiled({ lit, c, w, h }, b) {
+  let [pen, faint, dark] = [0, 0, 0];
+  for (let x = Math.max(0, b.x0); x <= Math.min(w - 1, b.x1); x++) {
+    let lo = 255;
+    for (let y = Math.max(0, b.y0); y <= Math.min(h - 1, b.y1); y++) {
+      if (c[y * w + x] > 20 && lit[y * w + x] < 200) pen++;
+      lo = Math.min(lo, lit[y * w + x]);
+    }
+    if (lo < 128) dark++;
+    else if (lo < 190) faint++;
+  }
+  return pen >= 8 ? 'pen' : faint > b.y1 - b.y0 && faint > dark / 2 ? 'washed' : null;
+}
+
+// How many degrees the lines of print lean from level: 0 for a straight picture, about 90 for one on its side. Each dot on the edge of a
+// letter is counted on the row it would fall on if the picture were turned by an angle. At the right angle the dots pile up on the rows
+// of print and leave the gaps between them empty.
 export function tilt({ g, w, h }) {
   const by = Math.ceil(Math.max(w, h) / 600), // a big picture is looked at every few dots: that is enough
     size = Math.ceil(Math.hypot(w, h) / by) * 2 + 2,
@@ -117,9 +179,7 @@ export function tilt({ g, w, h }) {
   const pile = deg => {
     const sin = Math.sin((deg * Math.PI) / 180),
       cos = Math.cos((deg * Math.PI) / 180);
-    let lo = size,
-      hi = 0,
-      sum = 0;
+    let [lo, hi, sum] = [size, 0, 0];
     rows.fill(0);
     for (let i = 0; i < xs.length; i++) {
       const r = Math.round(ys[i] * cos - xs[i] * sin + size / 2);
@@ -130,8 +190,7 @@ export function tilt({ g, w, h }) {
     for (let r = lo; r <= hi; r++) sum += rows[r] * rows[r];
     return sum * (hi - lo + 1);
   };
-  let best = 0,
-    top = pile(0) * 1.03; // a straight picture stays as it is unless an angle is clearly better
+  let [best, top] = [0, pile(0) * 1.03]; // a straight picture stays as it is unless an angle is clearly better
   for (const around of [0, 90])
     for (let d = -15; d <= 15; d += 0.5) if (pile(around + d) > top) [best, top] = [around + d, pile(around + d)];
   return Math.abs(best) < 0.75 ? 0 : best;

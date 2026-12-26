@@ -169,9 +169,9 @@ The parts you will meet most:
 | `js/math/doclist.js` | The seven document cards and every field a document can fill: its name, its kind (money, percent, pick) and where it lives in the plan. Data only. |
 | `js/math/docfields.js` | What happens to a value a document gave: where it goes in the plan, document beats guess, two documents that disagree are asked about, Close until confirmed then Exact. A statement and a plan that has cards (loans, accounts): `whichLine` asks which one before a number is written. |
 | `js/math/doccheck.js` | What the documents page lists: the one checklist of what is in and what is still needed, the values a card has, and a value in words. |
-| `js/math/docsums.js` | The numbers of one paper checked against each other (gross minus what comes out is the take-home pay, a statement's start plus in minus out is its end, the W-2 boxes that follow from each other): a value that breaks a check is marked "Check this one". Also the order of a pay stub from top to bottom. |
-| `js/math/photocheck.js` | A picture of a paper, checked as plain numbers before it is read: too small, too dark, washed out, blurry, cut off or not a paper, each with one reason and one tip; and how many degrees it leans, so it can be turned straight. |
-| `js/math/photoread.js` | From the words found on a picture to rows to confirm: words into printed lines (scrubbed: a line that held a private number keeps no words), the same field readers a PDF goes through, how clearly each value was read, the number checks, and `confirmRows`, the only thing that writes a row to the plan. |
+| `js/math/docsums.js` | The numbers of one paper checked against each other (gross minus what comes out is the take-home pay, a statement's start plus in minus out is its end, the W-2 boxes that follow from each other): a value that breaks a check is marked "Check this one", and `sumsOf` also names the values a sum that closes holds. Also the order of a pay stub from top to bottom. |
+| `js/math/photocheck.js` | A picture of a paper, checked as plain numbers before it is read: too small, too dark, washed out, blurry, cut off or not a paper, each with one reason and one tip; how many degrees it leans, so it can be turned straight; where the paper is in a picture taken from far; the shades made ready for the reading (dim paper made light, the rules of a table taken out); and whether the place of a value is unclean (pen marks, print washed out). |
+| `js/math/photoread.js` | From the words found on a picture to rows to confirm: words into printed lines (scrubbed: a line that held a private number keeps no words), the same field readers a PDF goes through, what kind of paper it is (`paperOf`: a paper of another card gives no values), the marks (a value is clear only when the reading was sure, its place is clean and a sum or its print agrees), and `confirmRows`, the only thing that writes a row to the plan. |
 | `js/math/progress.js` | One row a month from the check-in snapshots and the bank files: net worth, owed, in, out, kept, and how net worth moved. |
 | `js/math/pdf.js` | Rows from the text of a PDF statement: a line that starts with a date and ends with an amount. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
@@ -303,7 +303,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 32,000 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 32,200 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class

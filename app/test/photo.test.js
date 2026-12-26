@@ -4,9 +4,9 @@
 // the plan before the person says Yes. The papers are the invented ones of docs.fixtures.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gray, checkPicture, tilt, REFUSE } from '../js/math/photocheck.js';
-import { numberChecks, inOrder } from '../js/math/docsums.js';
-import { linesFrom, valuesFrom, looksRead, sureness, inTurn, confirmRows } from '../js/math/photoread.js';
+import { gray, checkPicture, whyNot, paperBox, forReading, spoiled, tilt, REFUSE } from '../js/math/photocheck.js';
+import { numberChecks, sumsOf, inOrder } from '../js/math/docsums.js';
+import { linesFrom, valuesFrom, paperOf, looksRead, sureness, inTurn, confirmRows } from '../js/math/photoread.js';
 import { readDoc, FIELDS } from '../js/math/docread.js';
 import * as F from './docs.fixtures.js';
 
@@ -67,8 +67,14 @@ test('a sharp, bright, whole picture of a paper is let through', () => {
 
 test('each picture that cannot be read is refused with its own reason and one tip', () => {
   assert.equal(checkPicture(sheet({ w: 300, h: 220 })), 'small');
-  assert.equal(checkPicture(each(sheet(), v => v * 0.3)), 'dark');
-  assert.equal(checkPicture(blurred(sheet())), 'blurry');
+  assert.equal(checkPicture(each(sheet(), v => v * 0.15)), 'dark');
+  // A dim or a soft picture is tried. When the reading finds no words on it, the reason is named after the fact.
+  const dim = each(sheet(), v => v * 0.3),
+    soft = blurred(sheet(), 1);
+  assert.deepEqual([checkPicture(dim), whyNot(dim)], [null, 'dark']);
+  assert.deepEqual([checkPicture(soft), whyNot(soft)], [null, 'blurry']);
+  assert.equal(checkPicture(blurred(sheet())), 'blurry', 'nothing at all is in focus: not tried');
+  assert.equal(whyNot(sheet()), 'notdoc', 'bright and sharp, and still no words: not a paper');
   assert.equal(checkPicture(sheet({ to: W })), 'cut', 'the print runs off the right side');
   // A bright spot on paper that is not white itself: the flash.
   const spot = each(sheet({ paper: 205 }), (v, x, y) => (Math.hypot(x - 500, y - 300) < 150 ? 255 : v));
@@ -278,7 +284,7 @@ test('every value keeps how clearly it was read, and a faint one is a "Check thi
     rows = valuesFrom(linesFrom(wordsOf(F.STUB_A, faint)), 'stub'),
     ss = rows.find(r => r.k === 'ss'),
     net = rows.find(r => r.k === 'net');
-  assert.deepEqual([ss.sure, ss.mark, ss.check.length], [55, 'faint', 1]);
+  assert.deepEqual([ss.sure, ss.mark, ss.check], [55, 'faint', ['This one was hard to read on the picture.']]);
   assert.deepEqual([net.sure, net.mark, net.check], [93, 'clear', []]);
   assert.deepEqual(net.box, { x0: 40, y0: 610, x1: 228, y1: 630, from: 132 }, 'from the name to the value');
   const { top, rest } = inTurn(rows);
@@ -293,8 +299,157 @@ test('every value keeps how clearly it was read, and a faint one is a "Check thi
   assert.ok(marked.top.some(r => r.k === 'net' && /take-home/.test(r.check[0])));
   assert.deepEqual(
     marked.rest.map(r => r.k),
-    ['every', 'ytd_gross']
+    ['every'],
+    'the year so far has no sum that agrees with it any more, so it is one to check too'
   );
+});
+
+// ---- A: the wrong paper on a card ----
+test('A. a paper of another card gives no values, and an unsure paper gives only rows to check', () => {
+  for (const [doc, card, is] of [
+    [F.CARD, ['bank'], 'card'],
+    [F.W2, ['bank'], 'w2'],
+    [F.STUB_A, ['bank'], 'stub'],
+    [F.STUB_A, ['card'], 'stub'],
+    [F.BANK, ['card'], 'bank'],
+  ])
+    assert.deepEqual(paperOf(doc, card), { kind: is, other: true }, `${is} on the ${card[0]} card`);
+  assert.deepEqual(paperOf(F.CARD, ['bank', 'card']), { kind: 'card', unsure: false }, 'the card that takes both');
+  assert.deepEqual(paperOf(F.STUB_A, ['stub']), { kind: 'stub', unsure: false });
+  // A stub whose words were read badly: a 401(k) line alone must not send it away as another paper.
+  const poor = ['EMP NO: 20318', '401K Retirement 276.00 6,348.00', 'Fed Withholding 300.00 6,900.00'],
+    paper = paperOf(poor, ['stub']);
+  assert.deepEqual(paper, { kind: 'stub', unsure: true });
+  const rows = valuesFrom(linesFrom(wordsOf(poor)), paper.kind, paper.unsure);
+  assert.ok(rows.length >= 2 && rows.every(r => r.check.includes('We are not sure what kind of paper this is.')));
+  assert.ok(rows.every(r => r.mark === 'faint'));
+});
+
+// ---- B: a number taken from the wrong place ----
+test('B. a number cut at its comma is not offered, and a number with nothing to confirm it is one to check', () => {
+  // 4,012.40 read as two pieces: "4,0" and "12.40", all but touching.
+  const cut = wordsOf([
+      'Beginning balance 1,512.40',
+      'Withdrawals and other subtractions 4,0 12.40',
+      'Ending balance 1,800.00',
+    ]),
+    piece = cut.find(w => w.text === '12.40');
+  piece.bbox.x0 -= 6;
+  assert.equal(
+    valuesFrom(linesFrom(cut), 'bank').find(r => r.k === 'bank_out'),
+    undefined
+  );
+  // The same with a space after the comma: 105, 800.00.
+  const spaced = valuesFrom(linesFrom(wordsOf(['Gross Pay 105, 800.00'])), 'stub');
+  assert.equal(
+    spaced.find(r => r.k === 'gross'),
+    undefined
+  );
+  // The total line of a stub prints the hours first: gross pay is the second amount, the year so far the third.
+  const page1 = [
+      'EARNINGS RATE HOURS THIS PERIOD YTD',
+      'Regular 57.50 80.00 4,600.00 105,800.00',
+      'Total Gross 80.00 4,600.00 105,800.00',
+    ],
+    got = Object.fromEntries(readDoc(page1, 'stub').map(x => [x.k, x.v]));
+  assert.deepEqual(got, { gross: 4600, ytd_gross: 105800 });
+  // One page of two: gross pay alone has no sum around it. It is never offered as clear.
+  const alone = valuesFrom(linesFrom(wordsOf(page1)), 'stub');
+  assert.ok(
+    alone.length === 2 && alone.every(r => r.check.includes('Nothing else on the picture confirms this number.'))
+  );
+  // Gross pay below a deduction, or below the take-home pay.
+  const low = [
+      { k: 'gross', v: 80 },
+      { k: 'federal', v: 300 },
+      { k: 'net', v: 3300 },
+    ],
+    broke = numberChecks('stub', low);
+  assert.ok(broke.gross.includes('Gross pay is below another line of this paycheck.') && broke.federal && broke.net);
+  // A deposits line that was not read: the bank sum cannot be tested, so its rows are marked.
+  const noIn = valuesFrom(linesFrom(wordsOf(F.BANK.filter(l => !/deposits/i.test(l)))), 'bank');
+  for (const k of ['bank_begin', 'bank_out', 'bank_end']) assert.ok(noIn.find(r => r.k === k).check.length, k);
+  assert.deepEqual(
+    valuesFrom(linesFrom(wordsOf(F.BANK)), 'bank').filter(r => r.kind === 'money' && r.check.length),
+    []
+  );
+});
+
+// ---- C: glare and pen over a digit ----
+// A strip of a picture as forReading gives it: white paper, and print as dark bars. c: how coloured each dot is.
+function strip(ink = 20) {
+  const w = 200,
+    h = 20,
+    lit = new Uint8ClampedArray(w * h).fill(255),
+    c = new Uint8Array(w * h);
+  for (let x = 10; x < 190; x += 6) for (let y = 4; y < 16; y++) lit[y * w + x] = lit[y * w + x + 1] = ink;
+  return { lit, c, w, h };
+}
+const whole = { x0: 0, y0: 0, x1: 199, y1: 19 };
+
+test('C. pen marks and washed-out print are seen where a value was read', () => {
+  assert.equal(spoiled(strip(), whole), null, 'clean print');
+  const pen = strip();
+  for (let x = 100; x < 112; x++) Object.assign(pen, (pen.lit[10 * pen.w + x] = 90), (pen.c[10 * pen.w + x] = 80));
+  assert.equal(spoiled(pen, whole), 'pen', 'a stroke of another colour');
+  assert.equal(spoiled(strip(160), whole), 'washed', 'print that light has made faint');
+  const half = strip();
+  for (let x = 100; x < 190; x++)
+    for (let y = 4; y < 16; y++) if (half.lit[y * half.w + x] < 255) half.lit[y * half.w + x] = 170;
+  assert.equal(spoiled(half, whole), 'washed', 'half of the line is faint');
+  // A row read from an unclean place is one to check, however sure the reading was.
+  const words = wordsOf(F.STUB_A),
+    img = { ...strip(160), w: 2000, h: 2000, lit: new Uint8ClampedArray(4e6).fill(160), c: new Uint8Array(4e6) },
+    rows = valuesFrom(linesFrom(words, 0, img), 'stub');
+  assert.ok(rows.filter(r => r.box).every(r => r.check.includes('Part of this line is hard to see on the picture.')));
+  assert.ok(
+    valuesFrom(linesFrom(words, 0, { ...img, dim: true }), 'stub').every(r =>
+      r.check.includes('The picture is dark or soft here.')
+    )
+  );
+});
+
+test('C. a sum that does not close marks every row in it, and a sum that cannot be tested marks them too', () => {
+  // Federal tax 300 read as 380: gross minus what comes out is no longer the take-home pay.
+  const off = swap(F.STUB_A, /Federal Income Tax \S+/, 'Federal Income Tax 380.00'),
+    rows = valuesFrom(linesFrom(wordsOf(off)), 'stub'),
+    money = rows.filter(r => r.kind === 'money' || typeof r.v === 'number');
+  assert.ok(money.length >= 8 && money.every(r => r.check.length), 'every number of the stub is one to check');
+  // The take-home pay was not read (glare on it): no deduction can be confirmed.
+  const noNet = valuesFrom(linesFrom(wordsOf(F.STUB_A.filter(l => !/net pay/i.test(l)))), 'stub');
+  assert.ok(
+    noNet
+      .filter(r => typeof r.v === 'number')
+      .every(r => r.check.includes('Nothing else on the picture confirms this number.'))
+  );
+  // A paper that adds up: its numbers are held by the sum, and none is marked.
+  const { broke, held } = sumsOf('stub', readDoc(F.STUB_A, 'stub'), F.STUB_A);
+  assert.deepEqual(broke, {});
+  assert.ok(['gross', 'net', 'federal', 'ss', 'medicare', 'ytd_gross'].every(k => held.includes(k)));
+  assert.deepEqual(sumsOf('w2', readDoc(F.W2, 'w2')).held.sort(), ['w2_3', 'w2_4', 'w2_5', 'w2_6']);
+});
+
+test('the rules of a table are taken out before the reading, and a dim picture is made light', () => {
+  const img = sheet({ paper: 120 });
+  for (let x = 30; x < 700; x++) img.g[200 * img.w + x] = img.g[201 * img.w + x] = 30; // a rule across the page
+  for (let y = 30; y < 500; y++) img.g[y * img.w + 300] = 30; // and one down it
+  const lit = forReading(img);
+  assert.ok(lit[200 * img.w + 400] > 240 && lit[400 * img.w + 300] > 240, 'both rules are paper now');
+  assert.ok(lit[45 * img.w + 44] < 40, 'the print stays');
+  assert.ok(lit[20 * img.w + 20] > 240, 'paper that was grey is white');
+});
+
+test('a paper that is far away is found in the picture', () => {
+  const far = each(sheet(), (v, x, y) => (x < 250 || x > 550 || y < 150 || y > 450 ? 70 : v)),
+    box = paperBox(far);
+  assert.ok(
+    Math.abs(box.x0 - 250) <= 2 &&
+      Math.abs(box.x1 - 550) <= 2 &&
+      Math.abs(box.y0 - 150) <= 2 &&
+      Math.abs(box.y1 - 450) <= 2
+  );
+  const full = paperBox(sheet());
+  assert.deepEqual([full.x0, full.y0, full.x1, full.y1], [0, 0, W - 1, H - 1]);
 });
 
 test('nothing is in the plan before Yes, and Yes writes that row only', () => {
