@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=45933871';
-import * as store from '../store.js?v=45933871';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=379b2af1';
+import * as store from '../store.js?v=379b2af1';
 import {
   steps,
   nextOpen,
@@ -13,19 +13,36 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=45933871';
-import { ledger } from './ledger.js?v=45933871';
-import { sharpened } from './outlook.js?v=45933871';
-import { amount } from './amount.js?v=45933871';
-import { totalLink } from './total.js?v=45933871';
-import { sourceList } from './sources.js?v=45933871';
-import { fiveBeside } from './five.js?v=45933871';
-import { PARTS, partGraph } from '../math/five.js?v=45933871';
-import { typicalOf } from '../math/rough.js?v=45933871';
-import { terms } from '../terms.js?v=45933871';
+} from '../flow.js?v=379b2af1';
+import { ledger } from './ledger.js?v=379b2af1';
+import { sharpened } from './outlook.js?v=379b2af1';
+import { amount } from './amount.js?v=379b2af1';
+import { totalLink } from './total.js?v=379b2af1';
+import { sourceList } from './sources.js?v=379b2af1';
+import { fiveBeside } from './five.js?v=379b2af1';
+import { PARTS, partGraph } from '../math/five.js?v=379b2af1';
+import { typicalOf } from '../math/rough.js?v=379b2af1';
+import { terms } from '../terms.js?v=379b2af1';
 
-// What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown).
+// What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
+// this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.
+const LEFT = 'slam_left';
 let shown = null;
+const lastShown = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LEFT)) ?? shown;
+  } catch {
+    return shown; // storage blocked (private mode): memory holds it for this visit
+  }
+};
+const keepShown = v => {
+  shown = v;
+  try {
+    localStorage.setItem(LEFT, JSON.stringify(v));
+  } catch {
+    /* storage blocked: see lastShown */
+  }
+};
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -37,8 +54,10 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   if (!step) return go('plan');
   const i = list.indexOf(step),
     pr = progress(p, data, key),
-    seen = level === 1 ? leftShown(shown?.plan === p.started ? shown : null, pr) : { left: pr.left, added: 0 };
-  if (level === 1) shown = { ...seen, plan: p.started };
+    was = level === 1 ? lastShown() : null,
+    mine = was?.plan === p.started ? was : null,
+    seen = level !== 1 ? { left: pr.left, added: 0 } : leftShown(mine, pr, key);
+  if (level === 1) keepShown({ ...seen, plan: p.started });
   // From Profile it works as from the plan (one question, then back), and goes back to Profile.
   // The same from a page of My money (Money in, Money out, What you owe, What you have, My paycheck).
   const HOMES = ['profile', 'tasks', 'onepage', 'call', 'gather', 'in', 'out', 'owe', 'have', 'paycheck'],

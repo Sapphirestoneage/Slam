@@ -2,15 +2,15 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=45933871';
-import { said } from './audit.js?v=45933871';
-import { RULES } from './rules.js?v=45933871';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=45933871';
-import { retirement } from './retire.js?v=45933871';
-import { trueWage } from './joy.js?v=45933871';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=45933871';
-import { totals } from './waits.js?v=45933871';
-import { CALCS, familyHelp } from './depth.js?v=45933871';
+import { holds } from '../flow.js?v=379b2af1';
+import { said } from './audit.js?v=379b2af1';
+import { RULES } from './rules.js?v=379b2af1';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=379b2af1';
+import { retirement } from './retire.js?v=379b2af1';
+import { trueWage } from './joy.js?v=379b2af1';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=379b2af1';
+import { totals } from './waits.js?v=379b2af1';
+import { CALCS, familyHelp } from './depth.js?v=379b2af1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), n: v => num(v, 1) };
