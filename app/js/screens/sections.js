@@ -2,24 +2,24 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, rail, mount, math, status, back } from '../ui.js?v=099d9346';
-import { library, leversCard, loadDecks } from './decks.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { peopleCard, linkCard } from './together.js?v=099d9346';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=099d9346';
-import { leftOver } from '../math/picture.js?v=099d9346';
-import { money } from '../math/fmt.js?v=099d9346';
-import { trueWage } from '../math/joy.js?v=099d9346';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=099d9346';
-import { goalsCard } from './goals.js?v=099d9346';
-import { lifeView } from './life.js?v=099d9346';
-import { lifeCard } from './outlook.js?v=099d9346';
-import { overTime } from './charts.js?v=099d9346';
-import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=099d9346';
-import { setup } from './setup.js?v=099d9346';
-import { wholeList } from './plan.js?v=099d9346';
-import { accountCard } from './account.js?v=099d9346';
-import { shareNote } from './kept.js?v=099d9346';
+import { h, btn, rail, mount, math, status, back } from '../ui.js?v=4647d968';
+import { library, leversCard } from './decks.js?v=4647d968';
+import { loadDecks, loadSetup } from '../data.js?v=4647d968';
+import * as store from '../store.js?v=4647d968';
+import { peopleCard, linkCard } from './together.js?v=4647d968';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=4647d968';
+import { leftOver } from '../math/picture.js?v=4647d968';
+import { money } from '../math/fmt.js?v=4647d968';
+import { trueWage } from '../math/joy.js?v=4647d968';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=4647d968';
+import { goalsCard } from './goals.js?v=4647d968';
+import { lifeView } from './life.js?v=4647d968';
+import { lifeCard } from './outlook.js?v=4647d968';
+import { overTime } from './charts.js?v=4647d968';
+import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=4647d968';
+import { wholeList } from './plan.js?v=4647d968';
+import { accountCard } from './account.js?v=4647d968';
+import { shareNote } from './kept.js?v=4647d968';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -139,7 +139,7 @@ const PAGES = {
     ),
   tasks: async (p, go, again) => [
     ...wholeList(p, go, new Date(), again),
-    tasksCard(p, await setup()),
+    tasksCard(p, await loadSetup()),
     calendarCard(p, go, again),
   ],
   share: async (p, go, again) => [

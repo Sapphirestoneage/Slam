@@ -3,6 +3,7 @@
 // groups, each upload adds months to what the plan knows, repeating bills and the paycheck are read, and the plan
 // is offered the real numbers.
 import test from 'node:test';
+import { forAccount, withDevice } from '../js/math/device.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -15,8 +16,6 @@ import {
   learned,
   repeatsOf,
   versus,
-  forAccount,
-  withDevice,
   GROUPS,
 } from '../js/math/actual.js';
 import { RULES } from '../js/math/rules.js';

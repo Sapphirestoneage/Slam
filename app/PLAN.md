@@ -50,14 +50,14 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `later` | The choices on "After work stops". | `screens/later-top.js`, `screens/ledger-line.js` | `math/after.js`, `math/audit.js`, `math/book.js`, `screens/export.js`, `screens/later.js`, `screens/markets.js` |
 | `goals` | Goals beyond the first one. | `screens/goals.js` | `math/audit.js`, `math/goalplans.js`, `math/levels.js` |
 | `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/gather.js`, `math/life.js`, `math/outlook.js`, `math/progress.js`, `math/safe.js`, `screens/actual.js` |
-| `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/joy.js`, `screens/actual.js` |
-| `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/actual.js`, `screens/actual.js` | none |
+| `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js`, `math/device.js` | `math/joy.js`, `screens/actual.js` |
+| `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/device.js`, `screens/actual.js` | none |
 | `paySeen` | The paycheck the files showed. | `math/actual.js` | `screens/actual.js` |
 | `learnedAt` | When a file was last added. | `math/actual.js` | none |
-| `joy` | Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device). | `math/actual.js`, `math/bookin.js`, `screens/joy.js` | `math/joy.js` |
-| `curve` | The step each line sits on, by group or 'place:name': 'survival', 'comforts', 'luxuries' or 'past'. | `math/actual.js`, `screens/joy.js` | `math/joy.js` |
+| `joy` | Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device). | `math/bookin.js`, `math/device.js`, `screens/joy.js` | `math/joy.js` |
+| `curve` | The step each line sits on, by group or 'place:name': 'survival', 'comforts', 'luxuries' or 'past'. | `math/device.js`, `screens/joy.js` | `math/joy.js` |
 | `share` | Share the plan with the coach. On unless turned off. | `screens/account.js`, `screens/invite.js` | `main.js` |
-| `sharePlaces` | Also save the names of places to the account. Off unless turned on. | `screens/account.js` | `math/actual.js` |
+| `sharePlaces` | Also save the names of places to the account. Off unless turned on. | `screens/account.js` | `math/device.js` |
 | `pageName` | The name printed at the top of the one-page plan. | `screens/onepage.js` | none |
 | `pay` | One paycheck, as the paycheck page holds it: gross, every, varies (the pay changes, so gross is a usual paycheck), w4 { step2, step3, a, b, c }, pretax and after (each line of one paycheck), stub (the lines of the real stub, to compare), and st (how sure each number is). | none | `math/docfields.js`, `math/payyear.js`, `screens/paycheck.js`, `screens/tax-fields.js` |
 | `taxx` | What the tax view knows beyond the answers: ira and hsaDirect (paid in by hand), tuition and tuitionEarly, benefits, pension and withdrawals (a year, once retired), benchmark (the marketplace plan for a year), withheld (box 2 of a W-2), left (paychecks still to come), earlier (this job so far this year) and prior (a job left this year), and st. | none | `math/paycheck.js`, `math/taxview.js`, `screens/paycheck-year.js`, `screens/paycheck.js`, `screens/tax-fields.js`, `screens/taxview.js` |

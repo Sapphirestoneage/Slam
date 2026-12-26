@@ -109,6 +109,7 @@ The parts you will meet most:
 | `js/places.js` | The five places (Today, My money, Plan, What if, Me) and which screen is in which. The bar, the menu and the rail are drawn from it. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/live.js` | On a live call: client mode and the bigger text, the save light and the queue of saves waiting for the connection, who else has the plan open (Supabase Realtime), the note after a new build. |
+| `js/data.js` | Fetches each data file the first time a screen asks for it, and keeps it. |
 | `js/chart.js` | One small line chart. |
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
 | `data/questions.json` | Every question, as data. |
@@ -121,6 +122,8 @@ The parts you will meet most:
 | File | What it works out |
 |------|-------------------|
 | `js/math/rules.js` | Every assumption in one place, with its source. Change a number here and every screen follows. |
+| `js/math/small.js` | Four small helpers the math files share: a result with its words, to the cent, the middle one, is it among the answers. |
+| `js/math/device.js` | What stays on this device (the names of places from bank files) and what is saved to the account. |
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
@@ -308,7 +311,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 32,700 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 36,000 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class

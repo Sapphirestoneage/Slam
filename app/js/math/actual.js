@@ -3,9 +3,10 @@
 // sorted into spending groups by the words in their descriptions. Each calendar month they cover is kept as
 // totals (p.months), so every upload adds to what is known: a truer average month, the bills that repeat, the
 // paycheck, and where the plan and real life differ. The rows themselves are never kept. Pure.
-import { RULES } from './rules.js?v=099d9346';
-import { val, spending } from './picture.js?v=099d9346';
-import { money, monthYear } from './fmt.js?v=099d9346';
+import { middle, cents } from './small.js?v=4647d968';
+import { RULES } from './rules.js?v=4647d968';
+import { val, spending } from './picture.js?v=4647d968';
+import { money, monthYear } from './fmt.js?v=4647d968';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const GROUPS = [
@@ -59,9 +60,6 @@ export function outAsMinus(rows) {
   return plus ? rows.map(r => ({ ...r, amount: -r.amount })) : rows;
 }
 const IN_WORDS = /payroll|direct dep|\bdeposit|interest (paid|payment|earned)|transfer from|ppd id/i;
-
-const middle = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-const cents = v => Math.round(v * 100) / 100;
 
 // Sort the rows. rows: [{ date: 'YYYY-MM-DD', description, amount }], money out as a minus.
 // Returns what this upload shows: each calendar month's totals, the biggest places, what each place got in each
@@ -338,33 +336,4 @@ export function versus(p) {
           ? `Your plan also spreads ${money(yearly)} a month of yearly things; here they show in the month they land.`
           : ''),
   };
-}
-
-// The names of the places in someone's bank files stay on their device unless they choose to share them: a name
-// can be personal (a doctor, a person paid by transfer). Monthly totals carry no names and are saved as before.
-// A tap on a place (its joy, its step on the curve) is kept under the place's name, so it stays too.
-const named = o => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => k.startsWith('place:')));
-const unnamed = o => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => !k.startsWith('place:')));
-
-// The plan as it is saved to the account: without the names, unless p.sharePlaces is on.
-/** @param {Plan} p */
-export function forAccount(p) {
-  if (p.sharePlaces) return p;
-  const out = { ...p };
-  delete out.seen;
-  delete out.places;
-  if (p.joy) out.joy = unnamed(p.joy);
-  if (p.curve) out.curve = unnamed(p.curve);
-  return out;
-}
-
-// The saved plan coming back to this device, with this device's names put back where the saved copy has none.
-export function withDevice(saved, here = {}) {
-  const out = { ...saved };
-  for (const k of ['seen', 'places']) if (out[k] == null && here[k] != null) out[k] = here[k];
-  for (const k of ['joy', 'curve']) {
-    const mine = named(here[k]);
-    if (Object.keys(mine).length) out[k] = { ...mine, ...(out[k] ?? {}) };
-  }
-  return out;
 }

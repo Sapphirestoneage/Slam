@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 32,700 lines;
+// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 36,000 lines;
 // no script passes 400 lines; no line of a script passes 140 characters; README.md names every script; no em dashes;
 // no red. Tests and data files (JSON) do not count toward the size, and data files may not hold code.
 import test from 'node:test';
@@ -8,11 +8,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-// Raised from 30,000 on Dec 26 2026 (SLAM-PROOF-1): My paycheck, Tax view, Bring your documents and Random markets
-// came in, with the fixes from the screen tests. Raised again to 32,500 the same day (INTAKE-1): the five numbers
-// beside the questions and the graph at the end of each part. Both asked of Eli in QUESTIONS.md.
-// 32,700 once INTAKE-1 and the picture reader's safety marks (SLAM-PHOTO-1) were in the same tree. Question 783.
-const BUDGET = 32_700,
+// The limit went from 30,000 to 32,700 in small steps on Dec 26 2026, one for each batch. Eli raised it to 36,000 the
+// same day and asked for the code to be trimmed as well: room for about ten features. When the app comes near it,
+// look for two parts that do one job before asking for more.
+const BUDGET = 36_000,
   PER_FILE = 400,
   PER_LINE = 140;
 const walk = dir =>

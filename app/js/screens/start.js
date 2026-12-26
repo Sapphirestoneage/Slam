@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The front door: one question, one button.
-import { h, btn, mount } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
+import { h, btn, mount } from '../ui.js?v=4647d968';
+import * as store from '../store.js?v=4647d968';
 
-export function start(root, go, first) {
+// begin: open the first question. go: any other screen.
+export function start(root, begin, go) {
   mount(
     root,
     h(
@@ -28,7 +29,7 @@ export function start(root, go, first) {
             true,
             false
           );
-          go(`q/${first}`);
+          begin();
         },
         'primary wide pulse'
       ),

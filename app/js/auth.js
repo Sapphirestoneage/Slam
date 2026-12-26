@@ -2,8 +2,8 @@
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
 // are public by design.
-import { forAccount } from './math/actual.js?v=099d9346';
-import { newToken, hashToken } from './math/invite.js?v=099d9346';
+import { forAccount } from './math/device.js?v=4647d968';
+import { newToken, hashToken } from './math/invite.js?v=4647d968';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
@@ -162,7 +162,7 @@ export async function saveMine(plan, share) {
   const mine = (A.plan ?? A.user.id) === A.user.id,
     row = {
       owner: A.plan ?? A.user.id,
-      // The names of places from bank files stay on the device unless the person shares them (math/actual.js).
+      // The names of places from bank files stay on the device unless the person shares them (math/device.js).
       data: { ...forAccount(plan), email: mine ? A.user.email : plan.email },
       updated_at: new Date().toISOString(),
     };

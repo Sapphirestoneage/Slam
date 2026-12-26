@@ -2,13 +2,13 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=099d9346';
-import { val, bucket, both, spending } from './picture.js?v=099d9346';
-import { money, pct, num } from './fmt.js?v=099d9346';
-import { moveOut } from './edges.js?v=099d9346';
-import { fiSay, healthPile } from './after.js?v=099d9346';
+import { RETIRE_SPEND, RULES } from './rules.js?v=4647d968';
+import { val, bucket, both, spending } from './picture.js?v=4647d968';
+import { money, pct, num } from './fmt.js?v=4647d968';
+import { moveOut } from './edges.js?v=4647d968';
+import { fiSay, healthPile } from './after.js?v=4647d968';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=099d9346';
+import { forecast } from './forecast.js?v=4647d968';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.

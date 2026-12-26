@@ -1,48 +1,48 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Starts the app and routes between screens by the address (#/plan, #/q/age, ...), so Back in the browser works too.
-import * as store from './store.js?v=099d9346';
-import { setGlossary } from './terms.js?v=099d9346';
-import { withDevice } from './math/actual.js?v=099d9346';
-import * as auth from './auth.js?v=099d9346';
-import { h, btn, toast, say, historyBar, WIDE, nav, mount } from './ui.js?v=099d9346';
-import { steps, nextOpen } from './flow.js?v=099d9346';
-import * as live from './live.js?v=099d9346';
+import { loadQuestions, loadGlossary } from './data.js?v=4647d968';
+import * as store from './store.js?v=4647d968';
+import { setGlossary } from './terms.js?v=4647d968';
+import { withDevice } from './math/device.js?v=4647d968';
+import * as auth from './auth.js?v=4647d968';
+import { h, btn, toast, say, historyBar, WIDE, nav, mount } from './ui.js?v=4647d968';
+import * as live from './live.js?v=4647d968';
 
 // Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
 // first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
 const S = {
-  start: () => import('./screens/start.js?v=099d9346'),
-  place: () => import('./screens/place.js?v=099d9346'),
-  call: () => import('./screens/call.js?v=099d9346'),
-  gather: () => import('./screens/gather.js?v=099d9346'),
-  docs: () => import('./screens/docs.js?v=099d9346'),
-  progress: () => import('./screens/progress.js?v=099d9346'),
-  paycheck: () => import('./screens/paycheck.js?v=099d9346'),
-  taxview: () => import('./screens/taxview.js?v=099d9346'),
-  statements: () => import('./screens/statements.js?v=099d9346'),
-  later: () => import('./screens/later.js?v=099d9346'),
-  session: () => import('./screens/session.js?v=099d9346'),
-  export: () => import('./screens/export.js?v=099d9346'),
-  joy: () => import('./screens/joy.js?v=099d9346'),
-  actual: () => import('./screens/actual.js?v=099d9346'),
-  skills: () => import('./screens/skills.js?v=099d9346'),
-  recur: () => import('./screens/recur.js?v=099d9346'),
-  more: () => import('./screens/more.js?v=099d9346'),
-  part: () => import('./screens/part.js?v=099d9346'),
-  reveal: () => import('./screens/reveal.js?v=099d9346'),
-  ask: () => import('./screens/ask.js?v=099d9346'),
-  plan: () => import('./screens/plan.js?v=099d9346'),
-  path: () => import('./screens/path.js?v=099d9346'),
-  account: () => import('./screens/account.js?v=099d9346'),
-  profile: () => import('./screens/profile.js?v=099d9346'),
-  glossary: () => import('./screens/glossary.js?v=099d9346'),
-  sections: () => import('./screens/sections.js?v=099d9346'),
-  together: () => import('./screens/together.js?v=099d9346'),
-  invite: () => import('./screens/invite.js?v=099d9346'),
-  decks: () => import('./screens/decks.js?v=099d9346'),
-  editor: () => import('./screens/editor.js?v=099d9346'),
-  onepage: () => import('./screens/onepage.js?v=099d9346'),
-  livecall: () => import('./screens/livecall.js?v=099d9346'),
+  start: () => import('./screens/start.js?v=4647d968'),
+  place: () => import('./screens/place.js?v=4647d968'),
+  call: () => import('./screens/call.js?v=4647d968'),
+  gather: () => import('./screens/gather.js?v=4647d968'),
+  docs: () => import('./screens/docs.js?v=4647d968'),
+  progress: () => import('./screens/progress.js?v=4647d968'),
+  paycheck: () => import('./screens/paycheck.js?v=4647d968'),
+  taxview: () => import('./screens/taxview.js?v=4647d968'),
+  statements: () => import('./screens/statements.js?v=4647d968'),
+  later: () => import('./screens/later.js?v=4647d968'),
+  session: () => import('./screens/session.js?v=4647d968'),
+  export: () => import('./screens/export.js?v=4647d968'),
+  joy: () => import('./screens/joy.js?v=4647d968'),
+  actual: () => import('./screens/actual.js?v=4647d968'),
+  skills: () => import('./screens/skills.js?v=4647d968'),
+  recur: () => import('./screens/recur.js?v=4647d968'),
+  more: () => import('./screens/more.js?v=4647d968'),
+  part: () => import('./screens/part.js?v=4647d968'),
+  reveal: () => import('./screens/reveal.js?v=4647d968'),
+  ask: () => import('./screens/ask.js?v=4647d968'),
+  plan: () => import('./screens/plan.js?v=4647d968'),
+  path: () => import('./screens/path.js?v=4647d968'),
+  account: () => import('./screens/account.js?v=4647d968'),
+  profile: () => import('./screens/profile.js?v=4647d968'),
+  glossary: () => import('./screens/glossary.js?v=4647d968'),
+  sections: () => import('./screens/sections.js?v=4647d968'),
+  together: () => import('./screens/together.js?v=4647d968'),
+  invite: () => import('./screens/invite.js?v=4647d968'),
+  decks: () => import('./screens/decks.js?v=4647d968'),
+  editor: () => import('./screens/editor.js?v=4647d968'),
+  onepage: () => import('./screens/onepage.js?v=4647d968'),
+  livecall: () => import('./screens/livecall.js?v=4647d968'),
 };
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
@@ -68,6 +68,9 @@ nav.who = () => ({
   coach: !!auth.A.coach && !live.clientMode(),
   admin: !!auth.A.admin && !live.clientMode(),
 });
+// Which question is next. It needs the plan's math, so it is fetched when it is first asked for: the front door is
+// up sooner without it.
+const flow = () => import('./flow.js?v=4647d968');
 const go = to => {
   if (location.hash !== `#/${to}`) location.hash = `#/${to}`;
   else render();
@@ -171,14 +174,14 @@ async function screen(route, qs, p) {
     });
   // No address, or one that names nothing: back to the questions while some are open, else Today.
   if (p.started && route !== 'start')
-    return () => {
+    return async () => {
       leave();
-      const n = p.revealed ? null : nextOpen(p, data);
+      const n = p.revealed ? null : (await flow()).nextOpen(p, data);
       go(n ? `q/${n.key}` : 'plan');
     };
   return open('start', m => {
     leave();
-    m.start(root, go, steps(p, data)[0].key);
+    m.start(root, async () => go(`q/${(await flow()).steps(store.get(), data)[0].key}`), go);
   });
 }
 
@@ -235,7 +238,9 @@ async function render() {
 // Fetch every other screen while the person reads the first one. A file that fails here is asked for again when
 // its screen is opened.
 function warm() {
-  const all = () => Object.values(S).forEach(load => load().catch(() => {}));
+  // The questions come first: that is where the front door leads.
+  const all = () =>
+    Promise.allSettled([S.ask(), flow()]).then(() => Object.values(S).forEach(load => load().catch(() => {})));
   if ('requestIdleCallback' in globalThis) requestIdleCallback(all, { timeout: 4000 });
   else setTimeout(all, 1500);
 }
@@ -267,7 +272,7 @@ function follow(owner) {
     if (!row?.data?.at || row.data.at <= (p.at ?? '')) return;
     if (viewing) viewing.seen = row.updated_at;
     else auth.A.seen = row.updated_at;
-    const keys = (await import('./math/live.js?v=099d9346')).changes(p, row.data).map(c => c.key);
+    const keys = (await import('./math/live.js?v=4647d968')).changes(p, row.data).map(c => c.key);
     store.takeRemote(store.peeking() ? row.data : withDevice(row.data, p));
     await render();
     live.flash(keys);
@@ -294,13 +299,13 @@ async function boot() {
       store.redo();
     }
   });
-  data = await (await fetch('data/questions.json?v=099d9346')).json();
-  // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load.
-  setGlossary(
-    await fetch('data/glossary.json?v=099d9346')
-      .then(r => r.json())
-      .catch(() => null)
-  );
+  // The glossary rides along: a term in any text opens its meaning. The app still works if it does not load. A plan
+  // on screen waits for it; the front door has no terms, so it does not.
+  const words = loadGlossary()
+    .catch(() => null)
+    .then(setGlossary);
+  data = await loadQuestions();
+  if (store.get().started) await words;
   // Opened from a sign-in link in an email: the link is taken in before any screen reads the address.
   auth.takeLink();
   addEventListener('hashchange', render);
@@ -310,7 +315,7 @@ async function boot() {
   warm();
   await auth.start();
   loadEdits();
-  if (auth.cameByLink()) await (await import('./screens/account.js?v=099d9346')).linkArrival(go);
+  if (auth.cameByLink()) await (await import('./screens/account.js?v=4647d968')).linkArrival(go);
   if (auth.A.user) {
     // A file link waits on this account (the email was confirmed, maybe on another device): finish taking the file.
     if (auth.A.user.user_metadata?.claim_token && !location.hash.startsWith('#/join')) go('join');
@@ -338,7 +343,7 @@ async function boot() {
 // The questions with the admin's changes laid over the ones the app ships with (math/together.js). With no change,
 // or no way to reach the database and no copy kept, the shipped questions stand.
 let shipped = null;
-const mathOf = () => import('./math/together.js?v=099d9346');
+const mathOf = () => import('./math/together.js?v=4647d968');
 async function loadEdits() {
   const list = await auth.edits();
   shipped ??= data;
@@ -367,33 +372,4 @@ async function together() {
     toast(`${got.data.last.by} updated ${(got.data.last.what ?? 'the plan').replace(/^Changed: /, '')}`);
 }
 
-// A newer version published while this page is open: offer a refresh instead of running old code.
-const RUNNING = new URL(import.meta.url).searchParams.get('v');
-async function checkVersion(onOpen = false) {
-  try {
-    const { v } = await (await fetch('version.json', { cache: 'no-store' })).json();
-    // Just opened on an old copy: load the new one once, before anyone taps anything.
-    if (onOpen && RUNNING && v && v !== RUNNING && sessionStorage.getItem('slam-reloaded') !== v) {
-      sessionStorage.setItem('slam-reloaded', v);
-      location.reload();
-      return;
-    }
-    if (RUNNING && v && v !== RUNNING && !document.querySelector('.banner.update'))
-      document.body.prepend(
-        h(
-          'div',
-          { class: 'banner update' },
-          'A new version is ready. ',
-          btn('Refresh', () => location.reload(), 'primary small')
-        )
-      );
-  } catch {
-    /* offline: keep going */
-  }
-}
-addEventListener('visibilitychange', () => {
-  if (!document.hidden) checkVersion();
-});
-setInterval(checkVersion, 5 * 60 * 1000);
-
-boot().then(() => checkVersion(true));
+boot().then(() => live.checkVersion(true));

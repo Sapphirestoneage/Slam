@@ -5,12 +5,13 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=099d9346';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=099d9346';
-import { goalPlans } from './goalplans.js?v=099d9346';
-import { keyDates } from './outlook.js?v=099d9346';
-import { GROUPS } from './actual.js?v=099d9346';
-import { money, monthYear, addMonths } from './fmt.js?v=099d9346';
+import { cents } from './small.js?v=4647d968';
+import { RULES } from './rules.js?v=4647d968';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=4647d968';
+import { goalPlans } from './goalplans.js?v=4647d968';
+import { keyDates } from './outlook.js?v=4647d968';
+import { GROUPS } from './actual.js?v=4647d968';
+import { money, monthYear, addMonths } from './fmt.js?v=4647d968';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -18,7 +19,6 @@ const FLEX = 'spend_fun';
 // A category another one can be covered from: the ones a person can choose to spend less in this month. Home and
 // bills are owed whatever happens, so the room in them is not free until they are paid.
 const CAN_GIVE = ['spend_fun', 'spend_food', 'spend_move'];
-const cents = v => Math.round(v * 100) / 100;
 const DAY_WORDS = n => (n <= 0 ? 'last day of the month' : `${n} ${n === 1 ? 'day' : 'days'} to go`);
 
 // Free to spend in a whole month (Eli, Dec 12 2026): what is left for wants after needs, bills, debt payments and
