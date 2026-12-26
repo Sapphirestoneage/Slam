@@ -56,6 +56,15 @@
     "the page asks with the script of the demo: no second copy of the questions",
     scripts.includes("../era/era.js") && scripts.includes("../features/erain.js") && !/ER_QS\s*=|CB_RNG\s*=/.test(js)
   );
+  /* Dec 25 2026: the engine is 17 files. This page loaded the first one only, so NOT_SURE was missing and the page
+     stayed blank. The page loads each file of the engine that the demo loads, in the same order. */
+  const engineOf = h => (h.match(/<script src="\.\.\/core\/engine[^"]*"/g) || []).join(" "),
+    demoEngine = engineOf(read("era/index.html"));
+  chk(
+    "the page loads every file of the engine that the demo loads, in the same order",
+    demoEngine.includes("engine-kinds.js") && engineOf(page) === demoEngine,
+    engineOf(page)
+  );
   chk(
     "intake.js loads before era.js",
     scripts.indexOf("intake.js") >= 0 && scripts.indexOf("intake.js") < scripts.indexOf("../era/era.js")
