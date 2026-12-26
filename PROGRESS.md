@@ -77,58 +77,58 @@ Budgeting rows (in this order):
 - [ ] BL.16 Group several expenses into one event (app): a tag on money-log rows, one total
 - [x] Money Dials (app): deck `budget`, card `dials` (BUDGET.dials, `app/test/budget.ways.test.js`): the groups rated 4 or 5 on Joy per dollar and their share. Built on `joy.js`, no new taps, so it does not overlap vision-1's values weights
 - [x] Every subscription's FI cost (app): deck `budget`, card `subs` (`billDays` in `app/js/math/budget.js`, `app/test/budget.ways.test.js`): each repeating bill from the bank files as days sooner work is optional without it (two runs of `forecast.js`)
-- [ ] Latte factor (web app): a tool page. Has: `habit.html` ($100 a month). Check, then tick or add the hours view
+- [ ] Latte factor (web app): `habit.html` is built and tested (`habitCostOf`, `test/solo.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. Left: the hours view (hours of work per latte)
 - [x] Pareto of spending, Lifestyle creep detector, Enough and room for error: in "Built since this list was made" (Nov 25 2026), not rebuilt
-- [ ] Graceful degradation (web app): has months at each level (M8U, `test/batch10.test.js`). Check, tick
-- [ ] Zombie apocalypse runway (web app): has `zombie-apocalypse.html`, the zombie days (M8U). Check, tick
+- [x] Graceful degradation (web app): `ladder.html`, the card "How long at each level" (`ntDegrade` in `js/math/safetynet.js`; test: `test/safetynet.test.js`, not batch10). Walked Dec 27 (sitting 2) at 390, 1280, 1440
+- [x] Zombie apocalypse runway (web app): `zombie-apocalypse.html` (days you would last, the survey's line, the Rule of 5; `ntDays`, `test/safetynet.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Life Pyramid lens (web app): spending as a pyramid bar chart. Has: the pyramid quiz skin only
-- [ ] Statement upload, CSV and PDF (app): has `actual.js`, `bankfile.js`, `pdf.js` (`app/test/actual.test.js`). Left: check duplicates are flagged, tick
-- [ ] BL.14 Rocket Money and spreadsheet import, Excel export (web app and app): has `js/math/statement.js` (`test/import-apps.test.js`), `app/js/screens/export.js` (`app/test/export.test.js`). Check, tick
+- [x] Statement upload, CSV and PDF (app): Bank and card files (`actual.js`, `bankfile.js`, `pdf.js`; `app/test/actual.test.js`). A month uploaded again takes the place of the same month, so nothing is counted twice (test: "a month added again takes the place of the old one"); single rows are not flagged one by one, because rows are never kept. Walked Dec 27 (sitting 2) at 390, 1280, 1440
+- [x] BL.14 Rocket Money and spreadsheet import, Excel export (web app and app): `js/math/statement.js` and `js/import/apps.js` (`test/import-apps.test.js`), the statement card on `where-does-my-money-go.html`, the planner's "Open in a spreadsheet" and "Bring a spreadsheet back" on Report, One-pager; the app's `screens/export.js` (`app/test/export.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. "Private shareable app" is the share link with no numbers (`together.js`)
 - [ ] BL.1 "I'll find it later" on Debt, Protection and Spending fields (web app)
-- [ ] BL.9 Goal calendar with monthly-needed math (app): has `goalplans.js` (`app/test/onepage.test.js`), the life view. Check, tick
+- [ ] BL.9 Goal calendar with monthly-needed math (app): code and tests are there (`goalplans.js`: each goal as a monthly amount that has to fit with the others; `app/test/more.test.js` "several goals", `level2.test.js`). Left: walk the Goals card, and a view by month (it is a list by date, not a calendar)
 
 The rest (phase 4):
 
-- [ ] Joy per dollar (app and web app): has `app/js/math/joy.js` (`app/test/joy.test.js`), `js/math/enough.js` (`test/joy.enough.test.js`). Check the hours view, tick
+- [x] Joy per dollar (app and web app): the app's Joy screen shows each place as hours of work and "joy per $100, per hour of work" (`app/js/math/joy.js`, `app/test/joy.test.js`); the web app has `enJoy` with the wage (`test/joy.enough.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] What Matters (app): waits for vision-1 (it is the values layer)
-- [ ] YMOYL Step 8 Crossover point (app): has the deck card `ymoyl/cross`. Check, tick
-- [ ] Fulfillment curve and 'enough' / Enough meter (web app and app): has `js/math/enough.js`, `app/js/math/shared/enough.js` (`test/joy.enough.test.js`). Check, tick
+- [x] YMOYL Step 8 Crossover point (app): deck `ymoyl`, card `cross`, with the person's own FI number and a button to the chart (`app/data/decks.json`; `app/test/depth.test.js` "every deck fills in for a thin plan and a full one"). Walked Dec 27 (sitting 2) at 390, 1280, 1440
+- [x] Fulfillment curve and 'enough' / Enough meter (web app and app): Plan, Goals, "Fulfillment curve and the Enough meter" (each category placed Survival / Comforts / Luxuries / Past enough, Show the math; `enCurve`, `test/joy.enough.test.js`); the app's deck card sends to Joy. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Car and commute cost check (web app): has `car.html`, `how-much-car.html`. Left: the commute hours
-- [ ] 20/3/8 car rule (web app): has `how-much-car.html` (`test/solo.test.js`). Check, tick
+- [x] 20/3/8 car rule (web app): `how-much-car.html` and `car.html` (`carFitsOf`, `test/solo.test.js`), Show the math and the next-question ladder. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Automation map (app): which account moves money on which day. Has: `flow.js` moneyFlow (`app/test/plan.test.js`). Left: the days
-- [ ] Expected net worth, PAW / UAW (web app): has `worth.html` (`test/canonmath.test.js`). Check, tick
+- [x] Expected net worth, PAW / UAW (web app): `worth.html` and `am-i-behind-for-my-age.html` (`expectedWorthOf`, `test/solo.test.js`; the checklist named canonmath.test.js, the test is in solo.test.js). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Assets vs liabilities by cash flow (web app): not built
 - [ ] Cashflow quadrant (web app): not built
-- [ ] Wealth multiplier (web app): has `dollar.html` (`js/solo/canon.js`). Check, tick
+- [x] Wealth multiplier (web app): `dollar.html` (`dollarLaterOf`, `test/solo.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Afford anything, not everything (app): has a strategy deck line only. Left: each choice with what it costs elsewhere (`scen.js` levers)
-- [ ] Savings rate ladder (web app): has `js/math/canonmath.js`, `years.html`. Check, tick
+- [x] Savings rate ladder (web app): `years.html`, a row for each 10% kept beside the famous table (`workYearsOf`, `test/solo.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. Steps of 10%, not 5%
 - [ ] BL.15 Rich-life list, memory dividends, marginal utility, regret view (web app): has `js/math/enough.js` (`test/joy.enough.test.js`). Left: Money Wrapped (see Wrapped)
 - [ ] BL.22 NY rates 2027 to 2032 (app): the scheduled cuts by tax year, from the law (source needed: NY Tax Law 601; not reachable from here, so "to be checked")
 - [ ] BL.23 NY high-income recapture (app)
 - [ ] BL.24 NY joint brackets and NYC rates checked against the law (app): cannot be checked from here (tax.ny.gov not reachable); stays marked "not yet confirmed"
-- [ ] BL.3 Allocation and drift across every account (web app): has the household mix (M8I, `test/invest.test.js`). Check, tick
+- [x] BL.3 Allocation and drift across every account (web app): `invest.html`, "Your mix, all accounts" beside a target or the age guide (`ivMix`, `test/invest.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440 with three made-up accounts
 - [ ] BL.4 Purpose tags feeding Plan, Goals (web app)
 - [ ] BL.6 Vesting schedule driving the unvested amount by date (web app)
 
 The rest (phase 5):
 
 - [ ] Life simulator (web app, F233): see Part 2
-- [ ] Accumulate vs preserve stage (web app): has `js/math/canonmath.js`. Check, tick
-- [ ] Three-fund portfolio check (web app): has `js/math/invest.js` (`test/invest.test.js`). Check, tick
-- [ ] Memory dividends (web app): has `js/math/enough.js` (`test/joy.enough.test.js`). Check, tick
+- [ ] Accumulate vs preserve stage (web app): NOT BUILT. Sitting 1's search was wrong: `js/math/canonmath.js` has no stage; only the F-You money meter is from that book. To build: which stage (still adding, or living on it) and the stock share that goes with it
+- [x] Three-fund portfolio check (web app): `invest.html`, "Three-fund check" (`ivMix` three, `test/invest.test.js` "the three-fund check"). Walked Dec 27 (sitting 2) at 390, 1280, 1440
+- [x] Memory dividends (web app): Plan, Goals, "Rich-life list" (`enRich`: an experience and the years its memory pays back; `test/joy.enough.test.js`). The section was seen open with no item in it
 - [ ] Dreamlining (web app): dreams with costs and a target monthly income. Not built
 - [ ] Mini-retirement planner (app): has the sim `break`. Left: placed on the timeline
-- [ ] House hack calculator (web app): has `js/math/career.js`, `frameworks.js`. Check, tick
-- [ ] Yield shield and cash cushion (web app): has `js/math/withdraw.js` (`test/withdraw.test.js`). Check, tick
+- [x] House hack calculator (web app): `career.html`, the fold "A house hack" (rent in, costs added, years, as days on the FI date; `crHack`, `test/career.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
+- [ ] Yield shield and cash cushion (web app): code and test are there (`js/math/withdraw.js` way `held-shield`, `test/withdraw.test.js` "how the money is held"). Left: walk it on the screen (the ways card of the lifetime screen in `start.html`, `js/start/ways-ui.js`), which needs a filled plan
 - [ ] Geographic arbitrage (app): has the sim `city`. Left: taxes and health cover in the compare
-- [ ] Safe withdrawal and sequence risk (app): has After work stops (`later.js` stress, `app/test/later.test.js`). Check, tick
+- [x] Safe withdrawal and sequence risk (app): After work stops replays every stretch since 1871 and names the hardest start (`later.js` stress, `app/test/later.test.js`); Random markets beside it. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] HSA as a retirement account (app): has the tax deck card `hsa`. Left: invest it and keep receipts, as a move
-- [ ] Travel rewards value (web app): has points in `trip.html` (M8T). Check, tick
+- [x] Travel rewards value (web app): `trip.html`, "Points: pay cash or redeem?" (the cents a point a redemption gets beside your own value of a point; `js/math/trip.js`, `test/trip.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. Points earned from normal spending are the card pages (`which-credit-card.html`)
 - [ ] Value Equation for income (web app): not built
 - [ ] Pop-up side hustle test (web app): not built
 - [ ] BL.10 Scenario toggle (now, engaged, married, house), couples splits (web app): has `married.html`, `combine-money.html` (`test/couples.test.js`). Left: the toggle
-- [ ] BL.12 FIRE dashboard with Show the math, pace presets, milestones timeline (web app): has M50 to M57, the FIRE sheet. Check, tick
-- [ ] ML.1 Roth vs traditional per account (web app): has M8I "Roth or traditional account by account" (`test/invest.test.js`). Check, tick
+- [x] BL.12 FIRE dashboard with Show the math, pace presets, milestones timeline (web app): Plan, FIRE (every status with its number and date, the pace taps, the FIRE types in plain words; each number opens its math) and Milestones on Plan, Goals (`js/ui/fire-ui.js`, `test/firesheet.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440 with the demo client
+- [x] ML.1 Roth vs traditional per account (web app): `invest.html`, "Roth or traditional, by account" (federal + state + city now beside an estimate for later; `ivRoth`, `test/invest.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] ML.2 Spend-more number (app): deck `budget`, card `more` (`spendMore` in `app/js/math/budget.js`, `app/test/budget.ways.test.js`): the most extra a month with work still optional by the age the plan stops work, found on `forecast.js`. Seen at 390, 1280, 1440
 
 The rest (phase 6):
@@ -137,17 +137,17 @@ The rest (phase 6):
 - [ ] Uber Frugal month (app): a one-month challenge with a daily tick. Not built
 - [ ] Life energy price tag (web app): has `wage.html`, `peruse.html`. Left: the FI days beside the hours
 - [ ] Present vs future self slider (app): a what-if, so a slider is allowed. Not built
-- [ ] Couples fairness split (web app): has `split.html`, `combine-money.html` (`test/couples.test.js`). Check, tick
+- [x] Couples fairness split (web app): `combine-money.html` and `split.html` (the set-up that fits and a split by income share; `test/couples.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Accountability and body doubling (app): a short timed session to do money tasks. Has: `js/timer.js` in the web app
 - [ ] Kakeibo reflection (app): four questions at the monthly check-in. Not built
-- [ ] BL.19 Auto session summary (web app): has M8R (`js/math/recap.js`, `test/recap.test.js`). Check, tick
+- [x] BL.19 Auto session summary (web app): Report, One-pager, "Session summary, drafted for you" (`js/math/recap.js`, `test/recap.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440 with the demo client
 - [x] BL.20 Rough / privacy mode: in "Built since this list was made" (Nov 25 2026), not rebuilt
 
 The rest (phase 7):
 
 - [ ] Regret minimization check (web app): has the regret view in `enough.js`. Left: a decision scored
 - [ ] Shareable milestones with no balances (app): has the share link with no numbers (`together.js`). Left: a card for one milestone
-- [ ] Peer comparison by age (web app): built in the game only. Has `peers.html`, `am-i-behind-for-my-age.html`. Check, tick
+- [x] Peer comparison by age (web app): `peers.html` (the Federal Reserve's SCF 2025 by age, private to the page; `js/math/peers.js`, `test/peers.test.js`) and `am-i-behind-for-my-age.html`. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] BL.21 Beta stages and version notes (web app): has What's new (`js/ui/whatsnew-ui.js`, `test/whatsnew.test.js`). Left: named stages
 - [ ] ML.4 Credit card rewards optimizer (app): has `cardfit.js` (`app/test/cardfit.test.js`). Left: best card for each spending group
 - [ ] ML.5 Think-aloud test mode (web app): "Report this" pinned open. Has `js/ui/report-this.js`
@@ -191,7 +191,7 @@ app (`js/math`) comes into the game through the build tools (`tools/game_*_build
 - [x] Session summary, plan report and FIRE dashboard (status now: b, Dec 26 2026): the game shows the session summary, the plan report and the FIRE dashboard from the web app's own functions.
 - [ ] The 20 levels (status now: n): the game shows the web app's level next to the era, from the web app's own level rules. Looked at on Dec 26 2026, not built: the web app has 10 levels today (`js/sharpen.js`), and each one reads and writes the web app's own document. The game's list "What you already know" covers six of them (where it goes, debt, the plan at work, accounts, taxes, part of the finish line); four have no answered mark in the game yet (your time, what you own, the safety net, the job ahead). To build: a tool that writes the level names and what each unlocks to `game/data`, and one answered rule for each level from the game's own facts. Question for the owner in the sitting report.
 - [ ] Read my papers: a tax return, a W-2, a pay stub (status now: n): the typed and file parts of the web app's paper reader are in the game; the photo part stays with SLAM-PHOTO-1.
-- [ ] Platform P&L: fees and payout timing by app (status now: n): the gig screens list each app with its fee, its payout timing and the money on its way, from the web app's math.
+- [x] Platform P&L: fees and payout timing by app (status now: b, Dec 26 2026): the gig screens list each app with its fee, its payout timing and the money on its way, from the web app's math.
 - [ ] Start from one worry (status now: n): one worry by a tap leads to the one screen that answers it, from the web app's version.
 - [x] Three career paths side by side (status now: b, Dec 26 2026): three paths next to each other on the career engine the game already shares with the web app.
 - [ ] A profit engine for a one-person business: leads, capacity, price (status now: n): leads, capacity and price give the profit, on math that lives in `js/math`.

@@ -217,13 +217,13 @@ export function quickPicks(plan, key, { doc = null, ref = null } = {}) {
 
 // The ladder's rows in a reader's words (the registry's own lines are written for a coach).
 const PLAIN = {
-  littleE: ['little e: small emergencies covered', '$1,000 set aside, or your highest deductible if that is smaller'],
+  littleE: ['Starter emergency fund: small emergencies covered', '$1,000 set aside, or your highest deductible if that is smaller'],
   heavy25: ['A quarter of your high-interest debt paid', 'The first big dent'],
   heavy50: ['Half of your high-interest debt paid', 'Halfway there'],
   heavy75: ['Three quarters of your high-interest debt paid', 'Nearly gone'],
   heavyFree: ['High-interest debt gone', 'Nothing left at a high rate'],
   consumerFree: ['All cards and personal debt gone', 'Cards, personal loans and the like at $0'],
-  bigE: ['big e: a job loss covered', 'The Rule of 5: your age divided by 5, in months of spending'],
+  bigE: ['Full emergency fund: a job loss covered', 'The Rule of 5: your age divided by 5, in months of spending'],
   nwZero: ['Net worth above zero', 'You own more than you owe'],
   qq: ['Quiet Quitting FI', 'Enough invested that the yearly minimum alone gets you to FI'],
   coast: ['Coast FI', 'Enough invested that you could stop adding and still get there'],
@@ -296,7 +296,7 @@ export function movedWords(before, after) {
   else if (before.words.fi !== after.words.fi) parts.push(`Your date range was ${before.words.fi}. Now it is ${after.words.fi}.`);
   else if (before.words.debtFree !== after.words.debtFree) parts.push(after.words.debtFree == null ? 'Nothing owed, so every dollar left over can go toward your own future.' : before.words.debtFree == null ? `Debt free: ${after.words.debtFree}.` : `Debt free was ${before.words.debtFree}. Now it is ${after.words.debtFree}.`);
   else if (before.words.surplus !== after.words.surplus) parts.push(`What is left each month is now ${after.words.surplus}.`);
-  else if (before.words.efMonths !== after.words.efMonths) parts.push(`Your cushion now covers ${after.words.efMonths} of spending.`);
+  else if (before.words.efMonths !== after.words.efMonths) parts.push(`Your emergency fund now covers ${after.words.efMonths} of spending.`);
   // what is owed and what is in the bank mostly move the next step, not the date (docs/COLLAPSE.md): say so when it moves
   if (before.step?.name && after.step?.name && before.step.name !== after.step.name) parts.push(`Your next step is now: ${after.step.name}.`);
   if (after.typical === 0 && before.typical > 0) parts.push('Every number in your plan is now yours.');
@@ -347,8 +347,8 @@ export function numbersOf(plan, doc, ref, { now = new Date() } = {}) {
     R('simpleYears', 'Each month', 'Years until work is optional at this savings rate, starting from zero', simple, 'simpleMath', ['income', 'spending'], v => `${(Math.round(v * 10) / 10).toFixed(1)} years`),
     R('hourly', 'Each month', 'What an hour of your work earns', m.hourly, 'realWage', ['income'], v => `${fmt.money(v, { cents: true })} an hour`),
     R('runway', 'Safety', 'How long your cash lasts', m.runwayMonths, null, ['cash', 'spending'], months),
-    { id: 'littleE', group: 'Safety', label: 'little e (small emergencies)', idea: 'starterFund', value: little ? (little.done ? `Covered (${fmt.money(little.target ?? 0)})` : `${fmt.money(little.have ?? 0)} of ${fmt.money(little.target ?? 0)}`) : null, text: 'Covers a plumbing-size emergency: $1,000 or your highest deductible, whichever is smaller.', ask: little ? [] : ['cash'], typical: rests('cash') },
-    R('ruleOf5', 'Safety', 'big e (losing a job), by the Rule of 5', m.ruleOf5, 'ruleOf5', ['spending']),
+    { id: 'littleE', group: 'Safety', label: 'Starter emergency fund (small emergencies)', idea: 'starterFund', value: little ? (little.done ? `Covered (${fmt.money(little.target ?? 0)})` : `${fmt.money(little.have ?? 0)} of ${fmt.money(little.target ?? 0)}`) : null, text: 'Covers a plumbing-size emergency: $1,000 or your highest deductible, whichever is smaller.', ask: little ? [] : ['cash'], typical: rests('cash') },
+    R('ruleOf5', 'Safety', 'Full emergency fund (losing a job), by the Rule of 5', m.ruleOf5, 'ruleOf5', ['spending']),
     R('netWorth', 'What you have', 'Net worth', m.netWorth, null, ['cash', 'invested', 'card']),
     R('liquid', 'What you have', 'Net worth you can reach', m.liquidNetWorth, null, ['cash', 'card']),
     { id: 'debtFree', group: 'What you have', label: 'Debt free (cards and other consumer debt)', idea: 'avalanche', value: debtFree ? debtFree.date : x.debts.length ? null : 'No debt', text: debtFree?.what ?? 'Nothing owed.', ask: [], typical: rests('card', 'income', 'spending') },
