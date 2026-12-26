@@ -37,3 +37,4 @@ game/core/statuses.js
 game/core/paylayers.js
 game/era/gamecopy.js
 game/core/coachfee.js
+game/core/papers.js
