@@ -148,6 +148,7 @@ The parts you will meet most:
 | `js/math/goalplans.js` | Goals with a cost and a date, on both sides of work stopping. Before: a monthly amount, after what others cover and cash above the cushion. After: a spend at an age from the retirement money, and what that adds to the retirement number. Also a goal's three prices: full, with the skills you have, with the skills you could learn (the map is `GOAL_SKILLS` in `rules.js`, every row a guess). |
 | `js/math/suggest.js` | The travel agent: three stops to suggest on Goals from `data/suggest.json` (each row has conditions: age, step of the path, kids, partner, renter or owner, retired), ranked by what matters to the person, each with what it would move. Every cost is a guess. |
 | `js/math/advice.js` | The advice translator in the app: each famous money rule of the game's list (`game/core/frameworks.js`, the one copy) read for this plan as fits you now, no longer fits (unlearn now), for later, already passed, or written for a different life, with one line of why. Who each rule was written for is `data/advice.json`. |
+| `js/math/layers.js` | "Turn it" on the growth chart: the plan as layers (Main, each Sim that holds something, and every goal and life change priced Lean, Usual and Comfortable), each the growth chart's own run on that version, with the goals by age added up for the life face and the joy figure the taps give. A plan with a blank balance has none. |
 | `js/math/spendlearn.js` | Learning to spend, for a plan within five years of work stopping or past it: who it shows for, three practice spends sized from the safe amount and held inside one guardrail step, and the meter (the share of the month's safe amount already spent, from the money log; with nothing logged it says what it needs). The cards are the deck `spend` in `data/decks.json`. |
 | `js/math/goalmoves.js` | What a goal moves: the age work is optional and the retirement number, with the goal and without it (the plan run twice). |
 | `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
@@ -255,6 +256,7 @@ The parts you will meet most:
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
 | `js/screens/outlook.js` | The What if sliders, the life view, Level 2 "Sharpen your plan". |
 | `js/screens/charts.js` | The Charts page: growth, where your money goes, the milestone timeline and debt payoff, one at a time, each with its math. |
+| `js/screens/turn.js` | "Turn it", under the growth chart: the layers as small charts on one scale, with three faces (money over time, life over time, both) turned by the arrows. |
 | `js/screens/setup.js` | On Today: to-dos the person or their coach added (an account in three stages, waiting on something with a day to check back), the later list, and the session checklist with its Answered and Solid bars. |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
 | `js/screens/skills.js` | The Learn tab: the skill tree, and the fold "Famous money rules, read for your plan" (the advice translator). |

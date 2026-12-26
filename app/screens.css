@@ -2026,3 +2026,16 @@ main.progress .amt small {
 .gprices .fold {
   margin: 6px 0;
 }
+/* ==== turn.js ====
+   The layers, one small chart each: one under the other on a phone, side by side where there is room. */
+.turn .faces {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.turn .stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px 20px;
+}

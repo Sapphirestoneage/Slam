@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=9d58b774';
-import { everyGoal } from './goalplans.js?v=9d58b774';
-import { returnOf } from './retire.js?v=9d58b774';
-import { isRetired } from './income.js?v=9d58b774';
-import { notCounted } from './waits.js?v=9d58b774';
-import { agesSay } from './outlook.js?v=9d58b774';
-import { money, pct } from './fmt.js?v=9d58b774';
+import { forecast } from './forecast.js?v=4fcc0573';
+import { everyGoal } from './goalplans.js?v=4fcc0573';
+import { returnOf } from './retire.js?v=4fcc0573';
+import { isRetired } from './income.js?v=4fcc0573';
+import { notCounted } from './waits.js?v=4fcc0573';
+import { agesSay } from './outlook.js?v=4fcc0573';
+import { money, pct } from './fmt.js?v=4fcc0573';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).

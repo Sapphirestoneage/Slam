@@ -1,16 +1,16 @@
 // The ways to take money out that the retirement engine knows, with its settings for each, and the plan as the
 // plain facts the adapter starts from. This file does not call the engine (js/math/retireplan.js is the one
 // adapter that does).
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=9d58b774';
-import { couple, both, takeHome } from './picture.js?v=9d58b774';
-import { basics, monthlyFor } from './retire.js?v=9d58b774';
-import { isRetired } from './income.js?v=9d58b774';
-import { forecast } from './forecast.js?v=9d58b774';
-import { socialSecurity, payFacts } from './social.js?v=9d58b774';
-import { healthChoices } from './later.js?v=9d58b774';
-import { money } from './fmt.js?v=9d58b774';
-import { medicareMonth } from './after.js?v=9d58b774';
-import { afterGoals, goalYears } from './goalplans.js?v=9d58b774';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=4fcc0573';
+import { couple, both, takeHome } from './picture.js?v=4fcc0573';
+import { basics, monthlyFor } from './retire.js?v=4fcc0573';
+import { isRetired } from './income.js?v=4fcc0573';
+import { forecast } from './forecast.js?v=4fcc0573';
+import { socialSecurity, payFacts } from './social.js?v=4fcc0573';
+import { healthChoices } from './later.js?v=4fcc0573';
+import { money } from './fmt.js?v=4fcc0573';
+import { medicareMonth } from './after.js?v=4fcc0573';
+import { afterGoals, goalYears } from './goalplans.js?v=4fcc0573';
 
 // The ways to take money out: id, name, one plain line. The first is the one the plan uses.
 export const WAYS = [

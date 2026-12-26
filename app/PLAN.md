@@ -19,14 +19,14 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/keep.js`, `math/moves.js`, `math/path.js`, `math/todo.js` |
 | `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/coach.js`, `math/moves.js` |
 | `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `math/keep.js`, `screens/ask.js`, `screens/map.js`, `screens/profile.js` |
-| `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js`, `screens/export.js` |
+| `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js`, `math/layers.js`, `screens/export.js` |
 | `when` | The day each answer last changed, by question id. For the audit. | `screens/keep.js`, `store.js` | `math/audit.js`, `math/keep.js` |
 | `revealed` | The plan has been shown once: the menu is open from then on. | `screens/reveal.js` | `main.js`, `screens/account.js`, `screens/part.js`, `screens/profile.js` |
 | `saw` | The graph at the end of a part of the questions, by part: the day it was shown. | `screens/part.js` | none |
 | `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | none | `screens/reveal.js` |
 | `feels` | Each answer to "How do you feel about money?", 1 to 5, with its date. | `screens/recur.js`, `store.js` | `math/levels.js`, `math/outlook.js` |
 | `history` | A snapshot at each check-in: the date and the main numbers then. | `screens/recur.js`, `screens/reveal.js` | `math/keep.js`, `math/outlook.js`, `math/progress.js` |
-| `life` | The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map (by the id of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out); real: the life line shows Real life; tags: what each goal does for the person, by goal id ('adds' or 'frees'). | `screens/goals.js`, `screens/life.js`, `screens/stops.js` | `math/goalplans.js`, `math/life.js`, `math/map.js` |
+| `life` | The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map (by the id of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out); real: the life line shows Real life; tags: what each goal does for the person, by goal id ('adds' or 'frees'). | `screens/goals.js`, `screens/life.js`, `screens/stops.js` | `math/goalplans.js`, `math/layers.js`, `math/life.js`, `math/map.js` |
 | `filled` | What someone else entered (a coach, or a file started for the person), by question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'. | `math/together.js`, `screens/profile.js`, `store.js` | none |
 | `people` | The people on the plan beyond the person and a partner. | `screens/together.js` | `math/audit.js`, `math/income.js` |
 | `link` | The share link: on or off, and what the read-only copy also shows (amounts, accounts, owed). | `screens/together.js` | `main.js` |
@@ -40,9 +40,9 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `ticks` | Deck cards ticked "I did this", by deck and card id, with the day. | `math/decks.js` | none |
 | `quotes` | The person's own number in place of a typical one on a deck card. | `math/decks.js` | `math/after.js` |
 | `recaps` | The recaps a coach sent after a call (End call), the last 20. | `screens/livecall.js` | none |
-| `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js`, `screens/livecall.js` | `math/states.js` |
+| `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js`, `screens/livecall.js` | `math/layers.js`, `math/states.js` |
 | `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
-| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/life.js`, `screens/outlook.js`, `screens/recur.js`, `screens/stops.js` | `math/forecast.js`, `math/heartbeat.js`, `math/map.js`, `math/states.js`, `screens/five.js` |
+| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/life.js`, `screens/outlook.js`, `screens/recur.js`, `screens/stops.js` | `math/forecast.js`, `math/heartbeat.js`, `math/layers.js`, `math/map.js`, `math/states.js`, `screens/five.js` |
 | `assume` | The person's own return and withdrawal rates. | `math/scen.js` | `math/five.js`, `math/flow.js`, `math/outlook.js`, `math/retire.js`, `math/retired.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/goals.js`, `screens/skills.js` | `math/goalplans.js`, `math/levels.js` |
 | `sims` | The last choices in each simulator, by simulator id. | `screens/recur.js` | none |

@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// "Turn it" (SLAM-VISION-1, part 10): the plan as layers. Main is the line the growth chart already draws, a Sim is
+// simPlan's line, and Lean, Usual and Comfortable price every goal at 75, 100 and 125 percent. Made-up clients only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CLIENTS } from './clients.js';
+import { layers, allOneWay } from '../js/math/layers.js';
+import { growth } from '../js/math/outlook.js';
+import { simPlan } from '../js/math/scen.js';
+import { everyGoal } from '../js/math/goalplans.js';
+
+const NOW = new Date(2026, 11, 15);
+const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
+const by = (L, name) => L.layers.find(l => l.name === name);
+const names = L => L.layers.map(l => l.name);
+// A layer's line is a growth line, with a blank (null) past its own last age.
+const sameLine = (layer, L, g) =>
+  assert.deepEqual(
+    layer.vals,
+    L.ages.map((_, i) => g.plan[i] ?? null)
+  );
+// A car in 3 years and a trip at 70, on a plan with no goal of its own.
+const twoGoals = p => {
+  p.goals = [
+    { id: 'g1', kind: 'car', cost: 30000, when: 'y3' },
+    { id: 'g2', kind: 'travel', cost: 20000, when: 'age:70' },
+  ];
+  return p;
+};
+
+test('a new plan with no goal and no Sim has one layer, Main, and it is the growth chart\u2019s own line', () => {
+  const p = plan('cards'),
+    L = layers(p, NOW),
+    g = growth(p, NOW);
+  assert.deepEqual(names(L), ['Main']);
+  assert.deepEqual(L.ages, g.ages);
+  assert.deepEqual(L.layers[0].vals, g.plan);
+  assert.equal(L.layers[0].stop, g.stop);
+  assert.deepEqual(L.layers[0].goals, []);
+  assert.equal(L.lifeTop, 1000); // no goal: the flat line still gets a scale
+  assert.match(L.layers[0].lifeSay, /^No goal with a cost and a date yet\.$/);
+  assert.match(L.how, /Lean, Usual, Comfortable price every goal .* \(75, 100, 125 percent .* once one has a price/);
+});
+
+test('two goals: the life line adds up their prices by hand, at 75, 100 and 125 percent', () => {
+  // The client is 28. The car is 3 years out (age 31): $30,000. The trip is at 70: $20,000.
+  // Usual: $30,000 from 31, $50,000 from 70. Lean is 75%: $22,500 then $37,500. Comfortable is 125%: $37,500 then
+  // $62,500.
+  const p = twoGoals(plan('cards')),
+    L = layers(p, NOW),
+    at = (name, age) => by(L, name).life[age - L.ages[0]];
+  assert.deepEqual(names(L), ['Main', 'Lean', 'Usual', 'Comfortable']);
+  assert.equal(L.ages[0], 28);
+  for (const [name, car, both] of [
+    ['Main', 30000, 50000],
+    ['Usual', 30000, 50000],
+    ['Lean', 22500, 37500],
+    ['Comfortable', 37500, 62500],
+  ]) {
+    assert.equal(at(name, 30), 0, name);
+    assert.equal(at(name, 31), car, name);
+    assert.equal(at(name, 69), car, name);
+    assert.equal(at(name, 70), both, name);
+    assert.equal(by(L, name).life.at(-1), both, name);
+    assert.deepEqual(
+      by(L, name).goals.map(m => [m.n, m.age, m.cost, m.sum]),
+      [
+        [1, 31, car, car],
+        [2, 70, both - car, both],
+      ]
+    );
+  }
+  assert.equal(L.lifeTop, 62500);
+  // Nobody picked a way, so Usual is Main. Main is still the line the growth chart draws.
+  assert.deepEqual(by(L, 'Usual').vals, by(L, 'Main').vals);
+  sameLine(by(L, 'Main'), L, growth(p, NOW));
+  assert.match(by(L, 'Lean').lifeSay, /^Goals: 1\. A car, age 31: \$22,500\. 2\. The trip, age 70: \$15,000\.$/);
+  // The saved plan is not touched, and each way is on every goal.
+  assert.equal(p.life, undefined);
+  assert.deepEqual(
+    everyGoal(allOneWay(p, 'lean', NOW), NOW).map(g => g.way),
+    ['lean', 'lean']
+  );
+});
+
+test('a Sim layer is simPlan\u2019s line, and Main stays the saved plan\u2019s', () => {
+  const p = twoGoals(plan('couple-kids'));
+  p.scen = [
+    { w: { spend: 300 }, stretches: [] },
+    { w: {}, stretches: [] },
+  ];
+  const L = layers(p, NOW);
+  // Sim 2 holds nothing, so it is not a layer.
+  assert.deepEqual(names(L), ['Main', 'Sim 1', 'Lean', 'Usual', 'Comfortable']);
+  sameLine(by(L, 'Main'), L, growth(p, NOW));
+  sameLine(by(L, 'Sim 1'), L, growth(simPlan(p, p.scen[0]), NOW));
+  assert.notDeepEqual(by(L, 'Sim 1').vals, by(L, 'Main').vals);
+  assert.match(by(L, 'Sim 1').say, /^Sim 1: .* at \d+, when work can stop, and .* at 95\. Spend \$300 less a month\.$/);
+  // One scale for every layer: the top is no higher than the highest line.
+  assert.ok(L.top <= Math.max(...L.layers.flatMap(l => l.vals)));
+});
+
+test('Lean ends no lower than Comfortable for three clients: new, near stopping and retired', () => {
+  for (const id of ['cards', 'near-retired', 'retired']) {
+    const L = layers(twoGoals(plan(id)), NOW),
+      [lean, usual, comfy] = ['Lean', 'Usual', 'Comfortable'].map(n => by(L, n).vals.at(-1));
+    assert.ok(lean >= usual && usual >= comfy, `${id}: ${lean}, ${usual}, ${comfy}`);
+    assert.ok(lean > comfy, `${id}: the cheaper goals leave more`);
+  }
+});
+
+test('joy is the figure the joy taps already give, the same on each layer, and null with no taps', () => {
+  const p = twoGoals(plan('cards'));
+  assert.ok(layers(p, NOW).layers.every(l => l.joy === null && !/average dollar/.test(l.lifeSay)));
+  // By hand: (2 x 1,750 + 4 x 650 + 2 x 160 + 1 x 280 + 5 x 700) / 3,540 = 10,200 / 3,540 = 2.88.
+  p.joy = { spend_home: 2, spend_food: 4, spend_move: 2, spend_bills: 1, spend_fun: 5 };
+  const L = layers(p, NOW);
+  for (const l of L.layers) assert.ok(Math.abs(l.joy - 10200 / 3540) < 1e-9, l.name);
+  assert.match(L.layers[0].lifeSay, /An average dollar brings you 2\.9 of 5\.$/);
+});
+
+test('a blank balance: no layers, and the words say how many amounts it needs', () => {
+  const L = layers(twoGoals(plan('blanks')), NOW);
+  assert.deepEqual(L.layers, []);
+  assert.equal(L.say, 'Turn it needs 5 amounts first.');
+});
+
+test('all 25 clients: layers come back whole, and while both still work Lean is never under Comfortable', () => {
+  assert.equal(CLIENTS.length, 25);
+  for (const c of CLIENTS) {
+    const p = structuredClone(c.plan);
+    if (!everyGoal(p, NOW).length) twoGoals(p);
+    p.scen = [{ w: { spend: 200 }, stretches: [] }];
+    const L = layers(p, NOW);
+    if (c.id === 'blanks') {
+      assert.deepEqual(L.layers, []);
+      continue;
+    }
+    assert.deepEqual(names(L), ['Main', 'Sim 1', 'Lean', 'Usual', 'Comfortable'], c.id);
+    for (const l of L.layers) {
+      assert.equal(l.vals.length, L.ages.length, c.id);
+      assert.equal(l.life.length, L.ages.length, c.id);
+      assert.ok(Number.isFinite(l.vals[0]) && l.vals.every(v => v === null || Number.isFinite(v)), c.id);
+      assert.ok(!/NaN|undefined|null|Infinity/.test(l.say + l.lifeSay), `${c.id}: ${l.say} ${l.lifeSay}`);
+    }
+    assert.ok(Number.isFinite(L.top) && Number.isFinite(L.lifeTop), c.id);
+    // A cheaper plan can stop work sooner and then live on the money longer, so the lines are compared only while
+    // both versions are still working.
+    const lean = by(L, 'Lean'),
+      comfy = by(L, 'Comfortable'),
+      upTo = Math.min(lean.stop, comfy.stop) - L.ages[0];
+    for (let i = 0; i <= upTo; i += 1) assert.ok(lean.vals[i] >= comfy.vals[i], `${c.id} at ${L.ages[i]}`);
+  }
+});

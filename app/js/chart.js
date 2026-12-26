@@ -9,7 +9,7 @@ function s(tag, attrs = {}, ...kids) {
   return el;
 }
 
-// cap (optional): the highest value the chart shows; a line that passes it runs along the top.
+// cap (optional): the highest value the chart shows; a line that passes it runs along the top. top: the axis reaches it.
 // ys2 (optional): a second series on the same axis, drawn dashed; names: [first, second] for the legend.
 // xs: numbers; ys: numbers; xLabel(x) and yLabel(y) format; target: { y, label } draws a dashed line; tip(i) the
 // readout. marks (optional): [{ x, y, n }] a numbered ring on the line (the screen lists what each number is). A
@@ -23,7 +23,7 @@ export function lineChart(o) {
     T = 14,
     B = 24;
   const min = Math.min(0, ...ys),
-    top = Math.max(...ys, ...(ys2 ?? []), target?.y ?? 0), // a null counts as 0 here
+    top = Math.max(...ys, ...(ys2 ?? []), target?.y ?? 0, o.top ?? 0), // a null counts as 0 here
     max = (Math.min(top, cap ?? top) - min) * 1.05 + min || 1,
     x0 = xs[0],
     x1 = xs[xs.length - 1] || 1;
