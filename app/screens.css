@@ -416,6 +416,12 @@ details.five {
 .pickbar {
   margin: 0 0 8px;
 }
+.pickbar > summary {
+  display: inline-flex;
+}
+.pickbar[open] > summary {
+  margin-bottom: 6px;
+}
 .item.pick {
   display: flex;
   gap: 12px;

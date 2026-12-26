@@ -3,15 +3,15 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=099d9346';
-import { reorder } from './jobs.js?v=099d9346';
-import { itemName } from '../flow.js?v=099d9346';
-import { money } from '../math/fmt.js?v=099d9346';
-import { adder } from './ledger-add.js?v=099d9346';
-import { totalRow } from './total.js?v=099d9346';
-import { lineEditor, missing } from './ledger-line.js?v=099d9346';
+import { h, btn } from '../ui.js?v=ac174619';
+import * as store from '../store.js?v=ac174619';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=ac174619';
+import { reorder } from './jobs.js?v=ac174619';
+import { itemName } from '../flow.js?v=ac174619';
+import { money } from '../math/fmt.js?v=ac174619';
+import { adder } from './ledger-add.js?v=ac174619';
+import { totalRow } from './total.js?v=ac174619';
+import { lineEditor, missing } from './ledger-line.js?v=ac174619';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
@@ -174,56 +174,62 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     }
     wrap.replaceChildren(
       ...[
-        items.length > 1
+        // Removing several and the order are rare: both wait behind one small menu.
+        items.length > 1 && !picking
           ? h(
-              'div',
-              { class: 'row pickbar' },
-              picking
-                ? [
-                    btn(
-                      'Select empty ones',
-                      () => {
-                        items.filter(empty).forEach(x => picked.add(x.id));
-                        draw();
-                      },
-                      'ghost small'
-                    ),
-                    btn(picked.size ? `Remove (${picked.size})` : 'Remove', removePicked, 'primary small', {
-                      disabled: picked.size ? null : true,
-                    }),
-                    btn(
-                      'Cancel',
-                      () => {
-                        picking = false;
-                        picked.clear();
-                        draw();
-                      },
-                      'link'
-                    ),
-                  ]
-                : [
-                    btn(
-                      'Select to remove',
-                      () => {
-                        picking = true;
-                        open.clear();
-                        draw();
-                      },
-                      'ghost small'
-                    ),
-                    btn(
-                      'Reorder',
-                      () => {
-                        ordering = true;
-                        open.clear();
-                        draw();
-                      },
-                      'ghost small'
-                    ),
-                  ]
+              'details',
+              { class: 'pickbar' },
+              h('summary', { class: 'btn ghost small' }, 'Remove or reorder'),
+              h(
+                'div',
+                { class: 'row' },
+                btn(
+                  'Select to remove',
+                  () => {
+                    picking = true;
+                    open.clear();
+                    draw();
+                  },
+                  'ghost small'
+                ),
+                btn(
+                  'Reorder',
+                  () => {
+                    ordering = true;
+                    open.clear();
+                    draw();
+                  },
+                  'ghost small'
+                )
+              )
             )
           : null,
-        items.length
+        picking
+          ? h('div', { class: 'row pickbar' }, [
+              btn(
+                'Select empty ones',
+                () => {
+                  items.filter(empty).forEach(x => picked.add(x.id));
+                  draw();
+                },
+                'ghost small'
+              ),
+              btn(picked.size ? `Remove (${picked.size})` : 'Remove', removePicked, 'primary small', {
+                disabled: picked.size ? null : true,
+              }),
+              btn(
+                'Cancel',
+                () => {
+                  picking = false;
+                  picked.clear();
+                  draw();
+                },
+                'link'
+              ),
+            ])
+          : null,
+        // The counts sort a long list. A short one is read at a glance.
+        items.length >= 4
           ? h(
               'div',
               { class: 'counters' },
@@ -253,7 +259,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
                 'link'
               )
             )
-          : items.length > 2
+          : items.length >= 4
             ? h('p', { class: 'muted small hint' }, 'Tap a count to see only those. Tap it again to hide them.')
             : null,
         fill && totalQ ? totalRow(totalQ, list, draw) : null,
@@ -263,16 +269,22 @@ export function ledger(step, p, next, at = null, totalQ = null) {
             h(
               'section',
               { class: 'group' },
-              h(
-                'div',
-                { class: 'ghead' },
-                h(
-                  'strong',
-                  {},
-                  inst === 'Business · ' ? 'Business · bank not picked yet' : inst || 'Bank not picked yet'
-                ),
-                h('span', { class: 'muted small' }, `${xs.length} · ${money(xs.reduce((s, x) => s + (x.bal ?? 0), 0))}`)
-              ),
+              // Lines are grouped by bank. With no bank named on any of them there is one group, and no heading.
+              groups.size > 1 || inst
+                ? h(
+                    'div',
+                    { class: 'ghead' },
+                    h('strong', {}, inst === 'Business · ' ? 'Business · no bank named' : inst || 'No bank named'),
+                    // A line with no amount yet is not $0: the sum shows once every line of the group has its number.
+                    h(
+                      'span',
+                      { class: 'muted small' },
+                      xs.some(x => typeof x.bal !== 'number')
+                        ? count(xs.length)
+                        : `${count(xs.length)} · ${money(xs.reduce((s, x) => s + x.bal, 0))}`
+                    )
+                  )
+                : null,
               xs.map(item)
             )
           ),
