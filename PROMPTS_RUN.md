@@ -35,4 +35,4 @@ The one prompt log. Each time a named prompt is started, resumed or done, one li
 | NEXTQ-1 | v1 | Done | 2026-12-20 | Effects, the ripple math, growth rates, The next question, Stack it and My stack, on six tools (questions 717 to 724) |
 | SLAM-INVITE-6 | v1 | Started | 2026-12-20 16:00 | |
 | SLAM-INVITE-6 | v1 | Done | 2026-12-20 | The mail function's table grants applied live; "Email me a link" on the app sign-in; tip confirm links end after 14 days; account delete clears the tip tables (migration waits for a yes); the admin tips count line (question 725) |
-| SLAM-VISION-1 | v2 | Started | 2026-12-26 | Branch vision-1, from beta at 6aff9f3a |
+| SLAM-VISION-1 | v2 | Done | 2026-12-27 | Branch vision-1 (beta merged in; not on beta or main). 1 three states: built. 2 know the person first: built. 3 goals on both sides: built. 4 skills lower a price: built, every range a guess. 5 heartbeat: built, every bump a guess. 6 the map: built. 7 travel agent: built. 8 advice translator: built. 9 learning to spend: built, meter is this month only. 10 depth view: built flat, depth did not read at 390 (question 792). App limit 36,500 on this branch. |

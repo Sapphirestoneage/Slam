@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 792. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 793. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (95)
+### December 2026: open (96)
 
 | # | What it is about |
 |---|---|
+| [792](docs/questions/2026-12.md#q792) | SLAM-VISION-1 v2 (Dec 27 2026, branch vision-1): what I chose, for your yes or no. |
 | [788](docs/questions/2026-12.md#q788) | SLAM-NIGHT-1, Task 1 (Dec 26 2026), blank balances: what I chose, for your yes or no. |
 | [785](docs/questions/2026-12.md#q785) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
 | [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |
