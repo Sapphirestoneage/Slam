@@ -3,30 +3,31 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=e8d86679';
-import * as store from '../store.js?v=e8d86679';
-import { terms } from '../terms.js?v=e8d86679';
-import { steps, stillOpen } from '../flow.js?v=e8d86679';
-import { roughLine } from '../math/rough.js?v=e8d86679';
-import { guesses } from '../math/sharpen.js?v=e8d86679';
-import { returnOf, drawOf } from '../math/retire.js?v=e8d86679';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=e8d86679';
-import { labelOf } from '../math/flow.js?v=e8d86679';
-import { numberFor } from '../math/moves.js?v=e8d86679';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=e8d86679';
-import { focusAll } from '../math/focus.js?v=e8d86679';
-import { checkinCard } from './recur.js?v=e8d86679';
-import { audit } from '../math/audit.js?v=e8d86679';
-import { road } from './road.js?v=e8d86679';
-import { todoBox, sessionCard } from './setup.js?v=e8d86679';
-import { upToCard, logSpend } from './keep.js?v=e8d86679';
-import { calLink, sharpenCard } from './outlook.js?v=e8d86679';
-import * as auth from '../auth.js?v=e8d86679';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=e8d86679';
-import { lead } from '../math/live.js?v=e8d86679';
-import { checkin } from '../math/outlook.js?v=e8d86679';
-import { pieces } from '../math/onepage.js?v=e8d86679';
-import { gentleHero, bigNumbers } from './livecall.js?v=e8d86679';
+import { gather } from '../math/gather.js?v=c27f5063';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=c27f5063';
+import * as store from '../store.js?v=c27f5063';
+import { terms } from '../terms.js?v=c27f5063';
+import { steps, stillOpen } from '../flow.js?v=c27f5063';
+import { roughLine } from '../math/rough.js?v=c27f5063';
+import { guesses } from '../math/sharpen.js?v=c27f5063';
+import { returnOf, drawOf } from '../math/retire.js?v=c27f5063';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=c27f5063';
+import { labelOf } from '../math/flow.js?v=c27f5063';
+import { numberFor } from '../math/moves.js?v=c27f5063';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=c27f5063';
+import { focusAll } from '../math/focus.js?v=c27f5063';
+import { checkinCard } from './recur.js?v=c27f5063';
+import { audit } from '../math/audit.js?v=c27f5063';
+import { road } from './road.js?v=c27f5063';
+import { todoBox, sessionCard } from './setup.js?v=c27f5063';
+import { upToCard, logSpend } from './keep.js?v=c27f5063';
+import { calLink, sharpenCard } from './outlook.js?v=c27f5063';
+import * as auth from '../auth.js?v=c27f5063';
+import { pct, dayMonth, monthYear } from '../math/fmt.js?v=c27f5063';
+import { lead } from '../math/live.js?v=c27f5063';
+import { checkin } from '../math/outlook.js?v=c27f5063';
+import { pieces } from '../math/onepage.js?v=c27f5063';
+import { gentleHero, bigNumbers } from './livecall.js?v=c27f5063';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -309,7 +310,8 @@ function coachCard() {
 
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
-  const first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
+  const need = gather(p),
+    first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
       'section',
@@ -324,6 +326,7 @@ function jobs(p, data, go, now) {
     pageRow(p, row),
     first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
     checkin(p, now).due ? checkinCard(p, go, now) : null,
+    need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
     sharpenCard(p, data, go, now, true),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
   );

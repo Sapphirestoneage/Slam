@@ -60,6 +60,7 @@ export const REF = {
       phaseOutPer1000: 50,
       ageUnder: 17,
     },
+    mortgageDebtLimit: 750000,
     seniorExtra: {
       single: 2050,
       married: 1650,

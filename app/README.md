@@ -159,8 +159,14 @@ The parts you will meet most:
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |
 | `js/math/bankfile.js` | Reads a bank or card file however the bank wrote it: commas, tabs or semicolons, summary lines above the header, no header, a misleading column name. |
+| `js/math/gather.js` | The list of papers to gather, made from the plan: a line for each card, loan and account, the pay stub, the match, the health plan. A line ticks itself when its numbers are in. |
+| `js/math/progress.js` | One row a month from the check-in snapshots and the bank files: net worth, owed, in, out, kept, and how net worth moved. |
 | `js/math/pdf.js` | Rows from the text of a PDF statement: a line that starts with a date and ends with an amount. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
+| `js/math/payref.js` | The paycheck and tax-view rules (how a W-4 is read, lines taken before tax, state programs, education credit, premium credit). Written by `node tools/app_payref.cjs` from `data/payroll-2026.json`. Do not edit by hand. |
+| `js/math/paycheck.js` | The paycheck rebuilder: one stub line by line, the compare with the real stub, the W-2 boxes and the refund or amount owed. |
+| `js/math/statetax.js` | State and city income tax: New York by its brackets, credits and its own rules; any other state by one rate. |
+| `js/math/taxview.js` | The tax view: a year in Form 1040 order from the plan's own numbers, this year and next, with marginal rate, effective rate and room left in the bracket. Also the premium credit and the required withdrawal. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
 | `js/math/sims.js` | The twelve simulators. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
@@ -192,6 +198,8 @@ The parts you will meet most:
 | `js/screens/sections.js` | The pages behind the tabs of the L: Money in, Money out, What you owe, What you have, Goals and life, Calculators, Charts, Show the math, Share, Tasks. |
 | `js/screens/place.js` | The page of one place: its screens as rows. On My money each row carries its number. |
 | `js/screens/call.js` | On a call: where the plan stands, what to ask next (most useful first), and everything they told you by area. Each question comes back here. |
+| `js/screens/gather.js` | What to gather: the papers the plan still needs, what each is for, where to find it, and the screen that takes it in. Copies as a message. |
+| `js/screens/progress.js` | How far you have come: the change since the first month, net worth as a line, and each month's in, out, kept and net worth. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
 | `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |

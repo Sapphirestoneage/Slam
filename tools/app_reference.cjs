@@ -16,6 +16,7 @@ function build(d) {
     tax: {
       ...pick(t, ['standardDeduction', 'brackets', 'socialSecurityWageBase', 'socialSecurityRate', 'medicareRate']),
       ...pick(t, ['additionalMedicareRate', 'additionalMedicareOver', 'selfEmployedBase', 'saltCap', 'ctc']),
+      mortgageDebtLimit: t.mortgageDebtLimit,
       seniorExtra: pick(t.seniorExtra, ['single', 'married', 'age']),
       seniorBonus: pick(t.seniorBonus, ['amount', 'phaseOutSingle', 'phaseOutJoint', 'phaseOutRate', 'through']),
       saver: pick(t.saversCredit, ['maxContribution', 'rates', 'joint', 'head', 'single']),

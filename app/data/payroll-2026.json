@@ -1,0 +1,299 @@
+{
+  "about": "The rules the paycheck rebuilder and the tax view need that the shared reference file (data/reference-2026.json) does not hold. Each rule has its source and the day it was last checked. node tools/app_payref.cjs writes app/js/math/payref.js from this file.",
+  "year": 2026,
+  "checked": "2026-12-25. Written from the published rules as the build assistant knows them. irs.gov and the state sites do not open from the build machine, so each number waits for a person to check it against its source (question in QUESTIONS.md).",
+  "periods": {
+    "week": 52,
+    "two_weeks": 26,
+    "twice": 24,
+    "month": 12
+  },
+  "withholding": {
+    "source": "IRS Publication 15-T (2026), Percentage Method Tables for Automated Payroll Systems, Worksheet 1A, for a Form W-4 from 2020 or later",
+    "date": "2026-12-25",
+    "rule": "A year of this paycheck, plus Step 4(a), less Step 4(b), less the standard deduction, goes through the year's brackets. The answer, less Step 3, is spread over the paychecks; Step 4(c) is added to each one. A ticked Step 2 box halves the standard deduction and every bracket. The IRS tables are those same brackets written out, so the app reads the brackets from ref.js and keeps no second copy.",
+    "step2Halves": 2,
+    "extraMedicareOver": 200000,
+    "extraMedicareSource": "Internal Revenue Code 3102(f): an employer takes the extra 0.9% on pay over $200,000 in the year, whatever the filing status"
+  },
+  "pretax": {
+    "about": "Each line taken from pay before tax. income: it lowers the pay that income tax is taken from. payroll: it also lowers the pay that Social Security and Medicare are taken from. box12: its code in box 12 of the W-2.",
+    "source": "IRS Publication 15-B (2026) and Publication 15 (2026), section 5; General Instructions for Forms W-2 and W-3 (2026)",
+    "date": "2026-12-25",
+    "lines": {
+      "k401": {
+        "name": "401(k), before tax",
+        "income": true,
+        "payroll": false,
+        "box12": "D"
+      },
+      "hsa": {
+        "name": "HSA",
+        "income": true,
+        "payroll": true,
+        "box12": "W"
+      },
+      "health": {
+        "name": "Health insurance",
+        "income": true,
+        "payroll": true
+      },
+      "dental": {
+        "name": "Dental",
+        "income": true,
+        "payroll": true
+      },
+      "vision": {
+        "name": "Vision",
+        "income": true,
+        "payroll": true
+      },
+      "fsa": {
+        "name": "FSA",
+        "income": true,
+        "payroll": true
+      },
+      "commuter": {
+        "name": "Commuter",
+        "income": true,
+        "payroll": true
+      }
+    },
+    "afterTax": {
+      "roth401k": {
+        "name": "Roth 401(k)",
+        "box12": "AA"
+      },
+      "garnishment": {
+        "name": "Garnishment"
+      },
+      "other": {
+        "name": "Other, after tax"
+      }
+    }
+  },
+  "statePrograms": {
+    "NY": [
+      {
+        "id": "sdi",
+        "name": "New York disability (SDI)",
+        "rate": 0.005,
+        "maxWeek": 0.6,
+        "source": "New York Workers' Compensation Law 209: an employee pays 0.5% of wages, at most 60 cents a week",
+        "date": "2026-12-25"
+      },
+      {
+        "id": "pfl",
+        "name": "New York Paid Family Leave",
+        "rate": 0.00432,
+        "maxYear": 411.91,
+        "source": "New York Department of Financial Services, decision on the 2026 premium rate (Sept 1 2025): 0.432% of gross pay, at most $411.91 for the year",
+        "date": "2026-12-25"
+      }
+    ],
+    "CA": [
+      {
+        "id": "sdi",
+        "name": "California disability (SDI)",
+        "rate": 0.013,
+        "source": "California EDD, 2026 contribution rates: 1.3% of all wages, no wage limit",
+        "date": "2026-12-25"
+      }
+    ]
+  },
+  "salt": {
+    "phaseOver": 505000,
+    "phaseRate": 0.3,
+    "floor": 10000,
+    "source": "Public Law 119-21 (2025), section 70120: for 2026 the $40,400 limit falls by 30% of income over $505,000, never below $10,000",
+    "date": "2026-12-25"
+  },
+  "dependentStandard": {
+    "floor": 1350,
+    "add": 450,
+    "source": "IRS Rev. Proc. 2025-32: the standard deduction of someone who can be claimed as a dependent is the larger of $1,350 and earned income plus $450, up to the usual amount",
+    "date": "2026-12-25"
+  },
+  "qbi": {
+    "rate": 0.2,
+    "fullUnder": {
+      "single": 201775,
+      "joint": 403500,
+      "head": 201775
+    },
+    "source": "Internal Revenue Code 199A and Rev. Proc. 2025-32: 20% of business profit (after half of the self-employment tax), never more than 20% of taxable income. Counted in full under the income line; over it the rules depend on the kind of business, so the app does not count it",
+    "date": "2026-12-25"
+  },
+  "education": {
+    "aotc": {
+      "full": 2000,
+      "nextRate": 0.25,
+      "next": 2000,
+      "refundable": 0.4
+    },
+    "llc": {
+      "rate": 0.2,
+      "max": 10000
+    },
+    "phase": {
+      "single": [
+        80000,
+        90000
+      ],
+      "joint": [
+        160000,
+        180000
+      ]
+    },
+    "source": "Internal Revenue Code 25A; IRS Publication 970. American Opportunity credit for the first four years of college, Lifetime Learning credit after. The income lines are not indexed",
+    "date": "2026-12-25"
+  },
+  "iraDeduction": {
+    "covered": {
+      "single": [
+        81000,
+        91000
+      ],
+      "joint": [
+        129000,
+        149000
+      ]
+    },
+    "spouseCovered": [
+      242000,
+      252000
+    ],
+    "source": "IRS Notice 2025-67: the 2026 income ranges where the deduction for a traditional IRA fades, for someone with a plan at work",
+    "date": "2026-12-25"
+  },
+  "premium": {
+    "poverty": {
+      "base": 15650,
+      "perPerson": 5500
+    },
+    "cliff": 4,
+    "applicable": [
+      [
+        1.33,
+        0.021,
+        0.021
+      ],
+      [
+        1.5,
+        0.0314,
+        0.0419
+      ],
+      [
+        2,
+        0.0419,
+        0.066
+      ],
+      [
+        2.5,
+        0.066,
+        0.0844
+      ],
+      [
+        3,
+        0.0844,
+        0.0996
+      ],
+      [
+        4,
+        0.0996,
+        0.0996
+      ]
+    ],
+    "source": "IRS Rev. Proc. 2025-25 (the share of income a household pays for the benchmark plan in 2026) and the 2025 HHS poverty guidelines (the ones a 2026 plan uses). No credit over 4 times the poverty line from 2026",
+    "date": "2026-12-25"
+  },
+  "rmd": {
+    "startAge": 73,
+    "uniform": {
+      "from": 72,
+      "factors": [
+        27.4,
+        26.5,
+        25.5,
+        24.6,
+        23.7,
+        22.9,
+        22.0,
+        21.1,
+        20.2,
+        19.4,
+        18.5,
+        17.7,
+        16.8,
+        16.0,
+        15.2,
+        14.4,
+        13.7,
+        12.9,
+        12.2,
+        11.5,
+        10.8,
+        10.1,
+        9.5,
+        8.9,
+        8.4,
+        7.8,
+        7.3,
+        6.8,
+        6.4
+      ]
+    },
+    "source": "IRS Publication 590-B, Uniform Lifetime Table (Table III), in use since 2022; SECURE 2.0 Act: withdrawals start at 73",
+    "date": "2026-12-25"
+  },
+  "NY": {
+    "about": "New York State and City rules beyond the brackets (those are in data/reference-2026.json). Added after the independent proof (app/test/proof/WORKED.md) showed the app left them out. The 2026 forms are not out yet: these are the 2025 form rules with the 2026 amounts the law already sets, and each waits for a check against Form IT-201 for 2026.",
+    "source": "New York Form IT-201 and its instructions (tax computation worksheets, school tax credits, pension and annuity exclusion, standard deduction table); Tax Law 606(c-1) as amended in 2025 (Empire State child credit); Form IT-216 (child care credit)",
+    "date": "2026-12-25",
+    "dependentStandard": 3100,
+    "recapture": {
+      "over": 107650,
+      "span": 50000
+    },
+    "pensionExclusion": {
+      "amount": 20000,
+      "age": 60
+    },
+    "childCredit": {
+      "each": 500,
+      "phaseOver": {
+        "single": 75000,
+        "joint": 110000,
+        "head": 75000
+      },
+      "per1000": 16.5
+    },
+    "careShare": 0.2,
+    "schoolTax": {
+      "fixed": {
+        "single": 63,
+        "joint": 125,
+        "head": 63
+      },
+      "fixedUpTo": 250000,
+      "reduction": {
+        "single": [
+          21,
+          12000
+        ],
+        "joint": [
+          37,
+          21600
+        ],
+        "head": [
+          30,
+          14400
+        ]
+      },
+      "rate": 0.00228,
+      "lowRate": 0.00171,
+      "reductionUpTo": 500000
+    },
+    "dependentExemption": 1000
+  }
+}

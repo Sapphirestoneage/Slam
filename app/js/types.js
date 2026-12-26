@@ -141,6 +141,7 @@
  *   spending group it was for in g). Newest first.
  * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
  *   moved from one spending group's amount to another's, for this month only (math/safe.js).
+ * @property {Record<string, string>} [gather] What to gather: the person's own tick on a line, by item id: 'have' or 'na'.
  * @property {Record<string, string>} [ticks] Deck cards ticked "I did this", by deck and card id, with the day.
  * @property {Record<string, number>} [quotes] The person's own number in place of a typical one on a deck card.
  * @property {{at: string, text: string}[]} [recaps] The recaps a coach sent after a call (End call), the last 20.
@@ -166,7 +167,12 @@
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.
  * @property {boolean} [sharePlaces] Also save the names of places to the account. Off unless turned on.
  * @property {string} [pageName] The name printed at the top of the one-page plan.
- * @property {string} [email] Set on the saved copy only, so a coach's list can show who it is.
+ * @property {any} [pay] One paycheck, as the paycheck page holds it: gross, every, w4 { step2, step3, a, b, c },
+ *   pretax and after (each line of one paycheck), stub (the lines of the real stub, to compare), and st (how sure
+ *   each number is).
+ * @property {any} [taxx] What the tax view knows beyond the answers: ira and hsaDirect (paid in by hand), tuition
+ *   and tuitionEarly, benefits, pension and withdrawals (a year, once retired), benchmark (the marketplace plan for
+ *   a year), withheld (box 2 of a W-2), left and earlier (a job that started mid-year), and st.
  */
 
 export {};
