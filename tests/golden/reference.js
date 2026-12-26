@@ -3,8 +3,7 @@
 // inputs, the answer Eli stated, and hand math that works the answer out again. Like expected.js, this file never
 // imports the app's code. run.js prints every row as TODO until the app has the function the case is waiting for;
 // a TODO row is counted and never fails the run. To switch a case on, add its function to BUILT in run.js.
-// "stated" is the reference. "hand" is this file's own number. Where the two differ, the stated answer stays and the
-// case says why under "gap".
+// "stated" is the reference. "hand" is this file's own number. What is still open for a case is listed under "gap".
 
 // Eli's planning rules used here.
 const REAL = 0.07; // 7% a year after inflation
@@ -41,17 +40,25 @@ const opportunity = {
   ],
 };
 
-// ---- 2. Windfall: where each dollar of extra money goes, in the order of the road ----
-// The Task 1 client (age 28) with both cards filled in. Eli's figures: $500 saved, $5,004 out a month, $1,279 left.
-// Order: starter emergency fund up to $1,000, then heavy debt (8% and up), then the full emergency fund, then invest.
-//   Starter fund: 1,000 - 500 saved = 500.
-//   Heavy debt: 5,000 at 25% + 2,000 at 22% = 7,000.
-//   Full fund: 28 / 5 = 5.6 months x 5,004 = 28,022.40, counted on top of the starter fund.
-//   Invested: what is left.
-// $12,870: 500, 7,000, 5,370, 0. Agrees with the stated answer.
-// $40,000: 500, 7,000, 28,022, 4,478. Agrees within $1: the stated 28,023 is 5.6 x 5,004.17, the amount before
-// rounding (2,900 x 26 / 12 = 6,283.33 in, less 1,279.17 left).
-function windfall({ amount, age, saved, out, debts }) {
+// ---- 2. Windfall: where each dollar of extra money would go, in the order of the road ----
+// A what-if on the client as they stand today (Eli, Dec 26 2026: "something that hasn't happened yet but might
+// happen. Use industry standard."). The Task 1 client, age 28, with both cards filled in and $500 saved.
+//   In a month: 2,900 x 26 / 12 = 6,283.33.
+//   Out a month: 4,850 of spending + card minimums (1% of the balance plus a month of interest:
+//   5,000 x (0.01 + 0.25 / 12) = 154.17 and 2,000 x (0.01 + 0.22 / 12) = 56.67) = 5,060.83. Left: 1,222.50.
+// The rule (standard practice, and the app's own ladder in app/js/math/flow.js):
+//   1. Starter emergency fund up to $1,000: 1,000 - 500 saved = 500.
+//   2. Heavy debt (8% and up): 5,000 + 2,000 = 7,000.
+//   3. The rest of the full emergency fund. The full fund is months of the expenses that remain, in total, and the
+//      starter fund is its first part. The windfall has paid the cards, so their minimums are no longer going out:
+//      28 / 5 = 5.6 months x 4,850 = 27,160 in all, so 27,160 - 1,000 = 26,160 still to fill.
+//   4. Invested: what is left.
+// $12,870: 500, 7,000, 5,370, 0.
+// $40,000: 500, 7,000, 26,160, 6,340.
+// First stated, before the rule was set: $12,870 goes 500, 7,000, 5,370, 0 (the same) and $40,000 goes 500, 7,000,
+// 28,023, 4,477. That 28,023 was 5.6 x 5,004.17 (out with only card 1 filled in, its minimum included), counted on
+// top of the starter fund.
+function windfall({ amount, age, saved, spending, debts }) {
   let left = amount;
   const take = want => {
     const got = Math.max(0, Math.min(left, want));
@@ -60,19 +67,23 @@ function windfall({ amount, age, saved, out, debts }) {
   };
   const starter = take(STARTER - saved),
     debt = take(debts.filter(d => d.rate >= HEAVY).reduce((sum, d) => sum + d.bal, 0)),
-    full = take((age / BIG_E_DIVISOR) * out);
+    full = take((age / BIG_E_DIVISOR) * spending - Math.max(STARTER, saved));
   return { starter, debt, full, invested: left };
 }
+const cardMinimum = d => d.bal * (0.01 + d.rate / 12);
+const debts = [
+  { kind: 'card', bal: 5000, rate: 0.25 },
+  { kind: 'card', bal: 2000, rate: 0.22 },
+];
 const client = {
   age: 28,
   saved: 500,
-  out: 5004,
-  left: 1279,
-  debts: [
-    { kind: 'card', bal: 5000, rate: 0.25 },
-    { kind: 'card', bal: 2000, rate: 0.22 },
-  ],
+  in: (2900 * 26) / 12,
+  spending: 4850, // the five spending groups, no debt payments
+  out: 4850 + debts.reduce((sum, d) => sum + cardMinimum(d), 0), // 5,060.83
+  debts,
 };
+client.left = client.in - client.out; // 1,222.50
 const small = windfall({ ...client, amount: 12870 }),
   large = windfall({ ...client, amount: 40000 });
 const windfallCase = {
@@ -81,24 +92,23 @@ const windfallCase = {
   waitingFor: 'windfall in app/js/math (not built yet)',
   inputs: { client, amounts: [12870, 40000] },
   rows: [
+    { key: 'Out a month today', kind: 'cash', stated: 5061, hand: client.out },
+    { key: 'Left a month today', kind: 'cash', stated: 1222, hand: client.left },
     { key: '$12,870: starter fund', kind: 'cash', stated: 500, hand: small.starter },
     { key: '$12,870: debt', kind: 'cash', stated: 7000, hand: small.debt },
     { key: '$12,870: full emergency fund', kind: 'cash', stated: 5370, hand: small.full },
     { key: '$12,870: invested', kind: 'cash', stated: 0, hand: small.invested },
     { key: '$40,000: starter fund', kind: 'cash', stated: 500, hand: large.starter },
     { key: '$40,000: debt', kind: 'cash', stated: 7000, hand: large.debt },
-    { key: '$40,000: full emergency fund', kind: 'cash', stated: 28023, hand: large.full },
-    { key: '$40,000: invested', kind: 'cash', stated: 4477, hand: large.invested },
+    { key: '$40,000: full emergency fund', kind: 'cash', stated: 26160, hand: large.full },
+    { key: '$40,000: invested', kind: 'cash', stated: 6340, hand: large.invested },
   ],
-  // Open, for Eli. The stated answers stay the reference until he says otherwise.
+  // Still open.
   gap: [
-    'The $40,000 split only works out when the full fund is counted on top of the $1,000 starter fund. The app today ' +
-      'counts the starter fund as the first part of the full fund (app/js/math/flow.js, ladder). That way the split ' +
-      'is 500, 7,000, 27,022, 5,478.',
-    '$5,004 out and $1,279 left are this client with only card 1 filled in. With card 2 ($2,000 at 22%) its minimum ' +
-      'adds about $57: $5,061 out, $1,222 left, a full fund of 28,341, and 4,159 invested.',
-    'Once the cards are paid, their minimums (about $211 a month) stop going out. Whether the full fund is sized ' +
-      'before or after that is not stated. Here it is sized before.',
+    'The client\u2019s student loan has no amount yet, so no payment for it is in the $4,850. Once it is filled in, ' +
+      'its payment is an expense that remains and the full fund grows by 5.6 times it.',
+    'The $4,850 of spending is worked back from Eli\u2019s first figures ($5,004 out less card 1\u2019s minimum of ' +
+      '$154.17). The five groups behind it are not stated.',
   ],
 };
 
@@ -108,11 +118,11 @@ const windfallCase = {
 // 360,000 x (0.065 / 12) / (1 - (1 + 0.065 / 12)^-360) = 2,275.44. Agrees with the stated answer.
 // The year buying pulls ahead is the first year the owner (home less 6% to sell, less the loan, plus what they
 // invested) has at least what the renter has (the cash up front and every month's difference, invested).
-// The stated rules do not list what owning costs beyond the loan. With the loan payment alone, buying is ahead in
-// year 2 at both rents, which is not the stated answer. With the costs of the app's first version added (property
-// tax 1.1%, insurance 0.5% and upkeep 1% of the home's value a year, mortgage insurance of 0.5% of the loan a year
-// while more than 80% of the price is owed, and 3% of the price to buy) the hand math gives the stated answers:
-// not ahead in 30 years at $2,300 rent, ahead in year 5 at $3,000 rent.
+// Owning costs are counted (Eli, Dec 26 2026: "use industry standard"): property tax 1.1%, home insurance 0.5% and
+// upkeep 1% of the home's value that year, so they rise with the home; mortgage insurance of 0.5% of the loan a year
+// until 20% of the price is paid down (80% owed); 3% of the price to buy. With them the hand math gives the stated
+// answers: not ahead in 30 years at $2,300 rent, ahead in year 5 at $3,000 rent. (With the loan payment alone,
+// buying would be ahead in year 2 at both rents.)
 const OWNING = { carry: 0.011 + 0.005 + 0.01, pmi: 0.005, buy: 0.03 };
 function rentOrBuy({ price, down, rate, rent, invest, up, sell }, cost = OWNING) {
   const cash = price * down,
@@ -148,17 +158,13 @@ const rentBuyCase = {
   id: 'rentbuy2',
   title: 'Rent or buy v2',
   waitingFor: 'rent or buy, version 2, in app/js/math (not built yet; MONEY.rentbuy is the first version)',
-  inputs: { home, rents: [2300, 3000], owningCostsAssumed: OWNING },
+  inputs: { home, rents: [2300, 3000], owningCosts: OWNING },
   rows: [
     { key: 'Payment a month', kind: 'cent', stated: 2275.44, hand: low.payment },
     { key: 'Rent $2,300: year buying is ahead', kind: 'exact', stated: 'not in 30 years', hand: low.ahead },
     { key: 'Rent $3,000: year buying is ahead', kind: 'exact', stated: 5, hand: high.ahead },
   ],
-  gap: [
-    'The two years only work out with owning costs the stated rules do not list. This file adds the ones from the ' +
-      'app\u2019s first version: property tax 1.1%, insurance 0.5%, upkeep 1%, mortgage insurance 0.5% of the loan ' +
-      'under 20% yours, 3% to buy. With the loan payment alone, buying is ahead in year 2 at both rents.',
-  ],
+  gap: [],
 };
 
 export const REFERENCE = [opportunity, windfallCase, rentBuyCase];
