@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=02f3c634';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=124b5fca';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=02f3c634';
-import { goalPlans } from './goalplans.js?v=02f3c634';
-import { retirement } from './retire.js?v=02f3c634';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=02f3c634';
-import { payoff } from './debt.js?v=02f3c634';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=02f3c634';
-import { checkMoves } from './checks.js?v=02f3c634';
-import { soloWork } from './income.js?v=02f3c634';
-import { slowCheck } from './edges.js?v=02f3c634';
-import { REF } from './ref.js?v=02f3c634';
-import { forecast } from './forecast.js?v=02f3c634';
+} from './picture.js?v=124b5fca';
+import { goalPlans } from './goalplans.js?v=124b5fca';
+import { retirement } from './retire.js?v=124b5fca';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=124b5fca';
+import { payoff } from './debt.js?v=124b5fca';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=124b5fca';
+import { checkMoves } from './checks.js?v=124b5fca';
+import { soloWork } from './income.js?v=124b5fca';
+import { slowCheck } from './edges.js?v=124b5fca';
+import { REF } from './ref.js?v=124b5fca';
+import { forecast } from './forecast.js?v=124b5fca';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,8 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=02f3c634';
-import { undated } from './waits.js?v=02f3c634';
+} from './gaps.js?v=124b5fca';
+import { undated } from './waits.js?v=124b5fca';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;

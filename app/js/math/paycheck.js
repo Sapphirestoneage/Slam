@@ -5,12 +5,12 @@
 // No tax rule is written here. The brackets, the standard deduction, Social Security, Medicare and state tax all
 // come from tax.js and ref.js. The rules that are only about paychecks (how a W-4 is read, which lines lower which
 // tax, the state programs) are data: app/data/payroll-2026.json, with a source and a date for each. Pure.
-import { REF } from './ref.js?v=02f3c634';
-import { rulesOf } from './taxrules.js?v=02f3c634';
-import { PAY } from './payref.js?v=02f3c634';
-import { byBrackets } from './shared/taxcore.js?v=02f3c634';
-import { taxOn } from './tax.js?v=02f3c634';
-import { money, pct } from './fmt.js?v=02f3c634';
+import { REF } from './ref.js?v=124b5fca';
+import { rulesOf } from './taxrules.js?v=124b5fca';
+import { PAY } from './payref.js?v=124b5fca';
+import { byBrackets } from './shared/taxcore.js?v=124b5fca';
+import { taxOn } from './tax.js?v=124b5fca';
+import { money, pct } from './fmt.js?v=124b5fca';
 
 export const PERIODS = PAY.periods;
 export const PRETAX = PAY.pretax.lines;

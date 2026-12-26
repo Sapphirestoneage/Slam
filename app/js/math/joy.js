@@ -3,14 +3,14 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. The sums are the shared core's own functions (shared/enough.js). No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Also the fulfillment curve and the Enough number (enough, at the end). Pure.
-import { SIM, RULES } from './rules.js?v=02f3c634';
-import { val, takeHome, payOf, couple, hasPay } from './picture.js?v=02f3c634';
-import { taxes, taxFacts, grossFor } from './tax.js?v=02f3c634';
-import { GROUPS, repeatsOf, learned } from './actual.js?v=02f3c634';
-import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=02f3c634';
-import { forecast } from './forecast.js?v=02f3c634';
-import { retirement } from './retire.js?v=02f3c634';
-import { money, pct, num } from './fmt.js?v=02f3c634';
+import { SIM, RULES } from './rules.js?v=124b5fca';
+import { val, takeHome, payOf, couple, hasPay } from './picture.js?v=124b5fca';
+import { taxes, taxFacts, grossFor } from './tax.js?v=124b5fca';
+import { GROUPS, repeatsOf, learned } from './actual.js?v=124b5fca';
+import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=124b5fca';
+import { forecast } from './forecast.js?v=124b5fca';
+import { retirement } from './retire.js?v=124b5fca';
+import { money, pct, num } from './fmt.js?v=124b5fca';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.

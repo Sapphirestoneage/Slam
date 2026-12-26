@@ -4,9 +4,9 @@
 //   valuesOf   the values one card has in the plan, for its list
 //   show       a value in words
 // Pure.
-import { FIELDS, DOCS, GROUPS, base, fieldOf } from './doclist.js?v=02f3c634';
-import { held, homeOf, live, guess } from './docfields.js?v=02f3c634';
-import { cents, pct } from './fmt.js?v=02f3c634';
+import { FIELDS, DOCS, GROUPS, base, fieldOf } from './doclist.js?v=124b5fca';
+import { held, homeOf, live, guess } from './docfields.js?v=124b5fca';
+import { cents, pct } from './fmt.js?v=124b5fca';
 
 /** @typedef {import('../types.js').Plan} Plan */
 

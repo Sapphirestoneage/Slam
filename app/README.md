@@ -114,6 +114,7 @@ The parts you will meet most:
 | `data/questions.json` | Every question, as data. |
 | `data/sims.json` | Every simulator's title and inputs, as data. |
 | `data/suggest.json` | The travel agent's suggestions: each with its conditions, the life areas it serves, a typical cost (a guess, with its source) and the kind of goal it becomes. |
+| `data/advice.json` | Who each famous money rule was written for, by the rule's id in the game's list. SLAM's own reading. |
 | `data/heartbeat.json` | Typical bumps by age for the Real life view of the life line: each row a guess, with the public table to check it against. |
 | `data/history.json` | Each year's market return after inflation since 1871. Written by `node tools/app_reference.cjs`. |
 | `data/places.json` | Words in a bank description and the spending group they point to. Written by the same tool. |
@@ -146,6 +147,7 @@ The parts you will meet most:
 | `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
 | `js/math/goalplans.js` | Goals with a cost and a date, on both sides of work stopping. Before: a monthly amount, after what others cover and cash above the cushion. After: a spend at an age from the retirement money, and what that adds to the retirement number. Also a goal's three prices: full, with the skills you have, with the skills you could learn (the map is `GOAL_SKILLS` in `rules.js`, every row a guess). |
 | `js/math/suggest.js` | The travel agent: three stops to suggest on Goals from `data/suggest.json` (each row has conditions: age, step of the path, kids, partner, renter or owner, retired), ranked by what matters to the person, each with what it would move. Every cost is a guess. |
+| `js/math/advice.js` | The advice translator in the app: each famous money rule of the game's list (`game/core/frameworks.js`, the one copy) read for this plan as fits you now, no longer fits (unlearn now), for later, already passed, or written for a different life, with one line of why. Who each rule was written for is `data/advice.json`. |
 | `js/math/goalmoves.js` | What a goal moves: the age work is optional and the retirement number, with the goal and without it (the plan run twice). |
 | `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
 | `js/math/onepage.js` | The one-page plan, and the checklist of what a planner would ask for. |
@@ -254,7 +256,7 @@ The parts you will meet most:
 | `js/screens/charts.js` | The Charts page: growth, where your money goes, the milestone timeline and debt payoff, one at a time, each with its math. |
 | `js/screens/setup.js` | On Today: to-dos the person or their coach added (an account in three stages, waiting on something with a day to check back), the later list, and the session checklist with its Answered and Solid bars. |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
-| `js/screens/skills.js` | The Learn tab: the skill tree. |
+| `js/screens/skills.js` | The Learn tab: the skill tree, and the fold "Famous money rules, read for your plan" (the advice translator). |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/paycheck.js` | My paycheck: one paycheck rebuilt line by line, and the compare with the real stub. |
 | `js/screens/paycheck-year.js` | My paycheck, the year: the refund or amount to pay (the Tax view's own number), the W-2 boxes, the boxes for a year that is not all this paycheck, and the card for a person with no employer. |

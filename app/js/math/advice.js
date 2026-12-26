@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The advice translator in the app: each famous money rule of the game's list (game/core/frameworks.js FW_UNLEARN,
+// the one copy) read for this plan as one of five things, with one line of why. Which steps a rule fits is the
+// game's own sorting (fwTranslate). Who a rule was written for is data/advice.json, by the rule's id. Pure.
+import { toPay } from './picture.js?v=124b5fca';
+import { factsOf, fits } from './suggest.js?v=124b5fca';
+/** @typedef {import('../types.js').Plan} Plan */
+
+export const READINGS = {
+  now: 'Fits you now',
+  unlearn: 'No longer fits this plan: unlearn now',
+  later: 'For later',
+  passed: 'Already passed',
+  other: 'Written for a different life',
+};
+// The step of the game's order for each step of the app's path (1 to 9, then 10: all done). The path's first two
+// steps are both "Stop going backwards"; investing to Coast FI is "Prepay retirement"; past Coast FI the next big
+// goals come first, and "Make work optional" is the plan that has its number or has stopped work.
+const STEP = ['1', '1', '2', '3', '4', '5', '6', '6', '8', '9'];
+
+// fw: { order, heads, translate } from the game's file. who: the rows of data/advice.json.
+// { step, head, rows: [{ id, advice, from, who, kind, why }], how }. Every rule gets exactly one kind.
+/** @param {Plan} p @param {any[]} rules */
+export function readings(p, rules, who, fw, now = new Date()) {
+  const facts = { ...factsOf(p, now), work: p.a?.work ?? null, debts: toPay(p).length > 0 },
+    step = facts.retired ? '9' : STEP[facts.step - 1],
+    head = fw.heads[step];
+  const rows = rules.map(r => {
+    const w = who[r.id] ?? {},
+      t = fw.translate(step, [r], fw.order),
+      kind = !fits(w, facts) ? 'other' : t.unlearn ? 'unlearn' : t.now[0] ? 'now' : t.before[0] ? 'passed' : 'later',
+      why = {
+        other: w.else,
+        unlearn: r.line,
+        now: `It fits at this stage of the path: ${r.rightWords}.`,
+        passed: `It fit at an earlier stage: ${r.rightWords}.`,
+        later: `It fits at a later stage: ${r.rightWords}.`,
+      }[kind];
+    return { id: r.id, advice: r.advice, from: r.from, who: w.who ?? '', kind, why };
+  });
+  return {
+    step,
+    head,
+    rows,
+    how:
+      `Your plan is on step ${Math.min(9, facts.step)} of its path` +
+      `${facts.retired ? ', and work has stopped' : ''}. In the order these rules are sorted by, that is ` +
+      `\u201c${head}\u201d. Each rule lists the steps where it fits: every one of them earlier is already passed, ` +
+      'every one later is for later. A rule written for a life this plan does not have (who it was written for is ' +
+      'SLAM\u2019s own reading) is set apart.',
+  };
+}

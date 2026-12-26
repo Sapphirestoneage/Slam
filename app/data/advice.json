@@ -1,0 +1,97 @@
+{
+  "note": "The advice translator in the app (js/math/advice.js). The rules themselves are the game's list (game/core/frameworks.js FW_UNLEARN, from data/library/unlearn.json): this file only adds, by the rule's id, who each rule was written for. who: one line in words. if: the facts a plan must hold for the rule to be about a life like it (age: a range; home and work: lists of answers; kids, partner, retired and debts: yes or no). else: the line shown when it is not. Every row is SLAM's own reading of who the rule speaks to (Dec 26 2026), for the coach to correct line by line: no public source sorts these rules by audience.",
+  "date": "2026-12-26",
+  "source": "SLAM's own reading of who the rule speaks to",
+  "rules": {
+    "cut-every-treat": {
+      "who": "Written for a month that runs short, at any age.",
+      "if": {}
+    },
+    "invest-every-spare-dollar": {
+      "who": "Written for someone with working years ahead to invest through.",
+      "if": {
+        "retired": false
+      },
+      "else": "This plan has stopped work, so the years of paying in are over."
+    },
+    "six-months-first": {
+      "who": "Written for a household that lives on its pay.",
+      "if": {}
+    },
+    "no-investing-until-debt-free": {
+      "who": "Written for someone who owes money.",
+      "if": {
+        "debts": true
+      },
+      "else": "This plan owes nothing."
+    },
+    "die-with-zero": {
+      "who": "Written for people with more saved than they will spend.",
+      "if": {}
+    },
+    "one-thousand-is-enough": {
+      "who": "Written for someone paying down high-interest debt.",
+      "if": {}
+    },
+    "max-the-401k-first": {
+      "who": "Written for someone with a paycheck and a retirement plan at work.",
+      "if": {
+        "work": [
+          "job"
+        ]
+      },
+      "else": "This plan has no paycheck from an employer right now."
+    },
+    "give-when-rich": {
+      "who": "Written for anyone, with kids or without.",
+      "if": {}
+    },
+    "pay-off-the-mortgage-first": {
+      "who": "Written for a homeowner.",
+      "if": {
+        "home": [
+          "own"
+        ]
+      },
+      "else": "This plan does not own a home."
+    },
+    "stay-until-the-number": {
+      "who": "Written for someone in a steady job.",
+      "if": {
+        "work": [
+          "job"
+        ]
+      },
+      "else": "This plan is not in a steady job right now."
+    },
+    "every-dollar-to-retirement": {
+      "who": "Written for someone under 60 who is still paying in.",
+      "if": {
+        "retired": false,
+        "age": [
+          18,
+          59
+        ]
+      },
+      "else": "This plan is past the years that rule speaks to."
+    },
+    "frugal-is-freedom": {
+      "who": "Written for the years of building up.",
+      "if": {}
+    },
+    "save-a-thousand-first": {
+      "who": "Written for someone starting with no cash set aside.",
+      "if": {}
+    },
+    "renting-is-throwing-money-away": {
+      "who": "Written for a renter.",
+      "if": {
+        "home": [
+          "rent",
+          "free"
+        ]
+      },
+      "else": "This plan already owns a home."
+    }
+  }
+}
