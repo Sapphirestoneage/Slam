@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One glossary (data/glossary.json). terms(text) gives the text back with each money term it knows turned into a
 // tap: the tap opens one small sheet with the plain meaning. main.js hands the glossary in once, at the start.
-import { h, btn } from './ui.js?v=c84df342';
+import { h, btn } from './ui.js?v=f2cb211a';
 
 let LIST = [],
   FIND = null,
@@ -18,7 +18,7 @@ export function setGlossary(data) {
 }
 export const glossary = () => LIST;
 export const termOf = word =>
-  LIST.find(t => [t.term, t.coach, ...(t.also ?? [])].some(w => w.toLowerCase() === String(word).toLowerCase()));
+  LIST.find(t => [t.term, t.coach ?? t.term, ...(t.also ?? [])].some(w => w.toLowerCase() === String(word).toLowerCase()));
 
 // Esc, or a tap anywhere else (the Menu button too), closes the sheet: it never stays open behind something.
 let shut = () => {};

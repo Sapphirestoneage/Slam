@@ -37,3 +37,15 @@ test('a typical value is offered only until the person gives their own', () => {
   assert.equal(typicalOf(p, 'spend_home'), null);
   assert.equal(typicalOf({ a: { age: 30, work: 'between' }, st: {} }, 'spend_food'), null, 'no pay to lean on');
 });
+
+// A word in a line of text finds its entry by any of its spellings. An entry with no coach word must not break that
+// (it did once: every question page failed to draw).
+test('every spelling finds its entry, a coach word too', async () => {
+  const { setGlossary, termOf } = await import('../js/terms.js');
+  setGlossary(g);
+  for (const t of g.terms)
+    for (const w of [t.term, ...(t.also ?? []), ...(t.coach ? [t.coach] : [])])
+      assert.equal(termOf(w.toUpperCase())?.id, t.id, w);
+  assert.equal(termOf('Little e').term, 'Starter emergency fund');
+  assert.equal(termOf('no such word'), undefined);
+});
