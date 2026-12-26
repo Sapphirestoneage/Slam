@@ -195,9 +195,11 @@ function run(doc, ref, { now, person, mode, events, m, incomeGrowth, socialSecur
   // statement's number or the estimate from pay (today's gross on their earned rows), the spousal top-up, and from the
   // month one reaches Plan to age the other keeps the larger. In one person's view only that person's benefit counts.
   const A0 = d.assumptions || {};
-  const ssOn = !today && !!ref.socialSecurity && (socialSecurity ?? !!RULES.projectionSocialSecurity);
+  // The client's own answer on Plan (spec F222): None leaves the benefits out, Reduced % plans for the trust fund
+  // shortfall (the same switch as ssTrustCut), Full scheduled or no answer counts them as scheduled.
+  const ssOn = !today && !!ref.socialSecurity && (socialSecurity ?? (A0.socialSecurity === 'None' ? false : !!RULES.projectionSocialSecurity));
   const grossOf = key => rows.filter(r => r.earned && r.person === key && r.gross != null).reduce((s, r) => s + r.gross, 0);
-  const trustCut = A0.ssTrustCut === 1 || A0.ssTrustCut === true;
+  const trustCut = A0.ssTrustCut === 1 || A0.ssTrustCut === true || A0.socialSecurity === 'Reduced %';
   const ssPlan = ssOn ? householdBenefits(people.map(p => ({ ...p, gross: grossOf(p.key), endIndex: p.bornIndex == null ? Infinity : p.bornIndex + 12 * p.lifeExpectancy })), ref.socialSecurity,
     { wageBase: ref.tax.socialSecurityWageBase, widths: { Gut: RULES.rangeIncomeGut, Estimate: RULES.rangeIncomeEstimate }, trustCut }) : null;
   const viewAt = person && person !== 'all' ? people.findIndex(p => p.key === person) : -1;

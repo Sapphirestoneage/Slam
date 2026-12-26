@@ -175,7 +175,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
       h('div.preset-row', {}, h('span.label', {}, 'Worth doing'), S.toggle([1, 2, 4, 8].map(v => [v, `${v} ${v === 1 ? 'hour' : 'hours'}`]), a.materialHours ?? RULES.materialHours, v => setA({ materialHours: v }), { label: 'Worth doing: hours at your real hourly wage' }),
         S.toggle([50, 100, 250, 500].map(v => [v, `at least $${v}`]), a.materialFloor ?? RULES.materialFloor, v => setA({ materialFloor: v }), { label: 'Worth doing: never under' }),
         h('span.muted.small', {}, 'A fix counts when it saves more a year than this much of your time is worth')),
-      h('div.preset-row', {}, h('span.label', {}, 'Social Security'), S.tapPick(['Full scheduled', 'Reduced %', 'None'], a.socialSecurity ?? null, v => setA({ socialSecurity: v }), { label: 'Social Security' })),
+      h('div.preset-row', {}, h('span.label', {}, 'Social Security'), S.tapPick(['Full scheduled', 'Reduced %', 'None'], a.socialSecurity ?? null, v => setA({ socialSecurity: v }), { label: 'Social Security' }),
+        ref.socialSecurity?.trustFund ? h('span.muted.small', {}, `Full scheduled: benefits as the law sets them. Reduced: ${Math.round(ref.socialSecurity.trustFund.payable * 100)}% of them from ${ref.socialSecurity.trustFund.year}, the Trustees' 2026 estimate if nothing changes. None: left out of your plan.`) : null),
       // Batch 48 (QUESTIONS 357, 360): the Lender's view reads this client's mortgage rate and taxes-and-insurance share.
       lenderTermsControls(ctx)), { label: 'More: inflation, life expectancy, worth doing, Social Security, mortgage rate' }));
   const fiCard = h('div.card.fi-card', { style: { marginBottom: '16px' } }, left, right);

@@ -567,7 +567,7 @@ export const NOT_IN_SHEET = {
   scorecard: 'the Scorecard: the coach\'s ratings, reasons, efforts, typed payoffs, chosen holes and the next chapter; the Scorecard tab shows it',
   'session.feedback': 'Report this notes (coach only; the Coach notes tab when coach-only is ticked)',
   'session.timer': 'the onboarding timer (coach only; the Coach notes tab when coach-only is ticked)',
-  'assumptions.socialSecurity': 'Social Security on Plan › Goals: parked (spec F222); the answer is kept, no math uses it yet',
+  'assumptions.socialSecurity': 'Social Security on Plan › Goals (spec F222): Full scheduled, Reduced % or None; the projection (M9P, M9J) reads it. The sheet has the same switch as SsTrustCut',
   history: 'dated history of every change; kept in the app and the backup file',
   snapshots: 'snapshots for change since last session; kept in the app and the backup file',
   parking: 'parking lot notes; kept in the app and the backup file',

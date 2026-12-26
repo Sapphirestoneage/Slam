@@ -94,6 +94,14 @@ test('Lena and Marco by hand: the benefits from 67 and the money now lasts (it r
   // Trust fund switch: 83% from 2034, so 0.83 x $4,030 a month in year 30.
   const cut = load('aca-couple'); cut.assumptions = { ...cut.assumptions, ssTrustCut: 1 };
   assert.ok(near(project(cut, ref, { now }).years[29].socialSecurity, 12 * 4030 * 0.83, 0.01));
+  // The answer on Plan (spec F222). Reduced %: the same 83% from 2034. None: no benefits in any year, and the money
+  // has to last on its own. Full scheduled: the plan as it was.
+  const pick = v => { const d = load('aca-couple'); d.assumptions = { ...d.assumptions, socialSecurity: v }; return project(d, ref, { now }); };
+  assert.ok(near(pick('Reduced %').years[29].socialSecurity, 12 * 4030 * 0.83, 0.01));
+  assert.ok(pick('None').years.every(y => !y.socialSecurity));
+  assert.equal(pick('None').flags.some(f => f.kind === 'ssStart'), false);
+  assert.ok(near(pick('Full scheduled').years[29].socialSecurity, 12 * 4030));
+  assert.equal(pick('Full scheduled').fiMonths, P.fiMonths);
 });
 
 test('each partner\'s own stop age (QUESTIONS 406), and the benefits move the age the money lasts to', () => {

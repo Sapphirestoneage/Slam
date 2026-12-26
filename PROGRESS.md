@@ -29,22 +29,22 @@ Could trim / Could drop, each goal firm or flexible on price and date, the ideal
 Not built yet (4):
 
 - [ ] F039 Itemizing or standard (web app): the larger of the two is used, with Show the math; the app's Tax view already takes deductions (`app/js/math/tax.js`)
-- [ ] F115 Card from library, benefits prefill (web app): picking a card from the card library fills its fee and benefits (`js/cardlib.js`, `js/math/cards.js` exist)
-- [ ] F172 401(k) loan due in full if you leave the job (web app): the note shows on a 401(k) loan row
-- [ ] F222 Social Security assumption (web app): the answer on Plan (full, reduced, none) changes the FI math (`js/math/socialsecurity.js`, M9J exist)
+- [x] F115 Card from library, benefits prefill (web app): was already built (batch 30, M9C, `js/cardlib.js`, `js/ui/cards-ui.js`, `test/cards.test.js`; the registry row M9C is checked by `test/coverage.test.js`). Spec row relinked to `math:M9C`, Built, Now
+- [x] F172 401(k) loan due in full if you leave the job (web app): was already built (`js/ui/lists.js`, the 401(k) loan row). Spec row relinked to `type:debt:401(k) loan`. No test of its own: it is a fixed note
+- [x] F222 Social Security assumption (web app): built Dec 27. The answer on Plan (Full scheduled, Reduced %, None) now changes the projection (`js/math/projection.js`, `test/socialsecurity.test.js`); the row says what each does. Seen at 390, 1280, 1440. Spec row: `app:assumptions.socialSecurity; math:M9J`
 
 Later or Parked (13):
 
-- [ ] F018 Money Mirror or quiz result on the profile (web app): the quiz result is kept on About you (`js/mirror.js`, the quiz engine exist)
+- [x] F018 Money Mirror or quiz result on the profile (web app): was already built (`profile.signals`, SLAM-LADDER-1). Spec row relinked
 - [x] F042 Paystub or 1040 reader: built by SLAM-PROOF-1 in the app (`app/js/math/docpaper.js`, `docread.js`; `app/test/docread.test.js`, "a Form 1040: filing status and the lines"). Checked, not rebuilt. Left: the spec row still says Parked with no SLAM id; it gets `notyet:` or an id when the spec is next written
 - [ ] F100 Need or want tag (web app): a tag on each budget line
-- [ ] F101 Unavoidable or mistake tag (web app): the Mistake audit (built Nov 25) covers the idea; the row needs its id checked against it
+- [x] F101 Unavoidable or mistake tag (web app): was already built as the opt-in Mistake audit (`js/ui/audit-ui.js`, `js/math/recalc.js` rcAudit). Spec row relinked to `app:settings.recalc`. It tags past events, not each budget line: by design (the only place SLAM looks back at mistakes)
 - [ ] F102 Whose value is this (web app): a tag on each budget line (me, partner, family, other)
 - [ ] F103 Priority it serves (web app): a pick from the What Matters list on each line
 - [ ] F209 Pension (web app and app): a monthly amount and a start age, counted as income for life. App part is feeder 3 below
 - [ ] F210 Expected inheritance (web app): an amount and a rough year, as a what-if only (never counted in the plan by default: the planner's rule)
-- [ ] F224 Go-go, slow-go, no-go phases (web app): three amounts with ages. The app has it (`RULES.phases`, `after.js` twoLines)
-- [ ] F229 True FI (after tax) (web app): the FI number after tax on what comes out. App part is feeder 1 below
+- [x] F224 Go-go, slow-go, no-go phases (web app): was already built (batch 56: `goGoShare`, `slowGoShare`, `noGoShare`, `slowGoAge`, `noGoAge`, read by the projection). Spec row relinked. Shares of retirement spending with two ages, not three typed amounts
+- [x] F229 True FI (after tax) (web app): was already built as a rough 15% gross-up on FOO step 9 (`js/math/foo.js`, `rules.trueFiTax`). Spec row relinked. The app has the bracket-based one (feeder 1). Left for later: the web app using the brackets too
 - [ ] F233 Scenario blocks, the life simulator (web app): pick events, order them, see the FI date move (`js/math/transitions.js`, the app's sims exist)
 - [ ] F234 Ranked priorities, fund and remove (web app): two ranked lists
 - [ ] F235 Best case / dream life (web app): free text and a cost
@@ -187,11 +187,11 @@ app (`js/math`) comes into the game through the build tools (`tools/game_*_build
 ### 2. Rows "Not ported" from the web app (the web app's math, through the build tools)
 
 - [x] Session summary, plan report and FIRE dashboard (status now: b, Dec 26 2026): the game shows the session summary, the plan report and the FIRE dashboard from the web app's own functions.
-- [ ] The 20 levels (status now: n): the game shows the web app's level next to the era, from the web app's own level rules.
+- [ ] The 20 levels (status now: n): the game shows the web app's level next to the era, from the web app's own level rules. Looked at on Dec 26 2026, not built: the web app has 10 levels today (`js/sharpen.js`), and each one reads and writes the web app's own document. The game's list "What you already know" covers six of them (where it goes, debt, the plan at work, accounts, taxes, part of the finish line); four have no answered mark in the game yet (your time, what you own, the safety net, the job ahead). To build: a tool that writes the level names and what each unlocks to `game/data`, and one answered rule for each level from the game's own facts. Question for the owner in the sitting report.
 - [ ] Read my papers: a tax return, a W-2, a pay stub (status now: n): the typed and file parts of the web app's paper reader are in the game; the photo part stays with SLAM-PHOTO-1.
 - [ ] Platform P&L: fees and payout timing by app (status now: n): the gig screens list each app with its fee, its payout timing and the money on its way, from the web app's math.
 - [ ] Start from one worry (status now: n): one worry by a tap leads to the one screen that answers it, from the web app's version.
-- [ ] Three career paths side by side (status now: n): three paths next to each other on the career engine the game already shares with the web app.
+- [x] Three career paths side by side (status now: b, Dec 26 2026): three paths next to each other on the career engine the game already shares with the web app.
 - [ ] A profit engine for a one-person business: leads, capacity, price (status now: n): leads, capacity and price give the profit, on math that lives in `js/math`.
 - [ ] A community cost-of-living planner (status now: n): the planner is in the game on math that lives in `js/math`, with a dated source for each figure.
 - [ ] Benefits cliff map (status now: p): food help, the EITC and child care join the health part, from the web app's cliff chain.

@@ -69,7 +69,7 @@ LINKS = {
     "F099": "notyet: a happiness rating per line (Bedazzle marks joy lines)",
     "F104": DEBT("Credit card"), "F105": "debt.balance", "F106": "debt.apr", "F107": "debt.payment", "F108": "debt.minimum; debt.extra",
     "F109": "debt.promoApr; debt.promoEnd", "F110": "debt.dueDay; debt.statementDay; debt.autopay", "F111": "debt.limit", "F112": "debt.use",
-    "F113": "debt.bonus; debt.bonusSpend; debt.bonusBy; debt.rewards", "F114": "debt.opened", "F115": "notyet: a card library to prefill benefits",
+    "F113": "debt.bonus; debt.bonusSpend; debt.bonusBy; debt.rewards", "F114": "debt.opened", "F115": "math:M9C",
     "F116": "debt.annualFee", "F117": DEBT("Student loan"), "F118": "debt.balance", "F119": "debt.apr", "F120": "debt.payment", "F121": "debt.federal",
     "F122": "debt.servicer", "F123": "debt.plan", "F124": "type:debt:Student loan", "F125": "debt.pslf; debt.forgiveness", "F126": "debt.forbearance",
     "F127": DEBT("Car loan"), "F128": "debt.balance", "F129": "debt.apr", "F130": "debt.payment", "F131": "debt.monthsLeft",
@@ -80,7 +80,7 @@ LINKS = {
     "F153": DEBT("Buy now, pay later"), "F154": "debt.balance", "F155": "debt.apr", "F156": "debt.payment", "F157": "debt.paymentsLeft",
     "F158": DEBT("Payday or cash advance"), "F159": "debt.balance", "F160": "debt.apr", "F161": "debt.payment", "F162": "debt.fee; debt.periods; math:M33",
     "F163": DEBT("Tax debt"), "F164": "debt.balance", "F165": "debt.apr", "F166": "debt.payment", "F167": "debt.taxPlan",
-    "F168": DEBT("401(k) loan"), "F169": "debt.balance", "F170": "debt.apr", "F171": "debt.payment", "F172": "notyet: the note that a 401(k) loan is due if you leave the job",
+    "F168": DEBT("401(k) loan"), "F169": "debt.balance", "F170": "debt.apr", "F171": "debt.payment", "F172": "type:debt:401(k) loan",
     "F173": DEBT("Business"), "F174": "debt.balance", "F175": "debt.apr", "F176": "debt.payment", "F177": "debt.guaranteed",
     "F178": "debt.stress", "F179": "math:M31", "F180": "math:M32", "F181": "math:M36", "F182": "math:M35", "F183": "math:M34; profile.settings.debtOrder",
     "F184": "type:assets:Checking; assets.balance; assets.group", "F185": "type:assets:Savings; type:assets:High-yield savings (often online)", "F186": "assets.institution",
@@ -95,7 +95,8 @@ LINKS = {
     "F211": "math:M41", "F212": "math:M40", "F213": "math:M62", "F214": "assumption:fiAge", "F215": "assumption:retireAge",
     "F216": "assumption:realReturn", "F217": "assumption:inflation", "F218": "assumption:withdrawalRate", "F219": "ref:presets.pace",
     "F220": "profile.settings.dollars; math:M02", "F221": "ref:defaults.lifeExpectancy; assumption:lifeExpectancy",
-    "F222": "notyet: Social Security (parked, the answer on Plan is kept and no math uses it yet)", "F223": "assumption:retirementSpending", "F225": "math:M51", "F226": "math:M54",
+    "F222": "app:assumptions.socialSecurity; math:M9J", "F223": "assumption:retirementSpending", "F224": "assumption:goGoShare; assumption:slowGoShare; assumption:noGoShare; assumption:slowGoAge; assumption:noGoAge",
+    "F229": "ref:rules.trueFiTax", "F101": "app:settings.recalc", "F018": "profile.signals", "F225": "math:M51", "F226": "math:M54",
     "F227": "math:M52; assumption:partTimeIncome", "F228": "math:M50", "F230": "math:M34",
     "F231": "kind:milestone; goals.name; goals.mode; goals.date; goals.condition", "F232": "math:M43",
     "F236": "app:session", "F237": "app:session", "F238": "app:session", "F239": "profile.later; profile.laterDue",
@@ -114,7 +115,7 @@ LINKS = {
 }
 
 # Rows parked for now (Nov 3 2026): their Scope is set to Parked.
-PARK = ["F039", "F099", "F115", "F172", "F222"]
+PARK = ["F039", "F099"]
 
 AREA = {"profile": "Profile", "income": "Income", "debt": "Debt", "assets": "Assets", "protection": "Protection", "taxes": "Taxes",
         "spending": "Needs", "calendar": "Needs", "goals": "Goals", "gaps": "Assets", "backups": "Assets", "institutions": "Assets", "months": "Needs", "people": "Profile"}
