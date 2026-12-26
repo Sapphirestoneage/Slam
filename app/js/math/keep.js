@@ -2,17 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=bfe4805a';
-import { retirement, returnOf } from './retire.js?v=bfe4805a';
-import { labelOf, withJob } from './flow.js?v=bfe4805a';
-import { val, takeHome, spending, minimums } from './picture.js?v=bfe4805a';
-import { standing } from './today.js?v=bfe4805a';
-import { versus, GROUPS } from './actual.js?v=bfe4805a';
-import { said } from './audit.js?v=bfe4805a';
-import { holds } from '../flow.js?v=bfe4805a';
-import { REF } from './ref.js?v=bfe4805a';
-import { snapshot } from './outlook.js?v=bfe4805a';
-import { money, pct, dayMonth } from './fmt.js?v=bfe4805a';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=731f788f';
+import { retirement, returnOf } from './retire.js?v=731f788f';
+import { labelOf, withJob } from './flow.js?v=731f788f';
+import { val, takeHome, spending, minimums } from './picture.js?v=731f788f';
+import { standing } from './today.js?v=731f788f';
+import { versus, GROUPS } from './actual.js?v=731f788f';
+import { said } from './audit.js?v=731f788f';
+import { holds } from '../flow.js?v=731f788f';
+import { REF } from './ref.js?v=731f788f';
+import { snapshot } from './outlook.js?v=731f788f';
+import { money, pct, dayMonth, localDay } from './fmt.js?v=731f788f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -62,7 +62,7 @@ export function moneyLog(p, now = new Date()) {
   const name = id =>
       id === 'in' ? null : id === 'out' ? null : find(p, id) ? labelOf(find(p, id)) : 'a closed account',
     kind = f => (f.from === 'in' ? 'in' : f.to === 'out' ? 'out' : 'moved'),
-    month = now.toISOString().slice(0, 7);
+    month = localDay(now).slice(0, 7);
   const rows = (p.flows ?? []).map(f => ({
     ...f,
     kind: kind(f),
@@ -162,8 +162,9 @@ export function paydays(p, from, to) {
   return out.filter(d => d >= iso(from) && d <= iso(to));
 }
 /** @param {Plan} p */
-export function calendar(p, now = new Date(), days = 35) {
-  const hub = withJob(p, 'accounts', 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'),
+export function calendar(p, at = new Date(), days = 35) {
+  const now = new Date(`${localDay(at)}T12:00:00Z`), // the device's own day
+    hub = withJob(p, 'accounts', 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'),
     comes = takeHome(p).v,
     out = spending(p).v;
   // The account's own amount and every debt payment have to be in: a blank one is not zero.

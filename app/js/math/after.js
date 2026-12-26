@@ -4,11 +4,11 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=bfe4805a';
-import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=bfe4805a';
-import { val, couple, spending, takeHome } from './picture.js?v=bfe4805a';
-import { isRetired } from './income.js?v=bfe4805a';
-import { money, pct, short, num } from './fmt.js?v=bfe4805a';
+import { REF } from './ref.js?v=731f788f';
+import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=731f788f';
+import { val, couple, spending, takeHome } from './picture.js?v=731f788f';
+import { isRetired } from './income.js?v=731f788f';
+import { money, pct, short, num } from './fmt.js?v=731f788f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -52,8 +52,14 @@ export function benchmarkAt(p, yourAge) {
 /** @param {Plan} p */
 export const medicareMonth = p => ['partB', 'partD', 'supplement', 'pocket'].reduce((s, k) => s + healthNum(p, k), 0);
 /** @param {Plan} p */
-export const medicareAt = (p, yourAge) =>
-  agesAt(p, yourAge).filter(a => a >= RULES.medicareAge).length * medicareMonth(p);
+export const medicareAt = (p, yourAge) => {
+  // Retired and already on Medicare: those costs are in what the person says they spend now, so none is added.
+  const now = isRetired(p) ? agesAt(p, val(p, 'age') ?? yourAge) : [];
+  return (
+    agesAt(p, yourAge).filter((a, i) => a >= RULES.medicareAge && !(now[i] >= RULES.medicareAge)).length *
+    medicareMonth(p)
+  );
+};
 
 // The share of everyday spending at an age: all of it, then 80% from 75 and 70% from 85.
 export const everydayPart = age => (RULES.phases.find(x => age >= x.from && age < x.to) ?? RULES.phases.at(-1)).part;
@@ -145,7 +151,12 @@ export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover 
       scale = months > 0 ? first / bench[m] : 0,
       bridge = months > 0 ? scale * down[m] : 0,
       // The same months at full price, for the math in words.
-      bridgeFull = months > 0 ? scale * after[m] : 0;
+      bridgeFull = months > 0 ? scale * after[m] : 0,
+      // A true year: twelve months added up. years[0] is the first, the last may be a part of a year.
+      years = Array.from(
+        { length: Math.ceil(months / 12) },
+        (_, y) => scale * (after[m + 12 * y] - after[Math.min(n, m + 12 * y + 12)])
+      );
     return {
       v: lasting + bridge - income,
       health: lasting + bridge,
@@ -154,6 +165,7 @@ export function healthPlan(p, { draw, grow = RULES.realReturn, from, own, cover 
       lasting,
       bridge,
       bridgeFull,
+      years,
       months,
       full: one * ages.length,
       at,
@@ -196,6 +208,16 @@ export function healthPile(p, x) {
       : '');
   return { ...h, how };
 }
+// Stopping at an age when money that comes for life pays for the spending: said as a result (After work stops).
+export const coveredSay = (stop, spend, draw, h) => ({
+  covered: true,
+  say:
+    `When work stops at ${stop}, your spending is covered by ${h.incomeName ?? 'money that comes for life'}. ` +
+    `Nothing has to come out of savings, so there is nothing to replay through history.`,
+  how:
+    `Spending of ${money(spend)} a year would need ${money(spend / draw)} invested. Money that comes for life takes ` +
+    `${money(h.income)} off, and health adds ${money(h.health)}: ${money(Math.max(0, spend / draw + h.v))} is left to hold.`,
+});
 // The FI number in words, as its two parts (Eli's example: "$1.1M for everyday life, plus $240k for health").
 // income: what money that comes for life takes off (Social Security, or what a retired person gets now).
 export const fiSay = (everyday, health, income = 0, name = 'Social Security') =>
@@ -240,7 +262,9 @@ export function twoLines(p, stop = val(p, 'retire_age') ?? RULES.retireAge) {
     medicare: medicareMonth(p),
     rows: rows.map(r => [
       `${r.name}: age ${r.from} to ${r.to}`,
-      `${money(r.everyday)} + ${money(r.health)} health = ${money(r.everyday + r.health)} a month`,
+      r.health > 0.5
+        ? `${money(r.everyday)} + ${money(r.health)} health = ${money(Math.round(r.everyday) + Math.round(r.health))} a month`
+        : `${money(r.everyday)} a month, health costs in it`,
     ]),
     lines: rows,
     words: { avg: pct(avg), base: money(base), medicare: money(medicareMonth(p)), care: money(healthNum(p, 'care')) },

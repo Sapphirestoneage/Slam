@@ -2,15 +2,15 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=bfe4805a';
-import { said } from './audit.js?v=bfe4805a';
-import { RULES } from './rules.js?v=bfe4805a';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=bfe4805a';
-import { retirement } from './retire.js?v=bfe4805a';
-import { trueWage } from './joy.js?v=bfe4805a';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=bfe4805a';
-import { totals } from './waits.js?v=bfe4805a';
-import { CALCS, familyHelp } from './depth.js?v=bfe4805a';
+import { holds } from '../flow.js?v=731f788f';
+import { said } from './audit.js?v=731f788f';
+import { RULES } from './rules.js?v=731f788f';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=731f788f';
+import { retirement } from './retire.js?v=731f788f';
+import { trueWage } from './joy.js?v=731f788f';
+import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=731f788f';
+import { totals } from './waits.js?v=731f788f';
+import { CALCS, familyHelp } from './depth.js?v=731f788f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
@@ -114,7 +114,7 @@ export const eventOf = (card, start) => ({
 /** @param {Plan} p */
 export function tick(p, key, now = new Date()) {
   if ((p.ticks ??= {})[key]) delete p.ticks[key];
-  else p.ticks[key] = now.toISOString().slice(0, 10);
+  else p.ticks[key] = localDay(now);
 }
 // A real number in place of a typical one. An empty one brings the typical number back.
 /** @param {Plan} p */

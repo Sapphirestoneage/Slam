@@ -2,6 +2,7 @@
 // Once work stops, on the one-page plan (js/math/stopwork.js): the amount needed with tax on what comes out, the
 // Roth conversion ladder, guardrails in dollars, a pension, and the lines every client gets. The numbers in the
 // first tests are worked by hand from the 2026 tables (single: standard deduction $16,100; 10% to $12,400, then 12%).
+import { drawTile } from '../js/math/retired.js';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { afterWork } from '../js/math/later.js';
@@ -206,8 +207,12 @@ test('M4: health cover says the years, the first and last price, and a total tha
       .map((re, i) => re.exec(i < 2 ? h.value : h.how)[1])
       .map(v => Number(v.replace(/[$,]/g, '')));
   assert.equal(n, 3);
-  assert.equal(first, 18960);
-  assert.ok(all >= n * first && all <= n * last + 3, `${all} ${n} ${first} ${last}`);
+  // A true year is twelve months of prices added up (fix round 2, N3). The first month is $1,580 and the price
+  // rises with age, so the first year is more than 12 x 1,580 = 18,960: $19,221. The three years add to the total.
+  const mid = Number(/year, (\$[\d,]+) between/.exec(h.how)[1].replace(/[$,]/g, ''));
+  assert.deepEqual([first, mid, last, all], [19221, 19640, 19798, 58659]);
+  assert.ok(Math.abs(first + mid + last - all) <= 2, 'first, between and last add to the total');
+  assert.match(h.value, /in the first year$/);
   // A couple with a younger partner: the years run until the younger one is 65, and the line says so.
   const c = rowOf(get('couple-kids', { filing: 'joint', state: 'TX' }), 'bridge');
   assert.match(c.how, /until the younger of you is on Medicare at 65, 11 years/);
@@ -219,12 +224,26 @@ test('M5: already retired, spending by age starts from what is spent now, and gu
   const p = get('retired'),
     rows = afterLines(p, NOW);
   assert.equal(rows[0].value, '$2,500 a month now, $2,188 from 85');
-  assert.match(rows[0].how, /age 78 to 85: \$2,500 \+/);
+  // N4: at 78 she is on Medicare, so its costs are in the $2,500 she says she spends. Nothing is added on top:
+  // the plan's line says so, and the replay takes the same 2,500 - 2,100 = $400 a month, 4,800 / 260,000 = 1.8%.
+  assert.match(rows[0].how, /your Medicare and health costs are in what you spend now, so nothing is added/);
+  assert.match(rows[0].how, /age 78 to 85: \$2,500 a month, health costs in it\. No-go: age 85 to 95: \$2,188 a month/);
   assert.equal(rows[1].value, '$360 to $440 a month from savings');
   assert.match(rows[1].how, /\$400 a month from it \(the \$2,500 you spend less the \$2,100 that comes in\)/);
   assert.equal(afterLines(get('retired-couple'), NOW)[1].value, 'Nothing comes out of savings now');
   const r = afterWork(p, history, {}, NOW);
   assert.match(r.how, /Start today, at 78/);
+  assert.deepEqual([r.spend, r.comes, r.medicare], [30000, 25200, 0]);
+  assert.match(
+    r.how,
+    /everyday spending \(all of it[^)]*\) \(your Medicare and health costs are in it\), less the \$25,200/
+  );
+  assert.equal(drawTile(p).value, '1.8%');
+  assert.equal(
+    Math.round((1000 * (r.spend - r.comes)) / r.start) / 10,
+    1.8,
+    'the replay takes the share the plan says'
+  );
 });
 
 test('M7: with the stop age and the starting money held, a pension never lowers the count, and rising beats flat', () => {

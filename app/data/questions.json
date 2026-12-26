@@ -2256,6 +2256,13 @@
       "round": "sharpen",
       "type": "pick",
       "boost": "work",
+      "if": [
+        "work",
+        "notin",
+        [
+          "retired"
+        ]
+      ],
       "moves": "Your work-optional date",
       "ask": "Once work is optional, what will you spend compared to now?",
       "askKey": "home",
@@ -3551,6 +3558,7 @@
           "67"
         ]
       ],
+      "exactChips": true,
       "then": "pension_cola"
     },
     {

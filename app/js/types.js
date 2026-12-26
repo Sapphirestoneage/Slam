@@ -118,6 +118,7 @@
  * @property {string|null} started When the first question was answered (a date and time).
  * @property {string} [at] When the plan last changed (a date and time). store.js sets it on every change.
  * @property {Record<string, string>} [when] The day each answer last changed, by question id. For the audit.
+ * @property {string[]} [days] Every day an answer or a balance was given or changed (store.js). For the days count.
  * @property {boolean} [revealed] The plan has been shown once: the menu is open from then on.
  * @property {Record<string, string>} [saw] The graph at the end of a part of the questions, by part: the day it was shown.
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.

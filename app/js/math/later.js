@@ -3,18 +3,19 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=bfe4805a';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, SIM } from './rules.js?v=bfe4805a';
-import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=bfe4805a';
-import { drawOf, returnOf, basics } from './retire.js?v=bfe4805a';
-import { taxes, taxOn } from './tax.js?v=bfe4805a';
-import { isRetired } from './income.js?v=bfe4805a';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=bfe4805a';
-import { forecast } from './forecast.js?v=bfe4805a';
-import { money, pct } from './fmt.js?v=bfe4805a';
+import { REF } from './ref.js?v=731f788f';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, SIM } from './rules.js?v=731f788f';
+import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=731f788f';
+import { drawOf, returnOf, basics } from './retire.js?v=731f788f';
+import { taxes, taxOn } from './tax.js?v=731f788f';
+import { isRetired } from './income.js?v=731f788f';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=731f788f';
+import { forecast } from './forecast.js?v=731f788f';
+import { money, pct } from './fmt.js?v=731f788f';
 import {
   benchmarkAt,
   medicareAt,
+  coveredSay,
   medicareMonth,
   everydayPart,
   healthNum,
@@ -22,12 +23,12 @@ import {
   fiSay,
   pensionAt,
   lifeIncome,
-} from './after.js?v=bfe4805a';
+} from './after.js?v=731f788f';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=bfe4805a';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=bfe4805a';
+import { needsOf } from './fi.js?v=731f788f';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=731f788f';
 
 export const WAYS = [
   ['steady', 'The same every year'],
@@ -258,6 +259,19 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     partnerPay = partnerYears ? (payOf(p, 'p_').v ?? 0) * 12 : 0,
     t = taxes(p),
     mix = pileMix(p, stop);
+  // Money that comes for life covers the spending (less than a month of it would be needed): a result, not a gap.
+  if (!retired && x.start == null && start < spend / 12)
+    return /** @type {any} */ ({
+      stop,
+      spend,
+      start,
+      draw,
+      claim,
+      scene,
+      ss,
+      retired,
+      ...coveredSay(stop, spend, draw, hpile),
+    });
   // Tax on a year of what comes out, once filing status and state are known. The pile has to cover the tax too, so
   // the amount is found by going round a few times: take out more, owe a little more, until it settles.
   const taxFor = (cash, pay, benefits, at, pens) => drawTax(taxPlace(p, t, at, now), mix, cash, pay, benefits, pens);
@@ -298,9 +312,12 @@ export function afterWork(p, history, x = {}, now = new Date()) {
           : '') +
         `)`
       : '',
+    inSpend = medicareAt(p, RULES.planToAge - 1) === 0, // retired and on Medicare: those costs are in the spending
     lateLine =
-      `, plus Medicare premiums and out-of-pocket costs from ${RULES.medicareAge} (${money(medicareMonth(p))} a ` +
-      `month each person)` +
+      (inSpend
+        ? ' (your Medicare and health costs are in it)'
+        : `, plus Medicare premiums and out-of-pocket costs from ${RULES.medicareAge} (${money(medicareMonth(p))} a ` +
+          `month each person)`) +
       (ltc ? `, plus ${ltc} years of long-term care at the end (${money(healthNum(p, 'care'))} a year)` : ''),
     heldLine =
       heldAll > 0
@@ -349,7 +366,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     mix,
     taxFirst: t ? taxes0[0] : null,
     healthYears: careYears.length,
-    medicare: medicareMonth(p),
+    medicare: inSpend ? 0 : medicareMonth(p),
     care: ltc,
     careYear: healthNum(p, 'care'),
     held: heldAll,
@@ -372,7 +389,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
 export function claimTable(p, history, x = {}, now = new Date()) {
   return CLAIMS.map(([claim]) => {
     const r = afterWork(p, history, { ...x, claim }, now);
-    if (!r?.ss) return null;
+    if (!r?.ss || r.covered) return null;
     let total = 0;
     for (let a = r.stop; a < RULES.planToAge; a += 1) total += r.ss.at(a) * 12;
     // alone: what one of a couple keeps a month when the other dies (the larger benefit, not both).

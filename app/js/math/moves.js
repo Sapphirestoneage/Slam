@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=bfe4805a';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=731f788f';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=bfe4805a';
-import { goalPlans } from './goalplans.js?v=bfe4805a';
-import { retirement } from './retire.js?v=bfe4805a';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=bfe4805a';
-import { debtPlan, cashToDebt } from './debt.js?v=bfe4805a';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=bfe4805a';
-import { checkMoves } from './checks.js?v=bfe4805a';
-import { soloWork } from './income.js?v=bfe4805a';
-import { slowCheck } from './edges.js?v=bfe4805a';
-import { REF } from './ref.js?v=bfe4805a';
-import { forecast } from './forecast.js?v=bfe4805a';
+} from './picture.js?v=731f788f';
+import { goalPlans } from './goalplans.js?v=731f788f';
+import { retirement } from './retire.js?v=731f788f';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=731f788f';
+import { debtPlan, cashToDebt } from './debt.js?v=731f788f';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=731f788f';
+import { checkMoves } from './checks.js?v=731f788f';
+import { soloWork } from './income.js?v=731f788f';
+import { slowCheck } from './edges.js?v=731f788f';
+import { REF } from './ref.js?v=731f788f';
+import { forecast } from './forecast.js?v=731f788f';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,8 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=bfe4805a';
-import { undated } from './waits.js?v=bfe4805a';
+} from './gaps.js?v=731f788f';
+import { undated } from './waits.js?v=731f788f';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 

@@ -670,6 +670,10 @@ h2.more {
   height: 100%;
   background: var(--sap);
 }
+/* Amounts that can be below zero: the line in the middle is zero. */
+.fbar.zero {
+  background: linear-gradient(currentColor, currentColor) calc(50% + 2px) / 2px 100% no-repeat var(--panel2);
+}
 /* A ratio's bar: filled to where you are; the line in the middle is the benchmark. */
 .meter {
   position: relative;

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle as settleGuess } from './math/guess.js?v=bfe4805a';
-import { settleIncome } from './math/income.js?v=bfe4805a';
+import { localDay } from './math/fmt.js?v=731f788f';
+import { settle as settleGuess } from './math/guess.js?v=731f788f';
+import { settleIncome } from './math/income.js?v=731f788f';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));
@@ -84,7 +85,7 @@ export function change(fn, label = null, quiet = false, history = true) {
   settle(plan); // the part of a rough total that no line accounts for yet
   plan.at = new Date().toISOString();
   if (me) plan.last = { by: me, what: label, at: plan.at }; // for the other person on the same file
-  stamp(JSON.parse(before), plan.at.slice(0, 10));
+  stamp(JSON.parse(before), localDay());
   persist(true);
   if (label && !quiet) said(label);
 }
@@ -98,6 +99,10 @@ function stamp(was, day) {
       const o = (was[list] ?? []).find(y => y.id === x.id);
       if (!o || o.bal !== x.bal) x.at = day;
     }
+  // Every day an answer or a balance was given or changed is kept (plan.when keeps only the last day of each).
+  const same = k => JSON.stringify(plan[k]) === JSON.stringify(was[k]);
+  if (!['a', 'debts', 'accounts'].every(same) && !plan.days?.includes(day))
+    plan.days = [...(plan.days ?? []), day].slice(-800);
 }
 
 function persist(cloud) {

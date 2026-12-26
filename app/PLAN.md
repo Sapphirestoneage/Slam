@@ -21,6 +21,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `math/keep.js`, `screens/ask.js`, `screens/openbars.js`, `screens/profile.js` |
 | `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js`, `screens/export.js` |
 | `when` | The day each answer last changed, by question id. For the audit. | `screens/keep.js`, `store.js` | `math/audit.js`, `math/daily.js`, `math/keep.js` |
+| `days` | Every day an answer or a balance was given or changed (store.js). For the days count. | `store.js` | `math/daily.js` |
 | `revealed` | The plan has been shown once: the menu is open from then on. | `screens/reveal.js` | `flow.js`, `main.js`, `screens/account.js`, `screens/ledger-add.js`, `screens/ledger.js`, `screens/openbars.js`, `screens/part.js`, `screens/profile.js` |
 | `saw` | The graph at the end of a part of the questions, by part: the day it was shown. | `screens/part.js` | none |
 | `mode` | Which benchmarks the ratios use: 'traditional' or 'fire'. | none | `screens/reveal.js` |

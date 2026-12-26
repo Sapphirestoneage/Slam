@@ -2,18 +2,18 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from './rules.js?v=bfe4805a';
-import { PAY } from './payref.js?v=bfe4805a';
-import { val, couple, takeHome } from './picture.js?v=bfe4805a';
-import { retirement, basics } from './retire.js?v=bfe4805a';
-import { isRetired } from './income.js?v=bfe4805a';
-import { taxes, taxOn, taxFacts } from './tax.js?v=bfe4805a';
-import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=bfe4805a';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=bfe4805a';
-import { socialSecurity } from './social.js?v=bfe4805a';
-import { premiumCredit } from './taxview.js?v=bfe4805a';
-import { needsOf } from './fi.js?v=bfe4805a';
-import { money, pct, num } from './fmt.js?v=bfe4805a';
+import { RULES, SIM } from './rules.js?v=731f788f';
+import { PAY } from './payref.js?v=731f788f';
+import { val, couple, takeHome } from './picture.js?v=731f788f';
+import { retirement, basics } from './retire.js?v=731f788f';
+import { isRetired } from './income.js?v=731f788f';
+import { taxes, taxOn, taxFacts } from './tax.js?v=731f788f';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=731f788f';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=731f788f';
+import { socialSecurity } from './social.js?v=731f788f';
+import { premiumCredit } from './taxview.js?v=731f788f';
+import { needsOf } from './fi.js?v=731f788f';
+import { money, pct, num } from './fmt.js?v=731f788f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).
@@ -121,9 +121,9 @@ export function afterLines(p, now = new Date()) {
                 : '') +
               ')'
             : '') +
-          `: that year ${money(tf.year)} comes out, with ${pct(mix.pre)} of the money pre-tax, ${pct(mix.free)} tax-free ` +
-          `and ${pct(mix.taxable)} in a regular investing account (half of that counted as growth), and costs about ` +
-          `${money(tf.tax)} of tax, ${pct(tf.rate, 1)} of all that year's income. ` +
+          `: that year ${money(tf.year)} is needed to spend, with ${pct(mix.pre)} of the money pre-tax, ${pct(mix.free)} tax-free ` +
+          `and ${pct(mix.taxable)} in a regular investing account (half of that counted as growth). Taking out enough to ` +
+          `have it (${money(tf.year + tf.tax)}) costs about ${money(tf.tax)} of tax, ${pct(tf.rate, 1)} of all that year's income. ` +
           `(${money(tf.year)} + ${money(tf.tax)}) / ${pct(b.W)} = ${money(tf.v)}. ` +
           (Math.abs(first - tf.tax) > 1
             ? `The first year after work stops, at ${stop}, is taxed about ${money(first)}: After work stops shows that year. `
@@ -202,7 +202,10 @@ export function afterLines(p, now = new Date()) {
         `Everyday spending eases with age (a planner's rule of thumb, after Michael Stein: go-go, slow-go, no-go); ` +
         `${pct(ph[1].part)} from ${ph[1].from}, ${pct(ph[2].part)} from ${ph[2].from}` +
         (retired ? ', counted from what you spend now at your age' : '') +
-        `; health has its own line. ${tl.rows.map(r => r.join(': ')).join('. ')}.`,
+        (tl.lines.some(r => r.health > 0.5)
+          ? '; health has its own line. '
+          : '; your Medicare and health costs are in what you spend now, so nothing is added. ') +
+        `${tl.rows.map(r => r.join(': ')).join('. ')}.`,
     });
   if (!retired) {
     const spend = b.s * 12,
@@ -235,15 +238,22 @@ export function afterLines(p, now = new Date()) {
         income = (lad?.convert ?? 0) + (mix.taxable > 0 ? spend * RULES.gainShare : 0),
         credit = premiumCredit({ income, size, benchmark: bench }),
         n = Math.round((hp.months / 12) * 10) / 10,
-        last = (hp.first * 12 * benchmarkAt(p, stop + (hp.months - 1) / 12)) / benchmarkAt(p, stop);
+        [year1, last] = [hp.years[0], hp.years.at(-1)], // true years: twelve months of prices added up
+        mid =
+          hp.years.length > 2
+            ? `, ${hp.years
+                .slice(1, -1)
+                .map(v => money(v))
+                .join(', ')} between`
+            : '';
       rows.push({
         id: 'bridge',
         label: `Health cover until ${RULES.medicareAge}`,
-        value: `${yrs(n)}, ${money(hp.first * 12)} in the first`,
+        value: `${yrs(n)}, ${money(year1)} in the first year`,
         how:
           `From ${stop} until ${n > RULES.medicareAge - stop + 0.5 ? 'the younger of you is' : 'you are'} on Medicare at ` +
           `${RULES.medicareAge}, ${yrs(n)}, the cover is yours to buy. The price moves with age and ` +
-          `with who still needs it: ${money(hp.first * 12)} in the first year, ${money(last)} in the last. ` +
+          `with who still needs it: ${money(year1)} in the first year${hp.years.length <= 6 ? mid : ''}, ${money(last)} in the last. ` +
           `Added up year by year that is ${money(hp.bridgeFull)} at full price; ${money(hp.bridge)} of the amount ` +
           `needed is for it (each year marked down for the years it waits). ` +
           `Help with the price (the premium credit) goes by taxable income, not by savings. It stops above ` +

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The end of a part of the questions: one graph to stop and talk about, then on. After the last of the four, the plan
 // is ready, and what is left only makes it sharper. The numbers come from math/five.js.
-import { h, btn, bar, mount, math, isWide } from '../ui.js?v=bfe4805a';
-import * as store from '../store.js?v=bfe4805a';
-import { nextOpen, steps } from '../flow.js?v=bfe4805a';
-import { partGraph } from '../math/five.js?v=bfe4805a';
-import { lineChart, flowChart } from '../chart.js?v=bfe4805a';
-import { growthChart, debtChart } from './charts.js?v=bfe4805a';
-import { fiveBeside } from './five.js?v=bfe4805a';
-import { short, money } from '../math/fmt.js?v=bfe4805a';
+import { h, btn, bar, mount, math, isWide } from '../ui.js?v=731f788f';
+import * as store from '../store.js?v=731f788f';
+import { nextOpen, steps } from '../flow.js?v=731f788f';
+import { partGraph } from '../math/five.js?v=731f788f';
+import { lineChart, flowChart } from '../chart.js?v=731f788f';
+import { growthChart, debtChart } from './charts.js?v=731f788f';
+import { fiveBeside } from './five.js?v=731f788f';
+import { short, money, localDay } from '../math/fmt.js?v=731f788f';
 
 const DRAW = {
   spend: ({ flow: f }) => [
@@ -40,7 +40,7 @@ export function partScreen(root, data, go, part, now = new Date()) {
     n = nextOpen(p, data),
     on = () => go(n ? `q/${n.key}` : p.revealed ? 'plan' : 'reveal');
   if (!g) return on();
-  if (!p.saw?.[part]) store.change(pp => (pp.saw = { ...pp.saw, [part]: now.toISOString().slice(0, 10) }));
+  if (!p.saw?.[part]) store.change(pp => (pp.saw = { ...pp.saw, [part]: localDay(now) }));
   const last = steps(p, data)
       .filter(s => s.round === part)
       .pop(),

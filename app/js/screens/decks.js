@@ -2,17 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=bfe4805a';
-import * as store from '../store.js?v=bfe4805a';
-import { terms } from '../terms.js?v=bfe4805a';
-import { deck, eventOf, tick, quote } from '../math/decks.js?v=bfe4805a';
-import { toolsFor } from '../math/levels.js?v=bfe4805a';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=bfe4805a';
-import { monthOf } from '../math/forecast.js?v=bfe4805a';
-import { compare } from './outlook.js?v=bfe4805a';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=731f788f';
+import * as store from '../store.js?v=731f788f';
+import { terms } from '../terms.js?v=731f788f';
+import { deck, eventOf, tick, quote } from '../math/decks.js?v=731f788f';
+import { toolsFor } from '../math/levels.js?v=731f788f';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=731f788f';
+import { monthOf } from '../math/forecast.js?v=731f788f';
+import { compare } from './outlook.js?v=731f788f';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=bfe4805a')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=731f788f')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -27,7 +27,13 @@ let goTo = () => {};
 // The amounts in a list of rows as bars, so the sizes can be seen. Rows that are not money are left out.
 export function graph(rows) {
   const bars = rows.map(([a, b]) => [a, /^-?\$[\d,]+$/.test(b) ? Number(b.replace(/[$,]/g, '')) : null]),
-    top = Math.max(...bars.map(x => Math.abs(x[1] ?? 0)));
+    top = Math.max(...bars.map(x => Math.abs(x[1] ?? 0))),
+    // An amount below zero: every bar starts at a zero line in the middle, left for below, right for above.
+    zero = bars.some(x => x[1] < 0),
+    bar = v => {
+      const w = Math.round((100 * Math.abs(v)) / top) / (zero ? 2 : 1);
+      return `width:${w}%${zero ? `;margin-left:${v < 0 ? 50 - w : 50}%` : ''}`;
+    };
   if (bars.filter(x => x[1] != null).length < 2 || !top) return null;
   return h(
     'div',
@@ -38,8 +44,8 @@ export function graph(rows) {
         : h(
             'div',
             {},
-            h('small', {}, a),
-            h('div', { class: 'fbar' }, h('i', { style: `width:${Math.round((100 * Math.abs(v)) / top)}%` }))
+            h('small', {}, zero ? `${a} (${v < 0 ? 'below' : 'above'} zero)` : a),
+            h('div', { class: `fbar${zero ? ' zero' : ''}` }, h('i', { style: bar(v) }))
           )
     )
   );

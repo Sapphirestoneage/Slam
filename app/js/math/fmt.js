@@ -20,6 +20,9 @@ export const num = (n, d = 1) => (n == null ? UNKNOWN : Number(n.toFixed(d)).toL
 // A date n months (or days) from now, as "Mar 2027" or "Jan 15".
 export const addMonths = (now, n) => new Date(now.getFullYear(), now.getMonth() + n, Math.min(now.getDate(), 28));
 export const addDays = (now, n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+// The device's own day, 'YYYY-MM-DD': a day starts at local midnight, not at midnight in London.
+export const localDay = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const monthYear = d => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 

@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=bfe4805a';
-import * as store from '../store.js?v=bfe4805a';
+import { h, btn, chip, math } from '../ui.js?v=731f788f';
+import * as store from '../store.js?v=731f788f';
 import {
   places,
   spendFrom,
@@ -15,11 +15,11 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=bfe4805a';
-import { tasksBy } from '../math/todo.js?v=bfe4805a';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=bfe4805a';
-import { GROUPS } from '../math/actual.js?v=bfe4805a';
-import { money, pct, dayMonth } from '../math/fmt.js?v=bfe4805a';
+} from '../math/keep.js?v=731f788f';
+import { tasksBy } from '../math/todo.js?v=731f788f';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=731f788f';
+import { GROUPS } from '../math/actual.js?v=731f788f';
+import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=731f788f';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -60,10 +60,7 @@ export function logCard(p, again, now = new Date()) {
       g: d.what === 'out' ? d.g : null,
     };
     if (!(move.amt > 0) || !move.from || !move.to) return;
-    store.change(
-      pp => logMove(pp, { ...move, at: now.toISOString().slice(0, 10) }),
-      'Logged. Your balances are updated.'
-    );
+    store.change(pp => logMove(pp, { ...move, at: localDay(now) }), 'Logged. Your balances are updated.');
     draft = null;
     again();
   };
@@ -201,7 +198,7 @@ export function calendarCard(p, go, again, now = new Date()) {
   const date = iso => new Date(`${iso}T12:00:00Z`),
     wd = iso =>
       date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const next14 = [...Array(14)].map((_, i) => new Date(now.getTime() + i * 864e5).toISOString().slice(0, 10));
+  const next14 = [...Array(14)].map((_, i) => localDay(new Date(now.getTime() + i * 864e5)));
   const setDay = iso => {
     store.change(pp => (pp.a.payday = iso), `Next payday: ${dayMonth(date(iso))}`);
     again();
@@ -349,7 +346,7 @@ export function passCard(p, go) {
 let stillOpen = false;
 export function stillCard(p, data, go, again, now = new Date()) {
   const s = premises(p, data, now),
-    today = now.toISOString().slice(0, 10),
+    today = localDay(now),
     n = s.rows.length;
   if (!n && !s.yearly) return null;
   const keep = (fn, label) => {

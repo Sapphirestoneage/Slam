@@ -4,7 +4,7 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=bfe4805a';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=731f788f';
 import {
   val,
   both,
@@ -15,17 +15,17 @@ import {
   realDebts,
   bareDebts,
   business,
-} from './picture.js?v=bfe4805a';
-import { moveOut } from './edges.js?v=bfe4805a';
-import { healthPile } from './after.js?v=bfe4805a';
-import { returnOf, drawOf } from './retire.js?v=bfe4805a';
-import { forecast } from './forecast.js?v=bfe4805a';
-import { ownHealth } from './later.js?v=bfe4805a';
-import { taxes } from './tax.js?v=bfe4805a';
-import { learned, GROUPS } from './actual.js?v=bfe4805a';
-import { joy } from './joy.js?v=bfe4805a';
-import { itemName } from '../flow.js?v=bfe4805a';
-import { labelOf } from './flow.js?v=bfe4805a';
+} from './picture.js?v=731f788f';
+import { moveOut } from './edges.js?v=731f788f';
+import { healthPile } from './after.js?v=731f788f';
+import { returnOf, drawOf } from './retire.js?v=731f788f';
+import { forecast } from './forecast.js?v=731f788f';
+import { ownHealth } from './later.js?v=731f788f';
+import { taxes } from './tax.js?v=731f788f';
+import { learned, GROUPS } from './actual.js?v=731f788f';
+import { joy } from './joy.js?v=731f788f';
+import { itemName } from '../flow.js?v=731f788f';
+import { labelOf } from './flow.js?v=731f788f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -288,7 +288,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   }
 
   // ---- After work stops
-  if (test) {
+  if (test && !test.covered) {
     const note = 'From the replay of market history in the app.';
     section('After work stops');
     carried(

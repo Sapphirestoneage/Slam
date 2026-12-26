@@ -3,14 +3,14 @@
 //   group  several short questions on one screen, one row of taps each (the three quick checks, what is in place)
 //   split  the rough total for spending as its groups, typical amounts in grey that add up to it (math/guess.js)
 //   pad    one balance at a time over every account and debt that has none, on the "Read it to me" number pad
-import { h, btn, chip } from '../ui.js?v=bfe4805a';
-import * as store from '../store.js?v=bfe4805a';
-import { terms } from '../terms.js?v=bfe4805a';
-import { money, typed } from '../math/fmt.js?v=bfe4805a';
-import { splitOf } from '../math/guess.js?v=bfe4805a';
-import { labelOf } from '../math/flow.js?v=bfe4805a';
-import { GONE } from '../math/rules.js?v=bfe4805a';
-import { tapKey, keyPad } from './docs-call.js?v=bfe4805a';
+import { h, btn, chip } from '../ui.js?v=731f788f';
+import * as store from '../store.js?v=731f788f';
+import { terms } from '../terms.js?v=731f788f';
+import { money, typed } from '../math/fmt.js?v=731f788f';
+import { splitOf } from '../math/guess.js?v=731f788f';
+import { labelOf } from '../math/flow.js?v=731f788f';
+import { GONE } from '../math/rules.js?v=731f788f';
+import { tapKey, keyPad } from './docs-call.js?v=731f788f';
 
 const UNSURE = ['idk', 'unsure'];
 const has = (p, k) => p.a[k] != null || p.st?.[k] === 'skip';

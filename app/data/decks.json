@@ -1847,7 +1847,7 @@
             "none": "This needs a few months of bank or card files, so the bills that repeat can be found, and a plan that reaches work optional.",
             "ok": "Your {n} repeating bills come to {sum} a month. Each one is shown as how much sooner work would be optional without it. {most} moves the date most."
           },
-          "how": "For each bill the forecast runs again with that much less spent each month: the amount you need is smaller and the money goes where your plan sends it. The days are the gap between the two dates. The forecast moves a month at a time, so the gap is said in months.",
+          "how": "For each bill the forecast runs again with that much less spent each month: the amount you need is smaller and the money goes where your plan sends it. The months are the gap between the two dates: the forecast moves a month at a time.",
           "to": "actual",
           "by": "Vicki Robin and Joe Dominguez, Your Money or Your Life"
         },
@@ -2220,11 +2220,11 @@
       "cards": [
         {
           "id": "did",
-          "title": "What you did in {year}",
+          "title": "What you did {span}",
           "calc": "wrapped",
           "lines": {
-            "ok": "You came by on {days} days, gave or changed {answers} answers, marked {moves} moves done and {skills} skills.",
-            "none": "You came by on {days} days, gave or changed {answers} answers, marked {moves} moves done and {skills} skills."
+            "ok": "You came by on {days}, gave or changed {answers}, marked {moves} done and {skills}.",
+            "none": "You came by on {days}, gave or changed {answers}, marked {moves} done and {skills}."
           }
         },
         {
@@ -2233,7 +2233,7 @@
           "calc": "wrapped",
           "lines": {
             "ok": "From {from} to {to}, over {months} check-ins: {nw}.",
-            "none": "This card fills in after two monthly check-ins in {year}."
+            "none": "This card fills in after two monthly check-ins {span}."
           },
           "to": "progress",
           "go": "See each month",
@@ -2256,7 +2256,7 @@
           "calc": "wrapped",
           "lines": {
             "ok": "From {from} to {to}: {owe}.",
-            "none": "This card fills in after two monthly check-ins in {year}."
+            "none": "This card fills in after two monthly check-ins {span}."
           },
           "to": "owe",
           "go": "Open what you owe"
@@ -2267,7 +2267,7 @@
           "calc": "wrapped",
           "lines": {
             "ok": "From {from} to {to}: {saved}.",
-            "none": "This card fills in after two monthly check-ins in {year}."
+            "none": "This card fills in after two monthly check-ins {span}."
           },
           "to": "have",
           "go": "Open what you have"
@@ -2278,13 +2278,13 @@
           "calc": "wrapped",
           "lines": {
             "ok": "{best}.",
-            "none": "This card fills in after two monthly check-ins in {year}."
+            "none": "This card fills in after two monthly check-ins {span}."
           }
         },
         {
           "id": "next",
           "title": "Next",
-          "text": "One or two small things a day keep these cards true.",
+          "text": "These cards fill in from your check-ins and from what you answer.",
           "to": "daily",
           "go": "Open today's two"
         }

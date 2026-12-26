@@ -37,7 +37,6 @@ export const PLACES = [
     lines: [
       ['path', 'The road', 'The nine steps in order, and the one you are on.'],
       ['progress', 'How far you\u2019ve come', 'What has changed since your first month.'],
-      ['daily', 'Today\u2019s two', 'One or two small things a day, and your days in a row.'],
       ['onepage', 'One-page plan', 'Everything on one sheet, to print or send.'],
       ['tasks', 'Tasks', 'What to do, and by when.'],
       ['ratios', 'My ratios', 'Your numbers next to common rules of thumb.'],

@@ -2,16 +2,16 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=bfe4805a';
-import { loadDecks } from './decks.js?v=bfe4805a';
-import { loadTree } from './skills.js?v=bfe4805a';
-import { blanksBar } from './openbars.js?v=bfe4805a';
-import { moreRatios } from '../math/depth.js?v=bfe4805a';
-import * as store from '../store.js?v=bfe4805a';
-import { ratios } from '../math/ratios.js?v=bfe4805a';
-import { cardFit } from '../math/cardfit.js?v=bfe4805a';
-import { realDebts, isHeavy } from '../math/picture.js?v=bfe4805a';
-import { money, dayMonth } from '../math/fmt.js?v=bfe4805a';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=731f788f';
+import { loadDecks } from './decks.js?v=731f788f';
+import { loadTree } from './skills.js?v=731f788f';
+import { blanksBar } from './openbars.js?v=731f788f';
+import { moreRatios } from '../math/depth.js?v=731f788f';
+import * as store from '../store.js?v=731f788f';
+import { ratios } from '../math/ratios.js?v=731f788f';
+import { cardFit } from '../math/cardfit.js?v=731f788f';
+import { realDebts, isHeavy } from '../math/picture.js?v=731f788f';
+import { money, dayMonth } from '../math/fmt.js?v=731f788f';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -96,8 +96,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=bfe4805a'),
-    import('../../../js/quiz/skins/index.js?v=bfe4805a'),
+    import('../../../js/math/quizcore.js?v=731f788f'),
+    import('../../../js/quiz/skins/index.js?v=731f788f'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

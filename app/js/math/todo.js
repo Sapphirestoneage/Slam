@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=bfe4805a';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=bfe4805a';
-import { ladder } from './flow.js?v=bfe4805a';
-import { money, num, monthYear } from './fmt.js?v=bfe4805a';
+import { candidates, setAside, payday } from './moves.js?v=731f788f';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=731f788f';
+import { ladder } from './flow.js?v=731f788f';
+import { money, num, monthYear, localDay } from './fmt.js?v=731f788f';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -140,7 +140,7 @@ export const exampleOf = e => {
 // of them, with a day to check back: on that day it asks "Did this come through?". A waiting item is never late.
 /** @param {Plan} p @param {{items: any[], stages: string[], wait: string[][]}} setup */
 export function ownTodos(p, setup, now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
+  const today = localDay(now);
   return (p.todos ?? []).map(t => {
     const item = setup.items.find(i => i.id === t.item),
       stages = item?.stages ? setup.stages : ['Done'],

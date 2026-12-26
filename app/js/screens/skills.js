@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, rail, mount, loadGlobal, loading } from '../ui.js?v=bfe4805a';
-import * as store from '../store.js?v=bfe4805a';
-import { level, skillsFor } from '../math/levels.js?v=bfe4805a';
-import { terms } from '../terms.js?v=bfe4805a';
+import { localDay } from '../math/fmt.js?v=731f788f';
+import { h, btn, rail, mount, loadGlobal, loading } from '../ui.js?v=731f788f';
+import * as store from '../store.js?v=731f788f';
+import { level, skillsFor } from '../math/levels.js?v=731f788f';
+import { terms } from '../terms.js?v=731f788f';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 
@@ -15,7 +16,7 @@ let keepY = null,
 const mark = (s, on, again) => {
   store.change(
     p => {
-      if (on) (p.skills ??= {})[s.id] = new Date().toISOString().slice(0, 10);
+      if (on) (p.skills ??= {})[s.id] = localDay();
       else delete p.skills?.[s.id];
     },
     `${on ? 'Marked done' : 'Not done after all'}: ${s.name}`,
