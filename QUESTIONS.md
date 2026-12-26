@@ -37,7 +37,7 @@ it files the paragraph under its month and adds its line below.
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (89)
+### December 2026: open (90)
 
 | # | What it is about |
 |---|---|
@@ -95,6 +95,7 @@ Newest month first. The number opens the full text.
 | [730](docs/questions/2026-12.md#q730) | PROOF-1 (Dec 26 2026): four New York rules. |
 | [729](docs/questions/2026-12.md#q729) | PROOF-1 (Dec 26 2026): 2027 tax numbers. |
 | [728](docs/questions/2026-12.md#q728) | PROOF-1 (Dec 26 2026): payroll figures wait for a person's check. |
+| [727](docs/questions/2026-12.md#q727) | SLAM-LAUNCH-1 (Dec 25 2026): the launch check of beta. What waits on you, and what I chose. |
 | [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
 | [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
 | [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |

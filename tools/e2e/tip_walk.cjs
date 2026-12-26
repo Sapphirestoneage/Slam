@@ -30,7 +30,9 @@ const OUT = process.env.WALK_OUT || null, WIDTH = Number(process.env.WALK_WIDTH 
   const border = await page.$eval('#nexttitle', e => parseFloat(getComputedStyle(e).borderTopWidth)); ok(border >= 1, 'the boxes have a border you can see');
   const send = page.locator('#sendtip');
   ok((await send.textContent()) === 'Sending turns on when email is set up' && await send.isDisabled() && await send.isVisible(), 'the send button is there, switched off, and says "Sending turns on when email is set up"');
-  const box = await send.boundingBox(); ok(box.height >= 44 && box.width > WIDTH * 0.7, 'it is one big button');
+  // On a phone the button spans the screen. On a wide screen the page is a column, so it spans the "Next tip" card.
+  const box = await send.boundingBox(), card = await page.locator('#nexttip').boundingBox();
+  ok(box.height >= 44 && box.width > (WIDTH <= 600 ? WIDTH : card.width) * 0.7, 'it is one big button');
   ok((await titles()).join('|') === 'Know where it goes|Name your cushion', 'under it, the queue: each tip folded to its title');
   await shot('tips-1-next-tip');
   // The same question, asked of the function that is deployed today (with the site's public key): email is not set up.

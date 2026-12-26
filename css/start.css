@@ -15,6 +15,7 @@ a { color: var(--primary); text-underline-offset: 2px; }
 
 /* Buttons */
 .st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--primary); background: var(--card); color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); transition: transform .08s, box-shadow .08s; text-decoration: none; }
+.st-btn.wide { width: 100%; } /* the one main action of a screen spans its card at every width (the weekly tip's send button) */
 .st-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
 .st-btn:active { transform: none; box-shadow: none; filter: brightness(.86); }
 .st-btn:focus-visible, .st-chip:focus-visible, .st-stage:focus-visible, .st-box input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }

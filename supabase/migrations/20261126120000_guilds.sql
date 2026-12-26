@@ -1,5 +1,5 @@
 -- SLAM the Game: guilds between accounts, and their monthly group money date (run Not built, groups 1 to 5, Part 10b).
--- NOT APPLIED. The owner runs this file one time in the Supabase SQL Editor (the same project as the game's
+-- APPLIED to the live database on Dec 26 2026 (Eli said yes). It was written to be run in the SQL Editor (the game's
 -- sign-in), when guilds should reach people on other accounts. It is safe to run two times.
 -- Until it runs, a guild is the people of one game on one device (game/features/guild.js), and nothing goes to the
 -- database.
@@ -13,7 +13,8 @@
 --   2. guild_members: who is in a guild, their switches and what they share, and whether they offer to be asked
 --      (a mentor who finished a track).
 --   3. guild_invites: a one-time code a member gives to a person; join_guild(code) uses it.
---   4. The row rules: a person reads a guild and its members only while they are a member.
+--   4. The row rules: a person reads a guild and its members only while they are a member (the maker also reads
+--      the guild they made). A member changes only its name and its day; who made it never changes.
 
 -- ---------- 1. guilds ----------
 create table if not exists public.guilds (
@@ -56,12 +57,16 @@ grant execute on function public.is_guild_member(uuid) to authenticated;
 revoke all on public.guilds from public, anon, authenticated;
 revoke all on public.guild_members from public, anon, authenticated;
 revoke all on public.guild_invites from public, anon, authenticated;
-grant select, insert, update, delete on public.guilds to authenticated;
-grant select, insert, update, delete on public.guild_members to authenticated;
+-- A change reaches only the columns named here. So nobody rewrites who made a guild (and then deletes it), and
+-- nobody moves their own member row into a guild they were not invited to.
+grant select, insert, delete on public.guilds to authenticated;
+grant update (name, date_day) on public.guilds to authenticated;
+grant select, insert, delete on public.guild_members to authenticated;
+grant update (shown, mentor) on public.guild_members to authenticated;
 grant select, insert on public.guild_invites to authenticated;
 
 drop policy if exists "members read their guild" on public.guilds;
-create policy "members read their guild" on public.guilds for select to authenticated using (public.is_guild_member(id));
+create policy "members read their guild" on public.guilds for select to authenticated using (public.is_guild_member(id) or made_by = auth.uid());
 drop policy if exists "a person makes a guild" on public.guilds;
 create policy "a person makes a guild" on public.guilds for insert to authenticated with check (made_by = auth.uid());
 drop policy if exists "members change their guild" on public.guilds;

@@ -109,6 +109,12 @@ const PICKS = [
   }
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();
+  // On a phone Today shows the one next thing to do; the whole list (three for this person) is on Tasks.
+  const to = async r => { await page.evaluate(x => { location.hash = `#/${x}`; }, r); await page.waitForTimeout(500); };
+  await to('tasks'); await page.waitForSelector('.mv .moves');
+  const all = await page.locator('.mv .move strong').allTextContents();
+  if (all.length !== 3 || all[0] !== moves[0]) errors.push(`tasks: the whole list is ${JSON.stringify(all)}, and Today shows ${JSON.stringify(moves)}`);
+  await to('plan'); await page.waitForSelector('.moves');
   // Today is short: the answer, one move showing, four numbers. Along the bottom of a phone, the five places; the
   // Menu button, top left, holds the same five with every screen in them.
   const today = await page.evaluate(() => ({
@@ -207,5 +213,5 @@ const PICKS = [
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await browser.close();
   console.log(JSON.stringify({ screens, taps, came, moves, after, sideScroll: wide, errors }, null, 1));
-  if (errors.length || wide || moves.length !== 3 || after[0] === moves[0]) process.exit(1);
+  if (errors.length || wide || moves.length !== 1 || after[0] === moves[0]) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });
