@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 32,700 lines;
+// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 33,500 lines;
 // no script passes 400 lines; no line of a script passes 140 characters; README.md names every script; no em dashes;
 // no red. Tests and data files (JSON) do not count toward the size, and data files may not hold code.
 import test from 'node:test';
@@ -12,7 +12,8 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // came in, with the fixes from the screen tests. Raised again to 32,500 the same day (INTAKE-1): the five numbers
 // beside the questions and the graph at the end of each part. Both asked of Eli in QUESTIONS.md.
 // 32,700 once INTAKE-1 and the picture reader's safety marks (SLAM-PHOTO-1) were in the same tree. Question 783.
-const BUDGET = 32_700,
+// 33,500 on Dec 26 2026 for SLAM-NIGHT-1 (Eli: "raise the limit"): blank balances, 2027 tax numbers, wording.
+const BUDGET = 33_500,
   PER_FILE = 400,
   PER_LINE = 140;
 const walk = dir =>
