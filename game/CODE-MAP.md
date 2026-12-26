@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-26. Files: 284. Lines: 134,889. Top-level functions: 3410. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-26. Files: 285. Lines: 135,217. Top-level functions: 3421. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -57,7 +57,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 43 | `core/trip.js` | 322 | 17 | 2 | 0 | Travel: a trip line by line (flights, lodging, food a day, the card's fee on other currencies, visa fees, travel insurance), points (cash or redeem), ... |
 | 44 | `core/quick.js` | 187 | 15 | 1 | 0 | The quick calculators: a HYSA switch, lump sum or a little each month, a warranty, cost per use, Return on Hassle, worth it, personal inflation, start... |
 | 45 | `core/play.js` | 235 | 6 | 0 | 0 | The math of the play parts (run Not built, groups 1 to 5, Part 10b): the daily life-sim challenge, the credit score game (myFICO's five factor shares)... |
-| 46 | `core/gigcore.js` | 279 | 15 | 1 | 0 | Gig and self-employed math with no tax engine: the price floor from a profit before tax and the billable hours, the set-aside so far, retirement room ... |
+| 46 | `core/gigcore.js` | 282 | 15 | 2 | 0 | Gig and self-employed math with no tax engine: the price floor from a profit before tax and the billable hours, the set-aside so far, retirement room ... |
 | 47 | `core/hardcore.js` | 134 | 6 | 1 | 0 | The math and the words of Hard moments (run Not built, groups 1 to 5, Part 7): the split of the rent, a roommate leaving, untangling after a breakup, ... |
 | 48 | `core/safetynet.js` | 183 | 8 | 1 | 0 | Safety nets: medical leave, a move, a breakup and a new baby as money flows over months, the run of the cash month by month, the tripwires, Plan B, th... |
 | 49 | `core/estate.js` | 182 | 4 | 1 | 0 | The math and the rules of Estate and marriage (run Finish everything partly built, Part 11): who gets what you leave, the step-up in basis, the 10 yea... |
@@ -133,7 +133,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 119 | `features/moneylog.js` | 249 | 11 | 4 | 0 | Two tools. (1) The money log: all logged entries by month, read-only, with a copy as plain text |
 | 120 | `features/drills.js` | 474 | 13 | 8 | 0 | Three tools for hard days. (1) Money fire drills: a money fear, calculated on the numbers of the player, then one small action |
 | 121 | `features/tour.js` | 202 | 8 | 1 | 0 | The guided tour (run CC-1, item 17, Nov 27 2026) |
-| 122 | `features/gig.js` | 834 | 38 | 15 | 0 | Work for yourself. For income with no tax taken out |
+| 122 | `features/gig.js` | 834 | 38 | 16 | 0 | Work for yourself. For income with no tax taken out |
 | 123 | `features/know.js` | 204 | 10 | 4 | 0 | What you already know. Five letters, D.A.I.T.E |
 | 124 | `features/fair.js` | 296 | 13 | 5 | 0 | Share costs fairly. For two or more persons: five ways to divide the shared costs, side by side |
 | 125 | `features/values.js` | 396 | 16 | 5 | 0 | Is my money going where I want? Three steps, all taps (UX pass, item 28): rank what matters (tap in order, or drag), a "Not important to me" pile and ... |
@@ -293,9 +293,10 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 279 | `features/book.js` | 631 | 20 | 4 | 0 | The spreadsheet of the plan. Each number of the Plan batch, with its formula, in one table that the player can copy into Google Sheets or Excel, or sa... |
 | 280 | `features/questlog.js` | 572 | 31 | 8 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
 | 281 | `features/fbreport.js` | 266 | 18 | 1 | 0 | Report a bug or idea, from each screen |
-| 282 | `features/firedash.js` | 281 | 12 | 8 | 0 | Three screens that came from the web app (run SLAM-GAME-ALL-1, order item 2): the FIRE dashboard (one row for each year to the last year of the plan),... |
-| 283 | `features/twophones.js` | 381 | 12 | 6 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
-| 284 | `features/built.js` | 2,315 | 4 | 53 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 282 | `features/gigapps.js` | 320 | 11 | 1 | 0 | Platform P&L: your apps, side by side (run SLAM-GAME-ALL-1, order item 2) |
+| 283 | `features/firedash.js` | 281 | 12 | 8 | 0 | Three screens that came from the web app (run SLAM-GAME-ALL-1, order item 2): the FIRE dashboard (one row for each year to the last year of the plan),... |
+| 284 | `features/twophones.js` | 381 | 12 | 6 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
+| 285 | `features/built.js` | 2,320 | 4 | 54 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -313,7 +314,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1159 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1167 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

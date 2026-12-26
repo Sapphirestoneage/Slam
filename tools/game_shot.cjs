@@ -4,6 +4,7 @@
 // Use: node tools/game_shot.cjs <out folder> <action> [value] [more: action:value ...]
 //   node tools/game_shot.cjs /tmp/shots firedash            opens ACT.firedash, saves firedash-390.png and -1280.png
 //   node tools/game_shot.cjs /tmp/shots firedash recap fxtab:report     then taps fxtab with "report", saves again
+//   a step that starts with js: runs that script in the page (to fill a screen with sample answers), then draws the sheet
 // The person on screen is a made-up one (Kai, 30). Prints the page errors, and how far the page runs off the side.
 const fs = require('fs');
 const path = require('path');
@@ -45,11 +46,12 @@ const STUB = `(function () {
     const steps = [[act, val]].concat(more.map(m => m.split(':')));
     for (let i = 0; i < steps.length; i++) {
       const [a, v] = steps[i];
-      await page.evaluate(([a, v]) => ACT[a]({ dataset: { v: v || '' } }), [a, v]);
+      if (a === 'js') await page.evaluate(code => { new Function(code)(); drawSheet(); }, steps[i].slice(1).join(':'));
+      else await page.evaluate(([a, v]) => ACT[a]({ dataset: { v: v || '' } }), [a, v]);
       await page.waitForTimeout(500);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (over > 0) bad++;
-      const name = `${steps.slice(0, i + 1).map(s => s.filter(Boolean).join('-')).join('_')}-${w}`;
+      const name = `${steps.slice(0, i + 1).map(s => (s[0] === 'js' ? 'filled' : s.filter(Boolean).join('-'))).join('_')}-${w}`;
       await page.screenshot({ path: path.join(out, name + '.png') });
       await page.screenshot({ path: path.join(out, name + '-full.png'), fullPage: true });
       console.log(`${name}: runs off the side by ${Math.max(0, over)}px`);

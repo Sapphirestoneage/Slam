@@ -376,10 +376,15 @@ const WB = [
   [
     "plan",
     "Platform P&L: fees and payout timing by app",
-    "n",
-    null,
-    "In the web app (gigapps.html): each app's fee, when it pays out and the money still on its way, from the app's own help page (Uber, DoorDash, Upwork) or your taps. The game has no list of apps yet.",
-    null,
+    "b",
+    () =>
+      WB_HAS("gigapps") &&
+      WB_FN("gaRead") &&
+      WB_FN("gigPayoutsOf") &&
+      typeof GIG_PLATFORMS !== "undefined" &&
+      WB_HAS("gaadd"),
+    "Menu, Your apps: fees and payouts (also Working for yourself, More, Your apps). For each app: what it showed as earned, what it kept, when it pays, what reached your bank and how much can still be on its way. When an app pays comes from your own taps, or from the app's own help page with the day it was read (Uber, DoorDash, Upwork, read 2026-11-26). No typical figure is used. The math is the web app's (core/gigcore.js).",
+    "gigapps",
   ],
   [
     "plan",

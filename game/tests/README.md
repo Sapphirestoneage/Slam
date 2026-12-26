@@ -229,3 +229,4 @@ The add-on source is not in this repository. Thus the tests of the add-on conten
 | `setup-fast-finish-and-start-over.js` | The fast finish at the end of a round, Start over on the first screen, and the first plan side by side | `features/spiral.js`, `screens/planner.js`, `features/questlog.js`, `features/results.js` |
 | `mortgage-and-bank-questions.js` | The mortgage in the debt round, the bank of a card paid in full, the bank of a checking or savings account | `features/amounts.js` |
 | `pick-your-coach.js` | Pick your coach: the row under My account, the sheet, Pick and Leave, and the coach's switch | `account/roles.js`, `account/coachpage.js` |
+| `your-apps-fees-and-payouts.js` | Your apps (Platform P&L): only the apps whose own help page was read, adding an app from typed numbers, a row by hand, money on its way, own taps before the page, an app with no timing that waits, remove and undo | `core/gigcore.js`, `features/gigapps.js` |
