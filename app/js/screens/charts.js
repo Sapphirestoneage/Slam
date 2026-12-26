@@ -2,12 +2,12 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=fb51145c';
-import { lineChart, flowChart } from '../chart.js?v=fb51145c';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=fb51145c';
-import { moneyFlow } from '../math/flow.js?v=fb51145c';
-import { rangeFor } from '../math/sharpen.js?v=fb51145c';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=fb51145c';
+import { h, math } from '../ui.js?v=8b8a0832';
+import { lineChart, flowChart } from '../chart.js?v=8b8a0832';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=8b8a0832';
+import { moneyFlow } from '../math/flow.js?v=8b8a0832';
+import { rangeFor } from '../math/sharpen.js?v=8b8a0832';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=8b8a0832';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -18,13 +18,26 @@ export const growthChart = g =>
     title: 'Invested money by age',
     xs: g.ages,
     ys: g.plan,
-    ys2: g.vals,
+    ys2: g.retired ? null : g.vals,
     names: ['Following your plan', 'At today\u2019s pace'],
     xLabel: a => `Age ${a}`,
     yLabel: short,
-    target: { y: g.fi, label: `FI: ${short(g.fi)}` },
-    tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
+    target: g.retired ? null : { y: g.fi, label: `FI: ${short(g.fi)}` },
+    cap: g.cap,
+    marks: g.marks.map(m => ({ x: m.age, y: m.v, n: m.n })),
+    tip: i =>
+      `Age ${g.ages[i]}: ${money(g.plan[i])}` +
+      (g.retired || g.vals[i] == null ? '' : ` (today\u2019s pace ${money(g.vals[i])})`),
   });
+// What each numbered mark on the growth chart is: the goal, its age and its cost.
+export const growthMarks = g =>
+  g.marks.length
+    ? h(
+        'ol',
+        { class: 'cmarks' },
+        g.marks.map(m => h('li', {}, `${m.name[0].toUpperCase()}${m.name.slice(1)}, age ${m.age}: ${money(m.cost)}`))
+      )
+    : null;
 export const debtChart = (dc, now) =>
   lineChart({
     title: 'What you owe, month by month',
@@ -64,14 +77,20 @@ export function overTime(p, now = new Date()) {
   const CHARTS = {
     growth: () => [
       growthChart(g),
-      note(
-        g.planAge
-          ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
-              (g.fiAge
-                ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
-                : '. Today\u2019s pace alone does not get there.')
-          : 'The line stays under FI for now. The What if tab shows what moves it.'
-      ),
+      growthMarks(g),
+      g.retired
+        ? note(`The line is your savings paying for life, year by year, to age ${g.end}.`)
+        : note(
+            g.planAge
+              ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
+                  (g.fiAge
+                    ? `. At today\u2019s pace: age ${Math.round(g.fiAge)}.`
+                    : '. Today\u2019s pace alone does not get there.')
+              : 'The line stays under FI for now. The What if tab shows what moves it.'
+          ),
+      !g.retired && g.end > g.stop + 5
+        ? note(`From ${g.stop} the line is the money paying for life after work, to age ${g.end}.`)
+        : null,
       math(g.how),
     ],
     flow: () => [
@@ -128,7 +147,7 @@ export function overTime(p, now = new Date()) {
         )
       )
     );
-    body.replaceChildren(...CHARTS[tab]());
+    body.replaceChildren(...CHARTS[tab]().filter(Boolean));
   };
   draw();
   return h('section', { class: 'card p1' }, h('h2', {}, 'Your money over time'), seg, body);

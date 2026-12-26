@@ -3,19 +3,19 @@
 // move, later steps carry their date. Each step holds the details that belong to it (money flow under step 1,
 // debts under heavy debt, taxes under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=fb51145c';
-import * as store from '../store.js?v=fb51145c';
-import { road, besideRoad, stepName } from './road.js?v=fb51145c';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=fb51145c';
-import { returnOf, drawOf } from '../math/retire.js?v=fb51145c';
-import { pathView } from '../math/today.js?v=fb51145c';
-import { nextMoves } from '../math/moves.js?v=fb51145c';
-import { safety } from '../math/outlook.js?v=fb51145c';
-import { sharpenCard } from './outlook.js?v=fb51145c';
-import { overTime } from './charts.js?v=fb51145c';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=fb51145c';
-import { moveCard } from './plan.js?v=fb51145c';
-import { money, pct } from '../math/fmt.js?v=fb51145c';
+import { h, btn, tile, rail, mount } from '../ui.js?v=8b8a0832';
+import * as store from '../store.js?v=8b8a0832';
+import { road, besideRoad, stepName } from './road.js?v=8b8a0832';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=8b8a0832';
+import { returnOf, drawOf } from '../math/retire.js?v=8b8a0832';
+import { pathView } from '../math/today.js?v=8b8a0832';
+import { nextMoves } from '../math/moves.js?v=8b8a0832';
+import { safety } from '../math/outlook.js?v=8b8a0832';
+import { sharpenCard } from './outlook.js?v=8b8a0832';
+import { overTime } from './charts.js?v=8b8a0832';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=8b8a0832';
+import { moveCard } from './plan.js?v=8b8a0832';
+import { money, pct } from '../math/fmt.js?v=8b8a0832';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),

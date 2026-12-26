@@ -2,12 +2,12 @@
 // What matters to you (`#/values`): about two minutes of taps, offered after the first plan and never forced. Which
 // of two life areas matters more, what each spending group could give, how firm each goal is, and the ideal life
 // right now. Every tap is kept at once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, rail, mount, math, status, back } from '../ui.js?v=fb51145c';
-import * as store from '../store.js?v=fb51145c';
-import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=fb51145c';
-import { AREAS, TAGS, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=fb51145c';
-import { goalPlans } from '../math/goalplans.js?v=fb51145c';
-import { money, pct } from '../math/fmt.js?v=fb51145c';
+import { h, btn, chip, rail, mount, math, status, back } from '../ui.js?v=8b8a0832';
+import * as store from '../store.js?v=8b8a0832';
+import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=8b8a0832';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=8b8a0832';
+import { everyGoal } from '../math/goalplans.js?v=8b8a0832';
+import { money, pct } from '../math/fmt.js?v=8b8a0832';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const area = id => AREAS.find(a => a[0] === id);
@@ -79,7 +79,7 @@ export function values(root, go) {
     v = p.values ?? {},
     w = weights(p),
     pair = nextPair(p),
-    goals = goalPlans(p),
+    goals = everyGoal(p),
     floor = realFloor(p);
   const set = fn => {
     store.change(pp => void fn((pp.values ??= {})), null, true, false);
@@ -125,7 +125,7 @@ export function values(root, go) {
       { class: 'vs' },
       h('strong', {}, g.name),
       h('small', { class: 'muted' }, ` ${money(g.was)} a month`),
-      picks(`${g.name} is`, TAGS, g.tag, id => set(x => ((x.groups ??= {})[g.id] = id)))
+      picks(`${g.name} is`, tagsFor(g.id), g.tag, id => set(x => ((x.groups ??= {})[g.id] = id)))
     );
   const goal = g => {
     const mine = v.goals?.[g.id] ?? {},

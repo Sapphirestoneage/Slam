@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// What a goal moves: the age work is optional and the retirement number, with the goal and without it. Nothing new
+// is worked out here: the whole plan is run twice (math/forecast.js), once as it is and once on a copy with that
+// one goal taken out. A number that waits for a blank balance waits here too. Pure.
+import { forecast } from './forecast.js?v=8b8a0832';
+import { everyGoal } from './goalplans.js?v=8b8a0832';
+import { returnOf } from './retire.js?v=8b8a0832';
+import { isRetired } from './income.js?v=8b8a0832';
+import { notCounted } from './waits.js?v=8b8a0832';
+import { agesSay } from './outlook.js?v=8b8a0832';
+import { money, pct } from './fmt.js?v=8b8a0832';
+/** @typedef {import('../types.js').Plan} Plan */
+
+// A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
+/** @param {Plan} p */
+export function withoutGoal(p, id) {
+  const q = structuredClone(p);
+  if (id === 'goal') q.a.goal_kind = 'none';
+  else q.goals = (q.goals ?? []).filter(g => g.id !== id);
+  return q;
+}
+
+// { wait, say, how, age: [without, with], fi: [without, with] }. wait: no honest answer yet, and say tells why.
+/** @param {Plan} p */
+export function goalMoves(p, id, now = new Date()) {
+  const g = everyGoal(p, now).find(x => x.id === id),
+    needs = notCounted(p).needs('fi'),
+    a = g && forecast(withoutGoal(p, id), now),
+    b = g && forecast(p, now);
+  if (!g) return null;
+  if (!a || !b)
+    return { wait: true, say: 'What it moves shows once age, spending and what you have invested are in.', how: '' };
+  if (needs)
+    return { wait: true, say: `What it moves ${needs} first.`, how: 'A blank amount is never counted as zero.' };
+  const paid =
+    g.side === 'after'
+      ? `It is paid from the retirement money at ${g.by}` +
+        (g.years > 1 ? `, each year for ${g.years} years` : '') +
+        `, so the number holds ${money(b.goals - a.goals)} for it: its cost marked down ${pct(returnOf(p))} a year ` +
+        'from the age work stops (what has to be there that day to pay it).'
+      : `${money(g.monthly)} a month goes to it until ${g.by}, so that much less is invested in those months.`;
+  // Already retired: work has stopped, so there is no age to move and no number to reach.
+  if (isRetired(p))
+    return {
+      wait: false,
+      age: [null, null],
+      fi: [a.fi, b.fi],
+      say:
+        g.side === 'after' ? `Comes out of your savings at ${g.by}: ${money(g.net)}.` : `${money(g.monthly)} a month.`,
+      how: 'Work has already stopped, so no age moves. After work stops counts this spend in its year.',
+    };
+  const dAge = a.fiAge !== b.fiAge,
+    dFi = Math.round((b.fi - a.fi) / 100) * 100, // to the nearest $100: less than that is noise
+    more = dFi >= 0 ? 'more' : 'less';
+  return {
+    wait: false,
+    age: [a.fiAge, b.fiAge],
+    fi: [a.fi, b.fi],
+    say:
+      !dAge && !dFi
+        ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
+        : `Work optional: ${dAge ? agesSay(a.fiAge, b.fiAge) : 'the same age'}. ` +
+          `Retirement number: ${dFi ? `${money(Math.abs(dFi))} ${more}` : 'the same'}.`,
+    how:
+      `The whole plan run twice, month by month. Without this goal: ${money(a.fi)}, ${agesSay(a.fiAge, a.fiAge)}. ` +
+      `With it: ${money(b.fi)}, ${agesSay(b.fiAge, b.fiAge)}. ${paid}` +
+      (dFi && g.side === 'before' ? ' The number moves because its health part depends on the age work stops.' : ''),
+  };
+}

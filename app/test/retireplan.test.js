@@ -18,7 +18,8 @@ import {
   SEED,
   RUNS,
 } from '../js/math/retireplan.js';
-import { stress } from '../js/math/later.js';
+import { stress, afterWork } from '../js/math/later.js';
+import { afterGoals, goalYears } from '../js/math/goalplans.js';
 import { RULES } from '../js/math/rules.js';
 
 const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -78,6 +79,54 @@ test('on a fixed return the engine and the replay agree within 1% at every age',
       // A fixed return has no spread: the low and the high bands are the middle.
       assert.equal(row.p10, row.p90);
     });
+  }
+});
+
+test('a goal after work stops: the engine is handed the same years as the replay, and they agree within 1%', () => {
+  // The client near stopping (61, stopping at 66) with two goals after work stops: a trip at 70, and help for
+  // family each year for 5 years from the year work stops.
+  const p = plan('near-retired');
+  p.goals = [
+    { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' },
+    { id: 'g2', kind: 'other', cost: 8000, when: 'after', repeat: 5 },
+  ];
+  const facts = factsOf(p, { stop: 66 }, NOW),
+    years = [
+      [70, 71, 20000, 'the trip'],
+      [66, 71, 8000, 'your goal'],
+    ];
+  // One list, three readers: the facts for the engine, the scenario it is handed, and the test against history.
+  assert.deepEqual(facts.goals, years);
+  assert.deepEqual(goalYears(afterGoals(p), 66), years);
+  const costs = scenarioOf(E, facts).expenses.filter(c => c.id.startsWith('goal-'));
+  assert.deepEqual(
+    costs.map(c => [c.startAge, c.endAge, c.annualAmount, c.label]),
+    [
+      [70, 70, 20000, 'the trip'],
+      [66, 70, 8000, 'your goal'],
+    ]
+  );
+  const hist = JSON.parse(text('../data/history.json'));
+  assert.deepEqual(afterWork(p, hist, { stop: 66 }, NOW).goals, years);
+  // On a fixed return, with tax-free money only (so nothing but spending, the goals and growth moves the pile),
+  // the engine's middle line and the replay agree at every age.
+  for (const fixed of [0.04, 0.07]) {
+    const f = plain({ fixed, goals: facts.goals }),
+      scn = scenarioOf(E, f, { runs: 5 }),
+      s = summaryOf(E.runSimulation(scn), scn),
+      flat = { first: 1900, stocks: Array(30).fill(fixed), bonds: Array(30).fill(fixed) },
+      extra = [...RULES.phases.slice(1).map(ph => [ph.from, ph.to, 40000 * (ph.part - 1)]), ...facts.goals],
+      own = stress({ start: 1000000, spend: 40000, age: 65, extra }, flat),
+      bare = stress({ start: 1000000, spend: 40000, age: 65, extra: extra.slice(0, -2) }, flat);
+    s.bands.forEach((row, i) => {
+      const off = Math.abs(row.p50 - own.median[i]) / Math.max(1, own.median[i]);
+      assert.ok(off <= 0.01, `return ${fixed}, age ${row.age}: engine ${row.p50}, replay ${own.median[i]}`);
+    });
+    // By hand at 4%. 65, no goal yet: (1,000,000 - 40,000) x 1.04 = 998,400. 66, the first $8,000:
+    // (998,400 - 48,000) x 1.04 = 988,416.
+    if (fixed === 0.04) assert.ok(Math.abs(own.median[2] - 988416) < 0.01, String(own.median[2]));
+    // The goals are really in it: by 71 the pile is lower than with no goals by more than they cost.
+    assert.ok(bare.median[6] - own.median[6] > 60000, `${bare.median[6]} vs ${own.median[6]}`);
   }
 });
 

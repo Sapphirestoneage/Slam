@@ -5,9 +5,9 @@
 //
 // His engine counts in future dollars. The adapter sets his fixed-inflation mode, so every number can be turned
 // back into today's dollars exactly. The seed is fixed, so the same plan gives the same answer.
-import { RULES } from './rules.js?v=fb51145c';
-import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=fb51145c';
-import { money } from './fmt.js?v=fb51145c';
+import { RULES } from './rules.js?v=8b8a0832';
+import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=8b8a0832';
+import { money } from './fmt.js?v=8b8a0832';
 
 export const CREDIT = 'Random markets by the retirement engine of Zack Williams (MIT license).';
 export const SEED = 20261123;
@@ -65,6 +65,8 @@ export function scenarioOf(E, f, o = {}) {
         f.stop < RULES.medicareAge &&
         cost('cover', 'Health cover', f.cover, f.stop, RULES.medicareAge - 1),
       f.medicare > 0 && cost('medicare', 'Medicare', f.medicare, Math.max(f.stop, RULES.medicareAge), null),
+      // Goals after work stops: a cost in each of their years (his end age is the last year it is paid).
+      ...(f.goals ?? []).map(([from, to, yearly, name], i) => cost(`goal-${i}`, name, yearly, from, to - 1)),
     ].filter(Boolean),
     // His engine reads the calendar itself, so the birth year is counted from the real year.
     birth = new Date().getFullYear() - f.age,
@@ -230,8 +232,8 @@ export function runPlan(E, f, o = {}) {
         ? `, add ${money((f.add.pre + f.add.free + f.add.taxable + f.match) / 12)} a month (the pace of your plan)`
         : '') +
       (f.retired ? '. ' : ` and stop work at ${f.stop}. `) +
-      `From then the money pays for ${money(f.spend)} a year of everyday spending (less as you age), health costs ` +
-      `and tax${incomeSay(f)}. ` +
+      `From then the money pays for ${money(f.spend)} a year of everyday spending (less as you age), health costs` +
+      `${f.goals?.length ? ', your goals after work stops' : ''} and tax${incomeSay(f)}. ` +
       `In ${s.of100} of 100 markets the money lasted. ${sayRuns(scn)}`,
   };
 }

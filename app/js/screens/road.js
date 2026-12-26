@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The road (ticket 23): the nine steps in a line, done ones filled in, a "you are here" marker and the expected
 // date under each. Tapping a step opens it. Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=fb51145c';
-import * as store from '../store.js?v=fb51145c';
-import { beside } from '../math/path.js?v=fb51145c';
-import { terms } from '../terms.js?v=fb51145c';
-import { clientMode } from '../live.js?v=fb51145c';
+import { h, btn } from '../ui.js?v=8b8a0832';
+import * as store from '../store.js?v=8b8a0832';
+import { beside } from '../math/path.js?v=8b8a0832';
+import { terms } from '../terms.js?v=8b8a0832';
+import { clientMode } from '../live.js?v=8b8a0832';
 
 // Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
 // Coast FI) shows beside its plain name. Everyone else sees one name for each step.

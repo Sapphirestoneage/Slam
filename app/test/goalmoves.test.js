@@ -1,0 +1,281 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Goals on both sides of the curve (SLAM-VISION-1, part 3): which side a goal sits on, what a goal after work stops
+// adds to the retirement number and to spending by age, what each goal moves, and the growth chart for a whole life.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CLIENTS } from './clients.js';
+import { goalWhen, goalPlans, afterGoals, goalPile, goalYears, whenChoices, stopAge } from '../js/math/goalplans.js';
+import { goalMoves, withoutGoal } from '../js/math/goalmoves.js';
+import { forecast } from '../js/math/forecast.js';
+import { retirement } from '../js/math/retire.js';
+import { afterWork } from '../js/math/later.js';
+import { factsOf } from '../js/math/retireways.js';
+import { growth } from '../js/math/outlook.js';
+import { five } from '../js/math/five.js';
+import { threeStates } from '../js/math/states.js';
+import { notCounted } from '../js/math/waits.js';
+import { isRetired } from '../js/math/income.js';
+
+const NOW = new Date(2026, 11, 15);
+const near = (a, b, by = 0.01) => assert.ok(Math.abs(a - b) <= by, `${a} vs ${b}`);
+// 30, single, $5,000 a month in, $3,000 out, $500 a month to a 401(k), $30,000 cash and $40,000 invested.
+const base = (more = {}) => ({
+  v: 1,
+  a: {
+    age: 30,
+    couple: 'no',
+    works: ['job'],
+    work: 'job',
+    pay_every: 'month',
+    pay_amt: 5000,
+    spend_home: 1500,
+    spend_food: 600,
+    spend_move: 300,
+    spend_bills: 300,
+    spend_fun: 300,
+    retire_monthly: 500,
+    match_amt: 0,
+    retire_age: 65,
+    home: 'rent',
+    health: 'job',
+    dependents: ['none'],
+    debts_done: true,
+    accounts_done: true,
+    ...more,
+  },
+  st: {},
+  debts: [],
+  accounts: [
+    { id: 'c', kind: 'checking', bal: 30000 },
+    { id: 'k', kind: 'k401', bal: 40000 },
+  ],
+  done: {},
+});
+const trip = { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' };
+
+test('the side of a goal follows from its date against the age work stops', () => {
+  const p = base();
+  assert.equal(stopAge(p), 65);
+  assert.deepEqual(goalWhen(p, 'y5'), { years: 5, side: 'before' }); // 35 is before 65
+  assert.deepEqual(goalWhen(p, 'age:60'), { years: 30, side: 'before' });
+  assert.deepEqual(goalWhen(p, 'age:65'), { years: 35, side: 'after' }); // the year work stops is after
+  assert.deepEqual(goalWhen(p, 'age:70'), { years: 40, side: 'after' });
+  // No date: the tap says the side. Before: saved up by the time work stops. After: the first year after it.
+  assert.deepEqual(goalWhen(p, 'before'), { years: 35, side: 'before' });
+  assert.deepEqual(goalWhen(p, 'after'), { years: 35, side: 'after' });
+  assert.equal(goalWhen(p, undefined), null);
+  assert.equal(goalWhen(p, 'open'), null);
+  // 63 and stopping at 65: five years out is 68, after work stops.
+  assert.deepEqual(goalWhen(base({ age: 63 }), 'y5'), { years: 5, side: 'after' });
+  assert.deepEqual(goalWhen(base({ age: 63 }), 'y1'), { years: 1, side: 'before' });
+  // Already retired: every goal is after work stops.
+  const r = base({ age: 70, works: ['retired'], work: 'retired' });
+  assert.ok(isRetired(r));
+  assert.deepEqual(goalWhen(r, 'y2'), { years: 2, side: 'after' });
+  // With no age the spans still work, as before; an age has nothing to count from.
+  assert.deepEqual(goalWhen(base({ age: null }), 'y2'), { years: 2, side: 'before' });
+  assert.equal(goalWhen(base({ age: null }), 'age:70'), null);
+  // The dates offered: the four spans, ages ahead, then no date.
+  const ids = whenChoices(p).map(c => c[0]);
+  assert.deepEqual(ids, ['y1', 'y2', 'y3', 'y5', 'age:40', 'age:45', 'age:50', 'age:60', 'age:70', 'age:80', 'open']);
+});
+
+test('a goal goes to one list only: a monthly amount before work stops, a spend at an age after', () => {
+  const p = base();
+  p.goals = [
+    trip,
+    { id: 'g2', kind: 'car', cost: 15000, when: 'y3' },
+    { id: 'g3', kind: 'other', cost: 8000, when: 'after', repeat: 5 },
+  ];
+  const before = goalPlans(p, NOW),
+    after = afterGoals(p);
+  assert.deepEqual(
+    before.map(g => g.id),
+    ['g2']
+  );
+  // The cushion is 6 months (30 / 5) of $3,000 = $18,000, so $12,000 of the $30,000 cash is above it and counts.
+  // (15,000 - 12,000) / 36 months = 83.33, to the next $10: $90 a month.
+  assert.equal(before[0].mine, 12000);
+  assert.equal(before[0].monthly, 90);
+  assert.deepEqual(
+    after.map(g => [g.id, g.age, g.years, g.net, g.by]),
+    [
+      ['g1', 70, 1, 20000, 'age 70'],
+      ['g3', 65, 5, 8000, 'age 65'],
+    ]
+  );
+});
+
+test('what goals after work stops add to the number, worked by hand', () => {
+  const one = [{ net: 20000, age: 70, years: 1 }];
+  // $20,000 at 70 for someone who stops at 65: 20,000 / 1.07^5 = 14,259.72.
+  near(goalPile(one, 65, 0.07), 14259.72);
+  // Two years in a row, at 70 and 71: + 20,000 / 1.07^6 = 13,326.84. Together 27,586.57.
+  near(goalPile([{ net: 20000, age: 70, years: 2 }], 65, 0.07), 27586.57);
+  // Stopping at 72, past both years: nothing is marked down. 40,000.
+  assert.equal(goalPile([{ net: 20000, age: 70, years: 2 }], 72, 0.07), 40000);
+  assert.equal(goalPile([], 65, 0.07), 0);
+  // As years of spending: in its own year, or in the first year for someone who stops later than its date.
+  assert.deepEqual(goalYears([{ net: 20000, age: 70, years: 1, name: 'the trip' }], 65), [[70, 71, 20000, 'the trip']]);
+  assert.deepEqual(goalYears([{ net: 8000, age: 65, years: 5, name: 'your goal' }], 68), [[68, 73, 8000, 'your goal']]);
+});
+
+test('a goal after work stops is in the retirement number, in spending by age, and nowhere in the months before', () => {
+  const p = base(),
+    q = base();
+  q.goals = [trip];
+  const a = forecast(p, NOW),
+    b = forecast(q, NOW);
+  assert.equal(a.goals, 0);
+  // The number holds the trip marked down from 70 to the age the plan gets there.
+  near(b.goals, 20000 / 1.07 ** (70 - b.fiAge));
+  assert.ok(b.fi > a.fi && b.fiAge >= a.fiAge);
+  assert.equal(retirement(q, NOW).fi, b.fi);
+  near(retirement(q, NOW).fiGoals, b.goals);
+  assert.match(retirement(q, NOW).how, /plus \$[\d,]+ for the trip after work stops/);
+  // Nothing is set aside for it month by month.
+  assert.equal(goalPlans(q, NOW).length, 0);
+  // Spending by age: stopping at 60, the year at 70 asks $20,000 more (before tax) and the pile starts larger by
+  // 20,000 / 1.07^10 = 10,166.99.
+  const flat = { first: 1900, stocks: Array(40).fill(0.07), bonds: Array(40).fill(0.07) },
+    w0 = afterWork(p, flat, { stop: 60 }, NOW),
+    w1 = afterWork(q, flat, { stop: 60 }, NOW);
+  near(w1.start - w0.start, 10166.99);
+  assert.deepEqual(w1.goals, [[70, 71, 20000, 'the trip']]);
+  w1.args.extra.forEach(([age, , amt], i) => {
+    const more = amt - w0.args.extra[i][2];
+    if (age === 70) assert.ok(more >= 20000 && more < 20000 * 1.4, `age 70: ${more} (the trip and the tax on it)`);
+    else near(more, 0);
+  });
+  assert.match(w1.how, /plus \$20,000 for the trip at 70/);
+});
+
+test('fix: the headline retirement number counts lasting life changes, like the forecast and the Planned chip', () => {
+  const p = base();
+  p.stretches = [
+    { id: 's1', sim: 'afford', x: { how: 'monthly', amount: 300 }, start: '2027-06', title: 'A car payment' },
+  ];
+  const fc = forecast(p, NOW),
+    ret = retirement(p, NOW);
+  // $300 a month for good: 300 x 12 / 4% = $90,000 more. Everyday life: 3,000 x 12 / 4% = 900,000, so 990,000.
+  assert.equal(fc.more, 90000);
+  assert.equal(ret.fiEveryday, 990000);
+  assert.equal(ret.fi, fc.fi);
+  assert.equal(ret.planAge, fc.fiAge);
+  near(ret.fi, 990000 + fc.hp.v, 0.01);
+  assert.match(ret.how, /\$90,000 more for the life changes you saved that last/);
+  // The headline and its Planned chip say the same number and the same age.
+  const head = five(p, NOW).find(x => x.id === 'future'),
+    chips = threeStates(p, 'future', NOW);
+  assert.equal(head.value, '$1.2M');
+  assert.match(head.sub, /around age 49$/);
+  assert.equal(chips.planned.say, '$1.2M, age 49');
+  assert.equal(chips.now.say, '$1.1M, age 47');
+  // After work stops and the engine's facts spend the same $300 a month more.
+  const flat = { first: 1900, stocks: Array(50).fill(0.07), bonds: Array(50).fill(0.07) };
+  assert.equal(afterWork(p, flat, {}, NOW).spend, 3300 * 12);
+  assert.equal(factsOf(p, {}, NOW).spend, 3300 * 12);
+});
+
+test('what a goal moves: the plan run with it and without it', () => {
+  const q = base();
+  q.goals = [trip, { id: 'g2', kind: 'car', cost: 15000, when: 'y3' }];
+  const m = goalMoves(q, 'g1', NOW),
+    a = forecast(withoutGoal(q, 'g1'), NOW),
+    b = forecast(q, NOW);
+  assert.deepEqual(m.fi, [a.fi, b.fi]);
+  assert.deepEqual(m.age, [a.fiAge, b.fiAge]);
+  assert.match(m.say, /^Work optional: .*Retirement number: \$[\d,]+00 more\.$/);
+  assert.match(m.how, /run twice/);
+  assert.match(m.how, /paid from the retirement money at age 70/);
+  // A goal before work stops: its monthly amount is not invested in those months.
+  const c = goalMoves(q, 'g2', NOW);
+  assert.ok(c.age[1] >= c.age[0]);
+  assert.match(c.how, /\$90 a month goes to it until Dec 2029/);
+  // The first goal (from the questions) can be taken out the same way; the saved plan is never touched.
+  const f = base({ goal_kind: 'home', goal_amt: 60000, goal_when: 'y5' }),
+    kept = JSON.stringify(f);
+  assert.equal(goalPlans(withoutGoal(f, 'goal'), NOW).length, 0);
+  assert.ok(goalMoves(f, 'goal', NOW).age[1] > goalMoves(f, 'goal', NOW).age[0]);
+  assert.equal(JSON.stringify(f), kept);
+  assert.equal(goalMoves(f, 'nope', NOW), null);
+});
+
+test('the growth chart runs the whole life, with each goal as a mark', () => {
+  const q = base();
+  q.goals = [trip, { id: 'g2', kind: 'car', cost: 15000, when: 'y3' }];
+  const g = growth(q, NOW),
+    fc = forecast(q, NOW);
+  assert.equal(g.ages[0], 30);
+  assert.equal(g.ages.at(-1), 95);
+  assert.equal(g.stop, Math.round(fc.fiAge));
+  // Until work stops the line is the forecast.
+  for (let a = 30; a <= g.stop; a += 1) assert.equal(g.plan[a - 30], fc.vals[a - 30]);
+  // After: each year the money pays what that year asks, then grows 7%. Checked against the list of years the
+  // test against history is handed (spending, health, the goal, tax, less what comes in).
+  const flat = { first: 2026, stocks: Array(95 - g.stop).fill(0.07), bonds: Array(95 - g.stop).fill(0.07) },
+    w = afterWork(q, flat, { stop: g.stop, start: g.plan[g.stop - 30] }, NOW);
+  let pile = g.plan[g.stop - 30];
+  for (let a = g.stop; a < 95; a += 1) {
+    const asks = w.spend + w.args.extra.filter(([from]) => from === a).reduce((s, e) => s + e[2], 0);
+    pile = Math.max(0, (pile - Math.max(0, asks)) * 1.07);
+    near(g.plan[a + 1 - 30], pile, 1);
+  }
+  assert.deepEqual(
+    g.marks.map(m => [m.n, m.age, m.name, m.cost]),
+    [
+      [1, 33, 'a car', 15000],
+      [2, 70, 'the trip', 20000],
+    ]
+  );
+  assert.equal(g.marks[1].v, g.plan[70 - 30]);
+  // Today's pace is drawn until it crosses the FI line, then stops.
+  assert.equal(g.vals.at(-1), null);
+  assert.ok(g.cap >= g.fi * 2);
+});
+
+test('every client: goals on both sides run, and a number that waits keeps waiting', () => {
+  for (const c of CLIENTS) {
+    const p = structuredClone(c.plan);
+    p.goals = [
+      ...(p.goals ?? []),
+      { id: 'g-b', kind: 'car', cost: 15000, when: 'y3' },
+      { id: 'g-a', kind: 'travel', cost: 20000, when: 'age:75' },
+      { id: 'g-r', kind: 'other', cost: 8000, when: 'after', repeat: 5 },
+    ];
+    const kept = JSON.stringify(p),
+      before = goalPlans(p, NOW),
+      after = afterGoals(p),
+      fc = forecast(p, NOW),
+      g = growth(p, NOW);
+    assert.ok(before.length + after.length >= 3, c.id);
+    assert.ok(
+      after.some(x => x.id === 'g-r' && x.years === 5),
+      c.id
+    );
+    if (isRetired(p)) assert.equal(before.length, 0, `${c.id}: every goal is after work stops`);
+    if (fc) {
+      assert.ok(Number.isFinite(fc.fi) && fc.goals > 0, c.id);
+      assert.equal(retirement(p, NOW).fi, fc.fi, c.id);
+    }
+    if (g) {
+      assert.ok(
+        g.plan.every(v => v == null || Number.isFinite(v)),
+        c.id
+      );
+      assert.ok(
+        g.marks.every(m => m.age >= g.ages[0] && m.age <= g.end && Number.isFinite(m.v)),
+        c.id
+      );
+    }
+    for (const id of ['g-b', 'g-a', 'g-r']) {
+      const m = goalMoves(p, id, NOW);
+      assert.ok(m && typeof m.say === 'string' && m.say.length > 10, `${c.id} ${id}`);
+      if (notCounted(p).needs('fi')) assert.ok(m.wait && /needs \d+ amounts? first/.test(m.say), `${c.id}: ${m.say}`);
+      assert.doesNotMatch(m.say + m.how, /\u2014|too much|bad|should|fail|behind/i, `${c.id} ${id}`);
+      const chip = threeStates(p, `goal:${id}`, NOW);
+      assert.ok(chip.wait || chip.now.say, `${c.id} ${id}`);
+    }
+    assert.equal(JSON.stringify(p), kept, `${c.id}: the plan is not touched`);
+  }
+});

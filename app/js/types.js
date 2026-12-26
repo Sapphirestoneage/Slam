@@ -156,7 +156,9 @@
  * @property {Record<string, object>} [sims] The last choices in each simulator, by simulator id.
  * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
  * @property {Later} [later] The choices on "After work stops".
- * @property {{id: string, kind: string, cost: number, when: string}[]} [goals] Goals beyond the first one.
+ * @property {{id: string, kind: string, cost: number, when: string, repeat?: number}[]} [goals] Goals beyond the first
+ *   one. when: 'y1', 'y2', 'y3' or 'y5' (years from now), 'age:70' (at that age), or with no date 'before' or 'after'
+ *   work stops. repeat: for a goal after work stops, how many years in a row it is spent (1 when left out).
  * @property {Record<string, Month>} [months] What bank files showed, by month ('2026-11'). At most 24.
  * @property {Record<string, {g: string, m: Record<string, number>}>} [seen] DEVICE ONLY unless shared. What each place
  *   got each month, by place name. Not saved to the account unless sharePlaces is on.

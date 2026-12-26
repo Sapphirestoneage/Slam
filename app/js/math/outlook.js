@@ -14,16 +14,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=fb51145c';
-import { retirement, returnOf, drawOf } from './retire.js?v=fb51145c';
-import { debtPlan } from './moves.js?v=fb51145c';
-import { labelOf, ladder } from './flow.js?v=fb51145c';
-import { forecast } from './forecast.js?v=fb51145c';
-import { taxes } from './tax.js?v=fb51145c';
-import { isRetired } from './income.js?v=fb51145c';
-import { notCounted } from './waits.js?v=fb51145c';
-import { RULES, DEBT_KINDS } from './rules.js?v=fb51145c';
-import { money, pct, months as span } from './fmt.js?v=fb51145c';
+} from './picture.js?v=8b8a0832';
+import { retirement, returnOf, drawOf } from './retire.js?v=8b8a0832';
+import { debtPlan } from './moves.js?v=8b8a0832';
+import { labelOf, ladder } from './flow.js?v=8b8a0832';
+import { forecast } from './forecast.js?v=8b8a0832';
+import { afterWork } from './later.js?v=8b8a0832';
+import { goalPlans, afterGoals } from './goalplans.js?v=8b8a0832';
+import { taxes } from './tax.js?v=8b8a0832';
+import { isRetired } from './income.js?v=8b8a0832';
+import { notCounted } from './waits.js?v=8b8a0832';
+import { RULES, DEBT_KINDS } from './rules.js?v=8b8a0832';
+import { money, pct, months as span } from './fmt.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -92,33 +94,69 @@ export function keyDates(p, now = new Date()) {
     });
 }
 
-// Invested money by year, two ways: at today's pace (vals) and following the whole plan (plan). To a little past
-// FI (or the age you want work optional), at most age 90.
+// Invested money by year for the whole life, two ways: at today's pace (vals, until work stops) and following the
+// whole plan (plan). Until work stops the plan line is the forecast. From then to the plan's last age it is the same
+// year-by-year count as the test against history (math/later.js), on one even return: the money pays for spending,
+// health and the goals after work stops, less what comes in. marks: each goal at its age, in order.
 /** @param {Plan} p */
 export function growth(p, now = new Date()) {
   const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
-  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), Math.ceil(ret.planAge ?? 0)) + 5),
-    G = (1 + returnOf(p)) ** (1 / 12);
+  const fc = forecast(p, now),
+    R = returnOf(p),
+    G = (1 + R) ** (1 / 12),
+    first = Math.floor(age),
+    stop = Math.min(90, Math.round(Math.max(age, isRetired(p) ? age : (fc.fiAge ?? ret.stop)))),
+    n = RULES.planToAge - stop,
+    flat = { first: now.getFullYear(), stocks: Array(n).fill(R), bonds: Array(n).fill(R) },
+    start = fc.vals[stop - first],
+    down = start > 0 ? afterWork(p, flat, { stop, start }, now) : null,
+    end = down ? RULES.planToAge : Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), stop) + 5);
+  // Today's pace is drawn until it crosses the FI line (or, when it does not, until work stops on the plan).
   const ages = [],
-    vals = [];
+    vals = [],
+    paceEnd = Math.max(stop, Math.ceil(ret.fiAge ?? stop) + 1);
   let b = ret.invested;
-  for (let a = Math.floor(age); a <= end; a += 1) {
+  for (let a = first; a <= end; a += 1) {
     ages.push(a);
-    vals.push(Math.round(b));
+    vals.push(down && a > paceEnd ? null : Math.round(b));
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
-  const fc = forecast(p, now);
+  const plan = ages.map((a, i) => (down && a > stop ? Math.round(down.median[a - stop]) : (fc.vals[i] ?? null))),
+    marks = [
+      ...goalPlans(p, now).map(g => ({ age: Math.round(age + g.months / 12), name: g.name, cost: g.cost })),
+      ...afterGoals(p).map(g => ({ age: Math.max(g.age, stop), name: g.name, cost: g.net })),
+    ]
+      .filter(m => m.age <= end)
+      .sort((x, y) => x.age - y.age)
+      .map((m, i) => ({ ...m, n: i + 1, v: plan[m.age - first] ?? 0 }));
   const how =
-    `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
-    `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
-    `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
-    `${money(ret.fiHealth)} for health and insurance.`;
+    `Starts with ${money(ret.invested)} invested. ` +
+    (isRetired(p)
+      ? ''
+      : `Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds what is left over once each step ` +
+        `before investing is done. Both grow ${pct(R)} a year after inflation. ` +
+        `The FI line is ${money(fc.fi)}: ${ret.fiSay}.`) +
+    (down
+      ? ` From ${stop}${isRetired(p) ? '' : ', when work stops on this plan,'} the money pays each year for ` +
+        `everyday spending, health and any goal in that year, less what comes in, and what is left ` +
+        `keeps growing ${pct(R)}, to age ${end}. ` +
+        'Real markets move up and down: After work stops tests that.'
+      : '');
+  // cap: the top of the chart. On one even return the money left late in life can dwarf the FI line, so the line
+  // runs along the top past twice the larger of the FI number and the money when work stops.
+  const cap = Math.max(fc.fi, start ?? 0) * 2;
+  // retired: work has stopped, so there is one line (the savings paying for life) and no FI line to cross.
   return {
     ages,
     vals,
-    plan: ages.map((_, i) => fc.vals[i] ?? null),
+    plan,
+    marks,
+    stop,
+    end,
+    cap,
+    retired: isRetired(p),
     fi: fc.fi,
     fiAge: ret.fiAge,
     planAge: fc.fiAge,

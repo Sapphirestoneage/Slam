@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
 import { weights, nextPair, pairKey, realFloor, match, goalLean, valuesProgress } from '../js/math/values.js';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, IDEAL } from '../js/math/valuelist.js';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, IDEAL, tagsFor } from '../js/math/valuelist.js';
 import { GOALS } from '../js/math/goalplans.js';
 import { rankedGoals } from '../js/math/life.js';
 import { RULES } from '../js/math/rules.js';
@@ -101,6 +101,26 @@ test('the real floor, worked by hand: trimmed by the house share, then by the pe
   p.values.trim = 0.1;
   assert.equal(realFloor(p).v, 2747);
   assert.match(realFloor(p).how, /You set the trim at 10%/);
+});
+
+test('home can be Fixed or Could trim, never Could drop: a floor still has somewhere to live in it', () => {
+  assert.deepEqual(
+    tagsFor('spend_home').map(t => t[0]),
+    ['fixed', 'trim']
+  );
+  for (const g of ['spend_food', 'spend_move', 'spend_bills', 'spend_fun'])
+    assert.deepEqual(
+      tagsFor(g).map(t => t[0]),
+      ['fixed', 'trim', 'drop']
+    );
+  // A plan that somehow holds Could drop on Home reads it as Could trim: 1,750 x 25% = 437.50, rounds to 438.
+  // 3,540 - 438 = 3,102, not 3,540 - 1,750.
+  const p = plan('cards');
+  p.values = { groups: { spend_home: 'drop' } };
+  const f = realFloor(p);
+  assert.equal(f.v, 3102);
+  assert.equal(f.parts.find(x => x.id === 'spend_home').tag, 'trim');
+  assert.match(f.how, /- \$438 \(Home, trimmed 25%\) = \$3,102/);
 });
 
 test('your month beside what matters, worked by hand, with no judging word', () => {

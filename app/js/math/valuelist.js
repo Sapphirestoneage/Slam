@@ -59,6 +59,9 @@ export const TAGS = [
   ['trim', 'Could trim'],
   ['drop', 'Could drop'],
 ];
+// Home can be Fixed or Could trim, never Could drop: a floor still has somewhere to live in it (the planner's rule
+// that housing is a need).
+export const tagsFor = group => (group === 'spend_home' ? TAGS.slice(0, 2) : TAGS);
 export const FIRM = [
   ['firm', 'Firm'],
   ['flex', 'Flexible'],

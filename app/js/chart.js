@@ -12,8 +12,10 @@ function s(tag, attrs = {}, ...kids) {
 // cap (optional): the highest value the chart shows; a line that passes it runs along the top.
 // ys2 (optional): a second series on the same axis, drawn dashed; names: [first, second] for the legend.
 // xs: numbers; ys: numbers; xLabel(x) and yLabel(y) format; target: { y, label } draws a dashed line; tip(i) the
-// readout.
-export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel, yLabel, target = null, tip, title }) {
+// readout. marks (optional): [{ x, y, n }] a numbered ring on the line (the screen lists what each number is). A
+// series may end early: a null is not drawn.
+export function lineChart(o) {
+  const { xs, ys, ys2 = null, names = null, cap = null, xLabel, yLabel, target = null, tip, title, marks = [] } = o;
   const W = 340,
     H = 170,
     L = 48,
@@ -21,13 +23,18 @@ export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel
     T = 14,
     B = 24;
   const min = Math.min(0, ...ys),
-    top = Math.max(...ys, ...(ys2 ?? []), target?.y ?? 0),
+    top = Math.max(...ys, ...(ys2 ?? []), target?.y ?? 0), // a null counts as 0 here
     max = (Math.min(top, cap ?? top) - min) * 1.05 + min || 1,
     x0 = xs[0],
     x1 = xs[xs.length - 1] || 1;
   const X = x => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R),
     Y = y => T + (1 - (Math.min(y, max) - min) / (max - min)) * (H - T - B);
-  const pathOf = vals => xs.map((x, i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join('');
+  const pathOf = vals =>
+    xs
+      .map((x, i) => (vals[i] == null ? '' : `${X(x).toFixed(1)},${Y(vals[i]).toFixed(1)}`))
+      .filter(Boolean)
+      .map((pt, i) => `${i ? 'L' : 'M'}${pt}`)
+      .join('');
   const readout = s('text', { class: 'ctip', x: W - R, y: 10, 'text-anchor': 'end' }, '');
   const dot = s('circle', { class: 'cdot', r: 4.5, cx: -10, cy: -10 });
   const band = (W - L - R) / Math.max(1, xs.length - 1);
@@ -54,6 +61,14 @@ export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel
       : null,
     ys2 ? s('path', { class: 'cline second', d: pathOf(ys2) }) : null,
     s('path', { class: 'cline', d: pathOf(ys) }),
+    // Two marks at one place: the later one sits above the first.
+    marks.map((m, i) => {
+      const cy = Math.max(8, Y(m.y) - 15 * marks.slice(0, i).filter(o => o.x === m.x).length);
+      return [
+        s('circle', { class: 'cmark', r: 7, cx: X(m.x), cy }),
+        s('text', { class: 'cmarkn', x: X(m.x), y: cy + 3.5, 'text-anchor': 'middle' }, String(m.n)),
+      ];
+    }),
     s('text', { class: 'caxis', x: L, y: H - 6 }, xLabel(x0)),
     s('text', { class: 'caxis', x: W - R, y: H - 6, 'text-anchor': 'end' }, xLabel(x1)),
     dot,

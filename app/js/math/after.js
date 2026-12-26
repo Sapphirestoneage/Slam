@@ -4,11 +4,11 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=fb51145c';
-import { RULES, RETIRE_SPEND } from './rules.js?v=fb51145c';
-import { val, couple, spending, takeHome } from './picture.js?v=fb51145c';
-import { isRetired } from './income.js?v=fb51145c';
-import { money, pct, short, num } from './fmt.js?v=fb51145c';
+import { REF } from './ref.js?v=8b8a0832';
+import { RULES, RETIRE_SPEND } from './rules.js?v=8b8a0832';
+import { val, couple, spending, takeHome } from './picture.js?v=8b8a0832';
+import { isRetired } from './income.js?v=8b8a0832';
+import { money, pct, short, num } from './fmt.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -171,9 +171,11 @@ export function healthPile(p, x) {
 }
 // The FI number in words, as its two parts (Eli's example: "$1.1M for everyday life, plus $240k for health").
 // income: what money that comes for life takes off (Social Security, or what a retired person gets now).
-export const fiSay = (everyday, health, income = 0, name = 'Social Security') =>
+// goals: what the goals after work stops add (math/goalplans.js).
+export const fiSay = (everyday, health, income = 0, name = 'Social Security', goals = 0) =>
   `${short(everyday)} for everyday life, plus ${short(health)} for health` +
-  (income > 0 ? `, less ${short(income)} covered by ${name}` : '');
+  (income > 0 ? `, less ${short(income)} covered by ${name}` : '') +
+  (goals > 0 ? `, plus ${short(goals)} for goals after work stops` : '');
 
 // The two lines, stretch by stretch, from the age work stops to the age the plan runs to. A new stretch starts
 // where either line changes: at 75 and 85, and when each person reaches Medicare.

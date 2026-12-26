@@ -2,13 +2,14 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=fb51145c';
-import { val, bucket, both, spending } from './picture.js?v=fb51145c';
-import { money, pct, num } from './fmt.js?v=fb51145c';
-import { moveOut } from './edges.js?v=fb51145c';
-import { fiSay, healthPile } from './after.js?v=fb51145c';
+import { RETIRE_SPEND, RULES } from './rules.js?v=8b8a0832';
+import { val, bucket, both, spending } from './picture.js?v=8b8a0832';
+import { money, pct, num } from './fmt.js?v=8b8a0832';
+import { moveOut } from './edges.js?v=8b8a0832';
+import { fiSay, healthPile } from './after.js?v=8b8a0832';
+import { afterGoals, goalPile } from './goalplans.js?v=8b8a0832';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=fb51145c';
+import { forecast } from './forecast.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -100,8 +101,11 @@ export function retirement(p, now = new Date()) {
   if (!b || !fc) return { v: null, how: 'Needs age, spending and what you have invested.' };
   const { age, s, invested, monthly, stop, R, W } = b,
     hp = fc.hp,
-    fiEveryday = (s * 12) / W,
-    fi = Math.max(0, fiEveryday + hp.v);
+    // One run for the number and its age: the forecast, with the saved life changes in it. A change in spending
+    // that lasts for good is everyday life too; goals after work stops are their own part.
+    fiEveryday = (s * 12) / W + fc.more,
+    later = afterGoals(p),
+    fi = fc.fi;
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
@@ -109,7 +113,13 @@ export function retirement(p, now = new Date()) {
   // Quitting FI are about the age the person wants, so they use the number for that age: someone who really stops
   // at 45 buys their own cover from 45. Coast FI is about the usual age, 65, so it uses the number for 65 and the
   // years until then. The main FI number and "work optional" stay on the age the plan really reaches.
-  const numberAt = at => Math.max(0, fiEveryday + healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v),
+  const numberAt = at =>
+      Math.max(
+        0,
+        fiEveryday +
+          healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v +
+          goalPile(later, Math.max(age, at), R)
+      ),
     fiStop = numberAt(stop),
     coastAge = RULES.retireAge,
     coastFi = numberAt(coastAge),
@@ -124,8 +134,12 @@ export function retirement(p, now = new Date()) {
     `FI number: ${money(s * 12)} a year` +
       (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +
       ' ' +
-      `/ ${pct(W)} = ${money(fiEveryday)} for everyday life, plus ${money(hp.health)} for health and insurance` +
-      `${hp.income > 0 ? `, less ${money(hp.income)} covered by ${hp.incomeName}` : ''} = ` +
+      `/ ${pct(W)} = ${money((s * 12) / W)}` +
+      (fc.more ? `, with ${money(fc.more)} more for the life changes you saved that last,` : '') +
+      ` for everyday life, plus ${money(hp.health)} for health and insurance` +
+      `${hp.income > 0 ? `, less ${money(hp.income)} covered by ${hp.incomeName}` : ''}` +
+      (fc.goals ? `, plus ${money(fc.goals)} for ${later.map(x => x.name).join(' and ')} after work stops` : '') +
+      ' = ' +
       `${money(fi)}. ${hp.how}`,
     `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any ` +
       `match) and growing ${pct(R)} a year after inflation, ` +
@@ -148,7 +162,8 @@ export function retirement(p, now = new Date()) {
     fiEveryday,
     fiHealth: hp.health,
     fiIncome: hp.income,
-    fiSay: fiSay(fiEveryday, hp.health, hp.income, hp.incomeName),
+    fiGoals: fc.goals,
+    fiSay: fiSay(fiEveryday, hp.health, hp.income, hp.incomeName, fc.goals),
     planAge: fc.fiAge,
     fiStop,
     coastFi,

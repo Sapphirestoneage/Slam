@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Goals with a cost and a date, each as a monthly amount: what others cover and cash above the cushion come off first,
-// and a goal waits until the heavy debt is gone. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=fb51145c';
-import { ladder } from './flow.js?v=fb51145c';
-import { debtPlan } from './moves.js?v=fb51145c';
-import { monthYear, addMonths } from './fmt.js?v=fb51145c';
+// Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
+// cushion come off first, and it waits until the heavy debt is gone. A goal after work stops is spending at an age,
+// paid from the retirement money, so it is part of the retirement number. Pure.
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=8b8a0832';
+import { ladder } from './flow.js?v=8b8a0832';
+import { debtPlan } from './moves.js?v=8b8a0832';
+import { monthYear, addMonths } from './fmt.js?v=8b8a0832';
+import { isRetired } from './income.js?v=8b8a0832';
+import { RULES } from './rules.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -19,20 +22,59 @@ export const GOALS = {
   other: 'your goal',
 };
 const GOAL_YEARS = { y1: 1, y2: 2, y3: 3, y5: 5 };
+// The age work stops, for telling which side of it a goal sits on: the age the person picked (65 until they do).
+// Someone already retired, or working past that age, is there now.
+/** @param {Plan} p */
+export const stopAge = p => {
+  const age = val(p, 'age') ?? 0;
+  return isRetired(p) ? age : Math.max(age, val(p, 'retire_age') ?? RULES.retireAge);
+};
+// When a goal comes and which side of work stopping it sits on. when: 'y1', 'y2', 'y3', 'y5' (years from now),
+// 'age:70' (at that age), or with no date 'before' (saved up by the time work stops) or 'after' (the first year
+// after it). The side follows from the date: at or past the age work stops is 'after'. null: no date to go by.
+/** @param {Plan} p @param {string} when */
+export function goalWhen(p, when) {
+  const age = val(p, 'age'),
+    stop = stopAge(p),
+    at = /^age:(\d+)$/.exec(when ?? '')?.[1],
+    open = ['before', 'after'].includes(when),
+    years = GOAL_YEARS[when] ?? (age == null ? null : at ? Number(at) - age : open ? stop - age : null);
+  if (years == null) return null;
+  const after = age != null && (isRetired(p) || when === 'after' || (when !== 'before' && age + years >= stop));
+  return { years: Math.max(after ? 0 : 1, years), side: after ? 'after' : 'before' };
+}
+// The dates to tap for a new goal: the four spans, then ages ahead (every five years at first, then every ten), then
+// no date. 'open' is not kept: the next tap, before or after work stops, is.
+/** @param {Plan} p */
+export function whenChoices(p) {
+  const age = val(p, 'age'),
+    first = Math.ceil(((age ?? 99) + 6) / 5) * 5,
+    ages = [];
+  for (let a = first; a <= 85; a += a < first + 10 ? 5 : 10) ages.push(a);
+  return [
+    ['y1', 'Within a year'],
+    ['y2', 'About 2 years'],
+    ['y3', 'About 3 years'],
+    ['y5', 'About 5 years'],
+    ...ages.map(a => [`age:${a}`, `At ${a}`]),
+    ['open', 'No date yet'],
+  ];
+}
 // Every goal with a cost and a date: the one from the sharpening questions, then any added on the plan
-// (p.goals: [{ id, kind, cost, when }]). Each becomes a monthly amount. fits: this goal and the ones before it
-// fit in what is left over.
+// (p.goals: [{ id, kind, cost, when, repeat }]), each with its side.
+/** @param {Plan} p */
+const dated = p =>
+  /** @type {any[]} */ ([
+    { id: 'goal', kind: p.a?.goal_kind, cost: val(p, 'goal_amt'), when: p.a?.goal_when, help: val(p, 'goal_help') },
+    ...(p.goals ?? []),
+  ])
+    .filter(g => GOALS[g.kind] && g.cost != null && goalWhen(p, g.when))
+    .map(g => ({ ...g, help: Math.min(g.cost, g.help ?? 0), ...goalWhen(p, g.when) }));
+// The goals before work stops, each as a monthly amount. fits: this goal and the ones before it fit in what is
+// left over.
 /** @param {Plan} p */
 export function goalPlans(p, now = new Date()) {
-  const left = leftOver(p).v,
-    /** @type {any} */
-    first = {
-      id: 'goal',
-      kind: p.a?.goal_kind,
-      cost: val(p, 'goal_amt'),
-      when: p.a?.goal_when,
-      help: val(p, 'goal_help') ?? 0,
-    };
+  const left = leftOver(p).v;
   // Heavy debt comes first (Eli's rule), so a goal starts the month it is gone, with the payments that frees.
   const heavy = toPay(p).filter(isHeavy),
     done = heavy.length && left > 0 ? debtPlan(p, now).debts.filter(d => heavy.some(x => x.id === d.id)) : [],
@@ -42,11 +84,11 @@ export function goalPlans(p, now = new Date()) {
   const ld = ladder(p);
   let used = 0,
     own = !ld.hold && ld.bige.done ? Math.max(0, ld.cash - ld.buffer.have - ld.bige.need) : 0;
-  return [first, ...(p.goals ?? [])]
-    .filter(g => GOALS[g.kind] && g.cost != null && GOAL_YEARS[g.when])
+  return dated(p)
+    .filter(g => g.side === 'before')
     .map(g => {
-      const months = GOAL_YEARS[g.when] * 12,
-        help = Math.min(g.cost, /** @type {any} */ (g).help ?? 0),
+      const months = Math.round(g.years * 12),
+        help = g.help,
         mine = Math.round(Math.min(own, g.cost - help)),
         starts = wait < months ? wait : 0,
         monthly = Math.ceil((g.cost - help - mine) / (months - starts) / 10) * 10;
@@ -56,6 +98,8 @@ export function goalPlans(p, now = new Date()) {
         id: g.id,
         kind: g.kind,
         name: GOALS[g.kind],
+        side: 'before',
+        when: g.when,
         cost: g.cost,
         months,
         monthly,
@@ -67,6 +111,41 @@ export function goalPlans(p, now = new Date()) {
       };
     });
 }
+// The goals after work stops: each a spend at an age (years: how many years in a row, 1 for a one-time spend),
+// less what others cover. They are not saved for month by month: the retirement money pays them.
+/** @param {Plan} p */
+export function afterGoals(p) {
+  const age = val(p, 'age') ?? 0;
+  return dated(p)
+    .filter(g => g.side === 'after')
+    .map(g => ({
+      id: g.id,
+      kind: g.kind,
+      name: GOALS[g.kind],
+      side: 'after',
+      cost: g.cost,
+      help: g.help,
+      net: g.cost - g.help,
+      age: Math.round(age + g.years),
+      years: Math.max(1, Math.round(g.repeat ?? 1)),
+      by: `age ${Math.round(age + g.years)}`,
+    }));
+}
+// Every goal, both sides: the ones before work stops first.
+/** @param {Plan} p @returns {any[]} */
+export const everyGoal = (p, now = new Date()) => [...goalPlans(p, now), ...afterGoals(p)];
+// What the goals after work stops add to the retirement number for stopping at an age: each spend marked down to
+// that age at the plan's return after inflation (the present value of a known cost, the planner's usual way to size
+// a lump sum). A spend that is due by then counts in full.
+export function goalPile(list, at, R) {
+  let sum = 0;
+  for (const g of list) for (let k = 0; k < g.years; k += 1) sum += g.net / (1 + R) ** Math.max(0, g.age + k - at);
+  return sum;
+}
+// The same goals as years of spending for someone who stops at `stop`: [[from age, to age, a year]]. A goal dated
+// before that age is paid in the first year.
+export const goalYears = (list, stop) =>
+  list.map(g => [Math.max(g.age, stop), Math.max(g.age, stop) + g.years, g.net, g.name]);
 // What others put toward a home (a gift from family): on the first goal or on one added later.
 /** @param {Plan} p */
 export const homeHelp = p =>

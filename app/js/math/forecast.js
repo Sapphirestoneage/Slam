@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=fb51145c';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=8b8a0832';
 import {
   val,
   usableCash,
@@ -18,15 +18,15 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=fb51145c';
-import { goalPlans } from './goalplans.js?v=fb51145c';
-import { ladder } from './flow.js?v=fb51145c';
-import { basics, monthsTo } from './retire.js?v=fb51145c';
-import { healthPlan, healthPile } from './after.js?v=fb51145c';
-import { debtPlan } from './moves.js?v=fb51145c';
-import { EFFECTS } from './sims.js?v=fb51145c';
-import { moveOut } from './edges.js?v=fb51145c';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=fb51145c';
+} from './picture.js?v=8b8a0832';
+import { goalPlans, afterGoals, goalPile, stopAge } from './goalplans.js?v=8b8a0832';
+import { ladder } from './flow.js?v=8b8a0832';
+import { basics, monthsTo } from './retire.js?v=8b8a0832';
+import { healthPlan, healthPile } from './after.js?v=8b8a0832';
+import { debtPlan } from './moves.js?v=8b8a0832';
+import { EFFECTS } from './sims.js?v=8b8a0832';
+import { moveOut } from './edges.js?v=8b8a0832';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -99,7 +99,9 @@ export function forecast(p, now = new Date()) {
   const more = (lasting * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12) / W,
     everyday = (ret.s * 12) / W,
     health = healthPlan(p, { draw: W, grow: R, from: age }),
-    fiFor = m => Math.max(0, everyday + more + health(m).v);
+    // Goals after work stops are paid from the retirement money, so the number holds them too (math/goalplans.js).
+    later = afterGoals(p),
+    fiFor = m => Math.max(0, everyday + more + health(m).v + goalPile(later, age + m / 12, R));
   // The cash ladder: the hub keeps its buffer (kept), and the rest (cash) is what little e and big e are counted
   // from. Spare money tops the buffer up first.
   const ld = ladder(p),
@@ -109,7 +111,18 @@ export function forecast(p, now = new Date()) {
     cash = (usableCash(p) ?? 0) - kept,
     invested = ret.invested;
   // liquid: cash and investments together at the start of each month, for the net worth marks (math/life.js).
-  const out = { fi: null, paceAge: null, littleAt: null, bigAt: null, fiAt: null, ages: [], vals: [], liquid: [] };
+  const out = {
+    fi: null,
+    more: 0,
+    goals: 0,
+    paceAge: null,
+    littleAt: null,
+    bigAt: null,
+    fiAt: null,
+    ages: [],
+    vals: [],
+    liquid: [],
+  };
   const lastMonth = Math.min(RULES.maxMonths, Math.round((90 - age) * 12));
   for (let m = 0; m <= lastMonth; m += 1) {
     if (out.littleAt == null && cash >= little) out.littleAt = m;
@@ -157,7 +170,11 @@ export function forecast(p, now = new Date()) {
   // The one total: the number for the age the plan gets there. A plan that does not get there in view is counted as
   // stopping at 65 or later: no cover before Medicare, no markdown.
   out.hp = healthPile(p, { draw: W, grow: R, at: out.fiAge ?? Math.max(age, RULES.medicareAge) });
-  const fi = Math.max(0, everyday + more + out.hp.v),
+  // more: what lasting life changes add. goals: what the goals after work stops add (for a plan with no age in
+  // view, as if work stopped at the age the person picked).
+  out.more = more;
+  out.goals = goalPile(later, out.fiAge ?? stopAge(p), R);
+  const fi = Math.max(0, everyday + more + out.hp.v + out.goals),
     pace = monthsTo(ret.invested, ret.monthly, fi - more, R);
   out.fi = fi;
   out.paceAge = pace == null ? null : age + pace / 12;

@@ -6,15 +6,15 @@
 // The date: a monthly number (income, spending, what is left, the emergency fund, the debt date, a goal) is read
 // for the month the last life change has begun, so the month is compared like with like, in today's dollars. The
 // retirement number comes from the whole plan run forward. Net worth is read for that same month. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=fb51145c';
-import { timeline, forecast } from './forecast.js?v=fb51145c';
-import { simPlan, openSim, what } from './scen.js?v=fb51145c';
-import { five } from './five.js?v=fb51145c';
-import { debtDates } from './outlook.js?v=fb51145c';
-import { debtPlan } from './moves.js?v=fb51145c';
-import { goalPlans } from './goalplans.js?v=fb51145c';
-import { isRetired } from './income.js?v=fb51145c';
-import { money, short, monthYear, addMonths } from './fmt.js?v=fb51145c';
+import { takeHome, spending, netWorth } from './picture.js?v=8b8a0832';
+import { timeline, forecast } from './forecast.js?v=8b8a0832';
+import { simPlan, openSim, what } from './scen.js?v=8b8a0832';
+import { five } from './five.js?v=8b8a0832';
+import { debtDates } from './outlook.js?v=8b8a0832';
+import { debtPlan } from './moves.js?v=8b8a0832';
+import { goalPlans, afterGoals } from './goalplans.js?v=8b8a0832';
+import { isRetired } from './income.js?v=8b8a0832';
+import { money, short, monthYear, addMonths } from './fmt.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];
@@ -98,8 +98,11 @@ const READ = {
   },
 };
 // A goal ('goal:<id>'): its monthly amount, and whether it fits in what is left that month, after the heavy debt.
+// A goal after work stops is not saved for month by month: it is a spend at an age, from the retirement money.
 const goalSay = id => (s, now) => {
-  const g = goalPlans(s.flow, now).find(x => x.id === id);
+  const g = goalPlans(s.flow, now).find(x => x.id === id),
+    later = g ? null : afterGoals(s.flow).find(x => x.id === id);
+  if (later) return `${money(later.net)} at ${later.by}, from the retirement money`;
   return g ? `${money(g.monthly)} a month, ${g.fits ? 'fits' : 'a date or a cost may need to move'}` : null;
 };
 const TAIL = {

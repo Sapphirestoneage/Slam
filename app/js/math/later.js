@@ -3,15 +3,16 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=fb51145c';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=fb51145c';
-import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=fb51145c';
-import { drawOf, returnOf, basics } from './retire.js?v=fb51145c';
-import { taxes, taxOn } from './tax.js?v=fb51145c';
-import { isRetired } from './income.js?v=fb51145c';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=fb51145c';
-import { forecast } from './forecast.js?v=fb51145c';
-import { money, pct } from './fmt.js?v=fb51145c';
+import { REF } from './ref.js?v=8b8a0832';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=8b8a0832';
+import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=8b8a0832';
+import { drawOf, returnOf, basics } from './retire.js?v=8b8a0832';
+import { taxes, taxOn } from './tax.js?v=8b8a0832';
+import { isRetired } from './income.js?v=8b8a0832';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=8b8a0832';
+import { forecast } from './forecast.js?v=8b8a0832';
+import { afterGoals, goalPile, goalYears } from './goalplans.js?v=8b8a0832';
+import { money, pct } from './fmt.js?v=8b8a0832';
 import {
   benchmarkAt,
   medicareAt,
@@ -20,12 +21,12 @@ import {
   healthNum,
   healthPile,
   fiSay,
-} from './after.js?v=fb51145c';
+} from './after.js?v=8b8a0832';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=fb51145c';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=fb51145c';
+import { needsOf } from './fi.js?v=8b8a0832';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=8b8a0832';
 
 export const WAYS = [
   ['steady', 'The same every year'],
@@ -179,7 +180,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     monthly = spending(p).v,
     age = val(p, 'age');
   if (!fc || monthly == null || age == null) return null;
-  const spend = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12,
+  // A year of everyday spending, with the saved life changes that last for good (the forecast's own count).
+  const spend = monthly * (RETIRE_SPEND[p.a?.ret_spend] ?? 1) * 12 + fc.more * drawOf(p),
     draw = x.draw ?? drawOf(p),
     retired = isRetired(p),
     comes = retired ? (takeHome(p).v ?? 0) * 12 : 0,
@@ -193,7 +195,12 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     // there (the same total as everywhere else), at the price for your own cover picked here when one is.
     at = x.stop == null || retired ? (fc.fiAge ?? stop) : stop,
     hpile = healthPile(p, { draw, grow: returnOf(p), at, own: x.health }),
-    start = retired ? (basics(p)?.invested ?? 0) : Math.max(0, spend / draw + hpile.v),
+    // Goals after work stops: spending in their years, and their part of the number (math/goalplans.js).
+    later = afterGoals(p),
+    goals = goalYears(later, stop),
+    gpile = goalPile(later, at, returnOf(p)),
+    // x.start: another pile to start from (the life line starts from what the plan has at that age).
+    start = x.start ?? (retired ? (basics(p)?.invested ?? 0) : Math.max(0, spend / draw + hpile.v + gpile)),
     // The price in later years moves with the benchmark for the household's ages then (older costs more outside
     // New York; a partner who reaches 65 leaves the plan).
     bench0 = benchmarkAt(p, stop),
@@ -238,11 +245,12 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       // A benefit started before full retirement age is held back in part while that person still earns.
       held = ss ? heldBack(ss, a, [pay, i < partnerYears ? (ss.people[1]?.gross ?? 0) : 0]) : 0,
       benefits = ss ? ss.at(a) * 12 - held : 0,
-      tax = taxFor(spend + ease + care + late - pay - benefits - theirs - comes, pay, benefits, a);
+      goal = goals.reduce((sum, [from, to, amt]) => sum + (a >= from && a < to ? amt : 0), 0),
+      tax = taxFor(spend + ease + care + late + goal - pay - benefits - theirs - comes, pay, benefits, a);
     taxes0.push(tax);
     cares.push(care);
     heldAll += held;
-    extra.push([a, a + 1, ease + care + late - pay - benefits - theirs - comes + tax]);
+    extra.push([a, a + 1, ease + care + late + goal - pay - benefits - theirs - comes + tax]);
   }
   const floor = Math.min(1, (needsOf(p) * 12) / spend),
     args = { start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75, floor },
@@ -285,7 +293,13 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     startLine = retired
       ? `Start today, at ${stop}, with the ${money(start)} you have invested. `
       : `Start with ${money(start)} at ${stop} ` +
-        `(${fiSay(spend / draw, hpile.health, hpile.income, hpile.incomeName)}). `;
+        `(${fiSay(spend / draw, hpile.health, hpile.income, hpile.incomeName, gpile)}). `;
+  const goalLine = goals
+    .map(
+      ([from, to, amt, name]) =>
+        `, plus ${money(amt)} for ${name} at ${from}` + (to - from > 1 ? ` (each year for ${to - from} years)` : '')
+    )
+    .join('');
   return {
     ...test,
     random,
@@ -294,6 +308,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     start,
     spend,
     stop,
+    goals,
+    args,
     draw,
     claim,
     scene,
@@ -312,7 +328,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     how:
       `${startLine}Each year the pile pays for ` +
       `everyday spending (all of it, ${pct(RULES.phases[1].part)} from ${RULES.phases[1].from}, ` +
-      `${pct(RULES.phases[2].part)} from ${RULES.phases[2].from})${healthLine}${lateLine}${partLine}${comesLine}${ssLine}, then grows by ` +
+      `${pct(RULES.phases[2].part)} from ${RULES.phases[2].from})${healthLine}${lateLine}${goalLine}` +
+      `${partLine}${comesLine}${ssLine}, then grows by ` +
       `what the market did that year. Tried from every starting year ${test.first} to ${test.lastYear}, to age ` +
       `${RULES.planToAge}. Returns are after inflation (Shiller). ${randomLine}${taxLine}${heldLine}` +
       `Easing never takes spending below your ` +

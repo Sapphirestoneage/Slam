@@ -2,11 +2,11 @@
 // What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor ("what
 // you need if you trimmed what you said you could"), where the month goes beside what matters, and the order of the
 // goals. Nothing here judges: it sets two shares side by side and leaves the reading to the person. Pure.
-import { RULES } from './rules.js?v=fb51145c';
-import { val, both, spending } from './picture.js?v=fb51145c';
-import { GROUPS } from './actual.js?v=fb51145c';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA } from './valuelist.js?v=fb51145c';
-import { money, pct, num } from './fmt.js?v=fb51145c';
+import { RULES } from './rules.js?v=8b8a0832';
+import { val, both, spending } from './picture.js?v=8b8a0832';
+import { GROUPS } from './actual.js?v=8b8a0832';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=8b8a0832';
+import { money, pct, num } from './fmt.js?v=8b8a0832';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {string[]} pair */
@@ -51,8 +51,8 @@ export function weights(p) {
 export const trimRate = p => p.values?.trim ?? RULES.valuesTrim;
 
 // The real floor: a month of spending if every group marked Could trim came down by the trim share and every group
-// marked Could drop went to zero. A group with no mark, and everything outside the five groups (what goes to
-// family, once-a-year costs), stays as it is. said: at least one group has a mark.
+// marked Could drop went to zero. Home is never dropped. A group with no mark, and everything outside the five
+// groups (what goes to family, once-a-year costs), stays as it is. said: at least one group has a mark.
 /** @param {Plan} p */
 export function realFloor(p) {
   const now = spending(p).v,
@@ -60,7 +60,8 @@ export function realFloor(p) {
     tags = p.values?.groups ?? {},
     parts = GROUPS.map(([k, name]) => {
       const was = val(p, k) ?? 0,
-        tag = tags[k] ?? null,
+        // A mark the group cannot have (Could drop on Home) reads as the nearest one it can: Could trim.
+        tag = !tags[k] || tagsFor(k).some(t => t[0] === tags[k]) ? (tags[k] ?? null) : 'trim',
         cut = tag === 'drop' ? was : tag === 'trim' ? Math.round(was * rate) : 0;
       return { id: k, name, was, tag, cut };
     }),
