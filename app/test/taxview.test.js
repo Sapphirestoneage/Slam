@@ -102,7 +102,8 @@ test('this year and next year: next year is a year older and says which rules it
   assert.equal(y.then.year, y.now.year + 1);
   // 65 next year: the larger deductions at 65 lower the tax.
   assert.ok(y.then.total < y.now.total);
-  assert.match(y.note, /uses the 2026 brackets/);
+  assert.match(y.note, /uses the 2027 numbers that are published/);
+  assert.equal(y.then.rulesYear, 2027);
   assert.ok(LIMITS.length >= 4);
 });
 

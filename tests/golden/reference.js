@@ -108,7 +108,7 @@ const windfallCase = {
     'The client\u2019s student loan has no amount yet, so no payment for it is in the $4,850. Once it is filled in, ' +
       'its payment is an expense that remains and the full fund grows by 5.6 times it.',
     'The $4,850 of spending is worked back from Eli\u2019s first figures ($5,004 out less card 1\u2019s minimum of ' +
-      '$154.17). The five groups behind it are not stated.',
+      '$154.17). The five groups that make it up are not stated.',
   ],
 };
 

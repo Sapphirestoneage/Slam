@@ -5,11 +5,12 @@
 // No tax rule is written here. The brackets, the standard deduction, Social Security, Medicare and state tax all
 // come from tax.js and ref.js. The rules that are only about paychecks (how a W-4 is read, which lines lower which
 // tax, the state programs) are data: app/data/payroll-2026.json, with a source and a date for each. Pure.
-import { REF } from './ref.js?v=099d9346';
-import { PAY } from './payref.js?v=099d9346';
-import { byBrackets } from './shared/taxcore.js?v=099d9346';
-import { taxOn } from './tax.js?v=099d9346';
-import { money, pct } from './fmt.js?v=099d9346';
+import { REF } from './ref.js?v=1a021bff';
+import { rulesOf } from './taxrules.js?v=1a021bff';
+import { PAY } from './payref.js?v=1a021bff';
+import { byBrackets } from './shared/taxcore.js?v=1a021bff';
+import { taxOn } from './tax.js?v=1a021bff';
+import { money, pct } from './fmt.js?v=1a021bff';
 
 export const PERIODS = PAY.periods;
 export const PRETAX = PAY.pretax.lines;
@@ -278,7 +279,8 @@ export function payOfYear(i, o) {
 export function projectYear(i, o = {}) {
   const { earlier = {}, prior = {}, facts = {} } = o;
   const { one, n, k, jobBox1, jobPayroll, gross, box1, payrollPay } = yearPay(i, o),
-    t = REF.tax,
+    // The Social Security pay limit of the year asked for (facts.rulesYear: next year in the tax view).
+    t = rulesOf(facts.rulesYear).tax,
     line = id => i.stub?.[id] ?? Math.abs(one.lines.find(l => l.id === id)?.v ?? 0),
     // A year of one line: the paychecks to come, plus what the year already holds (given, or this line's share).
     year = id => line(id) * n + (earlier[id] ?? line(id) * k),

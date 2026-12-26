@@ -86,6 +86,92 @@
     "iraCatchUp": 1100,
     "source": "IRS news release IR-2026-136 (Nov 12 2026) and Notice 2026-66: for 2027 the 401(k) employee limit is $25,500, the IRA limit is $7,500, and the Roth IRA income phase-out for single filers runs from $158,000 to $173,000. Given by Eli in the prompt SLAM-TOOLS-1 on Dec 19 2026; irs.gov does not open from the build machine, so the notice itself was not read here. Used by the guided retirement calculator (js/math/retireplan.js). The 2026 limits stay in limits. Not in the spec Reference data tab yet. Added in SLAM-TOOLS-2 (Eli, Dec 19 2026, same release and notice, again as given and not read here): the Roth IRA phase-out is $250,000 to $260,000 married filing jointly and $0 to $10,000 married filing separately; the catch-up from age 50 is $8,500 in a 401(k), or $11,750 at ages 60 to 63, and $1,100 in an IRA."
   },
+  "rules2027": {
+    "year": 2027,
+    "checked": "2026-12-26: given by Eli in the prompt SLAM-NIGHT-1 (Task 7), each figure with its source, and entered here as given. The pages themselves were not read from the build machine.",
+    "standardDeduction": {
+      "single": 16600,
+      "joint": 33200,
+      "head": 24925
+    },
+    "brackets": {
+      "single": [
+        [
+          0,
+          0.1
+        ],
+        [
+          12800,
+          0.12
+        ],
+        [
+          52025,
+          0.22
+        ],
+        [
+          109125,
+          0.24
+        ],
+        [
+          208325,
+          0.32
+        ],
+        [
+          264550,
+          0.35
+        ],
+        [
+          661375,
+          0.37
+        ]
+      ],
+      "joint": [
+        [
+          0,
+          0.1
+        ],
+        [
+          25600,
+          0.12
+        ],
+        [
+          104050,
+          0.22
+        ],
+        [
+          218250,
+          0.24
+        ],
+        [
+          416650,
+          0.32
+        ],
+        [
+          529100,
+          0.35
+        ],
+        [
+          793650,
+          0.37
+        ]
+      ]
+    },
+    "ctc": {
+      "perChild": 2300,
+      "refundableMax": 1800
+    },
+    "taxSource": "IRS news release IR-2026-133 (Rev. Proc. 2026-35): for 2027 the standard deduction is $16,600 single, $33,200 married filing jointly and $24,925 head of household; the bracket starts for single and for married filing jointly; the Child Tax Credit is $2,300 a child, with up to $1,800 paid back. Given by Eli in the prompt SLAM-NIGHT-1 on Dec 26 2026. The head of household bracket starts were not given, so the 2026 ones stay in use for next year and the app marks them \"2026 rule\".",
+    "saversCreditTop": {
+      "single": 41500,
+      "head": 62250,
+      "joint": 83000
+    },
+    "saversSource": "IRS news release IR-2026-136 (Notice 2026-66): for 2027 the saver's credit ends over $41,500 single, $62,250 head of household and $83,000 married filing jointly. Given by Eli in the prompt SLAM-NIGHT-1 on Dec 26 2026. Only the top line of each status was given: the 50% and 20% lines stay at their 2026 amounts and the app marks them \"2026 rule\". The 2027 401(k), IRA and Roth IRA numbers of the same release are in limits2027.",
+    "socialSecurityWageBase": 192300,
+    "earningsTestExempt": 25560,
+    "socialSecuritySource": "SSA 2027 fact sheet: the most pay Social Security tax is taken from in 2027 is $192,300, and someone under full retirement age for the whole year has benefits held back over $25,560 of earnings. Given by Eli in the prompt SLAM-NIGHT-1 on Dec 26 2026.",
+    "about": "The 2027 figures the SLAM app uses for next year in the tax view (app/js/math/taxrules.js), laid over the 2026 rules. A rule with no 2027 figure here keeps its 2026 number and is marked \"2026 rule\". The 2026 numbers stay where they are."
+  },
   "limits": {
     "401k": {
       "base": 24500,

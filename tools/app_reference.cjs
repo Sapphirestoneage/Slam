@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Writes app/js/math/ref.js from data/reference-2026.json: the tax tables, limits and Social Security numbers the
-// app's math needs, and nothing else. Also writes app/data/history.json from data/history-returns.json: each year's
+// app's math needs, and nothing else. Writes app/js/math/ref2027.js too: next year's figures, as far as published.
+// Also writes app/data/history.json from data/history-returns.json: each year's
 // return after inflation for stocks and bonds, for the stress test. One source of truth: change the number in data/reference-2026.json (with its
 // source and date), then run `node tools/app_reference.cjs`. app/test/tax.test.js fails when the two differ.
 const fs = require('fs');
@@ -72,6 +73,29 @@ function build(d) {
   };
 }
 
+// Next year's figures, as far as they are published: only what data/reference-2026.json holds for that year
+// (rules2027, limits2027). The app lays them over this year's rules (app/js/math/taxrules.js).
+function next(d) {
+  const r = d.rules2027,
+    l = d.limits2027;
+  return {
+    year: r.year,
+    tax: {
+      ...pick(r, ['standardDeduction', 'brackets', 'ctc', 'socialSecurityWageBase']),
+      saverTop: r.saversCreditTop,
+    },
+    limits: {
+      k401: { base: l.k401, catchUp50: l.k401CatchUp, catchUp60to63: l.k401CatchUpHigher },
+      ira: { base: l.ira, catchUp50: l.iraCatchUp },
+      rothIncome: {
+        single: [l.rothIncomeSingle.from, l.rothIncomeSingle.to],
+        joint: [l.rothIncomeJoint.from, l.rothIncomeJoint.to],
+      },
+    },
+    earningsTest: { exempt: r.earningsTestExempt },
+  };
+}
+
 const header = `// SPDX-License-Identifier: AGPL-3.0-only
 // Written by tools/app_reference.cjs from data/reference-2026.json. Do not edit by hand: change the number there
 // (with its source and date) and run the tool. The sources for every number are in that file.
@@ -104,11 +128,13 @@ function places(d) {
     words: d.merchantWords.words.flatMap(w => (groupOf(w) ? w.words.map(x => [x, groupOf(w)]) : [])),
   };
 }
-module.exports = { build, history, places };
+module.exports = { build, next, history, places };
 if (require.main === module) {
   const out = path.join(__dirname, '../app/js/math/ref.js');
   fs.writeFileSync(out, `${header}export const REF = ${JSON.stringify(build(src), null, 2)};\n`);
   console.log(`wrote ${path.relative(process.cwd(), out)} for ${src.year}`);
+  const out2 = path.join(__dirname, '../app/js/math/ref2027.js');
+  fs.writeFileSync(out2, `${header}export const NEXT = ${JSON.stringify(next(src), null, 2)};\n`);
   const past = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/history-returns.json'), 'utf8'));
   fs.writeFileSync(path.join(__dirname, '../app/data/history.json'), `${JSON.stringify(history(past))}\n`);
   fs.writeFileSync(path.join(__dirname, '../app/data/places.json'), `${JSON.stringify(places(src))}\n`);

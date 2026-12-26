@@ -2,13 +2,13 @@
 // The Tax view: the year in the order of Form 1040, this year and next (math/taxview.js). On a phone one year shows
 // at a time, with two buttons to switch; on a wide screen the two sit side by side. What the plan cannot know yet
 // (an IRA paid in by hand, college costs, retirement income) is added in a fold and kept in p.taxx.
-import { h, btn, chip, rail, mount, tile, info, back } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { terms } from '../terms.js?v=099d9346';
-import { taxYears, LIMITS } from '../math/taxview.js?v=099d9346';
-import { isRetired } from '../math/income.js?v=099d9346';
-import { money, pct } from '../math/fmt.js?v=099d9346';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=099d9346';
+import { h, btn, chip, rail, mount, tile, info, back } from '../ui.js?v=1a021bff';
+import * as store from '../store.js?v=1a021bff';
+import { terms } from '../terms.js?v=1a021bff';
+import { taxYears, LIMITS } from '../math/taxview.js?v=1a021bff';
+import { isRetired } from '../math/income.js?v=1a021bff';
+import { money, pct } from '../math/fmt.js?v=1a021bff';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=1a021bff';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const IRA = [1000, 3000, 5000, 7500],
@@ -97,6 +97,12 @@ function body(p, go, data, draw) {
             yearCard(years.then, 'then', go, retired)
           ),
           h('p', { class: 'muted small' }, years.note),
+          // Which of next year's numbers are its own, and which still stand in from this year.
+          fold(
+            'rules',
+            `The numbers ${years.then.year} runs on`,
+            lines(years.then.rules.map(r => ({ name: r.name, note: r.v, amt: r.mark })))
+          ),
         ],
     moreFold(p, draw),
     fold(

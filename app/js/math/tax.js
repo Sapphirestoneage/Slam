@@ -6,13 +6,14 @@
 // own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
 // js/math/income.js (checked in app/test/tax.test.js). Pure.
 // Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
-import { REF } from './ref.js?v=099d9346';
-import { PAY } from './payref.js?v=099d9346';
-import { stateTax as stateTaxOf } from './statetax.js?v=099d9346';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=099d9346';
-import { val, both, takeHome, spending, rateOf, perMonth } from './picture.js?v=099d9346';
-import { RETIRE_SPEND } from './rules.js?v=099d9346';
-import { money, pct } from './fmt.js?v=099d9346';
+import { REF } from './ref.js?v=1a021bff';
+import { rulesOf } from './taxrules.js?v=1a021bff';
+import { PAY } from './payref.js?v=1a021bff';
+import { stateTax as stateTaxOf } from './statetax.js?v=1a021bff';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=1a021bff';
+import { val, both, takeHome, spending, rateOf, perMonth } from './picture.js?v=1a021bff';
+import { RETIRE_SPEND } from './rules.js?v=1a021bff';
+import { money, pct } from './fmt.js?v=1a021bff';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };
@@ -27,12 +28,12 @@ export function benefitsTaxed(benefits, other, filing) {
 }
 
 // The Child Tax Credit and the earned income credit come from the shared core (shared/taxcore.js): one function each
-// for the web app, the game and this app. These two lines only hand them this app's numbers.
-const SHARED_REF = { tax: REF.tax, cliff: { eitc: REF.tax.eitc } };
-const childCredit = ({ kids, others, income, incomeTax, earned, joint }) =>
-  childTaxCredit({ kids, others, magi: income, incomeTax, earned, joint }, SHARED_REF).total;
-const earnedCredit = ({ kids, earned, income, joint, age }) =>
-  eitcOf({ kids, joint, age: age ?? null, state: null, earned, magi: income }, SHARED_REF).federal;
+// for the web app, the game and this app. These lines only hand them this app's numbers (t: the year's tax rules).
+const shared = t => ({ tax: t, cliff: { eitc: t.eitc } });
+const childCredit = ({ kids, others, income, incomeTax, earned, joint }, t) =>
+  childTaxCredit({ kids, others, magi: income, incomeTax, earned, joint }, shared(t)).total;
+const earnedCredit = ({ kids, earned, income, joint, age }, t) =>
+  eitcOf({ kids, joint, age: age ?? null, state: null, earned, magi: income }, shared(t)).federal;
 
 // The child and dependent care credit: a share of what care costs so you can work, for children under 13. The
 // share starts at 50% and steps down as income rises, in two stretches, to 20%.
@@ -60,9 +61,8 @@ function educationCredit({ tuition, early, income, joint }) {
 }
 
 // The saver's credit: 50%, 20% or 10% of up to $2,000 a person put into a retirement account, at lower incomes.
-function saverCredit({ saved, savers, income, filing }) {
-  const c = REF.tax.saver,
-    lines = c[filing] ?? c.single,
+function saverCredit({ saved, savers, income, filing }, c) {
+  const lines = c[filing] ?? c.single,
     rate = c.rates[lines.findIndex(top => income <= top)] ?? 0;
   return rate * Math.min(saved, c.maxContribution * savers);
 }
@@ -78,7 +78,8 @@ function saverCredit({ saved, savers, income, filing }) {
 // adjustments: other amounts that come off income before the deductions (a traditional IRA, an HSA paid in by
 // hand). tuition, tuitionEarly: a year of college costs for one student, and if it is one of the first four years.
 // dependent: someone else can claim this person, so the standard deduction is smaller. mortgageBalance: what is
-// owed on the home, for the limit on the interest that counts.
+// owed on the home, for the limit on the interest that counts. rulesYear: the year whose rules are used
+// (taxrules.js): this year's unless the tax view asks for next year's.
 export function taxOn({
   gross,
   pretax = 0,
@@ -103,6 +104,7 @@ export function taxOn({
   age = null,
   partnerAge = null,
   year = REF.year,
+  rulesYear = REF.year,
   unearned = 0,
   adjustments = 0,
   tuition = 0,
@@ -111,7 +113,7 @@ export function taxOn({
   mortgageBalance = 0,
   second = 0,
 }) {
-  const t = REF.tax,
+  const t = rulesOf(rulesYear).tax,
     joint = filing === 'joint',
     // ficaFree: pay that payroll tax does not reach (HSA money taken from pay, a cafeteria plan).
     wageBase = gross - ficaFree - unearned,
@@ -138,7 +140,7 @@ export function taxOn({
   // state copies from the federal return go by income alone, so they are worked out here, ahead of the tax.
   const earnedPay = wages ? gross - unearned : 0,
     careFull = careCredit({ care, careKids, income: agi, earned: earnedPay, joint }),
-    earnedBack = earnedCredit({ kids, earned: earnedPay, income: agi, joint, age }),
+    earnedBack = earnedCredit({ kids, earned: earnedPay, income: agi, joint, age }, t),
     st = stateTaxOf({
       place,
       stateRate,
@@ -205,9 +207,9 @@ export function taxOn({
     careBack = Math.min(before, careFull),
     school = educationCredit({ tuition, early: tuitionEarly, income: agi, joint }),
     schoolOff = Math.min(before - careBack, school.off),
-    saverBack = Math.min(before - careBack - schoolOff, saverCredit({ saved, savers, income: agi, filing })),
+    saverBack = Math.min(before - careBack - schoolOff, saverCredit({ saved, savers, income: agi, filing }, t.saver)),
     owed = before - careBack - schoolOff - saverBack,
-    child = kids || others ? childCredit({ kids, others, income: agi, incomeTax: owed, earned, joint }) : 0;
+    child = kids || others ? childCredit({ kids, others, income: agi, incomeTax: owed, earned, joint }, t) : 0;
   const payroll = socialSecurity + medicare + extraMedicare,
     federal = owed - child - earnedBack - school.back,
     stateTax = state.tax + city.tax - stateBack,
