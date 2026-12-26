@@ -154,8 +154,13 @@ function yearCard(v, k, go, retired, also = null) {
           'li',
           { class: r.kind },
           h('span', { class: 'no' }, r.line),
-          h('div', {}, h('span', {}, terms(r.name)), info(r.how)),
-          h('strong', {}, money(r.v))
+          h(
+            'div',
+            {},
+            h('span', {}, terms(r.name)),
+            r.q ? h('span', { class: 'muted small' }, ` ${r.needs}`) : info(r.how)
+          ),
+          r.q ? btn('Answer', () => go(`q/${r.q}`), 'ghost small') : h('strong', {}, money(r.v))
         )
       )
     ),

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Taxes for a year: federal income tax with its main deductions and credits, Social Security and Medicare, and
-// state tax (New York and New York City by their brackets, any other state by one rate the person picks). Enough to
-// know what the next dollar is taxed at, to compare pre-tax with Roth, and to tax what comes out after work stops.
-// The numbers come from ref.js. Brackets, the Child Tax Credit and the earned income credit are the shared core's
-// own functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in
-// js/math/income.js (checked in app/test/tax.test.js). Pure.
-// Not counted: the tax on investment income at very high pay, and the extra deduction for blindness.
+// Taxes for a year: federal income tax with its main deductions and credits, Social Security and Medicare, and state
+// tax (New York and New York City by their brackets, any other state by one rate the person picks). Enough to know
+// what the next dollar is taxed at, to compare pre-tax with Roth, and to tax what comes out after work stops. The
+// numbers come from ref.js. Brackets, the Child Tax Credit and the earned income credit are the shared core's own
+// functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in js/math/income.js
+// (checked in app/test/tax.test.js). Pure. Not counted: the tax on investment income at very high pay, and the extra
+// deduction for blindness.
 import { REF } from './ref.js?v=1a021bff';
 import { rulesOf } from './taxrules.js?v=1a021bff';
 import { PAY } from './payref.js?v=1a021bff';
 import { stateTax as stateTaxOf } from './statetax.js?v=1a021bff';
 import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=1a021bff';
-import { val, both, takeHome, spending, rateOf, perMonth } from './picture.js?v=1a021bff';
+import { val, both, takeHome, spending, rateOf, perMonth, payOf } from './picture.js?v=1a021bff';
 import { RETIRE_SPEND } from './rules.js?v=1a021bff';
 import { money, pct } from './fmt.js?v=1a021bff';
 /** @typedef {import('../types.js').Plan} Plan */
@@ -60,27 +60,27 @@ function educationCredit({ tuition, early, income, joint }) {
   return { off: full * (1 - a.refundable), back: full * a.refundable };
 }
 
-// The saver's credit: 50%, 20% or 10% of up to $2,000 a person put into a retirement account, at lower incomes.
+// The saver's credit: 50%, 20% or 10% of up to $2,000 a person put in a retirement account, at lower incomes. From
+// 2027 it is for ABLE accounts only (the Saver's Match takes its place): retirement money gets none.
 function saverCredit({ saved, savers, income, filing }, c) {
   const lines = c[filing] ?? c.single,
     rate = c.rates[lines.findIndex(top => income <= top)] ?? 0;
-  // From 2027 the credit is for ABLE accounts only (the Saver's Match takes its place): retirement money gets none.
   return c.retirement === false ? 0 : rate * Math.min(saved, c.maxContribution * savers);
 }
 
-// A year's tax. gross: pay before anything comes out. pretax: what goes to a pre-tax 401(k) or HSA.
-// place: 'NY', 'NYC', 'none', or 'other' with stateRate. wages: false for income with no payroll tax (withdrawals).
-// benefits: Social Security in the year. gains: long-term gains, taxed by their own lines on top of the rest.
-// loanInterest, propertyTax, mortgageInterest, giving: a year of each, for the deductions. kids: children under 17.
-// care, careKids: a year of child care costs and how many children under 13 it is for. saved, savers: what goes
-// into retirement accounts in the year and how many people it is from. age, partnerAge and year: for the larger
-// deductions at 65 (one of them ends after a set year). unearned: the part of gross that is not from work (a
-// pension, money from an IRA, unemployment): no payroll tax, and it does not count for the earned income credit.
-// adjustments: other amounts that come off income before the deductions (a traditional IRA, an HSA paid in by
-// hand). tuition, tuitionEarly: a year of college costs for one student, and if it is one of the first four years.
-// dependent: someone else can claim this person, so the standard deduction is smaller. mortgageBalance: what is
-// owed on the home, for the limit on the interest that counts. rulesYear: the year whose rules are used
-// (taxrules.js): this year's unless the tax view asks for next year's.
+// A year's tax. gross: pay before anything comes out. pretax: what goes to a pre-tax 401(k) or HSA. place: 'NY', 'NYC',
+// 'none', or 'other' with stateRate. wages: false for income with no payroll tax (withdrawals). second: the partner's
+// share of the pay: the Social Security limit is for each worker, not the couple. benefits: Social Security in the
+// year. gains: long-term gains, taxed by their own lines on top of the rest. loanInterest, propertyTax,
+// mortgageInterest, giving: a year of each, for the deductions. kids: children under 17. care, careKids: a year of
+// child care costs and how many children under 13 it is for. saved, savers: what goes into retirement accounts in the
+// year and how many people it is from. age, partnerAge and year: for the larger deductions at 65 (one of them ends
+// after a set year). unearned: the part of gross that is not from work (a pension, money from an IRA, unemployment): no
+// payroll tax, and it does not count for the earned income credit. adjustments: other amounts that come off income
+// before the deductions (a traditional IRA, an HSA paid in by hand). tuition, tuitionEarly: a year of college costs for
+// one student, and if it is one of the first four years. dependent: someone else can claim this person, so the standard
+// deduction is smaller. mortgageBalance: what is owed on the home, for the limit on the interest that counts.
+// rulesYear: the year whose rules are used (taxrules.js): this year's unless the tax view asks for next year's.
 export function taxOn({
   gross,
   pretax = 0,
@@ -121,7 +121,6 @@ export function taxOn({
     wageBase = gross - ficaFree - unearned,
     base = selfEmployed ? wageBase * t.selfEmployedBase : wageBase,
     times = selfEmployed ? 2 : 1;
-  // second: the share of the pay that is a partner's. The Social Security limit is for each person, not the couple.
   const cap = t.socialSecurityWageBase,
     capped = Math.min(base * (1 - second), cap) + Math.min(base * second, cap),
     socialSecurity = wages ? capped * t.socialSecurityRate * times : 0,
@@ -301,10 +300,12 @@ export function grossFor(takeHomeYear, opts) {
 }
 
 // What the plan knows that changes the tax: who they are, where, and the deductions and credits they can use.
-// Interest is a year at today's balance and rate, from the debts already in the plan.
+// Interest is a year at today's balance and rate, from the debts already in the plan. second: the partner's share
+// of the pay, by take-home (each worker has their own Social Security pay limit).
 /** @param {Plan} p */
 export function taxFacts(p) {
   const a = p.a ?? {},
+    theirs = a.couple === 'yes' ? (payOf(p, 'p_').v ?? 0) : 0, // the partner's take-home
     interest = kind =>
       (p.debts ?? []).filter(d => d.kind === kind && d.bal > 0).reduce((n, d) => n + d.bal * rateOf(d), 0);
   return {
@@ -324,6 +325,8 @@ export function taxFacts(p) {
     saved: both(p, 'retire_monthly') * 12,
     savers: a.couple === 'yes' ? 2 : 1,
     partnerAge: a.couple === 'yes' ? (val(p, 'p_age') ?? val(p, 'age')) : null,
+    // Each worker has their own Social Security pay limit, so the pay is split by each one's take-home.
+    second: theirs > 0 ? theirs / ((payOf(p, '').v ?? 0) + theirs) : 0,
   };
 }
 
@@ -347,13 +350,7 @@ export function taxes(p) {
     t = taxOn({ ...opts, gross });
   // In retirement: the same spending, taken from pre-tax accounts, taxed with no payroll tax and no children at home.
   const laterIncome = (spending(p).v ?? 0) * (RETIRE_SPEND[a.ret_spend] ?? 1) * 12,
-    later = taxOn({
-      gross: laterIncome,
-      filing: facts.filing,
-      place: facts.place,
-      stateRate: facts.stateRate,
-      wages: false,
-    });
+    later = taxOn({ gross: laterIncome, filing: a.filing, place: a.state, stateRate: facts.stateRate, wages: false });
   const d = t.deduction,
     credits = [
       t.credits.child > 0 && `Child Tax Credit ${money(t.credits.child)}`,

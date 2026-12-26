@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { taxView, taxYears, premiumCredit, paycheckYear, LIMITS } from '../js/math/taxview.js';
+import { taxOn, taxFacts } from '../js/math/tax.js';
 import { payScope } from '../js/math/payyear.js';
 import { CLIENTS } from './clients.js';
 
@@ -112,9 +113,82 @@ test('every made-up household gets a view once filing and state are in, with no 
     const p = plan(c.id, { filing: c.plan.a.couple === 'yes' ? 'joint' : 'single', state: 'NY' }),
       v = taxView(p);
     if (!v) continue;
-    for (const r of v.rows) assert.ok(Number.isFinite(r.v), `${c.id} ${r.name}`);
+    // A row that waits for an answer has no amount: it says what it needs and which question to tap to.
+    for (const r of v.rows) assert.ok(r.q ? r.v === null && r.needs : Number.isFinite(r.v), `${c.id} ${r.name}`);
     assert.ok(Number.isFinite(v.total) && Number.isFinite(v.marginal.v), c.id);
   }
+});
+
+test('a credit that waits for an answer says what it needs, with the question to tap to', () => {
+  const kids = { filing: 'joint', state: 'NY', couple: 'yes', dependents: ['kids'] },
+    needs = (a, more) => taxView(plan('couple-kids', a, more)).rows.filter(r => r.kind === 'need'),
+    clear = { kids_n: undefined, care_year: undefined, care_kids: undefined };
+  // Kids, and the number under 17 not answered: no credit, and the row says so.
+  const open = needs({ ...kids, ...clear });
+  assert.deepEqual(
+    open.map(r => [r.line, r.name, r.needs, r.q, r.v]),
+    [
+      ['19', 'Child Tax Credit', 'needs the number of kids under 17', 'kids_n', null],
+      ['20', 'Child and dependent care credit', 'needs what child care costs a year', 'care_year', null],
+    ]
+  );
+  assert.equal(taxView(plan('couple-kids', { ...kids, ...clear })).t.credits.child, 0);
+  // Answered: the credit is there and the row is gone. A zero is an answer too.
+  const two = taxView(plan('couple-kids', { ...kids, ...clear, kids_n: 2, care_year: 0 }));
+  assert.equal(two.rows.filter(r => r.kind === 'need').length, 0);
+  assert.equal(two.rows.find(r => r.line === '19').v, -4400);
+  assert.equal(needs({ ...kids, ...clear, kids_n: 0, care_year: 0 }).length, 0);
+  // Care costs given, the number of kids in care not: the care credit waits for that.
+  assert.deepEqual(
+    needs({ ...kids, ...clear, kids_n: 1, care_year: 6000 }).map(r => [r.needs, r.q]),
+    [['needs how many kids are in care', 'care_kids']]
+  );
+  // Low pay with kids: the earned income credit depends on the same answer, and says so too.
+  const low = { ...kids, ...clear, care_year: 0, couple: 'no', filing: 'head', pay_amt: 900, p_pay_amt: undefined };
+  assert.deepEqual(
+    needs(low).map(r => [r.name, r.q]),
+    [
+      ['Child Tax Credit', 'kids_n'],
+      ['Earned income credit', 'kids_n'],
+    ]
+  );
+  // No kids and no age, low pay: the earned income credit needs the age (25 to 64 without children).
+  const solo = { filing: 'single', state: 'NY', couple: 'no', dependents: [], pay_amt: 500, retire_monthly: 0 };
+  assert.deepEqual(
+    needs({ ...solo, age: undefined }).map(r => [r.name, r.needs, r.q]),
+    [['Earned income credit', 'needs your age', 'age']]
+  );
+  assert.equal(needs({ ...solo, age: 30 }).length, 0);
+  // A household with no kids is asked nothing about them.
+  assert.equal(needs({ filing: 'joint', state: 'NY', dependents: ['partner'], ...clear }).length, 0);
+});
+
+test('two earners: the Social Security pay limit is for each worker, Medicare has none', () => {
+  // One earns $200,000 and the other $100,000, filing together. 2026: Social Security on $184,500 + $100,000 =
+  // $284,500 x 6.2% = $17,639. Medicare 1.45% of $300,000 = $4,350. Extra Medicare 0.9% of the $50,000 over
+  // $250,000 = $450. In all $22,439. 2027: the limit is $192,300, so $292,300 x 6.2% = $18,122.60.
+  const a = { gross: 300000, filing: 'joint', place: 'none', second: 1 / 3 },
+    now = taxOn(a),
+    then = taxOn({ ...a, rulesYear: 2027 }),
+    near = (x, y) => assert.ok(Math.abs(x - y) < 0.005, `${x} and ${y}`);
+  near(now.parts.socialSecurity, 17639);
+  near(now.parts.medicare, 4350);
+  near(now.parts.extraMedicare, 450);
+  near(now.payroll, 22439);
+  near(then.parts.socialSecurity, 18122.6);
+  near(then.payroll - now.payroll, 7800 * 0.062);
+  // One worker with the same pay: one limit. $184,500 x 6.2% = $11,439.
+  near(taxOn({ ...a, second: 0 }).parts.socialSecurity, 11439);
+  // Both under the limit ($115,877 and $77,252 of $193,129): every dollar is taxed, and both years match.
+  const both = { gross: 193129, filing: 'joint', place: 'none', second: 0.4 };
+  near(taxOn(both).payroll, 193129 * 0.0765);
+  near(taxOn({ ...both, rulesYear: 2027 }).payroll, 193129 * 0.0765);
+  // The plan splits the pay by each one's take-home: $3,300 and $2,200 every two weeks is 40% the partner's.
+  near(taxFacts(plan('couple-kids', { filing: 'joint', state: 'NY' })).second, 0.4);
+  assert.equal(taxFacts(plan('spark', { filing: 'single', state: 'NY' })).second, 0);
+  const v = taxYears(plan('couple-kids', { filing: 'joint', state: 'NY' }));
+  // Both under the limit: Social Security is taxed on every dollar Medicare is, this year and next.
+  for (const y of [v.now, v.then]) near(y.t.parts.socialSecurity / 0.062, y.t.parts.medicare / 0.0145);
 });
 
 test('My paycheck and the tax view end on the same number, for every household whose paycheck is the year', () => {

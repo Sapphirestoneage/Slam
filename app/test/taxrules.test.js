@@ -371,7 +371,7 @@ test('this year is worked out by the 2026 rules for every household, and only ne
       assert.equal(rulesYear, REF.year);
       assert.deepEqual(taxOn(args), v.t, `${c.id} ${filing}`);
       const then = taxView(p, true);
-      for (const r of then.rows) assert.ok(Number.isFinite(r.v), `${c.id} ${r.name}`);
+      for (const r of then.rows) assert.ok(r.q ? r.v === null : Number.isFinite(r.v), `${c.id} ${r.name}`);
       assert.equal(then.rules.length, nextRules(filing).length);
     }
 });

@@ -46,6 +46,33 @@ export function saverMatch() {
   };
 }
 
+// Credits that read as nothing only because an answer is missing: one row each in place of the credit, with what it
+// needs and the question to tap to (q). credits(more): the year's credits with those facts changed, to see whether
+// the answer could matter. kids_n and care_year are asked of a household that said it has kids.
+export function creditNeeds(p, credits) {
+  const a = p.a ?? {},
+    kids = [].concat(a.dependents ?? []).includes('kids'),
+    need = (line, name, needs, q) => ({ line, name, v: null, kind: 'need', needs, q }),
+    count = 'needs the number of kids under 17';
+  return [
+    kids && a.kids_n == null && need('19', 'Child Tax Credit', count, 'kids_n'),
+    kids &&
+      a.care_year == null &&
+      need('20', 'Child and dependent care credit', 'needs what child care costs a year', 'care_year'),
+    a.care_year > 0 &&
+      a.care_kids == null &&
+      need('20', 'Child and dependent care credit', 'needs how many kids are in care', 'care_kids'),
+    kids &&
+      a.kids_n == null &&
+      credits({ kids: 1 }).earnedFederal > 0 &&
+      need('27', 'Earned income credit', count, 'kids_n'),
+    !kids &&
+      a.age == null &&
+      credits({ age: 30 }).earnedFederal > 0 &&
+      need('27', 'Earned income credit', 'needs your age', 'age'),
+  ].filter(Boolean);
+}
+
 // Which numbers next year's tax view runs on, one row each: name, the number in words (v), the year it is from
 // and the mark the screen shows ("2027", or "2026 rule" where next year's figure is not in the data).
 export function nextRules(filing = 'single') {

@@ -4,7 +4,7 @@
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
 import { REF } from './ref.js?v=1a021bff';
-import { rulesOf, bracketsYear, nextRules, saverMatch } from './taxrules.js?v=1a021bff';
+import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds } from './taxrules.js?v=1a021bff';
 import { PAY } from './payref.js?v=1a021bff';
 import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=1a021bff';
 import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=1a021bff';
@@ -144,7 +144,7 @@ export function paycheckYear(p) {
   if (scope === 'none' || !input || !p.a?.filing || !p.a?.state) return { scope, soFar, proj: null };
   /** @type {any} */
   const inp = scope === 'whole' ? taxInputs(p) : null,
-    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: taxFacts(p) }),
+    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: { ...taxFacts(p), second: 0 } }),
     apart = sources(p).filter(s => ['job', 'gig', 'biz'].includes(s.kind) && (monthly(s) ?? 0) > 0),
     even = Math.abs(proj.owed) < 0.5;
   return {
@@ -270,6 +270,8 @@ export function taxView(p, next = false) {
       ['27', 'Earned income credit', c.earnedFederal, 'For work income under a line that depends on your children.'],
     ].filter(r => Number(r[2]) > 0);
   for (const [line, name, v, how] of credits) rows.push(row(line, name, -v, 'credit', how));
+  // A credit that reads as nothing only because an answer is missing: a row that says what it needs.
+  rows.push(...creditNeeds(p, more => taxOn({ ...inp.args, ...more }).credits));
   const selfTax = self ? P.socialSecurity + P.medicare : 0;
   if (selfTax > 0)
     rows.push(
