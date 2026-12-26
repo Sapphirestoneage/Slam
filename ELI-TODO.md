@@ -14,6 +14,7 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 | 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
 | 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
+| 6. The Google Sheets link (web app) | `GOOGLE_SHEETS` in `js/sheet/google-config.js` (`on: false`, `clientId: ''`) | A Google Cloud project, the Drive API switched on, one OAuth client id | 20 minutes, then a test with one sheet |
 
 ---
 
@@ -236,3 +237,91 @@ To run it yourself:
 To try it after: sign in on your phone, Menu, One plan, two phones, **Share ... with one more person**, **Copy the
 link**. Open the link on a second phone (or a private window), make a second account there, tap **Join the plan**.
 Change the pay on one phone. Within about 20 seconds the other phone's Home says who changed it.
+
+## 6. The Google Sheets link (web app)
+
+Written Dec 27 2026 (SLAM-APP-ALL-1, sitting 2). Built and switched off. While it is off, no Google script is loaded,
+no page's content security policy names a Google sign-in or Drive host, and the buttons are not drawn.
+
+What it does when on: in the planner, **More**, **Export** (and Coach tools, Data) get **Send to Google Sheets**,
+**Update the Google Sheet**, **Bring changes back from Google Sheets** and a tick box **Update the sheet when the plan
+changes**. The sheet is made in the signed-in person's own Drive. The app asks Google for one permission only,
+`drive.file`: it can reach the sheets it made and nothing else in the Drive. There is no server and no secret. The
+client id below is not a secret (every browser that opens the page sees it), but it is yours to make.
+
+The names of Google's screens are as I know them and Google moves them. If a name differs, the search box at the top of
+the console finds each one.
+
+### 6a. Google Cloud console (about 15 minutes)
+
+1. Open `https://console.cloud.google.com/` signed in as the Google account that should own this. Top bar, the project
+   picker, **New project**. Name: `SLAM`. Click **Create**, then pick it in the project picker.
+2. Left menu, **APIs & Services**, **Library**. Search `Google Drive API`. Open it. Click **Enable**.
+   (Only this one. The Sheets API is not used: the app sends and reads the workbook through Drive.)
+3. Left menu, **APIs & Services**, **OAuth consent screen** (Google may call it **Google Auth Platform**, **Branding**).
+   Click **Get started**.
+   - App name: `SLAM`. User support email: yours.
+   - Audience: **External**.
+   - Contact email: yours. Agree, **Create**.
+4. Same area, **Data access** (or **Scopes**). **Add or remove scopes**. Tick the row whose scope ends in
+   `/auth/drive.file` ("See, edit, create, and delete only the specific Google Drive files you use with this app").
+   **Update**, **Save**. Add no other scope. This one is in Google's non-sensitive group, so it needs no review by
+   Google.
+5. Same area, **Audience**. While "Publishing status" says **Testing**, only the people you list can sign in: under
+   **Test users**, **Add users**, add your own Google address (and each beta tester who should try it). When you want
+   everyone to be able to use it, click **Publish app** on this screen.
+6. Left menu, **APIs & Services**, **Credentials**. **Create credentials**, **OAuth client ID**.
+   - Application type: **Web application**. Name: `SLAM web`.
+   - **Authorized JavaScript origins**, **Add URI**, one for each address the planner is opened at. An origin is the
+     start of the address only, with no path and no slash at the end:
+     - `https://play.stresslessaboutmoney.com`
+     - the address of the beta site, if it is a different host (for example `https://<your-name>.github.io`)
+     - `http://localhost:8080` (only if you test on your own computer; use the port you serve on)
+   - **Authorized redirect URIs**: leave empty. The app uses a pop-up, not a redirect.
+   - **Create**. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`). There is also a "client secret"
+     on that screen: the app does not use it. Do not copy it anywhere.
+
+### 6b. The id goes in one file, then the switch
+
+1. Open `js/sheet/google-config.js`. Paste the client id between the quotes of `clientId`, and change `on: false` to
+   `on: true`. The line then reads:
+   `export const GOOGLE_SHEETS = { on: true, clientId: '1234-abc.apps.googleusercontent.com' };`
+2. Run `node tools/csp.mjs`. It reads that file and writes Google's sign-in script, the Drive address and the sign-in
+   pop-up's address into `planner.html`'s policy line, and into no other page. It should print `1 of 148 pages written`
+   (the count of pages may differ; one page changes).
+3. Run `node tools/e2e/csp.cjs web`. Its last line must say that nothing was refused.
+4. Run `node --test test/google.test.js`. Two of its tests state that the repository's switch is off ("the switch is
+   off in the repository", "switch off loads nothing") and will now fail: that is those tests doing their job. Ask
+   Claude to turn them into "the switch is on" tests in the same commit, or tell Claude "turn the Google Sheets link
+   on" and it does steps 1 to 4.
+5. Commit and push as usual.
+
+To turn it off again: `on: false`, `node tools/csp.mjs`, commit. Sheets already made stay in people's Drives.
+
+### 6c. Test with one sheet (5 minutes)
+
+1. Open the planner at one of the origins you entered. Open a client with a few numbers in (or **Try with example
+   numbers**). **More**, **Export**.
+2. Click **Send to Google Sheets**. A Google pop-up opens. Pick your account. It should ask for one thing: to see and
+   edit only the files you use with this app. **Continue**. (If the pop-up says "Access blocked", the address you are
+   on is missing from the origins in 6a step 6, or your account is not in the test users of step 5.)
+3. The buttons change to **Update the Google Sheet** with a link **Open the sheet**. Click the link. Check: the sheet
+   opens in Google Sheets, the first tab is the FIRE sheet, and the tabs match the downloaded file's.
+4. In the sheet, on the **Assumptions** tab, change "Return a year, after inflation". Back in the planner, click
+   **Bring changes back from Google Sheets**. The screen "What's changed" should list that one change. Click
+   **Cancel** (or keep it and then Undo).
+5. Change any number in the planner, click **Update the Google Sheet**, reload the sheet's tab. Check: the number is
+   there and it is still a Google Sheet with the same address. **This is the one step I could not prove from here**
+   (no Google host is reachable from where the code was written): that Drive converts the new workbook into the sheet
+   that is already there. If the sheet does not change or turns into an .xlsx file, tell Claude; the fix is small
+   (make a new sheet on each update and point the plan at it).
+6. Tick **Update the sheet when the plan changes**, change a number, wait half a minute, reload the sheet.
+
+### 6d. What is not built
+
+- Picking any sheet in the Drive. That needs Google's file picker, which needs a second key. A sheet this app made
+  before can be connected again by pasting its link.
+- Staying signed in. Google's token lasts about an hour and is kept in memory only; after that, or after a reload,
+  the next click on a Google button asks Google again (usually with no typing).
+- The SLAM app in `app/` does not have these buttons yet. The same module (`js/sheet/google.js`) can serve it.
+

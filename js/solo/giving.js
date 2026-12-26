@@ -15,6 +15,7 @@ import { answer, onFile } from '../journey.js';
 import { crDayWords } from '../math/career.js';
 import { pack } from '../start/link.js';
 import { GV_RULES, GV_BASES, gvIsGiving, gvRate, gvTarget, gvGift, gvBunch, gvEnvelopes, gvCredit } from '../math/giving.js';
+import { money as centsMoney } from '../format.js';
 import { gvVolunteer } from '../math/volunteer.js'; // backlog BL.7: volunteer hours next to the share
 
 const $ = id => document.getElementById(id);
@@ -27,7 +28,7 @@ const math = (id, lines) => (lines.filter(Boolean).length ? fold(id, 'Show the m
 const pct = v => `${Math.round(v * 1000) / 10}%`;
 const round = v => money(Math.round(v));
 const one = v => String(Math.round(v * 10) / 10);
-const wageWords = v => `$${(Math.round(v * 100) / 100).toFixed(2)}`; // an hourly wage keeps its cents, so hours x wage adds up on the page
+const wageWords = v => centsMoney(v, { cents: true }); // an hourly wage keeps its cents, so hours x wage adds up on the page
 const head = (title, level) => h('div.st-row', { style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h2', { style: { margin: 0 } }, title), tag(level));
 const tiles = list => h('div.st-tiles', {}, list.map(([l, v, s]) => h('div.st-tile', {}, h('div.st-small.st-soft', {}, l), h('div.v', {}, v), s ? h('div.st-small.st-soft', {}, s) : null)));
 const bar = (v, label) => h('div.st-pv', {}, h('div.st-pbar', { role: 'progressbar', 'aria-label': label, 'aria-valuenow': String(Math.round((v ?? 0) * 100)), 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i', { style: { width: `${Math.round((v ?? 0) * 100)}%` } })));

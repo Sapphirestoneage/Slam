@@ -11,6 +11,7 @@ import { workbookBuffer, readWorkbook } from '../sheet/excel.js';
 import { compare, applyChanges, linesOf, unpicked } from '../import-sheet.js';
 import { loadExcelJS } from '../sheet/load.js';
 import { FIRE_WORDS, fireBlankButton } from '../sheet/fire.js';
+import { googleButtons } from './gsheet-ui.js'; // the live Google Sheets link: draws nothing while its switch is off
 import { keyNumbers } from '../math/metrics.js';
 import { money, pct } from '../format.js';
 import { intakeButton } from './intake-ui.js';
@@ -52,6 +53,7 @@ export function sheetButtons(app, { coachBox = true, choice = true } = {}) {
       coachBox && !clientView ? h('span.coach-only', {}, checkbox(WORDS.coach, UI.coach, v => { UI.coach = v; }, { key: 'sheet:coach' })) : null,
       choice && !clientView ? h('span.coach-only', {}, exportChoice(app)) : null),
     h('div.btn-line', {}, button(WORDS.back, { iconName: 'upload', onClick: () => importSheet(app), tip: WORDS.backTip }), h('span.muted.small', { title: WORDS.backTip }, WORDS.backLine)),
+    googleButtons(app, { workbookFor, bringBack }),
     intakeButton(app));
 }
 
@@ -77,9 +79,17 @@ export function exportPanel(app) {
         h('span.muted.small', {}, FIRE_WORDS.sheetsHelp)),
       h('div.btn-line', { style: { maxWidth: 'none' } }, button(WORDS.back, { iconName: 'upload', disabled: !app.hasClient, why: 'Open a client first', onClick: () => { close(); importSheet(app); } }),
         h('span.muted.small', {}, `${WORDS.backLine} ${WORDS.backTip}`)),
+      googleButtons(app, { workbookFor, bringBack, onDone: () => close() }),
       blank));
   close = overlayOf('Export', box);
   return box;
+}
+
+// The workbook as bytes: the one file the download saves and the Google Sheets link sends (js/ui/gsheet-ui.js).
+export async function workbookFor(app, { doc = exportDoc(app), now = new Date(), shared = doc !== app.store.doc, coach = UI.coach && !app.prefs?.clientView && !shared } = {}) {
+  const ExcelJS = await loadExcelJS();
+  const plan = buildWorkbook(doc, app.ctx.ref, { now, coach, shared, flags: app.flags || [], hist: await historyData() });
+  return { plan, bytes: await workbookBuffer(ExcelJS, plan), coach, shared, now };
 }
 
 export async function exportSheet(app, btn = null) {
@@ -90,14 +100,22 @@ export async function exportSheet(app, btn = null) {
   const coach = UI.coach && !app.prefs?.clientView && !shared; // the client view and a shared copy never carry coach-only notes
   if (btn) btn.disabled = true;
   try {
-    const ExcelJS = await loadExcelJS();
-    const plan = buildWorkbook(doc, app.ctx.ref, { now, coach, shared, flags: app.flags || [], hist: await historyData() });
-    const blob = new Blob([await workbookBuffer(ExcelJS, plan)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const { plan, bytes } = await workbookFor(app, { doc, now, coach, shared });
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const result = await saveFile(blob, `slam-${slug(plan.client)}-${shared ? 'shared-' : ''}${now.toISOString().slice(0, 10)}.xlsx`); // batch 7, item 1: works inside the artifact too
     toast(saveWords(result, 'The spreadsheet') ?? `Spreadsheet downloaded${coach ? ', with coach-only notes' : shared ? ', without private rows' : ''}. Upload it to Google Drive to open it in Google Sheets, or open it in Excel.`);
   } catch (e) {
     toast(e.message || 'The spreadsheet could not be made.');
   } finally { if (btn) btn.disabled = false; }
+}
+
+// A workbook's bytes through the one reader and the one review screen (a file picked here, or a connected Google Sheet).
+export async function bringBack(app, bytes, name) {
+  const ExcelJS = await loadExcelJS();
+  const grid = await readWorkbook(ExcelJS, bytes);
+  const res = compare(grid, app.store.doc, { ref: app.ctx.ref });
+  if (res.wrongClient) askWhichClient(app, grid, res, name);
+  else review(app, res, name);
 }
 
 export function importSheet(app) {
@@ -107,11 +125,7 @@ export function importSheet(app) {
     const file = input.files[0];
     if (!file) return;
     try {
-      const ExcelJS = await loadExcelJS();
-      const grid = await readWorkbook(ExcelJS, await file.arrayBuffer());
-      const res = compare(grid, app.store.doc, { ref: app.ctx.ref });
-      if (res.wrongClient) askWhichClient(app, grid, res, file.name);
-      else review(app, res, file.name);
+      await bringBack(app, await file.arrayBuffer(), file.name);
     } catch (e) {
       toast(/zip|central directory|end of data/i.test(e.message || '') ? 'That file is not an .xlsx spreadsheet. From Google Sheets, use File, Download, Microsoft Excel (.xlsx).' : e.message || 'That file could not be read.');
     }
