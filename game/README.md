@@ -87,6 +87,7 @@ These files stay in `game/` because the browser or the tools look for them there
 | The Galaxy: the 625 skills as stars on one canvas, with lanes and gateway stars | `features/stars.js` |
 | Port batch 1, taking money out and the two ages | `features/takeout.js`, `features/ages.js` |
 | Your apps: what each app kept, when it pays and what is still on its way (Platform P&L) | `features/gigapps.js`, with the web app's math and the dated help pages in `core/gigcore.js` (made by `tools/game_gig_build.mjs`) |
+| The benefits cliff map: where you stand on food help, the EITC, child care help and the children's coverage, and what a raise keeps | `features/cliffmap.js` (the tab "A raise" of Benefits and health), with the web app's math in `core/cliffcore.js` (made by `tools/game_cliff_build.mjs`) |
 | The FIRE dashboard (each year to the end of the plan), the session summary and the plan report | `features/firedash.js`, with the web app's math in `core/firesheet.js` (made by `tools/game_firesheet_build.mjs`; do not edit the copy) |
 | Compare the ways: the same plan through each way to take money out | `features/ways.js`, `core/withdraw.js` (the rules), `features/odds.js` (the run) |
 | Port batch 1, the stress test, the life event blocks, the windfall | `features/stress.js`, `features/blocks.js`, `features/windfall.js` |

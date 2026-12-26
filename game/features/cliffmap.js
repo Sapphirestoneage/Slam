@@ -220,7 +220,7 @@ function clTab(c, B) {
     h += dkCard(
       "Where you stand at " + money(G.H.gross) + " a year",
       `<div class="stack" style="gap:8px" data-fid="cl:stand">${clStand(G)}</div>` +
-        `<div class="tiny muted">Health coverage for the adults is on the Coverage tab: ${esc(B.cover.on)}. These are the income lines only. Each program decides on your application.</div>`,
+        `<div class="tiny muted" style="margin-top:6px">Health coverage for the adults is on the Coverage tab: ${esc(B.cover.on)}. These are the income lines only. Each program decides on your application.</div>`,
       { right: kitPill(B.st.cover) }
     );
     h += dkCard(
@@ -244,7 +244,7 @@ function clTab(c, B) {
               sub: R.net < -0.5 ? "less a year than now" : "more a year than now",
             }),
           ]) +
-          `<div class="stack" style="gap:4px" data-fid="cl:raise">` +
+          `<div class="tile stack" style="gap:4px;margin-bottom:10px" data-fid="cl:raise">` +
           R.lost.map(l => `<div class="small">${esc(clLostLine(l, G))}.</div>`).join("") +
           (R.net < -0.5
             ? `<div class="small"><b>This raise leaves you with ${money(Math.round(-R.net))} less a year${G.even ? ", until the raise is " + money(G.even) : ""}.</b></div>`
