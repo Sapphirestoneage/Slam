@@ -2,12 +2,12 @@
 // Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
 // the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
 // of math/docsums.js run on what is in so far.
-import { h, btn, chip } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { terms } from '../terms.js?v=099d9346';
-import { enter } from '../math/docfields.js?v=099d9346';
-import { show } from '../math/doccheck.js?v=099d9346';
-import { numberChecks, inOrder } from '../math/docsums.js?v=099d9346';
+import { h, btn, chip } from '../ui.js?v=f2cb211a';
+import * as store from '../store.js?v=f2cb211a';
+import { terms } from '../terms.js?v=f2cb211a';
+import { enter, forget } from '../math/docfields.js?v=f2cb211a';
+import { show } from '../math/doccheck.js?v=f2cb211a';
+import { numberChecks, inOrder } from '../math/docsums.js?v=f2cb211a';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};
@@ -52,6 +52,9 @@ export function callPad(card, draw) {
     },
     next = () => {
       if (c.typed && Number.isFinite(+c.typed)) put(+c.typed / (f.kind === 'percent' ? 100 : 1));
+      // An emptied box takes the number off this paper's list (Undo brings it back).
+      else if (!c.typed && c.old === false && kept[f.k])
+        store.change(pp => void forget(pp, f.k), `Cleared: ${f.label}`, true);
       move(c.at + 1);
     },
     press = key => {

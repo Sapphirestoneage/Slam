@@ -261,7 +261,10 @@ test('a Social Security number is gone before a line, a row or a crop can show i
       lines.some(l => l.hid),
       `one line is marked: ${doc[0]}`
     );
-    for (const l of lines.filter(x => x.hid)) assert.deepEqual(l.words, [], 'a marked line keeps no words');
+    for (const l of lines.filter(x => x.hid)) {
+      assert.ok(l.secret.length, 'a marked line says where its private words are');
+      assert.ok(!l.words.some(w => /\d.*\d/.test(w.t) && !/[/.,%]/.test(w.t)), 'and keeps none of them');
+    }
   }
   // A value read from a line that held a private number has no place on the picture: its crop stays blank.
   const rows = valuesFrom(linesFrom(wordsOf(F.INVEST)), 'invest');
@@ -607,4 +610,37 @@ test('10. two papers picked as the pages of one are said, and every row is one t
     inTurn(rows, { docs: { values: { net: { v: 1 } } } }).rest.map(r => r.k),
     ['gross']
   );
+});
+
+test('a crop never reaches a private word, and a line is hidden only where one is', () => {
+  // The Social Security number and how often the pay comes, printed on one line: the crop is the part beside the number.
+  const stub = [
+      'Social Security number: 523-45-6789 Pay frequency: Every two weeks',
+      'Gross pay 3,080.00',
+      'Net pay 2,150.00',
+    ],
+    lines = linesFrom(wordsOf(stub)),
+    [ssn] = lines[0].secret,
+    every = valuesFrom(lines, 'stub').find(r => r.k === 'every');
+  assert.ok(every.box && every.box.x0 > ssn.x1, 'the crop starts after the number');
+  assert.ok(!JSON.stringify(lines).includes('6789'));
+  // A line named as private whose digits could not be read is private as a whole.
+  const [bad] = linesFrom(wordsOf(['Account number: SAIZ TSEA', 'x']));
+  assert.deepEqual([bad.hid, bad.words, bad.secret.length], [true, [], 1]);
+  // A word read much too tall (a fold in the paper) does not make the line reach into the one under it.
+  const words = wordsOf(['Dana Whitlock Everyday Checking', 'New balance 7,400.00']),
+    tall = words.find(w => w.text === 'Everyday');
+  tall.bbox.y1 += 40;
+  assert.ok(linesFrom(words)[0].y1 < tall.bbox.y1 - 30);
+  // A crop that would come within reach of a private word of the next line is not made.
+  const near = wordsOf(['Everyday Checking statement', 'Account number: 4400 1234 9876']);
+  for (const w of near.slice(3)) Object.assign(w.bbox, { y0: near[0].bbox.y1 + 2, y1: near[0].bbox.y1 + 22 });
+  assert.equal(valuesFrom(linesFrom(near), 'bank').find(r => r.k === 'bank_kind').box, null);
+  // The same when the line under it was read too poorly to know what it holds.
+  const poor = wordsOf(['Everyday Checking statement', 'Aceount numbor: 44OO'], t =>
+    /Aceount|numbor|44OO/.test(t) ? 20 : 95
+  );
+  for (const w of poor.slice(3)) Object.assign(w.bbox, { y0: poor[0].bbox.y1 + 2, y1: poor[0].bbox.y1 + 22 });
+  assert.equal(valuesFrom(linesFrom(poor), 'bank').find(r => r.k === 'bank_kind').box, null);
+  assert.deepEqual(['.5', '0.5', '.', ''].map(typedAmount), [0.5, 0.5, null, null]);
 });

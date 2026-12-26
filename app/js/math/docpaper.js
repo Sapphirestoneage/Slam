@@ -12,7 +12,7 @@ export const CENTS = /\(?-?\$?\d[\d,]*\.\d{2}\)?-?/g,
 export const num = s => Math.abs(Number(String(s).replace(/[^\d.]/g, '')));
 /** What a person typed as an amount (350, $1,234.56), to the cent. null when it is not one: letters, a minus, nothing. */
 export const typedAmount = s =>
-  /^\$?\d[\d, ]*(\.\d*)?$/.test(String(s).trim()) ? Math.round(num(s) * 100) / 100 : null;
+  /^\$?(\d[\d, ]*(\.\d*)?|\.\d+)$/.test(String(s).trim()) ? Math.round(num(s) * 100) / 100 : null;
 // Is there one on this line? (These patterns find every one on a line, so test() would remember where it stopped.)
 export const seen = (re, line) => line.search(re) >= 0;
 

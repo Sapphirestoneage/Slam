@@ -3,25 +3,25 @@
 // and its crops are never uploaded and never stored. Each step is math (js/math): photocheck.js checks the picture, the reading code (a
 // copy in vendor/read, fetched when a picture is first chosen) turns it into words, photoread.js makes them rows. A row goes in the plan
 // when the person says Yes, not before. Any trouble says why, with Retake and the tap fields.
-import { h, btn } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { KIND_NAME } from '../math/docread.js?v=099d9346';
-import { cardOf } from '../math/doclist.js?v=099d9346';
-import { whichLine } from '../math/docfields.js?v=099d9346';
-import { gray, checkPicture, tilt, paperBox, forReading, whyNot, REFUSE } from '../math/photocheck.js?v=099d9346';
-import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../math/photoread.js?v=099d9346';
-import { looksRead, sureness } from '../math/photoread.js?v=099d9346';
-import { whichAsk } from './docs-ask.js?v=099d9346';
+import { h, btn } from '../ui.js?v=f2cb211a';
+import * as store from '../store.js?v=f2cb211a';
+import { KIND_NAME } from '../math/docread.js?v=f2cb211a';
+import { cardOf } from '../math/doclist.js?v=f2cb211a';
+import { whichLine } from '../math/docfields.js?v=f2cb211a';
+import { gray, checkPicture, tilt, paperBox, forReading, whyNot, REFUSE } from '../math/photocheck.js?v=f2cb211a';
+import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../math/photoread.js?v=f2cb211a';
+import { looksRead, sureness } from '../math/photoread.js?v=f2cb211a';
+import { whichAsk } from './docs-ask.js?v=f2cb211a';
 
 const LIB = new URL('../../../vendor/read/', import.meta.url).href,
   LONG = 2000, // the long side of the picture that is read, in dots: more is slow and reads no better
-  WAIT = 30000, // the reading code is given this long for each step, in thousandths of a second
+  WAIT = 30000, // a reading that stands still this long (in thousandths of a second) is given up
   NOT_HERE = 'Nothing from it was put on this card.',
   QUIET = { debug_file: '/dev/null' }, // the reading code keeps its own remarks out of the console
   READER = { workerPath: `${LIB}worker.min.js`, langPath: LIB, workerBlobURL: false, cacheMethod: 'none' };
 // What this visit knows about the pictures of each card: the lines read, the rows, which are answered. Memory only.
 const shots = {},
-  picked = {}; // the cards whose last picture came from "Pick a picture": Retake opens that again
+  picked = {}; // how the last picture of each card came in ('pick', 'file', else the camera): Retake opens that again
 let worker = null;
 const sheet = (w, tall) => Object.assign(document.createElement('canvas'), { width: w, height: tall });
 
@@ -67,22 +67,34 @@ function fitted(bmp, from = { x0: 0, y0: 0, x1: bmp.width, y1: bmp.height }) {
   return canvasOf(bmp, Math.round((from.x1 - from.x0) * by), Math.round((from.y1 - from.y0) * by), 0, from);
 }
 
-// A step of the reading code, given WAIT and no longer: a file of it that never comes must not leave the person waiting.
-const soon = step =>
+// One clock for a whole reading, from the moment a picture is chosen. Every step that ends, and every sign of life from the reading
+// code, starts it again (beat). When nothing moves for WAIT the reading is given up: a file that never comes must not leave the person
+// waiting.
+let beat = () => {};
+const clocked = work =>
   new Promise((ok, no) => {
-    setTimeout(() => no(new Error('The reading code did not answer.')), WAIT);
-    step(no).then(ok, no);
+    let alarm = 0;
+    beat = () => {
+      clearTimeout(alarm);
+      alarm = setTimeout(() => no(new Error('The reading stood still.')), WAIT);
+    };
+    beat();
+    work()
+      .then(ok, no)
+      .finally(() => clearTimeout(alarm));
   });
 // The words on a canvas, each with its place and how sure the reading is. The reading code starts on first use.
 async function wordsOn(canvas) {
   if (!worker) {
-    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=099d9346')).default,
+    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=f2cb211a')).default,
+      opts = no => ({ ...READER, errorHandler: no, logger: () => beat() }),
       start = core =>
-        soon(no => T.createWorker('eng', 1, { ...READER, corePath: LIB + core, errorHandler: no }, QUIET));
+        new Promise((ok, no) => T.createWorker('eng', 1, { ...opts(no), corePath: LIB + core }, QUIET).then(ok, no));
     // The faster core first; an older phone that cannot run it gets the plain one.
     worker = await start('tesseract-core-simd-lstm.wasm.js').catch(() => start('tesseract-core-lstm.wasm.js'));
   }
-  const { data } = await soon(() => worker.recognize(canvas, {}, { blocks: true, text: false }));
+  beat();
+  const { data } = await worker.recognize(canvas, {}, { blocks: true, text: false });
   return (data.blocks ?? []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words)));
 }
 export async function rest() {
@@ -142,7 +154,7 @@ function cropOf(canvas, b) {
 }
 
 // Read the pictures chosen on one card, page after page, into its rows. toTaps(card, note) opens the tap fields.
-export async function addPictures(card, files, draw, toTaps) {
+export async function addPictures(card, files, draw, toTaps, way = null) {
   if (!files.length) return;
   // "Add another page" goes on with the paper of this card. Every other way in starts a new paper: the rows of the one before go.
   const was = shots[card.id],
@@ -151,29 +163,34 @@ export async function addPictures(card, files, draw, toTaps) {
     texts = () => s.lines.map(l => l.text);
   Object.assign(s, { note: 'Reading the picture on this device...', refused: null, more: false });
   draw();
+  if (way) picked[card.id] = way;
   try {
-    for (const file of files) {
-      const got = await look(file);
-      // A file that is no picture is left out and said: the pages beside it are still read. Any other reason stops here.
-      if (got.refused && refuse(got.refused) && got.refused !== 'file') break;
-      if (got.refused) continue;
-      s.lines.push(...linesFrom(got.words, s.pages, got.img));
-      // What kind of paper this is, from all its pages so far. A paper of another card gives no rows here: see photo.
-      Object.assign(s, { other: false }, paperOf(texts(), card.kinds));
-      // A row keeps its answer and its crop. Its marks are worked out again: a new page can change them.
-      const old = k => s.rows.find(o => o.k === k),
-        crop = r => (r.page === s.pages ? cropOf(got.canvas, r.box) : (old(r.k)?.crop ?? null));
-      s.rows = valuesFrom(s.lines, s.kind, s.unsure).map(r => (old(r.k)?.done ? old(r.k) : { ...r, crop: crop(r) }));
-      s.pages++;
-    }
-    if (!s.refused && !s.other && !s.rows.some(r => !r.quiet)) refuse('none');
-    s.ask = s.to ? null : whichLine(store.get(), s.kind, s.rows);
+    await clocked(async () => {
+      for (const file of files) {
+        const got = await look(file);
+        if (s.stop) return; // given up while this page was read: nothing more is put on the card
+        beat();
+        // A file that is no picture is left out and said: the pages beside it are still read. Any other reason stops here.
+        if (got.refused && refuse(got.refused) && got.refused !== 'file') break;
+        if (got.refused) continue;
+        s.lines.push(...linesFrom(got.words, s.pages, got.img));
+        // What kind of paper this is, from all its pages so far. A paper of another card gives no rows here: see photo.
+        Object.assign(s, { other: false }, paperOf(texts(), card.kinds));
+        // A row keeps its answer and its crop. Its marks are worked out again: a new page can change them.
+        const old = k => s.rows.find(o => o.k === k),
+          crop = r => (r.page === s.pages ? cropOf(got.canvas, r.box) : (old(r.k)?.crop ?? null));
+        s.rows = valuesFrom(s.lines, s.kind, s.unsure).map(r => (old(r.k)?.done ? old(r.k) : { ...r, crop: crop(r) }));
+        s.pages++;
+      }
+      if (!s.refused && !s.other && !s.rows.some(r => !r.quiet)) refuse('none');
+      s.ask = s.to ? null : whichLine(store.get(), s.kind, s.rows);
+    });
   } catch (e) {
     console.warn('docs-photo.js: addPictures', e);
-    refuse('broke');
+    s.stop = refuse('broke');
     toTaps(card, null);
   }
-  await soon(rest).catch(e => console.warn('docs-photo.js: rest', e));
+  await rest().catch(e => console.warn('docs-photo.js: rest', e));
   s.note = null;
   draw();
 }
@@ -195,12 +212,18 @@ export function photo(card, draw, toTaps, rowOf) {
     base = { type: 'file', class: 'hide', onchange: e => addPictures(card, [...e.target.files], draw, toTaps) },
     camera = h('input', { ...base, 'aria-label': `Photo${of}`, accept: 'image/*', capture: 'environment' }),
     pick = h('input', { ...base, 'aria-label': `Picture${of}`, accept: 'image/*,.heic,.heif', multiple: true }),
-    go = (from, more) => (s && (s.more = more), (picked[card.id] = from === pick), from.click()),
+    // The file button of the card (docs.js), for a Retake of a picture that came in by it.
+    file = { click: () => document.querySelector(`#doc-${card.id} input[aria-label^="File for"]`)?.click() },
+    go = (from, more) => (
+      s && (s.more = more),
+      (picked[card.id] = from === pick ? 'pick' : from === file ? 'file' : ''),
+      from.click()
+    ),
     tap = (label, from, more = false) => btn(label, () => go(from, more), 'ghost small', { 'aria-label': label + of }),
     buttons = [camera, pick, tap('Take a photo', camera), tap('Pick a picture', pick)],
     byTaps = () => (delete s.refused, toTaps(card, null), draw()),
     taps = btn('Enter it by taps instead', byTaps, 'ghost small', { 'aria-label': `By taps instead${of}` }),
-    ways = more => h('div', { class: 'row' }, more, tap('Retake', picked[card.id] ? pick : camera), taps);
+    ways = more => h('div', { class: 'row' }, more, tap('Retake', { pick, file }[picked[card.id]] ?? camera), taps);
   if (!s) return { buttons, part: null };
   const { top, rest: later } = s.ask ? { top: [], rest: [] } : inTurn(s.rows, store.get()),
     wait = s.rows.filter(r => !r.done).length,
@@ -209,7 +232,13 @@ export function photo(card, draw, toTaps, rowOf) {
       const mark = r.check.length ? h('b', {}, 'Check this one. ') : 'Read clearly.',
         why = h('small', { class: r.check.length ? 'checkit' : '' }, mark, r.check.join(' ')),
         crop = r.crop ? h('img', { class: 'crop', src: r.crop, alt: `The line on your picture: ${r.label}` }) : null,
-        hid = crop ? null : h('small', { class: 'crop' }, 'This line is not shown: a private number was on it.'),
+        hid = crop
+          ? null
+          : h(
+              'small',
+              { class: 'crop' },
+              'No picture of this line: a private number is on it or may be beside it. Look at your paper for this one.'
+            ),
         mine = { ...r, key: `shot-${r.k}`, from: s.kind, sure: false, open, yes: v => save(s, [r], v) };
       return rowOf({ ...mine, note: [why, crop, hid] }, draw);
     },

@@ -2,12 +2,12 @@
 // Bring your documents: from the words found on a picture (each with its place and how sure the reading is) to rows a person can check.
 // A value is clear only when the reading was sure, the picture is clean there, and a sum on the paper agrees with it to the cent. Every
 // other value is a "Check this one" row, with the reasons. Nothing goes in the plan before the person says Yes (confirmRows). Pure.
-import { scrub, readDoc, kindOf, kindPoints } from './docread.js?v=099d9346';
-import { sumsOf } from './docsums.js?v=099d9346';
-import { place, keep, confirm } from './docfields.js?v=099d9346';
-import { base, fieldOf } from './doclist.js?v=099d9346';
-import { num } from './docpaper.js?v=099d9346';
-import { spoiled } from './photocheck.js?v=099d9346';
+import { scrub, readDoc, kindOf, kindPoints } from './docread.js?v=f2cb211a';
+import { sumsOf } from './docsums.js?v=f2cb211a';
+import { place, keep, confirm } from './docfields.js?v=f2cb211a';
+import { base, fieldOf } from './doclist.js?v=f2cb211a';
+import { num } from './docpaper.js?v=f2cb211a';
+import { spoiled } from './photocheck.js?v=f2cb211a';
 
 // A word read this surely (of 100) or more counts as read clearly.
 const CLEAR = 80,
@@ -16,10 +16,13 @@ const CLEAR = 80,
   DIM = 'The picture is dark or soft here.',
   ALONE = 'Nothing else on the picture confirms this number.',
   MIXED = 'These pages do not look like one paper.',
-  // A line that names a private number, or holds digits in groups, is never shown as a crop, whatever was read on it.
+  // A line that names a private number, or holds digits in groups, has one. Its private words: what scrub changes, and every run of
+  // digits that is not a date or an amount. No crop of the picture may reach them.
   NAMED =
     /\b(?:account|acct|card|routing|member|policy|loan)\s*(?:number|no\b|#|nbr|num|ending)|\bssn\b|social security n/i,
   PRIVATE = raw => NAMED.test(raw) || /\d{3,}[ -]\d{3,}|\d{7,}/.test(raw),
+  SECRET = t => scrub(t) !== t || (/\d.*\d/.test(t) && !/[/.,%]/.test(t)),
+  NEAR = 6, // dots kept between a crop and a private word
   SPOT = {
     pen: 'Pen marks are on this line of the picture.',
     washed: 'Part of this line is hard to see on the picture.',
@@ -35,7 +38,8 @@ export function looksRead(words) {
 export const sureness = words => (words ?? []).reduce((s, w) => s + (w.confidence >= 75 ? w.text.length : 0), 0);
 
 // The printed lines of one picture, top to bottom. words: [{ text, confidence, bbox }]. Gives [{ text, hid, page, sure, x0, y0, x1, y1,
-// img, words: [{ t, sure, x0, y0, x1, y1 }] }]. hid: a private number is on it or beside it (no crop). img: the picture as shades.
+// img, secret, words: [{ t, sure, x0, y0, x1, y1 }] }]. hid: a private number is on it. secret: where its private words are (they are
+// not kept in words). img: the picture as shades.
 export function linesFrom(words, page = 0, img = null) {
   const rows = [];
   for (const w of (words ?? []).filter(x => x.text.trim()).sort((a, b) => mid(a) - mid(b))) {
@@ -44,21 +48,34 @@ export function linesFrom(words, page = 0, img = null) {
     if (row && Math.abs(mid(w) - row.mid) < Math.max(tall, row.tall) * 0.5) row.words.push(w);
     else rows.push({ mid: mid(w), tall, words: [w] });
   }
-  const lines = rows.map(r => {
+  const half = list => list.sort((a, b) => a - b)[list.length >> 1];
+  return rows.map(r => {
     const ws = r.words.sort((a, b) => a.bbox.x0 - b.bbox.x0),
       raw = ws.map(w => w.text.trim()).join(' '),
       text = scrub(raw),
       hid = text !== raw || PRIVATE(raw),
       firm = ws.some(w => w.confidence > 30) ? ws.filter(w => w.confidence > 30) : ws, // not the specks at an edge
       edge = (most, k) => most(...firm.map(w => w.bbox[k])),
-      box = { x0: edge(Math.min, 'x0'), y0: edge(Math.min, 'y0'), x1: edge(Math.max, 'x1'), y1: edge(Math.max, 'y1') },
+      // As tall as its words are, around their middle: a word read too tall (a fold, a rule) must not pull in the line under it.
+      reach = half(firm.map(w => w.bbox.y1 - w.bbox.y0)) * 0.8,
+      y0 = Math.max(edge(Math.min, 'y0'), Math.round(half(firm.map(mid)) - reach)),
+      y1 = Math.min(edge(Math.max, 'y1'), Math.round(half(firm.map(mid)) + reach)),
+      box = { x0: edge(Math.min, 'x0'), y0, x1: edge(Math.max, 'x1'), y1 },
       sure = Math.min(...ws.map(w => w.confidence)),
-      kept = text !== raw ? [] : ws.map(w => ({ t: w.text.trim(), sure: w.confidence, ...w.bbox }));
-    return { text, hid, page, sure, ...box, img, words: kept };
+      mine = hid ? ws.filter(w => SECRET(w.text.trim())) : [],
+      secret = hid && !mine.length ? [box] : mine.map(w => w.bbox),
+      kept = ws.filter(w => !mine.includes(w) && secret[0] !== box);
+    return {
+      text,
+      hid,
+      page,
+      sure,
+      ...box,
+      img,
+      secret,
+      words: kept.map(w => ({ t: w.text.trim(), sure: w.confidence, ...w.bbox })),
+    };
   });
-  // A line at the height of a hidden one is hidden too: a crop of it would show its neighbour.
-  const beside = a => lines.some(b => b.hid && b.y0 < a.y1 && a.y0 < b.y1);
-  return lines.map(l => ({ ...l, hid: l.hid || beside(l) }));
 }
 
 // Which paper these lines are, for a card that takes these kinds. other: the words clearly say a paper of another card (by 4 points or
@@ -98,7 +115,25 @@ export function valuesFrom(lines, kind, unsure = false) {
       name = line?.words.findLast((w, i) => i < at && (/\d/.test(w.t) || i === 0)),
       x0 = name && /\d/.test(name.t) && name !== left ? line.words[line.words.indexOf(name) + 1].x0 : line?.x0,
       sure = Math.round(word?.sure ?? line?.sure ?? 0),
-      box = line && !line.hid ? { x0, y0: line.y0, x1: (word ?? line).x1, y1: line.y1, from: word?.x0 } : null,
+      // A value that is words (how often) on a line with a private number: the wider part of the line beside that number.
+      [lo, hi] = [
+        Math.min(...(line?.secret ?? []).map(s => s.x0)) - 2 * NEAR,
+        Math.max(...(line?.secret ?? []).map(s => s.x1)) + 2 * NEAR,
+      ],
+      side = lo - line?.x0 > line?.x1 - hi ? { x0: line.x0, x1: lo } : { x0: hi, x1: line?.x1 },
+      b = {
+        x0,
+        x1: line?.x1,
+        ...(word ? { x1: word.x1 } : line?.secret.length ? side : {}),
+        y0: line?.y0,
+        y1: line?.y1,
+        from: word?.x0,
+      },
+      hit = (s, by = NEAR) => s.x0 < b.x1 + by && b.x0 - by < s.x1 && s.y0 < b.y1 + by && b.y0 - by < s.y1,
+      // Not within reach of a private word, and not touching a line read so poorly that nobody knows what is on it.
+      around = lines.filter(l => l.page === line?.page),
+      open = !around.some(l => l.secret.some(s => hit(s)) || (l !== line && l.sure < 50 && hit(l, 3))),
+      box = line && f?.kind !== 'last4' && b.x1 - b.x0 > 20 && open ? b : null,
       sums = broke[x.k] ?? soft[x.k],
       check = [
         ...(sums ?? []),
