@@ -41,7 +41,8 @@ const BACK = new Map([...MOVES].map(([a, b]) => [b, a]));
 
 const code = [...walk(join(ROOT, 'app')).filter(f => /\.(js|mjs)$/.test(f)), ...walk(join(ROOT, 'tools')).filter(f => /\.(m|c)?js$/.test(f))]
   .filter(f => !f.endsWith('folders.mjs'));
-const docs = ['app/README.md', 'app/screens.css', 'app/base.css', 'app/shell.css', 'app/tokens.css', 'docs/FEATURES.md', 'docs/REVIEW-PACK.md', 'data/reference-2026.json', 'app/data/payroll-2026.json']
+const docs = ['app/README.md', 'app/screens.css', 'app/base.css', 'app/shell.css', 'app/tokens.css', 'docs/FEATURES.md', 'docs/REVIEW-PACK.md', 'data/reference-2026.json', 'app/data/payroll-2026.json',
+  'ENGINE.md', 'SECURITY.md', 'docs/BENCHMARK.md', 'tests/golden/MATH-MAP.md', 'vendor/read/CREDITS.md']
   .map(f => join(ROOT, f)).filter(existsSync);
 const tests = ['test', 'tests'].flatMap(d => walk(join(ROOT, d))).filter(f => /\.m?js$/.test(f));
 

@@ -33,7 +33,7 @@ Words you will see: **take-home** is pay after tax. **A month** means every numb
 | Years to FI, whole plan | `forecast` | `forecast.js` | Month by month, every spare dollar follows the road (little e, heavy debt, big e, then investing) and grows at 7%. The first month invested covers the FI number. |
 | Years to FI, today's pace | `retirement` (uses `monthsTo`) | `retire.js` | Only what already goes to retirement each month (your part plus the match), growing at 7%. |
 
-The assumptions all of these read are in one place: `app/js/math/rules.js` (7% after inflation, 4% withdrawal, the
+The assumptions all of these read are in one place: `app/js/math/core/rules.js` (7% after inflation, 4% withdrawal, the
 8% heavy-debt line, little e, Rule of 5, Fat at 150%).
 
 ## What the golden tests do not reach

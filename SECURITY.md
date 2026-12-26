@@ -127,8 +127,8 @@ Nothing below item 9 has been done to the live database.
    shared is its owner's alone; progress with no numbers for the coach.
    **The day this one is applied, and not before** (Eli, 12 December 2026, answer to question 681): put the
    line "Eli can't see your numbers unless you turn coach on." back in the signed-in card of
-   `app/js/screens/account.js` (`accountCard`, under "Signed in: ..."), and the words "only you can see your
-   plan, plus a coach if you choose to share it" back on the start page (`app/js/screens/start.js`). Until this
+   `app/js/screens/me/account.js` (`accountCard`, under "Signed in: ..."), and the words "only you can see your
+   plan, plus a coach if you choose to share it" back on the start page (`app/js/screens/ask/start.js`). Until this
    migration runs, the admin account can still read a plan that is not shared, so the app says nothing of the
    kind anywhere. Commit `1a3f2c63` took both out and shows the exact lines.
 5. `supabase/migrations/20261213110000_plan_starts.sql`: a file a coach starts by email, claimed by that email.
