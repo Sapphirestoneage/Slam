@@ -30,17 +30,20 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 788. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 791. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (95)
+### December 2026: open (98)
 
 | # | What it is about |
 |---|---|
+| [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
+| [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
+| [788](docs/questions/2026-12.md#q788) | SLAM-NIGHT-1, Task 1 (Dec 26 2026), blank balances: what I chose, for your yes or no. |
 | [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [785](docs/questions/2026-12.md#q785) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
 | [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |

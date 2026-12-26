@@ -64,7 +64,7 @@ The SLAM column was filled by reading the code on branch `beta` on 2026-12-26. T
 | Input: taxes | Bring in a federal return (Form 1040) as a PDF | yes (s) | yes (s) | unknown | yes (s) | no (s) | no (s) | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. No scans yet. `app/js/math/docread.js`, screen `#/docs`. In the build now (not in the tree on 2026-12-26). |
 | Input: taxes | Bring in a W-2, a 1099 or a pay stub | partly (s) | unknown | unknown | unknown | no (s) | no (s) | has it differently | Gap: pay stub and W-2 as text PDFs only, no 1099 and no photo. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
 | Input: taxes | Deductions: the standard amount or an itemized list | yes (m) | yes (m) | partly (m) | partly (s) | partly (m) | yes (m) | has it | `app/js/math/tax.js` takes the larger one; `app/js/math/taxview.js` shows which. `SPEC-DRIFT.md` F039 still lists this as not built. |
-| Input: taxes | Choice of which future tax law to assume | yes (s) | unknown | unknown | yes (m) | unknown | unknown | missing | Gap: next year in the tax view uses the 2026 rules. The 2027 numbers are not in the data yet. |
+| Input: taxes | Choice of which future tax law to assume | yes (s) | unknown | unknown | yes (m) | unknown | unknown | missing | Gap: there is no choice of future tax law. Next year in the tax view uses the 2027 numbers given on 2026-12-26; a row with no 2027 figure is marked "2026 rule". |
 | Input: spending | Living costs as one total | yes (o) | yes (o) | yes (m) | no (s) | yes (o) | yes (o) | has it | `spend_total`; `app/js/math/guess.js`. |
 | Input: spending | A budget by category | yes (o) | yes (o) | yes (m) | no (s) | yes (o) | partly (o) | has it | Five spending groups in `app/data/questions.json`; `app/js/math/safe.js`, `app/js/math/keep.js`. |
 | Input: spending | Spending after work stops, set apart from spending today | yes (o) | yes (m) | yes (m) | no (s) | yes (m) | yes (o) | has it | `ret_spend`; everyday spending by age in `app/js/math/after.js`. |
@@ -116,7 +116,7 @@ The SLAM column was filled by reading the code on branch `beta` on 2026-12-26. T
 | Output: tax | Capital gains brackets and the 3.8% tax on investment income | yes (s) | unknown | unknown | yes (m) | unknown | yes (s) | has it differently | Gap: gains are taxed by their own lines after work stops (`app/js/math/tax.js`, `app/js/math/later.js`). The tax view has no gains lines and the 3.8% tax is not counted. |
 | Output: tax | State tax estimate | yes (m) | yes (m) | yes (m) | partly (s) | yes (m) | yes (s) | has it | `app/js/math/statetax.js`. New York in full; any other state by one rate (see the state row above). |
 | Output: tax | Amount to pay during the year to avoid a penalty | unknown | unknown | unknown | yes (s) | unknown | unknown | missing | Gap. `app/js/math/paycheck.js` gives the refund or the amount owed for the year, not the penalty-safe amount. |
-| Output: tax | Two tax years or two cases side by side | yes (s) | yes (m) | yes (s) | yes (s) | yes (o) | yes (o) | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/taxview.js`), but next year uses the 2026 rules. |
+| Output: tax | Two tax years or two cases side by side | yes (s) | yes (m) | yes (s) | yes (s) | yes (o) | yes (o) | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/taxview.js`), and next year uses the 2027 numbers where they were given (standard deduction, single and joint brackets, Child Tax Credit, account limits, Social Security limits); the other rows are marked "2026 rule". |
 | Output: retirement | Random market runs | yes (o) | yes (o) | yes (s) | no (s) | yes (o) | yes (s) | has it | 1,000 runs with a fixed seed: `app/js/math/retireplan.js`, on the MIT-licensed engine of Zack Williams in `game/vendor`. The screen is in the build now. |
 | Output: retirement | Replay of real market history | unknown | unknown | no (m) | no (s) | no (m) | yes (o) | has it | Every stretch since 1871: `app/js/math/later.js`, `app/js/screens/later.js`, `app/data/history.json`. |
 | Output: retirement | Share of runs in which the money lasts | yes (o) | yes (o) | yes (s) | no (s) | yes (o) | yes (o) | has it differently | On purpose: shown as a count, "X of 100 work", which reads plainer than a percent and carries no verdict. `app/js/math/retireplan.js`. |
@@ -167,7 +167,7 @@ These rows were gaps before this batch (Tasks 2 to 5).
 
 Most useful first.
 
-1. **Next year's tax rules.** The tax view's next year uses 2026 numbers, and there is no choice of future tax law. Needs the 2027 numbers in the data.
+1. **Next year's tax rules.** There is no choice of future tax law. The tax view's next year uses the 2027 numbers given on 2026-12-26; head of household brackets, the lower saver's credit lines, state tax and paycheck withholding still use the 2026 rules and say so.
 2. **Photos and scans.** The document reader takes text PDFs and CSV only. No 1099. Later (`SPEC-DRIFT.md` F042, Parked).
 3. **Medicare premium tiers by income.** Not counted, in the tax view or with Roth conversions.
 4. **Amount to pay during the year to avoid a penalty.** The paycheck page gives the refund or the amount owed only.

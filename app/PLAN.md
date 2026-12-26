@@ -18,7 +18,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `sources` (always there) | What comes in besides the main paycheck: one line for each source (math/income.js). | `math/income.js`, `screens/sources.js` | `math/audit.js`, `math/coach.js` |
 | `done` (always there) | The things to do that were marked, by id: 'done', 'na' (not for me) or 'later' (not now). | `screens/plan.js`, `screens/road.js` | `math/keep.js`, `math/moves.js`, `math/path.js`, `math/todo.js` |
 | `log` (always there) | Each time a move was marked, in order. | `screens/plan.js`, `screens/road.js` | `math/coach.js`, `math/moves.js` |
-| `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `math/keep.js`, `screens/profile.js` |
+| `started` (always there) | When the first question was answered (a date and time). | `math/together.js`, `screens/start.js` | `main.js`, `math/audit.js`, `math/keep.js`, `screens/ask.js`, `screens/profile.js` |
 | `at` | When the plan last changed (a date and time). store.js sets it on every change. | `store.js` | `main.js`, `screens/export.js` |
 | `when` | The day each answer last changed, by question id. For the audit. | `screens/keep.js`, `store.js` | `math/audit.js`, `math/keep.js` |
 | `revealed` | The plan has been shown once: the menu is open from then on. | `screens/reveal.js` | `main.js`, `screens/account.js`, `screens/part.js`, `screens/profile.js` |
