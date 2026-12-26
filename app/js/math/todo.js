@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=7af5cedd';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=7af5cedd';
-import { ladder } from './flow.js?v=7af5cedd';
-import { money, num, monthYear } from './fmt.js?v=7af5cedd';
+import { candidates, setAside, payday } from './moves.js?v=7af22985';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=7af22985';
+import { ladder } from './flow.js?v=7af22985';
+import { money, num, monthYear } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -41,7 +41,10 @@ const DAY = 864e5;
 // math says they are done at today's pace.
 export function sized(m, now = new Date()) {
   const days = m.date ? (m.date.getTime() - now.getTime()) / DAY : null,
-    size = (m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big'),
+    // A task whose date waits for an amount has no honest size yet.
+    size = m.needs
+      ? null
+      : ((m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big')),
     quick = QUICK.includes(size);
   const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
   const when = m.needs
@@ -176,9 +179,10 @@ export function keepDoing(p) {
   return [
     (p.debts ?? []).some(d => d.kind === 'card' && d.pif) && 'You pay your card in full every month',
     p.a?.match === 'getting' && 'You get your full employer match',
-    cu >= 3 && !ld.hold && `Your cushion covers ${num(cu)} months`,
+    cu >= 3 && !ld.hold && `Your emergency fund covers ${num(cu)} months`,
     debts.length && p.a?.autopay === 'yes' && 'Your minimums are on autopay',
-    debts.length && !debts.some(isHeavy) && 'You carry no heavy debt',
+    debts.length && !debts.some(isHeavy) && 'You carry no high-interest debt',
+    debts.some(isHeavy) && left > 0 && p.done?.heavy === 'done' && 'Every spare dollar goes to your high-interest debt',
     put > 0 && `${money(put)} a month goes to retirement`,
     left > 0 && `You spend less than comes in: ${money(left)} is left each month`,
     ld.littlee.done === true && !ld.hold && 'Your starter emergency fund is full',

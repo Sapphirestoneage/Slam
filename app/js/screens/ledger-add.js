@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The foot of a list page (ledger.js): the buttons that add lines by kind, and the way on. The list never holds anyone
 // back: you can always go on, and a line with no balance waits on Profile under "Things to check".
-import { h, btn } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
+import { h, btn } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
 
 export function adder({ step, list, isDebt, kinds, sel, setKind, addPicked, items, blank, next, all, showAll }) {
   const things = n => (isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'),

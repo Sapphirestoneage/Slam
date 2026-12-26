@@ -18,7 +18,10 @@ test('the glossary: each term once, with a short plain meaning', () => {
   for (const must of [
     'Starter emergency fund',
     'Full emergency fund',
-    'Saving can stop',
+    'Coast FI',
+    'Quiet Quitting FI',
+    'Emergency fund',
+    'High-interest debt',
     'Left over',
     'Minimum payment',
     'Typical value',

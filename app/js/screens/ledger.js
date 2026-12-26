@@ -3,23 +3,22 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=7af5cedd';
-import { reorder } from './jobs.js?v=7af5cedd';
-import { itemName } from '../flow.js?v=7af5cedd';
-import { money } from '../math/fmt.js?v=7af5cedd';
-import { adder } from './ledger-add.js?v=7af5cedd';
-import { totalRow } from './total.js?v=7af5cedd';
-import { lineEditor, missing } from './ledger-line.js?v=7af5cedd';
+import { h, btn } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=7af22985';
+import { reorder } from './jobs.js?v=7af22985';
+import { itemName } from '../flow.js?v=7af22985';
+import { money } from '../math/fmt.js?v=7af22985';
+import { nameIn } from '../math/flow.js?v=7af22985';
+import { adder } from './ledger-add.js?v=7af22985';
+import { totalRow } from './total.js?v=7af22985';
+import { lineEditor, missing } from './ledger-line.js?v=7af22985';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
   accounts: ['checking', 'savings', 'hysa', 'k401', 'roth'],
 };
 const OWNERS_ONLY = ['mortgage', 'home'];
-const statusesOf = (x, isDebt) => (!isDebt ? STATUSES.accounts : x.kind === 'card' ? STATUSES.card : STATUSES.debt);
-const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.status) ?? statusesOf(x, isDebt)[0])[1];
 // only personal
 const open = new Set(),
   more = new Set();
@@ -94,7 +93,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
         if (x) fn(x);
         pp.a[`${list}_done`] = false;
       },
-      `edit to ${it ? itemName(it, KINDS) : 'a line'}`,
+      `edit to ${it ? nameIn(store.get()[list], it) : 'a line'}`,
       true
     );
     draw();
@@ -119,17 +118,13 @@ export function ledger(step, p, next, at = null, totalQ = null) {
       const m = missing(x, isDebt);
       return !m.now.length && !m.later.length;
     }).length;
-    const counts = new Map();
-    for (const x of items) counts.set(statusName(x, isDebt), (counts.get(statusName(x, isDebt)) || 0) + 1);
     const is = (x, key) => {
       const m = missing(x, isDebt);
       return key === 'ready'
         ? !m.now.length
         : key === 'done'
           ? !m.now.length && !m.later.length
-          : key === 'todo'
-            ? m.now.length + m.later.length > 0
-            : statusName(x, isDebt) === key;
+          : m.now.length + m.later.length > 0;
     };
     const shown = filt ? items.filter(x => (filt.mode === 'only') === is(x, filt.key)) : items;
     for (const [g, xs] of [...groups]) {
@@ -235,8 +230,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
               { class: 'counters' },
               counter('ready', `${readyN} of ${items.length} ready`, readyN === items.length ? 'exact' : 'guess'),
               counter('done', `${done} fully complete`),
-              items.length - done ? counter('todo', `${items.length - done} with details left`) : null,
-              [...counts.entries()].map(([k, n]) => counter(k, `${n} ${k.toLowerCase()}`))
+              items.length - done ? counter('todo', `${items.length - done} with details left`) : null
             )
           : null,
         filt
@@ -247,7 +241,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
                 'span',
                 { class: 'muted small' },
                 `${filt.mode === 'only' ? 'Showing only' : 'Hiding'}: ` +
-                  `${{ ready: 'ready', done: 'fully complete', todo: 'details left' }[filt.key] ?? filt.key.toLowerCase()} ` +
+                  `${{ ready: 'ready', done: 'fully complete', todo: 'details left' }[filt.key]} ` +
                   `(${shown.length} of ${items.length} shown)`
               ),
               btn(

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=7af5cedd';
+import { PLACES, placeOf } from './places.js?v=7af22985';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -70,7 +70,7 @@ export const status = st =>
     : null;
 
 // The top bar is only for moving around (Don Norman: one job per control): Back and Forward go between screens.
-// Undo and Redo change your answers, so they live apart, in the bar at the bottom (historyBar).
+// Undo and Redo change your answers, so they live apart, in a row of their own under it (historyBar).
 const canForward = () => globalThis.navigation?.canGoForward ?? true;
 export const bar = (title, back, right = null) =>
   h(
@@ -122,9 +122,9 @@ export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
 let BEATS = null;
 let AGENT = null;
-export const loadSuggest = async () => (AGENT ??= await (await fetch('data/suggest.json?v=7af5cedd')).json());
-export const loadBeats = async () => (BEATS ??= await (await fetch('data/heartbeat.json?v=7af5cedd')).json());
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=7af5cedd')).json()).sims);
+export const loadSuggest = async () => (AGENT ??= await (await fetch('data/suggest.json?v=7af22985')).json());
+export const loadBeats = async () => (BEATS ??= await (await fetch('data/heartbeat.json?v=7af22985')).json());
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=7af22985')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -258,7 +258,8 @@ export function rail(go) {
 export const WIDE = '(min-width: 1100px)';
 export const isWide = () => globalThis.matchMedia?.(WIDE).matches ?? false;
 
-// Undo and Redo, labeled with what they would change, fixed at the bottom of the screen.
+// Undo and Redo, labeled with what they would change: a row of the top bar. It is part of the page's frame, with room
+// of its own, so it never lies over a label, a field or a button wherever the page is scrolled.
 export function historyBar(st) {
   document.querySelector('.histbar')?.remove();
   // The reveal is a moment, not a workspace: nothing covers its button.
@@ -274,7 +275,7 @@ export function historyBar(st) {
     u = plain ? null : st.undoLabel(),
     r = st.redoLabel();
   if (!u && !r) return;
-  document.body.append(
+  (document.querySelector('header.bar') ?? document.body).append(
     h(
       'div',
       { class: 'histbar' },
@@ -372,7 +373,10 @@ export function mount(root, ...kids) {
     list.unshift(h('header', { class: 'bar slim' }, h('span', { class: 'nav' }, menuBtn()), h('strong', {}, 'SLAM')));
   const places = placeBar();
   if (places) list.push(places);
+  // A screen that draws itself again keeps the Undo row it had.
+  const hist = document.querySelector('.histbar');
   root.replaceChildren(...list);
+  if (hist) (root.querySelector('header.bar') ?? document.body).append(hist);
   document.body.classList.toggle('barred', !!places);
   // The page makes room for the L (on a wide screen) only on screens that have it.
   document.body.classList.toggle(

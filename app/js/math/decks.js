@@ -2,15 +2,16 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=7af5cedd';
-import { said } from './audit.js?v=7af5cedd';
-import { RULES } from './rules.js?v=7af5cedd';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=7af5cedd';
-import { retirement } from './retire.js?v=7af5cedd';
-import { trueWage } from './joy.js?v=7af5cedd';
-import { money, pct, num } from './fmt.js?v=7af5cedd';
-import { CALCS, familyHelp } from './depth.js?v=7af5cedd';
-import { learnsToSpend } from './spendlearn.js?v=7af5cedd';
+import { holds } from '../flow.js?v=7af22985';
+import { said } from './audit.js?v=7af22985';
+import { RULES } from './rules.js?v=7af22985';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=7af22985';
+import { retirement } from './retire.js?v=7af22985';
+import { trueWage } from './joy.js?v=7af22985';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=7af22985';
+import { totals } from './waits.js?v=7af22985';
+import { CALCS, familyHelp } from './depth.js?v=7af22985';
+import { learnsToSpend } from './spendlearn.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), n: v => num(v, 1) };
@@ -28,16 +29,16 @@ export function numbers(p) {
     spending: money(out),
     needs: money(needs),
     cash: money(cash),
-    months: out && cash != null ? num(cash / out) : '?',
-    withhelp: out && cash != null ? num((cash + help) / out) : '?',
+    months: out && cash != null ? num(cash / out) : UNKNOWN,
+    withhelp: out && cash != null ? num((cash + help) / out) : UNKNOWN,
     help: money(help),
     networth: money(netWorth(p).v),
-    owed: money(realDebts(p).reduce((s, d) => s + d.bal, 0)),
+    owed: totals(p).owe,
     minimums: money(minimums(p).v),
     wage: money(trueWage(p)?.real),
     fi: money(retirement(p).fi),
     fisay: retirement(p).fiSay ?? '',
-    age: String(val(p, 'age') ?? '?'),
+    age: String(val(p, 'age') ?? UNKNOWN),
     stop: String(val(p, 'retire_age') ?? RULES.retireAge),
   };
 }
@@ -83,7 +84,7 @@ export function deck(p, d, data, now = new Date(), all = null) {
         answer = q ? p.a?.[c.q] : null,
         calc = c.calc ? CALCS[c.calc](p, now, all) : null,
         t = { ...n, ...calc },
-        fill = s => (s ?? '').replace(/\{(\w+)\}/g, (_, k) => t[k] ?? '?'),
+        fill = s => (s ?? '').replace(/\{(\w+)\}/g, (_, k) => t[k] ?? UNKNOWN),
         own = calc?.state === 'none' ? [] : (c.rows ?? []).filter(r => !r[2] || t[r[2]] != null);
       return {
         ...c,

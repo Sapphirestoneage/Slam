@@ -112,8 +112,9 @@ test('a step that waits for a blank balance lists each blank line as its own que
   p.accounts.push({ id: 'sv', kind: 'savings' });
   const s = map(p, NOW, DATA)
     .sections.flatMap(x => x.steps)
-    .find(x => x.waits);
-  assert.ok(s, 'a step waits');
+    .find(x => x.lit === 'here');
+  // With a blank balance the step you are on has no number yet (SLAM-NIGHT-1: a blank waits at the source).
+  assert.equal(s.whenText, 'Needs a number');
   assert.deepEqual(s.asks[0], { key: 'accounts', ask: 'The amount for Savings', answered: false, at: 'sv' });
 });
 

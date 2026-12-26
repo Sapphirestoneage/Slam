@@ -4,23 +4,23 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=7af5cedd';
-import { pathView } from './today.js?v=7af5cedd';
-import { forecast, monthsUntil } from './forecast.js?v=7af5cedd';
-import { everyGoal, wayOf } from './goalplans.js?v=7af5cedd';
-import { leftOver, bigE, littleE, val } from './picture.js?v=7af5cedd';
-import { retirement } from './retire.js?v=7af5cedd';
-import { EFFECTS } from './sims.js?v=7af5cedd';
-import { notCounted } from './waits.js?v=7af5cedd';
-import { isRetired } from './income.js?v=7af5cedd';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=7af5cedd';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=7af5cedd';
+import { RULES, WAYS } from './rules.js?v=7af22985';
+import { pathView } from './today.js?v=7af22985';
+import { forecast, monthsUntil } from './forecast.js?v=7af22985';
+import { everyGoal, wayOf } from './goalplans.js?v=7af22985';
+import { leftOver, bigE, littleE, val } from './picture.js?v=7af22985';
+import { retirement } from './retire.js?v=7af22985';
+import { EFFECTS } from './sims.js?v=7af22985';
+import { notCounted } from './waits.js?v=7af22985';
+import { isRetired } from './income.js?v=7af22985';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=7af22985';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
 const sec = (id, name, sub, steps) => ({ id, name, sub, steps: steps.split(' ') });
 export const SECTIONS = [
-  sec('steady', 'Steady', 'The month works and a small surprise is covered', 'cover littlee match'),
+  sec('steady', 'Steady', 'The month works and a starter emergency fund is in place', 'cover littlee match'),
   sec('clear', 'Clear', 'No high-interest debt, and a full emergency fund', 'heavy bige'),
   sec('grow', 'Grow', 'Investing until the money can carry itself', 'invest quiet coast'),
   sec('free', 'Free', 'Work is a choice', 'fi'),
@@ -190,8 +190,10 @@ export function map(p, now = new Date(), data = null) {
         .map(key => every.find(x => x.key === key))
         .filter(Boolean)
         .map(x => ({ key: x.key, ask: x.ask, answered: answered(x, p), at: null }));
-    // A step that waits for a blank balance: each blank line is a question of its own, opened on that line.
-    const blanks = s.waits ? nc.lines.filter(l => !LIST_OF[s.id] || l.list === LIST_OF[s.id]) : [];
+    // A step that waits for a blank balance: each blank line is a question of its own, opened on that line. The step
+    // you are on waits too when its number is not known because a line it reads is blank (state "unknown").
+    const waiting = s.waits || (lit === 'here' && s.state === 'unknown'),
+      blanks = waiting ? nc.lines.filter(l => !LIST_OF[s.id] || l.list === LIST_OF[s.id]) : [];
     return {
       ...s,
       no: i + 1,

@@ -4,15 +4,15 @@
 // something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
 // waits, waits in all three. A monthly number is read for the month the last life change has begun, so the month is
 // compared like with like, in today's dollars. The retirement number comes from the whole plan run forward. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=7af5cedd';
-import { timeline, forecast } from './forecast.js?v=7af5cedd';
-import { simPlan, openSim, what } from './scen.js?v=7af5cedd';
-import { five } from './five.js?v=7af5cedd';
-import { debtDates } from './outlook.js?v=7af5cedd';
-import { debtPlan } from './moves.js?v=7af5cedd';
-import { goalPlans, afterGoals } from './goalplans.js?v=7af5cedd';
-import { isRetired } from './income.js?v=7af5cedd';
-import { money, short, monthYear, addMonths } from './fmt.js?v=7af5cedd';
+import { takeHome, spending, netWorth } from './picture.js?v=7af22985';
+import { timeline, forecast } from './forecast.js?v=7af22985';
+import { simPlan, openSim, what } from './scen.js?v=7af22985';
+import { five } from './five.js?v=7af22985';
+import { debtDates } from './outlook.js?v=7af22985';
+import { debtPlan } from './moves.js?v=7af22985';
+import { goalPlans, afterGoals } from './goalplans.js?v=7af22985';
+import { isRetired } from './income.js?v=7af22985';
+import { money, short, monthYear, addMonths } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];

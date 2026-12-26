@@ -35,7 +35,7 @@ export const TRAITS = {
   ],
   cards: {
     saver: { title: 'Highest: Saver', lines: ['Money that stays put feels good to you.', 'You pay your future self before anyone else.'],
-      light: 'Your cushion turns surprises into errands.', next: { label: 'Move savings to high yield', skill: 'cash-safety-net-move-to-high-yield' },
+      light: 'Your emergency fund turns surprises into errands.', next: { label: 'Move savings to high yield', skill: 'cash-safety-net-move-to-high-yield' },
       skills: ['money-psychology-unlock-the-spending-muscle'], readings: ['six-months-first'] },
     joy: { title: 'Highest: Joy spender', lines: ['You know what makes you smile, and you pay for it.', 'Money is for living, to you, not only for later.'],
       light: 'You get real joy out of your money, which is the point of it.', next: { label: 'Spend loudly on what you value', skill: 'money-psychology-spend-loudly-on-values' },

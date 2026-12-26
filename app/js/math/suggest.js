@@ -2,23 +2,30 @@
 // The travel agent: three stops to suggest on Goals, from data/suggest.json. A row shows only when every one of its
 // conditions holds for this plan, so nothing written for parents reaches someone without kids. The rows left are
 // ranked by what matters to the person (math/values.js), each with what it would move (math/goalmoves.js). Pure.
-import { val } from './picture.js?v=7af5cedd';
-import { isRetired } from './income.js?v=7af5cedd';
-import { pathView } from './today.js?v=7af5cedd';
-import { weights } from './values.js?v=7af5cedd';
-import { everyGoal } from './goalplans.js?v=7af5cedd';
-import { goalMoves } from './goalmoves.js?v=7af5cedd';
-import { money, pct, cap } from './fmt.js?v=7af5cedd';
+import { val } from './picture.js?v=7af22985';
+import { isRetired } from './income.js?v=7af22985';
+import { pathView } from './today.js?v=7af22985';
+import { notCounted } from './waits.js?v=7af22985';
+import { weights } from './values.js?v=7af22985';
+import { everyGoal } from './goalplans.js?v=7af22985';
+import { goalMoves } from './goalmoves.js?v=7af22985';
+import { money, pct, cap } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What the conditions are checked against. step: the step of the path the plan is on, 10 once all nine are done.
+// A blank balance is not zero: while the step, or one before it, waits for one, the place on the path is not known.
+// Then step is null and needs says what is missing ("needs 2 amounts").
 /** @param {Plan} p */
 export function factsOf(p, now = new Date()) {
   const view = /** @type {any[]} */ (pathView(p, now)),
-    cur = view.find(s => s.state === 'now') ?? view.find(s => s.state === 'unknown');
+    cur = view.find(s => s.state === 'now') ?? view.find(s => s.state === 'unknown'),
+    i = view.indexOf(cur),
+    nc = notCounted(p),
+    lost = nc.n > 0 && !!cur && (!!cur.waits || view.slice(0, i).some(s => s.state === 'unknown'));
   return {
     age: val(p, 'age'),
-    step: cur ? view.indexOf(cur) + 1 : 10,
+    step: lost ? null : cur ? i + 1 : 10,
+    needs: lost ? nc.needs('nw') : null,
     kids: [].concat(p.a?.dependents ?? []).includes('kids'),
     partner: p.a?.couple === 'yes',
     home: p.a?.home ?? null,
@@ -66,7 +73,10 @@ export function suggest(p, rows, now = new Date()) {
           ? ''
           : 'Nothing more to suggest for now. What you marked "Not for me" stays off the list.',
     how:
-      `Picked for age ${facts.age}, step ${Math.min(9, facts.step)} of the path, ` +
+      `Picked for age ${facts.age}, ` +
+      (facts.needs
+        ? `no step of the path yet (your place on it ${facts.needs} first), `
+        : `step ${Math.min(9, facts.step)} of the path, `) +
       `${facts.kids ? 'kids' : 'no kids'}, ${facts.partner ? 'a partner' : 'no partner'}` +
       `${facts.retired ? ', retired' : ''}. Ranked by ` +
       (w.answered

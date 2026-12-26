@@ -3,10 +3,10 @@
 // figures already published for that year laid over them (ref2027.js): a rule with no new figure keeps this year's
 // number, and the tax view names it a "2026 rule". No tax rule is written here: tax.js and paycheck.js work a year
 // out from the set they are handed. Pure.
-import { REF } from './ref.js?v=7af5cedd';
-import { PAY } from './payref.js?v=7af5cedd';
-import { NEXT } from './ref2027.js?v=7af5cedd';
-import { money, pct } from './fmt.js?v=7af5cedd';
+import { REF } from './ref.js?v=7af22985';
+import { PAY } from './payref.js?v=7af22985';
+import { NEXT } from './ref2027.js?v=7af22985';
+import { money, pct } from './fmt.js?v=7af22985';
 
 // One set over another: a list or a number takes the place of the old one, a group is gone into key by key.
 const over = (base, top) =>
@@ -44,6 +44,33 @@ export function saverMatch() {
       'income lines are not in the app yet. The saver’s credit stays for ABLE accounts only. Sources: IRS Notice ' +
       '2026-66, footnote 2. IRS news release IR-2026-148, Dec. 3, 2026.',
   };
+}
+
+// Credits that read as nothing only because an answer is missing: one row each in place of the credit, with what it
+// needs and the question to tap to (q). credits(more): the year's credits with those facts changed, to see whether
+// the answer could matter. kids_n and care_year are asked of a household that said it has kids.
+export function creditNeeds(p, credits) {
+  const a = p.a ?? {},
+    kids = [].concat(a.dependents ?? []).includes('kids'),
+    need = (line, name, needs, q) => ({ line, name, v: null, kind: 'need', needs, q }),
+    count = 'needs the number of kids under 17';
+  return [
+    kids && a.kids_n == null && need('19', 'Child Tax Credit', count, 'kids_n'),
+    kids &&
+      a.care_year == null &&
+      need('20', 'Child and dependent care credit', 'needs what child care costs a year', 'care_year'),
+    a.care_year > 0 &&
+      a.care_kids == null &&
+      need('20', 'Child and dependent care credit', 'needs how many kids are in care', 'care_kids'),
+    kids &&
+      a.kids_n == null &&
+      credits({ kids: 1 }).earnedFederal > 0 &&
+      need('27', 'Earned income credit', count, 'kids_n'),
+    !kids &&
+      a.age == null &&
+      credits({ age: 30 }).earnedFederal > 0 &&
+      need('27', 'Earned income credit', 'needs your age', 'age'),
+  ].filter(Boolean);
 }
 
 // Which numbers next year's tax view runs on, one row each: name, the number in words (v), the year it is from

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { terms } from '../terms.js?v=7af5cedd';
-import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=7af5cedd';
-import { steps, answered, laterLevels } from '../flow.js?v=7af5cedd';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=7af5cedd';
-import { appHome } from '../math/invite.js?v=7af5cedd';
+import { h, btn, chip, math } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { terms } from '../terms.js?v=7af22985';
+import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=7af22985';
+import { steps, answered, laterLevels } from '../flow.js?v=7af22985';
+import { money, pct, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=7af22985';
+import { appHome } from '../math/invite.js?v=7af22985';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -21,7 +21,7 @@ export function compare(base, after, now = new Date()) {
     { class: 'list stmt' },
     row('Left over each month', base.left, after.left, money),
     base.heavyFree != null && base.heavyFree !== base.debtFree
-      ? row('Heavy debt (8% and up) gone', base.heavyFree, after.heavyFree, date)
+      ? row('High-interest debt (8% and up) gone', base.heavyFree, after.heavyFree, date)
       : null,
     base.debtFree != null || after.debtFree != null
       ? row(
@@ -46,7 +46,7 @@ export function compare(base, after, now = new Date()) {
     base.stop === after.stop
       ? null
       : h('li', {}, h('span', {}, 'To stop at the age you picked'), h('strong', {}, pickedSay(after))),
-    row(terms('FI number'), base.fi, after.fi, v => (v == null ? '?' : money(v))),
+    row(terms('FI number'), base.fi, after.fi, v => (v == null ? UNKNOWN : money(v))),
     fiMoved(base, after) ? h('li', {}, h('small', { class: 'muted' }, fiMoved(base, after))) : null
   );
 }

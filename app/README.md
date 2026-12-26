@@ -152,7 +152,8 @@ The parts you will meet most:
 | `js/math/spendlearn.js` | Learning to spend, for a plan within five years of work stopping or past it: who it shows for, three practice spends sized from the safe amount and held inside one guardrail step, and the meter (the share of the month's safe amount already spent, from the money log; with nothing logged it says what it needs). The cards are the deck `spend` in `data/decks.json`. |
 | `js/math/goalmoves.js` | What a goal moves: the age work is optional and the retirement number, with the goal and without it (the plan run twice). |
 | `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
-| `js/math/onepage.js` | The one-page plan, and the checklist of what a planner would ask for. |
+| `js/math/onepage.js` | The one-page plan: its numbers, rows and dates, in the words of someone who never opened the app. |
+| `js/math/pieces.js` | The checklist of what a planner would ask for, each piece with the question that adds it. |
 | `js/math/todo.js` | Things to do: the five sizes, the mix of quick and big, a date in words on each, what was set aside, and "Keep doing this". |
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
-// cushion come off first, and it waits until the heavy debt is gone. A goal after work stops is spending at an age,
-// paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=7af5cedd';
-import { ladder } from './flow.js?v=7af5cedd';
-import { debtPlan } from './moves.js?v=7af5cedd';
-import { isRetired } from './income.js?v=7af5cedd';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=7af5cedd';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=7af5cedd';
+// emergency fund come off first, and it waits until the high-interest debt is gone. A goal after work stops is
+// spending at an age, paid from the retirement money, so it is part of the retirement number. Pure.
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=7af22985';
+import { ladder } from './flow.js?v=7af22985';
+import { debtPlan } from './moves.js?v=7af22985';
+import { isRetired } from './income.js?v=7af22985';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=7af22985';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.

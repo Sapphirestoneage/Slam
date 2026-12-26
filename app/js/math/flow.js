@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=7af5cedd';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=7af22985';
 import {
   spending,
   SPEND_KEYS,
@@ -15,14 +15,19 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=7af5cedd';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=7af5cedd';
-import { money, addDays } from './fmt.js?v=7af5cedd';
+} from './picture.js?v=7af22985';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=7af22985';
+import { money, addDays } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
 export const labelOf = x =>
   x.name || [x.inst, ((ACCOUNT_KINDS[x.kind] ?? DEBT_KINDS[x.kind]) || {}).name].filter(Boolean).join(' ');
+// A line's name in its list. Lines that share a name are numbered, the same on every page: "Credit card #2".
+export const nameIn = (list, x) => {
+  const same = (list ?? []).filter(y => labelOf(y) === labelOf(x));
+  return same.length > 1 ? `${labelOf(x)} #${same.findIndex(y => y.id === x.id) + 1}` : labelOf(x);
+};
 /** @param {Plan} p */
 export const withJob = (p, list, job) => live(p[list]).find(x => x.role === job) ?? null;
 /** @param {Plan} p */
@@ -42,7 +47,7 @@ export function hubBuffer(p) {
   return {
     v,
     hub,
-    short: Math.max(0, v - (hub.bal ?? 0)),
+    short: hub.bal == null ? null : Math.max(0, v - hub.bal),
     how:
       `${money(home)} home + ${money(bills)} bills + ${money(m)} debt minimums = ${money(v)}: ` +
       `one month of what comes out of ${labelOf(hub)}.`,
@@ -120,27 +125,31 @@ export function ladder(p) {
   const take = want => {
     const have = Math.min(rest, want);
     rest -= have;
-    return { need: want, have, gap: want - have, done: cash == null ? null : have >= want };
+    // Cash not known (a cash line with no amount, or no list yet): what a rung holds is not known either.
+    if (cash == null) return { need: want, have: null, gap: null, done: null };
+    return { need: want, have, gap: want - have, done: have >= want };
   };
   const littlee = take(littleE(p)),
     top = take(be == null ? 0 : Math.max(0, be - littlee.need)),
-    big = littlee.have + top.have;
+    big = cash == null ? null : littlee.have + top.have;
   return {
     cash,
     hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0) && !retiredDraw(p)?.ok,
     buffer: {
       need,
       have: kept,
-      gap: need - kept,
+      gap: cash == null ? null : need - kept,
       done: cash == null ? null : kept >= need,
       hub: buf.hub,
       how: buf.how,
     },
     littlee,
+    // Cash above the hub's month of bills and the full emergency fund: free to pay debt at a high rate.
+    over: cash == null || be == null ? null : Math.max(0, rest),
     bige: {
       need: be,
       have: big,
-      gap: be == null ? null : be - big,
+      gap: be == null || big == null ? null : be - big,
       done: cash == null || be == null ? null : big >= be,
     },
   };

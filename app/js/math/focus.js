@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=7af5cedd';
-import { notCounted } from './waits.js?v=7af5cedd';
-import { goalPlan } from './goalplans.js?v=7af5cedd';
-import { retirement, paceLine } from './retire.js?v=7af5cedd';
-import { forecast } from './forecast.js?v=7af5cedd';
-import { path, currentStep } from './path.js?v=7af5cedd';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=7af5cedd';
-import { thingsToDo } from './todo.js?v=7af5cedd';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=7af5cedd';
-import { retiredDraw } from './flow.js?v=7af5cedd';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=7af5cedd';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=7af22985';
+import { notCounted } from './waits.js?v=7af22985';
+import { goalPlan } from './goalplans.js?v=7af22985';
+import { retirement, paceLine } from './retire.js?v=7af22985';
+import { forecast } from './forecast.js?v=7af22985';
+import { path, currentStep } from './path.js?v=7af22985';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=7af22985';
+import { thingsToDo } from './todo.js?v=7af22985';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=7af22985';
+import { retiredDraw } from './flow.js?v=7af22985';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
   okay: 'A check on where you stand',
   debt: 'Getting out of debt',
-  cushion: 'Having a cushion',
+  cushion: 'Having an emergency fund',
   work: 'Making work optional',
   job: 'A job change',
   goal: 'Something big coming up',
@@ -81,9 +81,9 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
   if (why === 'debt') {
     const debts = toPay(p);
     // A debt on the list with no balance yet: say what is needed, never "you owe nothing" and never a date.
-    if (nc.needs('owed')) {
+    if (nc.needs('paid')) {
       const owed = debts.reduce((t, d) => t + d.bal, 0);
-      return say(`${owed ? `You owe at least ${money(owed)}. ` : ''}Your debt-free date ${nc.needs('owed')}.`);
+      return say(`${owed ? `You owe ${nc.total('owed', owed)}. ` : ''}Your debt-free date ${nc.needs('paid')}.`);
     }
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
     const plan = debtPlan(p, now);
@@ -123,7 +123,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
           `away. ${first.short > 0 ? `Move 1 finds the ${money(first.short)} in between.` : 'That covers the gap.'}`
       );
     }
-    if (cu == null) return say(`Your cushion needs your accounts to measure.${next}`);
+    if (cu == null) return say(`Your emergency fund needs your accounts to measure.${next}`);
     if (nc.needs('cash')) return say(`Your emergency fund ${nc.needs('cash')} before it can be measured.${next}`);
     // Between jobs: one sentence with both numbers, with what still comes in and if that stops (moves.js).
     const rw = candidates(p, now).find(m => m.id === 'runway');

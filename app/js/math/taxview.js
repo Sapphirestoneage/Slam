@@ -3,16 +3,16 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=7af5cedd';
-import { rulesOf, bracketsYear, nextRules, saverMatch } from './taxrules.js?v=7af5cedd';
-import { PAY } from './payref.js?v=7af5cedd';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=7af5cedd';
-import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=7af5cedd';
-import { payScope, stubInput } from './payyear.js?v=7af5cedd';
-import { val, spending } from './picture.js?v=7af5cedd';
-import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=7af5cedd';
-import { benchmarkAt } from './after.js?v=7af5cedd';
-import { money, pct } from './fmt.js?v=7af5cedd';
+import { REF } from './ref.js?v=7af22985';
+import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds } from './taxrules.js?v=7af22985';
+import { PAY } from './payref.js?v=7af22985';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=7af22985';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=7af22985';
+import { payScope, stubInput } from './payyear.js?v=7af22985';
+import { val, spending } from './picture.js?v=7af22985';
+import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=7af22985';
+import { benchmarkAt } from './after.js?v=7af22985';
+import { money, pct } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [
@@ -144,7 +144,7 @@ export function paycheckYear(p) {
   if (scope === 'none' || !input || !p.a?.filing || !p.a?.state) return { scope, soFar, proj: null };
   /** @type {any} */
   const inp = scope === 'whole' ? taxInputs(p) : null,
-    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: taxFacts(p) }),
+    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: { ...taxFacts(p), second: 0 } }),
     apart = sources(p).filter(s => ['job', 'gig', 'biz'].includes(s.kind) && (monthly(s) ?? 0) > 0),
     even = Math.abs(proj.owed) < 0.5;
   return {
@@ -270,6 +270,8 @@ export function taxView(p, next = false) {
       ['27', 'Earned income credit', c.earnedFederal, 'For work income under a line that depends on your children.'],
     ].filter(r => Number(r[2]) > 0);
   for (const [line, name, v, how] of credits) rows.push(row(line, name, -v, 'credit', how));
+  // A credit that reads as nothing only because an answer is missing: a row that says what it needs.
+  rows.push(...creditNeeds(p, more => taxOn({ ...inp.args, ...more }).credits));
   const selfTax = self ? P.socialSecurity + P.medicare : 0;
   if (selfTax > 0)
     rows.push(

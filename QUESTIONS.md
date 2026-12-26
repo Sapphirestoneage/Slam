@@ -30,21 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 791. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 792. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (98)
+### December 2026: open (95)
 
 | # | What it is about |
 |---|---|
-| [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
-| [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
 | [788](docs/questions/2026-12.md#q788) | SLAM-NIGHT-1, Task 1 (Dec 26 2026), blank balances: what I chose, for your yes or no. |
-| [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [785](docs/questions/2026-12.md#q785) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
 | [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |
 | [783](docs/questions/2026-12.md#q783) | SLAM-PHOTO-1: after the fix of the picture reader the app's own code is over its limit of 32,000 lines (the run prints t |
@@ -153,11 +150,15 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (17)
+### December 2026: answered (21)
 
 | # | What it is about |
 |---|---|
+| [791](docs/questions/2026-12.md#q791) | SLAM-NIGHT-1, after Eli's answers of Dec 26 2026 (built: Quiet Quitting FI and Coast FI as labels with the plain phrase  |
+| [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
+| [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
 | [787](docs/questions/2026-12.md#q787) | SLAM-NIGHT-1, Task 8 (Dec 26 2026): the reference answers for windfall and rent or buy need four rules from you. |
+| [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
 | [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
 | [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |

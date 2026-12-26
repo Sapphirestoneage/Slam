@@ -699,8 +699,8 @@ input.count {
   display: none;
   padding: 0 2px;
   font-size: var(--t-xs);
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* Breaks between words. A single word wider than its step still wraps, so nothing is cut off. */
+  overflow-wrap: break-word;
 }
 .road .rwhen {
   color: var(--muted);

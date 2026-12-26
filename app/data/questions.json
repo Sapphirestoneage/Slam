@@ -95,7 +95,7 @@
         ],
         [
           "cushion",
-          "Having a cushion",
+          "Having an emergency fund",
           "Savings for when things go wrong"
         ],
         [
@@ -133,7 +133,7 @@
       "type": "amount",
       "unit": "years",
       "ask": "How old are you?",
-      "i": "Your age sets how big your cushion should be (age / 5 months) and how long your money has to grow.",
+      "i": "Your age sets how big your emergency fund should be (age / 5 months) and how long your money has to grow.",
       "chips": [
         [
           21,
@@ -574,11 +574,10 @@
         "income",
         "varies"
       ],
-      "moves": "How big your cushion should be",
+      "moves": "How big your emergency fund should be",
       "ask": "In a slow month, what comes in?",
       "sub": "After taxes. Your take-home answer is a typical month; this is a low one.",
       "i": "With income that moves around, the plan checks the slow months, not just the typical ones.",
-      "skip": "Not sure",
       "chips": [
         [
           1000,
@@ -761,7 +760,6 @@
       ],
       "ask": "About how much will the next job bring in a month?",
       "i": "Take-home, after taxes. One number is enough; you can change it once you know.",
-      "skip": "Not sure yet",
       "chips": [
         [
           2500,
@@ -1010,7 +1008,7 @@
           "total"
         ]
       ],
-      "skip": "I'd rather go group by group",
+      "alt": "I'd rather go group by group",
       "sub": "A rough total is fine. Leave out debt payments: those come later."
     },
     {
@@ -1138,7 +1136,6 @@
       "ask": "What would a place of your own cost a month?",
       "sub": "Rent plus utilities. A guess is fine.",
       "i": "What you expect to pay once you move out. The plan shows what is left over now and after the move.",
-      "skip": "Not sure yet",
       "chips": [
         [
           800,
@@ -1428,7 +1425,6 @@
         ]
       ],
       "i": "Your pay stub or benefits site shows it. A 50% match on 6% of $5,000 a month is $150.",
-      "skip": "Not sure, leave it out",
       "chips": [
         [
           50,
@@ -1505,7 +1501,8 @@
           "gigs"
         ]
       ],
-      "skip": "No match, or not sure",
+      "alt": "No match",
+      "altIs": 0,
       "chips": [
         [
           50,
@@ -2027,7 +2024,6 @@
       "type": "amount",
       "ask": "What's your highest deductible?",
       "i": "The most you'd pay before insurance kicks in: health, car, or renters, whichever is biggest. It sets your starter emergency fund: $1,000, or this if it's smaller.",
-      "skip": "Not sure",
       "chips": [
         [
           0,
@@ -2196,7 +2192,6 @@
       "ask": "About how much a year goes to things that don't come every month?",
       "sub": "Car insurance, gifts, travel, yearly subscriptions, the vet, repairs.",
       "i": "Spread over 12 months and added to your spending, so left over is real.",
-      "skip": "Not sure",
       "chips": [
         [
           1000,
@@ -2339,7 +2334,6 @@
         "wedding": "About how much will the wedding cost you?",
         "baby": "About how much for the first year?"
       },
-      "skip": "Not sure",
       "chips": [
         [
           3000,
@@ -2386,7 +2380,6 @@
       "moves": "How much is left for you to save",
       "ask": "Will anyone else cover part of that?",
       "sub": "A family gift, a grant, a trade-in. Leave out your own savings: the plan counts those.",
-      "skip": "Not sure",
       "chips": [
         [
           0,
@@ -2576,7 +2569,7 @@
       },
       "sub": "On a pay stub it is gross pay. An offer letter says it too.",
       "i": "If you skip this, it is worked back from your take-home.",
-      "skip": "Estimate it from my take-home",
+      "alt": "Estimate it from my take-home",
       "chips": [
         [
           40000,
@@ -2863,7 +2856,7 @@
       ],
       "moves": "What sits beside your road",
       "ask": "Keep giving in view beside your road?",
-      "i": "Giving is not a numbered step. It is a switch you can turn on once you have no heavy debt.",
+      "i": "Giving is not a numbered step. It is a switch you can turn on once you have no high-interest debt.",
       "options": [
         [
           "yes",
@@ -2959,7 +2952,6 @@
       ],
       "ask": "If you were in real trouble, about how much could family help with?",
       "i": "Next you say how sure it is, and the plan counts it in full, at half or at a quarter in your safety net: it is a promise, not cash in hand. Leave it at $0 if there is none.",
-      "skip": "Not sure",
       "then": "family_sure",
       "chips": [
         [
@@ -3153,7 +3145,7 @@
       "ask": "What does Social Security say you will get a month at full retirement age?",
       "sub": "It is on your statement at ssa.gov.",
       "i": "If you skip this, it is estimated from your pay.",
-      "skip": "Estimate it from my pay",
+      "alt": "Estimate it from my pay",
       "chips": [
         [
           1500,
@@ -3307,7 +3299,7 @@
       "moves": "Your money after work stops",
       "ask": "And what does your partner's Social Security statement say, a month?",
       "sub": "At their full retirement age.",
-      "skip": "Estimate it from their pay",
+      "alt": "Estimate it from their pay",
       "chips": [
         [
           1000,

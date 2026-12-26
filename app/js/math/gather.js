@@ -6,10 +6,10 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=7af5cedd';
-import { rateAssumed, couple } from './picture.js?v=7af5cedd';
-import { itemName } from '../flow.js?v=7af5cedd';
-import { money } from './fmt.js?v=7af5cedd';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=7af22985';
+import { rateAssumed, couple } from './picture.js?v=7af22985';
+import { itemName } from '../flow.js?v=7af22985';
+import { money } from './fmt.js?v=7af22985';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -102,7 +102,7 @@ export function gather(p) {
     add(
       'health',
       'Your health plan summary',
-      'Your deductible sets the size of your first cushion.',
+      'Your deductible sets the size of your starter emergency fund.',
       'Your insurance card, or the plan\u2019s site: look for "deductible".',
       'q/deductible?from=gather',
       told(a.deductible)

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=7af5cedd';
-import { everyGoal } from './goalplans.js?v=7af5cedd';
-import { returnOf } from './retire.js?v=7af5cedd';
-import { isRetired } from './income.js?v=7af5cedd';
-import { notCounted } from './waits.js?v=7af5cedd';
-import { agesSay } from './outlook.js?v=7af5cedd';
-import { money, pct } from './fmt.js?v=7af5cedd';
+import { forecast } from './forecast.js?v=7af22985';
+import { everyGoal } from './goalplans.js?v=7af22985';
+import { returnOf } from './retire.js?v=7af22985';
+import { isRetired } from './income.js?v=7af22985';
+import { notCounted } from './waits.js?v=7af22985';
+import { agesSay } from './outlook.js?v=7af22985';
+import { money, pct } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
@@ -27,10 +27,10 @@ export function goalMoves(p, id, now = new Date()) {
     a = g && forecast(withoutGoal(p, id), now),
     b = g && forecast(p, now);
   if (!g) return null;
-  if (!a || !b)
-    return { wait: true, say: 'What it moves shows once age, spending and what you have invested are in.', how: '' };
   if (needs)
     return { wait: true, say: `What it moves ${needs} first.`, how: 'A blank amount is never counted as zero.' };
+  if (!a || !b)
+    return { wait: true, say: 'What it moves shows once age, spending and what you have invested are in.', how: '' };
   const paid =
     g.side === 'after'
       ? `It is paid from the retirement money at ${g.by}` +

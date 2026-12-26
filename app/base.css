@@ -953,7 +953,7 @@ h2.more {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 64px; /* above the Undo bar */
+  bottom: 16px;
   transform: translateX(-50%);
   z-index: 9;
   display: flex;
@@ -984,22 +984,18 @@ h2.more {
 .btn.fwd {
   min-width: 40px;
 }
-.histbar {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 8;
+/* Undo and Redo: a row of the top bar, under Back and the title. In the flow, so nothing is ever under it. */
+.bar > .histbar {
+  grid-column: 1 / -1;
+  justify-self: start;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  max-width: calc(100vw - 24px);
 }
 .histbar .btn {
   background: var(--panel2);
-  max-width: 46vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  text-align: left;
 }
 .chart .skband {
   fill: var(--sap);

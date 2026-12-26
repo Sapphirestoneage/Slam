@@ -2,7 +2,7 @@
 // Today and Path: the one-line answer, and each step with how far along it is and when it is expected.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { standing, pathView, fourNumbers, HAVE } from '../js/math/today.js';
 import { candidates, numberFor } from '../js/math/moves.js';
 import { keepDoing, tasksBy, thingsToDo } from '../js/math/todo.js';
@@ -185,7 +185,7 @@ test('caring for someone with no income: every line follows from that', () => {
 test('two debt dates: the tile is named for the date it shows, and one next thing leads', () => {
   const p = client('cards'),
     tile = fourNumbers(p, NOW)[2];
-  assert.equal(tile.label, 'Heavy debt gone');
+  assert.equal(tile.label, 'High-interest debt gone');
   assert.match(tile.sub, /^Debt at 8% and up\. All debt gone by \w+ \d{4}\.$/);
   // The milestone is the step of the road she is on, the same thing the first thing to do is about.
   assert.equal(lead(p, NOW).milestone, 'Next: your full 401(k) match');
@@ -232,25 +232,42 @@ test('the first check-in says what moved, and Today does not name the step twice
   assert.equal(f.more, '');
 });
 
-// SLAM-NIGHT-1: one name for each step. A client reads "starter emergency fund" and "full emergency fund"; the coach's
-// words sit in a `coach` field that a screen shows beside the plain name only in coach view (screens/road.js).
-test('with coach view off, no page and no data file uses a coach word for a step', async () => {
+// SLAM-NIGHT-1: one name for each thing. A client reads "starter emergency fund", "full emergency fund", "emergency
+// fund" (never "cushion") and "high-interest debt" (never "heavy debt"). The coach's words Little e and Big e sit in a
+// `coach` field that a screen shows beside the plain name only in coach view (screens/road.js). Steps 7 and 8 carry
+// their FI names, Quiet Quitting FI and Coast FI, for everyone, with the plain phrase under them.
+test('with coach view off, no page, data file, skill or quiz uses a coach word or a second name', async () => {
   const { path, beside } = await import('../js/math/path.js');
   const { keyDates, safety } = await import('../js/math/outlook.js');
   const { onePage } = await import('../js/math/onepage.js');
-  const { focusAll } = await import('../js/math/focus.js');
+  const { focusAll, CAME_FOR } = await import('../js/math/focus.js');
   const { ratios } = await import('../js/math/ratios.js');
-  const { allMath } = await import('../js/math/stuff.js');
+  const { allMath, have } = await import('../js/math/stuff.js');
   const { brief } = await import('../js/math/levels.js');
   const { JOBS, BUCKETS } = await import('../js/math/rules.js');
-  const COACH = /\blittle e\b|\bbig e\b|quiet quitting|coast fi\b|\$[\d,]+ buffer|small surprises|big cushion/i,
-    plain = x => JSON.stringify(x, (k, v) => (k === 'coach' ? undefined : v)) ?? '',
-    said = text => text.match(new RegExp(`.{0,40}(${COACH.source}).{0,20}`, 'i'))?.[0];
-  for (const f of ['questions', 'glossary', 'decks', 'sims']) {
-    const text = plain(JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8')));
-    assert.equal(said(text), undefined, `data/${f}.json`);
-  }
-  assert.equal(said(plain([HAVE, JOBS, BUCKETS])), undefined);
+  const { runSim } = await import('../js/math/sims.js');
+  const SIMS = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
+  const COACH = /\blittle e\b|\bbig e\b|cushion|heavy debt|\$[\d,]+ buffer|small surprise/i;
+  // Every text a person reads, from any shape of result: the coach's own field is left out, and so is a bare id
+  // ("cushion" names a ratio row in code; nobody reads it).
+  const words = (x, out = [], seen = new Set()) => {
+    if (typeof x === 'string') /^[a-z0-9_:.-]*$/.test(x) || out.push(x);
+    else if (x && typeof x === 'object' && !seen.has(x)) {
+      seen.add(x);
+      for (const [k, v] of Object.entries(x)) if (k !== 'coach') words(v, out, seen);
+    }
+    return out;
+  };
+  const said = x => words(x).find(t => COACH.test(t));
+  for (const f of ['questions', 'glossary', 'decks', 'sims', 'suggest', 'advice', 'heartbeat'])
+    assert.equal(said(JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'))), undefined, f);
+  assert.equal(said([HAVE, JOBS, BUCKETS, CAME_FOR]), undefined);
+  // What the app borrows: the skill tree of the game and the quizzes (their code comments are not read by anyone).
+  const code = f => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
+  const quoted = t => (t.match(/(["'`])(?:\\.|(?!\1).)*\1/g) ?? []).map(q => q.slice(1, -1));
+  assert.equal(said(quoted(code('../../game/data/skills.js'))), undefined, 'the skill tree');
+  for (const f of readdirSync(new URL('../../js/quiz/skins/', import.meta.url)))
+    assert.equal(said(quoted(code(`../../js/quiz/skins/${f}`))), undefined, `quiz ${f}`);
   for (const c of CLIENTS) {
     const p = structuredClone(c.plan);
     const all = [
@@ -266,22 +283,29 @@ test('with coach view off, no page and no data file uses a coach word for a step
       five,
       lead,
     ];
-    const text = plain([
+    const text = [
       ...all.map(fn => fn(p, NOW)),
       keepDoing(p),
+      tasksBy(p, null, NOW),
       safety(p),
       ratios(p),
       allMath(p),
+      have(p),
       brief(p),
       beside(p, NOW),
-    ]);
+      SIMS.map(sim => runSim(p, sim, {}, NOW)),
+    ];
     assert.equal(said(text), undefined, c.id);
   }
-  // The coach's word is still there for coach view, on the four steps that have one.
+  // The coach's word is still there for coach view, on the two steps that have one. Steps 7 and 8 are named for
+  // everyone, with the plain phrase under the name.
+  const steps = path(CLIENTS[0].plan);
+  assert.deepEqual(steps.map(s => s.coach).filter(Boolean), ['Little e', 'Big e']);
   assert.deepEqual(
-    path(CLIENTS[0].plan)
-      .map(s => s.coach)
-      .filter(Boolean),
-    ['Little e', 'Big e', 'Quiet Quitting FI', 'Coast FI']
+    steps.filter(s => s.sub).map(s => [s.name, s.sub]),
+    [
+      ['Quiet Quitting FI', 'Any job will do'],
+      ['Coast FI', 'Saving can stop'],
+    ]
   );
 });

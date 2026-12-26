@@ -30,6 +30,13 @@ test('who each rule was written for: a row for every rule of the game, and for n
 test('all 25 clients: every rule gets exactly one of the five readings, with one line of why', () => {
   for (const c of CLIENTS) {
     const t = readings(c.plan, RULES, WHO.rules, fw, now);
+    // A blank balance hides the step of the path (SLAM-NIGHT-1): no rule is read until the amounts are in.
+    if (t.wait) {
+      assert.equal(c.id, 'blanks');
+      assert.match(t.wait, /needs \d+ amounts? first/);
+      assert.deepEqual(t.rows, []);
+      continue;
+    }
     assert.equal(t.rows.length, RULES.length, c.id);
     assert.ok(order.includes(t.step) && t.head && t.how, c.id);
     for (const r of t.rows) {

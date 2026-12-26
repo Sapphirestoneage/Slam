@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=7af5cedd';
-import { retirement } from '../math/retire.js?v=7af5cedd';
-import { candidates } from '../math/moves.js?v=7af5cedd';
-import { path, currentStep } from '../math/path.js?v=7af5cedd';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=7af5cedd';
-import { notCounted } from '../math/waits.js?v=7af5cedd';
-import { blanksBar } from './openbars.js?v=7af5cedd';
-import { focusAll } from '../math/focus.js?v=7af5cedd';
-import * as auth from '../auth.js?v=7af5cedd';
-import { money, pct } from '../math/fmt.js?v=7af5cedd';
+import { h, btn, mount } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=7af22985';
+import { retirement } from '../math/retire.js?v=7af22985';
+import { candidates } from '../math/moves.js?v=7af22985';
+import { path, currentStep } from '../math/path.js?v=7af22985';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=7af22985';
+import { notCounted } from '../math/waits.js?v=7af22985';
+import { blanksBar } from './openbars.js?v=7af22985';
+import { focusAll } from '../math/focus.js?v=7af22985';
+import * as auth from '../auth.js?v=7af22985';
+import { money, pct } from '../math/fmt.js?v=7af22985';
 
 export function reveal(root, go) {
   const p = store.get(),
     left = leftOver(p).v,
     nw = netWorth(p).v,
-    sr = savingsRate(p).v,
+    sr = savingsRate(p),
     ret = retirement(p),
     nc = notCounted(p);
   const planAge = outlook(p).planAge;
@@ -41,7 +41,7 @@ export function reveal(root, go) {
       'main',
       { class: 'reveal' },
       h('div', { class: 'label' }, "Here's where you stand"),
-      blanksBar(p, go),
+      blanksBar(p, go, 'reveal', 'where you stand'),
       f.map(x =>
         h(
           'div',
@@ -52,12 +52,14 @@ export function reveal(root, go) {
       ),
       stat(
         'Left over each month',
-        money(left),
-        left > 0
-          ? 'Yours to put to work'
-          : rw
-            ? 'Paid from your cash until income is back'
-            : 'The first thing to fix, and it is fixable',
+        nc.total('left', left),
+        nc.needs('left')
+          ? nc.say
+          : left > 0
+            ? 'Yours to put to work'
+            : rw
+              ? 'Paid from your cash until income is back'
+              : 'The first thing to fix, and it is fixable',
         0
       ),
       rw
@@ -68,8 +70,8 @@ export function reveal(root, go) {
             1
           )
         : stat(
-            'Savings rate, if you save what\u2019s left',
-            pct(sr),
+            sr.iff ? `Savings rate, ${sr.iff}` : 'Savings rate',
+            nc.needs('left') ?? sr.say,
             p.mode === 'fire'
               ? 'FIRE aims for 50% and up: about 17 years to work optional.'
               : 'The usual guideline is 20% or more. The US average is about 5%.',
@@ -91,9 +93,9 @@ export function reveal(root, go) {
         net.of
           ? stat(
               'Safety net',
-              `${net.have} of ${net.of} in place`,
+              net.wait ? net.say : `${net.say} in place`,
               net.items
-                .filter(i => !i.ok)
+                .filter(i => !i.ok && !i.needs)
                 .map(i => i.label)
                 .slice(0, 2)
                 .join(', ')

@@ -84,8 +84,8 @@
     },
     {
       "id": "cushion",
-      "term": "Cushion",
-      "say": "How many months your cash would cover your bills if income stopped today."
+      "term": "Emergency fund",
+      "say": "Cash kept for a month that goes wrong. The app measures it in months: how long your cash would cover your bills if income stopped today."
     },
     {
       "id": "little-e",
@@ -99,7 +99,6 @@
       "coach": "Big e",
       "say": "Its size follows the Rule of 5: your age divided by 5, in months of what goes out. At 40 that is 8 months. The starter emergency fund is its first part.",
       "also": [
-        "emergency fund",
         "Rule of 5"
       ]
     },
@@ -223,7 +222,7 @@
     },
     {
       "id": "heavy-debt",
-      "term": "Heavy debt",
+      "term": "High-interest debt",
       "say": "Debt at 8% a year or more. It costs more than investing is likely to earn, so it is paid down first."
     },
     {
@@ -259,14 +258,18 @@
     },
     {
       "id": "quiet-quitting-fi",
-      "term": "Any job will do",
-      "coach": "Quiet Quitting FI",
+      "term": "Quiet Quitting FI",
+      "also": [
+        "Any job will do"
+      ],
       "say": "When you have enough invested that a full Roth IRA each year is all it takes to still retire on time. From then on, any job that pays today's bills will do."
     },
     {
       "id": "coast-fi",
-      "term": "Saving can stop",
-      "coach": "Coast FI",
+      "term": "Coast FI",
+      "also": [
+        "Saving can stop"
+      ],
       "say": "When what you have invested would grow to enough by retirement age with nothing more added. From then on, work only has to cover today."
     },
     {

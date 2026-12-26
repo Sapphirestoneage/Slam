@@ -62,8 +62,8 @@ test('What you have: accounts by kind, and net worth under them', () => {
   assert.deepEqual(
     m.groups.map(g => [g.name, g.sum]),
     [
-      ['Cash', 1500],
-      ['Retirement', 9000],
+      ['Cash', '$1,500'],
+      ['Retirement', '$9,000'],
     ]
   );
   assert.equal(m.total.v, netWorth(plan()).v);
@@ -116,7 +116,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
   assert.ok(dd.two && dd.heavy < dd.all);
   assert.equal(outlook(two, now).heavyFree, dd.heavy);
   // The tile is named for the date it shows (think-aloud test, Dec 26 2026): not "Debt-free date" over the first one.
-  assert.equal(fourNumbers(two, now)[2].label, 'Heavy debt gone');
+  assert.equal(fourNumbers(two, now)[2].label, 'High-interest debt gone');
   assert.match(fourNumbers(two, now)[2].sub, /^Debt at 8% and up\. All debt gone by [A-Z][a-z]{2} 20\d\d\.$/);
   assert.match(fourNumbers(two, now)[2].how, /pushes for the first date/);
   assert.deepEqual(
@@ -124,7 +124,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
       .filter(d => /free$/.test(d.id))
       .map(d => [d.id, d.label, d.m]),
     [
-      ['heavyfree', 'Heavy debt (8% and up) gone', dd.heavy],
+      ['heavyfree', 'High-interest debt (8% and up) gone', dd.heavy],
       ['debtfree', 'All debt gone', dd.all],
     ]
   );
@@ -322,4 +322,50 @@ test('home amounts to tap run from $100,000 to $2,000,000, starting from the typ
     ).x.price,
     475000
   );
+});
+
+// One name, one answer: every source that states the work-optional age states the age the plan followed gets there.
+test('work optional is the same age from every source, for every client', async () => {
+  const { CLIENTS } = await import('./clients.js'),
+    { outlook, keyDates } = await import('../js/math/outlook.js'),
+    { onePage } = await import('../js/math/onepage.js'),
+    { partGraph } = await import('../js/math/five.js'),
+    { pathView } = await import('../js/math/today.js'),
+    { focus } = await import('../js/math/focus.js'),
+    now = new Date(2026, 11, 26),
+    num = (s, re) => (s?.match(re) ? Number(s.match(re)[1]) : null);
+  const stated = {};
+  for (const { id, plan: p } of CLIENTS) {
+    const planAge = outlook(p, now).planAge,
+      want = planAge == null ? null : Math.round(planAge),
+      rows = allMath(p),
+      fi = keyDates(p, now).find(d => d.id === 'fi'),
+      said = {
+        'Show the math': num(rows.find(r => r.label === 'Work optional')?.value, /^Age (\d+)/),
+        'one-page plan': num(
+          onePage(p, now).retire?.find(r => r[0] === 'Work optional, on this plan')?.[1],
+          /age (\d+)/
+        ),
+        'one-page bottom line': num(
+          JSON.stringify(onePage(p, now).line ?? onePage(p, now)),
+          /optional around age (\d+)/
+        ),
+        'five numbers': num(partGraph(p, 'future', now)?.line, /optional around age (\d+)/),
+        road: num(pathView(p, now)?.find(s => s.id === 'fi')?.whenText, /about age (\d+)/),
+        Today: num(JSON.stringify(focus(p, now)), /optional around age (\d+)/),
+        'key dates': fi?.m == null ? null : Math.round(p.a.age + fi.m / 12),
+      };
+    for (const [where, age] of Object.entries(said)) {
+      if (age == null) continue;
+      stated[where] = (stated[where] ?? 0) + 1;
+      assert.equal(age, want, `${id}: ${where} says ${age}, the plan says ${want}`);
+    }
+    // No row may carry the old name for today's pace.
+    const pace = rows.find(r => r.label === "At today's pace");
+    if (pace) assert.notEqual(pace.value, rows.find(r => r.label === 'Work optional').value, id);
+  }
+  // Each source was really read: it stated an age for most of the clients.
+  for (const where of ['Show the math', 'one-page plan', 'five numbers', 'road', 'key dates'])
+    assert.ok(stated[where] >= 15, `${where} stated an age for only ${stated[where] ?? 0} clients`);
+  assert.ok(stated.Today >= 1 && stated['one-page bottom line'] >= 1, JSON.stringify(stated));
 });

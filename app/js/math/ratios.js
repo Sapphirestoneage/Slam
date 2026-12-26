@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=7af5cedd';
-import { untilKnown } from './waits.js?v=7af5cedd';
-import { DEBT_KINDS } from './rules.js?v=7af5cedd';
-import { isRetired } from './income.js?v=7af5cedd';
-import { retiredRows } from './retired.js?v=7af5cedd';
-import { unnamed } from './gaps.js?v=7af5cedd';
-import { retirement } from './retire.js?v=7af5cedd';
-import { taxes } from './tax.js?v=7af5cedd';
-import { money, pct, num } from './fmt.js?v=7af5cedd';
+} from './picture.js?v=7af22985';
+import { untilKnown } from './waits.js?v=7af22985';
+import { DEBT_KINDS } from './rules.js?v=7af22985';
+import { isRetired } from './income.js?v=7af22985';
+import { retiredRows } from './retired.js?v=7af22985';
+import { unnamed } from './gaps.js?v=7af22985';
+import { retirement } from './retire.js?v=7af22985';
+import { taxes } from './tax.js?v=7af22985';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -50,7 +50,7 @@ export const row = (id, label, v, show, ok, target, source, how, goal = null) =>
   id,
   label,
   v,
-  show: v == null && String(show).includes('?') ? 'Needs numbers' : show,
+  show: v == null && String(show).includes(UNKNOWN) ? 'Needs numbers' : show,
   ok: v == null ? null : ok,
   target,
   source,
@@ -128,8 +128,8 @@ function allRatios(p, mode) {
         'save',
         'Savings rate',
         sr.v,
-        pct(sr.v),
-        sr.v >= 0.5,
+        sr.say,
+        sr.sure ? sr.v >= 0.5 : null,
         '50% or more (about 17 years to FI)',
         'Mr. Money Mustache, The Shockingly Simple Math',
         sr.how,
@@ -174,7 +174,7 @@ function allRatios(p, mode) {
       ),
       row(
         'coast',
-        'Saving can stop, so far',
+        'Coast FI, so far',
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
@@ -185,7 +185,7 @@ function allRatios(p, mode) {
       ),
       row(
         'quiet',
-        'Any job will do, so far',
+        'Quiet Quitting FI, so far',
         qq,
         pct(qq),
         ret.quietDone,
@@ -207,9 +207,9 @@ function allRatios(p, mode) {
       ),
       row(
         'cushion',
-        'Cushion',
+        'Emergency fund',
         cu.v,
-        `${num(cu.v)} months`,
+        mo(cu.v),
         months != null && cu.v >= months,
         `Rule of 5: ${num(months)} months at your age`,
         'SLAM Rule of 5',
@@ -241,8 +241,8 @@ function allRatios(p, mode) {
       'save',
       'Savings rate',
       sr.v,
-      pct(sr.v),
-      sr.v >= 0.2,
+      sr.say,
+      sr.sure ? sr.v >= 0.2 : null, // in range only once all of it goes in: until then it is what is possible
       '20% or more (15% for retirement)',
       'The 50/30/20 rule; Fidelity',
       sr.how,
@@ -316,24 +316,14 @@ function allRatios(p, mode) {
       `(${money(home)} + ${money(debtPay)}) / ${money(pay)} ${payName}.`,
       0.36
     ),
-    row(
-      'cushion',
-      'Emergency fund',
-      cu.v,
-      `${num(cu.v)} months`,
-      cu.v >= 3,
-      '3 to 6 months of spending',
-      RULE,
-      cu.how,
-      3
-    ),
+    row('cushion', 'Emergency fund', cu.v, mo(cu.v), cu.v >= 3, '3 to 6 months of spending', RULE, cu.how, 3),
     ...(cards
       ? [
           row(
             'cashcards',
             'Cash against card balances',
             of(cash, cards),
-            cash == null ? '?' : `${num(of(cash, cards))}x`,
+            cash == null ? UNKNOWN : `${num(of(cash, cards))}x`,
             of(cash, cards) >= 1,
             '1x or more: cash could clear the cards',
             RULE,
@@ -361,7 +351,7 @@ function allRatios(p, mode) {
       'retire',
       'Retirement saved for your age',
       saved,
-      saved == null ? '?' : `${num(saved)}x yearly pay`,
+      saved == null ? UNKNOWN : `${num(saved)}x yearly pay`,
       saved != null && byAge != null && saved >= byAge,
       age == null ? 'Needs your age' : `${num(byAge)}x yearly pay by age ${age}`,
       `Fidelity${tx ? '' : ' (uses take-home as pay)'}`,

@@ -3,20 +3,21 @@
 // its details: each step holds the cards that belong to it (money flow under step 1, debts under heavy debt, taxes
 // under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { road, besideRoad } from './road.js?v=7af5cedd';
-import { mapView, openStep } from './map.js?v=7af5cedd';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=7af5cedd';
-import { returnOf, drawOf } from '../math/retire.js?v=7af5cedd';
-import { pathView } from '../math/today.js?v=7af5cedd';
-import { nextMoves } from '../math/moves.js?v=7af5cedd';
-import { safety } from '../math/outlook.js?v=7af5cedd';
-import { sharpenCard } from './outlook.js?v=7af5cedd';
-import { overTime } from './charts.js?v=7af5cedd';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=7af5cedd';
-import { moveCard } from './plan.js?v=7af5cedd';
-import { money, pct } from '../math/fmt.js?v=7af5cedd';
+import { h, btn, tile, rail, mount } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { road, besideRoad } from './road.js?v=7af22985';
+import { mapView, openStep } from './map.js?v=7af22985';
+import { placeBlanks } from './openbars.js?v=7af22985';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=7af22985';
+import { returnOf, drawOf } from '../math/retire.js?v=7af22985';
+import { pathView } from '../math/today.js?v=7af22985';
+import { nextMoves } from '../math/moves.js?v=7af22985';
+import { safety } from '../math/outlook.js?v=7af22985';
+import { sharpenCard } from './outlook.js?v=7af22985';
+import { overTime } from './charts.js?v=7af22985';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=7af22985';
+import { moveCard } from './plan.js?v=7af22985';
+import { money, pct } from '../math/fmt.js?v=7af22985';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -44,6 +45,7 @@ export function pathScreen(root, data, go) {
   const again = () => {
     const y = window.scrollY;
     pathScreen(root, data, go);
+    placeBlanks(root, go, 'path'); // the bar of blank lines stays over a redraw in place
     window.scrollTo(0, y);
   };
   const view = mapView(p, data, go, again, {
@@ -64,15 +66,15 @@ export function pathScreen(root, data, go) {
           `What you save now. Could be ${pct(sr.v)}`,
           `${sn.how} If everything left over got saved: ${sr.how}`
         )
-      : tile('Savings rate', pct(sr.v), 'If what is left over gets saved', sr.how),
+      : tile('Savings rate', sr.say, sr.iff.replace(/^i/, 'I'), sr.how),
     sl.v != null
-      ? tile('In a slow month', money(sl.v), sl.v >= 0 ? 'Still covered' : 'Comes from your cushion', sl.how)
+      ? tile('In a slow month', money(sl.v), sl.v >= 0 ? 'Still covered' : 'Comes from your emergency fund', sl.how)
       : null,
     tile(
       'Safety net',
-      `${net.have} of ${net.of}`,
+      net.say,
       'Protections in place',
-      net.items.map(i => `${i.ok ? '✓' : '○'} ${i.label}`).join('  '),
+      net.items.map(i => `${i.ok ? '✓' : '○'} ${i.label}${i.needs ? ` (${i.needs})` : ''}`).join('  '),
       net.have === net.of ? 'good' : ''
     )
   );

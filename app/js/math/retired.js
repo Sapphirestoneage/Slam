@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Already retired: the numbers that say whether the money lasts, in place of the ones about saving up. Pure.
-import { isRetired } from './income.js?v=7af5cedd';
-import { retiredDraw } from './flow.js?v=7af5cedd';
-import { row } from './ratios.js?v=7af5cedd';
-import { RULES } from './rules.js?v=7af5cedd';
-import { money, pct } from './fmt.js?v=7af5cedd';
+import { isRetired } from './income.js?v=7af22985';
+import { retiredDraw } from './flow.js?v=7af22985';
+import { row } from './ratios.js?v=7af22985';
+import { RULES } from './rules.js?v=7af22985';
+import { money, pct } from './fmt.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Retired: the number that says whether the money lasts is the share taken from savings each year.

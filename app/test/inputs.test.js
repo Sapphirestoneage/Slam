@@ -225,7 +225,7 @@ test('a blank balance is never zero: totals read "at least", dates wait, and eac
     four = Object.fromEntries(fourNumbers(p, NOW).map(t => [t.label, t]));
   assert.deepEqual(
     [top['Net worth'], top['Emergency fund'], top['Debt, not the mortgage']],
-    ['needs 5 amounts', 'needs 2 amounts', 'at least $5,000']
+    ['needs 5 amounts', 'needs 4 amounts', 'at least $5,000']
   );
   assert.deepEqual(
     o.worth.map(r => `${r[0]}: ${r[2]}`),
@@ -236,18 +236,21 @@ test('a blank balance is never zero: totals read "at least", dates wait, and eac
       'Net worth: needs 5 amounts',
     ]
   );
-  assert.deepEqual(o.retire.map(r => r[1]).filter(v => v.startsWith('needs')).length, 4, 'invested and the three ages');
+  assert.deepEqual(o.retire, [
+    ['Invested today', 'needs 1 amount'],
+    ['Work optional, on this plan', 'needs 5 amounts'],
+  ]);
   assert.deepEqual(o.dates, [
-    ['Debt free', 'needs 2 amounts'],
+    ['Debt free', 'needs 4 amounts'],
     ['Starter emergency fund saved', 'needs 2 amounts'],
     ['Full emergency fund saved', 'needs 4 amounts'],
     ['Work optional', 'needs 5 amounts'],
   ]);
   assert.deepEqual(
     [four['Net worth'].value, four['Net worth'].sub, four['Debt-free date'].value],
-    ['needs 5 amounts', SAY, 'needs 2 amounts']
+    ['needs 5 amounts', SAY, 'needs 4 amounts']
   );
-  assert.equal(focusAll(p, NOW)[0].line, 'You owe at least $5,000. Your debt-free date needs 2 amounts.');
+  assert.equal(focusAll(p, NOW)[0].line, 'You owe at least $5,000. Your debt-free date needs 4 amounts.');
   assert.ok(
     o.line.includes(SAY) &&
       ratios(p)
@@ -282,4 +285,29 @@ test('a tap question that was skipped counts as skipped, not as answered for goo
     'the flow moves on'
   );
   assert.equal(stillOpen(p, data).areas.find(r => r.id === 'you').skipped, 2);
+});
+
+// "Skip for now" is on every kind of question, list pages too. A list set aside lets the flow go on, shows as skipped,
+// and stops showing as skipped once the list is done. The words are the same everywhere: no question has its own.
+test('a list page can be set aside like any question, and no question words its own skip', async () => {
+  const { skipped, steps, answered, nextOpen } = await import('../js/flow.js');
+  const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
+  const p = { a: { work: 'job' }, st: {}, debts: [], accounts: [] },
+    debts = () => steps(p, data).find(s => s.key === 'debts');
+  assert.equal(answered(debts(), p), false);
+  p.st.debts = 'skip';
+  assert.equal(answered(debts(), p), true, 'the flow moves on');
+  assert.notEqual(nextOpen(p, data, 'debts')?.key, 'debts');
+  assert.ok(
+    skipped(p, data).some(s => s.key === 'debts'),
+    'and Today lists it as skipped'
+  );
+  p.a.debts_done = true;
+  assert.ok(!skipped(p, data).some(s => s.key === 'debts'), 'done later: no longer skipped');
+  assert.deepEqual(
+    data.questions.filter(q => q.skip).map(q => q.id),
+    [],
+    'a way on in its own words is an answer choice (alt), never the skip'
+  );
+  assert.deepEqual(data.questions.find(q => q.id === 'p_match_amt').altIs, 0, '"No match" is an answer of 0');
 });

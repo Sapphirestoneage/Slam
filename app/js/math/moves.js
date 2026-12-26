@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=7af5cedd';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=7af22985';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=7af5cedd';
-import { goalPlans } from './goalplans.js?v=7af5cedd';
-import { retirement } from './retire.js?v=7af5cedd';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=7af5cedd';
-import { payoff } from './debt.js?v=7af5cedd';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=7af5cedd';
-import { checkMoves } from './checks.js?v=7af5cedd';
-import { soloWork } from './income.js?v=7af5cedd';
-import { slowCheck } from './edges.js?v=7af5cedd';
-import { REF } from './ref.js?v=7af5cedd';
-import { forecast } from './forecast.js?v=7af5cedd';
+} from './picture.js?v=7af22985';
+import { goalPlans } from './goalplans.js?v=7af22985';
+import { retirement } from './retire.js?v=7af22985';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=7af22985';
+import { debtPlan, cashToDebt } from './debt.js?v=7af22985';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=7af22985';
+import { checkMoves } from './checks.js?v=7af22985';
+import { soloWork } from './income.js?v=7af22985';
+import { slowCheck } from './edges.js?v=7af22985';
+import { REF } from './ref.js?v=7af22985';
+import { forecast } from './forecast.js?v=7af22985';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,9 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=7af5cedd';
-import { undated } from './waits.js?v=7af5cedd';
+} from './gaps.js?v=7af22985';
+import { undated } from './waits.js?v=7af22985';
+export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -134,12 +135,16 @@ export function candidates(p, now = new Date()) {
         : '';
   };
   const leGap = ld.littlee.gap;
-  if (leGap > 0 && !ld.hold)
+  if ((leGap > 0 || leGap == null) && !ld.hold)
     add({
       id: 'littlee',
-      title: `Save ${money(leGap)} more for a starter emergency fund`,
+      // Cash not known yet: the step is named, with no claim about how much of it is already there.
+      title:
+        leGap == null
+          ? 'Add what you have in cash, to see your starter emergency fund'
+          : `Save ${money(leGap)} more for a starter emergency fund`,
       why:
-        `Get to ${money(ld.littlee.need)} in savings so a small surprise never goes on a card.` +
+        `${money(ld.littlee.need)} in savings comes first, before any extra goes to debt.` +
         (spare ? ` At ${money(spare)} a month.` : '') +
         fromTo('littlee'),
       date: at(fc?.littleAt),
@@ -234,7 +239,8 @@ export function candidates(p, now = new Date()) {
     const plan = debtPlan(p, now);
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
     const at = plan.debts.find(d => d.id === first.id)?.doneAt;
-    const label = debtLabel(first);
+    const label = debtLabel(first),
+      c2d = cashToDebt(p, first.id, `${label} (${pct(rateOf(first), 0)})`);
     if (left != null && left <= 0 && !earning)
       add({
         id: 'heavy',
@@ -248,11 +254,14 @@ export function candidates(p, now = new Date()) {
       add({
         id: 'heavy',
         pays: spare > 0,
-        title: `Pay off the ${label} (${pct(rateOf(first), 0)}) first`.replace(') (', ', '),
+        // The one tap that says the left-over money is going to the debt (picture.js savingsRate reads it).
+        did: spare > 0 ? 'I am paying extra' : undefined,
+        title: (c2d?.title ?? `Pay off the ${label} (${pct(rateOf(first), 0)}) first`).replace(') (', ', '),
         why:
+          (c2d?.why ?? '') +
           `Highest rate first. Put every spare dollar${spare ? ` (${money(spare)} a month)` : ''} ` +
           `on it, minimums on the rest.`,
-        date: at && spare ? addMonths(now, at) : null,
+        date: c2d?.clears ? addDays(now, 14) : at && spare ? addMonths(now, at) : null,
       });
   }
   const life = lifeMove(p, now),
@@ -272,7 +281,7 @@ export function candidates(p, now = new Date()) {
   // Leave a month of what goes out (the hub floor when known) in checking; move the rest.
   const floor = buf.v ?? outgo ?? 0,
     short = buf.hub ? Math.max(0, floor - (buf.hub.bal ?? 0)) : floor,
-    move = Math.floor((ci.low - short) / 100) * 100;
+    move = Math.floor((ci.low - short - (cashToDebt(p)?.v ?? 0)) / 100) * 100; // cash for the debt is not moved
   if (move >= 2000 && !(p.accounts || []).some(a => a.rough) && (!hysa || (hysa.apy ?? 0.035) > 0.01))
     add({
       id: 'hysa',
@@ -338,19 +347,6 @@ export function candidates(p, now = new Date()) {
   paperMoves(p, now).forEach(add);
   // What waits its turn goes after everything that can start now. A date that reads a blank line waits (waits.js).
   return undated(p, [...out.filter(m => !m.waits), ...out.filter(m => m.waits)]);
-}
-
-// The one debt plan every screen shows: spare money fills the hub buffer and little e first, then goes to heavy
-// debt, highest rate first.
-/** @param {Plan} p */
-export function debtPlan(p, now = new Date()) {
-  const spare = Math.max(0, leftOver(p).v ?? 0),
-    ld = ladder(p),
-    gap = ld.buffer.gap + ld.littlee.gap;
-  return payoff(
-    toPay(p).map(d => ({ ...d, promoMonths: promoLeft(d, now) })),
-    { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy }
-  );
 }
 
 // After "I did this", the number that should change, so the plan stays true.

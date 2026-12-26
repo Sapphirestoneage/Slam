@@ -2,15 +2,16 @@
 // The road (ticket 23), now the top layer of the map (screens/map.js): the four sections over the nine steps in a
 // line, done ones filled in, a "you are here" marker and the expected date under each. Tapping a step opens it.
 // Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { beside } from '../math/path.js?v=7af5cedd';
-import { topLayer } from '../math/map.js?v=7af5cedd';
-import { terms } from '../terms.js?v=7af5cedd';
-import { clientMode } from '../live.js?v=7af5cedd';
+import { h, btn } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { beside } from '../math/path.js?v=7af22985';
+import { topLayer } from '../math/map.js?v=7af22985';
+import { terms } from '../terms.js?v=7af22985';
+import { clientMode } from '../live.js?v=7af22985';
 
 // Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
-// Coast FI) shows beside its plain name. Everyone else sees one name for each step.
+// Big e) shows beside its plain name. Everyone else sees one name for each step. Steps 7 and 8 carry their FI name for
+// everyone, with the plain phrase under it (s.sub).
 export const coachView = () => store.peeking() && !clientMode();
 export const stepName = s => (s.coach && coachView() ? `${s.name} · ${s.coach}` : s.name);
 
@@ -45,6 +46,7 @@ export function road(steps, open) {
             s.state === 'done' ? '\u2713' : String(i + 1)
           ),
           h('small', { class: 'rname' }, terms(stepName(s))),
+          s.sub ? h('small', { class: 'rwhen' }, s.sub) : null,
           s.whenText ? h('small', { class: 'rwhen' }, s.whenText) : null
         )
       )

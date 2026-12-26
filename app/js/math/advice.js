@@ -2,8 +2,8 @@
 // The advice translator in the app: each famous money rule of the game's list (game/core/frameworks.js FW_UNLEARN,
 // the one copy) read for this plan as one of five things, with one line of why. Which steps a rule fits is the
 // game's own sorting (fwTranslate). Who a rule was written for is data/advice.json, by the rule's id. Pure.
-import { toPay } from './picture.js?v=7af5cedd';
-import { factsOf, fits } from './suggest.js?v=7af5cedd';
+import { toPay } from './picture.js?v=7af22985';
+import { factsOf, fits } from './suggest.js?v=7af22985';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const READINGS = {
@@ -20,10 +20,19 @@ const STEP = ['1', '1', '2', '3', '4', '5', '6', '6', '8', '9'];
 
 // fw: { order, heads, translate } from the game's file. who: the rows of data/advice.json.
 // { step, head, rows: [{ id, advice, from, who, kind, why }], how }. Every rule gets exactly one kind.
+// wait: while a blank balance hides where the plan is on its path, no rule is read (a blank is never zero).
 /** @param {Plan} p @param {any[]} rules */
 export function readings(p, rules, who, fw, now = new Date()) {
-  const facts = { ...factsOf(p, now), work: p.a?.work ?? null, debts: toPay(p).length > 0 },
-    step = facts.retired ? '9' : STEP[facts.step - 1],
+  const facts = { ...factsOf(p, now), work: p.a?.work ?? null, debts: toPay(p).length > 0 };
+  if (facts.step == null && !facts.retired)
+    return {
+      wait: `Reading these rules for your plan ${facts.needs} first.`,
+      step: null,
+      head: null,
+      rows: [],
+      how: 'Each rule is read for the step of the path your plan is on. A blank amount is never counted as zero.',
+    };
+  const step = facts.retired ? '9' : STEP[facts.step - 1],
     head = fw.heads[step];
   const rows = rules.map(r => {
     const w = who[r.id] ?? {},

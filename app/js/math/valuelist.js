@@ -7,7 +7,7 @@ export const AREAS = [
   ['work', 'Work', 'What you do, and getting to it'],
   ['fun', 'Fun', 'Trips, eating out, the things you enjoy'],
   ['people', 'People', 'Family, friends, giving'],
-  ['safety', 'Safety', 'A cushion, insurance, no surprises'],
+  ['safety', 'Safety', 'An emergency fund, insurance, no surprises'],
   ['freedom', 'Freedom', 'Choices later: work being optional'],
 ];
 
@@ -62,7 +62,7 @@ export const IDEAL = [
   ['family', 'More time with family and friends', 'people'],
   ['give', 'Giving more', 'people'],
   ['nodebt', 'Owing nothing', 'safety'],
-  ['cushion', 'A cushion that lets me sleep', 'safety'],
+  ['cushion', 'An emergency fund that lets me sleep', 'safety'],
   ['choose', 'Being able to walk away from a job', 'freedom'],
   ['early', 'Work optional, early', 'freedom'],
 ];

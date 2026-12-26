@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { h, chip, btn } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=7af5cedd';
-import { itemName } from '../flow.js?v=7af5cedd';
-import { afterRate } from '../math/picture.js?v=7af5cedd';
-import { money, typed } from '../math/fmt.js?v=7af5cedd';
+import { h, chip, btn } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=7af22985';
+import { itemName } from '../flow.js?v=7af22985';
+import { afterRate } from '../math/picture.js?v=7af22985';
+import { money, typed } from '../math/fmt.js?v=7af22985';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],
@@ -266,7 +266,7 @@ export function fieldPickers(page) {
       type: 'text',
       inputmode: 'decimal',
       class: 'num',
-      placeholder: isPct ? '' : '0',
+      placeholder: '',
       // A tapped amount shows in the box too, so the box never reads as an empty 0 beside a lit chip.
       value: has ? (isPct ? +(cur * 100).toFixed(2) : cur) : '',
     });
@@ -309,19 +309,24 @@ export function fieldPickers(page) {
         box,
         has ? h('div', { class: 'seg mini', role: 'group', 'aria-label': 'How sure' }, sure) : null
       ),
-      // A typical value: grey until tapped. Until then the plan uses it and says "assumed" beside it.
-      hint && !has
-        ? btn(
-            `${hint.say}. Tap to use it.`,
-            () =>
-              edit(x.id, y => {
-                y[f] = hint.v;
-                y.st = { ...(y.st || {}), [f]: 'guess' };
-                also?.(y);
-              }),
-            'typical'
-          )
-        : null
+      // A typical value: grey until tapped. Until then the plan uses it and says "assumed" beside it. A hint in
+      // words only (where to find the number) is a line of help, not a button.
+      typeof hint === 'string'
+        ? has
+          ? null
+          : h('small', { class: 'muted' }, hint)
+        : hint && !has
+          ? btn(
+              `${hint.say}. Tap to use it.`,
+              () =>
+                edit(x.id, y => {
+                  y[f] = hint.v;
+                  y.st = { ...(y.st || {}), [f]: 'guess' };
+                  also?.(y);
+                }),
+              'typical'
+            )
+          : null
     );
   }
 

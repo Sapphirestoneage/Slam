@@ -16,7 +16,7 @@ export const HOUSES = {
   traits: [{ id: 'hearth', name: 'Hearthstone' }, { id: 'farsight', name: 'Farsight' }, { id: 'quickfire', name: 'Quickfire' }, { id: 'openhand', name: 'Openhand' }],
   questions: [
     { id: 'h1', ask: 'Extra money lands in your account. Your first thought?', options: [
-      o('a', 'Good. The cushion just got thicker.', { hearth: 2 }), o('b', 'Where does this do the most over ten years?', { farsight: 2 }),
+      o('a', 'Good. The emergency fund just got bigger.', { hearth: 2 }), o('b', 'Where does this do the most over ten years?', { farsight: 2 }),
       o('c', 'This gets me there sooner.', { quickfire: 2 }), o('d', 'Who can I share some of this with?', { openhand: 2 })] },
     { id: 'h2', ask: 'A friend asks how you choose a big purchase.', options: [
       o('a', 'I wait until it cannot hurt the savings.', { hearth: 2 }), o('b', 'I compare three options in a table.', { farsight: 2 }),
@@ -44,7 +44,7 @@ export const HOUSES = {
       o('c', 'They did not wait around.', { quickfire: 2 }), o('d', 'They were generous.', { openhand: 2 })] },
   ],
   cards: {
-    hearth: { title: 'House Hearthstone', lines: ['You keep the floor safe before anything else.', 'A cushion is not a number to you. It is a quiet house.'],
+    hearth: { title: 'House Hearthstone', lines: ['You keep the floor safe before anything else.', 'An emergency fund is not a number to you. It is a quiet house.'],
       light: 'People around you feel steadier because you are ready.', next: { label: 'Fund the job-loss fund', skill: 'cash-safety-net-fund-the-true-emergency-fund' },
       skills: ['money-psychology-unlock-the-spending-muscle'], readings: ['frugal-is-freedom'] },
     farsight: { title: 'House Farsight', lines: ['You want to see the whole map before you move.', 'Comparing is how you relax.'],

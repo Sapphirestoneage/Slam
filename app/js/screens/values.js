@@ -2,12 +2,12 @@
 // What matters to you (`#/values`): about two minutes of taps, never forced. Which of two life areas matters more,
 // what each spending group could give, how firm each goal is, and the ideal life right now. Every tap is kept at
 // once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=7af5cedd';
-import * as store from '../store.js?v=7af5cedd';
-import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=7af5cedd';
-import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=7af5cedd';
-import { everyGoal } from '../math/goalplans.js?v=7af5cedd';
-import { money, pct, cap } from '../math/fmt.js?v=7af5cedd';
+import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=7af22985';
+import * as store from '../store.js?v=7af22985';
+import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=7af22985';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=7af22985';
+import { everyGoal } from '../math/goalplans.js?v=7af22985';
+import { money, pct, cap } from '../math/fmt.js?v=7af22985';
 
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
