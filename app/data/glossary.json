@@ -1,5 +1,5 @@
 {
-  "about": "One glossary for the whole app. term: the words; say: one or two plain sentences; also: other spellings that open the same entry.",
+  "about": "One glossary for the whole app. term: the words; say: one or two plain sentences; also: other spellings that open the same entry; coach: the coach's word for it, shown beside the term only in coach view.",
   "terms": [
     {
       "id": "take-home-pay",
@@ -89,13 +89,15 @@
     },
     {
       "id": "little-e",
-      "term": "Little e",
-      "say": "A first small emergency fund: $1,000, or your highest deductible if that is smaller. It covers the small surprises."
+      "term": "Starter emergency fund",
+      "coach": "Little e",
+      "say": "A first small emergency fund: $1,000, or your highest deductible if that is smaller. It keeps a flat tire off a card."
     },
     {
       "id": "big-e",
-      "term": "Big e",
-      "say": "The full emergency fund. Its size follows the Rule of 5: your age divided by 5, in months of what goes out. At 40 that is 8 months. Little e is its first part.",
+      "term": "Full emergency fund",
+      "coach": "Big e",
+      "say": "Its size follows the Rule of 5: your age divided by 5, in months of what goes out. At 40 that is 8 months. The starter emergency fund is its first part.",
       "also": [
         "emergency fund",
         "Rule of 5"
@@ -257,18 +259,20 @@
     },
     {
       "id": "quiet-quitting-fi",
-      "term": "Quiet Quitting FI",
+      "term": "Any job will do",
+      "coach": "Quiet Quitting FI",
       "say": "When you have enough invested that a full Roth IRA each year is all it takes to still retire on time. From then on, any job that pays today's bills will do."
     },
     {
       "id": "coast-fi",
-      "term": "Coast FI",
+      "term": "Saving can stop",
+      "coach": "Coast FI",
       "say": "When what you have invested would grow to enough by retirement age with nothing more added. From then on, work only has to cover today."
     },
     {
       "id": "sparks",
       "term": "SPARKS",
-      "say": "The name for what opens once you reach Coast FI: your investments can get you to FI without adding more, so your time can go all in on your thing. One check each year keeps it true."
+      "say": "The name for what opens once saving can stop: your investments can get you to FI without adding more, so your time can go all in on your thing. One check each year keeps it true."
     },
     {
       "id": "work-optional",

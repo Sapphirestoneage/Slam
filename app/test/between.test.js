@@ -119,7 +119,7 @@ test('3. one cash ladder, by account: the hub fills its buffer, the rest fills l
   assert.ok(!l2.hold && l2.littlee.done === true && l2.buffer.done === false);
   assert.equal(l2.buffer.gap, 1066);
   assert.equal(path(q).find(s => s.id === 'littlee').state, 'done');
-  assert.ok(safety(q).items.some(i => i.label === 'Little e saved' && i.ok === true));
+  assert.ok(safety(q).items.some(i => i.label === 'Starter emergency fund' && i.ok === true));
   const moves = candidates(q, NOW);
   assert.match(moves.find(m => m.id === 'buffer').title, /^Keep \$2,066 in Checking$/);
   assert.ok(!moves.some(m => m.id === 'littlee'));

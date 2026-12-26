@@ -11,9 +11,9 @@
   ],
   "goals": [
     ["debtfree", "Debt-free"],
-    ["bige", "Big e"],
+    ["bige", "Full emergency fund"],
     ["home", "Buy a home"],
-    ["coast", "Coast FI"],
+    ["coast", "Saving can stop"],
     ["job", "Change or quit a job"]
   ],
   "levers": [
@@ -98,7 +98,7 @@
     "retrate": {
       "step": ["match", "invest"],
       "fed": "what goes to retirement from pay, and the match",
-      "feeds": "retirement saved for your age, Coast FI",
+      "feeds": "retirement saved for your age, when saving can stop",
       "lever": "taking the full match"
     },
     "needs": {
@@ -134,14 +134,14 @@
     "cushion": {
       "step": "bige",
       "fed": "cash, against what goes out each month",
-      "feeds": "runway, big e, how a job loss lands",
+      "feeds": "runway, your full emergency fund, how a job loss lands",
       "lever": "a standing transfer to savings"
     },
     "cashcards": {
       "step": "littlee",
       "fed": "cash, against card balances",
       "feeds": "whether a surprise goes on a card",
-      "lever": "little e first, then the card"
+      "lever": "the starter emergency fund first, then the card"
     },
     "d2a": {
       "step": "heavy",
@@ -165,7 +165,7 @@
       "step": "invest",
       "fed": "what is invested, against all you own",
       "feeds": "how fast net worth grows",
-      "lever": "investing past big e instead of holding cash"
+      "lever": "investing past your full emergency fund instead of holding cash"
     },
     "util": {
       "step": "heavy",
@@ -312,7 +312,7 @@
     {
       "id": "gates-bige",
       "group": "Life",
-      "title": "Gates to big e",
+      "title": "Gates to a full emergency fund",
       "sub": "Months of what goes out, in cash",
       "cards": [
         {
@@ -349,7 +349,7 @@
           "id": "search",
           "layer": "What the world controls",
           "title": "How long a job search takes",
-          "text": "Big e is sized in months. This is one way to check the size.",
+          "text": "Your full emergency fund is sized in months. This is one way to check the size.",
           "nums": [
             {
               "k": "weeks",
@@ -485,7 +485,7 @@
     {
       "id": "gates-coast",
       "group": "FI",
-      "title": "Gates to Coast FI",
+      "title": "Gates to the day saving can stop",
       "sub": "Enough invested that time can do the rest",
       "cards": [
         {
@@ -517,7 +517,7 @@
           "kind": "check",
           "layer": "What you control",
           "title": "You leave it alone when markets fall",
-          "text": "Coast FI only works if the money stays invested through the dips."
+          "text": "Stopping your saving only works if the money stays invested through the dips."
         },
         {
           "id": "return",
@@ -1252,13 +1252,13 @@
           "calc": "oxygen",
           "lines": {
             "on": "Your own mask is on: giving can grow with the plan. One percent of take-home more is {one} a month.",
-            "first": "Your own mask goes on first. Until little e is in place and the high-interest debt is gone, giving stays small and steady, a size you never have to take back. Then it grows."
+            "first": "Your own mask goes on first. Until your starter emergency fund is in place and the high-interest debt is gone, giving stays small and steady, a size you never have to take back. Then it grows."
           },
           "how": "The oxygen mask rule: secure your own before helping others, so the help can last.",
           "to": "q/giving_on?from=plan",
           "go": "Keep giving in view",
           "rows": [
-            ["Little e in place", "{little}"],
+            ["Starter emergency fund in place", "{little}"],
             ["High-interest debt", "{heavy}"],
             ["Giving now", "{give} a month"]
           ]
@@ -1777,13 +1777,13 @@
         },
         {
           "id": "coast",
-          "title": "Coast FI, Barista FI, Lean and Fat FI",
+          "title": "When saving can stop, Barista FI, Lean and Fat FI",
           "text": "Names that grew up in the FIRE community.",
           "by": "The FIRE community"
         },
         {
           "id": "slam",
-          "title": "Little e, big e, the cash ladder, Return on Hassle, Fork Theory",
+          "title": "The starter and full emergency fund, the cash ladder, Return on Hassle, Fork Theory",
           "text": "SLAM's own, by Eli.",
           "by": "Stress Less About Money"
         }

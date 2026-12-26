@@ -14,23 +14,23 @@ import {
   bigE,
   savingsRate,
   blankDebts,
-} from './picture.js?v=347f9593';
-import { notCounted } from './waits.js?v=347f9593';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=347f9593';
-import { goalPlans } from './goalplans.js?v=347f9593';
-import { retirement, returnOf, drawOf } from './retire.js?v=347f9593';
-import { retiredDraw } from './flow.js?v=347f9593';
-import { forecast } from './forecast.js?v=347f9593';
-import { keyDates, debtDates, safety } from './outlook.js?v=347f9593';
-import { ratios } from './ratios.js?v=347f9593';
-import { taxes } from './tax.js?v=347f9593';
-import { rothLean } from './accounts.js?v=347f9593';
-import { candidates, setAside, payday } from './moves.js?v=347f9593';
-import { sized } from './todo.js?v=347f9593';
-import { unnamed } from './gaps.js?v=347f9593';
-import { isRetired } from './income.js?v=347f9593';
-import { DEBT_KINDS, GONE } from './rules.js?v=347f9593';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=347f9593';
+} from './picture.js?v=c84df342';
+import { notCounted } from './waits.js?v=c84df342';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=c84df342';
+import { goalPlans } from './goalplans.js?v=c84df342';
+import { retirement, returnOf, drawOf } from './retire.js?v=c84df342';
+import { retiredDraw } from './flow.js?v=c84df342';
+import { forecast } from './forecast.js?v=c84df342';
+import { keyDates, debtDates, safety } from './outlook.js?v=c84df342';
+import { ratios } from './ratios.js?v=c84df342';
+import { taxes } from './tax.js?v=c84df342';
+import { rothLean } from './accounts.js?v=c84df342';
+import { candidates, setAside, payday } from './moves.js?v=c84df342';
+import { sized } from './todo.js?v=c84df342';
+import { unnamed } from './gaps.js?v=c84df342';
+import { isRetired } from './income.js?v=c84df342';
+import { DEBT_KINDS, GONE } from './rules.js?v=c84df342';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const WORK = {
@@ -102,11 +102,6 @@ export function pieces(p) {
 // The app's own names in the words of someone who has never opened it: the page is often read by a parent, a partner
 // or another adviser.
 const PLAIN = [
-  [/ more for little e\b/, ' more for a starter emergency fund'],
-  [/^Little e full$/, 'Starter emergency fund full'],
-  [/^Little e saved/, 'Starter emergency fund'],
-  [/^Big e full$/, 'Emergency fund full'],
-  [/^Big e saved/, 'Full emergency fund'],
   [/your cushion\b/, 'your emergency fund'],
   [/^Work optional \(FI\)$/, 'Work optional'],
   [/^Heavy debt \(8% and up\) gone$/, 'High-interest debt gone'],

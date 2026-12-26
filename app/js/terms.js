@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One glossary (data/glossary.json). terms(text) gives the text back with each money term it knows turned into a
 // tap: the tap opens one small sheet with the plain meaning. main.js hands the glossary in once, at the start.
-import { h, btn } from './ui.js?v=099d9346';
+import { h, btn } from './ui.js?v=c84df342';
 
 let LIST = [],
   FIND = null,
@@ -11,12 +11,14 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function setGlossary(data) {
   LIST = data?.terms ?? [];
   // Every spelling, longest first, so "Roth IRA" wins over "Roth". Whole words only.
-  const words = LIST.flatMap(t => [t.term, ...(t.also ?? [])]).sort((a, b) => b.length - a.length);
+  const words = LIST.flatMap(t => [t.term, ...(t.also ?? []), ...(t.coach ? [t.coach] : [])]).sort(
+    (a, b) => b.length - a.length
+  );
   FIND = words.length ? new RegExp(`(?<![\\w$%])(${words.map(esc).join('|')})(?![\\w%])`, 'gi') : null;
 }
 export const glossary = () => LIST;
 export const termOf = word =>
-  LIST.find(t => [t.term, ...(t.also ?? [])].some(w => w.toLowerCase() === String(word).toLowerCase()));
+  LIST.find(t => [t.term, t.coach, ...(t.also ?? [])].some(w => w.toLowerCase() === String(word).toLowerCase()));
 
 // Esc, or a tap anywhere else (the Menu button too), closes the sheet: it never stays open behind something.
 let shut = () => {};

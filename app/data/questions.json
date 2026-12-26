@@ -2026,7 +2026,7 @@
       "round": "protect",
       "type": "amount",
       "ask": "What's your highest deductible?",
-      "i": "The most you'd pay before insurance kicks in: health, car, or renters, whichever is biggest. It sets little e: $1,000, or this if it's smaller.",
+      "i": "The most you'd pay before insurance kicks in: health, car, or renters, whichever is biggest. It sets your starter emergency fund: $1,000, or this if it's smaller.",
       "skip": "Not sure",
       "chips": [
         [

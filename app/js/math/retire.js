@@ -2,13 +2,13 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=099d9346';
-import { val, bucket, both, spending } from './picture.js?v=099d9346';
-import { money, pct, num } from './fmt.js?v=099d9346';
-import { moveOut } from './edges.js?v=099d9346';
-import { fiSay, healthPile } from './after.js?v=099d9346';
+import { RETIRE_SPEND, RULES } from './rules.js?v=c84df342';
+import { val, bucket, both, spending } from './picture.js?v=c84df342';
+import { money, pct, num } from './fmt.js?v=c84df342';
+import { moveOut } from './edges.js?v=c84df342';
+import { fiSay, healthPile } from './after.js?v=c84df342';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=099d9346';
+import { forecast } from './forecast.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -132,11 +132,11 @@ export function retirement(p, now = new Date()) {
       (n == null
         ? 'it does not get there within 70 years.'
         : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
-    `Coast FI: the number for stopping at ${coastAge} is ${money(coastFi)}. ${money(coastFi)} / (1 + ${pct(R)}) for ` +
+    `Saving can stop: the number for stopping at ${coastAge} is ${money(coastFi)}. ${money(coastFi)} / (1 + ${pct(R)}) for ` +
       `each of the ${num(coastYears)} years to ${coastAge} = ${money(coast)}.`,
     `To stop at ${stop}: the number for stopping at ${stop} is ${money(fiStop)} (your own cover is counted from ` +
       `that age). Getting there by ${stop} takes ${money(need)} a month.`,
-    `Quiet Quitting FI: with ${money(quiet)} invested today, a full Roth IRA each year` +
+    `Any job will do: with ${money(quiet)} invested today, a full Roth IRA each year` +
       `${both(p, 'match_amt') ? ' plus your match' : ''} (${money(minYear)}) gets you to ${money(fiStop)} by ${stop}. ` +
       'It is never less than one full year of that.',
   ].join(' ');

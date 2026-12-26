@@ -69,7 +69,7 @@ test('no dollar is asked for twice: what starts now never asks for more than is 
 test('one date for one thing: a step and the dates ahead agree', () => {
   each((p, id) => {
     const o = onePage(p, NOW),
-      full = o.dates.find(d => d[0] === 'Emergency fund full'),
+      full = o.dates.find(d => d[0] === 'Full emergency fund saved'),
       step = [...o.steps, ...o.then].find(s => /^Build your emergency fund/.test(s.title));
     if (full && step) assert.ok(step.when.endsWith(full[1]), `${id}: ${step.when} and ${full[1]}`);
   });

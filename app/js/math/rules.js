@@ -128,7 +128,7 @@ export const JOBS = {
   accounts: [
     ['hub', 'Main hub', 'Pay lands here, bills come out'],
     ['spend', 'Everyday spending', 'Day-to-day buying'],
-    ['save', 'Savings bucket', 'Little e, big e or a goal'],
+    ['save', 'Savings bucket', 'Your emergency fund or a goal'],
     ['backup', 'Backup', 'Open, kept just in case'],
   ],
   card: [
@@ -139,8 +139,8 @@ export const JOBS = {
 };
 export const ONE_ONLY = ['hub', 'main'];
 export const BUCKETS = [
-  ['littlee', 'Little e'],
-  ['bige', 'Big e'],
+  ['littlee', 'Starter emergency fund'],
+  ['bige', 'Full emergency fund'],
   ['goal', 'A goal'],
 ];
 export const JOB_KINDS = ['checking', 'savings', 'hysa', 'cashhome', 'card'];

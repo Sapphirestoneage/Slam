@@ -14,16 +14,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=347f9593';
-import { retirement, returnOf, drawOf } from './retire.js?v=347f9593';
-import { debtPlan } from './moves.js?v=347f9593';
-import { labelOf, ladder } from './flow.js?v=347f9593';
-import { forecast } from './forecast.js?v=347f9593';
-import { taxes } from './tax.js?v=347f9593';
-import { isRetired } from './income.js?v=347f9593';
-import { notCounted } from './waits.js?v=347f9593';
-import { RULES, DEBT_KINDS } from './rules.js?v=347f9593';
-import { money, pct, months as span } from './fmt.js?v=347f9593';
+} from './picture.js?v=c84df342';
+import { retirement, returnOf, drawOf } from './retire.js?v=c84df342';
+import { debtPlan } from './moves.js?v=c84df342';
+import { labelOf, ladder } from './flow.js?v=c84df342';
+import { forecast } from './forecast.js?v=c84df342';
+import { taxes } from './tax.js?v=c84df342';
+import { isRetired } from './income.js?v=c84df342';
+import { notCounted } from './waits.js?v=c84df342';
+import { RULES, DEBT_KINDS } from './rules.js?v=c84df342';
+import { money, pct, months as span } from './fmt.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -74,8 +74,8 @@ export function keyDates(p, now = new Date()) {
       ? { id: 'debtfree', label: dd.two ? 'All debt gone' : 'Debt free', m: plan.months, metric: allAt }
       : null,
     ...[
-      ['littlee', 'Little e full', 'littleAt'],
-      ['bige', 'Big e full', 'bigAt'],
+      ['littlee', 'Starter emergency fund saved', 'littleAt'],
+      ['bige', 'Full emergency fund saved', 'bigAt'],
     ]
       .map(([id, label, key]) => {
         const metric = (q, n) => forecast(q, n)?.[key] ?? null;
@@ -245,8 +245,10 @@ export function safety(p) {
     need = pay * RULES.lifeTimes;
   const items = [
     ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
-    ld.hold ? ['Little e saved (on hold: your cash is your runway)', null] : ['Little e saved', ld.littlee.done],
-    ['Big e saved', ld.bige.done],
+    ld.hold
+      ? ['Starter emergency fund (on hold: your cash is your runway)', null]
+      : ['Starter emergency fund', ld.littlee.done],
+    ['Full emergency fund', ld.bige.done],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,
     debts.length ? ['No high-interest debt', !debts.some(isHeavy)] : null,
     [].concat(a.dependents ?? []).some(x => !['none', 'pet'].includes(x))

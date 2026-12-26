@@ -239,8 +239,8 @@ test('a blank balance is never zero: totals read "at least", dates wait, and eac
   assert.deepEqual(o.retire.map(r => r[1]).filter(v => v.startsWith('needs')).length, 4, 'invested and the three ages');
   assert.deepEqual(o.dates, [
     ['Debt free', 'needs 2 amounts'],
-    ['Starter emergency fund full', 'needs 2 amounts'],
-    ['Emergency fund full', 'needs 4 amounts'],
+    ['Starter emergency fund saved', 'needs 2 amounts'],
+    ['Full emergency fund saved', 'needs 4 amounts'],
     ['Work optional', 'needs 5 amounts'],
   ]);
   assert.deepEqual(

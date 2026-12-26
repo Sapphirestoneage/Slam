@@ -364,7 +364,7 @@ test('the score, the X-ray, Return on Hassle and the second engine', () => {
   const filling = cardOf(plan({ match: 'none' }), 'score', 'score');
   assert.match(
     filling.text,
-    /^Step 5 of 9, \d+% of the way to step 6\. This step: Build your big cushion to \$[\d,]+\./
+    /^Step 5 of 9, \d+% of the way to step 6\. This step: Build your full emergency fund to \$[\d,]+\./
   );
   // Pay under what goes out: step 1, and the measures tied to that step are what holds it.
   const tight = cardOf(plan({ pay_amt: 2500, retire_monthly: 0 }), 'score', 'score');

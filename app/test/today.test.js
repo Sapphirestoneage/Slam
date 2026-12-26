@@ -231,3 +231,57 @@ test('the first check-in says what moved, and Today does not name the step twice
   assert.match(f.rest, /^Next: /);
   assert.equal(f.more, '');
 });
+
+// SLAM-NIGHT-1: one name for each step. A client reads "starter emergency fund" and "full emergency fund"; the coach's
+// words sit in a `coach` field that a screen shows beside the plain name only in coach view (screens/road.js).
+test('with coach view off, no page and no data file uses a coach word for a step', async () => {
+  const { path, beside } = await import('../js/math/path.js');
+  const { keyDates, safety } = await import('../js/math/outlook.js');
+  const { onePage } = await import('../js/math/onepage.js');
+  const { focusAll } = await import('../js/math/focus.js');
+  const { ratios } = await import('../js/math/ratios.js');
+  const { allMath } = await import('../js/math/stuff.js');
+  const { brief } = await import('../js/math/levels.js');
+  const { JOBS, BUCKETS } = await import('../js/math/rules.js');
+  const COACH = /\blittle e\b|\bbig e\b|quiet quitting|coast fi\b|\$[\d,]+ buffer|small surprises|big cushion/i,
+    plain = x => JSON.stringify(x, (k, v) => (k === 'coach' ? undefined : v)) ?? '',
+    said = text => text.match(new RegExp(`.{0,40}(${COACH.source}).{0,20}`, 'i'))?.[0];
+  for (const f of ['questions', 'glossary', 'decks', 'sims']) {
+    const text = plain(JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8')));
+    assert.equal(said(text), undefined, `data/${f}.json`);
+  }
+  assert.equal(said(plain([HAVE, JOBS, BUCKETS])), undefined);
+  for (const c of CLIENTS) {
+    const p = structuredClone(c.plan);
+    const all = [
+      path,
+      pathView,
+      standing,
+      fourNumbers,
+      focusAll,
+      candidates,
+      thingsToDo,
+      keyDates,
+      onePage,
+      five,
+      lead,
+    ];
+    const text = plain([
+      ...all.map(fn => fn(p, NOW)),
+      keepDoing(p),
+      safety(p),
+      ratios(p),
+      allMath(p),
+      brief(p),
+      beside(p, NOW),
+    ]);
+    assert.equal(said(text), undefined, c.id);
+  }
+  // The coach's word is still there for coach view, on the four steps that have one.
+  assert.deepEqual(
+    path(CLIENTS[0].plan)
+      .map(s => s.coach)
+      .filter(Boolean),
+    ['Little e', 'Big e', 'Quiet Quitting FI', 'Coast FI']
+  );
+});

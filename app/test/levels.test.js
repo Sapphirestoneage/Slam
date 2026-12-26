@@ -57,7 +57,7 @@ test('skills fit the step, mix groups, and drop off once done', () => {
   assert.ok(new Set(s.map(x => x.group)).size > 1);
   p.skills = { [s[0].id]: '2026-12-04' };
   assert.ok(!skillsFor(p, SKILLS).some(x => x.id === s[0].id));
-  assert.match(brief(p).level, /^Level 2 of \d+: Little e/);
+  assert.match(brief(p).level, /^Level 2 of \d+: Starter emergency fund/);
   assert.equal(brief(p).skills, 1);
 });
 

@@ -16,15 +16,15 @@ import {
   isHeavy,
   rateOf,
   promoLeft,
-} from './picture.js?v=099d9346';
-import { RULES } from './rules.js?v=099d9346';
-import { typicalFill } from './rough.js?v=099d9346';
-import { retirement } from './retire.js?v=099d9346';
-import { debtDates, debtCurve, growth } from './outlook.js?v=099d9346';
-import { moneyFlow, retiredDraw } from './flow.js?v=099d9346';
-import { waiting } from './waits.js?v=099d9346';
-import { isRetired } from './income.js?v=099d9346';
-import { money, short, num, pct, monthYear, addMonths } from './fmt.js?v=099d9346';
+} from './picture.js?v=c84df342';
+import { RULES } from './rules.js?v=c84df342';
+import { typicalFill } from './rough.js?v=c84df342';
+import { retirement } from './retire.js?v=c84df342';
+import { debtDates, debtCurve, growth } from './outlook.js?v=c84df342';
+import { moneyFlow, retiredDraw } from './flow.js?v=c84df342';
+import { waiting } from './waits.js?v=c84df342';
+import { isRetired } from './income.js?v=c84df342';
+import { money, short, num, pct, monthYear, addMonths } from './fmt.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;
@@ -124,7 +124,7 @@ export function five(p, now = new Date()) {
   );
   const NAMES = {
     gap: 'Left each month',
-    cushion: 'Cushion',
+    cushion: 'Emergency fund',
     debt: 'High-interest debt',
     future: retired ? 'Taken from savings' : 'Retirement number',
     worth: 'Net worth',

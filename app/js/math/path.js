@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The SLAM path (Eli's order of operations). Each step: a plain action, the step's name, what you get, and whether it
-// is
-// done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
-// which never counts as done.
-import { RULES } from './rules.js?v=347f9593';
-import { REF } from './ref.js?v=347f9593';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=347f9593';
-import { ladder, retiredDraw } from './flow.js?v=347f9593';
-import { retirement } from './retire.js?v=347f9593';
-import { money } from './fmt.js?v=347f9593';
-import { soloWork, isRetired } from './income.js?v=347f9593';
+// is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
+// first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
+// never counts as done.
+import { RULES } from './rules.js?v=c84df342';
+import { REF } from './ref.js?v=c84df342';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=c84df342';
+import { ladder, retiredDraw } from './flow.js?v=c84df342';
+import { retirement } from './retire.js?v=c84df342';
+import { money } from './fmt.js?v=c84df342';
+import { soloWork, isRetired } from './income.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -59,8 +59,9 @@ export function path(p) {
           },
     {
       id: 'littlee',
-      act: `Save ${money(le)} for small surprises`,
-      name: 'Little e',
+      act: `Save ${money(le)} for a starter emergency fund`,
+      name: 'Starter emergency fund',
+      coach: 'Little e',
       get: 'A flat tire stops being a crisis.',
       // While the cash is the runway, little e waits.
       done: ld.hold ? 'hold' : ld.littlee.done,
@@ -103,8 +104,9 @@ export function path(p) {
     },
     {
       id: 'bige',
-      act: be.v == null ? 'Build your big cushion' : `Build your big cushion to ${money(be.v)}`,
-      name: 'Big e (Rule of 5)',
+      act: `Build your full emergency fund${be.v == null ? '' : ` to ${money(be.v)}`}`,
+      name: 'Full emergency fund (Rule of 5)',
+      coach: 'Big e',
       get: 'Losing a job becomes a plan, not a panic.',
       // While the cash is the runway, big e waits with little e: the same cash is not also a cushion that is done.
       done: ld.hold ? 'hold' : ld.bige.done,
@@ -120,15 +122,17 @@ export function path(p) {
     },
     {
       id: 'quiet',
-      act: `Reach Quiet Quitting FI: ${n(ret.quiet)} invested`,
-      name: 'Quiet Quitting FI',
+      act: `Invest ${n(ret.quiet)}, so any job will do`,
+      name: 'Any job will do',
+      coach: 'Quiet Quitting FI',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
       done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
     {
       id: 'coast',
-      act: `Reach Coast FI: ${n(ret.coast)} invested`,
-      name: 'Coast FI',
+      act: `Invest ${n(ret.coast)}, so saving can stop`,
+      name: 'Saving can stop',
+      coach: 'Coast FI',
       get: 'You could stop saving for retirement completely and still get there.',
       done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
@@ -180,7 +184,7 @@ export function beside(p, now = new Date()) {
       line: open
         ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
           'to build. One check each year keeps it true.'
-        : `Opens at Coast FI${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
+        : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
           'without adding more, so your time can go to what you want to build.',
     },
     giving: {

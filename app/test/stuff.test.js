@@ -212,7 +212,7 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
   let b = beside(p, NOW);
   assert.equal(b.giving.can, false);
   assert.equal(b.sparks.open, false);
-  assert.match(b.sparks.line, /^Opens at Coast FI/);
+  assert.match(b.sparks.line, /^Opens once saving can stop/);
   // No heavy debt: giving can be turned on. It is off until the person turns it on.
   p.debts = [];
   b = beside(p, NOW);

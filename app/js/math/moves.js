@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=347f9593';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=c84df342';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=347f9593';
-import { goalPlans } from './goalplans.js?v=347f9593';
-import { retirement } from './retire.js?v=347f9593';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=347f9593';
-import { payoff } from './debt.js?v=347f9593';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=347f9593';
-import { checkMoves } from './checks.js?v=347f9593';
-import { soloWork } from './income.js?v=347f9593';
-import { slowCheck } from './edges.js?v=347f9593';
-import { REF } from './ref.js?v=347f9593';
-import { forecast } from './forecast.js?v=347f9593';
+} from './picture.js?v=c84df342';
+import { goalPlans } from './goalplans.js?v=c84df342';
+import { retirement } from './retire.js?v=c84df342';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=c84df342';
+import { payoff } from './debt.js?v=c84df342';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=c84df342';
+import { checkMoves } from './checks.js?v=c84df342';
+import { soloWork } from './income.js?v=c84df342';
+import { slowCheck } from './edges.js?v=c84df342';
+import { REF } from './ref.js?v=c84df342';
+import { forecast } from './forecast.js?v=c84df342';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,8 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=347f9593';
-import { undated } from './waits.js?v=347f9593';
+} from './gaps.js?v=c84df342';
+import { undated } from './waits.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -137,7 +137,7 @@ export function candidates(p, now = new Date()) {
   if (leGap > 0 && !ld.hold)
     add({
       id: 'littlee',
-      title: `Save ${money(leGap)} more for little e`,
+      title: `Save ${money(leGap)} more for a starter emergency fund`,
       why:
         `Get to ${money(ld.littlee.need)} in savings so a small surprise never goes on a card.` +
         (spare ? ` At ${money(spare)} a month.` : '') +
@@ -290,7 +290,7 @@ export function candidates(p, now = new Date()) {
   if (be.v != null && ld.bige.gap > 0 && !(left != null && left <= 0 && !earning)) {
     add({
       id: 'bige',
-      title: `Build your cushion to ${money(be.v)}`,
+      title: `Build your full emergency fund to ${money(be.v)}`,
       why:
         `Rule of 5: ${Math.round(be.monthsOf * 10) / 10} months of what goes out.` +
         `${/^ Keep/.test(fromTo('bige')) ? '' : ' Keep it in a high-yield savings account.'}${fromTo('bige')}` +
@@ -318,7 +318,7 @@ export function candidates(p, now = new Date()) {
       title: waits ? `Then invest ${money(more)} a month` : `Invest ${money(more)} more a month`,
       why:
         (waits
-          ? `Once ${heavy.length ? 'the high-interest debt is gone and ' : ''}your cushion is full, that much is ` +
+          ? `Once ${heavy.length ? 'the high-interest debt is gone and ' : ''}your full emergency fund is saved, that much is ` +
             `free each month. ` +
             (ret.planAge ? `It gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '')
           : part

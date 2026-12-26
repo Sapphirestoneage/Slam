@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=099d9346';
-import { untilKnown } from './waits.js?v=099d9346';
-import { DEBT_KINDS } from './rules.js?v=099d9346';
-import { isRetired } from './income.js?v=099d9346';
-import { retiredRows } from './retired.js?v=099d9346';
-import { unnamed } from './gaps.js?v=099d9346';
-import { retirement } from './retire.js?v=099d9346';
-import { taxes } from './tax.js?v=099d9346';
-import { money, pct, num } from './fmt.js?v=099d9346';
+} from './picture.js?v=c84df342';
+import { untilKnown } from './waits.js?v=c84df342';
+import { DEBT_KINDS } from './rules.js?v=c84df342';
+import { isRetired } from './income.js?v=c84df342';
+import { retiredRows } from './retired.js?v=c84df342';
+import { unnamed } from './gaps.js?v=c84df342';
+import { retirement } from './retire.js?v=c84df342';
+import { taxes } from './tax.js?v=c84df342';
+import { money, pct, num } from './fmt.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -174,23 +174,23 @@ function allRatios(p, mode) {
       ),
       row(
         'coast',
-        'Coast FI progress',
+        'Saving can stop, so far',
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
         `100% = ${money(ret.coast)} invested`,
-        'Coast FI',
+        'SLAM road, step 8',
         ret.how,
         1
       ),
       row(
         'quiet',
-        'Quiet Quitting FI progress',
+        'Any job will do, so far',
         qq,
         pct(qq),
         ret.quietDone,
         ret.quiet ? `100% = ${money(ret.quiet)} invested` : 'A full Roth IRA each year already gets you there',
-        'SLAM Quiet Quitting FI',
+        'SLAM road, step 7',
         ret.how,
         1
       ),

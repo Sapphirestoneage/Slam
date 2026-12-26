@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=347f9593';
-import { notCounted } from './waits.js?v=347f9593';
-import { goalPlan } from './goalplans.js?v=347f9593';
-import { retirement, paceLine } from './retire.js?v=347f9593';
-import { forecast } from './forecast.js?v=347f9593';
-import { path, currentStep } from './path.js?v=347f9593';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=347f9593';
-import { thingsToDo } from './todo.js?v=347f9593';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=347f9593';
-import { retiredDraw } from './flow.js?v=347f9593';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=347f9593';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=c84df342';
+import { notCounted } from './waits.js?v=c84df342';
+import { goalPlan } from './goalplans.js?v=c84df342';
+import { retirement, paceLine } from './retire.js?v=c84df342';
+import { forecast } from './forecast.js?v=c84df342';
+import { path, currentStep } from './path.js?v=c84df342';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=c84df342';
+import { thingsToDo } from './todo.js?v=c84df342';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=c84df342';
+import { retiredDraw } from './flow.js?v=c84df342';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=c84df342';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -129,7 +129,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     const rw = candidates(p, now).find(m => m.id === 'runway');
     return say(
       (rw ? rw.line : `Your cash covers about ${num(cu)} ${num(cu) === '1' ? 'month' : 'months'} without pay.`) +
-        (be.v != null ? ` Big e for you is ${num(be.monthsOf)} months, ${money(be.v)}.` : '')
+        (be.v != null ? ` Your full emergency fund is ${num(be.monthsOf)} months, ${money(be.v)}.` : '')
     );
   }
   if (why === 'work') {
@@ -156,7 +156,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
   if (why === 'goal')
     return say(
       left > 0
-        ? `${money(left)} a month is free for it. Your cushion steps come first, so a surprise ` +
+        ? `${money(left)} a month is free for it. Your emergency fund steps come first, so a surprise ` +
             `doesn't land on the goal.`
         : `Right now nothing is left over each month, so the first move makes room for it.`
     );

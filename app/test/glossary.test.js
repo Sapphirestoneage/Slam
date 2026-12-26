@@ -15,7 +15,14 @@ test('the glossary: each term once, with a short plain meaning', () => {
   for (const t of g.terms) {
     assert.ok(t.say.length >= 30 && t.say.length <= 220, `${t.term}: one or two plain sentences`);
   }
-  for (const must of ['Little e', 'Big e', 'Coast FI', 'Left over', 'Minimum payment', 'Typical value'])
+  for (const must of [
+    'Starter emergency fund',
+    'Full emergency fund',
+    'Saving can stop',
+    'Left over',
+    'Minimum payment',
+    'Typical value',
+  ])
     assert.ok(
       g.terms.some(t => t.term === must),
       must

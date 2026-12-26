@@ -27,7 +27,7 @@
         }
       ],
       "needs": "your cash, your spending and your pay.",
-      "do": "Build big e, and know your needs-only month."
+      "do": "Build your full emergency fund, and know your needs-only month."
     },
     {
       "id": "spend",
@@ -465,7 +465,7 @@
       "title": "Can I afford it?",
       "sub": "The permission meter: always a trade, never a flat no",
       "group": "Big purchases",
-      "needs": "your cash above little e, and what is left over each month.",
+      "needs": "your cash above your starter emergency fund, and what is left over each month.",
       "do": "Pick the trade you would rather make.",
       "inputs": [
         {
