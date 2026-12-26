@@ -30,17 +30,19 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 786. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 788. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (94)
+### December 2026: open (96)
 
 | # | What it is about |
 |---|---|
+| [787](docs/questions/2026-12.md#q787) | SLAM-NIGHT-1, Task 8 (Dec 26 2026): the reference answers for windfall and rent or buy need four rules from you. |
+| [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [785](docs/questions/2026-12.md#q785) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
 | [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |
 | [783](docs/questions/2026-12.md#q783) | SLAM-PHOTO-1: after the fix of the picture reader the app's own code is over its limit of 32,000 lines (the run prints t |
