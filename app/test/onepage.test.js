@@ -198,11 +198,14 @@ test('the savings rate says what is going in and what is only possible', () => {
     [row(p).show, row(p).ok, all(p).show, all(p).ok],
     ['20% is possible', null, '20% is possible', null]
   );
-  assert.deepEqual([tile(p).value, tile(p).sub], ['20%', 'is possible, if what is left over is saved']);
+  assert.deepEqual(
+    [tile(p).value, tile(p).sub],
+    ['20%', 'is possible, if what is left over goes to your high-interest debt']
+  );
   p.a.retire_monthly = 300;
   assert.equal(savingsRate(p).say, '5% going in, 24% is possible');
   assert.deepEqual([row(p).show, row(p).ok], ['5% going in, 24% is possible', null], 'no "on target" for a part');
-  assert.equal(tile(p).sub, 'is possible, if what is left over is saved. 5% is going in now');
+  assert.equal(tile(p).sub, 'is possible, if what is left over goes to your high-interest debt. 5% is going in now');
   p.a.save_now = 1279;
   assert.deepEqual([savingsRate(p).say, row(p).show, row(p).ok], ['24%', '24%', true]);
   assert.equal(tile(p).sub, 'of what you earn is saved');

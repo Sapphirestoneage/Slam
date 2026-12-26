@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=473cdf9a';
-import * as store from '../store.js?v=473cdf9a';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=473cdf9a';
-import { retirement } from '../math/retire.js?v=473cdf9a';
-import { candidates } from '../math/moves.js?v=473cdf9a';
-import { path, currentStep } from '../math/path.js?v=473cdf9a';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=473cdf9a';
-import { notCounted } from '../math/waits.js?v=473cdf9a';
-import { blanksBar } from './openbars.js?v=473cdf9a';
-import { focusAll } from '../math/focus.js?v=473cdf9a';
-import * as auth from '../auth.js?v=473cdf9a';
-import { money, pct } from '../math/fmt.js?v=473cdf9a';
+import { h, btn, mount } from '../ui.js?v=45933871';
+import * as store from '../store.js?v=45933871';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=45933871';
+import { retirement } from '../math/retire.js?v=45933871';
+import { candidates } from '../math/moves.js?v=45933871';
+import { path, currentStep } from '../math/path.js?v=45933871';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=45933871';
+import { notCounted } from '../math/waits.js?v=45933871';
+import { blanksBar } from './openbars.js?v=45933871';
+import { focusAll } from '../math/focus.js?v=45933871';
+import * as auth from '../auth.js?v=45933871';
+import { money, pct } from '../math/fmt.js?v=45933871';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -70,7 +70,7 @@ export function reveal(root, go) {
             1
           )
         : stat(
-            'Savings rate, if you save what\u2019s left',
+            `Savings rate, ${sr.iff || 'if what is left over is saved'}`,
             nc.needs('left') ?? sr.say,
             p.mode === 'fire'
               ? 'FIRE aims for 50% and up: about 17 years to work optional.'

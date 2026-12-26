@@ -2,13 +2,13 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=473cdf9a';
-import { val, leftOver, netWorth, toPay } from './picture.js?v=473cdf9a';
-import { goalPlans } from './goalplans.js?v=473cdf9a';
-import { forecast } from './forecast.js?v=473cdf9a';
-import { debtPlan } from './moves.js?v=473cdf9a';
-import { pathView } from './today.js?v=473cdf9a';
-import { guesses } from './sharpen.js?v=473cdf9a';
+import { money, addMonths, monthYear } from './fmt.js?v=45933871';
+import { val, leftOver, netWorth, toPay } from './picture.js?v=45933871';
+import { goalPlans } from './goalplans.js?v=45933871';
+import { forecast } from './forecast.js?v=45933871';
+import { debtPlan } from './moves.js?v=45933871';
+import { pathView } from './today.js?v=45933871';
+import { guesses } from './sharpen.js?v=45933871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];

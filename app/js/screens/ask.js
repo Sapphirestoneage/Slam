@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=473cdf9a';
-import * as store from '../store.js?v=473cdf9a';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=45933871';
+import * as store from '../store.js?v=45933871';
 import {
   steps,
   nextOpen,
@@ -13,16 +13,16 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=473cdf9a';
-import { ledger } from './ledger.js?v=473cdf9a';
-import { sharpened } from './outlook.js?v=473cdf9a';
-import { amount } from './amount.js?v=473cdf9a';
-import { totalLink } from './total.js?v=473cdf9a';
-import { sourceList } from './sources.js?v=473cdf9a';
-import { fiveBeside } from './five.js?v=473cdf9a';
-import { PARTS, partGraph } from '../math/five.js?v=473cdf9a';
-import { typicalOf } from '../math/rough.js?v=473cdf9a';
-import { terms } from '../terms.js?v=473cdf9a';
+} from '../flow.js?v=45933871';
+import { ledger } from './ledger.js?v=45933871';
+import { sharpened } from './outlook.js?v=45933871';
+import { amount } from './amount.js?v=45933871';
+import { totalLink } from './total.js?v=45933871';
+import { sourceList } from './sources.js?v=45933871';
+import { fiveBeside } from './five.js?v=45933871';
+import { PARTS, partGraph } from '../math/five.js?v=45933871';
+import { typicalOf } from '../math/rough.js?v=45933871';
+import { terms } from '../terms.js?v=45933871';
 
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown).
 let shown = null;

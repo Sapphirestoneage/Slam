@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=473cdf9a';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=45933871';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=473cdf9a';
-import { goalPlans } from './goalplans.js?v=473cdf9a';
-import { retirement } from './retire.js?v=473cdf9a';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=473cdf9a';
-import { debtPlan } from './debt.js?v=473cdf9a';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=473cdf9a';
-import { checkMoves } from './checks.js?v=473cdf9a';
-import { soloWork } from './income.js?v=473cdf9a';
-import { slowCheck } from './edges.js?v=473cdf9a';
-import { REF } from './ref.js?v=473cdf9a';
-import { forecast } from './forecast.js?v=473cdf9a';
+} from './picture.js?v=45933871';
+import { goalPlans } from './goalplans.js?v=45933871';
+import { retirement } from './retire.js?v=45933871';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=45933871';
+import { debtPlan } from './debt.js?v=45933871';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=45933871';
+import { checkMoves } from './checks.js?v=45933871';
+import { soloWork } from './income.js?v=45933871';
+import { slowCheck } from './edges.js?v=45933871';
+import { REF } from './ref.js?v=45933871';
+import { forecast } from './forecast.js?v=45933871';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,8 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=473cdf9a';
-import { undated } from './waits.js?v=473cdf9a';
+} from './gaps.js?v=45933871';
+import { undated } from './waits.js?v=45933871';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -253,6 +253,8 @@ export function candidates(p, now = new Date()) {
       add({
         id: 'heavy',
         pays: spare > 0,
+        // The one tap that says the left-over money is going to the debt (picture.js savingsRate reads it).
+        did: spare > 0 ? 'I am paying extra' : undefined,
         title: `Pay off the ${label} (${pct(rateOf(first), 0)}) first`.replace(') (', ', '),
         why:
           `Highest rate first. Put every spare dollar${spare ? ` (${money(spare)} a month)` : ''} ` +

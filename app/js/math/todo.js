@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=473cdf9a';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=473cdf9a';
-import { ladder } from './flow.js?v=473cdf9a';
-import { money, num, monthYear } from './fmt.js?v=473cdf9a';
+import { candidates, setAside, payday } from './moves.js?v=45933871';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=45933871';
+import { ladder } from './flow.js?v=45933871';
+import { money, num, monthYear } from './fmt.js?v=45933871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -182,6 +182,7 @@ export function keepDoing(p) {
     cu >= 3 && !ld.hold && `Your emergency fund covers ${num(cu)} months`,
     debts.length && p.a?.autopay === 'yes' && 'Your minimums are on autopay',
     debts.length && !debts.some(isHeavy) && 'You carry no high-interest debt',
+    debts.some(isHeavy) && left > 0 && p.done?.heavy === 'done' && 'Every spare dollar goes to your high-interest debt',
     put > 0 && `${money(put)} a month goes to retirement`,
     left > 0 && `You spend less than comes in: ${money(left)} is left each month`,
     ld.littlee.done === true && !ld.hold && 'Your starter emergency fund is full',

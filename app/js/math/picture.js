@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=473cdf9a';
-import { money, num, pct } from './fmt.js?v=473cdf9a';
-import { fill, fillSay } from './guess.js?v=473cdf9a';
-import { sourceIncome } from './income.js?v=473cdf9a';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=45933871';
+import { money, num, pct } from './fmt.js?v=45933871';
+import { fill, fillSay } from './guess.js?v=45933871';
+import { sourceIncome } from './income.js?v=45933871';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=473cdf9a';
+import { setAside } from './tax.js?v=45933871';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -41,8 +41,7 @@ export const invested = p => (b => (b.includes(null) ? null : b[0] + b[1]))([buc
 export const usableCash = p =>
   bucket(p, 'cash') == null ? null : inBucket(p, 'cash').reduce((s, x) => s + (x.status === 'locked' ? 0 : x.bal), 0);
 
-// Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
-// what the business is worth still counts in net worth.
+// Business lines ("For my business"): out of the personal plan, but what the business is worth counts in net worth.
 /** @param {Plan} p */
 export function business(p) {
   const has = (p.accounts || []).filter(x => x.biz && !GONE.includes(x.status)),
@@ -276,9 +275,9 @@ export function netWorth(p) {
   );
 }
 
-// Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
-// saved), out of everything you earn after taxes. going: the part that goes in today (retirement, the match, what you
-// said you put away each month). Until all of it does, say reads "9% going in, 25% is possible", never a plain rate.
+// Savings rate: retirement before pay lands + the match + what is left over, out of all you earn after taxes. going:
+// the part that goes in today (retirement, the match, what you put away each month, and all the left-over once you tap
+// "I am paying extra" on the debt task, p.done.heavy). Until all goes in: "9% going in, 25% is possible".
 /** @param {Plan} p */
 export function savingsRate(p) {
   const t = takeHome(p).v,
@@ -286,16 +285,19 @@ export function savingsRate(p) {
     pre = both(p, 'retire_monthly'),
     match = both(p, 'match_amt');
   if (t == null || left == null || t + pre <= 0)
-    return { ...r(null, 'Needs pay and spending.'), going: null, sure: false, say: pct(null) };
+    return { ...r(null, 'Needs pay and spending.'), going: null, sure: false, say: pct(null), iff: '' };
   const over = Math.max(0, left),
+    heavy = realDebts(p).some(isHeavy),
+    iff = `if what is left over ${heavy ? 'goes to your high-interest debt' : 'is saved'}`,
     v = (pre + match + over) / (t + pre + match),
-    going = (pre + match + Math.min(over, val(p, 'save_now') ?? 0)) / (t + pre + match),
+    put = heavy && p.done?.heavy === 'done' ? over : Math.min(over, val(p, 'save_now') ?? 0),
+    going = (pre + match + put) / (t + pre + match),
     sure = pct(going) === pct(v),
     how =
       `(${money(pre)} to retirement + ${money(match)} match + ${money(over)} left over) / (${money(t)} take-home + ` +
-      `${money(pre)} + ${money(match)}) = ${pct(v)}, if what is left over gets saved.`;
+      `${money(pre)} + ${money(match)}) = ${pct(v)}, ${iff}.`;
   const say = sure ? pct(v) : `${going > 0 ? `${pct(going)} going in, ` : ''}${pct(v)} is possible`;
-  return { ...r(v, how), going, sure, say };
+  return { ...r(v, how), going, sure, say, iff };
 }
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.
