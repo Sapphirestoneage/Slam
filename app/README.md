@@ -154,12 +154,18 @@ The parts you will meet most:
 | `js/math/tax.js` | Taxes for a year, with deductions and credits. Gross pay from take-home. |
 | `js/math/accounts.js` | Pre-tax or Roth, and which account the next dollar goes to, by tax saved. |
 | `js/math/later.js` | After work stops: the test against market history, tax on what comes out, the kinds of FI. |
+| `js/math/retireplan.js` | The one adapter to the retirement engine of Zack Williams (`game/vendor`, MIT): a plan in, SLAM numbers in today's dollars out. Nothing else calls the engine. |
+| `js/math/retireways.js` | The eight ways to take money out that the engine knows, with its settings for each. |
 | `js/math/homes.js` | Home amounts to tap: $100,000 to $2,000,000, starting from the typical price where the person lives. |
 | `js/math/after.js` | Spending after work stops as two lines: everyday spending by age, and health and insurance by age (own cover, then Medicare), with long-term care as a what-if. The health part of the FI number for any stopping age. |
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |
 | `js/math/bankfile.js` | Reads a bank or card file however the bank wrote it: commas, tabs or semicolons, summary lines above the header, no header, a misleading column name. |
 | `js/math/gather.js` | The list of papers to gather, made from the plan: a line for each card, loan and account, the pay stub, the match, the health plan. A line ticks itself when its numbers are in. |
+| `js/math/docread.js` | Bring your documents: from the text of a file to its values. Takes every Social Security number out and cuts account numbers to their last 4 (`scrub`), turns PDF pieces into printed lines, says which document it is, and hands the lines to its reader. |
+| `js/math/docpaper.js` | One reader for each kind of document (pay stub, W-2, Form 1040, bank, card, 401k / IRA / brokerage, loan, benefits summary): plain lines of text in, the values found out. |
+| `js/math/doclist.js` | The seven document cards and every field a document can fill: its name, its kind (money, percent, pick) and where it lives in the plan. Data only. |
+| `js/math/docfields.js` | What happens to a value a document gave: where it goes in the plan, document beats guess, two documents that disagree are asked about, Close until confirmed then Exact, and the one checklist of what is in and what is still needed. |
 | `js/math/progress.js` | One row a month from the check-in snapshots and the bank files: net worth, owed, in, out, kept, and how net worth moved. |
 | `js/math/pdf.js` | Rows from the text of a PDF statement: a line that starts with a date and ends with an amount. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
@@ -199,6 +205,8 @@ The parts you will meet most:
 | `js/screens/place.js` | The page of one place: its screens as rows. On My money each row carries its number. |
 | `js/screens/call.js` | On a call: where the plan stands, what to ask next (most useful first), and everything they told you by area. Each question comes back here. |
 | `js/screens/gather.js` | What to gather: the papers the plan still needs, what each is for, where to find it, and the screen that takes it in. Copies as a message. |
+| `js/screens/docs.js` | Bring your documents: seven cards, one file at a time, read on the device. Each value read shows with Yes / Change; values that disagree show both; the checklist of what is in and what is still needed. |
+| `js/screens/docs-taps.js` | The fields of a document card as taps and number boxes with Guess / Close / Exact, for a scan or a photo, and the box that changes one value. |
 | `js/screens/progress.js` | How far you have come: the change since the first month, net worth as a line, and each month's in, out, kept and net worth. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
@@ -218,10 +226,14 @@ The parts you will meet most:
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
 | `js/screens/skills.js` | The Learn tab: the skill tree. |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
+| `js/screens/paycheck.js` | My paycheck: one paycheck rebuilt line by line, the compare with the real stub, the W-2 boxes and the refund or amount to pay for the year. |
+| `js/screens/taxview.js` | The Tax view: the year in Form 1040 order, this year and next, with marginal rate, effective rate, room left in the bracket, and what the plan does not know yet. |
+| `js/screens/tax-fields.js` | The parts those two share: one number of `p.pay` or `p.taxx` with quick taps and Guess / Close / Exact, a fold that stays open, a list of lines with their math, and the taps for filing status and state. |
 | `js/screens/statements.js` | Net worth, cash flow, investments, the money log, key dates. |
 | `js/screens/decks.js` | A deck on screen, the library of every calculator and deck in its eight groups, the card of Main and the sims, and the levers for a goal. |
 | `js/screens/keep.js` | On Statements: the money log and the investments statement. On Today: "Here's where you're up to". On Tasks: what to do by when, and the cash flow calendar. On Money out: the budget passes. At a check-in: "Still true?". |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
+| `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |

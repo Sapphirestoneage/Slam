@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One rough total, for someone who does not know each line yet (math/guess.js keeps the rule: the guess stays the
 // total until the lines fill it). On a list it is a fold over the lines. On a question it is one button.
-import { h, btn } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { money } from '../math/fmt.js?v=c27f5063';
-import { listFill, fillSay } from '../math/guess.js?v=c27f5063';
-import { takeHome, spending } from '../math/picture.js?v=c27f5063';
-import { amount } from './amount.js?v=c27f5063';
+import { h, btn } from '../ui.js?v=afc8da44';
+import * as store from '../store.js?v=afc8da44';
+import { money } from '../math/fmt.js?v=afc8da44';
+import { listFill, fillSay } from '../math/guess.js?v=afc8da44';
+import { takeHome, spending } from '../math/picture.js?v=afc8da44';
+import { amount } from './amount.js?v=afc8da44';
 
 // Over a list of debts or accounts: give one rough total, or see how much of it the lines account for.
 export function totalRow(q, list, redraw) {

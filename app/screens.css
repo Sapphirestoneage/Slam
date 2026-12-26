@@ -1415,6 +1415,76 @@ main.gather > .btn {
   margin-bottom: 4px;
 }
 
+/* Bring your documents (screens/docs.js): the checklist in two folds, then one card for each document. */
+.docsum {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+  align-items: start;
+}
+.docsum > .card {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .docsum {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.card.doc {
+  margin: 10px 0;
+}
+.card.doc > h2,
+.card.doc > p {
+  margin: 0 0 4px;
+}
+.docnote,
+.docask {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--warn);
+}
+.docask p {
+  margin: 2px 0;
+}
+.doctaps {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+input.num.last4 {
+  width: 96px;
+}
+/* One value: its name, the value, how sure, Yes and Change. Down the list every part starts at the same place. */
+.list li.docrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 58px 60px 84px;
+  gap: 6px 10px;
+  align-items: center;
+}
+.docrow > strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.docrow > .btn {
+  width: 100%;
+}
+.docrow .edit {
+  grid-column: 1 / -1;
+}
+@media (max-width: 600px) {
+  .list li.docrow {
+    grid-template-columns: minmax(0, 1fr) 58px 60px 84px;
+  }
+  .docrow .what {
+    grid-column: 1 / -1;
+  }
+  .docrow > strong {
+    text-align: left;
+  }
+}
+
 /* How far you have come (screens/progress.js). */
 main.progress .tiles {
   margin: 10px 0;
@@ -1431,4 +1501,130 @@ main.progress .amt {
 }
 main.progress .amt small {
   display: block;
+}
+/* My paycheck and the Tax view (screens/paycheck.js, screens/taxview.js; their shared parts are in
+   screens/tax-fields.js). One number after another down a card or a fold, with room between them. */
+:is(.paycheck, .taxview) .field {
+  margin-top: 16px;
+}
+:is(.paycheck, .taxview) .card > .field:first-child {
+  margin-top: 0;
+}
+:is(.paycheck, .taxview) .card > .label {
+  margin-top: 16px;
+}
+:is(.paycheck, .taxview) .fold .fold {
+  margin: 12px 0 0;
+}
+/* A line with its math: the name and "Show the math" on the left, the amount on the first line at the right. */
+.lines li,
+.formrows li {
+  align-items: flex-start;
+}
+.lines li > div,
+.formrows li > div {
+  flex: 1;
+  min-width: 0;
+}
+.lines li > strong,
+.formrows li > strong {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lines details.math {
+  margin-top: 2px;
+}
+.paycheck .yearline {
+  font-size: 1.4rem;
+  margin: 2px 0 0;
+}
+.paycheck .vs small {
+  margin-top: 4px;
+}
+/* The form, line by line: the line number of Form 1040 in its own narrow column. */
+.formrows .no {
+  flex: none;
+  width: 1.9rem;
+  color: var(--muted);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+}
+.formrows .i {
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 6px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.formrows .iline {
+  margin: 6px 0 0;
+  font-size: var(--t-s);
+  color: var(--muted);
+}
+.formrows li.sum > div,
+.formrows li.end > div {
+  font-weight: 700;
+}
+.formrows li.note {
+  color: var(--muted);
+}
+.formrows li.end {
+  border-top: 2px solid var(--sap2);
+  font-size: 1.05rem;
+}
+/* Three numbers to know: two side by side and the third under them, at every width (a year is half a screen). */
+.taxyear .tiles {
+  grid-template-columns: repeat(2, 1fr);
+  margin: 10px 0;
+}
+.taxyear .tiles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.taxview .bullets {
+  margin: 6px 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+.taxview .bullets li {
+  margin: 6px 0;
+}
+/* One year at a time on a phone, picked with the two buttons. From 900 wide: both, side by side, and no buttons. */
+.taxview .yearpick {
+  margin: 10px 0;
+}
+.taxcols.show-now > .then,
+.taxcols.show-then > .now {
+  display: none;
+}
+@media (min-width: 900px) {
+  .taxview .yearpick {
+    display: none;
+  }
+  .taxcols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .taxcols.show-now > .then,
+  .taxcols.show-then > .now {
+    display: block;
+  }
+}
+
+/* Random markets: each way to take money out is a block of its own (name and count, one line, two numbers). */
+.markets .list.ways > li.way {
+  display: block;
+  padding: 12px 0;
+}
+.markets .way .vtop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.markets .way .list.stmt {
+  margin: 4px 0;
 }

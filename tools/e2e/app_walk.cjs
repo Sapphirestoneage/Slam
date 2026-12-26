@@ -75,7 +75,7 @@ const PICKS = [
   await page.waitForTimeout(200);
   // From the first question on, the Menu is there: a person can jump ahead to any stage and come back.
   if (!(await page.locator('.menubtn').count())) errors.push('no Menu on the first question: there is no way to jump ahead');
-  for (const to of ['actual', 'onepage', 'path', 'charts', 'sims', 'whatif', 'export']) {
+  for (const to of ['actual', 'onepage', 'path', 'charts', 'sims', 'whatif', 'export', 'paycheck', 'taxview', 'docs']) {
     await page.goto(`${BASE}/app/#/${to}`); await page.waitForTimeout(250);
     if (!page.url().includes(`#/${to}`)) errors.push(`jump ahead: ${to} sent the person to ${page.url().split('#')[1]}`);
     if (/Something broke|did not load|NaN|undefined/.test(await page.locator('#app').innerText())) errors.push(`jump ahead: ${to} shows a broken page`);

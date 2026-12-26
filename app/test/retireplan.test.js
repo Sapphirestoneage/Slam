@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The adapter to the retirement engine: a SLAM plan goes in, SLAM numbers in today's dollars come out. On a fixed
+// return the engine and SLAM's own year-by-year replay agree within 1%. Only the adapter calls the engine.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { CLIENTS } from './clients.js';
+import {
+  factsOf,
+  scenarioOf,
+  summaryOf,
+  runPlan,
+  tryWays,
+  tryConversions,
+  requiredOut,
+  oneChange,
+  WAYS,
+  SEED,
+  RUNS,
+} from '../js/math/retireplan.js';
+import { stress } from '../js/math/later.js';
+import { RULES } from '../js/math/rules.js';
+
+const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
+// The bundle sets one global. A function scope keeps it out of the test's own globals.
+const E = new Function(`${text('../../game/vendor/retire-engine.js')};return RetireEngine`)();
+const NOW = new Date();
+const plan = (id, more = {}) => {
+  const p = structuredClone(CLIENTS.find(c => c.id === id).plan);
+  p.a = { ...p.a, ...more };
+  return p;
+};
+const TAX = { filing: 'single', state: 'NY' };
+// A retired person with tax-free money only, so nothing but spending and growth moves the pile.
+const plain = (more = {}) => ({
+  name: 'Test',
+  age: 65,
+  stop: 65,
+  end: 95,
+  filing: 'single',
+  state: '',
+  gross: 0,
+  have: { pre: 0, free: 1000000, taxable: 0 },
+  add: { pre: 0, free: 0, taxable: 0 },
+  match: 0,
+  spend: 40000,
+  cover: 0,
+  medicare: 0,
+  benefit: 0,
+  claim: 67,
+  stocks: 0.75,
+  inflation: 0.02,
+  fixed: null,
+  ...more,
+});
+
+test('on a fixed return the engine and the replay agree within 1% at every age', () => {
+  for (const [fixed, spend] of [
+    [0.04, 40000],
+    [0.07, 55000],
+    [0.02, 30000],
+  ]) {
+    const f = plain({ fixed, spend }),
+      scn = scenarioOf(E, f, { runs: 5 }),
+      s = summaryOf(E.runSimulation(scn), scn),
+      years = f.end - f.stop,
+      flat = { first: 1900, stocks: Array(years).fill(fixed), bonds: Array(years).fill(fixed) },
+      // The replay eases everyday spending with age the same way: the change from the first stretch, by age.
+      extra = RULES.phases.slice(1).map(ph => [ph.from, ph.to, spend * (ph.part - 1)]),
+      own = stress({ start: 1000000, spend, age: 65, extra }, flat);
+    assert.equal(s.bands.length, own.median.length);
+    s.bands.forEach((row, i) => {
+      assert.equal(row.age, own.ages[i]);
+      const off = Math.abs(row.p50 - own.median[i]) / Math.max(1, own.median[i]);
+      assert.ok(off <= 0.01, `return ${fixed}, age ${row.age}: engine ${row.p50}, replay ${own.median[i]}`);
+      // A fixed return has no spread: the low and the high bands are the middle.
+      assert.equal(row.p10, row.p90);
+    });
+  }
+});
+
+test('the same plan gives the same answer each time: 1,000 runs and a fixed seed', () => {
+  const scn = scenarioOf(E, plain());
+  assert.equal(scn.simulationConfig.iterations, 1000);
+  assert.equal(RUNS, 1000);
+  assert.equal(scn.simulationConfig.seed, SEED);
+  assert.equal(scn.simulationConfig.inflationMode, 'fixed');
+  const a = runPlan(E, plain(), { runs: 200 }),
+    b = runPlan(E, plain(), { runs: 200 });
+  assert.deepEqual(a.bands, b.bands);
+  assert.equal(a.of100, b.of100);
+});
+
+test('random markets come back as bands by age, in order, and as "X of 100 work"', () => {
+  const r = runPlan(E, plain(), { runs: 300 });
+  assert.match(r.say, /^\d+ of 100 work$/);
+  assert.ok(r.of100 >= 0 && r.of100 <= 100);
+  assert.equal(r.bands[0].age, 65);
+  assert.equal(r.bands.at(-1).age, 95);
+  for (const row of r.bands) {
+    assert.ok(row.p10 <= row.p25 && row.p25 <= row.p50 && row.p50 <= row.p75 && row.p75 <= row.p90);
+  }
+  // Markets spread out: ten years in, a good market and a poor one are far apart.
+  assert.ok(r.bands[10].p90 > r.bands[10].p10 * 1.3);
+  assert.match(r.how, /Zack Williams \(MIT license\)/);
+});
+
+test('no words of chance: results say "of 100", never "probability" or "odds"', () => {
+  const f = plain({ have: { pre: 700000, free: 300000, taxable: 0 }, benefit: 2200 }),
+    says = [
+      runPlan(E, f, { runs: 100 }).how,
+      ...tryWays(E, f, { runs: 100 }).map(w => `${w.name} ${w.line} ${w.how} ${w.say}`),
+      tryConversions(E, f, { runs: 100 }).how,
+      requiredOut(E, f, { runs: 100 }).how,
+    ].join(' ');
+  assert.doesNotMatch(says, /probab|odds|chance|likel|\u2014|%\s*success/i);
+  assert.match(says, /of 100/);
+});
+
+test('more spending never helps, and more money never hurts', () => {
+  const at = more => runPlan(E, plain(more), { runs: 300 }).of100;
+  assert.ok(at({ spend: 30000 }) >= at({ spend: 45000 }));
+  assert.ok(at({ spend: 45000 }) >= at({ spend: 70000 }));
+  assert.ok(at({ have: { pre: 0, free: 1500000, taxable: 0 } }) >= at({}));
+  assert.ok(at({ benefit: 2500 }) >= at({}));
+});
+
+test('every one of his eight ways to take money out runs on the same plan', () => {
+  const rows = tryWays(E, plain({ spend: 45000 }), { runs: 200 });
+  assert.equal(rows.length, 8);
+  assert.deepEqual(
+    rows.map(r => r.id),
+    WAYS.map(w => w[0])
+  );
+  for (const r of rows) {
+    assert.ok(r.first > 0, r.id);
+    assert.ok(r.lean >= 0 && r.lean <= r.first * 1.5, r.id);
+    assert.match(r.say, /of 100 work/);
+  }
+  // The same amount each year starts at the plan's need. A share of what is left does not run dry.
+  assert.ok(Math.abs(rows[0].first - 45000) <= 450);
+  assert.equal(rows.find(r => r.id === 'vpw').of100, 100);
+});
+
+test('Roth conversions move pre-tax money in the years before required withdrawals', () => {
+  const f = plain({ have: { pre: 900000, free: 50000, taxable: 50000 }, benefit: 2000 }),
+    c = tryConversions(E, f, { runs: 200 });
+  assert.equal(c.off.converted, 0);
+  assert.ok(c.moved > 0);
+  assert.ok(c.years[0] >= 65 && c.years.at(-1) < 75);
+  assert.match(c.how, /from pre-tax to Roth/);
+  // Tax-free money only: nothing to move.
+  const none = tryConversions(E, plain(), { runs: 100 });
+  assert.equal(none.moved, 0);
+  assert.match(none.how, /change nothing/);
+});
+
+test('required withdrawals start at the IRS age and only when there is pre-tax money', () => {
+  const r = requiredOut(E, plain({ have: { pre: 1000000, free: 0, taxable: 0 }, benefit: 2000 }), { runs: 200 });
+  // Born 1960 or later: 75. Born 1951 to 1959: 73.
+  assert.equal(r.from, 75);
+  assert.ok(r.v > 20000 && r.v < 80000, String(r.v));
+  const none = requiredOut(E, plain(), { runs: 100 });
+  assert.equal(none.rows.length, 0);
+  assert.equal(none.from, null);
+});
+
+test('the solver names one change that reaches 90 of 100, and the change works', async () => {
+  const f = plain({ age: 50, stop: 60, gross: 120000, add: { pre: 12000, free: 0, taxable: 0 }, spend: 70000 }),
+    one = await oneChange(E, { ...f, have: { pre: 500000, free: 100000, taxable: 0 }, benefit: 2600 });
+  assert.equal(one.want, 90);
+  assert.ok(one.now < 90);
+  assert.equal(one.rows.length, 3);
+  assert.ok(one.best);
+  const less = one.rows.find(r => r.id === 'spend');
+  assert.ok(less.ok);
+  // Try the change it names: spend that much, and count again.
+  const to = Number(less.say.match(/Spend \$([\d,]+) a month/)[1].replace(/,/g, '')) * 12,
+    after = runPlan(
+      E,
+      { ...f, have: { pre: 500000, free: 100000, taxable: 0 }, benefit: 2600, spend: to },
+      { runs: 500 }
+    );
+  assert.ok(after.of100 >= 85, `after the change: ${after.of100}`);
+  // A plan already there needs no change.
+  const fine = await oneChange(E, plain({ spend: 20000 }));
+  assert.equal(fine.done, true);
+});
+
+test('a SLAM plan becomes facts: ages, money by tax kind, spending, health and Social Security', () => {
+  const f = factsOf(plan('near-retired', TAX), {}, NOW);
+  assert.equal(f.age, 61);
+  assert.ok(f.stop >= 61 && f.stop <= 70);
+  assert.equal(f.have.pre + f.have.free + f.have.taxable, 540000);
+  assert.equal(f.spend, 39600);
+  assert.ok(f.cover > 0 && f.medicare > 0);
+  assert.ok(f.benefit > 1500 && f.benefit < 4500);
+  assert.equal(f.filing, 'single');
+  assert.equal(f.state, 'NY');
+  // What is asked for wins over the plan.
+  assert.equal(factsOf(plan('near-retired', TAX), { stop: 67, spend: 50000 }, NOW).stop, 67);
+  // No age, spending or investments yet: nothing to run.
+  assert.equal(factsOf({ a: {} }, {}, NOW), null);
+});
+
+test('every made-up household runs without a broken number', () => {
+  for (const c of CLIENTS) {
+    const f = factsOf(c.plan, {}, NOW);
+    if (!f) continue;
+    const r = runPlan(E, f, { runs: 60 });
+    assert.ok(Number.isFinite(r.of100), c.id);
+    assert.ok(Number.isFinite(r.atStop) && Number.isFinite(r.atEnd) && Number.isFinite(r.first), c.id);
+    for (const row of r.bands) assert.ok(Number.isFinite(row.p50) && row.p50 >= 0, `${c.id} at ${row.age}`);
+  }
+});
+
+test('his scenario carries the plan: accounts by tax kind, costs by age, his license kept', () => {
+  const f = plain({
+      age: 58,
+      stop: 62,
+      cover: 9000,
+      medicare: 5000,
+      have: { pre: 400000, free: 100000, taxable: 50000 },
+    }),
+    scn = scenarioOf(E, f);
+  assert.deepEqual(
+    scn.accounts.map(a => a.type),
+    ['traditional_401k', 'roth_ira', 'taxable']
+  );
+  const cost = id => scn.expenses.find(e => e.id === id);
+  assert.equal(cost('spend-0').startAge, 62);
+  assert.equal(cost('spend-1').annualAmount, 32000);
+  // Your own cover stops the year before Medicare starts (his end age is the last year paid).
+  assert.equal(cost('cover').endAge, RULES.medicareAge - 1);
+  assert.equal(cost('medicare').startAge, RULES.medicareAge);
+  assert.equal(scn.profile.planningHorizonAge, 94);
+  assert.match(text('../../game/vendor/RETIRE-ENGINE-LICENSE.txt'), /MIT License/);
+  assert.match(text('../../game/vendor/RETIRE-ENGINE-LICENSE.txt'), /Zack/);
+});
+
+test('nothing but the adapter touches the engine', () => {
+  const dirs = ['../js/', '../js/math/', '../js/screens/'];
+  for (const d of dirs) {
+    for (const name of readdirSync(new URL(d, import.meta.url)).filter(n => n.endsWith('.js'))) {
+      const src = text(d + name),
+        calls = /RetireEngine\.|\.runSimulation\(|\.runIterations\(|E\.solve\(/.test(src);
+      if (name !== 'retireplan.js') assert.ok(!calls, `${name} calls the engine itself`);
+    }
+  }
+});

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { lineChart } from '../chart.js?v=c27f5063';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=afc8da44';
+import * as store from '../store.js?v=afc8da44';
+import { lineChart } from '../chart.js?v=afc8da44';
 import {
   afterWork,
   claimTable,
@@ -14,14 +14,17 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=c27f5063';
-import { CLAIMS, SCENES } from '../math/social.js?v=c27f5063';
-import { WITHDRAWALS } from '../math/outlook.js?v=c27f5063';
-import { RULES } from '../math/rules.js?v=c27f5063';
-import { short, money, pct } from '../math/fmt.js?v=c27f5063';
+} from '../math/later.js?v=afc8da44';
+import { CLAIMS, SCENES } from '../math/social.js?v=afc8da44';
+import { WITHDRAWALS } from '../math/outlook.js?v=afc8da44';
+import { RULES } from '../math/rules.js?v=afc8da44';
+import { short, money, pct } from '../math/fmt.js?v=afc8da44';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=c27f5063')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=afc8da44')).json());
+
+// Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
+export { markets } from './markets.js?v=afc8da44';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -153,6 +156,16 @@ export async function later(root, go, now = new Date()) {
         'Your plan, replayed through every market since 1871. Nothing here changes your plan.'
       ),
       out,
+      h(
+        'section',
+        { class: 'card slim' },
+        h(
+          'p',
+          {},
+          'History is one test. Random markets is another: 1,000 made-up markets, and other ways to take money out.'
+        ),
+        btn('Try random markets', () => go('markets'), 'ghost')
+      ),
       first
         ? h(
             'section',

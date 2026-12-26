@@ -173,6 +173,9 @@
  * @property {any} [taxx] What the tax view knows beyond the answers: ira and hsaDirect (paid in by hand), tuition
  *   and tuitionEarly, benefits, pension and withdrawals (a year, once retired), benchmark (the marketplace plan for
  *   a year), withheld (box 2 of a W-2), left and earlier (a job that started mid-year), and st.
+ * @property {{values: Record<string, {v: number|string, from: string, sure: boolean}>, seen: string[]}} [docs] Bring your
+ *   documents: each value a document gave, by field (v: a number or a short pick, from: the kind of document, sure:
+ *   the person said it is right), and the kinds of document seen. Never the file, its name or its text.
  */
 
 export {};

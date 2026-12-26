@@ -18,7 +18,9 @@ export const PLACES = [
     lines: [
       ['call', 'On a call: what to ask next'],
       ['gather', 'What to gather'],
+      ['docs', 'Bring your documents'],
       ['in', 'Money in'],
+      ['paycheck', 'My paycheck'],
       ['out', 'Money out'],
       ['owe', 'What you owe'],
       ['have', 'What you have'],
@@ -39,6 +41,7 @@ export const PLACES = [
       ['tasks', 'Tasks'],
       ['ratios', 'My ratios'],
       ['statements', 'Statements'],
+      ['taxview', 'Tax view'],
       ['later', 'After work stops'],
       ['charts', 'Charts'],
       ['math', 'Show the math'],

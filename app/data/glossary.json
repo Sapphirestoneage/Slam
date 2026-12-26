@@ -5,13 +5,17 @@
       "id": "take-home-pay",
       "term": "Take-home pay",
       "say": "What lands in your bank each payday, after taxes and anything taken out for retirement or health insurance.",
-      "also": ["take-home"]
+      "also": [
+        "take-home"
+      ]
     },
     {
       "id": "gross-pay",
       "term": "Gross pay",
       "say": "Your pay before taxes and anything else is taken out. The bigger number on a pay stub.",
-      "also": ["pay before taxes"]
+      "also": [
+        "pay before taxes"
+      ]
     },
     {
       "id": "left-over",
@@ -22,7 +26,10 @@
       "id": "minimum-payment",
       "term": "Minimum payment",
       "say": "The least a lender asks for each month. Paying only this keeps the account in good standing and pays the debt down slowly.",
-      "also": ["minimum", "minimums"]
+      "also": [
+        "minimum",
+        "minimums"
+      ]
     },
     {
       "id": "interest",
@@ -33,7 +40,9 @@
       "id": "apr",
       "term": "APR",
       "say": "The yearly interest rate on a debt. 24% APR on $1,000 costs about $20 a month.",
-      "also": ["interest rate"]
+      "also": [
+        "interest rate"
+      ]
     },
     {
       "id": "apy",
@@ -44,7 +53,9 @@
       "id": "0--promo",
       "term": "0% promo",
       "say": "A set time when a card charges no interest. When it ends, the usual rate applies to whatever is still owed.",
-      "also": ["promo"]
+      "also": [
+        "promo"
+      ]
     },
     {
       "id": "balance",
@@ -85,13 +96,17 @@
       "id": "big-e",
       "term": "Big e",
       "say": "The full emergency fund: about five months of what you spend, more if your income varies. Little e is its first part.",
-      "also": ["emergency fund"]
+      "also": [
+        "emergency fund"
+      ]
     },
     {
       "id": "hub-account",
       "term": "Hub account",
       "say": "The checking account your pay lands in and your bills leave from.",
-      "also": ["hub"]
+      "also": [
+        "hub"
+      ]
     },
     {
       "id": "buffer",
@@ -107,19 +122,25 @@
       "id": "high-yield-savings",
       "term": "High-yield savings",
       "say": "An online savings account that pays more interest than a regular one. A common home for an emergency fund.",
-      "also": ["HYSA"]
+      "also": [
+        "HYSA"
+      ]
     },
     {
       "id": "401-k",
       "term": "401(k)",
       "say": "A retirement account through a job. Money goes in from your paycheck before you see it. A 403(b) is the same idea at schools and nonprofits.",
-      "also": ["403(b)"]
+      "also": [
+        "403(b)"
+      ]
     },
     {
       "id": "solo-401k",
       "term": "Solo 401(k)",
       "say": "A 401(k) for someone who works for themselves and has no employees (a spouse can be in it). You put money in twice: as the worker, and as the business.",
-      "also": ["solo 401k"]
+      "also": [
+        "solo 401k"
+      ]
     },
     {
       "id": "sep-ira",
@@ -130,13 +151,17 @@
       "id": "match",
       "term": "Match",
       "say": "Money an employer adds to your retirement account when you put in your own. It is part of your pay, and you only get it by taking part.",
-      "also": ["employer match"]
+      "also": [
+        "employer match"
+      ]
     },
     {
       "id": "roth-ira",
       "term": "Roth IRA",
       "say": "A retirement account you open yourself. You put in money that was already taxed, and it grows and comes out tax-free later.",
-      "also": ["Roth"]
+      "also": [
+        "Roth"
+      ]
     },
     {
       "id": "traditional-ira",
@@ -167,19 +192,25 @@
       "id": "term-life-insurance",
       "term": "Term life insurance",
       "say": "Insurance that pays the people who count on your income if you die during a set number of years. Usually the low-cost kind.",
-      "also": ["term life"]
+      "also": [
+        "term life"
+      ]
     },
     {
       "id": "beneficiary",
       "term": "Beneficiary",
       "say": "The person an account or a policy goes to when you die. It is named on the account itself and overrides a will.",
-      "also": ["beneficiaries"]
+      "also": [
+        "beneficiaries"
+      ]
     },
     {
       "id": "health-care-proxy",
       "term": "Health care proxy",
       "say": "The person you name to make medical decisions for you if you cannot.",
-      "also": ["proxy"]
+      "also": [
+        "proxy"
+      ]
     },
     {
       "id": "disability-insurance",
@@ -205,7 +236,9 @@
       "id": "federal-student-loan",
       "term": "Federal student loan",
       "say": "A student loan from the government. It can be paused in school and has payment plans tied to income.",
-      "also": ["federal loan"]
+      "also": [
+        "federal loan"
+      ]
     },
     {
       "id": "savings-rate",
@@ -216,7 +249,9 @@
       "id": "financial-independence",
       "term": "Financial independence",
       "say": "When what you have invested can cover what you spend, so work is a choice. Often shortened to FI.",
-      "also": ["FI"]
+      "also": [
+        "FI"
+      ]
     },
     {
       "id": "coast-fi",
@@ -237,42 +272,139 @@
       "id": "withdrawal-rate",
       "term": "Withdrawal rate",
       "say": "The share of your investments you take out each year once work stops. 4% is the usual starting point, from research by William Bengen and the Trinity study.",
-      "also": ["4% rule"]
+      "also": [
+        "4% rule"
+      ]
     },
     {
       "id": "today-s-dollars",
       "term": "Today's dollars",
       "say": "Amounts shown as what they would buy now, with rising prices already taken out.",
-      "also": ["today’s dollars"]
+      "also": [
+        "today’s dollars"
+      ]
     },
     {
       "id": "unemployment",
       "term": "Unemployment",
       "say": "Weekly money from the state while you are between jobs and looking. It runs for a set number of weeks.",
-      "also": ["unemployment insurance"]
+      "also": [
+        "unemployment insurance"
+      ]
     },
     {
       "id": "stipend",
       "term": "Stipend",
       "say": "Money a school or program pays you to live on, such as a fellowship. Often no tax is taken out, so some may be owed at tax time.",
-      "also": ["fellowship"]
+      "also": [
+        "fellowship"
+      ]
     },
     {
       "id": "guess--close--exact",
       "term": "Guess, Close, Exact",
       "say": "How sure a number is. A tapped range is a guess, a typed number is close, and exact means you checked it against a statement.",
-      "also": ["Guess", "Exact"]
+      "also": [
+        "Guess",
+        "Exact"
+      ]
     },
     {
       "id": "typical-value",
       "term": "Typical value",
       "say": "A number the app suggests in grey when you have not given your own. It becomes yours only when you tap to use it or change it.",
-      "also": ["typical"]
+      "also": [
+        "typical"
+      ]
     },
     {
       "id": "rough-total",
       "term": "Rough total",
       "say": "One number for a whole group, like all your spending. It stays the total until the lines you fill in add up to more."
+    },
+    {
+      "id": "w-4",
+      "term": "W-4",
+      "say": "The form you give your job that says how much income tax to hold back from each paycheck. You can hand in a new one at any time.",
+      "also": [
+        "Form W-4"
+      ]
+    },
+    {
+      "id": "w-2",
+      "term": "W-2",
+      "say": "The form your job sends each January. Its boxes show your pay for the year and the tax taken from it. Your tax return starts from it.",
+      "also": [
+        "Form W-2"
+      ]
+    },
+    {
+      "id": "pay-stub",
+      "term": "Pay stub",
+      "say": "The slip that comes with each paycheck. It lists your pay before tax, every line taken out, and what lands in your bank.",
+      "also": [
+        "real stub"
+      ]
+    },
+    {
+      "id": "standard-deduction",
+      "term": "Standard deduction",
+      "say": "A set amount of income that is not taxed, the same for everyone with your filing status. Most people use it."
+    },
+    {
+      "id": "itemized-deductions",
+      "term": "Itemized deductions",
+      "say": "Your own list in place of the standard deduction: state and local tax, mortgage interest, giving. Used only when it adds up to more.",
+      "also": [
+        "itemize"
+      ]
+    },
+    {
+      "id": "adjusted-gross-income",
+      "term": "Adjusted gross income",
+      "say": "Your income for the year less a few amounts the tax form lets you take off first. Many limits and credits go by it.",
+      "also": [
+        "AGI"
+      ]
+    },
+    {
+      "id": "taxable-income",
+      "term": "Taxable income",
+      "say": "What is left of your income after deductions. The tax brackets are applied to this number."
+    },
+    {
+      "id": "marginal-rate",
+      "term": "Marginal rate",
+      "say": "The tax rate on your next dollar of income. It is the rate of the bracket your top dollars fall in.",
+      "also": [
+        "marginal tax rate"
+      ]
+    },
+    {
+      "id": "effective-rate",
+      "term": "Effective rate",
+      "say": "Your income tax for the year as a share of your income. It is lower than your marginal rate.",
+      "also": [
+        "effective tax rate"
+      ]
+    },
+    {
+      "id": "premium-credit",
+      "term": "Premium credit",
+      "say": "Help with the price of health insurance bought on the marketplace. It goes by your income and household size.",
+      "also": [
+        "premium tax credit"
+      ]
+    },
+    {
+      "id": "fsa",
+      "term": "FSA",
+      "say": "A flexible spending account from your job: money set aside before tax for health or child care costs, to use within the year."
+    },
+    {
+      "id": "garnishment",
+      "term": "Garnishment",
+      "say": "Money a court or an agency has your job take from your pay to cover a debt, such as child support or back taxes."
     }
   ]
 }
