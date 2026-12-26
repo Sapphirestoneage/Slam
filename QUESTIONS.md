@@ -30,17 +30,65 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 727. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 776. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (35)
+### December 2026: open (83)
 
 | # | What it is about |
 |---|---|
+| [775](docs/questions/2026-12.md#q775) | PROOF-1 (Dec 26 2026): What if, work left. |
+| [774](docs/questions/2026-12.md#q774) | PROOF-1 (Dec 26 2026): what a kid costs. |
+| [773](docs/questions/2026-12.md#q773) | PROOF-1 (Dec 26 2026): a tuition calculator. |
+| [772](docs/questions/2026-12.md#q772) | PROOF-1 (Dec 26 2026): Card vault rules. |
+| [771](docs/questions/2026-12.md#q771) | PROOF-1 (Dec 26 2026): money sent to family. |
+| [770](docs/questions/2026-12.md#q770) | PROOF-1 (Dec 26 2026): "today's pace" against a moving FI number. |
+| [769](docs/questions/2026-12.md#q769) | PROOF-1 (Dec 26 2026): how Joy per dollar ranks. |
+| [768](docs/questions/2026-12.md#q768) | PROOF-1 (Dec 26 2026): names in What if. |
+| [767](docs/questions/2026-12.md#q767) | PROOF-1 (Dec 26 2026): the monthly check-in. |
+| [766](docs/questions/2026-12.md#q766) | PROOF-1 (Dec 26 2026): four wordings on Today. |
+| [765](docs/questions/2026-12.md#q765) | PROOF-1 (Dec 26 2026): the Menu and the call page. |
+| [764](docs/questions/2026-12.md#q764) | PROOF-1 (Dec 26 2026): "Stretch your cash" for a person with no income. |
+| [763](docs/questions/2026-12.md#q763) | PROOF-1 (Dec 26 2026): the Undo strip. |
+| [762](docs/questions/2026-12.md#q762) | PROOF-1 (Dec 26 2026): the name of the debt tile. |
+| [761](docs/questions/2026-12.md#q761) | PROOF-1 (Dec 26 2026): Plan, calls left to you. |
+| [760](docs/questions/2026-12.md#q760) | PROOF-1 (Dec 26 2026): Tax view, numbers left. |
+| [759](docs/questions/2026-12.md#q759) | PROOF-1 (Dec 26 2026): what the Roth conversions card says. |
+| [758](docs/questions/2026-12.md#q758) | PROOF-1 (Dec 26 2026): a retired person who has not claimed Social Security. |
+| [757](docs/questions/2026-12.md#q757) | PROOF-1 (Dec 26 2026): the limits of "Find the one change". |
+| [756](docs/questions/2026-12.md#q756) | PROOF-1 (Dec 26 2026): a mortgage with no payment typed. |
+| [755](docs/questions/2026-12.md#q755) | PROOF-1 (Dec 26 2026): milestone dates on Goals and life. |
+| [754](docs/questions/2026-12.md#q754) | PROOF-1 (Dec 26 2026): My money, features left. |
+| [753](docs/questions/2026-12.md#q753) | PROOF-1 (Dec 26 2026): self-employed people. |
+| [752](docs/questions/2026-12.md#q752) | PROOF-1 (Dec 26 2026): year-so-far numbers saved before this batch. |
+| [751](docs/questions/2026-12.md#q751) | PROOF-1 (Dec 26 2026): the Taxes fold on Money in. |
+| [750](docs/questions/2026-12.md#q750) | PROOF-1 (Dec 26 2026): Me, calls left to you. |
+| [749](docs/questions/2026-12.md#q749) | PROOF-1 (Dec 26 2026): two emergency fund numbers. |
+| [748](docs/questions/2026-12.md#q748) | PROOF-1 (Dec 26 2026): Learn and the quizzes. |
+| [747](docs/questions/2026-12.md#q747) | PROOF-1 (Dec 26 2026): a privacy page for the app. |
+| [746](docs/questions/2026-12.md#q746) | PROOF-1 (Dec 26 2026): two states, and a state by name. |
+| [745](docs/questions/2026-12.md#q745) | PROOF-1 (Dec 26 2026): people in the home. |
+| [744](docs/questions/2026-12.md#q744) | PROOF-1 (Dec 26 2026): Bring your documents, work left. |
+| [743](docs/questions/2026-12.md#q743) | PROOF-1 (Dec 26 2026): Bring your documents, calls left to you. |
+| [742](docs/questions/2026-12.md#q742) | PROOF-1 (Dec 26 2026): "Yes, all N of these are right" on a document. |
+| [741](docs/questions/2026-12.md#q741) | PROOF-1 (Dec 26 2026): three gaps in Bring your documents. |
+| [740](docs/questions/2026-12.md#q740) | PROOF-1 (Dec 26 2026): the word for a rough mark on My paycheck. |
+| [739](docs/questions/2026-12.md#q739) | PROOF-1 (Dec 26 2026): five facts the independent proof marked unclear. |
+| [738](docs/questions/2026-12.md#q738) | PROOF-1 (Dec 26 2026): which batch goes to main. |
+| [737](docs/questions/2026-12.md#q737) | PROOF-1 (Dec 26 2026): a "not vibecoded" list for DESIGN.md. |
+| [736](docs/questions/2026-12.md#q736) | PROOF-1 (Dec 26 2026): the benchmark map's vendor cells. |
+| [735](docs/questions/2026-12.md#q735) | PROOF-1 (Dec 26 2026): the app's size limit. |
+| [734](docs/questions/2026-12.md#q734) | PROOF-1 (Dec 26 2026): Roth withdrawals in the retirement engine. |
+| [733](docs/questions/2026-12.md#q733) | PROOF-1 (Dec 26 2026): history replay against random markets. |
+| [732](docs/questions/2026-12.md#q732) | PROOF-1 (Dec 26 2026): spending in later life. |
+| [731](docs/questions/2026-12.md#q731) | PROOF-1 (Dec 26 2026): a retired person's income in the tax view. |
+| [730](docs/questions/2026-12.md#q730) | PROOF-1 (Dec 26 2026): four New York rules. |
+| [729](docs/questions/2026-12.md#q729) | PROOF-1 (Dec 26 2026): 2027 tax numbers. |
+| [728](docs/questions/2026-12.md#q728) | PROOF-1 (Dec 26 2026): payroll figures wait for a person's check. |
 | [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
 | [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
 | [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
