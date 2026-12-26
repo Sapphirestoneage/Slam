@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=511a1b4c';
-import { ledger } from './ledger.js?v=511a1b4c';
-import { sharpened } from './outlook.js?v=511a1b4c';
-import { amount } from './amount.js?v=511a1b4c';
-import { totalLink } from './total.js?v=511a1b4c';
-import { sourceList } from './sources.js?v=511a1b4c';
-import { roughPlan, typicalOf } from '../math/rough.js?v=511a1b4c';
-import { terms } from '../terms.js?v=511a1b4c';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=21f3c9a5';
+import * as store from '../store.js?v=21f3c9a5';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered, holds } from '../flow.js?v=21f3c9a5';
+import { ledger } from './ledger.js?v=21f3c9a5';
+import { sharpened } from './outlook.js?v=21f3c9a5';
+import { amount } from './amount.js?v=21f3c9a5';
+import { totalLink } from './total.js?v=21f3c9a5';
+import { sourceList } from './sources.js?v=21f3c9a5';
+import { fiveBeside } from './five.js?v=21f3c9a5';
+import { PARTS, partGraph } from '../math/five.js?v=21f3c9a5';
+import { typicalOf } from '../math/rough.js?v=21f3c9a5';
+import { terms } from '../terms.js?v=21f3c9a5';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -48,7 +50,16 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       go(to ?? 'plan');
       return to ? null : toast(sharpened(store.get()), null);
     }
-    const n = nextOpen(store.get(), data, key);
+    const n = nextOpen(store.get(), data, key),
+      now = store.get();
+    // The end of a part: its graph, once (screens/part.js). Not for one open question picked once the plan is showing.
+    if (
+      !(from === 'open' && now.revealed) &&
+      n?.round !== step.round &&
+      PARTS.includes(step.round) &&
+      !now.saw?.[step.round]
+    )
+      if (partGraph(now, step.round)) return go(`see/${step.round}`);
     go(n ? `q/${n.key}${from === 'open' ? '?from=open' : ''}` : store.get().revealed ? 'plan' : 'reveal');
   };
   const done = (v, st) => {
@@ -59,7 +70,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       `answer to "${step.ask.length > 28 ? step.ask.slice(0, 26) + '...' : step.ask}"`
     );
     // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
-    if (step.q.skips)
+    if (step.q.skips && holds(step.q.skipsIf, store.get()))
       store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
     next();
   };
@@ -74,8 +85,6 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       : step.q.type === 'sources'
         ? sourceList(step, p, next, at)
         : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
-  // From age and work on, the rough plan rides along under the question: grey where a typical number stands in.
-  const rp = level === 1 && !from ? roughPlan(p) : null;
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
     left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
@@ -101,68 +110,46 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     root,
     bar('Am I okay?', back),
     rounds(roundMap(p, data, key), go),
-    h(
-      'main',
-      { class: 'ask' },
-      catchLine ? h('p', { class: 'tip' }, catchLine) : null,
-      where,
-      tray,
-      (why =>
-        why
-          ? h(
-              'p',
-              { class: 'because' },
-              why,
-              ' \u00b7 ',
-              btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
-            )
-          : null)(because(step, p, data)),
-      h('h1', {}, terms(step.ask)),
-      help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
-      step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
-      body,
-      // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
-      ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
-      tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
-      rp
-        ? h(
-            'details',
-            { class: 'card roughplan' },
-            h(
-              'summary',
-              {},
-              h('span', { class: 'label' }, rp.rough ? 'Your rough plan \u25b8' : 'Your plan so far \u25b8'),
-              h('small', { class: 'muted' }, rp.summary)
-            ),
-            h(
-              'ul',
-              { class: 'list' },
-              rp.lines.map(l =>
-                h(
-                  'li',
-                  { class: l.solid ? '' : 'typical' },
-                  h('span', {}, l.label),
-                  h('strong', {}, l.value),
-                  h('small', {}, l.solid ? 'From your answers' : 'Typical for now')
-                )
-              )
-            ),
-            h('p', { class: 'muted small' }, rp.note)
-          )
-        : null,
+    fiveBeside(
+      level === 1 && (!from || from === 'open') ? p : null,
+      go,
       h(
-        'p',
-        { class: 'foot' },
-        btn(
-          home === 'profile'
-            ? 'Back to Profile'
-            : home !== 'plan'
-              ? 'Back'
-              : from === 'plan' || level > 1
-                ? 'Back to my plan'
-                : "Stop here, I'll come back",
-          () => go(store.get().started ? home : 'start'),
-          'link'
+        'main',
+        { class: 'ask' },
+        catchLine ? h('p', { class: 'tip' }, catchLine) : null,
+        where,
+        tray,
+        (why =>
+          why
+            ? h(
+                'p',
+                { class: 'because' },
+                why,
+                ' \u00b7 ',
+                btn('Change', () => go(`q/${step.q.if[0]}`), 'link')
+              )
+            : null)(because(step, p, data)),
+        h('h1', {}, terms(step.ask)),
+        help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
+        step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
+        body,
+        // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
+        ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
+        tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
+        h(
+          'p',
+          { class: 'foot' },
+          btn(
+            home === 'profile'
+              ? 'Back to Profile'
+              : home !== 'plan'
+                ? 'Back'
+                : from === 'plan' || level > 1
+                  ? 'Back to my plan'
+                  : "Stop here, I'll come back",
+            () => go(store.get().started ? home : 'start'),
+            'link'
+          )
         )
       )
     )

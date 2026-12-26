@@ -2,8 +2,10 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=511a1b4c';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=21f3c9a5';
 import {
+  spending,
+  SPEND_KEYS,
   val,
   takeHome,
   leftOver,
@@ -13,9 +15,9 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=511a1b4c';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=511a1b4c';
-import { money, addDays } from './fmt.js?v=511a1b4c';
+} from './picture.js?v=21f3c9a5';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=21f3c9a5';
+import { money, addDays } from './fmt.js?v=21f3c9a5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -71,6 +73,12 @@ export function moneyFlow(p) {
       label: 'Food, getting around, fun',
       amt: sp('spend_food') + sp('spend_move') + sp('spend_fun'),
       via: card ? labelOf(card) : spendAcct ? labelOf(spendAcct) : hubName,
+    },
+    // Spending no group holds: the part of a rough total not split up yet, and once-in-a-while costs.
+    {
+      label: 'Everything else',
+      amt: Math.max(0, (spending(p).v ?? 0) - SPEND_KEYS.reduce((sum, k) => sum + sp(k), 0)),
+      via: hubName,
     },
     {
       label: left >= 0 ? 'Left to save' : 'Short each month',

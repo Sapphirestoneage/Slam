@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The rough plan: from the moment age and work are known, a plan built from typical numbers, shown greyed. Each
-// answer replaces a typical number with the person's own, and a line turns solid once every number under it is theirs.
-// The same math as the real plan runs on a copy, so when every answer is in the rough plan IS the plan.
-import { REF } from './ref.js?v=511a1b4c';
-import { RULES } from './rules.js?v=511a1b4c';
-import { taxOn } from './tax.js?v=511a1b4c';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=511a1b4c';
-import { outlook } from './outlook.js?v=511a1b4c';
-import { rankGuesses } from './sharpen.js?v=511a1b4c';
-import { money, monthYear, addMonths } from './fmt.js?v=511a1b4c';
+// Typical numbers that stand in, greyed, until the person's own are in: pay for an age, spending from that pay, what
+// is invested. The same math as the real plan runs on a copy, so with every answer in, the copy is the plan.
+import { REF } from './ref.js?v=21f3c9a5';
+import { RULES } from './rules.js?v=21f3c9a5';
+import { taxOn } from './tax.js?v=21f3c9a5';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=21f3c9a5';
+import { outlook } from './outlook.js?v=21f3c9a5';
+import { rankGuesses } from './sharpen.js?v=21f3c9a5';
+import { money, monthYear, addMonths } from './fmt.js?v=21f3c9a5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)
@@ -67,74 +66,6 @@ export function typicalOf(p, key) {
   if (!SPEND_KEYS.includes(key) || val(p, key) != null) return null;
   const v = typicalFill(p).q.a[key];
   return v > 0 ? v : null;
-}
-
-// The three lines of the rough plan, each with whether it is solid yet, and the one-line summary for the fold.
-/** @param {Plan} p */
-export function roughPlan(p, now = new Date()) {
-  if (typeof p.a?.age !== 'number' || !p.a?.work) return null;
-  const { q, typical } = typicalFill(p),
-    has = (...ks) => ks.some(k => typical.has(k)),
-    // Nothing coming in is known yet and no spending either (between jobs, before the first amount): there is no
-    // typical number to lean on, so the lines wait and no pay or spending is invented.
-    bare = has('spend') && !(takeHome(q).v > 0),
-    left = bare ? null : leftOver(q).v,
-    o = outlook(q, now),
-    around = m => monthYear(addMonths(now, m)),
-    age = bare ? null : (o.planAge ?? o.fiAge);
-  const lines = [
-    {
-      id: 'left',
-      label: 'Left over each month',
-      value:
-        left == null
-          ? 'After what comes in and goes out is in'
-          : left < 0
-            ? `About ${money(-left)} short`
-            : `About ${money(left)}`,
-      solid: !has('pay', 'spend'),
-    },
-    {
-      id: 'debt',
-      label: 'Debt-free',
-      value: !realDebts(q).length
-        ? has('owe')
-          ? 'After your debts are in'
-          : 'Nothing owed'
-        : o.heavyFree != null && o.heavyFree !== o.debtFree
-          ? `Heavy debt gone around ${around(o.heavyFree)}. All debt, ${o.debtFree == null ? 'later' : around(o.debtFree)}.`
-          : o.debtFree != null
-            ? `Around ${around(o.debtFree)}`
-            : 'Not at these numbers yet',
-      solid: !has('owe', 'pay', 'spend'),
-    },
-    {
-      id: 'work',
-      label: 'Work optional',
-      value: age ? `Around age ${Math.round(age)}` : bare ? 'After your spending is in' : 'Not in view yet',
-      solid: !typical.size,
-    },
-  ];
-  const NAMES = { pay: 'your pay', spend: 'your spending', owe: 'what you owe', have: 'what you have' },
-    waiting = [...typical].map(k => NAMES[k]);
-  return {
-    lines,
-    rough: typical.size > 0,
-    summary:
-      [
-        left == null
-          ? null
-          : left < 0
-            ? `About ${money(-left)} more goes out than comes in a month`
-            : `About ${money(left)} left over a month`,
-        age ? `work optional around age ${Math.round(age)}` : null,
-      ]
-        .filter(Boolean)
-        .join(' \u00b7 ') || 'It fills in as you answer',
-    note: waiting.length
-      ? `Grey lines use typical numbers for ${waiting.join(', ').replace(/, ([^,]*)$/, ' and $1')}. They fill in as you answer.`
-      : 'Every line is from your own answers.',
-  };
 }
 
 // Once the plan is showing: is it still rough, and which three numbers would sharpen it most (sharpen.js ranks them).

@@ -16,48 +16,38 @@ const PICKS = [
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { range: '$800 to $1,200' }],
   [/^Food/, { range: '$200 to $400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { range: '$100 to $200' }], [/Fun/, { range: '$150 to $300' }],
-  // The lists come first, with no amounts: tap the kinds, add them, go on.
+  // The lists: tap the kinds, add them, then a balance on each, on the same page.
   [/What do you owe/, { list: async page => {
     await page.getByRole('button', { name: '+ Credit card' }).click(); await page.waitForTimeout(350);
     await page.getByRole('button', { name: '+ Student loan' }).click();
     await page.getByRole('button', { name: 'Add 2 debts' }).click();
-    if (await page.locator('.item.on').count()) throw new Error('the list page opened a line for its amount');
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 4;
-  } }],
-  [/Where is your money/, { list: async page => {
-    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
-    await page.getByRole('button', { name: '+ Savings' }).click();
-    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 4;
-  } }],
-  // The amounts, later: the first line that needs a balance is open, and going on with a blank is allowed.
-  [/amounts: what do you owe/, { list: async page => {
+    // The balances are on the same page: the first line is open, and going on with a blank is allowed.
     if (!(await page.getByRole('button', { name: 'Go on, I will fill the rest in later' }).isEnabled())) throw new Error('a blank balance holds the person back');
-    if (!(await page.locator('.item.on').count())) await page.locator('.ihead', { hasText: 'Credit card' }).click();
     await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
     await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
     await page.locator('.item.on details.later summary').click();
     await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
-    await page.locator('.ihead', { hasText: 'Student loan' }).click();
+    if (!(await page.locator('.item.on .ihead', { hasText: 'Student loan' }).count())) throw new Error('the next blank line did not open by itself');
     await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
     await page.getByRole('button', { name: 'Done with this one' }).click();
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 9;
+    return 12;
   } }],
-  [/autopay/, { chip: 'No' }],
-  [/amounts: about how much is in each/, { list: async page => {
-    await page.locator('.item.on .ihead').click().catch(() => {});
+  [/Where is your money/, { list: async page => {
+    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
+    await page.getByRole('button', { name: '+ Savings' }).click();
+    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
     for (const [name, amt] of [['Checking', '$500'], ['Savings', '$2,000']]) {
-      await page.locator('.ihead', { hasText: name }).click();
+      if (!(await page.locator('.item.on .ihead', { hasText: name }).count())) throw new Error(`${name} did not open by itself`);
       await page.locator('.item.on .chip', { hasText: amt }).first().click();
       await page.getByRole('button', { name: 'Done with this one' }).click();
     }
     await page.getByRole('button', { name: 'Done, next' }).click();
-    return 6;
+    return 8;
   } }],
+  [/autopay/, { chip: 'No' }],
+  [/how much goes out in a month/, { range: '$2,500 to $3,500' }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }], [/highest deductible/, { chip: '$500' }],
   [/past due or in collections/, { chip: "No, I'm up to date" }], [/how long could you cover/, { chip: '1 to 3 months' }],
 ];
@@ -86,6 +76,7 @@ const PICKS = [
   await page.getByRole('button', { name: 'Pick up where I left off' }).click(); await page.waitForSelector('main.ask h1');
   if (!/brought you here/.test(await page.locator('main.ask h1').textContent())) errors.push('jump ahead: "Pick up where I left off" did not go back to the first open question');
   let taps = 1, screens = 0;
+  const graphs = [];
   for (; screens < 40; screens++) {
     await page.waitForTimeout(120);
     if (/#\/reveal/.test(page.url())) {
@@ -94,6 +85,13 @@ const PICKS = [
       await page.getByRole('button', { name: 'See what to do first' }).click(); taps++;
     }
     if (/#\/plan/.test(page.url())) break;
+    // The end of a part: its graph, once, then on.
+    if (/#\/see\//.test(page.url())) {
+      graphs.push(page.url().split('see/')[1]);
+      if (!(await page.locator('main.part svg.chart').count())) errors.push(`${page.url().split('#')[1]}: no graph`);
+      await page.getByRole('button', { name: /^(Next|Keep going and make it sharper)$/ }).click(); taps++;
+      continue;
+    }
     const q = (await page.locator('main.ask h1').textContent()).trim();
     const hit = PICKS.find(([re]) => re.test(q));
     if (!hit) throw new Error(`No answer for: ${q}`);
@@ -107,6 +105,7 @@ const PICKS = [
     if (a.type) { await page.fill('input.num', a.type); await page.locator('.typed button.primary').click(); taps += 2; }
     if (a.next) { await page.getByRole('button', { name: 'Next', exact: true }).click(); taps++; }
   }
+  if (graphs.join() !== 'spend,have,debt,future') errors.push(`the graphs at the end of the parts: ${graphs}`);
   await page.waitForSelector('.moves');
   const moves = await page.locator('.move strong').allTextContents();
   // On a phone Today shows the one next thing to do; the whole list (three for this person) is on Tasks.

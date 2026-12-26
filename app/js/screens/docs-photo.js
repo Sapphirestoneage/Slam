@@ -7,14 +7,14 @@
 // (photoread.js, docsums.js). Every value is then a row with a crop of the picture, Yes or Change, "Check this one"
 // rows on top. A row goes in the plan when the person says Yes, not before. Any trouble opens the tap fields, and
 // the rows read so far stay.
-import { h, btn } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { kindOf, readDoc, KIND_NAME } from '../math/docread.js?v=511a1b4c';
-import { cardOf } from '../math/doclist.js?v=511a1b4c';
-import { whichLine } from '../math/docfields.js?v=511a1b4c';
-import { gray, checkPicture, tilt, REFUSE } from '../math/photocheck.js?v=511a1b4c';
-import { linesFrom, valuesFrom, looksRead, sureness, inTurn, confirmRows } from '../math/photoread.js?v=511a1b4c';
-import { whichAsk } from './docs-ask.js?v=511a1b4c';
+import { h, btn } from '../ui.js?v=21f3c9a5';
+import * as store from '../store.js?v=21f3c9a5';
+import { kindOf, readDoc, KIND_NAME } from '../math/docread.js?v=21f3c9a5';
+import { cardOf } from '../math/doclist.js?v=21f3c9a5';
+import { whichLine } from '../math/docfields.js?v=21f3c9a5';
+import { gray, checkPicture, tilt, REFUSE } from '../math/photocheck.js?v=21f3c9a5';
+import { linesFrom, valuesFrom, looksRead, sureness, inTurn, confirmRows } from '../math/photoread.js?v=21f3c9a5';
+import { whichAsk } from './docs-ask.js?v=21f3c9a5';
 
 const LIB = new URL('../../../vendor/read/', import.meta.url).href,
   LONG = 2000, // the long side of the picture that is read, in dots: more is slow and reads no better
@@ -65,7 +65,7 @@ function canvasOf(src, w, tall, turn = 0) {
 // The words on a canvas, each with its place and how sure the reading is. The reading code starts on first use.
 async function wordsOn(canvas) {
   if (!worker) {
-    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=511a1b4c')).default,
+    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=21f3c9a5')).default,
       start = core => T.createWorker('eng', 1, { ...READER, corePath: LIB + core });
     // The faster core first; an older phone that cannot run it gets the plain one.
     worker = await start('tesseract-core-simd-lstm.wasm.js').catch(() => start('tesseract-core-lstm.wasm.js'));

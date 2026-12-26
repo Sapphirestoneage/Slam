@@ -8,11 +8,11 @@
 //   inTurn       the rows that wait, "Check this one" first
 //   confirmRows  the person said Yes: only now do those rows go in the plan. Nothing else here writes to it.
 // Pure: no picture, no page.
-import { scrub, readDoc } from './docread.js?v=511a1b4c';
-import { numberChecks } from './docsums.js?v=511a1b4c';
-import { place, keep, confirm } from './docfields.js?v=511a1b4c';
-import { base, fieldOf } from './doclist.js?v=511a1b4c';
-import { num } from './docpaper.js?v=511a1b4c';
+import { scrub, readDoc } from './docread.js?v=21f3c9a5';
+import { numberChecks } from './docsums.js?v=21f3c9a5';
+import { place, keep, confirm } from './docfields.js?v=21f3c9a5';
+import { base, fieldOf } from './doclist.js?v=21f3c9a5';
+import { num } from './docpaper.js?v=21f3c9a5';
 
 // A word read this surely (of 100) or more counts as read clearly.
 const CLEAR = 80,

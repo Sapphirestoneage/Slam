@@ -12,16 +12,16 @@ import {
   netWorth,
   takeHome,
   spending,
-} from './picture.js?v=511a1b4c';
-import { retirement, returnOf, drawOf } from './retire.js?v=511a1b4c';
-import { debtPlan } from './moves.js?v=511a1b4c';
-import { labelOf, ladder } from './flow.js?v=511a1b4c';
-import { forecast } from './forecast.js?v=511a1b4c';
-import { rangeFor } from './sharpen.js?v=511a1b4c';
-import { taxes } from './tax.js?v=511a1b4c';
-import { isRetired } from './income.js?v=511a1b4c';
-import { RULES, DEBT_KINDS } from './rules.js?v=511a1b4c';
-import { money, pct, months as span } from './fmt.js?v=511a1b4c';
+} from './picture.js?v=21f3c9a5';
+import { retirement, returnOf, drawOf } from './retire.js?v=21f3c9a5';
+import { debtPlan } from './moves.js?v=21f3c9a5';
+import { labelOf, ladder } from './flow.js?v=21f3c9a5';
+import { forecast } from './forecast.js?v=21f3c9a5';
+import { rangeFor } from './sharpen.js?v=21f3c9a5';
+import { taxes } from './tax.js?v=21f3c9a5';
+import { isRetired } from './income.js?v=21f3c9a5';
+import { RULES, DEBT_KINDS } from './rules.js?v=21f3c9a5';
+import { money, pct, months as span } from './fmt.js?v=21f3c9a5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -85,7 +85,7 @@ export function growth(p, now = new Date()) {
   const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
-  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5),
+  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), Math.ceil(ret.planAge ?? 0)) + 5),
     G = (1 + returnOf(p)) ** (1 / 12);
   const ages = [],
     vals = [];

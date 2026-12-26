@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=511a1b4c';
-import { REF } from './math/ref.js?v=511a1b4c';
-import { varies } from './math/edges.js?v=511a1b4c';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=21f3c9a5';
+import { SPEND_KEYS } from './math/picture.js?v=21f3c9a5';
+import { REF } from './math/ref.js?v=21f3c9a5';
+import { varies } from './math/edges.js?v=21f3c9a5';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -19,6 +20,10 @@ export function holds(cond, p) {
   if (key === 'debts') return (p.debts || []).some(d => (d.bal ?? 1) > 0);
   if (key === 'accounts')
     return (p.accounts || []).some(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === arg && (x.bal ?? 0) > 0);
+  // Spending is asked as one total, unless the groups under it were already being filled in one by one.
+  if (op === 'whole')
+    return typeof p.a.spend_total === 'number' || !SPEND_KEYS.slice(1).some(k => typeof p.a[k] === 'number');
+  if (op === 'skipped') return p.st?.[key] === 'skip' && p.a[key] == null;
   const v = p.a[key];
   if (op === 'told') return v !== undefined && v !== null; // only once it has an answer: never asked on the way in
   if (op === 'in') return arg.includes(v);
@@ -26,6 +31,7 @@ export function holds(cond, p) {
   if (op === 'gt') return typeof v === 'number' && v > arg;
   if (op === 'someone') return someone(v);
   if (op === 'has') return [].concat(v ?? []).includes(arg); // a pick-many answer that includes this choice
+  if (op === 'without') return ![].concat(v ?? []).includes(arg);
   if (op === 'many') return arg.filter(x => [].concat(v ?? []).includes(x)).length > 1; // two or more of these picked
   return true;
 }
@@ -47,7 +53,7 @@ export function steps(p, data, level = 1) {
   const list = data.questions
     .filter(q => (q.level ?? 1) === level && holds(q.if, p))
     .map(q => ({ key: q.id, q, round: q.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
-  if (level === 1) return list;
+  if (level === 1) return inRounds(list, data, p);
   const why = [].concat(p.a?.why ?? []),
     head = s => list.find(x => x.key === s.q.if?.[0]) ?? s;
   const rank = s => (why.includes(head(s).q.boost) ? why.indexOf(head(s).q.boost) : 50) * 100 + list.indexOf(head(s));
@@ -55,6 +61,19 @@ export function steps(p, data, level = 1) {
     .map((s, i) => [rank(s), i, s])
     .sort((a, b) => a[0] - b[0] || a[1] - b[1])
     .map(x => x[2]);
+}
+// A question can move to an earlier part when an answer makes it matter sooner ("early"): it goes to the end of it, or
+// to the front of it ("first").
+function inRounds(list, data, p) {
+  const at = id => data.rounds.findIndex(r => r.id === id);
+  return list
+    .map((s, i) => {
+      const early = s.q.early && holds(s.q.early.if, p),
+        round = early ? s.q.early.round : s.round;
+      return { s: early ? { ...s, round } : s, k: [at(round), early ? (s.q.early.first ? -1 : 1) : 0, i] };
+    })
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2])
+    .map(x => x.s);
 }
 export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
 

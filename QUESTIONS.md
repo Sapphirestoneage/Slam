@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 782. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 783. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (90)
+### December 2026: open (91)
 
 | # | What it is about |
 |---|---|
+| [782](docs/questions/2026-12.md#q782) | INTAKE-1, the faster questions (Dec 26 2026). What I chose, for your yes or no. |
 | [781](docs/questions/2026-12.md#q781) | SLAM-PHOTO-1: the app page's policy now allows compiled code from this site (`'wasm-unsafe-eval'`) and a worker from thi |
 | [780](docs/questions/2026-12.md#q780) | SLAM-PHOTO-1: a picture of a bank or card statement gives its totals (start, in, out, end, last 4) and not its dated row |
 | [779](docs/questions/2026-12.md#q779) | SLAM-PHOTO-1: the limits for blurry, dark, glare and cut off were set on drawn pictures only. A soft picture made three  |

@@ -247,7 +247,7 @@ test('Still true? Monthly premises at a check-in; the long list and the limits o
   // Work was confirmed 11 days ago, so it is not asked again. Filing and the will wait for the yearly review.
   assert.deepEqual(
     dec.rows.map(r => r.key),
-    ['pay_every', 'couple', 'home']
+    ['couple', 'pay_every', 'home']
   );
   assert.equal(dec.rows.find(r => r.key === 'home').said, 'I rent');
   const jan = premises(p, data, new Date('2027-01-10T12:00:00Z'));

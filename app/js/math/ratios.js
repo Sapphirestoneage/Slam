@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The ratios a planner looks at, each with a benchmark range and its source: the traditional rules of thumb, and
-// FIRE (financial independence, retire early). Words stay neutral: "In range" or "Room to grow".
+// The ratios a planner looks at, each with a benchmark and its source: traditional, and FIRE. Words stay neutral.
 import {
   val,
   bucket,
@@ -16,14 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=511a1b4c';
-import { DEBT_KINDS } from './rules.js?v=511a1b4c';
-import { isRetired } from './income.js?v=511a1b4c';
-import { retiredRows } from './retired.js?v=511a1b4c';
-import { unnamed } from './gaps.js?v=511a1b4c';
-import { retirement } from './retire.js?v=511a1b4c';
-import { taxes } from './tax.js?v=511a1b4c';
-import { money, pct, num } from './fmt.js?v=511a1b4c';
+} from './picture.js?v=21f3c9a5';
+import { untilKnown } from './waits.js?v=21f3c9a5';
+import { DEBT_KINDS } from './rules.js?v=21f3c9a5';
+import { isRetired } from './income.js?v=21f3c9a5';
+import { retiredRows } from './retired.js?v=21f3c9a5';
+import { unnamed } from './gaps.js?v=21f3c9a5';
+import { retirement } from './retire.js?v=21f3c9a5';
+import { taxes } from './tax.js?v=21f3c9a5';
+import { money, pct, num } from './fmt.js?v=21f3c9a5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -70,8 +70,8 @@ const onHold = r => ({
 
 /** @param {Plan} p */
 export function ratios(p, mode = 'traditional') {
-  if (isRetired(p)) return retiredRows(p, allRatios(p, 'traditional'));
-  const rows = allRatios(p, mode),
+  if (isRetired(p)) return untilKnown(p, retiredRows(p, allRatios(p, 'traditional')));
+  const rows = untilKnown(p, allRatios(p, mode)),
     between = p.a?.work === 'between';
   return between && val(p, 'next_pay') == null ? rows.map(r => (ON_PAY.includes(r.id) ? onHold(r) : r)) : rows;
 }
