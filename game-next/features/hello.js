@@ -118,7 +118,8 @@ function hlMath(c) {
 }
 /* The words a player sends a friend (Nov 29 2026, the marketing pass: every result is a post). Only the age, never an
    amount. { short: the line on the button, text: the message, url }. */
-const HL_URL = "https://play.stresslessaboutmoney.com/game/";
+/* The link in a share: the address the game is open at (fdLink, features/founding.js). */
+const hlUrl = () => (typeof fdLink === "function" ? fdLink("") : "");
 function hlFriendText(c) {
   let age = null;
   try {
@@ -132,12 +133,12 @@ function hlFriendText(c) {
     ? {
         short: `"Work could be optional for me at ${age}. Bet you can't beat it."`,
         text: `SLAM says work could be optional for me at ${age}. Bet you can't beat it. 2 minutes, all taps, free:`,
-        url: HL_URL,
+        url: hlUrl(),
       }
     : {
         short: `"Find out when work could be optional for you. 2 minutes."`,
         text: "I just tried SLAM: it shows when work could be optional for you. 2 minutes, all taps, free:",
-        url: HL_URL,
+        url: hlUrl(),
       };
 }
 /* Send: the phone's share sheet when there is one, else the words and the link go to the clipboard. */

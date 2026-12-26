@@ -1,6 +1,6 @@
 /* ============================================================================
    SLAM the Game: account/trust.js
-   PURPOSE     Trust. Three things: (1) the one line "Education and tools, not financial advice." and the
+   PURPOSE     Trust. Three things: (1) the one line "Coaching and education, not investment advice." and the
                link to the privacy page; (2) calm words for each answer of the sign-in service (the
                email is on its way, the email could not be sent, too many emails, and more), so the
                player never sees a raw error; (3) "Delete my account": remove what the player can
@@ -20,7 +20,7 @@
                stays. After it, tuDelete() removes all of it.
    STATE       None. The game of the player is in the table games (account/supa.js).
    ========================================================================= */
-const TRUST_LINE = "Education and tools, not financial advice.";
+const TRUST_LINE = "Coaching and education, not investment advice.";
 const TRUST_MAIL = "stresslessaboutmoney@gmail.com";
 const TRUST_PAGE = "./privacy.html";
 

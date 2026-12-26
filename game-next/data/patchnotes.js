@@ -134,7 +134,7 @@ const PATCH_NOTES = [
       "Privacy, in the Menu, says what is stored, where, and who can see it.",
       "Share with my coach now starts off for an account made from a public link. It starts on only when you arrive through a coach's invite. You can change it at any time in My account.",
       "Delete my account is on the Privacy page. It asks two times, then tells you exactly what was removed and what stays.",
-      "The sign-up screen and the foot of each main screen say it: Education and tools, not financial advice.",
+      "The sign-up screen and the foot of each main screen say it: Coaching and education, not investment advice.",
     ],
   },
   {

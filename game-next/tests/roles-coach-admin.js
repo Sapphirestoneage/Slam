@@ -288,7 +288,7 @@
   const h0 = amHTML();
   chk(
     "before the database file has run, each section says so",
-    (h0.match(/waits for the database file/g) || []).length === 4 && h0.includes("Download everything")
+    (h0.match(/waits for the database file/g) || []).length === 4 && h0.includes("Export all data")
   );
   AM.audit = [
     { at: "2026-11-03T10:00:00Z", actor_email: "c@x.org", role: "coach", action: "open_game", target_email: "p@x.org" },
@@ -367,7 +367,7 @@
     /input,select,textarea\{[^}]*border:2px solid var\(--line\)/.test(coach)
   );
   chk(
-    "the admin page has Health, the Audit log and Download everything",
+    "the admin page has Health, the Audit log and Export all data",
     admin.includes("account/adminmore.js") && admin.includes("amHTML()") && admin.includes("amLoad(sb)")
   );
   chk(

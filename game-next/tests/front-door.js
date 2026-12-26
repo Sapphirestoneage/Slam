@@ -102,7 +102,7 @@
     "it is free, nothing typed, nothing saved until you choose",
     /It is free\./.test(L) && /Nothing is typed\. Nothing is saved to an account until you choose/.test(L)
   );
-  chk("the line: Education and tools, not financial advice.", L.includes("Education and tools, not financial advice."));
+  chk("the line: Coaching and education, not investment advice.", L.includes("Coaching and education, not investment advice."));
   chk(
     "the blank FIRE sheet button is the shared one (firelink.js), with the template copy link",
     L.includes(doorFireBtn()) &&
@@ -415,7 +415,7 @@
   UX_NOSAMPLE = false;
 
   /* 8. The link for the slide */
-  chk("the link for the slide is the address of the game", DOOR_LINK === "https://play.stresslessaboutmoney.com/game/");
+  chk("the link for the slide is the address of the game", DOOR_LINK === window.QR_URL && /^https:\/\/[a-z.]+\/game\/$/.test(DOOR_LINK));
   const idx = fs.readFileSync(GAME_DIR + "index.html", "utf8");
   chk(
     "What is this? links the privacy page, with the words of the trust file",

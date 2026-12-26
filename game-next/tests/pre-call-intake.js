@@ -56,6 +56,15 @@
     "the page asks with the script of the demo: no second copy of the questions",
     scripts.includes("../era/era.js") && scripts.includes("../features/erain.js") && !/ER_QS\s*=|CB_RNG\s*=/.test(js)
   );
+  /* Dec 25 2026: the engine is 17 files. This page loaded the first one only, so NOT_SURE was missing and the page
+     stayed blank. The page loads each file of the engine that the demo loads, in the same order. */
+  const engineOf = h => (h.match(/<script src="\.\.\/core\/engine[^"]*"/g) || []).join(" "),
+    demoEngine = engineOf(read("era/index.html"));
+  chk(
+    "the page loads every file of the engine that the demo loads, in the same order",
+    demoEngine.includes("engine-kinds.js") && engineOf(page) === demoEngine,
+    engineOf(page)
+  );
   chk(
     "intake.js loads before era.js",
     scripts.indexOf("intake.js") >= 0 && scripts.indexOf("intake.js") < scripts.indexOf("../era/era.js")
@@ -80,7 +89,7 @@
   chk("search engines are asked to pass it over", /<meta name="robots" content="noindex">/.test(page));
   chk(
     "Home is on each screen: the top row of the demo",
-    /id="exit" href="\.\.\/"/.test(era) && /eraTop\(\) \+/.test(js)
+    /id="exit" href="\.\.\/\.\.\/"/.test(era) && /eraTop\(\) \+/.test(js)
   );
   chk(
     "each file every script names is there",
@@ -107,7 +116,7 @@
   chk(
     "era.js is the demo when no page sets it",
     /ERA_P\.result \? ERA_P\.result\(list\) : eraResult\(list\)/.test(era) &&
-      /ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/"/.test(era) &&
+      /ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/\?play=1"/.test(era) &&
       /erPack\(ERA\.A, undefined, !!ERA_P\.lead\)/.test(era)
   );
   chk("the words of the form: no em dash, no verdict word", !/\u2014|mistake|failed|behind|off track/i.test(js));

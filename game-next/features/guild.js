@@ -18,7 +18,7 @@
                screens/ui.js (esc, head, sheet, onoff, nextStep, eraN, trackN), screens/dash.js (the kit),
                screens/profiles.js (meTabPeople).
    RULES       Sharing between accounts needs the tables of supabase/migrations/20261126120000_guilds.sql,
-               which is NOT APPLIED. Until Eli applies it, a guild is the people of this one game.
+               which is applied (Dec 26 2026). The game does not write to them yet: a guild is the people of this game.
    ========================================================================= */
 const GD_SHOW = [
   ["era", "My era", "The name of the stage you are at"],

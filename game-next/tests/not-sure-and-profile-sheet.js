@@ -85,9 +85,30 @@ CB_AUTO.on = false;
   );
   chk(
     "the demo asks the tax question in the new words",
-    ER_QS.find(q => q.id === "tax").l === "Do you put the max into your 401(k) or IRA each year?" &&
-      ER_TAX.map(t => t[0]).join("|") === "Yes, the max|Some|Not yet" &&
-      ER_TAX.map(t => t[1]).join("|") === "yes|some|no"
+    ER_QS.find(q => q.id === "tax").l ===
+      "Do you put the most the law allows into your retirement accounts each year?" &&
+      ER_TAX.map(t => t[0]).join("|") ===
+        "Yes, the most allowed|Some, but less than the most|Nothing yet|I don't have a retirement account" &&
+      ER_TAX.map(t => t[1]).join("|") === "yes|some|no|none" &&
+      /401\(k\)/.test(ER_QS.find(q => q.id === "tax").h) &&
+      /IRA/.test(ER_QS.find(q => q.id === "tax").h)
+  );
+  /* run SLAM-HOME-2: no retirement account counts like nothing yet, in the era and in the profile */
+  const taxA = { age: 2, spend: 2, inv: 3, save: 3, cush: "1 to 3 months", debts: [] },
+    taxNo = erResult(Object.assign({ tax: "no" }, taxA)),
+    taxNone = erResult(Object.assign({ tax: "none" }, taxA));
+  chk(
+    "I don't have a retirement account counts like Nothing yet",
+    erTaxOf("none") === "no" &&
+      erTaxOf("some") === "some" &&
+      erClean({ tax: "none" }).tax === "none" &&
+      taxNone.c.tax === "no" &&
+      taxNone.era === taxNo.era &&
+      JSON.stringify(taxNone.next) === JSON.stringify(taxNo.next)
+  );
+  chk(
+    "the demo page has None of these as an answer of its own on the question with many answers",
+    /data-a="none"/.test(era) && /a === "none" && q/.test(era) && /delete ERA\.none\[q\.id\]/.test(era)
   );
   const typ = erCb({ age: 2, spend: ER_TYP, inv: ER_TYP, save: ER_TYP });
   chk(

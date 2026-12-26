@@ -1,6 +1,6 @@
 /* ============================================================================
    SLAM the Game, test: tests/trust-and-privacy.js
-   PURPOSE     Examine the trust part: the one line "Education and tools, not financial advice.", the
+   PURPOSE     Examine the trust part: the one line "Coaching and education, not investment advice.", the
                privacy page and its links, the calm words for each answer of the sign-in service (with a
                stand-in for the service), the switch EMAIL_READY in its two states, how "Share with my
                coach" starts for the two arrivals (a public link, the invite of a coach), "Delete my
@@ -29,7 +29,7 @@
     )
   );
   /* THE LINE AND THE LINKS */
-  chk("the line is the exact one", TRUST_LINE === "Education and tools, not financial advice.");
+  chk("the line is the exact one", TRUST_LINE === "Coaching and education, not investment advice.");
   chk("the line under the sheets starts with it: one line, not two", EDU.indexOf(TRUST_LINE) === 0);
   chk(
     "the game has no second wording of the line",
@@ -551,16 +551,24 @@
       /* first_numbers (run CC-1, item 8) has no owner column: seconds, taps, the version, signed in or not */
       /* link_opens (Nov 29 2026) has no owner column either: a random id, the time, the ref of the link */
       /* app_steps (Dec 4 2026, the SLAM app) has no owner column either: a random id, the name of the step, the time */
+      /* tip_queue (Dec 20 2026) holds the weekly tips the admin wrote and has not sent yet: no person in it */
+      /* sent_tips (Dec 20 2026) holds the weekly tips that were emailed: a title, the words, the day */
+      /* tip_waiting (Dec 20 2026) holds an address given on the public site for the weekly tip, with no account:
+         like the email list, it is not tied to a player, and the address leaves it when the person unsubscribes */
       .filter(
         t =>
           ![
             "content_packs",
+            "content_packs_shelf",
             "app_admins",
             "card_library",
             "admin_audit",
             "first_numbers",
             "link_opens",
             "app_steps",
+            "sent_tips",
+            "tip_queue",
+            "tip_waiting",
           ].includes(t)
       )
       /* or the database itself takes the rows with the account: each column of the table that points at an
