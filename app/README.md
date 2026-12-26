@@ -197,6 +197,7 @@ The parts you will meet most:
 | `js/math/decks.js` | Decks of cards from `data/decks.json` (gates, life events, drills, checks, exercises, credits): which cards show, the words filled with the person's numbers, ticks, and each typical number until a real one replaces it. |
 | `js/math/depth.js` | The deeper looks a deck card shows: Lean to Fat, two plans, the safety net with family help, bracket room, go-go spending, two ages, the oxygen mask rule, the Conscious Spending Plan, the score, the investment X-ray, Return on Hassle, and the second engine. Also four extra ratios. |
 | `js/math/scen.js` | Experiments: Main and Sim 1, 2, 3 (what each tries on, and promoting one to Main), and the levers for a goal. |
+| `js/math/states.js` | Three states for every main number: Now (the saved answers), Planned (with the saved life changes) and Could be (with the open Sim), each in words, with one sentence that says how and for which month. A number that waits, waits in all three. |
 | `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow), the investments statement, "Here's where you're up to", the cash flow calendar, the budget passes and the "Still true?" premises. |
 | `js/math/live.js` | A live call: what changed during the call, the recap, the what-if next to the real plan and the gentle way in when the big numbers are far off. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
@@ -232,6 +233,7 @@ The parts you will meet most:
 | `js/screens/jobs.js` | The job of each account (main hub, backup) and the Reorder view. |
 | `js/screens/ledger-add.js` | The foot of a list page: add lines by kind, and the way on (never held back by a blank). |
 | `js/screens/five.js` | The five numbers on screen: beside the question on a wide screen, one slim line under it on a phone, and on the call page. |
+| `js/screens/states.js` | Now, Could be, Planned as three small chips under a number. A tap opens how each was read. |
 | `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |

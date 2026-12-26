@@ -75,6 +75,14 @@ details.five {
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
+/* Now, Could be, Planned under one of the five: three rows of one width, so they sit level down the column. */
+.fives .states {
+  flex-direction: column;
+}
+.fives .states .state .label {
+  display: inline;
+  min-height: 0;
+}
 /* One still to come is one quiet line. */
 .fives li.wait {
   display: flex;

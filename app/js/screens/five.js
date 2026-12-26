@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The five numbers beside the questions (math/five.js). On a wide screen they stand to the right and fill in with
 // each answer, so a coach on a call sees them move. On a phone they are one slim line under the question.
-import { h, btn, isWide, math } from '../ui.js?v=1a021bff';
-import { five } from '../math/five.js?v=1a021bff';
+import { h, btn, isWide, math } from '../ui.js?v=08b02cb0';
+import { five } from '../math/five.js?v=08b02cb0';
+import { openSim } from '../math/scen.js?v=08b02cb0';
+import { statesOf } from './states.js?v=08b02cb0';
 
 // The retirement number, once someone asked to see it in a month that comes up short. It rests again on the next visit.
 let shown = false,
   open = false;
 
 export function fiveList(p, go, now = new Date()) {
-  const list = h('ul', { class: 'fives' });
+  const list = h('ul', { class: 'fives' }),
+    // Now, Could be, Planned: here only once a life change or a Sim is there to compare, so the five stay slim
+    // beside a question. Money in, Money out and Goals show the chips always.
+    st = (p.stretches ?? []).length || openSim(p) ? statesOf(p, now) : () => null;
   const draw = () =>
     list.replaceChildren(
       ...five(p, now).map(x => {
@@ -30,7 +35,8 @@ export function fiveList(p, go, now = new Date()) {
             : x.value
               ? h('strong', {}, x.value)
               : null,
-          h('small', { class: 'muted' }, rest ? 'Waits until the month balances' : x.sub)
+          h('small', { class: 'muted' }, rest ? 'Waits until the month balances' : x.sub),
+          rest ? null : st(x.id)
         );
       }),
       // One fold for all five, so the numbers stay close together.

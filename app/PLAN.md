@@ -40,9 +40,9 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `ticks` | Deck cards ticked "I did this", by deck and card id, with the day. | `math/decks.js` | none |
 | `quotes` | The person's own number in place of a typical one on a deck card. | `math/decks.js` | `math/after.js` |
 | `recaps` | The recaps a coach sent after a call (End call), the last 20. | `screens/livecall.js` | none |
-| `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js`, `screens/livecall.js` | none |
+| `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js`, `screens/livecall.js` | `math/states.js` |
 | `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
-| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/outlook.js`, `screens/recur.js` | `math/forecast.js` |
+| `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/outlook.js`, `screens/recur.js` | `math/forecast.js`, `math/states.js`, `screens/five.js` |
 | `assume` | The person's own return and withdrawal rates. | `math/scen.js` | `math/five.js`, `math/flow.js`, `math/outlook.js`, `math/retire.js`, `math/retired.js` |
 | `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
 | `sims` | The last choices in each simulator, by simulator id. | `screens/recur.js` | none |

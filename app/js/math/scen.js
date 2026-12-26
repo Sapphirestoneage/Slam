@@ -2,18 +2,22 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=1a021bff';
-import { returnOf, drawOf } from './retire.js?v=1a021bff';
-import { RULES } from './rules.js?v=1a021bff';
-import { EFFECTS } from './sims.js?v=1a021bff';
-import { monthOf } from './forecast.js?v=1a021bff';
-import { milestones } from './life.js?v=1a021bff';
-import { realDebts, rateOf } from './picture.js?v=1a021bff';
-import { money, pct, months } from './fmt.js?v=1a021bff';
+import { whatIf, outlook } from './outlook.js?v=08b02cb0';
+import { returnOf, drawOf } from './retire.js?v=08b02cb0';
+import { RULES } from './rules.js?v=08b02cb0';
+import { EFFECTS } from './sims.js?v=08b02cb0';
+import { monthOf } from './forecast.js?v=08b02cb0';
+import { milestones } from './life.js?v=08b02cb0';
+import { realDebts, rateOf } from './picture.js?v=08b02cb0';
+import { money, pct, months } from './fmt.js?v=08b02cb0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
 const empty = s => !s || (!Object.keys(s.w ?? {}).length && !(s.stretches ?? []).length);
+
+// The open Sim: the first of Sim 1, 2 and 3 that holds something. null: nothing is being tried on.
+/** @param {Plan} p */
+export const openSim = p => SLOTS.map((name, i) => ({ name, i, s: p.scen?.[i] })).find(x => !empty(x.s)) ?? null;
 
 // The plan a sim stands for: Main with the sim's life changes and slider choices on top.
 /** @param {Plan} p */
@@ -38,7 +42,7 @@ const atOnce = (p, s, now) =>
     .reduce((t, e) => t + (e.after ? 0 : (e.income ?? 0) - (e.spend ?? 0)), 0);
 
 // What a sim holds, in words.
-const what = s =>
+export const what = s =>
   [
     s.w.spend ? `Spend ${money(s.w.spend)} less a month` : null,
     s.w.earn ? `Earn ${money(s.w.earn)} more a month` : null,

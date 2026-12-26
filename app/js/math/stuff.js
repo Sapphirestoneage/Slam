@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, num } from './fmt.js?v=1a021bff';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=1a021bff';
+import { money, pct, num } from './fmt.js?v=08b02cb0';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=08b02cb0';
 import {
   val,
   couple,
@@ -16,13 +16,13 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=1a021bff';
-import { sources, sourceName, monthly } from './income.js?v=1a021bff';
-import { fill, fillSay, TOTAL } from './guess.js?v=1a021bff';
-import { GROUPS } from './actual.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
-import { retirement } from './retire.js?v=1a021bff';
-import { taxes, setAside } from './tax.js?v=1a021bff';
+} from './picture.js?v=08b02cb0';
+import { sources, sourceName, monthly } from './income.js?v=08b02cb0';
+import { fill, fillSay, TOTAL } from './guess.js?v=08b02cb0';
+import { GROUPS } from './actual.js?v=08b02cb0';
+import { labelOf } from './flow.js?v=08b02cb0';
+import { retirement } from './retire.js?v=08b02cb0';
+import { taxes, setAside } from './tax.js?v=08b02cb0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -119,21 +119,26 @@ export function allMath(p) {
   const ret = retirement(p),
     tax = taxes(p),
     big = bigE(p),
-    row = (label, x, show = money) => (x?.v == null ? null : { label, value: show(x.v), how: x.how });
+    // key: the number's name in math/states.js, where it has a Now, a Could be and a Planned.
+    row = (label, x, show = money, key = null) => (x?.v == null ? null : { label, value: show(x.v), how: x.how, key });
   return [
-    row('Comes in each month', takeHome(p)),
-    row('Goes out each month', spending(p)),
+    row('Comes in each month', takeHome(p), money, 'income'),
+    row('Goes out each month', spending(p), money, 'spending'),
     row('Debt minimums each month', minimums(p)),
-    row('Left over each month', leftOver(p)),
-    row('Net worth', netWorth(p)),
-    row('Cushion', cushion(p), v => `${num(v)} months`),
+    row('Left over each month', leftOver(p), money, 'gap'),
+    row('Net worth', netWorth(p), money, 'worth'),
+    row('Cushion', cushion(p), v => `${num(v)} months`, 'cushion'),
     row('Full emergency fund', big),
     row('Savings rate', savingsRate(p), v => pct(v)),
     tax
       ? { label: 'Taxes a year', value: `${money(tax.total)}, ${pct(tax.effective)} of your pay`, how: tax.how }
       : null,
     ret?.how
-      ? { label: 'Work optional', value: ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet', how: ret.how }
+      ? {
+          label: 'Work optional',
+          value: ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet',
+          how: ret.how,
+        }
       : null,
   ].filter(Boolean);
 }

@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=1a021bff';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=08b02cb0';
 import {
   val,
   usableCash,
@@ -18,15 +18,15 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=1a021bff';
-import { goalPlans } from './goalplans.js?v=1a021bff';
-import { ladder } from './flow.js?v=1a021bff';
-import { basics, monthsTo } from './retire.js?v=1a021bff';
-import { healthPlan, healthPile } from './after.js?v=1a021bff';
-import { debtPlan } from './moves.js?v=1a021bff';
-import { EFFECTS } from './sims.js?v=1a021bff';
-import { moveOut } from './edges.js?v=1a021bff';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=1a021bff';
+} from './picture.js?v=08b02cb0';
+import { goalPlans } from './goalplans.js?v=08b02cb0';
+import { ladder } from './flow.js?v=08b02cb0';
+import { basics, monthsTo } from './retire.js?v=08b02cb0';
+import { healthPlan, healthPile } from './after.js?v=08b02cb0';
+import { debtPlan } from './moves.js?v=08b02cb0';
+import { EFFECTS } from './sims.js?v=08b02cb0';
+import { moveOut } from './edges.js?v=08b02cb0';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=08b02cb0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -49,7 +49,9 @@ export function timeline(p, now = new Date()) {
     out.push({ ...e, from, to: e.months == null ? Infinity : from + e.months });
   };
   for (const s of p.stretches ?? []) {
-    for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) add(monthsUntil(s.start, now), e);
+    // life: the name of the saved change, so the three states of a number (math/states.js) can tell it from the rest.
+    for (const e of EFFECTS[s.sim]?.(p, s.x) ?? [])
+      add(monthsUntil(s.start, now), { ...e, life: s.title ?? 'A life change' });
   }
   // Each goal with a cost and a date is set aside each month until then.
   // It starts once the heavy debt is gone. The cash it already has leaves on the day it is spent.

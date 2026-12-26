@@ -7,21 +7,21 @@
 // A statement never picks its own card, loan or account when the plan has some: the person is asked first.
 // The reading is math/docread.js; what a value replaces is math/docfields.js; the questions are docs-ask.js; the
 // taps are docs-taps.js. This file only asks and shows.
-import { h, btn, rail, mount, status } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
-import { DOCS, SOURCE, scrub, linesOf, linesOfText, kindOf, readDoc, unreadable } from '../math/docread.js?v=1a021bff';
-import { take, keep, confirm, whichLine, openFields } from '../math/docfields.js?v=1a021bff';
-import { checklist, valuesOf, show } from '../math/doccheck.js?v=1a021bff';
-import { monthYear } from '../math/fmt.js?v=1a021bff';
-import { cardOf } from '../math/doclist.js?v=1a021bff';
-import { pdfRows } from '../math/pdf.js?v=1a021bff';
-import { readBank } from '../math/bankfile.js?v=1a021bff';
-import { sortOut, outAsMinus, remember } from '../math/actual.js?v=1a021bff';
-import { tapFields, tapRows, changeBox, aim, openTap } from './docs-taps.js?v=1a021bff';
-import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=1a021bff';
-import { photo, addPictures } from './docs-photo.js?v=1a021bff';
-import { callPad, callButton } from './docs-call.js?v=1a021bff';
+import { h, btn, rail, mount, status } from '../ui.js?v=08b02cb0';
+import * as store from '../store.js?v=08b02cb0';
+import { terms } from '../terms.js?v=08b02cb0';
+import { DOCS, SOURCE, scrub, linesOf, linesOfText, kindOf, readDoc, unreadable } from '../math/docread.js?v=08b02cb0';
+import { take, keep, confirm, whichLine, openFields } from '../math/docfields.js?v=08b02cb0';
+import { checklist, valuesOf, show } from '../math/doccheck.js?v=08b02cb0';
+import { monthYear } from '../math/fmt.js?v=08b02cb0';
+import { cardOf } from '../math/doclist.js?v=08b02cb0';
+import { pdfRows } from '../math/pdf.js?v=08b02cb0';
+import { readBank } from '../math/bankfile.js?v=08b02cb0';
+import { sortOut, outAsMinus, remember } from '../math/actual.js?v=08b02cb0';
+import { tapFields, tapRows, changeBox, aim, openTap } from './docs-taps.js?v=08b02cb0';
+import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=08b02cb0';
+import { photo, addPictures } from './docs-photo.js?v=08b02cb0';
+import { callPad, callButton } from './docs-call.js?v=08b02cb0';
 
 const SCAN = 'We can\u2019t read this one. It looks like a scan. Take a photo of the paper, or use the taps here.',
   NO_NUMBERS = 'We could not find the numbers on this one. Here are the same things as taps.',
@@ -34,12 +34,12 @@ const seen = {},
   taps = new Set();
 let changing = null,
   WORDS = null;
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=1a021bff')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=08b02cb0')).json()).words);
 
 // The text of the file, read on this device: its printed lines (scrubbed), and the file's own pieces for the rows.
 async function textOf(file) {
   if (/\.pdf$/i.test(file.name)) {
-    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=1a021bff'),
+    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=08b02cb0'),
       pages = await pdfPages(await file.arrayBuffer(), { max: 12 });
     return { pages, lines: linesOf(pages), blank: unreadable(pages) };
   }
@@ -50,7 +50,7 @@ async function textOf(file) {
 // The dated rows of a bank or card file, through the readers the "Bank and card files" page already uses.
 async function rowsOf(got) {
   if (got.pages) return outAsMinus(pdfRows(got.pages.map(items => items.map(i => ({ ...i, str: scrub(i.str) })))));
-  return readBank(got.text, await import('../../../js/import/csv.js?v=1a021bff'));
+  return readBank(got.text, await import('../../../js/import/csv.js?v=08b02cb0'));
 }
 
 // Which kind to read a file as when its words do not say: the kind of this card that finds the most.

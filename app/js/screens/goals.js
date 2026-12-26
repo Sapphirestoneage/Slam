@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { leftOver } from '../math/picture.js?v=1a021bff';
-import { goalPlans, GOALS } from '../math/goalplans.js?v=1a021bff';
-import { money } from '../math/fmt.js?v=1a021bff';
+import { h, btn, chip } from '../ui.js?v=08b02cb0';
+import * as store from '../store.js?v=08b02cb0';
+import { leftOver } from '../math/picture.js?v=08b02cb0';
+import { goalPlans, GOALS } from '../math/goalplans.js?v=08b02cb0';
+import { money } from '../math/fmt.js?v=08b02cb0';
+import { statesOf } from './states.js?v=08b02cb0';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const WHENS = [
@@ -21,6 +22,7 @@ export function goalsCard(p, go, redraw) {
     left = leftOver(p).v,
     total = list.reduce((n, g) => n + g.monthly, 0),
     draft = {},
+    st = statesOf(p),
     form = h('div', { class: 'hide' });
   const pick = (label, key, options) => {
     const row = h('div', { class: 'chips wrap' });
@@ -85,7 +87,8 @@ export function goalsCard(p, go, redraw) {
                 'div',
                 {},
                 h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
-                h('small', {}, `${money(g.monthly)} a month, in its own savings account`)
+                h('small', {}, `${money(g.monthly)} a month, in its own savings account`),
+                st(`goal:${g.id}`)
               ),
               g.id === 'goal'
                 ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')
