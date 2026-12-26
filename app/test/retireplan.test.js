@@ -152,7 +152,7 @@ test('Roth conversions move pre-tax money in the years before required withdrawa
   // Tax-free money only: nothing to move.
   const none = tryConversions(E, plain(), { runs: 100 });
   assert.equal(none.moved, 0);
-  assert.match(none.how, /change nothing/);
+  assert.match(none.how, /nothing to move/);
 });
 
 test('required withdrawals start at the IRS age and only when there is pre-tax money', () => {
@@ -247,4 +247,74 @@ test('nothing but the adapter touches the engine', () => {
       if (name !== 'retireplan.js') assert.ok(!calls, `${name} calls the engine itself`);
     }
   }
+});
+
+test('before the tax questions the benefit is counted, and the count barely moves when they are answered', () => {
+  const before = factsOf(plan('near-retired'), {}, NOW),
+    after = factsOf(plan('near-retired', { filing: 'single', state: 'none' }), {}, NOW);
+  assert.equal(before.benefit, 2700);
+  assert.equal(before.guessed, true);
+  assert.ok(before.gross > 0);
+  const a = runPlan(E, before, { runs: 300 }).of100,
+    b = runPlan(E, after, { runs: 300 }).of100;
+  assert.ok(Math.abs(a - b) <= 3 && a > 80, `${a} before, ${b} after`);
+});
+
+test('already retired: the money they have, what comes in now every year, and no benefit added on top', () => {
+  const f = factsOf(plan('retired-couple'), { stop: 75 }, NOW),
+    scn = scenarioOf(E, f);
+  assert.equal(f.retired, true);
+  assert.equal(f.stop, 68);
+  assert.equal(f.comes, 66600);
+  assert.equal(f.benefit, 0);
+  assert.equal(f.have.pre + f.have.free, 810000);
+  const comes = scn.incomeSources.find(x => x.id === 'comes');
+  assert.equal(comes.annualAmount, 66600);
+  assert.equal(comes.taxable, false);
+  assert.equal(scn.socialSecurity.self.enabled, false);
+  const r = runPlan(E, f, { runs: 300 });
+  assert.ok(r.of100 >= 95, String(r.of100));
+  assert.match(r.how, /less the \$66,600 a year that comes in now/);
+  assert.doesNotMatch(r.how, /stop work at/);
+  // With nothing coming in, the same money and spending last far less often: the income is what is counted.
+  assert.ok(runPlan(E, { ...f, comes: 0 }, { runs: 300 }).of100 < r.of100);
+});
+
+test('one change: a change that cannot get there carries no number, and the biggest lever is named', async () => {
+  // $150,000 and $60,000 a year of spending: nothing on its own reaches 90 of 100.
+  const f = plain({ have: { pre: 0, free: 150000, taxable: 0 }, spend: 60000, retired: true }),
+    one = await oneChange(E, f, { runs: 300 });
+  assert.equal(one.done, false);
+  assert.equal(one.best, null);
+  // Already stopped: stopping later and investing more are not offered at all.
+  assert.deepEqual(
+    one.rows.map(r => r.id),
+    ['spend']
+  );
+  assert.ok(one.rows.every(r => !r.ok && r.say === null && r.name));
+  assert.equal(one.lever === null || one.lever.id === 'spend', true);
+  // Still working: three rows, each with the count at its most, and the lever is the one with the largest gain.
+  const g = plain({ age: 55, stop: 60, gross: 60000, have: { pre: 0, free: 50000, taxable: 0 }, spend: 60000 }),
+    two = await oneChange(E, g, { runs: 300 });
+  assert.equal(two.rows.length, 3);
+  for (const r of two.rows) assert.equal(r.say === null, !r.ok);
+  if (!two.best && two.lever) assert.equal(two.lever.gain, Math.max(...two.rows.map(r => r.gain)));
+  // A spending row that works never asks for less than half of today's spending, and stopping is never past 75.
+  const h = plain({ age: 50, stop: 60, gross: 120000, have: { pre: 500000, free: 100000, taxable: 0 }, benefit: 2600 }),
+    three = await oneChange(E, { ...h, add: { pre: 12000, free: 0, taxable: 0 }, spend: 70000 }, { runs: 300 });
+  assert.equal(
+    three.now,
+    runPlan(E, { ...h, add: { pre: 12000, free: 0, taxable: 0 }, spend: 70000 }, { runs: 300 }).of100
+  );
+  const spend = three.rows.find(r => r.id === 'spend'),
+    later = three.rows.find(r => r.id === 'later');
+  if (spend.ok) assert.ok(spend.v >= 35000 && spend.v < 70000);
+  if (later.ok) assert.ok(later.v > 60 && later.v <= 75);
+});
+
+test('conversions have a Roth account to land in even when the plan has none yet', () => {
+  const c = tryConversions(E, plain({ have: { pre: 900000, free: 0, taxable: 0 }, benefit: 2000 }), { runs: 200 });
+  assert.ok(c.moved > 0);
+  assert.match(c.say, /^Conversions move about \$[\d,]+ a year for \d+ years/);
+  assert.match(c.say, /Tax over the whole plan/);
 });

@@ -6,10 +6,10 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=afc8da44';
-import { rateAssumed, couple } from './picture.js?v=afc8da44';
-import { itemName } from '../flow.js?v=afc8da44';
-import { money } from './fmt.js?v=afc8da44';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=93cb3678';
+import { rateAssumed, couple } from './picture.js?v=93cb3678';
+import { itemName } from '../flow.js?v=93cb3678';
+import { money } from './fmt.js?v=93cb3678';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -66,7 +66,8 @@ export function gather(p) {
       'The balance today, and what it is invested in.',
       'The provider\u2019s site (Fidelity, Vanguard, Schwab and the like): the home page shows both.',
       `q/accounts?from=gather&open=${x.id}`,
-      typeof x.bal === 'number' && !x.rough
+      // A balance marked Guess is not the statement yet.
+      typeof x.bal === 'number' && !x.rough && x.st?.bal !== 'guess'
     );
   const stub = (pre, whose) =>
     add(

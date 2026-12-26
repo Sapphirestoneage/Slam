@@ -2,13 +2,13 @@
 // The Tax view: the year in the order of Form 1040, this year and next (math/taxview.js). On a phone one year shows
 // at a time, with two buttons to switch; on a wide screen the two sit side by side. What the plan cannot know yet
 // (an IRA paid in by hand, college costs, retirement income) is added in a fold and kept in p.taxx.
-import { h, btn, chip, rail, mount, tile, info, back } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import { terms } from '../terms.js?v=afc8da44';
-import { taxYears, LIMITS } from '../math/taxview.js?v=afc8da44';
-import { isRetired } from '../math/income.js?v=afc8da44';
-import { money, pct } from '../math/fmt.js?v=afc8da44';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=afc8da44';
+import { h, btn, chip, rail, mount, tile, info, back } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { taxYears, LIMITS } from '../math/taxview.js?v=93cb3678';
+import { isRetired } from '../math/income.js?v=93cb3678';
+import { money, pct } from '../math/fmt.js?v=93cb3678';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=93cb3678';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const IRA = [1000, 3000, 5000, 7500],
@@ -68,21 +68,36 @@ function body(p, go, data, draw) {
       },
       `${k === 'now' ? 'This year' : 'Next year'}, ${view.year}`
     );
+  // Two cards with every number the same say nothing twice: one card then, and a line that says so.
+  const shown = v => JSON.stringify([v.rows.map(r => [r.line, r.v]), v.marginal.v, v.room.v, v.state, v.payroll]),
+    twins = shown(years.now) === shown(years.then),
+    retired = isRetired(p);
   return [
     facts(p, data, draw),
-    h(
-      'div',
-      { class: 'seg yearpick', role: 'group', 'aria-label': 'Which year' },
-      pick('now', years.now),
-      pick('then', years.then)
-    ),
-    h(
-      'div',
-      { class: on === 'now' ? 'taxcols show-now' : 'taxcols show-then' },
-      yearCard(years.now, 'now', go),
-      yearCard(years.then, 'then', go)
-    ),
-    h('p', { class: 'muted small' }, years.note),
+    twins
+      ? [
+          yearCard(years.now, 'now', go, retired, years.then.year),
+          h(
+            'p',
+            { class: 'muted small' },
+            `Nothing the plan knows changes in ${years.then.year}, so next year reads the same as this one.`
+          ),
+        ]
+      : [
+          h(
+            'div',
+            { class: 'seg yearpick', role: 'group', 'aria-label': 'Which year' },
+            pick('now', years.now),
+            pick('then', years.then)
+          ),
+          h(
+            'div',
+            { class: on === 'now' ? 'taxcols show-now' : 'taxcols show-then' },
+            yearCard(years.now, 'now', go, retired),
+            yearCard(years.then, 'then', go, retired)
+          ),
+          h('p', { class: 'muted small' }, years.note),
+        ],
     moreFold(p, draw),
     fold(
       'limits',
@@ -98,20 +113,30 @@ function body(p, go, data, draw) {
 }
 
 // One year: three numbers to know, the form line by line, then what sits beside the form.
-function yearCard(v, k, go) {
+// also: the next year, when it reads the same and one card stands for both. retired: no pay, so no pay stub.
+function yearCard(v, k, go, retired, also = null) {
   const room = v.room.v == null ? 'Top bracket' : money(v.room.v),
     after = v.room.nextRate == null ? null : `at ${pct(v.room.rate)}, then ${pct(v.room.nextRate)}`;
   return h(
     'section',
     { class: `card taxyear ${k}` },
-    h('div', { class: 'label' }, k === 'now' ? 'This year' : 'Next year'),
-    h('h2', {}, String(v.year)),
+    h('div', { class: 'label' }, also ? 'This year and next' : k === 'now' ? 'This year' : 'Next year'),
+    h('h2', {}, also ? `${v.year} and ${also}` : String(v.year)),
     h('p', { class: 'muted small' }, v.why),
-    v.estimated ? btn('Make it exact with a pay stub', () => go('paycheck'), 'ghost small') : null,
+    v.estimated && !retired
+      ? [
+          h(
+            'p',
+            { class: 'muted small' },
+            'A higher state tax means more pay before tax for the same take-home, so the federal lines move with it.'
+          ),
+          btn('Make it exact with a pay stub', () => go('paycheck'), 'ghost small'),
+        ]
+      : null,
     h(
       'div',
       { class: 'tiles' },
-      tile('Marginal rate', pct(v.marginal.v), 'on your next dollar', v.marginal.how),
+      tile('Federal marginal rate', pct(v.marginal.v), 'on your next dollar, before state and city', v.marginal.how),
       tile('Effective rate', pct(v.effective.v, 1), 'of your income', v.effective.how),
       tile('Room left in the bracket', room, after, v.room.how)
     ),
@@ -134,11 +159,13 @@ function yearCard(v, k, go) {
           lines([{ name: 'Premium credit, for the year', amt: money(v.premium.v), how: v.premium.how }]),
         ]
       : null,
-    h('div', { class: 'label' }, 'Also this year'),
-    lines([
-      { name: 'State and city income tax', amt: money(v.state) },
-      { name: 'Social Security and Medicare from your pay', amt: money(v.payroll) },
-    ])
+    h('div', { class: 'label' }, `Also in ${also ? `${v.year} and ${also}` : v.year}`),
+    lines(
+      [
+        { name: 'State and city income tax', amt: money(v.state) },
+        retired && !v.payroll ? null : { name: 'Social Security and Medicare from your pay', amt: money(v.payroll) },
+      ].filter(Boolean)
+    )
   );
 }
 
@@ -155,6 +182,14 @@ function moreFold(p, draw) {
   return fold(
     'more',
     'Add what the plan does not know yet',
+    // Someone retired sees their own three lines first: the benefit, the pension, what came out of savings.
+    isRetired(p)
+      ? [
+          numField('taxx', 'benefits', 'Social Security for the year', YEAR, draw),
+          numField('taxx', 'pension', 'Pension for the year', YEAR, draw),
+          numField('taxx', 'withdrawals', 'Money taken from pre-tax savings this year', YEAR, draw),
+        ]
+      : null,
     numField('taxx', 'ira', 'Traditional IRA you paid into this year', IRA, draw),
     numField('taxx', 'hsaDirect', 'HSA money you paid in yourself, not through pay', HSA, draw),
     numField('taxx', 'tuition', 'College costs you paid this year', TUITION, draw),
@@ -170,13 +205,6 @@ function moreFold(p, draw) {
             chip('No', null, !early, first4(false))
           )
         )
-      : null,
-    isRetired(p)
-      ? [
-          numField('taxx', 'benefits', 'Social Security for the year', YEAR, draw),
-          numField('taxx', 'pension', 'Pension for the year', YEAR, draw),
-          numField('taxx', 'withdrawals', 'Money taken from pre-tax savings this year', YEAR, draw),
-        ]
       : null,
     p.a?.health === 'market'
       ? numField('taxx', 'benchmark', 'Price of the benchmark marketplace plan, for a year', PLAN_YEAR, draw)

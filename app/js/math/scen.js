@@ -2,13 +2,14 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=afc8da44';
-import { returnOf, drawOf } from './retire.js?v=afc8da44';
-import { EFFECTS } from './sims.js?v=afc8da44';
-import { monthOf } from './forecast.js?v=afc8da44';
-import { milestones } from './life.js?v=afc8da44';
-import { realDebts, rateOf } from './picture.js?v=afc8da44';
-import { money, pct, months } from './fmt.js?v=afc8da44';
+import { whatIf, outlook } from './outlook.js?v=93cb3678';
+import { returnOf, drawOf } from './retire.js?v=93cb3678';
+import { RULES } from './rules.js?v=93cb3678';
+import { EFFECTS } from './sims.js?v=93cb3678';
+import { monthOf } from './forecast.js?v=93cb3678';
+import { milestones } from './life.js?v=93cb3678';
+import { realDebts, rateOf } from './picture.js?v=93cb3678';
+import { money, pct, months } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -58,6 +59,36 @@ export function scens(p, now = new Date()) {
       return { name: x.name, i: x.i, what: what(x.s), o: { ...o, left: o.left + atOnce(p, x.s, now) } };
     }),
   ];
+}
+
+// What "Keep this" will do to the real plan, in words, for a set of slider choices (w): what changes at once (the
+// age asked for, the assumptions) and what goes on the list for the person to make real. any: false means the
+// choices are the plan's own, so there is nothing to keep.
+/** @param {Plan} p */
+export function keepSays(p, w = {}) {
+  const was = { stop: p.a?.retire_age ?? RULES.retireAge, realReturn: returnOf(p), withdrawal: drawOf(p) },
+    moved = k => w[k] != null && w[k] !== was[k],
+    plan = [
+      moved('stop') ? `work optional by age ${w.stop} (it was ${was.stop})` : null,
+      moved('realReturn') ? `a ${pct(w.realReturn)} return after inflation (it was ${pct(was.realReturn)})` : null,
+      moved('withdrawal') ? `a ${pct(w.withdrawal, 1)} withdrawal rate (it was ${pct(was.withdrawal, 1)})` : null,
+    ].filter(Boolean),
+    todo = what({ w: { spend: w.spend, earn: w.earn }, stretches: [] }),
+    any = plan.length + todo.length > 0;
+  const says = [
+    plan.length ? `Changes your real plan: ${plan.join('; ')}.` : null,
+    todo.length ? `Adds to your to-do list: ${todo.join(', ')}.` : null,
+  ].filter(Boolean);
+  return {
+    any,
+    plan,
+    todo,
+    // After the tap (the toast): what was kept. Before it (line): the same, and what does not change.
+    kept: `Kept. ${says.join(' ')}`,
+    line: !any
+      ? 'Nothing to keep yet. Move a slider first.'
+      : says.join(' ') + (todo.length ? ' Your spending and pay stay as they are until you change them.' : ''),
+  };
 }
 
 // Promote a sim: it becomes Main. What is a decision goes into the plan (the age, the assumptions, the life

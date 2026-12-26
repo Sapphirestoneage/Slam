@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals with a cost and a date, each as a monthly amount: what others cover and cash above the cushion come off first,
 // and a goal waits until the heavy debt is gone. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=afc8da44';
-import { ladder } from './flow.js?v=afc8da44';
-import { debtPlan } from './moves.js?v=afc8da44';
-import { monthYear, addMonths } from './fmt.js?v=afc8da44';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=93cb3678';
+import { ladder } from './flow.js?v=93cb3678';
+import { debtPlan } from './moves.js?v=93cb3678';
+import { monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -66,6 +66,12 @@ export function goalPlans(p, now = new Date()) {
       };
     });
 }
+// What others put toward a home (a gift from family): on the first goal or on one added later.
+/** @param {Plan} p */
+export const homeHelp = p =>
+  /** @type {any[]} */ ([{ kind: p.a?.goal_kind, help: val(p, 'goal_help') }, ...(p.goals ?? [])])
+    .filter(g => g.kind === 'home')
+    .reduce((n, g) => n + /** @type {any} */ (g.help ?? 0), 0);
 // The first goal (the one the plan talks about most).
 /** @param {Plan} p */
 export const goalPlan = (p, now = new Date()) => goalPlans(p, now)[0] ?? null;

@@ -3,10 +3,10 @@
 // only how you answer: a tap becomes one number at once (its middle, "About $2,500"), saved as a Guess, that you can
 // nudge or type over. A typed number is Close. Exact is for sharpening, when the statement is open. Rates, ages and
 // counts keep their plain chips.
-import { h, btn, chip } from '../ui.js?v=afc8da44';
-import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=afc8da44';
-import { money, typed } from '../math/fmt.js?v=afc8da44';
-import { perMonth } from '../math/picture.js?v=afc8da44';
+import { h, btn, chip } from '../ui.js?v=93cb3678';
+import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=93cb3678';
+import { money, typed } from '../math/fmt.js?v=93cb3678';
+import { perMonth } from '../math/picture.js?v=93cb3678';
 
 const seg = (label, options, get, set) => {
   const box = h('div', { class: 'seg mini', role: 'group', 'aria-label': label });
@@ -59,7 +59,7 @@ export function amount(step, p, done, next, sharpening) {
     note.replaceChildren(
       about == null
         ? 'A typed number counts as close.'
-        : `About ${money(about)}, saved as a guess. Nudge it, type over it, or go on.`
+        : `About ${money(about)}, saved as a guess you can sharpen later. Nudge it, type over it, or go on.`
     );
   const use = () => {
     const n = said();

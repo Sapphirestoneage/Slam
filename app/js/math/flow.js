@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=afc8da44';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=93cb3678';
 import {
   val,
   takeHome,
@@ -13,9 +13,9 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=afc8da44';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=afc8da44';
-import { money, addDays } from './fmt.js?v=afc8da44';
+} from './picture.js?v=93cb3678';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=93cb3678';
+import { money, addDays } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -258,6 +258,6 @@ export function runway(p, cash, outgo, now = new Date()) {
   return {
     ...base,
     title: open ? bare : `Stretch your cash: ${say(last)} months now`,
-    why: `${whyLine} ${trim}${inc > 0 ? '' : " If you haven't, check unemployment benefits too."}${afterLine}`,
+    why: `${whyLine} ${trim}${inc > 0 || p.a?.work !== 'between' ? '' : " If you haven't, check unemployment benefits too."}${afterLine}`,
   };
 }

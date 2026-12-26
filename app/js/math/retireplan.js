@@ -1,79 +1,19 @@
 // The one adapter to the retirement engine of Zack Williams (game/vendor/retire-engine.js, MIT license, credit
 // and license text in game/vendor/RETIRE-ENGINE-LICENSE.txt). It turns a SLAM plan into his scenario, runs his
-// random markets and his solver, and turns his results back into SLAM numbers in today's dollars.
+// random markets, and turns his results back into SLAM numbers in today's dollars.
 // Nothing else in the app calls the engine. The engine is handed in (E), so this file has no global.
 //
 // His engine counts in future dollars. The adapter sets his fixed-inflation mode, so every number can be turned
 // back into today's dollars exactly. The seed is fixed, so the same plan gives the same answer.
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=afc8da44';
-import { couple, both } from './picture.js?v=afc8da44';
-import { basics, monthlyFor } from './retire.js?v=afc8da44';
-import { forecast } from './forecast.js?v=afc8da44';
-import { taxes } from './tax.js?v=afc8da44';
-import { socialSecurity } from './social.js?v=afc8da44';
-import { healthChoices } from './later.js?v=afc8da44';
-import { medicareMonth } from './after.js?v=afc8da44';
-import { WAYS, strategy, mixOf } from './retireways.js?v=afc8da44';
-import { money } from './fmt.js?v=afc8da44';
+import { RULES } from './rules.js?v=93cb3678';
+import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=93cb3678';
+import { money } from './fmt.js?v=93cb3678';
 
 export const CREDIT = 'Random markets by the retirement engine of Zack Williams (MIT license).';
 export const SEED = 20261123;
 export const RUNS = 1000;
 export const TARGET = 0.9;
-export { WAYS };
-
-/** @typedef {any} Facts */
-// THE PLAN AS PLAIN FACTS, all in today's dollars. x can set stop, spend (a year), monthly, claim, stocks.
-// Returns null until the plan has an age, spending and investments.
-export function factsOf(p, x = {}, now = new Date()) {
-  const b = basics(p);
-  if (!b) return null;
-  const fc = forecast(p, now),
-    t = taxes(p),
-    age = Math.round(b.age),
-    stop = Math.round(x.stop ?? Math.max(age, fc?.fiAge ?? b.stop)),
-    claim = x.claim ?? 67,
-    ss = socialSecurity(p, { stop, claim }, now),
-    rothShare = { roth: 1, both: 0.5 }[p.a?.roth_split] ?? 0,
-    put = (x.monthly ?? both(p, 'retire_monthly')) * 12,
-    kindOf = k => ({ k401: 'pre', ira: 'pre', roth: 'free', hsa: 'free' })[k] ?? 'taxable',
-    have = { pre: 0, free: 0, taxable: 0 };
-  for (const a of p.accounts ?? []) {
-    if (['retire', 'invest'].includes(ACCOUNT_KINDS[a.kind]?.bucket)) have[kindOf(a.kind)] += a.bal ?? 0;
-  }
-  // Money with no account behind it (a typed total) counts as pre-tax, the most common kind.
-  const listed = have.pre + have.free + have.taxable;
-  if (b.invested > listed) have.pre += b.invested - listed;
-  const people = couple(p) ? 2 : 1,
-    // The plan's own forecast invests what is left over once debts and cash goals are done. The same pace goes in
-    // here, so both answers are about one plan: the money the forecast has at the stop age, as an even amount a
-    // month. What is over the retirement money from pay goes to a regular investing account.
-    onPace = x.monthly == null && fc ? fc.vals[stop - age] : null,
-    pace = onPace > b.invested && stop > age ? (monthlyFor(b.invested, onPace, (stop - age) * 12, b.R) ?? 0) : 0,
-    extra = Math.max(0, pace * 12 - put - both(p, 'match_amt') * 12 - (p.a?.adj_invest ?? 0) * 12);
-  return {
-    name: 'Your plan',
-    age,
-    stop,
-    end: RULES.planToAge,
-    filing: t?.filing ?? (couple(p) ? 'joint' : 'single'),
-    state: /^[A-Z]{2}$/.test(p.a?.state ?? '') ? p.a.state : '',
-    gross: t?.gross ?? 0,
-    have,
-    // What goes in each year until work stops: [pre-tax, tax-free, regular account]. The match is pre-tax.
-    add: { pre: put * (1 - rothShare), free: put * rothShare, taxable: (p.a?.adj_invest ?? 0) * 12 + extra },
-    match: both(p, 'match_amt') * 12,
-    spend: x.spend ?? b.s * 12,
-    // Health: your own cover until Medicare, then Medicare premiums and out-of-pocket costs for each person.
-    cover: Number(healthChoices(p, stop)?.[1]?.[0] ?? 0) * 12,
-    medicare: medicareMonth(p) * 12 * people,
-    benefit: ss ? ss.people.reduce((sum, who) => sum + who.full + (who.topUp ?? 0), 0) : 0,
-    claim,
-    stocks: x.stocks ?? 0.75,
-    inflation: SIM.inflation,
-    fixed: x.fixed ?? null,
-  };
-}
+export { WAYS, factsOf };
 
 // THE SCENARIO in his type. o: way, rate, conversions (true or false), runs, seed, plan (true: spending is the
 // plan's own list of costs. false: the way to take money out sets the spending).
@@ -151,7 +91,10 @@ export function scenarioOf(E, f, o = {}) {
       account('pre-tax', 'traditional_401k', f.have.pre, f.add.pre, f.match),
       account('tax-free', 'roth_ira', f.have.free, f.add.free, 0),
       account('regular', 'taxable', f.have.taxable, f.add.taxable, 0),
-    ].filter(a => a.balance > 0 || a.annualContribution > 0 || a.employerMatch > 0),
+      // A conversion needs a Roth account to land in, so an empty one is kept when conversions are asked for.
+    ].filter(
+      a => a.balance > 0 || a.annualContribution > 0 || a.employerMatch > 0 || (o.conversions && a.id === 'tax-free')
+    ),
     incomeSources:
       f.gross > 0 && f.age < f.stop
         ? [
@@ -169,7 +112,24 @@ export function scenarioOf(E, f, o = {}) {
               endsAtRetirement: true,
             },
           ]
-        : [],
+        : f.comes > 0
+          ? [
+              {
+                // Already retired: what comes in now, as it lands (after tax), every year from today.
+                id: 'comes',
+                owner: 'self',
+                label: 'What comes in now',
+                type: 'pension',
+                annualAmount: f.comes,
+                startAge: f.age,
+                endAge: last,
+                inflationAdjusted: true,
+                growthRate: 0,
+                taxable: false,
+                endsAtRetirement: false,
+              },
+            ]
+          : [],
     expenses: o.plan === false ? [] : costs,
     lifeEvents: [],
     socialSecurity: {
@@ -230,8 +190,9 @@ export function summaryOf(res, scn) {
       })),
     ];
   return {
-    // "X of 100 work": the count of the random markets in which the money lasted to the last age.
     of100,
+    rest: 100 - of100,
+    have,
     say: `${of100} of 100 work`,
     share: res.successRate,
     atStop: bands.find(r => r.age === stop)?.p50 ?? have,
@@ -250,7 +211,6 @@ export function summaryOf(res, scn) {
 }
 
 const QUALIFIED = 1e12;
-const NO_BENEFIT = '. Social Security is not counted until the pay and tax questions are answered';
 const sayRuns = scn =>
   `${scn.simulationConfig.iterations.toLocaleString('en-US')} random markets, the same ones each time ` +
   `(a fixed seed), to age ${scn.profile.planningHorizonAge + 1}. Prices rise ` +
@@ -269,9 +229,9 @@ export function runPlan(E, f, o = {}) {
       (f.age < f.stop
         ? `, add ${money((f.add.pre + f.add.free + f.add.taxable + f.match) / 12)} a month (the pace of your plan)`
         : '') +
-      ` and stop work at ${f.stop}. ` +
+      (f.retired ? '. ' : ` and stop work at ${f.stop}. `) +
       `From then the money pays for ${money(f.spend)} a year of everyday spending (less as you age), health costs ` +
-      `and tax${f.benefit > 0 ? `, less Social Security from ${f.claim}` : NO_BENEFIT}. ` +
+      `and tax${incomeSay(f)}. ` +
       `In ${s.of100} of 100 markets the money lasted. ${sayRuns(scn)}`,
   };
 }
@@ -285,7 +245,7 @@ export function tryWays(E, f, o = {}) {
   const base = runPlan(E, f, o);
   return WAYS.map(w => tryWay(E, f, w[0], base, o));
 }
-// One of the ways, next to the plan run it starts from (base: what runPlan gave).
+// One of the ways (base: what runPlan gave).
 export function tryWay(E, f, id, base, o = {}) {
   const [, name, line] = WAYS.find(w => w[0] === id),
     scn = scenarioOf(E, f, { ...o, plan: false, way: id, rate: firstRate(base) }),
@@ -300,9 +260,12 @@ export function tryWay(E, f, id, base, o = {}) {
     lean: s.lean,
     atEnd: s.atEnd,
     v: s.of100,
+    leanSay: s.lean > 0 ? money(s.lean) : '$0: nothing left to take',
     how:
-      `${line} First year: ${money(s.first)}. The leanest year in a poor market (the 10th of 100): ${money(s.lean)}. ` +
-      `Money left at ${f.end} in the middle market: ${money(s.atEnd)}. ${s.of100} of 100 work. ${sayRuns(scn)}`,
+      `Here the rule sets the spending, starting from the share the plan takes in its first year ` +
+      `(${(firstRate(base) * 100).toFixed(1)}% of the money at ${f.stop}), with no easing as you age. That is why the ` +
+      `count differs from the plan's own. The leanest year is the 10th lowest of 100 markets. ` +
+      `Money left at ${f.end} in the middle market: ${money(s.atEnd)}. ${sayRuns(scn)}`,
   };
 }
 
@@ -311,19 +274,34 @@ export function tryConversions(E, f, o = {}) {
   const off = runPlan(E, f, { ...o, conversions: false }),
     on = runPlan(E, f, { ...o, conversions: true }),
     more = on.atEnd - off.atEnd;
+  const n = on.conversions.length,
+    moved = on.converted,
+    pre = f.have.pre + f.add.pre + f.match,
+    say =
+      moved > 0
+        ? `Conversions move about ${money(moved / n)} a year for ${n} ${n === 1 ? 'year' : 'years'} ` +
+          `(${on.conversions[0].age} to ${on.conversions.at(-1).age}), ${money(moved)} in all. ` +
+          `Tax over the whole plan: ${money(on.tax)} with, ${money(off.tax)} without. ` +
+          `That leaves ${more >= 0 ? 'more' : 'less'} at ${f.end} in the middle market` +
+          (more >= 0 ? '.' : ', so it does not help this plan.')
+        : pre > 0
+          ? 'The engine moved nothing here. It converts only in years with room under the top of the 22% bracket ' +
+            'while pre-tax money is still there, and this plan has no such year.'
+          : 'There is no pre-tax money in this plan, so there is nothing to move.';
   return {
     off,
     on,
-    moved: on.converted,
+    moved,
+    say,
     years: on.conversions.map(r => r.age),
     v: more,
     how:
-      on.converted > 0
-        ? `With conversions the plan moves ${money(on.converted)} from pre-tax to Roth between ${on.conversions[0].age} ` +
+      moved > 0
+        ? `With conversions the plan moves ${money(moved)} from pre-tax to Roth between ${on.conversions[0].age} ` +
           `and ${on.conversions.at(-1).age}, up to the top of the 22% bracket each year, and pays the tax then. ` +
           `Money left at ${f.end} in the middle market: ${money(on.atEnd)} with, ${money(off.atEnd)} without. ` +
-          `${on.of100} of 100 work with, ${off.of100} of 100 without.`
-        : 'There is no pre-tax money to move, or no low-tax year to move it in, so conversions change nothing here.',
+          `${on.of100} of 100 work with, ${off.of100} of 100 without. ${sayRuns(scenarioOf(E, f, o))}`
+        : `${say} ${on.of100} of 100 work either way. ${sayRuns(scenarioOf(E, f, o))}`,
   };
 }
 
@@ -342,49 +320,79 @@ export function requiredOut(E, f, o = {}) {
   };
 }
 
-// A solver trial: the same scenario with the runs and the seed the solver asks for.
-const trial = E => (scn, t) =>
-  Promise.resolve(
-    E.runSimulation({ ...scn, simulationConfig: { ...scn.simulationConfig, iterations: t.iterations, seed: t.seed } })
-  );
+// "WHAT ONE CHANGE GETS THIS TO 90 OF 100": three changes, each tried on its own on the engine's random markets.
+// His own solver is not used: it moves his retirement age and scales his costs, but this scenario carries the stop
+// age in its costs, accounts and pay. Each try rebuilds the scenario from changed facts instead.
+// The most a change may be: stop at LATEST, invest half of pay more, spend half of today's spending.
+export const LATEST = 75;
+export const HALF = 0.5;
+const TRIAL = 400;
 
-// "WHAT ONE CHANGE GETS THIS TO 90 OF 100": his solver, asked three ways. Each row is one change on its own.
-// Returns a promise of { now, done, rows[{ id, say, size, ok }], best }.
+// The smallest step from `from` toward `limit` that reaches the count, by halving: { v (or null), top: at the limit }.
+function reach(count, want, from, limit, whole) {
+  const top = count(limit);
+  if (top < want) return { v: null, top };
+  let no = from,
+    yes = limit;
+  for (let i = 0; i < 12 && Math.abs(yes - no) > (whole ? 1 : 300); i += 1) {
+    const mid = whole ? Math.round((no + yes) / 2) : (no + yes) / 2;
+    if (count(mid) >= want) yes = mid;
+    else no = mid;
+  }
+  return { v: yes, top };
+}
+
+// Returns a promise of { now, want, done, rows[{ id, name, ok, say, top, gain }], best, lever }. say: only when the
+// change gets there. top: the count with the change at its most. lever: when none gets there, the row that moves
+// the count most (null when none moves it).
 export async function oneChange(E, f, o = {}) {
-  const scn = scenarioOf(E, f, { plan: true, runs: 500, ...o }),
-    base = summaryOf(E.runSimulation(scn), scn),
-    targets = { retirementAge: f.stop, annualSpend: f.spend, successRate: o.target ?? TARGET },
-    opts = { searchIterations: 200, validationIterations: 300 },
-    ask = question => E.solve(scn, { question, targets }, trial(E), opts),
-    want = Math.round((o.target ?? TARGET) * 100),
-    yearly = f.add.pre + f.add.free + f.add.taxable;
-  if (base.of100 >= want) return { now: base.of100, done: true, rows: [], best: null, want };
-  const [later, save, spend] = [
-    await ask('earliest_retirement_age'),
-    await ask('required_savings'),
-    await ask('sustainable_spend'),
-  ];
-  const rows = [
-    {
+  const want = Math.round((o.target ?? TARGET) * 100),
+    count = (g, runs = TRIAL) => {
+      const scn = scenarioOf(E, g, { plan: true, ...o, runs });
+      return summaryOf(E.runSimulation(scn), scn).of100;
+    },
+    now = count(f, o.runs ?? RUNS);
+  if (now >= want) return { now, want, done: true, rows: [], best: null, lever: null, latest: LATEST };
+  const working = f.age < f.stop,
+    yearly = f.add.pre + f.add.free + f.add.taxable,
+    more = v => ({ ...f, add: { ...f.add, taxable: f.add.taxable + v } }),
+    /** @type {any[]} */
+    rows = [];
+  if (!f.retired && f.stop < LATEST) {
+    const r = reach(a => count({ ...f, stop: a }), want, f.stop, LATEST, true);
+    rows.push({
       id: 'later',
-      say: `Stop work at ${Math.round(later.solvedValue)} in place of ${f.stop}`,
-      size: Math.max(0, later.solvedValue - f.stop) / Math.max(1, f.stop - f.age),
-      ok: !!later.converged && later.solvedValue > f.stop,
-    },
-    {
+      name: 'Stop work later',
+      ...r,
+      say: `Stop work at ${r.v} in place of ${f.stop}`,
+      size: (r.v - f.stop) / Math.max(1, LATEST - f.stop),
+    });
+  }
+  if (working) {
+    const r = reach(v => count(more(v)), want, 0, Math.max(f.gross, f.spend) * HALF, false);
+    rows.push({
       id: 'save',
-      say: `Invest ${money(Math.max(0, (save.solvedValue - yearly) / 12))} more a month until then`,
-      size: Math.max(0, save.solvedValue - yearly) / Math.max(1, f.gross || f.spend),
-      ok: !!save.converged && save.solvedValue > yearly && f.age < f.stop,
-    },
-    {
-      id: 'spend',
-      say: `Spend ${money(spend.solvedValue / 12)} a month in place of ${money(f.spend / 12)}`,
-      size: Math.max(0, f.spend - spend.solvedValue) / Math.max(1, f.spend),
-      ok: !!spend.converged && spend.solvedValue < f.spend,
-    },
-  ];
-  // The one change: the smallest step next to its own lever (years left at work, pay, spending).
-  const best = rows.filter(r => r.ok).sort((a, b) => a.size - b.size)[0] ?? null;
-  return { now: base.of100, done: false, rows, best, want };
+      name: 'Invest more each month',
+      ...r,
+      say: `Invest ${money(r.v / 12)} more a month until then`,
+      size: r.v / Math.max(1, yearly + Math.max(f.gross, f.spend) * HALF),
+    });
+  }
+  const r = reach(v => count({ ...f, spend: v }), want, f.spend, f.spend * (1 - HALF), false);
+  rows.push({
+    id: 'spend',
+    name: 'Spend less each month',
+    ...r,
+    say: `Spend ${money(r.v / 12)} a month in place of ${money(f.spend / 12)}`,
+    size: (f.spend - r.v) / (f.spend * HALF),
+  });
+  for (const x of rows) {
+    x.ok = x.v != null;
+    x.gain = x.top - now;
+    if (!x.ok) x.say = null;
+  }
+  // The one change: the smallest step next to the most that change is allowed.
+  const best = rows.filter(x => x.ok).sort((a, b) => a.size - b.size)[0] ?? null,
+    most = [...rows].sort((a, b) => b.gain - a.gain)[0];
+  return { now, want, done: false, rows, best, lever: best || most.gain <= 0 ? null : most, latest: LATEST };
 }

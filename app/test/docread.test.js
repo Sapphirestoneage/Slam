@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Bring your documents (js/math/docread.js, docpaper.js, doclist.js, docfields.js): every reader finds its values on
-// a made-up document, Social Security numbers never get past scrub, a document beats a guess, two documents that
-// disagree are asked about, a value is Close until the person confirms it, the checklist shrinks, and the question
-// flow skips what a document filled. The documents are in docs.fixtures.js: invented people and employers only.
+// Bring your documents (js/math/docread.js, docpaper.js, docstatement.js, doclist.js, docfields.js, doccheck.js):
+// every reader finds its values on a made-up document, Social Security numbers never get past scrub, a document
+// beats a guess, two documents that disagree are asked about, a value is Close until the person confirms it, a
+// statement asks which card it is before it writes, the checklist shrinks, and the question flow skips what a
+// document filled. The documents are in docs.fixtures.js: invented people and employers only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { scrub, linesOf, linesOfText, kindOf, readDoc, unreadable, DOCS, FIELDS } from '../js/math/docread.js';
-import { place, take, keep, confirm, enter, checklist, valuesOf, show } from '../js/math/docfields.js';
+import { place, take, keep, confirm, enter, whichLine, openFields } from '../js/math/docfields.js';
+import { checklist, valuesOf, show } from '../js/math/doccheck.js';
 import { steps, answered } from '../js/flow.js';
 import * as F from './docs.fixtures.js';
 
@@ -21,10 +23,11 @@ const read = doc => {
   return { lines, kind, values, v: Object.fromEntries(values.map(x => [x.k, x.v])) };
 };
 // Read a document into a plan the way the screen does: take, then keep what can be used.
-const bring = (p, doc) => {
+// to: the answer to "Which card is this?" when the screen has to ask it (the id of a line, or 'new').
+const bring = (p, doc, to = null) => {
   const r = read(doc),
-    t = take(p, r.kind, r.values);
-  keep(p, r.kind, t.put);
+    t = take(p, r.kind, r.values, to);
+  keep(p, r.kind, t.put, to);
   return { ...r, ...t };
 };
 
@@ -330,13 +333,16 @@ test('close until confirmed, then exact: Yes, or a changed number', () => {
   assert.equal(p.pay.gross, 2550);
   assert.equal(p.pay.st.gross, 'exact');
   assert.equal(p.a.gross, 2550 * 26);
-  assert.deepEqual(p.docs.values.gross, { v: 2550, from: 'stub', sure: true });
-  // Reading the same stub again does not undo the Yes.
+  // A number typed over the one that was read is the person's own from then on, not "from your pay stub".
+  assert.deepEqual(p.docs.values.gross, { v: 2550, from: 'you', sure: true });
+  confirm(p, 'gross', 2560);
+  assert.equal(p.pay.gross, 2560, 'changed a second time, it is still written');
+  // Reading the same stub again does not undo the Yes, and asks about the number that was typed.
   const again = bring(p, F.STUB_A);
   assert.equal(p.docs.values.net.sure, true);
   assert.deepEqual(
-    again.clash.map(c => c.k),
-    ['gross']
+    again.clash.map(c => [c.k, c.a, c.b]),
+    [['gross', { v: 2560, from: 'you' }, { v: 2500, from: 'stub' }]]
   );
 });
 
@@ -427,8 +433,14 @@ test('no Social Security number, no account number and no line of text reaches t
   // p.docs holds numbers and short picks only: a value, the kind of document, and whether it was confirmed.
   assert.deepEqual(Object.keys(p.docs), ['values', 'seen']);
   for (const [k, x] of Object.entries(p.docs.values)) {
-    assert.deepEqual(Object.keys(x), ['v', 'from', 'sure'], k);
+    // line: the id of the card, loan or account the value was written on. An id the app made, never a number.
+    assert.deepEqual(
+      Object.keys(x).filter(key => key !== 'line'),
+      ['v', 'from', 'sure'],
+      k
+    );
     assert.ok(typeof x.v === 'number' || (typeof x.v === 'string' && x.v.length <= 10), `${k}: ${x.v}`);
+    assert.ok(x.line === undefined || [...p.debts, ...p.accounts].some(l => l.id === x.line), `${k}: ${x.line}`);
   }
   assert.deepEqual(p.docs.seen, ['stub', 'w2', 'return', 'bank', 'card', 'invest', 'loan', 'benefits']);
 });
@@ -522,4 +534,217 @@ test('entered by taps from a paper the app cannot read: the same fields, with ho
   assert.equal(show('card', 'card_apr:4410', 0.199), '19.9%');
   assert.equal(show('stub', 'net', 1800), '$1,800.00');
   assert.equal(show('stub', 'every', 'two_weeks'), 'Every 2 weeks');
+});
+
+// The tests below are built from the layouts a usability test found the readers got wrong (docs.fixtures.js).
+
+test('a pay stub is not taken for a 401(k) statement because it has a 401(k) line', () => {
+  const d = read(F.STUB_D);
+  assert.equal(d.kind, 'stub');
+  assert.deepEqual(d.v, {
+    net: 3300,
+    every: 'two_weeks',
+    gross: 4807.69,
+    federal: 512.33,
+    ss: 285.06,
+    medicare: 66.67,
+    state: 156.71,
+    k401: 276.92,
+    health: 210,
+    ytd_gross: 120192.25,
+  });
+  assert.equal(read(F.INVEST_C).kind, 'invest', 'a 401(k) statement that names a dental office is still one');
+});
+
+test('the year so far is never read from the amount of another label on the same line', () => {
+  const e = read(F.STUB_E);
+  assert.equal(e.kind, 'stub');
+  // "TOTAL GROSS ... 3,076.92 FICA - OASDI ... 190.77": 190.77 is the Social Security tax. This stub prints no
+  // year so far, so none is read. "Bi-Weekly" is on the line under PAY FREQUENCY.
+  assert.deepEqual(e.v, {
+    net: 2284.4,
+    every: 'two_weeks',
+    gross: 3076.92,
+    federal: 368.1,
+    ss: 190.77,
+    medicare: 44.62,
+    state: 104.03,
+    k401: 0,
+    health: 85,
+  });
+  assert.ok(!('ytd_gross' in e.v));
+});
+
+test('a W-2 with "12a Code D" over its amount, and a Form 1040 printed as "Line 11 ...: 59,540."', () => {
+  const w = read(F.W2_B);
+  assert.equal(w.kind, 'w2');
+  assert.equal(w.v.w2_12d, 2160);
+  assert.equal(w.v.w2_12w, 1800);
+  assert.equal(w.v.w2_1, 59540);
+  assert.equal(w.v.w2_17, 1630.46);
+  const r = read(F.RETURN_B);
+  assert.equal(r.kind, 'return');
+  assert.deepEqual(r.v, { filing: 'head', f_1a: 59540, f_11: 59540, f_12: 22500, f_15: 37040, f_24: 2118, f_34: 1735 });
+});
+
+test('a card statement: the rate for purchases from a table of rates, and a statement printed as boxes', () => {
+  const b = read(F.CARD_B);
+  assert.equal(b.kind, 'card');
+  assert.deepEqual(b.v, { card_acct: '4407', card_bal: 7400, card_min: 185, card_apr: 0.2624, card_limit: 9000 });
+  const c = read(F.CARD_C);
+  assert.equal(c.kind, 'card');
+  // Each label is over its value. 29.99% is the cash advance rate and is not the card's rate.
+  assert.deepEqual(c.v, { card_acct: '8890', card_bal: 1900, card_min: 57, card_apr: 0.2399, card_limit: 4000 });
+  // A count that does not fit is left alone: two labels, one amount under them.
+  const odd = ['Sample Card Statement Minimum Payment Due', 'New Balance Credit Limit', '$1,900.00'];
+  assert.deepEqual(
+    readDoc(odd, 'card').map(x => x.k),
+    []
+  );
+});
+
+test('an account number in groups gives its last 4, and no part of the rest is kept', () => {
+  assert.equal(scrub('Account number: 600412-778-0931'), 'Account number: ****0931');
+  assert.equal(scrub('Loan account number: 88-2041-776530'), 'Loan account number: ****6530');
+  assert.equal(scrub('paid from 600412-778-0931 on 12/05/2026'), 'paid from ****0931 on 12/05/2026');
+  assert.equal(scrub('HSA custodian account number: 31-0044-7760'), 'HSA custodian account number: ****7760');
+  // Dates, a range of years and amounts are not account numbers.
+  for (const same of [
+    'Period 11/01/2026-11/14/2026',
+    'Plan year 2026-2027',
+    'Paid 1,250.00-1,300.00',
+    'Account 4455 12-05',
+  ])
+    assert.equal(scrub(same), same);
+  const i = read(F.INVEST_B);
+  assert.equal(i.v.inv_acct, '0931');
+  for (const line of i.lines) assert.doesNotMatch(line, /600412|0412|778/, line);
+  const p = blank();
+  bring(p, F.INVEST_B);
+  assert.equal(p.accounts[0].name, '401(k) or 403(b) ending 0931');
+  assert.doesNotMatch(JSON.stringify(p), /600412|0412|778/);
+  assert.deepEqual(read(F.INVEST_C).v, {
+    inv_acct: '4478',
+    inv_type: 'k401',
+    inv_end: 9000,
+    inv_you: 540,
+    inv_job: 270,
+  });
+});
+
+test('a bank export (CSV): the balance after the newest row, and nothing about the account from a row', () => {
+  const lines = linesOfText(F.BANK_CSV);
+  for (const line of lines) assert.doesNotMatch(line, /4400123454321|6789|5412753498214407|123-45/, line);
+  const v = Object.fromEntries(readDoc(lines, 'bank').map(x => [x.k, x.v]));
+  // "TRANSFER TO SAVINGS" does not make it a savings account, and a card number in a row is not its last 4.
+  assert.deepEqual(v, { bank_kind: 'checking', bank_end: 3154.33 });
+  const [head, ...rows] = F.BANK_CSV.split('\n'),
+    newestFirst = linesOfText([head, ...rows.reverse()].join('\n'));
+  assert.equal(readDoc(newestFirst, 'bank').find(x => x.k === 'bank_end').v, 3154.33);
+  // 4 digits that start an amount are not the last 4 of an account.
+  assert.deepEqual(
+    readDoc(['Card payment 2500.00', 'New balance $310.00'], 'card').map(x => x.k),
+    ['card_bal']
+  );
+});
+
+test('a benefits summary: what health cover costs each paycheck, printed under the name of the plan', () => {
+  const b = read(F.BENEFITS_B);
+  assert.equal(b.kind, 'benefits');
+  assert.deepEqual(b.v, { match_pct: 0.5, match_cap: 0.06, hsa_job: 500, health: 112 });
+});
+
+test('a card statement fills the card the person points to, and never adds a debt on its own', () => {
+  const p = blank();
+  p.debts = [
+    { id: 'c1', kind: 'card', name: 'Store card', bal: 1200, st: { bal: 'close' } },
+    { id: 'c2', kind: 'card', name: 'Travel card', bal: 7400, st: { bal: 'close' } },
+    { id: 's1', kind: 'student', bal: 21000, st: { bal: 'close' } },
+  ];
+  const before = JSON.stringify(p),
+    r = read(F.CARD_B),
+    ask = whichLine(p, 'card', r.values);
+  // Two cards, neither carries 4407: the person is asked. The card with the same balance is first; no loan is offered.
+  assert.equal(ask.ask, 'Which card is this?');
+  assert.equal(ask.fresh, 'A new card');
+  assert.deepEqual(ask.lines, [
+    { id: 'c2', name: 'Travel card', has: '$7,400.00' },
+    { id: 'c1', name: 'Store card', has: '$1,200.00' },
+  ]);
+  assert.equal(JSON.stringify(p), before, 'asking writes nothing');
+  bring(p, F.CARD_B, 'c2');
+  assert.equal(p.debts.length, 3, 'no fourth debt');
+  const card = p.debts[1];
+  assert.deepEqual([card.bal, card.min, card.rate, card.limit], [7400, 185, 0.2624, 9000]);
+  assert.equal(
+    card.st.rate,
+    'close',
+    'the rate printed on the statement is on the card, where a typical rate was assumed'
+  );
+  assert.equal(p.debts[0].rate, undefined, 'the other card is not touched');
+  assert.equal(p.docs.values['card_apr:4407'].line, 'c2');
+  // Yes on a value writes to the same card. The same statement read again asks nothing and adds nothing.
+  confirm(p, 'card_bal:4407', true);
+  confirm(p, 'card_min:4407', 190);
+  assert.deepEqual([card.st.bal, card.min, p.debts.length], ['exact', 190, 3]);
+  assert.equal(whichLine(p, 'card', r.values), null);
+  bring(p, F.CARD_B);
+  assert.equal(p.debts.length, 3);
+  // Another statement, for a card that is new: one line is added, with all of its numbers.
+  assert.ok(whichLine(p, 'card', read(F.CARD_C).values));
+  bring(p, F.CARD_C, 'new');
+  assert.equal(p.debts.length, 4);
+  const added = p.debts[3];
+  assert.deepEqual([added.name, added.bal, added.min, added.rate], ['Credit card ending 8890', 1900, 57, 0.2399]);
+  // A card whose name carries the last 4 is matched with no question, and so is a list with no card on it.
+  assert.equal(whichLine(p, 'card', read(F.CARD_C).values), null);
+  assert.equal(whichLine(blank(), 'card', r.values), null);
+});
+
+test('the same question for a loan and for an account: nothing replaces a number before the person says which', () => {
+  const p = blank();
+  p.debts = [{ id: 'm1', kind: 'mortgage', bal: 349000, rate: 0.06, st: { bal: 'close', rate: 'close' } }];
+  p.accounts = [
+    { id: 'a1', kind: 'checking', bal: 8000, st: { bal: 'close' } },
+    { id: 'k1', kind: 'k401', bal: 30000, st: { bal: 'guess' } },
+  ];
+  const loan = whichLine(p, 'loan', read(F.LOAN).values);
+  assert.equal(loan.ask, 'Which loan is this?');
+  assert.deepEqual(loan.lines, [{ id: 'm1', name: 'Mortgage', has: '$349,000.00' }]);
+  bring(p, F.LOAN, 'm1');
+  assert.deepEqual([p.debts.length, p.debts[0].bal, p.debts[0].rate], [1, 248310.55, 0.06125]);
+  const bank = whichLine(p, 'bank', read(F.BANK).values);
+  assert.equal(bank.ask, 'Which account is this?');
+  assert.deepEqual(
+    bank.lines.map(x => x.id),
+    ['a1'],
+    'a bank statement is not offered the 401(k)'
+  );
+  bring(p, F.BANK, 'new');
+  assert.deepEqual([p.accounts.length, p.accounts[0].bal, p.accounts[2].bal], [3, 8000, 2345.67]);
+  assert.deepEqual(
+    whichLine(p, 'invest', read(F.INVEST).values).lines.map(x => x.id),
+    ['k1']
+  );
+  // A pay stub, a W-2 and a return belong to no line of a list: nothing to ask.
+  assert.equal(whichLine(p, 'stub', read(F.STUB_A).values), null);
+  // Entered by taps: the same answer, and the next number from the same paper lands on the same line.
+  const q = blank();
+  q.debts = [{ id: 'c1', kind: 'card', name: 'Store card', bal: 1200, st: { bal: 'close' } }];
+  const line = enter(q, 'card', [{ k: 'card_bal', v: 900 }], 'card_bal', 'close', 'new');
+  enter(q, 'card', [{ k: 'card_min', v: 35 }], 'card_min', 'close', line);
+  assert.deepEqual([q.debts.length, q.debts[0].bal, q.debts[1].bal, q.debts[1].min], [2, 1200, 900, 35]);
+});
+
+test('what a paper usually shows and was not found on it is listed, to be entered by taps', () => {
+  const p = blank(),
+    names = x => x.map(f => f.k);
+  assert.deepEqual(names(openFields(p, 'return').need), ['filing', 'f_1a', 'f_11', 'f_12', 'f_15', 'f_24', 'f_25d']);
+  bring(p, F.RETURN_B);
+  // Line 25d is not on this copy of the return. The refund and the amount owed are not on every return.
+  assert.deepEqual(names(openFields(p, 'return').need), ['f_25d']);
+  assert.deepEqual(names(openFields(p, 'return').more), ['f_37']);
+  bring(p, F.CARD_C);
+  assert.deepEqual(names(openFields(p, 'card', '8890').need), []);
+  assert.deepEqual(names(openFields(p, 'card', '1111').need), ['card_bal', 'card_min', 'card_apr']);
 });

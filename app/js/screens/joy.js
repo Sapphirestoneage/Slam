@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Joy per dollar: tap how much joy each part of your spending brings, and see where the money and the joy line up.
 // The taps are kept with the plan (p.joy). Nothing here changes the plan's numbers.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=afc8da44';
-import { money, num, pct } from '../math/fmt.js?v=afc8da44';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=93cb3678';
+import { money, num, pct } from '../math/fmt.js?v=93cb3678';
 
 export function joyScreen(root, go) {
   const p = store.get(),
@@ -43,7 +43,8 @@ export function joyScreen(root, go) {
           h(
             'small',
             { class: 'muted' },
-            `Opens with three months of bank or card files, so it is built on real spending. You have ${e.months}.`
+            `Opens with three months of bank or card files, so it is built on real spending. You have ${e.months}.` +
+              (j.bills.length ? '' : ' Each bill that repeats in a file also shows up here to rate.')
           )
         ),
         btn('Add a file', () => go('actual'), 'ghost small')
@@ -119,7 +120,7 @@ export function joyScreen(root, go) {
     h(
       'main',
       { class: 'plan' },
-      btn('← Back to my plan', () => go('plan'), 'ghost small'),
+      btn('← What if', () => go('try'), 'ghost small'),
       h('h1', {}, 'Joy per dollar'),
       h(
         'p',
@@ -132,13 +133,28 @@ export function joyScreen(root, go) {
             { class: 'card big' },
             h('div', { class: 'label' }, `${j.rated} of ${j.of} rated, most joy per $100 first`),
             h('h2', {}, `An average dollar brings you ${num(j.dollarJoy)} of 5.`),
+            j.tapLine ? h('p', {}, j.tapLine) : null,
             h(
               'ul',
               { class: 'list stmt' },
-              j.ranked.map(l => h('li', {}, h('span', {}, l.name), h('strong', {}, `${num(l.per100)} joy per $100`))),
+              j.ranked.map(l =>
+                h(
+                  'li',
+                  {},
+                  h('span', {}, `${l.name} (you tapped ${l.joy})`),
+                  h('strong', {}, `${num(l.per100)} joy per $100`)
+                )
+              ),
               h('li', {}, h('span', {}, 'Money on what you rated 4 or 5'), h('strong', {}, pct(j.lovedShare)))
             ),
-            math(j.how)
+            math(j.how),
+            // What to do with it: nothing here changes the plan, so the next step is a place that can.
+            h(
+              'div',
+              { class: 'row' },
+              btn('Try spending less on one', () => go('whatif'), 'ghost small'),
+              btn('Change a number in Money out', () => go('out'), 'ghost small')
+            )
           )
         : null,
       h('section', { class: 'card' }, h('h2', {}, 'Your spending'), h('ul', { class: 'list' }, j.groups.map(line))),
@@ -155,12 +171,14 @@ export function joyScreen(root, go) {
             ),
             h('ul', { class: 'list' }, j.bills.map(line))
           )
-        : h(
-            'section',
-            { class: 'card' },
-            h('p', { class: 'muted' }, 'Add a bank or card file and each bill that repeats shows up here to rate.'),
-            btn('Add a file', () => go('actual'), 'ghost small')
-          )
+        : e.open // one "Add a file" on the page: while the curve is still closed, its card carries this line
+          ? h(
+              'section',
+              { class: 'card' },
+              h('p', { class: 'muted' }, 'Add a bank or card file and each bill that repeats shows up here to rate.'),
+              btn('Add a file', () => go('actual'), 'ghost small')
+            )
+          : null
     )
   );
 }

@@ -95,9 +95,10 @@
     {
       "id": "big-e",
       "term": "Big e",
-      "say": "The full emergency fund: about five months of what you spend, more if your income varies. Little e is its first part.",
+      "say": "The full emergency fund. Its size follows the Rule of 5: your age divided by 5, in months of what goes out. At 40 that is 8 months. Little e is its first part.",
       "also": [
-        "emergency fund"
+        "emergency fund",
+        "Rule of 5"
       ]
     },
     {
@@ -152,7 +153,8 @@
       "term": "Match",
       "say": "Money an employer adds to your retirement account when you put in your own. It is part of your pay, and you only get it by taking part.",
       "also": [
-        "employer match"
+        "employer match",
+        "free money"
       ]
     },
     {
@@ -252,6 +254,11 @@
       "also": [
         "FI"
       ]
+    },
+    {
+      "id": "quiet-quitting-fi",
+      "term": "Quiet Quitting FI",
+      "say": "When you have enough invested that a full Roth IRA each year is all it takes to still retire on time. From then on, any job that pays today's bills will do."
     },
     {
       "id": "coast-fi",
@@ -405,6 +412,60 @@
       "id": "garnishment",
       "term": "Garnishment",
       "say": "Money a court or an agency has your job take from your pay to cover a debt, such as child support or back taxes."
+    },
+    {
+      "id": "pmi",
+      "term": "PMI",
+      "say": "Private mortgage insurance: a monthly charge a lender adds when you put less than 20% down on a home. It ends once you own enough of the home."
+    },
+    {
+      "id": "price-to-rent",
+      "term": "Price-to-rent ratio",
+      "say": "A home's price divided by a year of rent for a place like it. Low numbers lean toward buying, high numbers toward renting.",
+      "also": [
+        "price-to-rent"
+      ]
+    },
+    {
+      "id": "ibr",
+      "term": "IBR",
+      "say": "Income-Based Repayment: a federal student loan plan where the payment is a share of your income, and what is left after 20 or 25 years is forgiven."
+    },
+    {
+      "id": "rap",
+      "term": "RAP",
+      "say": "Repayment Assistance Plan: a newer federal student loan plan. The payment is a share of all your income, for up to 30 years."
+    },
+    {
+      "id": "lean-fi",
+      "term": "Lean FI",
+      "say": "Enough invested to cover your needs only: home, food, getting around and bills."
+    },
+    {
+      "id": "barista-fi",
+      "term": "Barista FI",
+      "say": "Enough invested that a small part-time job covers the rest. Named for the coffee-shop job that comes with health insurance."
+    },
+    {
+      "id": "fat-fi",
+      "term": "Fat FI",
+      "say": "Enough invested to cover more than you spend today: one and a half times as much, or more."
+    },
+    {
+      "id": "guardrails",
+      "term": "Guardrails",
+      "say": "A rule for taking money out after work stops: spend a little less when the money runs low and a little more when it runs ahead."
+    },
+    {
+      "id": "pre-tax",
+      "term": "Pre-tax",
+      "say": "Money that went in before income tax was taken, like a 401(k) or a Traditional IRA. The tax is paid when it comes out."
+    },
+    {
+      "id": "roth-conversion",
+      "term": "Roth conversion",
+      "say": "Moving money from a pre-tax account to a Roth account. You pay the income tax on it that year, and it grows tax-free after.",
+      "also": ["Roth conversions"]
     }
   ]
 }

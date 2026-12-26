@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, mount, toast, loading } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import * as auth from '../auth.js?v=afc8da44';
-import { withDevice } from '../math/actual.js?v=afc8da44';
-import { brief } from '../math/levels.js?v=afc8da44';
-import { focusAll } from '../math/focus.js?v=afc8da44';
-import { fillBlanks } from '../math/together.js?v=afc8da44';
-import { coachParts, filledNote } from './together.js?v=afc8da44';
-import { steps } from '../flow.js?v=afc8da44';
-import { modeSwitch, buildNote } from '../live.js?v=afc8da44';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import * as auth from '../auth.js?v=93cb3678';
+import { withDevice } from '../math/actual.js?v=93cb3678';
+import { brief } from '../math/levels.js?v=93cb3678';
+import { focusAll } from '../math/focus.js?v=93cb3678';
+import { fillBlanks } from '../math/together.js?v=93cb3678';
+import { coachParts, filledNote } from './together.js?v=93cb3678';
+import { steps } from '../flow.js?v=93cb3678';
+import { modeSwitch, buildNote } from '../live.js?v=93cb3678';
+import { keptPart } from './kept.js?v=93cb3678';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -76,20 +77,24 @@ export function settings(root, go) {
       h('div', { class: 'row' }, clearOut(go))
     ),
   ];
+  // Once the plan is shown, Settings keeps the same frame as the rest of Me (the rail on a wide screen).
   mount(
     root,
-    bar('Settings', back),
+    p.revealed ? rail(go) : bar('Settings', back),
     h(
       'main',
       { class: 'menu' },
+      p.revealed ? h('h1', {}, 'Settings') : null,
       user
         ? signedIn()
         : h(
             'section',
             { class: 'card form' },
-            h('p', {}, 'Sign in to see your settings. Without an account your plan lives in this browser only.'),
-            btn('Sign in', () => go('signin'), 'primary wide')
-          )
+            h('p', {}, 'You have no account on this device yet, so there is nothing to set.'),
+            h('p', { class: 'muted' }, 'An account keeps your plan on every device and lets you share it.'),
+            btn('Sign in or make an account', () => go('signin'), 'primary wide')
+          ),
+      keptPart(go, user)
     )
   );
 }
@@ -132,19 +137,35 @@ export function signin(root, go) {
     'aria-label': 'Password',
   });
   const msg = h('p', { class: 'msg', role: 'status' });
+  // Nothing is sent until there is an email to send. "Failed to fetch" is the browser's word for no connection.
+  const ready = needPw => {
+    const lacks = !email.value.includes('@')
+      ? 'Type your email first.'
+      : needPw && !pw.value
+        ? 'Type a password, or tap Email me a link.'
+        : null;
+    msg.textContent = lacks ?? 'One moment...';
+    return !lacks;
+  };
+  const plain = err =>
+    /failed to fetch|load failed/i.test(err)
+      ? 'That did not reach the server. Check your connection and try again.'
+      : err;
   const go1 = async () => {
-    msg.textContent = 'One moment...';
+    if (!ready(true)) return;
     const err = await auth.signIn(email.value.trim(), pw.value, isNew);
     if (err) {
-      msg.textContent = err;
+      msg.textContent = plain(err);
       return;
     }
     await afterSignIn(isNew, go);
   };
   const link = async () => {
-    msg.textContent = 'One moment...';
+    if (!ready(false)) return;
     const err = await auth.sendLink(email.value.trim());
-    msg.textContent = err ?? `Check ${email.value.trim()} for a sign-in link. Open it on this device and you are in.`;
+    msg.textContent = plain(
+      err ?? `Check ${email.value.trim()} for a sign-in link. Open it on this device and you are in.`
+    );
   };
   const tabs = h('div', { class: 'seg' });
   const drawTabs = () => {
@@ -187,6 +208,12 @@ export function signin(root, go) {
       h(
         'section',
         { class: 'card form' },
+        // What an account is for, before it is asked for: "Save" on Today lands here.
+        h(
+          'p',
+          {},
+          'An account keeps this plan: it opens on any device, and you can share it. Your answers come with you.'
+        ),
         tabs,
         h('label', { class: 'label' }, 'Email'),
         email,
@@ -287,7 +314,6 @@ export async function coach(root, go, data, open) {
 }
 
 // Two taps, no pop-up: the first asks, the second clears.
-// Start over is rare and cannot be taken back, so it is a small link that asks twice.
 // Sign out and clear this device: for a shared or borrowed phone. Two taps. The plan saved in the account stays.
 function clearOut(go) {
   const b = btn(
@@ -303,23 +329,6 @@ function clearOut(go) {
       go('start');
     },
     'ghost small'
-  );
-  return b;
-}
-
-export function startOver(go) {
-  const b = btn(
-    'Start over',
-    () => {
-      if (b.dataset.sure) {
-        store.reset();
-        go('start');
-        return;
-      }
-      b.dataset.sure = '1';
-      b.textContent = 'Tap again to clear every answer on this device';
-    },
-    'link'
   );
   return b;
 }

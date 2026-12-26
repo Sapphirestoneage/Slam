@@ -391,6 +391,7 @@ test('12. the five places are the whole layout: every screen is in exactly one o
     'statements',
     'taxview',
     'later',
+    'markets',
     'charts',
     'math',
   ]);

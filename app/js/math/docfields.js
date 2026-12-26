@@ -5,14 +5,15 @@
 //   keep       writes the put values: Close, until the person says they are right
 //   confirm    the person tapped Yes, changed the number, or picked one of two: it is Exact now
 //   enter      a value typed or tapped from the paper, with how sure it is (Guess, Close, Exact)
-//   checklist  every field of every card: what is in, and what is still needed
-// The plan keeps p.docs = { values: { k: { v, from, sure } }, seen: [kinds] }: numbers and short picks only. Never
-// the file, never its name, never a line of its text.
+//   whichLine  a statement and a list that already has lines: which card (loan, account) is this? Asked first.
+// The plan keeps p.docs = { values: { k: { v, from, sure, line } }, seen: [kinds] }: numbers and short picks only
+// (line: the id of the card, loan or account the person said it belongs to). Never the file, never its name, never
+// a line of its text.
 // A value from a document replaces an empty field, a guess and a typed "close" number. Pure.
-import { FIELDS, DOCS, GROUPS, base, fieldOf } from './doclist.js?v=afc8da44';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE, PAYS_A_MONTH } from './rules.js?v=afc8da44';
-import { PAY } from './payref.js?v=afc8da44';
-import { cents, pct } from './fmt.js?v=afc8da44';
+import { FIELDS, GROUPS, base, fieldOf } from './doclist.js?v=93cb3678';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, PAYS_A_MONTH } from './rules.js?v=93cb3678';
+import { PAY } from './payref.js?v=93cb3678';
+import { cents } from './fmt.js?v=93cb3678';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -21,15 +22,16 @@ const PERIODS = PAY.periods;
 const NEAR = { money: 1, percent: 0.0005 };
 const differs = (kind, a, b) => (NEAR[kind] && typeof a === 'number' ? Math.abs(a - b) > NEAR[kind] : a !== b);
 const at = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
-const live = list => (list ?? []).filter(x => !GONE.includes(x.status) && !x.biz);
-const guess = st => !st || st === 'guess' || st === 'rough';
+export const live = list => (list ?? []).filter(x => !GONE.includes(x.status) && !x.biz);
+export const guess = st => !st || st === 'guess' || st === 'rough';
 
 // One home, from its short form in doclist.js. With the line of a list it names the kind of line and its last 4.
-function homeOf(text, v, pick, acct) {
+// to: the line the person picked for this statement (its id), or 'new'.
+export function homeOf(text, v, pick, acct, to = null) {
   const [part, ...rest] = text.split('.');
   if (part !== 'debts' && part !== 'accounts') return { part, path: rest.join('.'), v };
   const picked = { card: 'card', loan: pick('loan_kind'), bank: pick('bank_kind'), invest: pick('inv_type') }[rest[0]];
-  return { part, path: rest[1], v, kind: picked ?? GROUPS[rest[0]].at(-1), acct };
+  return { part, path: rest[1], v, kind: picked ?? GROUPS[rest[0]].at(-1), acct, line: to };
 }
 
 // More homes that follow from a pay stub or a benefits summary: answers the questions would ask for, worked out
@@ -66,16 +68,20 @@ function follows(p, k, pick) {
 // { k (with the last 4 after a colon when it belongs to one account), label, kind, v, homes, kept, quiet }.
 // kept: it has no home in the plan yet, so it stays in p.docs.values for the tax view.
 /** @param {Plan} p */
-export function place(p, kind, values) {
+export function place(p, kind, values, to = null) {
   const pick = k => values.find(x => x.k === k)?.v,
-    acct = values.find(x => fieldOf(kind, x.k)?.kind === 'last4')?.v ?? null;
+    acct = values.find(x => fieldOf(kind, x.k)?.kind === 'last4')?.v ?? null,
+    key = f => (f.per && acct ? `${f.k}:${acct}` : f.k),
+    fields = values.map(x => fieldOf(kind, x.k)).filter(Boolean),
+    // The line the person picked now, else the one they picked when this account's statement was read before.
+    line = to ?? fields.map(f => f.per && p.docs?.values?.[key(f)]?.line).find(Boolean) ?? null;
   return values
     .filter(x => fieldOf(kind, x.k))
     .map(x => {
       const f = fieldOf(kind, x.k),
-        homes = [].concat(f.home ?? []).map(t => homeOf(t, x.v, pick, acct));
+        homes = [].concat(f.home ?? []).map(t => homeOf(t, x.v, pick, acct, line));
       return {
-        k: f.per && acct ? `${f.k}:${acct}` : f.k,
+        k: key(f),
         label: f.label,
         kind: f.kind,
         v: x.v,
@@ -86,9 +92,12 @@ export function place(p, kind, values) {
     });
 }
 
-// The line of a list a home means: the one with these last 4 in its name, else the only line of that kind that
-// carries no number of its own.
+// The line of a list a home means: the one the person picked, else the one with these last 4 in its name, else the
+// only line of that kind that carries no number of its own (whichLine asks before it comes to that).
 function lineOf(p, home) {
+  if (home.line === 'new') return null;
+  const picked = home.line && live(p[home.part]).find(x => x.id === home.line);
+  if (picked) return picked;
   const mine = live(p[home.part]).filter(x => x.kind === home.kind);
   if (home.acct) {
     const named = mine.find(x => String(x.name ?? '').includes(home.acct));
@@ -99,7 +108,7 @@ function lineOf(p, home) {
 }
 
 // What the plan holds at a home today, and how sure it is.
-function held(p, home) {
+export function held(p, home) {
   if (home.part === 'a') return { v: p.a?.[home.path], st: p.st?.[home.path] };
   if (home.part === 'pay' || home.part === 'taxx')
     return { v: at(p[home.part] ?? {}, home.path), st: p[home.part]?.st?.[home.path] };
@@ -111,13 +120,14 @@ function held(p, home) {
 }
 
 let made = 0;
-// Write one value at its home, with how sure it is. A line that is not on the list yet is added to it.
+// Write one value at its home, with how sure it is. A line that is not on the list yet is added to it. Gives back
+// the id of the line of a list it wrote on.
 function write(p, home, st) {
-  if (home.soft && held(p, home).v != null && held(p, home).st === 'exact') return;
+  if (home.soft && held(p, home).v != null && held(p, home).st === 'exact') return null;
   if (home.part === 'a') {
     p.a[home.path] = home.v;
     (p.st ??= {})[home.path] = st;
-    return;
+    return null;
   }
   if (home.part === 'pay' || home.part === 'taxx') {
     const part = (p[home.part] ??= {}),
@@ -125,7 +135,7 @@ function write(p, home, st) {
       last = keys.pop();
     keys.reduce((x, k) => (x[k] ??= {}), part)[last] = home.v;
     part.st = { ...(part.st ?? {}), [home.path]: st };
-    return;
+    return null;
   }
   const kinds = home.part === 'debts' ? DEBT_KINDS : ACCOUNT_KINDS;
   let line = lineOf(p, home);
@@ -137,18 +147,68 @@ function write(p, home, st) {
   line[home.path] = home.v;
   line.st = { ...(line.st ?? {}), [home.path]: st };
   if (home.path === 'bal') delete line.rough;
+  return line.id;
+}
+
+// A statement belongs to one line of a list (a card, a loan, an account). The plan has such lines and none carries
+// the statement's last 4: the person says which one it is, or that it is a new one, before a number is written.
+// Gives null when there is nothing to ask (the list is empty, the last 4 match, or the person said so before), else
+// { ask, fresh, about, lines: [{ id, name, has }] } with the line whose balance is nearest first.
+const LISTS = {
+    card: ['debts', 'card'],
+    loan: ['debts', 'loan'],
+    bank: ['accounts', 'bank'],
+    invest: ['accounts', 'invest'],
+  },
+  WORD = { card: 'card', loan: 'loan', bank: 'account', invest: 'account' };
+/** @param {Plan} p */
+export function whichLine(p, kind, values) {
+  const [part, group] = LISTS[kind] ?? [],
+    mine = part ? place(p, kind, values).filter(x => x.homes.some(home => home.part === part)) : [];
+  // Nothing of this paper belongs to a list. The tap fields ask before a number is entered: values is empty then.
+  if (!part || (values.some(x => !fieldOf(kind, x.k)?.quiet) && !mine.length)) return null;
+  const acct = values.find(x => fieldOf(kind, x.k)?.kind === 'last4')?.v ?? null,
+    lines = live(p[part]).filter(x => GROUPS[group].includes(x.kind)),
+    said = mine.map(x => p.docs?.values?.[x.k]).find(x => x?.from === kind && lines.some(l => l.id === x.line));
+  if (!lines.length || said || (acct && lines.some(x => String(x.name ?? '').includes(acct)))) return null;
+  const bal = mine.find(x => x.homes[0].path === 'bal')?.v,
+    far = x => (typeof bal === 'number' && typeof x.bal === 'number' ? Math.abs(x.bal - bal) : Infinity),
+    names = part === 'debts' ? DEBT_KINDS : ACCOUNT_KINDS;
+  return {
+    ask: `Which ${WORD[kind]} is this?`,
+    fresh: `A new ${WORD[kind]}`,
+    // What the paper says about itself: "ending 4407, $7,400.00".
+    about: [acct ? `ending ${acct}` : '', typeof bal === 'number' ? cents(bal) : ''].filter(Boolean).join(', '),
+    lines: [...lines]
+      .sort((a, b) => far(a) - far(b))
+      .map(x => ({ id: x.id, name: x.name || names[x.kind].name, has: typeof x.bal === 'number' ? cents(x.bal) : '' })),
+  };
+}
+// The line the person picked, as its id. 'new': the line is added to the list here, once, for all of the values.
+function lineFor(p, kind, values, to) {
+  if (to !== 'new') return to;
+  const home = place(p, kind, values, to)
+    .flatMap(x => x.homes)
+    .find(x => x.part === 'debts' || x.part === 'accounts');
+  if (!home) return null;
+  const line = { id: `${home.kind}${Date.now().toString(36)}d${made++}`, kind: home.kind, st: {} };
+  p[home.part] = [...(p[home.part] ?? []), line];
+  return line.id;
 }
 
 // Sort the values of a document just read. Changes nothing. Gives back:
 //   put    the values to use: [{ k, label, kind, v, kept, quiet }]
 //   clash  the values where two sources disagree: [{ k, label, kind, a: { v, from }, b: { v, from } }]. a is what
 //          the plan has (from another document, or 'you' for a number the person marked exact), b is this document.
+// to: the line of a list the person picked for this statement (whichLine), or 'new'.
 /** @param {Plan} p */
-export function take(p, kind, values) {
+export function take(p, kind, values, to = null) {
   const put = [],
     clash = [];
-  for (const x of place(p, kind, values)) {
-    const had = p.docs?.values?.[x.k],
+  for (const x of place(p, kind, values, to)) {
+    // A value kept for another line (two statements with no last 4, for two cards) is not this one's "before".
+    const was = p.docs?.values?.[x.k],
+      had = was && !(to && was.line && was.line !== to) ? was : null,
       mine = x.homes[0] ? held(p, x.homes[0]) : {},
       a = had
         ? { v: had.v, from: had.from }
@@ -171,129 +231,80 @@ function groupOf(p, kind, key) {
     .map(([k, x]) => ({ k: base(k), v: x.v }));
 }
 
-// Remember one value and write it at its homes. sure: the person said it is right.
-function save(p, kind, values, key, st) {
-  const x = place(p, kind, values).find(y => y.k === key);
+// Remember one value and write it at its homes. sure: the person said it is right. to: the line it belongs to.
+// from: 'you' when the person typed the number over the one that was read.
+function save(p, kind, values, key, st, to = null, from = kind) {
+  const x = place(p, kind, values, to).find(y => y.k === key);
   if (!x) return;
   p.docs ??= { values: {}, seen: [] };
-  p.docs.values[x.k] = { v: x.v, from: kind, sure: st === 'exact' };
   if (!p.docs.seen.includes(kind)) p.docs.seen.push(kind);
-  for (const home of x.homes) write(p, home, st);
+  const line = x.homes.map(home => write(p, home, st)).find(Boolean) ?? to;
+  p.docs.values[x.k] = { v: x.v, from, sure: st === 'exact', ...(line ? { line } : {}) };
 }
 
 // Write the values take() said to use. Each one is Close until the person confirms it. A value that was already
 // confirmed and has not changed stays confirmed.
 /** @param {Plan} p */
-export function keep(p, kind, put) {
-  const values = put.map(x => ({ k: base(x.k), v: x.v }));
+export function keep(p, kind, put, to = null) {
+  const values = put.map(x => ({ k: base(x.k), v: x.v })),
+    line = lineFor(p, kind, values, to);
   for (const x of put) {
     const was = p.docs?.values?.[x.k];
     // The same value from a second document changes nothing: the first source and its Yes stay.
-    if (!was || differs(x.kind, was.v, x.v)) save(p, kind, values, x.k, 'close');
+    if (!was || differs(x.kind, was.v, x.v) || (line && was.line !== line)) save(p, kind, values, x.k, 'close', line);
   }
 }
 
 // The person looked at one value. answer: true (it is right), or the value it should be. from: the kind of document
-// the value is from, when the person picked one of two that disagree ('you' for their own number).
+// the value is from, when the person picked one of two that disagree ('you' for their own number). A number typed
+// over the one that was read is the person's own from then on, and is written like any other.
 /** @param {Plan} p */
 export function confirm(p, k, answer, from = null) {
   const was = p.docs?.values?.[k],
-    kind = from && from !== 'you' ? from : (was?.from ?? null),
+    typed = answer !== true && from == null,
+    paper = was?.from === 'you' && typed ? Object.keys(FIELDS).find(kind => fieldOf(kind, k)) : was?.from,
+    kind = from && from !== 'you' ? from : (paper ?? null),
     v = answer === true ? was?.v : answer;
   if (v == null || !kind || kind === 'you') {
     // Their own number won: the plan already holds it. Only remember that this field is settled.
-    if (v != null) (p.docs ??= { values: {}, seen: [] }).values[k] = { v, from: 'you', sure: true };
+    if (v != null)
+      (p.docs ??= { values: {}, seen: [] }).values[k] = {
+        v,
+        from: 'you',
+        sure: true,
+        ...(was?.line ? { line: was.line } : {}),
+      };
     return;
   }
   const values = groupOf(p, kind, k).filter(x => x.k !== base(k));
-  save(p, kind, [...values, { k: base(k), v }], k, 'exact');
+  save(p, kind, [...values, { k: base(k), v }], k, 'exact', was?.line ?? null, typed ? 'you' : kind);
 }
 
 // A value the person entered from the paper by taps. values: everything entered on that card so far ([{ k, v }],
 // with the last 4 and the kind of account when given). st: 'guess', 'close' or 'exact'.
+// to: the line of a list the person tapped for this paper, or 'new'. Gives back the id of that line, so the next
+// value entered from the same paper lands on it.
 /** @param {Plan} p */
-export function enter(p, kind, values, k, st) {
-  const key = place(p, kind, values).find(x => base(x.k) === k)?.k;
-  if (key) save(p, kind, values, key, st);
+export function enter(p, kind, values, k, st, to = null) {
+  const key = place(p, kind, values).find(x => base(x.k) === k)?.k,
+    line = key ? lineFor(p, kind, values, to) : null;
+  if (key) save(p, kind, values, key, st, line);
+  return p.docs?.values?.[key]?.line ?? line;
+}
+
+// What a paper of this kind can show and the plan does not hold from a document yet. acct: the last 4 the values
+// are kept under. line: the card, loan or account the person is entering (a number kept for another one does not
+// count). Gives { need, more, all }: need is what a paper of this kind usually shows, more what not every paper prints.
+/** @param {Plan} p */
+export function openFields(p, kind, acct = null, line = null) {
+  const kept = f => p.docs?.values?.[f.per && acct ? `${f.k}:${acct}` : f.k],
+    mine = f => kept(f) && !(f.per && line && kept(f).line !== line),
+    all = (FIELDS[kind] ?? []).filter(f => !f.quiet && !mine(f));
+  return { need: all.filter(f => !f.opt), more: all.filter(f => f.opt), all };
 }
 
 // Forget one value a document gave. The plan keeps its number; it is only no longer marked as from a document.
 /** @param {Plan} p */
 export function forget(p, k) {
   delete p.docs?.values?.[k];
-}
-
-// Does the plan already hold this field, from the questions or the lists?
-function inPlan(p, f) {
-  const home = [].concat(f.home ?? [])[0];
-  if (!home) return false;
-  const [part, group, field] = home.split('.');
-  if (part !== 'debts' && part !== 'accounts')
-    return (
-      held(
-        p,
-        homeOf(home, null, () => null, null)
-      ).v != null
-    );
-  const real = x => typeof x[field] === 'number' && !(field === 'bal' && x.rough) && !guess(x.st?.[field] ?? 'close');
-  return live(p[part]).some(x => GROUPS[group].includes(x.kind) && real(x));
-}
-// A field of a list is not needed when the person finished that list and has no such line (no card, no loan).
-function notMine(p, f) {
-  const [part, group] = String([].concat(f.home ?? [])[0] ?? '').split('.');
-  if (part !== 'debts' && part !== 'accounts') return false;
-  return p.a?.[`${part}_done`] === true && !live(p[part]).some(x => GROUPS[group].includes(x.kind));
-}
-
-// One list over every field of every card. got: [{ k, label, from }] (from: the kind of document, or 'answers'
-// when the plan already held it). need: [{ k, label, doc }] (doc: the card that gives it).
-/** @param {Plan} p */
-export function checklist(p) {
-  const got = [],
-    need = [],
-    seen = new Set(),
-    values = Object.entries(p.docs?.values ?? {});
-  for (const d of DOCS)
-    for (const f of d.fields) {
-      if (f.quiet || seen.has(f.k)) continue;
-      seen.add(f.k);
-      const mine = values.find(([k]) => base(k) === f.k);
-      if (mine) got.push({ k: f.k, label: f.label, from: mine[1].from });
-      else if (inPlan(p, f)) got.push({ k: f.k, label: f.label, from: 'answers' });
-      else if (!f.opt && !notMine(p, f)) need.push({ k: f.k, label: f.label, doc: d.id });
-    }
-  return { got, need };
-}
-
-// A value in words: dollars and cents, a percent, or the name of a pick.
-export function show(kind, key, v) {
-  const f =
-    fieldOf(kind, key) ??
-    Object.values(FIELDS)
-      .flat()
-      .find(x => x.k === base(key));
-  if (v == null) return '';
-  if (f?.kind === 'money') return cents(v);
-  if (f?.kind === 'percent') return pct(v, 2).replace(/\.?0+%$/, '%');
-  if (f?.kind === 'pick') return f.picks.find(o => o[0] === v)?.[1] ?? String(v);
-  return String(v);
-}
-
-// The values a card has in the plan, for its list: [{ k, label, kind (of field), from, v, sure, kept, quiet }].
-/** @param {Plan} p */
-export function valuesOf(p, card) {
-  return Object.entries(p.docs?.values ?? {})
-    .map(([k, x]) => ({ k, x, f: card.fields.find(y => y.k === base(k)) }))
-    .filter(y => y.f && (card.kinds.includes(y.x.from) || y.x.from === 'you'))
-    .map(({ k, x, f }) => ({
-      k,
-      label: f.label,
-      kind: f.kind,
-      picks: f.picks ?? null,
-      from: x.from,
-      v: x.v,
-      sure: !!x.sure,
-      kept: !f.home && !f.quiet,
-      quiet: !!f.quiet,
-    }));
 }

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=afc8da44';
-import { money, num } from './fmt.js?v=afc8da44';
-import { fill, fillSay } from './guess.js?v=afc8da44';
-import { sourceIncome } from './income.js?v=afc8da44';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=93cb3678';
+import { money, num } from './fmt.js?v=93cb3678';
+import { fill, fillSay } from './guess.js?v=93cb3678';
+import { sourceIncome } from './income.js?v=93cb3678';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=afc8da44';
+import { setAside } from './tax.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -81,6 +81,17 @@ export const payOf = (p, pre) => {
   if (base.v == null || src.v == null) return { v: null };
   return src.n ? { v: base.v + src.v, how: `${base.how} + ${src.how} = ${money(base.v + src.v)}` } : base;
 };
+// Is there pay for work? Not for a student, a carer, someone retired or between jobs with no paycheck entered
+// (theirs or a partner's): money from family or school is not pay for an hour of work.
+/** @param {Plan} p */
+export const hasPay = p =>
+  ['', ...(couple(p) ? ['p_'] : [])].some(
+    pre =>
+      !(
+        ['none', 'caring', 'retired', 'student', 'between'].includes(p.a?.[`${pre}work`]) &&
+        val(p, `${pre}pay_amt`) == null
+      )
+  );
 // Both people's amount for a key (retire_monthly, match_amt), or just yours.
 /** @param {Plan} p */
 export const both = (p, k) => (val(p, k) ?? 0) + (couple(p) ? (val(p, `p_${k}`) ?? 0) : 0);

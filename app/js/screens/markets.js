@@ -3,9 +3,10 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import { lineChart } from '../chart.js?v=afc8da44';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { lineChart } from '../chart.js?v=93cb3678';
 import {
   factsOf,
   runPlan,
@@ -15,8 +16,10 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=afc8da44';
-import { money, short } from '../math/fmt.js?v=afc8da44';
+} from '../math/retireplan.js?v=93cb3678';
+import { stopAges } from '../math/fi.js?v=93cb3678';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=93cb3678';
+import { money, short } from '../math/fmt.js?v=93cb3678';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -37,12 +40,17 @@ function onTap(title, line, label, fill) {
         body.replaceChildren(h('p', { class: 'muted' }, 'That did not finish. Tap to try again.'));
       }
     });
-  return h('section', { class: 'card' }, h('h2', {}, title), h('p', { class: 'muted' }, line), go, body);
+  return h('section', { class: 'card' }, h('h2', {}, title), h('p', { class: 'muted' }, terms(line)), go, body);
 }
 
 export async function markets(root, go, now = new Date()) {
   const p = store.get(),
-    f = factsOf(p, {}, now),
+    data = await loadQuestions(),
+    ages = stopAges(p, now),
+    // The stop age tapped here or on After work stops, while it is still one of the choices.
+    stop = ages?.list.some(([a]) => a === p.later?.stop) ? p.later.stop : undefined,
+    f = factsOf(p, { stop }, now),
+    again = () => markets(root, go, now),
     top = h('div', {}, working('Working. 1,000 markets take a moment.')),
     rest = h('div', {});
   mount(
@@ -54,6 +62,21 @@ export async function markets(root, go, now = new Date()) {
       btn('\u2190 Back to After work stops', () => go('later'), 'ghost small'),
       h('h1', {}, 'Random markets'),
       h('p', { class: 'muted' }, 'Your plan, run through 1,000 made-up markets. Nothing here changes your plan.'),
+      f
+        ? notCounted(p, data, again, {
+            ss: f.benefit > 0 && { v: f.benefit, estimated: f.estimated, claim: f.claim },
+            retired: f.retired,
+            tax:
+              `Until these two are answered, tax here is worked out for ` +
+              `${f.filing === 'joint' ? 'a couple filing together' : 'a single person'} with no state income tax.`,
+          })
+        : null,
+      f
+        ? stopChips(ages, f.stop, a => {
+            keep({ ...(store.get().later ?? {}), stop: a });
+            again();
+          })
+        : null,
       top,
       rest
     )
@@ -81,7 +104,12 @@ export async function markets(root, go, now = new Date()) {
       h(
         'p',
         {},
-        `In ${base.of100} of 100 markets the money lasted. In the other ${100 - base.of100} it ran out before ${f.end}.`
+        base.of100 === 100
+          ? `In all 100 of 100 markets the money lasted to ${f.end}. `
+          : `In ${base.of100} of 100 markets the money lasted. In the other ${base.rest} it ran out before ${f.end}. `,
+        f.retired
+          ? `It starts today from the ${money(base.have)} you have invested, with ${money(f.comes)} a year coming in.`
+          : `It starts from the money your plan has at ${f.stop}, not from your FI number.`
       ),
       lineChart({
         xs: base.bands.map(b => b.age),
@@ -97,8 +125,8 @@ export async function markets(root, go, now = new Date()) {
       h(
         'ul',
         { class: 'list stmt' },
-        row(`Money at ${f.stop}, a middle market`, money(base.atStop)),
-        row(`Money at ${f.stop}, a poor market to a strong one`, bandAt(base, f.stop)),
+        f.retired ? null : row(`Money at ${f.stop}, a middle market`, money(base.atStop)),
+        f.retired ? null : row(`Money at ${f.stop}, a poor market to a strong one`, bandAt(base, f.stop)),
         row(`Money left at ${f.end}, a middle market`, money(base.atEnd)),
         row('Spending in the first year, with health costs', money(base.first))
       ),
@@ -113,7 +141,8 @@ export async function markets(root, go, now = new Date()) {
   rest.replaceChildren(
     onTap(
       'Try another way to take money out',
-      'The plan takes the same amount each year. There are other rules. Each one trades steady spending for money that lasts.',
+      'Your plan spends what it needs each year. Here a rule sets the spending instead, so these counts differ from ' +
+        'the one above. Each rule trades steady spending for money that lasts.',
       'Try the other ways',
       async body => {
         const list = h('ul', { class: 'list ways' });
@@ -124,13 +153,13 @@ export async function markets(root, go, now = new Date()) {
             h(
               'li',
               { class: 'way' },
-              h('div', { class: 'vtop' }, h('strong', {}, w.name), h('span', { class: 'pill' }, w.say)),
+              h('div', { class: 'vtop' }, h('strong', {}, terms(w.name)), h('span', { class: 'pill' }, w.say)),
               h('p', { class: 'muted small' }, w.line),
               h(
                 'ul',
                 { class: 'list stmt' },
                 row('First year', money(w.first)),
-                row('Leanest year, a poor market', money(w.lean))
+                row('Leanest year, a poor market', w.leanSay)
               ),
               math(w.how)
             )
@@ -147,15 +176,17 @@ export async function markets(root, go, now = new Date()) {
         body.replaceChildren(working('Working.'));
         const c = await soon(() => tryConversions(E, f));
         body.replaceChildren(
-          h(
-            'ul',
-            { class: 'list stmt' },
-            row('With conversions', c.on.say),
-            row('Without', c.off.say),
-            row('Moved to Roth in all', money(c.moved)),
-            row(`Left at ${f.end} with, a middle market`, money(c.on.atEnd)),
-            row(`Left at ${f.end} without`, money(c.off.atEnd))
-          ),
+          h('p', {}, c.say),
+          c.moved > 0
+            ? h(
+                'ul',
+                { class: 'list stmt' },
+                row('With conversions', c.on.say),
+                row('Without', c.off.say),
+                row(`Left at ${f.end} with, a middle market`, money(c.on.atEnd)),
+                row(`Left at ${f.end} without`, money(c.off.atEnd))
+              )
+            : null,
           math(c.how)
         );
       }
@@ -181,7 +212,9 @@ export async function markets(root, go, now = new Date()) {
     ),
     onTap(
       'What one change gets this to 90 of 100?',
-      'Three changes, each tried on its own: stop later, invest more, or spend less.',
+      f.retired
+        ? 'Spending less, tried on its own.'
+        : 'Three changes, each tried on its own: stop later, invest more, or spend less.',
       'Find the one change',
       async body => {
         body.replaceChildren(working('Working. This one takes up to half a minute.'));
@@ -196,19 +229,25 @@ export async function markets(root, go, now = new Date()) {
                   'p',
                   {},
                   one.best
-                    ? `The smallest change: ${one.best.say}.`
-                    : `No one change reaches ${one.want} of 100. Try two together.`
+                    ? `One change is enough. The lightest: ${one.best.say}.`
+                    : one.lever
+                      ? `No one change gets there. The biggest lever is "${one.lever.name}": on its own it gets ` +
+                        `the plan to ${one.lever.top} of 100.`
+                      : 'No one change gets there, and none of these moves the count on its own.'
                 ),
                 h(
                   'ul',
                   { class: 'list stmt' },
-                  one.rows.map(x => row(x.say, x.ok ? `reaches ${one.want} of 100` : 'not enough on its own'))
-                )
+                  one.rows.map(x =>
+                    row(x.ok ? x.say : x.name, x.ok ? `reaches ${one.want} of 100` : 'Not enough on its own')
+                  )
+                ),
+                one.best ? null : btn('Try changes together in Change one thing', () => go('whatif'), 'ghost')
               ),
           math(
-            `The plan is at ${one.now} of 100 now. The engine's solver moves one thing at a time (the stop age, the money ` +
-              `invested a year, the spending a year) until ${one.want} of 100 markets work, then checks the answer on a ` +
-              `fresh set of markets. ${CREDIT}`
+            `The plan is at ${one.now} of 100 now. Each change is tried on its own, on the same random markets, up to ` +
+              `a limit: stopping at ${one.latest}, investing half of your pay more, spending half of what you spend now. ` +
+              `A change that reaches ${one.want} of 100 inside its limit is shown with its number. ${CREDIT}`
           )
         );
       }

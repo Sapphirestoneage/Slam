@@ -2,12 +2,12 @@
 // The parts My paycheck and the Tax view share: one number kept in p.pay or p.taxx (quick taps beside a box, then
 // Guess / Close / Exact: the picker of ledger-fields.js), a fold that stays open when the screen redraws, a list of
 // lines with "Show the math", and the taps for filing status and state when the plan does not have them yet.
-import { h, btn, chip, math } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import { terms } from '../terms.js?v=afc8da44';
-import { fieldPickers, field } from './ledger-fields.js?v=afc8da44';
-import { amount } from './amount.js?v=afc8da44';
-import { money } from '../math/fmt.js?v=afc8da44';
+import { h, btn, chip, math, info } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { fieldPickers, field } from './ledger-fields.js?v=93cb3678';
+import { amount } from './amount.js?v=93cb3678';
+import { money } from '../math/fmt.js?v=93cb3678';
 
 // Read and write one value by its path inside a part of the plan: at(p.pay, 'pretax.k401').
 export const at = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
@@ -31,7 +31,9 @@ export const changePart = (part, label, fn) =>
 
 // One number. part: 'pay' or 'taxx'. path: where it is kept ('gross', 'pretax.k401'). chips: amounts to tap, as
 // numbers or [amount, words]. How sure it is goes in <part>.st[path]. also(o, v): more to set in the same change.
-export function numField(part, path, label, chips, redraw, { unit = '$', also = null } = {}) {
+// tip: one plain line behind an "i". tapSt: how sure a tapped amount is, when a tap is not a guess (a line copied
+// from the other side of a compare).
+export function numField(part, path, label, chips, redraw, { unit = '$', also = null, tip = '', tapSt = null } = {}) {
   const cur = store.get()[part] ?? {},
     x = { id: path, n: at(cur, path), st: { n: cur.st?.[path] } };
   const save = (v, st) => {
@@ -48,12 +50,12 @@ export function numField(part, path, label, chips, redraw, { unit = '$', also = 
     edit: (id, fn) => {
       const y = { n: x.n, st: { ...x.st } };
       fn(y);
-      save(y.n, y.st.n);
+      save(y.n, tapSt && y.st.n === 'guess' ? tapSt : y.st.n);
     },
     set: (id, f, v, st) => save(v, st),
   });
   const taps = chips.map(c => (Array.isArray(c) ? c : [c, unit === '$' ? money(c) : String(c)]));
-  return field(terms(label), numPicker(x, 'n', taps, unit));
+  return field([terms(label), info(tip)], numPicker(x, 'n', taps, unit));
 }
 
 // A fold that remembers it was opened, so a redraw after a tap does not close it.
@@ -71,7 +73,7 @@ export const fold = (id, title, ...kids) =>
   );
 
 // A list of lines: a name, what the math says under "Show the math", and the amount on the right.
-// rows: [{ name, note (quiet words after the name), amt (as words), how, cls }]
+// rows: [{ name, note (quiet words after the name), tip (one plain line behind an "i"), amt (as words), how, cls }]
 export const lines = rows =>
   h(
     'ul',
@@ -85,6 +87,7 @@ export const lines = rows =>
           {},
           h('span', {}, terms(r.name)),
           r.note ? h('span', { class: 'muted small' }, ` ${r.note}`) : null,
+          info(r.tip),
           math(r.how ? terms(r.how) : null)
         ),
         h('strong', {}, r.amt)

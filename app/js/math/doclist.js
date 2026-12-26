@@ -155,7 +155,12 @@ export const DOCS = [
   card('bank', 'Bank and card statements', ['bank', 'card'], 'balances, minimum payment, APR, months of spending'),
   card('invest', '401k / IRA / brokerage statement', ['invest'], 'the balance, what you and your job put in'),
   card('loan', 'Loan statement', ['loan'], 'principal balance, interest rate, monthly payment, escrow'),
-  card('benefits', 'Benefits summary', ['benefits'], 'employer match, employer HSA money, health costs'),
+  card(
+    'benefits',
+    'Benefits summary',
+    ['benefits'],
+    'employer match, employer HSA money, what health insurance costs each paycheck'
+  ),
 ];
 
 // What each kind of document is called in a sentence ("Read from your pay stub").

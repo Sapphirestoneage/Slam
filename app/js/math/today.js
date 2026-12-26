@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=afc8da44';
-import { forecast } from './forecast.js?v=afc8da44';
-import { outlook, debtDates, HEAVY_GONE } from './outlook.js?v=afc8da44';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=afc8da44';
+import { path, currentStep } from './path.js?v=93cb3678';
+import { forecast } from './forecast.js?v=93cb3678';
+import { outlook, debtDates } from './outlook.js?v=93cb3678';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=93cb3678';
 import {
   littleE,
   bigE,
@@ -17,14 +17,14 @@ import {
   netWorth,
   blankDebts,
   blankSay,
-} from './picture.js?v=afc8da44';
-import { ladder, retiredDraw } from './flow.js?v=afc8da44';
-import { safeToSpend, nextGoal } from './safe.js?v=afc8da44';
-import { addMonths, monthYear, money } from './fmt.js?v=afc8da44';
-import { candidates, debtPlan } from './moves.js?v=afc8da44';
-import { DEBT_KINDS } from './rules.js?v=afc8da44';
-import { drawTile } from './retired.js?v=afc8da44';
-import { netWorthPath } from './live.js?v=afc8da44';
+} from './picture.js?v=93cb3678';
+import { ladder, retiredDraw } from './flow.js?v=93cb3678';
+import { safeToSpend, nextGoal } from './safe.js?v=93cb3678';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=93cb3678';
+import { candidates, debtPlan } from './moves.js?v=93cb3678';
+import { DEBT_KINDS, RULES } from './rules.js?v=93cb3678';
+import { drawTile } from './retired.js?v=93cb3678';
+import { netWorthPath } from './live.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -209,7 +209,8 @@ export function fourNumbers(p, now = new Date()) {
       how: nw.how,
     },
     {
-      label: 'Debt-free date',
+      // Two dates: the big one is the heavy debt, so the tile is named for it and the line under it has the rest.
+      label: debts.length && dd.two ? 'Heavy debt gone' : 'Debt-free date',
       value: !debts.length
         ? blankDebts(p).length
           ? 'Not yet'
@@ -226,7 +227,7 @@ export function fourNumbers(p, now = new Date()) {
             ? 'Everything else is paid'
             : 'Nothing owed that counts here'
         : dd.two
-          ? `${HEAVY_GONE}. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
+          ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
           : (left.v ?? 0) > 0
             ? `Following your plan${house ? ', not counting the mortgage' : ''}`
             : `On minimums for now.${short}`,
@@ -239,7 +240,7 @@ export function fourNumbers(p, now = new Date()) {
     drawTile(p) ?? {
       label: 'Time to your next goal',
       value: ahead ? span(ahead.m) : 'Not yet',
-      sub: ahead ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}` : 'It shows once your numbers are in',
+      sub: ahead ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}` : 'No step or goal of yours has a date yet',
       how: ahead ? 'The nearest date ahead among the steps of your road, being debt-free and your own goals.' : '',
     },
   ];

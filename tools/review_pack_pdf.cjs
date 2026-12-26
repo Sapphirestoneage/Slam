@@ -118,7 +118,7 @@ async function main() {
   const at = process.argv.indexOf('--html');
   if (at > 0 && process.argv[at + 1]) fs.writeFileSync(process.argv[at + 1], html);
   const { chromium } = require('playwright');
-  const browser = await chromium.launch();
+  const browser = await require('./e2e/local.cjs').launch(chromium);
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'load' });

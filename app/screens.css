@@ -551,7 +551,7 @@ input.count {
 .road li.now::before {
   border-color: var(--good);
 }
-.road button {
+.road li > button {
   position: relative;
   width: 34px;
   height: 44px;
@@ -566,7 +566,7 @@ input.count {
   isolation: isolate;
   z-index: 1;
 }
-.road button::before {
+.road li > button::before {
   content: '';
   position: absolute;
   inset: 5px 0;
@@ -575,15 +575,15 @@ input.count {
   border-radius: var(--pill);
   background: var(--panel2);
 }
-.road li.done button::before {
+.road li.done > button::before {
   border-color: var(--good);
   background: var(--good);
 }
-.road li.done button {
+.road li.done > button {
   color: var(--ink);
 }
-.road li.now button::before,
-.road li.unknown button::before {
+.road li.now > button::before,
+.road li.unknown > button::before {
   border-color: var(--sap2);
 }
 .road li.skip,
@@ -842,8 +842,11 @@ details.whatif > summary {
   cursor: pointer;
   list-style: none;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+}
+details.whatif > summary span {
+  display: block;
+  font-weight: 400;
 }
 details.whatif > summary::-webkit-details-marker {
   display: none;
@@ -968,22 +971,6 @@ details.whatif[open] > summary h2 {
     text-align: right;
     max-width: 16rem;
   }
-}
-.smalllinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 28px;
-  font-size: var(--t-s);
-}
-.smalllinks a {
-  color: var(--sap2);
-  font-weight: 600;
-  padding: 4px 0;
-}
-.smalllinks .btn.link {
-  color: var(--muted);
-  padding: 4px 0;
 }
 /* ==== Joy per dollar ====
    screens/joy.js: the four steps of the fulfillment curve. */
@@ -1411,6 +1398,24 @@ details.whatif[open] > summary h2 {
   color: var(--sap2);
   font-weight: 650;
 }
+/* The fold shares its class name with the small "where" button above: as a fold it is a plain block, so the
+   line inside reads as a sentence and the summary stays on one line. */
+details.where {
+  display: block;
+  padding: 6px 10px;
+  border-radius: var(--r-s);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: auto;
+}
+details.where::after {
+  content: none;
+}
+details.where > p {
+  margin-top: 6px;
+}
 main.gather > .btn {
   margin-bottom: 4px;
 }
@@ -1456,6 +1461,51 @@ main.gather > .btn {
 input.num.last4 {
   width: 96px;
 }
+/* A term inside a field's label keeps the label's capitals, so one label is one case. */
+.doctaps .label .term,
+.docask .label .term {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+/* One field still missing: its name and "Enter it" on one slim row. Open, it holds the picker and Done. */
+.taprow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.taprow > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.taprow.open {
+  display: block;
+  padding: 10px 0;
+}
+.docask > .taprow:first-of-type {
+  margin-top: 6px;
+}
+.docask > .chips.wrap {
+  margin: 6px 0 0;
+}
+/* A paper that came in twice: each value, what it was before and what this file says. */
+.list.docboth li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 2px 14px;
+  padding: 6px 0;
+}
+.list.docboth li strong,
+.list.docboth li small {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.card.doc .fold > .btn {
+  margin-top: 8px;
+}
 /* One value: its name, the value, how sure, Yes and Change. Down the list every part starts at the same place. */
 .list li.docrow {
   display: grid;
@@ -1474,6 +1524,15 @@ input.num.last4 {
   grid-column: 1 / -1;
 }
 @media (max-width: 600px) {
+  .list.docboth li {
+    grid-template-columns: 1fr 1fr;
+  }
+  .list.docboth li span {
+    grid-column: 1 / -1;
+  }
+  .list.docboth li small {
+    text-align: left;
+  }
   .list li.docrow {
     grid-template-columns: minmax(0, 1fr) 58px 60px 84px;
   }
@@ -1627,4 +1686,33 @@ main.progress .amt small {
 }
 .markets .way .list.stmt {
   margin: 4px 0;
+}
+/* After work stops and Random markets on a wide screen: the chart keeps a width its small type is drawn for. */
+.after .chart,
+.markets .chart {
+  max-width: 520px;
+}
+
+/* ==== Change one thing ====
+   screens/livecall.js: the real plan beside the what-if, in three columns. A row that moved shows in mint. */
+.cmp .cmprow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.cmp .cmprow:last-child {
+  border-bottom: 0;
+}
+.cmp .cmprow.head {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.cmp .cmprow.moved strong {
+  color: var(--good);
 }

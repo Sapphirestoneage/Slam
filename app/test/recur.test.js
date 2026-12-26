@@ -3,11 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { snapshot, checkin, outlook } from '../js/math/outlook.js';
+import { snapshot, checkin, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
+import { CLIENTS } from './clients.js';
 import { runSim, RUN } from '../js/math/sims.js';
 import { retirement } from '../js/math/retire.js';
 import { forecast } from '../js/math/forecast.js';
-import { leftOver, usableCash } from '../js/math/picture.js';
+import { leftOver, usableCash, hasPay } from '../js/math/picture.js';
 
 const { sims } = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url)));
 const NOW = new Date(2026, 11, 4),
@@ -113,4 +114,77 @@ test('rent or buy: a longer stay favors buying', () => {
   assert.match(short.line, /renting comes out/);
   assert.equal(short.rows[0][1], '$2,275 a month'); // 360,000 at 6.5% for 30 years
   assert.ok(/buying comes out/.test(long.line) || /after year (1\d|2\d)/.test(long.rows[4][1]));
+});
+
+// ---- From the usability test of What if (the three households are in clients.js) ----
+const who = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
+
+test('rent or buy starts from the plan: a place of her own and the family gift, not what home costs her today', () => {
+  const p = who('home-buyer'), // lives rent-free, told the plan her own place will be $3,600, $100,000 from family
+    r = runSim(p, sim('rentbuy'), { price: 600000 }, NOW),
+    row = name => r.rows.find(x => x[0] === name)?.[1];
+  assert.equal(row('A place of your own, from your plan'), '$3,600 a month');
+  assert.equal(row('Your home spending now'), undefined);
+  assert.match(row('Cash to get in'), /you have \$47,000, and \$100,000 from others for your home goal/);
+  assert.match(row('Price-to-rent ratio'), /^13\.9 /); // 600,000 / (3,600 x 12)
+  // Someone who rents is measured against their rent, as before, with no gift line.
+  const renter = runSim(base(), sim('rentbuy'), { price: 400000 }, NOW);
+  assert.equal(renter.rows[2].join(': '), 'Your home spending now: $1,500 a month');
+  assert.doesNotMatch(renter.rows[3][1], /from others/);
+});
+
+test('side income: the same pay is not "more", and with no job there is no hourly pay to set it beside', () => {
+  const p = base();
+  p.a.pay_amt = 26 * (2080 / 12); // an hour of take-home is $26
+  const same = runSim(p, sim('side'), { hours: 10, rate: 35 }, NOW); // $35 less 25% tax is $26.25
+  assert.match(same.line, /about the same as an hour of your job/);
+  assert.match(runSim(p, sim('side'), { hours: 10, rate: 75 }, NOW).line, /pays more than/);
+  assert.match(runSim(p, sim('side'), { hours: 10, rate: 20 }, NOW).line, /pays less than/);
+  const st = runSim(who('student'), sim('side'), { hours: 10, rate: 35 }, NOW);
+  assert.match(st.line, /^No pay from work is in your plan today/);
+  assert.equal(st.rows[1][1], '$26');
+  assert.equal(hasPay(who('student')), false);
+  assert.equal(hasPay(base()), true);
+});
+
+test('take a break: what cash does not cover comes from investments only as far as there are any', () => {
+  const st = runSim(who('student'), sim('break'), { months: 6, back: 0 }, NOW),
+    row = st.rows.find(x => x[0] === 'Where it comes from')[1];
+  assert.doesNotMatch(row, /from investments/); // she has none
+  assert.match(row, /^\$1,200 from cash, \$[\d,]+ still to find$/);
+  const some = runSim(base(), sim('break'), { months: 6, back: 0 }, NOW).rows[1][1];
+  assert.match(some, /^\$9,000 from cash, \$[\d,]+ from investments$/);
+});
+
+test('refinance opens on a rate under the debt it opens on, and says why a new loan costs more', () => {
+  const p = who('student'), // one loan at 5.5%
+    r = runSim(p, sim('refi'), {}, NOW);
+  assert.equal(r.x.rate, 0.05);
+  const up = runSim(p, sim('refi'), { rate: 0.06, years: 10 }, NOW);
+  assert.doesNotMatch(up.line, /lower payment/); // the payment goes up
+  assert.match(up.line, /more in interest: its rate is higher than the one you have\./);
+});
+
+test('stop earlier or later names its three ages: the one picked, the one the plan reaches, the pace of today', () => {
+  const r = runSim(who('home-buyer'), sim('stop'), {}, NOW);
+  assert.match(r.line, /^Following your whole plan, work is optional around age \d+\. /);
+  assert.ok(r.rows.some(x => /\(the age you picked\)$/.test(x[0])));
+  assert.ok(!r.rows.some(x => /your plan/.test(x[0])));
+});
+
+test('two ages that round the same still show the months between them; the FI number says why it moved', () => {
+  assert.equal(agesSay(46.1, 46.4), 'age 46, 4 months later');
+  assert.equal(agesSay(46.4, 46.1), 'age 46, 4 months sooner');
+  assert.equal(agesSay(46.2, 46.2), 'age 46');
+  assert.equal(agesSay(46, 49), 'age 46 \u2192 age 49');
+  assert.equal(agesSay(null, null), 'not in view');
+  assert.equal(agesSay(null, 60), 'not in view \u2192 age 60');
+  assert.match(fiMoved({ fi: 2085152, fiEveryday: 1900000 }, { fi: 2086487, fiEveryday: 1900000 }), /age work stops/);
+  assert.equal(fiMoved({ fi: 2000000, fiEveryday: 1900000 }, { fi: 2100000, fiEveryday: 2000000 }), null);
+  assert.equal(fiMoved({ fi: 2000000, fiEveryday: 1900000 }, { fi: 2000000, fiEveryday: 1900000 }), null);
+});
+
+test('what a fee costs with nothing invested says so, with no row of zeros read as a result', () => {
+  const r = runSim(who('student'), sim('fees'), { fee: 0.01 }, NOW);
+  assert.match(r.line, /^Nothing is invested yet/);
 });

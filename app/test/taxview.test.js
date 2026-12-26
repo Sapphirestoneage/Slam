@@ -2,7 +2,8 @@
 // The tax view (js/math/taxview.js): a year in Form 1040 order from the plan's own numbers, this year and next.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { taxView, taxYears, premiumCredit, LIMITS } from '../js/math/taxview.js';
+import { taxView, taxYears, premiumCredit, paycheckYear, LIMITS } from '../js/math/taxview.js';
+import { payScope } from '../js/math/payyear.js';
 import { CLIENTS } from './clients.js';
 
 const plan = (id, a = {}, more = {}) => {
@@ -113,4 +114,58 @@ test('every made-up household gets a view once filing and state are in, with no 
     for (const r of v.rows) assert.ok(Number.isFinite(r.v), `${c.id} ${r.name}`);
     assert.ok(Number.isFinite(v.total) && Number.isFinite(v.marginal.v), c.id);
   }
+});
+
+test('My paycheck and the tax view end on the same number, for every household whose paycheck is the year', () => {
+  const extras = [
+    {},
+    { taxx: { ira: 4000, hsaDirect: 500 } },
+    { taxx: { left: 6, earlier: { gross: 40000, federal: 5000 }, prior: { gross: 30000, federal: 2500 } } },
+    { sources: [{ id: 'u', kind: 'unemp', amt: 500, per: 'week', ends: 'm3' }] },
+  ];
+  let seen = 0;
+  for (const c of CLIENTS)
+    for (const more of extras)
+      for (const gross of [3000, 12000]) {
+        const p = plan(c.id, { filing: 'single', state: 'NYC' }, { pay: { ...stub, gross }, ...more });
+        if (payScope(p) !== 'whole') continue;
+        const end = taxView(p).rows.find(r => r.kind === 'end'),
+          y = paycheckYear(p);
+        assert.ok(Math.abs((end.line === '37' ? end.v : -end.v) - y.owed) < 0.011, `${c.id} ${gross}`);
+        seen += 1;
+      }
+  assert.ok(seen > 20);
+});
+
+test('work for yourself with no employer: no paycheck to rebuild, and no refund from one on either page', () => {
+  // A paycheck typed in by a self-employed person before the page knew: it is left out of the year.
+  const p = plan(
+    'freelancer',
+    { filing: 'single', state: 'other', state_rate: 0.05 },
+    { pay: { ...stub, gross: 5800 } }
+  );
+  assert.equal(payScope(p), 'none');
+  assert.equal(paycheckYear(p).proj, null);
+  const v = taxView(p);
+  assert.ok(!v.rows.some(r => r.kind === 'end' || r.kind === 'paid'));
+  assert.ok(rowOf(v, '23', 'Self-employment').v > 5000);
+  // A job as well, with the business as the main work: the stub and the W-2 show, the year stays with the answers.
+  const both = plan('freelancer', { filing: 'single', state: 'none', works: ['self', 'job'] }, { pay: stub }),
+    y = paycheckYear(both);
+  assert.equal(payScope(both), 'job');
+  assert.ok(y.w2.box1 > 0 && y.owed == null && y.line == null);
+  assert.ok(!taxView(both).rows.some(r => r.kind === 'end'));
+});
+
+test('a year so far that is half typed leaves both pages on the whole year', () => {
+  const a = { filing: 'single', state: 'none' },
+    whole = paycheckYear(plan('cards', a, { pay: stub })),
+    half = paycheckYear(plan('cards', a, { pay: stub, taxx: { left: 1 } }));
+  assert.deepEqual(half.soFar.missing, ['some']);
+  assert.equal(half.owed, whole.owed);
+  assert.match(whole.line, /^About/);
+  assert.match(
+    taxView(plan('cards', a, { pay: stub, taxx: { left: 2, prior: { gross: 9, federal: 1 } } })).why,
+    /so far/
+  );
 });

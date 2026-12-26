@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
-// The Profile page reads from here too: every answer in its group. Also the card math: is this card right for me. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=afc8da44';
-import { labelOf, MONTHS_FOR } from './flow.js?v=afc8da44';
-import { sourceChecks, sourceName, monthly } from './income.js?v=afc8da44';
-import { GONE, DEBT_KINDS } from './rules.js?v=afc8da44';
-import { REF } from './ref.js?v=afc8da44';
+// The Profile page reads from here too: every answer in its group. Pure.
+import { steps, answered, laterLevels } from '../flow.js?v=93cb3678';
+import { labelOf, MONTHS_FOR } from './flow.js?v=93cb3678';
+import { sourceChecks, sourceName, monthly } from './income.js?v=93cb3678';
+import { GONE, DEBT_KINDS } from './rules.js?v=93cb3678';
+import { REF } from './ref.js?v=93cb3678';
 import {
   val,
   realDebts,
@@ -19,9 +19,9 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=afc8da44';
-import { GOALS } from './goalplans.js?v=afc8da44';
-import { money, pct, num } from './fmt.js?v=afc8da44';
+} from './picture.js?v=93cb3678';
+import { GOALS } from './goalplans.js?v=93cb3678';
+import { money, pct, num } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -93,11 +93,12 @@ export function audit(p, data, now = new Date()) {
         `Not typed, so ${pct(afterRate(d), 0)} stands in. Your statement shows the real one.`
       );
   }
-  const open = laterLevels(data)
-    .flatMap(l => steps(p, data, l))
-    .filter(s => !answered(s, p)).length;
+  const open = laterLevels(data) // one count, the one Today shows: the first level that still has questions open
+    .map(l => steps(p, data, l).filter(s => !answered(s, p)).length)
+    .find(Boolean);
   if (open)
     items.push({
+      .../** @type {any} */ ({ more: open }),
       label: `${open} sharpening ${open === 1 ? 'question' : 'questions'} still open`,
       to: 'plan',
       age: null,
@@ -205,7 +206,8 @@ export function profile(p, data, now = new Date()) {
     const text = said(s.q, a[s.q.into] ?? a[s.key]),
       skip = p.st?.[s.key] === 'skip';
     return {
-      label: s.q.short ?? s.ask, // two to four plain words; the question itself shows on Change
+      // Two to four plain words; the question itself shows on Change. A homeowner's home line does not say "Rent".
+      label: s.q.shortBy?.[a[s.q.askKey]] ?? s.q.short ?? s.ask,
       ask: s.ask,
       value: text ?? (skip ? (s.q.skip ?? 'Skipped') : 'Not answered yet'),
       sure: text ? sureOf(p.st?.[s.key]) : null,
@@ -271,9 +273,13 @@ export function profile(p, data, now = new Date()) {
           open: monthly(x) == null,
           to: `q/sources?from=profile&open=${x.id}`,
         });
+      // The list itself: answered once anything is on it or the person said that is all.
+      const n = (p.sources ?? []).length,
+        told = !!(p.a?.sources_done || n);
       rows.in.push({
         ...fromQ(s),
-        value: p.a?.sources_done ? `${(p.sources ?? []).length} listed` : 'Not answered yet',
+        value: told ? (n ? `${n} listed` : 'Nothing else') : 'Not answered yet',
+        open: !told,
       });
       continue;
     }
@@ -289,6 +295,16 @@ export function profile(p, data, now = new Date()) {
     for (const x of (p[s.q.list] ?? []).filter(y => !GONE.includes(y.status)))
       rows[x.biz ? 'biz' : s.q.list === 'debts' ? 'owe' : 'have'].push(fromLine(x, s.q.list));
   }
+  // Someone else on the plan (a third adult in the home): one line each. They are added and removed on Share.
+  for (const x of p.people ?? [])
+    rows.you.push({
+      label: x.name || 'Someone else',
+      value: 'On this plan',
+      sure: null,
+      help: 'Added on Share. Money they bring in is a line under Money in.',
+      to: 'share',
+      key: `people:${x.id}`,
+    });
   // What you owe: the debts themselves first, then the questions about them.
   rows.owe.sort((x, y) => Number(/open=/.test(y.to)) - Number(/open=/.test(x.to)));
   for (const g of p.goals ?? [])
@@ -327,8 +343,12 @@ export function profile(p, data, now = new Date()) {
     owe: ['Add or remove a debt', 'q/debts?from=profile'],
     have: ['Add or remove an account', 'q/accounts?from=profile'],
   };
+  // The count of open questions is one line here, worded so it does not read as a second count of things to check.
   const todo = audit(p, data, now).todo.map(i => ({
     ...i,
+    ...(i.more
+      ? { label: 'More questions you can answer', note: `${i.more} are open. Each answer replaces a typical number.` }
+      : {}),
     to: (i.to ?? 'checkin').replace('from=plan', 'from=profile'),
   }));
   return {
@@ -350,50 +370,4 @@ export function profile(p, data, now = new Date()) {
       };
     }).filter(g => g.rows.length || g.more),
   };
-}
-
-// Is this card right for me? Each check is plain: true, false, or null (something to look up yourself).
-/** @param {Plan} p */
-export function cardFit(p, card, lib) {
-  const unit = lib.units[card.unit] ?? { v: 0.01, n: 'points' },
-    bonus = Math.round((card.amt ?? 0) * unit.v),
-    fee = card.fee ?? 0;
-  const everyday = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0),
-    need = card.spend && card.months ? card.spend / card.months : 0,
-    heavy = realDebts(p).some(isHeavy);
-  const checks = [
-    [
-      'No high-interest debt first',
-      !heavy,
-      heavy ? 'Rewards are worth 1 to 5%. Card interest is 20% and up. Clear it first.' : 'Nothing at 8% or more.',
-    ],
-    need
-      ? [
-          'You reach the spending without spending more',
-          everyday >= need,
-          `It needs ${money(need)} a month for ${card.months} months. Your everyday spending is ` +
-            `about ${money(everyday)}.`,
-        ]
-      : null,
-    [
-      'Worth more than its fee in year one',
-      bonus - fee > 0 || (!fee && !bonus),
-      `${money(bonus)} welcome offer${unit.cash ? '' : ` (in ${unit.n}, at a low-end value)`} ` +
-        `minus the ${money(fee)} yearly fee.`,
-    ],
-    card.bank === lib.rule?.issuer
-      ? [`${lib.rule.issuer}'s ${lib.rule.slots}/${lib.rule.months} rule`, null, `${lib.rule.words}. Count yours.`]
-      : null,
-    card.min && card.min !== 'none'
-      ? [
-          'Your credit score',
-          null,
-          `Usually needs ${card.min} credit ` +
-            `(${card.min === 'excellent' ? lib.scoreBands.excellent : lib.scoreBands.good} and up).`,
-        ]
-      : null,
-  ]
-    .filter(Boolean)
-    .map(([label, ok, note]) => ({ label, ok, note }));
-  return { value: bonus - fee, bonus, fits: checks.every(c => c.ok !== false), checks };
 }

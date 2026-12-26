@@ -144,6 +144,165 @@ export const BENEFITS = [
   'HSA: employer contribution of $750 a year',
 ];
 
+// The layouts below are ones a usability test found the readers got wrong. Same rule: every name is invented.
+
+// Pay stub, layout D: a table with "Statement of Earnings and Deductions" for a title, the pay schedule under its
+// label, a 401(k) line and "Take home pay". It was taken for a 401(k) statement.
+export const STUB_D = [
+  'Redwillow Surveying Group',
+  'Statement of Earnings and Deductions',
+  'Name Soc Sec # Check date Pay schedule',
+  'Imani Brackett 123-45-6789 12/11/2026 Every two weeks (26 per year)',
+  'Description This period YTD',
+  'Salary 4,807.69 120,192.25',
+  'Total earnings 4,807.69 120,192.25',
+  'Federal W/H 512.33 12,808.25',
+  'OASDI 285.06 7,126.50',
+  'Medicare 66.67 1,666.75',
+  'State W/H 156.71 3,917.75',
+  '401(k) pre-tax contribution 276.92 6,923.00',
+  'Health premium 210.00 5,250.00',
+  'Take home pay 3,300.00 82,500.00',
+  'Deposit account ending: full number 7730019284455 at Fernbank Community Bank',
+];
+
+// Pay stub, layout E: earnings on the left and taxes on the right of the same line, dots between a label and its
+// amount, "Bi-Weekly" on the line under PAY FREQUENCY, and no year so far anywhere.
+export const STUB_E = [
+  'OSPREY FREIGHT CO. PAY ADVICE',
+  'EMPLOYEE NAME SOCIAL SECURITY NUMBER',
+  'LINDQVIST, TESS 123-45-6789',
+  'PERIOD ENDING PAY FREQUENCY',
+  '12/26/2026 Bi-Weekly',
+  'EARNINGS TAXES AND DEDUCTIONS',
+  'Regular Pay ............ 3,076.92 Fed Withholding ........ 368.10',
+  'TOTAL GROSS ............ 3,076.92 FICA - OASDI ........... 190.77',
+  'FICA - Medicare ........ 44.62',
+  'State W/H .............. 104.03',
+  'Medical Pre-Tax ........ 85.00',
+  '401K Employee .......... 0.00',
+  'NET PAY ............ 2,284.40',
+  'Deposited: Acct No. 4400123454321',
+];
+
+// W-2, layout B: box 12 as "12a Code D 12b Code W" with both amounts on the line under it.
+export const W2_B = [
+  'W-2 Wage and Tax Statement 2025',
+  "a Employee's social security number b Employer identification number",
+  '123-45-6789 97-1234567',
+  '1 Wages, tips, other compensation 2 Federal income tax withheld',
+  '59,540.00 3,853.20',
+  '3 Social security wages 4 Social security tax withheld',
+  '61,700.00 3,825.40',
+  '5 Medicare wages and tips 6 Medicare tax withheld',
+  '61,700.00 894.65',
+  '12a Code D 12b Code W',
+  '2,160.00 1,800.00',
+  '15 State 17 State income tax',
+  'AZ 1,630.46',
+  'Employee: Odalys Ferreira, 88 Saguaro Street, Mesa AZ 85201',
+];
+
+// Form 1040, layout B: a copy from tax software, "Line 11 Adjusted gross income: 59,540." with a full stop.
+export const RETURN_B = [
+  '1040 U.S. Individual Income Tax Return 2025',
+  'Odalys M Ferreira SSN 123-45-6789',
+  'Filing status: Head of household (HOH)',
+  'Dependent: Nico Ferreira, SSN 987-65-4321, son',
+  'Line 1a Wages: 59,540.',
+  'Line 11 Adjusted gross income: 59,540.',
+  'Line 12 Standard deduction: 22,500.',
+  'Line 15 Taxable income: 37,040.',
+  'Line 16 Tax: 4,118.',
+  'Line 19 Child tax credit: 2,000.',
+  'Line 24 Total tax: 2,118.',
+  'Line 34 Refund: 1,735.',
+  'Direct deposit account number: 5521002981',
+];
+
+// Card statement, layout B: the rate is in a table, in the row "Purchases" under the heading that names the APR.
+export const CARD_B = [
+  'Pelican Row Card Services',
+  'Credit Card Statement',
+  'Tess Lindqvist Account number: 5412 7534 9821 4407',
+  'Statement closing date: 12/05/2026 Payment due date: 12/30/2026',
+  'Previous balance $7,512.18',
+  'Payments and credits -$250.00',
+  'Purchases $0.00',
+  'Interest charged $137.82',
+  'New balance $7,400.00',
+  'Minimum payment due $185.00',
+  'Credit limit $9,000.00',
+  'Interest charge calculation',
+  'Type of balance Annual Percentage Rate (APR) Balance subject to interest',
+  'Purchases 26.24% $7,398.11',
+  'Cash advances 29.99% $0.00',
+];
+
+// Card statement, layout C: boxes, each label over its value. Two rates: the one for purchases is the card's.
+export const CARD_C = [
+  'Thistledown Bank Rewards Card',
+  'ODALYS FERREIRA Account ending and full: 4929 1180 5563 8890',
+  'New Balance Minimum Payment Due',
+  '$1,900.00 $57.00',
+  'Payment Due Date Purchase APR',
+  'January 3, 2027 23.99% (v)',
+  'Cash Advance APR Credit Line',
+  '29.99% $4,000.00',
+];
+
+// 401(k) statement, layout B: the account number in three groups with dashes.
+export const INVEST_B = [
+  'Cairnstone Retirement Services',
+  'Redwillow Surveying Group 401(k) Plan Quarterly Statement',
+  'Participant: Imani Brackett SSN: 123-45-6789 Account number: 600412-778-0931',
+  'Statement period: 07/01/2026 to 09/30/2026',
+  'Beginning balance $121,406.12',
+  'Your contributions $1,800.00',
+  'Employer contributions $900.00',
+  'Change in market value $3,893.88',
+  'Ending balance $128,000.00',
+  'Vested balance $128,000.00',
+];
+
+// 401(k) statement, layout C: its own words for the balance and for what the person put in.
+export const INVEST_C = [
+  'Loomfield Plan Administrators',
+  'Thistle Street Dental Partners 401k Plan',
+  'Odalys Ferreira | Participant SSN 123-45-6789 | Acct 9920044478',
+  'Total account balance as of 09/30/2026: $9,000.00',
+  'Employee deferrals this quarter: $540.00',
+  'Employer match this quarter: $270.00',
+  'Investment gain/loss: $212.45',
+];
+
+// A bank export (CSV), as the text of the file: the account number and a Social Security number in every row, a
+// card number and the word savings inside two descriptions, the balance after each row in the last column.
+export const BANK_CSV = [
+  'Account Number,Account Holder SSN,Date,Description,Amount,Balance',
+  '4400123454321,123-45-6789,10/02/2026,OSPREY FREIGHT PAYROLL,2150.00,4254.33',
+  '4400123454321,123-45-6789,10/03/2026,ELMWOOD APARTMENTS RENT,-1750.00,2504.33',
+  '4400123454321,123-45-6789,10/09/2026,PELICAN ROW CARD 5412753498214407 PAYMENT,-250.00,2254.33',
+  '4400123454321,123-45-6789,10/14/2026,TRANSFER TO SAVINGS,-1250.00,1004.33',
+  '4400123454321,123-45-6789,10/16/2026,OSPREY FREIGHT PAYROLL,2150.00,3154.33',
+].join('\n');
+
+// Benefits summary, layout B: the plan's name on one line and what it costs each paycheck on the line under it.
+export const BENEFITS_B = [
+  'Thistle Street Dental Partners',
+  '2027 Benefits Summary for Odalys Ferreira',
+  'Employee ID 2291 SSN on file: 123-45-6789',
+  'Retirement plan',
+  '401(k) employer match: 50% of the first 6% of pay you contribute.',
+  'Health cover',
+  'Medical plan HDHP Silver, employee + child',
+  'Your cost per paycheck $112.00',
+  'Annual deductible $3,300',
+  'Out-of-pocket maximum $7,000',
+  'Employer HSA contribution $500 per year',
+  'HSA custodian account number: 31-0044-7760',
+];
+
 // The pieces a PDF page gives (js/import/pdf-text.js): { str, x, y }. Each line of text becomes two pieces.
 export const asPages = lines => [
   lines.flatMap((l, i) => {

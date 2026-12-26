@@ -156,7 +156,7 @@ test('a business debt you pay yourself has its place in the payoff order', () =>
     ]
   );
   const heavy = candidates(p, NOW).find(m => m.id === 'heavy');
-  assert.equal(heavy.title, 'Pay off the credit card ($12,000) (21%) first');
+  assert.equal(heavy.title, 'Pay off the credit card ($12,000, 21%) first');
   const plan = debtPlan(p, NOW);
   assert.ok(plan.debts.find(d => d.id === 'bz').doneAt < plan.debts.find(d => d.id === 'car').doneAt);
   // A slow month: $2,500 comes in, $4,460 goes out. That is a thing to do, not only a line on the page.

@@ -7,7 +7,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PAY } from '../js/math/payref.js';
-import { rebuild, compare, projectYear, federalWithholding, OFF_BY } from '../js/math/paycheck.js';
+import {
+  rebuild,
+  compare,
+  projectYear,
+  federalWithholding,
+  yearSoFar,
+  payOfYear,
+  homeOffer,
+  shareTaps,
+  OFF_BY,
+} from '../js/math/paycheck.js';
 
 const near = (a, b, what, by = 0.011) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} is not ${b}`);
 const line = (built, id) => Math.abs(built.lines.find(l => l.id === id)?.v ?? 0);
@@ -128,4 +138,83 @@ test('a job change mid-year: each job withheld as if it ran all year, so the yea
 test('children on the plan lower the tax of the year, so the same paychecks leave a refund', () => {
   const i = { gross: 3833.33, every: 'twice', filing: 'joint', place: 'none' };
   assert.ok(projectYear(i, { facts: { kids: 2 } }).owed < projectYear(i).owed - 4000);
+});
+
+test('a job with pay so far this year: every W-2 box is a number for the year, never one paycheck', () => {
+  // New York City, $288 into the 401(k) each time. One paycheck to come after 12 like it already paid.
+  const i = { gross: 4800, every: 'two_weeks', filing: 'single', place: 'NYC', pretax: { k401: 288 } },
+    one = rebuild(i),
+    earlier = { gross: 12 * 4800, federal: 12 * line(one, 'federal') },
+    y = projectYear(i, { left: 1, earlier });
+  // Nobody gave the state tax or the 401(k) so far: each is this paycheck's share of the pay so far.
+  near(y.w2.box17, 13 * line(one, 'state'), 'box 17', 0.05);
+  near(y.w2.box19, 13 * line(one, 'city'), 'box 19', 0.05);
+  assert.equal(y.w2.box12.D, 13 * 288);
+  near(y.w2.box1, 13 * (4800 - 288), 'box 1', 0.05);
+  assert.equal(y.w2.box16, y.w2.box1);
+  assert.ok(y.shared);
+  // The same year as 13 paychecks from the start.
+  const whole = projectYear(i, { left: 13 });
+  near(y.owed, whole.owed, 'owed', 0.05);
+  // A so-far number from the stub is used as given.
+  near(projectYear(i, { left: 1, earlier: { ...earlier, state: 2500 } }).w2.box17, 2500 + line(one, 'state'), 'given');
+});
+
+test("a job left this year counts in the tax of the year and in what was held back, not in this job's W-2", () => {
+  const i = { gross: 5000, every: 'two_weeks', filing: 'single', place: 'none' },
+    alone = projectYear(i, { left: 13, earlier: {} }),
+    both = projectYear(i, { left: 13, prior: { gross: 48000, federal: 5200 } });
+  assert.deepEqual(both.w2, alone.w2);
+  near(both.withheld, alone.withheld + 5200, 'held back');
+  assert.ok(both.tax > alone.tax + 48000 * 0.2, 'the pay of the job left is taxed on top');
+  assert.equal(both.args.gross, 13 * 5000 + 48000);
+  assert.deepEqual(payOfYear(i, { left: 13, prior: { gross: 48000, box1: 45000 } }), {
+    gross: 113000,
+    pretax: 3000,
+    ficaFree: 0,
+  });
+  assert.match(both.how, /plus \$5,200 so far/);
+});
+
+test('a half-typed year so far moves nothing: the year uses the set only once it is complete', () => {
+  assert.deepEqual(yearSoFar({}), { started: false, ready: false, missing: [], use: {} });
+  assert.deepEqual(yearSoFar({ left: 1 }).missing, ['some']);
+  assert.deepEqual(yearSoFar({ left: 1 }).use, {});
+  assert.deepEqual(yearSoFar({ left: 1, earlier: { gross: 57000 } }).missing, ['earlier.federal']);
+  assert.deepEqual(yearSoFar({ earlier: { gross: 57000, federal: 8000 } }).missing, ['left']);
+  const full = yearSoFar({ left: 1, earlier: { gross: 57000, federal: 8000 }, prior: { gross: 9000 } });
+  assert.deepEqual(full.missing, ['prior.federal']);
+  const done = yearSoFar({ left: 1, prior: { gross: 9000, federal: 0 } });
+  assert.ok(done.ready);
+  assert.deepEqual(done.use, { left: 1, earlier: {}, prior: { gross: 9000, federal: 0 } });
+});
+
+test('compare: a net pay that is off by the lines already marked says so, and does not send you after a missing line', () => {
+  const b = rebuild(single),
+    fed = line(b, 'federal'),
+    c = compare(b, { federal: fed + 13, ss: 182.28, net: b.net - 13 });
+  assert.match(c.rows.find(r => r.id === 'net').why, /lines marked above add up/);
+  // Off by more than the marked lines explain: a line may be missing.
+  assert.match(
+    compare(b, { federal: fed + 13, net: b.net - 80 }).rows.find(r => r.id === 'net').why,
+    /Other, after tax/
+  );
+});
+
+test('a line typed from the real stub is used for the year in place of the rebuilt one', () => {
+  const b = rebuild(single),
+    y = projectYear({ ...single, stub: { federal: line(b, 'federal') + 20, net: 2000 } });
+  near(y.withheld, projectYear(single).withheld + 26 * 20, 'held back');
+});
+
+test("the take-home the plan runs on is offered the paycheck's net pay, the real stub first", () => {
+  const at = { planEvery: 'two_weeks', planAmt: 3400, every: 'two_weeks', net: 3021.4 };
+  assert.deepEqual(homeOffer(at), { v: 3021, was: 3400, real: false });
+  assert.deepEqual(homeOffer({ ...at, stubNet: 3000 }), { v: 3000, was: 3400, real: true });
+  assert.equal(homeOffer({ ...at, planAmt: 3020 }), null);
+  assert.equal(homeOffer({ ...at, planEvery: 'varies' }), null);
+  assert.deepEqual(shareTaps(4800, [3, 6]), [
+    [144, '3%: $144'],
+    [288, '6%: $288'],
+  ]);
 });

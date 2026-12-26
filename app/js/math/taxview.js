@@ -3,14 +3,15 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=afc8da44';
-import { PAY } from './payref.js?v=afc8da44';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=afc8da44';
-import { yearOf, projectYear } from './paycheck.js?v=afc8da44';
-import { val, spending, couple } from './picture.js?v=afc8da44';
-import { sources, monthly, isRetired, MONTHS_FOR } from './income.js?v=afc8da44';
-import { benchmarkAt } from './after.js?v=afc8da44';
-import { money, pct } from './fmt.js?v=afc8da44';
+import { REF } from './ref.js?v=93cb3678';
+import { PAY } from './payref.js?v=93cb3678';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=93cb3678';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=93cb3678';
+import { payScope, stubInput } from './payyear.js?v=93cb3678';
+import { val, spending } from './picture.js?v=93cb3678';
+import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=93cb3678';
+import { benchmarkAt } from './after.js?v=93cb3678';
+import { money, pct } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [
@@ -88,48 +89,77 @@ export function taxInputs(p, next = false) {
     .filter(s => s.kind === 'unemp')
     .reduce((n, s) => n + (monthly(s) ?? 0) * (next ? 0 : (MONTHS_FOR[s.ends] ?? 12)), 0);
   // The paycheck page knows the pay to the dollar. Without it, gross pay is the answer on file or an estimate.
-  const stub = p.pay?.gross > 0 && !couple(p) ? p.pay : null,
-    y = stub ? yearOf(stub) : null,
-    left = next ? null : (x.left ?? null),
-    earlier = next ? {} : (x.earlier ?? {});
+  const stub = payScope(p) === 'whole' ? stubInput(p) : null,
+    // This year only: the paychecks still to come and the year so far, once that set is complete.
+    part = next ? {} : yearSoFar(x).use,
+    y = stub ? payOfYear(stub, part) : null;
   if (!y && !base && !(unemp > 0)) return null;
-  const pay = y
-      ? { gross: stub.gross * (left ?? y.gross / stub.gross) + (earlier.gross ?? 0), pretax: 0, ficaFree: 0 }
-      : { gross: base?.gross ?? 0, pretax: base?.pretax ?? 0, ficaFree: 0 },
-    n = y ? (left ?? y.gross / stub.gross) : 0;
-  if (y) {
-    pay.pretax =
-      (y.pretax / (y.gross / stub.gross)) * n + ((earlier.gross ?? 0) - (earlier.box1 ?? earlier.gross ?? 0));
-    pay.ficaFree =
-      (y.ficaFree / (y.gross / stub.gross)) * n + ((earlier.gross ?? 0) - (earlier.payroll ?? earlier.gross ?? 0));
-  } else if (a.hsa_ok === 'yes') pay.ficaFree = val(p, 'hsa_put') ?? 0;
+  const pay = y ?? { gross: base?.gross ?? 0, pretax: base?.pretax ?? 0, ficaFree: 0 };
+  if (!y && a.hsa_ok === 'yes') pay.ficaFree = val(p, 'hsa_put') ?? 0;
   const covered = (val(p, 'retire_monthly') ?? 0) > 0 || ['getting', 'partly'].includes(a.match),
     ira = iraOff(x.ira ?? 0, pay.gross - pay.pretax, a.filing, covered),
-    adjustments = ira + (x.hsaDirect ?? 0);
-  // What the paychecks hold back: from the paycheck page, or the W-2 box a document gave.
-  const held = stub ? projectYear(stub, { left: left ?? undefined, earlier, facts }).withheld : (x.withheld ?? null);
+    adjustments = ira + (x.hsaDirect ?? 0),
+    all = { ...facts, ...more, adjustments };
+  // With a paycheck the year is the paycheck page's own projection: one sum, so the two pages cannot disagree.
+  const proj = stub ? projectYear(stub, { ...part, facts: { ...all, otherIncome: unemp } }) : null;
   return {
-    args: {
-      ...facts,
-      ...more,
+    args: proj?.args ?? {
+      ...all,
       gross: pay.gross + unemp,
       unearned: unemp,
       pretax: pay.pretax,
       ficaFree: pay.ficaFree,
-      adjustments,
     },
+    proj,
     wages: pay.gross - pay.pretax,
     other: [['Unemployment', unemp]],
     benefits: 0,
     ira,
     hsaDirect: x.hsaDirect ?? 0,
-    withheld: held,
+    // What the paychecks hold back (with any extra Medicare tax an employer took), or the W-2 box a document gave.
+    withheld: proj ? proj.withheld + proj.extraTaken : (x.withheld ?? null),
     estimated: !y && (base?.estimated ?? true),
     why: y
-      ? 'From your pay stub: a year of this paycheck.'
+      ? part.left == null
+        ? 'From your pay stub: a year of this paycheck.'
+        : 'From your pay stub: the paychecks still to come, plus the year so far.'
       : base?.estimated
         ? 'Gross pay is worked back from your take-home. Add a pay stub to make it exact.'
         : 'From the gross pay you gave.',
+  };
+}
+
+// The year on My paycheck. The refund or the amount to pay is the tax view's own (taxInputs above), so the two
+// pages always say the same. scope 'job': the W-2 boxes of this job only, and no bottom line. waiting: the year so
+// far is half typed (what is still needed, by id). apart: other work on the plan that this year does not count.
+/** @param {Plan} p */
+export function paycheckYear(p) {
+  const scope = payScope(p),
+    input = stubInput(p),
+    soFar = yearSoFar(p.taxx);
+  if (scope === 'none' || !input || !p.a?.filing || !p.a?.state) return { scope, soFar, proj: null };
+  /** @type {any} */
+  const inp = scope === 'whole' ? taxInputs(p) : null,
+    proj = inp?.proj ?? projectYear(input, { ...soFar.use, facts: taxFacts(p) }),
+    apart = sources(p).filter(s => ['job', 'gig', 'biz'].includes(s.kind) && (monthly(s) ?? 0) > 0),
+    even = Math.abs(proj.owed) < 0.5;
+  return {
+    scope,
+    soFar,
+    proj,
+    w2: proj.w2,
+    owed: scope === 'whole' ? proj.owed : null,
+    line:
+      scope !== 'whole'
+        ? null
+        : even
+          ? 'About even: nothing to pay and nothing back'
+          : proj.owed > 0
+            ? `About ${money(proj.owed)} to pay with your return`
+            : `About ${money(-proj.owed)} back as a refund`,
+    how: proj.how,
+    varies: !!input.varies,
+    apart: apart.length ? apart.map(s => `${sourceName(s)}, ${money(monthly(s))} a month`).join('; ') : null,
   };
 }
 
@@ -251,7 +281,7 @@ export function taxView(p, next = false) {
         'Tax taken from your pay',
         -inp.withheld,
         'paid',
-        'What your paychecks hold back over the year (box 2 of your W-2).'
+        'What your paychecks hold back over the year (box 2 of each W-2).'
       )
     );
     const owed = total - inp.withheld;

@@ -2,15 +2,17 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES } from './rules.js?v=afc8da44';
-import { REF } from './ref.js?v=afc8da44';
-import { taxes, taxOn } from './tax.js?v=afc8da44';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=afc8da44';
-import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=afc8da44';
-import { returnOf } from './retire.js?v=afc8da44';
-import { payoff } from './debt.js?v=afc8da44';
-import { labelOf } from './flow.js?v=afc8da44';
-import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=afc8da44';
+import { RULES, SIM } from './rules.js?v=93cb3678';
+import { homeHelp } from './goalplans.js?v=93cb3678';
+import { moveOut } from './edges.js?v=93cb3678';
+import { REF } from './ref.js?v=93cb3678';
+import { taxes, taxOn } from './tax.js?v=93cb3678';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=93cb3678';
+import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=93cb3678';
+import { returnOf } from './retire.js?v=93cb3678';
+import { payoff } from './debt.js?v=93cb3678';
+import { labelOf } from './flow.js?v=93cb3678';
+import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=93cb3678';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>
@@ -62,6 +64,64 @@ export function planPayments({ income, family, kids, old, balance, rate }) {
 }
 
 export const MONEY = {
+  // Rent or buy. Someone about to leave a home that costs nothing is measured against the place of their own.
+  rentbuy(p, x) {
+    const moving = moveOut(p),
+      rent = (moving ? val(p, 'own_place') : val(p, 'spend_home')) ?? 1800,
+      gift = homeHelp(p), // money others put toward a home goal is cash to get in with
+      loan = x.price * (1 - x.down),
+      pi = levelPayment(loan, x.rate, 360),
+      R = returnOf(p) + SIM.inflation;
+    const carry = SIM.propTax + SIM.insure + SIM.maintain,
+      upfront = x.price * (x.down + SIM.buyCost);
+    let bal = loan,
+      own = x.price * SIM.buyCost,
+      rentCum = 0,
+      ahead = null,
+      atStay = null,
+      first = 0;
+    for (let y = 1; y <= 30; y += 1) {
+      let interest = 0;
+      for (let m = 0; m < 12; m += 1) {
+        const i = (bal * x.rate) / 12;
+        interest += i;
+        bal -= pi - i;
+      }
+      const value = x.price * (1 + SIM.homeUp) ** y,
+        pmi = x.down < 0.2 && bal > x.price * 0.8 ? loan * SIM.pmi : 0;
+      const year = interest + carry * x.price * (1 + SIM.homeUp) ** (y - 1) + pmi + upfront * R;
+      if (y === 1) first = year / 12;
+      own += year;
+      rentCum += rent * 12 * (1 + SIM.rentUp) ** (y - 1);
+      const net = own + value * SIM.sellCost - (value - x.price); // what owning cost if you sold this year
+      if (ahead == null && net < rentCum) ahead = y;
+      if (y === x.stay) atStay = rentCum - net;
+    }
+    const cash = usableCash(p) ?? 0;
+    return {
+      rows: [
+        ['The bank’s payment', `${money(pi)} a month`],
+        ['True cost of owning, year 1', `${money(first)} a month`],
+        [moving ? 'A place of your own, from your plan' : 'Your home spending now', `${money(rent)} a month`],
+        [
+          'Cash to get in',
+          `${money(upfront)} (you have ${money(cash)}${gift ? `, and ${money(gift)} from others for your home goal` : ''})`,
+        ],
+        ['Buying comes out ahead', ahead ? `after year ${ahead}` : 'not within 30 years'],
+        ['Price-to-rent ratio', `${num(x.price / (rent * 12))} (under 15 leans buy, over 20 leans rent)`],
+      ],
+      line:
+        atStay >= 0
+          ? `Staying ${x.stay} years, buying comes out about ${money(atStay)} ahead.`
+          : `Staying ${x.stay} years, renting comes out about ${money(-atStay)} ahead.`,
+      how:
+        `True cost counts what you never get back: interest, property tax ` +
+        `${pct(SIM.propTax, 1)}, insurance ${pct(SIM.insure, 1)}, upkeep ${pct(SIM.maintain)}, ` +
+        `PMI under 20% down, ${pct(SIM.buyCost)} to buy and ${pct(SIM.sellCost)} to sell, and ` +
+        `what the cash up front would earn invested (${pct(R)}). Homes and rent both rise ` +
+        `${pct(SIM.homeUp)} a year.`,
+    };
+  },
   // Highest rate first (the avalanche) against smallest balance first (the snowball), with the same extra.
   order(p, x, now = new Date()) {
     // A 0% offer stays at 0% for the months it has left, the same as the plan's own payoff (moves.js debtPlan).
@@ -123,9 +183,11 @@ export const MONEY = {
         ['What the fee takes', money(low - high)],
       ],
       line:
-        low - high < 1
-          ? 'At this fee you keep all of it.'
-          : `A ${pct(x.fee, 2)} fee takes ${money(low - high)} by ${stop}: ${pct((low - high) / low)} of what you would have.`,
+        !have && !monthly
+          ? 'Nothing is invested yet and nothing is going in, so there is no fee to count. Come back when money is going in.'
+          : low - high < 1
+            ? 'At this fee you keep all of it.'
+            : `A ${pct(x.fee, 2)} fee takes ${money(low - high)} by ${stop}: ${pct((low - high) / low)} of what you would have.`,
       how:
         `${money(have)} invested today plus ${money(monthly)} a month, growing ${pct(returnOf(p))} a year after ` +
         `inflation, less the fee each year, for ${Math.round(n / 12)} years. Fund fees (expense ratios) and an ` +
@@ -148,18 +210,27 @@ export const MONEY = {
           : 'There is no student loan in your plan.',
         how: '',
       };
-    if (!t)
+    if (!t) {
+      // Not a dead end: what is missing by name, and the place that takes it (to, go: the button the screen shows).
+      const gap = [!p.a?.filing && 'how you file', !p.a?.state && 'where you pay state tax'].filter(Boolean);
       return {
         rows: [],
-        line: 'These plans go by your pay before tax. Answer the pay and tax questions first.',
+        line:
+          'These plans go by your pay before tax. ' +
+          (gap.length ? `Still missing: ${gap.join(', and ')}.` : 'No money coming in is in your plan yet.'),
         how: '',
+        to: gap.length ? 'paycheck' : 'in',
+        go: gap.length ? 'Answer in My paycheck' : 'Open Money in',
       };
+    }
     const rate = ds.reduce((n, d) => n + d.bal * rateOf(d), 0) / balance,
       kids = t.facts.kids,
       old = x.first === 'old',
       L = REF.loans,
+      // The pay tapped here (what they expect to earn), else what comes in today.
+      income = x.pay || t.gross - t.pretax,
       pay = planPayments({
-        income: t.gross - t.pretax,
+        income,
         family: 1 + (couple(p) ? 1 : 0) + kids,
         kids,
         old,
@@ -197,6 +268,9 @@ export const MONEY = {
           `, done ${monthYear(addMonths(now, r.months))}`,
       ]),
       line:
+        (p.a?.work === 'student' && !x.pay
+          ? 'This uses what comes in today. Tap a pay above to see the plans on what you expect to earn after school. '
+          : '') +
         `${least.name.split(',')[0]} costs the least in all: ${money(least.paid + least.tax)}. ` +
         (lowest === least
           ? ''
@@ -204,8 +278,9 @@ export const MONEY = {
         (x.pslf ? 'On public service forgiveness, paying extra only lowers what is forgiven. ' : '') +
         (away ? `Your ${money(away)} of private student loans is not in this: none of these plans apply to it.` : ''),
       how:
-        `${money(balance)} of federal student loans at ${pct(rate, 1)}. Income ${money(t.gross - t.pretax)} ` +
-        `(pay before tax less pre-tax saving), held where it is today. IBR: ${pct(old ? L.ibr.oldPct : L.ibr.newPct)} of income over ` +
+        `${money(balance)} of federal student loans at ${pct(rate, 1)}. Income ${money(income)} ` +
+        `(${x.pay ? 'the pay you tapped' : 'pay before tax less pre-tax saving'}), held there for the whole loan. ` +
+        `IBR: ${pct(old ? L.ibr.oldPct : L.ibr.newPct)} of income over ` +
         `150% of the poverty line. RAP: a share of all income by band, less $${L.rap.perDependent} a child. ` +
         `Public service forgives what is left after ${L.pslfPayments} payments, tax-free. Private loans have none of these plans.`,
     };
@@ -232,7 +307,12 @@ export const MONEY = {
           ? 'At the minimum this debt never ends. The new loan does.'
           : saved >= 0
             ? `The new loan costs ${money(saved)} less in interest.`
-            : `The new loan costs ${money(-saved)} more in interest: the lower payment buys time, not savings.`) +
+            : `The new loan costs ${money(-saved)} more in interest` +
+              (payment < minimumOf(d)
+                ? ': the lower payment buys time, not savings.'
+                : x.rate > rateOf(d)
+                  ? ': its rate is higher than the one you have.'
+                  : ': it runs longer than the one you have.')) +
         (isFederal(d)
           ? ' Refinancing a federal student loan makes it private: no income-driven plans and no forgiveness.'
           : ''),

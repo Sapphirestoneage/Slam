@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=afc8da44';
+import { PLACES, placeOf } from './places.js?v=93cb3678';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -111,7 +111,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=afc8da44')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=93cb3678')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {
@@ -119,7 +119,8 @@ function menuParts(leave) {
     here = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
   const line = ([to, name]) =>
     /[.:]/.test(to)
-      ? h('a', { href: to }, name)
+      ? // Another page of the site (privacy, the Game) opens beside the plan, so the plan is never left behind.
+        h('a', { href: to, ...(to.startsWith('../') ? { target: '_blank', rel: 'noopener' } : {}) }, name)
       : h(
           'button',
           {
@@ -253,7 +254,7 @@ export function historyBar(st) {
     return;
   }
   // One-tap questions go back with Back; Undo lives where there is real editing (the plan and the list pages).
-  if (/^#\/(q\/(?!debts|accounts)|sims|skills|menu|statements)/.test(location.hash)) return;
+  if (/^#\/(q\/(?!debts|accounts)|sims|skills|menu|statements|signin)/.test(location.hash)) return;
   // An answer to a question carries no label ("last change"). Undo for it shows only on the list pages, where the
   // editing happens: on the plan it would sit over the first thing to do and undo an answer nobody is looking at.
   const plain = st.undoLabel() === 'last change' && !/^#\/q\//.test(location.hash),
@@ -268,9 +269,15 @@ export function historyBar(st) {
       r ? btn(`\u21B7 Redo: ${r}`, st.redo, 'ghost small', { title: 'Redo (Ctrl+Shift+Z)' }) : null
     )
   );
+  return [u, r];
 }
+// A named change is said once: by the Undo bar where it shows ("Undo: Done: ..."), and by a toast only on the screens
+// that have no Undo bar. Said twice, the two sat over the next thing to do (DESIGN.md, repeat offender 4).
+export const say = (st, label) =>
+  (historyBar(st) ?? []).some(x => x && label.endsWith(x)) ? document.querySelector('.toast')?.remove() : toast(label);
 
-// A toast at the bottom: what just happened, with an Undo button for 10 seconds.
+// A toast at the bottom: what just happened. With an Undo button it stays 10 seconds; words alone, 6. A tap on the
+// words puts it away.
 let toastTimer = null;
 export function toast(msg, undo, label = 'Undo') {
   document.querySelector('.toast')?.remove();
@@ -278,7 +285,7 @@ export function toast(msg, undo, label = 'Undo') {
   const t = h(
     'div',
     { class: 'toast', role: 'status' },
-    h('span', {}, msg),
+    h('span', { onclick: () => t.remove() }, msg),
     undo
       ? btn(
           label,
@@ -291,7 +298,7 @@ export function toast(msg, undo, label = 'Undo') {
       : null
   );
   document.body.append(t);
-  toastTimer = setTimeout(() => t.remove(), 10000);
+  toastTimer = setTimeout(() => t.remove(), undo ? 10000 : 6000);
 }
 
 // A data file kept as a classic script by the game (it sets one global): load it once, when first needed.

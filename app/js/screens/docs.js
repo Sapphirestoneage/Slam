@@ -3,43 +3,41 @@
 // 401k / IRA / brokerage statement, a loan statement, a benefits summary). One file at a time. The file is read on
 // this device (a PDF with text, or a CSV), never uploaded and never stored: only the numbers are kept, and each one
 // is Close until the person says it is right. A file with no text (a scan, a photo) gets the same fields as taps.
-// The reading is math/docread.js; what a value replaces is math/docfields.js. This file only asks and shows.
-import { h, btn, rail, mount, status } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import { terms } from '../terms.js?v=afc8da44';
-import {
-  DOCS,
-  SOURCE,
-  KIND_NAME,
-  scrub,
-  linesOf,
-  linesOfText,
-  kindOf,
-  readDoc,
-  unreadable,
-} from '../math/docread.js?v=afc8da44';
-import { take, keep, confirm, checklist, valuesOf, show } from '../math/docfields.js?v=afc8da44';
-import { cardOf } from '../math/doclist.js?v=afc8da44';
-import { pdfRows } from '../math/pdf.js?v=afc8da44';
-import { readBank } from '../math/bankfile.js?v=afc8da44';
-import { sortOut, outAsMinus, remember } from '../math/actual.js?v=afc8da44';
-import { tapFields, changeBox } from './docs-taps.js?v=afc8da44';
+// A statement never picks its own card, loan or account when the plan has some: the person is asked first.
+// The reading is math/docread.js; what a value replaces is math/docfields.js; the questions are docs-ask.js; the
+// taps are docs-taps.js. This file only asks and shows.
+import { h, btn, rail, mount, status } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { DOCS, SOURCE, scrub, linesOf, linesOfText, kindOf, readDoc, unreadable } from '../math/docread.js?v=93cb3678';
+import { take, keep, confirm, whichLine, openFields } from '../math/docfields.js?v=93cb3678';
+import { checklist, valuesOf, show } from '../math/doccheck.js?v=93cb3678';
+import { monthYear } from '../math/fmt.js?v=93cb3678';
+import { cardOf } from '../math/doclist.js?v=93cb3678';
+import { pdfRows } from '../math/pdf.js?v=93cb3678';
+import { readBank } from '../math/bankfile.js?v=93cb3678';
+import { sortOut, outAsMinus, remember } from '../math/actual.js?v=93cb3678';
+import { tapFields, tapRows, changeBox, aim, openTap } from './docs-taps.js?v=93cb3678';
+import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=93cb3678';
 
 const SCAN = 'We can\u2019t read this one. It looks like a scan or a photo. Here are the same things as taps.',
+  PHOTO = 'We can\u2019t read a photo yet. A PDF with text in it or a CSV works. Here are the same things as taps.',
   NO_NUMBERS = 'We could not find the numbers on this one. Here are the same things as taps.',
-  BROKE = 'We could not read this file. Here are the same things as taps.';
-// What this visit knows about each card: a note, a document of another kind waiting for a yes, values that
-// disagree, the values just read. Memory only: nothing here is saved, and no text of a file is kept past its read.
+  BROKE = 'We could not read this file. Here are the same things as taps.',
+  IMAGE = /\.(?:jpe?g|png|heic|heif|gif|webp|tiff?|bmp)$/i;
+// What this visit knows about each card: a note, a document of another kind waiting for a yes, a statement waiting
+// for "which card is this?", values that disagree, the values just read. Memory only: nothing here is saved, and no
+// text of a file is kept past this visit.
 const seen = {},
   taps = new Set();
 let changing = null,
   WORDS = null;
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=afc8da44')).json()).words);
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=93cb3678')).json()).words);
 
 // The text of the file, read on this device: its printed lines (scrubbed), and the file's own pieces for the rows.
 async function textOf(file) {
   if (/\.pdf$/i.test(file.name)) {
-    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=afc8da44'),
+    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=93cb3678'),
       pages = await pdfPages(await file.arrayBuffer(), { max: 12 });
     return { pages, lines: linesOf(pages), blank: unreadable(pages) };
   }
@@ -50,7 +48,7 @@ async function textOf(file) {
 // The dated rows of a bank or card file, through the readers the "Bank and card files" page already uses.
 async function rowsOf(got) {
   if (got.pages) return outAsMinus(pdfRows(got.pages.map(items => items.map(i => ({ ...i, str: scrub(i.str) })))));
-  return readBank(got.text, await import('../../../js/import/csv.js?v=afc8da44'));
+  return readBank(got.text, await import('../../../js/import/csv.js?v=93cb3678'));
 }
 
 // Which kind to read a file as when its words do not say: the kind of this card that finds the most.
@@ -62,21 +60,59 @@ function toTaps(card, note) {
   taps.add(card.id);
 }
 
-// Read what one kind of document says, sort it (use it, or ask), and write what can be used. Close until confirmed.
-async function use(card, kind, got) {
+// The dated rows in words: how many, and the months they cover.
+function rowsNote(rows) {
+  const days = rows
+      .map(r => r.date)
+      .filter(Boolean)
+      .sort(),
+    month = d => monthYear(new Date(`${d.slice(0, 7)}-15T12:00:00`)),
+    span = !days.length
+      ? ''
+      : month(days[0]) === month(days.at(-1))
+        ? ` (${month(days[0])})`
+        : ` (${month(days[0])} to ${month(days.at(-1))})`;
+  return `${rows.length} dated rows${span} were added to what your plan knows about your months.`;
+}
+
+// Read what one kind of document says. No number: the taps, and a way to say it is another kind of paper. A
+// statement, and the plan has cards (loans, accounts) that do not carry its last 4: ask which one, write nothing yet.
+async function read(card, kind, got) {
   // The last 4 and the kind of account say where numbers go. With no number beside them they are not kept.
   const all = readDoc(got.lines, kind),
     values = all.some(x => !/_(acct|kind|type)$/.test(x.k)) ? all : [],
     rows = ['bank', 'card'].includes(kind) ? await rowsOf(got) : [],
     sorted = rows.length ? sortOut(rows, await loadWords(), store.get().places ?? {}) : null;
-  if (!values.length && !sorted) return toTaps(card, NO_NUMBERS);
-  const t = take(store.get(), kind, values);
+  if (!values.length && !sorted) {
+    toTaps(card, NO_NUMBERS);
+    seen[card.id].lost = { kind, got };
+    return;
+  }
+  const doc = { kind, values, sorted, note: sorted ? rowsNote(rows) : null },
+    ask = whichLine(store.get(), kind, values);
+  if (ask) seen[card.id] = { which: { ...doc, ask }, clash: [], fresh: [] };
+  else finish(card, doc, null);
+}
+
+// Sort the values (use it, or ask) and write what can be used: Close until confirmed. to: the line the person picked.
+function finish(card, doc, to) {
+  const { kind, values, sorted, note } = doc,
+    t = take(store.get(), kind, values, to);
   store.change(pp => {
-    keep(pp, kind, t.put);
+    keep(pp, kind, t.put, to);
     if (sorted) remember(pp, sorted);
   }, `Read ${SOURCE[kind]}`);
-  const note = sorted ? `${rows.length} dated rows were added to what your plan knows about your months.` : null;
-  seen[card.id] = { note, clash: t.clash, fresh: t.put.map(x => x.k) };
+  const acct = values.find(x => /_acct$/.test(x.k))?.v ?? null,
+    line = t.put.map(x => store.get().docs?.values?.[x.k]?.line).find(Boolean) ?? null;
+  // A good read closes the taps a scan had opened. What this paper did not show is asked for right under it.
+  taps.delete(card.id);
+  aim(kind, acct, line);
+  seen[card.id] = {
+    note,
+    clash: t.clash,
+    fresh: t.put.map(x => x.k),
+    read: values.length ? { kind, acct, line } : null,
+  };
 }
 
 // One file was picked on a card. Any trouble ends in the tap fields, never in an empty page.
@@ -84,11 +120,12 @@ async function picked(card, file, draw) {
   seen[card.id] = { note: 'Reading it on this device...', clash: [], fresh: [] };
   draw();
   try {
-    const got = await textOf(file),
-      kind = got.blank ? null : kindOf(got.lines);
-    if (got.blank) toTaps(card, SCAN);
+    const photo = /^image\//.test(file.type) || IMAGE.test(file.name),
+      got = photo ? null : await textOf(file),
+      kind = !got || got.blank ? null : kindOf(got.lines);
+    if (!got || got.blank) toTaps(card, photo ? PHOTO : SCAN);
     else if (kind && !card.kinds.includes(kind)) seen[card.id] = { other: { kind, got }, clash: [], fresh: [] };
-    else await use(card, kind ?? bestKind(card, got.lines), got);
+    else await read(card, kind ?? bestKind(card, got.lines), got);
   } catch (e) {
     console.warn('docs.js: picked', e);
     toTaps(card, BROKE);
@@ -96,61 +133,15 @@ async function picked(card, file, draw) {
   draw();
 }
 
-// The file looks like another kind of document: say which, and offer to use it as that.
-function otherKind(card, draw) {
-  const { kind, got } = seen[card.id].other,
-    target = cardOf(kind);
-  return h(
-    'div',
-    { class: 'docask' },
-    h('p', {}, `This looks like ${KIND_NAME[kind]}.`),
-    h(
-      'div',
-      { class: 'row' },
-      btn(
-        `Use it as ${KIND_NAME[kind]}`,
-        async () => {
-          delete seen[card.id];
-          await use(target, kind, got).catch(() => toTaps(target, BROKE));
-          draw();
-          document.getElementById(`doc-${target.id}`)?.scrollIntoView({ block: 'start' });
-        },
-        'primary small'
-      ),
-      btn(
-        'Enter it by taps',
-        () => {
-          toTaps(card, null);
-          draw();
-        },
-        'ghost small'
-      )
-    )
-  );
-}
-
-// Two sources disagree: both values, each with where it is from, and one tap to say which is right.
-function clashRow(card, c, draw) {
-  const settle = x => () => {
-    store.change(pp => void confirm(pp, c.k, x.v, x.from), `Picked: ${c.label}`, true);
-    seen[card.id].clash = seen[card.id].clash.filter(y => y !== c);
-    draw();
-  };
-  const word = (x, other) => (x.from === other.from ? `${SOURCE[x.from]} from before` : SOURCE[x.from]),
-    one = (x, from) => btn(`${show(x.from, c.k, x.v)} from ${from}`, settle(x), 'ghost small');
-  return h(
-    'div',
-    { class: 'docask' },
-    h('strong', {}, terms(c.label)),
-    h('p', { class: 'muted small' }, 'Two sources say different things. Which one is right?'),
-    h(
-      'div',
-      { class: 'row' },
-      one(c.a, word(c.a, c.b)),
-      one(c.b, c.a.from === c.b.from ? 'this file' : SOURCE[c.b.from])
-    )
-  );
-}
+// The person said which kind of paper the file is: read it as that, on the card that takes that kind.
+const readAs = (card, got, draw) => async kind => {
+  const target = cardOf(kind);
+  delete seen[card.id];
+  taps.delete(card.id);
+  await read(target, kind, got).catch(() => toTaps(target, BROKE));
+  draw();
+  document.getElementById(`doc-${target.id}`)?.scrollIntoView({ block: 'start' });
+};
 
 // One value a document gave: its name, the value, where it was read from, and Yes / Change.
 function valueRow(row, draw) {
@@ -175,12 +166,13 @@ function valueRow(row, draw) {
       h(
         'small',
         {},
-        row.sure ? `From ${from}.` : `Read from ${from}. Is this right?`,
+        row.from === 'you' ? 'Your own number.' : row.sure ? `From ${from}.` : `Read from ${from}. Is this right?`,
         row.kept ? ' Kept for the tax view.' : ''
       )
     ),
     h('strong', {}, shown),
-    status(row.sure ? 'exact' : 'close'),
+    // Exact once the person said so. Until then the row asks, with no pill: "Close" read as a button here.
+    row.sure ? status('exact') : h('span', {}),
     row.sure ? h('span', {}) : btn('Yes', yes, 'primary small', { 'aria-label': `Yes: ${row.label} is ${shown}` }),
     btn(
       'Change',
@@ -195,19 +187,57 @@ function valueRow(row, draw) {
   );
 }
 
+// What the paper just read did not show, with the same fields as taps right there.
+function notFound(card, mine, p, draw) {
+  const lack = mine.read ? openFields(p, mine.read.kind, mine.read.acct, mine.read.line).need : [];
+  if (!lack.length) return null;
+  return h(
+    'div',
+    { class: 'docask' },
+    h('p', {}, `Not found on this paper: ${lack.map(f => f.label).join(', ')}.`),
+    taps.has(card.id) ? null : tapRows(mine.read.kind, lack, draw)
+  );
+}
+
+// The values a card has: a fold that is open while something waits for a Yes. Under the list, after every value
+// has been in view, one button says Yes to all of them. A value two sources disagree on is never part of that.
+function valueList(mine, list, quiet, draw) {
+  const asked = mine.clash.map(c => c.k),
+    wait = list.filter(r => !r.sure && !asked.includes(r.k)),
+    yesAll = () => {
+      store.change(pp => wait.forEach(r => void confirm(pp, r.k, true)), `Confirmed: ${wait.length} things`, true);
+      draw();
+    },
+    things = `${list.length} ${list.length === 1 ? 'thing' : 'things'} read here`;
+  return h(
+    'details',
+    { class: 'fold', open: (mine.fresh.length && wait.length) || list.some(r => r.k === changing) ? true : null },
+    h('summary', {}, wait.length ? `${things}, ${wait.length} to check` : `${things}, all checked`),
+    quiet.length
+      ? h('p', { class: 'muted small' }, quiet.map(r => `${r.label}: ${show(r.from, r.k, r.v)}`).join(' \u00b7 '))
+      : null,
+    h(
+      'ul',
+      { class: 'list' },
+      list.map(r => valueRow(r, draw))
+    ),
+    wait.length > 1 ? btn(`Yes, all ${wait.length} of these are right`, yesAll, 'primary small') : null
+  );
+}
+
 // One card: its name, what it fills in, the two ways in, and what it has given so far.
 function docCard(card, p, draw) {
   const mine = seen[card.id] ?? { clash: [], fresh: [] },
     rows = valuesOf(p, card),
-    quiet = rows.filter(r => r.quiet),
     list = rows.filter(r => !r.quiet),
     picker = h('input', {
       type: 'file',
-      accept: '.pdf,application/pdf,.csv,text/csv',
+      accept: '.pdf,application/pdf,.csv,text/csv,image/*',
       class: 'hide',
       'aria-label': `File for: ${card.name}`,
       onchange: e => e.target.files[0] && picked(card, e.target.files[0], draw),
-    });
+    }),
+    as = got => readAs(card, got, draw);
   return h(
     'section',
     { class: 'card doc', id: `doc-${card.id}` },
@@ -219,7 +249,7 @@ function docCard(card, p, draw) {
       { class: 'row' },
       btn('Choose the file', () => picker.click(), 'primary small', { 'aria-label': `Choose the file: ${card.name}` }),
       btn(
-        taps.has(card.id) ? 'Close the taps' : 'Enter it by taps',
+        taps.has(card.id) ? 'Hide the taps' : 'Enter it by taps',
         () => {
           if (taps.has(card.id)) taps.delete(card.id);
           else taps.add(card.id);
@@ -230,34 +260,49 @@ function docCard(card, p, draw) {
       )
     ),
     mine.note ? h('p', { class: 'docnote', role: 'status' }, mine.note) : null,
-    mine.other ? otherKind(card, draw) : null,
-    mine.clash.map(c => clashRow(card, c, draw)),
-    list.length
-      ? h(
-          'details',
-          { class: 'fold', open: mine.fresh.length || list.some(r => r.k === changing) ? true : null },
-          h('summary', {}, `${list.length} ${list.length === 1 ? 'thing' : 'things'} from this document`),
-          quiet.length
-            ? h('p', { class: 'muted small' }, quiet.map(r => `${r.label}: ${show(r.from, r.k, r.v)}`).join(' \u00b7 '))
-            : null,
-          h(
-            'ul',
-            { class: 'list' },
-            list.map(r => valueRow(r, draw))
-          )
+    mine.other
+      ? otherKind(
+          mine,
+          as(mine.other.got),
+          () => {
+            toTaps(card, null);
+            draw();
+          },
+          draw
         )
       : null,
+    mine.lost ? lostKind(mine, as(mine.lost.got)) : null,
+    mine.which
+      ? whichAsk(mine, to => {
+          finish(card, mine.which, to);
+          draw();
+        })
+      : null,
+    clashes(mine, draw),
+    list.length
+      ? valueList(
+          mine,
+          list,
+          rows.filter(r => r.quiet),
+          draw
+        )
+      : null,
+    notFound(card, mine, p, draw),
     taps.has(card.id) ? tapFields(card, draw) : null
   );
 }
 
-// "Got these N things" and "Still need these M": one checklist in two folds. A needed thing opens its card's taps.
+// "Got these N things" and "Still need these M": one checklist in two folds. A needed thing opens its own tap.
 function summary(p, draw) {
   const c = checklist(p),
-    open = doc => () => {
-      taps.add(doc);
+    open = n => () => {
+      taps.add(n.doc);
+      openTap(
+        DOCS.find(d => d.id === n.doc),
+        n.k
+      );
       draw();
-      document.getElementById(`doc-${doc}`)?.scrollIntoView({ block: 'start' });
+      document.getElementById(`doc-${n.doc}`)?.scrollIntoView({ block: 'start' });
     };
   return h(
     'div',
@@ -284,7 +329,7 @@ function summary(p, draw) {
             'li',
             { class: 'skill' },
             h('div', {}, h('span', {}, n.label), h('small', {}, DOCS.find(d => d.id === n.doc).name)),
-            btn('Enter it', open(n.doc), 'ghost small', { 'aria-label': `Enter it: ${n.label}` })
+            btn('Enter it', open(n), 'ghost small', { 'aria-label': `Enter it: ${n.label}` })
           )
         )
       )
@@ -310,7 +355,14 @@ export function docs(root, go) {
       h(
         'p',
         { class: 'muted small' },
-        'Your file is read on this device. It is never uploaded and never stored. Only the numbers are kept.'
+        'What works: a PDF with text in it (one you downloaded from your bank, payroll or tax site) or a CSV file. ' +
+          'A photo or a scan cannot be read yet: use "Enter it by taps" for those.'
+      ),
+      h(
+        'p',
+        { class: 'muted small' },
+        'Your file is read on this device. It is never uploaded and never stored. Only the numbers are kept, and ' +
+          'from a bank file the names of the places you paid.'
       ),
       btn('What to gather: where to find each paper', () => go('gather'), 'ghost small'),
       out

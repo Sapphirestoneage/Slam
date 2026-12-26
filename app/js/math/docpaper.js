@@ -1,28 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Bring your documents: one reader for each kind of document. A reader takes the printed lines of the document as
-// plain text (already scrubbed by docread.js) and gives back what it found: [{ k, v, line }], where k is a field of
-// doclist.js, v a number (dollars, or a share for a percent) or a short pick, and line the printed line it came
-// from. A reader never guesses: a value it does not find is left out, and the person is asked for it by taps.
-// Pure: no file, no screen. Text from a photo can be read by the same readers later.
+// Bring your documents: the readers of the papers about pay and tax (a pay stub, a W-2, Form 1040), and the parts
+// every reader is built from. The statements are in docstatement.js. A reader takes the printed lines of the
+// document as plain text (already scrubbed by docread.js) and gives back what it found: [{ k, v, line }], where k
+// is a field of doclist.js, v a number (dollars, or a share for a percent) or a short pick, and line the printed
+// line it came from. A reader never guesses: a value it does not find is left out, and the person is asked for it
+// by taps. Pure: no file, no screen. Text from a photo can be read by the same readers later.
 
 // An amount with cents (1,234.56), with or without $, a minus or brackets. Loose: cents may be missing (1,234).
-const CENTS = /\(?-?\$?\d[\d,]*\.\d{2}\)?-?/g,
+export const CENTS = /\(?-?\$?\d[\d,]*\.\d{2}\)?-?/g,
   LOOSE = /(?<![\w.%-])\$?\d[\d,]*(?:\.\d{0,2})?(?![\w%])/g;
-const num = s => Math.abs(Number(String(s).replace(/[^\d.]/g, '')));
+export const num = s => Math.abs(Number(String(s).replace(/[^\d.]/g, '')));
+// Is there one on this line? (These patterns find every one on a line, so test() would remember where it stopped.)
+export const seen = (re, line) => line.search(re) >= 0;
 
 // The nth amount printed after the label on its own line. A pay stub prints this period first and the year so far
-// second, so nth 0 is this period. Gives { v, line } or null.
-function after(lines, label, { nth = 0, loose = false, skip = null } = {}) {
+// second, so nth 0 is this period. A later amount only counts when it stands right beside the one before it: with
+// words in between it belongs to another label (two columns side by side). Gives { v, line } or null.
+export function after(lines, label, { nth = 0, loose = false, skip = null } = {}) {
   for (const line of lines) {
     const m = label.exec(line);
     if (!m || (skip && skip.test(line))) continue;
-    const found = line.slice(m.index + m[0].length).match(loose ? LOOSE : CENTS) ?? [];
-    if (found[nth] != null) return { v: num(found[nth]), line };
+    const rest = line.slice(m.index + m[0].length),
+      found = [...rest.matchAll(loose ? LOOSE : CENTS)],
+      beside = found
+        .slice(1, nth + 1)
+        .every((x, n) => !/[a-z]/i.test(rest.slice(found[n].index + found[n][0].length, x.index)));
+    if (found[nth] != null && beside) return { v: num(found[nth][0]), line };
   }
   return null;
 }
 // A percent printed after the label (24.99%), as a share (0.2499).
-function percentAfter(lines, label) {
+export function percentAfter(lines, label) {
   for (const line of lines) {
     const m = label.exec(line),
       p = m && /(\d{1,2}(?:\.\d{1,3})?)\s?%/.exec(line.slice(m.index + m[0].length));
@@ -30,22 +38,52 @@ function percentAfter(lines, label) {
   }
   return null;
 }
-// The last 4 digits printed after the word account, card or loan.
-function last4(lines) {
+// The last 4 digits printed after the word account, card or loan. A number in groups (600412-778-0931) gives the
+// last 4 of the whole number; 4 digits that start an amount (2500.00) are not an account.
+export function last4(lines) {
   for (const line of lines) {
-    const m = /\b(?:account|acct|card|loan)\b[^\d\n]{0,30}?(\d{4})(?!\d)/i.exec(line);
-    if (m) return { v: m[1], line };
+    const m = /\b(?:account|acct|card|loan)\b[^\d\n]{0,30}?((?:\d+-)*\d{4})(?!\d|[.,]\d)/i.exec(line);
+    if (m) return { v: m[1].slice(-4), line };
   }
   return null;
 }
+// Labels on one line and their amounts on the line under it, in the same order (a statement printed as boxes).
+// cells: [k or null, label, '$' or '%']. Only when the line under has as many amounts as the line has labels of
+// that kind: a count that does not fit is left alone. Gives { k: { v, line } }.
+export const PCT = /\d{1,2}(?:\.\d{1,3})?\s?%/g,
+  BOXED = /\$\d[\d,]*(?:\.\d{2})?|(?<![\w.])\d[\d,]*\.\d{2}(?!\d)/g;
+export function under(lines, cells) {
+  const out = {};
+  lines.forEach((line, i) => {
+    const below = lines[i + 1] ?? '';
+    if (seen(PCT, line) || seen(BOXED, line) || !below) return;
+    const names = cells
+      .map(([k, re, unit]) => ({ k, unit, at: re.exec(line)?.index ?? -1 }))
+      .filter(x => x.at >= 0)
+      .sort((a, b) => a.at - b.at);
+    for (const unit of ['$', '%']) {
+      const mine = names.filter(x => x.unit === unit),
+        vals = unit === '%' ? (below.match(PCT) ?? []) : (below.replace(PCT, ' ').match(BOXED) ?? []);
+      if (mine.length !== vals.length) continue;
+      mine.forEach((x, n) => {
+        if (x.k)
+          out[x.k] ??= {
+            v: unit === '%' ? Math.round(parseFloat(vals[n]) * 1000) / 100000 : num(vals[n]),
+            line: below,
+          };
+      });
+    }
+  });
+  return out;
+}
 // The first of several ways to print the same thing.
-const first = (lines, labels, opt) => labels.reduce((got, re) => got ?? after(lines, re, opt), null);
+export const first = (lines, labels, opt) => labels.reduce((got, re) => got ?? after(lines, re, opt), null);
 // What was found, as the list a reader gives back. found: { k: { v, line } or null }.
-const listOf = found =>
+export const listOf = found =>
   Object.entries(found)
     .filter(([, x]) => x && x.v != null && !Number.isNaN(x.v))
     .map(([k, x]) => ({ k, v: x.v, line: x.line }));
-const has = (lines, re) => lines.find(l => re.test(l)) ?? null;
+export const has = (lines, re) => lines.find(l => re.test(l)) ?? null;
 
 // How often: the word printed on the stub, or the days between the first and last day of the pay period.
 /** @type {[string, RegExp][]} */
@@ -58,6 +96,10 @@ const RHYTHM = [
 function rhythm(lines) {
   for (const line of lines.filter(l => /\b(?:pay )?(?:frequency|period|cycle|schedule)\b/i.test(l)))
     for (const [v, re] of RHYTHM) if (re.test(line)) return { v, line };
+  // The label on one line (PAY FREQUENCY) and the word on the line under it (Bi-Weekly).
+  for (const [i, label] of lines.entries())
+    if (/\b(?:frequency|pay (?:cycle|schedule))\b/i.test(label))
+      for (const [v, re] of RHYTHM) if (re.test(lines[i + 1] ?? '')) return { v, line: lines[i + 1] };
   for (const line of lines.filter(l => /\bperiod\b/i.test(l))) {
     const days = (line.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/g) ?? []).map(d => {
       const [m, day, y] = d.split('/').map(Number);
@@ -150,6 +192,16 @@ export function readW2(lines) {
   for (const line of lines)
     for (const m of line.matchAll(/(?<![\w.])(DD|AA|D|W)\s+\$?(\d[\d,]*\.\d{2})(?!\S)/g))
       found[`w2_12${m[1].toLowerCase()}`] ??= { v: num(m[2]), line };
+  // Box 12 printed as "12a Code D 12b Code W" with the amounts on the line under it, in the same order.
+  lines.forEach((line, i) => {
+    const codes = [...line.matchAll(/\b12[a-d]?\s+(?:[Cc]ode\s+)?([A-Z]{1,2})\b/g)].map(m => m[1]),
+      below = seen(CENTS, line) ? [] : ((lines[i + 1] ?? '').match(CENTS) ?? []);
+    if (codes.length && codes.length === below.length)
+      codes.forEach((c, n) => {
+        if (['D', 'AA', 'W', 'DD'].includes(c))
+          found[`w2_12${c.toLowerCase()}`] ??= { v: num(below[n]), line: lines[i + 1] };
+      });
+  });
   // Box 15: the two letters of the state, on the label's line or on a line under it that starts with them.
   const at = lines.findIndex(l => /\b15\s+state\b/i.test(l)),
     code =
@@ -167,17 +219,18 @@ export function readW2(lines) {
   return listOf(found);
 }
 
-// Form 1040: the amount is the last number on the line, after the words of the line.
+// Form 1040: the amount is the last number on the line, after the words of the line. A copy from tax software
+// prints "Line 11 Adjusted gross income: 59,540." with its own short words.
 /** @type {[string, string, RegExp][]} */
 const LINES_1040 = [
-  ['f_1a', '1a', /total amount from form\(s\) w-2/i],
-  ['f_11', '11', /this is your adjusted gross income|^\W*11\b.*adjusted gross income/i],
-  ['f_12', '12', /standard deduction or itemized deductions/i],
-  ['f_15', '15', /this is your taxable income|^\W*15\b.*taxable income/i],
-  ['f_24', '24', /this is your total tax\b|^\W*24\b.*total tax\b/i],
-  ['f_25d', '25d', /add lines 25a through 25c/i],
-  ['f_34', '34', /amount you overpaid/i],
-  ['f_37', '37', /amount you owe\b/i],
+  ['f_1a', '1a', /total amount from form\(s\) w-2|^\W*(?:line )?1a\b.*\bwages\b/i],
+  ['f_11', '11', /this is your adjusted gross income|^\W*(?:line )?11\b.*adjusted gross income/i],
+  ['f_12', '12', /standard deduction or itemized deductions|^\W*(?:line )?12\b.*(?:standard|itemized) deductions?/i],
+  ['f_15', '15', /this is your taxable income|^\W*(?:line )?15\b.*taxable income/i],
+  ['f_24', '24', /this is your total tax\b|^\W*(?:line )?24\b.*total tax\b/i],
+  ['f_25d', '25d', /add lines 25a through 25c|^\W*(?:line )?25d\b.*\bwithheld\b/i],
+  ['f_34', '34', /amount you overpaid|^\W*(?:line )?34\b.*\b(?:refund|overpaid)\b/i],
+  ['f_37', '37', /amount you owe\b|^\W*(?:line )?37\b.*\bowe\b/i],
 ];
 /** @type {[string, RegExp][]} */
 const STATUS = [
@@ -208,112 +261,3 @@ export function readReturn(lines) {
   }
   return listOf(found);
 }
-
-// A bank statement: the totals of the month. The dated rows are read by pdfRows and readBank, not here.
-export function readBank(lines) {
-  const kind = has(lines, /\bsavings\b/i) && !has(lines, /\bchecking\b/i) ? 'savings' : 'checking';
-  return listOf({
-    bank_acct: last4(lines),
-    bank_kind: { v: kind, line: has(lines, new RegExp(`\\b${kind}\\b`, 'i')) ?? '' },
-    bank_end: after(lines, /\b(?:ending|closing|new) balance\b/i),
-    bank_begin: after(lines, /\b(?:beginning|opening|previous|starting) balance\b/i),
-    bank_in: after(
-      lines,
-      /\b(?:total )?deposits(?: and (?:other )?(?:credits|additions))?\b|\btotal (?:credits|additions)\b/i
-    ),
-    bank_out: after(lines, /\b(?:total )?(?:withdrawals|subtractions)(?: and (?:other )?debits)?\b|\btotal debits\b/i),
-  });
-}
-
-// A credit card statement.
-export function readCard(lines) {
-  return listOf({
-    card_acct: last4(lines),
-    card_bal: first(lines, [/\bnew balance\b/i, /\bstatement balance\b/i, /\bcurrent balance\b/i]),
-    card_min: after(lines, /\bmin(?:imum)? (?:payment|amount)(?: due)?\b/i),
-    card_apr: percentAfter(lines, /\b(?:annual percentage rate|apr)\b/i),
-    card_limit: after(lines, /\b(?:total )?credit (?:limit|line)\b/i, { loose: true }),
-  });
-}
-
-// A 401(k), IRA or brokerage statement.
-/** @type {[string, RegExp][]} */
-const TYPES = [
-  ['roth', /\broth ira\b/i],
-  ['ira', /\b(?:traditional |rollover )?ira\b/i],
-  ['k401', /\b(?:401\s?\(?k\)?|403\s?\(?b\)?)/i],
-  ['hsa', /\b(?:hsa|health savings)\b/i],
-  ['brokerage', /\b(?:brokerage|individual account|taxable account)\b/i],
-];
-export function readInvest(lines) {
-  const type = TYPES.map(([v, re]) => ({ v, line: has(lines, re) })).find(x => x.line) ?? null;
-  return listOf({
-    inv_acct: last4(lines),
-    inv_type: type,
-    inv_end: first(lines, [
-      /\b(?:ending|closing) (?:balance|value|account value)\b/i,
-      /\b(?:total )?(?:account|portfolio|market) value\b/i,
-      /\b(?:vested|total) balance\b/i,
-    ]),
-    inv_you: after(lines, /\b(?:your|employee|participant) (?:pre-?tax |roth )?contributions?\b/i),
-    inv_job: after(lines, /\b(?:employer|company) (?:matching )?(?:contributions?|match)\b/i),
-  });
-}
-
-// A loan statement: a mortgage, a student loan, a car loan or a personal loan.
-/** @type {[string, RegExp][]} */
-const LOAN = [
-  ['mortgage', /\b(?:mortgage|escrow|home loan)\b/i],
-  ['student', /\b(?:student|education) loan\b/i],
-  ['car', /\b(?:auto|vehicle|car) loan\b/i],
-];
-export function readLoan(lines) {
-  const kind = LOAN.map(([v, re]) => ({ v, line: has(lines, re) })).find(x => x.line);
-  return listOf({
-    loan_acct: last4(lines),
-    loan_kind: kind ?? { v: 'personal', line: '' },
-    loan_bal: first(lines, [
-      /\b(?:unpaid |outstanding |current )?principal balance\b/i,
-      /\b(?:loan|current) balance\b/i,
-    ]),
-    loan_rate: percentAfter(lines, /\binterest rate\b/i),
-    loan_pay: first(lines, [
-      /\b(?:regular )?monthly payment(?: amount)?\b/i,
-      /\bpayment amount\b/i,
-      /\b(?:total )?(?:amount|payment) due\b/i,
-    ]),
-    loan_escrow: after(lines, /\bescrow\b(?!\s+balance)(?:\s*\([^)]*\))?/i),
-  });
-}
-
-// A benefits summary: the match as two percents (50% of what you put in, up to 6% of pay), and costs per paycheck.
-export function readBenefits(lines) {
-  const found = {};
-  for (const line of lines.filter(l => /\bmatch/i.test(l))) {
-    const pcts = (line.match(/\d{1,3}(?:\.\d+)?\s?%/g) ?? []).map(x => parseFloat(x) / 100),
-      full = /dollar[- ]for[- ]dollar/i.test(line);
-    if (pcts.length >= 2 || (full && pcts.length === 1)) {
-      found.match_pct ??= { v: full ? 1 : pcts[0], line };
-      found.match_cap ??= { v: full ? pcts[0] : pcts[1], line };
-    }
-  }
-  const hsa = lines.filter(l => /\bhsa\b|health savings/i.test(l) && /\b(?:employer|company)\b/i.test(l));
-  return listOf({
-    ...found,
-    hsa_job: after(hsa, /\b(?:employer|company)\b[^\d$]*/i, { loose: true }),
-    health: after(lines, /\b(?:medical|health)\b(?!\s*(?:savings|sav\b))[^\d$]*/i),
-    dental: after(lines, /\bdental\b[^\d$]*/i),
-    vision: after(lines, /\bvision\b[^\d$]*/i),
-  });
-}
-
-export const READERS = {
-  stub: readStub,
-  w2: readW2,
-  return: readReturn,
-  bank: readBank,
-  card: readCard,
-  invest: readInvest,
-  loan: readLoan,
-  benefits: readBenefits,
-};

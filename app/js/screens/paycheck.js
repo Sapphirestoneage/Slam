@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // My paycheck: one paycheck rebuilt line by line from what the person taps in (math/paycheck.js), set beside the
 // real stub, and carried through the year: the W-2 boxes, and a refund or an amount to pay. Everything entered is
-// kept in p.pay (the job that started mid-year in p.taxx). This file only asks and shows.
-import { h, btn, chip, rail, mount, math, back } from '../ui.js?v=afc8da44';
-import * as store from '../store.js?v=afc8da44';
-import { terms } from '../terms.js?v=afc8da44';
-import { rebuild, compare, projectYear, PERIODS, PRETAX, AFTER, OFF_BY } from '../math/paycheck.js?v=afc8da44';
-import { taxFacts } from '../math/tax.js?v=afc8da44';
-import { REF } from '../math/ref.js?v=afc8da44';
-import { money, cents } from '../math/fmt.js?v=afc8da44';
-import { field } from './ledger-fields.js?v=afc8da44';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=afc8da44';
+// kept in p.pay (a year that is not all this paycheck in p.taxx; that part is screens/paycheck-year.js). This file
+// only asks and shows.
+import { h, btn, chip, rail, mount, back } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { rebuild, compare, homeOffer, shareTaps, PERIODS, PRETAX, AFTER, OFF_BY } from '../math/paycheck.js?v=93cb3678';
+import { payScope, stubInput } from '../math/payyear.js?v=93cb3678';
+import { val } from '../math/picture.js?v=93cb3678';
+import { REF } from '../math/ref.js?v=93cb3678';
+import { money, cents } from '../math/fmt.js?v=93cb3678';
+import { field } from './ledger-fields.js?v=93cb3678';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=93cb3678';
+import { yearCard, ownCard } from './paycheck-year.js?v=93cb3678';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const GROSS = {
@@ -20,22 +23,9 @@ const GROSS = {
     month: [3000, 4000, 5000, 6500, 8000, 10000],
   },
   LINE = [25, 50, 100, 200, 400],
-  SO_FAR = [10000, 20000, 40000, 60000],
+  // A 401(k) is known as a share of pay: these percents of the gross pay lead its taps.
+  SHARE = [3, 5, 6, 10],
   KIDS = [1, 2, 3];
-// The W-2 boxes shown, in the order of the form. Boxes 16 to 19 show only when there is state or city tax.
-const BOXES = [
-  ['box1', '1', 'Wages, tips, other pay'],
-  ['box2', '2', 'Federal income tax withheld'],
-  ['box3', '3', 'Social Security wages'],
-  ['box4', '4', 'Social Security tax withheld'],
-  ['box5', '5', 'Medicare wages'],
-  ['box6', '6', 'Medicare tax withheld'],
-];
-const LOCAL = [
-  ['box16', '16', 'State wages'],
-  ['box17', '17', 'State income tax'],
-  ['box19', '19', 'Local income tax'],
-];
 // Lines the person tapped to add that have no amount yet.
 const adding = new Set();
 
@@ -58,28 +48,36 @@ export function paycheck(root, go, data) {
 }
 
 function body(p, go, data, draw) {
+  // Work for yourself and no employer: there is no stub to rebuild. The page says so and points to the year.
+  if (payScope(p) === 'none') return [ownCard(go)];
   const pay = p.pay ?? {},
     a = p.a ?? {},
     // How often: what this page holds, or the answer already on the plan when it is one of the four.
     every = pay.every ?? (PERIODS[a.pay_every] ? a.pay_every : null),
-    ready = pay.gross > 0 && every && a.filing && a.state,
-    input = { ...pay, every, filing: a.filing, place: a.state, stateRate: a.state_rate ?? 0 },
-    built = ready ? rebuild(input) : null;
+    input = stubInput(p),
+    built = input && every && a.filing && a.state ? rebuild(input) : null;
   return [
     payCard(p, data, every, draw),
     facts(p, data, draw),
     w4Fold(pay, draw),
     linesCard(pay, draw),
     built
-      ? [stubCard(built), compareFold(pay, built, draw), yearCard(p, input, draw)]
+      ? [stubCard(built), homeCard(p, every, built, draw), compareFold(pay, built, draw), yearCard(p, go, draw)]
       : h('p', { class: 'muted' }, 'Your stub shows here once the pay, how often, and the two tax taps are in.'),
     btn('See the year as a tax form', () => go('taxview'), 'ghost wide'),
   ];
 }
 
-// How often, then the gross pay of one paycheck (its quick taps go by how often).
+// How often, whether every paycheck is the same, then the gross pay of one (its quick taps go by how often).
 function payCard(p, data, every, draw) {
-  const often = data.questions.find(q => q.id === 'pay_every').options.filter(([v]) => PERIODS[v]);
+  const often = data.questions.find(q => q.id === 'pay_every').options.filter(([v]) => PERIODS[v]),
+    varies = p.pay?.varies ?? p.a?.pay_every === 'varies',
+    same = on => () => {
+      changePart('pay', 'Changed: whether your paychecks are the same', o => {
+        o.varies = on;
+      });
+      draw();
+    };
   return h(
     'section',
     { class: 'card' },
@@ -98,12 +96,31 @@ function payCard(p, data, every, draw) {
         )
       )
     ),
+    field(
+      'Is every paycheck the same?',
+      h(
+        'div',
+        { class: 'chips wrap' },
+        chip('About the same', null, !varies, same(false)),
+        chip('It changes', 'Commission, tips, overtime, hours', varies, same(true))
+      )
+    ),
     every
-      ? numField('pay', 'gross', 'Gross pay of one paycheck', GROSS[every], draw, {
-          also: o => {
-            o.every ??= every;
-          },
-        })
+      ? numField(
+          'pay',
+          'gross',
+          varies ? 'Gross pay of a usual paycheck' : 'Gross pay of one paycheck',
+          GROSS[every],
+          draw,
+          {
+            tip: varies
+              ? 'Your pay before anything comes out, on a paycheck that is neither your best nor your leanest.'
+              : 'Your pay before anything comes out. On a stub it is the first line, often called Gross or Total earnings.',
+            also: o => {
+              o.every ??= every;
+            },
+          }
+        )
       : null
   );
 }
@@ -150,13 +167,30 @@ function w4Fold(pay, draw) {
 
 // The lines taken before and after tax. Only the ones with an amount show; the rest wait behind "Add a line".
 function linesCard(pay, draw) {
+  const drop = (key, id) => {
+    adding.delete(`${key}.${id}`);
+    changePart('pay', 'Removed a line of your paycheck', o => {
+      delete o[key]?.[id];
+      delete o.st?.[`${key}.${id}`];
+    });
+    draw();
+  };
   const group = (key, names, word) => {
     const has = id => pay[key]?.[id] > 0 || adding.has(`${key}.${id}`),
       rest = Object.keys(names).filter(id => !has(id));
     return [
       Object.keys(names)
         .filter(has)
-        .map(id => numField('pay', `${key}.${id}`, names[id].name, LINE, draw)),
+        .map(id => [
+          numField(
+            'pay',
+            `${key}.${id}`,
+            names[id].name,
+            [...(/401/.test(id) ? shareTaps(pay.gross, SHARE) : []), ...LINE],
+            draw
+          ),
+          btn('Remove this line', () => drop(key, id), 'ghost small', { 'aria-label': `Remove: ${names[id].name}` }),
+        ]),
       rest.length
         ? h(
             'details',
@@ -198,6 +232,41 @@ const stubCard = built =>
     ])
   );
 
+// The plan runs on a take-home pay the person gave early on. When this paycheck says another amount, one tap uses it.
+function homeCard(p, every, built, draw) {
+  const offer = homeOffer({
+    planEvery: p.a?.pay_every,
+    planAmt: val(p, 'pay_amt'),
+    every,
+    net: built.net,
+    stubNet: p.pay?.stub?.net,
+  });
+  return offer
+    ? h(
+        'section',
+        { class: 'card slim' },
+        h(
+          'div',
+          {},
+          h('strong', {}, `Your plan counts ${money(offer.was)} a paycheck`),
+          h(
+            'small',
+            { class: 'muted' },
+            offer.real ? 'Your real stub says another amount.' : 'This stub says another amount.'
+          )
+        ),
+        btn(
+          `Use ${money(offer.v)}`,
+          () => {
+            store.answer('pay_amt', offer.v, offer.real ? 'exact' : 'close', 'Changed: your take-home pay');
+            draw();
+          },
+          'ghost small'
+        )
+      )
+    : null;
+}
+
 // Our stub next to the real one: a box for each line the real stub shows, then what differs and the likely reason.
 function compareFold(pay, built, draw) {
   const ids = [...built.lines.filter(l => ['tax', 'program'].includes(l.group)).map(l => l.id), 'net'],
@@ -219,6 +288,7 @@ function compareFold(pay, built, draw) {
           : 'Enter what your stub shows, line by line.'
       )
     ),
+    h('p', { class: 'muted small' }, 'The tax lines you enter from your real stub are the ones your year uses.'),
     c.checked
       ? h(
           'ul',
@@ -237,62 +307,8 @@ function compareFold(pay, built, draw) {
           )
         )
       : null,
-    ours.map(r => numField('pay', `stub.${r.id}`, r.name, [[r.ours, `Same as here: ${cents(r.ours)}`]], draw))
-  );
-}
-
-// The year from this paycheck: refund or amount to pay, the W-2 boxes, and a job that started during the year.
-function yearCard(p, input, draw) {
-  const x = p.taxx ?? {},
-    y = projectYear(input, { left: x.left ?? undefined, earlier: x.earlier ?? {}, facts: taxFacts(p) }),
-    box = ([id, no, name]) => ({ name: `Box ${no}: ${name}`, amt: cents(y.w2[id]) }),
-    codes = Object.entries(y.w2.box12).map(([code, v]) => ({ name: `Box 12, code ${code}`, amt: cents(v) })),
-    same = x.earlier?.gross > 0 ? [[x.earlier.gross, `All of it: ${money(x.earlier.gross)}`]] : [];
-  return h(
-    'section',
-    { class: 'card' },
-    h('div', { class: 'label' }, `Your year, ${REF.year}`),
-    h(
-      'h2',
-      { class: 'yearline' },
-      y.owed > 0 ? `About ${money(y.owed)} to pay with your return` : `About ${money(-y.owed)} back as a refund`
-    ),
-    math(terms(y.how)),
-    h('div', { class: 'label' }, terms('What your W-2 would show')),
-    lines([...BOXES.map(box), ...codes, ...(y.w2.box17 > 0 || y.w2.box19 > 0 ? LOCAL.map(box) : [])]),
-    fold(
-      'midyear',
-      'This job started during the year',
-      numField('taxx', 'left', 'Paychecks still to come this year', [4, 8, 12, 16, 20], draw, { unit: '' }),
-      numField('taxx', 'earlier.gross', 'Pay before tax so far this year, from before those', SO_FAR, draw, {
-        // Until the person says otherwise, all of the earlier pay was taxed pay.
-        also: (o, v) => {
-          o.earlier.box1 ??= v;
-          o.earlier.payroll ??= v;
-        },
-      }),
-      numField('taxx', 'earlier.box1', 'Of that, the pay income tax was taken from', same, draw),
-      numField('taxx', 'earlier.payroll', 'Of that, the pay Social Security was taken from', same, draw),
-      numField(
-        'taxx',
-        'earlier.federal',
-        'Federal income tax already taken this year',
-        [1000, 2500, 5000, 10000],
-        draw
-      ),
-      x.left != null || x.earlier
-        ? btn(
-            'Count a whole year of this paycheck',
-            () => {
-              changePart('taxx', 'Changed: back to a whole year', o => {
-                delete o.left;
-                delete o.earlier;
-              });
-              draw();
-            },
-            'ghost small'
-          )
-        : null
+    ours.map(r =>
+      numField('pay', `stub.${r.id}`, r.name, [[r.ours, `Same as here: ${cents(r.ours)}`]], draw, { tapSt: 'exact' })
     )
   );
 }
