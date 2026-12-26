@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business } from './picture.js?v=3931a3d4';
-import { labelOf } from './flow.js?v=3931a3d4';
-import { money } from './fmt.js?v=3931a3d4';
+import { blankDebts, blankAccounts, soFar, business } from './picture.js?v=0a1e42e5';
+import { labelOf } from './flow.js?v=0a1e42e5';
+import { money } from './fmt.js?v=0a1e42e5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of

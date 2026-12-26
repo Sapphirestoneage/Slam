@@ -3,9 +3,9 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=3931a3d4';
-import { REF } from './ref.js?v=3931a3d4';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=3931a3d4';
+import { RULES } from './rules.js?v=0a1e42e5';
+import { REF } from './ref.js?v=0a1e42e5';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=0a1e42e5';
 import {
   rateOf,
   isHeavy,
@@ -16,18 +16,18 @@ import {
   couple,
   SPEND_KEYS,
   blankDebts,
-} from './picture.js?v=3931a3d4';
-import { drawOf } from './retire.js?v=3931a3d4';
-import { taxes } from './tax.js?v=3931a3d4';
-import { kinds } from './later.js?v=3931a3d4';
-import { joy, trueWage } from './joy.js?v=3931a3d4';
-import { ratios } from './ratios.js?v=3931a3d4';
-import { investments } from './keep.js?v=3931a3d4';
-import { MONEY } from './sims-money.js?v=3931a3d4';
-import { money, pct, num } from './fmt.js?v=3931a3d4';
-import { pathView } from './today.js?v=3931a3d4';
-import { currentStep } from './path.js?v=3931a3d4';
-import { twoLines, HEALTH_NUMS } from './after.js?v=3931a3d4';
+} from './picture.js?v=0a1e42e5';
+import { drawOf } from './retire.js?v=0a1e42e5';
+import { taxes } from './tax.js?v=0a1e42e5';
+import { kinds } from './later.js?v=0a1e42e5';
+import { joy, trueWage } from './joy.js?v=0a1e42e5';
+import { ratios } from './ratios.js?v=0a1e42e5';
+import { investments } from './keep.js?v=0a1e42e5';
+import { MONEY } from './sims-money.js?v=0a1e42e5';
+import { money, pct, num } from './fmt.js?v=0a1e42e5';
+import { pathView } from './today.js?v=0a1e42e5';
+import { currentStep } from './path.js?v=0a1e42e5';
+import { twoLines, HEALTH_NUMS } from './after.js?v=0a1e42e5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.

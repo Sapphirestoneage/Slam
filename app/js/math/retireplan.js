@@ -5,9 +5,9 @@
 //
 // His engine counts in future dollars. The adapter sets his fixed-inflation mode, so every number can be turned
 // back into today's dollars exactly. The seed is fixed, so the same plan gives the same answer.
-import { RULES } from './rules.js?v=3931a3d4';
-import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=3931a3d4';
-import { money } from './fmt.js?v=3931a3d4';
+import { RULES } from './rules.js?v=0a1e42e5';
+import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=0a1e42e5';
+import { money } from './fmt.js?v=0a1e42e5';
 
 export const CREDIT = 'Random markets by the retirement engine of Zack Williams (MIT license).';
 export const SEED = 20261123;
