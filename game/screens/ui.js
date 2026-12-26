@@ -71,6 +71,7 @@ function saveQuiet() {
   if (typeof saveStamp === "function") saveStamp(); /* cloud.js: record the time of the save */
   saveBase();
   if (typeof clQueue === "function") clQueue(); /* cloud.js: send the game to the account a moment later */
+  if (typeof duoQueue === "function") duoQueue(); /* duo.js: a shared plan goes to the other phone */
 }
 function saveBase() {
   try {

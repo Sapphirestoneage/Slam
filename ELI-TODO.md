@@ -193,3 +193,46 @@ back from the live database after: the three tables have row security on, a visi
 a signed-in person can change only `guilds.name`, `guilds.date_day`, `guild_members.shown` and
 `guild_members.mentor`, and neither function runs for a visitor. Nothing is left for you to do here.
 `supabase/schema.sql` does not hold these tables yet: the next refresh of that file adds them.
+
+---
+
+## 5. One plan, two phones: one database file to run
+
+Built on Dec 27 2026 (run SLAM-GAME-ALL-1, order item 1). In the game: Menu, **One plan, two phones**. Each person
+signs in to their own account, and both change the same plan. A game with no account works as before.
+
+Until the file below is run, the screen says "This part is not switched on yet. Your game works as before", and
+nothing else changes for anyone.
+
+The file: `supabase/migrations/20261227100000_together_plans.sql`. It is **not applied**. All of it is new. It
+changes no table, column, rule or row that exists.
+
+- **Four tables**, each with row rules on, each closed to visitors who are not signed in:
+  - `together_plans`: a name (40 letters at most), who made it, when.
+  - `together_members`: one row for each person on a plan, with the name the others see.
+  - `together_invites`: a one-time code, good for 7 days, its plan, who made it, who used it.
+  - `together_fields`: the plan, one row for each part (pay, spending, each list): the value, who changed it last
+    and when, and the value before with who wrote that.
+- **What a signed-in person may do with the tables:** read, and only the plans they are on. Nothing else. Nobody
+  writes to a table directly.
+- **Seven functions.** Every write is one of them, and each checks who is asking: `make_together` (make a plan and
+  be its first person; 5 plans at most for one person), `together_invite` (a member makes a code), `join_together`
+  (a code works one time; 6 people at most on a plan), `together_put` (write parts; the value before is kept; 400
+  parts and 120,000 bytes for one part at most), `leave_together` (the last one out removes the plan),
+  `is_together_member` (the row rules use it), `together_last_member` (the trigger behind "the last one out").
+- **Delete my account** takes the person off each plan. A plan stays for the other person. It is removed when its
+  last person is gone.
+- The doors are tried in `test/doors-together.test.js` (12 tests): a visitor, a signed-in outsider, a member, and
+  the undo (`supabase/undo/20261227100000_together_plans.sql`).
+
+To run it yourself:
+
+1. Open https://supabase.com/dashboard and pick the SLAM project.
+2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
+3. Open `supabase/migrations/20261227100000_together_plans.sql` on GitHub, click **Raw**, select all, copy.
+4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
+5. Tell Claude: "The shared plan file is run." Claude then reads the tables back and adds the patch note.
+
+To try it after: sign in on your phone, Menu, One plan, two phones, **Share ... with one more person**, **Copy the
+link**. Open the link on a second phone (or a private window), make a second account there, tap **Join the plan**.
+Change the pay on one phone. Within about 20 seconds the other phone's Home says who changed it.

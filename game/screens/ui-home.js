@@ -63,6 +63,7 @@ function home() {
   if (typeof trHomeRow === "function") h = trHomeRow(h); /* track.js: "Continue your plan: step X of 6" */
   if (typeof homeDoorRow === "function") h = homeDoorRow(h); /* okay.js: a game with no account, and how to keep it */
   if (typeof homeConfirmRow === "function") h = homeConfirmRow(h); /* supa.js: the email waits for its link */
+  if (typeof homeTogetherRow === "function") h = homeTogetherRow(h); /* twophones.js: a change from the other phone */
   if (typeof homeFoundingCard === "function")
     h = homeFoundingCard(h); /* founding.js: the one-time card of a Founding Tester */
   return h;

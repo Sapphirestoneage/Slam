@@ -51,6 +51,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:0 12px}summary{c
 <ul>
 <li><b>You.</b></li>
 <li><b>The person who runs SLAM (Eli, the admin).</b> Eli can open any game and change it, for safety and support. This does not depend on any switch.</li>
+<li><b>A person you share a plan with.</b> Only the plan you shared in "One plan, two phones", and only while you are both on it.</li>
 <li><b>A coach, only while "Share with my coach" is on.</b> While it is on, each account that Eli gave the coach role can open your game and change it.</li>
 </ul>
 <p><b>How the switch starts.</b> A new account from a public link starts with "Share with my coach" <b>off</b>. A new account from a coach's invite link starts with it <b>on</b>, and the sign-up screen says so. An account that already has a saved game keeps what it has.</p>
@@ -67,6 +68,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:0 12px}summary{c
 <li>Whether "Share with my coach" is on.</li>
 <li>When you finish setup: the time, a share code made from your account (it is not your email), the share code of the link you arrived through, and your Founding Tester number if you are one of the first 50. You can read your own line. The admin sees who joined through whom.</li>
 <li>In a guild (once Eli turns on guilds between accounts): the guild's name and day, who is in it, and only the things you switched on for the others to see (never a money number). Today a guild lives only inside one game on one device.</li>
+<li>In a shared plan (Menu, One plan, two phones; once Eli runs its database file): the plan you chose to share, kept one part at a time (pay, spending, each list), the name you gave for the others to see, and for each part who changed it last and the value before. Each person on the plan sees all of that plan. The other people in your game are not in it. When you leave the plan, or delete your account, you are off it; the plan is removed when the last person leaves.</li>
 <li>If you tap Report: what you chose (bug, idea or confusing), your note, the name of the screen and of the last 3 buttons you tapped, your device, browser and screen width, the app version, and a picture if you add one. No money number. You can read your own reports. The admin reads all of them. A report waits on your device until the database can take it.</li>
 <li>The first time you see your number: how many seconds and how many taps it took, the app version, and whether you were signed in. No name, no email, no money number. It tells the admin whether the start of the game is fast enough.</li>
 <li>The first time you open the game on a device: a random id, the time, and the name of the link if it had one (for example "friends"). No name, no email, no money number. It tells the admin how many people the link reached.</li>
@@ -140,7 +142,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:0 12px}summary{c
 <script src="core/report.js?v=e950ffe0"></script>
 <script src="core/testbuild.js?v=d5687e2b"></script>
 <script src="account/trust.js?v=75e065f2"></script>
-<script src="account/supa.js?v=f599f2b5"></script>
+<script src="account/supa.js?v=e2802e4f"></script>
 <script>
 /* The privacy page. The words above are fixed text. This script does two things: the delete button and the
    button that clears the web app's answers in this browser. The work is in account/trust.js (tuDelete, tuWipe). */

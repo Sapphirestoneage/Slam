@@ -177,9 +177,8 @@ app (`js/math`) comes into the game through the build tools (`tools/game_*_build
 
 ### 1. Own accounts, then one plan two people edit from their own phones
 
-- [ ] Each person signs in to their own account (status now: n): each person of a household has an own sign-in, and one game with no account still works exactly as today.
-- [ ] Money together as a household (status now: p): one shared plan that two people edit from their own phones; only members read and write; a change shows "changed by X just now"; nothing is lost when both edit; it works offline, then syncs.
-- [ ] Guilds (status now: p): the guild works between accounts on the tables of the guilds migration; the row says what waits for the owner.
+- [x] Each person signs in to their own account (was n, now b): an invite link that works one time gives a person of the game their own sign-in; a game with no account works as before. `account/duo.js`, `features/twophones.js`, `tests/one-plan-two-phones.js`. Waits for the owner or the lead: the database file `supabase/migrations/20261227100000_together_plans.sql` (ELI-TODO.md, section 5); until then the screen says that it waits.
+- [x] Money together as a household (was p, now b): one plan on two phones, kept one part at a time; members only (`test/doors-together.test.js`, 12 tests); the later write of a part stays, the other phone says who changed it, and the earlier value is one tap away; with no connection the changes wait and go out after. Seen in a browser as two phones with a stand-in database (`tools/game_duo_walk.cjs`, 390 and 1280).
 
 ### 2. Rows "Not ported" from the web app (the web app's math, through the build tools)
 
@@ -237,6 +236,7 @@ app (`js/math`) comes into the game through the build tools (`tools/game_*_build
 
 ### 8. Rows of the list that the order does not name (after item 7)
 
+- [ ] Guilds (status now: p): the guild works between accounts on the tables of the guilds migration; the tables are applied (Dec 26); the game does not write to them yet.
 - [ ] 60-second find-your-era demo (status now: n): the demo is in `game/era/`; the row gets its probe and its status.
 - [ ] One small question at a time, each with why we ask and where to look (status now: p): Goals, the money log and the gig screens ask one question at a time.
 - [ ] A city edition, and a stand-alone lever link with a result to share (status now: n): the lever as a link with a result to share; the city edition waits for the atlas data.

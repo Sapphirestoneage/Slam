@@ -1351,10 +1351,10 @@ const WB = [
   [
     "who",
     "Money together as a household",
-    "p",
-    () => WB_HAS("pmode"),
-    "A household can look at money together on Home. One plan that two people both edit from their own phones is not built.",
-    null,
+    "b",
+    () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherRow"),
+    "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. Between accounts it needs the database file of 2026-12-27; until it is run, the screen says that it waits.",
+    "duo",
   ],
   [
     "who",
@@ -1808,7 +1808,14 @@ const WB = [
     "Menu, Privacy: what is stored, where, who can see it. Share with my coach starts off, or on through a coach's invite. Delete my account removes the saved game and the copy on this device; the sign-in too after one database step that waits for Eli.",
     "tuprivacy",
   ],
-  ["who", "Each person signs in to their own account", "n", null, "Not built. It is the next thing planned.", null],
+  [
+    "who",
+    "Each person signs in to their own account",
+    "b",
+    () => WB_HAS("duo") && WB_FN("duoShare") && WB_FN("duoJoin") && WB_FN("duoGateLine") && WB_FN("profSheetTogether"),
+    "Menu, One plan, two phones (also in the list of people). A person of your game gets their own sign-in by an invite link that works one time: they make their own account on their own phone, and the plan opens there. A game with no account works as before. Between accounts it needs the database file of 2026-12-27; until it is run, the screen says that it waits.",
+    "duo",
+  ],
   [
     "who",
     "Share by email and pick what each person sees",
