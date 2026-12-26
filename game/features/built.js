@@ -1871,7 +1871,14 @@ const WB = [
   ],
   ["slam", "A coach's session agenda and checklist", "n", null, "Not built. The coach view shows each person.", null],
   ["slam", "A board of cards with a limit on how many are in play", "n", null, "Not built. Parked for later.", null],
-  ["slam", "Three career paths side by side", "n", null, "Built once as its own tool. Not in the game.", null],
+  [
+    "slam",
+    "Three career paths side by side",
+    "b",
+    () => WB_HAS("career") && WB_FN("crgSide") && WB_HAS("crsidepick") && WB_FN("crCompare"),
+    "Menu, Career and education, Side by side. Three paths in three columns: the whole price, the raise after tax, the lifetime value and the days on your freedom date. You pick the three: a 4-year degree, trade school, a certificate, one skill, your own path, or staying as you are. Each pair says what differs the most. The math is the web app's career engine (core/career.js).",
+    "career",
+  ],
   ["slam", "Needs first: the life pyramid lens", "n", null, "Not built.", null],
   [
     "biz",

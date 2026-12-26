@@ -2,7 +2,7 @@
    SLAM the Game, test: tests/career-and-education.js
    PURPOSE     Examine the screen "Career and education" on the shared engine: the copy of the engine,
                a course priced (the payback years, the lifetime value, the freedom date change), a
-               preset that is a sample, empty answers that wait, two paths side by side, the credential
+               preset that is a sample, empty answers that wait, three paths side by side, the credential
                stack with an overlap, the match that stays with the job on each schedule, the three moves of the
                launch window in days, the link from Two job offers, and the rows of the spreadsheet.
    INPUT       The game scripts, loaded by harness.cjs. One fixed test profile.
@@ -88,6 +88,71 @@
   X("crtab", "side");
   h = ov();
   chk("side by side shows both paths", /Trade school/.test(h) && /A 4-year degree/.test(h) && clean(h), junk(h));
+  /* three paths side by side (run SLAM-GAME-ALL-1) */
+  let S3 = crgSide(c);
+  chk(
+    "three paths: staying, trade school and a 4-year degree to start",
+    S3.ids.join() === "stay,trade,four" && S3.cols.length === 3
+  );
+  chk(
+    "three columns, each with its name",
+    /Path 1: Stay as I am/.test(h) && /Path 2: Trade school/.test(h) && /Path 3: A 4-year degree/.test(h)
+  );
+  chk(
+    "staying costs nothing and moves nothing",
+    S3.cols[0].X.R.total === 0 && S3.cols[0].X.R.gainNet === 0 && S3.cols[0].fi.days === 0 && /No change/.test(h)
+  );
+  chk(
+    "a path with its answers shows its four rows, the freedom date too",
+    S3.cols[1].X.R.total > 0 && S3.cols[1].fi && /The whole price/.test(h) && /Freedom date/.test(h)
+  );
+  chk(
+    "a path with no answers waits and offers its questions",
+    /Still needed/.test(h) && /data-a="crsidego" data-v="four"[^>]*>Answer its questions/.test(h)
+  );
+  const K3 = crCompare(S3.cols[0].X.R, S3.cols[1].X.R);
+  chk(
+    "each ready pair says what differs the most, from the engine",
+    S3.pairs.length === 1 &&
+      S3.pairs[0].K.top.k === K3.top.k &&
+      S3.pairs[0].K.top.diff === K3.top.diff &&
+      h.includes("Stay as I am and Trade school: the biggest difference is " + K3.top.n)
+  );
+  X("crsidepick", "cert", "career|side3", { t: "s" });
+  h = ov();
+  S3 = crgSide(c);
+  chk(
+    "a tap picks another path for a column, and the picker stays open",
+    S3.ids[2] === "cert" && /Path 3: A certificate/.test(h) && /<details class="math" open>/.test(h) && clean(h),
+    junk(h)
+  );
+  X("crset", "4000", "career|cert_cost", { t: "n" });
+  X("crset", "60000", "career|cert_payAfter", { t: "n" });
+  S3 = crgSide(c);
+  chk(
+    "three ready paths give three pairs",
+    S3.pairs.length === 3 && S3.cols.every(k => !k.X.R.needs.length),
+    S3.pairs.length
+  );
+  c.x.career.side2 = { v: "nothing-like-this", cf: 2 };
+  chk("a pick that is not on the list falls back", crgSide(c).ids[1] === "trade");
+  delete c.x.career.side2;
+  X("crsidego", "four");
+  h = ov();
+  chk(
+    "Answer its questions opens Pays back on that path",
+    W.tab === "roi" && c.x.career.path.v === "four" && /What it costs, in all/.test(h) && clean(h),
+    junk(h)
+  );
+  X("crset", "trade", "career|path", { t: "s" });
+  X("crtab", "side");
+  chk(
+    "no verdict word on the three paths",
+    !/best|worst|winner|better|should|\u2014/i.test(ov().replace(/<[^>]+>/g, " ")),
+    ov()
+      .replace(/<[^>]+>/g, " ")
+      .match(/best|worst|winner|better|should/i)
+  );
   /* the stack */
   X("crtab", "stack");
   X("crstackadd");

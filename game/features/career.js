@@ -3,16 +3,17 @@
    PURPOSE     Career and education. Five tabs on one screen: (1) Pays back: what a course or a degree
                costs with the time it takes, the raise after tax, the payback years, the lifetime value
                and the change of the freedom date, with the presets (a 4-year degree, trade school, a
-               certificate, one skill). (2) Side by side: trade school and a 4-year degree. (3) Stack:
-               several credentials with their dates, and the ones that overlap. (4) Vesting: the dollars
-               of the match that stays with the job when a job ends early. (5) Launch window: a job hop, Roth or
-               traditional now and a house hack, each as days on the freedom date.
+               certificate, one skill). (2) Side by side: three paths that the player picks (a preset,
+               their own, or staying as they are). (3) Stack: several credentials with their dates, and
+               the ones that overlap. (4) Vesting: the dollars of the match that stays with the job when
+               a job ends early. (5) Launch window: a job hop, Roth or traditional now and a house hack,
+               each as days on the freedom date.
    INPUT       The profile: c.age, c.ret, c.take, the tax view (knNet), the account advice (acRec), and the
                answers c.x.career (kit answers, { v, cf }) and c.x.crstack (the stack). The open sheet
                (W.kind): career, with W.tab.
-   OUTPUT      Math: crgPath, crgFi, crgStack, crgVest, crgLaunch. Functions: careerBook, careerSheet.
-               Actions (ACT): career, crtab, crset, crsetsure, crstackadd, crstackdel, crstackset.
-               Menu: "Career and education".
+   OUTPUT      Math: crgPath, crgFi, crgSide, crgStack, crgVest, crgLaunch. Functions: careerBook,
+               careerSheet. Actions (ACT): career, crtab, crset, crsetsure, crsidepick, crsidego,
+               crstackadd, crstackdel, crstackset. Menu: "Career and education".
    DEPENDS ON  core/career.js (the one engine, a copy of js/math/career.js of the web app), core/engine.js
                (goalSim through freeAt, derive), core/metrics.js (knNet), features/eras.js (acRec),
                features/kit.js, screens/dash.js, screens/ui.js.
@@ -78,6 +79,61 @@ function crgFi(c, mv) {
   const a = freeAt(c),
     b = freeAt(c, { flows: mv.changes || [], once: mv.once || 0 });
   return { a, b, days: crDays(a, b) };
+}
+/* (2) THREE PATHS SIDE BY SIDE (run SLAM-GAME-ALL-1). The player picks three: the four presets, their own path, or
+   "Stay as I am" (no cost, the same pay: the path that the other two are weighed against). Each path keeps its own
+   answers from Pays back. Returns { ids, cols: [{ id, name, X (crgPath), fi (crgFi) }], pairs: [{ a, b, K
+   (crCompare of the engine) }] }. */
+const CRG_STAY = { id: "stay", name: "Stay as I am", sub: "No course, the same pay" };
+const CRG_OWN = { id: "own", name: "My own path", sub: "A path with your own time and cost" };
+const CRG_SIDE_DEFAULT = ["stay", "trade", "four"];
+function crgSideList() {
+  return [CRG_STAY].concat(CR_PRESETS, [CRG_OWN]);
+}
+function crgSidePath(c, pid) {
+  if (pid !== "stay") return crgPath(c, pid);
+  const gross = Math.round((knNet(c).gross * 12) / 1000) * 1000,
+    pay = crgVal(c, "stay_payBefore", gross || null),
+    tax = crgTax(c),
+    x = {
+      cost: 0,
+      months: 0,
+      keepPct: 100,
+      payBefore: pay.v,
+      payAfter: pay.v,
+      taxPct: tax.v,
+      age: c.age,
+      endAge: c.ret,
+    },
+    R2 = crRoi(x);
+  return {
+    P: null,
+    I: { payBefore: pay, taxPct: tax },
+    x,
+    R: R2,
+    st: R2.needs && R2.needs.length ? "Guess" : kitState([pay, tax]),
+    words: "",
+    math: [],
+  };
+}
+function crgSide(c) {
+  const L = crgSideList(),
+    ids = [0, 1, 2].map(i => {
+      const v = crgVal(c, "side" + (i + 1), CRG_SIDE_DEFAULT[i]).v;
+      return L.some(p => p.id === v) ? v : CRG_SIDE_DEFAULT[i];
+    }),
+    cols = ids.map(id => {
+      const X2 = crgSidePath(c, id);
+      return { id, name: L.find(p => p.id === id).name, X: X2, fi: crgFi(c, X2.R) };
+    }),
+    pairs = [];
+  for (let i = 0; i < 3; i++)
+    for (let j = i + 1; j < 3; j++)
+      if (cols[i].id !== cols[j].id) {
+        const K = crCompare(cols[i].X.R, cols[j].X.R);
+        if (K && K.top && K.top.diff > 0) pairs.push({ a: cols[i].name, b: cols[j].name, K });
+      }
+  return { ids, cols, pairs };
 }
 /* (3) THE STACK: each credential with its months as dates from this month. */
 function crgStack(c) {
@@ -225,6 +281,62 @@ function crgAsk(c, key, label, opts, fallback, o) {
 function crgDays(f) {
   return f ? kitDayWords(f.days) : "Tap yours";
 }
+/* The tab Side by side: three columns, what differs the most for each pair, and the pick of each path. */
+function crgSideView(c) {
+  const S = crgSide(c),
+    L = crgSideList(),
+    col = (k, i) => {
+      const X2 = k.X,
+        wait = X2.R.needs && X2.R.needs.length;
+      return {
+        title: "Path " + (i + 1) + ": " + k.name,
+        big: wait
+          ? "Tap yours"
+          : k.id === "stay"
+            ? "No change"
+            : X2.R.paybackYears != null
+              ? Math.round(X2.R.paybackYears * 10) / 10 + " years"
+              : "No payback",
+        guess: X2.st === "Guess",
+        rows: wait
+          ? [["Still needed", esc(X2.R.needs.length + (X2.R.needs.length === 1 ? " answer" : " answers"))]]
+          : [
+              ["The whole price", money(Math.round(X2.R.total))],
+              ["The raise after tax", money(Math.round(X2.R.gainNet)) + " a year"],
+              ["Lifetime value", X2.R.lifetime == null ? "Tap yours" : money(Math.round(X2.R.lifetime))],
+              ["Freedom date", crgDays(k.fi)],
+            ],
+        html:
+          k.id === "stay"
+            ? ""
+            : `<button class="ghost slim" data-a="crsidego" data-v="${k.id}" style="min-height:44px">${wait ? "Answer its questions" : "Change its answers"}</button>`,
+        foot: k.id === "stay" ? "Your pay as it is today, to age " + c.ret + "." : "Pays back after you finish.",
+      };
+    };
+  return (
+    `<div class="small muted" data-fid="cr:sidehow">Three paths, each with its own answers. Pick the three below.</div>` +
+    kitColumns(S.cols.map(col)) +
+    `<div class="tile small stack" style="gap:4px" data-fid="cr:sidediff">${
+      S.pairs.length
+        ? S.pairs
+            .map(
+              p =>
+                `<div>${esc(p.a)} and ${esc(p.b)}: the biggest difference is ${esc(p.K.top.n)}, ${money(Math.round(p.K.top.diff))}.</div>`
+            )
+            .join("")
+        : "<div>When two paths have their answers, the biggest difference between them shows here.</div>"
+    }</div>` +
+    `<details class="math"${W && W.sidepick ? " open" : ""}><summary>Pick the three paths</summary><div class="inner stack" style="gap:8px">${[
+      0, 1, 2,
+    ]
+      .map(
+        i =>
+          `<div class="stack" style="gap:4px"><b class="tiny">Path ${i + 1}</b><div class="chips">${L.map(p => `<button class="chip ${S.ids[i] === p.id ? "on" : ""}" data-a="crsidepick" data-k="career|side${i + 1}" data-v="${p.id}" data-t="s" aria-pressed="${S.ids[i] === p.id}">${esc(p.name)}</button>`).join("")}</div></div>`
+      )
+      .join("")}</div></details>` +
+    `<div class="tiny muted">${esc(CR_SAMPLE)}</div>`
+  );
+}
 function careerSheet() {
   const c = C(),
     tab = (W && W.tab) || "roi",
@@ -309,30 +421,7 @@ function careerSheet() {
       { term: "crtax" }
     );
   } else if (tab === "side") {
-    const T = crgPath(c, "trade"),
-      F = crgPath(c, "four"),
-      K = crCompare(T.R, F.R),
-      col = (n, X) => ({
-        title: n,
-        big:
-          X.R.paybackYears != null
-            ? Math.round(X.R.paybackYears * 10) / 10 + " years"
-            : X.R.needs && X.R.needs.length
-              ? "Tap yours"
-              : "No payback",
-        guess: X.st === "Guess",
-        rows:
-          X.R.needs && X.R.needs.length
-            ? [["Still needed", esc(X.R.needs.length + " answers")]]
-            : [
-                ["The whole price", money(Math.round(X.R.total))],
-                ["The raise after tax", money(Math.round(X.R.gainNet)) + " a year"],
-                ["Lifetime value", X.R.lifetime == null ? "Tap yours" : money(Math.round(X.R.lifetime))],
-              ],
-        foot: "Pays back after you finish.",
-      });
-    h += kitColumns([col("Trade school", T), col("A 4-year degree", F)]);
-    h += `<div class="tile small">${K && K.top ? "The biggest difference is " + esc(K.top.n) + ": " + money(Math.round(K.top.diff)) + "." : "Tap Trade school, then A 4-year degree, on Pays back. Each keeps its own answers."}</div>`;
+    h += crgSideView(c);
   } else if (tab === "stack") {
     const S = crgStack(c);
     h += dkCard(
@@ -508,6 +597,19 @@ Object.assign(ACT, {
   crset: t => {
     kitApply(t);
     kitRedraw();
+  },
+  crsidepick: t => {
+    kitApply(t);
+    if (W) W.sidepick = true;
+    kitRedraw();
+  },
+  crsidego: t => {
+    if (!W || W.kind !== "career") return;
+    const c = C();
+    kitStore(c, "career").path = { v: t.dataset.v === "own" ? null : t.dataset.v, cf: 2 };
+    saveQuiet();
+    W.tab = "roi";
+    drawSheet();
   },
   crsetsure: t => {
     kitApplySure(t);
