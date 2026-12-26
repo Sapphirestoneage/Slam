@@ -243,13 +243,19 @@ function answer(method, url, headers, body) {
   ok(!(await boPage.isVisible('#jmail')), 'already signed in: no login form, the question and one button');
   await boPage.click('button:text-is("Add this plan to my account")'); await boPage.waitForFunction(() => location.hash === '#/profile'); await boPage.waitForTimeout(400);
   ok(db.plans[bo.id].share_with_coach === true && db.plans[bo.id].data.share === true && db.plans[bo.id].data.a.age === 44, '"Yes": Eli sees the plan, and his own answers stay');
-  // Bo has seen his plan, so he has the app's Menu. Settings is in it, under More; the claim line links there too.
+  // Bo has seen his plan, so he has the app's Menu. Settings is in it, in the place "Me" (the five places, Dec 25
+  // 2026; it was under More before); the claim line links there too.
   await boPage.waitForFunction(() => location.hash === '#/profile');
   await boPage.evaluate(() => { location.hash = '#/plan'; }); await boPage.waitForSelector('.menubtn');
-  await boPage.click('.menubtn'); await boPage.click('.drawer summary:text-is("More")'); await boPage.click('.drawer button:text-is("Settings")');
+  await boPage.click('.menubtn'); await boPage.waitForSelector('.drawer');
+  const inMenu = '.mlist > button:text-is("Settings")', setLine = boPage.locator('.drawer ' + inMenu);
+  const setGroup = boPage.locator('.drawer .mgroup', { has: boPage.locator(inMenu) }).first();
+  ok((await setGroup.locator('> summary').textContent()).trim() === 'Me', 'Settings is a line of the place "Me" in the menu');
+  if (!(await setLine.isVisible())) await setGroup.locator('> summary').click();
+  await setLine.click();
   await boPage.waitForSelector('#settings');
   const boSw = boPage.locator('#settings label.check:has-text("Eli can see this plan") input');
-  ok(await boSw.isChecked(), 'a signed-in person opens Settings from the menu (Menu, More, Settings): the switch is on');
+  ok(await boSw.isChecked(), 'a signed-in person opens Settings from the menu (Menu, Me, Settings): the switch is on');
   await boSw.uncheck(); await boPage.waitForTimeout(300); ok(db.plans[bo.id].share_with_coach === false, 'coach off from Settings');
   await boSw.check(); await boPage.waitForTimeout(300); ok(db.plans[bo.id].share_with_coach === true, 'and on again');
   await fits(boPage, 'Settings from the menu'); await shot(boPage, 'invite-6-settings-menu');
