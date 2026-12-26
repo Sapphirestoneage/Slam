@@ -427,7 +427,9 @@ function scan(opt) {
   // footer never, a stuck header only where it floats below the bars above it (DESIGN.md rule 4).
   if (opt.checks.includes('sticky')) {
     const SKIP = '.topbar, .subtabs, .tabs, .toast, .pop, .report-this, .tracker, .parking-dock, .bulk-host, .ft-overlay, .find-overlay, [aria-modal="true"]';
-    const bars = [...document.querySelectorAll('.topbar, .subtabs')].filter(vis).map(b => b.getBoundingClientRect()).filter(r => r.top < innerHeight / 3); // the bars stuck at the top
+    // The bars stuck at the top: the planner's (.topbar, .subtabs), and the one bar of a stand-alone page (.st-top) or of
+    // a page of the public site (.si-top). US vs Israel (aliyah.html) has column heads that ride flush under .st-top.
+    const bars = [...document.querySelectorAll('.topbar, .subtabs, .st-top, .si-top')].filter(vis).map(b => b.getBoundingClientRect()).filter(r => r.top < innerHeight / 3);
     const barsBottom = Math.max(0, ...bars.map(r => r.bottom));
     const stickies = [...document.querySelectorAll('body *')].filter(el => getComputedStyle(el).position === 'sticky' && vis(el) && !el.closest(SKIP) && !el.parentElement.closest('[style*="sticky"]'));
     const rowCtrls = rowSets().flatMap(s => s.rows.flatMap(row => ctrlsIn(row.el).map(c => ({ c, row }))));
