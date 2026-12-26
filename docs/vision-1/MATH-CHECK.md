@@ -329,3 +329,39 @@ Also marked as guesses in this batch: the trim share 25% (Part 2), the practice 
 - The engine's random markets, tax, Social Security and required withdrawals. Engine against replay was checked on plain plans with tax-free money only.
 - Whether the Part 9 claim "no date moves" holds on every retired plan (it held on the three I tried).
 - Couples in the hostile set beyond the two couple clients; plans with more than three Sims; plans edited by two people at once.
+
+## Fixes
+
+Added after the check, by another hand than the checker's. The tests named are in `app/test/mathcheck.test.js` unless another file is named; each failed on the code as checked and passes now. App lines: 36,388 before, 36,384 after. The independent proof (`app/test/proof/compare.mjs`): 626 of 630 agree, before and after, the same four rows.
+
+### Major
+
+1. Fixed. `side()` in `states.js` reads the month the last change has begun, with every change still in force then; a change already over by that month is named ", over by then" and not counted; the sentence says the month. Test "M1: a break from work is read while it is in force".
+2. Fixed. Net worth Planned and Could be are read 12 months after the last change begins (or the month it ends, when sooner) and compared with the same month with nothing changed; equal reads "Same"; the sentence gives both figures. Test "M2: net worth is the same future month".
+3. Fixed. Rule used: income with an end date is never part of the baseline (planner standard). `isExtra` is now "has an end" (`ends` or `until`), whatever the answer to where it goes: it never lifts typical spending or the retirement number, and the forecast stops it at its end. With no answer it is kept in the month while it lasts. When it is the only income, typical spending stands on the typical take-home pay for the age (BLS, the table the app already had), not on the benefit and not $0. Plans saved before get the same. Tests "M3: income that ends..." and "M3 and minor 10".
+4. Fixed. A goal after work stops leaves savings at its own age in the forecast (`forecast.js`), so `liquid`, the map's "how long the money lasts" and the retired plan all show it. Test "M4 and minor 17".
+5. Fixed. `other` maps to no skill in `GOAL_SKILLS`. Not built: a way to tick a skill onto an "other" goal on purpose (see questions). Test "M5".
+6. Fixed. `readings` takes the plan's own After work stops result: a retired plan reads at "Make work optional" only when the money lasted in every stretch of history; otherwise at the step its numbers give. Test "M6".
+7. Fixed. Every row of `data/advice.json` has `at`, the stage the rule was written for, and the reason lines speak of that stage ("Your plan is at the stage this rule was written for: ..."), never of a fact the plan may not hold. Test "M7", run over every client.
+8. Fixed. `realFloor` returns no number and "Needs your spending by group first." when something is marked and no group has an amount; money in no group is named in the sentence. Test "M8 and minor 9".
+9. Fixed. `afterWork` uses the same spending as the retirement number (`basics`), so the move-out rent is in it: home-buyer $75,600 a year and $2,085,152 on every screen; family-home $31,800 and $948,867. Tests "M9", and in `retireplan.test.js` "home-buyer and family-home: one year of spending for the engine and the replay, and they agree within 1%".
+10. Fixed. The card says the age by birth year (72 before 1951, 73 for 1951 to 1959, 75 for 1960 or later), shows the person's own, and cites Topic 557 beside 558, Notice 2023-54 and SECURE 2.0. What moved: the engine already started them by birth year; `requiredWithdrawal` in `taxview.js` and `rmd` in `data/payroll-2026.json` held a single 73 and are now by birth year (`rmdAge` in `taxrules.js`). No proof row moved. Test "M10 and minor 18".
+11. Fixed. A plan that is short each month, or on steps 1 and 2, is offered the lowest costs first, and a suggestion that does not fit says "This would not fit yet: it needs $X a month until ..., more than is left over." The $5,000 fund to help a parent waits for step 5. Test "M11", run over every client.
+
+### Minor
+
+1. Fixed (an empty plan waits). 2. Fixed ("$0 a month", "Earn $6,392 less a month"). 3. Fixed (the rough mark stays in every state). All three: test "minors 1 to 3".
+4. Fixed (months never below 0). 5. Fixed (a repeat that is no number is once; capped at the age the plan runs to). 6. Fixed (a start that is no month counts as now). 7. Fixed (NaN is a blank to `val`; a withdrawal rate of 0 falls back to the plan's). 8. Fixed for the past date: the goal's date line says "the age you picked has passed". Not fixed: a goal at age 120 still adds its small present value with no note (it is past the age the plan runs to; a note needs a place on the goal row). Test "minors 4 to 8".
+9. Fixed (0 to 100%), test "M8 and minor 9". 10. Fixed, test "M3 and minor 10".
+11. Fixed ("$50,000 leaves at once"). 14. Fixed (0%, never negative or NaN). 16. Fixed ($36,000). Test "minors 11, 14 and 16".
+12. Not fixed. "Count these bumps" stays a change with no end: bumps do go on for life, and the ten-year average is the honest monthly figure; ending it after ten years would drop them from the retirement number. A product call.
+13. Not fixed. The three rules whose unlearn step is 0b, 5b or 7 cannot read "unlearn now": the app's path has no step that maps to those, and the game's list is not edited here.
+15. Fixed. The month of the money log and the meter is local time (`localDay` in `fmt.js`). Test in `app/test/localday.test.js`.
+17. Fixed with M4: the goal is paid at its own age even when work has not stopped yet, and the retirement number no longer holds it once it is behind.
+18. Fixed with M10.
+
+### Sources
+
+- The "read a mortgage offer" skill no longer cites Freddie Mac for a share of the price: marked SLAM's own guess, no source.
+- The practice-spend cap says "SLAM's own guess"; Guyton and Klinger are cited only where the app talks about yearly withdrawals.
+- Not checked: the income limit of the education credits skill.

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor, where
 // the month goes beside what matters, and the order of the goals. Nothing here judges. Pure.
-import { RULES } from './rules.js?v=7af22985';
-import { val, both, spending } from './picture.js?v=7af22985';
-import { GROUPS } from './actual.js?v=7af22985';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=7af22985';
-import { money, pct, num } from './fmt.js?v=7af22985';
+import { RULES } from './rules.js?v=374d1094';
+import { val, both, spending } from './picture.js?v=374d1094';
+import { GROUPS } from './actual.js?v=374d1094';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=374d1094';
+import { money, pct, num } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {string[]} pair */
@@ -44,9 +44,9 @@ export function weights(p) {
   };
 }
 
-// How much "Could trim" trims: the person's own share, else the house guess.
+// How much "Could trim" trims: the person's own share (0 to 100%), else the house guess.
 /** @param {Plan} p */
-export const trimRate = p => p.values?.trim ?? RULES.valuesTrim;
+export const trimRate = p => Math.min(1, Math.max(0, p.values?.trim ?? RULES.valuesTrim));
 
 // The real floor: a month of spending if every group marked Could trim came down by the trim share and every group
 // marked Could drop went to zero. Everything else stays as it is. said: at least one group has a mark.
@@ -63,8 +63,11 @@ export function realFloor(p) {
       return { id: k, name, was, tag, cut };
     }),
     cut = parts.reduce((t, x) => t + x.cut, 0),
-    said = parts.some(x => x.tag);
-  if (now == null) return { v: null, now, cut: 0, rate, parts, said, how: 'Needs your spending.' };
+    said = parts.some(x => x.tag),
+    known = parts.reduce((t, x) => t + x.was, 0),
+    // Spending given as one total: the groups hold no amounts, so what a mark would take off is not known.
+    needs = now == null ? 'Needs your spending.' : said && !known ? 'Needs your spending by group first.' : null;
+  if (needs) return { v: null, now, cut: 0, rate, parts, said, how: needs };
   const v = Math.max(0, now - cut),
     moved = parts.filter(x => x.cut > 0);
   return {
@@ -80,6 +83,7 @@ export function realFloor(p) {
         .map(x => ` - ${money(x.cut)} (${x.name}, ${x.tag === 'drop' ? 'dropped' : `trimmed ${pct(rate)}`})`)
         .join('') +
       ` = ${money(v)}. ` +
+      (now > known ? `${money(now - known)} of it is in no group, so it stays as it is. ` : '') +
       (p.values?.trim == null
         ? `Trimming by ${pct(rate)} is a guess (SLAM's own share for trimming one line). Pick your own beside it.`
         : `You set the trim at ${pct(rate)}.`),

@@ -3,12 +3,12 @@
 // one-time spends (goals), the incomes that stop, and the typical bumps by age (data/heartbeat.json: every row a
 // guess until checked against the table it names). A picture only, until the person asks for the bumps to count:
 // that is one ordinary life change (math/sims.js EFFECTS event) with the id BUMPS. Pure.
-import { val } from './picture.js?v=7af22985';
-import { sources, monthly, sourceName, tempLeft } from './income.js?v=7af22985';
-import { goalPlans } from './goalplans.js?v=7af22985';
-import { monthsUntil } from './forecast.js?v=7af22985';
-import { eventCost } from './map.js?v=7af22985';
-import { money, cap, addMonths } from './fmt.js?v=7af22985';
+import { val } from './picture.js?v=374d1094';
+import { sources, monthly, sourceName, tempLeft } from './income.js?v=374d1094';
+import { goalPlans } from './goalplans.js?v=374d1094';
+import { monthsUntil, monthOf } from './forecast.js?v=374d1094';
+import { eventCost } from './map.js?v=374d1094';
+import { money, cap, addMonths } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const BUMPS = 'bumps';
@@ -31,7 +31,7 @@ export function realLife(p, rows, now = new Date()) {
       cost ? `About ${money(cost)} in its first year` : ''
     );
   }
-  for (const g of goalPlans(p, now)) add(g.months, 'spend', cap(g.name), `${money(g.price)} leaves at once`);
+  for (const g of goalPlans(p, now)) add(g.months, 'spend', cap(g.name), `${money(g.price - g.help)} leaves at once`);
   for (const s of sources(p)) {
     const left = tempLeft(s, now);
     if (left != null && monthly(s) > 0)
@@ -45,19 +45,14 @@ export function realLife(p, rows, now = new Date()) {
         add(k * 12, 'bump', b.name, `About ${money(b.cost)}`, { guess: true });
       }
   const n = out.filter(b => b.kind === 'bump').length,
-    month = Math.ceil(total / YEARS / 12 / 5) * 5;
+    month = Math.ceil(total / YEARS / 12 / 5) * 5,
+    start = monthOf(now, 0);
   return {
     beats: out.map(b => ({ ...b, age: age == null ? null : Math.floor(age + b.m / 12) })).sort((a, b) => a.m - b.m),
     total,
     month,
     ask: `Count these bumps in my plan: ${money(month)} a month`,
-    change: {
-      id: BUMPS,
-      sim: 'event',
-      title: 'Typical bumps by age',
-      x: { once: 0, monthly: month },
-      start: now.toISOString().slice(0, 7),
-    },
+    change: { id: BUMPS, sim: 'event', title: 'Typical bumps by age', x: { once: 0, monthly: month }, start },
     counted: (p.stretches ?? []).some(s => s.id === BUMPS),
     say:
       age == null

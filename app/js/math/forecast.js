@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=7af22985';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=374d1094';
 import {
   val,
   usableCash,
@@ -18,21 +18,21 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=7af22985';
-import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=7af22985';
-import { ladder } from './flow.js?v=7af22985';
-import { basics, monthsTo } from './retire.js?v=7af22985';
-import { healthPlan, healthPile } from './after.js?v=7af22985';
-import { debtPlan } from './moves.js?v=7af22985';
-import { EFFECTS } from './sims.js?v=7af22985';
-import { moveOut } from './edges.js?v=7af22985';
-import { sources, monthly, MONTHS_FOR, isExtra, tempLeft } from './income.js?v=7af22985';
+} from './picture.js?v=374d1094';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=374d1094';
+import { ladder } from './flow.js?v=374d1094';
+import { basics, monthsTo } from './retire.js?v=374d1094';
+import { healthPlan, healthPile } from './after.js?v=374d1094';
+import { debtPlan } from './moves.js?v=374d1094';
+import { EFFECTS } from './sims.js?v=374d1094';
+import { moveOut } from './edges.js?v=374d1094';
+import { sources, monthly, withoutExtra, isExtra, tempLeft } from './income.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
 export const monthsUntil = (yearMonth, now) => {
-  const [y, m] = yearMonth.split('-').map(Number);
-  return (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
+  const [y, m] = String(yearMonth).split('-').map(Number);
+  return m ? (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth()) : 0; // a start that is no month counts as now
 };
 export const monthOf = (now, monthsAhead) => {
   const d = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
@@ -56,7 +56,7 @@ export function timeline(p, now = new Date()) {
       cost = v => (v > 0 ? v * k : v);
     for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) {
       const sized = { ...e, ...(e.once ? { once: cost(e.once) } : {}), ...(e.spend ? { spend: cost(e.spend) } : {}) };
-      add(monthsUntil(s.start, now), { ...sized, life: s.title ?? 'A life change' });
+      add(monthsUntil(s.start, now), { ...sized, id: s.id, life: s.title ?? 'A life change' });
     }
   }
   // Each goal with a cost and a date is set aside each month until then.
@@ -65,21 +65,20 @@ export function timeline(p, now = new Date()) {
     add(goal.starts, { months: goal.months - goal.starts, spend: goal.monthly });
     if (goal.mine) add(goal.months, { months: 0, once: goal.mine });
   }
-  // Between jobs: the pay of the next job starts when it is expected to.
-  const nextPay = val(p, 'next_pay');
-  if (p.a?.work === 'between' && nextPay != null) {
-    add(MONTHS_TO_JOB[p.a.next_when] ?? 9, { months: null, income: nextPay - (takeHome(p).v ?? 0) });
-  }
+  // Between jobs: the pay of the next job starts when it is expected to, in place of the income that lasts.
+  const nextPay = val(p, 'next_pay'),
+    job = p.a?.work === 'between' && nextPay != null ? (MONTHS_TO_JOB[p.a.next_when] ?? 9) : Infinity;
+  if (job < Infinity) add(job, { months: null, income: nextPay - (takeHome(withoutExtra(p)).v ?? 0) });
   // Moving out of a home that costs nothing: the rent starts then. counted: the FI number already has it.
   const move = moveOut(p);
   if (move?.more) add(move.months, { months: null, spend: move.more, counted: true });
-  // School money that ends (a fellowship, a stipend): it stops coming in then.
-  for (const s of sources(p))
-    if (s.kind === 'school' && MONTHS_FOR[s.ends] && monthly(s) > 0 && !isExtra(s))
-      add(MONTHS_FOR[s.ends], { months: null, income: -monthly(s) });
-  // Temporary money with a place to go stops the month it ends. Spent while it lasts, it never reaches the plan.
-  for (const s of sources(p).filter(x => isExtra(x) && monthly(x) > 0))
-    add(s.goes === 'spend' ? 0 : tempLeft(s, now), { months: null, income: -monthly(s) });
+  // Temporary money (school money, unemployment, a gig that ends) stops the month it ends, whatever was said about
+  // where it goes; unemployment stops when the next job starts, if that is sooner. Spent while it lasts, it never
+  // reaches the plan.
+  for (const s of sources(p).filter(x => isExtra(x) && monthly(x) > 0)) {
+    const end = s.goes === 'spend' ? 0 : Math.min(tempLeft(s, now), s.kind === 'unemp' ? job : Infinity);
+    add(end, { months: null, income: -monthly(s) });
+  }
   return out;
 }
 
@@ -145,6 +144,9 @@ export function forecast(p, now = new Date()) {
     let free = left + debts.filter(d => d.gone <= m).reduce((sum, d) => sum + d.pay, 0),
       toRetirement = ret.monthly,
       paused = false;
+    // A goal after work stops leaves savings at its age, whether or not work has stopped by then.
+    for (const g of later)
+      for (let k = 0; k < g.years; k += 1) if (Math.round((g.age + k - age) * 12) === m) cash -= g.net;
     for (const e of changes) {
       if (e.once && e.from === m) cash -= e.once;
       if (m < e.from || m >= e.to) continue;

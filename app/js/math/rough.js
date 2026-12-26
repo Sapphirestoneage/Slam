@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Typical numbers that stand in, greyed, until the person's own are in: pay for an age, spending from that pay, what
 // is invested. The same math as the real plan runs on a copy, so with every answer in, the copy is the plan.
-import { withoutExtra } from './income.js?v=7af22985';
-import { REF } from './ref.js?v=7af22985';
-import { RULES } from './rules.js?v=7af22985';
-import { taxOn } from './tax.js?v=7af22985';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=7af22985';
-import { outlook } from './outlook.js?v=7af22985';
-import { rankGuesses } from './sharpen.js?v=7af22985';
-import { money, monthYear, addMonths } from './fmt.js?v=7af22985';
+import { withoutExtra, isExtra, sources } from './income.js?v=374d1094';
+import { REF } from './ref.js?v=374d1094';
+import { RULES } from './rules.js?v=374d1094';
+import { taxOn } from './tax.js?v=374d1094';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=374d1094';
+import { outlook } from './outlook.js?v=374d1094';
+import { rankGuesses } from './sharpen.js?v=374d1094';
+import { money, monthYear, addMonths } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)
@@ -45,8 +45,9 @@ export function typicalFill(p) {
     a.p_work = 'none';
     typical.add('pay');
   }
-  // Typical spending is a share of the pay that lasts: temporary money with a place to go never raises it.
-  const pay = takeHome(withoutExtra(q)).v ?? 0;
+  // Typical spending is a share of the pay that lasts: temporary money never raises it. When temporary money is all
+  // that comes in, living still costs what it costs: a share of the typical pay for the age, not of the benefit.
+  const pay = takeHome(withoutExtra(q)).v || (sources(q).some(isExtra) ? typicalPay(a.age) : 0);
   for (const k of SPEND_KEYS)
     if (val(q, k) == null && val(q, 'spend_total') == null) {
       a[k] = Math.round((pay * RULES.roughSpend[k]) / 25) * 25;

@@ -2,14 +2,14 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=7af22985';
-import { returnOf, drawOf } from './retire.js?v=7af22985';
-import { RULES } from './rules.js?v=7af22985';
-import { EFFECTS } from './sims.js?v=7af22985';
-import { monthOf } from './forecast.js?v=7af22985';
-import { milestones } from './life.js?v=7af22985';
-import { realDebts, rateOf } from './picture.js?v=7af22985';
-import { money, pct, months } from './fmt.js?v=7af22985';
+import { whatIf, outlook } from './outlook.js?v=374d1094';
+import { returnOf, drawOf } from './retire.js?v=374d1094';
+import { RULES } from './rules.js?v=374d1094';
+import { EFFECTS } from './sims.js?v=374d1094';
+import { monthOf } from './forecast.js?v=374d1094';
+import { milestones } from './life.js?v=374d1094';
+import { realDebts, rateOf } from './picture.js?v=374d1094';
+import { money, pct, months } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -45,7 +45,7 @@ const atOnce = (p, s, now) =>
 export const what = s =>
   [
     s.w.spend ? `Spend ${money(s.w.spend)} less a month` : null,
-    s.w.earn ? `Earn ${money(s.w.earn)} more a month` : null,
+    s.w.earn ? `Earn ${money(Math.abs(s.w.earn))} ${s.w.earn < 0 ? 'less' : 'more'} a month` : null,
     s.w.stop != null ? `Work optional at ${s.w.stop}` : null,
     s.w.realReturn != null ? `${pct(s.w.realReturn)} return` : null,
     s.w.withdrawal != null ? `${pct(s.w.withdrawal, 1)} withdrawal` : null,

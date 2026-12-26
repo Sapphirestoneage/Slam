@@ -2,9 +2,9 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
-import { money } from '../math/fmt.js?v=7af22985';
+import { h, btn, chip } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
+import { money } from '../math/fmt.js?v=374d1094';
 import {
   SOURCE_KINDS,
   SCHOOL,
@@ -17,10 +17,10 @@ import {
   GOES,
   MONTHS_FOR,
   tempLeft,
-} from '../math/income.js?v=7af22985';
-import { monthYear, addMonths } from '../math/fmt.js?v=7af22985';
-import { takeHome } from '../math/picture.js?v=7af22985';
-import { amount } from './amount.js?v=7af22985';
+} from '../math/income.js?v=374d1094';
+import { monthYear, addMonths } from '../math/fmt.js?v=374d1094';
+import { takeHome } from '../math/picture.js?v=374d1094';
+import { amount } from './amount.js?v=374d1094';
 
 const CHIPS = [
   [500, ''],
@@ -188,8 +188,8 @@ export function sourceList(step, p, next, at = null) {
             )
           : null,
         until ? pick(`It ends around ${until}. Where does this money go?`, GOES, s.goes, v => set('goes', v)) : null,
-        until && s.goes
-          ? h('p', { class: 'muted small' }, 'Temporary money never raises the spending your plan is built on.')
+        until
+          ? h('p', { class: 'muted small' }, 'Money that ends never raises the spending your plan is built on.')
           : null,
         h(
           'details',

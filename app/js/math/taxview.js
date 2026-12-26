@@ -3,16 +3,16 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=7af22985';
-import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds } from './taxrules.js?v=7af22985';
-import { PAY } from './payref.js?v=7af22985';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=7af22985';
-import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=7af22985';
-import { payScope, stubInput } from './payyear.js?v=7af22985';
-import { val, spending } from './picture.js?v=7af22985';
-import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=7af22985';
-import { benchmarkAt } from './after.js?v=7af22985';
-import { money, pct } from './fmt.js?v=7af22985';
+import { REF } from './ref.js?v=374d1094';
+import { rulesOf, bracketsYear, nextRules, saverMatch, creditNeeds, rmdAge } from './taxrules.js?v=374d1094';
+import { PAY } from './payref.js?v=374d1094';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=374d1094';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=374d1094';
+import { payScope, stubInput } from './payyear.js?v=374d1094';
+import { val, spending } from './picture.js?v=374d1094';
+import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=374d1094';
+import { benchmarkAt } from './after.js?v=374d1094';
+import { money, pct } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [
@@ -385,14 +385,15 @@ export function taxYears(p) {
 }
 
 // The required withdrawal from a pre-tax account for a year: last year's closing balance divided by the IRS
-// factor for the age reached this year. Nothing is required before the starting age.
-export function requiredWithdrawal(balance, age) {
+// factor for the age reached this year. Nothing is required before the starting age, which goes by the birth year.
+export function requiredWithdrawal(balance, age, year = new Date().getFullYear()) {
   const u = PAY.rmd.uniform,
-    factor = age >= PAY.rmd.startAge ? u.factors[Math.min(age - u.from, u.factors.length - 1)] : null;
+    start = rmdAge(year - age),
+    factor = age >= start ? u.factors[Math.min(age - u.from, u.factors.length - 1)] : null;
   return {
     v: factor ? balance / factor : 0,
     how: factor
       ? `${money(balance)} at the end of last year, divided by ${factor} (the IRS factor for age ${age}).`
-      : `Nothing has to come out before age ${PAY.rmd.startAge}.`,
+      : `Nothing has to come out before age ${start}, for someone born in ${year - age}.`,
   };
 }

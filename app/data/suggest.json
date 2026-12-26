@@ -156,7 +156,7 @@
       "id": "firsthome",
       "goal": "a down payment on a first home",
       "kind": "home",
-      "cost": 40000,
+      "cost": 36000,
       "when": "y5",
       "areas": [
         "home"
@@ -407,6 +407,10 @@
         "age": [
           30,
           65
+        ],
+        "step": [
+          5,
+          10
         ]
       },
       "ideal": [

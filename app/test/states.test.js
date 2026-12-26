@@ -30,12 +30,12 @@ test('cards: a car payment saved for June and Sim 1 spending $200 less, worked b
   assert.match(s.how, /\+\$0 in and \+\$300 out a month/);
   assert.match(s.how, /Could be: Sim 1 \(Spend \$200 less a month\) on top, read for Jun 2027/);
   assert.equal(s.could.name, 'Sim 1');
-  // Net worth: 1,800 + 900 - 7,400 - 2,300 - 21,000 = -28,000 today. Later months carry their date, and the how
-  // sentence gives the same month with nothing changed, so like is compared with like.
+  // Net worth: 1,800 + 900 - 7,400 - 2,300 - 21,000 = -28,000 today. Planned is read 12 months after the change
+  // begins, and the how sentence gives the same month with nothing changed, so like is compared with like.
   const w = threeStates(p, 'worth', now);
   assert.equal(w.now.say, '-$28,000');
-  assert.match(w.planned.say, / by Jun 2027$/);
-  assert.match(w.how, /With nothing changed it would be -\$[\d,]+ by Jun 2027/);
+  assert.match(w.planned.say, / by Jun 2028$/);
+  assert.match(w.how, /With nothing changed it would be -\$[\d,]+ by Jun 2028/);
 });
 
 test('retired: with nothing saved ahead and no Sim, the chips say so and repeat no number', () => {

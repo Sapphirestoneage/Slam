@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Joy per dollar: tap how much joy each part of your spending brings, and see where the money and the joy line up.
 // The taps are kept with the plan (p.joy). Nothing here changes the plan's numbers.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
-import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=7af22985';
-import { link } from './sections.js?v=7af22985';
-import { matchCard } from './values.js?v=7af22985';
-import { money, num, pct } from '../math/fmt.js?v=7af22985';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
+import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=374d1094';
+import { link } from './sections.js?v=374d1094';
+import { matchCard } from './values.js?v=374d1094';
+import { money, num, pct } from '../math/fmt.js?v=374d1094';
 
 export function joyScreen(root, go) {
   const p = store.get(),

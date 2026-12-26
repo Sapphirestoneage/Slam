@@ -2,16 +2,17 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=7af22985';
-import { said } from './audit.js?v=7af22985';
-import { RULES } from './rules.js?v=7af22985';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=7af22985';
-import { retirement } from './retire.js?v=7af22985';
-import { trueWage } from './joy.js?v=7af22985';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=7af22985';
-import { totals } from './waits.js?v=7af22985';
-import { CALCS, familyHelp } from './depth.js?v=7af22985';
-import { learnsToSpend } from './spendlearn.js?v=7af22985';
+import { holds } from '../flow.js?v=374d1094';
+import { said } from './audit.js?v=374d1094';
+import { RULES } from './rules.js?v=374d1094';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=374d1094';
+import { retirement } from './retire.js?v=374d1094';
+import { trueWage } from './joy.js?v=374d1094';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=374d1094';
+import { totals } from './waits.js?v=374d1094';
+import { CALCS, familyHelp } from './depth.js?v=374d1094';
+import { learnsToSpend } from './spendlearn.js?v=374d1094';
+import { rmdAge } from './taxrules.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), n: v => num(v, 1) };
@@ -39,6 +40,7 @@ export function numbers(p) {
     fi: money(retirement(p).fi),
     fisay: retirement(p).fiSay ?? '',
     age: String(val(p, 'age') ?? UNKNOWN),
+    rmdage: val(p, 'age') == null ? UNKNOWN : String(rmdAge(new Date().getFullYear() - val(p, 'age'))),
     stop: String(val(p, 'retire_age') ?? RULES.retireAge),
   };
 }

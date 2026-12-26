@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=7af22985';
-import { everyGoal } from './goalplans.js?v=7af22985';
-import { returnOf } from './retire.js?v=7af22985';
-import { isRetired } from './income.js?v=7af22985';
-import { notCounted } from './waits.js?v=7af22985';
-import { agesSay } from './outlook.js?v=7af22985';
-import { money, pct } from './fmt.js?v=7af22985';
+import { forecast } from './forecast.js?v=374d1094';
+import { everyGoal } from './goalplans.js?v=374d1094';
+import { returnOf } from './retire.js?v=374d1094';
+import { isRetired } from './income.js?v=374d1094';
+import { notCounted } from './waits.js?v=374d1094';
+import { agesSay } from './outlook.js?v=374d1094';
+import { money, pct } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
@@ -56,10 +56,12 @@ export function goalMoves(p, id, now = new Date()) {
     age: [a.fiAge, b.fiAge],
     fi: [a.fi, b.fi],
     say:
-      !dAge && !dFi
-        ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
-        : `Work optional: ${dAge ? agesSay(a.fiAge, b.fiAge) : 'the same age'}. ` +
-          `Retirement number: ${dFi ? `${money(Math.abs(dFi))} ${more}` : 'the same'}.`,
+      g.fits === false && !dAge
+        ? `This would not fit yet: it needs ${money(g.monthly)} a month until ${g.by}, more than is left over.`
+        : !dAge && !dFi
+          ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
+          : `Work optional: ${dAge ? agesSay(a.fiAge, b.fiAge) : 'the same age'}. ` +
+            `Retirement number: ${dFi ? `${money(Math.abs(dFi))} ${more}` : 'the same'}.`,
     how:
       `The whole plan run twice, month by month. Without this goal: ${money(a.fi)}, ${agesSay(a.fiAge, a.fiAge)}. ` +
       `With it: ${money(b.fi)}, ${agesSay(b.fiAge, b.fiAge)}. ${paid}` +

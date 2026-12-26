@@ -31,9 +31,11 @@ export const RULES = {
   guardStep: 0.1,
   flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
   // Learning to spend (js/math/spendlearn.js): shown from five years before work stops (Eli's brief, Dec 26 2026).
-  // Practice spends are these shares of the safe amount. Guess: SLAM's own, set Dec 26 2026.
+  // Practice spends are these shares of the safe amount, none over practiceCap of a month's spending. Guess: SLAM's
+  // own, set Dec 26 2026.
   spendNear: 5,
   practiceShares: [0.1, 0.25, 0.5],
+  practiceCap: 0.1,
   // What comes out of a regular investing account is part growth (taxed) and part your own money back. Half and
   // half is a middle guess.
   gainShare: 0.5,
@@ -195,9 +197,6 @@ export const WAYS = [
 // read Dec 26 2026: no public table gives a saving as a share of a goal's price. Where a public source shows the
 // saving is real it is named, and the share is still SLAM's reading of it.
 const skillRow = (skill, low, high, source = OWN) => ({ skill, low, high, source, date: '2026-12-26', guess: true });
-const QUOTES =
-  `${OWN}, from Freddie Mac, "Why Are Consumers Leaving Money On The Table?" (2018): one more rate quote ` +
-  'saves about $1,500 over the loan, five quotes about $3,000';
 // Every education credit you qualify for.
 const credits = skillRow(
   'tax-strategy:4',
@@ -211,12 +210,12 @@ export const GOAL_SKILLS = {
     skillRow('credit-cards:10', 0.15, 0.4), // a big trip on points
     skillRow('deals-smart-buying:5', 0.1, 0.25), // in its cheap season
   ],
-  // A score of 740 (lower loan fees and rate), then reading and comparing mortgage offers.
-  home: [skillRow('credit-cards:2', 0.01, 0.03), skillRow('real-estate:1', 0.02, 0.05, QUOTES)],
+  // A score of 740 (lower loan fees), then comparing mortgage offers (lower closing costs): both SLAM's own guess.
+  home: [skillRow('credit-cards:2', 0.01, 0.03), skillRow('real-estate:1', 0.02, 0.05)],
   car: [skillRow('deals-smart-buying:8', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
   wedding: [skillRow('deals-smart-buying:17', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
   baby: [skillRow('deals-smart-buying:3', 0.05, 0.15), skillRow('insurance-protection:1', 0.03, 0.1)],
   school: [credits, skillRow('deals-smart-buying:3', 0.01, 0.03)], // used books and gear
   tuition: [skillRow('family-generational-wealth:5', 0.02, 0.08), credits], // a 529 plan and its state tax break
-  other: [skillRow('deals-smart-buying:5', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
+  // 'other' has none: a deductible, a gift or a fund is not a price a skill lowers.
 };

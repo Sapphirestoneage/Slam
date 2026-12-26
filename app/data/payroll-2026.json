@@ -209,6 +209,7 @@
   },
   "rmd": {
     "startAge": 73,
+    "startAge1960": 75,
     "uniform": {
       "from": 72,
       "factors": [
@@ -243,7 +244,7 @@
         6.4
       ]
     },
-    "source": "IRS Publication 590-B, Uniform Lifetime Table (Table III), in use since 2022; SECURE 2.0 Act: withdrawals start at 73",
+    "source": "IRS Publication 590-B, Uniform Lifetime Table (Table III), in use since 2022; SECURE 2.0 Act, section 107, and IRS Notice 2023-54: withdrawals start at 72 for people born before 1951, 73 for 1951 to 1959, 75 for 1960 or later (startAge1960 is the age from that birth year on)",
     "date": "2026-12-25"
   },
   "NY": {

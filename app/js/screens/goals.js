@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
-import { leftOver } from '../math/picture.js?v=7af22985';
-import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=7af22985';
-import { suggest } from '../math/suggest.js?v=7af22985';
-import { goalMoves } from '../math/goalmoves.js?v=7af22985';
-import { money, pct, cap } from '../math/fmt.js?v=7af22985';
-import { loadTree } from './skills.js?v=7af22985';
-import { statesOf } from './states.js?v=7af22985';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
+import { leftOver } from '../math/picture.js?v=374d1094';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=374d1094';
+import { suggest } from '../math/suggest.js?v=374d1094';
+import { goalMoves } from '../math/goalmoves.js?v=374d1094';
+import { money, pct, cap } from '../math/fmt.js?v=374d1094';
+import { loadTree } from './skills.js?v=374d1094';
+import { statesOf } from './states.js?v=374d1094';
 
-const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
+const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
+  KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
+  AFTER = 'After work stops: paid from your retirement money, so it is part of that number.';
 const SIDES = Object.entries({ before: 'Before work stops', after: 'After work stops' });
 const REPEATS = [
   [1, 'Once'],
@@ -152,26 +154,12 @@ export function goalForm(p, done, kind = null) {
     const after = goalWhen(p, whenOf())?.side === 'after';
     add.disabled = !(draft.kind && draft.cost && whenOf());
     return [
-      pick(
-        'What is it',
-        'kind',
-        Object.entries(GOALS).map(([k, v]) => [k, cap(v)])
-      ),
-      pick(
-        'About how much',
-        'cost',
-        COSTS.map(v => [v, money(v)])
-      ),
+      pick('What is it', 'kind', KINDS),
+      pick('About how much', 'cost', COSTS),
       pick('When', 'date', whenChoices(p)),
       draft.date === 'open' ? pick('Before or after work stops', 'side', SIDES) : null,
       after ? pick('How often', 'repeat', REPEATS) : null,
-      after
-        ? h(
-            'p',
-            { class: 'muted small' },
-            'After work stops: paid from your retirement money, so it is part of that number.'
-          )
-        : null,
+      after ? h('p', { class: 'muted small' }, AFTER) : null,
       add,
     ].filter(Boolean);
   };

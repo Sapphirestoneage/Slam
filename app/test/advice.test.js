@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { readings, READINGS } from '../js/math/advice.js';
+import { readings } from '../js/math/advice.js';
 import { CLIENTS } from './clients.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8'),
@@ -14,22 +14,24 @@ vm.runInContext(read('../../game/core/frameworks.js'), game);
 const [RULES, order, heads] = JSON.parse(vm.runInContext('JSON.stringify([FW_UNLEARN, FW_ORDER, FW_STEP_HEAD])', game)),
   fw = { order, heads, translate: vm.runInContext('fwTranslate', game) },
   WHO = JSON.parse(read('../data/advice.json')),
+  HIST = JSON.parse(read('../data/history.json')),
+  READINGS = WHO.readings,
   now = new Date('2026-12-01T12:00:00');
-const of = id => readings(CLIENTS.find(c => c.id === id).plan, RULES, WHO.rules, fw, now),
+const of = id => readings(CLIENTS.find(c => c.id === id).plan, RULES, WHO.rules, fw, now, HIST),
   kinds = t => Object.fromEntries(t.rows.map(r => [r.id, r.kind]));
 
 test('who each rule was written for: a row for every rule of the game, and for nothing else', () => {
   assert.deepEqual(Object.keys(WHO.rules).sort(), RULES.map(r => r.id).sort());
   assert.match(WHO.source, /SLAM's own reading/);
   for (const [id, w] of Object.entries(WHO.rules)) {
-    assert.ok(w.who.startsWith('Written for '), id);
+    assert.ok(w.who.startsWith('Written for ') && w.at.length > 10, id);
     assert.equal(Object.keys(w.if).length > 0, !!w.else, `${id}: a line for the plan it was not written for`);
   }
 });
 
 test('all 25 clients: every rule gets exactly one of the five readings, with one line of why', () => {
   for (const c of CLIENTS) {
-    const t = readings(c.plan, RULES, WHO.rules, fw, now);
+    const t = readings(c.plan, RULES, WHO.rules, fw, now, HIST);
     // A blank balance hides the step of the path (SLAM-NIGHT-1): no rule is read until the amounts are in.
     if (t.wait) {
       assert.equal(c.id, 'blanks');
@@ -87,13 +89,14 @@ test('three clients, by hand', () => {
     'save-a-thousand-first': 'passed',
     'renting-is-throwing-money-away': 'other', // an owner
   });
-  // 78, retired, a home, no debt: work has stopped, so "Make work optional" (step 9).
+  // 78, retired, a home, no debt: work has stopped, and the money lasts in all 136 stretches of history on After
+  // work stops, so "Make work optional" (step 9).
   const retired = of('retired');
   assert.deepEqual([retired.step, retired.head], ['9', 'Make work optional']);
   assert.deepEqual(kinds(retired), {
     'cut-every-treat': 'passed',
     'invest-every-spare-dollar': 'other', // for working years ahead
-    'six-months-first': 'passed',
+    'six-months-first': 'other', // does not live on pay
     'no-investing-until-debt-free': 'other', // owes nothing
     'die-with-zero': 'now',
     'one-thousand-is-enough': 'passed',

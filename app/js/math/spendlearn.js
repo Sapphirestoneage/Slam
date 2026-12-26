@@ -2,13 +2,13 @@
 // Learning to spend: for a plan within five years of the day work stops, or already past it. Three things, all of
 // them counting only (no money moves): who it shows for, practice spends sized from the safe amount, and a meter
 // of how much of the safe amount this month's spending has used (from the money log and bank files). Pure.
-import { RULES } from './rules.js?v=7af22985';
-import { val, spending, leftOver } from './picture.js?v=7af22985';
-import { isRetired } from './income.js?v=7af22985';
-import { retiredDraw } from './flow.js?v=7af22985';
-import { drawOf } from './retire.js?v=7af22985';
-import { freeToSpend, spentThisMonth } from './safe.js?v=7af22985';
-import { money, pct } from './fmt.js?v=7af22985';
+import { RULES } from './rules.js?v=374d1094';
+import { val, spending, leftOver } from './picture.js?v=374d1094';
+import { isRetired } from './income.js?v=374d1094';
+import { retiredDraw } from './flow.js?v=374d1094';
+import { drawOf } from './retire.js?v=374d1094';
+import { freeToSpend, spentThisMonth } from './safe.js?v=374d1094';
+import { money, pct } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -35,15 +35,15 @@ function safeAmount(p) {
   };
 }
 
-// Practice spends: shares of the safe amount (RULES.practiceShares), none larger than one guardrail step
-// (RULES.guardStep of a month's spending: the most the guardrails move spending at one time).
+// Practice spends: shares of the safe amount (RULES.practiceShares), none larger than RULES.practiceCap of a
+// month's spending. Both are SLAM's own guess.
 /** @param {Plan} p */
 export function practice(p) {
   const safe = safeAmount(p);
   if (!safe.v) return { state: safe.v == null ? 'none' : 'zero', math: safe.how };
-  const cap = RULES.guardStep * spending(p).v,
+  const cap = RULES.practiceCap * spending(p).v,
     names = ['A small one', 'A medium one', 'A large one'],
-    held = s => (s * safe.v > cap ? ', held at one guardrail step' : ''),
+    held = s => (s * safe.v > cap ? `, held at ${pct(RULES.practiceCap)} of a month\u2019s spending` : ''),
     sizes = RULES.practiceShares.map(s => Math.round(Math.min(s * safe.v, cap)));
   return {
     state: 'ok',
@@ -52,7 +52,7 @@ export function practice(p) {
     rows: RULES.practiceShares.map((s, i) => [`${names[i]}: ${pct(s)} of the safe amount${held(s)}`, money(sizes[i])]),
     math:
       `The safe amount: ${safe.how} Each practice spend is a share of it. None is larger than ${money(cap)}: ` +
-      `${pct(RULES.guardStep)} of a month's spending of ${money(spending(p).v)}, one guardrail step.`,
+      `${pct(RULES.practiceCap)} of a month's spending of ${money(spending(p).v)}. That cap is SLAM\u2019s own guess.`,
   };
 }
 
@@ -64,7 +64,7 @@ export function meter(p, now = new Date()) {
     spent = spentThisMonth(p, now);
   if (!safe.v) return { state: safe.v == null ? 'none' : 'zero', math: safe.how };
   if (!spent.any) return { state: 'log', safe: money(safe.v), math: `The safe amount: ${safe.how}` };
-  const used = spent.g.spend_fun,
+  const used = Math.max(0, spent.g.spend_fun || 0), // a refund larger than the spending reads as nothing spent
     share = used / safe.v;
   return {
     state: 'ok',

@@ -5,12 +5,12 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=7af22985';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=7af22985';
-import { goalPlans } from './goalplans.js?v=7af22985';
-import { keyDates } from './outlook.js?v=7af22985';
-import { GROUPS } from './actual.js?v=7af22985';
-import { money, monthYear, addMonths } from './fmt.js?v=7af22985';
+import { RULES } from './rules.js?v=374d1094';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=374d1094';
+import { goalPlans } from './goalplans.js?v=374d1094';
+import { keyDates } from './outlook.js?v=374d1094';
+import { GROUPS } from './actual.js?v=374d1094';
+import { money, monthYear, addMonths, localDay } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -69,8 +69,7 @@ export function nextGoal(p, now = new Date()) {
 // counts as fun and everything else.
 /** @param {Plan} p */
 export function spentThisMonth(p, now = new Date()) {
-  const today = now.toISOString().slice(0, 10),
-    ym = today.slice(0, 7),
+  const ym = localDay(now).slice(0, 7),
     file = p.months?.[ym],
     // Files kept before the last day was stored: the days they cover are taken as the first days of the month.
     upTo = file ? (file.to ?? `${ym}-${String(file.days ?? 31).padStart(2, '0')}`) : '',
@@ -197,7 +196,7 @@ export function safeToSpend(p, now = new Date()) {
 // Cover a category that went over from one with room: this month only. The plan's own amounts stay as they are.
 /** @param {Plan} p */
 export function coverFrom(p, { from, to, amt }, now = new Date()) {
-  const ym = now.toISOString().slice(0, 7);
+  const ym = localDay(now).slice(0, 7);
   if (!(amt > 0) || from === to) return;
   // Only this month's covers are kept.
   p.covers = { [ym]: [...coversOf(p, ym), { from, to, amt: cents(amt) }] };

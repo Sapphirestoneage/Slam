@@ -82,6 +82,36 @@ test('on a fixed return the engine and the replay agree within 1% at every age',
   }
 });
 
+// MATH-CHECK M9. The two clients about to move out of a home that costs nothing: the rent of the place of their own
+// is in the retirement number, so it is in the year of spending the engine and the replay are each handed
+// (home-buyer: (3,100 + 3,200) x 12 = $75,600, where the replay used to get $37,200). On a fixed return, starting
+// both from the retirement number as tax-free money, they agree within 1% at every age.
+test('home-buyer and family-home: one year of spending for the engine and the replay, and they agree within 1%', () => {
+  const hist = JSON.parse(text('../data/history.json'));
+  for (const [id, year] of [
+    ['home-buyer', 75600],
+    ['family-home', 31800],
+  ]) {
+    const p = plan(id),
+      facts = factsOf(p, {}, NOW),
+      r = afterWork(p, hist, {}, NOW);
+    assert.deepEqual([facts.spend, r.spend], [year, year], id);
+    const start = Math.round(r.start),
+      f = plain({ fixed: 0.04, spend: facts.spend, have: { pre: 0, free: start, taxable: 0 } }),
+      scn = scenarioOf(E, f, { runs: 5 }),
+      s = summaryOf(E.runSimulation(scn), scn),
+      flat = { first: 1900, stocks: Array(30).fill(0.04), bonds: Array(30).fill(0.04) },
+      extra = RULES.phases.slice(1).map(ph => [ph.from, ph.to, r.spend * (ph.part - 1)]),
+      own = stress({ start, spend: r.spend, age: 65, extra }, flat);
+    s.bands.forEach((row, i) => {
+      const off = Math.abs(row.p50 - own.median[i]) / Math.max(1, own.median[i]);
+      assert.ok(off <= 0.01, `${id}, age ${row.age}: engine ${row.p50}, replay ${own.median[i]}`);
+    });
+    // By hand, the first year of home-buyer: (2,085,152 - 75,600) x 1.04 = 2,089,934.
+    if (id === 'home-buyer') assert.ok(Math.abs(own.median[1] - (start - 75600) * 1.04) < 1, String(own.median[1]));
+  }
+});
+
 test('a goal after work stops: the engine is handed the same years as the replay, and they agree within 1%', () => {
   // The client near stopping (61, stopping at 66) with two goals after work stops: a trip at 70, and help for
   // family each year for 5 years from the year work stops.

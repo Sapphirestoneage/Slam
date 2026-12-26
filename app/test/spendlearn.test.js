@@ -36,12 +36,15 @@ test('shown or not, all 25 clients: only within five years of the stop age, or r
   assert.equal(learnsToSpend(p), false);
 });
 
-test('practice spends by hand: shares of the safe amount, none past one guardrail step', () => {
-  // Near stopping: $700 a month for wants. 10% = $70, 25% = $175, 50% = $350. One guardrail step is 10% of the
+test('practice spends by hand: shares of the safe amount, none past 10% of a month of spending', () => {
+  // Near stopping: $700 a month for wants. 10% = $70, 25% = $175, 50% = $350. The cap (SLAM's own guess) is 10% of the
   // $3,300 a month spent = $330, so the large one is held at $330.
   const near = practice(plan('near-retired'));
   assert.deepEqual([near.state, near.safe, near.sizes], ['ok', '$700', [70, 175, 330]]);
-  assert.deepEqual(near.rows[2], ['A large one: 50% of the safe amount, held at one guardrail step', '$330']);
+  assert.deepEqual(near.rows[2], [
+    'A large one: 50% of the safe amount, held at 10% of a month\u2019s spending',
+    '$330',
+  ]);
   assert.deepEqual(near.rows[0], ['A small one: 10% of the safe amount', '$70']);
   // Retired, 78: $2,100 comes in, $2,500 goes out, so $400 a month comes from $260,000 invested. At 4% a year
   // savings can pay 260,000 x 0.04 / 12 = $866.67. Safe amount: 400 fun - 400 + 866.67 = $866.67.

@@ -3,10 +3,10 @@
 // figures already published for that year laid over them (ref2027.js): a rule with no new figure keeps this year's
 // number, and the tax view names it a "2026 rule". No tax rule is written here: tax.js and paycheck.js work a year
 // out from the set they are handed. Pure.
-import { REF } from './ref.js?v=7af22985';
-import { PAY } from './payref.js?v=7af22985';
-import { NEXT } from './ref2027.js?v=7af22985';
-import { money, pct } from './fmt.js?v=7af22985';
+import { REF } from './ref.js?v=374d1094';
+import { PAY } from './payref.js?v=374d1094';
+import { NEXT } from './ref2027.js?v=374d1094';
+import { money, pct } from './fmt.js?v=374d1094';
 
 // One set over another: a list or a number takes the place of the old one, a group is gone into key by key.
 const over = (base, top) =>
@@ -132,3 +132,7 @@ export function nextRules(filing = 'single') {
     mark: fresh ? String(R.year) : `${REF.year} rule`,
   }));
 }
+
+// The age required withdrawals start, by the year of birth (SECURE 2.0 Act, section 107; IRS Notice 2023-54): 72 for
+// people born before 1951, 73 for 1951 to 1959, 75 for 1960 or later.
+export const rmdAge = born => (born >= 1960 ? PAY.rmd.startAge1960 : born >= 1951 ? PAY.rmd.startAge : 72);

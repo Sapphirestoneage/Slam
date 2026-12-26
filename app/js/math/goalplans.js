@@ -2,12 +2,12 @@
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
 // emergency fund come off first, and it waits until the high-interest debt is gone. A goal after work stops is
 // spending at an age, paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=7af22985';
-import { ladder } from './flow.js?v=7af22985';
-import { debtPlan } from './moves.js?v=7af22985';
-import { isRetired } from './income.js?v=7af22985';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=7af22985';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=7af22985';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=374d1094';
+import { ladder } from './flow.js?v=374d1094';
+import { debtPlan } from './moves.js?v=374d1094';
+import { isRetired } from './income.js?v=374d1094';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=374d1094';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -41,7 +41,8 @@ export function goalWhen(p, when) {
     years = GOAL_YEARS[when] ?? (age == null ? null : at ? Number(at) - age : open ? stop - age : null);
   if (years == null) return null;
   const after = age != null && (isRetired(p) || when === 'after' || (when !== 'before' && age + years >= stop));
-  return { years: Math.max(after ? 0 : 1, years), side: after ? 'after' : 'before' };
+  // past: the age picked is behind them, so the goal is counted as soon as it can be, and its date says so.
+  return { years: Math.max(after ? 0 : 1, years), side: after ? 'after' : 'before', past: years < 0 };
 }
 // What a goal does for the person, one tap on its card (kept in p.life.tags by goal id).
 export const TAGS = Object.entries({ adds: 'Adds something to your life', frees: 'Takes something off your plate' });
@@ -148,7 +149,8 @@ export function goalPlans(p, now = new Date()) {
         mine = Math.round(Math.min(own, g.price - g.help)),
         starts = wait < months ? wait : 0,
         monthly = Math.ceil((g.price - g.help - mine) / (months - starts) / 10) * 10,
-        by = monthYear(addMonths(now, months));
+        by =
+          monthYear(addMonths(now, months)) + (g.past ? ' (the age you picked has passed: counted within a year)' : '');
       own -= mine;
       used += monthly;
       const fits = left != null && used <= room && wait < months;
@@ -166,25 +168,27 @@ export function afterGoals(p) {
       ...core(g),
       net: g.price - g.help,
       age: Math.round(age + g.years),
-      years: Math.max(1, Math.round(g.repeat ?? 1)),
-      by: `age ${Math.round(age + g.years)}`,
+      years: Math.max(1, Math.min(RULES.planToAge - Math.round(age + g.years), Math.round(Number(g.repeat) || 1))),
+      by: `age ${Math.round(age + g.years)}` + (g.past ? ' (the age you picked has passed: counted now)' : ''),
     }));
 }
 // Every goal, both sides: the ones before work stops first.
 /** @param {Plan} p @returns {any[]} */
 export const everyGoal = (p, now = new Date()) => [...goalPlans(p, now), ...afterGoals(p)];
-// What the goals after work stops add to the retirement number for stopping at an age: each spend marked down to
-// that age at the plan's return after inflation (the present value of a known cost, the planner's usual way to size
-// a lump sum). A spend that is due by then counts in full.
+// What the goals after work stops add to the retirement number for stopping at an age: each spend still ahead
+// marked down to that age at the plan's return after inflation (the present value of a known cost, the planner's
+// usual way to size a lump sum). A spend dated before that age has left savings already (math/forecast.js pays each
+// at its age), so the number no longer holds it.
 export function goalPile(list, at, R) {
   let sum = 0;
-  for (const g of list) for (let k = 0; k < g.years; k += 1) sum += g.net / (1 + R) ** Math.max(0, g.age + k - at);
+  for (const g of list)
+    for (let k = 0; k < g.years; k += 1) if (g.age + k >= at) sum += g.net / (1 + R) ** (g.age + k - at);
   return sum;
 }
-// The same goals as years of spending for someone who stops at `stop`: [[from age, to age, a year]]. A goal dated
-// before that age is paid in the first year.
+// The same goals as years of spending for someone who stops at `stop`: [[from age, to age, a year, name]], the years
+// still ahead of that age.
 export const goalYears = (list, stop) =>
-  list.map(g => [Math.max(g.age, stop), Math.max(g.age, stop) + g.years, g.net, g.name]);
+  list.filter(g => g.age + g.years > stop).map(g => [Math.max(g.age, stop), g.age + g.years, g.net, g.name]);
 // What others put toward a home (a gift from family): on the first goal or on one added later.
 /** @param {Plan} p */
 export const homeHelp = p =>

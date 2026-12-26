@@ -3604,5 +3604,51 @@
         ]
       ]
     }
-  ]
+  ],
+  "feeds": {
+    "cover": [
+      "pay_amt",
+      "in_total",
+      "sources",
+      "spend_total",
+      "spend_home",
+      "spend_food",
+      "spend_move",
+      "spend_bills",
+      "spend_fun"
+    ],
+    "littlee": [
+      "accounts",
+      "deductible"
+    ],
+    "match": [
+      "match",
+      "match_amt"
+    ],
+    "heavy": [
+      "debts"
+    ],
+    "bige": [
+      "accounts",
+      "age"
+    ],
+    "invest": [
+      "retire_monthly",
+      "retire_age",
+      "age"
+    ],
+    "quiet": [
+      "retire_age",
+      "accounts"
+    ],
+    "coast": [
+      "accounts",
+      "ret_spend"
+    ],
+    "fi": [
+      "ret_spend",
+      "retire_age",
+      "accounts"
+    ]
+  }
 }

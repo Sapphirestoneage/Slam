@@ -6,7 +6,7 @@ export const UNKNOWN = 'not known yet';
 export const money = n => {
   if (n == null || !Number.isFinite(n)) return UNKNOWN;
   const s = '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
-  return n < 0 ? '-' + s : s;
+  return n <= -0.5 ? '-' + s : s; // a hair under zero is $0, never -$0
 };
 // Money for a chart's axis: $870k, $2.5M.
 // Dollars with cents, for a pay stub line: $1,234.50.
@@ -21,6 +21,8 @@ export const num = (n, d = 1) => (n == null ? UNKNOWN : Number(n.toFixed(d)).toL
 // A date n months (or days) from now, as "Mar 2027" or "Jan 15".
 export const addMonths = (now, n) => new Date(now.getFullYear(), now.getMonth() + n, Math.min(now.getDate(), 28));
 export const addDays = (now, n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+// A day as the person's own calendar has it ("2026-12-31"), not the day it is in London at that moment.
+export const localDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 export const monthYear = d => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 

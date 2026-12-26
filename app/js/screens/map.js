@@ -3,12 +3,12 @@
 // numbers, its details and the question itself, each opening inside its box. Between the steps sit the stops and the
 // life changes (screens/stops.js), and a plus that adds one. After a change the map says "Recalculating", then what
 // moved, and keeps a short list of it. The math is js/math/map.js.
-import { h, btn, math, stmt } from '../ui.js?v=7af22985';
-import { map, moved } from '../math/map.js?v=7af22985';
-import { terms } from '../terms.js?v=7af22985';
-import { askIn } from './ask.js?v=7af22985';
-import { stepName } from './road.js?v=7af22985';
-import { stopBox, plusBox } from './stops.js?v=7af22985';
+import { h, btn, math, stmt } from '../ui.js?v=374d1094';
+import { map, moved } from '../math/map.js?v=374d1094';
+import { terms } from '../terms.js?v=374d1094';
+import { askIn } from './ask.js?v=374d1094';
+import { stepName } from './road.js?v=374d1094';
+import { stopBox, plusBox } from './stops.js?v=374d1094';
 
 // Kept over a redraw: which boxes are open, the question that is open, the map as it last was (to say what moved),
 // what moved lately, and the box the last change came from.
@@ -18,12 +18,9 @@ let asking = null,
   last = null,
   cause = null;
 
-const ul = lines =>
-  h(
-    'ul',
-    {},
-    lines.map(l => h('li', {}, l))
-  );
+const ul = lines => h('ul', {}, ...lines.map(l => h('li', {}, l))),
+  bar = share =>
+    h('div', { class: 'stepfill', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(share * 100)}%` }));
 // A box that opens in place. key: its name in `open`. body(): built the first time it opens.
 export function box(key, cls, head, body) {
   const d = h('details', { class: cls, open: open.has(key) || null }, h('summary', {}, head));
@@ -132,13 +129,7 @@ export function mapView(p, data, go, again, parts = {}) {
           { class: 'body' },
           noteIn(`step:${s.id}`),
           h('p', { class: 'muted' }, s.get),
-          s.share == null
-            ? null
-            : h(
-                'div',
-                { class: 'stepfill', 'aria-hidden': 'true' },
-                h('i', { style: `width:${Math.round(s.share * 100)}%` })
-              ),
+          s.share == null ? null : bar(s.share),
           stmt(s.numbers.map(n => [n.label, n.value])),
           s.lit === 'here' ? parts.move?.() : null,
           box(`det:${s.id}`, 'fold mdet', 'Details', () => [math(s.how), parts.inside?.(s) ?? [], questions(s)])

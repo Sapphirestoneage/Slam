@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
-import * as auth from '../auth.js?v=7af22985';
-import { withDevice } from '../math/actual.js?v=7af22985';
-import { brief } from '../math/levels.js?v=7af22985';
-import { focusAll } from '../math/focus.js?v=7af22985';
-import { fillBlanks } from '../math/together.js?v=7af22985';
-import { coachParts, filledNote } from './together.js?v=7af22985';
-import { steps } from '../flow.js?v=7af22985';
-import { modeSwitch, buildNote } from '../live.js?v=7af22985';
-import { keptPart } from './kept.js?v=7af22985';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
+import * as auth from '../auth.js?v=374d1094';
+import { withDevice } from '../math/actual.js?v=374d1094';
+import { brief } from '../math/levels.js?v=374d1094';
+import { focusAll } from '../math/focus.js?v=374d1094';
+import { fillBlanks } from '../math/together.js?v=374d1094';
+import { coachParts, filledNote } from './together.js?v=374d1094';
+import { steps } from '../flow.js?v=374d1094';
+import { modeSwitch, buildNote } from '../live.js?v=374d1094';
+import { keptPart } from './kept.js?v=374d1094';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.

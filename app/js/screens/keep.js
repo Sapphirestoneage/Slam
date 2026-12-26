@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
+import { h, btn, chip, math } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
 import {
   places,
   spendFrom,
@@ -15,11 +15,11 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=7af22985';
-import { tasksBy } from '../math/todo.js?v=7af22985';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=7af22985';
-import { GROUPS } from '../math/actual.js?v=7af22985';
-import { money, pct, dayMonth } from '../math/fmt.js?v=7af22985';
+} from '../math/keep.js?v=374d1094';
+import { tasksBy } from '../math/todo.js?v=374d1094';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=374d1094';
+import { GROUPS } from '../math/actual.js?v=374d1094';
+import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=374d1094';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -60,10 +60,7 @@ export function logCard(p, again, now = new Date()) {
       g: d.what === 'out' ? d.g : null,
     };
     if (!(move.amt > 0) || !move.from || !move.to) return;
-    store.change(
-      pp => logMove(pp, { ...move, at: now.toISOString().slice(0, 10) }),
-      'Logged. Your balances are updated.'
-    );
+    store.change(pp => logMove(pp, { ...move, at: localDay(now) }), 'Logged. Your balances are updated.');
     draft = null;
     again();
   };

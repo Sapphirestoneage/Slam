@@ -33,16 +33,11 @@ export const COUNTS_AS = {
 };
 
 // The life area a kind of goal leans on (the kinds are GOALS in math/goalplans.js).
-export const GOAL_AREA = {
-  home: 'home',
-  wedding: 'people',
-  baby: 'people',
-  car: 'work',
-  travel: 'fun',
-  school: 'work',
-  tuition: 'people',
-  other: 'freedom',
-};
+export const GOAL_AREA = Object.fromEntries(
+  'home:home wedding:people baby:people car:work travel:fun school:work tuition:people other:freedom'
+    .split(' ')
+    .map(x => x.split(':'))
+);
 
 // What a spending group can be, and what a goal can be on price and on date.
 export const TAGS = Object.entries({ fixed: 'Fixed', trim: 'Could trim', drop: 'Could drop' });

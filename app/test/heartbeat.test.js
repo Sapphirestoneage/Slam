@@ -141,7 +141,9 @@ test('temporary money stops the month it ends; spent while it lasts, it never re
   const ev = s => timeline(base(SPENT, { sources: [s] }), NOW).map(e => [e.from, e.income]);
   assert.deepEqual(ev(gig), [[6, -1000]]);
   assert.deepEqual(ev({ ...gig, goes: 'spend' }), [[0, -1000]]);
-  assert.deepEqual(ev({ ...gig, goes: undefined }), [], 'not marked: as before');
+  // No answer to where it goes (every plan saved before the question): it still stops the month it ends.
+  assert.deepEqual(ev({ ...gig, goes: undefined }), [[6, -1000]]);
+  assert.deepEqual(ev({ id: 't', kind: 'gig', amt: 1000, per: 'month', until: '2027-03' }), [[3, -1000]]);
   assert.deepEqual(withoutExtra(base({}, { sources: [gig] })).sources, []);
   // Six months of $1,000 reach the plan, then no more: about $6,000 more than without it, a year on.
   const more = forecast(base(SPENT, { sources: [gig] }), NOW).liquid[12] - forecast(base(SPENT), NOW).liquid[12];

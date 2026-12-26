@@ -2,14 +2,14 @@
 // The travel agent: three stops to suggest on Goals, from data/suggest.json. A row shows only when every one of its
 // conditions holds for this plan, so nothing written for parents reaches someone without kids. The rows left are
 // ranked by what matters to the person (math/values.js), each with what it would move (math/goalmoves.js). Pure.
-import { val } from './picture.js?v=7af22985';
-import { isRetired } from './income.js?v=7af22985';
-import { pathView } from './today.js?v=7af22985';
-import { notCounted } from './waits.js?v=7af22985';
-import { weights } from './values.js?v=7af22985';
-import { everyGoal } from './goalplans.js?v=7af22985';
-import { goalMoves } from './goalmoves.js?v=7af22985';
-import { money, pct, cap } from './fmt.js?v=7af22985';
+import { val, leftOver } from './picture.js?v=374d1094';
+import { isRetired } from './income.js?v=374d1094';
+import { pathView } from './today.js?v=374d1094';
+import { notCounted } from './waits.js?v=374d1094';
+import { weights } from './values.js?v=374d1094';
+import { everyGoal } from './goalplans.js?v=374d1094';
+import { goalMoves } from './goalmoves.js?v=374d1094';
+import { money, pct, cap } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What the conditions are checked against. step: the step of the path the plan is on, 10 once all nine are done.
@@ -43,7 +43,8 @@ const ONCE = ['home', 'wedding', 'baby', 'car', 'school', 'tuition'];
 
 // { list, say, how }. list: at most 3 rows, each with its title, the goal it becomes and what that goal moves.
 // Rank: the mean weight of the areas a row serves, then a row that fits an ideal-life pick, then the row with the
-// most conditions (written for a life like this one, before one for everybody), then the order of the file. The
+// most conditions (written for a life like this one, before one for everybody), then the order of the file. A plan
+// that is short each month, or before its starter emergency fund, gets the lowest cost first. The
 // best row of each area comes first, so the three are three different things when there are that many.
 /** @param {Plan} p @param {any[]} rows data/suggest.json rows */
 export function suggest(p, rows, now = new Date()) {
@@ -54,10 +55,14 @@ export function suggest(p, rows, now = new Date()) {
     score = r => Math.round((r.areas.reduce((t, a) => t + of[a], 0) / r.areas.length) * 1e4),
     narrow = r => Object.keys(r.if ?? {}).length,
     liked = r => Number((r.ideal ?? []).some(i => (p.values?.ideal ?? []).includes(i))),
+    // A month that comes up short, or a plan still before its starter emergency fund: what costs least comes first.
+    tight = leftOver(p).v < 0 || facts.step <= 2,
     open = rows
       .filter(r => facts.age != null && fits(r, facts) && !(p.values?.no ?? []).includes(r.id))
       .filter(r => !held.some(g => g.name === r.goal || (g.kind === r.kind && ONCE.includes(r.kind))))
-      .sort((a, b) => score(b) - score(a) || liked(b) - liked(a) || narrow(b) - narrow(a)),
+      .sort(
+        (a, b) => (tight && a.cost - b.cost) || score(b) - score(a) || liked(b) - liked(a) || narrow(b) - narrow(a)
+      ),
     first = open.filter((r, i) => open.findIndex(o => o.areas[0] === r.areas[0]) === i),
     list = [...first, ...open.filter(r => !first.includes(r))].slice(0, 3).map(r => {
       const goal = { kind: r.kind, cost: r.cost, when: r.when, name: r.goal },

@@ -69,24 +69,24 @@ const trip = { id: 'g1', kind: 'travel', cost: 20000, when: 'age:70' };
 test('the side of a goal follows from its date against the age work stops', () => {
   const p = base();
   assert.equal(stopAge(p), 65);
-  assert.deepEqual(goalWhen(p, 'y5'), { years: 5, side: 'before' }); // 35 is before 65
-  assert.deepEqual(goalWhen(p, 'age:60'), { years: 30, side: 'before' });
-  assert.deepEqual(goalWhen(p, 'age:65'), { years: 35, side: 'after' }); // the year work stops is after
-  assert.deepEqual(goalWhen(p, 'age:70'), { years: 40, side: 'after' });
+  assert.deepEqual(goalWhen(p, 'y5'), { years: 5, side: 'before', past: false }); // 35 is before 65
+  assert.deepEqual(goalWhen(p, 'age:60'), { years: 30, side: 'before', past: false });
+  assert.deepEqual(goalWhen(p, 'age:65'), { years: 35, side: 'after', past: false }); // the year work stops is after
+  assert.deepEqual(goalWhen(p, 'age:70'), { years: 40, side: 'after', past: false });
   // No date: the tap says the side. Before: saved up by the time work stops. After: the first year after it.
-  assert.deepEqual(goalWhen(p, 'before'), { years: 35, side: 'before' });
-  assert.deepEqual(goalWhen(p, 'after'), { years: 35, side: 'after' });
+  assert.deepEqual(goalWhen(p, 'before'), { years: 35, side: 'before', past: false });
+  assert.deepEqual(goalWhen(p, 'after'), { years: 35, side: 'after', past: false });
   assert.equal(goalWhen(p, undefined), null);
   assert.equal(goalWhen(p, 'open'), null);
   // 63 and stopping at 65: five years out is 68, after work stops.
-  assert.deepEqual(goalWhen(base({ age: 63 }), 'y5'), { years: 5, side: 'after' });
-  assert.deepEqual(goalWhen(base({ age: 63 }), 'y1'), { years: 1, side: 'before' });
+  assert.deepEqual(goalWhen(base({ age: 63 }), 'y5'), { years: 5, side: 'after', past: false });
+  assert.deepEqual(goalWhen(base({ age: 63 }), 'y1'), { years: 1, side: 'before', past: false });
   // Already retired: every goal is after work stops.
   const r = base({ age: 70, works: ['retired'], work: 'retired' });
   assert.ok(isRetired(r));
-  assert.deepEqual(goalWhen(r, 'y2'), { years: 2, side: 'after' });
+  assert.deepEqual(goalWhen(r, 'y2'), { years: 2, side: 'after', past: false });
   // With no age the spans still work, as before; an age has nothing to count from.
-  assert.deepEqual(goalWhen(base({ age: null }), 'y2'), { years: 2, side: 'before' });
+  assert.deepEqual(goalWhen(base({ age: null }), 'y2'), { years: 2, side: 'before', past: false });
   assert.equal(goalWhen(base({ age: null }), 'age:70'), null);
   // The dates offered: the four spans, ages ahead, then no date.
   const ids = whenChoices(p).map(c => c[0]);
@@ -125,12 +125,15 @@ test('what goals after work stops add to the number, worked by hand', () => {
   near(goalPile(one, 65, 0.07), 14259.72);
   // Two years in a row, at 70 and 71: + 20,000 / 1.07^6 = 13,326.84. Together 27,586.57.
   near(goalPile([{ net: 20000, age: 70, years: 2 }], 65, 0.07), 27586.57);
-  // Stopping at 72, past both years: nothing is marked down. 40,000.
-  assert.equal(goalPile([{ net: 20000, age: 70, years: 2 }], 72, 0.07), 40000);
+  // Stopping at 72, past both years: both left savings at their ages (the forecast pays each at its age), so the
+  // number holds nothing for them. Stopping at 71: the first is paid, the second is due that day, in full.
+  assert.equal(goalPile([{ net: 20000, age: 70, years: 2 }], 72, 0.07), 0);
+  assert.equal(goalPile([{ net: 20000, age: 70, years: 2 }], 71, 0.07), 20000);
   assert.equal(goalPile([], 65, 0.07), 0);
-  // As years of spending: in its own year, or in the first year for someone who stops later than its date.
+  // As years of spending: in its own year, and only the years still ahead for someone who stops later.
   assert.deepEqual(goalYears([{ net: 20000, age: 70, years: 1, name: 'the trip' }], 65), [[70, 71, 20000, 'the trip']]);
-  assert.deepEqual(goalYears([{ net: 8000, age: 65, years: 5, name: 'your goal' }], 68), [[68, 73, 8000, 'your goal']]);
+  assert.deepEqual(goalYears([{ net: 8000, age: 65, years: 5, name: 'your goal' }], 68), [[68, 70, 8000, 'your goal']]);
+  assert.deepEqual(goalYears([{ net: 8000, age: 65, years: 2, name: 'your goal' }], 68), []);
 });
 
 test('a goal after work stops is in the retirement number, in spending by age, and nowhere in the months before', () => {
@@ -268,7 +271,8 @@ test('every client: goals on both sides run, and a number that waits keeps waiti
     );
     if (isRetired(p)) assert.equal(before.length, 0, `${c.id}: every goal is after work stops`);
     if (fc) {
-      assert.ok(Number.isFinite(fc.fi) && fc.goals > 0, c.id);
+      // A plan that gets there after every spend has paid them all by then: the number holds none of them.
+      assert.ok(Number.isFinite(fc.fi) && (fc.goals > 0 || fc.fiAge > 75), c.id);
       assert.equal(retirement(p, NOW).fi, fc.fi, c.id);
     }
     if (g) {
@@ -300,7 +304,13 @@ const S = new Function(
 )({});
 
 test('the map: every kind of goal has skills, every skill is in the skill tree, every row is a guess with a source', () => {
-  assert.deepEqual(Object.keys(GOAL_SKILLS).sort(), Object.keys(GOALS).sort());
+  // Every kind that is a purchase. 'other' (a deductible, a gift, a fund) has none: no skill lowers a fixed amount.
+  assert.deepEqual(
+    Object.keys(GOAL_SKILLS).sort(),
+    Object.keys(GOALS)
+      .filter(k => k !== 'other')
+      .sort()
+  );
   for (const [kind, rows] of Object.entries(GOAL_SKILLS)) {
     assert.ok(rows.length >= 1, kind);
     for (const r of rows) {
@@ -367,7 +377,7 @@ test('ticking a skill changes the monthly amount, and the chips and what it move
 
 test('every client: the three prices run for every kind of goal, with and without skills', () => {
   for (const c of CLIENTS)
-    for (const kind of Object.keys(GOALS)) {
+    for (const kind of Object.keys(GOAL_SKILLS)) {
       const p = structuredClone(c.plan);
       p.goals = [{ id: 'g1', kind, cost: 30000, when: 'y5' }];
       const none = skillPrices(p, p.goals[0], S);

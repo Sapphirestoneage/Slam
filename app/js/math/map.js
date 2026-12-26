@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=7af22985';
-import { pathView } from './today.js?v=7af22985';
-import { forecast, monthsUntil } from './forecast.js?v=7af22985';
-import { everyGoal, wayOf } from './goalplans.js?v=7af22985';
-import { leftOver, bigE, littleE, val } from './picture.js?v=7af22985';
-import { retirement } from './retire.js?v=7af22985';
-import { EFFECTS } from './sims.js?v=7af22985';
-import { notCounted } from './waits.js?v=7af22985';
-import { isRetired } from './income.js?v=7af22985';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=7af22985';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=7af22985';
+import { RULES, WAYS } from './rules.js?v=374d1094';
+import { pathView } from './today.js?v=374d1094';
+import { forecast, monthsUntil } from './forecast.js?v=374d1094';
+import { everyGoal, wayOf } from './goalplans.js?v=374d1094';
+import { leftOver, bigE, littleE, val } from './picture.js?v=374d1094';
+import { retirement } from './retire.js?v=374d1094';
+import { EFFECTS } from './sims.js?v=374d1094';
+import { notCounted } from './waits.js?v=374d1094';
+import { isRetired } from './income.js?v=374d1094';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=374d1094';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -36,27 +36,17 @@ export function topLayer(view) {
       counted = mine.filter(s => !['skip', 'later'].includes(s.state)).length;
     // skip: none of its steps apply (someone already retired has no saving-up steps).
     const state = mine.includes(cur) ? 'here' : !counted ? 'skip' : done >= counted ? 'done' : 'ahead',
-      WORD = {
-        here: 'You are here',
-        skip: 'Doesn\u2019t apply',
-        done: 'Done',
-        ahead: `${done} of ${mine.length} done`,
-      };
-    return { ...sec, span: mine.length, done, of: mine.length, state, word: WORD[state] };
+      WORD = { here: 'You are here', skip: 'Doesn\u2019t apply', done: 'Done' };
+    return {
+      ...sec,
+      span: mine.length,
+      done,
+      of: mine.length,
+      state,
+      word: WORD[state] ?? `${done} of ${mine.length} done`,
+    };
   });
 }
-// The questions whose answers feed each step (data/questions.json). Only the ones this person is asked show.
-const FEEDS = {
-  cover: 'pay_amt in_total sources spend_total spend_home spend_food spend_move spend_bills spend_fun'.split(' '),
-  littlee: ['accounts', 'deductible'],
-  match: ['match', 'match_amt'],
-  heavy: ['debts'],
-  bige: ['accounts', 'age'],
-  invest: ['retire_monthly', 'retire_age', 'age'],
-  quiet: ['retire_age', 'accounts'],
-  coast: ['accounts', 'ret_spend'],
-  fi: ['ret_spend', 'retire_age', 'accounts'],
-};
 // Which blank lines a step waits for (math/waits.js), so each can be opened on its own line.
 const LIST_OF = { littlee: 'accounts', bige: 'accounts', heavy: 'debts' };
 
@@ -186,7 +176,8 @@ export function map(p, now = new Date(), data = null) {
   const retHow = () => (said ??= retirement(p, now).how);
   const steps = view.map((s, i) => {
     const lit = s.state === 'done' ? 'done' : s === cur ? 'here' : 'ahead',
-      asks = (FEEDS[s.id] ?? [])
+      // data.feeds: the questions whose answers feed each step. Only the ones this person is asked show.
+      asks = (data?.feeds?.[s.id] ?? [])
         .map(key => every.find(x => x.key === key))
         .filter(Boolean)
         .map(x => ({ key: x.key, ask: x.ask, answered: answered(x, p), at: null }));
@@ -287,7 +278,9 @@ export const eventCost = (p, s) =>
     (sum, e) =>
       sum +
       Math.max(0, e.once ?? 0) +
-      ((e.after ?? 0) < 12 ? Math.max(0, e.spend ?? 0) * Math.min(12 - (e.after ?? 0), e.months ?? 12) : 0),
+      ((e.after ?? 0) < 12
+        ? Math.max(0, e.spend ?? 0) * Math.max(0, Math.min(12 - (e.after ?? 0), e.months ?? 12))
+        : 0),
     0
   );
 

@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=7af22985';
-import { PAYS_A_MONTH } from './rules.js?v=7af22985';
+import { money } from './fmt.js?v=374d1094';
+import { PAYS_A_MONTH } from './rules.js?v=374d1094';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -62,8 +62,10 @@ export const isRetired = p =>
 /** @param {Plan} p */
 export const soloWork = p => ['gigs', 'self'].includes(p.a?.work) && !p.a?.match;
 
-// Temporary money (part 5). Where it goes, asked once the person says when it ends. With a place to go it is extra:
-// it never raises planned spending (math/rough.js) and the plan stops counting it the month it ends (forecast.js).
+// Temporary money (part 5): a source with an end (how long, or an end date). Income that ends is never part of the
+// baseline, the planner's usual rule: it never raises typical or planned spending (math/rough.js) and the plan stops
+// counting it the month it ends (forecast.js). Where it goes is only asked: with no answer it covers the month
+// while it lasts. A plan saved before the question existed reads the same way.
 export const GOES = [
   ['debt', 'To debt'],
   ['efund', 'To my emergency fund'],
@@ -71,7 +73,7 @@ export const GOES = [
   ['invest', 'To investing'],
   ['spend', 'I spend it while it lasts'],
 ];
-export const isExtra = s => !!MONTHS_FOR[s.ends] && GOES.some(([k]) => k === s.goes);
+export const isExtra = s => !!MONTHS_FOR[s.ends] || !!s.until;
 /** @param {Plan} p */
 export const withoutExtra = p => ({ ...p, sources: (p.sources ?? []).filter(s => !isExtra(s)) });
 // The months a source that ends still comes: from its end date (until, '2027-06') when it has one.
@@ -115,7 +117,7 @@ export function sourceIncome(p, who = 'me') {
 export function stops(p) {
   const live = sources(p).filter(s => (monthly(s) ?? 0) > 0);
   return {
-    ends: live.filter(s => MONTHS_FOR[s.ends]).map(s => [monthly(s), MONTHS_FOR[s.ends]]),
+    ends: live.filter(isExtra).map(s => [monthly(s), tempLeft(s)]),
     open: live.filter(s => s.kind === 'unemp' && !MONTHS_FOR[s.ends]),
   };
 }

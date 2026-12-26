@@ -2,12 +2,12 @@
 // What matters to you (`#/values`): about two minutes of taps, never forced. Which of two life areas matters more,
 // what each spending group could give, how firm each goal is, and the ideal life right now. Every tap is kept at
 // once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
-import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=7af22985';
-import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=7af22985';
-import { everyGoal } from '../math/goalplans.js?v=7af22985';
-import { money, pct, cap } from '../math/fmt.js?v=7af22985';
+import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
+import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=374d1094';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=374d1094';
+import { everyGoal } from '../math/goalplans.js?v=374d1094';
+import { money, pct, cap } from '../math/fmt.js?v=374d1094';
 
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
@@ -53,20 +53,21 @@ export function matchCard(p) {
 // The real floor in one card: shown here and on Money out. null until a spending group has a mark.
 export function floorCard(p, set = null) {
   const f = realFloor(p);
-  if (!f.said || f.v == null) return null;
+  if (!f.said) return null;
+  const sub = f.v == null ? f.how : f.cut ? `${money(f.cut)} less than the ${money(f.now)} now.` : 'The same as now.';
   return h(
     'section',
     { class: 'card total' },
     h('div', { class: 'label' }, 'If you trimmed what you said you could'),
-    h('div', { class: 'big' }, `${money(f.v)} a month`),
-    h('p', { class: 'muted small' }, f.cut ? `${money(f.cut)} less than the ${money(f.now)} now.` : 'The same as now.'),
+    f.v == null ? null : h('div', { class: 'big' }, `${money(f.v)} a month`),
+    h('p', { class: 'muted small' }, sub),
     set
       ? taps('How much Could trim trims', [
           TRIMS.map(t => chip(`Trim ${pct(t)}`, null, trimRate(p) === t, () => set(v => (v.trim = t)))),
           p.values?.trim == null ? status('guess') : null,
         ])
       : null,
-    math(f.how)
+    f.v == null ? null : math(f.how)
   );
 }
 
@@ -127,10 +128,7 @@ export function values(root, go) {
       'li',
       { class: 'vs' },
       h('strong', {}, `${cap(g.name)}: ${money(g.cost)} by ${g.by}`),
-      h('div', { class: 'label' }, 'The price'),
-      firm('price'),
-      h('div', { class: 'label' }, 'The date'),
-      firm('date')
+      ['price', 'date'].map(k => [h('div', { class: 'label' }, `The ${k}`), firm(k)])
     );
   };
   const ideal = v.ideal ?? [],

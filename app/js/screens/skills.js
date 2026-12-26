@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, rail, mount, math, loadGlobal, loading } from '../ui.js?v=7af22985';
-import * as store from '../store.js?v=7af22985';
-import { level, skillsFor } from '../math/levels.js?v=7af22985';
-import { terms } from '../terms.js?v=7af22985';
-import { readings, READINGS } from '../math/advice.js?v=7af22985';
+import { h, btn, rail, mount, math, loadGlobal, loading } from '../ui.js?v=374d1094';
+import * as store from '../store.js?v=374d1094';
+import { level, skillsFor } from '../math/levels.js?v=374d1094';
+import { terms } from '../terms.js?v=374d1094';
+import { readings } from '../math/advice.js?v=374d1094';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 // The advice translator: the famous rules of the game's list, each read for this plan (math/advice.js). The game's
@@ -13,11 +13,14 @@ export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 function adviceFold(p) {
   const body = h('div', {});
   const fill = async () => {
-    const [who] = await Promise.all([
-        fetch('data/advice.json?v=7af22985').then(r => r.json()),
+    const get = f => fetch(f).then(r => r.json()),
+      [who, hist] = await Promise.all([
+        get('data/advice.json'),
+        get('data/history.json'),
         loadGlobal('../game/core/frameworks.js', 'FW_ORDER'),
       ]),
-      t = readings(p, FW_UNLEARN, who.rules, { order: FW_ORDER, heads: FW_STEP_HEAD, translate: fwTranslate });
+      fw = { order: FW_ORDER, heads: FW_STEP_HEAD, translate: fwTranslate },
+      t = readings(p, FW_UNLEARN, who.rules, fw, new Date(), hist);
     const rule = r =>
       h(
         'li',
@@ -34,7 +37,7 @@ function adviceFold(p) {
     };
     body.replaceChildren(
       h('p', {}, t.wait ?? `Where this plan is: ${t.head}.`),
-      ...Object.entries(READINGS).flatMap(group),
+      ...Object.entries(who.readings).flatMap(group),
       math(t.how)
     );
   };
