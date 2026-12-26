@@ -215,6 +215,56 @@ function stubC() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Pay stub D (added for the second run, so the reader meets a layout it has not seen). Household "two-states":
+// take-home 2,950 every two weeks. Layout: take-home pay first in a box at the top, then what comes out, and the
+// earnings last. Other words for the same things ("Fed Income Tax", "Social Sec Tax", "Take Home Pay").
+function stubD() {
+  const periods = 24;
+  const gross = 4200, health = 200, k401 = 200, state = 204, federal = 340;
+  const ficaWages = gross - health;
+  const ss = cents(ficaWages * 0.062), medicare = cents(ficaWages * 0.0145);
+  const net = cents(gross - health - k401 - state - federal - ss - medicare);
+  mustEqual(net, 2950, 'stub D net');
+  const row = (label, name, amount) =>
+    `<tr class="line"><td>${label}</td><td class="r">${val(name, money(amount))}</td><td class="r">${val('ytd_' + name, money(amount * periods))}</td></tr>`;
+  const html = page('15px "DejaVu Sans", Verdana, sans-serif', `
+    <table><tr>
+      <td style="padding-left:0"><h1>Marlow &amp; Finch Outfitters</h1><div class="small">Pay advice. Keep for your records.</div></td>
+      <td class="r">Paid on 12/04/2026<br>Period start 11/15/2026<br>Period end 11/28/2026</td>
+    </tr></table>
+    <table class="box" style="margin-top:12px"><tr>
+      <td>Team member<br><b>Teodora Vance</b></td>
+      <td>Tax ID (SSN)<br><b>${val('ssn', SSN)}</b></td>
+      <td>Paid<br><b>Biweekly</b></td>
+      <td style="background:#eee">Take Home Pay<br><b style="font-size:20px">${val('net', money(net))}</b></td>
+    </tr></table>
+    <h2>Withheld from this pay</h2>
+    <table>
+      <tr class="line"><th>Item</th><th class="r">Amount</th><th class="r">YTD Amount</th></tr>
+      ${row('Health Plan', 'health', health)}
+      ${row('401(k) Plan', 'k401', k401)}
+      ${row('State Income Tax', 'state', state)}
+      ${row('Medicare Tax', 'medicare', medicare)}
+      ${row('Social Sec Tax', 'ss', ss)}
+      ${row('Fed Income Tax', 'federal', federal)}
+    </table>
+    <h2>Earned this pay</h2>
+    <table>
+      <tr class="line"><th>Item</th><th class="r">Amount</th><th class="r">YTD Amount</th></tr>
+      <tr class="line"><td>Salary</td><td class="r">${money(gross)}</td><td class="r">${money(gross * periods)}</td></tr>
+      <tr class="line b"><td>Gross Earnings</td><td class="r">${val('gross', money(gross))}</td><td class="r">${val('ytd_gross', money(gross * periods))}</td></tr>
+    </table>
+    <p class="small" style="margin-top:18px">Sent to account ${val('acct', BANK_ACCOUNT)}.</p>
+  `);
+  return {
+    id: 'stubD', kind: 'stub', title: 'Pay stub D (take-home first, deductions before earnings, other words)', household: 'two-states',
+    fields: { gross, federal, ss, medicare, state, k401, health, net, ytd_gross: gross * periods, every: 'two_weeks' },
+    html,
+    aim: { glare: 'state', thumb: 'gross', note: 'federal', pen: { field: 'k401', char: 1 } },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // W-2. Household "spark": take-home 2,700 every two weeks, 1,400 a month into the 401(k).
 function w2() {
   const gross = 119600, health = 5200, k401 = 16800;
@@ -396,6 +446,7 @@ function allDocs() {
     // Traps: papers that disagree with themselves.
     trapNet: { ...stubA({ printedNet: 2110 }), id: 'trap_net', title: 'Trap: stub whose printed net pay is 40 less than its own lines give' },
     trapEnd: { ...bank({ printedEnd: 1980 }), id: 'trap_end', title: 'Trap: statement whose ending balance does not add up (180 too high)' },
+    unseen: [stubD()],
     notDocs: [{ id: 'scene', title: 'A drawn scene (house, tree, sun)', html: scene }, { id: 'prose', title: 'A page of a story (plain prose)', html: prose }],
   };
 }

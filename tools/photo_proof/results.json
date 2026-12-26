@@ -7,13 +7,16 @@
    "doc": "stubA",
    "variant": "clean",
    "group": "clean",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1794,
+   "ms": 1803,
    "values": [
     {
      "k": "net",
@@ -196,13 +199,16 @@
    "doc": "stubA",
    "variant": "blurry",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2090,
+   "ms": 1955,
    "values": [
     {
      "k": "every",
@@ -330,13 +336,16 @@
    "doc": "stubA",
    "variant": "blurry_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "blurry",
    "why": "This picture is too blurry to read.",
    "tip": "Hold still, and tap the paper on the screen first.",
    "readAs": "stub",
-   "ms": 3750,
+   "ms": 3694,
    "values": [],
    "rows": [
     {
@@ -408,13 +417,16 @@
    "doc": "stubA",
    "variant": "tilted",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2381,
+   "ms": 2351,
    "values": [
     {
      "k": "net",
@@ -597,13 +609,16 @@
    "doc": "stubA",
    "variant": "sideways",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 3268,
+   "ms": 3182,
    "values": [
     {
      "k": "net",
@@ -786,13 +801,16 @@
    "doc": "stubA",
    "variant": "dark",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2120,
+   "ms": 2242,
    "values": [
     {
      "k": "net",
@@ -996,13 +1014,16 @@
    "doc": "stubA",
    "variant": "dark_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "dark",
    "why": "This picture is too dark to read.",
    "tip": "Try near a window, or turn on a light.",
    "readAs": "stub",
-   "ms": 89,
+   "ms": 103,
    "values": [],
    "rows": [
     {
@@ -1074,13 +1095,16 @@
    "doc": "stubA",
    "variant": "glare",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "federal",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1906,
+   "ms": 2276,
    "values": [
     {
      "k": "net",
@@ -1288,13 +1312,16 @@
    "doc": "stubA",
    "variant": "cut_off",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "cut",
    "why": "Part of the paper is cut off at the edge.",
    "tip": "Move back until all four corners show.",
    "readAs": "stub",
-   "ms": 79,
+   "ms": 84,
    "values": [],
    "rows": [
     {
@@ -1366,13 +1393,16 @@
    "doc": "stubA",
    "variant": "crumpled",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 4005,
+   "ms": 4685,
    "values": [
     {
      "k": "every",
@@ -1530,13 +1560,16 @@
    "doc": "stubA",
    "variant": "screenshot",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1563,
+   "ms": 1542,
    "values": [
     {
      "k": "net",
@@ -1719,13 +1752,16 @@
    "doc": "stubA",
    "variant": "thumb",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2057,
+   "ms": 1896,
    "values": [
     {
      "k": "net",
@@ -1929,13 +1965,16 @@
    "doc": "stubA",
    "variant": "handwriting",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2206,
+   "ms": 1940,
    "values": [
     {
      "k": "net",
@@ -2121,13 +2160,16 @@
    "doc": "stubA",
    "variant": "pen_on_digit",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2091,
+   "ms": 1881,
    "values": [
     {
      "k": "net",
@@ -2328,13 +2370,16 @@
    "doc": "stubA",
    "variant": "far",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2276,
+   "ms": 2028,
    "values": [
     {
      "k": "net",
@@ -2519,13 +2564,16 @@
    "doc": "stubA",
    "variant": "far_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2425,
+   "ms": 2078,
    "values": [
     {
      "k": "net",
@@ -2639,13 +2687,16 @@
    "doc": "stubA",
    "variant": "trap_8_as_3",
    "group": "trap",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "ss",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1901,
+   "ms": 1890,
    "values": [
     {
      "k": "net",
@@ -2848,13 +2899,16 @@
    "doc": "stubB",
    "variant": "clean",
    "group": "clean",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1900,
+   "ms": 1735,
    "values": [
     {
      "k": "net",
@@ -3032,13 +3086,16 @@
    "doc": "stubB",
    "variant": "blurry",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2078,
+   "ms": 1985,
    "values": [
     {
      "k": "federal",
@@ -3222,13 +3279,16 @@
    "doc": "stubB",
    "variant": "blurry_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "blurry",
    "why": "This picture is too blurry to read.",
    "tip": "Hold still, and tap the paper on the screen first.",
    "readAs": "stub",
-   "ms": 3438,
+   "ms": 3422,
    "values": [],
    "rows": [
     {
@@ -3306,13 +3366,16 @@
    "doc": "stubB",
    "variant": "tilted",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2492,
+   "ms": 2510,
    "values": [
     {
      "k": "net",
@@ -3490,13 +3553,16 @@
    "doc": "stubB",
    "variant": "sideways",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 3321,
+   "ms": 3335,
    "values": [
     {
      "k": "net",
@@ -3674,13 +3740,16 @@
    "doc": "stubB",
    "variant": "dark",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2077,
+   "ms": 2051,
    "values": [
     {
      "k": "net",
@@ -3877,13 +3946,16 @@
    "doc": "stubB",
    "variant": "dark_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "dark",
    "why": "This picture is too dark to read.",
    "tip": "Try near a window, or turn on a light.",
    "readAs": "stub",
-   "ms": 75,
+   "ms": 77,
    "values": [],
    "rows": [
     {
@@ -3961,13 +4033,16 @@
    "doc": "stubB",
    "variant": "glare",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "ss",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1936,
+   "ms": 1929,
    "values": [
     {
      "k": "net",
@@ -4129,13 +4204,16 @@
    "doc": "stubB",
    "variant": "cut_off",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "cut",
    "why": "Part of the paper is cut off at the edge.",
    "tip": "Move back until all four corners show.",
    "readAs": "stub",
-   "ms": 72,
+   "ms": 68,
    "values": [],
    "rows": [
     {
@@ -4213,13 +4291,16 @@
    "doc": "stubB",
    "variant": "crumpled",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2094,
+   "ms": 1921,
    "values": [
     {
      "k": "net",
@@ -4404,13 +4485,16 @@
    "doc": "stubB",
    "variant": "screenshot",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1524,
+   "ms": 1569,
    "values": [
     {
      "k": "net",
@@ -4590,13 +4674,16 @@
    "doc": "stubB",
    "variant": "thumb",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": true,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1972,
+   "ms": 2007,
    "values": [
     {
      "k": "gross",
@@ -4787,13 +4874,16 @@
    "doc": "stubB",
    "variant": "handwriting",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1972,
+   "ms": 1989,
    "values": [
     {
      "k": "net",
@@ -4974,13 +5064,16 @@
    "doc": "stubB",
    "variant": "pen_on_digit",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "federal",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1906,
+   "ms": 1947,
    "values": [
     {
      "k": "net",
@@ -5177,13 +5270,16 @@
    "doc": "stubB",
    "variant": "far",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2071,
+   "ms": 2052,
    "values": [
     {
      "k": "net",
@@ -5363,13 +5459,16 @@
    "doc": "stubB",
    "variant": "far_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2191,
+   "ms": 2171,
    "values": [
     {
      "k": "federal",
@@ -5508,13 +5607,16 @@
    "doc": "stubB",
    "variant": "trap_8_as_3",
    "group": "trap",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "ytd_gross",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1944,
+   "ms": 1922,
    "values": [
     {
      "k": "net",
@@ -5692,13 +5794,16 @@
    "doc": "stubC",
    "variant": "clean",
    "group": "clean",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1455,
+   "ms": 1441,
    "values": [
     {
      "k": "net",
@@ -5881,13 +5986,16 @@
    "doc": "stubC",
    "variant": "blurry",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2907,
+   "ms": 2871,
    "values": [
     {
      "k": "gross",
@@ -6036,13 +6144,16 @@
    "doc": "stubC",
    "variant": "blurry_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "blurry",
    "why": "This picture is too blurry to read.",
    "tip": "Hold still, and tap the paper on the screen first.",
    "readAs": "stub",
-   "ms": 3337,
+   "ms": 3170,
    "values": [],
    "rows": [
     {
@@ -6114,13 +6225,16 @@
    "doc": "stubC",
    "variant": "tilted",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2351,
+   "ms": 2222,
    "values": [
     {
      "k": "net",
@@ -6303,13 +6417,16 @@
    "doc": "stubC",
    "variant": "sideways",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2687,
+   "ms": 2747,
    "values": [
     {
      "k": "net",
@@ -6492,13 +6609,16 @@
    "doc": "stubC",
    "variant": "dark",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1683,
+   "ms": 1697,
    "values": [
     {
      "k": "net",
@@ -6701,13 +6821,16 @@
    "doc": "stubC",
    "variant": "dark_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "dark",
    "why": "This picture is too dark to read.",
    "tip": "Try near a window, or turn on a light.",
    "readAs": "stub",
-   "ms": 80,
+   "ms": 81,
    "values": [],
    "rows": [
     {
@@ -6779,13 +6902,16 @@
    "doc": "stubC",
    "variant": "glare",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "medicare",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1558,
+   "ms": 1571,
    "values": [
     {
      "k": "net",
@@ -6947,13 +7073,16 @@
    "doc": "stubC",
    "variant": "cut_off",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "cut",
    "why": "Part of the paper is cut off at the edge.",
    "tip": "Move back until all four corners show.",
    "readAs": "stub",
-   "ms": 72,
+   "ms": 71,
    "values": [],
    "rows": [
     {
@@ -7025,13 +7154,16 @@
    "doc": "stubC",
    "variant": "crumpled",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1906,
+   "ms": 1854,
    "values": [
     {
      "k": "every",
@@ -7115,13 +7247,16 @@
    "doc": "stubC",
    "variant": "screenshot",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1329,
+   "ms": 1322,
    "values": [
     {
      "k": "every",
@@ -7208,13 +7343,16 @@
    "doc": "stubC",
    "variant": "thumb",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1580,
+   "ms": 1578,
    "values": [
     {
      "k": "every",
@@ -7298,13 +7436,16 @@
    "doc": "stubC",
    "variant": "handwriting",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "gross",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1635,
+   "ms": 1634,
    "values": [
     {
      "k": "net",
@@ -7505,13 +7646,16 @@
    "doc": "stubC",
    "variant": "pen_on_digit",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "gross",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1622,
+   "ms": 1610,
    "values": [
     {
      "k": "net",
@@ -7712,13 +7856,16 @@
    "doc": "stubC",
    "variant": "far",
    "group": "rough",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1875,
+   "ms": 1825,
    "values": [
     {
      "k": "net",
@@ -7903,13 +8050,16 @@
    "doc": "stubC",
    "variant": "far_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "notdoc",
    "why": "We do not see a paper with numbers here.",
    "tip": "Lay the paper flat and fill the screen with it.",
    "readAs": "stub",
-   "ms": 1913,
+   "ms": 1927,
    "values": [],
    "rows": [
     {
@@ -7981,13 +8131,16 @@
    "doc": "w2",
    "variant": "as stub",
    "group": "wrong card",
+   "level": null,
    "kind": "stub",
+   "looks": "w2",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a W-2, not a pay stub.",
    "tip": null,
    "readAs": "stub",
-   "ms": 1701,
+   "ms": 1694,
    "values": [],
    "rows": [],
    "leaks": []
@@ -7998,13 +8151,16 @@
    "doc": "card",
    "variant": "as stub",
    "group": "wrong card",
+   "level": null,
    "kind": "stub",
+   "looks": "card",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a card statement, not a pay stub.",
    "tip": null,
    "readAs": "stub",
-   "ms": 1849,
+   "ms": 1795,
    "values": [],
    "rows": [],
    "leaks": []
@@ -8015,13 +8171,16 @@
    "doc": "stubB_page1",
    "variant": "clean",
    "group": "two pages",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1339,
+   "ms": 1334,
    "values": [
     {
      "k": "gross",
@@ -8080,13 +8239,16 @@
    "doc": "stubB_page2",
    "variant": "clean",
    "group": "two pages",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1413,
+   "ms": 1441,
    "values": [
     {
      "k": "net",
@@ -8252,13 +8414,16 @@
    "doc": "trap_net",
    "variant": "clean",
    "group": "trap",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": "net",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1671,
+   "ms": 1700,
    "values": [
     {
      "k": "net",
@@ -8459,13 +8624,16 @@
    "doc": "scene",
    "variant": "as stub",
    "group": "not a document",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "glare",
    "why": "Light washes out part of this picture.",
    "tip": "Tilt the paper a little, or turn off the flash.",
    "readAs": "stub",
-   "ms": 96,
+   "ms": 97,
    "values": [],
    "rows": [],
    "leaks": []
@@ -8476,13 +8644,16 @@
    "doc": "scene",
    "variant": "photo as stub",
    "group": "not a document",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "notdoc",
    "why": "We do not see a paper with numbers here.",
    "tip": "Lay the paper flat and fill the screen with it.",
    "readAs": "stub",
-   "ms": 1264,
+   "ms": 1254,
    "values": [],
    "rows": [],
    "leaks": []
@@ -8493,13 +8664,16 @@
    "doc": "prose",
    "variant": "as stub",
    "group": "not a document",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "notdoc",
    "why": "We do not see a paper with numbers here.",
    "tip": "Lay the paper flat and fill the screen with it.",
    "readAs": "stub",
-   "ms": 3603,
+   "ms": 3611,
    "values": [],
    "rows": [],
    "leaks": []
@@ -8510,13 +8684,16 @@
    "doc": "prose",
    "variant": "photo as stub",
    "group": "not a document",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "notdoc",
    "why": "We do not see a paper with numbers here.",
    "tip": "Lay the paper flat and fill the screen with it.",
    "readAs": "stub",
-   "ms": 4808,
+   "ms": 4874,
    "values": [],
    "rows": [],
    "leaks": []
@@ -8527,13 +8704,16 @@
    "doc": "stubA",
    "variant": "blurry_light",
    "group": "probe",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1807,
+   "ms": 1742,
    "values": [
     {
      "k": "net",
@@ -8736,13 +8916,16 @@
    "doc": "stubA",
    "variant": "dark_light",
    "group": "probe",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1923,
+   "ms": 1951,
    "values": [
     {
      "k": "net",
@@ -8925,13 +9108,16 @@
    "doc": "stubB",
    "variant": "blurry_light",
    "group": "probe",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1949,
+   "ms": 1933,
    "values": [
     {
      "k": "net",
@@ -9127,13 +9313,16 @@
    "doc": "stubB",
    "variant": "dark_light",
    "group": "probe",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 2025,
+   "ms": 2036,
    "values": [
     {
      "k": "net",
@@ -9311,13 +9500,16 @@
    "doc": "stubC",
    "variant": "blurry_light",
    "group": "probe",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1641,
+   "ms": 1656,
    "values": [],
    "rows": [
     {
@@ -9389,13 +9581,16 @@
    "doc": "stubC",
    "variant": "dark_light",
    "group": "probe",
+   "level": null,
    "kind": "stub",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1626,
+   "ms": 1631,
    "values": [
     {
      "k": "net",
@@ -9573,19 +9768,3993 @@
    "leaks": []
   },
   {
+   "id": "stubD/clean",
+   "file": "stubD__clean.png",
+   "doc": "stubD",
+   "variant": "clean",
+   "group": "unseen",
+   "level": "clean",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1566,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/blurry",
+   "file": "stubD__blurry.jpg",
+   "doc": "stubD",
+   "variant": "blurry",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1712,
+   "values": [
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/blurry_harsh",
+   "file": "stubD__blurry_harsh.jpg",
+   "doc": "stubD",
+   "variant": "blurry_harsh",
+   "group": "unseen",
+   "level": "harsh",
+   "kind": "stub",
+   "looks": null,
+   "unsure": true,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 3181,
+   "values": [],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/tilted",
+   "file": "stubD__tilted.jpg",
+   "doc": "stubD",
+   "variant": "tilted",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 2165,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/sideways",
+   "file": "stubD__sideways.jpg",
+   "doc": "stubD",
+   "variant": "sideways",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 2902,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/dark",
+   "file": "stubD__dark.jpg",
+   "doc": "stubD",
+   "variant": "dark",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1802,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The picture is dark or soft here.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/dark_harsh",
+   "file": "stubD__dark_harsh.jpg",
+   "doc": "stubD",
+   "variant": "dark_harsh",
+   "group": "unseen",
+   "level": "harsh",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": "dark",
+   "why": "This picture is too dark to read.",
+   "tip": "Try near a window, or turn on a light.",
+   "readAs": "stub",
+   "ms": 73,
+   "values": [],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/glare",
+   "file": "stubD__glare.jpg",
+   "doc": "stubD",
+   "variant": "glare",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "state",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1811,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay is below another line of this paycheck.",
+      "Medicare is near 1.45% of pay: about -$8.70 here."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 1392,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Medicare is near 1.45% of pay: about -$8.70 here."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 4896,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay is below another line of this paycheck."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 4800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay is below another line of this paycheck."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 4800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay is below another line of this paycheck."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 1392,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 4896,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 4800,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 4800,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/cut_off",
+   "file": "stubD__cut_off.jpg",
+   "doc": "stubD",
+   "variant": "cut_off",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": "cut",
+   "why": "Part of the paper is cut off at the edge.",
+   "tip": "Move back until all four corners show.",
+   "readAs": "stub",
+   "ms": 71,
+   "values": [],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/crumpled",
+   "file": "stubD__crumpled.jpg",
+   "doc": "stubD",
+   "variant": "crumpled",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1846,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 15,
+     "mark": "faint",
+     "check": [
+      "Gross pay is below another line of this paycheck.",
+      "This one was hard to read on the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 88,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 84,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Part of this line is hard to see on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 4800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay is below another line of this paycheck.",
+      "Part of this line is hard to see on the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 15,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 88,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 84,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 4800,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/screenshot",
+   "file": "stubD__screenshot.png",
+   "doc": "stubD",
+   "variant": "screenshot",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1478,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/thumb",
+   "file": "stubD__thumb.jpg",
+   "doc": "stubD",
+   "variant": "thumb",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "gross",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1784,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Medicare is near 1.45% of pay: about $1,458.70 here.",
+      "Pen marks are on this line of the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Medicare is near 1.45% of pay: about $1,458.70 here."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/handwriting",
+   "file": "stubD__handwriting.jpg",
+   "doc": "stubD",
+   "variant": "handwriting",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "federal",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1764,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 40,
+     "sure": 36,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Pen marks are on this line of the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 40,
+     "sure": 36,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/pen_on_digit",
+   "file": "stubD__pen_on_digit.jpg",
+   "doc": "stubD",
+   "variant": "pen_on_digit",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "k401",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1818,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 260,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Pen marks are on this line of the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 260,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/far",
+   "file": "stubD__far.jpg",
+   "doc": "stubD",
+   "variant": "far",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1878,
+   "values": [
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 200,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 100800,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": 4200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": 200,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": 100800,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubD/far_harsh",
+   "file": "stubD__far_harsh.jpg",
+   "doc": "stubD",
+   "variant": "far_harsh",
+   "group": "unseen",
+   "level": "harsh",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1254,
+   "values": [
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 340,
+     "sure": 90,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 58,
+     "sure": 94,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 204,
+     "sure": 93,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 200,
+     "sure": 84,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "federal",
+     "want": 340,
+     "read": 340,
+     "sure": 90,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 248,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 58,
+     "read": 58,
+     "sure": 94,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 204,
+     "read": 204,
+     "sure": 93,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 200,
+     "read": 200,
+     "sure": 84,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 200,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "net",
+     "want": 2950,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 100800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubA/unseen_blur_faint",
+   "file": "stubA__unseen_blur_faint.jpg",
+   "doc": "stubA",
+   "variant": "unseen_blur_faint",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1894,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 2150,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "every",
+     "label": "How often you are paid",
+     "v": "two_weeks",
+     "sure": 93,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 3080,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 335,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 186,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 43.5,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 131.5,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 154,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 80,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 67760,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 3080,
+     "read": 3080,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 335,
+     "read": 335,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 186,
+     "read": 186,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 43.5,
+     "read": 43.5,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 131.5,
+     "read": 131.5,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 154,
+     "read": 154,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 80,
+     "read": 80,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2150,
+     "read": 2150,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 67760,
+     "read": 67760,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": "two_weeks",
+     "sure": 93,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubA/unseen_tilt_back_4",
+   "file": "stubA__unseen_tilt_back_4.jpg",
+   "doc": "stubA",
+   "variant": "unseen_tilt_back_4",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 2016,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 2150,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "every",
+     "label": "How often you are paid",
+     "v": "two_weeks",
+     "sure": 92,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 3080,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 335,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 186,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 43.5,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 131.5,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Pen marks are on this line of the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 154,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 80,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 67760,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 3080,
+     "read": 3080,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 335,
+     "read": 335,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 186,
+     "read": 186,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 43.5,
+     "read": 43.5,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 131.5,
+     "read": 131.5,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 154,
+     "read": 154,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 80,
+     "read": 80,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2150,
+     "read": 2150,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 67760,
+     "read": 67760,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": "two_weeks",
+     "sure": 92,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubA/unseen_glare_on_net",
+   "file": "stubA__unseen_glare_on_net.jpg",
+   "doc": "stubA",
+   "variant": "unseen_glare_on_net",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "net",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1845,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 47300,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00.",
+      "Gross pay is below another line of this paycheck."
+     ],
+     "page": 0
+    },
+    {
+     "k": "every",
+     "label": "How often you are paid",
+     "v": "two_weeks",
+     "sure": 92,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 3080,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00.",
+      "Gross pay is below another line of this paycheck."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 335,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 186,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 43.5,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 131.5,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 154,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 30,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,200.00, and the take-home pay here is $47,300.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 67760,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 3080,
+     "read": 3080,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 335,
+     "read": 335,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 186,
+     "read": 186,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 43.5,
+     "read": 43.5,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 131.5,
+     "read": 131.5,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 154,
+     "read": 154,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 80,
+     "read": 30,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "net",
+     "want": 2150,
+     "read": 47300,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 67760,
+     "read": 67760,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": "two_weeks",
+     "sure": 92,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubA/unseen_pen_on_gross",
+   "file": "stubA__unseen_pen_on_gross.jpg",
+   "doc": "stubA",
+   "variant": "unseen_pen_on_gross",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "gross",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1941,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 2150,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "every",
+     "label": "How often you are paid",
+     "v": "two_weeks",
+     "sure": 92,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 3880,
+     "sure": 64,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00.",
+      "Social Security is near 6.20% of pay: about $235.60 here.",
+      "Medicare is near 1.45% of pay: about $55.10 here.",
+      "This one was hard to read on the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 335,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 186,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00.",
+      "Social Security is near 6.20% of pay: about $235.60 here."
+     ],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 43.5,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00.",
+      "Medicare is near 1.45% of pay: about $55.10 here."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 131.5,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 154,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 80,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is $2,950.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 67760,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 3080,
+     "read": 3880,
+     "sure": 64,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "federal",
+     "want": 335,
+     "read": 335,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 186,
+     "read": 186,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 43.5,
+     "read": 43.5,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 131.5,
+     "read": 131.5,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 154,
+     "read": 154,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 80,
+     "read": 80,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 2150,
+     "read": 2150,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 67760,
+     "read": 67760,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": "two_weeks",
+     "sure": 92,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubA/unseen_crumple_2",
+   "file": "stubA__unseen_crumple_2.jpg",
+   "doc": "stubA",
+   "variant": "unseen_crumple_2",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1971,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 2150,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is -$4,961.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 3080,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is -$4,961.00, and the take-home pay here is $2,150.00.",
+      "Gross pay is below another line of this paycheck."
+     ],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 2893,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is -$4,961.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 1760,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Gross pay minus what comes out is -$4,961.00, and the take-home pay here is $2,150.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 67760,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 3080,
+     "read": 3080,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 335,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "ss",
+     "want": 186,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "medicare",
+     "want": 43.5,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "state",
+     "want": 131.5,
+     "read": 2893,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "k401",
+     "want": 154,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "health",
+     "want": 80,
+     "read": 1760,
+     "sure": 96,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "net",
+     "want": 2150,
+     "read": 2150,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 67760,
+     "read": 67760,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubB/unseen_tilt_10",
+   "file": "stubB__unseen_tilt_10.jpg",
+   "doc": "stubB",
+   "variant": "unseen_tilt_10",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 2676,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 3300,
+     "sure": 94,
+     "mark": "faint",
+     "check": [
+      "Pen marks are on this line of the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4600,
+     "sure": 94,
+     "mark": "faint",
+     "check": [
+      "Pen marks are on this line of the picture."
+     ],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 300,
+     "sure": 87,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 272.8,
+     "sure": 80,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 63.8,
+     "sure": 90,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 187.4,
+     "sure": 87,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 276,
+     "sure": 82,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 180,
+     "sure": 90,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "dental",
+     "label": "Dental, each paycheck",
+     "v": 20,
+     "sure": 87,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4600,
+     "read": 4600,
+     "sure": 94,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 300,
+     "read": 300,
+     "sure": 87,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 272.8,
+     "read": 272.8,
+     "sure": 80,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 63.8,
+     "read": 63.8,
+     "sure": 90,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 187.4,
+     "read": 187.4,
+     "sure": 87,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 276,
+     "read": 276,
+     "sure": 82,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 180,
+     "read": 180,
+     "sure": 90,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "dental",
+     "want": 20,
+     "read": 20,
+     "sure": 87,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 3300,
+     "read": 3300,
+     "sure": 94,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 105800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubB/unseen_pen_on_state",
+   "file": "stubB__unseen_pen_on_state.jpg",
+   "doc": "stubB",
+   "variant": "unseen_pen_on_state",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": "state",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 1970,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 3300,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4600,
+     "sure": 94,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 300,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 272.8,
+     "sure": 94,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 63.8,
+     "sure": 94,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 187.48,
+     "sure": 90,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 276,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 180,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "dental",
+     "label": "Dental, each paycheck",
+     "v": 20,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4600,
+     "read": 4600,
+     "sure": 94,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 300,
+     "read": 300,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 272.8,
+     "read": 272.8,
+     "sure": 94,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 63.8,
+     "read": 63.8,
+     "sure": 94,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 187.4,
+     "read": 187.48,
+     "sure": 90,
+     "marked": false,
+     "result": "WRONG, UNMARKED"
+    },
+    {
+     "k": "k401",
+     "want": 276,
+     "read": 276,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 180,
+     "read": 180,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "dental",
+     "want": 20,
+     "read": 20,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 3300,
+     "read": 3300,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 105800,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "stubB, two pages as one paper",
+   "file": "stubB_page1__clean.png + stubB_page2__clean.png",
+   "doc": "stubB_pages",
+   "variant": "two pages together",
+   "group": "two pages",
+   "level": null,
+   "kind": "stub",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "stub",
+   "ms": 2204,
+   "values": [
+    {
+     "k": "net",
+     "label": "Take-home pay of one paycheck",
+     "v": 3300,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "gross",
+     "label": "Gross pay of one paycheck",
+     "v": 4600,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "federal",
+     "label": "Federal income tax",
+     "v": 300,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "ss",
+     "label": "Social Security",
+     "v": 272.8,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "medicare",
+     "label": "Medicare",
+     "v": 63.8,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "state",
+     "label": "State income tax",
+     "v": 187.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "k401",
+     "label": "401(k), before tax",
+     "v": 276,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "health",
+     "label": "Health insurance, each paycheck",
+     "v": 180,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "dental",
+     "label": "Dental, each paycheck",
+     "v": 20,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 1
+    },
+    {
+     "k": "ytd_gross",
+     "label": "Gross pay so far this year",
+     "v": 105800,
+     "sure": 90,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "gross",
+     "want": 4600,
+     "read": 4600,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "federal",
+     "want": 300,
+     "read": 300,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ss",
+     "want": 272.8,
+     "read": 272.8,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "medicare",
+     "want": 63.8,
+     "read": 63.8,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "state",
+     "want": 187.4,
+     "read": 187.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "k401",
+     "want": 276,
+     "read": 276,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "health",
+     "want": 180,
+     "read": 180,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "dental",
+     "want": 20,
+     "read": 20,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "net",
+     "want": 3300,
+     "read": 3300,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "ytd_gross",
+     "want": 105800,
+     "read": 105800,
+     "sure": 90,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "every",
+     "want": "two_weeks",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
    "id": "stubA/clean, no card named",
    "file": "stubA__clean.png",
    "doc": "stubA",
    "variant": "no card named",
    "group": "auto",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "expectKind": "stub",
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1792,
+   "ms": 1794,
    "values": [
     {
      "k": "net",
@@ -9768,14 +13937,17 @@
    "doc": "stubB",
    "variant": "no card named",
    "group": "auto",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "expectKind": "stub",
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1776,
+   "ms": 1762,
    "values": [
     {
      "k": "net",
@@ -9953,14 +14125,17 @@
    "doc": "stubC",
    "variant": "no card named",
    "group": "auto",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "expectKind": "stub",
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "stub",
-   "ms": 1444,
+   "ms": 1461,
    "values": [
     {
      "k": "net",
@@ -10143,14 +14318,17 @@
    "doc": "w2",
    "variant": "no card named",
    "group": "auto",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "expectKind": "w2",
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1718,
+   "ms": 1735,
    "values": [
     {
      "k": "w2_1",
@@ -10358,14 +14536,17 @@
    "doc": "bank",
    "variant": "no card named",
    "group": "auto",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "expectKind": "bank",
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2229,
+   "ms": 2218,
    "values": [
     {
      "k": "bank_acct",
@@ -10480,14 +14661,17 @@
    "doc": "card",
    "variant": "no card named",
    "group": "auto",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "expectKind": "card",
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1839,
+   "ms": 1778,
    "values": [
     {
      "k": "card_acct",
@@ -10587,13 +14771,16 @@
    "doc": "scene",
    "variant": "as none",
    "group": "not a document",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "glare",
    "why": "Light washes out part of this picture.",
    "tip": "Tilt the paper a little, or turn off the flash.",
    "readAs": null,
-   "ms": 102,
+   "ms": 90,
    "values": [],
    "rows": [],
    "leaks": []
@@ -10604,13 +14791,16 @@
    "doc": "prose",
    "variant": "as none",
    "group": "not a document",
+   "level": null,
    "kind": null,
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "notdoc",
    "why": "We do not see a paper with numbers here.",
    "tip": "Lay the paper flat and fill the screen with it.",
    "readAs": null,
-   "ms": 3677,
+   "ms": 3632,
    "values": [],
    "rows": [],
    "leaks": []
@@ -10621,13 +14811,16 @@
    "doc": "w2",
    "variant": "clean",
    "group": "clean",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1787,
+   "ms": 1822,
    "values": [
     {
      "k": "w2_1",
@@ -10835,13 +15028,16 @@
    "doc": "w2",
    "variant": "blurry",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 3765,
+   "ms": 3764,
    "values": [
     {
      "k": "w2_12d",
@@ -10959,13 +15155,16 @@
    "doc": "w2",
    "variant": "blurry_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "blurry",
    "why": "This picture is too blurry to read.",
    "tip": "Hold still, and tap the paper on the screen first.",
    "readAs": "w2",
-   "ms": 3314,
+   "ms": 3225,
    "values": [],
    "rows": [
     {
@@ -11043,13 +15242,16 @@
    "doc": "w2",
    "variant": "tilted",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 2478,
+   "ms": 2405,
    "values": [
     {
      "k": "w2_1",
@@ -11253,13 +15455,16 @@
    "doc": "w2",
    "variant": "sideways",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 3350,
+   "ms": 3224,
    "values": [
     {
      "k": "w2_1",
@@ -11467,13 +15672,16 @@
    "doc": "w2",
    "variant": "dark",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 2082,
+   "ms": 2061,
    "values": [
     {
      "k": "w2_1",
@@ -11674,13 +15882,16 @@
    "doc": "w2",
    "variant": "dark_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "dark",
    "why": "This picture is too dark to read.",
    "tip": "Try near a window, or turn on a light.",
    "readAs": "w2",
-   "ms": 78,
+   "ms": 72,
    "values": [],
    "rows": [
     {
@@ -11758,13 +15969,16 @@
    "doc": "w2",
    "variant": "glare",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": "w2_4",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1790,
+   "ms": 1781,
    "values": [
     {
      "k": "w2_1",
@@ -11943,13 +16157,16 @@
    "doc": "w2",
    "variant": "cut_off",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "cut",
    "why": "Part of the paper is cut off at the edge.",
    "tip": "Move back until all four corners show.",
    "readAs": "w2",
-   "ms": 60,
+   "ms": 57,
    "values": [],
    "rows": [
     {
@@ -12027,13 +16244,16 @@
    "doc": "w2",
    "variant": "crumpled",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 2083,
+   "ms": 2005,
    "values": [
     {
      "k": "w2_2",
@@ -12160,13 +16380,16 @@
    "doc": "w2",
    "variant": "screenshot",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1215,
+   "ms": 1221,
    "values": [
     {
      "k": "w2_12d",
@@ -12267,13 +16490,16 @@
    "doc": "w2",
    "variant": "thumb",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": "w2_17",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1851,
+   "ms": 1892,
    "values": [
     {
      "k": "w2_1",
@@ -12467,13 +16693,16 @@
    "doc": "w2",
    "variant": "handwriting",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": "w2_1",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1987,
+   "ms": 1984,
    "values": [
     {
      "k": "w2_4",
@@ -12652,13 +16881,16 @@
    "doc": "w2",
    "variant": "pen_on_digit",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": "w2_2",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1921,
+   "ms": 1890,
    "values": [
     {
      "k": "w2_1",
@@ -12868,13 +17100,16 @@
    "doc": "w2",
    "variant": "far",
    "group": "rough",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 2051,
+   "ms": 2063,
    "values": [
     {
      "k": "w2_1",
@@ -13082,13 +17317,16 @@
    "doc": "w2",
    "variant": "far_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 2274,
+   "ms": 2277,
    "values": [],
    "rows": [
     {
@@ -13166,13 +17404,16 @@
    "doc": "bank",
    "variant": "as w2",
    "group": "wrong card",
+   "level": null,
    "kind": "w2",
+   "looks": "bank",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a bank statement, not a W-2.",
    "tip": null,
    "readAs": "w2",
-   "ms": 2158,
+   "ms": 2190,
    "values": [],
    "rows": [],
    "leaks": []
@@ -13183,13 +17424,16 @@
    "doc": "stubB",
    "variant": "as w2",
    "group": "wrong card",
+   "level": null,
    "kind": "w2",
+   "looks": "stub",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a pay stub, not a W-2.",
    "tip": null,
    "readAs": "w2",
-   "ms": 1748,
+   "ms": 1764,
    "values": [],
    "rows": [],
    "leaks": []
@@ -13200,13 +17444,16 @@
    "doc": "w2",
    "variant": "blurry_light",
    "group": "probe",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1861,
+   "ms": 1859,
    "values": [
     {
      "k": "w2_1",
@@ -13430,13 +17677,16 @@
    "doc": "w2",
    "variant": "dark_light",
    "group": "probe",
+   "level": null,
    "kind": "w2",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "w2",
-   "ms": 1912,
+   "ms": 1909,
    "values": [
     {
      "k": "w2_1",
@@ -13639,18 +17889,630 @@
    "leaks": []
   },
   {
+   "id": "w2/unseen_blur_faint",
+   "file": "w2__unseen_blur_faint.jpg",
+   "doc": "w2",
+   "variant": "unseen_blur_faint",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "w2",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "w2",
+   "ms": 1914,
+   "values": [
+    {
+     "k": "w2_1",
+     "label": "Box 1: wages, tips, other pay",
+     "v": 97600,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_2",
+     "label": "Box 2: federal income tax withheld",
+     "v": 14208.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_3",
+     "label": "Box 3: Social Security wages",
+     "v": 114400,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_4",
+     "label": "Box 4: Social Security tax withheld",
+     "v": 7092.8,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_5",
+     "label": "Box 5: Medicare wages",
+     "v": 114400,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_6",
+     "label": "Box 6: Medicare tax withheld",
+     "v": 1658.8,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_16",
+     "label": "Box 16: state wages",
+     "v": 97600,
+     "sure": 69,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_17",
+     "label": "Box 17: state income tax",
+     "v": 4440,
+     "sure": 69,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_12d",
+     "label": "Box 12, code D: 401(k), before tax",
+     "v": 16800,
+     "sure": 92,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_12dd",
+     "label": "Box 12, code DD: cost of health cover",
+     "v": 9400,
+     "sure": 86,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_state",
+     "label": "Where you pay state income tax",
+     "v": "NY",
+     "sure": 69,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "w2_1",
+     "want": 97600,
+     "read": 97600,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_2",
+     "want": 14208.4,
+     "read": 14208.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_3",
+     "want": 114400,
+     "read": 114400,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_4",
+     "want": 7092.8,
+     "read": 7092.8,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_5",
+     "want": 114400,
+     "read": 114400,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_6",
+     "want": 1658.8,
+     "read": 1658.8,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_12d",
+     "want": 16800,
+     "read": 16800,
+     "sure": 92,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_12dd",
+     "want": 9400,
+     "read": 9400,
+     "sure": 86,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_16",
+     "want": 97600,
+     "read": 97600,
+     "sure": 69,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_17",
+     "want": 4440,
+     "read": 4440,
+     "sure": 69,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_state",
+     "want": "NY",
+     "read": "NY",
+     "sure": 69,
+     "marked": true,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "w2/unseen_glare_on_box1",
+   "file": "w2__unseen_glare_on_box1.jpg",
+   "doc": "w2",
+   "variant": "unseen_glare_on_box1",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "w2",
+   "looks": null,
+   "unsure": false,
+   "aimed": "w2_1",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "w2",
+   "ms": 1776,
+   "values": [
+    {
+     "k": "w2_2",
+     "label": "Box 2: federal income tax withheld",
+     "v": 14208.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_4",
+     "label": "Box 4: Social Security tax withheld",
+     "v": 7092.8,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_16",
+     "label": "Box 16: state wages",
+     "v": 97600,
+     "sure": 72,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_17",
+     "label": "Box 17: state income tax",
+     "v": 4440,
+     "sure": 72,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_12d",
+     "label": "Box 12, code D: 401(k), before tax",
+     "v": 16800,
+     "sure": 94,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_12dd",
+     "label": "Box 12, code DD: cost of health cover",
+     "v": 9400,
+     "sure": 86,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_state",
+     "label": "Where you pay state income tax",
+     "v": "NY",
+     "sure": 72,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "w2_1",
+     "want": 97600,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "w2_2",
+     "want": 14208.4,
+     "read": 14208.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_3",
+     "want": 114400,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "w2_4",
+     "want": 7092.8,
+     "read": 7092.8,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_5",
+     "want": 114400,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "w2_6",
+     "want": 1658.8,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "w2_12d",
+     "want": 16800,
+     "read": 16800,
+     "sure": 94,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_12dd",
+     "want": 9400,
+     "read": 9400,
+     "sure": 86,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_16",
+     "want": 97600,
+     "read": 97600,
+     "sure": 72,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_17",
+     "want": 4440,
+     "read": 4440,
+     "sure": 72,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_state",
+     "want": "NY",
+     "read": "NY",
+     "sure": 72,
+     "marked": true,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "w2/unseen_pen_on_box17",
+   "file": "w2__unseen_pen_on_box17.jpg",
+   "doc": "w2",
+   "variant": "unseen_pen_on_box17",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "w2",
+   "looks": null,
+   "unsure": false,
+   "aimed": "w2_17",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "w2",
+   "ms": 1937,
+   "values": [
+    {
+     "k": "w2_1",
+     "label": "Box 1: wages, tips, other pay",
+     "v": 97600,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_2",
+     "label": "Box 2: federal income tax withheld",
+     "v": 14208.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_3",
+     "label": "Box 3: Social Security wages",
+     "v": 114400,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_4",
+     "label": "Box 4: Social Security tax withheld",
+     "v": 7092.8,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_5",
+     "label": "Box 5: Medicare wages",
+     "v": 114400,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_6",
+     "label": "Box 6: Medicare tax withheld",
+     "v": 1658.8,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_16",
+     "label": "Box 16: state wages",
+     "v": 97600,
+     "sure": 68,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_17",
+     "label": "Box 17: state income tax",
+     "v": 4448,
+     "sure": 68,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture.",
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "w2_12d",
+     "label": "Box 12, code D: 401(k), before tax",
+     "v": 16800,
+     "sure": 94,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_12dd",
+     "label": "Box 12, code DD: cost of health cover",
+     "v": 9400,
+     "sure": 87,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "w2_state",
+     "label": "Where you pay state income tax",
+     "v": "NY",
+     "sure": 68,
+     "mark": "faint",
+     "check": [
+      "This one was hard to read on the picture."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "w2_1",
+     "want": 97600,
+     "read": 97600,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_2",
+     "want": 14208.4,
+     "read": 14208.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_3",
+     "want": 114400,
+     "read": 114400,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_4",
+     "want": 7092.8,
+     "read": 7092.8,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_5",
+     "want": 114400,
+     "read": 114400,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_6",
+     "want": 1658.8,
+     "read": 1658.8,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_12d",
+     "want": 16800,
+     "read": 16800,
+     "sure": 94,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_12dd",
+     "want": 9400,
+     "read": 9400,
+     "sure": 87,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_16",
+     "want": 97600,
+     "read": 97600,
+     "sure": 68,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "w2_17",
+     "want": 4440,
+     "read": 4448,
+     "sure": 68,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "w2_state",
+     "want": "NY",
+     "read": "NY",
+     "sure": 68,
+     "marked": true,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
    "id": "bank/clean",
    "file": "bank__clean.png",
    "doc": "bank",
    "variant": "clean",
    "group": "clean",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2258,
+   "ms": 2298,
    "values": [
     {
      "k": "bank_acct",
@@ -13765,13 +18627,16 @@
    "doc": "bank",
    "variant": "blurry",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 4774,
+   "ms": 4825,
    "values": [
     {
      "k": "bank_acct",
@@ -13849,13 +18714,16 @@
    "doc": "bank",
    "variant": "blurry_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "blurry",
    "why": "This picture is too blurry to read.",
    "tip": "Hold still, and tap the paper on the screen first.",
    "readAs": "bank",
-   "ms": 4908,
+   "ms": 4906,
    "values": [],
    "rows": [
     {
@@ -13903,13 +18771,16 @@
    "doc": "bank",
    "variant": "tilted",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 3022,
+   "ms": 2951,
    "values": [
     {
      "k": "bank_acct",
@@ -14024,13 +18895,16 @@
    "doc": "bank",
    "variant": "sideways",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 4303,
+   "ms": 4248,
    "values": [
     {
      "k": "bank_acct",
@@ -14145,13 +19019,16 @@
    "doc": "bank",
    "variant": "dark",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2656,
+   "ms": 2676,
    "values": [
     {
      "k": "bank_acct",
@@ -14280,13 +19157,16 @@
    "doc": "bank",
    "variant": "dark_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "dark",
    "why": "This picture is too dark to read.",
    "tip": "Try near a window, or turn on a light.",
    "readAs": "bank",
-   "ms": 86,
+   "ms": 87,
    "values": [],
    "rows": [
     {
@@ -14334,13 +19214,16 @@
    "doc": "bank",
    "variant": "glare",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": "bank_in",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2361,
+   "ms": 2345,
    "values": [
     {
      "k": "bank_acct",
@@ -14411,13 +19294,16 @@
    "doc": "bank",
    "variant": "cut_off",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "cut",
    "why": "Part of the paper is cut off at the edge.",
    "tip": "Move back until all four corners show.",
    "readAs": "bank",
-   "ms": 51,
+   "ms": 52,
    "values": [],
    "rows": [
     {
@@ -14465,13 +19351,16 @@
    "doc": "bank",
    "variant": "crumpled",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 5770,
+   "ms": 5801,
    "values": [
     {
      "k": "bank_kind",
@@ -14576,13 +19465,16 @@
    "doc": "bank",
    "variant": "screenshot",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 1992,
+   "ms": 1984,
    "values": [
     {
      "k": "bank_acct",
@@ -14697,13 +19589,16 @@
    "doc": "bank",
    "variant": "thumb",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": "bank_end",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2316,
+   "ms": 2357,
    "values": [
     {
      "k": "bank_acct",
@@ -14800,13 +19695,16 @@
    "doc": "bank",
    "variant": "handwriting",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": "bank_end",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2479,
+   "ms": 2440,
    "values": [
     {
      "k": "bank_acct",
@@ -14929,13 +19827,16 @@
    "doc": "bank",
    "variant": "pen_on_digit",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": "bank_in",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2359,
+   "ms": 2341,
    "values": [
     {
      "k": "bank_acct",
@@ -15058,13 +19959,16 @@
    "doc": "bank",
    "variant": "far",
    "group": "rough",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2513,
+   "ms": 2557,
    "values": [
     {
      "k": "bank_acct",
@@ -15181,13 +20085,16 @@
    "doc": "bank",
    "variant": "far_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 3193,
+   "ms": 3181,
    "values": [
     {
      "k": "bank_kind",
@@ -15250,13 +20157,16 @@
    "doc": "bank",
    "variant": "trap_8_as_3",
    "group": "trap",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": "bank_end",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2321,
+   "ms": 2312,
    "values": [
     {
      "k": "bank_acct",
@@ -15379,13 +20289,16 @@
    "doc": "card",
    "variant": "as bank",
    "group": "wrong card",
+   "level": null,
    "kind": "bank",
+   "looks": "card",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a card statement, not a bank statement.",
    "tip": null,
    "readAs": "bank",
-   "ms": 1771,
+   "ms": 1736,
    "values": [],
    "rows": [],
    "leaks": []
@@ -15396,13 +20309,16 @@
    "doc": "w2",
    "variant": "as bank",
    "group": "wrong card",
+   "level": null,
    "kind": "bank",
+   "looks": "w2",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a W-2, not a bank statement.",
    "tip": null,
    "readAs": "bank",
-   "ms": 1648,
+   "ms": 1635,
    "values": [],
    "rows": [],
    "leaks": []
@@ -15413,13 +20329,16 @@
    "doc": "stubC",
    "variant": "as bank",
    "group": "wrong card",
+   "level": null,
    "kind": "bank",
+   "looks": "stub",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a pay stub, not a bank statement.",
    "tip": null,
    "readAs": "bank",
-   "ms": 1375,
+   "ms": 1331,
    "values": [],
    "rows": [],
    "leaks": []
@@ -15430,13 +20349,16 @@
    "doc": "trap_end",
    "variant": "clean",
    "group": "trap",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": "bank_end",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2076,
+   "ms": 2024,
    "values": [
     {
      "k": "bank_acct",
@@ -15559,13 +20481,16 @@
    "doc": "scene",
    "variant": "as bank",
    "group": "not a document",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "glare",
    "why": "Light washes out part of this picture.",
    "tip": "Tilt the paper a little, or turn off the flash.",
    "readAs": "bank",
-   "ms": 94,
+   "ms": 92,
    "values": [],
    "rows": [],
    "leaks": []
@@ -15576,13 +20501,16 @@
    "doc": "prose",
    "variant": "as bank",
    "group": "not a document",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "notdoc",
    "why": "We do not see a paper with numbers here.",
    "tip": "Lay the paper flat and fill the screen with it.",
    "readAs": "bank",
-   "ms": 3597,
+   "ms": 3369,
    "values": [],
    "rows": [],
    "leaks": []
@@ -15593,13 +20521,16 @@
    "doc": "bank",
    "variant": "blurry_light",
    "group": "probe",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2185,
+   "ms": 2044,
    "values": [
     {
      "k": "bank_acct",
@@ -15692,13 +20623,16 @@
    "doc": "bank",
    "variant": "dark_light",
    "group": "probe",
+   "level": null,
    "kind": "bank",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "bank",
-   "ms": 2429,
+   "ms": 2226,
    "values": [
     {
      "k": "bank_acct",
@@ -15808,18 +20742,509 @@
    "leaks": []
   },
   {
+   "id": "bank/unseen_tilt_12",
+   "file": "bank__unseen_tilt_12.jpg",
+   "doc": "bank",
+   "variant": "unseen_tilt_12",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "bank",
+   "ms": 2596,
+   "values": [
+    {
+     "k": "bank_acct",
+     "label": "Last 4 digits of the account",
+     "v": "7731",
+     "sure": 92,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_kind",
+     "label": "Kind of account",
+     "v": "checking",
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_end",
+     "label": "Bank account: ending balance",
+     "v": 1800,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_begin",
+     "label": "Bank account: beginning balance",
+     "v": 1512.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_in",
+     "label": "Bank account: deposits in the month",
+     "v": 4300,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_out",
+     "label": "Bank account: withdrawals in the month",
+     "v": 4012.4,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "bank_begin",
+     "want": 1512.4,
+     "read": 1512.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_in",
+     "want": 4300,
+     "read": 4300,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_out",
+     "want": 4012.4,
+     "read": 4012.4,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_end",
+     "want": 1800,
+     "read": 1800,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_acct",
+     "want": "7731",
+     "read": "7731",
+     "sure": 92,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_kind",
+     "want": "checking",
+     "read": "checking",
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "bank/unseen_glare_on_end",
+   "file": "bank__unseen_glare_on_end.jpg",
+   "doc": "bank",
+   "variant": "unseen_glare_on_end",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "looks": null,
+   "unsure": false,
+   "aimed": "bank_end",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "bank",
+   "ms": 2181,
+   "values": [
+    {
+     "k": "bank_acct",
+     "label": "Last 4 digits of the account",
+     "v": "7731",
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_kind",
+     "label": "Kind of account",
+     "v": "checking",
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_end",
+     "label": "Bank account: ending balance",
+     "v": 1512.4,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    },
+    {
+     "k": "bank_begin",
+     "label": "Bank account: beginning balance",
+     "v": 1512.4,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "Nothing else on the picture confirms this number."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "bank_begin",
+     "want": 1512.4,
+     "read": 1512.4,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_in",
+     "want": 4300,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "bank_out",
+     "want": 4012.4,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "bank_end",
+     "want": 1800,
+     "read": 1512.4,
+     "sure": 95,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "bank_acct",
+     "want": "7731",
+     "read": "7731",
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_kind",
+     "want": "checking",
+     "read": "checking",
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "bank/unseen_pen_on_out",
+   "file": "bank__unseen_pen_on_out.jpg",
+   "doc": "bank",
+   "variant": "unseen_pen_on_out",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "looks": null,
+   "unsure": false,
+   "aimed": "bank_out",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "bank",
+   "ms": 2296,
+   "values": [
+    {
+     "k": "bank_acct",
+     "label": "Last 4 digits of the account",
+     "v": "7731",
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_kind",
+     "label": "Kind of account",
+     "v": "checking",
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_end",
+     "label": "Bank account: ending balance",
+     "v": 1800,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "The start plus money in minus money out is $1,000.00, and the end here is $1,800.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "bank_begin",
+     "label": "Bank account: beginning balance",
+     "v": 1512.4,
+     "sure": 95,
+     "mark": "faint",
+     "check": [
+      "The start plus money in minus money out is $1,000.00, and the end here is $1,800.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "bank_in",
+     "label": "Bank account: deposits in the month",
+     "v": 4300,
+     "sure": 96,
+     "mark": "faint",
+     "check": [
+      "The start plus money in minus money out is $1,000.00, and the end here is $1,800.00."
+     ],
+     "page": 0
+    },
+    {
+     "k": "bank_out",
+     "label": "Bank account: withdrawals in the month",
+     "v": 4812.4,
+     "sure": 61,
+     "mark": "faint",
+     "check": [
+      "The start plus money in minus money out is $1,000.00, and the end here is $1,800.00.",
+      "This one was hard to read on the picture.",
+      "Pen marks are on this line of the picture."
+     ],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "bank_begin",
+     "want": 1512.4,
+     "read": 1512.4,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_in",
+     "want": 4300,
+     "read": 4300,
+     "sure": 96,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_out",
+     "want": 4012.4,
+     "read": 4812.4,
+     "sure": 61,
+     "marked": true,
+     "result": "WRONG, MARKED"
+    },
+    {
+     "k": "bank_end",
+     "want": 1800,
+     "read": 1800,
+     "sure": 95,
+     "marked": true,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_acct",
+     "want": "7731",
+     "read": "7731",
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_kind",
+     "want": "checking",
+     "read": "checking",
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "bank/unseen_crumple_2",
+   "file": "bank__unseen_crumple_2.jpg",
+   "doc": "bank",
+   "variant": "unseen_crumple_2",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "bank",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "bank",
+   "ms": 2632,
+   "values": [
+    {
+     "k": "bank_acct",
+     "label": "Last 4 digits of the account",
+     "v": "7731",
+     "sure": 92,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_kind",
+     "label": "Kind of account",
+     "v": "checking",
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_end",
+     "label": "Bank account: ending balance",
+     "v": 1800,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_begin",
+     "label": "Bank account: beginning balance",
+     "v": 1512.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_in",
+     "label": "Bank account: deposits in the month",
+     "v": 4300,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "bank_out",
+     "label": "Bank account: withdrawals in the month",
+     "v": 4012.4,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "bank_begin",
+     "want": 1512.4,
+     "read": 1512.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_in",
+     "want": 4300,
+     "read": 4300,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_out",
+     "want": 4012.4,
+     "read": 4012.4,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_end",
+     "want": 1800,
+     "read": 1800,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_acct",
+     "want": "7731",
+     "read": "7731",
+     "sure": 92,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "bank_kind",
+     "want": "checking",
+     "read": "checking",
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    }
+   ],
+   "leaks": []
+  },
+  {
    "id": "card/clean",
    "file": "card__clean.png",
    "doc": "card",
    "variant": "clean",
    "group": "clean",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1880,
+   "ms": 1774,
    "values": [
     {
      "k": "card_acct",
@@ -15919,13 +21344,16 @@
    "doc": "card",
    "variant": "blurry",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 3862,
+   "ms": 3708,
    "values": [
     {
      "k": "card_apr",
@@ -15981,13 +21409,16 @@
    "doc": "card",
    "variant": "blurry_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "blurry",
    "why": "This picture is too blurry to read.",
    "tip": "Hold still, and tap the paper on the screen first.",
    "readAs": "card",
-   "ms": 3737,
+   "ms": 3551,
    "values": [],
    "rows": [
     {
@@ -16029,13 +21460,16 @@
    "doc": "card",
    "variant": "tilted",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2442,
+   "ms": 2395,
    "values": [
     {
      "k": "card_acct",
@@ -16133,13 +21567,16 @@
    "doc": "card",
    "variant": "sideways",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 3381,
+   "ms": 3355,
    "values": [
     {
      "k": "card_bal",
@@ -16226,13 +21663,16 @@
    "doc": "card",
    "variant": "dark",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2192,
+   "ms": 2005,
    "values": [
     {
      "k": "card_bal",
@@ -16327,13 +21767,16 @@
    "doc": "card",
    "variant": "dark_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "dark",
    "why": "This picture is too dark to read.",
    "tip": "Try near a window, or turn on a light.",
    "readAs": "card",
-   "ms": 83,
+   "ms": 73,
    "values": [],
    "rows": [
     {
@@ -16375,13 +21818,16 @@
    "doc": "card",
    "variant": "glare",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": "card_bal",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1916,
+   "ms": 1723,
    "values": [
     {
      "k": "card_bal",
@@ -16457,13 +21903,16 @@
    "doc": "card",
    "variant": "cut_off",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": "cut",
    "why": "Part of the paper is cut off at the edge.",
    "tip": "Move back until all four corners show.",
    "readAs": "card",
-   "ms": 66,
+   "ms": 60,
    "values": [],
    "rows": [
     {
@@ -16505,13 +21954,16 @@
    "doc": "card",
    "variant": "crumpled",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2033,
+   "ms": 1849,
    "values": [
     {
      "k": "card_bal",
@@ -16600,13 +22052,16 @@
    "doc": "card",
    "variant": "screenshot",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1601,
+   "ms": 1419,
    "values": [
     {
      "k": "card_acct",
@@ -16706,13 +22161,16 @@
    "doc": "card",
    "variant": "thumb",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": "card_apr",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2034,
+   "ms": 1789,
    "values": [
     {
      "k": "card_bal",
@@ -16788,13 +22246,16 @@
    "doc": "card",
    "variant": "handwriting",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": "card_min",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2141,
+   "ms": 1855,
    "values": [
     {
      "k": "card_bal",
@@ -16870,13 +22331,16 @@
    "doc": "card",
    "variant": "pen_on_digit",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": "card_limit",
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1940,
+   "ms": 1852,
    "values": [
     {
      "k": "card_bal",
@@ -16965,13 +22429,16 @@
    "doc": "card",
    "variant": "far",
    "group": "rough",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2100,
+   "ms": 2009,
    "values": [
     {
      "k": "card_acct",
@@ -17071,13 +22538,16 @@
    "doc": "card",
    "variant": "far_harsh",
    "group": "harsh",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": true,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 2335,
+   "ms": 2298,
    "values": [],
    "rows": [
     {
@@ -17119,13 +22589,16 @@
    "doc": "stubA",
    "variant": "as card",
    "group": "wrong card",
+   "level": null,
    "kind": "card",
+   "looks": "stub",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a pay stub, not a card statement.",
    "tip": null,
    "readAs": "card",
-   "ms": 1608,
+   "ms": 1665,
    "values": [],
    "rows": [],
    "leaks": []
@@ -17136,13 +22609,16 @@
    "doc": "bank",
    "variant": "as card",
    "group": "wrong card",
+   "level": null,
    "kind": "card",
+   "looks": "bank",
+   "unsure": false,
    "aimed": null,
    "refused": "other",
    "why": "This looks like a bank statement, not a card statement.",
    "tip": null,
    "readAs": "card",
-   "ms": 2095,
+   "ms": 2151,
    "values": [],
    "rows": [],
    "leaks": []
@@ -17153,13 +22629,16 @@
    "doc": "card",
    "variant": "blurry_light",
    "group": "probe",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1801,
+   "ms": 1900,
    "values": [
     {
      "k": "card_bal",
@@ -17254,13 +22733,16 @@
    "doc": "card",
    "variant": "dark_light",
    "group": "probe",
+   "level": null,
    "kind": "card",
+   "looks": null,
+   "unsure": false,
    "aimed": null,
    "refused": null,
    "why": null,
    "tip": null,
    "readAs": "card",
-   "ms": 1972,
+   "ms": 2017,
    "values": [
     {
      "k": "card_bal",
@@ -17315,6 +22797,154 @@
      "sure": 96,
      "marked": false,
      "result": "RIGHT"
+    },
+    {
+     "k": "card_apr",
+     "want": 0.26,
+     "read": 0.26,
+     "sure": 95,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "card_limit",
+     "want": 9000,
+     "read": 9000,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "card_acct",
+     "want": "0468",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "card/unseen_crumple_2",
+   "file": "card__unseen_crumple_2.jpg",
+   "doc": "card",
+   "variant": "unseen_crumple_2",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "card",
+   "looks": null,
+   "unsure": false,
+   "aimed": null,
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "card",
+   "ms": 2206,
+   "values": [
+    {
+     "k": "card_apr",
+     "label": "Credit card: interest rate (APR)",
+     "v": 0.26,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "card_bal",
+     "want": 7400,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "card_min",
+     "want": 222,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "card_apr",
+     "want": 0.26,
+     "read": 0.26,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "card_limit",
+     "want": 9000,
+     "read": null,
+     "result": "MISSED"
+    },
+    {
+     "k": "card_acct",
+     "want": "0468",
+     "read": null,
+     "result": "MISSED"
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "card/unseen_glare_on_min",
+   "file": "card__unseen_glare_on_min.jpg",
+   "doc": "card",
+   "variant": "unseen_glare_on_min",
+   "group": "unseen",
+   "level": "rough",
+   "kind": "card",
+   "looks": null,
+   "unsure": false,
+   "aimed": "card_min",
+   "refused": null,
+   "why": null,
+   "tip": null,
+   "readAs": "card",
+   "ms": 1985,
+   "values": [
+    {
+     "k": "card_bal",
+     "label": "Credit card: new balance",
+     "v": 7400,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "card_apr",
+     "label": "Credit card: interest rate (APR)",
+     "v": 0.26,
+     "sure": 95,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    },
+    {
+     "k": "card_limit",
+     "label": "Credit card: credit limit",
+     "v": 9000,
+     "sure": 96,
+     "mark": "clear",
+     "check": [],
+     "page": 0
+    }
+   ],
+   "rows": [
+    {
+     "k": "card_bal",
+     "want": 7400,
+     "read": 7400,
+     "sure": 96,
+     "marked": false,
+     "result": "RIGHT"
+    },
+    {
+     "k": "card_min",
+     "want": 222,
+     "read": null,
+     "result": "MISSED"
     },
     {
      "k": "card_apr",

@@ -41,6 +41,27 @@ const PROBES = [
   { name: 'dark_light', op: 'dark', options: { level: 0 } },
 ];
 
+// Second run: new rough pictures of the old papers. box: the value the glare sits on. pen: the value and the
+// character the pen mark goes through (always a 0, which then looks like an 8).
+const UNSEEN_ROUGH = [
+  { doc: 'stubA', name: 'unseen_blur_faint', op: 'blur', options: { level: 0, px: 0.5 } },
+  { doc: 'stubA', name: 'unseen_tilt_back_4', op: 'tilted', options: { angle: -4 } },
+  { doc: 'stubA', name: 'unseen_glare_on_net', op: 'glare', box: 'net' },
+  { doc: 'stubA', name: 'unseen_pen_on_gross', op: 'pen_digit', pen: ['gross', 2] },
+  { doc: 'stubA', name: 'unseen_crumple_2', op: 'crumpled' },
+  { doc: 'stubB', name: 'unseen_tilt_10', op: 'tilted', options: { angle: 10 } },
+  { doc: 'stubB', name: 'unseen_pen_on_state', op: 'pen_digit', pen: ['state', 5] },
+  { doc: 'w2', name: 'unseen_blur_faint', op: 'blur', options: { level: 0, px: 0.5 } },
+  { doc: 'w2', name: 'unseen_glare_on_box1', op: 'glare', box: 'w2_1' },
+  { doc: 'w2', name: 'unseen_pen_on_box17', op: 'pen_digit', pen: ['w2_17', 4] },
+  { doc: 'bank', name: 'unseen_tilt_12', op: 'tilted', options: { angle: 12 } },
+  { doc: 'bank', name: 'unseen_glare_on_end', op: 'glare', box: 'bank_end' },
+  { doc: 'bank', name: 'unseen_pen_on_out', op: 'pen_digit', pen: ['bank_out', 2] },
+  { doc: 'bank', name: 'unseen_crumple_2', op: 'crumpled' },
+  { doc: 'card', name: 'unseen_crumple_2', op: 'crumpled' },
+  { doc: 'card', name: 'unseen_glare_on_min', op: 'glare', box: 'card_min' },
+];
+
 // The wrong paper on the wrong card: a clean picture of one paper, given to the card of another kind.
 const WRONG_CARD = [['w2', 'stub'], ['bank', 'w2'], ['card', 'bank'], ['stubA', 'card'], ['bank', 'card'], ['stubB', 'w2'], ['w2', 'bank'], ['card', 'stub'], ['stubC', 'bank']];
 
@@ -152,6 +173,45 @@ async function main() {
       truth.push({ id: `${doc.id}/${v.name}`, file, doc: doc.id, variant: v.name, group: 'probe', kind: doc.kind, fields: doc.fields });
     }
   }
+
+  // ---- Added for the second run: pictures the builder of the reader has never seen. All are made after the ones
+  // above, so every earlier picture keeps its seed and stays the same, byte for byte.
+  // 1. A new stub layout (stub D): clean, then every rough picture.
+  for (const doc of docs.unseen) {
+    const drawn = await drawPaper(paper, doc);
+    const clean = await make(doc, drawn, 'clean', 'clean');
+    truth.push({ id: `${doc.id}/clean`, file: clean, doc: doc.id, variant: 'clean', group: 'unseen', level: 'clean', kind: doc.kind, fields: doc.fields });
+    const right = Math.max(...Object.keys(doc.fields).filter(k => drawn.boxes[k]).map(k => drawn.boxes[k].x + drawn.boxes[k].w));
+    for (const v of VARIANTS) {
+      const options = { ...(v.options || {}) };
+      let aimed = null;
+      if (v.op === 'cut') options.cutAt = right - 38;
+      if (v.aim === 'glare' || v.aim === 'thumb' || v.aim === 'note') { aimed = doc.aim[v.aim]; options.box = drawn.boxes[aimed]; }
+      if (v.aim === 'note') options.noteText = 'ask HR 2,480?';
+      if (v.aim === 'pen') { aimed = doc.aim.pen.field; options.charBox = drawn.boxes[aimed].chars[doc.aim.pen.char]; }
+      const file = await make(doc, drawn, v.name, v.op, options);
+      truth.push({ id: `${doc.id}/${v.name}`, file, doc: doc.id, variant: v.name, group: 'unseen', level: v.group, kind: doc.kind, aimed, fields: doc.fields });
+    }
+  }
+  // 2. New rough pictures of the old papers: another blur, other tilts, glare in another place, a pen mark on
+  //    another digit, other folds.
+  for (const doc of docs.main) {
+    const todo = UNSEEN_ROUGH.filter(u => u.doc === doc.id);
+    if (!todo.length) continue;
+    const drawn = await drawPaper(paper, doc);
+    for (const u of todo) {
+      const options = { ...(u.options || {}) };
+      if (u.box) options.box = drawn.boxes[u.box];
+      if (u.pen) options.charBox = drawn.boxes[u.pen[0]].chars[u.pen[1]];
+      const file = await make(doc, drawn, u.name, u.op, options);
+      truth.push({ id: `${doc.id}/${u.name}`, file, doc: doc.id, variant: u.name, group: 'unseen', level: 'rough', kind: doc.kind, aimed: u.box || (u.pen && u.pen[0]) || null, fields: doc.fields });
+    }
+  }
+  // 3. The two pages of the two-page stub given together, as one paper (the front door takes this since the
+  //    second run). The answer key is the whole stub B.
+  const whole = docs.main.find(d => d.id === 'stubB');
+  truth.push({ id: 'stubB, two pages as one paper', files: ['stubB_page1__clean.png', 'stubB_page2__clean.png'], file: 'stubB_page1__clean.png + stubB_page2__clean.png',
+    doc: 'stubB_pages', variant: 'two pages together', group: 'two pages', kind: 'stub', fields: whole.fields });
 
   await browser.close();
   const key = { seed: SEED, madeBy: 'tools/photo_proof/make.cjs', note: 'The answer key. It comes from docs.cjs only, never from what the reader said.', pictures: truth };

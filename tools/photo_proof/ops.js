@@ -114,21 +114,22 @@ const OPS = {
   },
 
   // Out of focus. level 1: a hurried phone photo. level 2: clearly out of focus. level 0: only a little soft.
-  blur(img, rand, { level }) {
+  blur(img, rand, { level, px }) {
     const d = paperOnDesk(img, rand);
     paperTone(d.ctx, d.c.width, d.c.height);
-    const out = filtered(d.c, `blur(${[0.8, 1.6, 3.2][level]}px)`);
+    const out = filtered(d.c, `blur(${px || [0.8, 1.6, 3.2][level]}px)`); // px: a blur size of its own (second run)
     addGrain(out.getContext('2d'), out.width, out.height, rand, 4);
     return { c: out };
   },
 
   // Held at an angle: the paper is turned about 7 degrees on the desk.
-  tilted(img, rand) {
-    const big = newCanvas(img.width * 1.22, img.height * 1.16);
+  tilted(img, rand, { angle = 7 } = {}) {
+    const grow = Math.abs(angle) / 7; // a bigger turn needs more desk around the paper
+    const big = newCanvas(img.width * (1 + 0.22 * grow), img.height * (1 + 0.16 * grow));
     const ctx = big.getContext('2d');
     drawDesk(ctx, big.width, big.height, rand);
     ctx.translate(big.width / 2, big.height / 2);
-    ctx.rotate((7 * Math.PI) / 180);
+    ctx.rotate((angle * Math.PI) / 180);
     drawPaperWithShadow(ctx, img, img.width, img.height, 18);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     paperTone(ctx, big.width, big.height);

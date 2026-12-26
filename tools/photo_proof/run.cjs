@@ -61,10 +61,11 @@ async function main() {
   for (const [key, list] of byKind) {
     for (let i = 0; i < list.length; i += BATCH) {
       const part = list.slice(i, i + BATCH);
-      const out = await readPictures(part.map(t => path.join(PICTURES, t.file)), { kind: key || null });
+      // One entry is one paper: a file, or (second run) a list of files that are its pages, in order.
+      const out = await readPictures(part.map(t => (t.files ? t.files.map(f => path.join(PICTURES, f)) : path.join(PICTURES, t.file))), { kind: key || null });
       part.forEach((t, n) => {
         const got = out[n];
-        results.push({ id: t.id, file: t.file, doc: t.doc, variant: t.variant, group: t.group, kind: t.kind, expectKind: t.expectKind, aimed: t.aimed || null,
+        results.push({ id: t.id, file: t.file, doc: t.doc, variant: t.variant, group: t.group, level: t.level || null, kind: t.kind, looks: got.looks || null, unsure: !!got.unsure, expectKind: t.expectKind, aimed: t.aimed || null,
           refused: got.refused, why: got.why || null, tip: got.tip || null, readAs: got.kind, ms: got.ms, values: got.values, rows: score(t, got), leaks: leaks(got) });
       });
       console.log(`${results.length} of ${truth.length} read`);
