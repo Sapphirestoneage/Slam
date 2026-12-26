@@ -2,12 +2,12 @@
 // What matters to you (`#/values`): about two minutes of taps, offered after the first plan and never forced. Which
 // of two life areas matters more, what each spending group could give, how firm each goal is, and the ideal life
 // right now. Every tap is kept at once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, rail, mount, math, status, back } from '../ui.js?v=ce0b67e1';
-import * as store from '../store.js?v=ce0b67e1';
-import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=ce0b67e1';
-import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=ce0b67e1';
-import { everyGoal } from '../math/goalplans.js?v=ce0b67e1';
-import { money, pct } from '../math/fmt.js?v=ce0b67e1';
+import { h, btn, chip, rail, mount, math, status, back } from '../ui.js?v=42c225c0';
+import * as store from '../store.js?v=42c225c0';
+import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=42c225c0';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=42c225c0';
+import { everyGoal } from '../math/goalplans.js?v=42c225c0';
+import { money, pct } from '../math/fmt.js?v=42c225c0';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const area = id => AREAS.find(a => a[0] === id);

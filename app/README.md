@@ -131,6 +131,7 @@ The parts you will meet most:
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
+| `js/math/map.js` | The map: the road as layers of data. Four sections over the nine steps (done, here, ahead), each step's numbers, math and the questions that feed it, the stops (goals) and saved life changes between the steps, a life change as a step back with the month cash and investments are back to where they were, three ways to a stop (Lean, Usual, Comfortable: `WAYS` in `rules.js`, each a guess) with price and date, and `moved`: what changed between two maps, in words. |
 | `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
@@ -211,9 +212,11 @@ The parts you will meet most:
 |------|---------------|
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
-| `js/screens/ask.js` | One question per screen. |
+| `js/screens/ask.js` | One question per screen. `askIn` puts the same question inside a box of another screen (the map). |
 | `js/screens/life.js` | The life view in three views (Timeline, List, Road), the taps for a Want date, and ranking the goals by dragging. |
-| `js/screens/road.js` | The road as a graphic: nine steps in a line with "you are here". Beside it, SPARKS and the giving switch. |
+| `js/screens/road.js` | The top layer of the map: the four sections over the nine steps in a line, with "you are here". Beside it, SPARKS and the giving switch. |
+| `js/screens/map.js` | The map on the Path tab: one layered flow chart that never leaves the page. Sections open to steps, a step to its numbers, then its details, then the question itself, each inside its box. "Recalculating" and what moved after a change, with a short list of it. |
+| `js/screens/stops.js` | The stops on the map: a goal or a saved life change as a box between two steps, a step back with the month you recover, three ways there to tap, and the plus that adds a goal or a life change in place. |
 | `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's progress list, the admin's question editor. |
 | `js/screens/invite.js` | File links: the admin's "Add a person" card (copy the link, text it, show its QR code, new link, cancel link) and the join page the link opens. |
 | `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
@@ -241,7 +244,7 @@ The parts you will meet most:
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
 | `js/screens/openbars.js` | The slim lines on Today: questions still open or skipped, numbers that are still guesses, and (also on the reveal, the one-page plan and the ratios) debts and accounts with no amount, one tap each. |
-| `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
+| `js/screens/path.js` | The Path tab: the lit path, the map, the cards each step holds in its details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
 | `js/screens/outlook.js` | The What if sliders, the life view, Level 2 "Sharpen your plan". |
 | `js/screens/charts.js` | The Charts page: growth, where your money goes, the milestone timeline and debt payoff, one at a time, each with its math. |

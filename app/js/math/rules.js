@@ -175,6 +175,26 @@ export const SIM = {
   workHours: (40 * 52) / 12, // a full-time month
 };
 
+// Three ways to a stop on the map (js/math/map.js, SLAM-VISION-1 part 6; the depth view of part 10 reads the same
+// rows): Lean, Usual and Comfortable, each a share of the stop's usual price (or of a monthly amount). EVERY SHARE
+// IS A GUESS, SLAM's own, set Dec 26 2026: no public table splits the price of a goal into three levels. A quarter
+// under and a quarter over is the same step SLAM trims a spending line by (valuesTrim above). The app shows the
+// share beside each way, with the word Guess.
+const way = (id, name, share, say) => ({
+  id,
+  name,
+  share,
+  say,
+  source: 'SLAM\u2019s own guess',
+  date: '2026-12-26',
+  guess: true,
+});
+export const WAYS = [
+  way('lean', 'Lean', 0.75, 'The plain version: a quarter under the usual price'),
+  way('usual', 'Usual', 1, 'The price you gave'),
+  way('comfortable', 'Comfortable', 1.25, 'With room to spare: a quarter over the usual price'),
+];
+
 // Skills that lower a goal's price (js/math/goalplans.js, SLAM-VISION-1 part 4): for each kind of goal, skills of
 // the skill tree (game/data/skills.js, by id) with the share of the price each one could take off, low to high.
 // EVERY ROW IS A GUESS, read Dec 26 2026. No public table gives a saving as a share of a goal's price, so each

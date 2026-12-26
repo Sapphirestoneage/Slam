@@ -647,6 +647,8 @@ summary small,
 /* A fold: a part that stays closed until asked for. The arrow says it opens. */
 .fold > summary,
 .step > summary,
+.msecbox > summary,
+.mstop > summary,
 .then > summary,
 .came > summary {
   list-style: none;
@@ -654,6 +656,8 @@ summary small,
 }
 .fold > summary::after,
 .step > summary::after,
+.msecbox > summary::after,
+.mstop > summary::after,
 .then > summary::after,
 .came > summary::after {
   content: '\25be';
@@ -663,6 +667,8 @@ summary small,
 }
 .fold[open] > summary::after,
 .step[open] > summary::after,
+.msecbox[open] > summary::after,
+.mstop[open] > summary::after,
 .then[open] > summary::after,
 .came[open] > summary::after {
   transform: rotate(180deg);

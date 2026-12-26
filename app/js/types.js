@@ -123,9 +123,10 @@
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
- * @property {{ wants?: Record<string, string>, rank?: string[], view?: string }} [life] The life view: when the person
- *   wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank
- *   order, and the view last picked.
+ * @property {{ wants?: Record<string, string>, rank?: string[], view?: string, ways?: Record<string, string> }} [life]
+ *   The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like
+ *   '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map (by the id
+ *   of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out).
  * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
  *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.
  * @property {{id: string, name: string, email?: string}[]} [people] The people on the plan beyond the person and a partner.

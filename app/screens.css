@@ -758,17 +758,20 @@ input.count {
   display: grid;
   gap: 8px;
 }
-.step {
+.step,
+.msecbox {
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: var(--r);
 }
-.step > summary {
+.step > summary,
+.msecbox > summary {
   padding: 10px 14px;
   min-height: 56px;
   align-items: center;
 }
-.step .mark {
+.step .mark,
+.msecbox > summary > .mark {
   flex: none;
   width: 30px;
   height: 30px;
@@ -780,16 +783,19 @@ input.count {
   font-size: var(--t-s);
   font-weight: 800;
 }
-.step .what {
+.step .what,
+.msecbox .what {
   min-width: 0;
   flex: 1;
 }
-.step .what small {
+.step .what small,
+.msecbox .what small {
   display: block;
   color: var(--muted);
   font-weight: 500;
 }
-.step .when {
+.step .when,
+.msecbox .when {
   flex: none;
   max-width: 34%;
   text-align: right;
@@ -797,10 +803,12 @@ input.count {
   font-weight: 700;
   color: var(--muted);
 }
-.step > summary::after {
+.step > summary::after,
+.msecbox > summary::after {
   margin-left: 0;
 }
-.step.done .mark {
+.step.done .mark,
+.msec.done > .msecbox > summary > .mark {
   background: var(--good);
   border-color: var(--good);
   color: var(--ink);
@@ -809,10 +817,12 @@ input.count {
   color: var(--muted);
   font-weight: 600;
 }
-.step.now {
+.step.now,
+.msec.here > .msecbox {
   border-color: var(--sap);
 }
-.step.now .mark {
+.step.now .mark,
+.msec.here > .msecbox > summary > .mark {
   background: var(--fill);
   border-color: var(--sap2);
   color: var(--on-fill);
@@ -828,15 +838,185 @@ input.count {
 .step.hold > summary {
   opacity: 0.6;
 }
-.step .body {
+.step .body,
+.mstop > .body {
   padding: 0 14px 14px;
   border-top: 1px solid var(--edge);
 }
-.step .body > * {
+.step .body > *,
+.mstop > .body > * {
   margin-top: 12px;
 }
 .step .body > .muted {
   margin-bottom: 0;
+}
+/* ==== The map ====
+   screens/map.js and screens/stops.js: sections, steps, stops and the plus, each a box that opens in place (a
+   section and a stop are drawn like a step, above). A line joins the boxes down the left. Boxes stack at every width. */
+.roadmap {
+  margin: 0 0 14px;
+}
+.roadmap .road {
+  margin: 0;
+}
+.rsecs {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.rsecs span {
+  padding-bottom: 3px;
+  border-bottom: 3px solid var(--line);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  overflow: hidden;
+}
+.rsecs .done,
+.msec.done > .msecbox {
+  border-color: var(--good);
+}
+.rsecs .here {
+  border-color: var(--sap2);
+  color: var(--text);
+}
+.msecs,
+.msteps,
+.msteps > li,
+.mafter {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.msteps {
+  padding: 4px 12px 14px;
+}
+.mafter {
+  margin-top: 18px;
+}
+.msec {
+  position: relative;
+}
+/* The line between two boxes. */
+.msec + .msec::before,
+.msteps > li + li::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 28px;
+  height: 10px;
+  border-left: 2px solid var(--line);
+}
+.msecbox {
+  border-color: var(--line);
+}
+.msecbox > summary > .mark {
+  border-radius: var(--r-s);
+}
+.msteps .step {
+  background: var(--panel2);
+}
+.msteps .card {
+  background: var(--panel);
+}
+.herepill {
+  display: block;
+  width: max-content;
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--sap2);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+/* A stop or a life change: a dashed box, so it reads as beside the steps and not one of them. */
+.mstop {
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+}
+.mstop.back {
+  border-color: var(--warn);
+}
+.mstop .mark {
+  border: 0;
+  color: var(--sap2);
+}
+/* The plus between two steps: a small round button on the line. Open, it is a box. */
+.mplus > summary {
+  list-style: none;
+  gap: 8px;
+  width: max-content;
+  min-height: 44px;
+  margin-left: 14px;
+  color: var(--sap2);
+  font-size: var(--t-s);
+}
+.plusmark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  font-weight: 800;
+}
+.mplus[open],
+.askspot:not(:empty) {
+  padding: 0 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.goalform,
+.goalform .btn.wide,
+.askspot > .btn {
+  margin-top: 12px;
+}
+/* Details, and the question itself, inside a step. */
+.mdet {
+  margin-bottom: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--edge);
+}
+.mdet > * + * {
+  margin-top: 12px;
+}
+.askspot:not(:empty) {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-color: var(--sap);
+}
+.ways .chips.three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 6px 0;
+}
+/* "Recalculating", then what moved. */
+.mapnote {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--sap);
+  border-radius: var(--r-m);
+  background: var(--panel2);
+  font-size: var(--t-s);
+}
+.mapnote ul,
+.mlog ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.mlog {
+  font-size: var(--t-s);
+  color: var(--muted);
 }
 /* ==== Where money flows, and the order of accounts ====
    screens/jobs.js and the flow card. */

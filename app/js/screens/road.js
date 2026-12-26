@@ -1,40 +1,52 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The road (ticket 23): the nine steps in a line, done ones filled in, a "you are here" marker and the expected
-// date under each. Tapping a step opens it. Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=ce0b67e1';
-import * as store from '../store.js?v=ce0b67e1';
-import { beside } from '../math/path.js?v=ce0b67e1';
-import { terms } from '../terms.js?v=ce0b67e1';
-import { clientMode } from '../live.js?v=ce0b67e1';
+// The road (ticket 23), now the top layer of the map (screens/map.js): the four sections over the nine steps in a
+// line, done ones filled in, a "you are here" marker and the expected date under each. Tapping a step opens it.
+// Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
+import { h, btn } from '../ui.js?v=42c225c0';
+import * as store from '../store.js?v=42c225c0';
+import { beside } from '../math/path.js?v=42c225c0';
+import { topLayer } from '../math/map.js?v=42c225c0';
+import { terms } from '../terms.js?v=42c225c0';
+import { clientMode } from '../live.js?v=42c225c0';
 
 // Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
 // Coast FI) shows beside its plain name. Everyone else sees one name for each step.
 export const coachView = () => store.peeking() && !clientMode();
 export const stepName = s => (s.coach && coachView() ? `${s.name} · ${s.coach}` : s.name);
 
-/** steps: what math/today.js pathView returns. open(step, i): what a tap on a step does. */
+/** The top layer of the map: the four sections over the lit path, with "You are here". steps: what math/today.js
+ *  pathView returns (or the copy a share link shows). open(step, i): what a tap on a step does. */
 export function road(steps, open) {
   const cur = steps.find(s => s.state === 'now') ?? steps.find(s => s.state === 'unknown');
   return h(
-    'ol',
-    { class: 'road' },
-    steps.map((s, i) =>
-      h(
-        'li',
-        { class: `${s.state}${i < 2 ? ' first' : i > 6 ? ' last' : ''}` },
-        s === cur ? h('span', { class: 'here' }, 'You are here') : null,
+    'div',
+    { class: 'roadmap' },
+    h(
+      'div',
+      { class: 'rsecs', 'aria-hidden': 'true' },
+      topLayer(steps).map(sec => h('span', { class: sec.state, style: `grid-column: span ${sec.span}` }, sec.name))
+    ),
+    h(
+      'ol',
+      { class: 'road' },
+      steps.map((s, i) =>
         h(
-          'button',
-          {
-            type: 'button',
-            'aria-label': `Step ${i + 1}: ${s.act}. ${s.whenText ?? ''}`,
-            'aria-current': s === cur ? 'step' : null,
-            onclick: () => open(s, i),
-          },
-          s.state === 'done' ? '✓' : String(i + 1)
-        ),
-        h('small', { class: 'rname' }, terms(stepName(s))),
-        s.whenText ? h('small', { class: 'rwhen' }, s.whenText) : null
+          'li',
+          { class: `${s.state}${i < 2 ? ' first' : i > 6 ? ' last' : ''}` },
+          s === cur ? h('span', { class: 'here' }, 'You are here') : null,
+          h(
+            'button',
+            {
+              type: 'button',
+              'aria-label': `Step ${i + 1}: ${s.act}. ${s.whenText ?? ''}`,
+              'aria-current': s === cur ? 'step' : null,
+              onclick: () => open(s, i),
+            },
+            s.state === 'done' ? '\u2713' : String(i + 1)
+          ),
+          h('small', { class: 'rname' }, terms(stepName(s))),
+          s.whenText ? h('small', { class: 'rwhen' }, s.whenText) : null
+        )
       )
     )
   );

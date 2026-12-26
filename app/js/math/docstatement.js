@@ -3,7 +3,7 @@
 // benefits summary. Like the readers in docpaper.js: the printed lines of the document in, as plain text already
 // scrubbed, and what was found out: [{ k, v, line }]. A reader never guesses: what it does not find is left out.
 // Pure: no file, no screen.
-import { CENTS, PCT, num, seen, after, percentAfter, last4, under, first, listOf, has } from './docpaper.js?v=ce0b67e1';
+import { CENTS, PCT, num, seen, after, percentAfter, last4, under, first, listOf, has } from './docpaper.js?v=42c225c0';
 
 // The balance after the newest row of a bank export: a table whose first line names a Date and ends in Balance,
 // each row a date and its numbers, the balance last. The rows may run oldest first or newest first.

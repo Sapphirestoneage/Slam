@@ -138,9 +138,14 @@ const PICKS = [
     if (!(await line.isVisible())) await page.locator('.drawer .mgroup', { has: page.locator('.mlist > button', { hasText: name }) }).first().locator('> summary').click();
     await line.click(); await page.waitForSelector('.drawer', { state: 'detached' });
   };
-  await from('.panel', 'The road'); await page.waitForSelector('.step');
-  const path = await page.evaluate(() => ({ steps: document.querySelectorAll('.step').length, open: document.querySelectorAll('.step[open]').length, now: document.querySelectorAll('.step.now[open] .move').length }));
-  if (path.steps !== 9 || path.open !== 1 || path.now !== 1) errors.push(`path: ${JSON.stringify(path)}`);
+  // The road is the map (SLAM-VISION-1 part 6): closed at first, only the four sections and the lit path show. A tap
+  // opens the section you are in, then the step you are on with its next move, without leaving the page.
+  await from('.panel', 'The road'); await page.waitForSelector('.map');
+  const top = await page.evaluate(() => ({ secs: document.querySelectorAll('.msec').length, open: document.querySelectorAll('.map details[open]').length, here: document.querySelectorAll('.msec.here').length, lit: document.querySelectorAll('.roadmap .road li').length }));
+  if (top.secs !== 4 || top.open !== 0 || top.here !== 1 || top.lit !== 9) errors.push(`map, top layer: ${JSON.stringify(top)}`);
+  await page.locator('.msec.here > .msecbox > summary').click(); await page.locator('.msec.here .step.now > summary').click(); await page.waitForSelector('.step.now[open] .move');
+  const path = await page.evaluate(() => ({ steps: document.querySelectorAll('.step').length, open: document.querySelectorAll('.step[open]').length, now: document.querySelectorAll('.step.now[open] .move').length, at: location.hash }));
+  if (path.steps < 1 || path.open !== 1 || path.now !== 1 || path.at !== '#/path') errors.push(`path: ${JSON.stringify(path)}`);
   if (OUT) await page.screenshot({ path: `${OUT}/path.png`, fullPage: true });
   await from('.panel', 'Profile'); await page.waitForSelector('.pgroup');
   const prof = await page.evaluate(() => ({ groups: document.querySelectorAll('.pgroup').length, open: document.querySelectorAll('.pgroup[open]').length }));

@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=ce0b67e1';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=42c225c0';
 import {
   val,
   usableCash,
@@ -18,19 +18,19 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=ce0b67e1';
-import { goalPlans, afterGoals, goalPile, stopAge } from './goalplans.js?v=ce0b67e1';
-import { ladder } from './flow.js?v=ce0b67e1';
-import { basics, monthsTo } from './retire.js?v=ce0b67e1';
-import { healthPlan, healthPile } from './after.js?v=ce0b67e1';
-import { debtPlan } from './moves.js?v=ce0b67e1';
-import { EFFECTS } from './sims.js?v=ce0b67e1';
-import { moveOut } from './edges.js?v=ce0b67e1';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=ce0b67e1';
+} from './picture.js?v=42c225c0';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=42c225c0';
+import { ladder } from './flow.js?v=42c225c0';
+import { basics, monthsTo } from './retire.js?v=42c225c0';
+import { healthPlan, healthPile } from './after.js?v=42c225c0';
+import { debtPlan } from './moves.js?v=42c225c0';
+import { EFFECTS } from './sims.js?v=42c225c0';
+import { moveOut } from './edges.js?v=42c225c0';
+import { sources, monthly, MONTHS_FOR } from './income.js?v=42c225c0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
-const monthsUntil = (yearMonth, now) => {
+export const monthsUntil = (yearMonth, now) => {
   const [y, m] = yearMonth.split('-').map(Number);
   return (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
 };
@@ -50,8 +50,14 @@ export function timeline(p, now = new Date()) {
   };
   for (const s of p.stretches ?? []) {
     // life: the name of the saved change, so the three states of a number (math/states.js) can tell it from the rest.
-    for (const e of EFFECTS[s.sim]?.(p, s.x) ?? [])
-      add(monthsUntil(s.start, now), { ...e, life: s.title ?? 'A life change' });
+    // The way picked on the map (Lean, Usual, Comfortable) is a share of what the change costs, never of what it
+    // brings in.
+    const k = wayOf(p, s.id).share,
+      cost = v => (v > 0 ? v * k : v);
+    for (const e of EFFECTS[s.sim]?.(p, s.x) ?? []) {
+      const sized = { ...e, ...(e.once ? { once: cost(e.once) } : {}), ...(e.spend ? { spend: cost(e.spend) } : {}) };
+      add(monthsUntil(s.start, now), { ...sized, life: s.title ?? 'A life change' });
+    }
   }
   // Each goal with a cost and a date is set aside each month until then.
   // It starts once the heavy debt is gone. The cash it already has leaves on the day it is spent.

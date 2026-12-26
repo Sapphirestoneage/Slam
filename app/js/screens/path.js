@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The path: the nine steps in order. Done steps are a tick, the step you are on is open with its numbers and its
-// move, later steps carry their date. Each step holds the details that belong to it (money flow under step 1,
-// debts under heavy debt, taxes under retiring on time, the chart under FI). The rest of the plan is folded below.
+// The path: the map (screens/map.js) with the lit path over it. Sections open to steps, a step to its numbers, then
+// its details: each step holds the cards that belong to it (money flow under step 1, debts under heavy debt, taxes
+// under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=ce0b67e1';
-import * as store from '../store.js?v=ce0b67e1';
-import { road, besideRoad, stepName } from './road.js?v=ce0b67e1';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=ce0b67e1';
-import { returnOf, drawOf } from '../math/retire.js?v=ce0b67e1';
-import { pathView } from '../math/today.js?v=ce0b67e1';
-import { nextMoves } from '../math/moves.js?v=ce0b67e1';
-import { safety } from '../math/outlook.js?v=ce0b67e1';
-import { sharpenCard } from './outlook.js?v=ce0b67e1';
-import { overTime } from './charts.js?v=ce0b67e1';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=ce0b67e1';
-import { moveCard } from './plan.js?v=ce0b67e1';
-import { money, pct } from '../math/fmt.js?v=ce0b67e1';
+import { h, btn, tile, rail, mount } from '../ui.js?v=42c225c0';
+import * as store from '../store.js?v=42c225c0';
+import { road, besideRoad } from './road.js?v=42c225c0';
+import { mapView, openStep } from './map.js?v=42c225c0';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=42c225c0';
+import { returnOf, drawOf } from '../math/retire.js?v=42c225c0';
+import { pathView } from '../math/today.js?v=42c225c0';
+import { nextMoves } from '../math/moves.js?v=42c225c0';
+import { safety } from '../math/outlook.js?v=42c225c0';
+import { sharpenCard } from './outlook.js?v=42c225c0';
+import { overTime } from './charts.js?v=42c225c0';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=42c225c0';
+import { moveCard } from './plan.js?v=42c225c0';
+import { money, pct } from '../math/fmt.js?v=42c225c0';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -33,50 +34,22 @@ export function pathScreen(root, data, go) {
       bizCard(p),
       row(link('Joy per dollar', 'joy'), link('Add a bank or card file', 'actual')),
     ],
-    littlee: () => [row(link('Update my balances', 'q/accounts?from=plan'))],
-    match: () => [
-      row(
-        link('Try pre-tax or Roth with my numbers', 'sims/roth'),
-        steps.find(s => s.id === 'match').state === 'skip' ? link('It applies to me now', 'q/match?from=plan') : null
-      ),
-    ],
-    heavy: () => [debtCard(p, left.v), row(link('Update what I owe', 'q/debts?from=plan'))],
-    bige: () => [row(link('Update my balances', 'q/accounts?from=plan'))],
+    match: () => [row(link('Try pre-tax or Roth with my numbers', 'sims/roth'))],
+    heavy: () => [debtCard(p, left.v)],
     invest: () => [taxCard(p, go)],
     fi: () => [overTime(p, now), row(link('After work stops: will the money last?', 'later'))],
   };
 
-  const step = (s, i) =>
-    h(
-      'details',
-      { class: `step ${s.state}`, open: s === cur ? true : null },
-      h(
-        'summary',
-        {},
-        h('span', { class: 'mark' }, s.state === 'done' ? '✓' : String(i + 1)),
-        h('span', { class: 'what' }, h('strong', {}, s.act), h('small', {}, stepName(s))),
-        h('span', { class: 'when' }, s.whenText)
-      ),
-      h(
-        'div',
-        { class: 'body' },
-        h('p', { class: 'muted' }, s.get),
-        s.share == null
-          ? null
-          : h(
-              'div',
-              // The bar is a picture of the figure in words under it. With no figure there is nothing to say aloud.
-              s.figure
-                ? { class: 'stepfill', role: 'img', 'aria-label': s.figure }
-                : { class: 'stepfill', 'aria-hidden': 'true' },
-              h('i', { style: `width:${Math.round(s.share * 100)}%` })
-            ),
-        s.figure ? h('p', { class: 'figure' }, s.figure) : null,
-        s === cur && move ? h('ol', { class: 'moves' }, moveCard(move, 0, go)) : null,
-        (inside[s.id]?.() ?? []).filter(Boolean)
-      )
-    );
-
+  // Draw again in place after a change made inside a box: the page keeps its spot.
+  const again = () => {
+    const y = window.scrollY;
+    pathScreen(root, data, go);
+    window.scrollTo(0, y);
+  };
+  const view = mapView(p, data, go, again, {
+    inside: s => (inside[s.id]?.() ?? []).filter(Boolean),
+    move: () => (move ? h('ol', { class: 'moves' }, moveCard(move, 0, go)) : null),
+  });
   const sn = savedNow(p),
     sr = savingsRate(p),
     sl = slowLeft(p),
@@ -118,17 +91,17 @@ export function pathScreen(root, data, go) {
           'p',
           { class: 'muted' },
           cur
-            ? `Nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap any step to open it.`
+            ? `Four sections, nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap a box to open it.`
             : 'Every step is done. Work is a choice.'
         )
       ),
-      road(steps, (s, i) => {
-        const el = root.querySelectorAll('.step')[i];
-        el.open = true;
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      road(steps, s => {
+        openStep(view.m, s.id);
+        again();
+        root.querySelector(`.step.${s.state}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }),
-      h('div', { class: 'steps' }, steps.map(step)),
-      besideRoad(p, go, () => pathScreen(root, data, go)),
+      view.el,
+      besideRoad(p, go, again),
       h('h2', { class: 'more' }, 'More in your plan'),
       fold('Sharpen your plan', [sharpenCard(p, data, go, now), sharpen(p, data, go)]),
       fold('More numbers', [numbers]),

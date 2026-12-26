@@ -2,11 +2,11 @@
 // What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor ("what
 // you need if you trimmed what you said you could"), where the month goes beside what matters, and the order of the
 // goals. Nothing here judges: it sets two shares side by side and leaves the reading to the person. Pure.
-import { RULES } from './rules.js?v=ce0b67e1';
-import { val, both, spending } from './picture.js?v=ce0b67e1';
-import { GROUPS } from './actual.js?v=ce0b67e1';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=ce0b67e1';
-import { money, pct, num } from './fmt.js?v=ce0b67e1';
+import { RULES } from './rules.js?v=42c225c0';
+import { val, both, spending } from './picture.js?v=42c225c0';
+import { GROUPS } from './actual.js?v=42c225c0';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=42c225c0';
+import { money, pct, num } from './fmt.js?v=42c225c0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {string[]} pair */

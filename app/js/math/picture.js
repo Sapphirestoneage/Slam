@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=ce0b67e1';
-import { money, num } from './fmt.js?v=ce0b67e1';
-import { fill, fillSay } from './guess.js?v=ce0b67e1';
-import { sourceIncome } from './income.js?v=ce0b67e1';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=42c225c0';
+import { money, num } from './fmt.js?v=42c225c0';
+import { fill, fillSay } from './guess.js?v=42c225c0';
+import { sourceIncome } from './income.js?v=42c225c0';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=ce0b67e1';
+import { setAside } from './tax.js?v=42c225c0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];

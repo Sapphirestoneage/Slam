@@ -2,12 +2,12 @@
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
 // cushion come off first, and it waits until the heavy debt is gone. A goal after work stops is spending at an age,
 // paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=ce0b67e1';
-import { ladder } from './flow.js?v=ce0b67e1';
-import { debtPlan } from './moves.js?v=ce0b67e1';
-import { isRetired } from './income.js?v=ce0b67e1';
-import { RULES, GOAL_SKILLS } from './rules.js?v=ce0b67e1';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=ce0b67e1';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=42c225c0';
+import { ladder } from './flow.js?v=42c225c0';
+import { debtPlan } from './moves.js?v=42c225c0';
+import { isRetired } from './income.js?v=42c225c0';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=42c225c0';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=42c225c0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -43,6 +43,10 @@ export function goalWhen(p, when) {
   const after = age != null && (isRetired(p) || when === 'after' || (when !== 'before' && age + years >= stop));
   return { years: Math.max(after ? 0 : 1, years), side: after ? 'after' : 'before' };
 }
+// The way to a stop the person picked on the map (p.life.ways, by the id of a goal or a life change): Usual until
+// they pick. RULES WAYS has the three, each a guess.
+/** @param {Plan} p */
+export const wayOf = (p, id) => WAYS.find(w => w.id === p.life?.ways?.[id]) ?? WAYS[1];
 // Three prices for a goal (RULES GOAL_SKILLS, every row a guess): full, with the skills you have (the ones marked
 // done on Learn, p.skills) and with every skill listed for this kind of goal. Each skill takes the middle of its
 // range off what is left after the one before, so two skills never take off more than the whole price.
@@ -109,9 +113,12 @@ const dated = p =>
   ])
     .filter(g => GOALS[g.kind] && g.cost != null && goalWhen(p, g.when))
     .map(g => {
-      // price: what the goal costs with the skills the person has. The monthly amount is worked out from it.
-      const price = skillPrices(p, g).have;
-      return { ...g, price, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
+      // usual: what the goal costs with the skills the person has. price: that, the way the person picked on the map
+      // (Lean, Usual, Comfortable). The monthly amount is worked out from the price.
+      const usual = skillPrices(p, g).have,
+        way = wayOf(p, g.id),
+        price = Math.round(usual * way.share);
+      return { ...g, usual, way: way.id, price, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
     });
 // The goals before work stops, each as a monthly amount. fits: this goal and the ones before it fit in what is
 // left over.
@@ -145,6 +152,8 @@ export function goalPlans(p, now = new Date()) {
         when: g.when,
         cost: g.cost,
         price: g.price,
+        usual: g.usual,
+        way: g.way,
         months,
         monthly,
         help,
@@ -169,6 +178,8 @@ export function afterGoals(p) {
       side: 'after',
       cost: g.cost,
       price: g.price,
+      usual: g.usual,
+      way: g.way,
       help: g.help,
       net: g.price - g.help,
       age: Math.round(age + g.years),

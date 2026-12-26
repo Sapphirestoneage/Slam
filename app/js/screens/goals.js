@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, math, status } from '../ui.js?v=ce0b67e1';
-import * as store from '../store.js?v=ce0b67e1';
-import { leftOver } from '../math/picture.js?v=ce0b67e1';
-import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS } from '../math/goalplans.js?v=ce0b67e1';
-import { goalMoves } from '../math/goalmoves.js?v=ce0b67e1';
-import { money, pct } from '../math/fmt.js?v=ce0b67e1';
-import { loadTree } from './skills.js?v=ce0b67e1';
-import { statesOf } from './states.js?v=ce0b67e1';
+import { h, btn, chip, math, status } from '../ui.js?v=42c225c0';
+import * as store from '../store.js?v=42c225c0';
+import { leftOver } from '../math/picture.js?v=42c225c0';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS } from '../math/goalplans.js?v=42c225c0';
+import { goalMoves } from '../math/goalmoves.js?v=42c225c0';
+import { money, pct } from '../math/fmt.js?v=42c225c0';
+import { loadTree } from './skills.js?v=42c225c0';
+import { statesOf } from './states.js?v=42c225c0';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const SIDES = [
@@ -87,31 +87,27 @@ function prices(p, g, go, redraw) {
   );
 }
 
-export function goalsCard(p, go, redraw) {
-  const list = everyGoal(p),
-    left = leftOver(p).v,
-    total = list.reduce((n, g) => n + (g.monthly ?? 0), 0),
-    draft = {},
-    st = statesOf(p),
-    form = h('div', { class: 'hide' });
-  // The date a draft holds: a span or an age, or with no date the side of work stopping that was tapped.
-  const whenOf = () => (draft.date === 'open' ? draft.side : draft.date);
-  const pick = (label, key, options) =>
+// One row of taps in a form of taps: a label over its choices [value, words, a second line]. A tap keeps the value
+// in draft[key] and draws the form again.
+export const pickRow = (label, key, options, draft, paint) =>
+  h(
+    'div',
+    { class: 'pre' },
+    h('div', { class: 'label' }, label),
     h(
       'div',
-      { class: 'pre' },
-      h('div', { class: 'label' }, label),
-      h(
-        'div',
-        { class: 'chips wrap', role: 'group', 'aria-label': label },
-        options.map(([v, l]) =>
-          chip(l, null, draft[key] === v, () => {
-            draft[key] = v;
-            form.replaceChildren(...fields());
-          })
-        )
-      )
-    );
+      { class: 'chips wrap', role: 'group', 'aria-label': label },
+      options.map(([v, l, sub]) => chip(l, sub ?? null, draft[key] === v, () => ((draft[key] = v), paint())))
+    )
+  );
+// The taps that add a goal: what, how much, when (and for a goal after work stops, how often). Used on Goals and
+// behind the plus on the map. kind: the goal already picked (a link that names one). done(): after it is added.
+export function goalForm(p, done, kind = null) {
+  const draft = kind ? { kind } : {},
+    form = h('div', { class: 'goalform' });
+  // The date a draft holds: a span or an age, or with no date the side of work stopping that was tapped.
+  const whenOf = () => (draft.date === 'open' ? draft.side : draft.date);
+  const pick = (label, key, options) => pickRow(label, key, options, draft, () => form.replaceChildren(...fields()));
   const add = btn(
     'Add this goal',
     () => {
@@ -121,7 +117,7 @@ export function goalsCard(p, go, redraw) {
         const g = { id: `goal-${Date.now().toString(36)}`, kind, cost, when: whenOf() };
         (pp.goals ??= []).push(after && repeat > 1 ? { ...g, repeat } : g);
       }, 'Goal added');
-      redraw();
+      done();
     },
     'primary wide'
   );
@@ -150,9 +146,23 @@ export function goalsCard(p, go, redraw) {
           )
         : null,
       add,
-    ];
+    ].filter(Boolean);
   };
   form.append(...fields());
+  return form;
+}
+
+export function goalsCard(p, go, redraw) {
+  const list = everyGoal(p),
+    left = leftOver(p).v,
+    total = list.reduce((n, g) => n + (g.monthly ?? 0), 0),
+    st = statesOf(p),
+    // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
+    want = /[?&]goal=(\w+)/.exec(location.hash)?.[1],
+    named = GOALS[want] && !list.some(g => g.name === GOALS[want]),
+    form = goalForm(p, redraw, named ? want : null);
+  if (!named) form.classList.add('hide');
+  else setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);
   const remove = id => {
     store.change(pp => {
       pp.goals = (pp.goals ?? []).filter(g => g.id !== id);
@@ -211,13 +221,5 @@ export function goalsCard(p, go, redraw) {
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),
     form
   );
-  // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
-  const want = /[?&]goal=(\w+)/.exec(location.hash)?.[1];
-  if (GOALS[want] && !list.some(g => g.name === GOALS[want])) {
-    draft.kind = want;
-    form.replaceChildren(...fields());
-    form.classList.remove('hide');
-    setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);
-  }
   return card;
 }
