@@ -17,6 +17,12 @@ Next: (the queue line now on top)
 
 ## Entries
 
+### 2026-12-26 trim and folders, from a chat with Eli
+Result: on the branch `organize-1`, not on `beta` yet: SLAM-NIGHT-1 was working there
+Before and after: first screen on a slow phone 1.6 to 1.1-1.4 seconds; 314 written-out copies of the same six layout pieces to one each; 136 files in 2 flat folders to 17 folders by subject; 192 pictures of 192 the same
+Checks: full tests, app walk, all 16 clients, a real picture read, a bank file, a spreadsheet written. One failure is not from this work: a word in `tests/golden/reference.js`
+Next: item 0 of Ready
+
 ### 2026-12-25 first Better run, from a chat with Eli
 Item: old features and the look, on the screens of the client `cards` first
 Result: shipped to `beta` (commit c26cf7cf). Not live

@@ -7,6 +7,7 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ### New things (Monday)
 
+0. Before anything new: bring the branch `organize-1` into `beta` when `beta` has been quiet for 30 minutes. It is the trim and the folders Eli asked for; no screen changes. Its `tools/organize/README.md` has the steps. This is the whole item for that run. (Lines 11, 12. Eli, Dec 26.)
 1. Jump ahead: from any question, one tap opens the plan as it stands, and the plan lists the areas skipped with a tap back to each. (Line 5. Eli, Dec 25.)
 2. Windfall in What if: "I got extra money". An amount and whether tax came out, then where each dollar goes, in the plan's own order, and what moves (debt-free date, cushion, work optional). The game has one to learn from (`game/features/windfall.js`); the app has none. Do not make a second order. (Lines 5, 10. Eli, Dec 25 night.)
 3. What it costs you instead: under each What if answer that spends or frees money, one folded line with the same dollars invested until work stops, the days it moves the plan, and the hours of work it is. `js/math/ripple.js` on `beta` has this math for the web tools; reuse it. (Line 10. Eli, Dec 25 night: opportunity costs.)
