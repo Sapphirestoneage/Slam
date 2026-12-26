@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pensionYear, pensionOf, pensionWords, pensionOn } from '../js/math/pension.js';
-import { project, ssChoices, ssChoiceWords, SS_CHOICES } from '../js/math/projection.js';
+import { project, ssChoices, ssChoiceWords, SS_CHOICES, pensionChange, pensionChangeWords, fiNetNeeded } from '../js/math/projection.js';
 import { householdFromInputs } from '../js/demo.js';
 import { pensionAt } from '../app/js/math/after.js';
 
@@ -70,4 +70,71 @@ test('spec F222: the three Social Security answers give three different lines on
   assert.equal(new Set(leads).size, 3); assert.equal(leads[2], texts[2]);
   // the comparison is the registered engine itself: the same run gives the same months
   assert.equal(project({ ...doc, assumptions: { ...doc.assumptions, socialSecurity: 'None', ssTrustCut: 0 } }, ref, { now: NOW, fiNet: true }).fiMonths, none.fiMonths);
+});
+
+// Tester's N2 (Dec 27 2026): $1,000 of rising pension gave $804,382 needed, $2,000 gave $926,044 and $4,000 gave
+// $1,130,586, above the $1,080,000 with no income at all. The years before the income starts were added back at the
+// whole income, even the part past the spending. The test now leans on no more of it than the spending.
+test('N2: more pension never raises the amount needed, and it is never above the number with no income at all', () => {
+  const doc = demo(), GRID = [0, 250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 9000, 20000];
+  for (const ss of SS_CHOICES) for (const rises of ['Yes', 'No']) for (const startAge of [55, 65, 67]) {
+    let last = Infinity, lastMonths = Infinity;
+    for (const p of GRID) {
+      const P = project({ ...doc, assumptions: { ...doc.assumptions, socialSecurity: ss, ssTrustCut: ss === 'Reduced %' ? 1 : 0, pensionMonthly: p || null, pensionStartAge: startAge, pensionRises: rises } }, ref, { now: NOW, fiNet: true });
+      const where = `${ss}, rises ${rises}, from ${startAge}, $${p} a month`;
+      assert.ok(P.fiTarget <= P.fiNumber + 0.5, `${where}: needed ${P.fiTarget} is above ${P.fiNumber}`);
+      assert.ok(P.fiMonths <= lastMonths, `${where}: the date went later`);
+      // the amount is read on the day work becomes optional. Same day: it never rises. An earlier day has more months
+      // to cover before the income starts, at most a month of spending ($3,600) for each month earlier.
+      assert.ok(P.fiTarget <= last + 0.5 + (Number.isFinite(lastMonths) ? (lastMonths - P.fiMonths) * 3600 : 0), `${where}: needed went up, ${last} to ${P.fiTarget}`);
+      assert.ok(P.fiTarget >= 0);
+      last = P.fiTarget; lastMonths = P.fiMonths;
+    }
+  }
+});
+test('N2 by hand: no Social Security, a $9,000 rising pension from 65: needed is only the months of spending before 65', () => {
+  const doc = demo(), a = { ...doc.assumptions, socialSecurity: 'None', pensionMonthly: 9000, pensionStartAge: 65, pensionRises: 'Yes' };
+  const P = project({ ...doc, assumptions: a }, ref, { now: NOW, fiNet: true });
+  // the pension covers all $3,600 a month of spending from 65 (1,080,000 x 4% / 12), so nothing is needed after it
+  // starts; before it, each month needs $3,600: months from the FI month to the pension's first month x 3,600
+  const months = P.pension.fromMonth - P.fiMonths;
+  assert.ok(months > 0); assert.equal(Math.round(P.fiTarget), 3600 * months, `${P.fiTarget} is ${months} months of $3,600`);
+  assert.equal(Math.round(P.fiTarget), 763200, '212 months x $3,600');
+  // $4,000 covers the spending too: the same amount, where the old rule gave $816,000 and, with benefits, $1,130,586
+  assert.equal(Math.round(project({ ...doc, assumptions: { ...a, pensionMonthly: 4000 } }, ref, { now: NOW, fiNet: true }).fiTarget), 763200);
+  // $1,000 covers part: 12,000 / 4% = 300,000 off, and the months before 65 add back $1,000 each
+  const one = project({ ...doc, assumptions: { ...a, pensionMonthly: 1000 } }, ref, { now: NOW, fiNet: true });
+  assert.equal(Math.round(one.fiTarget), 1080000 - 300000 + 1000 * (one.pension.fromMonth - one.fiMonths));
+});
+test('N12: the Social Security lines count Social Security only, and the pension has its own line for what it changes', () => {
+  const doc = demo(), plainC = ssChoices(doc, ref, { now: NOW });
+  const withP = { ...doc, assumptions: { ...doc.assumptions, pensionMonthly: 1000, pensionStartAge: 65, pensionRises: 'No' } }, C = ssChoices(withP, ref, { now: NOW });
+  assert.deepEqual(C.rows.map(r => [Math.round(r.monthly), Math.round(r.needed), r.fiMonths]), plainC.rows.map(r => [Math.round(r.monthly), Math.round(r.needed), r.fiMonths]), 'a pension moves no Social Security line');
+  assert.equal(Math.round(C.rows[0].monthly), 2595, 'the benefit on the statement, with no pension inside it');
+  assert.equal(C.rows[2].needed, C.plain, 'left out: nothing comes off');
+  assert.equal(pensionChange(doc, ref, { now: NOW }).on, false, 'no amount: no line');
+  const E = pensionChange(withP, ref, { now: NOW }), W = pensionChangeWords(E, money);
+  assert.equal(E.ss, 'Full scheduled'); assert.equal(Math.round(E.without.needed), Math.round(C.rows[0].needed), 'it starts from the Social Security line');
+  assert.ok(E.with.needed < E.without.needed); assert.ok(E.sooner > 0);
+  assert.equal(E.rises, false); assert.ok(E.counted < 1000 && E.counted > 500, 'a flat pension is counted at what it buys in the last year');
+  assert.match(W.text, /^What your pension changes \(with Social Security as scheduled\): needed goes from \$872,436 to \$821,448, and work is optional 7 months sooner\. It does not rise with prices, so it is counted at what it will buy in the last year of the plan: \$62\d a month\.$/);
+  const R = pensionChangeWords(pensionChange({ ...withP, assumptions: { ...withP.assumptions, pensionRises: 'Yes', socialSecurity: 'None' } }, ref, { now: NOW }), money);
+  assert.match(R.text, /with Social Security left out\): needed goes from \$1,080,000 to \$963,000/); assert.doesNotMatch(R.text, /does not rise/);
+});
+
+test('N2, the rule itself by hand: for the same month, more income never needs more, flat or rising, and never more than the target', () => {
+  // target 1,080,000 at 4%: $3,600 a month of spending. Income starts in month 120 of 480.
+  const paidOf = (p, flat) => Array.from({ length: 480 }, (_, k) => (k < 120 ? 0 : flat ? p * 1.02 ** -Math.floor((k - 120) / 12) : p));
+  const need = (p, flat, from) => fiNetNeeded({ target: 1080000, rate: 0.04, lasting: Math.min(...paidOf(p, flat).slice(120)), paid: paidOf(p, flat), lastClaim: 120, horizon: 480 })(from);
+  assert.equal(need(0, false, 0), 1080000);
+  assert.equal(need(1000, false, 0), 1080000 - 300000 + 120 * 1000, '12,000 / 4% comes off, 120 months of 1,000 go back');
+  assert.equal(need(1000, false, 60), 1080000 - 300000 + 60 * 1000);
+  assert.equal(need(3600, false, 0), 120 * 3600, 'all the spending covered from month 120: only the months before');
+  assert.equal(need(9000, false, 0), 120 * 3600, 'past the spending, more changes nothing');
+  assert.equal(need(9000, false, 120), 0);
+  // income that starts 30 years out: leaning on it would add back more than it takes off (360 months against 300), so none is leaned on
+  const far = fiNetNeeded({ target: 1080000, rate: 0.04, lasting: 2000, paid: Array.from({ length: 600 }, (_, k) => (k < 360 ? 0 : 2000)), lastClaim: 360, horizon: 600 });
+  assert.equal(far(0), 1080000); assert.equal(far(100), 1080000 - 600000 + 260 * 2000);
+  for (const flat of [false, true]) for (const from of [0, 30, 119, 120, 300]) { let last = Infinity;
+    for (const p of [0, 100, 500, 1000, 2000, 3600, 4000, 9000, 50000]) { const n = need(p, flat, from); assert.ok(n <= last + 1e-6 && n <= 1080000 && n >= 0, `flat ${flat}, from ${from}, $${p}: ${n} after ${last}`); last = n; } }
 });

@@ -8,7 +8,7 @@ import { h } from './dom.js';
 import * as S from './staples.js';
 import { money } from '../format.js';
 import { project } from '../math/projection.js';
-import { LS_KINDS, LS_YEARS, LS_MAX, LS_DIR_WORDS, lsKind, lsOrdered, lsMove, lsRun, lsWords } from '../math/lifesim.js';
+import { LS_KINDS, LS_YEARS, LS_MAX, LS_DIR_WORDS, lsKind, lsOrdered, lsMove, lsStep, lsRun, lsWords } from '../math/lifesim.js';
 
 export const lifeSimOf = doc => (Array.isArray(doc.settings?.lifeSim?.blocks) ? doc.settings.lifeSim.blocks : []);
 const save = (ctx, blocks) => ctx.store.setDoc('settings', { lifeSim: { blocks } });
@@ -23,7 +23,9 @@ function blockCard(ctx, b, row, at, n) {
   return h('div.card.ls-block', { 'data-ls': b.id, style: { padding: '12px' } },
     h('div.row-line', { style: { gap: '10px', flexWrap: 'wrap', alignItems: 'baseline' } }, h('strong', {}, `${at + 1}. ${K.label}`), h('span.ls-moved', { style: { fontWeight: 700 } }, row?.text ?? ''),
       h('span.spacer'),
-      S.button('Earlier', { size: 'small', disabled: at === 0, onClick: () => save(ctx, lsMove(all, b.id, -1)) }), S.button('Later', { size: 'small', disabled: at === n - 1, onClick: () => save(ctx, lsMove(all, b.id, 1)) }),
+      // Earlier and Later move this event's own year one step (tester's N14: no other event moves)
+      S.button('Earlier', { size: 'small', disabled: lsStep(b, -1) == null, tip: lsStep(b, -1) == null ? null : `${K.label} to year ${lsStep(b, -1)}`, onClick: () => save(ctx, lsMove(all, b.id, -1)) }),
+      S.button('Later', { size: 'small', disabled: lsStep(b, 1) == null, tip: lsStep(b, 1) == null ? null : `${K.label} to year ${lsStep(b, 1)}`, onClick: () => save(ctx, lsMove(all, b.id, 1)) }),
       S.button('Remove', { size: 'small', onClick: () => save(ctx, all.filter(x => x.id !== b.id)) })),
     K.note ? h('p.muted.small', { style: { margin: '4px 0 0' } }, K.note) : null,
     h('div.stack', { style: { gap: '10px', marginTop: '8px' } },
@@ -47,6 +49,7 @@ export function lifeSimSection(ctx) {
     const add = kind => save(ctx, [...blocks, { id: `ls${Date.now().toString(36)}${blocks.length}`, kind, year: null }]);
     return h('div.stack.lifesim', { style: { gap: '12px' } },
       h('p', { style: { margin: 0, fontWeight: 700 }, 'aria-live': 'polite', id: 'ls-lead' }, W.lead),
+      W.sum ? h('p.small.ls-sum', { style: { margin: 0 } }, W.sum) : null,
       h('p.muted.small', { style: { margin: 0 } }, 'A what-if. Nothing here changes your plan or any other screen.'),
       ...order.map((b, i) => blockCard(ctx, b, rowOf(b.id), i, order.length)),
       n >= LS_MAX ? h('p.muted.small', { style: { margin: 0 } }, `${LS_MAX} events at once is the most. Remove one to add another.`)

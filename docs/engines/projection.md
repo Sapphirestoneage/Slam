@@ -30,6 +30,9 @@ only: no screen reads it yet, so no number a client has seen moves. Designed in 
   the lasting benefits (once all are claimed, after any cut) at the withdrawal rate, plus what the months before the
   claim still need, counted at no growth (`fiTarget` on the result). Tom: $866,400 plus 229 months of $3,612, FI in 114
   months instead of 129. Off by default, so no FI date moves.
+  Dec 27 2026 (`fiNetNeeded`): the test leans on as much of that income as helps, from none to all of it and never
+  more than the spending the FI number stands for, and uses the amount that needs the least. So more income for life
+  never raises the amount needed for the same month, and it is never above the FI number.
 - **Each partner's own stop age** (QUESTIONS 406): `assumptions.partnerRetireAge`, blank the client's. Once one
   partner's planned stop comes, a short month is drawn for in the withdrawal order (cash, then the accounts), never
   left uncovered while the other still works.

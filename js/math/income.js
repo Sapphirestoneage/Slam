@@ -210,7 +210,9 @@ export function householdTax(rows, { filingStatus = 'Single', place = null, year
   const itemize = itemized != null && itemized > 0 && units[kidsUnit] ? (() => {
     const standard = stdOf(kidsUnit), extra = Math.max(0, itemized - standard), taxable = units[kidsUnit].taxable;
     const saved = extra > 0 ? fedTax(taxable, kidsUnit).tax - fedTax(Math.max(0, taxable - extra), kidsUnit).tax : 0;
-    return { itemized, standard, extra, saved, taxable, uses: extra > 0 ? 'itemized' : 'standard', unit: kidsUnit, separate: !joint && /separate/i.test(filingStatus) };
+    // marginal: the federal bracket the next dollar lands in once the larger deduction is taken (tester's N13)
+    const marginal = extra > 0 ? fedTax(Math.max(0, taxable - extra), kidsUnit).marginal : units[kidsUnit].federalMarginal;
+    return { itemized, standard, extra, saved, marginal, taxable, uses: extra > 0 ? 'itemized' : 'standard', unit: kidsUnit, separate: !joint && /separate/i.test(filingStatus) };
   })() : null;
   const total = { federal: add('federal'), state: add('state'), local: add('local'), fica: add('fica'), all: add('total'), gross: add('gross'), tipsSaved: add('tipsSaved') };
   const tipsList = Object.values(tipsDed);
@@ -265,7 +267,7 @@ export function itemizedLineOf(hh) {
     ...(d.extra > 0 ? [`Federal income tax on ${M(d.taxable)} less federal income tax on ${M(Math.max(0, d.taxable - d.extra))} = ${M(d.saved)} a year.`,
       'Paychecks hold back as if the standard deduction were taken, so this comes back when you file, or sooner with the W-4\'s deductions line (step 4b).'] : []),
     'Federal only. Your state has its own list and it is not counted here.', ...(d.separate ? ['Married filing separately: both of you take the same kind, so check the other return too.'] : [])];
-  return { ...d, tip, math, text: d.extra > 0 ? `Itemizing: ${M(d.itemized)} is more than the ${M(d.standard)} standard deduction, so itemizing is used. About ${M(d.saved)} less federal income tax a year, when you file. Take-home here is before it.`
+  return { ...d, tip, math, text: d.extra > 0 ? `Itemizing: ${M(d.itemized)} is more than the ${M(d.standard)} standard deduction, so itemizing is used. About ${M(d.saved)} less federal income tax a year, when you file. Take-home here is before it; the effective rate and the next-dollar rate count it.`
     : `Itemizing: the ${M(d.standard)} standard deduction is more than your ${M(d.itemized)}, so the standard deduction is used.` };
 }
 
@@ -291,13 +293,18 @@ export function householdRates(hh, ref, { person = 'Me' } = {}) {
   const ssBase = Object.values(hh.rows).filter(r => r.person === who && r.taxType !== 'Unemployment').reduce((s2, r) => s2 + (r.taxType === '1099' ? r.gross * ref.tax.selfEmployedBase : r.gross), 0);
   const fica = (ssBase < ref.tax.socialSecurityWageBase ? ref.tax.socialSecurityRate : 0) + ref.tax.medicareRate + ((u?.base ?? 0) > ref.tax.additionalMedicareOver[hh.joint && !OWN_RETURN.has(who) ? 'joint' : 'single'] ? ref.tax.additionalMedicareRate : 0);
   const ficaMarginal = mine.length || !Object.values(hh.rows).length ? fica : 0;
-  const marginal = (u?.federalMarginal ?? 0) + (u?.stateMarginal ?? 0) + ficaMarginal;
+  // Tester's N13 (Dec 27 2026): when itemizing is used on this return, the two rates use the taxable income it leaves:
+  // the federal bracket of the next dollar, and the tax less what itemizing takes off. Take-home stays before it
+  // (paychecks hold back as if the standard deduction were taken); the Taxes screen says so.
+  const item = hh.itemize?.extra > 0 && hh.itemize.unit === unit ? hh.itemize : null;
+  const fedMarginal = item ? item.marginal : u?.federalMarginal ?? 0;
+  const marginal = fedMarginal + (u?.stateMarginal ?? 0) + ficaMarginal;
   // Batch 58: an adult with a return of their own reads their own return (their tax over their gross), as their view does.
   const ownRows = OWN_RETURN.has(who) ? Object.values(hh.rows).filter(r => r.person === who) : null;
-  const all = ownRows ? ownRows.reduce((s2, r) => s2 + r.total, 0) : t.all, taxedGross = ownRows ? ownRows.reduce((s2, r) => s2 + (r.gross ?? 0), 0) : t.gross;
+  const all = (ownRows ? ownRows.reduce((s2, r) => s2 + r.total, 0) : t.all) - (item ? item.saved : 0), taxedGross = ownRows ? ownRows.reduce((s2, r) => s2 + (r.gross ?? 0), 0) : t.gross;
   const effective = taxedGross ? all / taxedGross : 0;
-  return { ...ok('M14', effective, `All tax on ${ownRows ? 'their own return' : `the return${Object.keys(hh.units).length > 1 ? 's' : ''}`} (${fmt.money(all)}) over everything taxed (${fmt.money(taxedGross)}) = ${fmt.pct(effective)}. The next dollar of pay is taxed at ${fmt.pct(marginal)}: federal ${fmt.pct(u?.federalMarginal ?? 0)}${u?.stateMarginal ? ` + state and city ${fmt.pct(u.stateMarginal)}` : ''} + FICA ${fmt.pct(ficaMarginal)}.`, { unit: 'pct' }),
-    effective, marginal, federalMarginal: u?.federalMarginal ?? 0, stateMarginal: u?.stateMarginal ?? 0, localMarginal: u?.localMarginal ?? 0, ficaMarginal }; // stateMarginal holds state and city; localMarginal is the city part (run Finish everything partly built, Part 13)
+  return { ...ok('M14', effective, `All tax on ${ownRows ? 'their own return' : `the return${Object.keys(hh.units).length > 1 ? 's' : ''}`} (${fmt.money(all)}${item ? `, after the ${fmt.money(item.saved)} itemizing takes off` : ''}) over everything taxed (${fmt.money(taxedGross)}) = ${fmt.pct(effective)}. The next dollar of pay is taxed at ${fmt.pct(marginal)}: federal ${fmt.pct(fedMarginal)}${u?.stateMarginal ? ` + state and city ${fmt.pct(u.stateMarginal)}` : ''} + FICA ${fmt.pct(ficaMarginal)}.`, { unit: 'pct' }),
+    effective, marginal, federalMarginal: fedMarginal, itemized: !!item, stateMarginal: u?.stateMarginal ?? 0, localMarginal: u?.localMarginal ?? 0, ficaMarginal }; // stateMarginal holds state and city; localMarginal is the city part (run Finish everything partly built, Part 13)
 }
 
 // Quarterly estimates (batch 15, item 3): the tax self-employment income adds on top of everything else (its stacked

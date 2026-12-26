@@ -51,14 +51,17 @@ export const lsWhole = block => lsNeeds(block).length === 0;
 // The blocks in the order they happen: by year, then by their place in the list.
 export const lsOrdered = blocks => [...(blocks || [])].map((b, i) => ({ b, i })).sort((p, q) => (p.b.year ?? 999) - (q.b.year ?? 999) || p.i - q.i).map(o => o.b);
 
-// Move a block one place earlier (-1) or later (+1) in the order: it trades its year with its neighbour. Two blocks in
-// the same year trade places in the list instead.
+// Earlier (-1) or Later (+1): this block's own year goes one step along the years offered (1, 2, 3, 5, 10, 15, 20).
+// No other block's year changes (Dec 27 2026, tester's N14: it used to trade years with its neighbour, so an event
+// the person had not touched moved). lsStep: the year it would go to, or null at the end of the list or with no year yet.
+export function lsStep(block, by) {
+  if (!has(block?.year)) return null;
+  const next = by < 0 ? [...LS_YEARS].reverse().find(y => y < block.year) : LS_YEARS.find(y => y > block.year);
+  return next ?? null;
+}
 export function lsMove(blocks, id, by) {
-  const order = lsOrdered(blocks), at = order.findIndex(b => b.id === id), to = at + by;
-  if (at < 0 || to < 0 || to >= order.length) return blocks;
-  const a = order[at], c = order[to];
-  if (a.year === c.year) { const out = [...blocks], i = out.indexOf(a), j = out.indexOf(c); [out[i], out[j]] = [out[j], out[i]]; return out; }
-  return blocks.map(b => (b === a ? { ...a, year: c.year } : b === c ? { ...c, year: a.year } : b));
+  const b = (blocks || []).find(x => x.id === id), to = b ? lsStep(b, by) : null;
+  return to == null ? blocks : blocks.map(x => (x === b ? { ...b, year: to } : x));
 }
 
 // One block as the projection's events. Month at = 12 x years from now (never month 0: that is "a choice from today").
@@ -77,20 +80,26 @@ export function lsEvents(block) {
 
 // The run. project: the engine (js/math/projection.js project), handed in so this file stays free of it.
 // Returns { ready, base (months to work optional with no block), all (with every whole block), moved (all - base;
-// null when either is never), each: [{ id, kind, label, year, whole, needs, moved (what this block alone adds, with
-// the others in), events }], never: { base, all } }.
+// null when either is never), each: [{ id, kind, label, year, whole, needs, moved, events }], adds, never: { base, all } }.
+// An event's own months (Dec 27 2026, tester's N15): what it adds on top of the events before it, in the order they
+// happen: the date with the events up to and including it, less the date with the events before it. So the lines add
+// up to the headline (adds: true), whenever every one of those dates is inside the plan's years.
 export function lsRun(doc, ref, blocks, { project, now = new Date(), m = null } = {}) {
   const list = lsOrdered(blocks).slice(0, LS_MAX), whole = list.filter(lsWhole);
   const run = bs => project(doc, ref, { now, m, events: bs.flatMap(lsEvents) });
-  const P0 = run([]), PA = whole.length ? run(whole) : P0;
+  const P0 = run([]), steps = []; // steps[i]: the plan with the first i + 1 whole blocks in
+  for (let i = 0; i < whole.length; i++) steps.push(run(whole.slice(0, i + 1)));
+  const PA = steps.at(-1) ?? P0;
   const diff = (a, b) => (a == null || b == null ? null : a - b);
   const each = list.map(b => {
-    const K = lsKind(b.kind), ok = lsWhole(b);
-    const without = ok ? (whole.length === 1 ? P0 : run(whole.filter(x => x !== b))) : null;
-    return { id: b.id, kind: b.kind, label: K?.label ?? b.kind, year: b.year ?? null, whole: ok, needs: lsNeeds(b), moved: ok ? diff(PA.fiMonths, without.fiMonths) : null, neverWith: ok && PA.fiMonths == null && without.fiMonths != null, events: lsEvents(b) };
+    const K = lsKind(b.kind), ok = lsWhole(b), at = whole.indexOf(b), withIt = ok ? steps[at] : null, before = ok ? (at ? steps[at - 1] : P0) : null;
+    return { id: b.id, kind: b.kind, label: K?.label ?? b.kind, year: b.year ?? null, whole: ok, needs: lsNeeds(b), moved: ok ? diff(withIt.fiMonths, before.fiMonths) : null,
+      neverWith: ok && withIt.fiMonths == null && before.fiMonths != null, backWith: ok && withIt.fiMonths != null && before.fiMonths == null, events: lsEvents(b) };
   });
+  const moved = diff(PA.fiMonths, P0.fiMonths), parts = each.filter(e => e.whole);
   return { ready: P0.needs?.length === 0 || P0.fiMonths != null || P0.years?.length > 0, base: P0.fiMonths, all: PA.fiMonths, baseYm: P0.fiYm, allYm: PA.fiYm, baseAge: P0.fiAge, allAge: PA.fiAge,
-    moved: diff(PA.fiMonths, P0.fiMonths), never: { base: P0.fiMonths == null, all: PA.fiMonths == null }, each, count: whole.length };
+    moved, never: { base: P0.fiMonths == null, all: PA.fiMonths == null }, each, count: whole.length,
+    adds: parts.length > 0 && moved != null && parts.every(e => e.moved != null) && parts.reduce((t, e) => t + e.moved, 0) === moved };
 }
 
 // Months as words: "2 years and 4 months".
@@ -105,11 +114,14 @@ export function lsWords(R, money = v => `$${Math.round(v).toLocaleString('en-US'
     : R.never.base ? (R.never.all ? 'Work is not optional inside this plan\'s years, with these events or without them.' : 'With these events, work becomes optional inside the plan\'s years. Without them it does not.')
       : R.never.all ? 'With these events, work is not optional inside this plan\'s years.'
         : `With ${R.count === 1 ? 'this event' : `these ${R.count} events`}, work is optional ${way(R.moved)} than without ${R.count === 1 ? 'it' : 'them'}.`;
-  const rows = R.each.map(e => ({ ...e, text: !e.whole ? `Needs ${e.needs.join(', ')}` : e.neverWith ? 'With it, work is not optional inside this plan\'s years' : e.moved == null ? 'No date to move yet' : e.moved === 0 ? 'Does not move the date' : `${lsSpan(e.moved)} ${e.moved > 0 ? 'later' : 'sooner'}`,
+  const rows = R.each.map(e => ({ ...e, text: !e.whole ? `Needs ${e.needs.join(', ')}` : e.neverWith ? 'With it, work is not optional inside this plan\'s years' : e.backWith ? 'With it, work becomes optional inside the plan\'s years' : e.moved == null ? 'No date to move yet' : e.moved === 0 ? 'Does not move the date' : `${lsSpan(e.moved)} ${e.moved > 0 ? 'later' : 'sooner'}`,
     parts: e.events.map(v => (v.kind === 'oneOff' ? `${money(Math.abs(v.value))} ${v.value < 0 ? 'comes in' : 'goes out'} in year ${Math.round(v.at / 12)}`
       : `${money(Math.abs(v.value))} a month ${v.kind === 'spending' ? (v.value > 0 ? 'more going out' : 'less going out') : (v.value > 0 ? 'more coming in' : 'less coming in')} from ${v.at % 12 ? `month ${v.at}` : `year ${v.at / 12}`}`)) }));
-  return { lead, rows, math: ['Each event becomes a cost in one month, or a change a month in what goes out or comes in, from the year you picked.',
+  // On the card, under the headline (N15): how the lines relate to it. Said only when they do add up.
+  const sum = R.count > 1 ? (R.adds ? 'Each event\'s line is what it adds on top of the ones before it, so the lines add up to this.' : 'Each event\'s line is what it adds on top of the ones before it.') : null;
+  return { lead, sum, rows, math: ['Each event becomes a cost in one month, or a change a month in what goes out or comes in, from the year you picked.',
     'Your whole plan is walked month by month again with the events in, and the first month your investments reach your FI number is read off. In today\'s dollars.',
-    'An event\'s own line is the date with every event in, less the date with that one left out. Two events can add up to more or less than each one alone.',
+    'An event\'s own line is what it adds on top of the events before it: the date with the events up to it, less the date with the ones before it. Added in order, the lines come to the total.',
+    'So an event\'s line depends on what comes before it. The same event alone, or in another year, can move the date by a different amount.',
     'Nothing here changes your plan. Money that is not certain, like an inheritance, is only ever counted on this card.'] };
 }

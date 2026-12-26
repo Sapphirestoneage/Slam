@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LS_KINDS, lsNeeds, lsWhole, lsEvents, lsOrdered, lsMove, lsRun, lsWords, lsSpan, lsDir } from '../js/math/lifesim.js';
+import { LS_KINDS, lsNeeds, lsWhole, lsEvents, lsOrdered, lsMove, lsStep, lsRun, lsWords, lsSpan, lsDir } from '../js/math/lifesim.js';
 import { project } from '../js/math/projection.js';
 import { householdFromInputs } from '../js/demo.js';
 
@@ -38,14 +38,22 @@ test('each block becomes the engine\'s own events, by hand', () => {
   assert.deepEqual(lsEvents({ kind: 'job', year: 1, monthly: 500, dir: 'pay' }), [{ at: 12, kind: 'income', value: 500, name: 'A job change' }]);
 });
 
-test('order: by year, and Earlier or Later trades years with the neighbour', () => {
+// Tester's N14 (Dec 27 2026): Earlier and Later used to trade years with the neighbour, so a car the person had not
+// touched went from year 3 to year 10. They now move the tapped event's own year one step along the years offered.
+test('order: by year; Earlier and Later move only the tapped event, one step along the years offered', () => {
   const bs = [{ id: 'a', kind: 'car', year: 5 }, { id: 'b', kind: 'home', year: 2 }, { id: 'c', kind: 'kid', year: 5 }];
   assert.deepEqual(lsOrdered(bs).map(b => b.id), ['b', 'a', 'c']);
-  const up = lsMove(bs, 'a', -1); // a (5) goes before b (2): they trade years
-  assert.deepEqual(lsOrdered(up).map(b => [b.id, b.year]), [['a', 2], ['b', 5], ['c', 5]]);
-  const same = lsMove(bs, 'a', 1); // a and c share a year: they trade places
-  assert.deepEqual(lsOrdered(same).map(b => b.id), ['b', 'c', 'a']);
-  assert.equal(lsMove(bs, 'b', -1), bs, 'the first cannot go earlier');
+  const up = lsMove(bs, 'a', -1); // 5 goes to 3, the step before it; b and c stay where they are
+  assert.deepEqual(up.map(b => [b.id, b.year]), [['a', 3], ['b', 2], ['c', 5]]);
+  assert.deepEqual(lsMove(bs, 'a', 1).map(b => [b.id, b.year]), [['a', 10], ['b', 2], ['c', 5]]);
+  // the tester's case: an inheritance in year 10 and a car in year 3. Earlier on the inheritance: 10 to 5. The car stays in 3.
+  const two = [{ id: 'car', kind: 'car', year: 3 }, { id: 'gift', kind: 'inheritance', year: 10 }];
+  assert.deepEqual(lsMove(two, 'gift', -1), [{ id: 'car', kind: 'car', year: 3 }, { id: 'gift', kind: 'inheritance', year: 5 }]);
+  assert.deepEqual(lsMove(two, 'car', 1), [{ id: 'car', kind: 'car', year: 5 }, { id: 'gift', kind: 'inheritance', year: 10 }]);
+  for (const by of [-1, 1]) for (const id of ['car', 'gift']) { const out = lsMove(two, id, by); for (const b of two) if (b.id !== id) assert.equal(out.find(x => x.id === b.id), b, 'the other event is the same object, untouched'); }
+  // the ends, a year between two steps, and no year yet
+  assert.equal(lsStep({ year: 1 }, -1), null); assert.equal(lsStep({ year: 20 }, 1), null); assert.equal(lsStep({ year: 4 }, -1), 3); assert.equal(lsStep({ year: 4 }, 1), 5); assert.equal(lsStep({ year: null }, 1), null);
+  const edge = [{ id: 'x', kind: 'car', year: 1 }]; assert.equal(lsMove(edge, 'x', -1), edge, 'year 1 cannot go earlier');
 });
 
 test('the Demo client: costs move the date later, money in moves it sooner, and the plan itself is untouched', () => {
@@ -78,4 +86,25 @@ test('the Demo client: costs move the date later, money in moves it sooner, and 
 
 test('months as words', () => {
   assert.equal(lsSpan(28), '2 years and 4 months'); assert.equal(lsSpan(12), '1 year'); assert.equal(lsSpan(1), '1 month'); assert.equal(lsSpan(-5), '5 months');
+});
+
+// Tester's N15 (Dec 27 2026): the events' own lines were each "all of them, less all but this one", which adds to
+// the headline only with one event. Each line is now what the event adds on top of the ones before it, in order.
+test('N15: each event\'s months are what it adds on top of the ones before it, and they add up to the headline', () => {
+  const doc = demo();
+  const car = { id: 'car1', kind: 'car', year: 3, once: 8000, monthly: 400, months: 48 }, gift = { id: 'in1', kind: 'inheritance', year: 10, once: 100000 }, kid = { id: 'k', kind: 'kid', year: 2, monthly: 1000 }, half = { id: 'h', kind: 'home', year: 3 };
+  const fi = bs => project(doc, ref, { now: NOW, events: bs.flatMap(lsEvents) }).fiMonths;
+  for (const set of [[car], [car, gift], [car, gift, kid], [gift, kid, half, car]]) {
+    const R = lsRun(doc, ref, set, { project, now: NOW }), parts = R.each.filter(e => e.whole);
+    assert.equal(R.adds, true, `${set.length} events`);
+    assert.equal(parts.reduce((t, e) => t + e.moved, 0), R.moved, `${parts.map(e => e.moved).join(' + ')} is ${R.moved}`);
+    assert.equal(R.moved, R.all - R.base);
+  }
+  // by hand on the three: in the order they happen (kid year 2, car year 3, inheritance year 10), each against the run before it
+  const R = lsRun(doc, ref, [car, gift, kid], { project, now: NOW }), by = Object.fromEntries(R.each.map(e => [e.id, e.moved]));
+  assert.deepEqual(R.each.map(e => e.id), ['k', 'car1', 'in1']);
+  assert.equal(by.k, fi([kid]) - fi([])); assert.equal(by.car1, fi([kid, car]) - fi([kid])); assert.equal(by.in1, fi([kid, car, gift]) - fi([kid, car]));
+  const W = lsWords(R);
+  assert.match(W.sum, /so the lines add up to this/); assert.equal(lsWords(lsRun(doc, ref, [car], { project, now: NOW })).sum, null, 'one event: nothing to add up');
+  assert.ok(W.math.some(t => /on top of the events before it/.test(t)));
 });

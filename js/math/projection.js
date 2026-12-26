@@ -103,6 +103,25 @@ const eventChanges = list => list.flatMap(e => (e.kind === 'spending' ? [{ at: e
   : e.kind === 'income' ? [{ at: e.at, monthly: e.value, name: e.name ?? 'Income changes' }]
     : e.kind === 'oneOff' ? [{ at: e.at, monthly: -e.value, name: e.name ?? 'A one-off cost' }, { at: e.at + 1, monthly: e.value, name: e.name ?? 'A one-off cost' }] : []));
 
+// The FI test net of income that comes in for life (projection.md step 12; Dec 27 2026, tester's N2). Pure.
+// target: the FI number with nothing taken off. rate: the share taken out each year. lasting: the income a month
+// once all of it has started. paid[k]: the income paid in month k. lastClaim: the month all of it has started.
+// Returns from => the invested money needed when work stops being needed from month `from` on.
+// How much of the income the test leans on is a choice, from none of it up to all of it, and never more than the
+// spending the FI number stands for (target x rate / 12). Leaning on c a month takes 12 x c / rate off the target and
+// adds back the months before it is all there (c less what is paid that month, never under 0). The test uses the c
+// that needs the least, so more income for life never raises the amount needed for the same month, and the amount is
+// never above the target (c = 0). The c worth trying: 0, the most, and each level the income passes on the way.
+export function fiNetNeeded({ target, rate, lasting = 0, paid = [], lastClaim = 0, horizon = paid.length } = {}) {
+  const most = Math.max(0, Math.min(lasting, target * rate / 12));
+  const leans = [...new Set([0, most, ...paid.slice(0, lastClaim).filter(v => v > 0 && v < most)])].map(c => {
+    const from = new Array(horizon + 1).fill(0);
+    for (let k = horizon - 1; k >= 0; k--) from[k] = from[k + 1] + (k < lastClaim ? Math.max(0, c - (paid[k] ?? 0)) : 0);
+    return { c, from };
+  });
+  return from => Math.min(...leans.map(L => target - 12 * L.c / rate + L.from[Math.max(0, Math.min(horizon, from))]));
+}
+
 // What the client's Social Security answer on Plan changes (spec F222), for the row itself: the one engine run three
 // times, once for each answer, with the FI test read net of guaranteed income (the benefits, and a pension when one is
 // typed). Each row: { choice, picked, monthly (the benefits a month once all are claimed, today's dollars), needed
@@ -113,7 +132,9 @@ export function ssChoices(doc, ref, { now = new Date(), m = null } = {}) {
   const picked = SS_CHOICES.includes(doc.assumptions?.socialSecurity) ? doc.assumptions.socialSecurity : null;
   let plain = null;
   const rows = SS_CHOICES.map(choice => {
-    const d = { ...doc, assumptions: { ...(doc.assumptions || {}), socialSecurity: choice, ssTrustCut: choice === 'Reduced %' ? 1 : 0 } };
+    // Dec 27 2026 (tester's N12): the pension is left out here, so each line counts Social Security only and
+    // "sooner than with them left out" compares the same plan. What the pension changes is pensionChange, below.
+    const d = { ...doc, assumptions: { ...(doc.assumptions || {}), socialSecurity: choice, ssTrustCut: choice === 'Reduced %' ? 1 : 0, pensionMonthly: null } };
     const P = project(d, ref, { now, m, fiNet: true });
     plain = P.fiNumber ?? plain;
     return { choice, picked: choice === (picked ?? 'Full scheduled'), monthly: P.socialSecurity?.on ? P.socialSecurity.lastingMonthly ?? 0 : 0, needed: P.fiTarget, fiMonths: P.fiMonths, fiYm: P.fiYm, fiAge: P.fiAge, lastsToAge: P.lastsToAge };
@@ -126,7 +147,7 @@ export function ssChoiceWords(C, money) {
   const none = C.rows.find(r => r.choice === 'None'), said = { 'Full scheduled': 'Benefits as scheduled', 'Reduced %': 'Benefits reduced', None: 'Benefits left out' };
   const span = n => { const y = Math.floor(n / 12), mo = n % 12; return [y ? `${y} ${y === 1 ? 'year' : 'years'}` : null, mo ? `${mo} ${mo === 1 ? 'month' : 'months'}` : null].filter(Boolean).join(' and '); };
   const one = r => {
-    if (r.choice === 'None') return r.needed != null && r.needed < C.plain - 0.5 ? `${said.None}. With your pension, needed goes from ${money(C.plain)} to ${money(r.needed)}.` : `${said.None}: needed stays ${money(C.plain)}.`;
+    if (r.choice === 'None') return `${said.None}: needed stays ${money(C.plain)}.`;
     const sooner = r.fiMonths != null && none?.fiMonths != null ? none.fiMonths - r.fiMonths : null;
     const when = r.needed == null ? '' : sooner > 0 ? `, and work is optional ${span(sooner)} sooner than with them left out` : r.fiMonths != null && none?.fiMonths == null ? ', and work becomes optional inside the plan\'s years' : ', and the date work is optional does not move';
     return r.needed == null ? `${said[r.choice]}: ${money(r.monthly)} a month once claimed. Work is not optional inside this plan's years either way.`
@@ -136,7 +157,30 @@ export function ssChoiceWords(C, money) {
   return { lead: one(mine), rows: C.rows.map(r => ({ ...r, text: one(r) })),
     math: [`Needed with nothing taken off: ${money(C.plain)} (a year of spending divided by the share taken out each year). That is the FI number on this screen.`,
       'Money that comes in for life covers part of the spending, so less has to be invested: a year of it divided by the same share comes off, and the years before it starts are added back.',
-      'Each line is the whole plan walked month by month to the end of life, once for each answer. The benefits are in today\'s dollars and are not taxed here.'] };
+      'The plan leans on as much of that income as helps, and never on more than the spending it covers, so more of it never raises the amount needed.',
+      'Each line is the whole plan walked month by month to the end of life, once for each answer. The benefits are in today\'s dollars and are not taxed here. A pension has its own line below.'] };
+}
+// What a typed pension changes (spec F209, tester's N12), for the pension row: the one engine run with the client's
+// Social Security answer, once without the pension and once with it. counted: the monthly level the FI test leans on
+// (one that does not rise with prices is counted at what it buys in the last year of the plan).
+export function pensionChange(doc, ref, { now = new Date(), m = null } = {}) {
+  const a = doc.assumptions || {};
+  if (!pensionOn(pensionOf(a))) return { on: false };
+  const ss = SS_CHOICES.includes(a.socialSecurity) ? a.socialSecurity : 'Full scheduled', base = { ...a, socialSecurity: ss, ssTrustCut: ss === 'Reduced %' ? 1 : a.ssTrustCut ?? 0 };
+  const W = project({ ...doc, assumptions: base }, ref, { now, m, fiNet: true }), O = project({ ...doc, assumptions: { ...base, pensionMonthly: null } }, ref, { now, m, fiNet: true });
+  if (!W.pension?.on) return { on: false };
+  return { on: true, ss, monthly: W.pension.monthly, counted: W.pension.lastYear / 12, rises: Math.abs(W.pension.lastYear - W.pension.firstYear) < 0.005, plain: W.fiNumber,
+    without: { needed: O.fiTarget, fiMonths: O.fiMonths }, with: { needed: W.fiTarget, fiMonths: W.fiMonths }, sooner: W.fiMonths != null && O.fiMonths != null ? O.fiMonths - W.fiMonths : null };
+}
+export function pensionChangeWords(E, money) {
+  if (!E?.on) return null;
+  const span = n => { const y = Math.floor(n / 12), mo = n % 12; return [y ? `${y} ${y === 1 ? 'year' : 'years'}` : null, mo ? `${mo} ${mo === 1 ? 'month' : 'months'}` : null].filter(Boolean).join(' and '); };
+  const ssSaid = { 'Full scheduled': 'Social Security as scheduled', 'Reduced %': 'Social Security reduced', None: 'Social Security left out' }[E.ss];
+  const flat = E.rises ? '' : ` It does not rise with prices, so it is counted at what it will buy in the last year of the plan: ${money(E.counted)} a month.`;
+  if (E.with.needed == null) return { text: `With your pension, work is still not optional inside this plan's years.${flat}`, flat: !E.rises };
+  const from = E.without.needed ?? E.plain;
+  const when = E.sooner > 0 ? `, and work is optional ${span(E.sooner)} sooner` : E.without.fiMonths == null ? ', and work becomes optional inside the plan\'s years' : ', and the date work is optional does not move';
+  return { text: `What your pension changes (with ${ssSaid}): needed goes from ${money(from)} to ${money(E.with.needed)}${when}.${flat}`, flat: !E.rises };
 }
 
 const CACHE = new WeakMap();
@@ -266,8 +310,6 @@ function run(doc, ref, { now, person, mode, events, m, incomeGrowth, socialSecur
   const lastClaim = claimKs.length ? Math.min(horizon, Math.max(...claimKs)) : horizon;
   const firstEnd = Math.min(horizon, penEnd, ...(ssPlan?.people || []).map(p => p.endIndex - nowI));
   const lasting = lastClaim < firstEnd ? Math.min(...paid.slice(lastClaim, firstEnd)) : 0;
-  const bridgeFrom = new Array(horizon + 1).fill(0);
-  for (let k = horizon - 1; k >= 0; k--) bridgeFrom[k] = bridgeFrom[k + 1] + (k < lastClaim ? Math.max(0, lasting - paid[k]) : 0);
   // Go-go, slow-go and no-go (off by default): once work stops, spending other than debt payments times the share for
   // the client's age. The debt payments inside the spending number keep their own schedule (they come back when paid).
   const phasesOn = !today && (A0.spendingPhases === 1 || A0.spendingPhases === true);
@@ -324,7 +366,8 @@ function run(doc, ref, { now, person, mode, events, m, incomeGrowth, socialSecur
 
   const g = (1 + x.realReturn) ** (1 / 12), gc = (1 + (RULES.projectionCashReturn ?? 0)) ** (1 / 12);
   const target = M.fiNumber.value;
-  const targetAt = k => (fiNetOn ? Math.max(0, target - 12 * lasting / x.withdrawalRate) + bridgeFrom[Math.min(horizon, k + 1)] : target);
+  const netAt = fiNetOn ? fiNetNeeded({ target, rate: x.withdrawalRate, lasting, paid, lastClaim, horizon }) : null;
+  const targetAt = k => (netAt ? netAt(k + 1) : target);
   const fiCap = today ? RULES.maxMonths : horizon;
   let fiMonths = invested() >= targetAt(-1) ? 0 : null;
   const family = !!x.gates.couple;

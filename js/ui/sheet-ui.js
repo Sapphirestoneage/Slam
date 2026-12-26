@@ -71,6 +71,8 @@ export function exportPanel(app) {
   let close;
   const blank = h('div.btn-line.fire-blank', { style: { maxWidth: 'none' } });
   blank.innerHTML = fireBlankButton({ button: 'btn', line: 'muted small' }); // the one shared button (game/features/firelink.js): fixed words and a fixed link
+  // Dec 27 2026 (the tester's footnote): the button leaves SLAM, so it says where it goes before the tap.
+  blank.querySelector('a[data-fire-blank]')?.append(' (opens Google Sheets in a new tab)'); // a text node: it runs on in the button's own words
   const box = h('div.ft-box.export-panel', { style: { width: 'min(620px, 100%)' } },
     h('div.ft-head', {}, icon('sheet'), h('h2', { style: { margin: 0 } }, 'Export'), h('span', { style: { flex: 1 } }), button('Close', { onClick: () => close() })),
     h('p.muted', {}, 'Your full plan as one file: every number and every formula. The first tab is the FIRE sheet, one row for each year, with your inputs in blue at the top.'),

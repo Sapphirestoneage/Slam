@@ -109,7 +109,7 @@ The rest (phase 4):
 - [ ] BL.23 NY high-income recapture (app)
 - [ ] BL.24 NY joint brackets and NYC rates checked against the law (app): cannot be checked from here (tax.ny.gov not reachable); stays marked "not yet confirmed"
 - [x] BL.3 Allocation and drift across every account (web app): `invest.html`, "Your mix, all accounts" beside a target or the age guide (`ivMix`, `test/invest.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440 with three made-up accounts
-- [ ] BL.4 Purpose tags feeding Plan, Goals (web app)
+- [x] BL.4 Purpose tags feeding Plan, Goals (web app): built Dec 27 (sitting 3). Plan, Goals, "Goals your accounts are funding": a purpose tag on an account (an account's Details, "What it's for") funds the goal of the same name. Each goal shows the dollars tagged (several accounts add up), a bar, the share funded and the monthly amount that gets it there by its date; a tag with no goal of its name has "Add to Goals", which makes the goal with the tag's name, price and date. The share and the monthly amount are the purpose tag engine's own (`tagsOf`); `js/math/goalfund.js` only adds up the tags of a goal's name. Show the math. No new field (the match is by name, said on the screen). Test: `test/goalfund.test.js` (3, by hand). Seen at 390, 1280, 1440
 - [ ] BL.6 Vesting schedule driving the unvested amount by date (web app)
 
 The rest (phase 5):
@@ -210,7 +210,7 @@ Pays back, the title of the sheet "Working for yourself".
 - [x] Three career paths side by side (status now: b, Dec 26 2026): three paths next to each other on the career engine the game already shares with the web app.
 - [ ] A profit engine for a one-person business: leads, capacity, price (status now: n): leads, capacity and price give the profit, on math that lives in `js/math`.
 - [ ] A community cost-of-living planner (status now: n): the planner is in the game on math that lives in `js/math`, with a dated source for each figure.
-- [ ] Benefits cliff map (status now: p): food help, the EITC and child care join the health part, from the web app's cliff chain.
+- [x] Benefits cliff map (was p, now b, Dec 26 2026, sitting 2): Benefits and health, the tab A raise (Menu: A raise and your benefits). Food help, the EITC, child care help and the children's coverage at your pay, and what a raise keeps after tax and after the benefits you tapped as yours. The math is cut word for word from `js/math/cliff.js` by `tools/game_cliff_build.mjs` into `core/cliffcore.js` (with `--check`); one seam: the tax on a raise is the game's own tax engine, and the Child Tax Credit is not counted (the tab says so). Child care help and the children's coverage are New York's; food help has New York's and New Jersey's lines and the federal ones elsewhere. `features/cliffmap.js`, `game/tests/benefits-cliff-map.js` (24 checks).
 - [ ] If the pay stopped: what to use first (status now: p): unemployment pay, family help and tripwires are in the ladder.
 - [ ] Comparing with peers: you and people like you (status now: p): savings rate and income percentiles by age, when a dated table can be opened; otherwise the row says what it waits for.
 

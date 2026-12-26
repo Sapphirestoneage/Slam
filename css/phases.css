@@ -843,3 +843,11 @@ table.rows.mini.dest-stress td.dest-cur { font-weight: 700; outline: 2px solid v
 .pyr-bar i { display: block; height: 100%; border-radius: 4px; background: var(--primary); }
 .pyr-cat { display: grid; grid-template-columns: minmax(140px, 1fr) auto auto; gap: 6px 12px; align-items: center; }
 @media (max-width: 720px) { .pyr-row { grid-template-columns: 1fr 92px 60px; } .pyr-bar { grid-column: 1 / -1; grid-row: 2; } .pyr-cat { grid-template-columns: 1fr auto; } .pyr-cat .picks { grid-column: 1 / -1; } }
+/* BL.4 (Dec 27 2026): Plan, Goals, the goals your accounts are funding. One row a goal: its name, a bar, the dollars, the words. */
+.gf-row { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(80px, 1fr) minmax(130px, auto) minmax(180px, 1.6fr); gap: 4px 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-row); }
+.gf-row:last-child { border-bottom: 0; }
+.gf-name { display: flex; flex-direction: column; min-width: 0; }
+.gf-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.gf-bar { display: block; height: 12px; border-radius: 6px; background: var(--chip); overflow: hidden; }
+.gf-bar i { display: block; height: 100%; border-radius: 6px; background: var(--primary); }
+@media (max-width: 720px) { .gf-row { grid-template-columns: 1fr auto; } .gf-bar { grid-column: 1 / -1; grid-row: 2; } .gf-row > :nth-child(4) { grid-column: 1 / -1; } .gf-row.loose > :nth-child(2) { display: none; } }
