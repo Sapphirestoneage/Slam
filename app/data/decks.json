@@ -1809,7 +1809,7 @@
             "zero": "Every dollar of your {take} has a job.",
             "open": "{open} of your {take} has no job yet. Your plan gives it one: {next}."
           },
-          "how": "{take} comes in. Each line is a job that money already has. What is left after them has no job yet.",
+          "how": "{take} comes in. Each line is a job that money already has. {rest}",
           "by": "Zero-based budgeting, as Jesse Mecham teaches it (YNAB)"
         },
         {
@@ -1818,10 +1818,10 @@
           "calc": "split",
           "lines": {
             "none": "This needs your pay and your spending.",
-            "short": "Needs take {needs} of what comes in and wants {wants}. More goes out than comes in right now, so nothing is saved yet.",
-            "ok": "Needs take {needs} of what comes in, wants {wants}, and {saved} is saved. The split beside each is yours to set."
+            "short": "Needs, bills and debt payments take {needs} of {all} (take-home plus what goes to retirement from pay) and wants {wants}. More goes out than comes in right now, so nothing is saved yet.",
+            "ok": "Needs, bills and debt payments take {needs} of {all} (take-home plus what goes to retirement from pay), wants {wants}, and {saved} is saved. The split beside each is yours to set."
           },
-          "how": "Shares of {all}: take-home plus what goes to retirement from pay. Needs: home, food, getting around, bills and debt payments. Saved: what is left over plus the retirement money. Wants: the rest.",
+          "how": "Shares of {all}: take-home plus what goes to retirement from pay, so that saving is counted whole. Needs here are home, food, getting around, bills and debt payments, as the 50/30/20 guide counts them (the mid-month check lists bills and debt payments apart). Saved: what is left over plus the retirement money. Wants: the rest.",
           "by": "Elizabeth Warren and Amelia Warren Tyagi, All Your Worth"
         },
         {
@@ -1836,18 +1836,18 @@
             "ok": "{gone} of the month is gone and {used} of your free-to-spend money is used. {left} is left."
           },
           "how": "{math}",
-          "to": "statements",
+          "to": "out",
           "by": "A check on the 15th, asked for in the beta"
         },
         {
           "id": "subs",
-          "title": "What each bill costs in days of work",
+          "title": "What each bill costs in months of work",
           "calc": "subs",
           "lines": {
             "none": "This needs a few months of bank or card files, so the bills that repeat can be found, and a plan that reaches work optional.",
             "ok": "Your {n} repeating bills come to {sum} a month. Each one is shown as how much sooner work would be optional without it. {most} moves the date most."
           },
-          "how": "For each bill the forecast runs again with that much less spent each month: the amount you need is smaller and the money goes where your plan sends it. The days are the gap between the two dates.",
+          "how": "For each bill the forecast runs again with that much less spent each month: the amount you need is smaller and the money goes where your plan sends it. The days are the gap between the two dates. The forecast moves a month at a time, so the gap is said in months.",
           "to": "actual",
           "by": "Vicki Robin and Joe Dominguez, Your Money or Your Life"
         },
@@ -1872,10 +1872,12 @@
             "none": "This needs your pay, your spending and an amount on every account and debt.",
             "late": "Your plan reaches work optional around age {at}, later than {stop}, the age your plan stops work at, so there is no room to spend more and keep that age.",
             "tight": "Your plan reaches work optional around age {at}. Nothing is left over each month right now, so there is no room to spend more yet.",
-            "ok": "You could spend about {v} more a month and work would still be optional by {stop}. Your plan gets there around age {at} as it is."
+            "ok": "You could spend about {v} more a month and work would still be optional by {stop}. Your plan gets there around age {at} as it is.",
+            "short": "No room: more goes out than comes in each month. Closing that gap comes first.",
+            "never": "Your plan does not reach work optional yet, so there is no room to spend more and still get there.",
+            "goal": "You could spend about {v} more a month and work would still be optional by {stop}. But {aside} of that is money your plan sets aside each month for {goal}: spend it and that date or cost has to move."
           },
-          "how": "The forecast runs again with more spent each month (so more is needed, and less is saved) until work optional lands on the age your plan stops work at. Rounded down to $10. In today's dollars.",
-          "to": "whatif",
+          "how": "The forecast runs again with more spent each month (so more is needed, and less is saved) until work optional lands on the age your plan stops work at. Rounded down to $10. In today's dollars. To try an amount, raise a spending group on Money out and read the age on Today.",
           "by": "Bill Perkins, Die with Zero",
           "if": [
             "work",

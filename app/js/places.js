@@ -21,7 +21,7 @@ export const PLACES = [
       ['docs', 'Bring your documents'],
       ['in', 'Money in'],
       ['paycheck', 'My paycheck'],
-      ['out', 'Money out'],
+      ['out', 'Money out', 'What goes out each month, and your budget: six ways to look at it.'],
       ['owe', 'What you owe'],
       ['have', 'What you have'],
       ['life', 'Goals and life'],

@@ -87,7 +87,14 @@ test('every missing piece opens a question that is there for this person, and an
       );
     }
   });
-  const p = get('cards', { yearly: 2400, disability: 'yes', will: 'no', proxy: 'no', goal_kind: 'none' });
+  const p = get('cards', {
+    yearly: 2400,
+    disability: 'yes',
+    will: 'no',
+    proxy: 'no',
+    goal_kind: 'none',
+    pension: 'no',
+  });
   Object.assign(p.a, { filing: 'single', state: 'NYC' });
   const o = onePage(p, NOW);
   assert.equal(o.have, o.of);

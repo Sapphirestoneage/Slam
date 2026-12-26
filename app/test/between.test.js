@@ -305,7 +305,7 @@ test('11. Profile: every answer in its group, the business apart, assumed number
   assert.match(g('owe').sum, /^5 debts, \$29,000/);
   assert.equal(g('have').sum, '3 accounts, $67,000');
   assert.equal(g('biz').sum, '$0 in its accounts, $7,500 it owes');
-  assert.equal(g('later').sum, 'Work optional at 45 \u00b7 2 not answered yet');
+  assert.equal(g('later').sum, 'Work optional at 45 \u00b7 3 not answered yet');
   // Every question the plan asks, at every level, is a line somewhere on the page.
   const asked = [1, ...laterLevels(data)]
       .flatMap(l => answers(p, data, l))

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/onepage.js.
-import { h, btn, bar, mount, math } from '../ui.js?v=235e82a5';
-import * as store from '../store.js?v=235e82a5';
-import { blanksBar } from './openbars.js?v=235e82a5';
-import { onePage } from '../math/onepage.js?v=235e82a5';
-import { money } from '../math/fmt.js?v=235e82a5';
+import { h, btn, bar, mount, math } from '../ui.js?v=d9bc555c';
+import * as store from '../store.js?v=d9bc555c';
+import { blanksBar } from './openbars.js?v=d9bc555c';
+import { onePage } from '../math/onepage.js?v=d9bc555c';
+import { money } from '../math/fmt.js?v=d9bc555c';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.
@@ -23,7 +23,7 @@ const rows = list =>
     list.map(r => h('li', {}, h('span', {}, r[0]), h('strong', {}, r[1])))
   );
 
-export function sheet(o, name) {
+export function sheet(o, name, go = null) {
   const last = o.month.length - 1;
   return h(
     'article',
@@ -147,7 +147,7 @@ export function sheet(o, name) {
                 'li',
                 { class: r.waits ? 'noprint' : '' },
                 h('span', {}, r.label),
-                h('strong', {}, r.value),
+                r.to && go ? btn(`Add: ${r.value}`, () => go(r.to), 'ghost small') : h('strong', {}, r.value),
                 math(r.how)
               )
             )
@@ -174,14 +174,14 @@ export function onePageScreen(root, go, who = null, now = new Date()) {
     o = onePage(p, now),
     open = o.pieces.filter(x => !x.ok),
     name = p.pageName ?? who ?? '',
-    page = h('div', {}, sheet(o, name));
+    page = h('div', {}, sheet(o, name, go));
   const box = h('input', {
     type: 'text',
     value: name,
     maxlength: 40,
     placeholder: 'First name is plenty',
     'aria-label': 'Name on the page',
-    oninput: e => page.replaceChildren(sheet(o, e.target.value.trim())),
+    oninput: e => page.replaceChildren(sheet(o, e.target.value.trim(), go)),
     onchange: e =>
       store.change(pp => {
         pp.pageName = e.target.value.trim();

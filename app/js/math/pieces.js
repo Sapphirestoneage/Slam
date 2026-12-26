@@ -11,11 +11,11 @@ import {
   SPEND_KEYS,
   rateAssumed,
   rateOf,
-} from './picture.js?v=235e82a5';
-import { goalPlans } from './goalplans.js?v=235e82a5';
-import { unnamed } from './gaps.js?v=235e82a5';
-import { isRetired } from './income.js?v=235e82a5';
-import { GONE } from './rules.js?v=235e82a5';
+} from './picture.js?v=d9bc555c';
+import { goalPlans } from './goalplans.js?v=d9bc555c';
+import { unnamed } from './gaps.js?v=d9bc555c';
+import { isRetired } from './income.js?v=d9bc555c';
+import { GONE } from './rules.js?v=d9bc555c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const counts = p => [].concat(p.a?.dependents ?? []).some(x => !['none', 'pet'].includes(x));
@@ -66,6 +66,7 @@ export function pieces(p) {
       a.goal_kind ? (a.goal_amt == null ? 'goal_amt' : 'goal_when') : 'goal_kind',
     ],
     retired ? null : ['When work is optional', told('retire_age'), 'retire_age'],
+    retired ? null : ['A pension', a.pension != null, 'pension'],
     ['How you file, and your state', !!a.filing && !!a.state, a.filing ? 'state' : 'filing'],
   ]
     .filter(Boolean)

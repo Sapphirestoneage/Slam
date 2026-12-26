@@ -3,8 +3,11 @@
 // Roth conversion ladder, guardrails in dollars, a pension, and the lines every client gets. The numbers in the
 // first tests are worked by hand from the 2026 tables (single: standard deduction $16,100; 10% to $12,400, then 12%).
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { afterWork } from '../js/math/later.js';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
+import { money } from '../js/math/fmt.js';
 import { trueFi, rothLadder, guardrails, afterLines, EARLY } from '../js/math/stopwork.js';
 import { pensionAt, lifeIncome } from '../js/math/after.js';
 import { retirement } from '../js/math/retire.js';
@@ -141,7 +144,10 @@ test('every client: the lines are whole sentences with no broken numbers, and th
       const tf = rows.find(r => r.id === 'truefi');
       if (tf && !a.filing) assert.equal(tf.value, 'needs filing status and state', c.id);
       if (tf && a.filing) {
-        const [after, before] = [tf.value, retirement(p, NOW).fi].map(v => Number(String(v).replace(/[$,]/g, '')));
+        const [after, before] = [/comes out: (\$[\d,]+)/.exec(tf.value)[1], retirement(p, NOW).fi].map(v =>
+          Number(String(v).replace(/[$,]/g, ''))
+        );
+        assert.ok(tf.value.startsWith(`${money(before)}, which the age on this plan goes by.`), c.id);
         assert.ok(after >= Math.round(before) - 1, `${c.id}: ${after} ${before}`);
       }
     }
@@ -150,4 +156,100 @@ test('every client: the lines are whole sentences with no broken numbers, and th
 
 test('a line with no amount: the block waits with the rest of the page', () => {
   assert.equal(afterLines(get('blanks'), NOW), null);
+});
+
+// The fix round after the first usability sitting (docs/krug-app-all-1/SITTING-1.md).
+const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url))),
+  NR = (a = {}) => get('near-retired', { filing: 'single', state: 'TX', ...a }),
+  PEN = cola => NR({ pension: 'yes', pension_amt: 1500, pension_age: 62, pension_cola: cola }),
+  rowOf = (p, id) => afterLines(p, NOW).find(r => r.id === id);
+
+test('M1 to M3: the two amounts are joined on the line, income is named as it is counted, and the two taxes are named', () => {
+  const tf = rowOf(NR(), 'truefi'),
+    fi = retirement(NR(), NOW).fi;
+  assert.equal(tf.label, 'Needed');
+  assert.match(
+    tf.value,
+    /^\$[\d,]+, which the age on this plan goes by\. With tax on what comes out: \$[\d,]+ \(about \$[\d,]+ more/
+  );
+  assert.ok(tf.value.startsWith(money(fi)));
+  // Social Security: $2,700 a month typed is $32,400 a year, named with the age it starts. Nothing is "typed in".
+  assert.match(tf.how, /Social Security from 67, \$32,400 a year/);
+  assert.doesNotMatch(tf.how, /you typed in/);
+  // The first year after work stops is the year After work stops taxes: the same dollars.
+  const first = afterWork(NR(), history, {}, NOW).taxFirst;
+  assert.ok(tf.how.includes(`is taxed about ${money(first)}: After work stops shows that year`));
+  // With a pension that rises: 32,400 + 18,000 = 50,400 typed, more than a year of spending and Medicare, so the
+  // cap is said. One that does not rise is named as its average year.
+  const both = rowOf(PEN('yes'), 'truefi').how;
+  assert.match(
+    both,
+    /your pension from 62, \$18,000 a year; counted as \$[\d,]+ in all, never more than a year of spending/
+  );
+  assert.match(rowOf(PEN('no'), 'truefi').how, /your pension from 62, \$[\d,]+ a year \(its average year to 95/);
+  // No answer to filing: the line is a tap to the question.
+  assert.equal(rowOf(get('near-retired'), 'truefi').to, 'q/filing?from=onepage');
+  assert.equal(rowOf(get('near-retired', { pension: 'yes' }), 'pension').to, 'q/pension_amt?from=onepage');
+});
+
+test('M4: health cover says the years, the first and last price, and a total that is the years added up', () => {
+  // Near-retired stops at 62: three years to 65. The price moves with age, so the total is between three times
+  // the first year and three times the last.
+  const p = NR(),
+    h = rowOf(p, 'bridge'),
+    [n, first, last, all] = [
+      /^(\d+) years/,
+      /^\d+ years, (\$[\d,]+)/,
+      /(\$[\d,]+) in the last/,
+      /that is (\$[\d,]+) at full/,
+    ]
+      .map((re, i) => re.exec(i < 2 ? h.value : h.how)[1])
+      .map(v => Number(v.replace(/[$,]/g, '')));
+  assert.equal(n, 3);
+  assert.equal(first, 18960);
+  assert.ok(all >= n * first && all <= n * last + 3, `${all} ${n} ${first} ${last}`);
+  // A couple with a younger partner: the years run until the younger one is 65, and the line says so.
+  const c = rowOf(get('couple-kids', { filing: 'joint', state: 'TX' }), 'bridge');
+  assert.match(c.how, /until the younger of you is on Medicare at 65, 11 years/);
+});
+
+test('M5: already retired, spending by age starts from what is spent now, and guardrails are on what savings pay', () => {
+  // 78 years old, $2,500 a month going out, $2,100 coming in, $260,000 invested. She is in the 80% phase now, so
+  // $2,500 is that phase; the 70% phase from 85 is 2,500 x 0.7 / 0.8 = $2,188. From savings: 2,500 - 2,100 = $400.
+  const p = get('retired'),
+    rows = afterLines(p, NOW);
+  assert.equal(rows[0].value, '$2,500 a month now, $2,188 from 85');
+  assert.match(rows[0].how, /age 78 to 85: \$2,500 \+/);
+  assert.equal(rows[1].value, '$360 to $440 a month from savings');
+  assert.match(rows[1].how, /\$400 a month from it \(the \$2,500 you spend less the \$2,100 that comes in\)/);
+  assert.equal(afterLines(get('retired-couple'), NOW)[1].value, 'Nothing comes out of savings now');
+  const r = afterWork(p, history, {}, NOW);
+  assert.match(r.how, /Start today, at 78/);
+});
+
+test('M7: with the stop age and the starting money held, a pension never lowers the count, and rising beats flat', () => {
+  const at = (p, x = {}) => afterWork(p, history, { stop: 62, ...x }, NOW),
+    start = at(PEN('no')).start;
+  // The same money at 62, with no pension, a flat one and one that rises with prices.
+  const [none, flat, cola] = [NR(), PEN('no'), PEN('yes')].map(p => at(p, { start }).lasted);
+  assert.ok(flat >= none && cola >= flat, `${none} ${flat} ${cola}`);
+  // The test as the screen runs it starts from the amount needed, which a pension makes smaller: the page says so.
+  const own = at(PEN('yes'));
+  assert.ok(own.start < at(NR()).start);
+  assert.match(own.bridge, /takes \$[\d,]+ off the amount needed, so work can stop sooner and with less saved/);
+  assert.match(own.how, /Random|random/);
+  assert.equal(afterWork(get('retired'), history, {}, NOW).bridge, '');
+});
+
+test('M9 and M10: slower growth never reads sooner than the plan, and the ladder says what it needs on the line', () => {
+  for (const c of CLIENTS) {
+    const r = onePage(get(c.id), NOW).retire,
+      age = k => Number(/About age (\d+)/.exec(r?.find(x => x[0].startsWith(k))?.[1] ?? '')?.[1]);
+    if (age('Work optional') && age('If returns run')) assert.ok(age('If returns run') >= age('Work optional'), c.id);
+  }
+  assert.equal(
+    rowOf(get('spark', { filing: 'single', state: 'TX' }), 'ladder').value,
+    'needs $133,200 outside retirement accounts for the first 5 years; the plan has $0 there. ' +
+      'Then $26,640 a year moves to a Roth account for 22 years'
+  );
 });

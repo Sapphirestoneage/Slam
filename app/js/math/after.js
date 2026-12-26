@@ -4,11 +4,11 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=235e82a5';
-import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=235e82a5';
-import { val, couple, spending, takeHome } from './picture.js?v=235e82a5';
-import { isRetired } from './income.js?v=235e82a5';
-import { money, pct, short, num } from './fmt.js?v=235e82a5';
+import { REF } from './ref.js?v=d9bc555c';
+import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=d9bc555c';
+import { val, couple, spending, takeHome } from './picture.js?v=d9bc555c';
+import { isRetired } from './income.js?v=d9bc555c';
+import { money, pct, short, num } from './fmt.js?v=d9bc555c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -81,7 +81,7 @@ export function pensionAt(p, yourAge) {
 // typed in, from its start age (the average year of it to the age the plan runs to, when it does not rise with
 // prices). An estimate is not counted, only a number the person gave. Never more than a year of spending plus
 // Medicare: extra is not a pile.
-/** @param {Plan} p @returns {{ year: number, from: number, name: string }[]} */
+/** @param {Plan} p @returns {{ year: number, from: number, name: string, full?: number }[]} */
 export function lifeIncome(p) {
   const age = val(p, 'age') ?? 0,
     retired = isRetired(p);
@@ -100,7 +100,7 @@ export function lifeIncome(p) {
   rows.push({ year: pension, from: start, name: 'your pension' });
   const all = rows.reduce((s, x) => s + x.year, 0),
     part = all > most ? most / all : 1;
-  return rows.filter(x => x.year > 0).map(x => ({ ...x, year: x.year * part }));
+  return rows.filter(x => x.year > 0).map(x => ({ ...x, year: x.year * part, full: x.year }));
 }
 
 // The part of the FI number that is for health and insurance (Eli, Dec 12 2026, answers to 681 and 682), for
@@ -216,8 +216,10 @@ export function twoLines(p, stop = val(p, 'retire_age') ?? RULES.retireAge) {
       .concat(RULES.phases.map(x => x.from))
       .filter(a => a != null && a >= stop && a <= end),
     marks = [...new Set(cuts)].sort((a, b) => a - b);
+  // Someone already retired spends what they spend now at the phase their age is in: later phases ease from there.
+  const now0 = isRetired(p) ? everydayPart(stop) : 1;
   const rows = marks.slice(0, -1).map((from, i) => {
-    const everyday = base * everydayPart(from),
+    const everyday = (base * everydayPart(from)) / now0,
       // Before 65 the price you picked moves with the benchmark for the household's ages then.
       cover = bench0 > 0 ? (own * benchmarkAt(p, from)) / bench0 : 0,
       health = cover + medicareAt(p, from);

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=235e82a5';
-import * as store from '../store.js?v=235e82a5';
-import { terms } from '../terms.js?v=235e82a5';
-import { lineChart } from '../chart.js?v=235e82a5';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=d9bc555c';
+import * as store from '../store.js?v=d9bc555c';
+import { terms } from '../terms.js?v=d9bc555c';
+import { lineChart } from '../chart.js?v=d9bc555c';
 import {
   afterWork,
   claimTable,
@@ -16,18 +16,18 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=235e82a5';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=235e82a5';
-import { CLAIMS, SCENES } from '../math/social.js?v=235e82a5';
-import { WITHDRAWALS } from '../math/outlook.js?v=235e82a5';
-import { RULES } from '../math/rules.js?v=235e82a5';
-import { short, money, pct } from '../math/fmt.js?v=235e82a5';
+} from '../math/later.js?v=d9bc555c';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=d9bc555c';
+import { CLAIMS, SCENES } from '../math/social.js?v=d9bc555c';
+import { WITHDRAWALS } from '../math/outlook.js?v=d9bc555c';
+import { RULES } from '../math/rules.js?v=d9bc555c';
+import { short, money, pct } from '../math/fmt.js?v=d9bc555c';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=235e82a5')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=d9bc555c')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=235e82a5';
+export { markets } from './markets.js?v=d9bc555c';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -66,6 +66,7 @@ export async function later(root, go, now = new Date()) {
             : `The hardest start was ${r.worst.year}: the money ran out at ${r.worst.outAge}.`,
           lean
         ),
+        !all && r.bridge ? h('p', { class: 'muted small' }, r.bridge) : null,
         lineChart({
           xs: r.ages,
           ys: r.median,

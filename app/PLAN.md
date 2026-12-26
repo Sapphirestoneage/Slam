@@ -232,11 +232,11 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `forks` | 3 | Pay, taxes and Social Security | What is weighing on you right now? | multi | `math/todo.js` |
 | `bandwidth` | 3 | Pay, taxes and Social Security | How much can you take on right now? | pick | `math/todo.js` |
 | `giving_year` | 3 | Pay, taxes and Social Security | About how much do you give in a year? | amount | `math/depth.js`, `math/path.js`, `math/picture.js`, `math/tax.js` |
-| `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | `screens/later-top.js` |
+| `ss_pia` | 3 | Pay, taxes and Social Security | What does Social Security say you will get a month at full retirement age? | amount | `math/stopwork.js`, `screens/later-top.js` |
 | `p_age` | 3 | Pay, taxes and Social Security | How old is your partner? | amount (years) | `math/after.js`, `math/book.js`, `math/depth.js`, `math/onepage.js`, `math/path.js`, `math/tax.js` |
 | `p_stop` | 3 | Pay, taxes and Social Security | When work is optional for you, does your partner keep working? | pick | `math/forecast.js`, `math/later.js`, `math/social.js` |
-| `p_ss_pia` | 3 | Pay, taxes and Social Security | And what does your partner's Social Security statement say, a month? | amount | none |
-| `pension` | 3 | Pay, taxes and Social Security | Will a pension pay you once work stops? | pick | `math/after.js`, `math/retireplan.js`, `math/retireways.js`, `math/stopwork.js`, `screens/taxview.js` |
+| `p_ss_pia` | 3 | Pay, taxes and Social Security | And what does your partner's Social Security statement say, a month? | amount | `math/stopwork.js` |
+| `pension` | 3 | Pay, taxes and Social Security | Will a pension pay you once work stops? | pick | `math/after.js`, `math/pieces.js`, `math/retireplan.js`, `math/retireways.js`, `math/stopwork.js`, `screens/taxview.js` |
 | `pension_amt` | 3 | Pay, taxes and Social Security | What will the pension pay a month? | amount | `math/after.js`, `math/later.js`, `math/retireways.js`, `math/stopwork.js` |
 | `pension_age` | 3 | Pay, taxes and Social Security | At what age does it start? | amount (years) | `math/after.js`, `math/later.js`, `math/retireways.js`, `math/stopwork.js` |
 | `pension_cola` | 3 | Pay, taxes and Social Security | Does it rise with prices each year? | pick | `math/after.js`, `math/later.js`, `math/retireways.js`, `math/stopwork.js` |

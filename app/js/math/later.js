@@ -3,15 +3,15 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=235e82a5';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, SIM } from './rules.js?v=235e82a5';
-import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=235e82a5';
-import { drawOf, returnOf, basics } from './retire.js?v=235e82a5';
-import { taxes, taxOn } from './tax.js?v=235e82a5';
-import { isRetired } from './income.js?v=235e82a5';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=235e82a5';
-import { forecast } from './forecast.js?v=235e82a5';
-import { money, pct } from './fmt.js?v=235e82a5';
+import { REF } from './ref.js?v=d9bc555c';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, SIM } from './rules.js?v=d9bc555c';
+import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=d9bc555c';
+import { drawOf, returnOf, basics } from './retire.js?v=d9bc555c';
+import { taxes, taxOn } from './tax.js?v=d9bc555c';
+import { isRetired } from './income.js?v=d9bc555c';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=d9bc555c';
+import { forecast } from './forecast.js?v=d9bc555c';
+import { money, pct } from './fmt.js?v=d9bc555c';
 import {
   benchmarkAt,
   medicareAt,
@@ -21,12 +21,13 @@ import {
   healthPile,
   fiSay,
   pensionAt,
-} from './after.js?v=235e82a5';
+  lifeIncome,
+} from './after.js?v=d9bc555c';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=235e82a5';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=235e82a5';
+import { needsOf } from './fi.js?v=d9bc555c';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=d9bc555c';
 
 export const WAYS = [
   ['steady', 'The same every year'],
@@ -205,6 +206,19 @@ const pensionSay = p =>
   `, less your pension from ${val(p, 'pension_age') ?? RULES.retireAge} (${money((val(p, 'pension_amt') ?? 0) * 12)} a year` +
   (p.a?.pension_cola === 'yes' ? ')' : `, buying ${pct(SIM.inflation)} less each year: it does not rise with prices)`);
 
+// Income that starts after work stops makes the amount needed smaller, and what is left has to carry every year
+// until it starts. A smaller pile is hit harder by a few bad years at the start, so fewer starts can work even
+// though less is needed: said in words, so the count is not read as the income hurting the plan.
+const bridgeSay = (stop, hpile, life) => {
+  const last = Math.max(0, ...life.map(x => Math.round(x.from)));
+  return hpile.income > 0 && last > stop
+    ? `Money that comes for life (${hpile.incomeName}) takes ${money(hpile.income)} off the amount needed, so work can ` +
+        `stop sooner and with less saved. That smaller amount has to carry the ${last - stop} years until all of that ` +
+        `income has started, and a few bad years at the start weigh more on it: a plan with more income can show fewer ` +
+        `starting years that work, though it needs less. `
+    : '';
+};
+
 // The plan's own test: the pile and age the forecast reaches, spending as planned, with health insurance,
 // part-time pay, Social Security and tax counted year by year. x: the choices on the screen (draw, way, stocks,
 // claim, scene, health a month, part-time pay a month, stop: another age to stop at, with the number for that age).
@@ -230,7 +244,9 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     // there (the same total as everywhere else), at the price for your own cover picked here when one is.
     at = x.stop == null || retired ? (fc.fiAge ?? stop) : stop,
     hpile = healthPile(p, { draw, grow: returnOf(p), at, own: x.health }),
-    start = retired ? (basics(p)?.invested ?? 0) : Math.max(0, spend / draw + hpile.v),
+    start = x.start ?? (retired ? (basics(p)?.invested ?? 0) : Math.max(0, spend / draw + hpile.v)),
+    // Already retired: today's spending is the phase the person is in now, and later phases ease from it.
+    now0 = retired ? everydayPart(age) : 1,
     // The price in later years moves with the benchmark for the household's ages then (older costs more outside
     // New York; a partner who reaches 65 leaves the plan).
     bench0 = benchmarkAt(p, stop),
@@ -257,7 +273,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       // The second line from 65 (Medicare premiums, out of pocket), long-term care at the end as a what-if,
       // and the first line easing with age (a minus).
       late = medicareAt(p, a) * 12 + (i >= years - ltc ? healthNum(p, 'care') : 0),
-      ease = spend * (everydayPart(a) - 1),
+      ease = spend * (everydayPart(a) / now0 - 1),
       pay = i < RULES.partYears ? part * 12 : 0,
       theirs = i < partnerYears ? partnerPay : 0,
       // A benefit started before full retirement age is held back in part while that person still earns.
@@ -307,15 +323,18 @@ export function afterWork(p, history, x = {}, now = new Date()) {
         `the last, with ${pct(mix.pre)} of the pile pre-tax, ${pct(mix.free)} tax-free and ${pct(mix.taxable)} in a ` +
         `regular investing account (half of that counted as growth). `
       : 'Tax on what you take out is not counted until the pay and tax questions are answered. ';
-  const random = stressRandom(args, history),
+  const bridge = retired ? '' : bridgeSay(stop, hpile, lifeIncome(p)),
+    random = stressRandom(args, history),
     randomLine = random ? `With the years in a random order it lasted in ${random.of100} of 100 tries. ` : '',
     startLine = retired
       ? `Start today, at ${stop}, with the ${money(start)} you have invested. `
       : `Start with ${money(start)} at ${stop} ` +
-        `(${fiSay(spend / draw, hpile.health, hpile.income, hpile.incomeName)}). `;
+        `(${fiSay(spend / draw, hpile.health, hpile.income, hpile.incomeName)}). ` +
+        bridge;
   return {
     ...test,
     random,
+    bridge,
     retired,
     comes,
     start,

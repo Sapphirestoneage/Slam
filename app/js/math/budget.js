@@ -2,19 +2,23 @@
 // Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
 // your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
 // reads numbers the plan already has; depth.js adds these to its calculators. Pure.
-import { RULES, NEEDS } from './rules.js?v=235e82a5';
-import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=235e82a5';
-import { GROUPS, repeatsOf } from './actual.js?v=235e82a5';
-import { candidates } from './moves.js?v=235e82a5';
-import { safeToSpend } from './safe.js?v=235e82a5';
-import { forecast } from './forecast.js?v=235e82a5';
-import { joyLines } from './joy.js?v=235e82a5';
-import { money, pct, num } from './fmt.js?v=235e82a5';
+import { RULES, NEEDS } from './rules.js?v=d9bc555c';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=d9bc555c';
+import { GROUPS, repeatsOf } from './actual.js?v=d9bc555c';
+import { candidates } from './moves.js?v=d9bc555c';
+import { safeToSpend } from './safe.js?v=d9bc555c';
+import { forecast } from './forecast.js?v=d9bc555c';
+import { goalPlans } from './goalplans.js?v=d9bc555c';
+import { joyLines } from './joy.js?v=d9bc555c';
+import { money, pct, num } from './fmt.js?v=d9bc555c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.
 const guide = (p, k) => p.quotes?.[`budget.split.${k}`] ?? RULES.split[k];
-const days = n => `about ${num(Math.round(n))} ${Math.round(n) === 1 ? 'day' : 'days'}`;
+// The forecast moves a month at a time, so the gap is said in months, never finer than it is known.
+const span = d => (d < 15 ? 'less than a month' : `about ${num(Math.round(d / 30.44))} ${d < 46 ? 'month' : 'months'}`);
+const DAYS = n => `${num(n)} ${n === 1 ? 'day' : 'days'} to go`;
+const named = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
 
 // How many days sooner work is optional without one bill: the forecast with that much less spent each month (the
 // amount needed is smaller, and the money goes where the plan sends it), beside the forecast as it is.
@@ -77,6 +81,10 @@ export const BUDGET = {
         .map(r => [r.name, money(r.v)])
         .concat([[left < 0 ? 'Short' : 'No job yet', money(Math.abs(left))]]),
       take: money(t),
+      rest:
+        left < 0
+          ? 'More goes out than comes in, so no dollar is left to give a job.'
+          : 'What is left after them has no job yet.',
       open: money(Math.abs(left)),
       next: next ?? 'the next step on your path',
     };
@@ -100,14 +108,18 @@ export const BUDGET = {
       ];
     return {
       state: left < 0 ? 'short' : 'ok',
-      rows: [row('Needs', needs, g.needs), row('Wants', wants, g.wants), row('Saved', saved, 1 - g.needs - g.wants)],
+      rows: [
+        row('Needs, bills and debt payments', needs, g.needs),
+        row('Wants', wants, g.wants),
+        row('Saved', saved, 1 - g.needs - g.wants),
+      ],
       all: money(all),
       needs: pct(needs / all),
       wants: pct(wants / all),
       saved: pct(saved / all),
       nums: ['needs', 'wants'].map(k => ({
         k,
-        label: `${k === 'needs' ? 'Needs' : 'Wants'}, as a share of what comes in`,
+        label: `${k === 'needs' ? 'Needs, bills and debt payments' : 'Wants'}, as a share of that money`,
         v: RULES.split[k],
         f: 'share',
         source: 'The 50/30/20 guide (Elizabeth Warren and Amelia Warren Tyagi, All Your Worth, 2005). Set your own',
@@ -128,7 +140,7 @@ export const BUDGET = {
         ['The month', `day ${day} of ${of}, ${pct(day / of)} gone`],
         ['Free to spend this month', money(s.of)],
         ['Used so far', s.any ? `${money(used)}, ${pct(s.of ? used / s.of : 0)}` : 'nothing logged yet'],
-        ['Left', `${money(s.left)}, ${money(s.left / (s.daysLeft + 1))} a day for ${num(s.daysLeft + 1)} days`],
+        ['Left', `${money(s.left)}, ${money(s.left / (s.daysLeft + 1))} a day for today and the ${DAYS(s.daysLeft)}`],
       ],
       left: money(s.left),
       past: money(s.past),
@@ -146,18 +158,29 @@ export const BUDGET = {
     if (!bills.length) return { state: 'none' };
     return {
       state: 'ok',
-      rows: bills.sort((a, b) => b.days - a.days).map(b => [b.name, `${money(b.amount)} a month: ${days(b.days)}`]),
+      rows: bills
+        .sort((a, b) => b.days - a.days)
+        .map(b => [named(b.name), `${money(b.amount)} a month: ${span(b.days)}`]),
       n: num(bills.length),
       sum: money(bills.reduce((s, b) => s + b.amount, 0)),
-      most: bills[0].name,
+      most: named(bills[0].name),
     };
   },
   // Room to spend more and still stop on time (ML.2).
   more(p, now) {
-    const m = spendMore(p, now);
-    if (!m) return { state: 'none' };
-    const o = { at: num(Math.round(m.at)), stop: num(m.stop), v: money(m.v) };
-    return { state: m.at > m.stop ? 'late' : m.v > 0 ? 'ok' : 'tight', ...o };
+    const left = leftOver(p).v,
+      m = left == null || left < 0 ? null : spendMore(p, now),
+      goals = m ? goalPlans(p, now).filter(g => g.monthly && g.fits) : [],
+      aside = goals.reduce((s, g) => s + g.monthly, 0);
+    if (left == null || !forecast(p, now)) return { state: 'none' };
+    if (!m) return { state: left < 0 ? 'short' : 'never' };
+    const late = m.at > m.stop,
+      at = num(late ? Math.max(Math.round(m.at), m.stop + 1) : Math.round(m.at));
+    return {
+      state: late ? 'late' : !m.v ? 'tight' : aside > 0 && m.v > left - aside ? 'goal' : 'ok',
+      ...{ at, stop: num(m.stop), v: money(m.v), aside: money(Math.min(aside, m.v)) },
+      goal: goals.map(g => g.name).join(' and '),
+    };
   },
   // Money dials (Ramit Sethi): the few things you love spending on, from your own joy taps, and their share.
   dials(p) {

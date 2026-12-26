@@ -100,7 +100,7 @@ test('Social Security the person typed in comes off the FI number, marked down f
     r = retirement(p, NOW);
   assert.equal(before.fiIncome, 0);
   // $2,800 x 12 / 4% = $840,000 at 67. Stopping at age x, that is $840,000 / 1.07 ^ (67 - x).
-  assert.deepEqual(lifeIncome(p), [{ year: 33600, from: 67, name: 'Social Security' }]);
+  assert.deepEqual(lifeIncome(p), [{ year: 33600, from: 67, name: 'Social Security', full: 33600 }]);
   const at60 = healthPile(p, { draw: 0.04, grow: 0.07, at: 60 });
   assert.equal(Math.round(at60.income), Math.round(840000 / 1.07 ** 7));
   assert.equal(Math.round(at60.v), Math.round(at60.health - at60.income));

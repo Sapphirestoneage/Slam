@@ -2,26 +2,26 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=235e82a5';
-import { savingsRate, business, soFar } from './picture.js?v=235e82a5';
-import { notCounted } from './waits.js?v=235e82a5';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=235e82a5';
-import { goalPlans } from './goalplans.js?v=235e82a5';
-import { retirement, returnOf, drawOf } from './retire.js?v=235e82a5';
-import { retiredDraw } from './flow.js?v=235e82a5';
-import { forecast } from './forecast.js?v=235e82a5';
-import { keyDates, debtDates, safety } from './outlook.js?v=235e82a5';
-import { ratios } from './ratios.js?v=235e82a5';
-import { taxes } from './tax.js?v=235e82a5';
-import { rothLean } from './accounts.js?v=235e82a5';
-import { candidates, setAside, payday } from './moves.js?v=235e82a5';
-import { pieces } from './pieces.js?v=235e82a5';
-import { sized } from './todo.js?v=235e82a5';
-import { unnamed } from './gaps.js?v=235e82a5';
-import { afterLines } from './stopwork.js?v=235e82a5';
-import { isRetired } from './income.js?v=235e82a5';
-import { DEBT_KINDS } from './rules.js?v=235e82a5';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=235e82a5';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=d9bc555c';
+import { savingsRate, business, soFar } from './picture.js?v=d9bc555c';
+import { notCounted } from './waits.js?v=d9bc555c';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=d9bc555c';
+import { goalPlans } from './goalplans.js?v=d9bc555c';
+import { retirement, returnOf, drawOf } from './retire.js?v=d9bc555c';
+import { retiredDraw } from './flow.js?v=d9bc555c';
+import { forecast } from './forecast.js?v=d9bc555c';
+import { keyDates, debtDates, safety } from './outlook.js?v=d9bc555c';
+import { ratios } from './ratios.js?v=d9bc555c';
+import { taxes } from './tax.js?v=d9bc555c';
+import { rothLean } from './accounts.js?v=d9bc555c';
+import { candidates, setAside, payday } from './moves.js?v=d9bc555c';
+import { pieces } from './pieces.js?v=d9bc555c';
+import { sized } from './todo.js?v=d9bc555c';
+import { unnamed } from './gaps.js?v=d9bc555c';
+import { afterLines } from './stopwork.js?v=d9bc555c';
+import { isRetired } from './income.js?v=d9bc555c';
+import { DEBT_KINDS } from './rules.js?v=d9bc555c';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=d9bc555c';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -182,7 +182,10 @@ function retire(p, now) {
       : null;
   const careful = structuredClone(p);
   careful.assume = { ...careful.assume, realReturn: Math.max(0.01, returnOf(p) - CAREFUL) };
-  const slow = forecast(careful, now)?.fiAge,
+  // A lower return also marks down less the money that comes later (Social Security), which can make the number
+  // needed smaller. The cautious line is about slower growth, so it never reads sooner than the plan's own age.
+  const slowAt = forecast(careful, now)?.fiAge,
+    slow = slowAt == null || ret.planAge == null ? slowAt : Math.max(slowAt, ret.planAge),
     yrs = ret.planAge != null && ret.planAge <= ret.stop ? ret.stop - Math.round(ret.planAge) : null, // the age shown
     sooner = yrs == null ? null : yrs ? `about ${yrs} ${yrs === 1 ? 'year' : 'years'} sooner` : 'at about that age',
     age = x => nc.needs('fi') ?? (x == null ? 'Not in view yet' : `About age ${Math.round(x)}`);

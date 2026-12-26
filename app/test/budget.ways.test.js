@@ -66,7 +66,7 @@ test('needs, wants, saved: shares of take-home plus retirement money, beside 50/
   // Saved: 2,150 + 200 = 2,350 (44%). The three add to 5,400.
   const s = BUDGET.split(plan());
   assert.deepEqual(s.rows, [
-    ['Needs', '$2,750, 51%. Your split: 50%, $2,700'],
+    ['Needs, bills and debt payments', '$2,750, 51%. Your split: 50%, $2,700'],
     ['Wants', '$300, 6%. Your split: 30%, $1,620'],
     ['Saved', '$2,350, 44%. Your split: 20%, $1,080'],
   ]);
@@ -82,7 +82,10 @@ test('needs, wants, saved: shares of take-home plus retirement money, beside 50/
       ['wants', 0.3, true],
     ]
   );
-  assert.match(c.text, /^Needs take 51% of what comes in, wants 6%, and 44% is saved\./);
+  assert.match(
+    c.text,
+    /^Needs, bills and debt payments take 51% of \$5,400 \(take-home plus what goes to retirement from pay\), wants 6%, and 44% is saved\./
+  );
 });
 
 test('the mid-month check: on the 15th of a 31-day month, 48% is gone, and what is left is said by the day', () => {
@@ -91,14 +94,14 @@ test('the mid-month check: on the 15th of a 31-day month, 48% is gone, and what 
   const m = BUDGET.mid(plan(), MID);
   assert.equal(m.state, 'nolog');
   assert.deepEqual(m.rows[0], ['The month', 'day 15 of 31, 48% gone']);
-  assert.deepEqual(m.rows[3], ['Left', '$300, $18 a day for 17 days']);
+  assert.deepEqual(m.rows[3], ['Left', '$300, $18 a day for today and the 16 days to go']);
   assert.equal(m.left, money(safeToSpend(plan(), MID).left), 'the same number as Safe to spend');
   // $120 logged on fun: 40% used, $180 left, $11 a day.
   const spent = plan({}, { log: [{ id: 'x', amt: 120, from: 'c', to: 'out', at: '2026-12-10', g: 'spend_fun' }] }),
     u = BUDGET.mid(spent, MID);
   if (u.state !== 'nolog') {
     assert.deepEqual(u.rows[2], ['Used so far', '$120, 40%']);
-    assert.deepEqual(u.rows[3], ['Left', '$180, $11 a day for 17 days']);
+    assert.deepEqual(u.rows[3], ['Left', '$180, $11 a day for today and the 16 days to go']);
   }
 });
 const money = v => `$${Math.round(v).toLocaleString('en-US')}`;
@@ -120,9 +123,9 @@ test('a repeating bill in days of work: the gap between two forecasts, larger fo
   assert.equal(s.state, 'ok');
   assert.deepEqual(
     s.rows.map(r => r[0]),
-    ['gym', 'stream co']
+    ['Gym', 'Stream Co']
   );
-  assert.match(s.rows[0][1], /^\$80 a month: about [\d,]+ days$/);
+  assert.match(s.rows[0][1], /^\$80 a month: (about [\d,]+ months?|less than a month)$/);
   assert.equal(s.sum, '$100');
   assert.equal(BUDGET.subs(plan(), MID).state, 'none');
 });
@@ -155,6 +158,31 @@ test('the spend-more number: the most extra a month that still has work optional
   assert.equal(BUDGET.more(plan({ retire_age: 35 }), MID).state, 'late');
   assert.equal(spendMore({ a: {}, st: {}, accounts: [], debts: [] }, MID), null);
   assert.equal(card(plan({ work: 'retired' }), 'more'), undefined);
+});
+
+test('fix round: no room is said for what it is, room that is a goal\u2019s money is named, and months are honest', () => {
+  // More goes out than comes in: 5,200 in, 5,400 out with the card minimum.
+  assert.equal(BUDGET.more(plan({ spend_home: 4000 }), MID).state, 'short');
+  assert.match(card(plan({ spend_home: 4000 }), 'more').text, /^No room: more goes out than comes in/);
+  // The couple with $2,000 a month set aside for tuition: the room is more than what is left after it.
+  const ck = CLIENTS.find(c => c.id === 'couple-kids').plan,
+    m = BUDGET.more(ck, MID);
+  assert.equal(m.state, 'goal');
+  assert.equal(m.aside, '$2,000');
+  assert.match(card(ck, 'more').text, /But \$2,000 of that is money your plan sets aside each month for /);
+  assert.equal(card(ck, 'more').to, undefined, 'no button to a slider that can only spend less');
+  // Past the age: the plan's own age is never shown as the same number as the age it is later than.
+  const late = BUDGET.more(plan({ retire_age: 35 }), MID);
+  assert.ok(Number(late.at) > Number(late.stop));
+  // A bill's time is said in months, the grain of the forecast: under half a month is "less than a month".
+  const seen = { 'tiny app': { g: 'spend_bills', m: { '2026-10': 1, '2026-11': 1 } } },
+    s = BUDGET.subs(plan({}, { seen }), MID);
+  assert.deepEqual(s.rows, [['Tiny App', '$1 a month: less than a month']]);
+  assert.equal(card(plan(), 'mid').to, 'out');
+  assert.match(
+    card(plan({ spend_home: 4000 }), 'zero').how,
+    /More goes out than comes in, so no dollar is left to give a job\.$/
+  );
 });
 
 test('every client: each card has a sentence for its state, and no broken numbers', () => {

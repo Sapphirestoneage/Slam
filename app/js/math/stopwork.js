@@ -2,18 +2,18 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from './rules.js?v=235e82a5';
-import { PAY } from './payref.js?v=235e82a5';
-import { val, couple } from './picture.js?v=235e82a5';
-import { retirement, basics } from './retire.js?v=235e82a5';
-import { isRetired } from './income.js?v=235e82a5';
-import { taxes, taxOn, taxFacts } from './tax.js?v=235e82a5';
-import { pileMix, taxPlace, drawTax } from './later.js?v=235e82a5';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome } from './after.js?v=235e82a5';
-import { socialSecurity } from './social.js?v=235e82a5';
-import { premiumCredit } from './taxview.js?v=235e82a5';
-import { needsOf } from './fi.js?v=235e82a5';
-import { money, pct, num } from './fmt.js?v=235e82a5';
+import { RULES, SIM } from './rules.js?v=d9bc555c';
+import { PAY } from './payref.js?v=d9bc555c';
+import { val, couple, takeHome } from './picture.js?v=d9bc555c';
+import { retirement, basics } from './retire.js?v=d9bc555c';
+import { isRetired } from './income.js?v=d9bc555c';
+import { taxes, taxOn, taxFacts } from './tax.js?v=d9bc555c';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=d9bc555c';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=d9bc555c';
+import { socialSecurity } from './social.js?v=d9bc555c';
+import { premiumCredit } from './taxview.js?v=d9bc555c';
+import { needsOf } from './fi.js?v=d9bc555c';
+import { money, pct, num } from './fmt.js?v=d9bc555c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).
@@ -85,29 +85,63 @@ export function afterLines(p, now = new Date()) {
     const life = lifeIncome(p),
       sum = name => life.filter(x => x.name === name).reduce((n, x) => n + x.year, 0),
       [benefits, pension] = [sum('Social Security'), sum('your pension')],
-      tf = trueFi({ need: ret.fi, draw: b.W, mix, then, benefits, pens: pension });
+      tf = trueFi({ need: ret.fi, draw: b.W, mix, then, benefits, pens: pension }),
+      ss = socialSecurity(p, { stop, claim: RULES.ssAge }, now),
+      // The first year after work stops, before that income has all started: the year After work stops shows.
+      [ben0, pen0] = [ss ? ss.at(stop) * 12 : 0, pensionAt(p, stop)],
+      care0 = (Number(healthChoices(p, stop)[1][0]) + medicareAt(p, stop)) * 12,
+      first = then ? drawTax(then, mix, b.s * 12 + care0 - ben0 - pen0, 0, ben0, pen0) : 0,
+      full = life.reduce((n, x) => n + x.full, 0),
+      fade = x => x.name === 'your pension' && p.a?.pension_cola !== 'yes',
+      said = life
+        .map(
+          x =>
+            `${x.name} from ${num(Math.round(x.from))}, ${money(x.full)} a year` +
+            (fade(x)
+              ? ` (its average year to ${RULES.planToAge} in today's dollars: it does not rise with prices)`
+              : '')
+        )
+        .join('; ');
     rows.push({
       id: 'truefi',
-      label: 'Needed, with tax on what comes out',
-      value: tf ? money(tf.v) : 'needs filing status and state',
+      label: tf ? 'Needed' : 'Needed, with tax on what comes out',
+      value: tf
+        ? `${money(ret.fi)}, which the age on this plan goes by. With tax on what comes out: ${money(tf.v)} ` +
+          `(about ${money(tf.more)} more for tax)`
+        : 'needs filing status and state',
       waits: !tf,
+      to: tf ? undefined : `q/${p.a?.filing ? 'state' : 'filing'}?from=onepage`,
       how: tf
-        ? `Before tax the amount needed is ${money(ret.fi)}. ${pct(b.W)} of it a year is ${money(tf.year)}. Taking that ` +
-          `out at ${stop} with ${pct(mix.pre)} of the money pre-tax, ${pct(mix.free)} tax-free and ${pct(mix.taxable)} in a ` +
-          `regular investing account (half of that counted as growth)` +
-          (benefits + pension > 0
-            ? `, beside the ${money(benefits + pension)} a year of ${life
-                .map(x => x.name)
-                .filter((x, i, xs) => xs.indexOf(x) === i)
-                .join(' and ')} you typed in,`
+        ? `${pct(b.W)} of ${money(ret.fi)} is ${money(tf.year)} a year. Tax is worked out for a year when all the income ` +
+          `that comes for life has started` +
+          (life.length
+            ? ` (${said}` +
+              (full > benefits + pension + 1
+                ? `; counted as ${money(benefits + pension)} in all, never more than a year of spending and Medicare`
+                : '') +
+              ')'
             : '') +
-          ` costs about ${money(tf.tax)} of tax a year, ${pct(tf.rate, 1)} of that income. ` +
-          `(${money(tf.year)} + ${money(tf.tax)}) / ${pct(b.W)} = ${money(tf.v)}, ` +
-          `${money(tf.more)} more. ${then.place === 'none' ? 'No state income tax is counted. ' : ''}` +
+          `: that year ${money(tf.year)} comes out, with ${pct(mix.pre)} of the money pre-tax, ${pct(mix.free)} tax-free ` +
+          `and ${pct(mix.taxable)} in a regular investing account (half of that counted as growth), and costs about ` +
+          `${money(tf.tax)} of tax, ${pct(tf.rate, 1)} of all that year's income. ` +
+          `(${money(tf.year)} + ${money(tf.tax)}) / ${pct(b.W)} = ${money(tf.v)}. ` +
+          (Math.abs(first - tf.tax) > 1
+            ? `The first year after work stops, at ${stop}, is taxed about ${money(first)}: After work stops shows that year. `
+            : '') +
+          `The age on this plan, and Today, go by ${money(ret.fi)} until tax is part of the number on every screen. ` +
+          `${then.place === 'none' ? 'No state income tax is counted. ' : ''}` +
           `${now.getFullYear()} tax rules, today's dollars.`
         : 'Tax on what comes out depends on filing status and state. Answer those two and this line fills in.',
     });
-    const ss = socialSecurity(p, { stop, claim: RULES.ssAge }, now),
+    const bare = q => {
+        const c = structuredClone(p);
+        delete c.a.ss_pia;
+        delete c.a.p_ss_pia;
+        return socialSecurity(c, { stop: q, claim: RULES.ssAge }, now)?.v;
+      },
+      // A statement's number, scaled by what stopping early does to an estimate from pay.
+      cut = stop < RULES.ssAge && ss?.people.every(x => x.told) && bare(RULES.ssAge) > 0,
+      less = cut ? (ss.v * bare(stop)) / bare(RULES.ssAge) : null,
       late = stop < RULES.ssAge && ss && socialSecurity(p, { stop: RULES.ssAge, claim: RULES.ssAge }, now),
       off = late ? Math.max(0, late.v - ss.v) : 0;
     rows.push({
@@ -123,7 +157,12 @@ export function afterLines(p, now = new Date()) {
             ? ` Stopping at ${stop} and not ${RULES.ssAge} leaves ${yrs(RULES.ssAge - stop)} with no pay on the record: ` +
               `that takes about ${money(off)} a month off (${money(late.v)} if work went on to ${RULES.ssAge}).`
             : stop < RULES.ssAge && ss.people.every(x => x.told)
-              ? ` The number on a statement assumes pay goes on until ${RULES.ssAge}; stopping at ${stop} makes it smaller.`
+              ? ` The number on a statement assumes pay goes on until ${RULES.ssAge}. Stopping at ${stop} ` +
+                (!less
+                  ? 'makes it smaller.'
+                  : ss.v - less < 1
+                    ? 'changes it little: 35 years of pay are already on the record.'
+                    : `makes it about ${money(less)} a month, going by your pay. The plan counts the ${money(ss.v)} you typed.`)
               : '') +
           (ret.fiIncome > 0
             ? ''
@@ -137,6 +176,7 @@ export function afterLines(p, now = new Date()) {
         id: 'pension',
         label: `Pension, from ${from}`,
         waits: !pens,
+        to: pens ? undefined : `q/${val(p, 'pension_amt') == null ? 'pension_amt' : 'pension_age'}?from=onepage`,
         value: pens ? `${money(val(p, 'pension_amt'))} a month` : 'needs its amount',
         how: pens
           ? `${money(val(p, 'pension_amt') * 12)} a year from ${from}, as you typed it, before tax. ` +
@@ -152,10 +192,17 @@ export function afterLines(p, now = new Date()) {
     rows.push({
       id: 'phases',
       label: 'Spending by age',
-      value: `${money(tl.base)} a month, ${pct(ph[1].part)} from ${ph[1].from}, ${pct(ph[2].part)} from ${ph[2].from}`,
+      value:
+        `${money(tl.lines[0].everyday)} a month${retired ? ' now' : ''}` +
+        tl.lines
+          .filter((r, i, all) => i && Math.abs(r.everyday - all[i - 1].everyday) > 1)
+          .map(r => `, ${money(r.everyday)} from ${r.from}`)
+          .join(''),
       how:
         `Everyday spending eases with age (a planner's rule of thumb, after Michael Stein: go-go, slow-go, no-go); ` +
-        `health has its own line. ${tl.rows.map(r => r.join(': ')).join('. ')}.`,
+        `${pct(ph[1].part)} from ${ph[1].from}, ${pct(ph[2].part)} from ${ph[2].from}` +
+        (retired ? ', counted from what you spend now at your age' : '') +
+        `; health has its own line. ${tl.rows.map(r => r.join(': ')).join('. ')}.`,
     });
   if (!retired) {
     const spend = b.s * 12,
@@ -164,9 +211,10 @@ export function afterLines(p, now = new Date()) {
       rows.push({
         id: 'ladder',
         label: 'Before 59 and a half',
-        value: lad.rungs
-          ? `Convert ${money(lad.convert)} a year for ${yrs(lad.rungs)}`
-          : `${money(lad.bridge)} outside retirement accounts`,
+        value:
+          `needs ${money(lad.bridge)} outside retirement accounts for the first ${yrs(lad.first)}; the plan has ` +
+          `${money(lad.taxable)} there` +
+          (lad.rungs ? `. Then ${money(lad.convert)} a year moves to a Roth account for ${yrs(lad.rungs)}` : ''),
         how:
           `Work stops at ${stop} on this plan, ${yrs(EARLY.age - stop)} before retirement accounts open without the 10% ` +
           `extra tax. The first ${yrs(lad.first)} are lived from a regular investing account: ${money(lad.bridge)} ` +
@@ -185,16 +233,22 @@ export function afterLines(p, now = new Date()) {
         bench = benchmarkAt(p, stop) * 12,
         line = PAY.premium.poverty.base + PAY.premium.poverty.perPerson * (size - 1),
         income = (lad?.convert ?? 0) + (mix.taxable > 0 ? spend * RULES.gainShare : 0),
-        credit = premiumCredit({ income, size, benchmark: bench });
+        credit = premiumCredit({ income, size, benchmark: bench }),
+        n = Math.round((hp.months / 12) * 10) / 10,
+        last = (hp.first * 12 * benchmarkAt(p, stop + (hp.months - 1) / 12)) / benchmarkAt(p, stop);
       rows.push({
         id: 'bridge',
         label: `Health cover until ${RULES.medicareAge}`,
-        value: `${yrs(Math.round((hp.months / 12) * 10) / 10)} at ${money(hp.first * 12)} a year`,
+        value: `${yrs(n)}, ${money(hp.first * 12)} in the first`,
         how:
-          `From ${stop} to Medicare at ${RULES.medicareAge} the cover is yours to buy: ${money(hp.bridgeFull)} in all at ` +
-          `full price, and ${money(hp.bridge)} of the amount needed is for it. Help with the price (the premium credit) ` +
-          `goes by taxable income, not by savings. It stops above ${money(line * PAY.premium.cliff)} a year for a ` +
-          `household of ${size} (${num(PAY.premium.cliff)} times the poverty line): one dollar over and all of it is gone. ` +
+          `From ${stop} until ${n > RULES.medicareAge - stop + 0.5 ? 'the younger of you is' : 'you are'} on Medicare at ` +
+          `${RULES.medicareAge}, ${yrs(n)}, the cover is yours to buy. The price moves with age and ` +
+          `with who still needs it: ${money(hp.first * 12)} in the first year, ${money(last)} in the last. ` +
+          `Added up year by year that is ${money(hp.bridgeFull)} at full price; ${money(hp.bridge)} of the amount ` +
+          `needed is for it (each year marked down for the years it waits). ` +
+          `Help with the price (the premium credit) goes by taxable income, not by savings. It stops above ` +
+          `${money(line * PAY.premium.cliff)} a year for a household of ${size} ` +
+          `(${num(PAY.premium.cliff)} times the poverty line): one dollar over and all of it is gone. ` +
           (income > 0
             ? `With about ${money(income)} of taxable income a year (a conversion, growth sold), ` +
               (credit.v >= 1
@@ -209,18 +263,33 @@ export function afterLines(p, now = new Date()) {
       });
     }
   }
-  const g = guardrails({ pile, month: b.s, floor: needsOf(p) });
-  if (g)
+  // Already retired: the guardrails work on what is taken from savings, spending less what comes in.
+  const comes = retired ? (takeHome(p).v ?? 0) : 0,
+    out = Math.max(0, b.s - comes),
+    g = guardrails({ pile, month: out, floor: Math.max(0, needsOf(p) - comes) }),
+    verb = retired ? 'take' : 'spend';
+  if (retired && !out)
     rows.push({
       id: 'guard',
       label: 'Guardrails',
-      value: `${money(g.less)} to ${money(g.more)} a month`,
+      value: 'Nothing comes out of savings now',
       how:
-        `Start with ${money(pile)}, ${retired ? 'what you have invested' : 'the amount this plan needs'}, and ` +
-        `${money(b.s)} a month of everyday spending. If the money falls below ${money(g.low)}, the share taken is ` +
-        `${pct(RULES.guardBand)} higher than planned: spend ${pct(RULES.guardStep)} less, ${money(g.less)} a month` +
-        (g.less > b.s * (1 - RULES.guardStep) + 1 ? ' (never below your needs)' : '') +
-        `. If it grows past ${money(g.high)}, spend ${pct(RULES.guardStep)} more, ${money(g.more)}. Checked once a year. ` +
+        `${money(comes)} a month comes in and ${money(b.s)} goes out, so the ${money(pile)} you have invested is not ` +
+        'drawn on. Guardrails start once spending passes what comes in.',
+    });
+  else if (g)
+    rows.push({
+      id: 'guard',
+      label: 'Guardrails',
+      value: `${money(g.less)} to ${money(g.more)} a month${retired ? ' from savings' : ''}`,
+      how:
+        `Start with ${money(pile)}, ${retired ? 'what you have invested' : 'the amount this plan needs'}, and ${money(out)} ` +
+        `a month ${retired ? `from it (the ${money(b.s)} you spend less the ${money(comes)} that comes in)` : 'of everyday spending'}` +
+        `. If the money falls below ${money(g.low)}, the share taken is ${pct(RULES.guardBand)} higher than planned: ` +
+        `${verb} ${pct(RULES.guardStep)} less, ${money(g.less)} a month` +
+        (g.less > out * (1 - RULES.guardStep) + 1 ? ' (never below your needs)' : '') +
+        `. If it grows past ${money(g.high)} (the start divided by ${num(1 - RULES.guardBand)}, where the share is ` +
+        `${pct(RULES.guardBand)} lower), ${verb} ${pct(RULES.guardStep)} more, ${money(g.more)}. Checked once a year. ` +
         'After Guyton and Klinger (2006), kept simple. After work stops shows how this did in every stretch of history.',
     });
   return rows;
