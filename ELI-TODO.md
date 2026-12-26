@@ -179,14 +179,15 @@ What the file does, all of it new (it changes no existing table, rule or functio
     row; remove their own row (leave).
   - `guild_invites`: read and make invites for a guild they are a member of. No change, no delete.
 
-Three things to weigh before a yes:
+**Eli said yes on Dec 26 2026, with the column locked.** The file now holds that, and its doors are tried in
+`test/doors-guilds.test.js` (7 tests):
 
-1. Any member can change any column of their guild, and that includes who made it. A member could put their own
-   name there and then delete the guild. A tighter file would let members change only the name and the day.
-2. The doors of these tables are not tried in `test/doors.test.js` yet. CLAUDE.md asks for that with a new table.
-3. Delete my account removes a person's guild rows by itself (the tables point at the account and go with it). A
-   guild a person made goes with them, with its members' rows.
+- A member changes only a guild's name and its day. Who made it never changes, so nobody can take a guild and
+  delete it.
+- A member changes only their own switches and the mentor offer. A member row cannot move to another guild.
+- The person who made a guild reads it at once, before they join it.
+- Delete my account removes that person's guild rows. A guild they made goes with them, with its members' rows.
 
-**If yes:** tell Claude "Yes to guilds". Claude tightens point 1, adds the door tests, and gives you the file to
-paste at https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/sql/new , then **Run**.
-**If no:** nothing to do. Guilds stay on one device.
+**Your step (2 minutes):** open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/sql/new , paste the
+whole of `supabase/migrations/20261126120000_guilds.sql`, click **Run**. It is safe to run two times. Then tell
+Claude "guilds file is run": Claude checks the live tables and updates `supabase/schema.sql`.
