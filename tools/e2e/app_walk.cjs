@@ -187,7 +187,7 @@ const PICKS = [
   const at = async route => { await page.evaluate(r => { location.hash = `#/${r}`; }, route); await page.waitForTimeout(500); };
   await at('sims'); await page.waitForSelector('details.card.fold');
   const lib = await page.evaluate(() => ({ groups: document.querySelectorAll('main > details.card.fold').length, open: document.querySelectorAll('main > details.card.fold[open]').length }));
-  if (lib.groups !== 9 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
+  if (lib.groups !== 8 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
   await at('deck/gates-debtfree'); await page.waitForSelector('details.card.fold');
   const gates = await page.evaluate(() => ({ cards: document.querySelectorAll('details.card.fold').length, open: document.querySelectorAll('details.card.fold[open]').length, h1: document.querySelector('h1')?.textContent }));
   if (gates.cards < 5 || gates.open || gates.h1 !== 'Gates to debt-free') errors.push(`gates: ${JSON.stringify(gates)}`);
