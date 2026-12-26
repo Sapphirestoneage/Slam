@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The card math of the card vault: is this card right for me, from the plan's own spending and debts. Pure.
-import { val, realDebts, isHeavy, spending, takeHome } from './picture.js?v=54998e68';
-import { money } from './fmt.js?v=54998e68';
+import { val, realDebts, isHeavy, spending, takeHome } from './picture.js?v=1a021bff';
+import { money } from './fmt.js?v=1a021bff';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Is this card right for me? Each check is plain: true, false, or null (something to look up yourself).
