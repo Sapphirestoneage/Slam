@@ -121,3 +121,16 @@ test('the four quadrants, by hand: 4,000 from a job, 1,000 self-employed, 0 busi
   assert.equal(lnQuadrant({}).ready, false); assert.equal(lnQuadrant({ job: 0 }).ready, false, 'no income: no shares');
   assert.equal(lnQuadrant({ job: 3000 }).covered, null, 'no spending typed: no cover');
 });
+
+// Dec 27 2026: the answer's chart (js/site/chart.js) had its rules in css/site.css, which the pages that open by address
+// never load, so on 49 pages the bars were plain text. The rules live in css/start.css, which every such page loads.
+test('every page that draws an answer chart loads the stylesheet that has the chart rules', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const root = new URL('../', import.meta.url), read = f => readFileSync(new URL(f, root), 'utf8');
+  const start = read('css/start.css');
+  for (const c of ['.sc-chart', '.sc-bar', '.sc-track', '.sc-fill', '.sc-line', '.sc-cap']) assert.ok(start.includes(`${c} {`), `${c} in css/start.css`);
+  assert.doesNotMatch(read('css/site.css'), /^\.sc-/m, 'one copy of the chart rules');
+  const draws = readdirSync(root).filter(f => f.endsWith('.html')).filter(f => /js\/solo\/(canon|cards|retireguide)\.js/.test(read(f)));
+  assert.ok(draws.length > 60, `${draws.length} pages`);
+  assert.deepEqual(draws.filter(f => !/href="css\/start\.css"/.test(read(f))), []);
+});
