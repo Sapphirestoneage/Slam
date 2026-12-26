@@ -1,5 +1,257 @@
 # Progress
 
+## SLAM-APP-ALL-1 checklist (started Dec 27 2026)
+
+How to resume: read this list top to bottom and continue from the first unticked item of the first group that still
+has one. Never redo a ticked item. An item is ticked only when it is built, tested and seen in the browser at 390,
+1280 and 1440 (the fresh-subagent use and the long layout walk are the lead's). "app" is the SLAM app in `app/`
+(size limit: stop adding to `app/` at 35,400 counted lines, see "app lines" in `npm run test:app`); "web app" is the
+root planner and its tool pages (`js/`, registries in `js/registry`, the spec). The game (`game/`) is another agent's:
+a row that would need a game file is listed, not built. Each feature: math first with hand-worked tests, registered,
+`npm run format:app`, `node tools/app_plan.mjs`, `npm run check:app`, `npm run test:app`, the three root tests
+(coverage, lint, tone), the walks (blanks, app, clients, csp), then the lead commits from the file list.
+
+### Part 1: the values layer (waits for vision-1 to reach beta; nothing of it is built on beta)
+
+Branch `vision-1` already has: `p.values` (weights of six life areas from ten pairs), each spending group Fixed /
+Could trim / Could drop, each goal firm or flexible on price and date, the ideal-life picks, the real floor, and
+"your month beside what matters" (`app/js/math/values.js`, `valuelist.js`, `screens/values.js`, `goalplans.js`).
+
+- [x] An "ideal life right now" step (app): on vision-1 (`valuelist.js` picks, `screens/values.js`); nothing to build
+- [x] How flexible each goal and each enjoyed thing is (app): on vision-1 (Fixed / Could trim / Could drop; firm or flexible)
+- [ ] How fast each goal's cost rises (app): waits for vision-1. Done: a dated, sourced yearly rise for each kind of goal (`GOALS` in `goalplans.js`) in a data file, and the goal's cost at its date shown with it
+- [ ] How fast the cost of each thing the person enjoys rises (app): waits for vision-1. Done: the same for each spending group and joy line, shown beside its flexibility
+- [ ] The values plan after the money plan (app): waits for vision-1. Done: one ranked list of the spending, three orders to tap (most important, most joy, most flexible to cut), from `values.js` weights, `joy.js` and the trim marks
+- [ ] "Does this spending match your values?" on the one-page plan (app): waits for vision-1. Done: a slim block on `onepage.js` from `match(p)`, with Show the math
+
+### Part 2: SPEC-DRIFT.md (web app; each also gets its spec row updated)
+
+Not built yet (4):
+
+- [ ] F039 Itemizing or standard (web app): the larger of the two is used, with Show the math; the app's Tax view already takes deductions (`app/js/math/tax.js`)
+- [ ] F115 Card from library, benefits prefill (web app): picking a card from the card library fills its fee and benefits (`js/cardlib.js`, `js/math/cards.js` exist)
+- [ ] F172 401(k) loan due in full if you leave the job (web app): the note shows on a 401(k) loan row
+- [ ] F222 Social Security assumption (web app): the answer on Plan (full, reduced, none) changes the FI math (`js/math/socialsecurity.js`, M9J exist)
+
+Later or Parked (13):
+
+- [ ] F018 Money Mirror or quiz result on the profile (web app): the quiz result is kept on About you (`js/mirror.js`, the quiz engine exist)
+- [x] F042 Paystub or 1040 reader: built by SLAM-PROOF-1 in the app (`app/js/math/docpaper.js`, `docread.js`; `app/test/docread.test.js`, "a Form 1040: filing status and the lines"). Checked, not rebuilt. Left: the spec row still says Parked with no SLAM id; it gets `notyet:` or an id when the spec is next written
+- [ ] F100 Need or want tag (web app): a tag on each budget line
+- [ ] F101 Unavoidable or mistake tag (web app): the Mistake audit (built Nov 25) covers the idea; the row needs its id checked against it
+- [ ] F102 Whose value is this (web app): a tag on each budget line (me, partner, family, other)
+- [ ] F103 Priority it serves (web app): a pick from the What Matters list on each line
+- [ ] F209 Pension (web app and app): a monthly amount and a start age, counted as income for life. App part is feeder 3 below
+- [ ] F210 Expected inheritance (web app): an amount and a rough year, as a what-if only (never counted in the plan by default: the planner's rule)
+- [ ] F224 Go-go, slow-go, no-go phases (web app): three amounts with ages. The app has it (`RULES.phases`, `after.js` twoLines)
+- [ ] F229 True FI (after tax) (web app): the FI number after tax on what comes out. App part is feeder 1 below
+- [ ] F233 Scenario blocks, the life simulator (web app): pick events, order them, see the FI date move (`js/math/transitions.js`, the app's sims exist)
+- [ ] F234 Ranked priorities, fund and remove (web app): two ranked lists
+- [ ] F235 Best case / dream life (web app): free text and a cost
+
+### Part 3: BACKLOG.md phases 4 to 7
+
+Rows feeding the one-page plan first (app; each ends as a slim line with Show the math on `onepage.js`):
+
+- [ ] 1. True FI (after tax): the amount needed once tax on what comes out is counted. Has: tax year by year in `later.js` afterWork. Left: the number, the line
+- [ ] 2. Social Security for early retirees: the benefit a month and what stopping early takes off it. Has: `social.js` (best 35 years, zeros counted; `app/test/later.test.js`). Left: the compare, the line
+- [ ] 3. Pension (F209): a month and a start age for someone still working, counted like Social Security. Has: retired people only (a source of income). Left: the question, the math, the line
+- [ ] 4. Go-go, slow-go, no-go: spending by age. Has: `RULES.phases`, `after.js` twoLines, the deck card (`app/test/depth.test.js`). Left: the line
+- [ ] 5. Roth conversion ladder: for a stop before 59 and a half, what to convert each year, its tax, and the five years to cover first. Has: conversions in Random markets (`retireplan.js` tryConversions). Left: the ladder math, the line
+- [ ] 6. Healthcare bridge optimizer: the years of your own cover before 65, their price, and the income line the premium credit ends at. Has: the bridge in `after.js` healthPile, `taxview.js` premiumCredit. Left: the line
+- [ ] 7. Guardrails withdrawal: the two pile sizes at which spending moves, and by how much. Has: `later.js` (way: guard), `retireways.js`. Left: the dollar lines, the line
+
+Budgeting rows (in this order):
+
+- [ ] Give every dollar a job (app): income less every planned line = $0, with what is not yet given a job. Has: Safe to spend (`safe.js`), the budget passes (`keep.js`)
+- [ ] Conscious Spending Plan (app): has the deck card (`depth.js` csp, `app/test/depth.test.js`). Left: check it against the book's ranges, tick or fix
+- [ ] BL.17 Needs vs wants by tap, custom splits (app): taps, not drag (tap over type). Has: `RULES.needGroups`
+- [ ] BL.8 Safe to spend and a check-in on the 15th (app): has `safe.js` (`app/test/safe.test.js`). Left: the mid-month check-in
+- [ ] BL.7 Volunteer hours toward maaser (web app): the one part of BL.7 not built (`js/math/giving.js`)
+- [ ] BL.16 Group several expenses into one event (app): a tag on money-log rows, one total
+- [ ] Money Dials (app): the few groups the person loves spending on. Has: `joy.js`. Waits for vision-1 if it overlaps the values plan
+- [ ] Every subscription's FI cost (app): each repeating bill as days on the work-optional date. Has: repeating bills from bank files (`actual.js`)
+- [ ] Latte factor (web app): a tool page. Has: `habit.html` ($100 a month). Check, then tick or add the hours view
+- [x] Pareto of spending, Lifestyle creep detector, Enough and room for error: in "Built since this list was made" (Nov 25 2026), not rebuilt
+- [ ] Graceful degradation (web app): has months at each level (M8U, `test/batch10.test.js`). Check, tick
+- [ ] Zombie apocalypse runway (web app): has `zombie-apocalypse.html`, the zombie days (M8U). Check, tick
+- [ ] Life Pyramid lens (web app): spending as a pyramid bar chart. Has: the pyramid quiz skin only
+- [ ] Statement upload, CSV and PDF (app): has `actual.js`, `bankfile.js`, `pdf.js` (`app/test/actual.test.js`). Left: check duplicates are flagged, tick
+- [ ] BL.14 Rocket Money and spreadsheet import, Excel export (web app and app): has `js/math/statement.js` (`test/import-apps.test.js`), `app/js/screens/export.js` (`app/test/export.test.js`). Check, tick
+- [ ] BL.1 "I'll find it later" on Debt, Protection and Spending fields (web app)
+- [ ] BL.9 Goal calendar with monthly-needed math (app): has `goalplans.js` (`app/test/onepage.test.js`), the life view. Check, tick
+
+The rest (phase 4):
+
+- [ ] Joy per dollar (app and web app): has `app/js/math/joy.js` (`app/test/joy.test.js`), `js/math/enough.js` (`test/joy.enough.test.js`). Check the hours view, tick
+- [ ] What Matters (app): waits for vision-1 (it is the values layer)
+- [ ] YMOYL Step 8 Crossover point (app): has the deck card `ymoyl/cross`. Check, tick
+- [ ] Fulfillment curve and 'enough' / Enough meter (web app and app): has `js/math/enough.js`, `app/js/math/shared/enough.js` (`test/joy.enough.test.js`). Check, tick
+- [ ] Car and commute cost check (web app): has `car.html`, `how-much-car.html`. Left: the commute hours
+- [ ] 20/3/8 car rule (web app): has `how-much-car.html` (`test/solo.test.js`). Check, tick
+- [ ] Automation map (app): which account moves money on which day. Has: `flow.js` moneyFlow (`app/test/plan.test.js`). Left: the days
+- [ ] Expected net worth, PAW / UAW (web app): has `worth.html` (`test/canonmath.test.js`). Check, tick
+- [ ] Assets vs liabilities by cash flow (web app): not built
+- [ ] Cashflow quadrant (web app): not built
+- [ ] Wealth multiplier (web app): has `dollar.html` (`js/solo/canon.js`). Check, tick
+- [ ] Afford anything, not everything (app): has a strategy deck line only. Left: each choice with what it costs elsewhere (`scen.js` levers)
+- [ ] Savings rate ladder (web app): has `js/math/canonmath.js`, `years.html`. Check, tick
+- [ ] BL.15 Rich-life list, memory dividends, marginal utility, regret view (web app): has `js/math/enough.js` (`test/joy.enough.test.js`). Left: Money Wrapped (see Wrapped)
+- [ ] BL.22 NY rates 2027 to 2032 (app): the scheduled cuts by tax year, from the law (source needed: NY Tax Law 601; not reachable from here, so "to be checked")
+- [ ] BL.23 NY high-income recapture (app)
+- [ ] BL.24 NY joint brackets and NYC rates checked against the law (app): cannot be checked from here (tax.ny.gov not reachable); stays marked "not yet confirmed"
+- [ ] BL.3 Allocation and drift across every account (web app): has the household mix (M8I, `test/invest.test.js`). Check, tick
+- [ ] BL.4 Purpose tags feeding Plan, Goals (web app)
+- [ ] BL.6 Vesting schedule driving the unvested amount by date (web app)
+
+The rest (phase 5):
+
+- [ ] Life simulator (web app, F233): see Part 2
+- [ ] Accumulate vs preserve stage (web app): has `js/math/canonmath.js`. Check, tick
+- [ ] Three-fund portfolio check (web app): has `js/math/invest.js` (`test/invest.test.js`). Check, tick
+- [ ] Memory dividends (web app): has `js/math/enough.js` (`test/joy.enough.test.js`). Check, tick
+- [ ] Dreamlining (web app): dreams with costs and a target monthly income. Not built
+- [ ] Mini-retirement planner (app): has the sim `break`. Left: placed on the timeline
+- [ ] House hack calculator (web app): has `js/math/career.js`, `frameworks.js`. Check, tick
+- [ ] Yield shield and cash cushion (web app): has `js/math/withdraw.js` (`test/withdraw.test.js`). Check, tick
+- [ ] Geographic arbitrage (app): has the sim `city`. Left: taxes and health cover in the compare
+- [ ] Safe withdrawal and sequence risk (app): has After work stops (`later.js` stress, `app/test/later.test.js`). Check, tick
+- [ ] HSA as a retirement account (app): has the tax deck card `hsa`. Left: invest it and keep receipts, as a move
+- [ ] Travel rewards value (web app): has points in `trip.html` (M8T). Check, tick
+- [ ] Value Equation for income (web app): not built
+- [ ] Pop-up side hustle test (web app): not built
+- [ ] BL.10 Scenario toggle (now, engaged, married, house), couples splits (web app): has `married.html`, `combine-money.html` (`test/couples.test.js`). Left: the toggle
+- [ ] BL.12 FIRE dashboard with Show the math, pace presets, milestones timeline (web app): has M50 to M57, the FIRE sheet. Check, tick
+- [ ] ML.1 Roth vs traditional per account (web app): has M8I "Roth or traditional account by account" (`test/invest.test.js`). Check, tick
+- [ ] ML.2 Spend-more number (app): how much more a month and still reach work optional at the same age, from `forecast.js`
+
+The rest (phase 6):
+
+- [ ] Algebra of wealth scorecard (web app): not built
+- [ ] Uber Frugal month (app): a one-month challenge with a daily tick. Not built
+- [ ] Life energy price tag (web app): has `wage.html`, `peruse.html`. Left: the FI days beside the hours
+- [ ] Present vs future self slider (app): a what-if, so a slider is allowed. Not built
+- [ ] Couples fairness split (web app): has `split.html`, `combine-money.html` (`test/couples.test.js`). Check, tick
+- [ ] Accountability and body doubling (app): a short timed session to do money tasks. Has: `js/timer.js` in the web app
+- [ ] Kakeibo reflection (app): four questions at the monthly check-in. Not built
+- [ ] BL.19 Auto session summary (web app): has M8R (`js/math/recap.js`, `test/recap.test.js`). Check, tick
+- [x] BL.20 Rough / privacy mode: in "Built since this list was made" (Nov 25 2026), not rebuilt
+
+The rest (phase 7):
+
+- [ ] Regret minimization check (web app): has the regret view in `enough.js`. Left: a decision scored
+- [ ] Shareable milestones with no balances (app): has the share link with no numbers (`together.js`). Left: a card for one milestone
+- [ ] Peer comparison by age (web app): built in the game only. Has `peers.html`, `am-i-behind-for-my-age.html`. Check, tick
+- [ ] BL.21 Beta stages and version notes (web app): has What's new (`js/ui/whatsnew-ui.js`, `test/whatsnew.test.js`). Left: named stages
+- [ ] ML.4 Credit card rewards optimizer (app): has `cardfit.js` (`app/test/cardfit.test.js`). Left: best card for each spending group
+- [ ] ML.5 Think-aloud test mode (web app): "Report this" pinned open. Has `js/ui/report-this.js`
+
+Finish last:
+
+- [ ] BL.13 Full Duolingo mode (app): one or two questions a day, a streak, from the skill tree (`screens/skills.js`, `levels.js`). The game's daily question is the other agent's
+- [ ] Wrapped (app): the year in review as cards to tap through, from the check-in snapshots (`progress.js`). The web app has it (`js/ui/report-ui.js` wrapped, 12 months of history); the game has its own
+
+### Part 4: the live Google Sheets link (behind a switch, off)
+
+- [ ] Send to Google Sheets (app): sign in with Google (drive.file only), send the workbook, Update, auto-update on save. Has: the .xlsx and the copy for Google Sheets (`bookin.js`, `app/test/export.test.js`). Needs a new host in the content security policy (`tools/csp.mjs`)
+- [ ] Pull from a connected Google Sheet (app): through the same review screen as a changed file (`bookin.js`)
+- [ ] ELI-TODO.md: the Google sign-in set-up steps only Eli can do
+
+### Left out, on purpose
+
+- Bank connection (any row that would link a bank: none is on the list by name; statement files stay the way in)
+- BL.2 Look up ticker prices and fund data: needs a paid price source
+- Anything else that needs a paid service (none found so far; added here when one turns up)
+- Rows already in "Built since this list was made" (Mistake cost tracker, Profit First, Pricing your power, ML.3 W-4,
+  Pareto, Enough and room for error, Lifestyle creep, BL.20, YMOYL 1a 4 5 6 7 9, Baby Steps, Wealth stages, Time buckets,
+  Net worth peak, 0% tax early retirement, Advice translator, Sandwich generation, Small wins): not rebuilt
+
+## SLAM-GAME-ALL-1 checklist (started Dec 27 2026)
+
+How to resume: continue from the first unchecked row; never redo a checked one. The source of truth is the WB array in
+`game/features/built.js` (on Dec 27: 219 built, 16 partly, 34 not built). A row is ticked only when it is built, has
+its probe and its new status in WB, has tests in `game/tests`, passed the three game commands (`node tools/game_stamp.cjs`,
+`python3 tools/game_codemap.py`, `npm run test:game`) and was seen in a browser at 390 and 1280 wide. One commit per
+row, on `beta`. Each ticked row then gets one think-aloud pass by an agent that did not build it. The math of the web
+app (`js/math`) comes into the game through the build tools (`tools/game_*_build.mjs`); it is never written twice.
+
+### 1. Own accounts, then one plan two people edit from their own phones
+
+- [ ] Each person signs in to their own account (status now: n): each person of a household has an own sign-in, and one game with no account still works exactly as today.
+- [ ] Money together as a household (status now: p): one shared plan that two people edit from their own phones; only members read and write; a change shows "changed by X just now"; nothing is lost when both edit; it works offline, then syncs.
+- [ ] Guilds (status now: p): the guild works between accounts on the tables of the guilds migration; the row says what waits for the owner.
+
+### 2. Rows "Not ported" from the web app (the web app's math, through the build tools)
+
+- [ ] Session summary, plan report and FIRE dashboard (status now: n): the game shows the session summary, the plan report and the FIRE dashboard from the web app's own functions.
+- [ ] The 20 levels (status now: n): the game shows the web app's level next to the era, from the web app's own level rules.
+- [ ] Read my papers: a tax return, a W-2, a pay stub (status now: n): the typed and file parts of the web app's paper reader are in the game; the photo part stays with SLAM-PHOTO-1.
+- [ ] Platform P&L: fees and payout timing by app (status now: n): the gig screens list each app with its fee, its payout timing and the money on its way, from the web app's math.
+- [ ] Start from one worry (status now: n): one worry by a tap leads to the one screen that answers it, from the web app's version.
+- [ ] Three career paths side by side (status now: n): three paths next to each other on the career engine the game already shares with the web app.
+- [ ] A profit engine for a one-person business: leads, capacity, price (status now: n): leads, capacity and price give the profit, on math that lives in `js/math`.
+- [ ] A community cost-of-living planner (status now: n): the planner is in the game on math that lives in `js/math`, with a dated source for each figure.
+- [ ] Benefits cliff map (status now: p): food help, the EITC and child care join the health part, from the web app's cliff chain.
+- [ ] If the pay stopped: what to use first (status now: p): unemployment pay, family help and tripwires are in the ladder.
+- [ ] Comparing with peers: you and people like you (status now: p): savings rate and income percentiles by age, when a dated table can be opened; otherwise the row says what it waits for.
+
+### 3. Plan rows
+
+- [ ] City income tax in the tax view (status now: n): the tax view adds the city tax (New York City first) from a dated source.
+- [ ] Best case, likely, worst case on any plan (status now: n): each plan and each What if shows three lines, with the assumption of each line.
+- [ ] The trade-off board: one move across money, time, stress and people (status now: n): one move shown across its measures, by taps, with no verdict.
+- [ ] Advice that fits you now, and advice to unlearn (status now: n): each well-known rule with the eras it fits and the one where it stops fitting, next to the player's era.
+- [ ] Risk guesses you write down, checked later: luck or skill (status now: n): the player writes a guess with a date; on the date the game asks what happened and keeps the record.
+- [ ] Catch cards: the risk behind chasing extra return (status now: n): one card for each way to chase return, with the risk it carries.
+- [ ] Tax-path chains: one move that opens the next (status now: n): each chain as steps, with the rule to know, follow and document, figures from a dated source.
+- [ ] Investments scored 1 to 5 on safety, access and taxes (status now: n): each kind of account or holding with its three scores and the reason for each.
+- [ ] A second engine checking the math inside the game (status now: n): the game runs its second check on the player's own numbers and shows where the two agree.
+- [ ] What it could be, way 3: pay less tax on the way out (status now: p): tax on gains and on Social Security is counted.
+- [ ] What it could be, way 5: money that shows up later (status now: p): the pension starts at the player's own age, and the home's value can be counted.
+- [ ] What it is / What it could be: your FI number and the layer chart (status now: p): every way of the flow is whole, so the row is built.
+
+### 4. See and feel rows
+
+- [ ] A dashboard you can rearrange, with modes for who you are (status now: n): the player moves and hides the cards of Home by taps, and picks a mode; the order is kept.
+- [ ] Money weather: how it feels, Clear to Storm (status now: n): one word of weather from the numbers the game already has, with the reason; no verdict.
+- [ ] One number shown as a thermometer, a bucket or a bar (status now: n): any goal number can be seen in each of the three shapes.
+- [ ] Needs first: the life pyramid lens (status now: n): the plan seen as layers of needs, the lowest open layer first.
+- [ ] Small wins: the under-$100 fixes, batched (status now: n): the small fixes the game can see, in one list, done in one sitting.
+- [ ] What you own next to what you owe, as a picture (status now: n): one picture with what the player owns on one side and what the player owes on the other.
+
+### 5. Coach rows
+
+- [ ] A coach's session agenda and checklist (status now: n): the coach sees an agenda and a checklist for the next session of each client.
+- [ ] A board of cards with a limit on how many are in play (status now: n): the moves as cards in columns, with a limit on the cards in play.
+- [ ] Done-for-you setup: your coach fills in from a CSV file, and you confirm each line (status now: p): statement files that are not CSV wait for Eli; the row says so.
+- [ ] For a coach: Pays for itself, one number for the first call (status now: p): waits for the one fee that Eli fills; the row says so.
+- [ ] Graduate: a CPA, an estate attorney, a fee-only CFP, and when you need each one (status now: p): waits for the names from Eli; the row says so.
+
+### 6. Skill trees
+
+- [ ] Skill trees (status now: p): the missing trees are written toward 50, with plain names.
+
+### 7. The pro-tier strategy library
+
+- [ ] The pro-tier strategy library (status now: n): each strategy ships only with every figure checked against a dated 2027 source that was opened; the others are listed and do not ship.
+
+### 8. Rows of the list that the order does not name (after item 7)
+
+- [ ] 60-second find-your-era demo (status now: n): the demo is in `game/era/`; the row gets its probe and its status.
+- [ ] One small question at a time, each with why we ask and where to look (status now: p): Goals, the money log and the gig screens ask one question at a time.
+- [ ] A city edition, and a stand-alone lever link with a result to share (status now: n): the lever as a link with a result to share; the city edition waits for the atlas data.
+- [ ] Report a bug or idea, from any screen (status now: p): waits for the owner to run the database file; the row says so.
+- [ ] Sign in with your fingerprint or face (passkeys) (status now: p): stays off until the owner turns passkeys on; not touched in this batch.
+- [ ] Live Session Mode: a coaching call that fills in your profile while you talk (status now: p): stays as it is; not touched in this batch.
+
+### Left out, on purpose (the owner's list)
+
+- [ ] A way to pay for it (status now: n): left out. Not decided.
+- [ ] An app in the app stores (status now: n): left out.
+- [ ] Career and city atlases (status now: n): left out. Waiting on data.
+- [ ] LGBTQ+ money tools: care costs, ID papers, the plan check, chosen family (status now: n): left out. The tools and add-ons stay where they are.
+- [ ] Photo of a statement or pay stub (status now: n): left out. SLAM-PHOTO-1 owns photo reading.
+
 ## SLAM-LADDER-1 checklist (started Dec 19 2026)
 
 The prompt's resume rule reads this list: continue from the first unchecked item, never redo a checked one. An item
