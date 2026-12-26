@@ -4,18 +4,28 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=1a021bff';
-import { val, both, takeHome, spending, minimums, bucket, realDebts, business } from './picture.js?v=1a021bff';
-import { moveOut } from './edges.js?v=1a021bff';
-import { healthPile } from './after.js?v=1a021bff';
-import { returnOf, drawOf } from './retire.js?v=1a021bff';
-import { forecast } from './forecast.js?v=1a021bff';
-import { ownHealth } from './later.js?v=1a021bff';
-import { taxes } from './tax.js?v=1a021bff';
-import { learned, GROUPS } from './actual.js?v=1a021bff';
-import { joy } from './joy.js?v=1a021bff';
-import { itemName } from '../flow.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=599fc49a';
+import {
+  val,
+  both,
+  takeHome,
+  spending,
+  minimums,
+  bucket,
+  realDebts,
+  bareDebts,
+  business,
+} from './picture.js?v=599fc49a';
+import { moveOut } from './edges.js?v=599fc49a';
+import { healthPile } from './after.js?v=599fc49a';
+import { returnOf, drawOf } from './retire.js?v=599fc49a';
+import { forecast } from './forecast.js?v=599fc49a';
+import { ownHealth } from './later.js?v=599fc49a';
+import { taxes } from './tax.js?v=599fc49a';
+import { learned, GROUPS } from './actual.js?v=599fc49a';
+import { joy } from './joy.js?v=599fc49a';
+import { itemName } from '../flow.js?v=599fc49a';
+import { labelOf } from './flow.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -80,9 +90,11 @@ export function book(p, { test = null } = {}, now = new Date()) {
   // ---- What you own and owe
   const live = list => (p[list] ?? []).filter(x => !x.biz && !GONE.includes(x.status)),
     accounts = live('accounts'),
-    debts = realDebts(p).filter(d => !d.biz),
+    // A line with no amount is in the file too, as a cell to type in: its note says it is not counted yet.
+    blank = 'No amount yet: not counted until you type it here',
+    debts = [...realDebts(p), ...bareDebts(p)],
     own = accounts.reduce((n, x) => n + (x.bal ?? 0), 0),
-    owe = debts.reduce((n, d) => n + d.bal, 0),
+    owe = debts.reduce((n, d) => n + (d.bal ?? 0), 0),
     biz = business(p);
   section('What you own');
   const line = (list, x) => ({ id: `${list}.${x.id}` });
@@ -91,7 +103,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
       `acct${i}`,
       itemName(x, ACCOUNT_KINDS),
       x.bal ?? 0,
-      ACCOUNT_KINDS[x.kind]?.name,
+      x.bal == null ? blank : ACCOUNT_KINDS[x.kind]?.name,
       `accounts:${x.id}:bal`,
       line('accounts', x)
     )
@@ -99,7 +111,14 @@ export function book(p, { test = null } = {}, now = new Date()) {
   calc('own', 'All you own', range(accounts.map((_, i) => `acct${i}`)), own, 'The accounts above, added up');
   section('What you owe');
   debts.forEach((d, i) =>
-    input(`debt${i}`, labelOf(d), d.bal, DEBT_KINDS[d.kind]?.name, `debts:${d.id}:bal`, line('debts', d))
+    input(
+      `debt${i}`,
+      labelOf(d),
+      d.bal,
+      d.bal == null ? blank : DEBT_KINDS[d.kind]?.name,
+      `debts:${d.id}:bal`,
+      line('debts', d)
+    )
   );
   calc('owe', 'All you owe', range(debts.map((_, i) => `debt${i}`)), owe, 'The debts above, added up');
   if (biz.any)

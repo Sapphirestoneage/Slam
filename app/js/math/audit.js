@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answers, answered, laterLevels } from '../flow.js?v=1a021bff';
-import { labelOf, MONTHS_FOR } from './flow.js?v=1a021bff';
-import { sourceChecks, sourceName, monthly } from './income.js?v=1a021bff';
-import { GONE, DEBT_KINDS } from './rules.js?v=1a021bff';
-import { REF } from './ref.js?v=1a021bff';
+import { steps, answers, answered, laterLevels } from '../flow.js?v=599fc49a';
+import { labelOf, MONTHS_FOR } from './flow.js?v=599fc49a';
+import { sourceChecks, sourceName, monthly } from './income.js?v=599fc49a';
+import { GONE, DEBT_KINDS } from './rules.js?v=599fc49a';
+import { REF } from './ref.js?v=599fc49a';
 import {
   val,
   realDebts,
@@ -19,9 +19,10 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=1a021bff';
-import { GOALS } from './goalplans.js?v=1a021bff';
-import { money, pct, num } from './fmt.js?v=1a021bff';
+} from './picture.js?v=599fc49a';
+import { GOALS } from './goalplans.js?v=599fc49a';
+import { totals } from './waits.js?v=599fc49a';
+import { money, pct, num } from './fmt.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -223,7 +224,7 @@ export function profile(p, data, now = new Date()) {
       // Two to four plain words; the question itself shows on Change. A homeowner's home line does not say "Rent".
       label: s.q.shortBy?.[a[s.q.askKey]] ?? s.q.short ?? s.ask,
       ask: s.ask,
-      value: text ?? (skip ? (s.q.skip ?? 'Skipped') : 'Not answered yet'),
+      value: text ?? (skip ? (s.q.alt ?? 'Skipped') : 'Not answered yet'),
       sure: text ? sureOf(p.st?.[s.key]) : null,
       help: null,
       assumed: false,
@@ -341,7 +342,7 @@ export function profile(p, data, now = new Date()) {
       to: 'later',
     });
   const live = list => (p[list] ?? []).filter(x => !x.biz && !GONE.includes(x.status)),
-    total = list => money(live(list).reduce((n, x) => n + (x.bal ?? 0), 0)),
+    total = list => totals(p)[list === 'debts' ? 'owe' : 'have'],
     name = k => rows.you.find(r => r.to === `q/${k}?from=profile` && !r.open)?.value,
     biz = business(p);
   const sums = {

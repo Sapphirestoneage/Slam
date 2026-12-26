@@ -173,7 +173,7 @@ test('the plan opens with the answer to why you came', () => {
   p.debts = [{ id: 'c', kind: 'card', bal: 3000, rate: 0.24 }];
   assert.match(focus(p, NOW).line, /^Debt free by \w+ \d{4}/);
   p.debts.push({ id: 's', kind: 'student', bal: 20000, rate: 0.05 });
-  assert.match(focus(p, NOW).line, /^Heavy debt \(8% and up\) gone by \w+ \d{4}\. All debt gone by \w+ \d{4}/);
+  assert.match(focus(p, NOW).line, /^High-interest debt \(8% and up\) gone by \w+ \d{4}\. All debt gone by \w+ \d{4}/);
   p.debts.pop();
   p.a.why = 'together';
   assert.match(focus(p, NOW).line, /The two of us/);
@@ -496,6 +496,14 @@ test('walking every client answer by answer: "about N left" never goes up, and t
   }
   assert.ok(grew > 0, 'some answers do add questions: the count held and the screen said so');
   // The count itself: 12 left, an answer adds 2, and it reads 12 (not 13) with "That added 2 questions".
-  assert.deepEqual(leftShown({ left: 12, total: 30 }, { left: 13, total: 32 }), { total: 32, left: 12, added: 2 });
-  assert.deepEqual(leftShown(null, { left: 20, total: 30 }), { total: 30, left: 20, added: 0 });
+  const held = leftShown({ left: 12, total: 30, key: 'work' }, { left: 13, total: 32 }, 'debts');
+  assert.deepEqual(held, { total: 32, left: 12, added: 2, key: 'debts' });
+  assert.deepEqual(leftShown(null, { left: 20, total: 30 }, 'why'), { total: 30, left: 20, added: 0, key: 'why' });
+  // The same question drawn again (a reload, a window resized) shows what it showed: the count held, and "That added
+  // 2 questions" still there. On the next question the line is gone and the count goes on down.
+  assert.deepEqual(leftShown(held, { left: 13, total: 32 }, 'debts'), held, 'drawn twice: the same line');
+  assert.deepEqual(leftShown(held, { left: 11, total: 32 }, 'match'), { total: 32, left: 11, added: 0, key: 'match' });
+  // What a reload gives back is what was kept: the count never starts again from a higher number.
+  const kept = JSON.parse(JSON.stringify(held));
+  assert.equal(leftShown(kept, { left: 13, total: 32 }, 'debts').left, 12);
 });

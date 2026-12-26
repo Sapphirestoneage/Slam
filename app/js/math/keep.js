@@ -2,17 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=1a021bff';
-import { retirement, returnOf } from './retire.js?v=1a021bff';
-import { labelOf, withJob } from './flow.js?v=1a021bff';
-import { val, takeHome, spending, minimums } from './picture.js?v=1a021bff';
-import { standing } from './today.js?v=1a021bff';
-import { versus, GROUPS } from './actual.js?v=1a021bff';
-import { said } from './audit.js?v=1a021bff';
-import { holds } from '../flow.js?v=1a021bff';
-import { REF } from './ref.js?v=1a021bff';
-import { snapshot } from './outlook.js?v=1a021bff';
-import { money, pct, dayMonth } from './fmt.js?v=1a021bff';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=599fc49a';
+import { retirement, returnOf } from './retire.js?v=599fc49a';
+import { labelOf, withJob } from './flow.js?v=599fc49a';
+import { val, takeHome, spending, minimums } from './picture.js?v=599fc49a';
+import { standing } from './today.js?v=599fc49a';
+import { versus, GROUPS } from './actual.js?v=599fc49a';
+import { said } from './audit.js?v=599fc49a';
+import { holds } from '../flow.js?v=599fc49a';
+import { REF } from './ref.js?v=599fc49a';
+import { snapshot } from './outlook.js?v=599fc49a';
+import { money, pct, dayMonth } from './fmt.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -166,7 +166,8 @@ export function calendar(p, now = new Date(), days = 35) {
   const hub = withJob(p, 'accounts', 'hub') ?? live(p.accounts).find(x => x.kind === 'checking'),
     comes = takeHome(p).v,
     out = spending(p).v;
-  if (!hub || comes == null || out == null) return null;
+  // The account's own amount and every debt payment have to be in: a blank one is not zero.
+  if (!hub || comes == null || out == null || hub.bal == null || minimums(p).v == null) return null;
   const end = plus(noon(now), days),
     pays = paydays(p, now, end),
     perPay = val(p, 'pay_amt') ?? 0,

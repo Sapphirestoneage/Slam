@@ -126,3 +126,22 @@ test('a row is in the plan only after Yes: on its line as Close, or as a new lin
   assert.equal(p.debts.length, 5);
   assert.deepEqual([made.kind, made.bal, made.min, made.inst], ['car', 11950, 412, 'Toyota Motor Credit']);
 });
+
+test('every test client, on the way in: lines with no balance under a rough total give real numbers, never NaN', async () => {
+  const { CLIENTS } = await import('./clients.js');
+  const { five } = await import('../js/math/five.js');
+  const { ratios } = await import('../js/math/ratios.js');
+  const { settle } = await import('../js/math/guess.js');
+  const { waiting } = await import('../js/math/waits.js');
+  const sum = xs => xs.reduce((n, x) => n + (x.bal ?? 0), 0);
+  for (const c of CLIENTS) {
+    const p = structuredClone(c.plan),
+      cash = (p.accounts ?? []).filter(x => ['checking', 'savings', 'hysa'].includes(x.kind));
+    Object.assign(p.a, { owe_total: sum(p.debts ?? []), have_total: sum(cash) });
+    for (const x of [...(p.debts ?? []), ...cash]) delete x.bal;
+    settle(p);
+    assert.ok(!waiting(p).some(w => ['debt', 'cash'].includes(w)) || !(p.debts ?? []).length, c.id);
+    const said = JSON.stringify([five(p, new Date(2026, 11, 1)), ratios(p)]);
+    assert.doesNotMatch(said, /NaN|undefined|Infinity/, c.id);
+  }
+});

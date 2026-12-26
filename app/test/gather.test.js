@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gather, gatherText, gatherRanked, lineDoc, STATUS } from '../js/math/gather.js';
 import { CLIENTS } from './clients.js';
+import { settle } from '../js/math/guess.js';
 
 const base = () => ({
   a: { work: ['job'], couple: 'no', health: 'job', pay_amt: 4000 },
@@ -83,8 +84,13 @@ test('what a line is worth: the most plan-moving first, and a count of those tha
   // A line with no balance and no rough total standing in is not counted at all, so it comes first.
   assert.equal(r.items[0].id, 'debt:c1');
   assert.match(r.items[0].worth, /^Not counted yet/);
-  assert.equal(r.items[1].id, 'debt:s1');
-  assert.match(r.items[1].worth, /debt-free date/);
+  // With a rough total standing in for it, the dates can be worked out, and the loan's guess is what moves them.
+  const rough = base();
+  rough.a.owe_total = 21000;
+  settle(rough);
+  const top = gatherRanked(rough, now).items[0];
+  assert.equal(top.id, 'debt:s1');
+  assert.match(top.worth, /debt-free date/);
   for (let i = 1; i < r.items.length; i++) assert.ok(r.items[i - 1].score >= r.items[i].score);
   assert.equal(r.barely, r.items.filter(i => i.score === 0 && !i.done && !i.na).length);
   assert.ok(r.barely > 0 && r.barely < r.items.length);

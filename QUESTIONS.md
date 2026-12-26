@@ -30,30 +30,27 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 800. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 801. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (107)
+### December 2026: open (104)
 
 | # | What it is about |
 |---|---|
-| [799](docs/questions/2026-12.md#q799) | SLAM-ROADS-1 (Dec 26 2026): Take a picture and Pick a file open the documents page on that line. |
-| [798](docs/questions/2026-12.md#q798) | SLAM-ROADS-1 (Dec 26 2026): the screen count leaves out the graphs. |
-| [797](docs/questions/2026-12.md#q797) | SLAM-ROADS-1 (Dec 26 2026): a credit report number is saved as Close, not Exact. |
-| [796](docs/questions/2026-12.md#q796) | SLAM-ROADS-1 (Dec 26 2026): the credit report reader has never seen a real report. |
-| [795](docs/questions/2026-12.md#q795) | SLAM-ROADS-1 (Dec 26 2026): the Safety screen shows a will, a health care proxy and disability cover. |
-| [794](docs/questions/2026-12.md#q794) | SLAM-ROADS-1 (Dec 26 2026): what stayed on the way in though the five numbers do not need it. |
-| [793](docs/questions/2026-12.md#q793) | SLAM-ROADS-1 (Dec 26 2026): "Where do you live" and rent moved to the papers. |
-| [792](docs/questions/2026-12.md#q792) | SLAM-ROADS-1 (Dec 26 2026): the three danger questions share one screen. |
-| [791](docs/questions/2026-12.md#q791) | SLAM-ROADS-1 (Dec 26 2026): work-optional date at the first plan. |
-| [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
-| [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
+| [800](docs/questions/2026-12.md#q800) | SLAM-ROADS-1 (Dec 26 2026): Take a picture and Pick a file open the documents page on that line. |
+| [799](docs/questions/2026-12.md#q799) | SLAM-ROADS-1 (Dec 26 2026): the screen count leaves out the graphs. |
+| [798](docs/questions/2026-12.md#q798) | SLAM-ROADS-1 (Dec 26 2026): a credit report number is saved as Close, not Exact. |
+| [797](docs/questions/2026-12.md#q797) | SLAM-ROADS-1 (Dec 26 2026): the credit report reader has never seen a real report. |
+| [796](docs/questions/2026-12.md#q796) | SLAM-ROADS-1 (Dec 26 2026): the Safety screen shows a will, a health care proxy and disability cover. |
+| [795](docs/questions/2026-12.md#q795) | SLAM-ROADS-1 (Dec 26 2026): what stayed on the way in though the five numbers do not need it. |
+| [794](docs/questions/2026-12.md#q794) | SLAM-ROADS-1 (Dec 26 2026): "Where do you live" and rent moved to the papers. |
+| [793](docs/questions/2026-12.md#q793) | SLAM-ROADS-1 (Dec 26 2026): the three danger questions share one screen. |
+| [792](docs/questions/2026-12.md#q792) | SLAM-ROADS-1 (Dec 26 2026): work-optional date at the first plan. |
 | [788](docs/questions/2026-12.md#q788) | SLAM-NIGHT-1, Task 1 (Dec 26 2026), blank balances: what I chose, for your yes or no. |
-| [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [785](docs/questions/2026-12.md#q785) | SLAM-PHOTO-1: the marks for pen ink, glare and a far or dim picture were tuned on drawn pictures only. Can a few real ph |
 | [784](docs/questions/2026-12.md#q784) | SLAM-PHOTO-1: a value from a picture is now "clear" only when the reading was sure, its place on the picture is clean an |
 | [783](docs/questions/2026-12.md#q783) | SLAM-PHOTO-1: after the fix of the picture reader the app's own code is over its limit of 32,000 lines (the run prints t |
@@ -162,11 +159,15 @@ Newest month first. The number opens the full text.
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (17)
+### December 2026: answered (21)
 
 | # | What it is about |
 |---|---|
+| [791](docs/questions/2026-12.md#q791) | SLAM-NIGHT-1, after Eli's answers of Dec 26 2026 (built: Quiet Quitting FI and Coast FI as labels with the plain phrase  |
+| [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
+| [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
 | [787](docs/questions/2026-12.md#q787) | SLAM-NIGHT-1, Task 8 (Dec 26 2026): the reference answers for windfall and rent or buy need four rules from you. |
+| [786](docs/questions/2026-12.md#q786) | SLAM-NIGHT-1, Task 6 (Dec 26 2026): on the wide road, Quiet Quitting FI is step 7 with "about age 44" and Coast FI is st |
 | [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
 | [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
 | [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |

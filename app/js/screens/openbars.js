@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The slim lines about what the plan does not know yet: questions still open or skipped, numbers that are still
 // guesses, and lines of the lists with no amount. Each is one sentence and the buttons that fix it.
-import { h, btn } from '../ui.js?v=1a021bff';
-import { stillOpen } from '../flow.js?v=1a021bff';
-import { roughLine } from '../math/rough.js?v=1a021bff';
-import { labelOf } from '../math/flow.js?v=1a021bff';
-import { notCounted } from '../math/waits.js?v=1a021bff';
+import { h, btn } from '../ui.js?v=599fc49a';
+import { stillOpen } from '../flow.js?v=599fc49a';
+import { roughLine } from '../math/rough.js?v=599fc49a';
+import { labelOf } from '../math/flow.js?v=599fc49a';
+import { notCounted } from '../math/waits.js?v=599fc49a';
+import * as store from '../store.js?v=599fc49a';
 
 // Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
 // person left off, and one button for each area with something open or skipped. Gone once all are answered.
@@ -52,17 +53,38 @@ export function roughBar(p, data, go, now) {
 }
 
 // Debts and accounts with no amount yet: one sentence that names what is not counted, and one tap to each line.
-export function blanksBar(p, go, from = 'plan') {
+// `from` is the page the chip is on and `name` its title: the line opens with "Back to <that page>" and returns there.
+export function blanksBar(p, go, from = 'plan', name = '') {
   const nc = notCounted(p);
   if (!nc.n) return null;
   return h(
     'section',
-    { class: 'roughbar noprint' },
+    { class: 'roughbar blanksbar noprint' },
     h(
       'span',
       {},
-      `${nc.say}. ${nc.n === 1 ? 'It is' : 'They are'} not counted as zero. Tap ${nc.n === 1 ? 'it' : 'one'} to add it.`
+      `${nc.say}. ${nc.n === 1 ? 'It is not counted as zero. Tap it to add it.' : 'They are not counted as zero. Tap one to add it.'}`
     ),
-    nc.lines.map(x => btn(x.label, () => go(`q/${x.list}?from=${from}&open=${x.id}`), 'ghost small'))
+    nc.lines.map(x =>
+      btn(
+        x.label,
+        () => go(`q/${x.list}?from=${from}&open=${x.id}${name ? `&name=${encodeURIComponent(name)}` : ''}`),
+        'ghost small'
+      )
+    )
   );
+}
+
+// A plan with a line left blank says so on every page of the plan, with one tap to each line: no page shows a number
+// that waits for an amount without the way to add it. A page that places the bar itself keeps its own.
+export function placeBlanks(root, go, route) {
+  const p = store.get(),
+    main = root.querySelector('main');
+  if (!main || !(p.started || p.revealed) || root.querySelector('.blanksbar')) return;
+  if (/^(q\/|start|signin|settings|coach|editor|join|s\/|glossary)/.test(route)) return;
+  // The page's name: its title, or the one in the top bar when the page has no title of its own.
+  const h1 = main.querySelector('h1'),
+    name = h1?.firstChild?.textContent || root.querySelector('header.bar strong')?.textContent || '',
+    bar = blanksBar(p, go, route, route === 'plan' ? '' : name.trim());
+  if (bar) (h1 ?? main.firstElementChild)?.after(bar);
 }

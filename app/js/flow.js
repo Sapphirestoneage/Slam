@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=1a021bff';
-import { SPEND_KEYS } from './math/picture.js?v=1a021bff';
-import { REF } from './math/ref.js?v=1a021bff';
-import { varies } from './math/edges.js?v=1a021bff';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=599fc49a';
+import { SPEND_KEYS } from './math/picture.js?v=599fc49a';
+import { REF } from './math/ref.js?v=599fc49a';
+import { varies } from './math/edges.js?v=599fc49a';
+import { nameIn } from './math/flow.js?v=599fc49a';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -41,7 +42,7 @@ export function holds(cond, p) {
 export const itemName = (x, kinds) =>
   x.name || [x.inst, (kinds[x.kind] ?? Object.values(kinds).pop()).name].filter(Boolean).join(' ');
 /** @param {Plan} p */
-export const debtName = (p, d) => itemName(d, DEBT_KINDS);
+export const debtName = (p, d) => nameIn(p.debts, d);
 
 // The levels after onboarding, in order: 2 (sharpen), 3 (pay and taxes), and so on.
 export const laterLevels = data => [...new Set(data.questions.map(q => q.level ?? 1))].filter(l => l > 1).sort();
@@ -142,9 +143,11 @@ const told = (p, k) => {
 const blank = (p, list) => live(p[list]).some(x => !x.rough && typeof x.bal !== 'number');
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.
 export function answered(step, p) {
-  // A shared screen: when each of its questions is. The split: when every group has its number.
+  // A shared screen: when each of its questions is (told, or set aside).
   if (step.of) return step.of.every(m => told(p, m.id));
-  if (step.q.parts) return step.q.parts.every(k => typeof p.a[k] === 'number') || p.st?.[step.key] === 'skip';
+  if (p.st?.[step.key] === 'skip') return true;
+  // The split: when every group has its number.
+  if (step.q.parts) return step.q.parts.every(k => typeof p.a[k] === 'number');
   // The number pad pass over the balances: done when the person went on, or when no line waits for one.
   if (step.q.type === 'pad') return p.a.balances_done === true || !(blank(p, 'debts') || blank(p, 'accounts'));
   // A rough total over a list: the lines answer it once each has its balance.
@@ -154,7 +157,8 @@ export function answered(step, p) {
     return p.a[`${step.key}_done`] === true || !live(p[step.q.list]).some(x => typeof x.bal !== 'number');
   if (step.q.type === 'ledger') return p.a[`${step.q.list}_done`] === true;
   if (step.q.type === 'sources') return p.a.sources_done === true;
-  return told(p, step.key);
+  const v = p.a[step.key];
+  return v !== undefined && v !== null && !(Array.isArray(v) && !v.length);
 }
 
 // The amounts set aside with "Skip for now" that nothing answers yet. A part that a rough total stands in for is not
@@ -162,8 +166,9 @@ export function answered(step, p) {
 /** @param {Plan} p */
 export function skipped(p, data) {
   const covered = data.questions.filter(q => q.skips && p.a[q.id] != null).flatMap(q => q.skips);
-  const aside = k => p.st?.[k] === 'skip' && p.a[k] == null && !covered.includes(k);
-  return steps(p, data).filter(s => (s.of ? s.of.some(m => aside(m.id)) : aside(s.key)));
+  const bare = { ...p, st: {} }, // the plan without its "skip" marks: is the question answered some other way?
+    aside = k => p.st?.[k] === 'skip' && p.a[k] == null && !covered.includes(k);
+  return steps(p, data).filter(s => !answered(s, bare) && (s.of ? s.of.some(m => aside(m.id)) : aside(s.key)));
 }
 
 // What is still to answer on the way in, by area, for someone who jumped ahead: questions with no answer yet (open)
@@ -221,12 +226,17 @@ export function progress(p, data, key) {
   };
 }
 // "About N left" never goes up. When an answer adds questions the count holds where it was, and `added` says how
-// many came, once. last: what the question before showed ({ left, total }), or null on the first one.
-export const leftShown = (last, pr) => ({
-  total: pr.total,
-  left: last ? Math.min(last.left, pr.left) : pr.left,
-  added: last ? Math.max(0, pr.total - last.total) : 0,
-});
+// many came, once. last: what the question before showed ({ left, total, added, key }), or null on the first one.
+// The same question drawn again (a reload, a window resized: same key, same total) shows just what it showed.
+export const leftShown = (last, pr, key) =>
+  last && key != null && last.key === key && last.total === pr.total
+    ? { total: pr.total, left: last.left, added: last.added ?? 0, key }
+    : {
+        total: pr.total,
+        left: last ? Math.min(last.left, pr.left) : pr.left,
+        added: last ? Math.max(0, pr.total - last.total) : 0,
+        key,
+      };
 
 // The round bubbles: one per round, filled by how much of it is answered. Tapping one opens its first question.
 // Every part is there from the first question to the last. One with nothing to ask this person is empty until it is

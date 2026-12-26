@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
 // first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
 // never counts as done.
-import { RULES } from './rules.js?v=1a021bff';
-import { REF } from './ref.js?v=1a021bff';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=1a021bff';
-import { ladder, retiredDraw } from './flow.js?v=1a021bff';
-import { retirement } from './retire.js?v=1a021bff';
-import { money } from './fmt.js?v=1a021bff';
-import { soloWork, isRetired } from './income.js?v=1a021bff';
+import { RULES } from './rules.js?v=599fc49a';
+import { REF } from './ref.js?v=599fc49a';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=599fc49a';
+import { ladder, retiredDraw } from './flow.js?v=599fc49a';
+import { retirement } from './retire.js?v=599fc49a';
+import { money } from './fmt.js?v=599fc49a';
+import { soloWork, isRetired } from './income.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -97,7 +97,7 @@ export function path(p) {
     {
       id: 'heavy',
       act: 'Pay off high-interest debt',
-      name: 'Heavy debt (8% and up)',
+      name: 'High-interest debt (8% and up)',
       get: 'Your money stops working for the bank.',
       // A debt with no balance yet is not "no debt": the step is not done until its number is in.
       done: heavy.length ? false : blankDebts(p).length ? null : true,
@@ -122,23 +122,23 @@ export function path(p) {
     },
     {
       id: 'quiet',
-      act: `Invest ${n(ret.quiet)}, so any job will do`,
-      name: 'Any job will do',
-      coach: 'Quiet Quitting FI',
+      act: ret.quiet == null ? 'Invest enough that any job will do' : `Invest ${n(ret.quiet)}, so any job will do`,
+      name: 'Quiet Quitting FI',
+      sub: 'Any job will do',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
       done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
     {
       id: 'coast',
-      act: `Invest ${n(ret.coast)}, so saving can stop`,
-      name: 'Saving can stop',
-      coach: 'Coast FI',
+      act: ret.coast == null ? 'Invest enough that saving can stop' : `Invest ${n(ret.coast)}, so saving can stop`,
+      name: 'Coast FI',
+      sub: 'Saving can stop',
       get: 'You could stop saving for retirement completely and still get there.',
       done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
     {
       id: 'fi',
-      act: `Reach FI: ${n(ret.fi)} invested`,
+      act: ret.fi == null ? 'Reach FI' : `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
       get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
       done: ret.fi ? ret.invested >= ret.fi : null,
@@ -191,7 +191,7 @@ export function beside(p, now = new Date()) {
       can: done('heavy'),
       on,
       line: !done('heavy')
-        ? 'You can turn this on once the heavy debt is gone. Until then, every spare dollar there does more.'
+        ? 'You can turn this on once the high-interest debt is gone. Until then, every spare dollar there does more.'
         : !on
           ? 'Off. Turn it on to count what you give as money going out, so your dates include it.'
           : give

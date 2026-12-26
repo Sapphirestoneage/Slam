@@ -3,14 +3,14 @@
 //   group  several short questions on one screen, one row of taps each (the three quick checks, what is in place)
 //   split  the rough total for spending as its groups, typical amounts in grey that add up to it (math/guess.js)
 //   pad    one balance at a time over every account and debt that has none, on the "Read it to me" number pad
-import { h, btn, chip } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
-import { money, typed } from '../math/fmt.js?v=1a021bff';
-import { splitOf } from '../math/guess.js?v=1a021bff';
-import { labelOf } from '../math/flow.js?v=1a021bff';
-import { GONE } from '../math/rules.js?v=1a021bff';
-import { tapKey, keyPad } from './docs-call.js?v=1a021bff';
+import { h, btn, chip } from '../ui.js?v=599fc49a';
+import * as store from '../store.js?v=599fc49a';
+import { terms } from '../terms.js?v=599fc49a';
+import { money, typed } from '../math/fmt.js?v=599fc49a';
+import { splitOf } from '../math/guess.js?v=599fc49a';
+import { labelOf } from '../math/flow.js?v=599fc49a';
+import { GONE } from '../math/rules.js?v=599fc49a';
+import { tapKey, keyPad } from './docs-call.js?v=599fc49a';
 
 const UNSURE = ['idk', 'unsure'];
 const has = (p, k) => p.a[k] != null || p.st?.[k] === 'skip';
@@ -23,10 +23,6 @@ export function group(step, p, done, next) {
       set = (m, v, st) => {
         store.answer(m.id, v, st, `answer to "${m.short}"`);
         draw();
-      },
-      aside = () => {
-        store.change(pp => step.of.forEach(m => has(pp, m.id) || (pp.st[m.id] = 'skip')), null, true, false);
-        next();
       };
     wrap.replaceChildren(
       ...step.of.map(m =>
@@ -44,8 +40,7 @@ export function group(step, p, done, next) {
           )
         )
       ),
-      btn('Next', next, 'primary wide', { disabled: step.of.every(m => has(now, m.id)) ? null : true }),
-      btn('Skip for now', aside, 'link')
+      btn('Next', next, 'primary wide', { disabled: step.of.every(m => has(now, m.id)) ? null : true })
     );
   };
   draw();

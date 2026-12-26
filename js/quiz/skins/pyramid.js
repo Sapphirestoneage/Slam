@@ -20,7 +20,7 @@ export const PYRAMID = {
       o('a', 'Getting this month paid.', { basics: 2 }), o('b', 'What happens if something breaks.', { safety: 2 }), o('c', 'The people I share it with.', { belonging: 2 }),
       o('d', 'Earning or building more.', { growth: 2 }), o('e', 'What it is all for.', { purpose: 2 })] },
     { id: 'p2', ask: 'An extra $500 would go to:', options: [
-      o('a', 'A bill that is due.', { basics: 2 }), o('b', 'The cushion.', { safety: 2 }), o('c', 'Something with or for my people.', { belonging: 2 }),
+      o('a', 'A bill that is due.', { basics: 2 }), o('b', 'The emergency fund.', { safety: 2 }), o('c', 'Something with or for my people.', { belonging: 2 }),
       o('d', 'A course, a tool or an investment.', { growth: 2 }), o('e', 'A cause, or a dream with my name on it.', { purpose: 2 })] },
     { id: 'p3', ask: 'The money question you ask most:', options: [
       o('a', 'Will it stretch?', { basics: 2 }), o('b', 'Am I covered?', { safety: 2 }), o('c', 'Is this fair to everyone?', { belonging: 2 }),

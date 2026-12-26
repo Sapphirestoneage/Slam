@@ -2,13 +2,13 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=1a021bff';
-import { val, bucket, both, spending } from './picture.js?v=1a021bff';
-import { money, pct, num } from './fmt.js?v=1a021bff';
-import { moveOut } from './edges.js?v=1a021bff';
-import { fiSay, healthPile } from './after.js?v=1a021bff';
+import { RETIRE_SPEND, RULES } from './rules.js?v=599fc49a';
+import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=599fc49a';
+import { money, pct, num } from './fmt.js?v=599fc49a';
+import { moveOut } from './edges.js?v=599fc49a';
+import { fiSay, healthPile } from './after.js?v=599fc49a';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=1a021bff';
+import { forecast } from './forecast.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -77,7 +77,8 @@ export function basics(p) {
     s = out == null ? null : Math.round(out * (RETIRE_SPEND[p.a?.ret_spend] ?? 1)),
     ret = bucket(p, 'retire'),
     inv = bucket(p, 'invest');
-  if ([age, s, ret, inv].includes(null)) return null;
+  // The age work can stop reads every line (debt first, then cash, then investing), so a blank one stops it here.
+  if ([age, s, ret, inv].includes(null) || blankDebts(p).length + blankAccounts(p).length) return null;
   return {
     age,
     s,
@@ -97,7 +98,9 @@ export function basics(p) {
 export function retirement(p, now = new Date()) {
   const b = basics(p),
     fc = b && forecast(p, now);
-  if (!b || !fc) return { v: null, how: 'Needs age, spending and what you have invested.' };
+  const blank = blankDebts(p).length + blankAccounts(p).length;
+  if (!b || !fc)
+    return { v: null, how: blank ? `${needsSay(blank)}.` : 'Needs age, spending and what you have invested.' };
   const { age, s, invested, monthly, stop, R, W } = b,
     hp = fc.hp,
     fiEveryday = (s * 12) / W,

@@ -10,14 +10,14 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=1a021bff';
-import { couple } from './picture.js?v=1a021bff';
-import { itemName } from '../flow.js?v=1a021bff';
-import { money } from './fmt.js?v=1a021bff';
-import { INST_BY_KIND } from '../lists.js?v=1a021bff';
-import { GROUPS, cardOf } from './doclist.js?v=1a021bff';
-import { rankGuesses } from './sharpen.js?v=1a021bff';
-import { TOTAL } from './guess.js?v=1a021bff';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=599fc49a';
+import { rateAssumed, couple } from './picture.js?v=599fc49a';
+import { itemName } from '../flow.js?v=599fc49a';
+import { money } from './fmt.js?v=599fc49a';
+import { INST_BY_KIND } from '../lists.js?v=599fc49a';
+import { GROUPS, cardOf } from './doclist.js?v=599fc49a';
+import { rankGuesses } from './sharpen.js?v=599fc49a';
+import { TOTAL } from './guess.js?v=599fc49a';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -158,7 +158,7 @@ export function gather(p) {
     add(
       'health',
       'Your health plan summary',
-      'Your deductible sets the size of your first cushion.',
+      'Your deductible sets the size of your starter emergency fund.',
       'Your insurance card, or the plan\u2019s site: look for "deductible".',
       'q/deductible?from=gather',
       told(a.deductible)

@@ -1,17 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=1a021bff';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=1a021bff';
-import { payRows } from '../math/tax.js?v=1a021bff';
-import { keyDates } from '../math/outlook.js?v=1a021bff';
-import { rankFor } from '../math/sharpen.js?v=1a021bff';
-import { answers } from '../flow.js?v=1a021bff';
-import { labelOf } from '../math/flow.js?v=1a021bff';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=1a021bff';
-import { logCard, investCard } from './keep.js?v=1a021bff';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=599fc49a';
+import * as store from '../store.js?v=599fc49a';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=599fc49a';
+import {
+  takeHome,
+  leftOver,
+  netWorth,
+  minimums,
+  realDebts,
+  bareDebts,
+  soFar,
+  business,
+  couple,
+} from '../math/picture.js?v=599fc49a';
+import { payRows } from '../math/tax.js?v=599fc49a';
+import { keyDates } from '../math/outlook.js?v=599fc49a';
+import { notCounted } from '../math/waits.js?v=599fc49a';
+import { rankFor } from '../math/sharpen.js?v=599fc49a';
+import { answers } from '../flow.js?v=599fc49a';
+import { labelOf, nameIn } from '../math/flow.js?v=599fc49a';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=599fc49a';
+import { logCard, investCard } from './keep.js?v=599fc49a';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -19,8 +30,10 @@ let picked = null;
 export function statements(root, go, data) {
   const p = store.get(),
     now = new Date();
-  const accts = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && typeof x.bal === 'number');
-  const debts = realDebts(p),
+  // A line with no amount is listed too ("not known yet"): it is not counted, and its total reads "at least".
+  const accts = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status)),
+    nc = notCounted(p);
+  const debts = [...realDebts(p), ...bareDebts(p)],
     biz = business(p),
     nw = netWorth(p);
   const groups = [
@@ -30,11 +43,9 @@ export function statements(root, go, data) {
     ['home', 'Home'],
   ];
   // The shape of it: each kind of thing you have, and what you owe, as bars on one scale.
-  const sum = xs => xs.reduce((t, x) => t + x.bal, 0),
-    shape = [
-      ...groups.map(([b, name]) => [name, sum(accts.filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b))]),
-      ['Owed', sum(debts)],
-    ].filter(x => x[1] > 0);
+  const shape = [...groups.map(([b, name]) => [name, soFar(p, b), b]), ['Owed', soFar(p, 'owed'), 'owed']].filter(
+    x => x[1] > 0
+  );
   const top = Math.max(1, ...shape.map(x => x[1]));
   const when = m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
   const dates = keyDates(p, now);
@@ -54,11 +65,11 @@ export function statements(root, go, data) {
         h(
           'ul',
           { class: 'flow' },
-          shape.map(([l, v]) =>
+          shape.map(([l, v, k]) =>
             h(
               'li',
               {},
-              h('div', { class: 'frow' }, h('span', {}, l), h('strong', {}, money(v))),
+              h('div', { class: 'frow' }, h('span', {}, l), h('strong', {}, nc.total(k, v))),
               h('div', { class: 'fbar' }, h('i', { style: `width:${Math.round((100 * v) / top)}%` }))
             )
           )
@@ -70,12 +81,12 @@ export function statements(root, go, data) {
           groups.map(([b, name]) => {
             const xs = accts.filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b);
             return xs.length
-              ? [h('li', { class: 'sub' }, h('span', {}, name)), xs.map(x => line(labelOf(x), x.bal))]
+              ? [h('li', { class: 'sub' }, h('span', {}, name)), xs.map(x => line(nameIn(p.accounts, x), x.bal))]
               : null;
           }),
           biz.any ? line('Your business (what it has minus what it owes)', biz.net) : null,
           h('li', { class: 'head' }, h('span', {}, 'What you owe')),
-          debts.map(d => line(labelOf(d), -d.bal)),
+          debts.map(d => line(nameIn(p.debts, d), d.bal == null ? null : -d.bal)),
           line('Net worth', nw.v, 'total')
         ),
         math(nw.how)
@@ -95,8 +106,8 @@ export function statements(root, go, data) {
             ['spend_move', 'Getting around'],
             ['spend_bills', 'Bills and subscriptions'],
             ['spend_fun', 'Fun and everything else'],
-          ].map(([k, l]) => line(l, -(p.a[k] ?? 0))),
-          line('Debt minimums', -(minimums(p).v ?? 0)),
+          ].map(([k, l]) => line(l, p.a[k] == null ? null : -p.a[k])),
+          line('Debt minimums', minimums(p).v == null ? null : -minimums(p).v),
           line('Left over', leftOver(p).v, 'total')
         ),
         math(leftOver(p).how),
@@ -116,7 +127,7 @@ export function statements(root, go, data) {
               'li',
               {},
               h('span', {}, d.label, d.note ? h('small', { class: 'muted' }, ` ${d.note}`) : null),
-              h('strong', {}, when(d.m))
+              h('strong', {}, d.waits ?? when(d.m))
             )
           )
         ),

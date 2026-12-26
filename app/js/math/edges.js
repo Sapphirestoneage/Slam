@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The paths that are not the usual one (ticket 18): a student, someone living with family, someone supporting a parent
 // or relative, and income that varies. Each adds a few taps and one plain line to the plan.
-import { money } from './fmt.js?v=1a021bff';
-import { val, leftOver, slowLeft } from './picture.js?v=1a021bff';
-import { sources } from './income.js?v=1a021bff';
+import { money } from './fmt.js?v=599fc49a';
+import { val, leftOver, slowLeft } from './picture.js?v=599fc49a';
+import { sources } from './income.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -48,7 +48,7 @@ export function slowCheck(p) {
     : {
         ok: false,
         v: s.v,
-        line: `Short about ${money(-s.v)} in a slow month. That gap is the first thing your cushion is for.`,
+        line: `Short about ${money(-s.v)} in a slow month. That gap is the first thing your emergency fund is for.`,
         how: s.how,
       };
 }

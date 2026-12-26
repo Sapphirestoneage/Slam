@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=599fc49a';
+import * as store from '../store.js?v=599fc49a';
 import {
   steps,
   nextOpen,
@@ -13,22 +13,39 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=1a021bff';
-import { ledger } from './ledger.js?v=1a021bff';
-import { sharpened } from './outlook.js?v=1a021bff';
-import { amount } from './amount.js?v=1a021bff';
-import { totalLink } from './total.js?v=1a021bff';
-import { sourceList } from './sources.js?v=1a021bff';
-import { group, split, pad } from './roads.js?v=1a021bff';
-import { fiveBeside } from './five.js?v=1a021bff';
-import { PARTS, partGraph } from '../math/five.js?v=1a021bff';
-import { typicalOf } from '../math/rough.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
+} from '../flow.js?v=599fc49a';
+import { ledger } from './ledger.js?v=599fc49a';
+import { sharpened } from './outlook.js?v=599fc49a';
+import { amount } from './amount.js?v=599fc49a';
+import { totalLink } from './total.js?v=599fc49a';
+import { sourceList } from './sources.js?v=599fc49a';
+import { group, split, pad } from './roads.js?v=599fc49a';
+import { fiveBeside } from './five.js?v=599fc49a';
+import { PARTS, partGraph } from '../math/five.js?v=599fc49a';
+import { typicalOf } from '../math/rough.js?v=599fc49a';
+import { terms } from '../terms.js?v=599fc49a';
 
-// What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown).
+// What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
+// this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.
+const LEFT = 'slam_left';
 let shown = null;
+const lastShown = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LEFT)) ?? shown;
+  } catch {
+    return shown; // storage blocked (private mode): memory holds it for this visit
+  }
+};
+const keepShown = v => {
+  shown = v;
+  try {
+    localStorage.setItem(LEFT, JSON.stringify(v));
+  } catch {
+    /* storage blocked: see lastShown */
+  }
+};
 
-export function ask(root, data, key, go, from, catchLine, at = null) {
+export function ask(root, data, key, go, from, catchLine, at = null, homeName = null) {
   // A question that lives on a shared screen opens that screen.
   key = steps(store.get(), data).some(s => s.key === key) ? key : (data.questions.find(x => x.id === key)?.in ?? key);
   const level = levelOf(data, key),
@@ -40,13 +57,15 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   if (!step) return go('plan');
   const i = list.indexOf(step),
     pr = progress(p, data, key),
-    seen = level === 1 ? leftShown(shown?.plan === p.started ? shown : null, pr) : { left: pr.left, added: 0 };
-  if (level === 1) shown = { ...seen, plan: p.started };
-  // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  // The same from a page of My money (Money in, Money out, What you owe, What you have, My paycheck).
-  const HOMES = ['profile', 'tasks', 'onepage', 'call', 'gather', 'in', 'out', 'owe', 'have', 'paycheck'],
-    home = HOMES.includes(from) ? from : 'plan';
-  from = from === 'done' || HOMES.includes(from) ? 'plan' : from;
+    was = level === 1 ? lastShown() : null,
+    mine = was?.plan === p.started ? was : null,
+    seen = level !== 1 ? { left: pr.left, added: 0 } : leftShown(mine, pr, key);
+  if (level === 1) keepShown({ ...seen, plan: p.started });
+  // Opened from a page of the plan (Profile, the road, Statements, the tax view, any page with the blank-lines bar):
+  // it works as from the plan (one question, then back) and goes back to that page. `from` names the page; the four
+  // words below are ways through the questions, not pages.
+  const home = from && !['plan', 'open', 'done', 'l2'].includes(from) ? from : 'plan';
+  from = from === 'done' || home !== 'plan' ? 'plan' : from;
   // "open": the next open question, opened from Today. Back is Today; Next goes on to the one after it.
   const back = () =>
     from === 'plan' || from === 'open' || (level > 1 && i === 0)
@@ -91,6 +110,14 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     // A rough total stands in for its parts: they wait in the sharpen list, not in the way.
     if (step.q.skips && holds(step.q.skipsIf, store.get()))
       store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
+    next();
+  };
+  // A list page has no one answer to leave empty: the page itself is marked as set aside.
+  const setAside = () => {
+    if (!step.of && !['ledger', 'sources'].includes(step.q.type)) return done(null, 'skip');
+    // A shared screen: each of its questions with no answer yet is set aside.
+    const keys = step.of?.map(m => m.id).filter(k => store.get().a[k] == null) ?? [step.key];
+    store.change(pp => keys.forEach(k => (pp.st[k] = 'skip')), null, true);
     next();
   };
   // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
@@ -162,10 +189,10 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
         step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
         body,
-        // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
-        // The same link under the answers as an amount has (amount.js): one style on every question.
-        ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
         tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
+        // Every question can wait: a skipped one is a gap in the plan, never an error (SLAM-LIVECALL-1). One link, the
+        // same words, under the answers of every kind of question. Today lists it as skipped until it is answered.
+        btn('Skip for now', setAside, 'link'),
         h(
           'p',
           { class: 'foot' },
@@ -173,7 +200,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
             home === 'profile'
               ? 'Back to Profile'
               : home !== 'plan'
-                ? 'Back'
+                ? `Back${homeName ? ` to ${homeName}` : ''}`
                 : from === 'plan' || level > 1
                   ? 'Back to my plan'
                   : "Stop here, I'll come back",

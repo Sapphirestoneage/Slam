@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The road (ticket 23): the nine steps in a line, done ones filled in, a "you are here" marker and the expected
 // date under each. Tapping a step opens it. Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { beside } from '../math/path.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
-import { clientMode } from '../live.js?v=1a021bff';
+import { h, btn } from '../ui.js?v=599fc49a';
+import * as store from '../store.js?v=599fc49a';
+import { beside } from '../math/path.js?v=599fc49a';
+import { terms } from '../terms.js?v=599fc49a';
+import { clientMode } from '../live.js?v=599fc49a';
 
 // Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
-// Coast FI) shows beside its plain name. Everyone else sees one name for each step.
+// Big e) shows beside its plain name. Everyone else sees one name for each step. Steps 7 and 8 carry their FI name for
+// everyone, with the plain phrase under it (s.sub).
 export const coachView = () => store.peeking() && !clientMode();
 export const stepName = s => (s.coach && coachView() ? `${s.name} · ${s.coach}` : s.name);
 
@@ -34,6 +35,7 @@ export function road(steps, open) {
           s.state === 'done' ? '✓' : String(i + 1)
         ),
         h('small', { class: 'rname' }, terms(stepName(s))),
+        s.sub ? h('small', { class: 'rwhen' }, s.sub) : null,
         s.whenText ? h('small', { class: 'rwhen' }, s.whenText) : null
       )
     )

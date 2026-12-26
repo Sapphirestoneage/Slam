@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle as settleGuess } from './math/guess.js?v=1a021bff';
-import { settleIncome } from './math/income.js?v=1a021bff';
+import { settle as settleGuess } from './math/guess.js?v=599fc49a';
+import { settleIncome } from './math/income.js?v=599fc49a';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));
@@ -236,3 +236,14 @@ export function statusOf(key) {
   if (m) return (plan[m[1]] || []).find(x => x.id === m[2])?.st?.[m[3]] ?? null;
   return plan.st[key] ?? null;
 }
+
+// Ctrl or Cmd with Z undoes, with Y (or Shift and Z) redoes, anywhere but inside a field being typed in.
+export const keys = () =>
+  addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || /** @type {any} */ (e.target).matches?.('input, textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'y' && k !== 'z') return;
+    e.preventDefault();
+    if (k === 'z' && !e.shiftKey) undo();
+    else redo();
+  });

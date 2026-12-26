@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=1a021bff';
-import { money, num } from './fmt.js?v=1a021bff';
-import { fill, fillSay } from './guess.js?v=1a021bff';
-import { sourceIncome } from './income.js?v=1a021bff';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=599fc49a';
+import { money, num, pct } from './fmt.js?v=599fc49a';
+import { fill, fillSay } from './guess.js?v=599fc49a';
+import { sourceIncome } from './income.js?v=599fc49a';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=1a021bff';
+import { setAside } from './tax.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -14,31 +14,36 @@ export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bill
 export const val = (p, k) => (p.a && typeof p.a[k] === 'number' ? p.a[k] : null);
 const r = (v, how) => ({ v, how });
 
+// The lines of one bucket that count in the personal plan (not the business's, not closed or sold).
+const inBucket = (p, b) =>
+  (p.accounts || []).filter(
+    x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b
+  );
+// Is a list answered? "Done" was tapped, or it holds lines (however their amounts got in).
+/** @param {Plan} p @param {'accounts' | 'debts'} list */
+export const listed = (p, list) => !!p.a?.[`${list}_done`] || (p[list] ?? []).length > 0;
 // What sits in one bucket (cash, retire, invest, home), added up from the accounts list. null until the accounts
-// page is done; an empty list is a real 0.
+// list is answered, and null while a line in the bucket has no amount: a blank is not zero. An empty list is a real 0.
 /** @param {Plan} p */
-export function bucket(p, b) {
-  if (!p.a?.accounts_done) return null;
-  return (p.accounts || [])
-    .filter(x => !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket === b)
-    .reduce((s, x) => s + (x.bal ?? 0), 0);
-}
+export const bucket = (p, b) => (!listed(p, 'accounts') || blankAccounts(p, [b]).length ? null : soFar(p, b));
+// What is counted so far in a bucket ('owed': the debts), blank lines left out. Only ever shown as "at least".
+/** @param {Plan} p */
+export const soFar = (p, b) => (b === 'owed' ? realDebts(p) : inBucket(p, b)).reduce((s, x) => s + (x.bal ?? 0), 0);
+
+// What is owed in all, and what is invested (retirement and other investments). null while a line has no amount.
+/** @param {Plan} p */
+export const owed = p => (blankDebts(p).length ? null : soFar(p, 'owed'));
+/** @param {Plan} p */
+export const invested = p => (b => (b.includes(null) ? null : b[0] + b[1]))([bucket(p, 'retire'), bucket(p, 'invest')]);
 
 // Cash you can reach this week: a locked account (a CD, a frozen account) counts in net worth, not in your cushion.
 /** @param {Plan} p */
-export function usableCash(p) {
-  const c = bucket(p, 'cash');
-  if (c == null) return null;
-  return (
-    c -
-    (p.accounts || [])
-      .filter(x => !x.biz && x.status === 'locked' && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash')
-      .reduce((s, x) => s + (x.bal ?? 0), 0)
-  );
-}
+export const usableCash = p =>
+  bucket(p, 'cash') == null
+    ? null
+    : inBucket(p, 'cash').reduce((s, x) => s + (x.status === 'locked' ? 0 : (x.bal ?? 0)), 0);
 
-// Business lines (checked "For my business"): the business pays them, so they stay out of the personal plan, but
-// what the business is worth still counts in net worth.
+// Business lines ("For my business"): out of the personal plan, but what the business is worth counts in net worth.
 /** @param {Plan} p */
 export function business(p) {
   const has = (p.accounts || []).filter(x => x.biz && !GONE.includes(x.status)),
@@ -189,20 +194,19 @@ export const isFederal = d => d.kind === 'student' && (d.fed ?? !PRIVATE_LENDERS
 /** @param {Plan} p */
 export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d.biz && !GONE.includes(d.status));
 
-// A debt on the list with no balance typed yet. It is not "nothing owed": the plan waits for its number.
-/** @param {Plan} p */
-export const blankDebts = p =>
-  (p.debts || []).filter(d => d.bal == null && !d.pif && !d.biz && !GONE.includes(d.status));
-// An account on the list with no balance typed yet, in the buckets asked for (all of them when none is named).
-/** @param {Plan} p @param {string[] | null} [buckets] */
+// bareDebts: no balance typed yet. blankDebts: the plan waits for it (no rough total stands in, math/guess.js).
+const roughly = (p, k) => typeof p.a?.[k] === 'number',
+  bare = d => d.bal == null && !d.pif && !d.biz && !GONE.includes(d.status);
+export const bareDebts = p => (p.debts || []).filter(bare);
+export const blankDebts = p => (roughly(p, 'owe_total') ? [] : bareDebts(p));
+export const needsSay = n => `Needs ${n} ${n === 1 ? 'amount' : 'amounts'}`;
+/** An account with no balance typed yet, in the buckets asked for. @param {Plan} p @param {string[] | null} [buckets] */
 export const blankAccounts = (p, buckets = null) =>
-  (p.accounts || []).filter(
-    x =>
-      x.bal == null &&
-      !x.biz &&
-      !GONE.includes(x.status) &&
-      (!buckets || buckets.includes((ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket))
-  );
+  (p.accounts || []).filter(x => {
+    const b = (ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket,
+      under = b === 'cash' && roughly(p, 'have_total');
+    return x.bal == null && !x.biz && !GONE.includes(x.status) && !under && (!buckets || buckets.includes(b));
+  });
 
 // A business debt the person pays from their own pocket for now ("Who pays it right now?": Me). Its minimum is part
 // of the personal month; its balance stays on the business side of net worth.
@@ -216,7 +220,7 @@ export const toPay = p => [...realDebts(p), ...mineToPay(p)]; // every debt you 
 /** @param {Plan} p */
 export function minimums(p) {
   const ds = realDebts(p);
-  if (ds.some(d => d.bal == null)) return r(null, 'Needs each debt balance.');
+  if (blankDebts(p).length) return r(null, `${needsSay(blankDebts(p).length)}: each debt's balance.`);
   // In school with loans paused: no payment is due yet, so none is counted in the month.
   const paused = p.a?.loans_paused === 'yes',
     c = [...ds, ...mineToPay(p)].filter(d => counted(d) && !(paused && d.kind === 'student')),
@@ -240,7 +244,8 @@ export function leftOver(p) {
   const t = takeHome(p).v,
     s = spending(p).v,
     m = minimums(p).v;
-  if ([t, s, m].includes(null)) return r(null, 'Needs pay, spending and debts.');
+  if ([t, s, m].includes(null))
+    return r(null, t != null && s != null ? minimums(p).how : 'Needs pay, spending and debts.');
   const v = t - s - m;
   return r(v, `${money(t)} take-home - ${money(s)} spending - ${money(m)} debt minimums = ${money(v)} a month.`);
 }
@@ -251,6 +256,8 @@ export function netWorth(p) {
     ret = bucket(p, 'retire'),
     inv = bucket(p, 'invest'),
     home = bucket(p, 'home');
+  const blank = blankDebts(p).length + blankAccounts(p).length;
+  if (blank) return r(null, `${needsSay(blank)}. A line with no amount is not counted as zero.`);
   if (cash == null) return r(null, 'Needs your accounts.');
   const owe = realDebts(p).reduce((s, d) => s + d.bal, 0),
     biz = business(p);
@@ -268,29 +275,30 @@ export function netWorth(p) {
   );
 }
 
-// Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
-// saved), out of everything you earn after taxes.
+// Savings rate: retirement before pay lands + the match + what is left over, out of all you earn after taxes. going:
+// the part that goes in today (retirement, the match, what you put away each month, and all the left-over once you tap
+// "I am paying extra" on the debt task, p.done.heavy). Until all goes in: "9% going in, 25% is possible".
 /** @param {Plan} p */
 export function savingsRate(p) {
   const t = takeHome(p).v,
     left = leftOver(p).v,
     pre = both(p, 'retire_monthly'),
     match = both(p, 'match_amt');
-  if (t == null || left == null || t + pre <= 0) return r(null, 'Needs pay and spending.');
-  const saved = pre + match + Math.max(0, left),
-    v = saved / (t + pre + match);
-  return r(
-    v,
-    `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left ` +
-      `over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ` +
-      `${(v * 100).toFixed(0)}%, if what is left over gets saved.`
-  );
+  if (t == null || left == null || t + pre <= 0)
+    return { ...r(null, 'Needs pay and spending.'), going: null, sure: false, say: pct(null), iff: '' };
+  const over = Math.max(0, left),
+    heavy = realDebts(p).some(isHeavy),
+    iff = `if what is left over ${heavy ? 'goes to your high-interest debt' : 'is saved'}`,
+    v = (pre + match + over) / (t + pre + match),
+    put = heavy && p.done?.heavy === 'done' ? over : Math.min(over, val(p, 'save_now') ?? 0),
+    going = (pre + match + put) / (t + pre + match),
+    sure = pct(going) === pct(v),
+    how =
+      `(${money(pre)} to retirement + ${money(match)} match + ${money(over)} left over) / (${money(t)} take-home + ` +
+      `${money(pre)} + ${money(match)}) = ${pct(v)}, ${iff}.`;
+  const say = sure ? pct(v) : `${going > 0 ? `${pct(going)} going in, ` : ''}${pct(v)} is possible`;
+  return { ...r(v, how), going, sure, say, iff: sure ? '' : iff }; // once all of it goes in, there is no "if"
 }
-
-// Is money going to savings today: to retirement, a match, or an amount put away each month? Until it is, a savings
-// rate is what is possible, not what is happening. (The plan holds no payment above a debt's minimum to read.)
-/** @param {Plan} p */
-export const savingNow = p => both(p, 'retire_monthly') + both(p, 'match_amt') + (val(p, 'save_now') ?? 0) > 0;
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.
 /** @param {Plan} p */
@@ -353,12 +361,11 @@ export function annualFees(p) {
   return { total: cards.reduce((s, d) => s + d.fee, 0), cards };
 }
 
-// How much of your card limits you use (credit utilization): open cards with a limit typed in. Under 30% is the usual
-// line; under 10% scores best.
+// Credit utilization: how much of your card limits you use. Under 30% is the usual line; under 10% scores best.
 /** @param {Plan} p */
 export function utilization(p) {
   const cards = (p.debts || []).filter(d => d.kind === 'card' && !GONE.includes(d.status) && (d.limit ?? 0) > 0);
-  if (!cards.length) return r(null, 'Needs at least one credit limit.');
+  if (!cards.length || cards.some(d => d.bal == null)) return r(null, 'Needs each card balance and one limit.');
   const bal = cards.reduce((s, d) => s + (d.bal ?? 0), 0),
     lim = cards.reduce((s, d) => s + d.limit, 0),
     v = bal / lim;

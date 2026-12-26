@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped } from '../flow.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=1a021bff';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=1a021bff';
-import { thingsToDo } from './todo.js?v=1a021bff';
-import { audit, profile, said } from './audit.js?v=1a021bff';
-import { sourceName, monthly } from './income.js?v=1a021bff';
-import { learned } from './actual.js?v=1a021bff';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=1a021bff';
-import { brief } from './levels.js?v=1a021bff';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=1a021bff';
+import { steps, answers, laterLevels, itemName, answered, skipped } from '../flow.js?v=599fc49a';
+import { labelOf } from './flow.js?v=599fc49a';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=599fc49a';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=599fc49a';
+import { thingsToDo } from './todo.js?v=599fc49a';
+import { audit, profile, said } from './audit.js?v=599fc49a';
+import { sourceName, monthly } from './income.js?v=599fc49a';
+import { learned } from './actual.js?v=599fc49a';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=599fc49a';
+import { brief } from './levels.js?v=599fc49a';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -152,7 +152,7 @@ export function sheet(p, data, now = new Date()) {
     ['Savings rate', savingsRate(p).v == null ? null : pct(savingsRate(p).v)],
     ['FI number', look?.fi],
     ['Work optional at age', look?.fiAge == null ? null : Math.round(look.planAge ?? look.fiAge)],
-    ['Heavy debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
+    ['High-interest debt (8% and up) gone', look?.heavyFree == null ? null : monthYear(addMonths(now, look.heavyFree))],
     ['All debt gone', look?.debtFree == null ? null : monthYear(addMonths(now, look.debtFree))],
     [],
     ['Question', 'Answer', 'How sure']

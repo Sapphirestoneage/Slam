@@ -55,6 +55,7 @@ takes a width; a walk with one width built in ran at that width.
 | Seven people and every page | `node tools/e2e/persona_walk.cjs` | all seven finished at 360; 50 pages passed |
 | The SLAM app | `node tools/e2e/app_walk.cjs` | passed (390, then 1280) |
 | Sixteen made-up clients | `node tools/e2e/clients_walk.cjs` | every tab opens, one sheet each |
+| A plan with lines left blank | `node tools/e2e/blanks_walk.cjs` | every address of the app at 390 and 1280: no blank line read as zero |
 | Every page opened once | a script of this run, 149 pages at 390, 1280 and 1440 | no console error, no dead link, see below |
 
 What did not pass at first, and what was done:

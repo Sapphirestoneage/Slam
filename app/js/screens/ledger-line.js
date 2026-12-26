@@ -2,19 +2,19 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=1a021bff';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=1a021bff';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=1a021bff';
-import { itemName } from '../flow.js?v=1a021bff';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=1a021bff';
-import { money } from '../math/fmt.js?v=1a021bff';
-import { whoseTaps } from '../math/income.js?v=1a021bff';
-import { homeAmounts } from '../math/homes.js?v=1a021bff';
+import { h, btn, chip, status } from '../ui.js?v=599fc49a';
+import * as store from '../store.js?v=599fc49a';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=599fc49a';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=599fc49a';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=599fc49a';
+import { itemName } from '../flow.js?v=599fc49a';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=599fc49a';
+import { money } from '../math/fmt.js?v=599fc49a';
+import { whoseTaps } from '../math/income.js?v=599fc49a';
+import { homeAmounts } from '../math/homes.js?v=599fc49a';
 
-import { field, fieldPickers } from './ledger-fields.js?v=1a021bff';
-import { missing } from '../math/gather.js?v=1a021bff';
+import { field, fieldPickers } from './ledger-fields.js?v=599fc49a';
+import { missing } from '../math/gather.js?v=599fc49a';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
@@ -307,7 +307,9 @@ export function lineEditor(page) {
                         'min',
                         MINS.map(v => [v, money(v)]),
                         '$',
-                        { v: minimumOf(x), say: `About ${money(minimumOf(x))} a month is typical for this balance` }
+                        x.bal == null
+                          ? null
+                          : { v: minimumOf(x), say: `About ${money(minimumOf(x))} a month is typical for this balance` }
                       )
                     )
                   : null,

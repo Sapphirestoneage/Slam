@@ -16,15 +16,16 @@ import {
   isHeavy,
   rateOf,
   promoLeft,
-} from './picture.js?v=1a021bff';
-import { RULES } from './rules.js?v=1a021bff';
-import { typicalFill } from './rough.js?v=1a021bff';
-import { retirement } from './retire.js?v=1a021bff';
-import { debtDates, debtCurve, growth } from './outlook.js?v=1a021bff';
-import { moneyFlow, retiredDraw } from './flow.js?v=1a021bff';
-import { waiting } from './waits.js?v=1a021bff';
-import { isRetired } from './income.js?v=1a021bff';
-import { money, short, num, pct, monthYear, addMonths } from './fmt.js?v=1a021bff';
+  listed,
+} from './picture.js?v=599fc49a';
+import { RULES } from './rules.js?v=599fc49a';
+import { typicalFill } from './rough.js?v=599fc49a';
+import { retirement } from './retire.js?v=599fc49a';
+import { debtDates, debtCurve, growth } from './outlook.js?v=599fc49a';
+import { moneyFlow, retiredDraw } from './flow.js?v=599fc49a';
+import { waiting, notCounted } from './waits.js?v=599fc49a';
+import { isRetired } from './income.js?v=599fc49a';
+import { money, short, num, pct, monthYear, addMonths, mo } from './fmt.js?v=599fc49a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const about = v => `About ${money(v)}`;
@@ -61,9 +62,10 @@ export function five(p, now = new Date()) {
     s = spending(p).v,
     retired = isRetired(p),
     owes = wait.includes('debt');
+  const nd = notCounted(p).needs('left'); // a debt with no amount: nothing that reads its payment is shown as rough
   const out = [
-    g.v == null
-      ? { id: 'gap', state: 'wait', value: '', sub: 'After pay and spending' }
+    g.v == null || nd
+      ? { id: 'gap', state: 'wait', value: '', sub: nd ?? 'After pay and spending' }
       : { id: 'gap', state: g.state, value: g.state === 'typical' ? about(g.v) : gapSay(g.v), sub: g.sub, how: g.how },
   ];
 
@@ -71,12 +73,17 @@ export function five(p, now = new Date()) {
     outgo = s == null ? null : s + (owes ? 0 : (minimums(p).v ?? 0)),
     aim = val(p, 'age') == null ? null : val(p, 'age') / RULES.bigEDivisor;
   out.push(
-    cash == null || !outgo
-      ? { id: 'cushion', state: 'wait', value: '', sub: cash == null ? 'After your balances' : 'After your spending' }
+    cash == null || !outgo || nd
+      ? {
+          id: 'cushion',
+          state: 'wait',
+          value: '',
+          sub: notCounted(p).needs('full') ?? (cash == null ? 'After your balances' : 'After your spending'),
+        }
       : {
           id: 'cushion',
           state: owes ? 'rough' : 'solid',
-          value: `${num(cash / outgo)} months`,
+          value: mo(cash / outgo),
           sub: owes
             ? 'Rough, before debt payments'
             : retired || aim == null
@@ -151,8 +158,9 @@ function future(p, now, { wait, g, s, retired }) {
   if (val(p, 'age') == null || s == null)
     return { id: 'future', state: 'wait', value: '', sub: 'After age and spending' };
   // With no balances yet the number stands on spending alone: what is saved so far does not change what it takes.
-  const known = !wait.includes('invested') && !!p.a?.accounts_done,
-    q = known ? p : { ...p, accounts: [], a: { ...p.a, accounts_done: true } },
+  // The same while a line has no amount: the number is worked out without the lists, and says it is rough.
+  const known = !notCounted(p).n && listed(p, 'accounts'),
+    q = known ? p : { ...p, accounts: [], debts: realDebts(p), a: { ...p.a, accounts_done: true } },
     ret = retirement(q, now);
   if (ret.fi == null) return { id: 'future', state: 'wait', value: '', sub: 'After age and spending' };
   const paid = known && !wait.includes('debt') && (!EARNS.includes(p.a?.work) || told(p, 'retire_monthly')),

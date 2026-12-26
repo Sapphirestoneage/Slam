@@ -10,7 +10,7 @@ import { settleIncome } from '../js/math/income.js';
 import { onePage, pieces } from '../js/math/onepage.js';
 import { candidates } from '../js/math/moves.js';
 import { goalPlans } from '../js/math/goalplans.js';
-import { takeHome, leftOver, netWorth, savingNow } from '../js/math/picture.js';
+import { takeHome, leftOver, netWorth, savingsRate } from '../js/math/picture.js';
 import { retirement } from '../js/math/retire.js';
 import { fourNumbers } from '../js/math/today.js';
 import { ratios } from '../js/math/ratios.js';
@@ -45,6 +45,7 @@ test('every client has a page: a bottom line, five numbers, something to do, and
 
 test('the month and the net worth add up, to the dollar', () => {
   each((p, id) => {
+    if (id === 'blanks') return; // lines with no amount: nothing adds up yet, each row says what it needs (inputs.test.js)
     const o = onePage(p, NOW),
       sum = rows => rows.slice(0, -1).reduce((s, r) => s + r[1], 0);
     assert.ok(Math.abs(sum(o.month) - o.month.at(-1)[1]) <= 1, `${id}: month ${sum(o.month)} ${o.month.at(-1)[1]}`);
@@ -182,13 +183,35 @@ test('the plan gets there sooner than asked: it says so; "To stop at X" shows on
   assert.match(row(early, 'To stop at 40')[1], /^\$[\d,]+ a month$/);
 });
 
-test('the savings rate reads "is possible" until money goes to savings', () => {
+// $6,283 comes in and $1,279 is left: 1,279 / 6,283 = 20%. With $300 a month to retirement before pay lands:
+// (300 + 1,279) / (6,283 + 300) = 24% is possible, and 300 / 6,583 = 5% is going in. Once the person says they put
+// the $1,279 away each month, all of it is going in and the rate stands as it is.
+test('the savings rate says what is going in and what is only possible', () => {
   const p = get('blanks');
   for (const x of [...p.debts, ...p.accounts]) x.bal ??= 0;
-  const save = q => onePage(q, NOW).health.find(r => r.label === 'Savings rate'),
-    tile = q => onePage(q, NOW).top.find(t => t.label === 'Savings rate').sub;
-  assert.equal(savingNow(p), false, 'nothing goes to retirement, a match or savings yet');
-  assert.deepEqual([save(p).possible, tile(p)], [true, 'is possible, if what is left over is saved']);
+  const row = q => onePage(q, NOW).health.find(r => r.label === 'Savings rate'),
+    tile = q => onePage(q, NOW).top.find(t => t.label === 'Savings rate'),
+    all = q => ratios(q).find(r => r.id === 'save');
+  assert.equal(Math.round(leftOver(p).v), 1279);
+  assert.deepEqual([savingsRate(p).say, savingsRate(p).sure], ['20% is possible', false]);
+  assert.deepEqual(
+    [row(p).show, row(p).ok, all(p).show, all(p).ok],
+    ['20% is possible', null, '20% is possible', null]
+  );
+  assert.deepEqual(
+    [tile(p).value, tile(p).sub],
+    ['20%', 'is possible, if what is left over goes to your high-interest debt']
+  );
   p.a.retire_monthly = 300;
-  assert.deepEqual([savingNow(p), save(p).possible, tile(p)], [true, false, 'if what is left over is saved']);
+  assert.equal(savingsRate(p).say, '5% going in, 24% is possible');
+  assert.deepEqual([row(p).show, row(p).ok], ['5% going in, 24% is possible', null], 'no "on target" for a part');
+  // The tile leads with what goes in, as the other screens do.
+  assert.deepEqual(
+    [tile(p).value, tile(p).sub],
+    ['5%', 'is going in now. 24% is possible, if what is left over goes to your high-interest debt']
+  );
+  p.a.save_now = 1279;
+  assert.deepEqual([savingsRate(p).say, row(p).show, row(p).ok], ['24%', '24%', true]);
+  assert.equal(tile(p).sub, 'of what you earn is saved');
+  assert.equal(savingsRate(p).iff, '', 'once all of it goes in, no screen heads the rate with an "if"');
 });
