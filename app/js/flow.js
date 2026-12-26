@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=099d9346';
-import { SPEND_KEYS } from './math/picture.js?v=099d9346';
-import { REF } from './math/ref.js?v=099d9346';
-import { varies } from './math/edges.js?v=099d9346';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=1a021bff';
+import { SPEND_KEYS } from './math/picture.js?v=1a021bff';
+import { REF } from './math/ref.js?v=1a021bff';
+import { varies } from './math/edges.js?v=1a021bff';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -179,15 +179,26 @@ export function progress(p, data, key) {
     at: inRound.indexOf(step) + 1,
     of: inRound.length,
     left: list.filter(s => !answered(s, p)).length,
+    total: list.length,
   };
 }
+// "About N left" never goes up. When an answer adds questions the count holds where it was, and `added` says how
+// many came, once. last: what the question before showed ({ left, total }), or null on the first one.
+export const leftShown = (last, pr) => ({
+  total: pr.total,
+  left: last ? Math.min(last.left, pr.left) : pr.left,
+  added: last ? Math.max(0, pr.total - last.total) : 0,
+});
 
 // The round bubbles: one per round, filled by how much of it is answered. Tapping one opens its first question.
+// Every part is there from the first question to the last. One with nothing to ask this person is empty until it is
+// passed, then full.
 /** @param {Plan} p */
 export function roundMap(p, data, key) {
   if (levelOf(data, key) !== 1) return [];
   const list = steps(p, data),
-    here = list.find(s => s.key === key)?.round;
+    here = list.find(s => s.key === key)?.round,
+    at = data.rounds.findIndex(r => r.id === here);
   return data.rounds
     .filter(r => !r.level)
     .map((r, i) => {
@@ -201,11 +212,10 @@ export function roundMap(p, data, key) {
         first: mine[0]?.key ?? null,
         of: mine.length,
         got,
-        fill: mine.length ? got / mine.length : 1,
+        fill: mine.length ? got / mine.length : i < at ? 1 : 0,
         here: r.id === here,
       };
-    })
-    .filter(r => r.of);
+    });
 }
 
 // Why a question is showing: the earlier answer that opened it ("Because you picked: Between jobs").

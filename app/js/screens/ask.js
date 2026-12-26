@@ -1,17 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered, holds } from '../flow.js?v=099d9346';
-import { ledger } from './ledger.js?v=099d9346';
-import { sharpened } from './outlook.js?v=099d9346';
-import { amount } from './amount.js?v=099d9346';
-import { totalLink } from './total.js?v=099d9346';
-import { sourceList } from './sources.js?v=099d9346';
-import { fiveBeside } from './five.js?v=099d9346';
-import { PARTS, partGraph } from '../math/five.js?v=099d9346';
-import { typicalOf } from '../math/rough.js?v=099d9346';
-import { terms } from '../terms.js?v=099d9346';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1a021bff';
+import * as store from '../store.js?v=1a021bff';
+import {
+  steps,
+  nextOpen,
+  progress,
+  leftShown,
+  roundMap,
+  subMap,
+  because,
+  levelOf,
+  answered,
+  holds,
+} from '../flow.js?v=1a021bff';
+import { ledger } from './ledger.js?v=1a021bff';
+import { sharpened } from './outlook.js?v=1a021bff';
+import { amount } from './amount.js?v=1a021bff';
+import { totalLink } from './total.js?v=1a021bff';
+import { sourceList } from './sources.js?v=1a021bff';
+import { fiveBeside } from './five.js?v=1a021bff';
+import { PARTS, partGraph } from '../math/five.js?v=1a021bff';
+import { typicalOf } from '../math/rough.js?v=1a021bff';
+import { terms } from '../terms.js?v=1a021bff';
+
+// What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown).
+let shown = null;
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -22,7 +36,9 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     step = list.find(s => s.key === key) ?? (q ? { key, q, round: q.round, ask: q.ask } : null);
   if (!step) return go('plan');
   const i = list.indexOf(step),
-    pr = progress(p, data, key);
+    pr = progress(p, data, key),
+    seen = level === 1 ? leftShown(shown?.plan === p.started ? shown : null, pr) : { left: pr.left, added: 0 };
+  if (level === 1) shown = { ...seen, plan: p.started };
   // From Profile it works as from the plan (one question, then back), and goes back to Profile.
   // The same from a page of My money (Money in, Money out, What you owe, What you have, My paycheck).
   const HOMES = ['profile', 'tasks', 'onepage', 'call', 'gather', 'in', 'out', 'owe', 'have', 'paycheck'],
@@ -87,7 +103,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
-    left = level === 1 && from !== 'plan' && pr.left > 1 ? ` \u00b7 about ${pr.left} left` : '',
+    left = level === 1 && from !== 'plan' && seen.left > 1 ? ` \u00b7 about ${seen.left} left` : '',
     spot = q ? 'A setting' : `${pr.round.title} \u00b7 ${pr.at} of ${pr.of}${left}`;
   if (tray) tray.hidden = true;
   const where = tray
@@ -118,6 +134,9 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         { class: 'ask' },
         catchLine ? h('p', { class: 'tip' }, catchLine) : null,
         where,
+        seen.added
+          ? h('p', { class: 'muted small' }, `That added ${seen.added} question${seen.added === 1 ? '' : 's'}.`)
+          : null,
         tray,
         (why =>
           why
@@ -134,6 +153,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
         body,
         // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
+        // The same link under the answers as an amount has (amount.js): one style on every question.
         ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
         tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
         h(
@@ -218,10 +238,12 @@ function rounds(list, go) {
         'button',
         {
           type: 'button',
-          class: `round${r.here ? ' here' : ''}${r.got === r.of ? ' full' : ''}`,
+          class: `round${r.here ? ' here' : ''}${r.fill === 1 ? ' full' : ''}`,
           'aria-current': r.here ? 'step' : null,
-          'aria-label': `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`,
-          title: `${r.title}: ${r.got} of ${r.of}`,
+          'aria-label': r.of
+            ? `${r.title}: ${r.got} of ${r.of} answered. Go to its first question.`
+            : `${r.title}: nothing to answer here`,
+          title: r.of ? `${r.title}: ${r.got} of ${r.of}` : `${r.title}: nothing to answer here`,
           onclick: () => r.first && go(`q/${r.first}`),
         },
         h('span', { class: 'track' }, h('i', { style: `width:${Math.round(r.fill * 100)}%` })),

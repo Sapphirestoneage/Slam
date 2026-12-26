@@ -394,3 +394,53 @@ test('askNext: open questions first, then guesses to check, then skipped amounts
   assert.ok(later.length > 0 && later.every(x => x.why !== 'Not answered yet' && /from=call/.test(x.to)));
   assert.ok(later.some(x => /^Level \d/.test(x.why)));
 });
+
+// SLAM-NIGHT-1: progress never jumps. Every made-up client answers the questions one by one, as the screen would.
+test('walking every client answer by answer: "about N left" never goes up, and the bar always has all its parts', async () => {
+  const { CLIENTS } = await import('./clients.js');
+  const { leftShown, nextOpen } = await import('../js/flow.js');
+  const PARTS = data.rounds.filter(r => !r.level).map(r => r.id);
+  let grew = 0;
+  for (const c of CLIENTS) {
+    const p = { a: {}, st: {}, debts: [], accounts: [], sources: [], done: {}, log: [] };
+    let shown = null;
+    for (let n = 0; n < 200; n += 1) {
+      const s = nextOpen(p, data);
+      if (!s) break;
+      const pr = progress(p, data, s.key),
+        seen = leftShown(shown, pr),
+        bar = roundMap(p, data, s.key);
+      assert.ok(!shown || seen.left <= shown.left, `${c.id} at ${s.key}: ${shown?.left} then ${seen.left}`);
+      assert.equal(
+        seen.added,
+        shown ? Math.max(0, pr.total - shown.total) : 0,
+        'the questions an answer added, said once'
+      );
+      assert.deepEqual(
+        bar.map(r => r.id),
+        PARTS,
+        `${c.id} at ${s.key}: every part of the bar`
+      );
+      assert.ok(bar.every(r => r.fill >= 0 && r.fill <= 1));
+      grew += seen.added > 0 ? 1 : 0;
+      shown = seen;
+      // The client's own answer, or "Skip for now" where they have none. A list page takes the whole list.
+      if (s.q.type === 'ledger') {
+        p[s.q.list] = structuredClone(c.plan[s.q.list]);
+        p.a[`${s.q.list}_done`] = true;
+        p.a[`${s.key}_done`] = true;
+      } else if (s.q.type === 'sources') {
+        p.sources = structuredClone(c.plan.sources);
+        p.a.sources_done = true;
+      } else {
+        for (const k of [s.key, s.q.into ?? s.key]) if (c.plan.a[k] != null) p.a[k] = c.plan.a[k];
+        if (!answered(s, p)) p.st[s.key] = 'skip';
+      }
+    }
+    assert.equal(nextOpen(p, data), null, `${c.id}: the walk reaches the end`);
+  }
+  assert.ok(grew > 0, 'some answers do add questions: the count held and the screen said so');
+  // The count itself: 12 left, an answer adds 2, and it reads 12 (not 13) with "That added 2 questions".
+  assert.deepEqual(leftShown({ left: 12, total: 30 }, { left: 13, total: 32 }), { total: 32, left: 12, added: 2 });
+  assert.deepEqual(leftShown(null, { left: 20, total: 30 }), { total: 30, left: 20, added: 0 });
+});
