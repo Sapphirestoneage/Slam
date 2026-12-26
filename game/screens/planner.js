@@ -905,7 +905,10 @@ function menuGroups(items, r) {
     }))
     .filter(g => g.items.length || g.role);
 }
-/* The rows that match the words of the search box, in the name or in the few words under it. */
+/* More words that find a row in "Find a tool": the action of the row, then words a person may type that are not in
+   its name or in the line under it (a brand, an older name). A feature file adds its own: MENU_WORDS.act = "...". */
+const MENU_WORDS = {};
+/* The rows that match the words of the search box: in the name, in the few words under it, or in MENU_WORDS. */
 function menuFind(q, items) {
   const w = String(q || "")
     .toLowerCase()
@@ -913,7 +916,7 @@ function menuFind(q, items) {
     .filter(Boolean);
   if (!w.length) return [];
   return items.filter(m => {
-    const t = (m[0] + " " + m[3]).toLowerCase();
+    const t = (m[0] + " " + m[3] + " " + (MENU_WORDS[m[1]] || "")).toLowerCase();
     return w.every(x => t.includes(x));
   });
 }

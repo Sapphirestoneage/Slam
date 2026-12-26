@@ -292,3 +292,55 @@ A cell is "pass" or the finding number with its rank. B = blocker, M = major, m 
 - A returning player with "start of this visit" numbers (finding 5).
 - The "not vibecoded" rules: `DESIGN.md` at this commit has no part by that name, so the screens were held to its numbered rules and to QA.md only.
 - More than two people on one plan, and a plan too large to share.
+
+## Fixes
+
+Written Dec 27 2026 by the builder of sitting 2. One line for each finding: fixed (how, and the test that holds it), or not (why). The tests are files in `game/tests/`; the walk is `tools/game_duo_walk.cjs`. Each fix was looked at in Chromium at 390 and 1280.
+
+### Blocker
+
+1. Fixed. The report names each FI number for what it is and shows both: the tiles say "FI age: about 58, the game's own plan" and "FI number $952,109, the game's own, to stop work today"; the table sits under "The years ahead: the plain spreadsheet way (no raises, no life changes)" with the line "These rows use one FI number for every age: $1,080,000 ... reached at age 71", its last column is headed "Of $1,080,000", and the box "Why the two differ" is under it. Test: `session-report-fire.js` ("the report: the game's own FI number and the number of the plain rows are both on the page, each named").
+
+### Major
+
+2. Fixed. Print sends only the open sheet: the screen behind it, the tabs, the buttons and the "Saved" chip stay off the paper; the page is black on white with or without background graphics; a card is not cut across two pages. The report is 2 Letter pages (it was 3). Test: `session-report-fire.js` ("print: only the open sheet goes to paper"); `node tools/game_shot.cjs <folder> firedash report pdf` prints it and counts the pages.
+3. Fixed. With no pay or no spending, the report and the summary each say "... needs your take-home pay and your spending. Add them in My Money", with a button to My Money, and show no FI number, FI age or FI date. Test: `session-report-fire.js` ("no numbers yet ...", two checks).
+4. Fixed. The dashboard starts with the game's own FI age and FI number. The plain rows come under their own heading. "Why the two differ" gives the whole reason from the engine: the game asks what is needed at the age it gets there ($696,493 at 58 for the made-up player, because Social Security is counted from 67, with its monthly amount), and what the rows hold at that age ($791,111). Raises are not part of either: the box says so. Test: `session-report-fire.js` ("why the two differ ...", three checks).
+5. Fixed. The summary measures from the numbers when the game was opened today (kept on the device, one mark a day for each person). A number that moves is said with its amount: "Monthly surplus is $900, up $300 since you opened the game today." The words are changed in the game's own copy step. Test: `session-report-fire.js` ("the summary: spending moved by $300 ...").
+6. Fixed. Each check reads who is on the plan and which of your own links are still open. The person who shared gets a note "Sam joined this plan", the list shows both, Home says "Sam joined your plan", and a used link is gone from the sheet. Tests: `one-plan-two-phones.js` ("the person who shared is told ..."), the walk (step 3b).
+7. Fixed. After a person leaves, the next check takes them off the list, the line reads "You are the only person on this plan now", and a note says "Sam left this plan and kept a copy. A change here no longer reaches their phone." Tests: `one-plan-two-phones.js` ("after a person leaves ...", three checks), the walk (step 8).
+8. Fixed. The row sits directly under the four top numbers of Home, above "Your next win": about 450 px down at 390 (it was 1,307) and on the first screen at 1280 (the walk checks both). It is there only until it is opened. Under the whole "Your next win" card it was still below the first screen at 390, so it went above that card.
+9. Fixed. The strip "What this answer moved" stays off the shared-plan sheet. Test: `one-plan-two-phones.js` ("the strip ... stays off this sheet").
+10. Fixed, but for one part. Before sharing, the sheet says "A plan holds up to 6 people, and each person on it can invite one more." With two or more people, inviting is a small button with that same line, not the main button. A member can cancel an open link of their own ("Cancel this link"); that needs one new database function (`supabase/migrations/20261228100000_together_uninvite.sql`, not applied; doors in `test/doors-together-uninvite.test.js`), and until it runs the button says that cancelling is not switched on yet. Not built: taking another person off a plan. That is a rule for the owner to decide.
+11. Fixed. Only the newest note of a part offers its button, and only while the plan still has the value that note left. An older note keeps its words and says "... changed again after this." Test: `one-plan-two-phones.js` ("an older note of a part that changed again has no button ...").
+12. Fixed. A used or old link says its reason in the sample game too. Test: `one-plan-two-phones.js` ("a used link, in the sample game ...").
+13. Fixed. The reason is the whole sheet, with Close; no name box and no offer to share a different plan. Tests: `one-plan-two-phones.js` ("a used link, with a game of your own ..."), the walk (step 9).
+14. Fixed. The Menu handed over its own word in place of a tab. Any word that is not a tab now opens Pays back, lit. A second Menu row, "Three paths side by side", opens that tab. Test: `career-and-education.js` ("from the Menu ...", "the Menu row Three paths side by side ...").
+15. Fixed. Each line of "What differs the most" is its own short block, so the fold for long boxes does not cut it. Test: `career-and-education.js` ("what differs the most: each line is its own short block ...").
+16. Fixed. Three columns across at 1280 in a wider sheet; one under the other at 390. Test: `career-and-education.js` ("the columns sit in the block that goes three across ..."), and the pictures.
+17. Fixed. Under "Your pay now" the sheet says "The math uses $63,000 a year, worked back from your take-home pay", and each column of Side by side shows "Your pay now" and "Your pay after". Test: `career-and-education.js` ("Your pay now: the number the math uses ...", "each column shows the pay the math uses ...").
+18. Fixed. Under a column with "no date yet" one line says which of the two it is: the plan has no freedom date today, or with this path's price and months of lower pay the plan does not reach one in the years the game looks at. Test: `career-and-education.js` ("no date yet says why ...").
+19. Fixed. The fourth tile is "Not in the bank yet" ($610 for the two apps of the sitting): what the apps owe after their cut, less what reached the bank. The ceiling is one line under the tiles: "Payout timing can explain a gap of up to $1,410 ... That is a ceiling, not money that is coming." The Uber row reads "$100 is not there yet. Payout timing can explain a gap of up to $900, so this one can still be on its way." Test: `your-apps-fees-and-payouts.js` ("two apps, one not checked yet: $610 ...", "the tiles add up as money ...").
+20. Fixed. The row is in "My money", near the top, and "uber", "doordash", "etsy" find it. Test: `your-apps-fees-and-payouts.js` ("the menu has the row in My money, and the names of the apps find it").
+21. Fixed. "partner", "spouse", "couple", "invite" and "share" find One plan, two phones; "pdf" finds the reports; "college", "compare" and "side by side" find the career rows. Tests: one check in each of the three test files ("Find a tool: ...").
+22. Fixed. With an app on the list, "Add an app" is one folded row right under the totals. Test: `your-apps-fees-and-payouts.js` ("with an app on the list, Add an app is one folded row ...").
+
+### Minor
+
+23. Fixed. The sheet asks the database one time when it opens, so "This part is not switched on yet" shows before any tap on Share. Test: `one-plan-two-phones.js` ("not switched on yet: the sheet says so when it opens ...").
+24. Not fixed. The small word in the sheet header is cut by the header of every sheet at 390; it is not a part of these rows.
+25. Not fixed. The count of a Menu group is made by the Menu itself; not looked into this sitting.
+26. Fixed in part. "1 change waits ... It goes when this phone is back online", and the sheet says it one time. Home still says nothing while offline.
+27. Not fixed. The line is on the sign-up screen of every new player; it needs the owner's words.
+28. Fixed. The line now reads "that screen tells you if it is not switched on yet", and "Who sees it" names the person you share a plan with. Test: `one-plan-two-phones.js` ("the privacy page says it from the player's side ...").
+29. Not fixed. The link is cut in its box; Copy gives all of it.
+30. Fixed in part. The tile says "invested at the start of age 60", the column is "Invested, end of year", and the rule for a row (with the monthly part) is in the box "Why the two differ". The table still has no year column.
+31. Fixed. The copied text ends with the one trust line of the game. Test: `session-report-fire.js` ("the text to copy ends with the one trust line ...").
+32. Fixed in part. "Should reach you" is now "After its cut". The line about the web app is now in plain words. The title of the sheet is still "Working for yourself".
+33. Fixed. Each box of the form has space under its helper line.
+34. Fixed. The four tiles of one path are not shown on the Side by side tab.
+35. Fixed. From a column to its questions there is a button "Back to Side by side". Test: `career-and-education.js`.
+36. Fixed. Each line says which path has the higher one, and one line under them says that the raise is for one year. Test: `career-and-education.js`.
+37. Not fixed. The words of that line come from the math file that is shared with the web app; it is not changed from the game's side.
+38. Not fixed. The short wait after a screen change is there on purpose (it stops a double tap from landing on the next screen).
+39. Not fixed. Outside the five rows.

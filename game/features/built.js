@@ -1362,7 +1362,7 @@ const WB = [
     "who",
     "Money together as a household",
     "b",
-    () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherRow"),
+    () => WB_HAS("pmode") && WB_FN("duoSync") && WB_FN("duoNoteLine") && WB_HAS("duouse") && WB_FN("homeTogetherNote"),
     "A household can look at money together on Home. One plan that two people both change from their own phones: Menu, One plan, two phones. Each part of the plan (pay, spending, each list) is kept on its own, so two people who change two parts never write over each other. For one part the later change stays, the other phone says who changed it, and the earlier value is one tap away. With no connection the changes wait on the phone and go out after. Between accounts it needs the database file of 2026-12-27; until it is run, the screen says that it waits.",
     "duo",
   ],
@@ -1481,9 +1481,14 @@ const WB = [
   [
     "slam",
     "Benefits cliff map",
-    "p",
-    () => WB_FN("bpHealthCliff") && WB_FN("bpCoverage"),
-    "The health part is in the game: on Benefits and health, Coverage, what a raise does to your health coverage, from the web app's own chain. Food help, the EITC and child care stay in the web app (New York and federal). Other states wait for their dated rules.",
+    "b",
+    () =>
+      WB_FN("bpHealthCliff") &&
+      typeof raiseOf === "function" &&
+      WB_FN("clRead") &&
+      WB_FN("clTab") &&
+      typeof CL_REF !== "undefined",
+    "Benefits and health, A raise (also in the Menu: A raise and your benefits). Where you stand on food help, the EITC, child care help and the children's coverage, and what a raise keeps after tax and after the benefits you tapped as yours, on the web app's own math. Child care help and the children's coverage are New York's; food help has New York's and New Jersey's own lines and the federal ones for every other state. Other states wait for their dated rules.",
     "benefits",
   ],
   [

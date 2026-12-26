@@ -6,6 +6,8 @@
 //   node tools/game_shot.cjs /tmp/shots firedash recap fxtab:report     then taps fxtab with "report", saves again
 //   a step that starts with js: runs that script in the page (to fill a screen with sample answers), then draws the sheet
 //   a step that starts with file: gives that file to the file button on the screen (file:/tmp/stub.pdf)
+//   a step that starts with see: brings that part of the sheet into view and saves a picture (see:[data-fid="fx:own"])
+//   the step pdf prints the open sheet the way its print button does (Letter paper), and says how many pages
 // The person on screen is a made-up one (Kai, 30). Prints the page errors, and how far the page runs off the side.
 const fs = require('fs');
 const path = require('path');
@@ -47,6 +49,26 @@ const STUB = `(function () {
     const steps = [[act, val]].concat(more.map(m => m.split(':')));
     for (let i = 0; i < steps.length; i++) {
       const [a, v] = steps[i];
+      if (a === 'pdf') {
+        // the open sheet as the print button sends it: print media, Letter paper, saved as a PDF and as a picture
+        await page.evaluate(() => { window.print = () => {}; ACT.summaryprint(); });
+        await page.emulateMedia({ media: 'print' });
+        const file = path.join(out, `print-${w}.pdf`);
+        await page.pdf({ path: file, format: 'Letter', printBackground: true });
+        await page.screenshot({ path: path.join(out, `print-${w}-full.png`), fullPage: true });
+        const pages = (fs.readFileSync(file, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+        console.log(`print-${w}: ${pages} Letter pages, ${file}`);
+        await page.emulateMedia({ media: 'screen' });
+        continue;
+      }
+      if (a === 'see') {
+        // bring one part of the open sheet into view (see:[data-fid="cr:sidediff"]), then the picture
+        await page.evaluate(sel => { const e = document.querySelector(sel); if (e) e.scrollIntoView({ block: 'center' }); }, steps[i].slice(1).join(':'));
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: path.join(out, `see${i}-${w}.png`) });
+        console.log(`see${i}-${w}: saved`);
+        continue;
+      }
       if (a === 'file') await page.setInputFiles('input[type=file]', steps[i].slice(1).join(':'));
       else if (a === 'js') await page.evaluate(code => { new Function(code)(); drawSheet(); }, steps[i].slice(1).join(':'));
       else await page.evaluate(([a, v]) => ACT[a]({ dataset: { v: v || '' } }), [a, v]);

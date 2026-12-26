@@ -281,6 +281,14 @@ function crgAsk(c, key, label, opts, fallback, o) {
 function crgDays(f) {
   return f ? kitDayWords(f.days) : "Tap yours";
 }
+/* Why a path shows "no date yet" for the freedom date: which of the two runs of the plan has no date. "" when there
+   is a date, or nothing was run. */
+function crgFiWhy(f) {
+  if (!f || f.days != null) return "";
+  return f.a == null
+    ? "No date yet: your plan as it is today has no freedom date, so there is none for this path to move. A gap between pay and spending gives it one."
+    : "No date yet: with this path's price and its months of lower pay, the plan does not reach a freedom date in the years the game looks at.";
+}
 /* The tab Side by side: three columns, what differs the most for each pair, and the pick of each path. */
 function crgSideView(c) {
   const S = crgSide(c),
@@ -301,6 +309,8 @@ function crgSideView(c) {
         rows: wait
           ? [["Still needed", esc(X2.R.needs.length + (X2.R.needs.length === 1 ? " answer" : " answers"))]]
           : [
+              ["Your pay now", money(Math.round(X2.x.payBefore)) + " a year"],
+              ["Your pay after", money(Math.round(X2.x.payAfter)) + " a year"],
               ["The whole price", money(Math.round(X2.R.total))],
               ["The raise after tax", money(Math.round(X2.R.gainNet)) + " a year"],
               ["Lifetime value", X2.R.lifetime == null ? "Tap yours" : money(Math.round(X2.R.lifetime))],
@@ -310,22 +320,27 @@ function crgSideView(c) {
           k.id === "stay"
             ? ""
             : `<button class="ghost slim" data-a="crsidego" data-v="${k.id}" style="min-height:44px">${wait ? "Answer its questions" : "Change its answers"}</button>`,
-        foot: k.id === "stay" ? "Your pay as it is today, to age " + c.ret + "." : "Pays back after you finish.",
+        foot:
+          (k.id === "stay"
+            ? "Your pay as it is today, to age " + c.ret + "."
+            : "Pays back after you finish. Pay is before taxes.") +
+          (wait || !crgFiWhy(k.fi) ? "" : " " + crgFiWhy(k.fi)),
       };
     };
   return (
     `<div class="small muted" data-fid="cr:sidehow">Three paths, each with its own answers. Pick the three below.</div>` +
-    kitColumns(S.cols.map(col)) +
-    `<div class="tile small stack" style="gap:4px" data-fid="cr:sidediff">${
+    `<div class="crside3">${kitColumns(S.cols.map(col))}</div>` +
+    /* each line is its own small block: a long box of small words is folded to three lines by tidy.js */
+    `<div class="tile stack" style="gap:6px" data-fid="cr:sidediff"><b class="small">What differs the most</b>${
       S.pairs.length
         ? S.pairs
             .map(
               p =>
-                `<div>${esc(p.a)} and ${esc(p.b)}: the biggest difference is ${esc(p.K.top.n)}, ${money(Math.round(p.K.top.diff))}.</div>`
+                `<div class="small">${esc(p.a)} and ${esc(p.b)}: the biggest difference is ${esc(p.K.top.n)}, ${money(Math.round(p.K.top.diff))}. ${esc(p.K.a[p.K.top.k] > p.K.b[p.K.top.k] ? p.a : p.b)} has the higher one.</div>`
             )
             .join("")
-        : "<div>When two paths have their answers, the biggest difference between them shows here.</div>"
-    }</div>` +
+        : `<div class="small">When two paths have their answers, the biggest difference between them shows here.</div>`
+    }<div class="tiny muted">The raise is an amount for one year. The whole price and the lifetime value are amounts for all the years.</div></div>` +
     `<details class="math"${W && W.sidepick ? " open" : ""}><summary>Pick the three paths</summary><div class="inner stack" style="gap:8px">${[
       0, 1, 2,
     ]
@@ -360,9 +375,12 @@ function careerSheet() {
   let h =
     head("Plan", "Career and education") +
     dkCaption("What a course or a degree pays back") +
-    top +
+    /* Side by side has each number in its own column: the four tiles of one path stay off it */
+    (tab === "side" ? "" : top) +
     kitTabs("crtab", tab, CRG_TABS);
   if (tab === "roi") {
+    if (W && W.fromSide)
+      h += `<button class="ghost slim" data-a="crtab" data-v="side" data-fid="cr:backside" style="align-self:flex-start;min-height:44px">Back to Side by side</button>`;
     h += dkCard(
       "What are you weighing?",
       `<div class="chips">${CR_PRESETS.map(p => `<button class="chip ${pathV === p.id ? "on" : ""}" data-a="crset" data-k="career|path" data-v="${p.id}" data-t="s">${esc(p.name)}</button>`).join("")}</div><div class="tiny muted">${esc(A.P ? A.P.sub + ". " + CR_SAMPLE : "Tap one to start from its usual length, or tap your own below.")}</div>`
@@ -402,7 +420,18 @@ function careerSheet() {
       "Your pay now, before taxes, a year",
       CR_OPTS.pay.map(v => [v, money(v)]),
       A.I.payBefore.v,
-      { typed: true }
+      {
+        typed: true,
+        /* the number the math uses is on the screen, also when no chip is lit for it */
+        help:
+          A.I.payBefore.v == null
+            ? "Tap or type it. The raise is measured from this number."
+            : A.I.payBefore.given
+              ? "The math uses " + money(A.I.payBefore.v) + " a year. The raise is measured from this number."
+              : "The math uses " +
+                money(A.I.payBefore.v) +
+                " a year, worked back from your take-home pay. Tap or type yours if it differs. The raise is measured from this number.",
+      }
     );
     h += crgAsk(
       c,
@@ -585,13 +614,16 @@ kitScreen(
 );
 Object.assign(ACT, {
   career: t => {
-    W = { kind: "career", tab: (t && t.dataset && t.dataset.v) || "roi", o: {} };
+    /* the Menu hands over its own word, not a tab: any word that is not a tab opens Pays back */
+    const v = t && t.dataset ? t.dataset.v : "";
+    W = { kind: "career", tab: CRG_TABS.some(x => x[0] === v) ? v : "roi", o: {} };
     sheet(careerSheet);
   },
   crtab: t => {
     if (!W || W.kind !== "career") return;
-    W.tab = t.dataset.v;
+    W.tab = CRG_TABS.some(x => x[0] === t.dataset.v) ? t.dataset.v : "roi";
     W.pad = null;
+    if (W.tab !== "roi") W.fromSide = false;
     drawSheet();
   },
   crset: t => {
@@ -609,6 +641,7 @@ Object.assign(ACT, {
     kitStore(c, "career").path = { v: t.dataset.v === "own" ? null : t.dataset.v, cf: 2 };
     saveQuiet();
     W.tab = "roi";
+    W.fromSide = true;
     drawSheet();
   },
   crsetsure: t => {
@@ -641,3 +674,21 @@ kitMenu(
   "A course or degree, a credential stack, the match that stays with the job, three early moves",
   "offers"
 );
+/* The same sheet, opened on its tab Side by side. */
+Object.assign(ACT, {
+  careerside: () => ACT.career({ dataset: { v: "side" } }),
+});
+kitMenu(
+  "Three paths side by side",
+  "careerside",
+  "A certificate, trade school, a degree or your own path: the price, the raise, the lifetime value",
+  "career"
+);
+if (typeof MENU_GROUPS !== "undefined") {
+  const g = MENU_GROUPS.find(x => x[3].indexOf("career") >= 0);
+  if (g && g[3].indexOf("careerside") < 0) g[3].splice(g[3].indexOf("career") + 1, 0, "careerside");
+}
+if (typeof MENU_WORDS !== "undefined") {
+  MENU_WORDS.career = "college school university training compare";
+  MENU_WORDS.careerside = "college school university compare career education";
+}

@@ -464,6 +464,8 @@ body.welcome .topbar,body.welcome:not(:has(#ov .overlay)) nav.tabs{display:none}
 @media (prefers-reduced-motion:no-preference){.spnew{animation:spin .7s ease-out both}@keyframes spin{from{transform:translateX(-10px);opacity:0}to{transform:none;opacity:1}}.spburst{animation:spb .6s ease-out}@keyframes spb{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:none}}}
 /* the Plan batch (features/kit.js and the files that use it): columns side by side, the small chart, the Ask buttons, the printed plan */
 .kitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+/* Career, Side by side (features/career.js): three columns across on a wide screen, in a wider sheet */
+@media (min-width:1000px){.sheet:has(.crside3){max-width:1040px}.crside3 .kitcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kitcol .igrows .row>span:last-child{white-space:normal!important;text-align:right}
 .homerow.frontrow,.less2>.homerow.frontrow{flex-direction:column;align-items:stretch}
 .homerow.coastcard,.less2>.homerow.coastcard{flex-direction:column;align-items:stretch}
@@ -483,7 +485,8 @@ body.welcome .topbar,body.welcome:not(:has(#ov .overlay)) nav.tabs{display:none}
 .kitsure button{min-height:32px;padding:3px 10px;font-size:13px}
 .frontgrid{gap:8px}
 button.frontbtn{min-height:64px;text-align:left;font-size:15px;line-height:1.25;border:2px solid var(--teal);background:var(--panel2);border-radius:12px;padding:10px 12px}
-@media print{nav.tabs,.topbar,.nvhead,.overlay>.sheet>.row:first-child,button{display:none!important}.overlay{position:static;background:none}.sheet{max-height:none;border:0}body{background:#fff;color:#000}.summarypage .card,.summarypage .tile{border:1px solid #888;background:#fff;color:#000}}
+@media print{nav.tabs,.topbar,.nvhead,.overlay>.sheet>.row:first-child,button{display:none!important}.overlay{position:static;background:none}.sheet{max-height:none;border:0}body{background:#fff;color:#000}.summarypage .card,.summarypage .tile{border:1px solid #888;background:#fff;color:#000}body.printsheet #app,.seg,.gfrip,.rp-sheetrow,#uxsaved{display:none!important}.overlay,.sheet{background:#fff!important;color:#000!important}.sheet>h2{color:#000!important;margin:0 0 8px}.overlay,.sheet{display:block!important;position:static!important;width:auto!important;max-width:none!important;overflow:visible!important;padding:0!important;margin:0!important;box-shadow:none!important;transform:none!important;animation:none!important}.summarypage,.summarypage *{background:#fff!important;color:#000!important;box-shadow:none!important}.summarypage .card{break-inside:avoid;margin:0 0 8px}.summarypage .fxyears{break-inside:auto}.summarypage tr{break-inside:avoid}.summarypage .dkstats{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.summarypage .dktile{border:1px solid #888}}
+@page{margin:12mm}
 /* the Galaxy (features/stars.js): one canvas, a slim panel, the key */
 .galaxy{display:block;width:100%;height:min(92vw,62vh,560px);border-radius:14px;border:1px solid var(--line);background:#070b1c;touch-action:none;cursor:grab}
 .starkey .sk{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;background:#fff6d6}
@@ -724,7 +727,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="account/trust.js?v=75e065f2"></script>
 <script src="account/liveflag.js?v=b300f5bd"></script>
 <script src="data/qr.js?v=df290c9b"></script>
-<script src="account/duo.js?v=23f0231f"></script>
+<script src="account/duo.js?v=c6ea79ce"></script>
 <script src="account/door.js?v=d14fc088"></script>
 <script src="account/lock.js?v=1a52a1d9"></script>
 <script src="account/supa.js?v=e2802e4f"></script>
@@ -779,6 +782,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="core/enough.js?v=cad03dc6"></script>
 <script src="core/askrank.js?v=f1e9f31e"></script>
 <script src="core/benefitsplan.js?v=f0a3dc18"></script>
+<script src="core/cliffcore.js?v=99b8506c"></script>
 <script src="core/exercises.js?v=3256be10"></script>
 <script src="core/ratios.js?v=f767fd76"></script>
 <script src="data/roles.js?v=d90d4899"></script>
@@ -796,7 +800,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="screens/ui.js?v=1efe645c"></script>
 <script src="screens/ui-themes.js?v=16dd2582"></script>
 <script src="screens/ui-parts.js?v=0acd7e57"></script>
-<script src="screens/ui-home.js?v=1f027496"></script>
+<script src="screens/ui-home.js?v=c52f312c"></script>
 <script src="screens/ui-money.js?v=b4db82bb"></script>
 <script src="screens/ui-sheet.js?v=74b59c2c"></script>
 <script src="screens/ui-setup.js?v=afba3fa0"></script>
@@ -829,9 +833,9 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/chart.js?v=4cba9439"></script>
 <script src="screens/profiles.js?v=d4214e7a"></script>
 <script src="screens/smart.js?v=bb2d9fd3"></script>
-<script src="screens/planner.js?v=2c83e5b2"></script>
+<script src="screens/planner.js?v=860c43fe"></script>
 <script src="account/cloud.js?v=2e3b8067"></script>
-<script src="screens/ux.js?v=8304aac3"></script>
+<script src="screens/ux.js?v=20d361c1"></script>
 <script src="core/metrics.js?v=a3031b4b"></script>
 <script src="features/debts.js?v=03c85bb0"></script>
 <script src="features/import.js?v=6ff3e1f5"></script>
@@ -841,7 +845,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/moneylog.js?v=8ce666a3"></script>
 <script src="features/drills.js?v=23e72816"></script>
 <script src="features/tour.js?v=6ead36a0"></script>
-<script src="features/gig.js?v=b4edf910"></script>
+<script src="features/gig.js?v=c3c501c3"></script>
 <script src="features/know.js?v=a3812f85"></script>
 <script src="features/fair.js?v=fe4d6db4"></script>
 <script src="features/values.js?v=13d7a15c"></script>
@@ -903,7 +907,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/sims/spend.js?v=40d260f5"></script>
 <script src="features/sims/stop.js?v=fb5751f6"></script>
 <script src="features/paths.js?v=ae406757"></script>
-<script src="features/plan.js?v=593a2507"></script>
+<script src="features/plan.js?v=95014dd1"></script>
 <script src="features/ask3.js?v=c5de5303"></script>
 <script src="features/okay.js?v=40bb2349"></script>
 <script src="features/quota.js?v=8912307a"></script>
@@ -917,7 +921,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="data/health2026.js?v=77e413f9"></script>
 <script src="features/countdown.js?v=1258ccee"></script>
 <script src="features/offers.js?v=7dfb9a2c"></script>
-<script src="features/career.js?v=ef957f67"></script>
+<script src="features/career.js?v=d941e299"></script>
 <script src="features/trip.js?v=95106e87"></script>
 <script src="features/family.js?v=4898d525"></script>
 <script src="features/nextacct.js?v=34d838ed"></script>
@@ -947,7 +951,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/quest.js?v=12215f87"></script>
 <script src="features/peers.js?v=bc540b32"></script>
 <script src="data/patchnotes.js?v=9ceec13e"></script>
-<script src="data/toollib.js?v=ad87465c"></script>
+<script src="data/toollib.js?v=eb8381b8"></script>
 <script src="features/founding.js?v=1b2555fb"></script>
 <script src="features/mycards.js?v=fb858b6a"></script>
 <script src="features/tally.js?v=f4412d5f"></script>
@@ -964,7 +968,8 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/exercises.js?v=6f57d65f"></script>
 <script src="features/joy.js?v=1ee7adf7"></script>
 <script src="features/giving.js?v=c5077a7b"></script>
-<script src="features/benefits.js?v=c6fea95b"></script>
+<script src="features/benefits.js?v=ca74173a"></script>
+<script src="features/cliffmap.js?v=848a71b2"></script>
 <script src="features/ratios.js?v=b6220bca"></script>
 <script src="features/cjcheck.js?v=23d40b16"></script>
 <script src="features/graduate.js?v=c160d527"></script>
@@ -973,7 +978,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/estate.js?v=8e12fc3b"></script>
 <script src="features/life.js?v=334f9e4f"></script>
 <script src="features/hunt.js?v=8116f378"></script>
-<script src="features/feel.js?v=b9ba075d"></script>
+<script src="features/feel.js?v=9e20f485"></script>
 <script src="features/erain.js?v=fdcbab01"></script>
 <script src="features/guild.js?v=b84b4ee8"></script>
 <script src="features/hhold.js?v=c1337c52"></script>
@@ -1001,12 +1006,12 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/book.js?v=9bfc6fad"></script>
 <script src="features/questlog.js?v=877e60cd"></script>
 <script src="features/fbreport.js?v=63caf988"></script>
-<script src="features/gigapps.js?v=ae00e652"></script>
-<script src="features/firedash.js?v=cc9329ac"></script>
+<script src="features/gigapps.js?v=771ee9b1"></script>
+<script src="features/firedash.js?v=7043f4e9"></script>
 <script src="features/levels.js?v=c2b32672"></script>
 <script src="features/papers.js?v=4a3dccc2"></script>
 <script src="features/worry.js?v=7c9cc679"></script>
-<script src="features/twophones.js?v=58cbe0d9"></script>
-<script src="features/built.js?v=33c9fc07"></script>
+<script src="features/twophones.js?v=7af71a2a"></script>
+<script src="features/built.js?v=b24f07a1"></script>
 </body>
 </html>

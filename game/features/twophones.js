@@ -5,10 +5,10 @@
                link, see who changed what, put the earlier value back, leave.
    INPUT       The game: C() (the person on screen), G.chars. The open sheet (W.kind): duo. The rules and the
                sync of account/duo.js. The taps of the player (the actions in OUTPUT).
-   OUTPUT      Functions: duoSheet, duoState, duoNoteLine, duoPaint, duoBoot. Parts of functions in other files:
-               homeTogetherRow (home in ui-home.js), profSheetTogether (profSheet in profiles.js),
+   OUTPUT      Functions: duoSheet, duoState, duoNoteLine, duoOpenCode, duoPaint, duoBoot. Parts of functions in
+               other files: homeTogetherNote (homeQuadTop in ux.js), profSheetTogether (profSheet in profiles.js),
                mePeopleTogether (meTabPeople in profiles.js). Actions (ACT): duo, duoshare, duoinvite, duocopy,
-               duosend, duojoin, duojoinno, duouse, duocheck, duoleave, duoleaveyes, duoleaveno. Menu: "One plan,
+               duosend, duounlink, duojoin, duojoinno, duouse, duocheck, duoleave, duoleaveyes, duoleaveno. Menu: "One plan,
                two phones".
    DEPENDS ON  core/report.js, account/duo.js, account/supa.js, screens/ui.js, screens/planner.js.
    RULES       This file does no math and keeps no data of its own. A game with no account sees one calm
@@ -34,6 +34,7 @@ const DUO_ERR = {
   code: "This invite link was used already, or it is more than 7 days old. Ask for a new link.",
   full: "This plan has all the people it can hold (6).",
   large: "This plan is too large to share whole. Nothing changed on this phone.",
+  unlink: "Cancelling a link is not switched on yet. The link stops working by itself 7 days after it was made.",
 };
 function duoErrLine() {
   return DUO.err && DUO_ERR[DUO.err]
@@ -49,13 +50,16 @@ function duoNameRead() {
     .trim()
     .slice(0, 40);
 }
-/* One note as one line of words, with the one button it offers. */
-function duoNoteLine(n, id, now) {
-  const who = duoWho(id, n.by),
+/* One note as one line of words, with the one button it offers. live: the note is still about the value the plan
+   has now (duoNoteLive in duo.js); an older note keeps its words and loses its button. */
+function duoNoteLine(n, id, now, live) {
+  const ago = duoAgo(n.at, now);
+  if (n.kind === "joined" || n.kind === "left")
+    return `<div class="tile small" data-fid="duo:note" data-kind="${n.kind}"><b>${esc(n.name || duoWho(id, n.by))}</b> ${n.kind === "joined" ? "joined this plan. You both see and change it now." : "left this plan and kept a copy. A change here no longer reaches their phone."} <span class="tiny muted">${esc(ago)}</span></div>`;
+  const who = n.name || duoWho(id, n.by),
     what = duoLabel(n.key),
     theirs = duoValText(n.key, duoUnwrap(n.theirs)),
-    mine = duoValText(n.key, duoUnwrap(n.mine)),
-    ago = duoAgo(n.at, now);
+    mine = duoValText(n.key, duoUnwrap(n.mine));
   let line, btn;
   if (n.kind === "both") {
     line = `You and ${esc(who)} both changed <b>${esc(what)}</b>. Yours is kept${mine ? ": " + esc(mine) : ""}. ${esc(who)}'s was ${theirs ? esc(theirs) : "different"}.`;
@@ -67,16 +71,23 @@ function duoNoteLine(n, id, now) {
   return `<div class="tile stack" style="gap:6px" data-fid="duo:note"><div class="small">${line} <span class="tiny muted">${esc(ago)}</span></div>${
     n.done
       ? `<div class="tiny muted">Done ✓ ${n.kind === "both" ? "Theirs is in the plan now." : "The earlier one is back in the plan."}</div>`
-      : `<button class="ghost slim" data-a="duouse" data-v="${esc(n.id)}" style="align-self:flex-start;min-height:44px">${btn}</button>`
+      : live === false
+        ? `<div class="tiny muted" data-fid="duo:old">${esc(what)} changed again after this.</div>`
+        : `<button class="ghost slim" data-a="duouse" data-v="${esc(n.id)}" style="align-self:flex-start;min-height:44px">${btn}</button>`
   }</div>`;
 }
 function duoSheet() {
   const w = W || {},
     st = duoState(),
     c = C(),
-    top = head("People", "One plan, two phones"),
+    /* the mark tells feel.js to keep its strip "What this answer moved" off this sheet: a number here moved
+       because the plan came in, or the other person changed it, and the notes below say so */
+    top = head("People", "One plan, two phones") + `<span data-gfrip="off" hidden></span>`,
     close = `<button class="ghost wide slim" data-a="close">Close</button>`,
     how = `<div class="tile stack small" style="gap:6px" data-fid="duo:how"><div><b>1.</b> Each of you signs in to your own account, on your own phone.</div><div><b>2.</b> You both see and change the same plan.</div><div><b>3.</b> When one of you changes a number, the other phone says who changed it, and can put the earlier number back.</div></div>`;
+  /* a person who came by a link that no longer works reads why, and is not offered a different thing */
+  if (DUO.err === "code" && st !== "shared" && st !== "invited")
+    return top + `<div class="tile small" role="status" data-fid="duo:err">${DUO_ERR.code}</div>` + close;
   if (st === "demo")
     return (
       top +
@@ -114,10 +125,10 @@ function duoSheet() {
     return (
       top +
       how +
-      `<div class="small muted" data-fid="duo:all">The other person sees everything in <b>${esc(c.name)}</b>: each number, list and note. Other people in your game stay yours.</div>` +
+      `<div class="small muted" data-fid="duo:all">The other person sees everything in <b>${esc(c.name)}</b>: each number, list and note. Other people in your game stay yours. A plan holds up to 6 people, and each person on it can invite one more.</div>` +
       duoNameBox(w.name || duoMyName()) +
       duoErrLine() +
-      `<button class="primary wide" data-a="duoshare"${w.busy ? " disabled" : ""}>${w.busy ? "One moment" : "Share " + esc(c.name) + " with one more person"}</button>` +
+      `<button class="primary wide" data-a="duoshare"${w.busy || w.probe ? " disabled" : ""}>${w.busy || w.probe ? "One moment" : "Share " + esc(c.name) + " with one more person"}</button>` +
       close
     );
   /* shared */
@@ -127,20 +138,28 @@ function duoSheet() {
     names = Object.keys(m.names || {}),
     wait = duoWaiting(c),
     now = Date.now(),
-    notes = (m.notes || []).slice(0, 8);
+    notes = (m.notes || []).slice(0, 8),
+    /* the open invite link of this person: read from the database when it can be, so a used link is gone */
+    code = (m.invRead ? (m.inv || [])[0] : w.code) || "";
   if (w.leave)
     return (
       top +
-      `<div class="tile small" data-fid="duo:leave"><b>Leave this plan?</b> You keep a copy of ${esc(c.name)} in your game. The other person keeps the plan. From then on, a change on one phone does not reach the other.</div><button class="primary wide" data-a="duoleaveyes">Leave, and keep my copy</button><button class="ghost wide slim" data-a="duoleaveno">Stay on the plan</button>`
+      `<div class="tile small" data-fid="duo:leave"><b>Leave this plan?</b> You keep a copy of ${esc(c.name)} in your game. ${names.length > 1 ? "The other person keeps the plan. From then on, a change on one phone does not reach the other." : "You are the only person on it, so the shared plan ends."}</div><button class="primary wide" data-a="duoleaveyes">Leave, and keep my copy</button><button class="ghost wide slim" data-a="duoleaveno">Stay on the plan</button>`
     );
-  const status =
-    DUO.err === "gone"
-      ? DUO_ERR.gone
-      : wait
-        ? `${wait} ${wait === 1 ? "change waits" : "changes wait"} to go to the other phone. ${DUO.err === "offline" ? "They go when this phone is back online." : "They go in a moment."}`
-        : m.at
-          ? "Both phones have the same plan. Checked " + duoAgo(m.at, now) + "."
-          : "Checking the plan.";
+  const off = DUO.err === "offline",
+    status =
+      DUO.err === "gone"
+        ? DUO_ERR.gone
+        : wait
+          ? `${wait} ${wait === 1 ? "change waits" : "changes wait"} to go to the other phone. ${off ? (wait === 1 ? "It goes" : "They go") + " when this phone is back online." : (wait === 1 ? "It goes" : "They go") + " in a moment."}`
+          : !m.at
+            ? "Checking the plan."
+            : names.length > 1
+              ? (names.length === 2 ? "Both phones have" : "Each phone has") +
+                " the same plan. Checked " +
+                duoAgo(m.at, now) +
+                "."
+              : "You are the only person on this plan now. Checked " + duoAgo(m.at, now) + ".";
   return (
     top +
     `<div class="tile stack" style="gap:4px" data-fid="duo:st"><b class="small">${esc(c.name)} is a shared plan</b><div class="tiny muted" role="status">${esc(status)}</div></div>` +
@@ -155,20 +174,31 @@ function duoSheet() {
             .join("")
         : `<div class="tile tiny muted">The names show after the first check.</div>`
     }</div>` +
-    (w.code
-      ? `<div class="tile stack" style="gap:6px" data-fid="duo:link"><b class="small">The invite link</b><div class="tiny muted">It works one time, for 7 days. Send it to the one person you want on this plan. They make their own account, and the plan opens on their phone.</div><input id="duolink" type="text" readonly aria-label="The invite link" value="${esc(duoLink(w.code))}" style="border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;background:var(--panel2);color:inherit;width:100%"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="primary slim" data-a="duocopy" style="min-height:44px">${w.copied ? "Copied ✓" : "Copy the link"}</button>${typeof navigator !== "undefined" && navigator.share ? `<button class="ghost slim" data-a="duosend" style="min-height:44px">Send it</button>` : ""}</div></div>`
-      : `<button class="primary wide slim" data-a="duoinvite"${w.busy ? " disabled" : ""}>${w.busy ? "One moment" : names.length > 1 ? "Invite one more person" : "Get the invite link"}</button>`) +
-    (DUO.err && DUO.err !== "gone" ? duoErrLine() : "") +
+    (code
+      ? `<div class="tile stack" style="gap:6px" data-fid="duo:link"><b class="small">The invite link</b><div class="tiny muted">It works one time, for 7 days. Send it to the one person you want on this plan. They make their own account, and the plan opens on their phone.</div><input id="duolink" type="text" readonly aria-label="The invite link" value="${esc(duoLink(code))}" style="border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;background:var(--panel2);color:inherit;width:100%"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="primary slim" data-a="duocopy" style="min-height:44px">${w.copied ? "Copied ✓" : "Copy the link"}</button>${typeof navigator !== "undefined" && navigator.share ? `<button class="ghost slim" data-a="duosend" style="min-height:44px">Send it</button>` : ""}<button class="ghost slim" data-a="duounlink" style="min-height:44px"${w.busy ? " disabled" : ""}>Cancel this link</button></div></div>`
+      : (w.unlinked
+          ? `<div class="tile tiny muted" role="status" data-fid="duo:unlinked">That link no longer works.</div>`
+          : "") +
+        (names.length > 1
+          ? `<div class="tiny muted" data-fid="duo:room">This plan holds up to 6 people. Each person on it can invite one more.</div><button class="ghost slim" data-a="duoinvite" style="align-self:flex-start;min-height:44px"${w.busy ? " disabled" : ""}>${w.busy ? "One moment" : "Invite another person"}</button>`
+          : `<button class="primary wide slim" data-a="duoinvite"${w.busy ? " disabled" : ""}>${w.busy ? "One moment" : "Get the invite link"}</button>`)) +
+    (DUO.err && DUO.err !== "gone" && !(off && wait) ? duoErrLine() : "") +
     (m.big && m.big.length
       ? `<div class="tile tiny muted" data-fid="duo:big">Too large to share, so it stays on this phone: ${m.big.map(k => esc(duoLabel(k))).join(", ")}.</div>`
       : "") +
     `<b class="small" style="margin-top:6px">What changed</b>` +
     (notes.length
-      ? `<div class="stack" style="gap:6px">${notes.map(n => duoNoteLine(n, id, now)).join("")}</div>`
+      ? `<div class="stack" style="gap:6px">${notes.map(n => duoNoteLine(n, id, now, duoNoteLive(c, m, n))).join("")}</div>`
       : `<div class="tile tiny muted" data-fid="duo:none">Nothing from the other phone yet. A change shows here with the name of who made it.</div>`) +
     `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="ghost slim" data-a="duocheck" style="min-height:44px">Check now</button><button class="ghost slim" data-a="duoleave" style="min-height:44px">Leave this plan</button></div>` +
     close
   );
+}
+/* The open invite link of the person on screen, as the sheet shows it. */
+function duoOpenCode() {
+  const c = C(),
+    m = duoMem(c && c.shared && c.shared.id);
+  return (m && m.invRead ? (m.inv || [])[0] : W && W.code) || "";
 }
 /* Draw again after a round of the sync: the open sheet, or Home. */
 function duoPaint() {
@@ -184,27 +214,23 @@ function duoFresh(c) {
   const m = duoMem(c && c.shared && c.shared.id);
   return m ? (m.notes || []).filter(n => !n.seen) : [];
 }
-/* Part of home() in ui-home.js. One slim row: an invite that waits, or the latest change from the other phone. */
-function homeTogetherRow(h) {
+/* Part of homeQuadTop() in ux.js. One slim row directly under the four top numbers of Home: an invite that waits, or the
+   latest word from the other phone (a change, a person who joined or left). "" when there is none. */
+function homeTogetherNote() {
   try {
-    if (typeof homeRowAdd !== "function" || !duoMe()) return h;
+    if (!duoMe()) return "";
     if (duoJoinCode())
-      return homeRowAdd(
-        h,
-        `<div class="homerow rskeep" data-fid="duo:homeinv" style="justify-content:space-between;align-items:center;gap:8px"><span class="small"><b>You were invited to a shared plan</b></span><button class="ghost" data-a="duo" style="min-height:44px;white-space:nowrap">Open</button></div>`
-      );
+      return `<div class="homerow rskeep" data-fid="duo:homeinv" style="justify-content:space-between;align-items:center;gap:8px"><span class="small"><b>You were invited to a shared plan</b></span><button class="ghost" data-a="duo" style="min-height:44px;white-space:nowrap">Open</button></div>`;
     const c = C(),
       F = duoFresh(c);
-    if (!F.length) return h;
+    if (!F.length) return "";
     const n = F[0],
-      id = c.shared.id;
-    return homeRowAdd(
-      h,
-      `<div class="homerow rskeep" data-fid="duo:home" style="justify-content:space-between;align-items:center;gap:8px"><span class="small"><b>${esc(duoWho(id, n.by))} changed ${esc(duoLabel(n.key))}</b><div class="tiny muted">${esc(duoAgo(n.at))}${F.length > 1 ? " · and " + (F.length - 1) + " more" : ""}</div></span><button class="ghost" data-a="duo" style="min-height:44px;white-space:nowrap">See</button></div>`
-    );
+      id = c.shared.id,
+      who = n.name || duoWho(id, n.by);
+    return `<div class="homerow rskeep" data-fid="duo:home" style="justify-content:space-between;align-items:center;gap:8px"><span class="small"><b>${esc(who)} ${n.kind === "joined" ? "joined your plan" : n.kind === "left" ? "left your plan" : "changed " + esc(duoLabel(n.key))}</b><div class="tiny muted">${esc(duoAgo(n.at))}${F.length > 1 ? " · and " + (F.length - 1) + " more" : ""}</div></span><button class="ghost" data-a="duo" style="min-height:44px;white-space:nowrap">See</button></div>`;
   } catch (e) {
-    report(e, "twophones.js: homeTogetherRow");
-    return h;
+    report(e, "twophones.js: homeTogetherNote");
+    return "";
   }
 }
 /* Part of profSheet() in profiles.js: the way in from the list of people. */
@@ -225,13 +251,41 @@ function mePeopleTogether(h) {
   );
 }
 Object.assign(ACT, {
-  duo: () => {
+  duo: async () => {
     W = { kind: "duo" };
+    if (DUO.err === "code") DUO.err = ""; /* the word about an old link was read on the sheet before this one */
     const c = C();
     duoFresh(c).forEach(n => (n.seen = true));
     duoKeep();
+    const st = duoState();
+    /* before sharing: ask one time if the database part is there, so "not switched on yet" shows before a tap */
+    if ((st === "solo" || st === "waits") && duoIo().probe) W.probe = true;
     sheet(duoSheet);
-    if (duoState() === "shared") duoSyncAll();
+    if (st === "shared") duoSyncAll();
+    if (W.probe) {
+      const w = W;
+      await duoProbe();
+      w.probe = false;
+      if (W === w) drawSheet();
+    }
+  },
+  duounlink: async () => {
+    if (!W || W.kind !== "duo" || W.busy) return;
+    const c = C(),
+      m = duoMem(c && c.shared && c.shared.id),
+      code = (m && m.invRead ? (m.inv || [])[0] : W.code) || "";
+    if (!code) return;
+    W.busy = true;
+    drawSheet();
+    const ok = await duoUninvite(c, code);
+    if (!W || W.kind !== "duo") return;
+    W.busy = false;
+    if (ok) {
+      W.code = "";
+      W.copied = false;
+      W.unlinked = true;
+    }
+    drawSheet();
   },
   duoshare: async () => {
     if (!W || W.kind !== "duo" || W.busy) return;
@@ -255,11 +309,12 @@ Object.assign(ACT, {
     W.busy = false;
     W.code = code;
     W.copied = false;
+    W.unlinked = false;
     drawSheet();
   },
   duocopy: () => {
     try {
-      const p = navigator.clipboard.writeText(duoLink(W.code));
+      const p = navigator.clipboard.writeText(duoLink(duoOpenCode()));
       if (p && p.catch) p.catch(e => report(e, "twophones.js: duocopy (2)"));
     } catch (e) {
       report(e, "twophones.js: duocopy");
@@ -269,10 +324,12 @@ Object.assign(ACT, {
   },
   duosend: () => {
     try {
-      navigator.share({ title: "SLAM the Game", text: "Join our plan in SLAM the Game.", url: duoLink(W.code) }).then(
-        () => {},
-        () => {}
-      );
+      navigator
+        .share({ title: "SLAM the Game", text: "Join our plan in SLAM the Game.", url: duoLink(duoOpenCode()) })
+        .then(
+          () => {},
+          () => {}
+        );
     } catch (e) {
       report(e, "twophones.js: duosend");
     }
@@ -306,7 +363,7 @@ Object.assign(ACT, {
       id = c && c.shared && c.shared.id,
       m = duoMem(id),
       n = m && (m.notes || []).find(x => x.id === t.dataset.v);
-    if (!n || n.done) return;
+    if (!n || n.done || !duoNoteLive(c, m, n)) return drawSheet();
     duoPut(c, n.key, duoUnwrap(n.kind === "both" ? n.theirs : n.mine));
     n.done = true;
     duoKeep();
@@ -341,6 +398,7 @@ if (typeof MENU !== "undefined" && Array.isArray(MENU) && !MENU.some(m => m[1] =
     "act",
     "Each of you signs in on your own phone, and you both change the same plan",
   ]);
+if (typeof MENU_WORDS !== "undefined") MENU_WORDS.duo = "partner spouse couple husband wife invite share together";
 if (typeof MENU_GROUPS !== "undefined") {
   const g = MENU_GROUPS.find(x => x[0] === "people");
   if (g && g[3].indexOf("duo") < 0) g[3].push("duo");

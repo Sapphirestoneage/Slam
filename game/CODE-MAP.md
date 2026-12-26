@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-26. Files: 291. Lines: 136,826. Top-level functions: 3455. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-26. Files: 291. Lines: 137,163. Top-level functions: 3467. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -20,7 +20,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 6 | `account/trust.js` | 386 | 15 | 2 | 0 | Trust. Three things: (1) the one line "Coaching and education, not investment advice." and the link to the privacy page; (2) calm words for each answe... |
 | 7 | `account/liveflag.js` | 122 | 11 | 0 | 0 | The ONE switch of Live Session Mode (a coaching call that fills the client's profile while the two talk) |
 | 8 | `data/qr.js` | 15 | 0 | 1 | 0 | Data only. One QR code as an SVG picture (window.QR_SVG), and the address that the code contains (window.QR_URL) |
-| 9 | `account/duo.js` | 620 | 37 | 0 | 0 | One plan on two phones. Each person signs in to their own account |
+| 9 | `account/duo.js` | 711 | 40 | 0 | 0 | One plan on two phones. Each person signs in to their own account |
 | 10 | `account/door.js` | 327 | 24 | 1 | 0 | The front door. A person who arrives from the QR code or a link, with no account on this device, sees one landing screen: one promise (your FI number,... |
 | 11 | `account/lock.js` | 254 | 16 | 2 | 0 | App lock and passkeys (run Not built, groups 1 to 5, Part 10b) |
 | 12 | `account/supa.js` | 835 | 30 | 7 | 0 | Accounts on the website. Each player signs in with an email address and a password, and gets a private saved game in the Supabase database |
@@ -91,7 +91,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 77 | `screens/ui.js` | 94 | 5 | 0 | 0 | The base of the interface: the saved game (G), load() and save(), the active profile C(), and the words for money (money, signed, esc, nice) |
 | 78 | `screens/ui-themes.js` | 270 | 8 | 4 | 0 | The themes: a look (colors, type) and a voice (words) for each world, and the functions that read the active theme |
 | 79 | `screens/ui-parts.js` | 311 | 20 | 2 | 0 | The small builders that every screen uses (rows, pills, bars, the math box), and the state changes: the functions that change the profile and save |
-| 80 | `screens/ui-home.js` | 413 | 18 | 22 | 0 | Three tabs: Home (the next step, the panels), the Map (the steps of the path) and Play |
+| 80 | `screens/ui-home.js` | 412 | 18 | 22 | 0 | Three tabs: Home (the next step, the panels), the Map (the steps of the path) and Play |
 | 81 | `screens/ui-money.js` | 342 | 11 | 13 | 0 | Two tabs: Money (the ledger, one place for each number) and Me (and More) |
 | 82 | `screens/ui-sheet.js` | 183 | 12 | 3 | 0 | The sheet: how a sheet opens, draws and closes, the heading of a sheet, the info sheet, and the sheets of a map node and of a skill |
 | 83 | `screens/ui-setup.js` | 391 | 11 | 7 | 0 | The sheets that take the first numbers: getting started (setup), the questions that make a number exact (sharpen), and the credit list |
@@ -124,9 +124,9 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 110 | `features/chart.js` | 1,307 | 13 | 6 | 0 | The Money Chart: ten statements, five elements, and the result for one person or two persons |
 | 111 | `screens/profiles.js` | 173 | 7 | 6 | 0 | More than one person in one game: a household (the money is combined) or the persons that a coach helps (the money is apart) |
 | 112 | `screens/smart.js` | 959 | 27 | 5 | 0 | The setup questions change with each answer |
-| 113 | `screens/planner.js` | 1,465 | 62 | 19 | 0 | The navigation (a tab bar at the bottom, and a menu for all other screens), the plan (a calendar of money tasks, the tab "Next Steps"), the check-in b... |
+| 113 | `screens/planner.js` | 1,468 | 62 | 19 | 0 | The navigation (a tab bar at the bottom, and a menu for all other screens), the plan (a calendar of money tasks, the tab "Next Steps"), the check-in b... |
 | 114 | `account/cloud.js` | 572 | 23 | 0 | 0 | The game saves itself to the account of the player |
-| 115 | `screens/ux.js` | 950 | 43 | 7 | 0 | The interface rules for a new player: five plain tabs, one clear title on each screen, Guess / Close / Exact, a Back button that works, and Undo in th... |
+| 115 | `screens/ux.js` | 953 | 43 | 7 | 0 | The interface rules for a new player: five plain tabs, one clear title on each screen, Guess / Close / Exact, a Back button that works, and Undo in th... |
 | 116 | `core/metrics.js` | 1,860 | 27 | 8 | 0 | Key numbers. Each ratio that this game can calculate, in plain words: the value, the rule of thumb and its source, what moves the value, and if the pl... |
 | 117 | `features/debts.js` | 449 | 18 | 3 | 0 | The debt picture by taps (rate, monthly payment, card limit, how much the debt troubles the player), then three payoff plans side by side |
 | 118 | `features/import.js` | 377 | 10 | 9 | 0 | Fill in the spending from a bank or card statement file |
@@ -198,7 +198,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 184 | `features/sims/spend.js` | 102 | 2 | 0 | 0 | Simulator 11: a big one-time spend (a wedding, a trip, a gift) |
 | 185 | `features/sims/stop.js` | 171 | 2 | 0 | 0 | Simulator 12: stop working earlier or later, by year, and when to claim Social Security (62, 67 or 70) |
 | 186 | `features/paths.js` | 668 | 14 | 3 | 0 | Two paths. Two full plans from the same profile, side by side, and a third that blends them |
-| 187 | `features/plan.js` | 341 | 6 | 4 | 0 | The plan summary. One screen with the 7 steps of the CFP Board's financial planning process as rows (your situation, your goals, where you are headed,... |
+| 187 | `features/plan.js` | 344 | 6 | 4 | 0 | The plan summary. One screen with the 7 steps of the CFP Board's financial planning process as rows (your situation, your goals, where you are headed,... |
 | 188 | `features/ask3.js` | 357 | 12 | 3 | 0 | The Ask front door. One row on Home under the top numbers with four big buttons |
 | 189 | `features/okay.js` | 199 | 9 | 5 | 0 | The question "Am I okay?" and its first answer |
 | 190 | `features/quota.js` | 234 | 11 | 4 | 0 | Extras for people who love spreadsheets |
@@ -212,7 +212,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 198 | `data/health2026.js` | 25 | 0 | 0 | 0 | Data only. What health cover costs in 2026 with no job, for the quit fund countdown (features/countdown.js) |
 | 199 | `features/countdown.js` | 433 | 13 | 1 | 0 | Countdowns. One countdown type for each goal on My Goals: a target amount, what is saved for it, and a monthly amount or a date |
 | 200 | `features/offers.js` | 265 | 5 | 1 | 0 | Two job offers side by side. For each offer: the take-home pay from the tax tables, the match, the stock, less the health premiums and the commute |
-| 201 | `features/career.js` | 644 | 15 | 2 | 0 | Career and education. Five tabs on one screen: (1) Pays back: what a course or a degree costs with the time it takes, the raise after tax, the payback... |
+| 201 | `features/career.js` | 695 | 16 | 2 | 0 | Career and education. Five tabs on one screen: (1) Pays back: what a course or a degree costs with the time it takes, the raise after tax, the payback... |
 | 202 | `features/trip.js` | 510 | 10 | 2 | 0 | Trips and the journey. Four tabs on one screen: (1) The trip: flights, lodging a night, the days away, food a day, the card's fee on other currencies,... |
 | 203 | `features/family.js` | 516 | 11 | 0 | 0 | Family money (run Not built, groups 1 to 5, Part 8) |
 | 204 | `features/nextacct.js` | 280 | 4 | 1 | 0 | Which account next, up to each limit |
@@ -242,7 +242,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 228 | `features/quest.js` | 788 | 29 | 8 | 0 | Quest mode (run Not built, groups 1 to 5, Part 10a) |
 | 229 | `features/peers.js` | 206 | 6 | 1 | 0 | You and people like you (run Finish everything partly built, Part 9) |
 | 230 | `data/patchnotes.js` | 722 | 0 | 0 | 0 | The patch notes: what changed, in plain words, for the person who plays |
-| 231 | `data/toollib.js` | 94 | 0 | 1 | 0 | Data only. The standalone tool pages of the web app (the pages at the top of the repository), for the menu group "Tool library" (Batch B, phase 5): th... |
+| 231 | `data/toollib.js` | 97 | 0 | 2 | 0 | Data only. The standalone tool pages of the web app (the pages at the top of the repository), for the menu group "Tool library" (Batch B, phase 5): th... |
 | 232 | `features/founding.js` | 450 | 25 | 3 | 0 | Three small things for the soft launch |
 | 233 | `features/mycards.js` | 788 | 30 | 5 | 0 | Credit cards as a list of cards, not one balance |
 | 234 | `features/tally.js` | 175 | 8 | 1 | 0 | The dashboard of My Money in the Tally look (UX pass, items 24 to 27): the four key tiles at the top, the big three and where the money goes as the tw... |
@@ -268,7 +268,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 254 | `features/estate.js` | 495 | 8 | 5 | 0 | Estate and marriage (run Finish everything partly built, Part 11) |
 | 255 | `features/life.js` | 549 | 25 | 6 | 0 | Five play parts (run Not built, groups 1 to 5, Part 10b) |
 | 256 | `features/hunt.js` | 331 | 8 | 4 | 0 | Two games on real rules (run Not built, groups 1 to 5, Part 10b) |
-| 257 | `features/feel.js` | 530 | 15 | 4 | 0 | Game feel (run Finish everything partly built, Part 20) |
+| 257 | `features/feel.js` | 532 | 15 | 4 | 0 | Game feel (run Finish everything partly built, Part 20) |
 | 258 | `features/erain.js` | 336 | 18 | 0 | 0 | The 60-second demo "Find your era" (era/index.html, run CC-1, item 7, Nov 27 2026), and the way its answers come into the game |
 | 259 | `features/guild.js` | 264 | 12 | 4 | 0 | People, inside the profiles of this game (run Not built, groups 1 to 5, Part 10b) |
 | 260 | `features/hhold.js` | 822 | 27 | 7 | 0 | Households together (run Finish everything partly built, Part 12) |
@@ -296,12 +296,12 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 282 | `features/book.js` | 631 | 20 | 4 | 0 | The spreadsheet of the plan. Each number of the Plan batch, with its formula, in one table that the player can copy into Google Sheets or Excel, or sa... |
 | 283 | `features/questlog.js` | 572 | 31 | 8 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
 | 284 | `features/fbreport.js` | 266 | 18 | 1 | 0 | Report a bug or idea, from each screen |
-| 285 | `features/gigapps.js` | 320 | 11 | 1 | 0 | Platform P&L: your apps, side by side (run SLAM-GAME-ALL-1, order item 2) |
-| 286 | `features/firedash.js` | 281 | 12 | 8 | 0 | Three screens that came from the web app (run SLAM-GAME-ALL-1, order item 2): the FIRE dashboard (one row for each year to the last year of the plan),... |
+| 285 | `features/gigapps.js` | 347 | 13 | 2 | 0 | Platform P&L: your apps, side by side (run SLAM-GAME-ALL-1, order item 2) |
+| 286 | `features/firedash.js` | 378 | 17 | 11 | 0 | Three screens that came from the web app (run SLAM-GAME-ALL-1, order item 2): the FIRE dashboard (one row for each year to the last year of the plan),... |
 | 287 | `features/levels.js` | 225 | 10 | 3 | 0 | The levels of the web app, in the game (run SLAM-GAME-ALL-1, order item 2) |
 | 288 | `features/papers.js` | 489 | 19 | 2 | 0 | Read my papers: a pay stub, a W-2, a tax return (run SLAM-GAME-ALL-1, order item 2) |
 | 289 | `features/worry.js` | 147 | 5 | 1 | 0 | Start from one worry (run SLAM-GAME-ALL-1, order item 2) |
-| 290 | `features/twophones.js` | 381 | 12 | 6 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
+| 290 | `features/twophones.js` | 439 | 13 | 8 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
 | 291 | `features/built.js` | 2,341 | 4 | 56 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
@@ -320,7 +320,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1186 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1188 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

@@ -396,7 +396,17 @@
   );
   await tap("duo");
   X("duouse", nb.id);
-  chk("use theirs: an older note still works with one tap", sam.spend === 4000);
+  chk(
+    "an older note of a part that changed again has no button, and a tap on it changes nothing",
+    sam.spend === 4000 &&
+      !duoNoteLive(sam, duoMem(pid), nb) &&
+      duoNoteLive(sam, duoMem(pid), duoMem(pid).notes[0]) &&
+      /Spending each month changed again after this\./.test(duoNoteLine(nb, pid, Date.now(), false)) &&
+      !/data-a="duouse"/.test(duoNoteLine(nb, pid, Date.now(), false)) &&
+      !ov().includes('data-v="' + nb.id + '"') &&
+      ov().includes('data-v="' + duoMem(pid).notes[0].id + '"'),
+    junk(ov())
+  );
   X("close");
 
   /* ---- 7. no connection: the change waits and goes out after ---- */
@@ -410,7 +420,9 @@
   await tap("duo");
   chk(
     "no connection: the sheet says that it waits, in calm words",
-    /1 change waits to go to the other phone\. They go when this phone is back online\./.test(ov()) && clean(ov()),
+    /1 change waits to go to the other phone\. It goes when this phone is back online\./.test(ov()) &&
+      (ov().match(/back online/g) || []).length === 1 &&
+      clean(ov()),
     junk(ov())
   );
   X("close");
@@ -597,6 +609,235 @@
   chk(
     "calm words: no verdict word and no long dash in the two files",
     !/conflict|mistake|failed|wrong|\u2014/i.test(src)
+  );
+
+  /* ---- 9. the findings of the first sitting with a tester (docs/krug-game-all-1/SITTING-1.md) ---- */
+  /* the stand-in learns the three reads and writes the fixes use */
+  io.invites = async (p, me) => {
+    gate();
+    member(p);
+    return Object.keys(DB.invites)
+      .filter(c => DB.invites[c].p === p && DB.invites[c].by === me)
+      .map(c => ({ code: c, made_at: DB.invites[c].at, used_by: DB.invites[c].used }));
+  };
+  const invite0 = io.invite;
+  io.invite = async p => {
+    const c = await invite0(p);
+    DB.invites[c].by = who();
+    DB.invites[c].at = new Date().toISOString();
+    return c;
+  };
+  io.uninvite = async code => {
+    gate();
+    const i = DB.invites[code];
+    if (!i || i.used || i.by !== who()) return false;
+    delete DB.invites[code];
+    return true;
+  };
+  /* a third phone */
+  const T = phone("user-c", "tess@example.com", [Object.assign(newChar(), { name: "Tess", led: true, placed: true })]);
+  use(A);
+  await duoSync(kai);
+  duoMem(pid).notes = [];
+  await tap("duo");
+  chk(
+    "the strip What this answer moved stays off this sheet",
+    /data-gfrip="off"/.test(ov()) && sheetRippleRow(ov()) === "" && !/gf:rip/.test(ov())
+  );
+  chk(
+    "alone on the plan (the other person left): the sheet says so, and the one main button gets the link",
+    /You are the only person on this plan now\./.test(ov()) &&
+      !/Both phones have the same plan/.test(ov()) &&
+      /class="primary wide slim" data-a="duoinvite"/.test(ov()),
+    junk(ov())
+  );
+  await tap("duoinvite");
+  const code9 = duoOpenCode();
+  chk(
+    "an open link: Copy, and Cancel this link",
+    code9.length === 32 && /data-a="duocopy"/.test(ov()) && /data-a="duounlink"[^>]*>Cancel this link/.test(ov())
+  );
+  X("close");
+  /* Tess joins with it */
+  use(T);
+  DUO.join = code9;
+  DUO.joinDone = false;
+  const tess = await duoJoin(code9, "Tess");
+  T.chars = G.chars.slice(n0);
+  chk(
+    "a third person joins with the link",
+    !!tess && tess.shared.id === pid && Object.keys(DB.members[pid]).length === 2
+  );
+  await tap("duo");
+  chk(
+    "the person who joined: the main button is not an invite, and the plan is the first thing on the sheet",
+    !/class="primary[^"]*" data-a="duoinvite"/.test(ov()) &&
+      /is a shared plan/.test(ov()) &&
+      !/What this answer moved/.test(ov()) &&
+      /This plan holds up to 6 people\. Each person on it can invite one more\./.test(ov()) &&
+      /class="ghost slim" data-a="duoinvite"/.test(ov()) &&
+      /Both phones have the same plan/.test(ov()),
+    junk(ov())
+  );
+  X("close");
+  /* Dana is told, with no number changed by anyone */
+  use(A);
+  const r9j = await duoSync(kai);
+  chk(
+    "the person who shared is told that the other joined: a note, the list, and the used link is gone",
+    r9j.news === 1 &&
+      duoMem(pid).notes[0].kind === "joined" &&
+      duoMem(pid).notes[0].name === "Tess" &&
+      Object.keys(duoMem(pid).names).length === 2 &&
+      duoOpenCode() === "",
+    JSON.stringify(duoMem(pid).notes[0])
+  );
+  go("home");
+  chk(
+    "Home says it directly under the top card, above the rows of Home",
+    /data-fid="duo:home"/.test(app()) &&
+      /Tess joined your plan/.test(app()) &&
+      app().indexOf('data-fid="duo:home"') > app().indexOf('<div class="rstop') &&
+      app().indexOf('data-fid="duo:home"') < app().indexOf('<div class="rsmore">') &&
+      app().indexOf('data-fid="duo:home"') < app().indexOf("<!--homerows-->"),
+    app().indexOf('data-fid="duo:home"') + " " + app().indexOf('<div class="rsmore">')
+  );
+  await tap("duo");
+  chk(
+    "the sheet: Tess is on the list, the note says she joined, and no used link offers Copy",
+    (ov().match(/data-fid="duo:m"/g) || []).length === 2 &&
+      /<b>Tess<\/b> joined this plan\./.test(ov()) &&
+      !/data-a="duocopy"/.test(ov()) &&
+      clean(ov()),
+    junk(ov())
+  );
+  /* a link that is cancelled no longer works */
+  await tap("duoinvite");
+  const code9b = duoOpenCode();
+  await tap("duounlink");
+  chk(
+    "cancel a link: it is gone from the sheet and from the database, with one calm line",
+    !!code9b &&
+      !DB.invites[code9b] &&
+      duoOpenCode() === "" &&
+      /That link no longer works\./.test(ov()) &&
+      !/data-a="duocopy"/.test(ov()),
+    junk(ov())
+  );
+  const un0 = io.uninvite;
+  delete io.uninvite;
+  await tap("duoinvite");
+  await tap("duounlink");
+  chk(
+    "cancel a link before the database has that part: the sheet says so, and the link stays",
+    DUO.err === "unlink" && /Cancelling a link is not switched on yet/.test(ov()) && duoOpenCode() !== "" && !DUO.off,
+    DUO.err
+  );
+  io.uninvite = un0;
+  await tap("duounlink");
+  X("close");
+  /* Tess leaves: Dana's list follows, and a note says so */
+  use(T);
+  await duoLeave(tess);
+  use(A);
+  await duoSync(kai);
+  chk(
+    "after a person leaves: the list follows and a note says so",
+    Object.keys(duoMem(pid).names).length === 1 &&
+      duoMem(pid).notes[0].kind === "left" &&
+      duoMem(pid).notes[0].name === "Tess"
+  );
+  chk(
+    "the words of the note: who left, and what it means for a change",
+    /<b>Tess<\/b> left this plan and kept a copy\. A change here no longer reaches their phone\./.test(
+      duoNoteLine(duoMem(pid).notes[0], pid)
+    )
+  );
+  await tap("duo");
+  chk(
+    "after a person leaves: the sheet no longer says that both phones have the plan",
+    /You are the only person on this plan now\./.test(ov()) &&
+      !/Both phones have the same plan/.test(ov()) &&
+      (ov().match(/data-fid="duo:m"/g) || []).length === 1,
+    junk(ov())
+  );
+  X("close");
+  /* a used or old link: the reason, and no other offer */
+  use(T);
+  T.chars = [Object.assign(newChar(), { name: "Tess", led: true, placed: true })];
+  hold(T);
+  DUO.join = code9;
+  DUO.joinDone = false;
+  await tap("duo");
+  await tap("duojoin");
+  chk(
+    "a used link, with a game of your own: the reason is the whole sheet, with no offer to share a different plan",
+    DUO.err === "code" &&
+      /This invite link was used already, or it is more than 7 days old\. Ask for a new link\./.test(ov()) &&
+      !/data-a="duoshare"/.test(ov()) &&
+      !/id="duoname"/.test(ov()),
+    junk(ov())
+  );
+  const demo9 = G.demo;
+  G.demo = true;
+  W = { kind: "duo" };
+  sheet(duoSheet);
+  chk(
+    "a used link, in the sample game: the same reason, not the line about the sample game",
+    /This invite link was used already/.test(ov()) && !/This is the sample game/.test(ov()),
+    junk(ov())
+  );
+  G.demo = demo9;
+  X("close");
+  await tap("duo");
+  chk(
+    "the reason is read one time: the next visit to the sheet is the usual one",
+    DUO.err === "" && /data-a="duoshare"/.test(ov())
+  );
+  chk(
+    "before sharing: the sheet says how many people a plan holds, and that each can invite",
+    /A plan holds up to 6 people, and each person on it can invite one more\./.test(ov())
+  );
+  X("close");
+  /* not switched on: said before the tap on Share */
+  io.probe = async () => {
+    const e = new Error("Could not find the table public.together_plans in the schema cache");
+    e.code = "PGRST205";
+    throw e;
+  };
+  await tap("duo");
+  chk(
+    "not switched on yet: the sheet says so when it opens, with no Share button to tap first",
+    DUO.off && /This part is not switched on yet\./.test(ov()) && !/data-a="duoshare"/.test(ov()),
+    junk(ov())
+  );
+  X("close");
+  io.probe = async () => [];
+  await tap("duo");
+  chk(
+    "switched on: the Share button is there",
+    !DUO.off && DUO.err === "" && /data-a="duoshare"[^>]*>Share Tess/.test(ov()),
+    junk(ov())
+  );
+  X("close");
+  delete io.probe;
+
+  chk(
+    "Find a tool: partner, spouse, couple, invite and share find One plan, two phones",
+    ["partner", "spouse", "couple", "invite", "share", "two phones"].every(q =>
+      menuFind(q, MENU).some(m => m[1] === "duo")
+    )
+  );
+  chk(
+    "the privacy page says it from the player's side, and names the person you share a plan with",
+    (() => {
+      const t = require("fs").readFileSync(GAME_DIR + "privacy.html", "utf8");
+      return (
+        !/database file\)/.test(t) &&
+        /that screen tells you if it is not switched on yet/.test(t) &&
+        /a person you share a plan with \(only that plan, in One plan, two phones\)/.test(t)
+      );
+    })()
   );
 
   /* ---- put the game back ---- */

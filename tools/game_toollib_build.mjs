@@ -56,6 +56,7 @@ const GROUPS = [
   ['small', 'Small calculators', 'Eight small calculators'],
   ['quick', 'Quick calculators', 'Nineteen quick calculators'],
   ['frameworks', 'Frameworks', 'Five frameworks'],
+  ['lens', 'More ways to look at it', 'More ways to look at it'],
   ['gig', 'Working for yourself', 'Working for yourself'],
   ['own', 'LGBTQ+ money tools, private', 'LGBTQ+ money tools, private'],
   ['family', 'Family money', 'Family money'],
@@ -80,6 +81,14 @@ let fold = null;
 for (const m of hub.matchAll(re)) {
   if (m[1] || m[2]) { fold = GROUPS.find(g => g[2] === (m[1] || m[2])); if (!fold) { console.error(`game_toollib_build: the front door has a fold with no group here: "${m[1] || m[2]}"`); process.exit(1); } continue; }
   if (fold) add(m[3], m[4].replace(/\\'/g, "'"), fold[0]);
+}
+// The fold "More ways to look at it" is drawn from a list, not from links written out: LENS_SHELF of js/solo/lenses.js
+// (each row: the page with no ".html", then its name).
+const lensSrc = readFileSync(new URL('js/solo/lenses.js', root), 'utf8');
+const shelf = (lensSrc.match(/export const LENS_SHELF = (\[\[.*?\]\]);/) || [])[1];
+if (hub.includes("'More ways to look at it'")) {
+  if (!shelf) { console.error('game_toollib_build: the front door has the fold "More ways to look at it", but LENS_SHELF was not found in js/solo/lenses.js'); process.exit(1); }
+  for (const m of shelf.matchAll(/\['([a-z0-9]+)', '((?:[^'\\]|\\.)*)'\]/g)) add(m[1] + '.html', m[2].replace(/\\'/g, "'"), 'lens');
 }
 for (const e of EXTRA) add(...e);
 

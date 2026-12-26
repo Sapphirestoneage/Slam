@@ -325,3 +325,33 @@ To turn it off again: `on: false`, `node tools/csp.mjs`, commit. Sheets already 
   the next click on a Google button asks Google again (usually with no typing).
 - The SLAM app in `app/` does not have these buttons yet. The same module (`js/sheet/google.js`) can serve it.
 
+
+## 7. One plan, two phones: a second small file, to cancel an invite link
+
+Written Dec 27 2026 (SLAM-GAME-ALL-1, sitting 2, after the tester's sitting). Run it after the file of section 5.
+Until it is run, the button **Cancel this link** says "Cancelling a link is not switched on yet. The link stops
+working by itself 7 days after it was made", and nothing else changes for anyone.
+
+The file: `supabase/migrations/20261228100000_together_uninvite.sql`. It is **not applied**. All of it is new: one
+function, no table, no column, no rule and no row that exists.
+
+- **One function**, `together_uninvite(code)`. A visitor cannot call it. A signed-in person removes only an invite
+  code that they made themselves, that nobody has used, on a plan they are still on. A used code stays (it is the
+  record of who joined with it). The answer is true or false, and it says nothing about another person's code.
+- The door is tried in `test/doors-together-uninvite.test.js` (7 tests): a visitor, the person who made the code,
+  another member, an outsider, a person who left, a used code, and the undo
+  (`supabase/undo/20261228100000_together_uninvite.sql`).
+
+To run it yourself:
+
+1. Open https://supabase.com/dashboard and pick the SLAM project.
+2. In the left bar, click **SQL Editor**, then the button **New query** (the plus sign).
+3. Open `supabase/migrations/20261228100000_together_uninvite.sql` on GitHub, click **Raw**, select all, copy.
+4. Paste into the editor and click **Run** (bottom right). It should say "Success. No rows returned".
+5. Tell Claude: "The cancel-a-link file is run."
+
+To try it after: on the shared plan, tap **Get the invite link**, then **Cancel this link**. The sheet says "That
+link no longer works." Open the old link on a second phone: it says the link was used already or is too old.
+
+One rule question waits for you, and nothing was built for it: may a person on a plan **take another person off**
+it? Today each person can only leave by themselves.

@@ -9,13 +9,14 @@
                saves have none of it. The open sheet (W.kind): gig, with W.more "apps", the fields that
                the player types (W.o.gaearned, gafee, gatips, galanded, ganame) and W.ga (the app picked
                for a new row).
-   OUTPUT      Functions: gaGet, gaPut, gaRead, gaBody, gaBook. Actions (ACT): gigapps, gaset, gapick,
+   OUTPUT      Functions: gaGet, gaPut, gaRead, gaNotInBank, gaAddCard, gaBody, gaBook. Actions (ACT): gigapps, gaset, gapick,
                gaadd, gadel, gaundo, gatime, galand. Menu: "Your apps: fees and payouts".
    DEPENDS ON  core/gigcore.js (gigPayoutsOf, GIG_CYCLE_DAYS, GIG_PLATFORMS: the math and the dated help
                pages of the web app; do not write them here), core/engine.js, screens/ui.js,
                screens/dash.js, features/kit.js, features/gig.js (gxMoreBody calls gaBody),
                features/book.js (BOOK_PARTS).
-   RULES       This file does no math of its own: each number on the screen is a field of gigPayoutsOf.
+   RULES       Each number on the screen is a field of gigPayoutsOf, but one: "Not in the bank yet"
+               (gaNotInBank) is one field less another, until the engine has a field for it.
                When an app pays comes from the player's own tap first, else from the app's own help page
                (with the day it was read), else it waits for a tap. A typical figure from a guide is
                never used. A fee is always the player's own number. These rows do not change the plan.
@@ -46,6 +47,12 @@ function gaRead(c) {
   const g = gaGet(c);
   return gigPayoutsOf({ apps: g.list, cash: g.cash, stretchDays: g.days }, GIG_PLATFORMS);
 }
+/* What is not in the bank yet: what the apps owe after their cut, less what reached the bank. A row with no bank
+   number counts in full. One subtraction of two fields of gigPayoutsOf (expected and landed): the engine of the web
+   app has no field for it yet (see the question in the run report). null with no app. */
+function gaNotInBank(P) {
+  return P && P.ready ? P.expected - (P.landed || 0) : null;
+}
 /* A typed amount: "1,250.50" is 1250.5. Empty, or not a number, is null. */
 function gaNum(v) {
   const s = String(v == null ? "" : v).replace(/[$,\s]/g, "");
@@ -60,7 +67,7 @@ function gaBook(c) {
     rows: [
       { id: "ga_earned", label: "Earned in the apps", v: P.earned },
       { id: "ga_fee", label: "Kept by the apps", v: P.fee },
-      { id: "ga_expected", label: "Should reach the bank", v: P.expected, f: "={ga_earned}-{ga_fee}" },
+      { id: "ga_expected", label: "After the apps' cut", v: P.expected, f: "={ga_earned}-{ga_fee}" },
       { id: "ga_share", label: "Share kept by the apps", v: P.feeShare, f: "={ga_fee}/{ga_earned}" },
     ],
   };
@@ -97,9 +104,9 @@ function gaState(r) {
       money(Math.round(r.landed)) +
       ". " +
       money(Math.round(r.gap)) +
-      " is not there yet, and up to " +
+      " is not there yet. Payout timing can explain a gap of up to " +
       money(Math.round(r.onWayMax)) +
-      " can still be on its way."
+      ", so this one can still be on its way."
     );
   return (
     "The bank got " +
@@ -107,13 +114,13 @@ function gaState(r) {
     ". " +
     money(Math.round(r.gap)) +
     " is not there" +
-    (r.onWayMax != null ? ", more than the " + money(Math.round(r.onWayMax)) + " that can be on its way" : "") +
+    (r.onWayMax != null ? ", more than the " + money(Math.round(r.onWayMax)) + " that payout timing can explain" : "") +
     ". The app's list of payouts shows where it is."
   );
 }
 function gaRow(r, a) {
   const open = W && W.gaopen === a.id;
-  return `<div class="tile stack" style="gap:4px" data-fid="ga:row"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc(r.name)} · ${money(Math.round(r.earned))}</b><button class="ghost slim" data-a="gadel" data-v="${esc(a.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></div><div class="small">The app kept ${money(Math.round(r.fee))} (${Math.round(r.feeShare * 100)}%). Should reach you: ${money(Math.round(r.expected))}.${r.tips > 0 ? " Tips inside: " + money(Math.round(r.tips)) + "." : ""}</div><div class="small">${esc(gaState(r))}</div>${gaTiming(r)}<details class="math"${open ? " open" : ""}><summary>When it pays, and what reached the bank</summary><div class="inner stack" style="gap:6px">${gaQ(
+  return `<div class="tile stack" style="gap:4px" data-fid="ga:row"><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc(r.name)} · ${money(Math.round(r.earned))}</b><button class="ghost slim" data-a="gadel" data-v="${esc(a.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></div><div class="small">The app kept ${money(Math.round(r.fee))} (${Math.round(r.feeShare * 100)}%). After its cut: ${money(Math.round(r.expected))}.${r.tips > 0 ? " Tips inside: " + money(Math.round(r.tips)) + "." : ""}</div><div class="small">${esc(gaState(r))}</div>${gaTiming(r)}<details class="math"${open ? " open" : ""}><summary>When it pays, and what reached the bank</summary><div class="inner stack" style="gap:6px">${gaQ(
     "It pays out",
     `<div class="chips">${Object.keys(GA_PAYOUT)
       .map(
@@ -128,16 +135,51 @@ function gaRow(r, a) {
   )}${gaField("galand_" + a.id, "What reached your bank", "", r.landed == null ? "$" : String(r.landed))}<button class="ghost slim" data-a="galand" data-v="${esc(a.id)}" style="align-self:flex-start;min-height:44px">Save what reached the bank</button></div></details></div>`;
 }
 function gaField(id, label, help, ph) {
-  return `<div class="field"><label class="small" for="${id}">${label}</label><input type="text" inputmode="decimal" id="${id}" data-k="${id}" maxlength="12" placeholder="${ph || "$"}" value="${esc((W.o && W.o[id]) || "")}">${help ? `<div class="tiny muted">${help}</div>` : ""}</div>`;
+  return `<div class="field" style="margin-bottom:10px"><label class="small" for="${id}">${label}</label><input type="text" inputmode="decimal" id="${id}" data-k="${id}" maxlength="12" placeholder="${ph || "$"}" value="${esc((W.o && W.o[id]) || "")}">${help ? `<div class="tiny muted">${help}</div>` : ""}</div>`;
+}
+/* The form "Add an app". With no app yet it is a card at the end of the page. With apps on the list it is a folded
+   row right under the totals, so it is one tap from the top (top true), and the end of the page has none. */
+function gaAddCard(g, top) {
+  const names = Object.keys(GIG_PLATFORMS),
+    pick = (W && W.ga) || null,
+    full = g.list.length >= GA_MAX,
+    has = g.list.length > 0;
+  if (top !== has) return "";
+  const body = full
+    ? `<div class="small">The list holds ${GA_MAX} apps. Remove one to add another.</div>`
+    : gaQ(
+        "Which app",
+        `<div class="chips">${names
+          .concat(["Another app"])
+          .map(
+            n =>
+              `<button class="chip sm ${pick === n ? "on" : ""}" data-a="gapick" data-v="${esc(n)}" aria-pressed="${pick === n}">${esc(n)}</button>`
+          )
+          .join("")}</div>`
+      ) +
+      (pick === "Another app"
+        ? `<div class="field"><label class="small" for="ganame">Its name</label><input type="text" id="ganame" data-k="ganame" maxlength="24" placeholder="A short name" value="${esc((W.o && W.o.ganame) || "")}"></div>`
+        : "") +
+      gaField("gaearned", "What the app shows you earned", "For the stretch above, tips in.") +
+      gaField(
+        "gafee",
+        "What the app kept",
+        "Its fee or its cut. 0 when the earnings it shows are already after its cut.",
+        "$0"
+      ) +
+      gaField("gatips", "Tips inside that, when you know", "", "$0") +
+      gaField("galanded", "What reached your bank, when you know", "You can add it later on the row.") +
+      `<button class="primary wide" data-a="gaadd">Add the app</button>` +
+      (W && W.gaErr ? `<div class="small" role="status" data-fid="ga:err">${esc(W.gaErr)}</div>` : "");
+  return has
+    ? `<details class="math" data-fid="ga:add"${pick || (W && (W.gaErr || W.gaAddOpen)) ? " open" : ""}><summary>Add an app</summary><div class="inner stack" style="gap:6px">${body}</div></details>`
+    : dkCard("Add an app", body);
 }
 function gaBody(c) {
   const g = gaGet(c),
-    P = gaRead(c),
-    names = Object.keys(GIG_PLATFORMS),
-    pick = (W && W.ga) || null,
-    full = g.list.length >= GA_MAX;
+    P = gaRead(c);
   return (
-    dkCaption("Each app: what it kept, when it pays, and what is still on its way") +
+    dkCaption("Each app: what it kept, when it pays, and what is not in the bank yet") +
     gaQ(
       "These numbers cover",
       `<div class="chips">${GA_DAYS.map(d => `<button class="chip sm ${g.days === d[0] ? "on" : ""}" data-a="gaset" data-k="days" data-v="${d[0]}" aria-pressed="${g.days === d[0]}">${d[1]}</button>`).join("")}</div>`,
@@ -152,10 +194,18 @@ function gaBody(c) {
           dkTile("Reached the bank", P.landed == null ? "Not yet" : money(Math.round(P.landed)), {
             sub: P.landed == null ? "add it to a row" : "of the rows you checked",
           }),
-          dkTile("Can be on its way", P.onWayMax == null ? "Not yet" : money(Math.round(P.onWayMax)), {
-            sub: P.onWayMax == null ? "set when an app pays" : "at most",
+          dkTile("Not in the bank yet", money(Math.round(gaNotInBank(P))), {
+            sub: P.landed == null ? "no bank number yet" : "after the apps' cut",
           }),
         ]) +
+        `<div class="small" data-fid="ga:timing">${
+          P.onWayMax == null
+            ? "Set when each app pays, and this line says how much of that payout timing can explain."
+            : "Payout timing can explain a gap of up to " +
+              money(Math.round(P.onWayMax)) +
+              ": pay from the last days of the stretch that had no time to land. That is a ceiling, not money that is coming."
+        }</div>` +
+        gaAddCard(g, true) +
         dkCard(
           "Your apps",
           `<div class="stack" style="gap:8px">${P.rows.map(r => gaRow(r, g.list.find(a => a.name === r.name && +a.earned === r.earned) || {})).join("")}</div>`
@@ -164,45 +214,18 @@ function gaBody(c) {
     (W && W.gaUndo
       ? `<button class="ghost wide slim" data-a="gaundo">Undo: put back ${esc(W.gaUndo.name)} (${money(Math.round(W.gaUndo.earned))})</button>`
       : "") +
-    dkCard(
-      "Add an app",
-      full
-        ? `<div class="small">The list holds ${GA_MAX} apps. Remove one to add another.</div>`
-        : gaQ(
-            "Which app",
-            `<div class="chips">${names
-              .concat(["Another app"])
-              .map(
-                n =>
-                  `<button class="chip sm ${pick === n ? "on" : ""}" data-a="gapick" data-v="${esc(n)}" aria-pressed="${pick === n}">${esc(n)}</button>`
-              )
-              .join("")}</div>`
-          ) +
-            (pick === "Another app"
-              ? `<div class="field"><label class="small" for="ganame">Its name</label><input type="text" id="ganame" data-k="ganame" maxlength="24" placeholder="A short name" value="${esc((W.o && W.o.ganame) || "")}"></div>`
-              : "") +
-            gaField("gaearned", "What the app shows you earned", "For the stretch above, tips in.") +
-            gaField(
-              "gafee",
-              "What the app kept",
-              "Its fee or its cut. 0 when the earnings it shows are already after its cut.",
-              "$0"
-            ) +
-            gaField("gatips", "Tips inside that, when you know", "", "$0") +
-            gaField("galanded", "What reached your bank, when you know", "You can add it later on the row.") +
-            `<button class="primary wide" data-a="gaadd">Add the app</button>` +
-            (W && W.gaErr ? `<div class="small" role="status" data-fid="ga:err">${esc(W.gaErr)}</div>` : "")
-    ) +
+    gaAddCard(g, false) +
     gaQ(
       "Cash tips in that stretch",
       `<div class="chips">${GA_CASH.map(v => `<button class="chip sm ${g.cash === v ? "on" : ""}" data-a="gaset" data-k="cash" data-v="${v}" aria-pressed="${g.cash === v}">${v ? money(v) : "None"}</button>`).join("")}</div>`
     ) +
     mathBox([
-      "Should reach you = what the app shows you earned - what the app kept",
+      "After the app's cut = what the app shows you earned - what the app kept",
+      "Not in the bank yet = after the apps' cut - what reached the bank. An app with no bank number counts in full.",
       "Share kept = what the apps kept / what the apps show you earned" +
         (P.ready ? " = " + money(Math.round(P.fee)) + " / " + money(Math.round(P.earned)) : ""),
-      "Can be on its way, at most = should reach you x (days of one payout + days to land) / days of the stretch, never more than all of it",
-      "A row that is short of the bank by no more than that reads as money on its way",
+      "The most that payout timing can explain = after the app's cut x (days of one payout + days to land) / days of the stretch, never more than all of it",
+      "A row that is short of the bank by no more than that reads as money that can still be on its way",
       "When an app pays: your own taps first, else the app's own help page with the day it was read. No typical figure is used.",
     ]) +
     `<div class="tiny muted">The list stays in your game. It does not change your plan.</div>`
@@ -307,13 +330,17 @@ Object.assign(ACT, {
     drawSheet();
   },
 });
+/* The row sits in "My money", near its top: a person who earns from an app looks there first. */
 kitMenu(
   "Your apps: fees and payouts",
   "gigapps",
-  "What each app kept, when it pays, and what is still on its way",
-  "gig"
+  "What each app kept, when it pays, and what is not in the bank yet",
+  "okay"
 );
 if (typeof MENU_GROUPS !== "undefined") {
-  const grp = MENU_GROUPS.find(x => x[3].indexOf("gig") >= 0);
-  if (grp && grp[3].indexOf("gigapps") < 0) grp[3].splice(grp[3].indexOf("gig") + 1, 0, "gigapps");
+  const grp = MENU_GROUPS.find(x => x[0] === "money");
+  if (grp && grp[3].indexOf("gigapps") < 0) grp[3].push("gigapps");
 }
+if (typeof MENU_WORDS !== "undefined")
+  MENU_WORDS.gigapps =
+    "uber lyft doordash instacart etsy upwork fiverr gig driver delivery rideshare freelance side hustle";

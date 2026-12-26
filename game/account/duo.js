@@ -6,7 +6,9 @@
    INPUT       The game: G.chars (a shared person has c.shared = { id }). The account: SUPA.sb, SUPA.uid.
                The link of an invite: ?join=code.
    OUTPUT      Functions. The parts of a person: duoFlat, duoSig, duoPut. The sync: duoSync, duoSyncAll, duoQueue
-               (a part of saveQuiet in ui.js). Start and join: duoShare, duoInvite, duoJoin, duoLeave. The link:
+               (a part of saveQuiet in ui.js). Start and join: duoShare, duoInvite, duoUninvite (cancel an open
+               link), duoProbe (is the database part there), duoJoin, duoLeave. duoNoteLive (does a note still
+               offer its button). The link:
                duoJoinClean, duoJoinKeep, duoJoinCode, duoJoinDone, duoGateLine (a part of suGateTop in supa.js).
                The words: duoLabel, duoValText, duoWho, duoAgo.
    DEPENDS ON  core/report.js.
@@ -25,7 +27,8 @@
                5. The name of the person, the stamp of the save, the mark c.shared and the parts in DUO_LOCAL
                   stay on the device.
    STATE       DUO (store, busy, timer, poll, io, off, err). The browser storage: slam_duo (for each plan: the
-               signature of each part at the last sync, the time seen, the notes, the names of the members),
+               signature of each part at the last sync, the time seen, the notes, the names of the members,
+               the open invite links this person made),
                slam_join (the code of an invite that waits for the sign-in).
    WEAK        Two devices of one person and a second person who all change the same part in the same
                minute: the save of the account (cloud.js) can bring back an older value of that part. The
@@ -199,6 +202,8 @@ function duoWho(id, uid) {
   return (m && m.names && m.names[uid]) || "Someone on this plan";
 }
 function duoNote(m, n) {
+  /* the name as it is now stays with the note: the words still say who, after that person left the plan */
+  if (!n.name && n.by && m.names && m.names[n.by]) n.name = m.names[n.by];
   n.id = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   m.notes = [n].concat(m.notes || []).slice(0, DUO_NOTES);
 }
@@ -240,6 +245,10 @@ function duoIo() {
     leave: p => one(sb().rpc("leave_together", { p })),
     plan: async p => (await one(sb().from("together_plans").select("id,name").eq("id", p).limit(1)))[0] || null,
     members: p => one(sb().from("together_members").select("user_id,name").eq("plan_id", p)),
+    invites: (p, me) =>
+      one(sb().from("together_invites").select("code,made_at,used_by").eq("plan_id", p).eq("made_by", me)),
+    uninvite: code => one(sb().rpc("together_uninvite", { code_in: code })),
+    probe: () => one(sb().from("together_plans").select("id").limit(1)),
     rows: (p, since) => {
       let q = sb().from("together_fields").select("key,value,changed_by,changed_at,prev,prev_by").eq("plan_id", p);
       if (since) q = q.gt("changed_at", since);
@@ -272,15 +281,45 @@ async function duoSync(c) {
     id = c && c.shared && c.shared.id;
   if (!me || !id || DUO.busy[id]) return null;
   DUO.busy[id] = true;
-  const out = { got: 0, sent: 0, both: 0 };
+  const out = { got: 0, sent: 0, both: 0, news: 0 };
   try {
     const io = duoIo(),
       m = duoMem(id, true),
       first = !m.sig,
       rows = (await io.rows(id, first ? "" : duoSince(m.seen))) || [];
-    if (first || !Object.keys(m.names || {}).length || rows.some(r => r.changed_by && !(m.names || {})[r.changed_by])) {
-      m.names = {};
-      ((await io.members(id)) || []).forEach(x => (m.names[x.user_id] = x.name || "Someone on this plan"));
+    /* Who is on the plan, read each round: the list follows a person who joined or left, and a note says so. */
+    {
+      const was = m.names || {},
+        knew = Object.keys(was).length > 0,
+        names = {};
+      ((await io.members(id)) || []).forEach(x => (names[x.user_id] = x.name || "Someone on this plan"));
+      if (knew && !first) {
+        const at = new Date().toISOString();
+        Object.keys(names).forEach(u => {
+          if (!was[u] && u !== me) {
+            duoNote(m, { kind: "joined", by: u, name: names[u], at });
+            out.news++;
+          }
+        });
+        Object.keys(was).forEach(u => {
+          if (!names[u] && u !== me) {
+            duoNote(m, { kind: "left", by: u, name: was[u], at });
+            out.news++;
+          }
+        });
+      }
+      m.names = names;
+    }
+    /* The invite links this person made that are still open (not used, under 7 days old), the newest first. A
+       stand-in with no such read keeps what the sheet has. */
+    if (io.invites) {
+      const week = Date.now() - 7 * 86400000,
+        all = (await io.invites(id, me)) || [];
+      m.inv = all
+        .filter(x => !x.used_by && new Date(x.made_at).getTime() > week)
+        .sort((a, b) => (a.made_at < b.made_at ? 1 : -1))
+        .map(x => x.code);
+      m.invRead = true;
     }
     const sig = m.sig || {},
       ver = m.ver || {},
@@ -414,7 +453,7 @@ async function duoSyncAll() {
     const r = await duoSync(c);
     if (r) {
       got += r.got;
-      told += r.got + r.both + r.sent;
+      told += r.got + r.both + r.sent + (r.news || 0);
     }
   }
   DUO.at = Date.now();
@@ -495,13 +534,65 @@ async function duoInvite(c) {
   const id = c && c.shared && c.shared.id;
   if (!duoMe() || !id) return "";
   try {
-    const code = await duoIo().invite(id);
+    const code = duoJoinClean(await duoIo().invite(id)),
+      m = duoMem(id, true);
+    if (code) m.inv = [code].concat((m.inv || []).filter(x => x !== code));
+    duoKeep();
     DUO.err = "";
-    return duoJoinClean(code);
+    return code;
   } catch (e) {
     duoFail(e, "duoInvite");
     return "";
   }
+}
+/* Cancel an open invite link that this person made. True when it no longer works. DUO.err says why not: "unlink"
+   when the database does not have this one function yet (the link then stops by itself after 7 days). */
+async function duoUninvite(c, code) {
+  const id = c && c.shared && c.shared.id,
+    k = duoJoinClean(code);
+  if (!duoMe() || !id || !k) return false;
+  try {
+    const io = duoIo();
+    if (!io.uninvite) throw { code: "PGRST202", message: "Could not find the function together_uninvite" };
+    await io.uninvite(k);
+    const m = duoMem(id, true);
+    m.inv = (m.inv || []).filter(x => x !== k);
+    duoKeep();
+    DUO.err = "";
+    return true;
+  } catch (e) {
+    if (duoMissing(e)) DUO.err = "unlink";
+    else duoFail(e, "duoUninvite");
+    return false;
+  }
+}
+/* Is the database part of this feature there? Asked when the sheet opens, so "not switched on yet" shows before a
+   tap on Share. True, false, or null when nothing could be asked (offline, a stand-in with no such read). */
+async function duoProbe() {
+  if (!duoMe()) return null;
+  try {
+    const io = duoIo();
+    if (!io.probe) return null;
+    await io.probe();
+    DUO.off = false;
+    if (DUO.err === "waits") DUO.err = "";
+    return true;
+  } catch (e) {
+    if (duoMissing(e)) {
+      DUO.off = true;
+      DUO.err = "waits";
+      return false;
+    }
+    return null;
+  }
+}
+/* Is this note still about the value the plan has now? Only the newest note of a part offers its button, and only
+   while the part still has the value that note left in it. */
+function duoNoteLive(c, m, n) {
+  if (!n || n.done || !n.key) return false;
+  if ((m.notes || []).find(x => x.key === n.key) !== n) return false;
+  const sig = v => (v === undefined ? "none" : duoSig(v));
+  return sig(duoFlat(c)[n.key]) === sig(duoUnwrap(n.kind === "both" ? n.mine : n.theirs));
 }
 /* A name that no person of this game has. */
 function duoFreeName(want) {

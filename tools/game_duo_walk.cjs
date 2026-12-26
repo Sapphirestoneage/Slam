@@ -27,7 +27,8 @@ function rpc(uid, fn, a) {
   if (!/together/.test(fn)) return no('Could not find the function public.' + fn, 'PGRST202');
   if (!uid) return no('sign in first');
   if (fn === 'make_together') { const p = 'plan-' + (Object.keys(DB.plans).length + 1); DB.plans[p] = { id: p, name: a.name_in }; DB.members[p] = { [uid]: a.my_name }; DB.fields[p] = {}; return yes(p); }
-  if (fn === 'together_invite') { if (!mem(a.p)) return no('not your plan'); const c = ('c' + Object.keys(DB.invites).length + 'abcdefghijklmnopqrstuvwxyz012345').slice(0, 32); DB.invites[c] = { p: a.p, used: null }; return yes(c); }
+  if (fn === 'together_invite') { if (!mem(a.p)) return no('not your plan'); const c = ('c' + Object.keys(DB.invites).length + 'abcdefghijklmnopqrstuvwxyz012345').slice(0, 32); DB.invites[c] = { p: a.p, used: null, by: uid, at: new Date().toISOString() }; return yes(c); }
+  if (fn === 'together_uninvite') { const i = DB.invites[a.code_in]; if (!i || i.used || i.by !== uid) return yes(false); delete DB.invites[a.code_in]; return yes(true); }
   if (fn === 'join_together') { const i = DB.invites[a.code_in]; if (!i || i.used) return no('this code is used, too old or unknown'); i.used = uid; DB.members[i.p][uid] = a.my_name; return yes(i.p); }
   if (fn === 'together_put') {
     if (!mem(a.p)) return no('not your plan');
@@ -57,6 +58,7 @@ function table(uid, q) {
     if (q.op !== 'select') return no('permission denied for table ' + q.table, '42501');
     if (!uid || !DB.members[p] || !(uid in DB.members[p])) return yes([]);
     if (q.table === 'together_plans') return yes([DB.plans[p]]);
+    if (q.table === 'together_invites') return yes(Object.keys(DB.invites).filter(c => DB.invites[c].p === p && DB.invites[c].by === eq('made_by')).map(c => ({ code: c, made_at: DB.invites[c].at, used_by: DB.invites[c].used })));
     if (q.table === 'together_members') return yes(Object.keys(DB.members[p]).map(u => ({ user_id: u, name: DB.members[p][u] })));
     if (q.table === 'together_fields') return yes(Object.values(DB.fields[p]).filter(f => !gt('changed_at') || f.changed_at > gt('changed_at')).sort((a, b) => (a.changed_at < b.changed_at ? -1 : 1)));
   }
@@ -160,6 +162,22 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
   await shot(B, '5-sam-joined-390');
   await B.click('[data-a="close"]');
 
+  // ---- 3b. Dana is told that Sam joined, before any number moves (the tester's findings 6, 8 and 9) ----
+  const rowTop = page => page.evaluate(() => { const e = document.querySelector('[data-fid="duo:home"]'); return e ? Math.round(e.getBoundingClientRect().top + window.scrollY) : -1; });
+  chk('Sam: the plan is the first thing on the sheet after Join, with no strip of what moved', !(await B.evaluate(() => /What this answer moved/.test(document.body.innerText))));
+  await A.evaluate(() => duoSyncAll());
+  await wait(600);
+  chk('Dana: Home says that Sam joined', /Sam joined your plan/.test(await A.evaluate(() => document.querySelector('#app').innerText)));
+  chk('Dana, 390 wide: that row is on the first screen, under the top card', (await rowTop(A)) > 0 && (await rowTop(A)) < 844, await rowTop(A));
+  await shot(A, '5b-dana-home-joined-390');
+  await A.click('[data-fid="duo:home"] [data-a="duo"]');
+  await wait(600);
+  chk('Dana: the list shows both people', /Dana \(you\)/.test(await sheetText(A)) && /\nSam\n/.test(await sheetText(A)) && /Sam joined this plan/.test(await sheetText(A)), await sheetText(A));
+  chk('Dana: the used link no longer offers Copy', !(await A.$('[data-a="duocopy"]')) && !(await A.$('#duolink')));
+  chk('Dana: inviting again is a small button, with how many the plan holds', /This plan holds up to 6 people/.test(await sheetText(A)) && !!(await A.$('button.ghost[data-a="duoinvite"]')));
+  await shot(A, '5c-dana-sheet-joined-390');
+  await A.click('[data-a="close"]');
+
   // ---- 4. Sam changes the pay; Dana's phone says who ----
   await B.evaluate(() => { C().take = 5100; save(); });
   await wait(2600);
@@ -167,7 +185,14 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
   await wait(600);
   chk('Dana: the pay from Sam\'s phone is in her plan', (await A.evaluate(() => C().take)) === 5100);
   chk('Dana: Home says who changed what', /Sam changed Take-home pay/.test(await A.evaluate(() => document.querySelector('#app').innerText)));
+  chk('Dana, 390 wide: the row is on the first screen', (await rowTop(A)) > 0 && (await rowTop(A)) < 844, await rowTop(A));
   await shot(A, '6-dana-home-390');
+  await A.setViewportSize({ width: 1280, height: 800 });
+  await wait(300);
+  chk('Dana, 1280 wide: the row is on the first screen', (await rowTop(A)) > 0 && (await rowTop(A)) < 800, await rowTop(A));
+  await shot(A, '6-dana-home-1280');
+  await A.setViewportSize({ width: 390, height: 844 });
+  await wait(300);
   await A.click('[data-fid="duo:home"] [data-a="duo"]');
   await A.waitForSelector('[data-a="duouse"]');
   chk('Dana: the sheet offers the earlier number back', /Sam changed Take-home pay to \$5,100\. Before: \$4,200\./.test(await sheetText(A)) && /Put \$4,200 back/.test(await sheetText(A)), await sheetText(A));
@@ -226,7 +251,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
   const moved = DB.puts.slice(before).filter(p => p.keys.length);
   chk('looking around sends nothing from one phone to the other', moved.length === 0, moved.slice(0, 6));
   const notes = await A.evaluate(() => duoMem(C().shared.id).notes.length);
-  chk('Dana: no note for a change nobody made', notes <= 4, notes);
+  chk('Dana: no note for a change nobody made', notes <= 5, notes);
 
   // ---- 7. leave ----
   await B.evaluate(() => ACT.duo());
@@ -235,6 +260,28 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
   await B.click('[data-a="duoleaveyes"]');
   await wait(500);
   chk('Sam left: his copy stays, and the database has one person on the plan', (await B.evaluate(() => !C().shared && C().take === 5100)) && Object.keys(DB.members['plan-1']).join() === 'user-a');
+  // ---- 8. Dana's phone follows: the list, the line under the name of the plan, a note (the tester's finding 7) ----
+  await A.evaluate(() => duoSyncAll());
+  await wait(600);
+  await A.evaluate(() => ACT.duo());
+  await wait(600);
+  chk('Dana: Sam is off the list, and the sheet no longer says that both phones have the plan', /You are the only person on this plan now/.test(await sheetText(A)) && !/Both phones have the same plan/.test(await sheetText(A)) && /Sam left this plan and kept a copy/.test(await sheetText(A)), await sheetText(A));
+  await shot(A, '13-dana-after-sam-left-390');
+  // ---- 9. a link can be cancelled, and a cancelled link says its real reason (findings 10, 12 and 13) ----
+  await A.click('[data-a="duoinvite"]');
+  await A.waitForSelector('#duolink');
+  const link2 = await A.inputValue('#duolink');
+  await shot(A, '14-dana-new-link-390');
+  await A.click('[data-a="duounlink"]');
+  await wait(600);
+  chk('Dana: the cancelled link is gone, with one calm line', /That link no longer works\./.test(await sheetText(A)) && !(await A.$('#duolink')) && !Object.keys(DB.invites).some(c => link2.endsWith(c)), await sheetText(A));
+  await shot(A, '15-dana-link-cancelled-390');
+  await B.goto(BASE + '/game/' + link2.slice(link2.indexOf('?')), { waitUntil: 'load' });
+  await B.waitForSelector('[data-a="duojoin"]', { timeout: 20000 });
+  await B.click('[data-a="duojoin"]');
+  await wait(800);
+  chk('Sam, with a game of his own: the old link says its reason, and offers no other thing', /This invite link was used already, or it is more than 7 days old\. Ask for a new link\./.test(await sheetText(B)) && !(await B.$('[data-a="duoshare"]')), await sheetText(B));
+  await shot(B, '16-sam-old-link-390');
   chk('no error on either phone', A.errs.length + B.errs.length === 0, A.errs.concat(B.errs).slice(0, 5));
   await browser.close();
   console.log(bad ? bad + ' failed' : 'all ok');

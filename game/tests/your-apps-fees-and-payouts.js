@@ -59,8 +59,13 @@
 
   /* ---- an empty list ---- */
   chk(
-    "the menu has the row, beside Working for yourself",
-    MENU.some(m => m[1] === "gigapps") && MENU_GROUPS.some(g => g[3].includes("gig") && g[3].includes("gigapps"))
+    "the menu has the row in My money, and the names of the apps find it",
+    MENU.some(m => m[1] === "gigapps") &&
+      MENU_GROUPS.find(g => g[0] === "money")[3].includes("gigapps") &&
+      menuGroups(menuItems())
+        .find(g => g.id === "money")
+        .items.findIndex(m => m[1] === "gigapps") < 8 &&
+      ["uber", "doordash", "etsy", "payout"].every(q => menuFind(q, MENU).some(m => m[1] === "gigapps"))
   );
   X("gigapps");
   let h = ov();
@@ -119,7 +124,11 @@
   chk("a week of a weekly app: all of it can still be on its way", r.onWayMax === 1000 && r.state === "onway");
   chk(
     "the row says so in plain words",
-    /\$300 is not there yet, and up to \$1,000 can still be on its way\./.test(text()) && clean(h),
+    /\$300 is not there yet\. Payout timing can explain a gap of up to \$1,000, so this one can still be on its way\./.test(
+      text()
+    ) &&
+      /After its cut: \$1,000\./.test(text()) &&
+      clean(h),
     junk(h)
   );
   chk(
@@ -128,7 +137,24 @@
   );
   chk(
     "the four tiles",
-    /Earned/.test(h) && /Kept by the apps/.test(h) && /Reached the bank/.test(h) && /Can be on its way/.test(h)
+    /Earned/.test(h) && /Kept by the apps/.test(h) && /Reached the bank/.test(h) && /Not in the bank yet/.test(h)
+  );
+  chk(
+    "not in the bank yet is what the app owes after its cut, less what the bank got; the ceiling of timing is named as one",
+    gaNotInBank(P) === 300 &&
+      gaNotInBank(P) === P.expected - P.landed &&
+      /Not in the bank yet<\/span><b class="dknum[^>]*>\$300</.test(h) &&
+      /Payout timing can explain a gap of up to \$1,000: pay from the last days/.test(text()) &&
+      /That is a ceiling, not money that is coming\./.test(text()) &&
+      !/Can be on its way/.test(h) &&
+      !/Should reach/.test(h),
+    gaNotInBank(P)
+  );
+  chk(
+    "with an app on the list, Add an app is one folded row right under the totals, and the end of the page has no second form",
+    /<details class="math" data-fid="ga:add"><summary>Add an app<\/summary>/.test(h) &&
+      h.indexOf('data-fid="ga:add"') < h.indexOf('data-fid="ga:row"') &&
+      (h.match(/data-a="gaadd"/g) || []).length === 1
   );
   X("gaset", "30", "days");
   P = gaRead(kai);
@@ -141,7 +167,7 @@
   );
   chk(
     "more than can be on its way: the row says where to look, with no verdict",
-    /more than the \$\d+ that can be on its way\. The app's list of payouts shows where it is\./.test(text())
+    /more than the \$\d+ that payout timing can explain\. The app's list of payouts shows where it is\./.test(text())
   );
 
   /* ---- the player's own taps come first ---- */
@@ -209,8 +235,34 @@
   chk("Undo puts it back", gaGet(kai).list.length === 2 && !/Undo: put back/.test(text()));
   chk("the plan does not change: the numbers of the engine are as before", derive(kai).save === (4200 - 3600) * 12);
 
+  /* ---- the tester's two apps (docs/krug-game-all-1/SITTING-1.md, finding 19): $1,800 earned, $390 kept, $800 in the bank ---- */
+  {
+    const keep = JSON.stringify(kai.x.gapps);
+    kai.x.gapps = {
+      days: 7,
+      cash: 0,
+      list: [
+        { id: "u", name: "Uber", earned: 1200, fee: 300, tips: 150, landed: 800 },
+        { id: "d", name: "DoorDash", earned: 600, fee: 90, tips: 0, landed: null },
+      ],
+    };
+    const P2 = gaRead(kai);
+    X("gigapps");
+    chk(
+      "two apps, one not checked yet: $610 is not in the bank yet ($100 of Uber and all $510 of DoorDash)",
+      gaNotInBank(P2) === 610 && /Not in the bank yet<\/span><b class="dknum[^>]*>\$610</.test(ov()),
+      gaNotInBank(P2)
+    );
+    chk(
+      "the tiles add up as money: reached the bank and not in the bank yet make what the apps owe after their cut",
+      P2.landed + gaNotInBank(P2) === P2.expected && P2.expected === 1410
+    );
+    kai.x.gapps = JSON.parse(keep);
+    X("gigapps");
+  }
+
   /* ---- words, the spreadsheet, the list of what is built ---- */
-  chk("no verdict word, no long dash", !/\bbad\b|mistake|wrong|failed|should have|\u2014/i.test(text()));
+  chk("no verdict word, no long dash", !/\bbad\b|mistake|wrong|failed|should|\u2014/i.test(text()));
   const B = gaBook(kai),
     v = k => B.rows.find(x => x.id === k).v;
   chk(

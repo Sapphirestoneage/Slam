@@ -423,6 +423,8 @@ function sheetRippleRow(html) {
   try {
     const c = C();
     if (!c || !c.placed || !GFR_BASE || GFR_BASE.at !== G.active || String(html).indexOf("rcp:card") >= 0) return "";
+    /* a sheet can keep the strip off: its numbers moved for a reason that is not an answer of this player */
+    if (String(html).indexOf('data-gfrip="off"') >= 0) return "";
     const now = JSON.stringify(c),
       key = GFR_BASE.json + "|" + now;
     if (now === GFR_BASE.json) return "";

@@ -8,11 +8,12 @@
    INPUT       The game: C() (the person on screen) and derive(). The open sheet (W.kind): firedash, with
                W.tab (fire, recap, report). The numbers of the start of this visit (c.x.wb.b, back.js). The
                taps of the player (the actions in OUTPUT).
-   OUTPUT      Functions: fxInput, fxRead, fxRecap, fxSheet, fxBook (the rows of the spreadsheet of the
-               plan). Actions (ACT): firedash, fxtab, fxcopy. Menu: "FIRE dashboard and reports".
+   OUTPUT      Functions: fxInput, fxRead, fxWhy (why the two FI ages differ), fxOpenMark (the numbers when the
+               game was opened today, on this device), fxRecap, fxSheet, fxBook (the rows of the spreadsheet of
+               the plan). Actions (ACT): firedash, fxtab, fxcopy. Menu: "FIRE dashboard and reports".
    DEPENDS ON  core/report.js, core/engine.js, core/firesheet.js (fireSheetRows, sessionRecap, recapText: the
                math of the web app; do not write it here), screens/ui.js, screens/dash.js, features/kit.js,
-               features/plan.js (summaryGaps, summaryGuesses), features/cbreveal.js (cbTopMoves),
+               core/engine-life.js (passives, endsOf), features/plan.js (summaryGaps, summaryGuesses), features/cbreveal.js (cbTopMoves),
                features/book.js (BOOK_PARTS).
    RULES       This file does no math of its own: it hands numbers to core/firesheet.js and shows what comes
                back. The rows are the plain spreadsheet way (no income tax, one balance, one return a year).
@@ -56,9 +57,64 @@ function fxRead(c) {
     cross: rows.find(r => r.pctToFi != null && r.pctToFi >= 1) || null,
     stop: iStop > 0 ? rows[iStop - 1] : null,
     dry: rows.find(r => r.age >= x.stopAge && r.balance <= 0.5) || null,
-    own: { fi: d.fi, age: d.etaAge },
+    own: { fi: d.fi, age: d.etaAge, fiAt: d.fiAt },
   };
 }
+/* Why the game's own FI age and the plain rows differ, as facts read from the engine (nothing is worked out here).
+   { age (the game's own FI age, rounded), need (the FI number the game uses at that age), row (the plain row of that
+   age), counts: the things the game's plan counts and the plain rows leave out, in words }. null when the game has
+   no FI age. */
+function fxWhy(c, F) {
+  if (F.own.age == null || !(F.fi > 0)) return null;
+  const age = Math.round(F.own.age),
+    p = passives(c),
+    ends = endsOf(c),
+    counts = [];
+  if (p.ss > 0) counts.push("Social Security from 67 (about " + money(Math.round(p.ss)) + " a month)");
+  if (p.pen) counts.push("a pension from " + p.pen.age + " (" + money(Math.round(p.pen.amt)) + " a month)");
+  if (p.now > 0) counts.push("retirement income that already comes in (" + money(Math.round(p.now)) + " a month)");
+  ends.forEach(e =>
+    counts.push("a cost that ends (" + money(Math.round(e.amt)) + " a month, " + e.yrs + " more years)")
+  );
+  return { age, need: F.own.fiAt, row: F.rows.find(r => r.age === age) || null, counts };
+}
+/* The numbers of a person when the game was opened today, kept on this device (not in the plan). The session
+   summary measures from them. One mark for each person and day. */
+const FX_OPEN_KEY = "slam_fx_open";
+let FX_OPEN = null;
+function fxNow(c, d) {
+  d = d || derive(c);
+  return {
+    netWorth: Math.round(d.nw || 0),
+    debtTotal: Math.round(c.debt || 0),
+    surplus: (c.take || 0) - (c.spend || 0),
+    savingsRate: d.rate,
+    monthsToFi: d.yrs == null || !(d.fi > 0) ? null : Math.round(d.yrs * 12),
+  };
+}
+function fxOpenMark(c, today) {
+  today = today || todayISO();
+  try {
+    if (!FX_OPEN) {
+      const t = typeof localStorage !== "undefined" && localStorage.getItem ? localStorage.getItem(FX_OPEN_KEY) : null,
+        o = t ? JSON.parse(t) : null;
+      FX_OPEN = o && o.d === today && o.m ? o : { d: today, m: {} };
+    }
+    if (FX_OPEN.d !== today) FX_OPEN = { d: today, m: {} };
+    const k = String(c.name || "");
+    if (!FX_OPEN.m[k]) {
+      FX_OPEN.m[k] = fxNow(c);
+      if (typeof localStorage !== "undefined" && localStorage.setItem)
+        localStorage.setItem(FX_OPEN_KEY, JSON.stringify(FX_OPEN));
+    }
+    return FX_OPEN.m[k];
+  } catch (e) {
+    report(e, "firedash.js: fxOpenMark");
+    return null;
+  }
+}
+/* The game's own words for the web app's lines: the game measures from when it was opened today. */
+const fxWords = t => String(t).replace("since the last session", "since you opened the game today");
 /* The session summary: what the numbers were at the start of this visit, what they are now, and the next steps.
    { recap (sessionRecap of core/firesheet.js), text (recapText), first (no earlier numbers), moved (how many
    lines say that a number moved) } */
@@ -67,14 +123,11 @@ function fxRecap(c, today) {
   const d = derive(c),
     wb = c.x && c.x.wb,
     b = wb && wb.b && wb.b.nw != null ? wb.b : null,
-    before = b ? { netWorth: b.nw, debtTotal: b.debt } : null,
-    now = {
-      netWorth: Math.round(d.nw || 0),
-      debtTotal: Math.round(c.debt || 0),
-      surplus: (c.take || 0) - (c.spend || 0),
-      savingsRate: d.rate,
-      monthsToFi: d.yrs == null ? null : Math.round(d.yrs * 12),
-    };
+    mark = fxOpenMark(c, today),
+    now = fxNow(c, d),
+    /* the start of this visit (back.js) has net worth and debt; the mark of this file has the rest */
+    before = mark || b ? Object.assign({}, mark || {}, b ? { netWorth: b.nw, debtTotal: b.debt } : {}) : null,
+    opt = { at: today.slice(0, 7), beforeAt: today.slice(0, 7), fiOk: true };
   let moves = [];
   try {
     if (typeof cbTopMoves === "function") moves = cbTopMoves(c).map(m => m.name);
@@ -82,17 +135,19 @@ function fxRecap(c, today) {
     report(e, "firedash.js: fxRecap");
   }
   const todo = ((c.x && c.x.plan) || []).filter(t => t && t.t && t.st !== "done" && t.st !== "na").map(t => t.t),
-    recap = sessionRecap(
-      { before, now, changes: [], moves, todo },
-      { at: today.slice(0, 7), beforeAt: b && b.d ? String(b.d).slice(0, 7) : null, fiOk: true }
-    );
-  /* a line that a first visit would not say is a line about a number that moved */
-  const plain = recapNumbers(null, now, { at: today.slice(0, 7), fiOk: true }).map(t => t.text);
+    /* the lines of a number that moved; with none, each number is said as it is today */
+    moved = before ? recapNumbers(before, now, opt).length : 0,
+    recap = sessionRecap({ before: moved ? before : null, now, changes: [], moves, todo }, opt);
+  recap.takeaways.forEach(t => (t.text = fxWords(t.text)));
   return {
     recap,
-    first: !b,
-    moved: recap.takeaways.filter(t => plain.indexOf(t.text) < 0).length,
-    text: recapText(recap, { title: c.name + ": summary of " + nice(today) }),
+    first: !moved,
+    moved,
+    needs: !(c.spend > 0) || !(c.take > 0),
+    text: recapText(recap, { title: c.name + ": summary of " + nice(today) }).replace(
+      "Coach, not a licensed financial advisor.",
+      typeof TRUST_LINE !== "undefined" ? TRUST_LINE : "Coaching and education, not investment advice."
+    ),
   };
 }
 /* The spreadsheet of the plan: the first year of the FIRE sheet, each number with its formula. */
@@ -123,9 +178,20 @@ const FX_TABS = [
 /* A rate as words: 0.07 is "7%". */
 const fxRate = v => Math.round(v * 1000) / 10 + "%";
 const fxPct = v => (v == null ? "Not yet" : Math.round(v * 100) + "%");
+/* The first thing on the sheet and on the report: the game's own FI age and FI number. */
+function fxOwnTiles(F) {
+  return dkStatRow([
+    dkTile("FI age", F.own.age == null ? "Not yet" : "About " + Math.round(F.own.age), {
+      sub: "the game's own plan, at this pace",
+    }),
+    dkTile("FI number", money(Math.round(F.own.fi)), { sub: "the game's own, to stop work today" }),
+  ]);
+}
+/* The plain rows: the heading the owner gave them, and their four numbers. */
+const FX_PLAIN = "The plain spreadsheet way (no raises, no life changes)";
 function fxTiles(F) {
   return dkStatRow([
-    dkTile("FI number", F.fi > 0 ? money(Math.round(F.fi)) : "Not yet", {
+    dkTile("FI number, the plain way", F.fi > 0 ? money(Math.round(F.fi)) : "Not yet", {
       sub: "a year of spending after work, times " + Math.round(1 / SWR),
     }),
     dkTile("Invested today", fxPct(F.today), { sub: "of that number" }),
@@ -133,7 +199,7 @@ function fxTiles(F) {
       sub: F.today >= 1 ? "already there" : F.cross ? "in " + F.cross.year : "not on these rows",
     }),
     dkTile("When work stops", F.stop ? money(Math.round(F.stop.balance)) : money(Math.round(F.x.invested)), {
-      sub: "invested at " + F.x.stopAge,
+      sub: "invested at the start of age " + F.x.stopAge,
     }),
   ]);
 }
@@ -143,15 +209,35 @@ function fxTable(F, every) {
     (r, i) =>
       every === 1 || i === 0 || i === F.rows.length - 1 || r.age === F.x.stopAge || (r.age - F.x.age) % every === 0
   );
-  return `<div style="overflow-x:auto"><table class="fxtable small" style="width:100%;border-collapse:collapse"><thead><tr><th scope="col" style="text-align:left;padding:4px 6px">Age</th><th scope="col" style="text-align:left;padding:4px 6px">Stage</th><th scope="col" style="text-align:right;padding:4px 6px">In or out</th><th scope="col" style="text-align:right;padding:4px 6px">Invested</th><th scope="col" style="text-align:right;padding:4px 6px">Of FI</th></tr></thead><tbody>${R2.map(
+  return `<div style="overflow-x:auto"><table class="fxtable small" style="width:100%;border-collapse:collapse"><thead><tr><th scope="col" style="text-align:left;padding:4px 6px">Age</th><th scope="col" style="text-align:left;padding:4px 6px">Stage</th><th scope="col" style="text-align:right;padding:4px 6px">In or out</th><th scope="col" style="text-align:right;padding:4px 6px">Invested, end of year</th><th scope="col" style="text-align:right;padding:4px 6px">Of ${money(Math.round(F.fi))}</th></tr></thead><tbody>${R2.map(
     r =>
       `<tr style="border-top:1px solid var(--line)"><td style="padding:4px 6px">${r.age}</td><td style="padding:4px 6px">${esc(r.stage)}</td><td style="text-align:right;padding:4px 6px">${r.withdrawal > 0 ? "-" + money(Math.round(r.withdrawal)) : "+" + money(Math.round(r.savings))}</td><td style="text-align:right;padding:4px 6px">${money(Math.round(r.balance))}</td><td style="text-align:right;padding:4px 6px">${r.pctToFi == null ? "" : Math.round(r.pctToFi * 100) + "%"}</td></tr>`
   ).join("")}</tbody></table></div>`;
 }
-/* Why the game's own FI number and this table can differ, in one tile. */
-function fxOwn(F) {
-  const same = F.fi > 0 && Math.abs(F.own.fi - F.fi) < 1;
-  return `<div class="tile small" data-fid="fx:own"><b>The game's own plan:</b> FI number ${money(Math.round(F.own.fi))}${F.own.age != null ? ", reached at about age " + Math.round(F.own.age) : ""}. ${same ? "The same number as this table." : "It counts what this table leaves out: Social Security when you count it, a cost that ends, a home with family."} The table is the plain spreadsheet way, so you can check each row by hand.</div>`;
+/* Why the game's own FI age and these rows differ, in one tile. Each number is read from the engine (fxWhy). */
+function fxOwn(c, F) {
+  /* each sentence group is its own small block: tidy.js folds a long box of small words to three lines, and this
+     one has to be read whole, on the screen and on paper */
+  const Y = fxWhy(c, F),
+    plain = money(Math.round(F.fi)),
+    box = lines =>
+      `<div class="tile stack" style="gap:6px" data-fid="fx:own"><b class="small">Why the two differ</b>${lines.map(t => `<div class="small">${t}</div>`).join("")}</div>`,
+    hand =
+      "The rows leave out raises and life changes, so you can check each one by hand: the row before x " +
+      (1 + R).toFixed(2) +
+      ", plus what you save that year (a twelfth each month, so each month's part grows a little too).";
+  if (!Y)
+    return box([
+      `These rows use one FI number for every age: <b>${plain}</b>. The game's own plan has no FI age yet.`,
+      hand,
+    ]);
+  return box([
+    `These rows use one FI number for every age: <b>${plain}</b>.`,
+    Y.need != null && Math.abs(Y.need - F.fi) >= 1
+      ? `The game's own plan asks what you need at the age you get there: <b>${money(Math.round(Y.need))} at ${Y.age}</b>${Y.counts.length ? ", because it counts " + esc(Y.counts.join(", and ")) + ". The closer that money is, the fewer years your invested money pays for alone" : ""}.${Y.row ? ` At ${Y.age} these rows hold ${money(Math.round(Y.row.balance))}.` : ""}`
+      : `The game's own plan uses the same number.${Y.row ? ` At ${Y.age} these rows hold ${money(Math.round(Y.row.balance))}.` : ""}`,
+    hand,
+  ]);
 }
 function fxMath(F) {
   return mathBox([
@@ -165,23 +251,27 @@ function fxMath(F) {
     "No income tax, one balance, no Social Security in these rows",
   ]);
 }
+function fxNeeds(what) {
+  return `<div class="tile stack small" style="gap:8px" data-fid="fx:needs"><div>${what} needs your take-home pay and your spending. Add them in My Money, and it fills in.</div><button class="ghost slim" data-a="tab" data-v="money" style="align-self:flex-start;min-height:44px">Open My Money</button></div>`;
+}
 function fxFire(c) {
   const F = fxRead(c);
-  if (!(F.fi > 0))
-    return `<div class="tile small">The dashboard needs your spending. Add it in My Money, and each year shows here.</div>`;
+  if (!(F.fi > 0)) return fxNeeds("The dashboard");
   return (
+    fxOwnTiles(F) +
+    `<h3 style="margin:6px 0 0" data-fid="fx:plain">${FX_PLAIN}</h3>` +
     fxTiles(F) +
+    fxOwn(c, F) +
     `<div class="card stack" style="gap:6px"><h3>Invested, year by year</h3>${dkArea(
       F.rows.map(r => r.balance),
       { label: "Invested money by age", faint: F.rows.map(() => F.fi), dots: true }
-    )}<div class="row between tiny muted"><span>Age ${F.x.age}</span><span>The dotted line is the FI number</span><span>Age ${F.x.lastAge}</span></div><div class="small" data-fid="fx:line">${
+    )}<div class="row between tiny muted"><span>Age ${F.x.age}</span><span>The dotted line is ${money(Math.round(F.fi))}</span><span>Age ${F.x.lastAge}</span></div><div class="small" data-fid="fx:line">${
       F.dry
         ? "On these rows the invested money lasts to age " +
           F.dry.age +
           ". A later stop age, more saved or lower spending moves that age."
         : "On these rows the invested money lasts past age " + F.x.lastAge + "."
     }</div></div>` +
-    fxOwn(F) +
     `<details class="math"><summary>Each year, as a table (${F.rows.length} rows)</summary><div class="inner">${fxTable(F, 1)}</div></details>` +
     fxMath(F) +
     `<div class="tiny muted">These rows use your pay, spending and investments as the game has them now. A number that is still a Guess makes each row a Guess.</div>`
@@ -191,9 +281,10 @@ function fxRecapView(c, w) {
   const S = fxRecap(c),
     T = S.recap.takeaways,
     N = S.recap.steps;
+  if (S.needs) return fxNeeds("The summary");
   return (
-    `<div class="small muted" data-fid="fx:rhow">${S.moved ? "What moved since the start of this visit, and your next steps. A draft: copy it, then change any word." : "Your numbers as they are today, and your next steps. When a number moves, this page says by how much."}</div>` +
-    `<div class="card stack" style="gap:6px"><h3>${T.length === 1 ? "Top takeaway" : "Top takeaways"}</h3>${T.length ? `<ol class="small" style="margin:0;padding-left:20px">${T.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since the start of this visit.</div>`}</div>` +
+    `<div class="small muted" data-fid="fx:rhow">${S.moved ? "What moved since you opened the game today, and your next steps. A draft: copy it, then change any word." : "Your numbers as they are today, and your next steps. No number moved since you opened the game today. When one moves, this page says by how much."}</div>` +
+    `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved" : T.length === 1 ? "Top takeaway" : "Top takeaways"}</h3>${T.length ? `<ol class="small" style="margin:0;padding-left:20px">${T.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since you opened the game today.</div>`}</div>` +
     `<div class="card stack" style="gap:6px"><h3>${N.length === 1 ? "Your next step" : "Your next steps"}</h3>${N.length ? `<ol class="small" style="margin:0;padding-left:20px">${N.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">No step is waiting. Next Steps has the moves you can add.</div><button class="ghost slim" data-a="go" data-v="plan" style="align-self:flex-start;min-height:44px">Open Next Steps</button>`}</div>` +
     `<button class="primary wide slim" data-a="fxcopy">${w.copied ? "Copied ✓" : "Copy the summary"}</button>`
   );
@@ -202,6 +293,7 @@ function fxReport(c) {
   const F = fxRead(c),
     d = derive(c),
     S = fxRecap(c);
+  if (!(F.fi > 0) || S.needs) return fxNeeds("The report");
   let gaps = [],
     guesses = 0;
   try {
@@ -215,17 +307,15 @@ function fxReport(c) {
     `<div class="card stack" style="gap:6px"><h3>Where you stand</h3>${dkStatRow([
       dkTile("Net worth", money(Math.round(d.nw)), { sub: "own minus owe" }),
       dkTile("Savings rate", Math.round(d.rate * 100) + "%", { sub: "of take-home pay" }),
-      dkTile("FI number", money(Math.round(d.fi)), { sub: "the game's own" }),
-      dkTile("FI age", d.etaAge == null ? "Not yet" : "About " + Math.round(d.etaAge), { sub: "at this pace" }),
+      dkTile("FI age", d.etaAge == null ? "Not yet" : "About " + Math.round(d.etaAge), { sub: "the game's own plan" }),
+      dkTile("FI number", money(Math.round(d.fi)), { sub: "the game's own, to stop work today" }),
     ])}</div>` +
-    `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved" : "Your numbers today"}</h3>${S.recap.takeaways.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.takeaways.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since the start of this visit.</div>`}</div>` +
+    `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved since you opened the game today" : "Your numbers today"}</h3>${S.recap.takeaways.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.takeaways.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since you opened the game today.</div>`}</div>` +
     `<div class="card stack" style="gap:6px"><h3>Next steps</h3>${S.recap.steps.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">No step is waiting.</div>`}</div>` +
     (gaps.length
       ? `<div class="card stack" style="gap:6px"><h3>Top gaps</h3>${gaps.map((g, i) => `<div class="small">${i + 1}. <b>${esc(g.n)}</b> <span class="muted">(${esc(g.area)}${g.impact ? ", " + esc(g.impact) : ""})</span></div>`).join("")}</div>`
       : "") +
-    (F.fi > 0
-      ? `<div class="card stack" style="gap:6px"><h3>The years ahead</h3>${fxTable(F, 5)}<div class="tiny muted">Each fifth year, the year work stops and the last year. The plain spreadsheet way: no income tax, one balance, ${fxRate(R)} a year after inflation.</div></div>`
-      : "") +
+    `<div class="card stack fxyears" style="gap:6px"><h3>The years ahead: ${FX_PLAIN.charAt(0).toLowerCase() + FX_PLAIN.slice(1)}</h3><div class="small" data-fid="fx:rplain">These rows use one FI number for every age: <b>${money(Math.round(F.fi))}</b> (a year of spending after work, times ${Math.round(1 / SWR)}). ${F.cross ? "On these rows it is reached at age " + F.cross.age + "." : "These rows do not reach it."} The last column is the share of that number.</div>${fxTable(F, 5)}<div class="tiny muted">Each fifth year, the year work stops and the last year. No income tax, one balance, ${fxRate(R)} a year after inflation.</div>${fxOwn(c, F)}</div>` +
     `<div class="card stack" style="gap:4px"><h3>What this rests on</h3><div class="small">Stop work at ${F.x.stopAge}. The plan runs to ${F.x.lastAge}. ${fxRate(R)} a year after inflation. ${fxRate(SWR)} taken a year after work.</div><div class="small">${guesses ? guesses + (guesses === 1 ? " number is" : " numbers are") + " still a Guess. The report gets closer as you make them real." : "Each number the report uses is Close or Exact."}</div></div></div>` +
     `<button class="primary wide slim" data-a="summaryprint">Print or save as a PDF</button>`
   );
@@ -268,12 +358,19 @@ Object.assign(ACT, {
     drawSheet();
   },
 });
+/* When the page opens: the numbers of each person as they are now, for "since you opened the game today". */
+try {
+  if (typeof G !== "undefined" && G && Array.isArray(G.chars) && !G.demo) G.chars.forEach(c => fxOpenMark(c));
+} catch (e) {
+  report(e, "firedash.js: fxOpenMark (2)");
+}
 kitMenu(
   "FIRE dashboard and reports",
   "firedash",
   "Each year to the end of the plan, a summary to copy, a report to print",
   "summary"
 );
+if (typeof MENU_WORDS !== "undefined") MENU_WORDS.firedash = "pdf paper retire early table";
 if (typeof MENU_GROUPS !== "undefined") {
   const g = MENU_GROUPS.find(x => x[0] === "plans");
   if (g && g[3].indexOf("firedash") < 0) g[3].push("firedash");

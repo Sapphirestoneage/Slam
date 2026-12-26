@@ -126,8 +126,46 @@
   );
   chk(
     "the game's own number, and why the two differ",
-    /The game's own plan:<\/b> FI number \$/.test(h) && /check each row by hand/.test(h)
+    /Why the two differ<\/b><div class="small">These rows use one FI number for every age: <b>\$[\d,]+<\/b>/.test(h) &&
+      !/class="tile small"[^>]*data-fid="fx:own"/.test(h) &&
+      /check each one by hand/.test(h)
   );
+  {
+    /* sitting 1, findings 1, 4 and 30 of the tester */
+    const F = fxRead(kai),
+      Y = fxWhy(kai, F),
+      d = derive(kai);
+    chk(
+      "the first thing on the sheet is the game's own FI age; the plain rows come under their own heading",
+      h.indexOf("the game's own plan, at this pace") > 0 &&
+        h.indexOf("the game's own plan, at this pace") <
+          h.indexOf("The plain spreadsheet way (no raises, no life changes)") &&
+        h.indexOf("The plain spreadsheet way (no raises, no life changes)") < h.indexOf("FI number, the plain way")
+    );
+    chk(
+      "why the two differ: the number the game needs at its own FI age, and what the plain rows hold at that age, both from the engine",
+      Y.age === Math.round(d.etaAge) &&
+        Y.need === d.fiAt &&
+        Y.row.age === Y.age &&
+        h.includes(money(Math.round(d.fiAt)) + " at " + Y.age) &&
+        h.includes("At " + Y.age + " these rows hold " + money(Math.round(Y.row.balance)) + "."),
+      JSON.stringify([Y.age, Y.need, Y.counts])
+    );
+    chk(
+      "why the two differ: each thing the game counts is named with its own number, or none is named",
+      Y.counts.length ===
+        (passives(kai).ss > 0 ? 1 : 0) +
+          (passives(kai).pen ? 1 : 0) +
+          (passives(kai).now > 0 ? 1 : 0) +
+          endsOf(kai).length &&
+        (!Y.counts.length || /because it counts /.test(h)),
+      Y.counts.join("|")
+    );
+    chk(
+      "the last column of the table is named for the number it is a share of",
+      h.includes(">Of " + money(Math.round(F.fi)) + "</th>") && !/>Of FI</.test(h) && /Invested, end of year/.test(h)
+    );
+  }
   chk(
     "the table has each year, and the math has each step",
     (h.match(/<tr style/g) || []).length === 61 &&
@@ -153,8 +191,22 @@
   X("firedash");
   chk(
     "no spending yet: one calm line, no row",
-    /needs your spending/.test(ov()) && clean(ov()) && !/<table/.test(ov()),
+    /needs your take-home pay and your spending/.test(ov()) && clean(ov()) && !/<table/.test(ov()),
     junk(ov())
+  );
+  X("fxtab", "report");
+  chk(
+    "no numbers yet: the report says what it needs, and shows no FI number, FI age or FI date",
+    /The report needs your take-home pay and your spending/.test(ov()) &&
+      /data-a="tab" data-v="money"/.test(ov()) &&
+      !/FI number|FI age|FI date|\$0/.test(ov()) &&
+      !/summaryprint/.test(ov()),
+    junk(ov())
+  );
+  X("fxtab", "recap");
+  chk(
+    "no numbers yet: the summary says what it needs, with no FI date",
+    /The summary needs your take-home pay and your spending/.test(ov()) && !/FI date/.test(ov()) && fxRecap(blank).needs
   );
   G.chars.pop();
   G.active = G.chars.indexOf(kai);
@@ -185,8 +237,8 @@
   chk(
     "a later visit: what moved since the start, from the web app's words",
     !S.first &&
-      S.recap.takeaways[0].text === "Net worth is $11,000, up $2,000 since the last session." &&
-      S.recap.takeaways[1].text === "Debt on file is $9,000, down $800 since the last session.",
+      S.recap.takeaways[0].text === "Net worth is $11,000, up $2,000 since you opened the game today." &&
+      S.recap.takeaways[1].text === "Debt on file is $9,000, down $800 since you opened the game today.",
     JSON.stringify(S.recap.takeaways.slice(0, 2))
   );
   chk(
@@ -243,7 +295,67 @@
     (h.match(/<tr style/g) || []).length === 13 && /Stop work/.test(h)
   );
   chk("the report: what is still a guess is said as a count", /still a Guess|Close or Exact/.test(h));
+  {
+    /* sitting 1, finding 1 of the tester (the blocker): one page, each FI number named for what it is */
+    const F = fxRead(kai),
+      plain = money(Math.round(F.fi)),
+      own = money(Math.round(derive(kai).fi));
+    chk(
+      "the report: the game's own FI number and the number of the plain rows are both on the page, each named",
+      h.includes(own) &&
+        /the game's own, to stop work today/.test(h) &&
+        h.includes("These rows use one FI number for every age: <b>" + plain + "</b>") &&
+        h.includes(">Of " + plain + "</th>") &&
+        /The years ahead: the plain spreadsheet way \(no raises, no life changes\)/.test(h) &&
+        /Why the two differ/.test(h),
+      own + " " + plain
+    );
+  }
+  {
+    /* sitting 1, findings 5 and 31: a number that moved after the game was opened today is said with its amount */
+    const was = kai.spend,
+      S0 = fxRecap(kai);
+    kai.spend = was - 300;
+    const S1 = fxRecap(kai),
+      t = S1.recap.takeaways.map(x => x.text).join(" ");
+    chk(
+      "the summary: spending moved by $300 after the game was opened, and the page says by how much",
+      S1.moved >= 2 &&
+        /Monthly surplus is \$[\d,]+, up \$300 since you opened the game today\./.test(t) &&
+        /Savings rate is [\d.]+%, up [\d.]+% since you opened the game today\./.test(t) &&
+        !/since the last session/.test(t + S1.text),
+      t
+    );
+    X("firedash", "recap");
+    chk(
+      "the summary: the page names what it measures from",
+      /What moved since you opened the game today/.test(ov()) && /up \$300 since you opened the game today/.test(ov())
+    );
+    X("close");
+    kai.spend = was;
+    chk(
+      "the text to copy ends with the one trust line of the game",
+      S0.text.trim().endsWith(TRUST_LINE) && !/licensed financial advisor/.test(S0.text)
+    );
+  }
   X("close");
+
+  chk(
+    "Find a tool: pdf, print and report find it",
+    ["pdf", "print", "report", "summary"].every(q => menuFind(q, MENU).some(m => m[1] === "firedash"))
+  );
+  chk(
+    "print: only the open sheet goes to paper, in black on white",
+    (() => {
+      const css = require("fs").readFileSync(GAME_DIR + "index.html", "utf8"),
+        src = require("fs").readFileSync(GAME_DIR + "features/plan.js", "utf8");
+      return (
+        /body\.printsheet #app[^{]*\{display:none!important\}/.test(css) &&
+        /\.summarypage,\.summarypage \*\{background:#fff!important;color:#000!important/.test(css) &&
+        /classList\.toggle\("printsheet"/.test(src)
+      );
+    })()
+  );
 
   /* ---- the spreadsheet of the plan, and the list of what is built ---- */
   const B = fxBook(kai),

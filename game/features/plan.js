@@ -331,6 +331,9 @@ Object.assign(ACT, {
   },
   summaryprint: () => {
     try {
+      /* print only the open sheet: the screen behind it stays off the paper (the print rules in index.html) */
+      if (typeof document !== "undefined" && document.body && document.body.classList)
+        document.body.classList.toggle("printsheet", !!(typeof SH !== "undefined" && SH));
       if (typeof window !== "undefined" && typeof window.print === "function") window.print();
     } catch (e) {
       report(e, "plan.js: summaryprint");
