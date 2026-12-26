@@ -40,4 +40,5 @@ The Money Guy Show, Scott Trench, Alan Donegan, Alex Hormozi, Scott Galloway, Br
 
 One line each, newest first. A loop adds a line here when a run taught it something the next run needs. Eli's rejections go here too.
 
-- (none yet)
+- Dec 25: look at the screens as one made-up client before reading the list of known problems. Learn offered investing to someone with 29% card debt, and no list had it.
+- Dec 25: `layout.cjs` covers the older web app, not `app/`. For `app/`, measure the width and the lined-up boxes for every made-up client at 390, 1280 and 1440.

@@ -23,9 +23,8 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 ### Old features (Wednesday, every second week)
 
 1. Walk every made-up client to the one-page plan and fix the worst thing found. Comes back to the top of this list after it is done. (Lines 1, 2. Eli, Dec 25: "every variation of his clients walked through".)
-2. The nine rows marked Rough in `docs/FEATURES.md` (on `beta`), one in a run, in this order: the monthly check-in boxes get ranges to tap, goals and life (own amount, odd dates), statements (say when a mortgage payment is assumed), the card vault (no fee card for a person with no pay), bank files (loan and tuition rows under Fun), then the rest. (Lines 3, 8.)
-3. Learn has 625 skills with nothing to read behind them. Show only what fits this person's plan, and give those few something to do. (Line 6: delete more. From `docs/FEATURES.md`.)
-4. The calculators list has 54 entries and is the same for everyone. Put the ones that fit this person first and fold the rest. (Lines 5, 6. From `docs/FEATURES.md`.)
+2. What is left of the rows marked Rough in `docs/FEATURES.md` (on `beta`), one in a run: goals and life (own amount, odd dates), tuition rows in a bank file, a second adult on the plan, two states, random markets against the history replay, the tax view for a pension. (Lines 3, 8.)
+3. Learn: give the three skills offered something to do or read behind them. The list itself is folded now. (Line 6.)
 
 ### The look (Wednesday, the other weeks)
 
@@ -57,4 +56,4 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ## Done
 
-(none yet)
+- Dec 25: check-in by taps; Learn and the calculators follow the person; the card vault waits for debt; My money amounts line up; bank words, mortgage date and the 0% tax line fixed. On `beta`, commit b215d4b3.
