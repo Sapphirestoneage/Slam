@@ -17,7 +17,7 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
   const base = await local.serve();
   const browser = await require('./local.cjs').launch(chromium);
   const refused = [], errors = [];
-  let n = 0, sheet = false, addon = false;
+  let n = 0, sheet = false, addon = false, picture = false;
   for (const [file, kind] of pages().filter(p => !only || p[1] === only)) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.route('**/*', route => {
@@ -61,6 +61,22 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
         if (cell !== 123) errors.push(`${file}: the spreadsheet library did not run under the policy (${cell})`);
         else sheet = true;
       }
+      // The SLAM app reads a picture of a paper with a compiled reader in a worker (vendor/read). No tap above is
+      // sure to choose a picture, so a made-up pay stub is drawn here and read: the policy must let all of it run.
+      if (file.split('\\').join('/') === 'app/index.html') {
+        const { readInPage, stampOf } = require('./read_picture.cjs');
+        const b64 = await page.evaluate(() => {
+          const c = Object.assign(document.createElement('canvas'), { width: 900, height: 500 }), g = c.getContext('2d');
+          g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 500); g.fillStyle = '#111'; g.font = '26px Arial';
+          ['Earnings Statement  Maple Lane Bakery', 'Gross Pay  2,500.00', 'Federal Income Tax  250.00', 'Social Security  155.00', 'Medicare  36.25', 'Net Pay  2,058.75']
+            .forEach((line, i) => g.fillText(line, 50, 70 + i * 70));
+          return c.toDataURL('image/png').split(',')[1];
+        });
+        const got = await page.evaluate(readInPage, { b64, type: 'image/png', name: 'stub.png', kind: 'stub', stamp: stampOf() }).catch(e => ({ why: String(e.message).slice(0, 120), values: [] }));
+        const net = got.values.find(x => x.k === 'net')?.v ?? got.refused ?? got.why;
+        if (net !== 2058.75) errors.push(`${file}: the picture reader did not run under the policy (${net})`);
+        else picture = true;
+      }
       // The game opens a sealed add-on and runs its text (game/account/addon.js: adRun). No add-on is here, so the
       // loader is tried with two lines of its own: one that runs, one that stops with an error.
       if (file.split('\\').join('/') === 'game/index.html') {
@@ -87,6 +103,7 @@ const EXCELJS = require('path').join(__dirname, '../../node_modules/exceljs/dist
   const unique = [...new Set(refused)].filter(r => !known(r));
   console.log(`${n} pages opened. ${unique.length ? `The policy refused ${unique.length} thing(s):` : 'The policy refused nothing.'}`);
   if (sheet) console.log('The spreadsheet library loaded, wrote a workbook and read it back.');
+  if (picture) console.log('The picture reader ran in its worker and read a made-up pay stub.');
   if (addon) console.log('The add-on loader ran a text as a file of the tab, and answered no for a text that stops.');
   unique.slice(0, 60).forEach(r => console.log('  ' + r));
   errors.slice(0, 20).forEach(r => console.log('  error: ' + r));

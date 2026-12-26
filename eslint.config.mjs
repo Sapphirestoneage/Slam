@@ -52,7 +52,7 @@ const BROWSER = Object.fromEntries(
     'requestAnimationFrame cancelAnimationFrame URL URLSearchParams Blob File FileReader FormData Headers Request Response AbortController ' +
     'Event CustomEvent KeyboardEvent MouseEvent Element HTMLElement HTMLInputElement HTMLSelectElement HTMLTextAreaElement Node NodeFilter ' +
     'DOMParser MutationObserver ResizeObserver IntersectionObserver getComputedStyle matchMedia alert confirm prompt crypto performance ' +
-    'structuredClone queueMicrotask TextEncoder TextDecoder Image Audio Worker caches indexedDB atob btoa innerWidth innerHeight scrollTo ' +
+    'structuredClone queueMicrotask TextEncoder TextDecoder Image ImageData createImageBitmap Audio Worker caches indexedDB atob btoa innerWidth innerHeight scrollTo ' +
     'scrollY scrollX devicePixelRatio CSS Intl globalThis self echarts ExcelJS pdfjsLib DecompressionStream CompressionStream ' +
     'SpeechRecognition webkitSpeechRecognition speechSynthesis SpeechSynthesisUtterance Notification screen visualViewport ' +
     'HTMLCanvasElement HTMLButtonElement HTMLAnchorElement HTMLDetailsElement HTMLDialogElement DOMRect Option process ' +

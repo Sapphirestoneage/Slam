@@ -30,17 +30,23 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 776. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 782. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (83)
+### December 2026: open (89)
 
 | # | What it is about |
 |---|---|
+| [781](docs/questions/2026-12.md#q781) | SLAM-PHOTO-1: the app page's policy now allows compiled code from this site (`'wasm-unsafe-eval'`) and a worker from thi |
+| [780](docs/questions/2026-12.md#q780) | SLAM-PHOTO-1: a picture of a bank or card statement gives its totals (start, in, out, end, last 4) and not its dated row |
+| [779](docs/questions/2026-12.md#q779) | SLAM-PHOTO-1: the limits for blurry, dark, glare and cut off were set on drawn pictures only. A soft picture made three  |
+| [778](docs/questions/2026-12.md#q778) | SLAM-PHOTO-1: a value the reader was less than 80 of 100 sure of is always a "Check this one" row, on top, even when the |
+| [777](docs/questions/2026-12.md#q777) | SLAM-PHOTO-1: in "Read it to me", Next keeps the number as Close, so it shows in the card's list with Yes and Change, th |
+| [776](docs/questions/2026-12.md#q776) | SLAM-PHOTO-1: the picture reader keeps 13 MB of files in the repository (`vendor/read`: the reading code twice, for newe |
 | [775](docs/questions/2026-12.md#q775) | PROOF-1 (Dec 26 2026): What if, work left. |
 | [774](docs/questions/2026-12.md#q774) | PROOF-1 (Dec 26 2026): what a kid costs. |
 | [773](docs/questions/2026-12.md#q773) | PROOF-1 (Dec 26 2026): a tuition calculator. |

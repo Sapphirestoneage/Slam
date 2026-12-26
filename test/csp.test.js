@@ -19,7 +19,11 @@ test('no policy allows inline code or code built from text', () => {
   for (const [f] of pages()) {
     const line = readFileSync(join(ROOT, f), 'utf8').match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
     const scripts = line.match(/script-src ([^;]*)/)[1];
-    assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval|\*|data:|http:/, `${f}: script-src is too wide`);
+    const name = f.split('\\').join('/');
+    // 'wasm-unsafe-eval' is for the one page that reads a picture of a paper (app/js/screens/docs-photo.js): it lets a
+    // compiled file from this site run (the reader in vendor/read), and no code built from text. No other page has it.
+    assert.equal(scripts.includes("'wasm-unsafe-eval'"), name === 'app/index.html', `${f}: 'wasm-unsafe-eval' in script-src`);
+    assert.doesNotMatch(scripts.replace("'wasm-unsafe-eval'", ''), /unsafe-inline|unsafe-eval|\*|data:|http:/, `${f}: script-src is too wide`);
     // blob: is for the one page that opens the game's sealed add-ons (game/account/addon.js: adRun), and no other.
     assert.equal(/blob:/.test(scripts), f.split('\\').join('/') === 'game/index.html', `${f}: blob: in script-src`);
     assert.match(line, /default-src 'none'/);

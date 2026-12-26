@@ -78,6 +78,13 @@ export function lineFor(html, kind) {
   if (kind === 'game' && /<script[^>]*\bsrc="features\/book\.js/.test(html)) named.push(sheetLibrary());
   // aliyah.html (US vs Israel) reads the day's shekel rate; that one page may ask that one host, and sends nothing personal
   if (kind === 'web' && /<script[^>]*\bsrc="js\/solo\/aliyah\.js/.test(html)) p['connect-src'] = [...p['connect-src'], 'https://api.frankfurter.dev'];
+  // The app's one page reads a picture of a paper on the device (app/js/screens/docs-photo.js): the reading code is
+  // a compiled file (WebAssembly) that runs in a worker, both from this site (vendor/read). 'wasm-unsafe-eval' lets
+  // a compiled file run and nothing else: code made from text (eval) stays refused.
+  if (kind === 'app' && /<script[^>]*\bsrc="js\/main\.js/.test(html)) {
+    named.push("'wasm-unsafe-eval'");
+    p['worker-src'] = ["'self'"];
+  }
   p['script-src'] = [...p['script-src'], ...new Set(named), ...new Set(hashes)];
   const text = Object.entries(p).map(([k, v]) => `${k} ${v.join(' ')}`).join('; ');
   return `<meta http-equiv="Content-Security-Policy" content="${text}">`;

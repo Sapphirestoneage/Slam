@@ -1544,6 +1544,37 @@ input.num.last4 {
   }
 }
 
+/* A picture of a paper (screens/docs-photo.js): a crop of the line a row was read from, and why to check it.
+   "Read it to me" (screens/docs-call.js): one field and a large number pad. */
+.docrow .crop {
+  display: block;
+  max-width: 100%;
+  max-height: 44px;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.docask .checkit {
+  display: block;
+  color: var(--warn);
+}
+.callpad .big {
+  min-height: 2.6rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.callpad .keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 340px;
+  margin: 8px 0;
+}
+.callpad .keys .btn {
+  min-height: 56px;
+  font-size: 1.4rem;
+}
+
 /* How far you have come (screens/progress.js). */
 main.progress .tiles {
   margin: 10px 0;
