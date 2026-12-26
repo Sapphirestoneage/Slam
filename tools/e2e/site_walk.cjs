@@ -48,8 +48,11 @@ const WIDTHS = (process.env.WALK_WIDTHS || '360').split(',').map(Number);
       for (let pass = 0; pass < 12; pass++) {
         const did = await page.evaluate(() => {
           for (const f of document.querySelectorAll('#main .st-card .st-field')) {
-            const chips = [...f.querySelectorAll('.st-chip')]; if (!chips.length || chips.some(c => c.getAttribute('aria-pressed') === 'true')) continue;
-            const input = f.querySelector('input'); if (input && input.value) continue;
+            // A cost box can hold a second box, folded under it ("How much it goes up in a year"). That one has its own
+            // chips and its own typical value: it is not this box's answer, so only this box's own chips count.
+            const own = e => e.closest('.st-field') === f;
+            const chips = [...f.querySelectorAll('.st-chip')].filter(own); if (!chips.length || chips.some(c => c.getAttribute('aria-pressed') === 'true')) continue;
+            const input = [...f.querySelectorAll('input')].find(own); if (input && input.value) continue;
             (chips[Math.min(1, chips.length - 1)]).click(); return true;
           }
           return false;
