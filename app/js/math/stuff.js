@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, num } from './fmt.js?v=c27f5063';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=c27f5063';
+import { money, pct, num } from './fmt.js?v=93cb3678';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=93cb3678';
 import {
   val,
   couple,
@@ -16,13 +16,13 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=c27f5063';
-import { sources, sourceName, monthly } from './income.js?v=c27f5063';
-import { fill, fillSay, TOTAL } from './guess.js?v=c27f5063';
-import { GROUPS } from './actual.js?v=c27f5063';
-import { labelOf } from './flow.js?v=c27f5063';
-import { retirement } from './retire.js?v=c27f5063';
-import { taxes } from './tax.js?v=c27f5063';
+} from './picture.js?v=93cb3678';
+import { sources, sourceName, monthly } from './income.js?v=93cb3678';
+import { fill, fillSay, TOTAL } from './guess.js?v=93cb3678';
+import { GROUPS } from './actual.js?v=93cb3678';
+import { labelOf } from './flow.js?v=93cb3678';
+import { retirement } from './retire.js?v=93cb3678';
+import { taxes, setAside } from './tax.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -35,6 +35,7 @@ const rough = (p, list, sum) => {
 // Money in: each paycheck and each other source, as an amount a month.
 /** @param {Plan} p */
 export function moneyIn(p) {
+  /** @type {any[]} */
   const rows = [];
   for (const [pre, who] of couple(p)
     ? [
@@ -44,12 +45,16 @@ export function moneyIn(p) {
     : [['', 'Your']]) {
     const amt = val(p, `${pre}pay_amt`),
       every = p.a?.[`${pre}pay_every`];
+    // Work with no tax taken out yet (tax.js setAside): the amount is before tax, and the row says so.
+    const untaxed = !pre && !!setAside(p),
+      own = !pre && ['self', 'gigs'].includes(p.a?.work),
+      tail = untaxed ? 'before the tax you set aside' : 'after tax';
     if (amt != null && every)
       rows.push({
-        label: `${who} paycheck`,
+        label: own ? `${who} pay from work` : `${who} paycheck`,
         v: amt * (PAYS_A_MONTH[every] ?? 1),
-        sub: EVERY[every] ? `${money(amt)} ${EVERY[every]}, after tax` : 'A typical month, after tax',
-        to: `q/${pre}pay_amt?from=plan`,
+        sub: EVERY[every] ? `${money(amt)} ${EVERY[every]}, ${tail}` : `A typical month, ${tail}`,
+        to: `q/${pre}pay_amt?from=in`,
       });
   }
   for (const s of sources(p))
@@ -57,30 +62,31 @@ export function moneyIn(p) {
       label: sourceName(s),
       v: monthly(s),
       sub: monthly(s) == null ? 'Needs its amount' : s.direct ? 'Paid straight to the school' : '',
-      to: s.old ? 'q/between_in?from=plan' : `q/sources?from=plan&open=${s.id}`,
+      to: s.old ? 'q/between_in?from=in' : `q/sources?from=in&open=${s.id}`,
     });
-  const total = takeHome(p);
-  return {
-    rows,
-    total,
-    rough: rough(
-      p,
-      'in',
-      rows.reduce((t, x) => t + (x.v ?? 0), 0)
-    ),
-  };
+  const total = takeHome(p),
+    said = rows.reduce((t, x) => t + (x.v ?? 0), 0);
+  // Pay that varies: the slow month sits under the typical one, to see and to change. It is not part of the total.
+  if (p.a?.pay_every === 'varies')
+    rows.splice(1, 0, {
+      label: 'A slow month',
+      v: val(p, 'slow_month'),
+      st: p.st?.slow_month,
+      sub: 'What comes in when it is lean. Not added to the total.',
+      to: 'q/slow_month?from=in',
+    });
+  return { rows, total, rough: rough(p, 'in', said) };
 }
 
 // Money out: the five groups, what goes to family, once-a-year costs spread over the year, and debt minimums.
 /** @param {Plan} p */
 export function moneyOut(p) {
   /** @type {any[]} */
-  const rows = GROUPS.map(([k, label]) => ({ label, v: val(p, k), st: p.st?.[k], to: `q/${k}?from=plan` }));
+  const rows = GROUPS.map(([k, label]) => ({ label, v: val(p, k), st: p.st?.[k], to: `q/${k}?from=out` }));
   const sup = [].concat(p.a?.dependents ?? []).includes('parent') ? val(p, 'support_amt') : null;
-  if (sup)
-    rows.push({ label: 'To a parent or relative', v: sup, st: p.st?.support_amt, to: 'q/support_amt?from=plan' });
+  if (sup) rows.push({ label: 'To a parent or relative', v: sup, st: p.st?.support_amt, to: 'q/support_amt?from=out' });
   if (val(p, 'yearly'))
-    rows.push({ label: 'Once-a-year costs, a month', v: Math.round(val(p, 'yearly') / 12), to: 'q/yearly?from=plan' });
+    rows.push({ label: 'Once-a-year costs, a month', v: Math.round(val(p, 'yearly') / 12), to: 'q/yearly?from=out' });
   const said = rows.reduce((t, x) => t + (x.v ?? 0), 0),
     min = minimums(p);
   return { rows, total: spending(p), min, left: leftOver(p), rough: rough(p, 'out', said) };
@@ -103,7 +109,8 @@ export function have(p) {
       return { name, rows, sum: rows.reduce((t, x) => t + x.v, 0) };
     })
     .filter(g => g.rows.length);
-  return { groups, biz: business(p), total: netWorth(p) };
+  // owned: the number the My money page shows beside "What you have", so net worth reads as that minus what is owed.
+  return { groups, biz: business(p), total: netWorth(p), owned: groups.reduce((t, g) => t + g.sum, 0) };
 }
 
 // Show the math: every main number of the plan, in words, with how it was worked out.

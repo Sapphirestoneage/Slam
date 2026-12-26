@@ -1486,6 +1486,10 @@
     {
       "id": "spend_home",
       "short": "Rent and utilities",
+      "shortBy": {
+        "own": "Home and utilities",
+        "free": "Utilities and what you chip in"
+      },
       "round": "spend",
       "type": "amount",
       "ask": "Home: rent plus utilities",
@@ -2439,7 +2443,9 @@
       "type": "pick",
       "moves": "What you keep of each dollar",
       "ask": "Where do you pay state income tax?",
+      "sub": "SLAM counts one state for now. If you live in one state and work in another, pick the one you live in.",
       "i": "New York and New York City use their real brackets. For another state you pick its rate.",
+      "then": "state_rate",
       "options": [
         [
           "NYC",
@@ -2459,7 +2465,7 @@
         [
           "other",
           "Another state",
-          ""
+          "Next you pick its tax rate"
         ]
       ]
     },
@@ -2478,7 +2484,7 @@
       ],
       "moves": "What you keep of each dollar",
       "ask": "About what is your state's income tax rate?",
-      "sub": "The rate on your top dollars. Your state's tax page shows it.",
+      "sub": "SLAM has the tax tables of New York only, so for any other state it uses one rate: the rate on your top dollars. Your state's tax page shows it. Not sure? Tap the closest one.",
       "chips": [
         [
           0.03,

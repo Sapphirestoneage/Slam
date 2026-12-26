@@ -3,31 +3,31 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=c27f5063';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { terms } from '../terms.js?v=c27f5063';
-import { steps, stillOpen } from '../flow.js?v=c27f5063';
-import { roughLine } from '../math/rough.js?v=c27f5063';
-import { guesses } from '../math/sharpen.js?v=c27f5063';
-import { returnOf, drawOf } from '../math/retire.js?v=c27f5063';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=c27f5063';
-import { labelOf } from '../math/flow.js?v=c27f5063';
-import { numberFor } from '../math/moves.js?v=c27f5063';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=c27f5063';
-import { focusAll } from '../math/focus.js?v=c27f5063';
-import { checkinCard } from './recur.js?v=c27f5063';
-import { audit } from '../math/audit.js?v=c27f5063';
-import { road } from './road.js?v=c27f5063';
-import { todoBox, sessionCard } from './setup.js?v=c27f5063';
-import { upToCard, logSpend } from './keep.js?v=c27f5063';
-import { calLink, sharpenCard } from './outlook.js?v=c27f5063';
-import * as auth from '../auth.js?v=c27f5063';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=c27f5063';
-import { lead } from '../math/live.js?v=c27f5063';
-import { checkin } from '../math/outlook.js?v=c27f5063';
-import { pieces } from '../math/onepage.js?v=c27f5063';
-import { gentleHero, bigNumbers } from './livecall.js?v=c27f5063';
+import { gather } from '../math/gather.js?v=93cb3678';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { steps, stillOpen } from '../flow.js?v=93cb3678';
+import { roughLine } from '../math/rough.js?v=93cb3678';
+import { guesses } from '../math/sharpen.js?v=93cb3678';
+import { returnOf, drawOf } from '../math/retire.js?v=93cb3678';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=93cb3678';
+import { labelOf } from '../math/flow.js?v=93cb3678';
+import { numberFor } from '../math/moves.js?v=93cb3678';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=93cb3678';
+import { focusAll } from '../math/focus.js?v=93cb3678';
+import { checkinCard } from './recur.js?v=93cb3678';
+import { audit } from '../math/audit.js?v=93cb3678';
+import { road } from './road.js?v=93cb3678';
+import { todoBox, sessionCard } from './setup.js?v=93cb3678';
+import { upToCard, logSpend } from './keep.js?v=93cb3678';
+import { calLink, sharpenCard } from './outlook.js?v=93cb3678';
+import * as auth from '../auth.js?v=93cb3678';
+import { pct, dayMonth } from '../math/fmt.js?v=93cb3678';
+import { lead } from '../math/live.js?v=93cb3678';
+import { checkin } from '../math/outlook.js?v=93cb3678';
+import { pieces } from '../math/onepage.js?v=93cb3678';
+import { gentleHero, bigNumbers } from './livecall.js?v=93cb3678';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -53,20 +53,20 @@ export function plan(root, data, go) {
     sure = sureness(p, data),
     came = focusAll(p, now);
 
+  // Net worth under zero, or FI more than 20 years off: the next milestone leads, and the big numbers wait one tap
+  // down (SLAM-LIVECALL-1). There the road is not drawn again, and the answer is left out when it is the task itself.
+  const ld = lead(p, now);
   // The one sentence that answers what they came for (ticket 21), or where they stand when they named nothing.
   const hero = h(
     'section',
     { class: 'hero' },
     h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
     h('h1', {}, came[0] ? terms(came[0].head) : st.line),
-    came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
-    stepBar(p, st, go, now)
+    came[0]?.more ? h('p', { class: 'muted' }, terms(came[0].more)) : null,
+    ld.gentle ? null : stepBar(p, st, go, now)
   );
-  // Net worth under zero, or FI more than 20 years off: the next milestone and the first step lead, and the big
-  // numbers wait one tap down (SLAM-LIVECALL-1).
-  const ld = lead(p, now),
-    top = ld.gentle ? gentleHero(ld, [stepBar(p, st, go, now)]) : hero,
-    big = x => (ld.gentle ? bigNumbers(hero, x) : x);
+  const top = ld.gentle ? gentleHero(ld, [stepBar(p, st, go, now)]) : hero,
+    big = x => (ld.gentle ? bigNumbers(came[0]?.why === 'stress' ? null : hero, x) : x);
   // On a phone Today holds one thing to do; the whole list is one tap away, on Tasks. The desk has room for it all.
   const list = wholeList(p, go, now, () => go('plan'), wide),
     more = moves.length - 1 + keepDoing(p).length;
@@ -255,8 +255,10 @@ function openBar(p, data, go) {
     'section',
     { class: 'roughbar openbar' },
     h('span', {}, `${said.filter(Boolean).join(', ')}. The plan uses typical numbers for them until you answer.`),
-    so.next ? btn('Pick up where I left off', () => go(`q/${so.next}`), 'primary small') : null,
-    so.areas.map(r => btn(`${r.title}: ${tag(r)}`, () => go(`q/${r.to}${r.open ? '' : '?from=plan'}`), 'ghost small'))
+    so.next ? btn('Pick up where I left off', () => go(`q/${so.next}?from=open`), 'primary small') : null,
+    so.areas
+      .filter(r => r.to !== so.next) // that one has its button already
+      .map(r => btn(`${r.title}: ${tag(r)}`, () => go(`q/${r.to}?from=${r.open ? 'open' : 'plan'}`), 'ghost small'))
   );
 }
 
@@ -373,7 +375,7 @@ export function moveCard(m, i, go) {
       'div',
       { class: 'mhead' },
       h('strong', {}, m.title),
-      h('small', { class: 'muted when' }, m.when ?? (m.date ? `by ${when(m.date)}` : 'after move 1'))
+      h('small', { class: 'muted when' }, m.when ?? sized(m).when) // the Road hands in a bare move: the same words
     ),
     m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
     h('p', {}, terms(m.why)),
@@ -394,5 +396,3 @@ export function moveCard(m, i, go) {
         )
   );
 }
-
-const when = d => (d.getFullYear() === new Date().getFullYear() ? dayMonth(d) : monthYear(d));

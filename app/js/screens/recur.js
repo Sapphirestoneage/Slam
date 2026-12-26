@@ -1,22 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { lineChart } from '../chart.js?v=c27f5063';
-import { snapshot, checkin, outlook, FEELS, feelCheck } from '../math/outlook.js?v=c27f5063';
-import { audit, HOW } from '../math/audit.js?v=c27f5063';
-import { forecast, monthOf } from '../math/forecast.js?v=c27f5063';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=c27f5063';
-import { realDebts } from '../math/picture.js?v=c27f5063';
-import { homeAmounts } from '../math/homes.js?v=c27f5063';
-import { level } from '../math/levels.js?v=c27f5063';
-import { labelOf } from '../math/flow.js?v=c27f5063';
-import { GONE } from '../math/rules.js?v=c27f5063';
-import { money, pct, dayMonth, typed } from '../math/fmt.js?v=c27f5063';
-import { compare, whatIfCard } from './outlook.js?v=c27f5063';
-import { library, scenCard, tryRow, graph } from './decks.js?v=c27f5063';
-import { stillCard } from './keep.js?v=c27f5063';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { lineChart } from '../chart.js?v=93cb3678';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck } from '../math/outlook.js?v=93cb3678';
+import { audit, HOW } from '../math/audit.js?v=93cb3678';
+import { forecast, monthOf } from '../math/forecast.js?v=93cb3678';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=93cb3678';
+import { realDebts } from '../math/picture.js?v=93cb3678';
+import { homeAmounts } from '../math/homes.js?v=93cb3678';
+import { level } from '../math/levels.js?v=93cb3678';
+import { labelOf } from '../math/flow.js?v=93cb3678';
+import { GONE } from '../math/rules.js?v=93cb3678';
+import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=93cb3678';
+import { compare, whatIfCard } from './outlook.js?v=93cb3678';
+import { library, scenCard, tryRow, graph } from './decks.js?v=93cb3678';
+import { stillCard } from './keep.js?v=93cb3678';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -57,6 +58,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
   drawFeels();
   const save = () => {
     store.change(pp => {
+      const was = snapshot(pp, now);
       for (const x of [...(pp.accounts ?? []), ...(pp.debts ?? [])].filter(y => !GONE.includes(y.status))) {
         if (edits[x.id] != null && edits[x.id] !== x.bal) {
           x.bal = edits[x.id];
@@ -68,7 +70,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
         pp.a.feel = String(feel);
         pp.feels = [...(pp.feels ?? []), { v: String(feel), at: now.toISOString() }];
       }
-      pp.history = [...(pp.history ?? []), snapshot(pp, now)].slice(-60);
+      pp.history = checkedIn(pp.history, was, snapshot(pp, now));
     }, 'Monthly check-in');
     go('checkin');
   };
@@ -82,6 +84,8 @@ export function checkinScreen(root, go, data, now = new Date()) {
     h(
       'main',
       { class: 'plan' },
+      h('h1', {}, 'Monthly check-in'),
+      h('p', { class: 'muted' }, 'New balances, one minute. Then this page shows what moved.'),
       m
         ? h(
             'section',
@@ -147,7 +151,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
                   class: 'num',
                   type: 'text',
                   inputmode: 'decimal',
-                  value: x.bal ?? '',
+                  value: x.bal == null ? '' : num(x.bal, 2), // with its commas, like every other amount
                   oninput: e => {
                     const n = typed(e.target.value);
                     edits[x.id] = Number.isFinite(n) && n >= 0 ? n : null;
@@ -212,7 +216,13 @@ export async function sims(root, go, id, now = new Date()) {
       h(
         'main',
         { class: 'plan' },
-        h('p', { class: 'muted' }, 'Try a decision before you make it. Nothing here changes your plan.'),
+        btn('\u2190 What if', () => go('try'), 'ghost small'),
+        h('h1', {}, 'Big decisions'),
+        h(
+          'p',
+          { class: 'muted' },
+          'Try a decision before you make it. Your plan stays as it is until you tap "Use this in my plan" or make a sim your Main.'
+        ),
         scenCard(p, () => sims(root, go, id, now), now),
         whatIfCard(p, () => go('sims'), now),
         await library(go)
@@ -232,7 +242,8 @@ export async function sims(root, go, id, now = new Date()) {
       x: r.x,
       start: monthOf(now, when),
     });
-  let when = 0;
+  let when = 0,
+    added = false;
   const whenRow = h('div', { class: 'chips wrap' });
   const paintWhen = () =>
     whenRow.replaceChildren(
@@ -254,19 +265,22 @@ export async function sims(root, go, id, now = new Date()) {
     return { ...after, ...debtDates, planAge: fc?.fiAge ?? null, fi: fc?.fi ?? after.fi };
   };
   const draw = () => {
-    const r = runSim(p, sim, x, now);
+    const r = runSim(p, sim, x, now),
+      shown = out.querySelector('details.math')?.open; // Show the math stays open from one tap to the next
     out.replaceChildren(
       h(
         'section',
         { class: 'card came' },
-        h('p', { class: 'lead' }, r.line),
+        h('p', { class: 'lead' }, terms(r.line)),
+        // A result that cannot be worked out yet says where its missing answers are.
+        r.to ? btn(r.go, () => go(r.to), 'primary') : null,
         h(
           'ul',
           { class: 'list stmt' },
-          r.rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))
+          r.rows.map(([a, b]) => h('li', {}, h('span', {}, terms(a)), h('strong', {}, b)))
         ),
         graph(r.rows),
-        r.q
+        r.q && !added
           ? [
               h('div', { class: 'label' }, 'Your plan, today → with this'),
               compare(base, withIt(r), now),
@@ -281,28 +295,43 @@ export async function sims(root, go, id, now = new Date()) {
           : null,
         math(r.how),
         sim.needs
-          ? h('p', { class: 'muted small' }, `What it depends on: ${sim.needs} What you can do: ${sim.do}`)
+          ? [
+              h('p', { class: 'muted small' }, `What it depends on: ${sim.needs}`),
+              h('p', { class: 'muted small' }, `What you can do: ${sim.do}`),
+            ]
           : null,
-        canSave
-          ? tryRow(
-              () => ({ stretch: stretch(r) }),
-              () => go('sims')
-            )
-          : null,
-        canSave
+        canSave && !added ? tryRow(() => ({ stretch: stretch(r) }), draw) : null,
+        // This one does change the real plan, so it says so, says where the change lives, and offers Undo.
+        canSave && !added
           ? btn(
               'Use this in my plan',
               () => {
-                store.change(pp => {
-                  (pp.stretches ??= []).push(stretch(r));
-                }, `Added to your plan: ${sim.title}`);
-                go('plan');
+                store.change(
+                  pp => void (pp.stretches ??= []).push(stretch(r)),
+                  `Added to your plan: ${sim.title}`,
+                  true
+                );
+                added = true;
+                draw();
+                toast(`Added to your real plan: ${sim.title}. Your dates now count it.`, () => {
+                  store.undo();
+                  sims(root, go, id, now);
+                });
               },
               'primary wide'
+            )
+          : null,
+        added
+          ? h(
+              'div',
+              { class: 'row' },
+              h('span', { class: 'muted small' }, 'In your real plan now, under Life ahead. You can remove it there.'),
+              btn('Open Goals and life', () => go('life'), 'ghost small')
             )
           : null
       )
     );
+    if (shown) out.querySelector('details.math').open = true;
   };
   if (canSave) paintWhen();
   const input = i => {
@@ -341,15 +370,17 @@ export async function sims(root, go, id, now = new Date()) {
     h(
       'main',
       { class: 'plan' },
-      btn('← All simulators', () => go('sims'), 'ghost small'),
+      btn('← Back', back, 'ghost small'),
       h('h1', {}, sim.title),
       h('p', { class: 'muted' }, sim.sub),
-      h(
-        'section',
-        { class: 'card' },
-        sim.inputs.map(input),
-        canSave ? h('div', { class: 'pre' }, h('div', { class: 'label' }, 'When?'), whenRow) : null
-      ),
+      sim.inputs.length || canSave // nothing to tap: no empty card
+        ? h(
+            'section',
+            { class: 'card' },
+            sim.inputs.map(input),
+            canSave ? h('div', { class: 'pre' }, h('div', { class: 'label' }, 'When?'), whenRow) : null
+          )
+        : null,
       out
     )
   );

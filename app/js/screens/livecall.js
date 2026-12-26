@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { simPlan, tryIn, promote } from '../math/scen.js?v=c27f5063';
-import { RETURNS } from '../math/outlook.js?v=c27f5063';
-import { returnOf } from '../math/retire.js?v=c27f5063';
-import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=c27f5063';
-import { money } from '../math/fmt.js?v=c27f5063';
+import { h, btn, chip, bar, rail, mount, toast } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=93cb3678';
+import { RETURNS } from '../math/outlook.js?v=93cb3678';
+import { returnOf } from '../math/retire.js?v=93cb3678';
+import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=93cb3678';
+import { money } from '../math/fmt.js?v=93cb3678';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
@@ -16,8 +16,10 @@ export function whatIfScreen(root, go, now = new Date()) {
   const p = store.get(),
     age = p.a.age ?? 30,
     stop0 = p.a.retire_age ?? 65,
-    table = h('div', { class: 'cmp' });
-  const redraw = () =>
+    table = h('div', { class: 'cmp' }),
+    will = h('p', { class: 'muted small', role: 'status' });
+  const redraw = () => {
+    will.textContent = `Keep this: ${keepSays(p, w).line}`;
     table.replaceChildren(
       h('div', { class: 'cmprow head' }, h('span', {}, ''), h('strong', {}, 'Real plan'), h('strong', {}, 'What-if')),
       ...sideBySide(p, simPlan(p, { w, stretches: [] }), now).map(r =>
@@ -30,6 +32,7 @@ export function whatIfScreen(root, go, now = new Date()) {
         )
       )
     );
+  };
   const slider = (label, key, min, max, step, start, fmt) => {
     const shown = h('strong', {}, fmt(w[key] ?? start));
     return h(
@@ -64,26 +67,36 @@ export function whatIfScreen(root, go, now = new Date()) {
     );
   drawReturns();
   redraw();
+  // Back, Keep and Discard all stay in the What if place.
   const leave = () => {
     w = {};
-    go('plan');
+    go('try');
   };
   mount(
     root,
-    bar('Try a what-if', leave),
+    rail(go),
     h(
       'main',
       { class: 'plan' },
-      h('div', { class: 'banner whatifbar', role: 'status' }, 'What-if: not saved to the real plan'),
+      btn('\u2190 What if', leave, 'ghost small'),
+      h('h1', {}, 'Change one thing'),
+      h(
+        'p',
+        { class: 'muted' },
+        'Move a slider and see your plan beside the change. Nothing is saved until you tap Keep this.'
+      ),
       h(
         'section',
         { class: 'card whatif' },
         slider('Spend less each month', 'spend', 0, 2000, 50, 0, money),
         slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
-        slider('Work optional by age', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v => String(v)),
+        slider('The age you want work to be optional', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v =>
+          String(v)
+        ),
         h('div', { class: 'pre' }, h('span', { class: 'muted small' }, 'Return after inflation'), returns)
       ),
       h('section', { class: 'card' }, h('h2', {}, 'Side by side'), table),
+      will,
       h(
         'div',
         { class: 'row' },
@@ -92,14 +105,21 @@ export function whatIfScreen(root, go, now = new Date()) {
           () => {
             // The same step as promoting an experiment: dates and rates change now; spending less and earning more
             // go on the list as things to do, and the plan follows once those numbers change.
-            const kept = { ...w };
-            store.change(pp => {
-              const i = (pp.scen ??= []).length;
-              tryIn(pp, i, { w: kept });
-              promote(pp, i);
-              pp.scen.length = Math.min(pp.scen.length, i);
-            }, 'What-if kept');
+            const kept = { ...w },
+              says = keepSays(p, kept);
+            if (!says.any) return toast(says.line);
+            store.change(
+              pp => {
+                const i = (pp.scen ??= []).length;
+                tryIn(pp, i, { w: kept });
+                promote(pp, i);
+                pp.scen.length = Math.min(pp.scen.length, i);
+              },
+              'Kept a what-if',
+              true
+            );
             leave();
+            toast(says.kept, () => store.undo());
           },
           'primary'
         ),
@@ -227,16 +247,22 @@ export function endCall(root, go, data, start, email, now = new Date()) {
 }
 
 // ---- The gentle way in ----
-// On Today when net worth is under zero or FI is more than 20 years off: the next milestone and the first step lead;
-// the big numbers are one tap down.
+// On Today when net worth is under zero or FI is more than 20 years off: the next milestone leads; the big numbers
+// are one tap down. The first step is not named here: "Your next thing to do" says it once, right under.
 export const gentleHero = (ld, stepBar) =>
   h(
     'section',
     { class: 'hero' },
     h('div', { class: 'label' }, 'Your next milestone'),
     h('h1', {}, ld.milestone),
-    ld.first ? h('p', {}, `First step: ${ld.first}`) : null,
     stepBar
   );
+// Once opened it stays open when Today is drawn again (after "I did this", or a phone turned on its side).
+let bigOpen = false;
 export const bigNumbers = (...kids) =>
-  h('details', { class: 'card fold' }, h('summary', {}, 'See the big numbers'), ...kids);
+  h(
+    'details',
+    { class: 'card fold', open: bigOpen || null, ontoggle: e => (bigOpen = e.target.open) },
+    h('summary', {}, 'See the big numbers'),
+    ...kids
+  );

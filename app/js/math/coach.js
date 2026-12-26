@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName, answered, skipped } from '../flow.js?v=c27f5063';
-import { labelOf } from './flow.js?v=c27f5063';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=c27f5063';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=c27f5063';
-import { thingsToDo } from './todo.js?v=c27f5063';
-import { audit, profile } from './audit.js?v=c27f5063';
-import { learned } from './actual.js?v=c27f5063';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=c27f5063';
-import { brief } from './levels.js?v=c27f5063';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=c27f5063';
+import { steps, laterLevels, itemName, answered, skipped } from '../flow.js?v=93cb3678';
+import { labelOf } from './flow.js?v=93cb3678';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=93cb3678';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=93cb3678';
+import { thingsToDo } from './todo.js?v=93cb3678';
+import { audit, profile, said } from './audit.js?v=93cb3678';
+import { sourceName, monthly } from './income.js?v=93cb3678';
+import { learned } from './actual.js?v=93cb3678';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=93cb3678';
+import { brief } from './levels.js?v=93cb3678';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -158,7 +159,13 @@ export function sheet(p, data, now = new Date()) {
   );
   for (const s of asked) {
     const v = p.a?.[s.key];
-    if (v !== undefined) rows.push([s.ask, Array.isArray(v) ? v.join(' + ') : v, p.st?.[s.key] ?? '']);
+    // A tapped choice goes out in its own words ("Every two weeks"), not as the app's code for it. Numbers stay numbers.
+    if (v !== undefined) rows.push([s.ask, typeof v === 'number' ? v : (said(s.q, v) ?? v), p.st?.[s.key] ?? '']);
+  }
+  // What comes in besides the main paycheck: without these lines the pay above does not add up to the take-home.
+  if (p.sources?.length) {
+    rows.push([], ['Other money in', 'A month', 'How sure']);
+    for (const x of p.sources) rows.push([sourceName(x), monthly(x), x.st?.amt ?? '']);
   }
   const live = list => (p[list] ?? []).filter(x => !GONE.includes(x.status));
   rows.push([], ['Account', 'Kind', 'Balance']);

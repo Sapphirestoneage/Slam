@@ -175,7 +175,7 @@ test('every deck fills in for a thin plan and a full one: no card is left with a
         assert.ok(!/[{}]/.test(words), `${d.id}.${c.id}: ${words}`);
         assert.ok(c.title, `${d.id}.${c.id} has a title`);
         assert.ok(
-          !c.to || /^(\.\.\/\w+\.html|[a-z]+(\/[\w-]+)?(\?from=plan)?)$/.test(c.to),
+          !c.to || /^(\.\.\/\w+\.html|[a-z]+(\/[\w-]+)?(\?from=plan|\?goal=\w+)?)$/.test(c.to),
           `${d.id}.${c.id} goes to ${c.to}`
         );
         if (c.to?.startsWith('deck/'))

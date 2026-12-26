@@ -5,11 +5,11 @@
 // No tax rule is written here. The brackets, the standard deduction, Social Security, Medicare and state tax all
 // come from tax.js and ref.js. The rules that are only about paychecks (how a W-4 is read, which lines lower which
 // tax, the state programs) are data: app/data/payroll-2026.json, with a source and a date for each. Pure.
-import { REF } from './ref.js?v=c27f5063';
-import { PAY } from './payref.js?v=c27f5063';
-import { byBrackets } from './shared/taxcore.js?v=c27f5063';
-import { taxOn } from './tax.js?v=c27f5063';
-import { money, pct } from './fmt.js?v=c27f5063';
+import { REF } from './ref.js?v=93cb3678';
+import { PAY } from './payref.js?v=93cb3678';
+import { byBrackets } from './shared/taxcore.js?v=93cb3678';
+import { taxOn } from './tax.js?v=93cb3678';
+import { money, pct } from './fmt.js?v=93cb3678';
 
 export const PERIODS = PAY.periods;
 export const PRETAX = PAY.pretax.lines;
@@ -211,86 +211,150 @@ export function compare(built, stub = {}) {
       why: flag ? (WHY[id] ?? OTHER_WHY)[diff > 0 ? 0 : 1] : null,
     });
   }
+  // A net pay that is off by what the lines marked above are off needs no hunt for a missing line.
+  const net = rows.find(r => r.id === 'net'),
+    marked = rows.filter(r => r.id !== 'net' && r.flag);
+  if (net?.flag && marked.length && Math.abs(net.diff + sum(marked.map(r => r.diff))) <= OFF_BY)
+    net.why = `Your stub pays out ${net.diff > 0 ? 'more' : 'less'}. The lines marked above add up to the difference.`;
   return { rows, flagged: rows.filter(r => r.flag).length, checked: rows.length };
 }
 
-// The year, from this paycheck. left: how many more paychecks like it this year (not set: a whole year of them).
-// earlier: what this year already holds from before (an earlier job, or this job's year-to-date numbers):
-//   { gross, box1, federal, payroll (pay Social Security was taken from), ss, medicare }.
-// facts: what the plan knows for the tax of the year (tax.js taxFacts), so credits and deductions are counted.
-// Gives back the W-2 boxes, the tax for the year, and the refund or the amount owed.
+// What "not a whole year of this paycheck" holds (p.taxx): left (paychecks still to come), earlier (this job so far
+// this year, from the year-to-date column of a stub) and prior (a job left this year). The year uses them only once
+// the set is complete, so a half-typed set never moves the answer. missing: what is still needed, by id.
+/** @param {any} [x] */
+export function yearSoFar(x = {}) {
+  const has = g => !!g && ['gross', 'federal', 'box1', 'payroll', 'state'].some(k => g[k] != null),
+    need = (g, name) => (has(g) ? ['gross', 'federal'].filter(k => g[k] == null).map(k => `${name}.${k}`) : []),
+    started = x.left != null || has(x.earlier) || has(x.prior),
+    missing = !started
+      ? []
+      : [
+          ...(x.left == null ? ['left'] : []),
+          ...(has(x.earlier) || has(x.prior) ? [] : ['some']),
+          ...need(x.earlier, 'earlier'),
+          ...need(x.prior, 'prior'),
+        ],
+    ready = started && !missing.length;
+  return {
+    started,
+    ready,
+    missing,
+    use: ready ? { left: x.left, earlier: x.earlier ?? {}, prior: x.prior ?? {} } : {},
+  };
+}
+
+// The pay of the year from one paycheck: n more like it, what this job already paid (earlier) and a job left this
+// year (prior). A so-far number that was not given is this paycheck's own share of the so-far pay.
 /** @param {any} i @param {any} [o] */
-export function projectYear(i, o = {}) {
-  const { left, earlier = {}, facts = {} } = o;
+function yearPay(i, o = {}) {
+  const { left, earlier = {}, prior = {} } = o;
   const one = rebuild(i),
     n = left ?? one.periods,
+    // How many paychecks like this one the so-far pay comes to.
+    k = i.gross > 0 ? (earlier.gross ?? 0) / i.gross : 0,
+    jobPay = (i.gross ?? 0) * n + (earlier.gross ?? 0),
+    jobBox1 = one.taxable * n + (earlier.box1 ?? one.taxable * k),
+    jobPayroll = one.payrollPay * n + (earlier.payroll ?? one.payrollPay * k),
+    gross = jobPay + (prior.gross ?? 0),
+    box1 = jobBox1 + (prior.box1 ?? prior.gross ?? 0),
+    payrollPay = jobPayroll + (prior.payroll ?? prior.gross ?? 0);
+  return { one, n, k, jobBox1, jobPayroll, gross, box1, payrollPay };
+}
+/** The pay of a year as the tax of the year needs it. @param {any} i @param {any} [o] */
+export function payOfYear(i, o) {
+  const y = yearPay(i, o);
+  return { gross: y.gross, pretax: y.gross - y.box1, ficaFree: y.gross - y.payrollPay };
+}
+
+// The year, from this paycheck. left: how many more paychecks like it this year (not set: a whole year of them).
+// earlier: what this job already paid this year (the year-to-date column of a stub):
+//   { gross, box1, federal, payroll (pay Social Security was taken from), state, city }.
+// prior: a job left this year, from its last stub: { gross, box1, federal, payroll }.
+// facts: what the plan knows for the tax of the year (tax.js taxFacts, and otherIncome), so credits and deductions
+// are counted. A line of the real stub the person typed (i.stub: federal, state, city) is used in place of ours.
+// Gives back the W-2 boxes of this job (every box a number for the year), the tax, and the refund or amount owed.
+/** @param {any} i @param {any} [o] */
+export function projectYear(i, o = {}) {
+  const { earlier = {}, prior = {}, facts = {} } = o;
+  const { one, n, k, jobBox1, jobPayroll, gross, box1, payrollPay } = yearPay(i, o),
     t = REF.tax,
-    line = id => Math.abs(one.lines.find(l => l.id === id)?.v ?? 0),
-    off = pretaxOf(i.pretax),
-    gross = (i.gross ?? 0) * n + (earlier.gross ?? 0),
-    payrollPay = one.payrollPay * n + (earlier.payroll ?? 0),
-    ssPay = Math.min(payrollPay, t.socialSecurityWageBase),
-    box1 = one.taxable * n + (earlier.box1 ?? 0),
-    withheld = line('federal') * n + (earlier.federal ?? 0),
+    line = id => i.stub?.[id] ?? Math.abs(one.lines.find(l => l.id === id)?.v ?? 0),
+    // A year of one line: the paychecks to come, plus what the year already holds (given, or this line's share).
+    year = id => line(id) * n + (earlier[id] ?? line(id) * k),
+    over = pay => Math.max(0, pay - PAY.withholding.extraMedicareOver) * t.additionalMedicareRate,
+    ssPay = Math.min(jobPayroll, t.socialSecurityWageBase),
+    held = line('federal') * n + (earlier.federal ?? 0),
+    withheld = held + (prior.federal ?? 0),
     // The extra Medicare an employer takes is on pay over $200,000 at that job; the tax itself goes by filing status.
-    extraTaken = Math.max(0, payrollPay - PAY.withholding.extraMedicareOver) * t.additionalMedicareRate;
+    extraTaken = over(jobPayroll) + over(prior.payroll ?? prior.gross ?? 0),
+    other = facts.otherIncome ?? 0;
   const w2 = {
-    box1: cents(box1),
-    box2: cents(withheld),
+    box1: cents(jobBox1),
+    box2: cents(held),
     box3: cents(ssPay),
     box4: cents(ssPay * t.socialSecurityRate),
-    box5: cents(payrollPay),
-    box6: cents(payrollPay * t.medicareRate + extraTaken),
+    box5: cents(jobPayroll),
+    box6: cents(jobPayroll * t.medicareRate + over(jobPayroll)),
     box12: Object.fromEntries(
       [
-        ...Object.keys(PRETAX).map(id => [PRETAX[id].box12, (i.pretax?.[id] ?? 0) * n]),
-        ...Object.keys(AFTER).map(id => [AFTER[id].box12, (i.after?.[id] ?? 0) * n]),
-      ].filter(([code, v]) => code && v > 0)
+        ...Object.keys(PRETAX).map(id => [PRETAX[id].box12, (i.pretax?.[id] ?? 0) * (n + k)]),
+        ...Object.keys(AFTER).map(id => [AFTER[id].box12, (i.after?.[id] ?? 0) * (n + k)]),
+      ]
+        .filter(([code, v]) => code && v > 0)
+        .map(([code, v]) => [code, cents(v)])
     ),
-    box16: cents(box1),
-    box17: cents(line('state') * n),
-    box19: cents(line('city') * n),
+    box16: cents(jobBox1),
+    box17: cents(year('state')),
+    box19: cents(year('city')),
   };
-  const year = taxOn({
+  const args = {
       ...facts,
-      gross: gross + (facts.otherIncome ?? 0),
-      unearned: facts.otherIncome ?? 0,
+      gross: gross + other,
+      unearned: other,
       pretax: gross - box1,
       ficaFree: gross - payrollPay,
       filing: i.filing ?? facts.filing ?? 'single',
       place: i.place ?? facts.place ?? 'none',
       stateRate: i.stateRate ?? facts.stateRate ?? 0,
-    }),
+    },
+    tax = taxOn(args),
     // Income tax after credits, plus any extra Medicare tax the employer did not take (or took too much of).
-    due = year.federal + year.parts.extraMedicare - extraTaken,
-    owed = cents(due - withheld);
+    due = tax.federal + tax.parts.extraMedicare - extraTaken,
+    owed = cents(due - withheld),
+    soFar = (earlier.federal ?? 0) + (prior.federal ?? 0);
   return {
     w2,
     paychecks: n,
     tax: cents(due),
     withheld: cents(withheld),
+    extraTaken,
     owed,
-    year,
+    args,
+    year: tax,
+    // So-far lines nobody gave are this paycheck's share of the so-far pay: the screen marks them as estimates.
+    shared: k > 0,
     v: owed,
     how:
-      `Tax for ${REF.year} on ${money(box1)} of taxed pay, after credits: ${money(due)}. ` +
+      `Tax for ${REF.year} on ${money(box1)} of taxed pay` +
+      `${other > 0 ? ` and ${money(other)} of other income` : ''}, after credits: ${money(due)}. ` +
       `Your paychecks hold back ${money(withheld)} over the year ` +
-      `(${money(line('federal'))} each, ${n} of them${earlier.federal ? `, plus ${money(earlier.federal)} so far` : ''}). ` +
+      `(${money(line('federal'))} each, ${n} of them${soFar ? `, plus ${money(soFar)} so far` : ''}). ` +
       (owed > 0
         ? `That leaves ${money(owed)} to pay with your return.`
         : `That is ${money(-owed)} more than the tax, so it comes back as a refund.`),
   };
 }
 
-// A year of pre-tax lines and gross pay as the tax view needs them, from one paycheck.
-/** @param {any} i */
-export function yearOf(i) {
-  const n = PERIODS[i.every] ?? 26,
-    off = pretaxOf(i.pretax);
-  return {
-    gross: (i.gross ?? 0) * n,
-    pretax: off.income * n,
-    ficaFree: off.payroll * n,
-    roth: (i.after?.roth401k ?? 0) * n,
-  };
+// The take-home pay the plan runs on, next to this paycheck: the real stub's net pay when it was typed, or the
+// rebuilt one. null when they are paid on a different rhythm or are within a few dollars.
+/** @param {{planEvery?: string, planAmt?: number|null, every?: string, net: number, stubNet?: number|null}} i */
+export function homeOffer({ planEvery, planAmt, every, net, stubNet }) {
+  const v = Math.round(stubNet ?? net);
+  if (!every || planEvery !== every || planAmt == null || Math.abs(planAmt - v) <= OFF_BY) return null;
+  return { v, was: planAmt, real: stubNet != null };
 }
+
+// Amounts to tap for a line most people know as a share of pay: [dollars, words] for each percent.
+export const shareTaps = (gross, pcts) =>
+  gross > 0 ? pcts.map(pc => [Math.round((gross * pc) / 100), `${pc}%: ${money((gross * pc) / 100)}`]) : [];

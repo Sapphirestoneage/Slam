@@ -2,16 +2,17 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=c27f5063';
-import { goalPlans } from './goalplans.js?v=c27f5063';
-import { forecast } from './forecast.js?v=c27f5063';
-import { debtPlan } from './moves.js?v=c27f5063';
-import { path, currentStep } from './path.js?v=c27f5063';
-import { thingsToDo } from './todo.js?v=c27f5063';
-import { fourNumbers } from './today.js?v=c27f5063';
-import { keyDates } from './outlook.js?v=c27f5063';
-import { labelOf } from './flow.js?v=c27f5063';
-import { money, monthYear, addMonths } from './fmt.js?v=c27f5063';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=93cb3678';
+import { goalPlans } from './goalplans.js?v=93cb3678';
+import { forecast } from './forecast.js?v=93cb3678';
+import { retirement } from './retire.js?v=93cb3678';
+import { debtPlan } from './moves.js?v=93cb3678';
+import { path, currentStep } from './path.js?v=93cb3678';
+import { thingsToDo } from './todo.js?v=93cb3678';
+import { fourNumbers } from './today.js?v=93cb3678';
+import { keyDates, pickedSay } from './outlook.js?v=93cb3678';
+import { labelOf } from './flow.js?v=93cb3678';
+import { money, monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -84,6 +85,7 @@ export function nextMilestone(p, now = new Date()) {
     when = m => monthYear(addMonths(now, m));
   if (step === 'cover') return 'Next: a month that ends with money left';
   if (step === 'littlee') return `Next: ${money(littleE(p))} buffer`;
+  if (step === 'match') return 'Next: your full 401(k) match';
   if (step === 'heavy' && first)
     return `Next: ${labelOf(heavy.find(d => d.id === first.id))} paid off by ${when(first.doneAt)}`;
   if (step === 'bige' && bigE(p).v != null) return `Next: big e, ${money(bigE(p).v)} saved`;
@@ -131,13 +133,15 @@ export function sideBySide(p, q, now = new Date()) {
       const fc = forecast(x, now);
       return fc?.fiAt == null
         ? 'Not in view yet'
-        : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.floor(fc.fiAge)})`;
+        : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`; // rounded, as on every screen
     },
+    picked = x => pickedSay(retirement(x, now)), // the age picked: its own row, apart from the age the plan reaches
     surplus = x => (leftOver(x).v == null ? null : leftOver(x).v + (x.a?.adj_invest ?? 0)),
     a = netWorthPath(p, now),
     b = netWorthPath(q, now);
   return [
-    { label: 'Work optional (FI)', real: fiWords(p), what: fiWords(q) },
+    { label: 'Work optional, following your plan', real: fiWords(p), what: fiWords(q) },
+    { label: 'To stop at the age you picked', real: picked(p), what: picked(q) },
     { label: 'Left each month', real: say(surplus(p)), what: say(surplus(q)) },
     ...(a && b
       ? a.map((x, i) => ({

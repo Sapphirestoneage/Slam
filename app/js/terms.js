@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One glossary (data/glossary.json). terms(text) gives the text back with each money term it knows turned into a
 // tap: the tap opens one small sheet with the plain meaning. main.js hands the glossary in once, at the start.
-import { h, btn } from './ui.js?v=c27f5063';
+import { h, btn } from './ui.js?v=93cb3678';
 
 let LIST = [],
   FIND = null,
@@ -18,12 +18,19 @@ export const glossary = () => LIST;
 export const termOf = word =>
   LIST.find(t => [t.term, ...(t.also ?? [])].some(w => w.toLowerCase() === String(word).toLowerCase()));
 
+// Esc, or a tap anywhere else (the Menu button too), closes the sheet: it never stays open behind something.
+let shut = () => {};
 function show(t) {
-  sheet?.remove();
-  const shut = () => {
+  shut();
+  const away = e => (e.key === 'Escape' || (e.type === 'click' && !e.target.closest?.('.term, .termsheet'))) && shut();
+  shut = () => {
     sheet?.remove();
     sheet = null;
+    removeEventListener('keydown', away);
+    removeEventListener('click', away);
   };
+  addEventListener('keydown', away);
+  addEventListener('click', away);
   sheet = h(
     'div',
     { class: 'termsheet', role: 'dialog', 'aria-label': t.term },
@@ -55,15 +62,15 @@ export function terms(text) {
     const t = termOf(m[1]);
     if (!t || seen.has(t.id)) continue;
     seen.add(t.id);
-    out.push(
-      text.slice(at, m.index),
-      h(
+    // A full stop or a comma right after the term stays with it, so it never starts the next line on its own.
+    const tail = /^[.,;:!?)]+/.exec(text.slice(m.index + m[1].length))?.[0] ?? '',
+      tap = h(
         'button',
         { type: 'button', class: 'term', 'aria-label': `What does ${m[1]} mean?`, onclick: () => show(t) },
         m[1]
-      )
-    );
-    at = m.index + m[1].length;
+      );
+    out.push(text.slice(at, m.index), tail ? h('span', { class: 'nb' }, tap, tail) : tap);
+    at = m.index + m[1].length + tail.length;
   }
   out.push(text.slice(at));
   return out;

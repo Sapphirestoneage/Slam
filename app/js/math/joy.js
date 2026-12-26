@@ -3,14 +3,14 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. The sums are the shared core's own functions (shared/enough.js). No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Also the fulfillment curve and the Enough number (enough, at the end). Pure.
-import { SIM, RULES } from './rules.js?v=c27f5063';
-import { val, takeHome, payOf, couple } from './picture.js?v=c27f5063';
-import { taxes, taxFacts, grossFor } from './tax.js?v=c27f5063';
-import { GROUPS, repeatsOf, learned } from './actual.js?v=c27f5063';
-import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=c27f5063';
-import { forecast } from './forecast.js?v=c27f5063';
-import { retirement } from './retire.js?v=c27f5063';
-import { money, pct, num } from './fmt.js?v=c27f5063';
+import { SIM, RULES } from './rules.js?v=93cb3678';
+import { val, takeHome, payOf, couple, hasPay } from './picture.js?v=93cb3678';
+import { taxes, taxFacts, grossFor } from './tax.js?v=93cb3678';
+import { GROUPS, repeatsOf, learned } from './actual.js?v=93cb3678';
+import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=93cb3678';
+import { forecast } from './forecast.js?v=93cb3678';
+import { retirement } from './retire.js?v=93cb3678';
+import { money, pct, num } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
@@ -67,7 +67,8 @@ export function trueWage(p) {
 /** @param {Plan} p */
 export const hourly = p => {
   const pay = takeHome(p).v;
-  return trueWage(p)?.real || (pay > 0 ? pay / SIM.workHours : null);
+  // Money from family or school is not pay for an hour of work: with no job there are no hours of work to count.
+  return trueWage(p)?.real || (pay > 0 && hasPay(p) ? pay / SIM.workHours : null);
 };
 
 // The shared core reads the lines (enJoy in shared/enough.js: one function for the web app, the game and this app).
@@ -104,7 +105,10 @@ export function joy(p) {
       wage
     ).rows,
     // The rated groups, most joy per $100 first.
-    ranked = groups.filter(l => l.joy != null).sort((a, b) => b.per100 - a.per100 || b.amt - a.amt);
+    ranked = groups.filter(l => l.joy != null).sort((a, b) => b.per100 - a.per100 || b.amt - a.amt),
+    // By the taps alone, whatever each costs: the group tapped highest and the one tapped lowest (more money first).
+    loved = [...ranked].sort((a, b) => b.joy - a.joy || b.amt - a.amt)[0],
+    flat = [...ranked].sort((a, b) => a.joy - b.joy || b.amt - a.amt)[0];
   if (!R.ready) return { ready: false, groups, bills, wage, of: groups.length, rated: 0 };
   return {
     ready: true,
@@ -117,12 +121,21 @@ export function joy(p) {
     // The joy of an average dollar, 1 to 5: each group's joy weighted by its money.
     dollarJoy: R.dollarJoy,
     lovedShare: R.lovedShare,
+    // The ranking divides the tap by the money, so it can run against the taps. This line is the taps themselves.
+    tapLine:
+      ranked.length < 2 || loved.joy === flat.joy
+        ? null
+        : `By your own taps, ${loved.name} brings you the most joy (${loved.joy} of 5) and ${flat.name} the least ` +
+          `(${flat.joy} of 5, ${money(flat.amt)} a month). The list below divides each tap by what it costs, so a ` +
+          `small cost can rank above something you love.`,
     most: ranked[0],
     least: ranked.length > 1 ? ranked.at(-1) : null,
     v: R.dollarJoy,
     how:
-      `Joy per $100 is your joy tap divided by the hundreds of dollars a month. Hours of work is the money ` +
-      `divided by ${wage ? money(wage) : 'your take-home'} an hour (take-home over a full-time month). ` +
+      `Joy per $100 is your joy tap divided by the hundreds of dollars a month. ` +
+      (wage
+        ? `Hours of work is the money divided by ${money(wage)} an hour (take-home over a full-time month). `
+        : 'Hours of work are left out: no pay for work is in your plan. ') +
       `The joy of an average dollar weighs each group's tap by its money. A group with no tap is left out.`,
   };
 }

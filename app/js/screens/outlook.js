@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { whatIf, outlook, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=c27f5063';
-import { returnOf, drawOf } from '../math/retire.js?v=c27f5063';
-import { steps, answered, laterLevels } from '../flow.js?v=c27f5063';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=c27f5063';
-import { tryRow } from './decks.js?v=c27f5063';
-import { appHome } from '../math/invite.js?v=c27f5063';
+import { h, btn, chip, math } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { whatIf, outlook, agesSay, fiMoved, pickedSay, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=93cb3678';
+import { returnOf, drawOf } from '../math/retire.js?v=93cb3678';
+import { steps, answered, laterLevels } from '../flow.js?v=93cb3678';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=93cb3678';
+import { tryRow } from './decks.js?v=93cb3678';
+import { appHome } from '../math/invite.js?v=93cb3678';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -32,9 +33,23 @@ export function compare(base, after, now = new Date()) {
           date
         )
       : null,
-    row('Work optional, following your plan', base.planAge, after.planAge, ageOf),
-    row('Work optional, at today\u2019s pace', base.fiAge, after.fiAge, ageOf),
-    row('FI number', base.fi, after.fi, v => (v == null ? '?' : money(v)))
+    h(
+      'li',
+      {},
+      h('span', {}, 'Work optional, following your plan'),
+      h('strong', {}, agesSay(base.planAge, after.planAge))
+    ),
+    h(
+      'li',
+      {},
+      h('span', {}, 'Work optional, at today\u2019s pace'),
+      h('strong', {}, agesSay(base.fiAge, after.fiAge))
+    ),
+    base.stop === after.stop
+      ? null
+      : h('li', {}, h('span', {}, 'To stop at the age you picked'), h('strong', {}, pickedSay(after))),
+    row(terms('FI number'), base.fi, after.fi, v => (v == null ? '?' : money(v))),
+    fiMoved(base, after) ? h('li', {}, h('small', { class: 'muted' }, fiMoved(base, after))) : null
   );
 }
 
@@ -82,12 +97,16 @@ export function whatIfCard(p, again, now = new Date()) {
   // Collapsed until opened: a tap on the title shows the sliders.
   return h(
     'details',
-    { class: 'card whatif', open: Object.keys(w).length ? true : null },
+    { class: 'card whatif fold', open: Object.keys(w).length ? true : null },
     h(
       'summary',
       {},
-      h('h2', {}, 'Quick sliders \u25b8'),
-      h('span', { class: 'muted small' }, 'Spend less, earn more, retire sooner: see every date move')
+      h(
+        'div',
+        {},
+        h('h2', {}, 'Quick sliders'),
+        h('span', { class: 'muted small' }, 'Spend less, earn more, a different age: see every date move')
+      )
     ),
     h(
       'p',
@@ -97,7 +116,15 @@ export function whatIfCard(p, again, now = new Date()) {
     ),
     slider('Spend less each month', 'spend', 0, 1000, 50, 0, money),
     slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
-    slider('Work optional by age', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v => `age ${v}`),
+    slider(
+      'The age you want work to be optional',
+      'stop',
+      Math.max(35, Math.ceil(age) + 5),
+      75,
+      1,
+      stop0,
+      v => `age ${v}`
+    ),
     presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
     presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p)),
     out,

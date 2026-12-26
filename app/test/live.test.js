@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changes, recapText, lead, sideBySide, suggestedSteps, netWorthPath } from '../js/math/live.js';
-import { whatIf } from '../js/math/outlook.js';
+import { whatIf, pickedSay } from '../js/math/outlook.js';
+import { forecast } from '../js/math/forecast.js';
+import { simPlan, keepSays, tryIn, promote } from '../js/math/scen.js';
 
 const NOW = new Date(2026, 11, 15, 12);
 const house = id =>
@@ -62,4 +64,49 @@ test('the what-if side by side: the same plan shows the same, spending less move
   assert.notEqual(fi.real, fi.what);
   assert.equal(rows.find(r => r.label === 'Left each month').what, '$4,600');
   assert.equal(netWorthPath(p, NOW)[0].v, 156000); // today: the net worth itself
+});
+
+test('the what-if rounds the age like every other screen, and the age picked has a row of its own', () => {
+  const p = house('F'),
+    fc = forecast(p, NOW),
+    rows = sideBySide(p, whatIf(p, { stop: 50 }), NOW),
+    plan = rows.find(r => r.label === 'Work optional, following your plan'),
+    picked = rows.find(r => r.label === 'To stop at the age you picked');
+  // One age for one thing: the same rounding as the simulators and Today (it used to be cut down to the year).
+  assert.ok(plan.real.endsWith(`(age ${Math.round(fc.fiAge)})`));
+  // Moving the age slider shows at once: the row names both ages and what each asks a month.
+  assert.match(picked.real, /^Age 65: /);
+  assert.match(picked.what, /^Age 50: /);
+  assert.notEqual(picked.real, picked.what);
+  assert.equal(pickedSay({ fi: 1, stop: 65, onTrack: true }), 'Age 65: what goes in today gets you there');
+  assert.equal(pickedSay({ fi: 1, stop: 47, onTrack: false, need: 2345.4 }), 'Age 47: $2,345 a month');
+});
+
+test('Keep this says what it will change before the tap, and trying without it changes nothing', () => {
+  const p = house('F'),
+    before = JSON.stringify(p);
+  simPlan(p, { w: { spend: 350, stop: 47 }, stretches: [] });
+  sideBySide(p, whatIf(p, { spend: 350, stop: 47 }), NOW);
+  assert.equal(JSON.stringify(p), before, 'a what-if is a copy: the plan is as it was');
+  const none = keepSays(p, { spend: 0, earn: 0, stop: 65 });
+  assert.equal(none.any, false);
+  assert.match(none.line, /^Nothing to keep yet/);
+  const k = keepSays(p, { spend: 350, stop: 47 });
+  assert.deepEqual(k.plan, ['work optional by age 47 (it was 65)']);
+  assert.deepEqual(k.todo, ['Spend $350 less a month']);
+  assert.match(
+    k.line,
+    /^Changes your real plan: .* Adds to your to-do list: Spend \$350 less a month\. Your spending and pay stay/
+  );
+  assert.equal(
+    k.kept,
+    'Kept. Changes your real plan: work optional by age 47 (it was 65). Adds to your to-do list: Spend $350 less a month.'
+  );
+  // What it says is what promoting does.
+  const q = structuredClone(p);
+  tryIn(q, 0, { w: { spend: 350, stop: 47 } });
+  promote(q, 0);
+  assert.equal(q.a.retire_age, 47);
+  assert.equal(q.todos.at(-1).text, 'Spend $350 less a month');
+  assert.equal(q.a.spend_fun, p.a.spend_fun);
 });

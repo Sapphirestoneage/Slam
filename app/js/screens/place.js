@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The page of one of the five places (places.js): its screens as a list of rows. A whole row is the target. On My
 // money each row carries its number, so the page is also the picture at a glance.
-import { h, btn, rail, mount } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { PLACES } from '../places.js?v=c27f5063';
-import { moneyIn, moneyOut, have } from '../math/stuff.js?v=c27f5063';
-import { realDebts } from '../math/picture.js?v=c27f5063';
-import { money } from '../math/fmt.js?v=c27f5063';
+import { h, btn, rail, mount } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { PLACES } from '../places.js?v=93cb3678';
+import { moneyIn, moneyOut, have } from '../math/stuff.js?v=93cb3678';
+import { realDebts } from '../math/picture.js?v=93cb3678';
+import { money } from '../math/fmt.js?v=93cb3678';
 
 // The number beside a My money row: what the math says, or nothing when there is none yet.
 function amounts(p) {
@@ -35,11 +35,11 @@ export function place(root, go, id) {
       h(
         'ul',
         { class: 'list' },
-        here.lines.map(([to, name]) =>
+        here.lines.map(([to, name, what]) =>
           h(
             'li',
             { class: 'skill' },
-            h('div', {}, h('strong', {}, name)),
+            h('div', {}, h('strong', {}, name), what ? h('small', { class: 'muted' }, what) : null),
             says[to] ? h('span', { class: 'amt' }, says[to]) : null,
             btn('Open', () => go(to), 'ghost small', { 'aria-label': `Open: ${name}` })
           )

@@ -301,6 +301,13 @@
           "label": "Public service job (government or nonprofit)",
           "opts": [[0, "No"], [1, "Yes"]],
           "d": 0
+        },
+        {
+          "k": "pay",
+          "label": "Pay before tax, for a year",
+          "opts": [[0, "What comes in today"], [30000, ""], [45000, ""], [60000, ""], [80000, ""], [120000, ""]],
+          "d": 0,
+          "f": "money"
         }
       ],
       "needs": "your income, your family size and your loans.",

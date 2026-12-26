@@ -202,7 +202,7 @@ test('Settings is its own screen of the app, and the site menu, the app menu, Pr
   const read = f => readFileSync(new URL(f, ROOT), 'utf8'), acct = read('app/js/screens/account.js');
   assert.match(acct, /export function settings\(root, go\)/); assert.ok(read('app/js/main.js').includes("route === 'settings'"));
   for (const need of ["'Signed in as '", 'Eli can see this plan, and can fill things in with me (coach on)', "'Sign out'"]) assert.ok(acct.includes(need), need);
-  assert.ok(read('app/js/places.js').includes("['settings', 'Settings']"), 'the app\'s own menu (the five places)');
+  assert.ok(read('app/js/places.js').includes("['settings', 'Settings'"), 'the app\'s own menu (the five places)');
   assert.ok(navFile().account.in.some(l => l.label === 'App settings' && l.href === 'app/#/settings'), 'the three-bar menu, Account (the app has its own sign-in)');
   assert.ok(acct.includes("go('settings')") && !read('app/js/screens/profile.js').includes("'Your account'"), 'Profile keeps one row that opens it');
   assert.ok(read('app/js/screens/invite.js').includes("h('a', { href: '#/settings' }, 'Settings')"), 'the claim line links to it');

@@ -130,7 +130,17 @@ test('the student loan simulator sets the three plans side by side', () => {
   assert.doesNotMatch(pslf.rows[2][1], /tax on it/);
   assert.match(pslf.line, /only lowers what is forgiven/);
   assert.match(runSim(base(), sim('loans'), {}, NOW).line, /no student loan/);
-  assert.match(runSim(base({ filing: undefined }, LOAN), sim('loans'), {}, NOW).line, /pay and tax questions/);
+  // Not a dead end (usability finding): what is missing is named, and the result carries the place that takes it.
+  const stuck = runSim(base({ filing: undefined }, LOAN), sim('loans'), {}, NOW);
+  assert.match(stuck.line, /Still missing: how you file\./);
+  assert.deepEqual([stuck.to, stuck.go], ['paycheck', 'Answer in My paycheck']);
+  // A student with no pay taps what they expect to earn: the income plans then ask for a real payment.
+  const today = runSim(base({ work: 'student' }, LOAN), sim('loans'), {}, NOW),
+    later = runSim(base({ work: 'student' }, LOAN), sim('loans'), { pay: 60000 }, NOW);
+  assert.match(today.line, /^This uses what comes in today\. Tap a pay above/);
+  assert.doesNotMatch(later.line, /Tap a pay above/);
+  assert.match(later.how, /Income \$60,000 \(the pay you tapped\)/);
+  assert.notEqual(today.rows[1][0], later.rows[1][0]);
 });
 
 test('a private student loan is left out of the federal plans, by a tap or by its lender', () => {

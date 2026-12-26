@@ -369,7 +369,19 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   );
   const of = id => PLACES.find(x => x.id === id).lines.map(l => l[0]);
   // My money is the one place facts are changed; Plan is what they add up to; What if changes nothing.
-  assert.deepEqual(of('money'), ['call', 'gather', 'in', 'out', 'owe', 'have', 'life', 'actual', 'checkin']);
+  assert.deepEqual(of('money'), [
+    'call',
+    'gather',
+    'docs',
+    'in',
+    'paycheck',
+    'out',
+    'owe',
+    'have',
+    'life',
+    'actual',
+    'checkin',
+  ]);
   assert.deepEqual(of('results'), [
     'path',
     'progress',
@@ -377,7 +389,9 @@ test('12. the five places are the whole layout: every screen is in exactly one o
     'tasks',
     'ratios',
     'statements',
+    'taxview',
     'later',
+    'markets',
     'charts',
     'math',
   ]);

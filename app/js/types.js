@@ -67,6 +67,7 @@
  * @property {number} [draw] The share of the pile taken in the first year (0.04).
  * @property {number} [stocks] The share in stocks (0.75).
  * @property {number} [claim] The age Social Security starts: 62, 67 or 70.
+ * @property {number} [stop] The age work stops, when one was tapped in place of the age the plan gets there.
  * @property {string} [scene] Social Security's future: 'full', 'cut' or 'none'.
  * @property {number} [health] Health insurance a month before 65.
  * @property {number} [part] Part-time pay a month after work stops.
@@ -167,12 +168,17 @@
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.
  * @property {boolean} [sharePlaces] Also save the names of places to the account. Off unless turned on.
  * @property {string} [pageName] The name printed at the top of the one-page plan.
- * @property {any} [pay] One paycheck, as the paycheck page holds it: gross, every, w4 { step2, step3, a, b, c },
- *   pretax and after (each line of one paycheck), stub (the lines of the real stub, to compare), and st (how sure
- *   each number is).
+ * @property {any} [pay] One paycheck, as the paycheck page holds it: gross, every, varies (the pay changes, so gross
+ *   is a usual paycheck), w4 { step2, step3, a, b, c }, pretax and after (each line of one paycheck), stub (the
+ *   lines of the real stub, to compare), and st (how sure each number is).
  * @property {any} [taxx] What the tax view knows beyond the answers: ira and hsaDirect (paid in by hand), tuition
  *   and tuitionEarly, benefits, pension and withdrawals (a year, once retired), benchmark (the marketplace plan for
- *   a year), withheld (box 2 of a W-2), left and earlier (a job that started mid-year), and st.
+ *   a year), withheld (box 2 of a W-2), left (paychecks still to come), earlier (this job so far this year) and
+ *   prior (a job left this year), and st.
+ * @property {{values: Record<string, {v: number|string, from: string, sure: boolean, line?: string}>, seen: string[]}} [docs]
+ *   Bring your documents: each value a document gave, by field (v: a number or a short pick, from: the kind of
+ *   document, sure: the person said it is right, line: the id of the card, loan or account it belongs to), and the
+ *   kinds of document seen. Never the file, its name or its text.
  */
 
 export {};

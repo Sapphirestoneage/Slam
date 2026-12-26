@@ -3,12 +3,13 @@
 // is
 // done. The first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown",
 // which never counts as done.
-import { RULES } from './rules.js?v=c27f5063';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple } from './picture.js?v=c27f5063';
-import { ladder, retiredDraw } from './flow.js?v=c27f5063';
-import { retirement } from './retire.js?v=c27f5063';
-import { money } from './fmt.js?v=c27f5063';
-import { soloWork, isRetired } from './income.js?v=c27f5063';
+import { RULES } from './rules.js?v=93cb3678';
+import { REF } from './ref.js?v=93cb3678';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple } from './picture.js?v=93cb3678';
+import { ladder, retiredDraw } from './flow.js?v=93cb3678';
+import { retirement } from './retire.js?v=93cb3678';
+import { money } from './fmt.js?v=93cb3678';
+import { soloWork, isRetired } from './income.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -78,6 +79,8 @@ export function path(p) {
           act: 'Get your full 401(k) match',
           name: 'Free money',
           get: 'Your job adds money every paycheck.',
+          // Not working and not looking (caring for someone, studying): no "once you have a job", only what it takes.
+          word: !job && !retired && p.a?.work !== 'between' ? 'Comes with a job' : undefined,
           done: retired
             ? 'skip'
             : !job
@@ -102,7 +105,8 @@ export function path(p) {
       act: be.v == null ? 'Build your big cushion' : `Build your big cushion to ${money(be.v)}`,
       name: 'Big e (Rule of 5)',
       get: 'Losing a job becomes a plan, not a panic.',
-      done: ld.bige.done,
+      // While the cash is the runway, big e waits with little e: the same cash is not also a cushion that is done.
+      done: ld.hold ? 'hold' : ld.bige.done,
     },
     {
       id: 'invest',
@@ -160,7 +164,9 @@ export function beside(p, now = new Date()) {
     done = id => steps.find(s => s.id === id)?.done === true,
     ret = retirement(p, now),
     year = now.getFullYear(),
-    roth = RULES.iraLimit * (couple(p) ? 2 : 1),
+    // Each person's limit for the year: more from 50 (the IRS catch-up).
+    iraFor = a => RULES.iraLimit + ((a ?? 0) >= 50 ? REF.limits.ira.catchUp50 : 0),
+    roth = iraFor(val(p, 'age')) + (couple(p) ? iraFor(val(p, 'p_age') ?? val(p, 'age')) : 0),
     open = done('coast'),
     on = p.a?.giving_on === 'yes',
     give = val(p, 'giving_year');

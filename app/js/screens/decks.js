@@ -2,15 +2,16 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { deck, eventOf, tick, quote } from '../math/decks.js?v=c27f5063';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=c27f5063';
-import { monthOf } from '../math/forecast.js?v=c27f5063';
-import { compare } from './outlook.js?v=c27f5063';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { deck, eventOf, tick, quote } from '../math/decks.js?v=93cb3678';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=93cb3678';
+import { monthOf } from '../math/forecast.js?v=93cb3678';
+import { compare } from './outlook.js?v=93cb3678';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=c27f5063')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=93cb3678')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -18,7 +19,7 @@ const quiet = (fn, again) => {
 // A link out of the app (an older SLAM tool) is a real link; a place in the app is a button.
 const door = (to, kids, cls) =>
   to.startsWith('../')
-    ? h('a', { class: cls, href: to }, kids)
+    ? h('a', { class: cls, href: to, target: '_blank', rel: 'noopener' }, kids)
     : h('button', { type: 'button', class: cls, onclick: () => goTo(to) }, kids);
 let goTo = () => {};
 
@@ -56,7 +57,11 @@ export const tryRow = (make, done) =>
           let held;
           store.change(pp => (held = tryIn(pp, i, make())), `Tried in ${name}`, true);
           done();
-          toast(held ? `Saved in ${name}. Main is as it was.` : 'Nothing to try yet. Change something first.');
+          toast(
+            held
+              ? `Saved in ${name}, beside Main on Big decisions. Main is as it was.`
+              : 'Nothing to try yet. Change something first.'
+          );
         },
         'ghost small'
       )
@@ -93,21 +98,22 @@ const numRow = (n, again) => {
 
 const OPEN = new Set(),
   keep = (k, e) => OPEN[e.target.open ? 'add' : 'delete'](k);
-const card = (c, again, now) =>
+// only: the one card of its page opens by itself, so the page is not a single closed fold.
+const card = (c, again, now, only = false) =>
   h(
     'details',
     {
       class: 'card fold',
-      open: OPEN.has(c.key) ? true : null,
+      open: only || OPEN.has(c.key) ? true : null,
       ontoggle: e => keep(c.key, e),
     },
     h('summary', {}, c.done ? `Done: ${c.title}` : c.title),
-    c.text ? h('p', {}, c.text) : null,
+    c.text ? h('p', {}, terms(c.text)) : null,
     c.rows.length
       ? h(
           'ul',
           { class: 'list stmt' },
-          c.rows.map(([a, b]) => h('li', {}, h('span', {}, a), h('strong', {}, b)))
+          c.rows.map(([a, b]) => h('li', {}, h('span', {}, terms(a)), h('strong', {}, b)))
         )
       : null,
     graph(c.rows),
@@ -168,7 +174,7 @@ export async function deckScreen(root, go, data, id, now = new Date()) {
       f.of ? h('p', {}, h('strong', {}, `${f.done} of ${f.of} done.`), ' Tap a card to open it.') : null,
       f.cards.map(c => [
         c.layer && c.layer !== layer ? h('h2', { class: 'more' }, (layer = c.layer)) : null,
-        card(c, again, now),
+        card(c, again, now, f.cards.length === 1),
       ])
     )
   );
@@ -188,7 +194,7 @@ export async function library(go) {
     return h(
       'details',
       { class: 'card fold', open: OPEN.has(g) ? true : null, ontoggle: e => keep(g, e) },
-      h('summary', {}, `${g}: ${rows.length}`),
+      h('summary', {}, `${g}: ${rows.length} to try`),
       h('div', { class: 'simlist' }, rows)
     );
   });

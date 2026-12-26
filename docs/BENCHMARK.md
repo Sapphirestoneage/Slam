@@ -1,4 +1,195 @@
-# Financial Coaching Jobs: How Leading Software Handles Them
+# Benchmark map: what six planning products take in and give back, and where SLAM stands
+
+Written 2026-12-26.
+
+## How to read this
+
+- One table. Each row is one input (something a person or a professional enters) or one output (a report or an export).
+- Six columns say whether each product has it. The SLAM column says "has it", "has it differently" or "missing". SLAM here means the app in `app/`.
+- Every "has it differently" has a note that starts "On purpose:" (with the reason) or "Gap:". Every "has it" names the file or screen.
+- The rows are in this document's own words. No vendor wording and no vendor screen is copied.
+
+## About the sources
+
+The vendor sites could not be opened from this machine on 2026-12-26. The network allowlist of the session does not include them. So no cell in the six product columns was checked against a vendor's own help page in this run. Each cell carries a mark that says where it came from:
+
+| Mark | Where the cell came from |
+|---|---|
+| (s) | A web search summary of a public page, read 2026-12-25. The page itself was not opened. |
+| (o) | The older notes (Part 2 of this file), researched November 2026, when the pages were opened. |
+| (m) | Memory. Not checked again. |
+
+Cell values: "yes", "no", "partly" (a narrower form, or it comes from a document and is not typed), "unknown" (the sources reached did not describe it, the feature may still exist), "n/a" (the question does not fit that kind of product). Treat every (s) and (m) cell as likely, not confirmed.
+
+To check each cell against the vendor's own pages, allow these hosts in the session's network settings:
+
+- help.rightcapital.com
+- www.rightcapital.com
+- emoneyadvisor.com
+- www.moneyguidepro.com
+- www.envestnet.com
+- help.holistiplan.com
+- www.holistiplan.com
+- help.boldin.com
+- www.boldin.com
+- projectionlab.com
+
+Other limits: MoneyGuide has the most (m) cells. eMoney's help center needs an advisor login, so its cells lean on press releases and news. Holistiplan reads documents and works on tax; it is not a full planner, so most planner rows read "no" for it. The count of 1,000 runs for MoneyGuide comes from plans that advisory firms published, not from a vendor page.
+
+The SLAM column was filled by reading the code on branch `beta` on 2026-12-26. Two parts of this batch were still in the build then: the document reader (`app/js/math/docread.js`, screen `#/docs`) was not in the tree, and the retirement engine adapter (`app/js/math/retireplan.js`) had no screen yet. Rows that depend on them say so.
+
+## Part 1: the table
+
+108 rows: 50 "has it", 35 "has it differently", 23 "missing".
+
+| Area | Input or output | RightCapital | eMoney | MoneyGuide | Holistiplan | Boldin | ProjectionLab | SLAM | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| Input: household | Who is in the household (each adult, with age or birth date) | yes (o) | yes (o) | yes (m) | yes (s) | yes (o) | yes (o) | has it differently | On purpose: the plan asks for an age and whether there is a partner, not a name or a birth date. `app/data/questions.json` (`age`, `couple`, `p_age`). |
+| Input: household | Children and other people who depend on the household | yes (o) | yes (m) | yes (m) | partly (m) | yes (m) | yes (m) | has it | `app/data/questions.json` (`dependents`, `kids_n`), used by `app/js/math/tax.js`. |
+| Input: household | The person can fill in the plan, not only the professional | yes (o) | yes (o) | yes (m) | partly (s) | yes (o) | yes (o) | has it | Alone, or with a coach on a call: `app/js/screens/call.js`, `app/js/screens/together.js`, `app/js/screens/invite.js`. |
+| Input: household | Made-up data to start from before real numbers are in | yes (o) | yes (o) | unknown | yes (s) | unknown | yes (o) | has it differently | On purpose: typical numbers stand in, greyed, until each real answer replaces one. `app/js/math/rough.js`. |
+| Input: household | The professional can change the intake questions | yes (o) | yes (s) | unknown | no (s) | no (s) | no (s) | has it | The admin edits wording, order and when a question shows: `app/js/screens/editor.js`. |
+| Input: income | Pay from a job | yes (o) | yes (o) | yes (m) | partly (s) | yes (o) | yes (o) | has it differently | On purpose: the plan asks for take-home pay, the number people know. Gross pay is worked back (`app/js/math/tax.js`) or taken from the stub (`app/js/math/paycheck.js`). |
+| Input: income | How often pay arrives | no (o) | unknown | no (m) | no (s) | unknown | yes (o) | has it | `pay_every` in `app/data/questions.json`; pay periods in `app/js/math/paycheck.js`. |
+| Input: income | One paycheck rebuilt from gross pay to net pay, line by line | no (s) | unknown | no (m) | unknown | no (o) | no (s) | has it | `app/js/math/paycheck.js`, screen `#/paycheck`. It compares with the real stub and flags a line off by more than $5. Rules in `app/data/payroll-2026.json`. |
+| Input: income | Form W-4 or other withholding settings | no (o) | unknown | unknown | unknown | unknown | yes (o) | has it | `federalWithholding` in `app/js/math/paycheck.js` (IRS Pub 15-T). |
+| Input: income | Workplace plan saving as dollars, a percent of pay, or the yearly limit | yes (o) | yes (m) | yes (m) | no (s) | yes (o) | yes (m) | has it differently | Gap: dollars only (`retire_monthly`, and the pre-tax lines of the stub in `app/js/math/paycheck.js`). No percent of pay and no "up to the limit" choice. |
+| Input: income | Employer match | yes (o) | yes (m) | yes (m) | no (s) | yes (o) | unknown (o) | has it differently | Gap: the plan asks whether the match is taken and for one amount (`match`, `match_amt`). It has no match formula by tiers. |
+| Input: income | Income from self-employment or a business | yes (m) | yes (m) | yes (m) | partly (s) | yes (m) | yes (m) | has it | `work` answer and income sources (`app/js/math/income.js`); self-employment tax in `app/js/math/tax.js`. |
+| Input: income | Pay in company stock (options, units that vest, purchase plans) | yes (m) | yes (m) | yes (m) | no (s) | unknown | yes (m) | missing | Later: `BACKLOG.md` BL.6 (vesting schedule). |
+| Input: income | Rent from a property | yes (m) | yes (m) | yes (m) | partly (m) | yes (s) | yes (s) | has it differently | Gap: rent is one line under other income (`app/js/math/income.js`). The plan has no property costs and no rental tax lines. |
+| Input: income | One-time money coming in (a windfall, an inheritance) | yes (m) | yes (m) | yes (m) | no (s) | yes (s) | yes (m) | missing | Later: `SPEC-DRIFT.md` F210 (expected inheritance). |
+| Input: taxes | Filing status | yes (m) | yes (m) | yes (m) | partly (s) | yes (m) | yes (m) | has it | `filing` in `app/data/questions.json`; `app/js/math/tax.js`. |
+| Input: taxes | State of residence, for state tax | yes (m) | yes (m) | yes (m) | partly (s) | yes (m) | yes (s) | has it differently | Gap: New York (state and city) by its own brackets and credits. Any other state by one rate. `app/js/math/statetax.js`. |
+| Input: taxes | Bring in a federal return (Form 1040) as a PDF | yes (s) | yes (s) | unknown | yes (s) | no (s) | no (s) | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. No scans yet. `app/js/math/docread.js`, screen `#/docs`. In the build now (not in the tree on 2026-12-26). |
+| Input: taxes | Bring in a W-2, a 1099 or a pay stub | partly (s) | unknown | unknown | unknown | no (s) | no (s) | has it differently | Gap: pay stub and W-2 as text PDFs only, no 1099 and no photo. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Input: taxes | Deductions: the standard amount or an itemized list | yes (m) | yes (m) | partly (m) | partly (s) | partly (m) | yes (m) | has it | `app/js/math/tax.js` takes the larger one; `app/js/math/taxview.js` shows which. `SPEC-DRIFT.md` F039 still lists this as not built. |
+| Input: taxes | Choice of which future tax law to assume | yes (s) | unknown | unknown | yes (m) | unknown | unknown | missing | Gap: next year in the tax view uses the 2026 rules. The 2027 numbers are not in the data yet. |
+| Input: spending | Living costs as one total | yes (o) | yes (o) | yes (m) | no (s) | yes (o) | yes (o) | has it | `spend_total`; `app/js/math/guess.js`. |
+| Input: spending | A budget by category | yes (o) | yes (o) | yes (m) | no (s) | yes (o) | partly (o) | has it | Five spending groups in `app/data/questions.json`; `app/js/math/safe.js`, `app/js/math/keep.js`. |
+| Input: spending | Spending after work stops, set apart from spending today | yes (o) | yes (m) | yes (m) | no (s) | yes (m) | yes (o) | has it | `ret_spend`; everyday spending by age in `app/js/math/after.js`. |
+| Input: spending | Health care and Medicare costs | yes (o) | yes (m) | yes (m) | partly (s) | yes (o) | yes (m) | has it | Own cover, then Medicare premiums and out-of-pocket costs, each person: `app/js/math/after.js`. |
+| Input: spending | Cost of long-term care | yes (o) | yes (m) | yes (m) | no (s) | yes (s) | unknown | has it | A what-if late in life: `app/js/math/after.js`, `app/js/screens/later.js`. |
+| Input: debts | Loans and cards with balance, rate and payment | yes (o) | yes (m) | yes (m) | no (s) | yes (o) | yes (o) | has it | Ten debt kinds in `app/js/math/rules.js`; `app/js/screens/ledger.js`; `app/js/math/debt.js`. |
+| Input: debts | A mortgage linked to its home | yes (m) | yes (m) | yes (m) | partly (m) | yes (s) | yes (o) | has it differently | Gap: the mortgage is a debt line and the home value is an account line. Nothing links the two. `app/js/math/rules.js`, `app/js/math/homes.js`. |
+| Input: debts | Extra payments on a debt | yes (o) | unknown (o) | unknown | no (s) | yes (o) | yes (o) | has it | `extra` in `app/js/math/debt.js`; simulator "Pay extra on a debt, or invest it" (`app/data/sims.json`). |
+| Input: debts | Order of payoff: highest rate first or smallest balance first | yes (o) | unknown (o) | unknown | no (s) | unknown (o) | unknown (o) | has it | Simulator "Which debt first": `app/js/math/sims-money.js`. |
+| Input: debts | What a refinance would change | yes (o) | unknown | unknown | no (s) | unknown | unknown | has it | Simulator "Refinance a debt": `app/js/math/sims-money.js`. |
+| Input: accounts | Account kinds: workplace plan, IRA, Roth, HSA, education plan, taxable | yes (o) | yes (o) | yes (m) | no (s) | yes (o) | yes (o) | has it differently | Gap: twelve kinds in `app/js/math/rules.js`, with no 529 and no 457 kind. Those go under "Something else". |
+| Input: accounts | Holdings listed one by one, by ticker | yes (m) | yes (o) | yes (m) | no (s) | unknown | no (m) | missing | Later: `BACKLOG.md` BL.2 (look up tickers and fund data). |
+| Input: accounts | What was paid for an investment (cost basis) | yes (m) | yes (m) | yes (m) | no (s) | yes (m) | yes (o) | has it differently | Gap: one rule stands in for every taxable account. Half of what comes out counts as growth (`gainShare` in `app/js/math/rules.js`). |
+| Input: accounts | Homes and other things owned | yes (m) | yes (o) | yes (m) | no (s) | yes (s) | yes (o) | has it | Home value is an account kind (`app/js/math/rules.js`); amounts to tap in `app/js/math/homes.js`. |
+| Input: accounts | Assumed return and inflation | yes (m) | yes (m) | yes (m) | no (s) | yes (o) | yes (o) | has it differently | On purpose: one set of assumptions, each with its source, so every screen agrees (`app/js/math/rules.js`). The person picks the share in stocks (`app/js/math/later.js`). |
+| Input: insurance | Life insurance policies | yes (o) | yes (o) | yes (m) | no (s) | partly (o) | unknown (o) | has it differently | Gap: one answer and one amount (`life`, `life_amt`). No list of policies. |
+| Input: insurance | Disability and long-term care policies | yes (o) | yes (m) | yes (s) | no (s) | partly (m) | no (s) | has it differently | Gap: one answer about disability cover (`disability`). No policy details and no long-term care policy. |
+| Input: insurance | Home, car and umbrella policies | yes (o) | yes (m) | unknown | yes (s) | no (s) | partly (o) | missing | Gap. |
+| Input: insurance | Annuities | yes (m) | yes (m) | yes (s) | no (s) | yes (s) | unknown | missing | Gap. ("Annuity math" in `app/js/math/retireways.js` is a way to take money out, not an annuity the person owns.) |
+| Input: goals | Age to stop working | yes (o) | yes (m) | yes (m) | no (s) | yes (o) | yes (o) | has it | `retire_age`; simulator "Stop working earlier or later". |
+| Input: goals | Paying for education | yes (o) | yes (m) | yes (m) | no (s) | yes (m) | yes (m) | has it | Goal kinds for school and for the kids' tuition: `app/js/math/goalplans.js`. |
+| Input: goals | A large purchase | yes (o) | yes (o) | yes (m) | no (s) | yes (m) | yes (o) | has it | `app/js/math/goalplans.js`; simulators "Buy a car" and "A big one-time spend". |
+| Input: goals | Goals put in order of importance | unknown | unknown | yes (m) | no (s) | partly (o) | partly (o) | has it | The rank decides which goal gets spare money first: `app/js/math/life.js`; drag to rank in `app/js/screens/life.js`. |
+| Input: goals | Life events on a timeline | yes (o) | yes (m) | unknown | no (s) | yes (o) | yes (o) | has it | Each milestone has a "can" date and a "want" date: `app/js/math/life.js`, `app/js/screens/life.js`. |
+| Input: goals | Money to leave behind | yes (m) | yes (m) | yes (m) | no (s) | yes (s) | unknown | missing | Gap. |
+| Input: retirement | The age the plan runs to | yes (m) | yes (m) | yes (m) | no (s) | yes (o) | yes (m) | has it differently | On purpose: every plan is tested to age 95, longer than most lives (`planToAge` in `app/js/math/rules.js`). |
+| Input: retirement | Which accounts money comes out of first | yes (m) | yes (m) | yes (m) | no (s) | yes (s) | yes (s) | has it differently | Gap: the order is the engine's default (`app/js/math/retireplan.js`). The person chooses how much comes out (eight ways), not from where. |
+| Input: retirement | A plan to move pre-tax money to Roth | yes (s) | yes (s) | yes (m) | yes (s) | yes (s) | yes (s) | has it differently | Gap: one rule, up to the top of the 22% bracket each year (`tryConversions` in `app/js/math/retireplan.js`). No other target. |
+| Input: retirement | Withdrawals the IRS requires from pre-tax accounts | yes (m) | yes (m) | yes (m) | partly (m) | yes (s) | yes (m) | has it | `requiredOut` in `app/js/math/retireplan.js`; `requiredWithdrawal` in `app/js/math/taxview.js`. |
+| Input: retirement | Early access to retirement money without a penalty (72(t) payments) | unknown | unknown | unknown | no (s) | unknown | yes (s) | missing | Gap. A related idea is Later: `BACKLOG.md` (Roth conversion ladder). |
+| Input: Social Security and pensions | Social Security benefit | yes (m) | yes (m) | yes (s) | partly (s) | yes (s) | yes (s) | has it | Estimated from pay, or the figure from the statement (`ss_pia`): `app/js/math/social.js`. |
+| Input: Social Security and pensions | Age to start Social Security | yes (m) | yes (m) | yes (s) | no (s) | yes (s) | yes (s) | has it | `CLAIMS` in `app/js/math/social.js`. |
+| Input: Social Security and pensions | Pension | yes (m) | yes (m) | yes (m) | partly (s) | yes (s) | yes (s) | has it differently | Gap: a pension counts once it pays (`app/js/math/income.js`, `taxx.pension` in `app/js/math/taxview.js`). A pension that starts in the future is Later (`SPEC-DRIFT.md` F209). |
+| Input: estate | Checklist of papers: will, power of attorney, health care directive | yes (s) | yes (m) | unknown | yes (s) | yes (m) | unknown | has it differently | On purpose: the plan asks yes or no and turns a "no" into a thing to do. It does not hold the papers. `will`, `proxy`; `app/js/math/gaps.js`, `app/js/math/outlook.js`. |
+| Input: estate | Who inherits each account | partly (s) | yes (m) | yes (m) | partly (s) | unknown | unknown | has it differently | Gap: one yes or no for all retirement accounts (`benef`), not a name on each account. |
+| Input: estate | Trusts and planned gifts | yes (s) | yes (m) | yes (s) | partly (s) | no (s) | unknown | missing | Gap. |
+| Output: net worth and cash flow | Net worth statement | yes (o) | yes (o) | yes (m) | no (s) | yes (o) | yes (o) | has it | `app/js/screens/statements.js`; `app/js/math/picture.js`. |
+| Output: net worth and cash flow | Net worth over time | yes (o) | unknown (o) | unknown | no (s) | unknown (o) | yes (o) | has it | One row a month from check-ins and bank files: `app/js/math/progress.js`, `app/js/screens/progress.js`. |
+| Output: net worth and cash flow | Cash flow table, year by year | yes (o) | yes (m) | yes (m) | no (s) | yes (m) | yes (s) | has it differently | Gap: the forecast runs month by month (`app/js/math/forecast.js`) and the years after work come from `app/js/math/retireplan.js`. No one table shows every year of the plan. |
+| Output: net worth and cash flow | Cash flow drawn as a flow diagram | unknown | unknown | unknown | no (s) | unknown | yes (s) | has it differently | Gap: where the money goes each month is a list by account (`app/js/math/flow.js`), not a diagram. |
+| Output: net worth and cash flow | Budget next to real spending | yes (o) | yes (o) | unknown | no (s) | unknown | no (s) | has it | From the money log and bank files: `app/js/math/safe.js`, `app/js/math/actual.js`. |
+| Output: net worth and cash flow | Debt payoff schedule | yes (o) | unknown (o) | unknown | no (s) | unknown (o) | yes (o) | has it | Month by month: `app/js/math/debt.js`; chart in `app/js/screens/charts.js`. |
+| Output: tax | The year's tax in the order of Form 1040 | yes (s) | yes (m) | yes (m) | yes (s) | partly (m) | yes (s) | has it | `app/js/math/taxview.js`, screen `#/taxview`. From the plan's own numbers, each line with its math. |
+| Output: tax | Reads an uploaded return, including scans | yes (s) | yes (s) | unknown | yes (s) | no (s) | no (s) | has it differently | On purpose: text PDFs only, read in the browser. No server and no AI calls in this run, so no scan reading. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Output: tax | Room left in the tax bracket | yes (s) | yes (s) | yes (s) | yes (s) | yes (m) | yes (s) | has it | `app/js/math/taxview.js`; "bracket room" in `app/js/math/depth.js`. |
+| Output: tax | Marginal rate and effective rate | yes (m) | yes (m) | unknown | yes (m) | yes (m) | yes (s) | has it | `app/js/math/taxview.js`. |
+| Output: tax | What Roth conversions change, year by year | yes (s) | yes (s) | yes (m) | yes (s) | yes (s) | yes (s) | has it | The same plan with and without conversions: `tryConversions` in `app/js/math/retireplan.js`. The screen is in the build now. |
+| Output: tax | Medicare premium tiers by income (IRMAA) | yes (s) | unknown | yes (s) | yes (s) | yes (s) | yes (s) | missing | Gap. Medicare premiums are counted (`app/js/math/after.js`), the income tiers are not. |
+| Output: tax | Capital gains brackets and the 3.8% tax on investment income | yes (s) | unknown | unknown | yes (m) | unknown | yes (s) | has it differently | Gap: gains are taxed by their own lines after work stops (`app/js/math/tax.js`, `app/js/math/later.js`). The tax view has no gains lines and the 3.8% tax is not counted. |
+| Output: tax | State tax estimate | yes (m) | yes (m) | yes (m) | partly (s) | yes (m) | yes (s) | has it | `app/js/math/statetax.js`. New York in full; any other state by one rate (see the state row above). |
+| Output: tax | Amount to pay during the year to avoid a penalty | unknown | unknown | unknown | yes (s) | unknown | unknown | missing | Gap. `app/js/math/paycheck.js` gives the refund or the amount owed for the year, not the penalty-safe amount. |
+| Output: tax | Two tax years or two cases side by side | yes (s) | yes (m) | yes (s) | yes (s) | yes (o) | yes (o) | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/taxview.js`), but next year uses the 2026 rules. |
+| Output: retirement | Random market runs | yes (o) | yes (o) | yes (s) | no (s) | yes (o) | yes (s) | has it | 1,000 runs with a fixed seed: `app/js/math/retireplan.js`, on the MIT-licensed engine of Zack Williams in `game/vendor`. The screen is in the build now. |
+| Output: retirement | Replay of real market history | unknown | unknown | no (m) | no (s) | no (m) | yes (o) | has it | Every stretch since 1871: `app/js/math/later.js`, `app/js/screens/later.js`, `app/data/history.json`. |
+| Output: retirement | Share of runs in which the money lasts | yes (o) | yes (o) | yes (s) | no (s) | yes (o) | yes (o) | has it differently | On purpose: shown as a count, "X of 100 work", which reads plainer than a percent and carries no verdict. `app/js/math/retireplan.js`. |
+| Output: retirement | Range of outcomes (bands or percentiles) | partly (o) | yes (o) | unknown | no (s) | yes (o) | yes (o) | has it | Percentile bands in `summaryOf`, `app/js/math/retireplan.js`. |
+| Output: retirement | Tests against hard times | yes (o) | yes (o) | yes (s) | no (s) | yes (o) | yes (o) | has it | The hardest stretch of history (`app/js/math/later.js`); simulator "Lose my job". |
+| Output: retirement | Spending that moves with the market inside limits | yes (m) | unknown | unknown | no (s) | yes (s) | unknown | has it | Guardrails and seven other ways to take money out: `app/js/math/retireways.js`, `app/js/math/later.js`. |
+| Output: retirement | One figure for how much is safe to spend a year after work | unknown | unknown | unknown | no (s) | yes (o) | unknown | has it differently | Gap: the solver names the one change that reaches 90 of 100 (`oneChange` in `app/js/math/retireplan.js`), which can be a spending change. No standing figure. (`app/js/math/safe.js` is this month's spending, a different number.) |
+| Output: retirement | What-if cases or a solver | yes (o) | yes (o) | yes (s) | yes (s) | yes (o) | yes (o) | has it | Main and three sims (`app/js/math/scen.js`), 19 simulators (`app/data/sims.json`), and the solver in `app/js/math/retireplan.js`. |
+| Output: retirement | Switch between today's dollars and future dollars | yes (o) | unknown | unknown | no (s) | partly (o) | yes (o) | has it differently | On purpose: every number is in today's dollars, so a person can compare it with prices they know. `app/js/math/later.js`, `app/js/math/retireplan.js`. |
+| Output: Social Security | Starting ages compared side by side | yes (o) | yes (s) | yes (s) | no (s) | yes (s) | partly (s) | has it | `claimTable` in `app/js/math/later.js`. |
+| Output: Social Security | What the survivor keeps if one partner dies | unknown | unknown | yes (s) | no (s) | unknown | unknown | has it | `survivor` in `app/js/math/social.js`. |
+| Output: insurance | How much life insurance is needed | yes (o) | yes (o) | yes (s) | no (s) | no (s) | no (s) | has it differently | Gap: a rule of thumb, ten times a year of pay when someone counts on it (`app/js/math/gaps.js`). Not worked from the survivor's cash flow. |
+| Output: insurance | How much disability or long-term care cover is needed | yes (o) | yes (m) | yes (s) | no (s) | partly (m) | no (s) | has it differently | Gap: a thing to do ("price disability insurance", `app/js/math/gaps.js`) and a long-term care cost what-if (`app/js/math/after.js`). No cover amount. |
+| Output: insurance | Review of home, car and umbrella cover | unknown | unknown | unknown | yes (s) | no (s) | no (s) | missing | Gap. |
+| Output: estate | Chart of who gets what | yes (s) | yes (s) | yes (m) | partly (s) | no (s) | no (s) | missing | Gap. |
+| Output: estate | Federal estate tax estimate | yes (s) | yes (m) | yes (s) | unknown | partly (m) | unknown | missing | Gap. |
+| Output: estate | A will or trust summed up in plain words | no (s) | unknown | unknown | yes (s) | no (s) | no (s) | missing | Gap. |
+| Output: the plan on paper | One-page summary | yes (o) | yes (o) | yes (m) | yes (m) | yes (o) | yes (o) | has it | `app/js/math/onepage.js`, `app/js/screens/onepage.js`. |
+| Output: the plan on paper | Full report as a PDF | yes (o) | yes (o) | yes (s) | yes (s) | yes (o) | yes (o) | has it differently | On purpose: the plan is one page, printed or saved as a PDF by the browser. No server builds a file. `app/js/screens/onepage.js`. |
+| Output: the plan on paper | The client can open the plan online | yes (o) | yes (o) | yes (m) | no (m) | yes (o) | yes (o) | has it | A share link with a read-only page and file links: `app/js/screens/together.js`, `app/js/screens/invite.js`. |
+| Output: the plan on paper | The professional's own name and logo on reports | yes (m) | yes (m) | yes (m) | yes (m) | no (s) | unknown | missing | Gap. |
+| Output: export | Spreadsheet file (CSV or Excel) | yes (m) | yes (m) | unknown | unknown | partly (o) | yes (s) | has it | An .xlsx with live formulas, a changed file brought back, and a CSV: `app/js/screens/export.js`, `app/js/math/book.js`, `app/js/math/bookin.js`. |
+| Output: export | PDF | yes (o) | yes (o) | yes (s) | yes (s) | yes (o) | yes (s) | has it | Print or save as PDF: `app/js/screens/onepage.js`. |
+| Output: export | Raw data file (JSON) or a programming interface | unknown | unknown | unknown | unknown | unknown | yes (o) | missing | Gap. The spreadsheet goes out and comes back, which covers part of the need. |
+| Output: documents | A place that stores the household's documents | yes (o) | yes (o) | unknown | partly (m) | no (s) | no (s) | missing | Not planned: a document is read in the browser and is not uploaded or kept. |
+| Output: documents | Reads statements into the plan | yes (s) | yes (s) | unknown | no (s) | no (s) | no (s) | has it | Bank and card files and text PDF statements: `app/js/math/bankfile.js`, `app/js/math/pdf.js`, `app/js/math/actual.js`. More kinds in `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Output: documents | Reads insurance policy pages | partly (s) | unknown | unknown | yes (s) | no (s) | no (s) | missing | Gap. The document reader takes a benefits summary, not a policy page. |
+| Output: documents | Reads estate documents | unknown | unknown | unknown | yes (s) | no (s) | no (s) | missing | Gap. |
+| Output: documents | Reads pay stubs | unknown | unknown | unknown | unknown | no (s) | no (s) | has it differently | Gap: a pay stub as a text PDF only (`app/js/math/docread.js`, in the build now (not in the tree on 2026-12-26)). A stub can also be typed in on `#/paycheck`. |
+| Output: documents | Leaves out Social Security and account numbers when it reads | yes (s) | unknown | unknown | unknown | n/a | n/a | has it differently | On purpose: nothing leaves the browser, so no server sees these numbers. Not checked here: whether `app/js/math/docread.js` drops them from what the plan keeps. |
+| Output: documents | A phone photo as the source | partly (s) | unknown | unknown | no (m) | no (s) | no (s) | missing | Later: a later batch. `SPEC-DRIFT.md` F042 lists the pay stub or 1040 reader as Parked. |
+| Output: documents | The client can add documents alone | partly (o) | yes (o) | unknown | yes (s) | n/a | n/a | has it | The person adds files in their own browser: `app/js/screens/actual.js`, and screen `#/docs`. |
+| Output: linked data | Bank and investment accounts linked for live balances | yes (o) | yes (o) | yes (s) | no (s) | yes (s) | partly (o) | has it differently | Gap: the person brings in bank and card files by hand (`app/js/math/actual.js`, `app/js/math/bankfile.js`). No live link. |
+| Output: linked data | Insurance carriers linked | unknown | unknown | unknown | yes (s) | no (s) | no (s) | missing | Gap. |
+| Output: linked data | Statements sent by a custodian straight into storage | unknown | yes (s) | unknown | no (s) | no (s) | no (s) | missing | Gap. |
+
+## Gaps fixed in this batch
+
+These rows were gaps before this batch (Tasks 2 to 5).
+
+- **Paycheck rebuilder.** `app/js/math/paycheck.js`, screen `#/paycheck`, rules in `app/data/payroll-2026.json`. Federal withholding by IRS Pub 15-T, Social Security, Medicare, state and city tax, New York disability and paid family leave, net pay. It compares with the real stub and flags a line off by more than $5. It also gives the W-2 boxes and the refund or amount owed. Rows: paycheck rebuilt line by line, W-4 settings, how often pay arrives. None of the six products was found to rebuild a paycheck.
+- **Tax view.** `app/js/math/taxview.js`, screen `#/taxview`. This year and next year in Form 1040 order: standard or itemized, child and dependent credits, saver's credit, education credits, HSA, IRA, student loan interest, premium tax credit, marginal rate, effective rate, room left in the bracket. Rows: tax in Form 1040 order, room left in the bracket, marginal and effective rate, two tax years side by side. Still a gap: next year uses the 2026 rules.
+- **Bring your documents.** `app/js/math/docread.js`, screen `#/docs`, in the build now. Text PDFs and CSV read in the browser: pay stub, W-2, Form 1040, bank and card statements, 401(k), IRA and brokerage statements, loan statement, benefits summary. Nothing is uploaded. The person confirms every value. Rows: bring in a return, bring in a W-2 or pay stub, reads statements, reads pay stubs, the client adds documents alone. Still a gap: no photo or scan reading (a later batch).
+- **Retirement engine adapter.** `app/js/math/retireplan.js`, on the MIT-licensed engine of Zack Williams in `game/vendor`. 1,000 seeded random markets with percentile bands, shown as "X of 100 work". Eight ways to take money out. Roth conversions up to the top of the 22% bracket. Required withdrawals. A solver for the one change that reaches 90 of 100. Next to it, SLAM's own replay of real market history (`app/js/math/later.js`). The screen is in the build now. Rows: random market runs, range of outcomes, what Roth conversions change, required withdrawals, what-if or solver.
+- **Independent proof.** `app/test/proof`: 24 made-up households, with expected answers worked by hand from IRS and SSA rules (`WORKED.md`). This is not a row of the table. It checks the tax and paycheck rows above.
+
+## Gaps left
+
+Most useful first.
+
+1. **Next year's tax rules.** The tax view's next year uses 2026 numbers, and there is no choice of future tax law. Needs the 2027 numbers in the data.
+2. **Photos and scans.** The document reader takes text PDFs and CSV only. No 1099. Later (`SPEC-DRIFT.md` F042, Parked).
+3. **Medicare premium tiers by income.** Not counted, in the tax view or with Roth conversions.
+4. **Amount to pay during the year to avoid a penalty.** The paycheck page gives the refund or the amount owed only.
+5. **States other than New York.** One rate stands in for the state's brackets.
+6. **Roth conversion targets and withdrawal order.** One rule (top of the 22% bracket) and the engine's default order.
+7. **Income that is not here yet.** A future pension (Later, F209), an inheritance (Later, F210), pay in company stock (Later, BL.6), rent with its costs.
+8. **Capital gains.** No gains lines in the tax view, no 3.8% tax, and one rule in place of each account's cost basis.
+9. **A yearly safe-to-spend figure after work,** and one cash flow table for every year of the plan.
+10. **Workplace plan details.** Saving as a percent of pay or up to the limit, and a match formula.
+11. **Accounts.** No 529 or 457 kind. No holdings by ticker (Later, BL.2). The mortgage is not linked to its home.
+12. **Insurance.** No policy list, no home, car or umbrella cover, no annuities, and the life insurance need is a rule of thumb.
+13. **Estate.** No heir by account, no trusts or gifts, no money to leave behind, no estate tax estimate, no chart of who gets what.
+14. **Early access to retirement money (72(t)).**
+15. **Linked data and reports.** No live account link, no JSON export, no name and logo of the professional on the page.
+
+Not planned: a place that stores documents. A document is read in the browser and is not kept.
+
+## Part 2: the older notes
+
+These are the notes from November 2026, kept as they were. Only the heading levels changed, so they sit under this part. They cover eight products and fifteen coaching jobs, and they are the source of every (o) mark above.
+
+### Financial Coaching Jobs: How Leading Software Handles Them
 
 A benchmark of eight personal finance and planning products, built to compare against SLAM (a coach-run planning app). Each table covers one job a coach does with a client. Cells describe where the feature lives, what the user enters, the controls, and the default behavior, paraphrased from each product's own help center, product pages or blog, with reputable reviews filling gaps.
 
@@ -10,7 +201,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 
 ---
 
-## 1. First-run onboarding and first data entry
+#### 1. First-run onboarding and first data entry
 
 | Product | How it works | Source |
 |---|---|---|
@@ -22,7 +213,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | A "first month" milestone guide: profile first (name, age, retirement goal, partner), then accounts (link or manual), investments, income, spending, then review the Overview (chance of success, safe spending target, net worth), then check assumptions. | [Boldin: First Month guide](https://help.boldin.com/en/articles/16963882-your-first-month-with-boldin-a-milestone-guide) |
 | ProjectionLab | Choose Sandbox Mode (sample data) or the Normal Walkthrough (guided entry of age, income, assets, liabilities). No bank linking needed. Leaving the sandbox means wiping the sample data in Settings. | [ProjectionLab: account setup](https://projectionlab.com/help/account-setup) |
 
-## 2. Adding accounts and how they are grouped
+#### 2. Adding accounts and how they are grouped
 
 | Product | How it works | Source |
 |---|---|---|
@@ -34,7 +225,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | My Plan > Assets and Debts. 15 account types including 401(k), 403(b), 457(b), IRAs, HSA, 529. Manual entry, or linking on the paid tier. How accounts are grouped on screen: not found. | [Rob Berger Boldin review](https://robberger.com/?p=5431), [Boldin: Assets and Debts articles](https://help.boldin.com/en/collections/2491184-assets-and-debts) |
 | ProjectionLab | Current Finances (pie chart icon) holds savings, investments, real assets and debts, all typed in by hand. Investments > Add Investments > Employer Retirement Accounts lists 401(k), Roth 401(k), 403(b), Roth 403(b), 457(b), Roth 457(b), 401(a), each with balance, owner and cost basis. Plugins can sync balances from YNAB or Monarch. | [ProjectionLab: employer accounts](https://projectionlab.com/help/how-do-i-add-employer-retirement-accounts), [ProjectionLab: update balances](https://projectionlab.com/help/update-account-balances) |
 
-## 3. Income and paychecks
+#### 3. Income and paychecks
 
 | Product | How it works | Source |
 |---|---|---|
@@ -46,7 +237,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Work income with growth rates. Paycheck contributions ("Income Linked") take $, %, or both, with auto-escalation, an IRS-limit cap, and a stop date that follows the work end date. Employer money goes in as a Non Elective Contribution. Help treats income as gross with pre-tax benefits subtracted. | [Boldin: contribution types](https://help.boldin.com/en/articles/6139975-what-types-of-contributions-can-i-enter), [Boldin: payroll deductions](https://help.boldin.com/en/articles/8560570-how-do-i-account-for-health-insurance-premiums-and-other-payroll-deductions) |
 | ProjectionLab | Income stream: amount in today's or actual currency, frequency (yearly default; monthly, quarterly and others), start and end tied to a date or milestone, growth (inflation default, fixed %, inflation plus %, custom), withholding (automatic, fixed rate, none). Employer match: not found. | [ProjectionLab: Adding Income](https://projectionlab.com/help/add-income-to-your-plan) |
 
-## 4. Recurring bills: amount, frequency, due date, calendar
+#### 4. Recurring bills: amount, frequency, due date, calendar
 
 | Product | How it works | Source |
 |---|---|---|
@@ -59,7 +250,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Recurring expenses in My Plan. Detailed Budgeter lines are added by how often they occur (help covers annual, monthly, quarterly), in today's dollars with inflation. No due dates or calendar found. | [Boldin: Basic vs Detailed Budgeter](https://help.boldin.com/en/articles/4303030-what-is-the-difference-between-the-basic-and-the-detailed-budgeter) |
 | ProjectionLab | "+ Add Expense" below the chart, 15 types, start and end by date or milestone. Plans run yearly, so no due dates or calendar found; expense frequency labels: not found. | [ProjectionLab: Adding Expenses](https://projectionlab.com/help/adding-expenses-to-your-plan) |
 
-## 5. Budget categories: structure, totals, starter amounts
+#### 5. Budget categories: structure, totals, starter amounts
 
 | Product | How it works | Source |
 |---|---|---|
@@ -72,7 +263,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Choose Basic Budgeter (one total) or Detailed Budgeter (sections of line items). Two parallel budgets, "Must Spend" and "Like to Spend". Healthcare is its own category with a higher inflation rate. Starter amounts: not found. | [Boldin: Basic vs Detailed Budgeter](https://help.boldin.com/en/articles/4303030-what-is-the-difference-between-the-basic-and-the-detailed-budgeter), [Boldin: First Month guide](https://help.boldin.com/en/articles/16963882-your-first-month-with-boldin-a-milestone-guide) |
 | ProjectionLab | No monthly budget. Expenses are typed and tagged Essential, Discretionary or Hybrid (discretionary is cut first in a shortfall). Cash flow priorities set where surplus goes. | [ProjectionLab: Adding Expenses](https://projectionlab.com/help/adding-expenses-to-your-plan), [ProjectionLab: Getting Started](https://projectionlab.com/blog/getting-started-with-projectionlab) |
 
-## 6. Editing a line or category
+#### 6. Editing a line or category
 
 | Product | How it works | Source |
 |---|---|---|
@@ -84,7 +275,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | not found | [Boldin help center](https://help.boldin.com/en/) |
 | ProjectionLab | Items are edited in sections below the chart on the Plan tab, and the chart updates right away. An events icon excludes an item temporarily. Side panel vs dialog: not found. | [ProjectionLab: Getting Started](https://projectionlab.com/blog/getting-started-with-projectionlab) |
 
-## 7. Debts and payoff plans
+#### 7. Debts and payoff plans
 
 | Product | How it works | Source |
 |---|---|---|
@@ -96,7 +287,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Debts sit in Assets and Debts. Extra or lump-sum payments are a Transfer: My Plan > Money Flows > "Add a Transfer +", then from account, to debt, amount, year. Avalanche/snowball and payoff date display: not found. | [Boldin: lump sum payments](https://help.boldin.com/en/articles/4312672-how-do-i-make-lump-sum-debt-payments) |
 | ProjectionLab | A debt has balance, APR and monthly payment. Extra payments are a Flow ("Extra Financed Asset Payments") sized as max budget allows, % of remaining income, fixed $, or % of balance, limited to years or milestones. The plan shows the new payoff year. Avalanche/snowball: not found. | [ProjectionLab: early loan payoff](https://projectionlab.com/help/early-loan-pay-off) |
 
-## 8. Credit cards and credit health
+#### 8. Credit cards and credit health
 
 | Product | How it works | Source |
 |---|---|---|
@@ -108,7 +299,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | not found | [Boldin: Assets and Debts articles](https://help.boldin.com/en/collections/2491184-assets-and-debts) |
 | ProjectionLab | not found | [ProjectionLab help](https://projectionlab.com/help) |
 
-## 9. Goals
+#### 9. Goals
 
 | Product | How it works | Source |
 |---|---|---|
@@ -120,7 +311,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Retirement goal set in the profile; a Summary and Milestones area tracks life goals. Target, date and monthly-needed fields: not found. | [Boldin: planner tour](https://www.boldin.com/retirement/video-get-started-series-1-a-tour-of-the-boldin-planner/), [Boldin: First Month guide](https://help.boldin.com/en/articles/16963882-your-first-month-with-boldin-a-milestone-guide) |
 | ProjectionLab | Milestones with criteria: presets for FI, FIRE, CoastFIRE, LeanFIRE, FatFIRE, or custom (for example liquid net worth reaching a multiple of expenses). They appear on the chart with an icon and color and start or stop linked events. Monte Carlo lists when each was reached. | [ProjectionLab: Milestones](https://projectionlab.com/blog/milestones) |
 
-## 10. Retirement / FI projection
+#### 10. Retirement / FI projection
 
 | Product | How it works | Source |
 |---|---|---|
@@ -132,7 +323,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Chance of success (1,000 Monte Carlo runs on the paid tier) with an optimistic, average or pessimistic assumptions switch, and a Safe Spending Target at 80% success. Up to 10 saved scenarios (compare 3), plus Explorers for market risk, Roth conversions and Social Security. | [Rob Berger Boldin review](https://robberger.com/?p=5431), [Boldin: Monte Carlo](https://www.boldin.com/retirement/sp-plp-monte-carlo/) |
 | ProjectionLab | Chance of Success tab runs Monte Carlo or historical backtests, showing outcome percentiles, milestone timing and failed trials. Custom return distributions and success labels. Compare plans side by side (Premium); today's or actual currency. | [ProjectionLab: Getting Started](https://projectionlab.com/blog/getting-started-with-projectionlab), [ProjectionLab: Monte Carlo](https://projectionlab.com/monte-carlo), [Rob Berger ProjectionLab review](https://robberger.com/projectionlab-review) |
 
-## 11. Net worth view and history
+#### 11. Net worth view and history
 
 | Product | How it works | Source |
 |---|---|---|
@@ -144,7 +335,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Net worth is one of the first Overview metrics; paid tier adds real-time net worth analysis. History: not found. | [Boldin: First Month guide](https://help.boldin.com/en/articles/16963882-your-first-month-with-boldin-a-milestone-guide), [Rob Berger Boldin review](https://robberger.com/?p=5431) |
 | ProjectionLab | Each day you change balances, a dated progress point is saved. Progress shows a net worth graph and a list of points (net worth, assets, liabilities) you can edit or delete. | [ProjectionLab: update balances](https://projectionlab.com/help/update-account-balances) |
 
-## 12. Insurance / protection coverage entry
+#### 12. Insurance / protection coverage entry
 
 | Product | How it works | Source |
 |---|---|---|
@@ -156,7 +347,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | No insurance section. Enter a term policy's death benefit as a windfall at the insured's longevity age; cash value as an Other Asset or a manual account. | [Boldin: Life Insurance Policies](https://help.boldin.com/en/articles/5946765-life-insurance-policies) |
 | ProjectionLab | Home and vehicle insurance are expense assumptions on the real asset. Life or disability policy entry: not found. | [ProjectionLab: Getting Started](https://projectionlab.com/blog/getting-started-with-projectionlab) |
 
-## 13. Finding things: search, navigation, top-level tabs
+#### 13. Finding things: search, navigation, top-level tabs
 
 | Product | How it works | Source |
 |---|---|---|
@@ -168,7 +359,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Overview, My Plan, Summary and Milestones, Digital Coach, Insights Library, Explorers, Scenario Manager, Plan Reporter. Web only. Search: not found. | [Boldin: planner tour](https://www.boldin.com/retirement/video-get-started-series-1-a-tour-of-the-boldin-planner/) |
 | ProjectionLab | Dashboard, Current Finances, Progress, Plans. Inside a plan: Plan, Cash Flow, Tax Analytics, Chance of Success tabs, with top-bar shortcuts for milestones and rates. Search: not found. | [ProjectionLab: Getting Started](https://projectionlab.com/blog/getting-started-with-projectionlab) |
 
-## 14. Client-facing report or shareable summary
+#### 14. Client-facing report or shareable summary
 
 | Product | How it works | Source |
 |---|---|---|
@@ -180,7 +371,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 | Boldin | Plan Reporter downloads reports and plan data; printing and export on the paid tier. | [Boldin: planner tour](https://www.boldin.com/retirement/video-get-started-series-1-a-tour-of-the-boldin-planner/), [Rob Berger Boldin review](https://robberger.com/?p=5431) |
 | ProjectionLab | Downloadable reports (Premium). Pro advisor dashboard: invite clients by link, then set "Only You Can Edit" (client can test but not save) or "Client Can Edit". | [Rob Berger ProjectionLab review](https://robberger.com/projectionlab-review), [ProjectionLab: Pro dashboard](https://projectionlab.com/help/pro-dashboard) |
 
-## 15. How uncertain or estimated numbers are marked
+#### 15. How uncertain or estimated numbers are marked
 
 | Product | How it works | Source |
 |---|---|---|
@@ -194,7 +385,7 @@ A benchmark of eight personal finance and planning products, built to compare ag
 
 ---
 
-## Conventions
+#### Conventions
 
 Patterns most of these products share, with who does each.
 
@@ -223,7 +414,7 @@ Empty states are handled with pre-filled cards to fill or skip (RightCapital), s
 
 ---
 
-## Sources
+#### Sources
 
 **YNAB**
 - https://support.ynab.com/en_us/getting-started-with-ynab-BJBFUjkUGg

@@ -2,23 +2,24 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, rail, mount, math, status } from '../ui.js?v=c27f5063';
-import { library, leversCard, loadDecks } from './decks.js?v=c27f5063';
-import * as store from '../store.js?v=c27f5063';
-import { peopleCard, linkCard } from './together.js?v=c27f5063';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=c27f5063';
-import { leftOver } from '../math/picture.js?v=c27f5063';
-import { money } from '../math/fmt.js?v=c27f5063';
-import { trueWage } from '../math/joy.js?v=c27f5063';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=c27f5063';
-import { goalsCard } from './goals.js?v=c27f5063';
-import { lifeView } from './life.js?v=c27f5063';
-import { lifeCard } from './outlook.js?v=c27f5063';
-import { overTime } from './charts.js?v=c27f5063';
-import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=c27f5063';
-import { setup } from './setup.js?v=c27f5063';
-import { wholeList } from './plan.js?v=c27f5063';
-import { accountCard } from './account.js?v=c27f5063';
+import { h, btn, rail, mount, math, status, back } from '../ui.js?v=93cb3678';
+import { library, leversCard, loadDecks } from './decks.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { peopleCard, linkCard } from './together.js?v=93cb3678';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=93cb3678';
+import { leftOver } from '../math/picture.js?v=93cb3678';
+import { money } from '../math/fmt.js?v=93cb3678';
+import { trueWage } from '../math/joy.js?v=93cb3678';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=93cb3678';
+import { goalsCard } from './goals.js?v=93cb3678';
+import { lifeView } from './life.js?v=93cb3678';
+import { lifeCard } from './outlook.js?v=93cb3678';
+import { overTime } from './charts.js?v=93cb3678';
+import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=93cb3678';
+import { setup } from './setup.js?v=93cb3678';
+import { wholeList } from './plan.js?v=93cb3678';
+import { accountCard } from './account.js?v=93cb3678';
+import { shareNote } from './kept.js?v=93cb3678';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -81,7 +82,7 @@ const PAGES = {
         'section',
         { class: 'card' },
         list(m.rows, go),
-        btn('Add a source', () => go('q/sources?from=plan'), 'ghost small')
+        btn('Add a source', () => go('q/sources?from=in'), 'ghost small')
       ),
       wageCard(p, go),
       taxCard(p, go) ?? link('Your tax rate', 'Two taps: how you file and where you live', 'q/filing?from=l2', go),
@@ -91,7 +92,11 @@ const PAGES = {
     const m = moneyOut(p);
     return [
       total('Goes out each month', m.total, m.rough),
-      h('section', { class: 'card' }, list([...m.rows, { label: 'Debt minimums', v: m.min.v, to: 'owe' }], go)),
+      h(
+        'section',
+        { class: 'card' },
+        list([...m.rows, { label: 'Debt minimums', sub: 'On top of the total above', v: m.min.v, to: 'owe' }], go)
+      ),
       total('Left over each month', m.left),
       leftCard(p, go, again),
       passCard(p, go),
@@ -100,17 +105,17 @@ const PAGES = {
   },
   owe: (p, go) => [
     debtCard(p, leftOver(p).v) ?? h('p', { class: 'muted' }, 'No debts in your plan.'),
-    btn('Add or change a debt', () => go('q/debts?from=plan'), 'ghost'),
+    btn('Add or change a debt', () => go('q/debts?from=owe'), 'ghost'),
   ],
   have: (p, go) => {
     const m = have(p);
     return [
-      total('Net worth', m.total, 'What you have minus what you owe'),
+      total('Net worth', m.total, `What you have (${money(m.owned)}) minus what you owe`),
       m.groups.map(g =>
         h('section', { class: 'card' }, h('div', { class: 'label' }, `${g.name} · ${money(g.sum)}`), list(g.rows, go))
       ),
       bizCard(p),
-      btn('Add or change an account', () => go('q/accounts?from=plan'), 'ghost'),
+      btn('Add or change an account', () => go('q/accounts?from=have'), 'ghost'),
       link('Statements', 'Net worth, cash flow and investments on one page', 'statements', go),
     ];
   },
@@ -138,10 +143,11 @@ const PAGES = {
     calendarCard(p, go, again),
   ],
   share: async (p, go, again) => [
-    accountCard(go),
+    shareNote(go) ?? accountCard(go),
     await peopleCard(again),
     linkCard(again),
-    link('Export', 'A spreadsheet with live formulas, a CSV file, or paper', 'export', go),
+    link('One-page plan', 'To show someone today: print it or save it as a PDF', 'onepage', go),
+    link('Export', 'A spreadsheet with live formulas or a CSV file', 'export', go),
   ],
   calc: (p, go) => library(go),
 };
@@ -154,7 +160,7 @@ export const SECTIONS = {
   life: ['Goals and life', 'Every milestone ahead: when you can, and when you want to.'],
   charts: ['Charts', 'Your money over time.'],
   math: ['Show the math', 'Every main number of your plan, and how it was worked out.'],
-  share: ['Share', 'Who can see your plan, and a copy to keep.'],
+  share: ['Share', 'Who can see your plan, and a copy to show or keep.'],
   calc: ['Calculators', 'Try a number. Nothing here changes your plan.'],
   tasks: ['Tasks', 'What to do by when, and your month day by day.'],
 };
@@ -163,5 +169,13 @@ export async function section(root, go, id) {
   const p = store.get(),
     [title, sub] = SECTIONS[id];
   const parts = await PAGES[id](p, go, () => section(root, go, id));
-  mount(root, rail(go), h('main', { class: 'plan sect' }, h('h1', {}, title), h('p', { class: 'muted' }, sub), parts));
+  // The pages of My money and of Plan open from a list, so each has a way back to it.
+  const up = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'tasks'].includes(id)
+    ? btn('\u2190 Back', back, 'ghost small')
+    : null;
+  mount(
+    root,
+    rail(go),
+    h('main', { class: 'plan sect' }, up, h('h1', {}, title), h('p', { class: 'muted' }, sub), parts)
+  );
 }
