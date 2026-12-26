@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, rail, mount, math, loadGlobal, loading } from '../ui.js?v=4fcc0573';
-import * as store from '../store.js?v=4fcc0573';
-import { level, skillsFor } from '../math/levels.js?v=4fcc0573';
-import { terms } from '../terms.js?v=4fcc0573';
-import { readings, READINGS } from '../math/advice.js?v=4fcc0573';
+import { h, btn, rail, mount, math, loadGlobal, loading } from '../ui.js?v=7af5cedd';
+import * as store from '../store.js?v=7af5cedd';
+import { level, skillsFor } from '../math/levels.js?v=7af5cedd';
+import { terms } from '../terms.js?v=7af5cedd';
+import { readings, READINGS } from '../math/advice.js?v=7af5cedd';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 // The advice translator: the famous rules of the game's list, each read for this plan (math/advice.js). The game's
@@ -14,7 +14,7 @@ function adviceFold(p) {
   const body = h('div', {});
   const fill = async () => {
     const [who] = await Promise.all([
-        fetch('data/advice.json?v=4fcc0573').then(r => r.json()),
+        fetch('data/advice.json?v=7af5cedd').then(r => r.json()),
         loadGlobal('../game/core/frameworks.js', 'FW_ORDER'),
       ]),
       t = readings(p, FW_UNLEARN, who.rules, { order: FW_ORDER, heads: FW_STEP_HEAD, translate: fwTranslate });

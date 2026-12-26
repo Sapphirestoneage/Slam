@@ -2,8 +2,8 @@
 // The advice translator in the app: each famous money rule of the game's list (game/core/frameworks.js FW_UNLEARN,
 // the one copy) read for this plan as one of five things, with one line of why. Which steps a rule fits is the
 // game's own sorting (fwTranslate). Who a rule was written for is data/advice.json, by the rule's id. Pure.
-import { toPay } from './picture.js?v=4fcc0573';
-import { factsOf, fits } from './suggest.js?v=4fcc0573';
+import { toPay } from './picture.js?v=7af5cedd';
+import { factsOf, fits } from './suggest.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const READINGS = {
