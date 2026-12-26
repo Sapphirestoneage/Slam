@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
 import {
   steps,
   nextOpen,
@@ -13,21 +13,24 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=1a021bff';
-import { ledger } from './ledger.js?v=1a021bff';
-import { sharpened } from './outlook.js?v=1a021bff';
-import { amount } from './amount.js?v=1a021bff';
-import { totalLink } from './total.js?v=1a021bff';
-import { sourceList } from './sources.js?v=1a021bff';
-import { fiveBeside } from './five.js?v=1a021bff';
-import { PARTS, partGraph } from '../math/five.js?v=1a021bff';
-import { typicalOf } from '../math/rough.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
+} from '../flow.js?v=54998e68';
+import { ledger } from './ledger.js?v=54998e68';
+import { sharpened } from './outlook.js?v=54998e68';
+import { amount } from './amount.js?v=54998e68';
+import { totalLink } from './total.js?v=54998e68';
+import { sourceList } from './sources.js?v=54998e68';
+import { group, split, pad } from './roads.js?v=54998e68';
+import { fiveBeside } from './five.js?v=54998e68';
+import { PARTS, partGraph } from '../math/five.js?v=54998e68';
+import { typicalOf } from '../math/rough.js?v=54998e68';
+import { terms } from '../terms.js?v=54998e68';
 
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown).
 let shown = null;
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
+  // A question that lives on a shared screen opens that screen.
+  key = steps(store.get(), data).some(s => s.key === key) ? key : (data.questions.find(x => x.id === key)?.in ?? key);
   const level = levelOf(data, key),
     p = store.get(),
     list = steps(p, data, level),
@@ -100,7 +103,14 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       ? ledger(step, p, next, at, tq)
       : step.q.type === 'sources'
         ? sourceList(step, p, next, at)
-        : { pick, multi, amount, rate: amount }[step.q.type](step, p, done, next, from === 'plan');
+        : { pick, multi, amount, rate: amount, group, split, pad }[step.q.type](
+            step,
+            p,
+            done,
+            next,
+            from === 'plan',
+            data
+          );
   // Where you are in this round. Tapping it opens one small tab per question, to jump straight to any of them.
   const tray = subtabs(subMap(p, data, key), go),
     left = level === 1 && from !== 'plan' && seen.left > 1 ? ` \u00b7 about ${seen.left} left` : '',

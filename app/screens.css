@@ -1477,6 +1477,32 @@ details.where > p {
 main.gather > .btn {
   margin-bottom: 4px;
 }
+/* The line the list is cut by: what is under it barely moves the plan. */
+.gather .barely {
+  margin: 18px 0 4px;
+  padding-top: 10px;
+  border-top: 2px solid var(--line);
+}
+.card.need .pill {
+  margin-left: 4px;
+}
+
+/* Several short questions on one screen (screens/roads.js): a slim row of taps each. */
+.qrows {
+  display: grid;
+  gap: 10px;
+}
+.qrow h2 {
+  font-size: 1rem;
+  margin: 6px 0;
+}
+.qrows .taprow strong {
+  margin-left: auto;
+  flex: none;
+  min-width: 7.5em;
+  text-align: right;
+  white-space: nowrap;
+}
 
 /* Bring your documents (screens/docs.js): the checklist in two folds, then one card for each document. */
 .docsum {

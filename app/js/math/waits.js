@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts } from './picture.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
-import { money } from './fmt.js?v=1a021bff';
+import { blankDebts, blankAccounts } from './picture.js?v=54998e68';
+import { labelOf } from './flow.js?v=54998e68';
+import { money } from './fmt.js?v=54998e68';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -14,11 +14,19 @@ const READS = {
   invested: ['retire', 'fi', 'years', 'coast', 'quiet', 'd2a', 'nw', 'invshare', 'draw'],
   home: ['d2a', 'nw', 'invshare'],
 };
+// A rough total stands in for the lines under it until they have their own balances (math/guess.js), so a blank
+// line of a list with a total holds nothing back: the total counts it. What you have is a total of cash alone.
+const rough = (p, k) => typeof p.a?.[k] === 'number',
+  openDebts = p => (rough(p, 'owe_total') ? [] : blankDebts(p)),
+  openAccounts = (p, buckets = null) => {
+    const cash = rough(p, 'have_total') ? blankAccounts(p, ['cash']) : [];
+    return blankAccounts(p, buckets).filter(x => !cash.includes(x));
+  };
 /** @param {Plan} p */
 export function waiting(p) {
   const out = [];
-  if (blankDebts(p).length || (!p.a?.debts_done && !(p.debts ?? []).length)) out.push('debt');
-  if (blankAccounts(p, ['cash']).length) out.push('cash');
+  if (openDebts(p).length || (!p.a?.debts_done && !(p.debts ?? []).length)) out.push('debt');
+  if (openAccounts(p, ['cash']).length) out.push('cash');
   if (blankAccounts(p, ['retire', 'invest']).length) out.push('invested');
   if (blankAccounts(p, ['home']).length) out.push('home');
   return out;
@@ -55,13 +63,13 @@ export const untilKnown = (p, rows) => {
 const few = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /** @param {Plan} p */
 export function notCounted(p) {
-  const debts = blankDebts(p),
-    accts = blankAccounts(p),
-    cash = blankAccounts(p, ['cash']),
+  const debts = openDebts(p),
+    accts = openAccounts(p),
+    cash = openAccounts(p, ['cash']),
     all = [...debts, ...accts],
-    invested = blankAccounts(p, ['retire', 'invest']),
+    invested = openAccounts(p, ['retire', 'invest']),
     on = { owed: debts, cash, starter: cash, full: [...debts, ...cash], invested, nw: all, fi: all },
-    of = what => on[what] ?? blankAccounts(p, [what]); // or one bucket by its name
+    of = what => on[what] ?? openAccounts(p, [what]); // or one bucket by its name
   const needs = what => (of(what).length ? `needs ${few(of(what).length, 'amount')}` : null);
   return {
     n: all.length,

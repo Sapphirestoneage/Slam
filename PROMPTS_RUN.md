@@ -35,3 +35,5 @@ The one prompt log. Each time a named prompt is started, resumed or done, one li
 | NEXTQ-1 | v1 | Done | 2026-12-20 | Effects, the ripple math, growth rates, The next question, Stack it and My stack, on six tools (questions 717 to 724) |
 | SLAM-INVITE-6 | v1 | Started | 2026-12-20 16:00 | |
 | SLAM-INVITE-6 | v1 | Done | 2026-12-20 | The mail function's table grants applied live; "Email me a link" on the app sign-in; tip confirm links end after 14 days; account delete clears the tip tables (migration waits for a yes); the admin tips count line (question 725) |
+| SLAM-ROADS-1 | v1 | Started | 2026-12-26 | |
+| SLAM-ROADS-1 | v1 | Done (on branch roads-1, not merged) | 2026-12-26 | Two roads: the way in is answered from your head and ends at a rough plan (14 screens for one person, 15 to 18 for a couple; it was 26 to 33); the papers come after it as one list with a line for every account and debt, its worth, its status and its import buttons; one screen each for the spending split, the safety rows and the balances; a credit report that can be read or tapped in (questions 791 to 799) |

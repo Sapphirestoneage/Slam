@@ -9,6 +9,18 @@ const local = require('./local.cjs');
 let BASE;
 const OUT = process.env.WALK_OUT || null;
 
+// A list on the way in: tap the kinds, add them, then the bank of each. Gives back the number of taps.
+async function tapList(page, kinds, add) {
+  for (const k of kinds) { await page.getByRole('button', { name: k }).click(); await page.waitForTimeout(350); }
+  await page.getByRole('button', { name: add }).click();
+  for (let i = 0; i < kinds.length; i++) {
+    if (await page.locator('.item.on input.num').count()) throw new Error('the way in asks for a balance on a line');
+    await page.locator('.item.on .chip').first().click();
+    await page.getByRole('button', { name: 'Done with this one' }).click();
+  }
+  await page.getByRole('button', { name: 'Done, next' }).click();
+  return kinds.length * 3 + 2;
+}
 // What the person taps, by the question's words: a chip label, or a typed number.
 const PICKS = [
   [/brought you here/, { chips: ['Getting out of debt', 'Having a cushion'], next: true }], [/feel about money/, { chip: 'Getting by' }],
@@ -16,36 +28,12 @@ const PICKS = [
   [/Where do you live/, { chip: 'I rent' }], [/How often/, { chip: 'Every 2 weeks' }], [/each payday/, { type: '1800' }],
   [/retirement before/, { chip: 'Nothing yet' }], [/match what you put/, { chip: 'Not sure' }], [/^Home/, { range: '$800 to $1,200' }],
   [/^Food/, { range: '$200 to $400' }], [/Getting around/, { chip: 'Transit pass' }], [/Bills/, { range: '$100 to $200' }], [/Fun/, { range: '$150 to $300' }],
-  // The lists: tap the kinds, add them, then a balance on each, on the same page.
-  [/What do you owe/, { list: async page => {
-    await page.getByRole('button', { name: '+ Credit card' }).click(); await page.waitForTimeout(350);
-    await page.getByRole('button', { name: '+ Student loan' }).click();
-    await page.getByRole('button', { name: 'Add 2 debts' }).click();
-    // The balances are on the same page: the first line is open, and going on with a blank is allowed.
-    if (!(await page.getByRole('button', { name: 'Go on, I will fill the rest in later' }).isEnabled())) throw new Error('a blank balance holds the person back');
-    await page.locator('.item.on input.num').first().fill('6000'); await page.locator('.item.on input.num').first().press('Tab');
-    await page.locator('.item.on input.num').nth(1).fill('27'); await page.locator('.item.on input.num').nth(1).press('Tab');
-    await page.locator('.item.on details.later summary').click();
-    await page.locator('.item.on .chip', { hasText: 'Chase' }).click();
-    await page.getByRole('button', { name: 'Done with this one' }).click();
-    if (!(await page.locator('.item.on .ihead', { hasText: 'Student loan' }).count())) throw new Error('the next blank line did not open by itself');
-    await page.locator('.item.on .chip', { hasText: '$10,000' }).click();
-    await page.getByRole('button', { name: 'Done with this one' }).click();
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 12;
-  } }],
-  [/Where is your money/, { list: async page => {
-    await page.getByRole('button', { name: '+ Checking' }).click(); await page.waitForTimeout(350);
-    await page.getByRole('button', { name: '+ Savings' }).click();
-    await page.getByRole('button', { name: 'Add 2 accounts' }).click();
-    for (const [name, amt] of [['Checking', '$500'], ['Savings', '$2,000']]) {
-      if (!(await page.locator('.item.on .ihead', { hasText: name }).count())) throw new Error(`${name} did not open by itself`);
-      await page.locator('.item.on .chip', { hasText: amt }).first().click();
-      await page.getByRole('button', { name: 'Done with this one' }).click();
-    }
-    await page.getByRole('button', { name: 'Done, next' }).click();
-    return 8;
-  } }],
+  // The lists on the way in are taps alone: the kinds, how many, and the bank of each. No balance is asked per line.
+  [/What do you owe/, { list: page => tapList(page, ['+ Credit card', '+ Student loan'], 'Add 2 debts') }],
+  [/Where is your money/, { list: page => tapList(page, ['+ Checking', '+ Savings'], 'Add 2 accounts') }],
+  // Then one rough total each, on its own screen.
+  [/how much cash do you have/, { range: '$1,000 to $3,000' }], [/how much do you owe/, { range: '$15,000 to $30,000' }],
+  [/quick checks/, { chips: ['Through my job', "No, I'm up to date", '1 to 3 months'], next: true }],
   [/autopay/, { chip: 'No' }],
   [/how much goes out in a month/, { range: '$2,500 to $3,500' }],
   [/work to be optional/, { chip: 'By 60' }], [/health insurance/, { chip: 'Through my job' }], [/highest deductible/, { chip: '$500' }],

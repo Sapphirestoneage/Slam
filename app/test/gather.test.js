@@ -3,7 +3,7 @@
 // ticks ("I have it", "Not for me") are kept. Made-up people only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gather, gatherText } from '../js/math/gather.js';
+import { gather, gatherText, gatherRanked, lineDoc, STATUS } from '../js/math/gather.js';
 import { CLIENTS } from './clients.js';
 
 const base = () => ({
@@ -14,41 +14,93 @@ const base = () => ({
     { id: 's1', kind: 'student', bal: 18000, rate: 0.055, min: 190 },
   ],
   accounts: [
-    { id: 'k1', kind: 'k401', rough: true, bal: 20000 },
+    { id: 'k1', kind: 'k401', bal: 20000 },
     { id: 'ch', kind: 'checking', bal: 900 },
   ],
 });
 const ids = g => g.items.map(i => i.id);
 
-test('the list comes from the plan: a line for each card, loan and investing account, and none for checking', () => {
+test('the list comes from the plan: one line for every card, loan and account, checking too', () => {
   const g = gather(base());
-  assert.deepEqual(ids(g), ['bank', 'debt:c1', 'debt:s1', 'acct:k1', 'stub', 'match', 'health', 'tax', 'credit']);
+  assert.deepEqual(ids(g), [
+    'bank',
+    'debt:c1',
+    'debt:s1',
+    'acct:k1',
+    'acct:ch',
+    'stub',
+    'match',
+    'health',
+    'tax',
+    'credit',
+  ]);
   assert.match(g.items[1].what, /^Card statement: Chase/);
   assert.equal(g.items[2].what, 'Loan statement: Student loan ($18,000)'); // no nickname: the balance tells two apart
   // Every line says what it is for, where to find it, and where it goes in.
-  assert.ok(g.items.every(i => i.why.length > 20 && i.find.length > 20 && i.to));
+  assert.ok(g.items.every(i => i.why.length > 15 && i.find.length > 20 && i.to));
   assert.match(g.items[1].to, /^q\/debts\?from=gather&open=c1$/);
+  // A line names only what is still open on it, and how it stands.
+  const by = id => g.items.find(i => i.id === id);
+  assert.deepEqual(by('debt:c1').needs, ['balance', 'rate', 'minimum', 'credit limit']);
+  assert.deepEqual(
+    [by('debt:c1').status, by('debt:s1').status, by('acct:ch').status],
+    [STATUS.no, STATUS.check, STATUS.check]
+  );
+  assert.deepEqual([by('debt:c1').doc, by('acct:k1').doc, by('acct:ch').doc], ['card', 'invest', 'bank']);
+  // The stand-in line of a rough total is not a paper anyone has.
+  const rough = base();
+  rough.accounts.push({ id: 'rest-accounts', kind: 'savings', rough: true, bal: 5000 });
+  assert.ok(!ids(gather(rough)).includes('acct:rest-accounts'));
 });
 
-test('a line ticks itself when the plan holds what the paper gives', () => {
+test('a line ticks itself when the plan holds what the paper gives and the balance is confirmed', () => {
   const p = base(),
     done = () =>
       gather(p)
         .items.filter(i => i.done)
         .map(i => i.id);
-  assert.deepEqual(done(), ['debt:s1']); // the loan has its balance, rate and payment
-  Object.assign(p.debts[0], { bal: 2400, rate: 0.27, min: 75 });
-  p.accounts[0].rough = false;
+  assert.deepEqual(done(), []); // the loan has its numbers, but nobody has checked them against a paper
+  p.debts[1].st = { bal: 'exact' };
+  assert.deepEqual(done(), ['debt:s1']);
+  Object.assign(p.debts[0], { bal: 2400, rate: 0.27, min: 75, limit: 5000, st: { bal: 'exact' } });
+  p.accounts[0].st = p.accounts[1].st = { bal: 'exact' };
   p.st.pay_amt = 'exact';
   p.a.match = 'none';
   p.a.deductible = 1500;
   p.months = { '2026-09': {}, '2026-10': {}, '2026-11': {} };
-  assert.deepEqual(done(), ['bank', 'debt:c1', 'debt:s1', 'acct:k1', 'stub', 'match', 'health']);
-  // A card paid in full needs only its balance. A guess does not count.
-  p.debts[0] = { id: 'c1', kind: 'card', pif: true, bal: 300 };
+  assert.deepEqual(done(), ['bank', 'debt:c1', 'debt:s1', 'acct:k1', 'acct:ch', 'stub', 'match', 'health']);
+  assert.equal(gather(p).items[1].status, STATUS.yes);
+  // A card paid in full needs only its balance.
+  p.debts[0] = { id: 'c1', kind: 'card', pif: true, bal: 300, st: { bal: 'exact' } };
   assert.ok(done().includes('debt:c1'));
-  p.debts[0].rough = true;
+  p.debts[0].st.bal = 'guess';
   assert.ok(!done().includes('debt:c1'));
+});
+
+test('what a line is worth: the most plan-moving first, and a count of those that barely move it', () => {
+  const now = new Date('2026-12-26T12:00:00'),
+    r = gatherRanked(base(), now);
+  // A line with no balance and no rough total standing in is not counted at all, so it comes first.
+  assert.equal(r.items[0].id, 'debt:c1');
+  assert.match(r.items[0].worth, /^Not counted yet/);
+  assert.equal(r.items[1].id, 'debt:s1');
+  assert.match(r.items[1].worth, /debt-free date/);
+  for (let i = 1; i < r.items.length; i++) assert.ok(r.items[i - 1].score >= r.items[i].score);
+  assert.equal(r.barely, r.items.filter(i => i.score === 0 && !i.done && !i.na).length);
+  assert.ok(r.barely > 0 && r.barely < r.items.length);
+  // The ranking leaves the plan as it was.
+  const p = base(),
+    before = JSON.stringify(p);
+  gatherRanked(p, now);
+  assert.equal(JSON.stringify(p), before);
+});
+
+test('a line opens its own statement: the documents page gets the card, the kind and the line', () => {
+  const p = base();
+  assert.deepEqual(lineDoc(p, 'c1'), { card: 'bank', kind: 'card', line: 'c1', name: 'Chase Credit card' });
+  assert.equal(lineDoc(p, 'k1').kind, 'invest');
+  assert.equal(lineDoc(p, 'ch').kind, 'bank');
+  assert.equal(lineDoc(p, 'nobody'), null);
 });
 
 test('two months of bank files: the line stays open and says how far it is', () => {
@@ -66,8 +118,14 @@ test('the person\u2019s own ticks: "I have it" counts as in, "Not for me" leaves
     by = id => g.items.find(i => i.id === id);
   assert.equal(by('tax').done, true);
   assert.equal(by('credit').na, true);
-  assert.equal(by('debt:s1').na, false, 'a line that ticked itself is never "not for me"');
-  assert.deepEqual([g.got, g.of], [2, 8]);
+  assert.equal(by('debt:s1').na, true);
+  p.debts[1].st = { bal: 'exact' };
+  assert.equal(
+    gather(p).items.find(i => i.id === 'debt:s1').na,
+    false,
+    'a line that ticked itself is never "not for me"'
+  );
+  assert.deepEqual([g.got, g.of], [1, 8]);
 });
 
 test('who is asked for what: no pay stub without a job, a partner\u2019s stub in a couple, self-employed income', () => {
@@ -91,9 +149,14 @@ test('the message to send lists only what is open, numbered, with why and where'
   const p = base();
   p.gather = { tax: 'have', credit: 'na' };
   const text = gatherText(p).split('\n');
-  assert.equal(text[0], 'Before our call, please have these ready:');
-  assert.equal(text.length, 1 + 6);
-  assert.match(text[1], /^1\. Bank statements, the last 3 months\. .+ Where: /);
+  assert.match(text[0], /^Before our call, please have these ready\. You sign in yourself: nobody needs your login/);
+  assert.equal(text.length, 1 + 8);
+  // Each account by its name, with only what is still open on it. The most plan-moving comes first.
+  assert.equal(
+    text[1].split(' Where: ')[0],
+    '1. Card statement: Chase Credit card. Needed: balance, rate, minimum, credit limit.'
+  );
+  assert.ok(text.some(t => /Account statement: Checking \(\$900\)/.test(t)));
   assert.ok(!text.join(' ').includes('tax return'));
   const all = {
     a: { work: ['between'], health: 'none' },

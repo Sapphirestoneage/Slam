@@ -2,14 +2,15 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=1a021bff';
-import * as auth from '../auth.js?v=1a021bff';
-import { agenda, recap, sheet } from '../math/coach.js?v=1a021bff';
-import { thingsToDo } from '../math/todo.js?v=1a021bff';
-import { calLink } from './outlook.js?v=1a021bff';
-import { appHome } from '../math/invite.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { sessionCard } from './setup.js?v=1a021bff';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=54998e68';
+import * as auth from '../auth.js?v=54998e68';
+import { agenda, recap, sheet } from '../math/coach.js?v=54998e68';
+import { thingsToDo } from '../math/todo.js?v=54998e68';
+import { calLink } from './outlook.js?v=54998e68';
+import { appHome } from '../math/invite.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { sessionCard } from './setup.js?v=54998e68';
+import { gatherCard } from './gather.js?v=54998e68';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -111,6 +112,7 @@ export async function session(root, go, data, client, now = new Date()) {
             )
           )
         ),
+        h('div', { class: 'noprint' }, gatherCard(go)),
         h(
           'section',
           { class: 'card' },

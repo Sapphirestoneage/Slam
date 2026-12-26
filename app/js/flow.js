@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=1a021bff';
-import { SPEND_KEYS } from './math/picture.js?v=1a021bff';
-import { REF } from './math/ref.js?v=1a021bff';
-import { varies } from './math/edges.js?v=1a021bff';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=54998e68';
+import { SPEND_KEYS } from './math/picture.js?v=54998e68';
+import { REF } from './math/ref.js?v=54998e68';
+import { varies } from './math/edges.js?v=54998e68';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -14,7 +14,8 @@ export function holds(cond, p) {
   if (!cond) return true;
   if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
   const [key, op, arg] = cond;
-  if (op === 'lines') return live(p[key]).length > 0; // the list has lines, filled in or not
+  // The list has lines, filled in or not ("lists": either list has).
+  if (op === 'lines') return (key === 'lists' ? ['debts', 'accounts'] : [key]).some(k => live(p[k]).length > 0);
   if (op === 'kind') return live(p[key]).some(x => x.kind === arg); // the list has a line of this kind
   if (key === 'income' && op === 'varies') return varies(p); // gigs, a business, pay that varies, a source that does
   if (key === 'debts') return (p.debts || []).some(d => (d.bal ?? 1) > 0);
@@ -50,9 +51,17 @@ export const laterLevels = data => [...new Set(data.questions.map(q => q.level ?
 // question that opened them.
 /** @param {Plan} p */
 export function steps(p, data, level = 1) {
+  const byId = id => data.questions.find(q => q.id === id),
+    early = q => q.early && holds(q.early.if, p),
+    asked = id => (byId(id).level ?? 1) === level && holds(byId(id).if, p);
+  // A question that lives on a shared screen ("in") is not a screen of its own, unless an answer moved it earlier or
+  // the shared screen is not asked (no total to split: the groups are asked one by one, as before).
+  // "of": the questions a shared screen holds for this person. With none of them, the screen is not asked.
   const list = data.questions
-    .filter(q => (q.level ?? 1) === level && holds(q.if, p))
-    .map(q => ({ key: q.id, q, round: q.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
+    .filter(q => (q.level ?? 1) === level && holds(q.if, p) && (!q.in || early(q) || !asked(q.in)))
+    .map(q => ({ key: q.id, q, round: q.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }))
+    .map(s => (s.q.of ? { ...s, of: s.q.of.map(byId).filter(m => holds(m.if, p)) } : s))
+    .filter(s => !s.of || s.of.length);
   if (level === 1) return inRounds(list, data, p);
   const why = [].concat(p.a?.why ?? []),
     head = s => list.find(x => x.key === s.q.if?.[0]) ?? s;
@@ -75,6 +84,20 @@ function inRounds(list, data, p) {
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2])
     .map(x => x.s);
 }
+// Road 1 ("from your head") is the way in: it ends at the plan. Road 2 ("from your papers") waits behind the plan,
+// and its questions still count as open. A round says which road it is on; with no word it is road 1.
+export const roadOf = (data, round) => data.rounds.find(r => r.id === round)?.road ?? 1;
+/** @param {Plan} p */
+export const wayIn = (p, data) => steps(p, data).filter(s => roadOf(data, s.round) === 1);
+// One entry for each answer, for the pages that list answers (Profile, the sheet, how sure each number is): a
+// shared screen gives one for each of its questions, the split one for each group, the pad pass none.
+/** @param {Plan} p */
+export const answers = (p, data, level = 1) =>
+  steps(p, data, level).flatMap(s => {
+    const qs = s.of ?? s.q.parts?.map(id => data.questions.find(q => q.id === id));
+    if (!qs) return s.q.type === 'pad' ? [] : [s];
+    return qs.map(q => ({ key: q.id, q, round: s.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
+  });
 export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
 
 // Chips for an amount by the week (unemployment): the question's own, then the most New York pays in a week, read
@@ -112,15 +135,26 @@ export function bandsOf(chips) {
   return { named, bands };
 }
 
+const told = (p, k) => {
+  const v = p.a[k];
+  return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[k] === 'skip';
+};
+const blank = (p, list) => live(p[list]).some(x => !x.rough && typeof x.bal !== 'number');
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.
 export function answered(step, p) {
+  // A shared screen: when each of its questions is. The split: when every group has its number.
+  if (step.of) return step.of.every(m => told(p, m.id));
+  if (step.q.parts) return step.q.parts.every(k => typeof p.a[k] === 'number') || p.st?.[step.key] === 'skip';
+  // The number pad pass over the balances: done when the person went on, or when no line waits for one.
+  if (step.q.type === 'pad') return p.a.balances_done === true || !(blank(p, 'debts') || blank(p, 'accounts'));
+  // A rough total over a list: the lines answer it once each has its balance.
+  if (step.q.covers && live(p[step.q.covers]).length && !blank(p, step.q.covers)) return true;
   // The amounts visit of a list: done when the person went on, or when no line is waiting for a balance.
   if (step.q.fill)
     return p.a[`${step.key}_done`] === true || !live(p[step.q.list]).some(x => typeof x.bal !== 'number');
   if (step.q.type === 'ledger') return p.a[`${step.q.list}_done`] === true;
   if (step.q.type === 'sources') return p.a.sources_done === true;
-  const v = p.a[step.key];
-  return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';
+  return told(p, step.key);
 }
 
 // The amounts set aside with "Skip for now" that nothing answers yet. A part that a rough total stands in for is not
@@ -128,7 +162,8 @@ export function answered(step, p) {
 /** @param {Plan} p */
 export function skipped(p, data) {
   const covered = data.questions.filter(q => q.skips && p.a[q.id] != null).flatMap(q => q.skips);
-  return steps(p, data).filter(s => p.st?.[s.key] === 'skip' && p.a[s.key] == null && !covered.includes(s.key));
+  const aside = k => p.st?.[k] === 'skip' && p.a[k] == null && !covered.includes(k);
+  return steps(p, data).filter(s => (s.of ? s.of.some(m => aside(m.id)) : aside(s.key)));
 }
 
 // What is still to answer on the way in, by area, for someone who jumped ahead: questions with no answer yet (open)
@@ -160,7 +195,8 @@ export function stillOpen(p, data) {
 
 /** @param {Plan} p */
 export function nextOpen(p, data, afterKey = null) {
-  const list = steps(p, data);
+  // Until the plan has been shown, the way in is road 1 alone. After it, every open question is next in turn.
+  const list = p.revealed ? steps(p, data) : wayIn(p, data);
   const from = afterKey ? list.findIndex(s => s.key === afterKey) + 1 : 0;
   return list.slice(from).find(s => !answered(s, p)) ?? list.slice(0, from).find(s => !answered(s, p)) ?? null;
 }
@@ -168,8 +204,10 @@ export function nextOpen(p, data, afterKey = null) {
 /** @param {Plan} p */
 export function progress(p, data, key) {
   const rounds = data.rounds,
-    list = steps(p, data, levelOf(data, key)),
-    step = list.find(s => s.key === key);
+    all = steps(p, data, levelOf(data, key)),
+    step = all.find(s => s.key === key),
+    // What is left counts the road this question is on: the way in does not count the papers.
+    list = all.filter(s => roadOf(data, s.round) === roadOf(data, step?.round));
   const r = rounds.findIndex(x => x.id === step?.round);
   const inRound = list.filter(s => s.round === step?.round);
   return {
@@ -200,7 +238,7 @@ export function roundMap(p, data, key) {
     here = list.find(s => s.key === key)?.round,
     at = data.rounds.findIndex(r => r.id === here);
   return data.rounds
-    .filter(r => !r.level)
+    .filter(r => !r.level && (r.road ?? 1) === roadOf(data, here))
     .map((r, i) => {
       const mine = list.filter(s => s.round === r.id),
         got = mine.filter(s => answered(s, p)).length;
@@ -212,7 +250,7 @@ export function roundMap(p, data, key) {
         first: mine[0]?.key ?? null,
         of: mine.length,
         got,
-        fill: mine.length ? got / mine.length : i < at ? 1 : 0,
+        fill: mine.length ? got / mine.length : data.rounds.indexOf(r) < at ? 1 : 0,
         here: r.id === here,
       };
     });

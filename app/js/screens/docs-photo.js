@@ -3,15 +3,15 @@
 // and its crops are never uploaded and never stored. Each step is math (js/math): photocheck.js checks the picture, the reading code (a
 // copy in vendor/read, fetched when a picture is first chosen) turns it into words, photoread.js makes them rows. A row goes in the plan
 // when the person says Yes, not before. Any trouble says why, with Retake and the tap fields.
-import { h, btn } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { KIND_NAME } from '../math/docread.js?v=1a021bff';
-import { cardOf } from '../math/doclist.js?v=1a021bff';
-import { whichLine } from '../math/docfields.js?v=1a021bff';
-import { gray, checkPicture, tilt, paperBox, forReading, whyNot, REFUSE } from '../math/photocheck.js?v=1a021bff';
-import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../math/photoread.js?v=1a021bff';
-import { looksRead, sureness } from '../math/photoread.js?v=1a021bff';
-import { whichAsk } from './docs-ask.js?v=1a021bff';
+import { h, btn } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { KIND_NAME } from '../math/docread.js?v=54998e68';
+import { cardOf } from '../math/doclist.js?v=54998e68';
+import { whichLine } from '../math/docfields.js?v=54998e68';
+import { gray, checkPicture, tilt, paperBox, forReading, whyNot, REFUSE } from '../math/photocheck.js?v=54998e68';
+import { linesFrom, valuesFrom, paperOf, inTurn, confirmRows } from '../math/photoread.js?v=54998e68';
+import { looksRead, sureness } from '../math/photoread.js?v=54998e68';
+import { whichAsk } from './docs-ask.js?v=54998e68';
 
 const LIB = new URL('../../../vendor/read/', import.meta.url).href,
   LONG = 2000, // the long side of the picture that is read, in dots: more is slow and reads no better
@@ -86,7 +86,7 @@ const clocked = work =>
 // The words on a canvas, each with its place and how sure the reading is. The reading code starts on first use.
 async function wordsOn(canvas) {
   if (!worker) {
-    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=1a021bff')).default,
+    const T = (await import('../../../vendor/read/tesseract.esm.min.js?v=54998e68')).default,
       opts = no => ({ ...READER, errorHandler: no, logger: () => beat() }),
       start = core =>
         new Promise((ok, no) => T.createWorker('eng', 1, { ...opts(no), corePath: LIB + core }, QUIET).then(ok, no));
@@ -153,12 +153,14 @@ function cropOf(canvas, b) {
   return c.toDataURL('image/jpeg', 0.8);
 }
 
+// Opened from one line of What to gather: the line a card's picture belongs to, so it is not asked (docs.js sets it).
+export const lineFor = {};
 // Read the pictures chosen on one card, page after page, into its rows. toTaps(card, note) opens the tap fields.
 export async function addPictures(card, files, draw, toTaps, way = null) {
   if (!files.length) return;
   // "Add another page" goes on with the paper of this card. Every other way in starts a new paper: the rows of the one before go.
   const was = shots[card.id],
-    s = was?.more ? was : (shots[card.id] = { lines: [], rows: [], pages: 0, to: null }),
+    s = was?.more ? was : (shots[card.id] = { lines: [], rows: [], pages: 0, to: lineFor[card.id] ?? null }),
     refuse = why => (s.refused = REFUSE[why]),
     texts = () => s.lines.map(l => l.text);
   Object.assign(s, { note: 'Reading the picture on this device...', refused: null, more: false });

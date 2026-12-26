@@ -7,21 +7,23 @@
 // A statement never picks its own card, loan or account when the plan has some: the person is asked first.
 // The reading is math/docread.js; what a value replaces is math/docfields.js; the questions are docs-ask.js; the
 // taps are docs-taps.js. This file only asks and shows.
-import { h, btn, rail, mount, status } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
-import { DOCS, SOURCE, scrub, linesOf, linesOfText, kindOf, readDoc, unreadable } from '../math/docread.js?v=1a021bff';
-import { take, keep, confirm, whichLine, openFields } from '../math/docfields.js?v=1a021bff';
-import { checklist, valuesOf, show } from '../math/doccheck.js?v=1a021bff';
-import { monthYear } from '../math/fmt.js?v=1a021bff';
-import { cardOf } from '../math/doclist.js?v=1a021bff';
-import { pdfRows } from '../math/pdf.js?v=1a021bff';
-import { readBank } from '../math/bankfile.js?v=1a021bff';
-import { sortOut, outAsMinus, remember } from '../math/actual.js?v=1a021bff';
-import { tapFields, tapRows, changeBox, aim, openTap } from './docs-taps.js?v=1a021bff';
-import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=1a021bff';
-import { photo, addPictures } from './docs-photo.js?v=1a021bff';
-import { callPad, callButton } from './docs-call.js?v=1a021bff';
+import { h, btn, rail, mount, status } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { terms } from '../terms.js?v=54998e68';
+import { DOCS, SOURCE, scrub, linesOf, linesOfText, kindOf, readDoc, unreadable } from '../math/docread.js?v=54998e68';
+import { take, keep, confirm, whichLine, openFields } from '../math/docfields.js?v=54998e68';
+import { checklist, valuesOf, show } from '../math/doccheck.js?v=54998e68';
+import { monthYear } from '../math/fmt.js?v=54998e68';
+import { cardOf } from '../math/doclist.js?v=54998e68';
+import { pdfRows } from '../math/pdf.js?v=54998e68';
+import { readBank } from '../math/bankfile.js?v=54998e68';
+import { sortOut, outAsMinus, remember } from '../math/actual.js?v=54998e68';
+import { tapFields, tapRows, changeBox, aim, openTap, aimLine } from './docs-taps.js?v=54998e68';
+import { otherKind, lostKind, whichAsk, clashes } from './docs-ask.js?v=54998e68';
+import { photo, addPictures, lineFor } from './docs-photo.js?v=54998e68';
+import { callPad, callButton, startCall } from './docs-call.js?v=54998e68';
+import { creditCard } from './docs-credit.js?v=54998e68';
+import { lineDoc } from '../math/gather.js?v=54998e68';
 
 const SCAN = 'We can\u2019t read this one. It looks like a scan. Take a photo of the paper, or use the taps here.',
   NO_NUMBERS = 'We could not find the numbers on this one. Here are the same things as taps.',
@@ -33,13 +35,14 @@ const SCAN = 'We can\u2019t read this one. It looks like a scan. Take a photo of
 const seen = {},
   taps = new Set();
 let changing = null,
-  WORDS = null;
-const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=1a021bff')).json()).words);
+  WORDS = null,
+  chosen = null; // opened from one line of What to gather: { card, kind, line, name }. Its papers go to that line.
+const loadWords = async () => (WORDS ??= (await (await fetch('data/places.json?v=54998e68')).json()).words);
 
 // The text of the file, read on this device: its printed lines (scrubbed), and the file's own pieces for the rows.
 async function textOf(file) {
   if (/\.pdf$/i.test(file.name)) {
-    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=1a021bff'),
+    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=54998e68'),
       pages = await pdfPages(await file.arrayBuffer(), { max: 12 });
     return { pages, lines: linesOf(pages), blank: unreadable(pages) };
   }
@@ -50,7 +53,7 @@ async function textOf(file) {
 // The dated rows of a bank or card file, through the readers the "Bank and card files" page already uses.
 async function rowsOf(got) {
   if (got.pages) return outAsMinus(pdfRows(got.pages.map(items => items.map(i => ({ ...i, str: scrub(i.str) })))));
-  return readBank(got.text, await import('../../../js/import/csv.js?v=1a021bff'));
+  return readBank(got.text, await import('../../../js/import/csv.js?v=54998e68'));
 }
 
 // Which kind to read a file as when its words do not say: the kind of this card that finds the most.
@@ -91,9 +94,10 @@ async function read(card, kind, got) {
     return;
   }
   const doc = { kind, values, sorted, note: sorted ? rowsNote(rows) : null },
-    ask = whichLine(store.get(), kind, values);
+    to = chosen?.kind === kind ? chosen.line : null,
+    ask = to ? null : whichLine(store.get(), kind, values);
   if (ask) seen[card.id] = { which: { ...doc, ask }, clash: [], fresh: [] };
-  else finish(card, doc, null);
+  else finish(card, doc, to);
 }
 
 // Sort the values (use it, or ask) and write what can be used: Close until confirmed. to: the line the person picked.
@@ -127,7 +131,7 @@ async function picked(card, file, draw) {
       kind = got.blank ? null : kindOf(got.lines);
     if (got.blank) toTaps(card, SCAN);
     else if (kind && !card.kinds.includes(kind)) seen[card.id] = { other: { kind, got }, clash: [], fresh: [] };
-    else await read(card, kind ?? bestKind(card, got.lines), got);
+    else await read(card, kind ?? chosen?.kind ?? bestKind(card, got.lines), got);
   } catch (e) {
     console.warn('docs.js: picked', e);
     toTaps(card, BROKE);
@@ -236,6 +240,7 @@ function docCard(card, p, draw) {
       onchange: e => e.target.files[0] && picked(card, e.target.files[0], draw),
     }),
     as = got => readAs(card, got, draw),
+    mineTo = chosen?.card === card.id ? chosen : null,
     shot = photo(card, draw, toTaps, valueRow);
   return h(
     'section',
@@ -258,9 +263,9 @@ function docCard(card, p, draw) {
         'ghost small',
         { 'aria-label': `Enter it by taps: ${card.name}`, 'aria-expanded': String(taps.has(card.id)) }
       ),
-      callButton(card, draw)
+      callButton(card, draw, mineTo)
     ),
-    callPad(card, draw),
+    callPad(card, draw, mineTo),
     mine.note ? h('p', { class: 'docnote', role: 'status' }, mine.note) : null,
     shot.part,
     mine.other
@@ -341,20 +346,37 @@ function summary(p, draw) {
 }
 
 export function docs(root, go) {
-  const out = h('div', {});
+  const out = h('div', {}),
+    qs = new URLSearchParams(location.hash.split('?')[1] ?? ''),
+    how = qs.get('how');
+  // One line of What to gather: only its card shows, and nothing asks which card, loan or account it is.
+  chosen = lineDoc(store.get(), qs.get('line'));
+  DOCS.forEach(c => delete lineFor[c.id]);
+  aimLine(chosen);
+  if (chosen) lineFor[chosen.card] = chosen.line;
+  if (chosen && how === 'taps') taps.add(chosen.card);
+  if (chosen && how === 'call') startCall(chosen.card);
   const draw = () => {
-    const p = store.get();
-    out.replaceChildren(summary(p, draw), ...DOCS.map(card => docCard(card, p, draw)));
+    const p = store.get(),
+      cards = DOCS.filter(c => !chosen || c.id === chosen.card).map(card => docCard(card, p, draw));
+    out.replaceChildren(...(chosen ? cards : [summary(p, draw), ...cards, creditCard(draw)]));
   };
   draw();
+  if (how === 'credit') setTimeout(() => document.getElementById('doc-credit')?.scrollIntoView({ block: 'start' }));
   mount(
     root,
     rail(go),
     h(
       'main',
       { class: 'place docs' },
-      h('h1', {}, 'Bring your documents'),
-      h('p', { class: 'lead' }, 'One document at a time. Each one fills in numbers so you do not have to type them.'),
+      h('h1', {}, chosen ? chosen.name : 'Bring your documents'),
+      h(
+        'p',
+        { class: 'lead' },
+        chosen
+          ? 'Bring its statement in any way below. The numbers go to this one: nothing asks which it is.'
+          : 'One document at a time. Each one fills in numbers so you do not have to type them.'
+      ),
       h(
         'p',
         { class: 'muted small' },
@@ -367,7 +389,7 @@ export function docs(root, go) {
         'Your file or picture is read on this device. It is never uploaded and never stored. Only the numbers are ' +
           'kept, and from a bank file the names of the places you paid.'
       ),
-      btn('What to gather: where to find each paper', () => go('gather'), 'ghost small'),
+      btn(chosen ? 'Back to the list' : 'What to gather: where to find each paper', () => go('gather'), 'ghost small'),
       out
     )
   );

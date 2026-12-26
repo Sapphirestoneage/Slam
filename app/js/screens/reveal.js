@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=1a021bff';
-import { retirement } from '../math/retire.js?v=1a021bff';
-import { candidates } from '../math/moves.js?v=1a021bff';
-import { path, currentStep } from '../math/path.js?v=1a021bff';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=1a021bff';
-import { notCounted } from '../math/waits.js?v=1a021bff';
-import { blanksBar } from './openbars.js?v=1a021bff';
-import { focusAll } from '../math/focus.js?v=1a021bff';
-import * as auth from '../auth.js?v=1a021bff';
-import { money, pct } from '../math/fmt.js?v=1a021bff';
+import { h, btn, mount } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=54998e68';
+import { retirement } from '../math/retire.js?v=54998e68';
+import { candidates } from '../math/moves.js?v=54998e68';
+import { path, currentStep } from '../math/path.js?v=54998e68';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=54998e68';
+import { notCounted } from '../math/waits.js?v=54998e68';
+import { blanksBar } from './openbars.js?v=54998e68';
+import { focusAll } from '../math/focus.js?v=54998e68';
+import * as auth from '../auth.js?v=54998e68';
+import { money, pct } from '../math/fmt.js?v=54998e68';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -40,7 +40,13 @@ export function reveal(root, go) {
     h(
       'main',
       { class: 'reveal' },
-      h('div', { class: 'label' }, "Here's where you stand"),
+      h('div', { class: 'label' }, "Here's where you stand: your rough plan"),
+      h(
+        'p',
+        { class: 'muted small' },
+        'This is from your head, so it is rough. Your papers make it exact, the most useful one first: ' +
+          'What to gather, on Today, has the list.'
+      ),
       blanksBar(p, go),
       f.map(x =>
         h(

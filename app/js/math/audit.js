@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=1a021bff';
-import { labelOf, MONTHS_FOR } from './flow.js?v=1a021bff';
-import { sourceChecks, sourceName, monthly } from './income.js?v=1a021bff';
-import { GONE, DEBT_KINDS } from './rules.js?v=1a021bff';
-import { REF } from './ref.js?v=1a021bff';
+import { steps, answers, answered, laterLevels } from '../flow.js?v=54998e68';
+import { labelOf, MONTHS_FOR } from './flow.js?v=54998e68';
+import { sourceChecks, sourceName, monthly } from './income.js?v=54998e68';
+import { GONE, DEBT_KINDS } from './rules.js?v=54998e68';
+import { REF } from './ref.js?v=54998e68';
 import {
   val,
   realDebts,
@@ -19,9 +19,9 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=1a021bff';
-import { GOALS } from './goalplans.js?v=1a021bff';
-import { money, pct, num } from './fmt.js?v=1a021bff';
+} from './picture.js?v=54998e68';
+import { GOALS } from './goalplans.js?v=54998e68';
+import { money, pct, num } from './fmt.js?v=54998e68';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -50,7 +50,7 @@ export function audit(p, data, now = new Date()) {
             : note,
     });
   };
-  for (const s of steps(p, data, 1).filter(
+  for (const s of answers(p, data, 1).filter(
     x => ['amount', 'rate'].includes(x.q.type) && typeof p.a?.[x.key] === 'number'
   ))
     add(
@@ -164,6 +164,9 @@ export const GROUPS = [
   ['tax', 'Pay and taxes'],
 ];
 const BY_ROUND = {
+  checks: 'safe',
+  lines: 'have',
+  stub: 'later',
   income: 'in',
   debt: 'owe',
   split: 'spend',
@@ -271,7 +274,7 @@ export function profile(p, data, now = new Date()) {
       key: `${list}:${x.id}`,
     };
   };
-  for (const s of [1, ...laterLevels(data)].flatMap(l => steps(p, data, l))) {
+  for (const s of [1, ...laterLevels(data)].flatMap(l => answers(p, data, l))) {
     if (s.q.type === 'sources') {
       // Each source of income is its own line, and one more line to add or remove them.
       for (const x of p.sources ?? [])
@@ -294,6 +297,8 @@ export function profile(p, data, now = new Date()) {
       });
       continue;
     }
+    // A rough total nobody gave, over a list whose lines all have their balance, is not a missing answer.
+    if (s.q.covers && p.a?.[s.key] == null && answered(s, p)) continue;
     if (s.q.type !== 'ledger') {
       const g =
         PLACE[s.key] ??

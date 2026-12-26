@@ -2,18 +2,19 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=1a021bff';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=1a021bff';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=1a021bff';
-import { itemName } from '../flow.js?v=1a021bff';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=1a021bff';
-import { money } from '../math/fmt.js?v=1a021bff';
-import { whoseTaps } from '../math/income.js?v=1a021bff';
-import { homeAmounts } from '../math/homes.js?v=1a021bff';
+import { h, btn, chip, status } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=54998e68';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=54998e68';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=54998e68';
+import { itemName } from '../flow.js?v=54998e68';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=54998e68';
+import { money } from '../math/fmt.js?v=54998e68';
+import { whoseTaps } from '../math/income.js?v=54998e68';
+import { homeAmounts } from '../math/homes.js?v=54998e68';
 
-import { field, fieldPickers } from './ledger-fields.js?v=1a021bff';
+import { field, fieldPickers } from './ledger-fields.js?v=54998e68';
+import { missing } from '../math/gather.js?v=54998e68';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
@@ -25,27 +26,7 @@ const statusName = (x, isDebt) => (statusesOf(x, isDebt).find(([k]) => k === x.s
 // Only personal
 const NO_BIZ = ['student', 'mortgage', 'medical', 'family', 'payday', 'k401', 'ira', 'roth', 'hsa', 'home', 'cashhome'];
 const LIMITS = [1000, 5000, 10000, 20000, 35000];
-const NO_RATE = ['medical', 'bnpl', 'family']; // kinds of debt that charge no interest
-// What a line still needs, ranked. now: only the balance (the plan can't guess it). later: everything with a fair
-// stand-in (a blank rate uses the typical one, a blank minimum is estimated) plus bank and fee. Paid off or closed:
-// nothing. A $0 balance needs no rate or minimum at all.
-export function missing(x, isDebt) {
-  const out = { now: [], later: [] };
-  if (GONE.includes(x.status)) return out;
-  if (typeof x.bal !== 'number') out.now.push('balance');
-  const carries = isDebt && !x.pif && !NO_RATE.includes(x.kind) && (x.bal ?? 1) > 0;
-  if (carries && (x.promo ? !x.promoEnd : typeof x.rate !== 'number')) out.later.push(x.promo ? 'promo end' : 'rate');
-  if (INST_BY_KIND[x.kind]?.length && !x.inst) out.later.push('bank');
-  if (isDebt && carries && !x.promo && typeof x.min !== 'number' && !(DEBT_KINDS[x.kind] ?? {}).inSpending)
-    out.later.push('minimum');
-  if (x.kind === 'hysa' && typeof x.apy !== 'number') out.later.push('interest rate');
-  if (x.apyPromo && !x.apyEnd) out.later.push('promo end');
-  if (x.bonus && !x.bonusBy) out.later.push('bonus deadline');
-  if (x.kind === 'card' && typeof x.fee !== 'number') out.later.push('annual fee (assumed $0)');
-  // Charge cards have no preset limit
-  if (x.kind === 'card' && !x.pif && typeof x.limit !== 'number') out.later.push('credit limit');
-  return out;
-}
+export { missing };
 
 export function lineEditor(page) {
   const { list, isDebt, KINDS, edit, draw, open, more, picked, empty } = page;
@@ -55,11 +36,15 @@ export function lineEditor(page) {
     const isOpen = open.has(x.id),
       kind = KINDS[x.kind] ?? Object.values(KINDS).pop(),
       need = missing(x, isDebt);
-    const tag = need.now.length
-      ? `Needs: ${need.now.join(', ')}`
-      : need.later.length
-        ? `Ready · to confirm: ${need.later.join(', ')}`
-        : '\u2713 Complete';
+    const tag = page.taps
+      ? x.inst || !need.later.includes('bank')
+        ? '\u2713'
+        : 'Tap to pick the bank'
+      : need.now.length
+        ? `Needs: ${need.now.join(', ')}`
+        : need.later.length
+          ? `Ready · to confirm: ${need.later.join(', ')}`
+          : '\u2713 Complete';
     const same = (store.get()[list] || []).filter(y => y.kind === x.kind && !y.name && !y.inst);
     const label = itemName(x, KINDS) + (!x.name && !x.inst && same.length > 1 ? ` #${same.indexOf(x) + 1}` : '');
     const rate =
@@ -100,9 +85,14 @@ export function lineEditor(page) {
         { class: 'r' },
         GONE.includes(x.status)
           ? statusName(x, isDebt)
-          : [typeof x.bal === 'number' ? money(x.bal) : 'No balance yet', rate, ' ', status(x.st?.bal)],
+          : [
+              typeof x.bal === 'number' ? money(x.bal) : page.taps ? '' : 'No balance yet',
+              rate,
+              ' ',
+              status(x.st?.bal),
+            ],
         h('span', { class: `tick${need.now.length ? '' : need.later.length ? ' ready' : ' done'}` }, tag),
-        h('span', { class: 'caret' }, isOpen ? 'Hide' : 'Edit')
+        h('span', { class: 'caret' }, isOpen ? 'Hide' : page.taps ? 'Bank' : 'Edit')
       )
     );
     if (page.picking)
@@ -131,9 +121,44 @@ export function lineEditor(page) {
         )
       );
     if (!isOpen)
-      return h('div', { class: `item${GONE.includes(x.status) ? ' gone' : need.now.length ? ' want' : ''}` }, head);
+      return h(
+        'div',
+        { class: `item${GONE.includes(x.status) ? ' gone' : need.now.length && !page.taps ? ' want' : ''}` },
+        head
+      );
     const gone = GONE.includes(x.status),
-      whose = whoseTaps(store.get());
+      whose = whoseTaps(store.get()),
+      bank = INST_BY_KIND[x.kind]?.length
+        ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it'))
+        : null,
+      foot = h(
+        'div',
+        { class: 'row' },
+        btn('Done with this one', () => (open.delete(x.id), page.onward(), draw()), 'primary small'),
+        btn(
+          'Remove',
+          () => {
+            store.change(pp => {
+              pp[list] = pp[list].filter(y => y.id !== x.id);
+            }, `Removed ${label}`);
+            draw();
+          },
+          'ghost small'
+        )
+      );
+    // The way in: only the bank, by taps. The balance comes later, with the papers.
+    if (page.taps)
+      return h(
+        'div',
+        { class: 'item on' },
+        head,
+        h(
+          'div',
+          { class: 'fields' },
+          bank ?? h('p', { class: 'muted small' }, 'Nothing more to tap for this one.'),
+          foot
+        )
+      );
     const setStatus = (k, l, i) => {
       store.change(pp => {
         const y = pp[list].find(z => z.id === x.id);
@@ -222,9 +247,7 @@ export function lineEditor(page) {
           gone
             ? null
             : [
-                INST_BY_KIND[x.kind]?.length
-                  ? field('Bank or company', pickText(x, 'inst', INST_BY_KIND[x.kind], 'Somewhere else? Type it'))
-                  : null,
+                bank,
                 // Income-driven plans and forgiveness are for federal loans only, so the plan asks which this is.
                 x.kind === 'student'
                   ? field(
@@ -350,29 +373,7 @@ export function lineEditor(page) {
                   : null,
               ]
         ),
-        h(
-          'div',
-          { class: 'row' },
-          btn(
-            'Done with this one',
-            () => {
-              open.delete(x.id);
-              page.onward();
-              draw();
-            },
-            'primary small'
-          ),
-          btn(
-            'Remove',
-            () => {
-              store.change(pp => {
-                pp[list] = pp[list].filter(y => y.id !== x.id);
-              }, `Removed ${label}`);
-              draw();
-            },
-            'ghost small'
-          )
-        )
+        foot
       )
     );
   }

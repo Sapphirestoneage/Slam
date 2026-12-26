@@ -104,7 +104,7 @@ The parts you will meet most:
 | `js/store.js` | The plan: read it, change it, save it, Undo and Redo. |
 | `js/terms.js` | One glossary: turns the money terms in a line of text into taps that open the plain meaning. |
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
-| `js/flow.js` | Which question comes next, and the progress bar of rounds. |
+| `js/flow.js` | Which question comes next, and the progress bar of rounds. Road 1 (from your head) is the way in and ends at the plan; road 2 (from your papers) waits behind it and still counts as open. |
 | `js/ui.js` | The parts every screen uses: `h`, button, chip, the Menu button, the rail, the bar of the five places on a phone, toast. |
 | `js/places.js` | The five places (Today, My money, Plan, What if, Me) and which screen is in which. The bar, the menu and the rail are drawn from it. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
@@ -147,7 +147,7 @@ The parts you will meet most:
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |
 | `js/math/flow.js` | Where the money goes each month, by account. The cash ladder (hub buffer, little e, big e: each dollar counted once) and how long cash lasts between jobs. |
-| `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. |
+| `js/math/guess.js` | A rough total and its lines: the guess stays the total until the lines fill it; lines over it win. The spending total split into its groups by typical shares that add up to it. |
 | `js/math/income.js` | Income as a list of sources: what each brings in a month, which ones stop and when, the main work state. |
 | `js/math/sharpen.js` | Which guesses to make exact first. |
 | `js/math/ratios.js` | Every ratio, with its benchmark and source. |
@@ -164,13 +164,14 @@ The parts you will meet most:
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |
 | `js/math/bankfile.js` | Reads a bank or card file however the bank wrote it: commas, tabs or semicolons, summary lines above the header, no header, a misleading column name. |
-| `js/math/gather.js` | The list of papers to gather, made from the plan: a line for each card, loan and account, the pay stub, the match, the health plan. A line ticks itself when its numbers are in. |
+| `js/math/gather.js` | Road 2, the list of what we need, made from the plan: one line for every account and debt (what is still open on it, Not yet / In, check it / Confirmed, what it is worth to the plan), the pay stub, the match, the health plan, the credit report. Sorted by worth. Also what a line of a list still needs. |
 | `js/math/docread.js` | Bring your documents: from the text of a file to its values. Takes every Social Security number out and cuts account numbers to their last 4 (`scrub`), turns PDF pieces into printed lines, says which document it is, and hands the lines to its reader. |
 | `js/math/docpaper.js` | The readers of a pay stub, a W-2 and Form 1040, and the parts every reader is built from (the amount after a label, labels over their amounts, the last 4): plain lines of text in, the values found out. |
 | `js/math/docstatement.js` | The readers of the statements (bank, card, 401k / IRA / brokerage, loan) and of a benefits summary, built the same way. |
 | `js/math/doclist.js` | The seven document cards and every field a document can fill: its name, its kind (money, percent, pick) and where it lives in the plan. Data only. |
 | `js/math/docfields.js` | What happens to a value a document gave: where it goes in the plan, document beats guess, two documents that disagree are asked about, Close until confirmed then Exact. A statement and a plan that has cards (loans, accounts): `whichLine` asks which one before a number is written. |
 | `js/math/doccheck.js` | What the documents page lists: the one checklist of what is in and what is still needed, the values a card has, and a value in words. |
+| `js/math/doccredit.js` | A credit report read into rows (creditor, kind, balance, limit, payment), each row matched to a debt of the plan or 'new', and written only once the person says Yes. |
 | `js/math/docsums.js` | The numbers of one paper checked against each other (gross minus what comes out is the take-home pay, a statement's start plus in minus out is its end, the W-2 boxes that follow from each other): a value that breaks a check is marked "Check this one", and `sumsOf` also names the values a sum that closes holds. Also the order of a pay stub from top to bottom. |
 | `js/math/photocheck.js` | A picture of a paper, checked as plain numbers before it is read: too small, too dark, washed out, blurry, cut off or not a paper, each with one reason and one tip; how many degrees it leans, so it can be turned straight; where the paper is in a picture taken from far; the shades made ready for the reading (dim paper made light, the rules of a table taken out); and whether the place of a value is unclean (pen marks, print washed out). |
 | `js/math/photoread.js` | From the words found on a picture to rows to confirm: words into printed lines (scrubbed: a line that held a private number keeps no words), the same field readers a PDF goes through, what kind of paper it is (`paperOf`: a paper of another card gives no values), the marks (a value is clear only when the reading was sure, its place is clean and a sum on the paper agrees with it to the cent), and `confirmRows`, the only thing that writes a row to the plan. |
@@ -221,10 +222,12 @@ The parts you will meet most:
 | `js/screens/docs-ask.js` | What that page asks about a file: which kind of paper it is, which card, loan or account a statement belongs to, and which of two sources is right (one question for a newer copy of the same paper). |
 | `js/screens/docs-taps.js` | The fields a document card still misses, each a slim row that opens on a tap (amounts to tap, a number box, Guess / Close / Exact), for a scan or a photo, and the box that changes one value. |
 | `js/screens/docs-photo.js` | A picture of a paper: Take a photo, Pick a picture (several pages, iPhone HEIC), read on the device with the copy of the reading code in `vendor/read` (fetched when a picture is chosen). Refuses a picture it cannot read with one reason and one tip; shows every value as a row with a crop of the picture, Yes or Change, "Check this one" first. A test reads a picture through the same steps with `tools/e2e/read_picture.cjs` (`readPictures` in Node, `readInPage` in the page): the values, how clearly each was read and its check marks. |
+| `js/screens/docs-credit.js` | The credit report on that page: a PDF of the report read into one row for each debt (who it is with, balance, limit, payment), each matched to a debt of the plan or offered as a new one, in the plan only after Yes. The same rows as taps when a file gives none. |
 | `js/screens/docs-call.js` | "Read it to me", for a call: one field at a time in the order of the paper, a large number pad, Next moves down, the number checks run as the values go in. |
 | `js/screens/progress.js` | How far you have come: the change since the first month, net worth as a line, and each month's in, out, kept and net worth. |
 | `js/screens/glossary.js` | The glossary page: every money term, A to Z, each closed until tapped. |
 | `js/screens/sources.js` | The list of what comes in besides the main paycheck: one line for each source. |
+| `js/screens/roads.js` | Three screens of road 2: several short questions on one screen (the three quick checks, what is in place), the spending total split into its groups with typical amounts, and the number pad pass over every balance still missing. |
 | `js/screens/total.js` | One rough total over a list or a group of questions, and how much of it the lines account for. |
 | `js/screens/ledger.js` | The page for a whole list (debts or accounts): add, remove, filter. |
 | `js/screens/ledger-line.js` | One line of that list, and what it still needs. |
@@ -286,6 +289,11 @@ Three things are borrowed from the rest of the repository, so there is one copy 
 - `type` is `pick` (one tap), `multi` (several taps), `amount` (a number, with `chips` to tap), `rate`, or `ledger`.
 - `"if": ["work", "in", ["gigs", "self"]]` shows the question only for those answers to `work`.
 - `"level": 2` makes it a sharpening question, asked from the plan.
+- A round with `"road": 2` is "from your papers": its questions are not on the way in (that ends at the plan) and
+  still count as open. A question stays on road 1 only if a person can answer it from memory with taps or one
+  number, and the five numbers need it. `node tools/app_roads.mjs` counts the screens to the plan for every persona.
+- `type` can also be `group` (several short questions on one screen: `"of": [ids]`, and each of them says
+  `"in": "<the group's id>"` when it is no longer a screen of its own), `split` or `pad` (`js/screens/roads.js`).
 - Read the answer in the math with `p.a.pets`, or `val(p, 'pets')` for a number.
 
 **A simulator.** Two steps, and a test checks that both exist:

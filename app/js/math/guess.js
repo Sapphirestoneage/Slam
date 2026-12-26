@@ -2,8 +2,8 @@
 // One rough total, and the real lines under it. The guess stays the total until the lines fill it: guess $2,500 with
 // rent $1,400 and food $500 is "$1,900 identified, $600 not yet accounted for". When the lines pass the guess, the
 // lines win and the overage shows. The same rule for money in, money out, what you owe and the cash you have.
-import { money } from './fmt.js?v=1a021bff';
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=1a021bff';
+import { money } from './fmt.js?v=54998e68';
+import { ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=54998e68';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The answer that holds each rough total, by what it is the total of.
@@ -75,4 +75,28 @@ export function settle(p) {
       );
   }
   return p;
+}
+
+// The rough total for spending, split into its groups: each group with no number yet gets its typical share of what
+// the others leave, in steps of $5, and together they add up to the total. Gives null with no total to split.
+// rows: [{ k, v, typical }]. typical: a stand-in, not the person's own number yet.
+/** @param {Plan} p */
+export function splitOf(p) {
+  const total = p.a?.spend_total,
+    keys = Object.keys(RULES.roughSpend),
+    own = k => typeof p.a[k] === 'number',
+    open = keys.filter(k => !own(k));
+  if (typeof total !== 'number') return null;
+  const known = keys.filter(own).reduce((s, k) => s + p.a[k], 0),
+    rest = Math.max(0, total - known),
+    shares = open.reduce((s, k) => s + RULES.roughSpend[k], 0);
+  let given = 0;
+  const rows = keys.map(k => {
+    if (own(k)) return { k, v: p.a[k], typical: false };
+    // The last open group takes what is left, so the rows always add up.
+    const v = k === open.at(-1) ? rest - given : Math.round((rest * RULES.roughSpend[k]) / shares / 5) * 5;
+    given += v;
+    return { k, v, typical: true };
+  });
+  return { rows, total, over: Math.max(0, known - total) };
 }

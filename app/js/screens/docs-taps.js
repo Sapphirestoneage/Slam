@@ -4,15 +4,15 @@
 // yet, each one a slim row that opens on a tap: amounts to tap where the app has them, a box with a border, then
 // Guess / Close / Exact. The same fields a file fills (math/doclist.js), saved the same way (enter in
 // math/docfields.js). A statement asks which card, loan or account it is before a number is entered.
-import { h, btn, chip } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
-import { FIELDS, KIND_NAME } from '../math/docread.js?v=1a021bff';
-import { enter, openFields, whichLine } from '../math/docfields.js?v=1a021bff';
-import { typedAmount } from '../math/docpaper.js?v=1a021bff';
-import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=1a021bff';
-import { money } from '../math/fmt.js?v=1a021bff';
-import { field, fieldPickers } from './ledger-fields.js?v=1a021bff';
+import { h, btn, chip } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { terms } from '../terms.js?v=54998e68';
+import { FIELDS, KIND_NAME } from '../math/docread.js?v=54998e68';
+import { enter, openFields, whichLine } from '../math/docfields.js?v=54998e68';
+import { typedAmount } from '../math/docpaper.js?v=54998e68';
+import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=54998e68';
+import { money } from '../math/fmt.js?v=54998e68';
+import { field, fieldPickers } from './ledger-fields.js?v=54998e68';
 
 // What was tapped this visit and is not a number of the plan: which kind of statement, the last 4, the kind of
 // account, which line of a list the paper belongs to, and the one row that is open. Kept in memory only.
@@ -49,6 +49,13 @@ export function aim(kind, acct, line) {
   if (k && acct) draft[kind] = { ...(draft[kind] ?? {}), [k]: acct };
   else if (k) delete draft[kind]?.[k];
   lineOf[kind] = line ?? null;
+}
+// Opened from one line of What to gather (c: { card, kind, line }, or null): the kind of paper and the line are
+// settled, so the taps ask for neither.
+const fixed = {};
+export function aimLine(c) {
+  for (const k of Object.keys(fixed)) (delete fixed[k], delete lineOf[k]);
+  if (c) ((kindPicked[c.card] = c.kind), (lineOf[c.kind] = c.line), (fixed[c.kind] = true));
 }
 // Open one field of a card (from "Still need these").
 export function openTap(card, k) {
@@ -172,7 +179,7 @@ export function tapFields(card, redraw) {
     p = store.get(),
     name = k => KIND_NAME[k].replace(/^an? /, ''),
     which =
-      card.kinds.length > 1
+      card.kinds.length > 1 && !fixed[kind]
         ? field(
             'Which one is it?',
             h(
@@ -189,7 +196,7 @@ export function tapFields(card, redraw) {
         : null,
     quiet = FIELDS[kind].filter(f => f.quiet),
     ask = whichLine(p, kind, valuesNow(kind)),
-    choices = ask ?? (lineOf[kind] ? whichLine(p, kind, []) : null),
+    choices = fixed[kind] ? null : (ask ?? (lineOf[kind] ? whichLine(p, kind, []) : null)),
     waits = ask && !lineOf[kind],
     open = openFields(p, kind, acctOf(kind), lineOf[kind]),
     // The row that is open stays until it is closed, so how sure the number is can still be said.

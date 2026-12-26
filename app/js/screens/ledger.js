@@ -3,15 +3,15 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=1a021bff';
-import { reorder } from './jobs.js?v=1a021bff';
-import { itemName } from '../flow.js?v=1a021bff';
-import { money } from '../math/fmt.js?v=1a021bff';
-import { adder } from './ledger-add.js?v=1a021bff';
-import { totalRow } from './total.js?v=1a021bff';
-import { lineEditor, missing } from './ledger-line.js?v=1a021bff';
+import { h, btn } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=54998e68';
+import { reorder } from './jobs.js?v=54998e68';
+import { itemName } from '../flow.js?v=54998e68';
+import { money } from '../math/fmt.js?v=54998e68';
+import { adder } from './ledger-add.js?v=54998e68';
+import { totalRow } from './total.js?v=54998e68';
+import { lineEditor, missing } from './ledger-line.js?v=54998e68';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
@@ -29,7 +29,10 @@ export function ledger(step, p, next, at = null, totalQ = null) {
   if (at) (open.clear(), open.add(at)); // Profile and the audit link to one line by its id: show it open
   // The kinds and their balances are one page (step.q.amounts). A line left blank waits on its own page (step.q.fill),
   // where the first line that still needs a balance is open.
-  const fill = !!step.q.fill || !!step.q.amounts || !!at,
+  // On the way in the list takes taps only (step.q.taps): the kinds, how many, the bank of each. No balance is asked
+  // there. Once the plan has been shown, the same page is the whole editor.
+  const taps = !!step.q.taps && !at && !p.revealed,
+    fill = !!step.q.fill || !!at || (!!step.q.taps && !taps),
     first = fill && !at && (p[step.q.list] || []).find(x => missing(x, step.q.list === 'debts').now.length);
   if (first) (open.clear(), open.add(first.id));
   const list = step.q.list,
@@ -83,7 +86,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     );
     sel.clear();
     open.clear();
-    if (fill) open.add(lines[0].id);
+    if (fill || taps) open.add(lines[0].id);
     draw();
   };
   const edit = (id, fn) => {
@@ -154,7 +157,10 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     };
     // Someone who owns their home sees the mortgage and the home among the first kinds, not behind "More kinds".
     const mine = k => OWNERS_ONLY.includes(k),
-      kinds = Object.entries(KINDS).filter(([k]) => (mine(k) ? owner : all || TOP[list].includes(k)));
+      // Where they live is not asked yet on the way in: a home and its mortgage wait under "More kinds".
+      kinds = Object.entries(KINDS).filter(([k]) =>
+        mine(k) ? owner || (all && p.a.home == null) : all || TOP[list].includes(k)
+      );
     if (ordering) {
       wrap.replaceChildren(
         reorder(
@@ -229,7 +235,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
             ])
           : null,
         // The counts sort a long list. A short one is read at a glance.
-        items.length >= 4
+        items.length >= 4 && !taps
           ? h(
               'div',
               { class: 'counters' },
@@ -259,7 +265,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
                 'link'
               )
             )
-          : items.length >= 4
+          : items.length >= 4 && !taps
             ? h('p', { class: 'muted small hint' }, 'Tap a count to see only those. Tap it again to hide them.')
             : null,
         fill && totalQ ? totalRow(totalQ, list, draw) : null,
@@ -289,7 +295,20 @@ export function ledger(step, p, next, at = null, totalQ = null) {
             )
           ),
         nudge(items),
-        adder({ step, list, isDebt, kinds, sel, setKind, addPicked, items, blank, next, all, showAll }),
+        adder({
+          step,
+          list,
+          isDebt,
+          kinds,
+          sel,
+          setKind,
+          addPicked,
+          items,
+          blank: taps ? 0 : blank,
+          next,
+          all,
+          showAll,
+        }),
       ]
         .flat(2)
         .filter(Boolean)
@@ -320,9 +339,13 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     draw,
     open,
     more,
-    // Done with one line: the next one that still needs its balance opens by itself.
+    taps,
+    // Done with one line: the next one that still needs its balance (on the way in: its bank) opens by itself.
     onward: () => {
-      const n = fill && (store.get()[list] || []).find(x => !x.rough && missing(x, isDebt).now.length);
+      const lines = (store.get()[list] || []).filter(x => !x.rough),
+        n = taps
+          ? lines.find(x => !x.inst && missing(x, isDebt).later.includes('bank'))
+          : fill && lines.find(x => missing(x, isDebt).now.length);
       if (n) open.add(n.id);
     },
     picked,

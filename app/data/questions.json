@@ -21,32 +21,54 @@
     {
       "id": "have",
       "title": "What you have",
-      "caption": "Rough balances are fine, and you can go on with blanks.",
+      "caption": "Tap the kinds you have and the bank for each. Then one rough total.",
       "short": "Have"
     },
     {
       "id": "debt",
       "title": "What you owe",
-      "caption": "Rough balances are fine, and you can go on with blanks.",
+      "caption": "Tap the kinds you owe and the lender for each. Then one rough total.",
       "short": "Owe"
     },
     {
       "id": "future",
       "title": "Your future",
-      "caption": "What goes to retirement now, and when you want the choice to stop.",
+      "caption": "Taps only: your job's match, and when you want the choice to stop.",
       "short": "Future"
+    },
+    {
+      "id": "checks",
+      "title": "Three quick checks",
+      "caption": "\"I don't know\" is a fine answer to each.",
+      "short": "Checks"
+    },
+    {
+      "id": "lines",
+      "title": "Each account and debt",
+      "caption": "One balance at a time. Rates and minimums come from your statements.",
+      "short": "Balances",
+      "road": 2
     },
     {
       "id": "split",
       "title": "Split up your spending",
-      "caption": "Turns one rough total into real groups.",
-      "short": "Split"
+      "caption": "Typical amounts that add up to your total. Change any row.",
+      "short": "Split",
+      "road": 2
+    },
+    {
+      "id": "stub",
+      "title": "From your pay stub",
+      "caption": "What goes to retirement before your pay lands.",
+      "short": "Pay stub",
+      "road": 2
     },
     {
       "id": "protect",
       "title": "Your life and protection",
       "caption": "What keeps one bad day from undoing the rest.",
-      "short": "Safety"
+      "short": "Safety",
+      "road": 2
     },
     {
       "id": "sharpen",
@@ -1017,7 +1039,7 @@
       "id": "home",
       "still": "month",
       "short": "Where you live",
-      "round": "spend",
+      "round": "split",
       "type": "pick",
       "ask": "Where do you live?",
       "options": [
@@ -1037,12 +1059,12 @@
           "Family, friends, or work covers it"
         ]
       ],
-      "i": "This sets how the housing question is worded and which accounts and loans the plan offers you later. Living with family or friends counts as not paying for housing, even if you chip in."
+      "i": "This sets how the housing row is worded and which accounts and loans the plan offers you. Living with family or friends counts as not paying for housing, even if you chip in."
     },
     {
       "id": "move_out",
       "short": "Moving out",
-      "round": "spend",
+      "round": "split",
       "type": "pick",
       "if": [
         "home",
@@ -1083,7 +1105,7 @@
         "own": "Home and utilities",
         "free": "Utilities and what you chip in"
       },
-      "round": "spend",
+      "round": "split",
       "type": "amount",
       "ask": "Home: rent plus utilities",
       "i": "Everything it costs to live where you live: the rent or mortgage, electric, gas, water, and home or renters insurance.",
@@ -1119,12 +1141,20 @@
         "free": "Home: utilities and anything you chip in"
       },
       "total": "spend_total",
-      "totalAsk": "I only know the total"
+      "totalAsk": "I only know the total",
+      "in": "spend_split",
+      "early": {
+        "if": [
+          "spend_total",
+          "skipped"
+        ],
+        "round": "spend"
+      }
     },
     {
       "id": "own_place",
       "short": "Your own place",
-      "round": "spend",
+      "round": "split",
       "type": "amount",
       "if": [
         "move_out",
@@ -1169,10 +1199,10 @@
       "type": "ledger",
       "list": "accounts",
       "ask": "Where is your money?",
-      "i": "Tap each kind of account you have: checking, savings, retirement, investing. Then a rough balance on each.",
+      "i": "Tap each kind of account you have and how many: checking, savings, retirement, investing. Then tap the bank for each. No balances here: one rough total comes next.",
       "none": "I don't have any accounts yet",
       "total": "have_total",
-      "amounts": true
+      "taps": true
     },
     {
       "id": "have_total",
@@ -1180,8 +1210,8 @@
       "round": "have",
       "type": "amount",
       "if": [
-        "have_total",
-        "told"
+        "accounts",
+        "lines"
       ],
       "ask": "All together, about how much cash do you have?",
       "i": "Checking, savings and cash on hand, as one rough number. Not retirement or investing accounts. It stays your total until the accounts you list add up to more.",
@@ -1210,12 +1240,26 @@
           50000,
           ""
         ]
-      ]
+      ],
+      "covers": "accounts"
+    },
+    {
+      "id": "balances",
+      "short": "Balances, one by one",
+      "round": "lines",
+      "type": "pad",
+      "if": [
+        "lists",
+        "lines"
+      ],
+      "ask": "About how much is in each one?",
+      "sub": "One at a time. Rates, minimums, limits and fees come from your statements, not here.",
+      "i": "Each account and debt with no balance yet, one after the other. Type the number and tap Next. Leave one empty to come back to it."
     },
     {
       "id": "accounts_amt",
       "short": "Account balances",
-      "round": "have",
+      "round": "lines",
       "type": "ledger",
       "list": "accounts",
       "fill": true,
@@ -1235,10 +1279,10 @@
       "type": "ledger",
       "list": "debts",
       "ask": "What do you owe?",
-      "i": "Tap each kind of debt you have. Then a rough balance on each. A blank is fine: it waits for its number.",
+      "i": "Tap each kind of debt you have and how many. Then tap the lender for each. No balances here: one rough total comes next.",
       "none": "I don't owe anything",
       "total": "owe_total",
-      "amounts": true
+      "taps": true
     },
     {
       "id": "owe_total",
@@ -1246,8 +1290,8 @@
       "round": "debt",
       "type": "amount",
       "if": [
-        "owe_total",
-        "told"
+        "debts",
+        "lines"
       ],
       "ask": "All together, about how much do you owe?",
       "i": "One rough number for every debt you pay yourself. It stays your total until the debts you list add up to more.",
@@ -1276,12 +1320,13 @@
           100000,
           ""
         ]
-      ]
+      ],
+      "covers": "debts"
     },
     {
       "id": "debts_amt",
       "short": "Debt balances",
-      "round": "debt",
+      "round": "lines",
       "type": "ledger",
       "list": "debts",
       "fill": true,
@@ -1335,7 +1380,7 @@
       "id": "retire_monthly",
       "still": "year",
       "short": "Retirement from pay",
-      "round": "future",
+      "round": "stub",
       "type": "amount",
       "ask": "Does money go to retirement before your pay lands?",
       "if": [
@@ -1416,7 +1461,7 @@
     {
       "id": "match_amt",
       "short": "Match each month",
-      "round": "future",
+      "round": "stub",
       "type": "amount",
       "ask": "About how much does your job add a month?",
       "if": [
@@ -1455,7 +1500,7 @@
     {
       "id": "p_retire_monthly",
       "short": "Partner's retirement from pay",
-      "round": "future",
+      "round": "stub",
       "type": "amount",
       "ask": "Does any of their pay go to retirement first?",
       "if": [
@@ -1494,7 +1539,7 @@
     {
       "id": "p_match_amt",
       "short": "Partner's job match",
-      "round": "future",
+      "round": "stub",
       "type": "amount",
       "ask": "About how much does their job add to their 401(k) a month?",
       "if": [
@@ -1568,6 +1613,26 @@
       ]
     },
     {
+      "id": "spend_split",
+      "short": "Spending, split up",
+      "round": "split",
+      "type": "split",
+      "if": [
+        "spend_total",
+        "told"
+      ],
+      "ask": "About where does it go?",
+      "sub": "Typical amounts, in grey, that add up to your total. Tap a row to change it.",
+      "i": "The grey amounts are what is typical for your total. \"About right\" keeps them as guesses, and you can change any one later.",
+      "parts": [
+        "spend_home",
+        "spend_food",
+        "spend_move",
+        "spend_bills",
+        "spend_fun"
+      ]
+    },
+    {
       "id": "spend_food",
       "short": "Groceries and eating out",
       "round": "split",
@@ -1604,7 +1669,8 @@
           "skipped"
         ],
         "round": "spend"
-      }
+      },
+      "in": "spend_split"
     },
     {
       "id": "spend_move",
@@ -1643,7 +1709,8 @@
           "skipped"
         ],
         "round": "spend"
-      }
+      },
+      "in": "spend_split"
     },
     {
       "id": "spend_bills",
@@ -1682,7 +1749,8 @@
           "skipped"
         ],
         "round": "spend"
-      }
+      },
+      "in": "spend_split"
     },
     {
       "id": "spend_fun",
@@ -1722,7 +1790,8 @@
           "skipped"
         ],
         "round": "spend"
-      }
+      },
+      "in": "spend_split"
     },
     {
       "id": "sources",
@@ -1886,7 +1955,7 @@
     {
       "id": "behind",
       "short": "Debt past due",
-      "round": "protect",
+      "round": "checks",
       "type": "pick",
       "ask": "Is any debt past due or in collections?",
       "i": "Past due means a payment is late. In collections means a lender handed the debt to a company that calls or writes to you about it. Either one comes first in a plan, before saving or investing.",
@@ -1911,6 +1980,24 @@
           "I don't know",
           "The plan will help you check"
         ]
+      ],
+      "in": "checks"
+    },
+    {
+      "id": "safety",
+      "short": "What is in place",
+      "round": "protect",
+      "type": "group",
+      "ask": "What do you have in place?",
+      "sub": "One tap on each line. A No is a gap your plan will name. Not sure is a fine answer.",
+      "i": "What keeps one bad day from undoing the rest: insurance, the papers that say who decides and who gets what, and payments that make themselves.",
+      "of": [
+        "life",
+        "disability",
+        "benef",
+        "will",
+        "proxy",
+        "autopay"
       ]
     },
     {
@@ -1940,13 +2027,28 @@
           ""
         ]
       ],
-      "i": "Autopay means the lender takes the minimum payment from your bank on its own each month. It keeps a busy week from turning into a late fee."
+      "i": "Autopay means the lender takes the minimum payment from your bank on its own each month. It keeps a busy week from turning into a late fee.",
+      "in": "safety"
+    },
+    {
+      "id": "checks",
+      "short": "Three quick checks",
+      "round": "checks",
+      "type": "group",
+      "ask": "Three quick checks",
+      "sub": "Tap one on each line. \"I don't know\" is a fine answer: the plan puts finding out on your list.",
+      "i": "These three come first in any plan: a hospital stay with no coverage, a debt that is past due, and how long you could cover your bills.",
+      "of": [
+        "health",
+        "behind",
+        "cover"
+      ]
     },
     {
       "id": "health",
       "still": "year",
       "short": "Health insurance",
-      "round": "protect",
+      "round": "checks",
       "type": "pick",
       "ask": "Do you have health insurance?",
       "options": [
@@ -1981,13 +2083,14 @@
           "The plan will help you find out"
         ]
       ],
-      "i": "A hospital stay with no coverage can undo every other move, so the plan checks this first. Not sure? Pick \"I don't know\" and the plan puts finding out on your list."
+      "i": "A hospital stay with no coverage can undo every other move, so the plan checks this first. Not sure? Pick \"I don't know\" and the plan puts finding out on your list.",
+      "in": "checks"
     },
     {
       "id": "cover",
       "still": "year",
       "short": "Bills covered for",
-      "round": "protect",
+      "round": "checks",
       "type": "pick",
       "ask": "If your income stopped today, how long could you cover your bills?",
       "i": "A gut answer is all this needs. Count the cash you could reach, not money in retirement accounts. The plan works out the real number later from what you tell it.",
@@ -2017,7 +2120,8 @@
           "I don't know",
           ""
         ]
-      ]
+      ],
+      "in": "checks"
     },
     {
       "id": "deductible",
@@ -2084,7 +2188,8 @@
           "No",
           ""
         ]
-      ]
+      ],
+      "in": "safety"
     },
     {
       "id": "benef",
@@ -2110,7 +2215,8 @@
           "No, or not sure",
           ""
         ]
-      ]
+      ],
+      "in": "safety"
     },
     {
       "id": "feel",

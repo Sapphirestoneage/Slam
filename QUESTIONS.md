@@ -30,17 +30,26 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 791. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 800. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (98)
+### December 2026: open (107)
 
 | # | What it is about |
 |---|---|
+| [799](docs/questions/2026-12.md#q799) | SLAM-ROADS-1 (Dec 26 2026): Take a picture and Pick a file open the documents page on that line. |
+| [798](docs/questions/2026-12.md#q798) | SLAM-ROADS-1 (Dec 26 2026): the screen count leaves out the graphs. |
+| [797](docs/questions/2026-12.md#q797) | SLAM-ROADS-1 (Dec 26 2026): a credit report number is saved as Close, not Exact. |
+| [796](docs/questions/2026-12.md#q796) | SLAM-ROADS-1 (Dec 26 2026): the credit report reader has never seen a real report. |
+| [795](docs/questions/2026-12.md#q795) | SLAM-ROADS-1 (Dec 26 2026): the Safety screen shows a will, a health care proxy and disability cover. |
+| [794](docs/questions/2026-12.md#q794) | SLAM-ROADS-1 (Dec 26 2026): what stayed on the way in though the five numbers do not need it. |
+| [793](docs/questions/2026-12.md#q793) | SLAM-ROADS-1 (Dec 26 2026): "Where do you live" and rent moved to the papers. |
+| [792](docs/questions/2026-12.md#q792) | SLAM-ROADS-1 (Dec 26 2026): the three danger questions share one screen. |
+| [791](docs/questions/2026-12.md#q791) | SLAM-ROADS-1 (Dec 26 2026): work-optional date at the first plan. |
 | [790](docs/questions/2026-12.md#q790) | SLAM-NIGHT-1, Task 7 (Dec 26 2026), next year's tax view: what I chose, for your yes or no. |
 | [789](docs/questions/2026-12.md#q789) | SLAM-NIGHT-1, Tasks 2 to 5 (Dec 26 2026): what I chose, for your yes or no. |
 | [788](docs/questions/2026-12.md#q788) | SLAM-NIGHT-1, Task 1 (Dec 26 2026), blank balances: what I chose, for your yes or no. |

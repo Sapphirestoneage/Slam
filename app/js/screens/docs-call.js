@@ -2,34 +2,57 @@
 // Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
 // the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
 // of math/docsums.js run on what is in so far.
-import { h, btn, chip } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { terms } from '../terms.js?v=1a021bff';
-import { enter, forget } from '../math/docfields.js?v=1a021bff';
-import { show } from '../math/doccheck.js?v=1a021bff';
-import { numberChecks, inOrder } from '../math/docsums.js?v=1a021bff';
+import { h, btn, chip } from '../ui.js?v=54998e68';
+import * as store from '../store.js?v=54998e68';
+import { terms } from '../terms.js?v=54998e68';
+import { enter, forget } from '../math/docfields.js?v=54998e68';
+import { show } from '../math/doccheck.js?v=54998e68';
+import { numberChecks, inOrder } from '../math/docsums.js?v=54998e68';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'Backspace'];
+// One key of the pad, on c = { typed, old }: a digit, one point, or backspace. The first key after a number was shown
+// (c.old) starts a new number. Gives false for a key that is not on the pad. The pass over the balances
+// (screens/roads.js) uses the same pad.
+export function tapKey(c, key) {
+  if (!KEYS.includes(key)) return false;
+  if (c.old) c.typed = '';
+  c.old = false;
+  if (key === 'Backspace') c.typed = c.typed.slice(0, -1);
+  else if (!(key === '.' && c.typed.includes('.')) && c.typed.length < 10) c.typed += key;
+  return true;
+}
+const key = (k, press) =>
+  btn(k === 'Backspace' ? '\u232b' : k, () => press(k), 'ghost', { 'aria-label': k === '.' ? 'Point' : k });
+export const keyPad = press =>
+  h(
+    'div',
+    { class: 'keys' },
+    KEYS.map(k => key(k, press))
+  );
 // The button that starts and ends it, on a card with one kind of paper that is not tied to one account of a list.
-export function callButton(card, draw) {
+// to: the line of What to gather this visit is for ({ kind, line }): then a statement can be read aloud too.
+export const startCall = id => (calls[id] = { at: 0, typed: '' });
+export function callButton(card, draw, to = null) {
   const name = { 'aria-label': `Read it to me: ${card.name}` },
     flip = () => {
       if (calls[card.id]) delete calls[card.id];
       else calls[card.id] = { at: 0, typed: '' };
       draw();
     };
-  if (card.kinds.length > 1 || card.fields.some(f => f.per)) return null;
+  if (!to && (card.kinds.length > 1 || card.fields.some(f => f.per))) return null;
   return btn(calls[card.id] ? 'Hide Read it to me' : 'Read it to me', flip, 'ghost small', name);
 }
 
-export function callPad(card, draw) {
+export function callPad(card, draw, to = null) {
   const c = calls[card.id];
   if (!c) return null;
-  const kind = card.kinds[0],
+  const kind = to?.kind ?? card.kinds[0],
     fields = inOrder(kind),
-    kept = store.get().docs?.values ?? {},
+    held = Object.entries(store.get().docs?.values ?? {}),
+    // For one line: only the numbers kept for that line are this paper's.
+    kept = Object.fromEntries(to ? held.filter(([, x]) => x.line === to.line) : held),
     values = fields.filter(f => kept[f.k]).map(f => ({ k: f.k, v: kept[f.k].v, label: f.label })),
     broke = numberChecks(kind, values),
     f = fields[c.at],
@@ -40,7 +63,7 @@ export function callPad(card, draw) {
     },
     put = v => {
       const all = [...values.filter(x => x.k !== f.k), { k: f.k, v }];
-      store.change(pp => void enter(pp, kind, all, f.k, 'close'), `Changed: ${f.label}`, true);
+      store.change(pp => void enter(pp, kind, all, f.k, 'close', to?.line ?? null), `Changed: ${f.label}`, true);
     },
     // Moving to a line shows the number it has. The first key tapped then starts a new number (c.old).
     move = to => {
@@ -57,17 +80,7 @@ export function callPad(card, draw) {
         store.change(pp => void forget(pp, f.k), `Cleared: ${f.label}`, true);
       move(c.at + 1);
     },
-    press = key => {
-      if (key === 'Enter') return next();
-      if (KEYS.includes(key) && c.old) c.typed = '';
-      c.old = false;
-      if (key === 'Backspace') c.typed = c.typed.slice(0, -1);
-      else if (KEYS.includes(key) && !(key === '.' && c.typed.includes('.')) && c.typed.length < 10) c.typed += key;
-      else return;
-      again();
-    },
-    key = k =>
-      btn(k === 'Backspace' ? '\u232b' : k, () => press(k), 'ghost', { 'aria-label': k === '.' ? 'Point' : k }),
+    press = key => (key === 'Enter' ? next() : tapKey(c, key) && again()),
     pick = ([v, label]) => chip(label, null, kept[f.k]?.v === v, () => (put(v), move(c.at + 1))),
     now = f && kept[f.k] ? `It says ${show(kind, f.k, kept[f.k].v)} now. ` : '',
     hint = h('small', { class: 'muted' }, `${now}Leave it empty when the paper does not have this line.`),
@@ -92,7 +105,7 @@ export function callPad(card, draw) {
       c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
       f ? btn('Next', next, 'primary', { 'aria-label': `Next: after ${f.label}` }) : null
     ),
-    f && f.kind !== 'pick' ? h('div', { class: 'keys' }, KEYS.map(key)) : null,
+    f && f.kind !== 'pick' ? keyPad(press) : null,
     h('ul', { class: 'list' }, [...new Set(values.flatMap(x => broke[x.k] ?? []))].map(marked))
   );
   // The page is drawn again after every tap. The pad takes the keyboard back, so digits and Enter keep working.

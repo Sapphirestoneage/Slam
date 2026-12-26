@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The slim lines about what the plan does not know yet: questions still open or skipped, numbers that are still
 // guesses, and lines of the lists with no amount. Each is one sentence and the buttons that fix it.
-import { h, btn } from '../ui.js?v=1a021bff';
-import { stillOpen } from '../flow.js?v=1a021bff';
-import { roughLine } from '../math/rough.js?v=1a021bff';
-import { labelOf } from '../math/flow.js?v=1a021bff';
-import { notCounted } from '../math/waits.js?v=1a021bff';
+import { h, btn } from '../ui.js?v=54998e68';
+import { stillOpen } from '../flow.js?v=54998e68';
+import { roughLine } from '../math/rough.js?v=54998e68';
+import { labelOf } from '../math/flow.js?v=54998e68';
+import { notCounted } from '../math/waits.js?v=54998e68';
 
 // Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
 // person left off, and one button for each area with something open or skipped. Gone once all are answered.
@@ -58,7 +58,11 @@ export function blanksBar(p, go, from = 'plan') {
   return h(
     'section',
     { class: 'roughbar noprint' },
-    h('span', {}, `${nc.say}. They are not counted as zero. Tap one to add it.`),
+    h(
+      'span',
+      {},
+      `${nc.say}. ${nc.n === 1 ? 'It is' : 'They are'} not counted as zero. Tap ${nc.n === 1 ? 'it' : 'one'} to add it.`
+    ),
     nc.lines.map(x => btn(x.label, () => go(`q/${x.list}?from=${from}&open=${x.id}`), 'ghost small'))
   );
 }

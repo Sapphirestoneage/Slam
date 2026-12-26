@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { five, gap, partGraph, cushionCurve } from '../js/math/five.js';
 import { ratios } from '../js/math/ratios.js';
 import { waiting } from '../js/math/waits.js';
+import { settle } from '../js/math/guess.js';
 import { leftOver } from '../js/math/picture.js';
 import { steps } from '../js/flow.js';
 import { CLIENTS } from './clients.js';
@@ -58,6 +59,13 @@ test('a balance not given yet is never a zero: the numbers and the ratios wait f
     assert.deepEqual([r[id].v, r[id].show, r[id].ok], [null, 'Needs your balances', null], id);
   assert.equal(r.cushion.how, 'Waits for what you owe and your cash. 3 debts and 2 accounts have no amount yet.');
   assert.ok(r.housing.v > 0, 'housing reads no balance, so it stands');
+  // A rough total stands in for its blank lines (SLAM-ROADS-1: the way in asks one total, not each balance).
+  const q = structuredClone(p);
+  Object.assign(q.a, { owe_total: 9000, have_total: 2000 });
+  settle(q);
+  assert.deepEqual(waiting(q), []);
+  const y = by(q);
+  assert.ok(![y.cushion.state, y.worth.state].includes('wait') && y.debt.sub !== 'Needs each balance', y.debt.sub);
   // With the balances in, every one of them is back.
   assert.ok(ratios(client('cards')).every(y => y.show !== 'Needs your balances'));
 });
