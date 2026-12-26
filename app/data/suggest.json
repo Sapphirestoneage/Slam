@@ -1,0 +1,779 @@
+{
+  "note": "The travel agent (js/math/suggest.js): stops to suggest on Goals. if: every condition must hold (age and step are ranges, low to high; step is the step of the path, 10 once all nine are done; home is a list; kids, partner and retired are yes or no). A big cost waits for step 5 (the planner's usual order: high-interest debt goes before big wants). areas: the life areas it serves (js/math/valuelist.js). ideal: the ideal-life picks it fits. Every cost is a typical number and a guess: where a public source is named the figure is still SLAM's reading of it, to be checked against that source. A wedding and a baby are not suggested: a person adds those on their own (Add a goal).",
+  "rows": [
+    {
+      "id": "weekend",
+      "goal": "a weekend away",
+      "kind": "travel",
+      "cost": 800,
+      "when": "y1",
+      "areas": [
+        "fun"
+      ],
+      "if": {},
+      "ideal": [
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "visit",
+      "goal": "a visit to family far away",
+      "kind": "travel",
+      "cost": 2000,
+      "when": "y1",
+      "areas": [
+        "people"
+      ],
+      "if": {},
+      "ideal": [
+        "family"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "repairs",
+      "goal": "a car repair fund",
+      "kind": "other",
+      "cost": 1500,
+      "when": "y1",
+      "areas": [
+        "safety"
+      ],
+      "if": {},
+      "ideal": [
+        "cushion"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "course",
+      "goal": "a course or certificate that raises your pay",
+      "kind": "school",
+      "cost": 3000,
+      "when": "y1",
+      "areas": [
+        "work"
+      ],
+      "if": {
+        "age": [
+          18,
+          60
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "goodwork"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "nicer",
+      "goal": "a move to a nicer place",
+      "kind": "other",
+      "cost": 4000,
+      "when": "y1",
+      "areas": [
+        "home"
+      ],
+      "if": {
+        "home": [
+          "rent",
+          "free"
+        ],
+        "step": [
+          2,
+          10
+        ]
+      },
+      "ideal": [
+        "nicerhome"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "switch",
+      "goal": "a cushion to change jobs",
+      "kind": "other",
+      "cost": 8000,
+      "when": "y2",
+      "areas": [
+        "freedom",
+        "work"
+      ],
+      "if": {
+        "age": [
+          22,
+          55
+        ],
+        "step": [
+          5,
+          10
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "choose",
+        "goodwork"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "bigtrip",
+      "goal": "one big trip",
+      "kind": "travel",
+      "cost": 5000,
+      "when": "y2",
+      "areas": [
+        "fun"
+      ],
+      "if": {
+        "step": [
+          5,
+          10
+        ]
+      },
+      "ideal": [
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "firsthome",
+      "goal": "a down payment on a first home",
+      "kind": "home",
+      "cost": 40000,
+      "when": "y5",
+      "areas": [
+        "home"
+      ],
+      "if": {
+        "age": [
+          22,
+          55
+        ],
+        "home": [
+          "rent",
+          "free"
+        ],
+        "step": [
+          5,
+          10
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "ownhome"
+      ],
+      "source": "SLAM's own guess, from the National Association of Realtors, Profile of Home Buyers and Sellers (2024): first-time buyers put down a median of 9%, here on a home of about $400,000",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "papers",
+      "goal": "a will and the papers that protect you",
+      "kind": "other",
+      "cost": 1000,
+      "when": "y1",
+      "areas": [
+        "safety"
+      ],
+      "if": {
+        "age": [
+          25,
+          95
+        ],
+        "kids": false
+      },
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "guardian",
+      "goal": "a will that names a guardian for the kids",
+      "kind": "other",
+      "cost": 1200,
+      "when": "y1",
+      "areas": [
+        "safety",
+        "people"
+      ],
+      "if": {
+        "kids": true
+      },
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "deductible",
+      "goal": "your health deductible set aside",
+      "kind": "other",
+      "cost": 2000,
+      "when": "y1",
+      "areas": [
+        "safety"
+      ],
+      "if": {
+        "age": [
+          18,
+          64
+        ]
+      },
+      "ideal": [
+        "cushion"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "hobby",
+      "goal": "gear for the thing you love doing",
+      "kind": "other",
+      "cost": 1500,
+      "when": "y1",
+      "areas": [
+        "fun"
+      ],
+      "if": {},
+      "ideal": [
+        "goout"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "furnish",
+      "goal": "furnishing your place properly",
+      "kind": "other",
+      "cost": 3000,
+      "when": "y1",
+      "areas": [
+        "home"
+      ],
+      "if": {
+        "step": [
+          4,
+          10
+        ]
+      },
+      "ideal": [
+        "nicerhome"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "familytrip",
+      "goal": "a family trip the kids will remember",
+      "kind": "travel",
+      "cost": 6000,
+      "when": "y2",
+      "areas": [
+        "people",
+        "fun"
+      ],
+      "if": {
+        "kids": true,
+        "step": [
+          5,
+          10
+        ]
+      },
+      "ideal": [
+        "family",
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "twotrip",
+      "goal": "a trip for the two of you",
+      "kind": "travel",
+      "cost": 4000,
+      "when": "y2",
+      "areas": [
+        "people",
+        "fun"
+      ],
+      "if": {
+        "partner": true,
+        "kids": false,
+        "step": [
+          4,
+          10
+        ]
+      },
+      "ideal": [
+        "family",
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "camps",
+      "goal": "a summer of camps and activities",
+      "kind": "other",
+      "cost": 3000,
+      "when": "y1",
+      "areas": [
+        "people",
+        "fun"
+      ],
+      "if": {
+        "kids": true
+      },
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "tuition",
+      "goal": "the kids’ tuition",
+      "kind": "tuition",
+      "cost": 46000,
+      "when": "y5",
+      "areas": [
+        "people"
+      ],
+      "if": {
+        "kids": true,
+        "step": [
+          5,
+          10
+        ]
+      },
+      "source": "SLAM's own guess, from the College Board, Trends in College Pricing (2024): in-state tuition and fees at a public four-year college average $11,610 a year, here for four years",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "teencar",
+      "goal": "a first car for a teenager",
+      "kind": "car",
+      "cost": 12000,
+      "when": "y5",
+      "areas": [
+        "people"
+      ],
+      "if": {
+        "kids": true,
+        "age": [
+          35,
+          62
+        ],
+        "step": [
+          5,
+          10
+        ]
+      },
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "parent",
+      "goal": "a fund to help a parent",
+      "kind": "other",
+      "cost": 5000,
+      "when": "y2",
+      "areas": [
+        "people",
+        "safety"
+      ],
+      "if": {
+        "age": [
+          30,
+          65
+        ]
+      },
+      "ideal": [
+        "family",
+        "give"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "give",
+      "goal": "a gift to a cause you care about",
+      "kind": "other",
+      "cost": 1000,
+      "when": "y1",
+      "areas": [
+        "people"
+      ],
+      "if": {
+        "step": [
+          6,
+          10
+        ]
+      },
+      "ideal": [
+        "give"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "host",
+      "goal": "hosting the whole family",
+      "kind": "other",
+      "cost": 3000,
+      "when": "y2",
+      "areas": [
+        "people",
+        "home"
+      ],
+      "if": {
+        "age": [
+          45,
+          95
+        ]
+      },
+      "ideal": [
+        "family"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "car",
+      "goal": "a reliable used car",
+      "kind": "car",
+      "cost": 25000,
+      "when": "y3",
+      "areas": [
+        "work"
+      ],
+      "if": {
+        "step": [
+          4,
+          10
+        ],
+        "retired": false
+      },
+      "source": "SLAM's own guess, near the average used-car listing price Cox Automotive reported through 2024 (about $25,000)",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "degree",
+      "goal": "going back to school",
+      "kind": "school",
+      "cost": 30000,
+      "when": "y3",
+      "areas": [
+        "work"
+      ],
+      "if": {
+        "age": [
+          18,
+          40
+        ],
+        "step": [
+          4,
+          10
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "goodwork"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "own",
+      "goal": "starting something of your own",
+      "kind": "other",
+      "cost": 10000,
+      "when": "y3",
+      "areas": [
+        "work",
+        "freedom"
+      ],
+      "if": {
+        "age": [
+          22,
+          55
+        ],
+        "step": [
+          5,
+          10
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "goodwork",
+        "choose"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "reno",
+      "goal": "a kitchen or bath redo",
+      "kind": "other",
+      "cost": 25000,
+      "when": "y3",
+      "areas": [
+        "home"
+      ],
+      "if": {
+        "home": [
+          "own"
+        ],
+        "step": [
+          5,
+          10
+        ]
+      },
+      "ideal": [
+        "nicerhome"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "fixes",
+      "goal": "a home repair fund",
+      "kind": "other",
+      "cost": 5000,
+      "when": "y2",
+      "areas": [
+        "home",
+        "safety"
+      ],
+      "if": {
+        "home": [
+          "own"
+        ]
+      },
+      "source": "SLAM's own guess, near the common rule of setting aside 1% of a home’s value a year for upkeep",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "roof",
+      "goal": "a new roof or furnace before the old one fails",
+      "kind": "other",
+      "cost": 12000,
+      "when": "y5",
+      "areas": [
+        "safety",
+        "home"
+      ],
+      "if": {
+        "home": [
+          "own"
+        ]
+      },
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "stay",
+      "goal": "making your home safe to grow old in",
+      "kind": "other",
+      "cost": 10000,
+      "when": "y3",
+      "areas": [
+        "safety",
+        "home"
+      ],
+      "if": {
+        "age": [
+          60,
+          95
+        ],
+        "home": [
+          "own"
+        ]
+      },
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "sabbatical",
+      "goal": "three months off work",
+      "kind": "other",
+      "cost": 15000,
+      "when": "y3",
+      "areas": [
+        "freedom"
+      ],
+      "if": {
+        "age": [
+          28,
+          62
+        ],
+        "step": [
+          6,
+          10
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "lesswork",
+        "choose"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "less",
+      "goal": "a year of working less",
+      "kind": "other",
+      "cost": 20000,
+      "when": "y5",
+      "areas": [
+        "freedom",
+        "people"
+      ],
+      "if": {
+        "age": [
+          40,
+          64
+        ],
+        "step": [
+          6,
+          10
+        ],
+        "retired": false
+      },
+      "ideal": [
+        "lesswork",
+        "early"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "putoff",
+      "goal": "the trip you keep putting off",
+      "kind": "travel",
+      "cost": 10000,
+      "when": "y3",
+      "areas": [
+        "fun",
+        "freedom"
+      ],
+      "if": {
+        "age": [
+          50,
+          95
+        ],
+        "step": [
+          5,
+          10
+        ]
+      },
+      "ideal": [
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "yearly",
+      "goal": "a trip every year while you can",
+      "kind": "travel",
+      "cost": 6000,
+      "when": "y1",
+      "areas": [
+        "fun",
+        "freedom"
+      ],
+      "if": {
+        "retired": true
+      },
+      "ideal": [
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "seeit",
+      "goal": "a gift to family while you are here to see it",
+      "kind": "other",
+      "cost": 10000,
+      "when": "y2",
+      "areas": [
+        "people"
+      ],
+      "if": {
+        "age": [
+          60,
+          95
+        ]
+      },
+      "ideal": [
+        "give",
+        "family"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    },
+    {
+      "id": "together",
+      "goal": "a trip with the people you love",
+      "kind": "travel",
+      "cost": 5000,
+      "when": "y2",
+      "areas": [
+        "people",
+        "fun"
+      ],
+      "if": {
+        "age": [
+          60,
+          95
+        ]
+      },
+      "ideal": [
+        "family",
+        "travel"
+      ],
+      "source": "SLAM's own guess",
+      "date": "2026-12-26",
+      "guess": true
+    }
+  ]
+}

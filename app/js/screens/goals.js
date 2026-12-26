@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status } from '../ui.js?v=4d9f6d4e';
-import * as store from '../store.js?v=4d9f6d4e';
-import { leftOver } from '../math/picture.js?v=4d9f6d4e';
-import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=4d9f6d4e';
-import { goalMoves } from '../math/goalmoves.js?v=4d9f6d4e';
-import { money, pct, cap } from '../math/fmt.js?v=4d9f6d4e';
-import { loadTree } from './skills.js?v=4d9f6d4e';
-import { statesOf } from './states.js?v=4d9f6d4e';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=02f3c634';
+import * as store from '../store.js?v=02f3c634';
+import { leftOver } from '../math/picture.js?v=02f3c634';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=02f3c634';
+import { suggest } from '../math/suggest.js?v=02f3c634';
+import { goalMoves } from '../math/goalmoves.js?v=02f3c634';
+import { money, pct, cap } from '../math/fmt.js?v=02f3c634';
+import { loadTree } from './skills.js?v=02f3c634';
+import { statesOf } from './states.js?v=02f3c634';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const SIDES = Object.entries({ before: 'Before work stops', after: 'After work stops' });
@@ -93,6 +94,42 @@ export const pickRow = (label, key, options, draft, paint) =>
       options.map(([v, l, sub]) => chip(l, sub ?? null, draft[key] === v, () => ((draft[key] = v), paint())))
     )
   );
+const addGoal = g =>
+  store.change(pp => void (pp.goals ??= []).push({ id: `goal-${Date.now().toString(36)}`, ...g }), 'Goal added');
+// The travel agent (math/suggest.js): "Not sure what you want?" opens three stops that fit this plan, each with a
+// typical cost and what it would move. Add makes it a goal like any other. Not for me is remembered (p.values.no).
+let agentOpen = false;
+function agent(p, redraw) {
+  const body = h('div', {}, h('p', { class: 'muted small' }, 'One moment.'));
+  const act = (label, fn) => btn(label, () => (fn(), redraw()), 'ghost small');
+  const no = r => store.change(pp => void ((pp.values ??= {}).no ??= []).push(r.id), `Not for you: ${r.title}`);
+  const row = r =>
+    h(
+      'li',
+      { class: 'vs' },
+      h('strong', {}, r.title),
+      h('small', {}, `About ${money(r.cost)} `, status('guess')),
+      movesLine(r.moves),
+      h(
+        'div',
+        { class: 'chips wrap' },
+        act('Add', () => addGoal(r.goal)),
+        act('Not for me', () => no(r))
+      )
+    );
+  const fill = async () => {
+    const s = suggest(p, (await loadSuggest()).rows);
+    body.replaceChildren(s.say ? h('p', { class: 'muted' }, s.say) : h('ul', { class: 'list' }, s.list.map(row)));
+    if (s.list.length) body.append(math(s.how));
+  };
+  if (agentOpen) fill();
+  return h(
+    'details',
+    { class: 'fold', open: agentOpen || null, ontoggle: e => (agentOpen = e.target.open) && fill() },
+    h('summary', {}, 'Not sure what you want?'),
+    body
+  );
+}
 // The taps that add a goal: what, how much, when (and for a goal after work stops, how often). Used on Goals and
 // behind the plus on the map. kind: the goal already picked (a link that names one). done(): after it is added.
 export function goalForm(p, done, kind = null) {
@@ -106,10 +143,7 @@ export function goalForm(p, done, kind = null) {
     () => {
       const { kind, cost, repeat } = draft,
         after = goalWhen(p, whenOf())?.side === 'after';
-      store.change(pp => {
-        const g = { id: `goal-${Date.now().toString(36)}`, kind, cost, when: whenOf() };
-        (pp.goals ??= []).push(after && repeat > 1 ? { ...g, repeat } : g);
-      }, 'Goal added');
+      addGoal({ kind, cost, when: whenOf(), ...(after && repeat > 1 ? { repeat } : {}) });
       done();
     },
     'primary wide'
@@ -215,6 +249,7 @@ export function goalsCard(p, go, redraw) {
         )
       : null,
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),
-    form
+    form,
+    agent(p, redraw)
   );
 }

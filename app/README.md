@@ -113,6 +113,7 @@ The parts you will meet most:
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
 | `data/questions.json` | Every question, as data. |
 | `data/sims.json` | Every simulator's title and inputs, as data. |
+| `data/suggest.json` | The travel agent's suggestions: each with its conditions, the life areas it serves, a typical cost (a guess, with its source) and the kind of goal it becomes. |
 | `data/heartbeat.json` | Typical bumps by age for the Real life view of the life line: each row a guess, with the public table to check it against. |
 | `data/history.json` | Each year's market return after inflation since 1871. Written by `node tools/app_reference.cjs`. |
 | `data/places.json` | Words in a bank description and the spending group they point to. Written by the same tool. |
@@ -144,6 +145,7 @@ The parts you will meet most:
 | `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, goals in rank order, net worth marks. |
 | `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
 | `js/math/goalplans.js` | Goals with a cost and a date, on both sides of work stopping. Before: a monthly amount, after what others cover and cash above the cushion. After: a spend at an age from the retirement money, and what that adds to the retirement number. Also a goal's three prices: full, with the skills you have, with the skills you could learn (the map is `GOAL_SKILLS` in `rules.js`, every row a guess). |
+| `js/math/suggest.js` | The travel agent: three stops to suggest on Goals from `data/suggest.json` (each row has conditions: age, step of the path, kids, partner, renter or owner, retired), ranked by what matters to the person, each with what it would move. Every cost is a guess. |
 | `js/math/goalmoves.js` | What a goal moves: the age work is optional and the retirement number, with the goal and without it (the plan run twice). |
 | `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
 | `js/math/onepage.js` | The one-page plan, and the checklist of what a planner would ask for. |
@@ -265,7 +267,7 @@ The parts you will meet most:
 | `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. |
 | `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
-| `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. |
+| `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |

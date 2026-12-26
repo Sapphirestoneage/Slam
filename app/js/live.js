@@ -2,8 +2,8 @@
 // On a live call (SLAM-LIVECALL-1): client mode, the bigger text for a shared screen, the save light, the queue of
 // saves that wait for the connection, who else has the plan open, and the note after a new build. The page around
 // every screen, not a screen: main.js starts it.
-import { h, btn } from './ui.js?v=4d9f6d4e';
-import * as auth from './auth.js?v=4d9f6d4e';
+import { h, btn } from './ui.js?v=02f3c634';
+import * as auth from './auth.js?v=02f3c634';
 
 const MODE = 'slam_client_mode',
   WAITING = 'slam_save_waiting';

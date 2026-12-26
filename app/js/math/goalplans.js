@@ -2,12 +2,12 @@
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
 // cushion come off first, and it waits until the heavy debt is gone. A goal after work stops is spending at an age,
 // paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=4d9f6d4e';
-import { ladder } from './flow.js?v=4d9f6d4e';
-import { debtPlan } from './moves.js?v=4d9f6d4e';
-import { isRetired } from './income.js?v=4d9f6d4e';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=4d9f6d4e';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=4d9f6d4e';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=02f3c634';
+import { ladder } from './flow.js?v=02f3c634';
+import { debtPlan } from './moves.js?v=02f3c634';
+import { isRetired } from './income.js?v=02f3c634';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=02f3c634';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=02f3c634';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -123,8 +123,8 @@ const dated = p =>
       return { ...g, usual, way: way.id, tag, price, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
     });
 // What both sides of work stopping say about a goal.
-const core = ({ id, kind, side, cost, price, usual, way, tag, help }) => {
-  const name = GOALS[kind];
+const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
+  name ??= GOALS[kind]; // a goal the travel agent suggested (math/suggest.js) keeps its own name
   return { id, kind, name, side, cost, price, usual, way, tag, help };
 };
 // The goals before work stops, each as a monthly amount. fits: this goal and the ones before it fit in what is

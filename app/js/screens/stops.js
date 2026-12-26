@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The stops on the map (screens/map.js): a goal or a saved life change as a box between two steps, with three ways
 // there (math/map.js stopWays), and the plus that adds a stop without leaving the page.
-import { h, btn, chip, taps, math, status } from '../ui.js?v=4d9f6d4e';
-import * as store from '../store.js?v=4d9f6d4e';
-import { stopWays } from '../math/map.js?v=4d9f6d4e';
-import { goalMoves } from '../math/goalmoves.js?v=4d9f6d4e';
-import { deck, eventOf } from '../math/decks.js?v=4d9f6d4e';
-import { monthOf } from '../math/forecast.js?v=4d9f6d4e';
-import { money } from '../math/fmt.js?v=4d9f6d4e';
-import { loadDecks } from './decks.js?v=4d9f6d4e';
-import { goalForm, pickRow, movesLine } from './goals.js?v=4d9f6d4e';
+import { h, btn, chip, taps, math, status } from '../ui.js?v=02f3c634';
+import * as store from '../store.js?v=02f3c634';
+import { stopWays } from '../math/map.js?v=02f3c634';
+import { goalMoves } from '../math/goalmoves.js?v=02f3c634';
+import { deck, eventOf } from '../math/decks.js?v=02f3c634';
+import { monthOf } from '../math/forecast.js?v=02f3c634';
+import { money } from '../math/fmt.js?v=02f3c634';
+import { loadDecks } from './decks.js?v=02f3c634';
+import { goalForm, pickRow, movesLine } from './goals.js?v=02f3c634';
 
 const WHEN = [
   [0, 'Now'],

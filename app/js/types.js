@@ -161,9 +161,10 @@
  * @property {Record<string, object>} [sims] The last choices in each simulator, by simulator id.
  * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
  * @property {Later} [later] The choices on "After work stops".
- * @property {{id: string, kind: string, cost: number, when: string, repeat?: number}[]} [goals] Goals beyond the first
- *   one. when: 'y1', 'y2', 'y3' or 'y5' (years from now), 'age:70' (at that age), or with no date 'before' or 'after'
- *   work stops. repeat: for a goal after work stops, how many years in a row it is spent (1 when left out).
+ * @property {{id: string, kind: string, cost: number, when: string, repeat?: number, name?: string}[]} [goals] Goals
+ *   beyond the first one (name: its own name, when the travel agent suggested it). when: 'y1', 'y2', 'y3' or 'y5'
+ *   (years from now), 'age:70' (at that age), or with no date 'before' or 'after' work stops. repeat: for a goal
+ *   after work stops, how many years in a row it is spent (1 when left out).
  * @property {Record<string, Month>} [months] What bank files showed, by month ('2026-11'). At most 24.
  * @property {Record<string, {g: string, m: Record<string, number>}>} [seen] DEVICE ONLY unless shared. What each place
  *   got each month, by place name. Not saved to the account unless sharePlaces is on.
@@ -172,9 +173,10 @@
  * @property {string} [learnedAt] When a file was last added.
  * @property {Record<string, number>} [joy] Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device).
  * @property {{pairs?: Record<string, string>, groups?: Record<string, string>, goals?: Record<string, {price?: string,
- *   date?: string}>, ideal?: string[], trim?: number, done?: boolean}} [values] What matters to you: the area picked in
- *   each pair ('home|fun': 'home'), each spending group as 'fixed', 'trim' or 'drop', each goal firm or flexible on
- *   price and on date, the picks for the ideal life, the person's own trim share, and done once they tapped Done.
+ *   date?: string}>, ideal?: string[], trim?: number, done?: boolean, no?: string[]}} [values] What matters to you: the
+ *   area picked in each pair ('home|fun': 'home'), each spending group as 'fixed', 'trim' or 'drop', each goal firm or
+ *   flexible on price and on date, the picks for the ideal life, the person's own trim share, done once they tapped
+ *   Done, and no: the travel agent's suggestions marked "Not for me" (ids of data/suggest.json).
  * @property {Record<string, string>} [curve] The step each line sits on, by group or 'place:name': 'survival',
  *   'comforts', 'luxuries' or 'past'.
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.
