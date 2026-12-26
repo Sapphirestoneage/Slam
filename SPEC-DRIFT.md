@@ -10,13 +10,11 @@ None.
 
 Known gaps, named on their spec rows (notyet: why).
 
-## In the spec as Later or Parked (8)
+## In the spec as Later or Parked (6)
 
 - F042 Taxes › Paystub or 1040 reader (Parked)
 - F100 Needs › Need or want tag (Later)
 - F102 Needs › Whose value is this (Later)
 - F103 Needs › Priority it serves (Later)
-- F210 Assets › Expected inheritance (Later)
-- F233 Goals › Scenario blocks (home, car, kid, job change, sabbatical, move, marriage, side hustle, inheritance) (Later)
 - F234 Goals › Ranked priorities (fund and remove) (Later)
 - F235 Goals › Best case / dream life (Parked)

@@ -95,7 +95,7 @@ LINKS = {
     "F211": "math:M41", "F212": "math:M40", "F213": "math:M62", "F214": "assumption:fiAge", "F215": "assumption:retireAge",
     "F216": "assumption:realReturn", "F217": "assumption:inflation", "F218": "assumption:withdrawalRate", "F219": "ref:presets.pace",
     "F220": "profile.settings.dollars; math:M02", "F221": "ref:defaults.lifeExpectancy; assumption:lifeExpectancy",
-    "F222": "app:assumptions.socialSecurity; math:M9J; math:M9P", "F209": "app:assumptions.pensionMonthly; app:assumptions.pensionStartAge; app:assumptions.pensionRises; math:M9P", "F223": "assumption:retirementSpending", "F224": "assumption:goGoShare; assumption:slowGoShare; assumption:noGoShare; assumption:slowGoAge; assumption:noGoAge",
+    "F222": "app:assumptions.socialSecurity; math:M9J; math:M9P", "F210": "app:settings.lifeSim; math:M8A", "F233": "app:settings.lifeSim; math:M8A", "F209": "app:assumptions.pensionMonthly; app:assumptions.pensionStartAge; app:assumptions.pensionRises; math:M9P", "F223": "assumption:retirementSpending", "F224": "assumption:goGoShare; assumption:slowGoShare; assumption:noGoShare; assumption:slowGoAge; assumption:noGoAge",
     "F229": "ref:rules.trueFiTax", "F101": "app:settings.recalc", "F018": "profile.signals", "F225": "math:M51", "F226": "math:M54",
     "F227": "math:M52; assumption:partTimeIncome", "F228": "math:M50", "F230": "math:M34",
     "F231": "kind:milestone; goals.name; goals.mode; goals.date; goals.condition", "F232": "math:M43",

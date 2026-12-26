@@ -10,6 +10,7 @@ import { simpleMath } from '../math/simple.js';
 import * as S from './staples.js';
 import { ssChoices, ssChoiceWords } from '../math/projection.js'; // spec F222: the row says what the answer changes
 import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
+import { lifeSimSection } from './lifesim-ui.js'; // spec F233 and F210: the life simulator
 import { enoughSection } from './enough-ui.js';
 import { curveSection, richSection } from './joy-ui.js'; // run Finish everything partly built, Part 8
 import { recalcParts } from './recalc-ui.js';
@@ -205,7 +206,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const dests = destinationSections(ctx, m, gate); // run of Nov 25 2026: the destination views, the stress table, the pod
   const enough = enoughSection(ctx); // run Not built, groups 1 to 5, Part 3: Enough and room for error (Housel)
   const curve = curveSection(ctx), rich = richSection(ctx); // run Finish everything partly built, Part 8: the fulfillment curve, the rich-life list
-  return reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, enough, curve, rich, ...dests, lens];
+  const sim = lifeSimSection(ctx); // spec F233: scenario blocks, on the year-by-year engine
+  return reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens];
 }
 
 // Batch 15, items 6 and 13: the known changes ahead, one line each ("Benefits end Jan 2027: your month changes by
