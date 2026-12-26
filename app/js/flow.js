@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=374d1094';
-import { SPEND_KEYS } from './math/picture.js?v=374d1094';
-import { REF } from './math/ref.js?v=374d1094';
-import { varies } from './math/edges.js?v=374d1094';
-import { nameIn } from './math/flow.js?v=374d1094';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=54e725ae';
+import { SPEND_KEYS } from './math/picture.js?v=54e725ae';
+import { REF } from './math/ref.js?v=54e725ae';
+import { varies } from './math/edges.js?v=54e725ae';
+import { nameIn } from './math/flow.js?v=54e725ae';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -78,6 +78,9 @@ function inRounds(list, data, p) {
 }
 export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
 
+// The rhythm an amount is typed in. Only a question that shows the week / month switch can start by the week: any
+// other amount is a month, as tapped (a gig source of $500 a month is $500, with no unemployment quick picks).
+export const perOf = step => (step.q.per && step.q.perStart) || 'month';
 // Chips for an amount by the week (unemployment): the question's own, then the most New York pays in a week, read
 // from the reference file. These are amounts, not ranges: a tap saves as Close.
 export const weekChipsOf = step => [

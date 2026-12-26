@@ -2,25 +2,25 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=374d1094';
-import { savingsRate, business, soFar } from './picture.js?v=374d1094';
-import { notCounted } from './waits.js?v=374d1094';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=374d1094';
-import { goalPlans } from './goalplans.js?v=374d1094';
-import { retirement, returnOf, drawOf } from './retire.js?v=374d1094';
-import { retiredDraw } from './flow.js?v=374d1094';
-import { forecast } from './forecast.js?v=374d1094';
-import { keyDates, debtDates, safety } from './outlook.js?v=374d1094';
-import { ratios } from './ratios.js?v=374d1094';
-import { taxes } from './tax.js?v=374d1094';
-import { rothLean } from './accounts.js?v=374d1094';
-import { candidates, setAside, payday } from './moves.js?v=374d1094';
-import { pieces } from './pieces.js?v=374d1094';
-import { sized } from './todo.js?v=374d1094';
-import { unnamed } from './gaps.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { DEBT_KINDS } from './rules.js?v=374d1094';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=374d1094';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=54e725ae';
+import { savingsRate, business, soFar } from './picture.js?v=54e725ae';
+import { notCounted } from './waits.js?v=54e725ae';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=54e725ae';
+import { goalPlans } from './goalplans.js?v=54e725ae';
+import { retirement, returnOf, drawOf } from './retire.js?v=54e725ae';
+import { retiredDraw } from './flow.js?v=54e725ae';
+import { forecast } from './forecast.js?v=54e725ae';
+import { keyDates, debtDates, safety } from './outlook.js?v=54e725ae';
+import { ratios } from './ratios.js?v=54e725ae';
+import { taxes } from './tax.js?v=54e725ae';
+import { rothLean } from './accounts.js?v=54e725ae';
+import { candidates, setAside, payday } from './moves.js?v=54e725ae';
+import { pieces } from './pieces.js?v=54e725ae';
+import { sized } from './todo.js?v=54e725ae';
+import { unnamed } from './gaps.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { DEBT_KINDS } from './rules.js?v=54e725ae';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=54e725ae';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -44,7 +44,7 @@ const PLAIN = [
   [/^Work optional \(FI\)$/, 'Work optional'],
   [/^High-interest debt \(8% and up\) gone$/, 'High-interest debt gone'],
   [/^Not yet accounted for paid off$/, 'The rest of what you owe paid off'],
-  [/your FI number/, 'the amount you need'],
+  [/your retirement number/, 'the amount you need'],
 ];
 export const plain = s => PLAIN.reduce((t, [a, b]) => t.replace(a, b), s);
 

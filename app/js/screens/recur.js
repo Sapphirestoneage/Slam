@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=374d1094';
-import { terms } from '../terms.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { lineChart } from '../chart.js?v=374d1094';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=374d1094';
-import { audit, HOW } from '../math/audit.js?v=374d1094';
-import { forecast, monthOf } from '../math/forecast.js?v=374d1094';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=374d1094';
-import { realDebts } from '../math/picture.js?v=374d1094';
-import { homeAmounts } from '../math/homes.js?v=374d1094';
-import { level } from '../math/levels.js?v=374d1094';
-import { labelOf } from '../math/flow.js?v=374d1094';
-import { GONE } from '../math/rules.js?v=374d1094';
-import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=374d1094';
-import { compare } from './outlook.js?v=374d1094';
-import { library, scenCard, tryRow, graph } from './decks.js?v=374d1094';
-import { stillCard } from './keep.js?v=374d1094';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=54e725ae';
+import { terms } from '../terms.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { lineChart } from '../chart.js?v=54e725ae';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=54e725ae';
+import { audit, HOW } from '../math/audit.js?v=54e725ae';
+import { forecast, monthOf } from '../math/forecast.js?v=54e725ae';
+import { runSim, mine, EFFECTS, breakWho } from '../math/sims.js?v=54e725ae';
+import { realDebts } from '../math/picture.js?v=54e725ae';
+import { homeAmounts } from '../math/homes.js?v=54e725ae';
+import { level } from '../math/levels.js?v=54e725ae';
+import { labelOf } from '../math/flow.js?v=54e725ae';
+import { GONE } from '../math/rules.js?v=54e725ae';
+import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=54e725ae';
+import { compare } from './outlook.js?v=54e725ae';
+import { library, scenCard, tryRow, graph } from './decks.js?v=54e725ae';
+import { stillCard } from './keep.js?v=54e725ae';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -346,7 +346,8 @@ export async function sims(root, go, id, now = new Date()) {
   if (canSave) paintWhen();
   const input = i => {
     const yours = own[i.k],
-      listed = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts === 'homes' ? homeAmounts(p) : i.opts,
+      LISTS = { debts: () => debts.map(d => [d.id, labelOf(d)]), homes: () => homeAmounts(p), who: () => breakWho(p) },
+      listed = LISTS[i.opts]?.() ?? i.opts,
       // A number from your own plan gets its own chip when it is not one of the usual choices.
       opts =
         yours != null && !listed.some(o => o[0] === yours) ? [[yours, `Yours: ${pct(yours, 1)}`], ...listed] : listed,

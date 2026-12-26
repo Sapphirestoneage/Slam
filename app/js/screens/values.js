@@ -2,12 +2,13 @@
 // What matters to you (`#/values`): about two minutes of taps, never forced. Which of two life areas matters more,
 // what each spending group could give, how firm each goal is, and the ideal life right now. Every tap is kept at
 // once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=374d1094';
-import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=374d1094';
-import { everyGoal } from '../math/goalplans.js?v=374d1094';
-import { money, pct, cap } from '../math/fmt.js?v=374d1094';
+import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { weights, nextPair, pairKey, realFloor, match, trimRate, valuesSaid } from '../math/values.js?v=54e725ae';
+import { rankedGoals } from '../math/life.js?v=54e725ae';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=54e725ae';
+import { everyGoal } from '../math/goalplans.js?v=54e725ae';
+import { money, pct, cap } from '../math/fmt.js?v=54e725ae';
 
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
@@ -58,9 +59,9 @@ export function floorCard(p, set = null) {
   return h(
     'section',
     { class: 'card total' },
-    h('div', { class: 'label' }, 'If you trimmed what you said you could'),
+    h('div', { class: 'label' }, 'Your real floor'),
     f.v == null ? null : h('div', { class: 'big' }, `${money(f.v)} a month`),
-    h('p', { class: 'muted small' }, sub),
+    h('p', { class: 'muted small' }, `What you need if you trimmed what you said you could. ${sub}`),
     set
       ? taps('How much Could trim trims', [
           TRIMS.map(t => chip(`Trim ${pct(t)}`, null, trimRate(p) === t, () => set(v => (v.trim = t)))),
@@ -71,7 +72,8 @@ export function floorCard(p, set = null) {
   );
 }
 
-let at = null; // the part that is open: 0 pairs, 1 spending, 2 goals, 3 ideal life
+let at = null, // the part that is open: 0 pairs, 1 spending, 2 goals, 3 ideal life
+  said = false; // Done was tapped: what the taps changed shows in its place
 export function values(root, go) {
   const p = store.get(),
     v = p.values ?? {},
@@ -131,6 +133,18 @@ export function values(root, go) {
       ['price', 'date'].map(k => [h('div', { class: 'label' }, `The ${k}`), firm(k)])
     );
   };
+  // After Done: what the taps changed (math/values.js valuesSaid), each line with the way to the screen that shows it.
+  const order = rankedGoals(p).map(g => cap(g.name)),
+    changed = valuesSaid(p, order).map(([say, to]) =>
+      h(
+        'p',
+        {},
+        say,
+        ' ',
+        btn('See it', () => go(to), 'ghost small')
+      )
+    ),
+    home = btn('Back to Today', () => ((said = false), go('plan')), 'primary wide');
   const ideal = v.ideal ?? [],
     flip = id => set(x => (x.ideal = ideal.includes(id) ? ideal.filter(i => i !== id) : [...ideal, id]));
   mount(
@@ -175,7 +189,9 @@ export function values(root, go) {
         )
       ),
       matchCard(p),
-      btn('Done', () => (set(x => (x.done = true)), go('plan')), 'primary wide')
+      said
+        ? h('section', { class: 'card', role: 'status' }, h('h2', {}, 'Kept. What your taps changed'), changed, home)
+        : btn('Done', () => ((said = true), set(x => (x.done = true))), 'primary wide')
     )
   );
 }

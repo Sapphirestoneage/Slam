@@ -149,7 +149,7 @@ test('Answered and Solid: a guess is answered and not solid; making it close mov
 
 test('each chart comes with its math in words', () => {
   const p = plan();
-  assert.match(growth(p, NOW).how, /invested.*a month.*FI line/);
+  assert.match(growth(p, NOW).how, /invested.*a month.*dashed line is your retirement number/);
   assert.match(debtCurve(p, NOW).how, /^Starts at \$2,000\./);
   const f = moneyFlow(p);
   assert.match(f.how, /comes in after tax/);

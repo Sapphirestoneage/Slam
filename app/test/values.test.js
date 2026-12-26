@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENTS } from './clients.js';
 import { weights, nextPair, pairKey, realFloor, match, goalLean, valuesProgress } from '../js/math/values.js';
+import { valuesSaid, firmSay, orderSay } from '../js/math/values.js';
 import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, IDEAL, tagsFor } from '../js/math/valuelist.js';
 import { GOALS } from '../js/math/goalplans.js';
 import { rankedGoals } from '../js/math/life.js';
@@ -203,4 +204,34 @@ test('every client: weights, floor, match and the row on Today work with nothing
       assert.equal(s.done, false);
     }
   }
+});
+
+// KRUG 15, 26, 30. Done says what changed, a goal's card says Firm or Flexible, and Goals says who set the order.
+test('what Done says: the top two areas, the real floor, the goals in their order; nothing said, nothing claimed', () => {
+  const p = plan('home-buyer');
+  p.goals = [
+    { id: 'trip', kind: 'travel', cost: 4000, when: 'y2' },
+    { id: 'car', kind: 'car', cost: 9000, when: 'y3' },
+  ];
+  assert.deepEqual(valuesSaid(p, ['Trip', 'Car']), [
+    ['Your goals are now in this order: Trip, Car. Goals and life shows it.', 'life'],
+  ]);
+  assert.equal(firmSay(p, 'trip'), '');
+  assert.equal(orderSay(p, p.goals), '');
+  // All ten pairs (TEN, worked above): Home 0.8 and Fun 0.6 are the two heaviest.
+  p.values = { pairs: said(TEN), goals: { trip: { date: 'firm', price: 'flex' }, car: { price: 'firm' } } };
+  const [top, order] = valuesSaid(p, ['Trip', 'Car']);
+  assert.equal(top[0], 'What matters most now: Home and Fun. Joy per dollar sets your month beside it.');
+  assert.deepEqual([top[1], order[1]], ['joy', 'life']);
+  assert.equal(firmSay(p, 'trip'), 'Price flexible, date firm');
+  assert.equal(firmSay(p, 'car'), 'Price firm');
+  assert.match(orderSay(p, p.goals), /^What you said matters sets the order of your goals/);
+  // Ranked by hand: the hand order is the order, so the line goes.
+  p.life = { rank: ['car', 'trip'] };
+  assert.equal(orderSay(p, p.goals), '');
+  // The floor is said only once a group was sorted, and it is the floor Money out shows. Cards, as worked above:
+  // 3,540 - 163 (food) - 70 (bills) - 700 (fun) = 2,607.
+  const q = plan('cards');
+  q.values = { groups: { spend_home: 'fixed', spend_food: 'trim', spend_bills: 'trim', spend_fun: 'drop' } };
+  assert.deepEqual(valuesSaid(q, []), [['Your real floor is $2,607 a month. Money out shows it.', 'out']]);
 });

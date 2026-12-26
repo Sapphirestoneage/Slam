@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=374d1094';
-import { pathView } from './today.js?v=374d1094';
-import { forecast, monthsUntil } from './forecast.js?v=374d1094';
-import { everyGoal, wayOf } from './goalplans.js?v=374d1094';
-import { leftOver, bigE, littleE, val } from './picture.js?v=374d1094';
-import { retirement } from './retire.js?v=374d1094';
-import { EFFECTS } from './sims.js?v=374d1094';
-import { notCounted } from './waits.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=374d1094';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=374d1094';
+import { RULES, WAYS } from './rules.js?v=54e725ae';
+import { pathView } from './today.js?v=54e725ae';
+import { forecast, monthsUntil } from './forecast.js?v=54e725ae';
+import { everyGoal, wayOf } from './goalplans.js?v=54e725ae';
+import { leftOver, bigE, littleE, val } from './picture.js?v=54e725ae';
+import { retirement } from './retire.js?v=54e725ae';
+import { EFFECTS } from './sims.js?v=54e725ae';
+import { notCounted } from './waits.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=54e725ae';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -252,7 +252,10 @@ export function stopWays(p, id, now = new Date()) {
         const m = pace > 0 ? g.starts + Math.ceil(need / pace) : g.months,
           monthly = Math.ceil(need / months / 10) * 10,
           by = monthYear(addMonths(now, m)),
-          say = `${money(price)} by ${by} at ${money(pace)} a month. To keep ${g.by}: ${money(monthly)} a month.`;
+          // The plan keeps the goal's own date, so that date leads; the usual pace is the other way to pay for it.
+          say =
+            `${money(price)} by ${g.by} at ${money(monthly)} a month.` +
+            (monthly === pace ? '' : ` At ${money(pace)} a month, the usual pace, it is there ${by}.`);
         return row(w, { price, m, by, monthly, say });
       })
     );
@@ -293,7 +296,7 @@ export function moved(before, after) {
   if (before.here !== after.here) out.push({ id: 'here', say: `You are here moved. ${after.line}` });
   for (const s of flat(after)) {
     const o = was.find(x => x.id === s.id),
-      name = `Step ${s.no}, ${s.name}`;
+      name = `Step ${s.no}, ${s.sub ?? s.name}`; // the plain words ("Any job will do"), the name every screen leads with
     if (!o) continue;
     if (o.lit !== s.lit && (o.lit === 'done' || s.lit === 'done'))
       out.push({ id: s.id, say: s.lit === 'done' ? `${name}: done.` : `${name}: open again.` });

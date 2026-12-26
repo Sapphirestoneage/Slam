@@ -179,7 +179,10 @@ test('the invest move never asks for more than is left over', () => {
     m = candidates(p, NOW).find(x => x.id === 'invest');
   assert.ok(r.gap > 3100); // by 62 would take more than the $3,100 left over
   assert.equal(m.title, 'Invest $3,100 more a month');
-  assert.match(m.why, /^That is what is left over each month, and it gets you to your FI number around age \d+\./);
+  assert.match(
+    m.why,
+    /^That is what is left over each month, and it gets you to your retirement number around age \d+\./
+  );
 });
 
 test('the road stays in order, and one FI age on every screen', () => {

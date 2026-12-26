@@ -3,9 +3,11 @@
 // the one copy) read for this plan as one of five things, with one line of why. Which steps a rule fits is the
 // game's own sorting (fwTranslate). Who a rule was written for, and the name of each of the five readings, is
 // data/advice.json. Pure.
-import { toPay } from './picture.js?v=374d1094';
-import { factsOf, fits } from './suggest.js?v=374d1094';
-import { afterWork } from './later.js?v=374d1094';
+import { toPay, isHeavy } from './picture.js?v=54e725ae';
+import { learnsToSpend } from './spendlearn.js?v=54e725ae';
+import { SECTIONS } from './map.js?v=54e725ae';
+import { factsOf, fits } from './suggest.js?v=54e725ae';
+import { afterWork } from './later.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The step of the game's order for each step of the app's path (1 to 9, then 10: all done). The path's first two
@@ -13,7 +15,8 @@ import { afterWork } from './later.js?v=374d1094';
 // goals come first, and "Make work optional" is the plan that has its number, or has stopped work with money that
 // lasts in every stretch of history on After work stops (history: data/history.json). A plan that has stopped work
 // without that is read at the step its numbers put it.
-const STEP = ['1', '1', '2', '3', '4', '5', '6', '6', '8', '9'];
+const STEP = ['1', '1', '2', '3', '4', '5', '6', '6', '8', '9'],
+  PATH = SECTIONS.flatMap(x => x.steps);
 
 // fw: { order, heads, translate } from the game's file. who: the rows of data/advice.json.
 // { step, head, rows: [{ id, advice, from, who, kind, why }], how }. Every rule gets exactly one kind. why is about
@@ -21,7 +24,10 @@ const STEP = ['1', '1', '2', '3', '4', '5', '6', '6', '8', '9'];
 // wait: while a blank balance hides where the plan is on its path, no rule is read (a blank is never zero).
 /** @param {Plan} p @param {any[]} rules */
 export function readings(p, rules, who, fw, now = new Date(), history = null) {
-  const facts = { ...factsOf(p, now), work: p.a?.work ?? null, debts: toPay(p).length > 0 };
+  const heavy = toPay(p).some(isHeavy),
+    mortgage = toPay(p).some(d => d.kind === 'mortgage'),
+    more = { work: p.a?.work ?? null, debts: toPay(p).length > 0, heavy, mortgage, near: learnsToSpend(p) },
+    facts = { ...factsOf(p, now), ...more };
   if (facts.step == null)
     return {
       wait: `Reading these rules for your plan ${facts.needs} first.`,
@@ -33,19 +39,28 @@ export function readings(p, rules, who, fw, now = new Date(), history = null) {
   const test = facts.retired && history ? afterWork(p, history, {}, now) : null,
     lasts = !!test && test.lasted === test.runs,
     step = lasts ? '9' : STEP[Math.min(facts.step, facts.retired ? 9 : 10) - 1],
-    head = fw.heads[step];
+    at = fw.order.indexOf(step),
+    // The app's own words: "{bige}" is that step's number on the path (math/map.js), "job-loss fund" its own name.
+    own = text =>
+      String(text ?? '')
+        .replace(/\{(\w+)\}/g, (_, id) => String(PATH.indexOf(id) + 1))
+        .replace(/job-loss fund/g, 'full emergency fund'),
+    head = own(fw.heads[step]);
   const rows = rules.map(r => {
     const w = who[r.id] ?? {},
       t = fw.translate(step, [r], fw.order),
-      kind = !fits(w, facts) ? 'other' : t.unlearn ? 'unlearn' : t.now[0] ? 'now' : t.before[0] ? 'passed' : 'later',
+      idx = r.rightAt.map(x => fw.order.indexOf(x)),
+      // A rule fits from its first step to its last, and while the plan still holds its fact (now, in advice.json).
+      inside = (Math.min(...idx) <= at && at <= Math.max(...idx)) || (w.now && fits({ if: w.now }, facts)),
+      kind = !fits(w, facts) ? 'other' : inside ? 'now' : t.before[0] ? (t.unlearn ? 'unlearn' : 'passed') : 'later',
       why = {
         other: w.else,
         unlearn: w.unlearn ?? r.line,
         now: `Your plan is at the stage this rule was written for: ${w.at}.`,
         passed: `This rule was written for an earlier stage: ${w.at}.`,
-        later: `This rule was written for a later stage: ${w.at}.`,
+        later: t.unlearn ? (w.unlearn ?? r.line) : `This rule was written for a later stage: ${w.at}.`,
       }[kind];
-    return { id: r.id, advice: r.advice, from: r.from, who: w.who ?? '', kind, why };
+    return { id: r.id, advice: r.advice, from: r.from, who: w.who ?? '', kind, why: own(why) };
   });
   return {
     step,
@@ -58,8 +73,8 @@ export function readings(p, rules, who, fw, now = new Date(), history = null) {
           'on After work stops'
         : '') +
       '. In the order these rules are sorted by, that is ' +
-      `\u201c${head}\u201d. Each rule lists the steps where it fits: every one of them earlier is already passed, ` +
-      'every one later is for later. A rule written for a life this plan does not have (who it was written for is ' +
+      `\u201c${head}\u201d. A rule fits from the first step it was written for to the last: before that it is for ` +
+      'later, after that it is already passed. A rule written for a life this plan does not have (who it was written for is ' +
       'SLAM\u2019s own reading) is set apart.',
   };
 }

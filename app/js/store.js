@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one plan object, saved on every change: in this browser right away, and to the account (if signed in) a second
 // later. Screens read it with get() and change it with change(fn). Nothing else holds plan data.
-import { settle as settleGuess } from './math/guess.js?v=374d1094';
-import { settleIncome } from './math/income.js?v=374d1094';
+import { settle as settleGuess } from './math/guess.js?v=54e725ae';
+import { settleIncome } from './math/income.js?v=54e725ae';
 
 // After every change: the main work state from the picks, and the part of a rough total no line accounts for.
 const settle = p => settleGuess(settleIncome(p));

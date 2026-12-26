@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=374d1094';
-import { everyGoal } from './goalplans.js?v=374d1094';
-import { returnOf } from './retire.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { notCounted } from './waits.js?v=374d1094';
-import { agesSay } from './outlook.js?v=374d1094';
-import { money, pct } from './fmt.js?v=374d1094';
+import { forecast } from './forecast.js?v=54e725ae';
+import { everyGoal } from './goalplans.js?v=54e725ae';
+import { returnOf } from './retire.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { notCounted } from './waits.js?v=54e725ae';
+import { agesSay } from './outlook.js?v=54e725ae';
+import { money, pct, months } from './fmt.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
@@ -50,21 +50,27 @@ export function goalMoves(p, id, now = new Date()) {
     };
   const dAge = a.fiAge !== b.fiAge,
     dFi = Math.round((b.fi - a.fi) / 100) * 100, // to the nearest $100: less than that is noise
-    more = dFi >= 0 ? 'more' : 'less';
+    more = dFi >= 0 ? 'more' : 'less',
+    // The age leads with the plan as saved (the age every other screen shows), then how far the goal moved it.
+    m = a.fiAge && b.fiAge ? Math.round((b.fiAge - a.fiAge) * 12) : null,
+    one = x => agesSay(x, x),
+    moved = m
+      ? `${one(b.fiAge)}, ${months(Math.abs(m))} ${m > 0 ? 'later' : 'sooner'}`
+      : one(b.fiAge) + (!a.fiAge === !b.fiAge ? '' : ` (${one(a.fiAge)} without it)`);
   return {
     wait: false,
     age: [a.fiAge, b.fiAge],
     fi: [a.fi, b.fi],
     say:
       g.fits === false && !dAge
-        ? `This would not fit yet: it needs ${money(g.monthly)} a month until ${g.by}, more than is left over.`
+        ? `This would not fit yet: ${g.why}`
         : !dAge && !dFi
           ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
-          : `Work optional: ${dAge ? agesSay(a.fiAge, b.fiAge) : 'the same age'}. ` +
+          : `Work optional: ${dAge ? `${moved}${m ? ' than without it' : ''}` : 'the same age'}. ` +
             `Retirement number: ${dFi ? `${money(Math.abs(dFi))} ${more}` : 'the same'}.`,
     how:
-      `The whole plan run twice, month by month. Without this goal: ${money(a.fi)}, ${agesSay(a.fiAge, a.fiAge)}. ` +
-      `With it: ${money(b.fi)}, ${agesSay(b.fiAge, b.fiAge)}. ${paid}` +
+      `The whole plan run twice, month by month. Without this goal: ${money(a.fi)}, ${one(a.fiAge)}. ` +
+      `With it: ${money(b.fi)}, ${one(b.fiAge)}. ${paid}` +
       (dFi && g.side === 'before' ? ' The number moves because its health part depends on the age work stops.' : ''),
   };
 }

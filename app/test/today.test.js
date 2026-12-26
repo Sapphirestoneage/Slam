@@ -306,6 +306,7 @@ test('with coach view off, no page, data file, skill or quiz uses a coach word o
     [
       ['Quiet Quitting FI', 'Any job will do'],
       ['Coast FI', 'Saving can stop'],
+      ['Financial independence', 'Work optional'], // KRUG 17: the event has one name, under the step's own
     ]
   );
 });

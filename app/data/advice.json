@@ -1,5 +1,5 @@
 {
-  "note": "The advice translator in the app (js/math/advice.js). The rules themselves are the game's list (game/core/frameworks.js FW_UNLEARN, from data/library/unlearn.json): this file only adds, by the rule's id, who each rule was written for. who: one line in words. at: the stage of the path the rule was written for, in words about the stage (never a fact about the plan it is shown to: the reason line is built from it). if: the facts a plan must hold for the rule to be about a life like it (age: a range; home and work: lists of answers; kids, partner, retired and debts: yes or no); a row with no condition is about a stage only. else: the line shown when it is not. unlearn: the line shown at the step the rule stops fitting, where the game's own line names something a plan may not have (a card at 25%). Every row is SLAM's own reading of who the rule speaks to (Dec 26 2026), for the coach to correct line by line: no public source sorts these rules by audience.",
+  "note": "The advice translator in the app (js/math/advice.js). The rules themselves are the game's list (game/core/frameworks.js FW_UNLEARN, from data/library/unlearn.json): this file only adds, by the rule's id, who each rule was written for. who: one line in words. at: the stage of the path the rule was written for, in words about the stage (never a fact about the plan it is shown to: the reason line is built from it). if: the facts a plan must hold for the rule to be about a life like it (age: a range; home and work: lists of answers; kids, partner, retired and debts: yes or no); a row with no condition is about a stage only. else: the line shown when it is not. now: facts that, while the plan holds them, make the rule fit now whatever the step (heavy: debt at 8% or more is still there). In a line, {bige} is the number of that step on the app's path (math/map.js). unlearn: the line shown at the step the rule stops fitting, where the game's own line names something a plan may not have (a card at 25%). Every row is SLAM's own reading of who the rule speaks to (Dec 26 2026), for the coach to correct line by line: no public source sorts these rules by audience.",
   "date": "2026-12-26",
   "source": "SLAM's own reading of who the rule speaks to",
   "readings": {
@@ -21,7 +21,7 @@
       "if": {
         "retired": false
       },
-      "else": "This plan has stopped work, so the years of paying in are over."
+      "else": "Work has stopped, so the years of paying in are over."
     },
     "six-months-first": {
       "who": "Written for a household that lives on its pay.",
@@ -29,7 +29,8 @@
       "if": {
         "retired": false
       },
-      "else": "This plan has stopped work, so it does not live on pay."
+      "else": "Work has stopped, so this household does not live on pay.",
+      "unlearn": "The full emergency fund is step {bige} of your path. For now, $1,000 (or your deductible, if it is smaller) keeps a flat tire off the card. The months of spending come after the match and the high-interest debt."
     },
     "no-investing-until-debt-free": {
       "who": "Written for someone who owes money.",
@@ -37,7 +38,7 @@
       "if": {
         "debts": true
       },
-      "else": "This plan owes nothing.",
+      "else": "You owe nothing.",
       "unlearn": "The match is a 50 to 100% return the day it lands. No debt charges that much. Put in enough to get the whole match, even while you pay the debt down."
     },
     "die-with-zero": {
@@ -49,7 +50,10 @@
     "one-thousand-is-enough": {
       "who": "Written for the first steps of the path, before high-interest debt is paid.",
       "at": "the first steps of the path, before the high-interest debt is paid",
-      "if": {}
+      "if": {},
+      "now": {
+        "heavy": true
+      }
     },
     "max-the-401k-first": {
       "who": "Written for someone with a paycheck and a retirement plan at work.",
@@ -59,7 +63,7 @@
           "job"
         ]
       },
-      "else": "This plan has no paycheck from an employer right now."
+      "else": "No paycheck from an employer comes in right now."
     },
     "give-when-rich": {
       "who": "Written for the early steps of the path, with kids or without.",
@@ -67,14 +71,15 @@
       "if": {}
     },
     "pay-off-the-mortgage-first": {
-      "who": "Written for a homeowner.",
+      "who": "Written for a homeowner with a mortgage.",
       "at": "work is optional, where low-rate debt is the last thing paid",
       "if": {
         "home": [
           "own"
-        ]
+        ],
+        "mortgage": true
       },
-      "else": "This plan does not own a home."
+      "else": "You have no home with a mortgage on it."
     },
     "stay-until-the-number": {
       "who": "Written for someone in a steady job.",
@@ -84,7 +89,7 @@
           "job"
         ]
       },
-      "else": "This plan is not in a steady job right now."
+      "else": "You are not in a steady job right now."
     },
     "every-dollar-to-retirement": {
       "who": "Written for someone under 60 who is still paying in.",
@@ -96,12 +101,15 @@
           59
         ]
       },
-      "else": "This plan is past the years that rule speaks to."
+      "else": "You are past the years that rule speaks to."
     },
     "frugal-is-freedom": {
-      "who": "Written for the building steps of the path, at any age.",
+      "who": "Written for the building steps of the path, with working years still ahead.",
       "at": "the building steps, from covering the month to Coast FI",
-      "if": {}
+      "if": {
+        "near": false
+      },
+      "else": "Work stops within five years on your plan, or already has: the skill now is spending on purpose."
     },
     "save-a-thousand-first": {
       "who": "Written for the first steps of the path, before a starter emergency fund is in place.",
@@ -117,7 +125,7 @@
           "free"
         ]
       },
-      "else": "This plan already owns a home."
+      "else": "You already own a home."
     }
   }
 }

@@ -1,28 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=374d1094';
-import {
-  val,
-  usableCash,
-  bucket,
-  hasPay,
-  takeHome,
-  spending,
-  minimums,
-  realDebts,
-  isHeavy,
-  minimumOf,
-  rateOf,
-} from './picture.js?v=374d1094';
-import { retirement, returnOf } from './retire.js?v=374d1094';
-import { payoff } from './debt.js?v=374d1094';
-import { MONEY } from './sims-money.js?v=374d1094';
-import { taxes } from './tax.js?v=374d1094';
-import { labelOf } from './flow.js?v=374d1094';
-import { typicalHome } from './homes.js?v=374d1094';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=374d1094';
-import { simWaits } from './waits.js?v=374d1094';
+import { RULES, SIM } from './rules.js?v=54e725ae';
+import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=54e725ae';
+import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=54e725ae';
+import { retirement, returnOf } from './retire.js?v=54e725ae';
+import { payoff } from './debt.js?v=54e725ae';
+import { MONEY } from './sims-money.js?v=54e725ae';
+import { taxes } from './tax.js?v=54e725ae';
+import { labelOf } from './flow.js?v=54e725ae';
+import { typicalHome } from './homes.js?v=54e725ae';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=54e725ae';
+import { simWaits } from './waits.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -176,11 +165,10 @@ export const RUN = {
     };
   },
   break(p, x) {
-    const out = (spending(p).v ?? 0) + (minimums(p).v ?? 0),
-      make = m => {
-        const q = shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * (takeHome(p).v ?? 0), 0);
-        return q;
-      };
+    // With two incomes the other one keeps coming in, so the time off costs only what that pay does not cover.
+    const stays = (takeHome(p).v ?? 0) - offPay(p, x),
+      out = Math.max(0, (spending(p).v ?? 0) + (minimums(p).v ?? 0) - stays),
+      make = m => shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * offPay(p, x), 0);
     const cost = x.months * out,
       cash = usableCash(p) ?? 0,
       short = cost - cash,
@@ -203,7 +191,9 @@ export const RUN = {
       ].filter(Boolean),
       line: `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.`,
       how:
-        `${money(out)} a month of spending and minimums, times ${x.months} months, with no pay. ` +
+        `${money(out)} a month of spending and minimums` +
+        (stays > 0 ? `, after the ${money(stays)} a month that still comes in` : '') +
+        `, times ${x.months} months, with ${stays > 0 ? 'that one pay stopped' : 'no pay'}. ` +
         `Retirement saving pauses for those months.`,
     };
   },
@@ -262,11 +252,11 @@ export const RUN = {
       ],
       line:
         dOut < 0
-          ? 'Lower costs help twice: more left over now, and a smaller FI number.'
+          ? 'Lower costs help twice: more left over now, and a smaller retirement number.'
           : dOut > 0
-            ? 'Higher costs count twice: less left over now, and a bigger FI number.'
+            ? 'Higher costs count twice: less left over now, and a bigger retirement number.'
             : 'Same costs: only the pay changes.',
-      how: 'The spending change stays for good, so it moves your FI number. State taxes are not counted yet.',
+      how: 'The spending change stays for good, so it moves your retirement number. State taxes are not counted yet.',
     };
   },
   spend(p, x) {
@@ -330,6 +320,10 @@ export const RUN = {
   },
 };
 
+// A break from work for a couple: whose pay stops (x.who: 'me' or 'partner'; anything else, or no answer, is both).
+export const breakWho = p =>
+  couple(p) ? Object.entries({ me: 'Mine', partner: 'My partner\u2019s', both: 'Both' }) : [];
+const offPay = (p, x) => (couple(p) && { me: payOf(p, ''), partner: payOf(p, 'p_') }[x.who]?.v) || (takeHome(p).v ?? 0);
 // What each life change does to the months ahead, saved into the plan as a stretch (math/forecast.js reads these).
 // One effect: { after, months, income, spend, invest, once, pause }. months: null means from then on. A month, today's $.
 export const EFFECTS = {
@@ -337,8 +331,8 @@ export const EFFECTS = {
   spend: (p, x) => [{ once: x.amount }],
   afford: (p, x) => (x.how === 'monthly' ? [{ months: null, spend: x.amount }] : [{ once: x.amount }]),
   break: (p, x) => [
-    { months: x.months, income: -(takeHome(p).v ?? 0), pause: true },
-    { after: x.months, months: null, income: x.back * (takeHome(p).v ?? 0) },
+    { months: x.months, income: -offPay(p, x), pause: true },
+    { after: x.months, months: null, income: x.back * offPay(p, x) },
   ],
   job: (p, x) => [{ months: null, income: x.pay, invest: x.match }],
   side: (p, x) => [{ months: null, income: ((x.hours * 52) / 12) * x.rate * (1 - SIM.sideTax) }],

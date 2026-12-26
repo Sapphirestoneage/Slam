@@ -1494,10 +1494,10 @@
           "lines": {
             "none": "This needs your pay and all five spending groups.",
             "zero": "Nothing is free for wants this month, so there is no practice spend to size yet.",
-            "ok": "Three sizes, from your safe amount of {safe} a month. Pick one, spend it on something you enjoy, and log it. Your plan already counts this money as spent, so no date moves."
+            "ok": "Three sizes, from your safe amount of {safe} a month. Spend one of them on something you enjoy, then log it. Your plan already counts this money as spent, so no date moves."
           },
           "how": "{math}",
-          "to": "statements",
+          "to": "log",
           "go": "Open the money log",
           "by": "SLAM's own guess, Dec 26 2026: the three shares, and no practice spend over 10% of a month's spending"
         },
@@ -1512,7 +1512,7 @@
             "ok": "{share} of this month's safe amount is spent: {spent} of {safe}. {left} is still there to enjoy."
           },
           "how": "{math}",
-          "to": "statements",
+          "to": "log",
           "go": "Open the money log"
         },
         {
@@ -1552,7 +1552,7 @@
           "layer": "Taking money out for the first time",
           "title": "6. Log it when it lands",
           "text": "Log the transfer in the money log as a move from that account to your checking. The meter above counts what you then spend.",
-          "to": "statements",
+          "to": "log",
           "go": "Open the money log"
         }
       ]
@@ -1869,7 +1869,7 @@
         {
           "id": "cross",
           "title": "The crossover point",
-          "text": "The month your investments earn more than you spend. Yours is the FI number: {fi} ({fisay}).",
+          "text": "The month your investments earn more than you spend. Yours is your retirement number: {fi} ({fisay}).",
           "by": "Your Money or Your Life",
           "to": "charts",
           "go": "See it on a chart"

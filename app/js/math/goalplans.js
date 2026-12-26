@@ -2,12 +2,13 @@
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
 // emergency fund come off first, and it waits until the high-interest debt is gone. A goal after work stops is
 // spending at an age, paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=374d1094';
-import { ladder } from './flow.js?v=374d1094';
-import { debtPlan } from './moves.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=374d1094';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=374d1094';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=54e725ae';
+import { ladder } from './flow.js?v=54e725ae';
+import { debtPlan } from './moves.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=54e725ae';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=54e725ae';
+import { goalLean } from './values.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -89,20 +90,15 @@ export function skillPrices(p, g, S = null) {
         '.',
   };
 }
-// The dates to tap for a new goal: the four spans, then ages ahead (every five years at first, then every ten), then
-// no date. 'open' is not kept: the next tap, before or after work stops, is.
+// The dates to tap for a new goal: four spans, the round ages people plan for (the next six more than five years
+// off), any other age (typed), no date. 'age' and 'open' are not kept: the age typed, or the side tapped next, is.
 /** @param {Plan} p */
 export function whenChoices(p) {
-  const age = val(p, 'age'),
-    first = Math.ceil(((age ?? 99) + 6) / 5) * 5,
-    ages = [];
-  for (let a = first; a <= 85; a += a < first + 10 ? 5 : 10) ages.push(a);
+  const ages = [55, 60, 65, 70, 75, 80, 85, 90].filter(a => a > (val(p, 'age') ?? 99) + 5).slice(0, 6);
   return [
-    ['y1', 'Within a year'],
-    ['y2', 'About 2 years'],
-    ['y3', 'About 3 years'],
-    ['y5', 'About 5 years'],
+    ...Object.entries({ y1: 'Within a year', y2: 'About 2 years', y3: 'About 3 years', y5: 'About 5 years' }),
     ...ages.map(a => [`age:${a}`, `At ${a}`]),
+    ['age', 'Another age'],
     ['open', 'No date yet'],
   ];
 }
@@ -128,8 +124,10 @@ const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
   name ??= GOALS[kind]; // a goal the travel agent suggested (math/suggest.js) keeps its own name
   return { id, kind, name, side, cost, price, usual, way, tag, help };
 };
-// The goals before work stops, each as a monthly amount. fits: this goal and the ones before it fit in what is
-// left over.
+// The goals before work stops, each as a monthly amount: the one source for whether a goal fits and when it can be
+// ready (card, timeline, suggestions). Spare money goes in rank order (p.life.rank, then math/values.js goalLean).
+// can: months until it can be ready: by its date when its monthly amount fits beside the ones before it, else after
+// the left-over money has filled those first. fits: can is no later than the date picked. why: when it does not.
 /** @param {Plan} p */
 export function goalPlans(p, now = new Date()) {
   const left = leftOver(p).v;
@@ -137,25 +135,39 @@ export function goalPlans(p, now = new Date()) {
   const heavy = toPay(p).filter(isHeavy),
     done = heavy.length && left > 0 ? debtPlan(p, now).debts.filter(d => heavy.some(x => x.id === d.id)) : [],
     wait = done.length && done.every(d => d.doneAt != null) ? Math.max(...done.map(d => d.doneAt)) : 0,
-    room = (left ?? 0) + (wait ? heavy.reduce((s, d) => s + minimumOf(d), 0) : 0);
+    room = (left ?? 0) + (wait ? heavy.reduce((s, d) => s + minimumOf(d), 0) : 0),
+    rank = p.life?.rank ?? [],
+    at = g => (rank.includes(g.id) ? rank.indexOf(g.id) : rank.length),
+    list = dated(p).filter(g => g.side === 'before'),
+    lean = g => at(g) * 1e6 - goalLean(p, g) * 1e3 + list.indexOf(g),
+    order = [...list].sort((a, b) => lean(a) - lean(b));
   // Cash above a full cushion counts toward the first goal, then the next.
   const ld = ladder(p);
   let used = 0,
+    t = 0,
     own = !ld.hold && ld.bige.done ? Math.max(0, ld.cash - ld.buffer.have - ld.bige.need) : 0;
-  return dated(p)
-    .filter(g => g.side === 'before')
-    .map(g => {
-      const months = Math.round(g.years * 12),
-        mine = Math.round(Math.min(own, g.price - g.help)),
-        starts = wait < months ? wait : 0,
-        monthly = Math.ceil((g.price - g.help - mine) / (months - starts) / 10) * 10,
-        by =
-          monthYear(addMonths(now, months)) + (g.past ? ' (the age you picked has passed: counted within a year)' : '');
-      own -= mine;
-      used += monthly;
-      const fits = left != null && used <= room && wait < months;
-      return { ...core(g), when: g.when, months, monthly, mine, starts, by, fits };
-    });
+  const out = order.map((g, i) => {
+    const months = Math.round(g.years * 12),
+      mine = Math.round(Math.min(own, g.price - g.help)),
+      starts = wait < months ? wait : 0,
+      monthly = Math.ceil((g.price - g.help - mine) / (months - starts) / 10) * 10,
+      by =
+        monthYear(addMonths(now, months)) + (g.past ? ' (the age you picked has passed: counted within a year)' : '');
+    own -= mine;
+    used += monthly;
+    t = room > 0 && t != null ? Math.max(t, wait) + Math.ceil((g.price - g.help - mine) / room) : null;
+    const beside = left != null && used <= room && wait < months,
+      can = beside ? Math.min(t, months) : t,
+      fits = left != null && can != null && can <= months,
+      ready = can == null ? '' : ` At your pace it can be ready ${monthYear(addMonths(now, can))}.`,
+      why = fits
+        ? ''
+        : wait >= months
+          ? `high-interest debt comes first, and it is gone ${monthYear(addMonths(now, wait))}, after ${by}.${ready}`
+          : `it needs ${money(monthly)} a month until ${by}, more than is left over.${ready}`;
+    return { ...core(g), when: g.when, months, monthly, mine, starts, by, fits, can, why, rank: i };
+  });
+  return list.map(g => out.find(o => o.id === g.id));
 }
 // The goals after work stops: each a spend at an age (years: how many years in a row, 1 for a one-time spend),
 // less what others cover. They are not saved for month by month: the retirement money pays them.

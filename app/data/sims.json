@@ -48,10 +48,16 @@
     },
     {
       "id": "break",
-      "title": "Take a break",
+      "title": "A break from work",
       "sub": "A sabbatical or mini-retirement",
-      "group": "Paycheck",
+      "group": "Life",
       "inputs": [
+        {
+          "k": "who",
+          "label": "Whose pay stops",
+          "opts": "who",
+          "d": "me"
+        },
         {
           "k": "months",
           "label": "Months off",

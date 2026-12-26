@@ -132,7 +132,9 @@ test('three ways to a goal: price and date at the usual monthly amount, and the 
       ['Comfortable', 10000, 'Jun 2029', 420, false],
     ]
   );
-  assert.equal(w[0].say, '$6,000 by Jun 2028 at $340 a month. To keep Dec 2028: $250 a month.');
+  // KRUG 7: the plan keeps the goal's own date, so each way leads with it and the heading and the chip agree.
+  assert.equal(w[0].say, '$6,000 by Dec 2028 at $250 a month. At $340 a month, the usual pace, it is there Jun 2028.');
+  assert.equal(w[1].say, '$8,000 by Dec 2028 at $340 a month.');
   // Picking Lean changes the goal's own price and monthly amount; the three ways still start from the usual price.
   p.life = { ways: { g1: 'lean' } };
   const g = goalPlans(p, NOW)[0];

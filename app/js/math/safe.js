@@ -5,12 +5,14 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=374d1094';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=374d1094';
-import { goalPlans } from './goalplans.js?v=374d1094';
-import { keyDates } from './outlook.js?v=374d1094';
-import { GROUPS } from './actual.js?v=374d1094';
-import { money, monthYear, addMonths, localDay } from './fmt.js?v=374d1094';
+import { RULES } from './rules.js?v=54e725ae';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=54e725ae';
+import { goalPlans } from './goalplans.js?v=54e725ae';
+import { keyDates } from './outlook.js?v=54e725ae';
+import { GROUPS } from './actual.js?v=54e725ae';
+import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=54e725ae';
+import { retiredDraw } from './flow.js?v=54e725ae';
+import { drawOf } from './retire.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -37,7 +39,22 @@ export function freeToSpend(p) {
     bills = out - needs - val(p, FLEX),
     plan = Math.max(0, left),
     raw = t - needs - bills - mins - plan,
-    v = Math.max(0, raw);
+    v = Math.max(0, raw),
+    d = retiredDraw(p);
+  // Work has stopped: savings pay the gap. The one safe amount (Today and the spend deck) is the wants money, less
+  // the gap, plus what the plan's draw rate lets savings pay each month.
+  if (d) {
+    const draw = (d.invested * drawOf(p)) / 12,
+      fun = val(p, FLEX),
+      safe = Math.max(0, fun + Math.min(0, left) + draw);
+    return {
+      v: safe,
+      how:
+        `${money(fun)} your plan has for fun and everything else, less the ${money(d.gap)} a month already coming ` +
+        `from savings, plus ${money(draw)} a month savings can pay at ${pct(drawOf(p), 1)} a year ` +
+        `(${money(d.invested)} invested x ${pct(drawOf(p), 1)} / 12) = ${money(safe)}.`,
+    };
+  }
   return {
     v,
     how:

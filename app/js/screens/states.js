@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Now, Could be, Planned: three small chips under a number (math/states.js). A tap on any of them opens the one
+// Now, Planned, Could be: three small chips under a number (math/states.js). A tap on any of them opens the one
 // sentence that says how each was read. A number that still waits gets no chips: its own line says what it needs.
-import { h } from '../ui.js?v=374d1094';
-import { three, threeStates } from '../math/states.js?v=374d1094';
+import { h } from '../ui.js?v=54e725ae';
+import { three, threeStates } from '../math/states.js?v=54e725ae';
 
 // The chips for one plan: statesOf(p)('income') is the row for a number, or null while that number waits.
 export function statesOf(p, now = new Date()) {
@@ -16,20 +16,22 @@ export function statesOf(p, now = new Date()) {
       how.hidden = !how.hidden;
       for (const b of row.children) b.setAttribute('aria-expanded', String(!how.hidden));
     };
-    const one = (name, x) =>
+    // The lit chip is the state the number above shows. With no Sim, the chip is the way to one (Big decisions).
+    const one = (name, x, k) =>
       h(
-        'button',
-        {
-          class: `state${x.say === s.now.say ? '' : ' quiet'}`,
-          type: 'button',
-          'aria-expanded': 'false',
-          onclick: tap,
-        },
+        k === 'could' && x.none ? 'a' : 'button',
+        k === 'could' && x.none
+          ? { class: 'state quiet', href: '#/sims' }
+          : { class: `state${k === s.shown ? '' : ' quiet'}`, type: 'button', 'aria-expanded': 'false', onclick: tap },
         h('span', { class: 'label' }, name),
-        h('span', {}, x.say)
+        h('span', {}, [x.say, x.when].filter(Boolean).join(' '), k === 'could' && x.none ? ': try one' : ''),
+        x.then ? h('small', {}, x.then) : null
       );
-    row.append(one('Now', s.now), one(s.could.name ? `Could be, ${s.could.name}` : 'Could be', s.could));
-    row.append(one('Planned', s.planned));
+    row.append(
+      one(s.shown === 'planned' ? 'Now, with no life changes' : 'Now', s.now, 'now'),
+      one('Planned', s.planned, 'planned'),
+      one(s.could.name ? `Could be, ${s.could.name}` : 'Could be', s.could, 'could')
+    );
     return h('div', { class: 'statebox', title: 'Show the math' }, row, how);
   };
 }

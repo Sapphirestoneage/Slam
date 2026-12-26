@@ -3,15 +3,15 @@
 // once the saved life changes (p.stretches) are in. Could be: with the open Sim (the first of p.scen that holds
 // something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
 // waits, waits in all three. All in today's dollars. The retirement number comes from the whole plan run forward. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=374d1094';
-import { timeline, forecast } from './forecast.js?v=374d1094';
-import { simPlan, openSim, what } from './scen.js?v=374d1094';
-import { five } from './five.js?v=374d1094';
-import { debtDates } from './outlook.js?v=374d1094';
-import { debtPlan } from './moves.js?v=374d1094';
-import { goalPlans, afterGoals } from './goalplans.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { money, short, monthYear, addMonths } from './fmt.js?v=374d1094';
+import { takeHome, spending, netWorth } from './picture.js?v=54e725ae';
+import { timeline, forecast } from './forecast.js?v=54e725ae';
+import { simPlan, openSim, what } from './scen.js?v=54e725ae';
+import { five } from './five.js?v=54e725ae';
+import { debtDates } from './outlook.js?v=54e725ae';
+import { debtPlan } from './moves.js?v=54e725ae';
+import { goalPlans, afterGoals } from './goalplans.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { money, short, monthYear, addMonths } from './fmt.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];
@@ -22,20 +22,24 @@ const signed = v => `${v < 0 ? '-' : '+'}${money(Math.abs(v))}`;
 // flow: the plan as one month looks in the month the last change begins (at: months from now), so a change with an
 // end (a break) is read while it is in force, and one that is over by then is no longer counted. far: the month net
 // worth is read for, 12 months after that or the month that change ends, so the change shows.
-function side(p, whole, w, now) {
+function side(p, whole, w, now, at0 = null) {
   const life = timeline(whole, now).filter(e => e.life),
     live = e => e.income || e.spend || e.invest,
     first = e => Math.max(0, Math.min(...life.filter(x => x.id === e.id).map(x => x.from))),
-    at = Math.max(0, ...life.map(first)),
+    at = at0 ?? Math.max(0, ...life.map(first)),
     on = life.filter(e => e.from <= at && at < e.to),
     mine = (list, e) => list.filter(x => x.id === e.id && live(x)),
     over = e => !mine(on, e).length && mine(life, e).some(x => x.to <= at),
     far = at + Math.min(12, ...on.filter(e => first(e) === at && live(e)).map(e => e.to - at)),
-    inc = (w.earn ?? 0) + sum(on, 'income'),
-    out = sum(on, 'spend') - (w.spend ?? 0),
-    flow = structuredClone({ ...p, a: { ...p.a, adj_in: inc, adj_out: out }, stretches: [] }),
+    flowOf = list => {
+      const inc = (w.earn ?? 0) + sum(list, 'income'),
+        out = sum(list, 'spend') - (w.spend ?? 0);
+      return { inc, out, flow: structuredClone({ ...p, a: { ...p.a, adj_in: inc, adj_out: out }, stretches: [] }) };
+    },
+    // temp: a change in force that month that ends (a break). after: the month as it looks once it has ended.
+    temp = on.find(e => live(e) && e.to < Infinity),
     names = [...new Set(life.map(e => e.life + (over(e) ? ', over by then' : '')))];
-  return { whole, flow, at, far, inc, out, names };
+  return { whole, at, far, names, temp, ...flowOf(on), after: temp && flowOf(on.filter(e => e.to === Infinity)) };
 }
 
 // The three states of a plan, worked out once for every number on a screen.
@@ -48,6 +52,10 @@ export function three(p, now = new Date()) {
     now: side(p, main, {}, now),
     planned: (p.stretches ?? []).length ? side(p, p, {}, now) : null,
     could: sim ? side(p, simPlan(p, sim.s), sim.s.w ?? {}, now) : null,
+    // The plan with no Sim, read for the Sim's own month: what Could be is held against, like with like.
+    get like() {
+      return (this._like ??= side(p, p, {}, now, this.could.at));
+    },
   };
 }
 
@@ -120,12 +128,21 @@ export function threeStates(p, key, now = new Date(), t = three(p, now)) {
     base = read?.(t.now, now, 0) ?? null;
   if (base == null)
     return { wait: true, now: null, planned: null, could: null, how: 'This number still waits for an answer.' };
-  const state = (s, none) => {
+  const month = m => monthYear(addMonths(now, m));
+  // One state, held against the same month with its change left out (t[versus]). A change that ends (a break) is
+  // named with its span, then: the number once it has ended. One still ahead says the month it starts.
+  const state = (k, none, versus) => {
+    const s = t[k];
     if (!s) return { say: none, none: true };
-    // Net worth is compared like with like: the same month with nothing changed.
     const say = read(s, now),
-      like = key === 'worth' ? read(t.now, now, s.far) : base;
-    return say == null ? { say: 'Waits', wait: true } : say === like ? { say: 'Same', same: true } : { say };
+      flow = ['income', 'spending', 'gap'].includes(key) || key.startsWith('goal:'),
+      then = s.temp && flow ? read(s.after, now) : say,
+      span = then === say ? '' : `during ${s.temp.life}, ${month(Math.max(0, s.temp.from))} to ${month(s.temp.to - 1)}`;
+    if (say == null) return { say: 'Waits', wait: true };
+    if (say === read(t[versus], now, s.far)) return { say: 'Same', same: true };
+    if (say === base) return { say: 'Same as now', same: true };
+    if (span) return { say, when: span, then: `After it: ${then === base ? 'the same as now' : then}` };
+    return { say, when: s.at && flow ? `from ${month(s.at)}` : '' };
   };
   const when = s =>
       `read for ${monthYear(addMonths(now, s.at))}` +
@@ -145,8 +162,10 @@ export function threeStates(p, key, now = new Date(), t = three(p, now)) {
   return {
     wait: false,
     now: { say: base },
-    planned: state(t.planned, 'No life changes saved'),
-    could: { ...state(t.could, 'No Sim open'), name: t.sim?.name ?? null },
+    planned: state('planned', 'No life changes saved', 'now'),
+    could: { ...state('could', 'No Sim open', 'like'), name: t.sim?.name ?? null },
+    // The state the number above the chips shows: the plan as saved for the retirement number, today for the rest.
+    shown: key === 'future' && t.planned ? 'planned' : 'now',
     how,
   };
 }

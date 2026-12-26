@@ -113,3 +113,30 @@ test('every client, every number: with and without a life change and a Sim, noth
     }
   }
 });
+
+// KRUG 1, 6, 9. Couple with kids: $3,300 and $2,200 every two weeks = $7,150 + $4,767 = $11,917 a month in, $7,400
+// and $290 of minimums out, $4,227 left. A six-month break from Mar 2027 that stops the first pay only.
+test('a break is named with its span on the chip, then the month after it; a one-time Sim spend reads Same', () => {
+  const p = plan('couple-kids'),
+    x = { months: 6, back: 0, who: 'me' };
+  p.stretches = [{ id: 'b1', sim: 'break', title: 'A break from work', x, start: '2027-03' }];
+  p.scen = [
+    { w: {}, stretches: [{ id: 's9', sim: 'spend', x: { amount: 10000 }, start: '2027-01', title: 'A spend' }] },
+  ];
+  const span = 'during A break from work, Mar 2027 to Aug 2027',
+    back = 'After it: the same as now',
+    inc = threeStates(p, 'income', now),
+    gap = threeStates(p, 'gap', now);
+  // 11,917 - 7,150 = 4,767 comes in while the break lasts. 4,767 - 7,400 - 290 = -2,923.
+  assert.deepEqual(inc.planned, { say: '$4,767 a month', when: span, then: back });
+  assert.deepEqual(gap.planned, { say: '$2,923 short', when: span, then: back });
+  // The break moves no spending, and a $10,000 purchase moves no monthly number: Same, never "$0".
+  assert.equal(threeStates(p, 'spending', now).planned.say, 'Same');
+  for (const k of ['income', 'spending', 'gap']) assert.equal(threeStates(p, k, now).could.say, 'Same', k);
+  // The purchase does move net worth, and its chip carries the month it is read for.
+  assert.match(threeStates(p, 'worth', now).could.say, /^\$[\d,]+ by Sep 2027$/);
+  // The headline of the retirement number is the plan as saved; every other headline is today's.
+  assert.equal(threeStates(p, 'future', now).shown, 'planned');
+  assert.equal(inc.shown, 'now');
+  assert.equal(threeStates(plan('cards'), 'future', now).shown, 'now'); // nothing saved ahead
+});

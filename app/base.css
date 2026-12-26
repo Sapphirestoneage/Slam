@@ -231,10 +231,16 @@ a.btn.wide {
   align-items: baseline;
   align-content: center;
   gap: 0 8px;
+  text-decoration: none;
 }
-.state.quiet span + span {
+.state.quiet span + span,
+.state small {
+  flex-basis: 100%;
   color: var(--muted);
   font-weight: 500;
+}
+.state.quiet span + span {
+  flex-basis: auto;
 }
 .statebox p {
   margin: 8px 0 0;

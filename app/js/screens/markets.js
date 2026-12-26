@@ -3,10 +3,10 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { terms } from '../terms.js?v=374d1094';
-import { lineChart } from '../chart.js?v=374d1094';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { terms } from '../terms.js?v=54e725ae';
+import { lineChart } from '../chart.js?v=54e725ae';
 import {
   factsOf,
   runPlan,
@@ -16,10 +16,10 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=374d1094';
-import { stopAges } from '../math/fi.js?v=374d1094';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=374d1094';
-import { money, short } from '../math/fmt.js?v=374d1094';
+} from '../math/retireplan.js?v=54e725ae';
+import { stopAges } from '../math/fi.js?v=54e725ae';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=54e725ae';
+import { money, short } from '../math/fmt.js?v=54e725ae';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -109,7 +109,7 @@ export async function markets(root, go, now = new Date()) {
           : `In ${base.of100} of 100 markets the money lasted. In the other ${base.rest} it ran out before ${f.end}. `,
         f.retired
           ? `It starts today from the ${money(base.have)} you have invested, with ${money(f.comes)} a year coming in.`
-          : `It starts from the money your plan has at ${f.stop}, not from your FI number.`
+          : `It starts from the money your plan has at ${f.stop}, not from your retirement number.`
       ),
       lineChart({
         xs: base.bands.map(b => b.age),

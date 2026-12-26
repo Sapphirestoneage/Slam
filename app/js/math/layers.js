@@ -2,13 +2,13 @@
 // "Turn it" on the growth chart: the plan as layers, one behind the other. Main, each Sim that holds something,
 // and the plan with every goal and life change priced Lean, Usual and Comfortable (WAYS in rules.js). Each layer is
 // the growth chart's own run (math/outlook.js growth) on that version of the plan: nothing new is worked out. Pure.
-import { growth } from './outlook.js?v=374d1094';
-import { SLOTS, simPlan, what } from './scen.js?v=374d1094';
-import { everyGoal } from './goalplans.js?v=374d1094';
-import { WAYS } from './rules.js?v=374d1094';
-import { joy } from './joy.js?v=374d1094';
-import { notCounted } from './waits.js?v=374d1094';
-import { money, num, cap } from './fmt.js?v=374d1094';
+import { growth } from './outlook.js?v=54e725ae';
+import { SLOTS, simPlan, what } from './scen.js?v=54e725ae';
+import { everyGoal } from './goalplans.js?v=54e725ae';
+import { WAYS } from './rules.js?v=54e725ae';
+import { joy } from './joy.js?v=54e725ae';
+import { notCounted } from './waits.js?v=54e725ae';
+import { money, num, cap } from './fmt.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The plan with every goal and every life change on one way (the id of a row of WAYS).
@@ -32,7 +32,13 @@ export function layers(p, now = new Date()) {
       ...sims.map(x => ({ name: x.name, note: what(x.s).join(', '), q: simPlan(p, x.s) })),
       ...(priced ? WAYS : []).map(w => ({ name: w.name, note: w.say, q: allOneWay(p, w.id, now) })),
     ];
-  const runs = needs ? [] : versions.map(v => ({ ...v, g: growth(v.q, now) })).filter(v => v.g);
+  // Lean, Usual and Comfortable stop work at the age Main does: a cheaper plan that stopped sooner would draw on
+  // its money longer and end with less, which compares two things at once (a planner compares like with like).
+  const main = needs ? null : growth(p, now),
+    ways = WAYS.map(w => w.name),
+    runs = !main
+      ? []
+      : versions.map(v => ({ ...v, g: growth(v.q, now, ways.includes(v.name) ? main.stop : null) })).filter(v => v.g);
   // A blank amount is never counted as zero. With no age or spending yet there is no growth chart to turn.
   if (!runs.length) return { layers: [], say: needs ? `Turn it ${needs} first.` : 'Turn it needs your age first.' };
   const ages = runs.map(r => r.g.ages).sort((a, b) => b.length - a.length)[0];
@@ -59,12 +65,13 @@ export function layers(p, now = new Date()) {
   return {
     layers: list,
     ages,
-    top: Math.min(Math.max(...runs.map(r => r.g.cap)), Math.max(...list.flatMap(l => l.vals))),
+    top: Math.max(...list.flatMap(l => l.vals)), // the layers' own top: no line is cut, so the layers can be told apart
     lifeTop: Math.max(1000, ...list.map(l => l.life.at(-1))), // with no goal the life face still has a scale
     how:
       'Each layer is the growth chart\u2019s own count on that version of the plan: Main is your saved plan, a Sim is ' +
       `Main with what you tried on, and ${WAYS.map(w => w.name).join(', ')} price every goal and life change the same ` +
       `way (${WAYS.map(w => w.share * 100).join(', ')} percent of the usual price, SLAM\u2019s own guess), once one has ` +
-      'a price. The life face adds up what the goals cost as each is reached. Joy is one figure, not year by year.',
+      `a price. Those three stop work at the age Main does (${main.stop}), so they differ only by what things cost. ` +
+      'The life face adds up what the goals cost as each is reached.',
   };
 }

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "Turn it", under the growth chart: every version of the plan as a layer (math/layers.js), each a small line chart
 // on one shared scale. Three faces, turned with the arrows: money, life (goals) and both. Closed until tapped.
-import { h, btn, chip, math } from '../ui.js?v=374d1094';
-import { lineChart } from '../chart.js?v=374d1094';
-import { layers } from '../math/layers.js?v=374d1094';
-import { short, money } from '../math/fmt.js?v=374d1094';
+import { h, btn, chip, math } from '../ui.js?v=54e725ae';
+import { lineChart } from '../chart.js?v=54e725ae';
+import { layers } from '../math/layers.js?v=54e725ae';
+import { short, money } from '../math/fmt.js?v=54e725ae';
 
 const FACES = [
   ['Money over time', 'Your invested money by age, on each version of your plan. All on one scale.'],
-  ['Life over time', 'What your goals cost, added up as you reach each one. Joy is one figure, not year by year.'],
+  ['Life over time', 'What your goals cost, added up as you reach each one.'],
   ['Money and life', 'Your invested money by age, with each goal marked where it lands.'],
 ];
 let [face, picked, shown] = [0, 0, false]; // kept while the page lives, so a redraw of the screen does not close it
@@ -36,7 +36,6 @@ export function turnIt(p, now = new Date()) {
           xs: L.ages,
           ys,
           top,
-          cap: top,
           xLabel: a => `Age ${a}`,
           yLabel: short,
           marks: face ? l.goals.map(m => ({ x: m.age, y: face === 1 ? m.sum : m.v, n: m.n })) : [],

@@ -3,16 +3,16 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=374d1094';
-import { RULES, ACCOUNT_KINDS } from './rules.js?v=374d1094';
-import { val, couple, both, payOf, takeHome } from './picture.js?v=374d1094';
-import { drawOf, returnOf, basics } from './retire.js?v=374d1094';
-import { taxes, taxOn } from './tax.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=374d1094';
-import { forecast } from './forecast.js?v=374d1094';
-import { afterGoals, goalPile, goalYears } from './goalplans.js?v=374d1094';
-import { money, pct } from './fmt.js?v=374d1094';
+import { REF } from './ref.js?v=54e725ae';
+import { RULES, ACCOUNT_KINDS } from './rules.js?v=54e725ae';
+import { val, couple, both, payOf, takeHome } from './picture.js?v=54e725ae';
+import { drawOf, returnOf, basics } from './retire.js?v=54e725ae';
+import { taxes, taxOn } from './tax.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=54e725ae';
+import { forecast } from './forecast.js?v=54e725ae';
+import { afterGoals, goalPile, goalYears } from './goalplans.js?v=54e725ae';
+import { money, pct } from './fmt.js?v=54e725ae';
 import {
   benchmarkAt,
   medicareAt,
@@ -21,12 +21,12 @@ import {
   healthNum,
   healthPile,
   fiSay,
-} from './after.js?v=374d1094';
+} from './after.js?v=54e725ae';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=374d1094';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=374d1094';
+import { needsOf } from './fi.js?v=54e725ae';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=54e725ae';
 
 export const WAYS = [
   ['steady', 'The same every year'],

@@ -2,14 +2,14 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=374d1094';
-import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=374d1094';
-import { money, pct, num } from './fmt.js?v=374d1094';
-import { moveOut } from './edges.js?v=374d1094';
-import { fiSay, healthPile } from './after.js?v=374d1094';
-import { afterGoals, goalPile } from './goalplans.js?v=374d1094';
+import { RETIRE_SPEND, RULES } from './rules.js?v=54e725ae';
+import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=54e725ae';
+import { money, pct, num } from './fmt.js?v=54e725ae';
+import { moveOut } from './edges.js?v=54e725ae';
+import { fiSay, healthPile } from './after.js?v=54e725ae';
+import { afterGoals, goalPile } from './goalplans.js?v=54e725ae';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=374d1094';
+import { forecast } from './forecast.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -134,7 +134,7 @@ export function retirement(p, now = new Date()) {
     // At least one full year in: with nothing invested the step is not done, however small the number works out.
     quiet = Math.max(minYear, quietNeed(p, fiStop, yearsLeft));
   const how = [
-    `FI number: ${money(s * 12)} a year` +
+    `Your retirement number: ${money(s * 12)} a year` +
       (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +
       ' ' +
       `/ ${pct(W)} = ${money((s * 12) / W)}` +
@@ -144,11 +144,14 @@ export function retirement(p, now = new Date()) {
       (fc.goals ? `, plus ${money(fc.goals)} for ${later.map(x => x.name).join(' and ')} after work stops` : '') +
       ' = ' +
       `${money(fi)}. ${hp.how}`,
-    `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any ` +
-      `match) and growing ${pct(R)} a year after inflation, ` +
+    `At today's pace alone (starting at ${money(invested)}, adding ${money(monthly)} a month, your part plus any ` +
+      `match, and growing ${pct(R)} a year after inflation), ` +
       (n == null
         ? 'it does not get there within 70 years.'
-        : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
+        : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`) +
+      (fc.fiAge
+        ? ` Following the whole plan, with what is left over going down the path: about age ${Math.round(fc.fiAge)}.`
+        : ''),
     `Saving can stop: the number for stopping at ${coastAge} is ${money(coastFi)}. ${money(coastFi)} / (1 + ${pct(R)}) for ` +
       `each of the ${num(coastYears)} years to ${coastAge} = ${money(coast)}.`,
     `To stop at ${stop}: the number for stopping at ${stop} is ${money(fiStop)} (your own cover is counted from ` +

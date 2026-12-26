@@ -187,3 +187,50 @@ P = passes, m = minor, M = major, B = blocker. Categories: 1 Works, 2 Right, 3 O
 - Drag to reorder goals, Make Sim my Main, the Milestones and Debt payoff charts.
 - What matters to you start to finish as C and as the retired client (opened only). C and retired were run mostly at 390; 1280 was a screenshot sweep with no problems flagged.
 - 1280 was looked at closely for Today, the map and Goals and life; the rest at 1280 was checked by the overflow and text scan.
+
+## Fixes
+
+One line per finding. Checked in the browser at 390, 1280 and 1440 for cards, couple-kids (a break saved and a Sim open), near-retired and retired.
+
+1. Fixed. It was old: `perStart: 'week'` in `screens/sources.js` and `step.q.perStart ?? 'month'` in `screens/amount.js` are the same at 6aff9f3a, so every source without a week switch started by the week and showed the week picks. `flow.js perOf` now starts by the week only where the source has that switch (unemployment). Gig, "A month", "$500 to $1,000": $750 a month, Money in $5,408. Test 5b in `between.test.js`.
+2. Fixed. `goalPlans` is the one source: each goal carries `can`, `fits` and `why`. The card, the timeline, the chip and the ranking read it. Tests in `goalmoves.test.js`, by hand for cards and for all 25 clients.
+3. Fixed. The retirement number's headline is the plan as saved, so Planned is the lit chip once a change is saved and Now reads "Now, with no life changes". A goal card leads with the plan's age ("Work optional: age 62, 7 months later than without it"). The all-clients age test in `stuff.test.js` now holds the chips and a goal card to the same age.
+4. Fixed. Show the math says "At today's pace alone ... it does not get there within 70 years. Following the whole plan ...: about age 62."
+5. Fixed. A change that ends is named with its span on the chip ("$4,767 a month during A break from work, Mar 2027 to Aug 2027", then "After it: the same as now"). A Sim that does not touch a number reads "Same". Tests in `states.test.js`.
+6. Fixed. A couple gets one more row of taps, "Whose pay stops": Mine, My partner's, Both. The cost of the time off counts the pay that keeps coming. Test in `forecast.test.js`.
+7. Fixed. The box stays open, its section opens, it scrolls into view, and "What moved" shows inside it. The way chips show price and monthly amount; the heading keeps the date the person wants.
+8. Fixed. Turn it is scaled to the layers' own top. The main chart keeps its cut and says so on the chart and under it, with both figures. Test in `goalmoves.test.js`.
+9. Fixed. Lean, Usual and Comfortable stop work at Main's age (CFP: compare like with like), and Show the math says so. Lean now ends highest for every client (test in `layers.test.js`). The "Joy is one figure" sentence is gone.
+10. Fixed. A rule fits from its first step to its last, or while the plan still holds its fact (debt at 8% or more). Step numbers come from `math/map.js`. A new test runs every rule for all 25 clients against the facts its why line states.
+11. Fixed. "Squeeze every dollar" does not fit a plan within five years of work stopping or past it.
+12. Fixed. One safe amount (`math/safe.js freeToSpend`): Today and the deck both say $867. The last step of the road is done when savings cover the gap. Test in `spendlearn.test.js`.
+13. Fixed. Done shows "Kept. What your taps changed": the top two areas, the real floor, the goals in order, each with a button to its screen. A goal card shows "Price flexible, date firm". Goals says in one line when what you said sets the order. The floor card is labelled "Your real floor". Test in `values.test.js`.
+14. Partly. Today has one row, "Left over each month", with the three chips once a life change or a Sim exists. "No Sim open: try one" is a link. Not done: an "i" on Sim.
+15. Partly. "A break from work" is under Life. The list is still long.
+16. Fixed. Today has a "Learning to spend" row for plans within five years of stopping or retired. "Open the money log" opens the log itself.
+17. Partly. Client text says "retirement number" for the dollar figure and "Work optional" for the event; "job-loss fund" reads "full emergency fund". Still "FI number": the Show the math book (`math/book.js`), `math/depth.js`, the coach view. The road keeps "Quiet Quitting FI" and "Coast FI" as labelled step names.
+18. Partly. The card now gives months ("7 months later than without it"). The retirement number going down for a small goal is unchanged; it is explained in Show the math.
+19. Not fixed. Left as a minor.
+20. Not fixed. Left as a minor.
+21. Partly. Ages 55 to 90 (the next six more than five years off) and "Another age" with a box. A cost box is not added.
+22. Not fixed.
+23. Not fixed.
+24. Not fixed.
+25. Not fixed.
+26. Not fixed.
+27. Not fixed.
+28. Partly. What moved names the step in plain words ("Step 7, Any job will do"). The list still goes when the page is left.
+29. Not fixed.
+30. Fixed. The line says the price, date and monthly amount once, and the usual pace only when it differs.
+31. Partly. "Ones that fit you right now". "Over 8% is an emergency" comes from the game's rules file and is unchanged.
+32. Fixed. "You do not own a home." "You owe nothing."
+33. Fixed. Marks within 15px are staggered, and the numbered list sits under the chart.
+34. Not fixed.
+35. Not fixed.
+36. Not fixed.
+37. Not fixed.
+38. Not fixed.
+39. Not fixed.
+40. Not fixed.
+41. Not fixed.
+42. Partly. "Pick one" is gone. The three sizes are still shown as rows and as bars.

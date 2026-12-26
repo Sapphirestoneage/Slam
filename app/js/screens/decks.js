@@ -2,26 +2,28 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { terms } from '../terms.js?v=374d1094';
-import { deck, eventOf, tick, quote, shown } from '../math/decks.js?v=374d1094';
-import { toolsFor } from '../math/levels.js?v=374d1094';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=374d1094';
-import { monthOf } from '../math/forecast.js?v=374d1094';
-import { compare } from './outlook.js?v=374d1094';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { terms } from '../terms.js?v=54e725ae';
+import { deck, eventOf, tick, quote, shown } from '../math/decks.js?v=54e725ae';
+import { toolsFor } from '../math/levels.js?v=54e725ae';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=54e725ae';
+import { monthOf } from '../math/forecast.js?v=54e725ae';
+import { compare } from './outlook.js?v=54e725ae';
+import { logSpend } from './keep.js?v=54e725ae';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=374d1094')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=54e725ae')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
 };
-// A link out of the app (an older SLAM tool) is a real link; a place in the app is a button.
+// A link out of the app (an older SLAM tool) is a real link; a place in the app is a button ('log': the money log).
+const reach = to => (to === 'log' ? logSpend(store.get(), goTo) : goTo(to));
 const door = (to, kids, cls) =>
   to.startsWith('../')
     ? h('a', { class: cls, href: to, target: '_blank', rel: 'noopener' }, kids)
-    : h('button', { type: 'button', class: cls, onclick: () => goTo(to) }, kids);
+    : h('button', { type: 'button', class: cls, onclick: () => reach(to) }, kids);
 let goTo = () => {};
 
 // The amounts in a list of rows as bars, so the sizes can be seen. Rows that are not money are left out.
@@ -199,7 +201,7 @@ export async function library(go) {
       ? h(
           'section',
           { class: 'card' },
-          h('h2', {}, 'Good ones for you right now'),
+          h('h2', {}, 'Ones that fit you right now'),
           h(
             'div',
             { class: 'simlist' },

@@ -16,18 +16,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=374d1094';
-import { retirement, returnOf, drawOf } from './retire.js?v=374d1094';
-import { debtPlan } from './moves.js?v=374d1094';
-import { ladder, nameIn } from './flow.js?v=374d1094';
-import { forecast } from './forecast.js?v=374d1094';
-import { afterWork } from './later.js?v=374d1094';
-import { goalPlans, afterGoals } from './goalplans.js?v=374d1094';
-import { taxes } from './tax.js?v=374d1094';
-import { isRetired } from './income.js?v=374d1094';
-import { notCounted } from './waits.js?v=374d1094';
-import { RULES, DEBT_KINDS } from './rules.js?v=374d1094';
-import { money, pct, months as span } from './fmt.js?v=374d1094';
+} from './picture.js?v=54e725ae';
+import { retirement, returnOf, drawOf } from './retire.js?v=54e725ae';
+import { debtPlan } from './moves.js?v=54e725ae';
+import { ladder, nameIn } from './flow.js?v=54e725ae';
+import { forecast } from './forecast.js?v=54e725ae';
+import { afterWork } from './later.js?v=54e725ae';
+import { goalPlans, afterGoals } from './goalplans.js?v=54e725ae';
+import { taxes } from './tax.js?v=54e725ae';
+import { isRetired } from './income.js?v=54e725ae';
+import { notCounted } from './waits.js?v=54e725ae';
+import { RULES, DEBT_KINDS } from './rules.js?v=54e725ae';
+import { money, pct, short, months as span } from './fmt.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -103,7 +103,7 @@ export function keyDates(p, now = new Date()) {
 // year-by-year count as the test against history (math/later.js), on one even return: the money pays for spending,
 // health and the goals after work stops, less what comes in. marks: each goal at its age, in order.
 /** @param {Plan} p */
-export function growth(p, now = new Date()) {
+export function growth(p, now = new Date(), stopAt = null) {
   const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
@@ -111,7 +111,8 @@ export function growth(p, now = new Date()) {
     R = returnOf(p),
     G = (1 + R) ** (1 / 12),
     first = Math.floor(age),
-    stop = Math.min(90, Math.round(Math.max(age, isRetired(p) ? age : (fc.fiAge ?? ret.stop)))),
+    // stopAt: the age work stops, held from another version of the plan so two are compared like with like.
+    stop = stopAt ?? Math.min(90, Math.round(Math.max(age, isRetired(p) ? age : (fc.fiAge ?? ret.stop)))),
     n = RULES.planToAge - stop,
     flat = { first: now.getFullYear(), stocks: Array(n).fill(R), bonds: Array(n).fill(R) },
     start = fc.vals[stop - first],
@@ -141,7 +142,7 @@ export function growth(p, now = new Date()) {
       ? ''
       : `Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds what is left over once each step ` +
         `before investing is done. Both grow ${pct(R)} a year after inflation. ` +
-        `The FI line is ${money(fc.fi)}: ${ret.fiSay}.`) +
+        `The dashed line is your retirement number, ${money(fc.fi)}: ${ret.fiSay}.`) +
     (down
       ? ` From ${stop}${isRetired(p) ? '' : ', when work stops on this plan,'} the money pays each year for ` +
         `everyday spending, health and any goal in that year, less what comes in, and what is left ` +
@@ -160,6 +161,12 @@ export function growth(p, now = new Date()) {
     stop,
     end,
     cap,
+    // The chart never cuts a line without saying so: the words go on the chart and under it.
+    capSay:
+      Math.max(...plan) > cap
+        ? `The chart is cut at ${short(cap)} so the years before work stops can be read. Past that the line runs ` +
+          `along the top: it goes on up to ${money(Math.max(...plan))}.`
+        : '',
     retired: isRetired(p),
     fi: fc.fi,
     fiAge: ret.fiAge,
@@ -260,7 +267,7 @@ export const fiMoved = (base, after) =>
   after.fi != null &&
   Math.round(base.fi) !== Math.round(after.fi) &&
   Math.round(base.fiEveryday ?? 0) === Math.round(after.fiEveryday ?? 0)
-    ? 'The FI number moves with the age work stops: health and insurance are counted from that age.'
+    ? 'The retirement number moves with the age work stops: health and insurance are counted from that age.'
     : null;
 
 // Assumption presets Eli uses to show how much they matter (Nov 2026).

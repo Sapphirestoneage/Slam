@@ -88,9 +88,18 @@ test('the side of a goal follows from its date against the age work stops', () =
   // With no age the spans still work, as before; an age has nothing to count from.
   assert.deepEqual(goalWhen(base({ age: null }), 'y2'), { years: 2, side: 'before', past: false });
   assert.equal(goalWhen(base({ age: null }), 'age:70'), null);
-  // The dates offered: the four spans, ages ahead, then no date.
-  const ids = whenChoices(p).map(c => c[0]);
-  assert.deepEqual(ids, ['y1', 'y2', 'y3', 'y5', 'age:40', 'age:45', 'age:50', 'age:60', 'age:70', 'age:80', 'open']);
+  // The dates offered: the four spans, the round ages people plan for (70 is there for anyone under 65: KRUG 21),
+  // any other age, then no date.
+  const ids = whenChoices(p).map(c => c[0]),
+    ages = [55, 60, 65, 70, 75, 80].map(a => `age:${a}`);
+  assert.deepEqual(ids, ['y1', 'y2', 'y3', 'y5', ...ages, 'age', 'open']);
+  // 61: an age within five years is one of the spans, so the ages start at 70. 78: 85 and 90.
+  const agesFor = age =>
+    whenChoices(base({ age }))
+      .filter(c => /^age:/.test(c[0]))
+      .map(c => c[1]);
+  assert.deepEqual(agesFor(61), ['At 70', 'At 75', 'At 80', 'At 85', 'At 90']);
+  assert.deepEqual(agesFor(78), ['At 85', 'At 90']);
 });
 
 test('a goal goes to one list only: a monthly amount before work stops, a spend at an age after', () => {
@@ -391,4 +400,53 @@ test('every client: the three prices run for every kind of goal, with and withou
       assert.ok(goalMoves(p, 'g1', NOW).say.length > 10, `${c.id} ${kind}`);
       assert.doesNotMatch(all.how, /\u2014|undefined|NaN/);
     }
+});
+
+// KRUG 4. One source says whether a goal fits and when it can be ready: goalPlans. Cards: $574 left over, and the two
+// cards at 26% and 29% are gone in month 13 (Jan 2028), which frees their $234 + $79 minimums: $887 a month. The
+// trip ($2,000 by Dec 2027) waits for the debt, then takes ceil(2,000 / 887) = 3 months: month 16, Apr 2028. The car
+// ($8,000 by Dec 2029) is next: 16 + ceil(8,000 / 887) = 26, Feb 2029, inside its date.
+test('the goal card, the timeline and the chip read one fit and one date', async () => {
+  const { milestones } = await import('../js/math/life.js'),
+    p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan);
+  p.goals = [
+    { id: 'g1', kind: 'travel', cost: 2000, when: 'y1' },
+    { id: 'g3', kind: 'car', cost: 8000, when: 'y3' },
+  ];
+  const [trip, car] = goalPlans(p, NOW),
+    rows = Object.values(milestones(p, NOW));
+  assert.deepEqual([trip.can, trip.fits, car.can, car.fits], [16, false, 26, true]);
+  const why =
+    'high-interest debt comes first, and it is gone Jan 2028, after Dec 2027. At your pace it can be ready Apr 2028.';
+  assert.equal(trip.why, why);
+  assert.equal(goalMoves(p, 'g1', NOW).say, `This would not fit yet: ${why}`);
+  assert.deepEqual(
+    ['g1', 'g3'].map(id => rows.find(r => r.id === id).canText),
+    ['Apr 2028', 'Feb 2029']
+  );
+  assert.match(threeStates(p, 'goal:g1', NOW).now.say, /a date or a cost may need to move$/);
+  assert.match(threeStates(p, 'goal:g3', NOW).now.say, /fits$/);
+  // Every client: a goal's row on the timeline is the month goalPlans gives, and "not fit" always says why.
+  for (const c of CLIENTS) {
+    const q = structuredClone(c.plan);
+    q.goals = [...(q.goals ?? []), ...p.goals];
+    const tl = Object.values(milestones(q, NOW));
+    for (const g of goalPlans(q, NOW)) {
+      const row = tl.find(r => r.id === g.id);
+      if (row) assert.equal(row.can ?? null, g.can ?? null, `${c.id}: ${g.id}`);
+      assert.equal(!g.fits, !!g.why, `${c.id}: ${g.id} ${g.why}`);
+    }
+  }
+});
+
+// KRUG 3. The growth chart never cuts its line without words: when the plan's line passes the top of the chart, the
+// words name the cut and the real top.
+test('a growth chart that is cut says so in words, with both figures', () => {
+  for (const c of CLIENTS) {
+    const g = growth(c.plan, NOW);
+    if (!g) continue;
+    const top = Math.max(...g.plan);
+    assert.equal(!!g.capSay, top > g.cap, c.id);
+    if (g.capSay) assert.ok(g.capSay.includes(`it goes on up to $${Math.round(top).toLocaleString('en-US')}.`), c.id);
+  }
 });

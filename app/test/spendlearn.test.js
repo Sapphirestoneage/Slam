@@ -91,3 +91,28 @@ test('the deck fills in for the three it shows for: every blank has a number, an
   }
   assert.match(SPEND.cards[0].text, /moves no money and touches no account/);
 });
+
+// KRUG 2. Retired, 78: $2,500 a month goes out, $2,100 comes in, so $400 a month comes from savings. $260,000 is
+// invested. The one safe amount: $400 for fun, less the $400 gap, plus 260,000 x 4% / 12 = $867. Today and the spend
+// deck both say it, and the road does not hold "reach your number" as a step still ahead.
+test('retired: Today and the spend deck give one safe amount, and the last step of the road is done', async () => {
+  const { fourNumbers, pathView } = await import('../js/math/today.js'),
+    { freeToSpend } = await import('../js/math/safe.js'),
+    p = plan('retired'),
+    now = new Date(2026, 11, 26);
+  assert.equal(Math.round(freeToSpend(p, now).v), 867);
+  assert.equal(fourNumbers(p, now)[0].value, '$867');
+  assert.equal(fourNumbers(p, now)[0].tone, 'good'); // a planned draw inside the rate is not a short month
+  assert.equal(practice(p, now).safe, '$867');
+  assert.match(
+    deck(p, SPEND, data, now, all).cards.find(c => c.id === 'practice').text,
+    /safe amount of \$867 a month/
+  );
+  const fi = pathView(p, now).find(s => s.id === 'fi');
+  assert.equal(fi.state, 'done');
+  assert.equal(fi.act, 'Work is optional: your savings cover the gap');
+  // Still working: the old rule, untouched (what is left after needs, bills and saving, never under zero).
+  const q = plan('cards');
+  assert.ok(freeToSpend(q, now).v >= 0);
+  assert.doesNotMatch(freeToSpend(q, now).how, /savings can pay/);
+});

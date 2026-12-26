@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor, where
 // the month goes beside what matters, and the order of the goals. Nothing here judges. Pure.
-import { RULES } from './rules.js?v=374d1094';
-import { val, both, spending } from './picture.js?v=374d1094';
-import { GROUPS } from './actual.js?v=374d1094';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=374d1094';
-import { money, pct, num } from './fmt.js?v=374d1094';
+import { RULES } from './rules.js?v=54e725ae';
+import { val, both, spending } from './picture.js?v=54e725ae';
+import { GROUPS } from './actual.js?v=54e725ae';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=54e725ae';
+import { money, pct, num } from './fmt.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {string[]} pair */
@@ -137,6 +137,34 @@ export function goalLean(p, g) {
     w = weights(p).rows.find(r => r.id === GOAL_AREA[g.kind])?.w ?? 0;
   return firm + w; // a weight is under 1, so being firm always comes first
 }
+
+// What the taps changed, said when Done is tapped: [words, the screen that shows it]. order: the names of the goals
+// in their order now (math/life.js rankedGoals).
+/** @param {Plan} p @param {string[]} order */
+export function valuesSaid(p, order) {
+  const w = weights(p),
+    top = [...w.rows]
+      .sort((a, b) => b.w - a.w)
+      .slice(0, 2)
+      .map(r => r.name),
+    f = realFloor(p);
+  return [
+    w.answered && [`What matters most now: ${top.join(' and ')}. Joy per dollar sets your month beside it.`, 'joy'],
+    f.said && f.v != null && [`Your real floor is ${money(f.v)} a month. Money out shows it.`, 'out'],
+    order.length > 1 && [`Your goals are now in this order: ${order.join(', ')}. Goals and life shows it.`, 'life'],
+  ].filter(Boolean);
+}
+// A goal's Firm or Flexible in words, for its card ("Price firm, date flexible"). '' until one is said.
+export const firmSay = (p, id) => {
+  const f = p.values?.goals?.[id] ?? {},
+    said = ['price', 'date'].filter(k => f[k]).map(k => `${k} ${f[k] === 'firm' ? 'firm' : 'flexible'}`);
+  return said.join(', ').replace(/^./, c => c.toUpperCase());
+};
+// One line for Goals and life while what the person said, not a rank made by hand, sets the order of the goals.
+export const orderSay = (p, goals) =>
+  goals.some(g => !(p.life?.rank ?? []).includes(g.id) && goalLean(p, g) > 0)
+    ? 'What you said matters sets the order of your goals: firm ones first. Rank your goals, below, changes it.'
+    : '';
 
 // Where the taps stand, for the row on Today and the top of the screen.
 /** @param {Plan} p */

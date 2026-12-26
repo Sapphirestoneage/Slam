@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=374d1094';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=54e725ae';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=374d1094';
-import { goalPlans } from './goalplans.js?v=374d1094';
-import { retirement } from './retire.js?v=374d1094';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=374d1094';
-import { debtPlan, cashToDebt } from './debt.js?v=374d1094';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=374d1094';
-import { checkMoves } from './checks.js?v=374d1094';
-import { soloWork } from './income.js?v=374d1094';
-import { slowCheck } from './edges.js?v=374d1094';
-import { REF } from './ref.js?v=374d1094';
-import { forecast } from './forecast.js?v=374d1094';
+} from './picture.js?v=54e725ae';
+import { goalPlans } from './goalplans.js?v=54e725ae';
+import { retirement } from './retire.js?v=54e725ae';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=54e725ae';
+import { debtPlan, cashToDebt } from './debt.js?v=54e725ae';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=54e725ae';
+import { checkMoves } from './checks.js?v=54e725ae';
+import { soloWork } from './income.js?v=54e725ae';
+import { slowCheck } from './edges.js?v=54e725ae';
+import { REF } from './ref.js?v=54e725ae';
+import { forecast } from './forecast.js?v=54e725ae';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,8 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=374d1094';
-import { undated } from './waits.js?v=374d1094';
+} from './gaps.js?v=54e725ae';
+import { undated } from './waits.js?v=54e725ae';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -329,12 +329,14 @@ export function candidates(p, now = new Date()) {
         (waits
           ? `Once ${heavy.length ? 'the high-interest debt is gone and ' : ''}your full emergency fund is saved, that much is ` +
             `free each month. ` +
-            (ret.planAge ? `It gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '')
+            (ret.planAge ? `It gets you to your retirement number around age ${Math.round(ret.planAge)}. ` : '')
           : part
             ? `That is what is left over each month` +
-              (ret.planAge ? `, and it gets you to your FI number around age ${Math.round(ret.planAge)}. ` : '. ') +
+              (ret.planAge
+                ? `, and it gets you to your retirement number around age ${Math.round(ret.planAge)}. `
+                : '. ') +
               `Getting there by ${ret.stop} would take ${money(up25(ret.gap))} more a month. `
-            : `That gets you to your FI number (${money(ret.fiStop)}) by ${ret.stop ?? RULES.retireAge}. `) +
+            : `That gets you to your retirement number (${money(ret.fiStop)}) by ${ret.stop ?? RULES.retireAge}. `) +
         (soloWork(p)
           ? 'Working for yourself, your account from work is a solo 401(k) or a SEP IRA: a solo 401(k) takes up to ' +
             `${money(REF.limits.k401.base)} a year from you, plus more from your business. A Roth IRA works beside either.`

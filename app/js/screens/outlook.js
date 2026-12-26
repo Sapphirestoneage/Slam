@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { terms } from '../terms.js?v=374d1094';
-import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=374d1094';
-import { steps, answered, laterLevels } from '../flow.js?v=374d1094';
-import { money, pct, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=374d1094';
-import { appHome } from '../math/invite.js?v=374d1094';
+import { h, btn, chip, math } from '../ui.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { terms } from '../terms.js?v=54e725ae';
+import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=54e725ae';
+import { steps, answered, laterLevels } from '../flow.js?v=54e725ae';
+import { money, pct, monthYear, addMonths, UNKNOWN } from '../math/fmt.js?v=54e725ae';
+import { appHome } from '../math/invite.js?v=54e725ae';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -46,7 +46,7 @@ export function compare(base, after, now = new Date()) {
     base.stop === after.stop
       ? null
       : h('li', {}, h('span', {}, 'To stop at the age you picked'), h('strong', {}, pickedSay(after))),
-    row(terms('FI number'), base.fi, after.fi, v => (v == null ? UNKNOWN : money(v))),
+    row('Retirement number', base.fi, after.fi, v => (v == null ? UNKNOWN : money(v))),
     fiMoved(base, after) ? h('li', {}, h('small', { class: 'muted' }, fiMoved(base, after))) : null
   );
 }

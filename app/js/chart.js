@@ -59,11 +59,12 @@ export function lineChart(o) {
           s('text', { class: 'caxis', x: L + 4, y: Y(target.y) - 5 }, target.label),
         ]
       : null,
+    o.capSay ? s('text', { class: 'caxis', x: W - R, y: T + 12, 'text-anchor': 'end' }, o.capSay) : null,
     ys2 ? s('path', { class: 'cline second', d: pathOf(ys2) }) : null,
     s('path', { class: 'cline', d: pathOf(ys) }),
-    // Two marks at one place: the later one sits above the first.
+    // Two marks at one place, or too close to tell apart: the later one sits above the first.
     marks.map((m, i) => {
-      const cy = Math.max(8, Y(m.y) - 15 * marks.slice(0, i).filter(o => o.x === m.x).length);
+      const cy = Math.max(8, Y(m.y) - 15 * marks.slice(0, i).filter(o => Math.abs(X(o.x) - X(m.x)) < 15).length);
       return [
         s('circle', { class: 'cmark', r: 7, cx: X(m.x), cy }),
         s('text', { class: 'cmarkn', x: X(m.x), y: cy + 3.5, 'text-anchor': 'middle' }, String(m.n)),

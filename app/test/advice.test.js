@@ -55,24 +55,31 @@ test('three clients, by hand', () => {
   assert.deepEqual(kinds(cards), {
     'cut-every-treat': 'passed', // fits step 1 only
     'invest-every-spare-dollar': 'later', // steps 5 and 6
-    'six-months-first': 'unlearn', // shown at steps 1 and 2
-    'no-investing-until-debt-free': 'unlearn', // shown at step 2, and this plan has debts
+    'six-months-first': 'later', // its step is ahead: the line says what to do for now (KRUG 10)
+    'no-investing-until-debt-free': 'later', // fits the next step; the line says the match comes first
     'die-with-zero': 'later',
-    'one-thousand-is-enough': 'passed',
+    'one-thousand-is-enough': 'now', // the debt at 8% or more is still there (KRUG 10)
     'max-the-401k-first': 'later',
     'give-when-rich': 'now', // steps 1, 2, 3
     'pay-off-the-mortgage-first': 'other', // a renter
     'stay-until-the-number': 'now', // steps 1 to 4, in a job
     'every-dollar-to-retirement': 'later',
-    'frugal-is-freedom': 'later', // fits steps 1, 3, 4, 6: not 2, and not all of them behind
+    'frugal-is-freedom': 'now', // written for steps 1 to 6: the plan is inside that range (KRUG 10)
     'save-a-thousand-first': 'passed',
     'renting-is-throwing-money-away': 'later', // step 8, a renter
   });
-  assert.equal(cards.rows.find(r => r.id === 'pay-off-the-mortgage-first').why, 'This plan does not own a home.');
-  assert.match(cards.rows.find(r => r.id === 'six-months-first').why, /^The big fund is step 4/);
+  assert.equal(
+    cards.rows.find(r => r.id === 'pay-off-the-mortgage-first').why,
+    'You have no home with a mortgage on it.'
+  );
+  // The step number is the app's own: the full emergency fund is step 5 of the path (math/map.js), not the game's 4.
+  assert.match(
+    cards.rows.find(r => r.id === 'six-months-first').why,
+    /^The full emergency fund is step 5 of your path/
+  );
   // A couple of 38 with kids, a home and a mortgage, building the full emergency fund: step 5, step 4 there.
   const family = of('couple-kids');
-  assert.deepEqual([family.step, family.head], ['4', 'Build your job-loss fund']);
+  assert.deepEqual([family.step, family.head], ['4', 'Build your full emergency fund']); // the app's name for it
   assert.deepEqual(kinds(family), {
     'cut-every-treat': 'passed',
     'invest-every-spare-dollar': 'later',
@@ -102,12 +109,49 @@ test('three clients, by hand', () => {
     'one-thousand-is-enough': 'passed',
     'max-the-401k-first': 'other', // no paycheck
     'give-when-rich': 'passed',
-    'pay-off-the-mortgage-first': 'now',
+    'pay-off-the-mortgage-first': 'other', // owes nothing: no mortgage to pay off early (KRUG 10)
     'stay-until-the-number': 'other',
     'every-dollar-to-retirement': 'other',
-    'frugal-is-freedom': 'unlearn',
+    'frugal-is-freedom': 'other', // work has stopped: the skill now is spending on purpose
     'save-a-thousand-first': 'passed',
     'renting-is-throwing-money-away': 'other',
   });
   assert.equal(READINGS.unlearn, 'No longer fits this plan: unlearn now');
+});
+
+// KRUG 10 and 11: a why line never states a fact that is not true of the plan it is shown to. Every rule, all 25.
+test('all 25 clients: what a why line states (debt at 8% or more, a mortgage, a step number, an age) is true', async () => {
+  const { toPay, isHeavy } = await import('../js/math/picture.js'),
+    { pathView } = await import('../js/math/today.js'),
+    { learnsToSpend } = await import('../js/math/spendlearn.js');
+  let seen = 0;
+  for (const c of CLIENTS) {
+    const p = c.plan,
+      t = readings(p, RULES, WHO.rules, fw, now, HIST),
+      heavy = toPay(p).some(isHeavy),
+      mortgage = toPay(p).some(d => d.kind === 'mortgage'),
+      at = order.indexOf(t.step),
+      ids = pathView(p, now).map(s => s.id);
+    for (const r of t.rows) {
+      const say = `${c.id}: ${r.id} reads ${r.kind}: ${r.why}`,
+        idx = RULES.find(x => x.id === r.id).rightAt.map(x => order.indexOf(x));
+      // "Already passed, before the high-interest debt is paid" is never said while that debt is there.
+      if (r.kind === 'passed' && /high-interest debt/.test(WHO.rules[r.id].at)) assert.ok(!heavy, say);
+      if (r.kind === 'passed') assert.ok(Math.max(...idx) < at, say);
+      // "For later" is never said of a rule whose range the plan is inside, or past.
+      if (r.kind === 'later') assert.ok(Math.min(...idx) > at, say);
+      if (r.kind === 'unlearn') assert.ok(Math.max(...idx) < at, say);
+      // A rule about paying off a mortgage is read for a plan only when it owns a home with a mortgage on it.
+      if (r.id === 'pay-off-the-mortgage-first') assert.equal(r.kind !== 'other', p.a.home === 'own' && mortgage, say);
+      if (r.id === 'no-investing-until-debt-free') assert.equal(r.kind !== 'other', toPay(p).length > 0, say);
+      // Squeeze every dollar is never "fits you now" within five years of work stopping, or after it.
+      if (r.id === 'frugal-is-freedom') assert.equal(r.kind === 'other', learnsToSpend(p), say);
+      if (r.id === 'every-dollar-to-retirement' && r.kind !== 'other') assert.ok(p.a.age >= 18 && p.a.age <= 59, say);
+      // A step number in a line is the number of that step on the app's own path.
+      for (const [, n] of r.why.matchAll(/full emergency fund is step (\d)/g)) assert.equal(ids[n - 1], 'bige', say);
+      assert.ok(!/job-loss fund|This plan (owes|does not own|has)/.test(r.why + (t.head ?? '')), say);
+      seen += 1;
+    }
+  }
+  assert.equal(seen, 24 * RULES.length);
 });

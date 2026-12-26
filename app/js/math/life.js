@@ -2,14 +2,13 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=374d1094';
-import { val, leftOver, netWorth, toPay } from './picture.js?v=374d1094';
-import { goalPlans } from './goalplans.js?v=374d1094';
-import { forecast } from './forecast.js?v=374d1094';
-import { debtPlan } from './moves.js?v=374d1094';
-import { pathView } from './today.js?v=374d1094';
-import { guesses } from './sharpen.js?v=374d1094';
-import { goalLean } from './values.js?v=374d1094';
+import { money, addMonths, monthYear, months as span } from './fmt.js?v=54e725ae';
+import { val, leftOver, netWorth, toPay } from './picture.js?v=54e725ae';
+import { goalPlans } from './goalplans.js?v=54e725ae';
+import { forecast } from './forecast.js?v=54e725ae';
+import { debtPlan } from './moves.js?v=54e725ae';
+import { pathView } from './today.js?v=54e725ae';
+import { guesses } from './sharpen.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -37,23 +36,14 @@ function wantMonths(p, w, now) {
   if (month) return Math.max(0, (Number(month[1]) - now.getFullYear()) * 12 + Number(month[2]) - 1 - now.getMonth());
   return null;
 }
-// The goals in rank order (p.life.rank holds the ids; a goal not in it yet comes after, in the order added).
+// The goals in rank order (p.life.rank holds the ids; a goal not in it yet comes after: what the person said is firm,
+// then what matters most to them, then the order added). The order is goalPlans' own (math/goalplans.js).
 /** @param {Plan} p */
-export function rankedGoals(p, now = new Date()) {
-  const rank = p.life?.rank ?? [],
-    at = g => (rank.includes(g.id) ? rank.indexOf(g.id) : rank.length);
-  return (
-    goalPlans(p, now)
-      .map((g, i) => ({ g, i }))
-      // Not ranked by hand: what the person said is firm, then what matters most to them (math/values.js).
-      .sort((a, b) => at(a.g) - at(b.g) || goalLean(p, b.g) - goalLean(p, a.g) || a.i - b.i)
-      .map(x => x.g)
-  );
-}
+export const rankedGoals = (p, now = new Date()) => goalPlans(p, now).sort((a, b) => a.rank - b.rank);
 
 // When each milestone can happen, in months from now (null: not in view). The steps of the road that are still
 // ahead; net worth at zero (only when it is below zero now) and at $100,000; halfway to debt-free and debt-free
-// (only with debt); and each goal, funded one after the other in rank order from what is left over each month.
+// (only with debt); and each goal, funded in rank order from what is left over each month.
 /** @param {Plan} p */
 function cans(p, now) {
   /** @type {any[]} */
@@ -85,17 +75,9 @@ function cans(p, now) {
     out.push({ id: 'half', label: 'Halfway to debt-free', kind: 'debt', can: half > 0 ? half : null });
     out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
   }
-  let t = 0;
-  for (const g of rankedGoals(p, now)) {
-    t = left > 0 && t != null ? t + Math.ceil(g.price / left) : null;
-    out.push({
-      id: g.id,
-      label: `Money for ${g.name}: ${money(g.price)}`,
-      kind: 'goal',
-      can: t,
-      when: g.when,
-    });
-  }
+  // Each goal: the month goalPlans says it can be ready, the same answer its card gives.
+  for (const g of rankedGoals(p, now))
+    out.push({ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, kind: 'goal', can: g.can, when: g.when });
   return out;
 }
 
@@ -106,7 +88,6 @@ export function dateWords(m, rough, now = new Date()) {
   const d = addMonths(now, m);
   return rough ? `Around ${['early', 'mid', 'late'][Math.floor(d.getMonth() / 4)]} ${d.getFullYear()}` : monthYear(d);
 }
-const span = n => (n === 1 ? '1 month' : `${n} months`);
 const EXTRA = [50, 100, 150, 250, 500];
 
 // Every milestone, soonest first: Can and Want in words, the gap, and the one change that closes it most.

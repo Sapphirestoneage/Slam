@@ -1,25 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { leftOver } from '../math/picture.js?v=374d1094';
-import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=374d1094';
-import { suggest } from '../math/suggest.js?v=374d1094';
-import { goalMoves } from '../math/goalmoves.js?v=374d1094';
-import { money, pct, cap } from '../math/fmt.js?v=374d1094';
-import { loadTree } from './skills.js?v=374d1094';
-import { statesOf } from './states.js?v=374d1094';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=54e725ae';
+import { suggest } from '../math/suggest.js?v=54e725ae';
+import { goalMoves } from '../math/goalmoves.js?v=54e725ae';
+import { firmSay, orderSay } from '../math/values.js?v=54e725ae';
+import { money, pct, cap } from '../math/fmt.js?v=54e725ae';
+import { loadTree } from './skills.js?v=54e725ae';
+import { statesOf } from './states.js?v=54e725ae';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
   AFTER = 'After work stops: paid from your retirement money, so it is part of that number.';
 const SIDES = Object.entries({ before: 'Before work stops', after: 'After work stops' });
-const REPEATS = [
-  [1, 'Once'],
-  [5, 'Each year for 5 years'],
-  [10, 'Each year for 10 years'],
-];
+const REPEATS = [1, 5, 10].map(n => [n, n > 1 ? `Each year for ${n} years` : 'Once']);
 
 // "What it moves" (math/goalmoves.js) with its math: on a goal's card and on its stop on the map.
 export const movesLine = m => [
@@ -138,8 +134,11 @@ export function goalForm(p, done, kind = null) {
   const draft = kind ? { kind } : {},
     form = h('div', { class: 'goalform' });
   // The date a draft holds: a span or an age, or with no date the side of work stopping that was tapped.
-  const whenOf = () => (draft.date === 'open' ? draft.side : draft.date);
-  const pick = (label, key, options) => pickRow(label, key, options, draft, () => form.replaceChildren(...fields()));
+  const whenOf = () =>
+      draft.date === 'open' ? draft.side : draft.date === 'age' ? draft.age && `age:${draft.age}` : draft.date,
+    ready = () => !!(draft.kind && draft.cost && whenOf());
+  const again = () => form.replaceChildren(...fields()),
+    pick = (label, key, options) => pickRow(label, key, options, draft, again);
   const add = btn(
     'Add this goal',
     () => {
@@ -150,14 +149,19 @@ export function goalForm(p, done, kind = null) {
     },
     'primary wide'
   );
+  // "Another age": typed. The button wakes as the age is typed; the rest of the form follows when the box is left.
+  const AGE = { class: 'num', inputmode: 'numeric', placeholder: 'Age', 'aria-label': 'At what age' },
+    typed = e => ((draft.age = parseInt(e.target.value, 10) || null), (add.disabled = !ready())),
+    ageBox = () => h('input', { ...AGE, value: draft.age ?? '', oninput: typed, onchange: again });
   const fields = () => {
     const after = goalWhen(p, whenOf())?.side === 'after';
-    add.disabled = !(draft.kind && draft.cost && whenOf());
+    add.disabled = !ready();
     return [
       pick('What is it', 'kind', KINDS),
       pick('About how much', 'cost', COSTS),
       pick('When', 'date', whenChoices(p)),
       draft.date === 'open' ? pick('Before or after work stops', 'side', SIDES) : null,
+      draft.date === 'age' ? ageBox() : null,
       after ? pick('How often', 'repeat', REPEATS) : null,
       after ? h('p', { class: 'muted small' }, AFTER) : null,
       add,
@@ -169,8 +173,6 @@ export function goalForm(p, done, kind = null) {
 
 export function goalsCard(p, go, redraw) {
   const list = everyGoal(p),
-    left = leftOver(p).v,
-    total = list.reduce((n, g) => n + (g.monthly ?? 0), 0),
     st = statesOf(p),
     // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
     want = /[?&]goal=(\w+)/.exec(location.hash)?.[1],
@@ -192,6 +194,7 @@ export function goalsCard(p, go, redraw) {
     'section',
     { class: 'card' },
     h('h2', {}, list.length ? 'Your goals' : 'Something big coming up?'),
+    orderSay(p, list) && h('p', { class: 'muted small' }, orderSay(p, list)),
     list.length
       ? h(
           'ul',
@@ -209,7 +212,8 @@ export function goalsCard(p, go, redraw) {
                   {},
                   g.side === 'after'
                     ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: from your retirement money`
-                    : `${money(g.monthly)} a month, in its own savings account`
+                    : `${money(g.monthly)} a month, in its own savings account`,
+                  firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
                 ),
                 st(`goal:${g.id}`),
                 movesLine(goalMoves(p, g.id)),
@@ -221,19 +225,6 @@ export function goalsCard(p, go, redraw) {
                 : btn('Remove', () => remove(g.id), 'ghost small')
             )
           )
-        )
-      : null,
-    // The goals saved for month by month, together (a goal after work stops is not one of them).
-    total > 0 && (list.filter(g => g.monthly).length > 1 || (left != null && total > left))
-      ? h(
-          'p',
-          { class: 'muted small' },
-          `Together: ${money(total)} a month. `,
-          left == null
-            ? ''
-            : total <= left
-              ? `It fits in the ${money(left)} left over.`
-              : `That is more than the ${money(Math.max(0, left))} left over, so a date or a cost may need to move.`
         )
       : null,
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),

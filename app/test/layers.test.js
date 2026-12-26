@@ -152,3 +152,18 @@ test('all 25 clients: layers come back whole, and while both still work Lean is 
     for (let i = 0; i <= upTo; i += 1) assert.ok(lean.vals[i] >= comfy.vals[i], `${c.id} at ${L.ages[i]}`);
   }
 });
+
+// KRUG 3, 7. Like with like: the three ways stop work at Main's age, so Lean never ends under Comfortable, and the
+// picture's top is the layers' own top (no line is cut flat under its label).
+test('all clients: Lean, Usual and Comfortable stop at Main\u2019s age, Lean ends highest, and nothing is cut', () => {
+  for (const c of CLIENTS) {
+    if (c.id === 'blanks') continue;
+    const L = layers(twoGoals(structuredClone(c.plan)), NOW),
+      main = by(L, 'Main'),
+      [lean, usual, comfy] = ['Lean', 'Usual', 'Comfortable'].map(n => by(L, n));
+    for (const l of [lean, usual, comfy]) assert.equal(l.stop, main.stop, `${c.id}: ${l.name} stops at ${l.stop}`);
+    assert.ok(lean.vals.at(-1) >= usual.vals.at(-1) && usual.vals.at(-1) >= comfy.vals.at(-1), c.id);
+    assert.equal(L.top, Math.max(...L.layers.flatMap(l => l.vals)), c.id);
+    assert.match(L.how, /stop work at the age Main does/);
+  }
+});

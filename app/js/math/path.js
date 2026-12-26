@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
 // first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
 // never counts as done.
-import { RULES } from './rules.js?v=374d1094';
-import { REF } from './ref.js?v=374d1094';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=374d1094';
-import { ladder, retiredDraw } from './flow.js?v=374d1094';
-import { retirement } from './retire.js?v=374d1094';
-import { money } from './fmt.js?v=374d1094';
-import { soloWork, isRetired } from './income.js?v=374d1094';
+import { RULES } from './rules.js?v=54e725ae';
+import { REF } from './ref.js?v=54e725ae';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=54e725ae';
+import { ladder, retiredDraw } from './flow.js?v=54e725ae';
+import { retirement } from './retire.js?v=54e725ae';
+import { money } from './fmt.js?v=54e725ae';
+import { soloWork, isRetired } from './income.js?v=54e725ae';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -138,10 +138,14 @@ export function path(p) {
     },
     {
       id: 'fi',
-      act: ret.fi == null ? 'Reach FI' : `Reach FI: ${n(ret.fi)} invested`,
+      // Work has stopped and the share taken from savings lasts: this step is where the plan already is.
+      act: lives
+        ? 'Work is optional: your savings cover the gap'
+        : `Reach your retirement number${ret.fi == null ? '' : `: ${n(ret.fi)} invested`}`,
       name: 'Financial independence',
+      sub: 'Work optional',
       get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
-      done: ret.fi ? ret.invested >= ret.fi : null,
+      done: lives ? true : ret.fi ? ret.invested >= ret.fi : null,
     },
   ];
   let nowSet = false;

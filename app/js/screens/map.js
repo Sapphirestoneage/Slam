@@ -3,12 +3,12 @@
 // numbers, its details and the question itself, each opening inside its box. Between the steps sit the stops and the
 // life changes (screens/stops.js), and a plus that adds one. After a change the map says "Recalculating", then what
 // moved, and keeps a short list of it. The math is js/math/map.js.
-import { h, btn, math, stmt } from '../ui.js?v=374d1094';
-import { map, moved } from '../math/map.js?v=374d1094';
-import { terms } from '../terms.js?v=374d1094';
-import { askIn } from './ask.js?v=374d1094';
-import { stepName } from './road.js?v=374d1094';
-import { stopBox, plusBox } from './stops.js?v=374d1094';
+import { h, btn, math, stmt } from '../ui.js?v=54e725ae';
+import { map, moved } from '../math/map.js?v=54e725ae';
+import { terms } from '../terms.js?v=54e725ae';
+import { askIn } from './ask.js?v=54e725ae';
+import { stepName } from './road.js?v=54e725ae';
+import { stopBox, plusBox } from './stops.js?v=54e725ae';
 
 // Kept over a redraw: which boxes are open, the question that is open, the map as it last was (to say what moved),
 // what moved lately, and the box the last change came from.
@@ -23,7 +23,7 @@ const ul = lines => h('ul', {}, ...lines.map(l => h('li', {}, l))),
     h('div', { class: 'stepfill', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(share * 100)}%` }));
 // A box that opens in place. key: its name in `open`. body(): built the first time it opens.
 export function box(key, cls, head, body) {
-  const d = h('details', { class: cls, open: open.has(key) || null }, h('summary', {}, head));
+  const d = h('details', { class: cls, open: open.has(key) || null, 'data-key': key }, h('summary', {}, head));
   let filled = false;
   const fill = () => {
     if (filled) return;
@@ -61,6 +61,12 @@ export function mapView(p, data, go, again, parts = {}) {
     again();
   };
   const ctx = { p, data, now, box, changed, open };
+  // A change made in a stop's box can move the stop to another section: its new section opens and the box, with
+  // "Recalculating" and what moved in it, is brought back into view.
+  const mine = cause?.startsWith('stop:') && cause,
+    sec = mine && m.sections.find(x => x.steps.some(s => s.before.some(b => `stop:${b.id}` === mine)));
+  if (sec) open.add(`sec:${sec.id}`);
+  if (mine) setTimeout(() => el.querySelector(`[data-key="${mine}"]`)?.scrollIntoView({ block: 'center' }), 0);
 
   // "Recalculating", then what moved. It shows in the box the change came from, or over the map.
   const note = () => {

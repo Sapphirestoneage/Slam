@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The stops on the map (screens/map.js): a goal or a saved life change as a box between two steps, with three ways
 // there (math/map.js stopWays), and the plus that adds a stop without leaving the page.
-import { h, btn, chip, taps, math, status } from '../ui.js?v=374d1094';
-import * as store from '../store.js?v=374d1094';
-import { stopWays } from '../math/map.js?v=374d1094';
-import { goalMoves } from '../math/goalmoves.js?v=374d1094';
-import { deck, eventOf } from '../math/decks.js?v=374d1094';
-import { monthOf } from '../math/forecast.js?v=374d1094';
-import { money } from '../math/fmt.js?v=374d1094';
-import { loadDecks } from './decks.js?v=374d1094';
-import { goalForm, pickRow, movesLine } from './goals.js?v=374d1094';
+import { h, btn, chip, taps, math, status } from '../ui.js?v=54e725ae';
+import * as store from '../store.js?v=54e725ae';
+import { stopWays } from '../math/map.js?v=54e725ae';
+import { goalMoves } from '../math/goalmoves.js?v=54e725ae';
+import { deck, eventOf } from '../math/decks.js?v=54e725ae';
+import { monthOf } from '../math/forecast.js?v=54e725ae';
+import { money } from '../math/fmt.js?v=54e725ae';
+import { loadDecks } from './decks.js?v=54e725ae';
+import { goalForm, pickRow, movesLine } from './goals.js?v=54e725ae';
 
 const WHEN = [0, 12, 24, 60].map(m => [m, !m ? 'Now' : m === 12 ? 'In a year' : `In ${m / 12} years`]);
 const KINDS = Object.entries({ goal: 'A goal', life: 'A life change' });
@@ -30,7 +30,10 @@ function ways(x, { p, now, changed }) {
     h('div', { class: 'label' }, 'Three ways there ', status('guess')),
     taps(
       `Three ways to ${x.name}`,
-      w.rows.map(r => chip(r.name, `${money(r.price)} \u00b7 ${r.by}`, r.picked, pick(r))),
+      // A goal keeps its own date (the heading), so each way shows what it asks a month.
+      w.rows.map(r =>
+        chip(r.name, `${money(r.price)} \u00b7 ${r.monthly ? `${money(r.monthly)} a month` : r.by}`, r.picked, pick(r))
+      ),
       'three'
     ),
     h('p', { class: 'muted small' }, w.rows.find(r => r.picked)?.say),
