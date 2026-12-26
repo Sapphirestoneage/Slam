@@ -5,12 +5,12 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=d9bc555c';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=d9bc555c';
-import { goalPlans } from './goalplans.js?v=d9bc555c';
-import { keyDates } from './outlook.js?v=d9bc555c';
-import { GROUPS } from './actual.js?v=d9bc555c';
-import { money, monthYear, addMonths } from './fmt.js?v=d9bc555c';
+import { RULES } from './rules.js?v=bfe4805a';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=bfe4805a';
+import { goalPlans } from './goalplans.js?v=bfe4805a';
+import { keyDates } from './outlook.js?v=bfe4805a';
+import { GROUPS } from './actual.js?v=bfe4805a';
+import { money, monthYear, addMonths } from './fmt.js?v=bfe4805a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.

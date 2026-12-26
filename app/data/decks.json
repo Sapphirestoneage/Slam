@@ -2211,6 +2211,84 @@
           "by": "Stress Less About Money"
         }
       ]
+    },
+    {
+      "id": "wrapped",
+      "group": "Life",
+      "title": "Your year so far",
+      "sub": "What changed, and what you did. Tap through.",
+      "cards": [
+        {
+          "id": "did",
+          "title": "What you did in {year}",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "You came by on {days} days, gave or changed {answers} answers, marked {moves} moves done and {skills} skills.",
+            "none": "You came by on {days} days, gave or changed {answers} answers, marked {moves} moves done and {skills} skills."
+          }
+        },
+        {
+          "id": "nw",
+          "title": "Net worth",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "From {from} to {to}, over {months} check-ins: {nw}.",
+            "none": "This card fills in after two monthly check-ins in {year}."
+          },
+          "to": "progress",
+          "go": "See each month",
+          "rows": [
+            [
+              "Net worth, {from}",
+              "{nwFrom}",
+              "nwFrom"
+            ],
+            [
+              "Net worth, {to}",
+              "{nwTo}",
+              "nwTo"
+            ]
+          ]
+        },
+        {
+          "id": "owe",
+          "title": "What you owe",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "From {from} to {to}: {owe}.",
+            "none": "This card fills in after two monthly check-ins in {year}."
+          },
+          "to": "owe",
+          "go": "Open what you owe"
+        },
+        {
+          "id": "saved",
+          "title": "Cash and investments",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "From {from} to {to}: {saved}.",
+            "none": "This card fills in after two monthly check-ins in {year}."
+          },
+          "to": "have",
+          "go": "Open what you have"
+        },
+        {
+          "id": "best",
+          "title": "The month net worth moved most",
+          "calc": "wrapped",
+          "lines": {
+            "ok": "{best}.",
+            "none": "This card fills in after two monthly check-ins in {year}."
+          }
+        },
+        {
+          "id": "next",
+          "title": "Next",
+          "text": "One or two small things a day keep these cards true.",
+          "to": "daily",
+          "go": "Open today's two"
+        }
+      ]
     }
   ]
 }

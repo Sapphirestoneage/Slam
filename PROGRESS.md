@@ -13,6 +13,8 @@ a row that would need a game file is listed, not built. Each feature: math first
 
 Sitting 1 ended Dec 27 2026 with the app at 34,980 counted lines (this batch stops adding to `app/` at 35,400). Next in order: F039 and F209 in the web app, BL.17's tap, BL.16, then the "Check, tick" rows of Part 3 (each needs its screen walked before its tick), Duolingo mode, Wrapped, Part 4. Open questions: QUESTIONS.md 801.
 
+**Sitting 2 ended (Dec 27 2026).** Done: the walk of the "Has: check, tick" rows; the four web app spec rows (F039, F209, F210, F233) and the F222 fix; BL.7 volunteer hours; the latte factor in hours; the Google Sheets link behind a switch that is off, with ELI-TODO.md section 6; Today's two (BL.13) and Your year so far (Wrapped) in the app. App at 35,239 counted lines (stop at 35,400: about 160 left). Next sitting starts at the first unchecked row below: the web app rows have no line limit (Accumulate vs preserve, Life Pyramid lens, BL.1, commute hours, assets vs liabilities, cashflow quadrant, BL.4, BL.6, Dreamlining, Value Equation, Pop-up side hustle, BL.10, Algebra of wealth, FI days, regret check, BL.21, ML.5, the Yield shield walk); the app rows left (BL.17 tap, BL.16, BL.9 view by month, automation days, and the others) do not all fit in 160 lines, so the owner has to pick or raise the limit. Questions 802 to 814.
+
 ### Part 1: the values layer (waits for vision-1 to reach beta; nothing of it is built on beta)
 
 Branch `vision-1` already has: `p.values` (weights of six life areas from ten pairs), each spending group Fixed /
@@ -102,7 +104,7 @@ The rest (phase 4):
 - [x] Wealth multiplier (web app): `dollar.html` (`dollarLaterOf`, `test/solo.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Afford anything, not everything (app): has a strategy deck line only. Left: each choice with what it costs elsewhere (`scen.js` levers)
 - [x] Savings rate ladder (web app): `years.html`, a row for each 10% kept beside the famous table (`workYearsOf`, `test/solo.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. Steps of 10%, not 5%
-- [ ] BL.15 Rich-life list, memory dividends, marginal utility, regret view (web app): has `js/math/enough.js` (`test/joy.enough.test.js`). Left: Money Wrapped (see Wrapped)
+- [x] BL.15 Rich-life list, memory dividends, marginal utility, regret view (web app): has `js/math/enough.js` (`test/joy.enough.test.js`). Left: Money Wrapped (see Wrapped). Sitting 2: Wrapped is built in the app (see Wrapped below); the web app had it already (`js/ui/report-ui.js`)
 - [ ] BL.22 NY rates 2027 to 2032 (app): the scheduled cuts by tax year, from the law (source needed: NY Tax Law 601; not reachable from here, so "to be checked")
 - [ ] BL.23 NY high-income recapture (app)
 - [ ] BL.24 NY joint brackets and NYC rates checked against the law (app): cannot be checked from here (tax.ny.gov not reachable); stays marked "not yet confirmed"
@@ -154,8 +156,8 @@ The rest (phase 7):
 
 Finish last:
 
-- [ ] BL.13 Full Duolingo mode (app): one or two questions a day, a streak, from the skill tree (`screens/skills.js`, `levels.js`). The game's daily question is the other agent's
-- [ ] Wrapped (app): the year in review as cards to tap through, from the check-in snapshots (`progress.js`). The web app has it (`js/ui/report-ui.js` wrapped, 12 months of history); the game has its own
+- [x] BL.13 Full Duolingo mode (app): built Dec 27 (sitting 2) as "Today's two" (Plan, `#/daily`). What "full" was missing: there was the skill tree with ticks (`screens/skills.js`) and the coach's what-to-ask-next (`coach.js` `askNext`), but no daily page, no one-or-two-a-day and no count of days. Built: the two most useful things to answer today (the same order as `askNext`, then a skill from the tree), each opens its question and comes back; days in a row, read from the dates the plan already keeps (no new stored field); words with no pressure (a missed day is never named, nothing is lost; the test bans those words). `app/js/math/daily.js`, `app/js/screens/daily.js`, `app/test/daily.test.js` (5, over all the made-up clients). Seen at 390, 1280, 1440. Found and fixed on the way: `askNext` broke on an audit line with no link (`coach.js`). Left: lessons with right and wrong answers (the app has quizzes; they are not on this page), a reminder (needs notifications)
+- [x] Wrapped (app): built Dec 27 (sitting 2) as the deck "Your year so far" (`#/deck/wrapped`, group Life, and a door on Today's two): cards to tap through from this year's check-in snapshots (`progress.js`): what you did (days, answers, moves, skills), net worth with its two bars, what you owe, cash and investments, the month net worth moved most. With fewer than two check-ins in the year each card says what it waits for; nothing is made up. `wrapped` in `app/js/math/daily.js` (a deck calc), the cards in `app/data/decks.json`; test "the year in review: by hand". Seen at 390, 1280, 1440. Left: sharing a card as a picture
 
 ### Part 4: the live Google Sheets link (behind a switch, off)
 

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped } from '../flow.js?v=d9bc555c';
-import { labelOf } from './flow.js?v=d9bc555c';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=d9bc555c';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=d9bc555c';
-import { thingsToDo } from './todo.js?v=d9bc555c';
-import { audit, profile, said } from './audit.js?v=d9bc555c';
-import { sourceName, monthly } from './income.js?v=d9bc555c';
-import { learned } from './actual.js?v=d9bc555c';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=d9bc555c';
-import { brief } from './levels.js?v=d9bc555c';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=d9bc555c';
+import { steps, answers, laterLevels, itemName, answered, skipped } from '../flow.js?v=bfe4805a';
+import { labelOf } from './flow.js?v=bfe4805a';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=bfe4805a';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=bfe4805a';
+import { thingsToDo } from './todo.js?v=bfe4805a';
+import { audit, profile, said } from './audit.js?v=bfe4805a';
+import { sourceName, monthly } from './income.js?v=bfe4805a';
+import { learned } from './actual.js?v=bfe4805a';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=bfe4805a';
+import { brief } from './levels.js?v=bfe4805a';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=bfe4805a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -185,7 +185,7 @@ export function askNext(p, data, now = new Date(), n = 5) {
     .filter(s => !answered(s, p))
     .map(s => ask(s, 'Not answered yet'));
   const checks = audit(p, data, now)
-    .todo.filter(t => t.to.startsWith('q/'))
+    .todo.filter(t => t.to?.startsWith('q/'))
     .map(t => ({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call') }));
   const aside = skipped(p, data).map(s => ask(s, 'Skipped for now'));
   const level = laterLevels(data).find(l => steps(p, data, l).some(s => !answered(s, p))),

@@ -30,17 +30,30 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 802. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 815. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (105)
+### December 2026: open (118)
 
 | # | What it is about |
 |---|---|
+| [814](docs/questions/2026-12.md#q814) | From the app fix round (M9): the cautious-returns line is a clamp (it never reads sooner than the plan's own age). Shoul |
+| [813](docs/questions/2026-12.md#q813) | From the app fix round (M6): "A pension" is on every working client's missing list, so "N of M pieces in" drops by one u |
+| [812](docs/questions/2026-12.md#q812) | From the app fix round: a second bank file for the same month takes the place of the first. Replace, as now, or add to t |
+| [811](docs/questions/2026-12.md#q811) | From the app fix round (M17): should the plan count the smaller Social Security amount when work stops before 67 and the |
+| [810](docs/questions/2026-12.md#q810) | From the app fix round (docs/krug-app-all-1/SITTING-1.md, Fixes, M7): should the amount needed hold the years before Soc |
+| [809](docs/questions/2026-12.md#q809) | Sitting 2, Today's two (BL.13): the days in a row are read from the dates the plan already keeps, so nothing new is stor |
+| [808](docs/questions/2026-12.md#q808) | Sitting 2, the Google Sheets link: built in the web planner only, behind a switch that is off; ELI-TODO.md section 6 has |
+| [807](docs/questions/2026-12.md#q807) | Sitting 2, volunteer hours (BL.7): the hours are worth hours x the real hourly wage and are shown beside the money; coun |
+| [806](docs/questions/2026-12.md#q806) | Sitting 2, the Life simulator (spec F233 and F210): order is by Earlier and Later buttons, not by dragging; a home is ty |
+| [805](docs/questions/2026-12.md#q805) | Sitting 2, a pension in the web planner (spec F209): a pension that does not rise with prices is taken off the amount ne |
+| [804](docs/questions/2026-12.md#q804) | Sitting 2, itemizing (spec F039): one typed number, the total of Schedule A, federal only; the larger of it and the stan |
+| [803](docs/questions/2026-12.md#q803) | Sitting 2, the web planner's FI date: the FI card and every other screen read the simple path (M53), which counts no Soc |
+| [802](docs/questions/2026-12.md#q802) | Sitting 2 of SLAM-APP-ALL-1, the coach planner's own words: "big e", "little e", "heavy debt" and "cushion" are still on |
 | [801](docs/questions/2026-12.md#q801) | SLAM-APP-ALL-1, sitting 1 (Dec 27 2026): the one-page plan's "Once work stops" block, Ways to budget, and the spec rows. |
 | [800](docs/questions/2026-12.md#q800) | SLAM-ROADS-1 (Dec 26 2026): Take a picture and Pick a file open the documents page on that line. |
 | [799](docs/questions/2026-12.md#q799) | SLAM-ROADS-1 (Dec 26 2026): the screen count leaves out the graphs. |
