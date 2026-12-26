@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=379b2af1';
-import * as store from '../store.js?v=379b2af1';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=379b2af1';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=7af5cedd';
+import * as store from '../store.js?v=7af5cedd';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=7af5cedd';
 import {
   takeHome,
   leftOver,
@@ -14,15 +14,15 @@ import {
   soFar,
   business,
   couple,
-} from '../math/picture.js?v=379b2af1';
-import { payRows } from '../math/tax.js?v=379b2af1';
-import { keyDates } from '../math/outlook.js?v=379b2af1';
-import { notCounted } from '../math/waits.js?v=379b2af1';
-import { rankFor } from '../math/sharpen.js?v=379b2af1';
-import { steps } from '../flow.js?v=379b2af1';
-import { labelOf } from '../math/flow.js?v=379b2af1';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=379b2af1';
-import { logCard, investCard } from './keep.js?v=379b2af1';
+} from '../math/picture.js?v=7af5cedd';
+import { payRows } from '../math/tax.js?v=7af5cedd';
+import { keyDates } from '../math/outlook.js?v=7af5cedd';
+import { notCounted } from '../math/waits.js?v=7af5cedd';
+import { rankFor } from '../math/sharpen.js?v=7af5cedd';
+import { steps } from '../flow.js?v=7af5cedd';
+import { labelOf, nameIn } from '../math/flow.js?v=7af5cedd';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=7af5cedd';
+import { logCard, investCard } from './keep.js?v=7af5cedd';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -81,12 +81,12 @@ export function statements(root, go, data) {
           groups.map(([b, name]) => {
             const xs = accts.filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b);
             return xs.length
-              ? [h('li', { class: 'sub' }, h('span', {}, name)), xs.map(x => line(labelOf(x), x.bal))]
+              ? [h('li', { class: 'sub' }, h('span', {}, name)), xs.map(x => line(nameIn(p.accounts, x), x.bal))]
               : null;
           }),
           biz.any ? line('Your business (what it has minus what it owes)', biz.net) : null,
           h('li', { class: 'head' }, h('span', {}, 'What you owe')),
-          debts.map(d => line(labelOf(d), d.bal == null ? null : -d.bal)),
+          debts.map(d => line(nameIn(p.debts, d), d.bal == null ? null : -d.bal)),
           line('Net worth', nw.v, 'total')
         ),
         math(nw.how)

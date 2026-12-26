@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=379b2af1';
-import * as store from '../store.js?v=379b2af1';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=379b2af1';
-import { retirement } from '../math/retire.js?v=379b2af1';
-import { candidates } from '../math/moves.js?v=379b2af1';
-import { path, currentStep } from '../math/path.js?v=379b2af1';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=379b2af1';
-import { notCounted } from '../math/waits.js?v=379b2af1';
-import { blanksBar } from './openbars.js?v=379b2af1';
-import { focusAll } from '../math/focus.js?v=379b2af1';
-import * as auth from '../auth.js?v=379b2af1';
-import { money, pct } from '../math/fmt.js?v=379b2af1';
+import { h, btn, mount } from '../ui.js?v=7af5cedd';
+import * as store from '../store.js?v=7af5cedd';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=7af5cedd';
+import { retirement } from '../math/retire.js?v=7af5cedd';
+import { candidates } from '../math/moves.js?v=7af5cedd';
+import { path, currentStep } from '../math/path.js?v=7af5cedd';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=7af5cedd';
+import { notCounted } from '../math/waits.js?v=7af5cedd';
+import { blanksBar } from './openbars.js?v=7af5cedd';
+import { focusAll } from '../math/focus.js?v=7af5cedd';
+import * as auth from '../auth.js?v=7af5cedd';
+import { money, pct } from '../math/fmt.js?v=7af5cedd';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -41,7 +41,7 @@ export function reveal(root, go) {
       'main',
       { class: 'reveal' },
       h('div', { class: 'label' }, "Here's where you stand"),
-      blanksBar(p, go),
+      blanksBar(p, go, 'reveal', 'where you stand'),
       f.map(x =>
         h(
           'div',
@@ -70,7 +70,7 @@ export function reveal(root, go) {
             1
           )
         : stat(
-            `Savings rate, ${sr.iff || 'if what is left over is saved'}`,
+            sr.iff ? `Savings rate, ${sr.iff}` : 'Savings rate',
             nc.needs('left') ?? sr.say,
             p.mode === 'fire'
               ? 'FIRE aims for 50% and up: about 17 years to work optional.'

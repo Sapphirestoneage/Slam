@@ -16,16 +16,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=379b2af1';
-import { retirement, returnOf, drawOf } from './retire.js?v=379b2af1';
-import { debtPlan } from './moves.js?v=379b2af1';
-import { labelOf, ladder } from './flow.js?v=379b2af1';
-import { forecast } from './forecast.js?v=379b2af1';
-import { taxes } from './tax.js?v=379b2af1';
-import { isRetired } from './income.js?v=379b2af1';
-import { notCounted } from './waits.js?v=379b2af1';
-import { RULES, DEBT_KINDS } from './rules.js?v=379b2af1';
-import { money, pct, months as span } from './fmt.js?v=379b2af1';
+} from './picture.js?v=7af5cedd';
+import { retirement, returnOf, drawOf } from './retire.js?v=7af5cedd';
+import { debtPlan } from './moves.js?v=7af5cedd';
+import { ladder, nameIn } from './flow.js?v=7af5cedd';
+import { forecast } from './forecast.js?v=7af5cedd';
+import { taxes } from './tax.js?v=7af5cedd';
+import { isRetired } from './income.js?v=7af5cedd';
+import { notCounted } from './waits.js?v=7af5cedd';
+import { RULES, DEBT_KINDS } from './rules.js?v=7af5cedd';
+import { money, pct, months as span } from './fmt.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -62,7 +62,7 @@ export function keyDates(p, now = new Date()) {
   return [
     ...debts.map(d => ({
       id: d.id,
-      label: `${labelOf(d)} paid off`,
+      label: `${nameIn(p.debts, d)} paid off`,
       m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null,
       // A mortgage with no payment typed runs on a new 30-year loan, so its date is only as good as that.
       note:

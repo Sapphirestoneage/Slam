@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=379b2af1';
-import { forecast } from './forecast.js?v=379b2af1';
-import { outlook, debtDates } from './outlook.js?v=379b2af1';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=379b2af1';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=379b2af1';
-import { notCounted } from './waits.js?v=379b2af1';
-import { ladder, retiredDraw } from './flow.js?v=379b2af1';
-import { safeToSpend, nextGoal } from './safe.js?v=379b2af1';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=379b2af1';
-import { candidates, debtPlan } from './moves.js?v=379b2af1';
-import { DEBT_KINDS, RULES } from './rules.js?v=379b2af1';
-import { drawTile } from './retired.js?v=379b2af1';
-import { netWorthPath } from './live.js?v=379b2af1';
+import { path, currentStep } from './path.js?v=7af5cedd';
+import { forecast } from './forecast.js?v=7af5cedd';
+import { outlook, debtDates } from './outlook.js?v=7af5cedd';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=7af5cedd';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=7af5cedd';
+import { notCounted } from './waits.js?v=7af5cedd';
+import { ladder, retiredDraw } from './flow.js?v=7af5cedd';
+import { safeToSpend, nextGoal } from './safe.js?v=7af5cedd';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=7af5cedd';
+import { candidates, debtPlan } from './moves.js?v=7af5cedd';
+import { DEBT_KINDS, RULES } from './rules.js?v=7af5cedd';
+import { drawTile } from './retired.js?v=7af5cedd';
+import { netWorthPath } from './live.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -235,7 +235,7 @@ export function fourNumbers(p, now = new Date()) {
       how:
         debts.length && !nc.needs('paid')
           ? `Every debt on its minimum, and what is left over each month (${money(Math.max(0, left.v ?? 0))}) on the ` +
-            'heaviest one first.' +
+            'highest-rate one first.' +
             (dd.two ? ' Your plan pushes for the first date; debt at a low rate stays on its minimums until then.' : '')
           : '',
     },

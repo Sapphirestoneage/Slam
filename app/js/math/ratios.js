@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=379b2af1';
-import { untilKnown } from './waits.js?v=379b2af1';
-import { DEBT_KINDS } from './rules.js?v=379b2af1';
-import { isRetired } from './income.js?v=379b2af1';
-import { retiredRows } from './retired.js?v=379b2af1';
-import { unnamed } from './gaps.js?v=379b2af1';
-import { retirement } from './retire.js?v=379b2af1';
-import { taxes } from './tax.js?v=379b2af1';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=379b2af1';
+} from './picture.js?v=7af5cedd';
+import { untilKnown } from './waits.js?v=7af5cedd';
+import { DEBT_KINDS } from './rules.js?v=7af5cedd';
+import { isRetired } from './income.js?v=7af5cedd';
+import { retiredRows } from './retired.js?v=7af5cedd';
+import { unnamed } from './gaps.js?v=7af5cedd';
+import { retirement } from './retire.js?v=7af5cedd';
+import { taxes } from './tax.js?v=7af5cedd';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -209,7 +209,7 @@ function allRatios(p, mode) {
         'cushion',
         'Emergency fund',
         cu.v,
-        `${num(cu.v)} months`,
+        mo(cu.v),
         months != null && cu.v >= months,
         `Rule of 5: ${num(months)} months at your age`,
         'SLAM Rule of 5',
@@ -316,17 +316,7 @@ function allRatios(p, mode) {
       `(${money(home)} + ${money(debtPay)}) / ${money(pay)} ${payName}.`,
       0.36
     ),
-    row(
-      'cushion',
-      'Emergency fund',
-      cu.v,
-      `${num(cu.v)} months`,
-      cu.v >= 3,
-      '3 to 6 months of spending',
-      RULE,
-      cu.how,
-      3
-    ),
+    row('cushion', 'Emergency fund', cu.v, mo(cu.v), cu.v >= 3, '3 to 6 months of spending', RULE, cu.how, 3),
     ...(cards
       ? [
           row(

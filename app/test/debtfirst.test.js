@@ -105,3 +105,46 @@ test('money left over goes to the highest-rate high-interest debt first, on ever
   assert.deepEqual(held, ['cards', 'freelancer', 'one-income', 'single-parent', 'unsure', 'variable', 'head-hsa']);
   assert.equal(CLIENTS.length, 25);
 });
+
+// Cash above the full emergency fund goes to high-interest debt before a savings account (the order a planner gives:
+// emergency fund, high-interest debt, then the rest). As the couple of the re-test: cash well above the fund, a $10,000 card at 22%.
+test('cash above the full emergency fund pays the card before it moves to a savings account', async () => {
+  const { cashToDebt } = await import('../js/math/debt.js'),
+    { bigE } = await import('../js/math/picture.js'),
+    base = structuredClone(CLIENTS.find(c => c.id === 'couple-kids').plan),
+    plan = (cash, card) => ({
+      ...base,
+      accounts: [{ id: 'a-chk', kind: 'checking', bal: cash }],
+      debts: [{ id: 'd-card', kind: 'card', bal: card, rate: 0.22 }],
+    }),
+    full = bigE(plan(0, 10000)).v,
+    cash = Math.ceil(full) + 32000, // about what that couple had above their fund
+    p = plan(cash, 10000),
+    ld = ladder(p);
+  // By hand: what is left of the cash after the hub's month of bills and the full emergency fund.
+  assert.equal(ld.over, cash - ld.buffer.have - full);
+  assert.ok(ld.over > 10000, 'the cash above the fund covers the card');
+  const c = cashToDebt(p, 'd-card', 'credit card (22%)');
+  assert.deepEqual(c.pays, [{ id: 'd-card', pay: 10000, clears: true }]);
+  assert.equal(c.v, 10000);
+  const moves = candidates(p, NOW),
+    heavy = moves.find(m => m.id === 'heavy'),
+    hysa = moves.find(m => m.id === 'hysa');
+  assert.match(heavy.title, /^Pay off the .*22%.* now, from cash above your full emergency fund$/);
+  assert.match(heavy.why, /above your full emergency fund.*before moving cash to a savings account/);
+  // The task for the card comes first, and the savings move no longer counts the $10,000 that pays it.
+  assert.ok(moves.indexOf(heavy) < moves.indexOf(hysa), 'the card comes before the savings account');
+  const before = candidates({ ...p, debts: [] }, NOW).find(m => m.id === 'hysa');
+  const amount = m => Number(m.title.match(/\$([\d,]+)/)[1].replace(/,/g, ''));
+  // Without the card its minimum also leaves the month of bills kept in checking, so the two differ by a little more.
+  const gap = amount(before) - amount(hysa);
+  assert.ok(gap >= 10000 && gap <= 10000 + minimumOf(p.debts[0]) + 100, `the savings move fell by ${gap}`);
+  // Part of a bigger card: the cash above the fund, and not a dollar of the fund itself.
+  const part = cashToDebt(plan(cash, 90000), 'd-card', 'credit card (22%)');
+  assert.equal(part.v, Math.floor(ladder(plan(cash, 90000)).over)); // a bigger minimum makes the fund bigger too
+  assert.match(part.title, /^Put \$[\d,]+ of your cash on the credit card \(22%\) now$/);
+  // Cash at or under the full fund, cash not known, or a debt at a low rate: nothing is said.
+  assert.equal(cashToDebt(plan(Math.floor(full), 10000)), null);
+  assert.equal(cashToDebt({ ...p, accounts: [{ id: 'a-chk', kind: 'checking' }] }), null);
+  assert.equal(cashToDebt({ ...p, debts: [{ id: 'd-car', kind: 'car', bal: 10000, rate: 0.04 }] }), null);
+});

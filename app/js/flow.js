@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=379b2af1';
-import { SPEND_KEYS } from './math/picture.js?v=379b2af1';
-import { REF } from './math/ref.js?v=379b2af1';
-import { varies } from './math/edges.js?v=379b2af1';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=7af5cedd';
+import { SPEND_KEYS } from './math/picture.js?v=7af5cedd';
+import { REF } from './math/ref.js?v=7af5cedd';
+import { varies } from './math/edges.js?v=7af5cedd';
+import { nameIn } from './math/flow.js?v=7af5cedd';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -40,7 +41,7 @@ export function holds(cond, p) {
 export const itemName = (x, kinds) =>
   x.name || [x.inst, (kinds[x.kind] ?? Object.values(kinds).pop()).name].filter(Boolean).join(' ');
 /** @param {Plan} p */
-export const debtName = (p, d) => itemName(d, DEBT_KINDS);
+export const debtName = (p, d) => nameIn(p.debts, d);
 
 // The levels after onboarding, in order: 2 (sharpen), 3 (pay and taxes), and so on.
 export const laterLevels = data => [...new Set(data.questions.map(q => q.level ?? 1))].filter(l => l > 1).sort();

@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=379b2af1';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=7af5cedd';
 import {
   spending,
   SPEND_KEYS,
@@ -15,14 +15,19 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=379b2af1';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=379b2af1';
-import { money, addDays } from './fmt.js?v=379b2af1';
+} from './picture.js?v=7af5cedd';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=7af5cedd';
+import { money, addDays } from './fmt.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
 export const labelOf = x =>
   x.name || [x.inst, ((ACCOUNT_KINDS[x.kind] ?? DEBT_KINDS[x.kind]) || {}).name].filter(Boolean).join(' ');
+// A line's name in its list. Lines that share a name are numbered, the same on every page: "Credit card #2".
+export const nameIn = (list, x) => {
+  const same = (list ?? []).filter(y => labelOf(y) === labelOf(x));
+  return same.length > 1 ? `${labelOf(x)} #${same.findIndex(y => y.id === x.id) + 1}` : labelOf(x);
+};
 /** @param {Plan} p */
 export const withJob = (p, list, job) => live(p[list]).find(x => x.role === job) ?? null;
 /** @param {Plan} p */
@@ -139,6 +144,8 @@ export function ladder(p) {
       how: buf.how,
     },
     littlee,
+    // Cash above the hub's month of bills and the full emergency fund: free to pay debt at a high rate.
+    over: cash == null || be == null ? null : Math.max(0, rest),
     bige: {
       need: be,
       have: big,

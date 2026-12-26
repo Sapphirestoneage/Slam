@@ -2,25 +2,25 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=379b2af1';
-import { savingsRate, business, soFar } from './picture.js?v=379b2af1';
-import { notCounted } from './waits.js?v=379b2af1';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=379b2af1';
-import { goalPlans } from './goalplans.js?v=379b2af1';
-import { retirement, returnOf, drawOf } from './retire.js?v=379b2af1';
-import { retiredDraw } from './flow.js?v=379b2af1';
-import { forecast } from './forecast.js?v=379b2af1';
-import { keyDates, debtDates, safety } from './outlook.js?v=379b2af1';
-import { ratios } from './ratios.js?v=379b2af1';
-import { taxes } from './tax.js?v=379b2af1';
-import { rothLean } from './accounts.js?v=379b2af1';
-import { candidates, setAside, payday } from './moves.js?v=379b2af1';
-import { pieces } from './pieces.js?v=379b2af1';
-import { sized } from './todo.js?v=379b2af1';
-import { unnamed } from './gaps.js?v=379b2af1';
-import { isRetired } from './income.js?v=379b2af1';
-import { DEBT_KINDS } from './rules.js?v=379b2af1';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=379b2af1';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=7af5cedd';
+import { savingsRate, business, soFar } from './picture.js?v=7af5cedd';
+import { notCounted } from './waits.js?v=7af5cedd';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=7af5cedd';
+import { goalPlans } from './goalplans.js?v=7af5cedd';
+import { retirement, returnOf, drawOf } from './retire.js?v=7af5cedd';
+import { retiredDraw } from './flow.js?v=7af5cedd';
+import { forecast } from './forecast.js?v=7af5cedd';
+import { keyDates, debtDates, safety } from './outlook.js?v=7af5cedd';
+import { ratios } from './ratios.js?v=7af5cedd';
+import { taxes } from './tax.js?v=7af5cedd';
+import { rothLean } from './accounts.js?v=7af5cedd';
+import { candidates, setAside, payday } from './moves.js?v=7af5cedd';
+import { pieces } from './pieces.js?v=7af5cedd';
+import { sized } from './todo.js?v=7af5cedd';
+import { unnamed } from './gaps.js?v=7af5cedd';
+import { isRetired } from './income.js?v=7af5cedd';
+import { DEBT_KINDS } from './rules.js?v=7af5cedd';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo } from './fmt.js?v=7af5cedd';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -93,7 +93,7 @@ function bottomLine(p, now) {
     out.push(
       p.a?.work === 'between'
         ? `${money(t)} a month comes in while you look, and ${money(t - left)} goes out. Your cash covers the rest for about ` +
-            `${num(cu)} months even if nothing comes in.`
+            `${mo(cu)} even if nothing comes in.`
         : `${money(-left)} more goes out each month than comes in. Closing that gap comes before everything else.`
     );
   else out.push(`${money(t)} a month comes in and ${money(left)} of it is left over.`);
@@ -276,7 +276,7 @@ export function onePage(p, now = new Date()) {
       },
       {
         label: 'Emergency fund',
-        value: nc.needs('full') ?? (cu == null ? UNKNOWN : `${num(cu)} months`),
+        value: nc.needs('full') ?? (cu == null ? UNKNOWN : mo(cu)),
         sub: be.v == null ? '' : `Goal: ${num(be.monthsOf)} months, ${money(be.v)}`,
       },
       draw
@@ -287,13 +287,13 @@ export function onePage(p, now = new Date()) {
           }
         : {
             label: 'Savings rate',
-            // What is left over counts as saved. Until it goes in, the rate is what is possible, with the part going in.
-            value: nc.needs('left') ?? pct(sr.v),
+            // The lead is the same on every screen: what goes in now, then what is possible once the left-over goes in too.
+            value: nc.needs('left') ?? pct(sr.going > 0 ? sr.going : sr.v),
             sub: nc.needs('left')
               ? 'waits for what is left each month'
               : sr.sure
                 ? 'of what you earn is saved'
-                : `is possible, ${sr.iff}${sr.going > 0 ? `. ${pct(sr.going)} is going in now` : ''}`,
+                : `${sr.going > 0 ? `is going in now. ${pct(sr.v)} ` : ''}is possible, ${sr.iff}`,
           },
       {
         label: 'Debt, not the mortgage',

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=379b2af1';
-import { money, num, pct } from './fmt.js?v=379b2af1';
-import { fill, fillSay } from './guess.js?v=379b2af1';
-import { sourceIncome } from './income.js?v=379b2af1';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=7af5cedd';
+import { money, num, pct } from './fmt.js?v=7af5cedd';
+import { fill, fillSay } from './guess.js?v=7af5cedd';
+import { sourceIncome } from './income.js?v=7af5cedd';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=379b2af1';
+import { setAside } from './tax.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -297,7 +297,7 @@ export function savingsRate(p) {
       `(${money(pre)} to retirement + ${money(match)} match + ${money(over)} left over) / (${money(t)} take-home + ` +
       `${money(pre)} + ${money(match)}) = ${pct(v)}, ${iff}.`;
   const say = sure ? pct(v) : `${going > 0 ? `${pct(going)} going in, ` : ''}${pct(v)} is possible`;
-  return { ...r(v, how), going, sure, say, iff };
+  return { ...r(v, how), going, sure, say, iff: sure ? '' : iff }; // once all of it goes in, there is no "if"
 }
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.

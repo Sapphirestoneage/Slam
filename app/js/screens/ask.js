@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=379b2af1';
-import * as store from '../store.js?v=379b2af1';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=7af5cedd';
+import * as store from '../store.js?v=7af5cedd';
 import {
   steps,
   nextOpen,
@@ -13,16 +13,16 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=379b2af1';
-import { ledger } from './ledger.js?v=379b2af1';
-import { sharpened } from './outlook.js?v=379b2af1';
-import { amount } from './amount.js?v=379b2af1';
-import { totalLink } from './total.js?v=379b2af1';
-import { sourceList } from './sources.js?v=379b2af1';
-import { fiveBeside } from './five.js?v=379b2af1';
-import { PARTS, partGraph } from '../math/five.js?v=379b2af1';
-import { typicalOf } from '../math/rough.js?v=379b2af1';
-import { terms } from '../terms.js?v=379b2af1';
+} from '../flow.js?v=7af5cedd';
+import { ledger } from './ledger.js?v=7af5cedd';
+import { sharpened } from './outlook.js?v=7af5cedd';
+import { amount } from './amount.js?v=7af5cedd';
+import { totalLink } from './total.js?v=7af5cedd';
+import { sourceList } from './sources.js?v=7af5cedd';
+import { fiveBeside } from './five.js?v=7af5cedd';
+import { PARTS, partGraph } from '../math/five.js?v=7af5cedd';
+import { typicalOf } from '../math/rough.js?v=7af5cedd';
+import { terms } from '../terms.js?v=7af5cedd';
 
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
 // this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.
@@ -44,7 +44,7 @@ const keepShown = v => {
   }
 };
 
-export function ask(root, data, key, go, from, catchLine, at = null) {
+export function ask(root, data, key, go, from, catchLine, at = null, homeName = null) {
   const level = levelOf(data, key),
     p = store.get(),
     list = steps(p, data, level),
@@ -58,11 +58,11 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
     mine = was?.plan === p.started ? was : null,
     seen = level !== 1 ? { left: pr.left, added: 0 } : leftShown(mine, pr, key);
   if (level === 1) keepShown({ ...seen, plan: p.started });
-  // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  // The same from a page of My money (Money in, Money out, What you owe, What you have, My paycheck).
-  const HOMES = ['profile', 'tasks', 'onepage', 'call', 'gather', 'in', 'out', 'owe', 'have', 'paycheck'],
-    home = HOMES.includes(from) ? from : 'plan';
-  from = from === 'done' || HOMES.includes(from) ? 'plan' : from;
+  // Opened from a page of the plan (Profile, the road, Statements, the tax view, any page with the blank-lines bar):
+  // it works as from the plan (one question, then back) and goes back to that page. `from` names the page; the four
+  // words below are ways through the questions, not pages.
+  const home = from && !['plan', 'open', 'done', 'l2'].includes(from) ? from : 'plan';
+  from = from === 'done' || home !== 'plan' ? 'plan' : from;
   // "open": the next open question, opened from Today. Back is Today; Next goes on to the one after it.
   const back = () =>
     from === 'plan' || from === 'open' || (level > 1 && i === 0)
@@ -188,7 +188,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
             home === 'profile'
               ? 'Back to Profile'
               : home !== 'plan'
-                ? 'Back'
+                ? `Back${homeName ? ` to ${homeName}` : ''}`
                 : from === 'plan' || level > 1
                   ? 'Back to my plan'
                   : "Stop here, I'll come back",

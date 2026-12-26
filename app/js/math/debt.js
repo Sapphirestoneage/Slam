@@ -2,7 +2,7 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=379b2af1';
+import { RULES } from './rules.js?v=7af5cedd';
 import {
   minimumOf,
   rateOf,
@@ -14,8 +14,9 @@ import {
   isHeavy,
   blankDebts,
   blankAccounts,
-} from './picture.js?v=379b2af1';
-import { ladder } from './flow.js?v=379b2af1';
+} from './picture.js?v=7af5cedd';
+import { money } from './fmt.js?v=7af5cedd';
+import { ladder } from './flow.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // debts: [{ id, bal, rate, min }]. extra: a month. delay: months before the extra starts (filling little e first).
@@ -94,4 +95,41 @@ export function debtPlan(p, now = new Date()) {
     ld = ladder(p),
     gap = (ld.buffer.gap ?? ld.buffer.need) + (ld.littlee.gap ?? ld.littlee.need);
   return payoff(debts, { extra: spare, delay: gap > 0 && spare ? Math.ceil(gap / spare) : 0, heavyOnly: isHeavy });
+}
+
+// Cash above the full emergency fund pays high-interest debt now, highest rate first. The usual order of a financial
+// plan: emergency fund, then debt at a high rate, and only then more into a savings account. null: nothing to say
+// (cash or a debt not known yet, cash that is the runway while no pay comes in, no such debt, no cash above the fund).
+// With `first` (the id of the debt the plan pays first) and its name: the words of that task.
+/** @param {Plan} p */
+export function cashToDebt(p, first = null, name = '') {
+  const ld = ladder(p);
+  if (ld.over == null || ld.hold || blankDebts(p).length) return null;
+  let rest = Math.floor(ld.over);
+  const pays = toPay(p)
+    .filter(d => isHeavy(d) && !d.rough && d.bal > 0)
+    .sort((a, b) => rateOf(b) - rateOf(a))
+    .map(d => {
+      const pay = Math.min(rest, d.bal);
+      rest -= pay;
+      return { id: d.id, pay, clears: pay >= d.bal };
+    })
+    .filter(x => x.pay > 0);
+  const one = pays.find(x => x.id === first);
+  if (!pays.length) return null;
+  return {
+    v: pays.reduce((s, x) => s + x.pay, 0),
+    over: Math.floor(ld.over),
+    pays,
+    clears: !!one?.clears,
+    title: !one
+      ? null
+      : one.clears
+        ? `Pay off the ${name} now, from cash above your full emergency fund`
+        : `Put ${money(one.pay)} of your cash on the ${name} now`,
+    why: !one
+      ? ''
+      : `You hold ${money(Math.floor(ld.over))} in cash above your full emergency fund, and this debt costs more than ` +
+        'cash earns. It comes before moving cash to a savings account. ',
+  };
 }

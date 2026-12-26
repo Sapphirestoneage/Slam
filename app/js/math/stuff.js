@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, num } from './fmt.js?v=379b2af1';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=379b2af1';
+import { money, pct, num, mo } from './fmt.js?v=7af5cedd';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=7af5cedd';
 import {
   val,
   couple,
@@ -16,14 +16,14 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=379b2af1';
-import { sources, sourceName, monthly } from './income.js?v=379b2af1';
-import { fill, fillSay, TOTAL } from './guess.js?v=379b2af1';
-import { GROUPS } from './actual.js?v=379b2af1';
-import { labelOf } from './flow.js?v=379b2af1';
-import { notCounted } from './waits.js?v=379b2af1';
-import { retirement } from './retire.js?v=379b2af1';
-import { taxes, setAside } from './tax.js?v=379b2af1';
+} from './picture.js?v=7af5cedd';
+import { sources, sourceName, monthly } from './income.js?v=7af5cedd';
+import { fill, fillSay, TOTAL } from './guess.js?v=7af5cedd';
+import { GROUPS } from './actual.js?v=7af5cedd';
+import { nameIn } from './flow.js?v=7af5cedd';
+import { notCounted } from './waits.js?v=7af5cedd';
+import { retirement } from './retire.js?v=7af5cedd';
+import { taxes, setAside } from './tax.js?v=7af5cedd';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -108,13 +108,34 @@ export function have(p) {
     .map(([b, name]) => {
       const rows = mine
         .filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b)
-        .map(x => ({ label: x.rough ? 'Not yet accounted for' : labelOf(x), v: x.bal, st: x.st?.bal }));
+        .map(x => ({ label: x.rough ? 'Not yet accounted for' : nameIn(p.accounts, x), v: x.bal, st: x.st?.bal }));
       return { name, rows, sum: nc.total(b) };
     })
     .filter(g => g.rows.length);
   // owned: the number the My money page shows beside "What you have", so net worth reads as that minus what is owed.
   return { groups, biz: business(p), total: netWorth(p), owned: nc.total('have') };
 }
+
+// "Work optional" is one answer on every screen: the age the plan followed gets there (reveal, one-page plan, five
+// numbers, road, key dates). Today's pace is a second row with its own name, shown when it is another age.
+const workOptional = (ret, nc) => {
+  if (!ret?.how) return [];
+  if (nc.needs('fi')) return [{ label: 'Work optional', value: nc.needs('fi'), how: `${nc.say}.` }];
+  const age = x => (x == null ? 'Not yet' : `Age ${Math.round(x)}`),
+    plan = age(ret.planAge);
+  return [
+    {
+      label: 'Work optional',
+      value: plan,
+      how:
+        ret.planAge == null
+          ? `Following your plan, what is invested does not reach ${money(ret.fi)} in the years the plan looks at.`
+          : `Following your plan step by step, what is invested reaches ${money(ret.fi)} at about age ` +
+            `${Math.round(ret.planAge)}. ${ret.fiSay}.`,
+    },
+    age(ret.fiAge) === plan ? null : { label: "At today's pace", value: age(ret.fiAge), how: ret.how },
+  ];
+};
 
 // Show the math: every main number of the plan, in words, with how it was worked out.
 /** @param {Plan} p */
@@ -132,14 +153,12 @@ export function allMath(p) {
     row('Debt minimums each month', minimums(p)),
     row('Left over each month', leftOver(p)),
     row('Net worth', netWorth(p)),
-    row('Emergency fund', cushion(p), v => `${num(v)} months`),
+    row('Emergency fund', cushion(p), mo),
     row('Full emergency fund', big),
     row('Savings rate', savingsRate(p), () => savingsRate(p).say),
     tax
       ? { label: 'Taxes a year', value: `${money(tax.total)}, ${pct(tax.effective)} of your pay`, how: tax.how }
       : null,
-    ret?.how
-      ? { label: 'Work optional', value: ret.fiAge ? `Age ${Math.round(ret.fiAge)}` : 'Not yet', how: ret.how }
-      : null,
+    ...workOptional(ret, nc),
   ].filter(Boolean);
 }

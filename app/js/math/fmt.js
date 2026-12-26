@@ -23,6 +23,9 @@ export const addDays = (now, n) => new Date(now.getFullYear(), now.getMonth(), n
 export const monthYear = d => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 export const dayMonth = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+// A count of months that may be a part of one: "1 month", "2.5 months".
+export const mo = v => `${num(v)} ${num(v) === '1' ? 'month' : 'months'}`;
+
 export const months = n => {
   if (n == null) return UNKNOWN;
   if (n < 12) return `${n} ${n === 1 ? 'month' : 'months'}`;

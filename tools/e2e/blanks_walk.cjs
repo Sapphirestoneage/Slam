@@ -33,15 +33,15 @@ const STANDS = /RETIREMENT NUMBER\s+\$[\d.,]+[kM]?/gi;
 // Never right on the blank plan, whatever the twins show.
 const NEVER = [/\$\?|(?:^|[\s:])\?(?:[\s.,]|$)|at least \?/, /NaN|undefined|Infinity|\[object/, /\d+ of 100 work/, /Debt free by|debt-free by [A-Z]/];
 
-async function read(browser, BASE, plan, width, routes) {
-  const ctx = await browser.newContext({ viewport: { width, height: 844 } }), page = await ctx.newPage(), texts = {}, errors = [];
+async function read(browser, BASE, plan, width, routes, ways = false) {
+  const ctx = await browser.newContext({ viewport: { width, height: 844 } }), page = await ctx.newPage(), texts = {}, errors = [], back0 = {};
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(p => { if (!localStorage.slam_plan_v1) localStorage.slam_plan_v1 = p; }, JSON.stringify(plan));
   await page.goto(`${BASE}/app/#/plan`);
   for (const r of routes) {
     await page.goto(`${BASE}/app/#/${r}`);
     await page.waitForSelector('main', { timeout: 8000 });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(ONLY ? 1500 : 200); // one address alone opens cold: its data is still on the way
     for (let round = 0; round < 3; round += 1) {
       const n = await page.evaluate(() => {
         const closed = [...document.querySelectorAll('#app details:not([open])')];
@@ -53,19 +53,41 @@ async function read(browser, BASE, plan, width, routes) {
     }
     texts[r] = (await page.evaluate(() => `${location.hash}\n${document.body.innerText}`)).replace(STANDS, 'RETIREMENT NUMBER');
   }
+  // A way back: from every address that shows the blank-lines bar, the first chip opens the line, the page says
+  // "Back ..." and both that link and the top bar's Back land on the address left.
+  for (const r of ways ? routes : []) {
+    for (const back of ['main .foot button', 'header.bar button.back']) {
+      await page.goto(`${BASE}/app/#/${r}`);
+      await page.waitForSelector('main', { timeout: 8000 });
+      if (!(await page.waitForSelector('.blanksbar button', { timeout: 1500 }).catch(() => null))) break;
+      await page.locator('.blanksbar button').first().click(); // by its place, so a page that draws again is fine
+      await page.waitForFunction(() => location.hash.startsWith('#/q/'), null, { timeout: 4000 }).catch(() => errors.push(`#/${r}: the chip opened no line`));
+      await page.waitForTimeout(250);
+      const says = await page.locator(back).first().innerText({ timeout: 3000 }).then(t => t.trim(), () => '');
+      if (!/Back/.test(says)) { errors.push(`#/${r}: no way back on the line's page (${back}: "${says}")`); continue; }
+      await page.locator(back).first().click();
+      await page.waitForTimeout(250);
+      const at = await page.evaluate(() => location.hash.slice(2).split('?')[0]);
+      if (at !== r) errors.push(`#/${r}: "${says}" (${back}) lands on #/${at}`);
+      else back0[r] ??= says;
+    }
+  }
   // Every address the menu and the pages link to has to be on the list this walk opens.
   await page.goto(`${BASE}/app/#/profile`); await page.waitForTimeout(200);
   const links = await page.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].map(a => a.getAttribute('href').slice(2).split('?')[0]));
   await ctx.close();
-  return { texts, errors, links };
+  return { texts, errors, links, back0 };
 }
 
 (async () => {
   const BASE = await local.base(8539), { CLIENTS } = await import('../../app/test/clients.js');
-  const plan = CLIENTS.find(c => c.id === 'blanks').plan, browser = await local.launch(chromium), problems = [];
+  const plan = CLIENTS.find(c => c.id === 'blanks').plan, browser = await local.launch(chromium), problems = [], ways = {};
   const routes = ROUTES.filter(r => !ONLY || r === ONLY);
   for (const width of [390, 1280]) {
-    const [blank, zero, full] = await Promise.all(['blank', 'zero', 'full'].map(how => read(browser, BASE, twin(plan, how), width, routes)));
+    const [blank, zero, full] = await Promise.all(['blank', 'zero', 'full'].map(how => read(browser, BASE, twin(plan, how), width, routes, how === 'blank')));
+    if (OUT) console.log(width, JSON.stringify(blank.back0));
+    ways[width] = Object.keys(blank.back0).length;
+    if (Object.keys(blank.back0).length < 20 && !ONLY) problems.push(`${width}: the way back was tried from only ${Object.keys(blank.back0).length} addresses`);
     for (const e of blank.errors) problems.push(`${width}: ${e}`);
     for (const l of new Set(blank.links)) if (!ONLY && !ROUTES.includes(l) && !/^(q\/|deck\/|quiz|signin|settings|coach|editor|start|join|s\/|menu)/.test(l)) problems.push(`${width}: the page links to #/${l}, which this walk does not open`);
     for (const r of routes) {
@@ -92,6 +114,6 @@ async function read(browser, BASE, plan, width, routes) {
     }
   }
   await browser.close();
-  console.log(problems.length ? problems.join('\n') : `No page of the blank plan reads a blank line as zero: ${routes.length} addresses at 390 and 1280.`);
+  console.log(problems.length ? problems.join('\n') : `No page of the blank plan reads a blank line as zero: ${routes.length} addresses at 390 and 1280. A chip leads back to its page from ${ways[390]} (390) and ${ways[1280]} (1280) of them.`);
   process.exit(problems.length ? 1 : 0);
 })();

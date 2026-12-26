@@ -205,8 +205,13 @@ test('the savings rate says what is going in and what is only possible', () => {
   p.a.retire_monthly = 300;
   assert.equal(savingsRate(p).say, '5% going in, 24% is possible');
   assert.deepEqual([row(p).show, row(p).ok], ['5% going in, 24% is possible', null], 'no "on target" for a part');
-  assert.equal(tile(p).sub, 'is possible, if what is left over goes to your high-interest debt. 5% is going in now');
+  // The tile leads with what goes in, as the other screens do.
+  assert.deepEqual(
+    [tile(p).value, tile(p).sub],
+    ['5%', 'is going in now. 24% is possible, if what is left over goes to your high-interest debt']
+  );
   p.a.save_now = 1279;
   assert.deepEqual([savingsRate(p).say, row(p).show, row(p).ok], ['24%', '24%', true]);
   assert.equal(tile(p).sub, 'of what you earn is saved');
+  assert.equal(savingsRate(p).iff, '', 'once all of it goes in, no screen heads the rate with an "if"');
 });
