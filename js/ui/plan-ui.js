@@ -8,6 +8,8 @@ import { goalsCompletion } from '../completion.js';
 import { h, clear, icon } from './dom.js';
 import { simpleMath } from '../math/simple.js';
 import * as S from './staples.js';
+import { ssChoices, ssChoiceWords } from '../math/projection.js'; // spec F222: the row says what the answer changes
+import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
 import { enoughSection } from './enough-ui.js';
 import { curveSection, richSection } from './joy-ui.js'; // run Finish everything partly built, Part 8
 import { recalcParts } from './recalc-ui.js';
@@ -177,8 +179,22 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
         h('span.muted.small', {}, 'A fix counts when it saves more a year than this much of your time is worth')),
       h('div.preset-row', {}, h('span.label', {}, 'Social Security'), S.tapPick(['Full scheduled', 'Reduced %', 'None'], a.socialSecurity ?? null, v => setA({ socialSecurity: v }), { label: 'Social Security' }),
         ref.socialSecurity?.trustFund ? h('span.muted.small', {}, `Full scheduled: benefits as the law sets them. Reduced: ${Math.round(ref.socialSecurity.trustFund.payable * 100)}% of them from ${ref.socialSecurity.trustFund.year}, the Trustees' 2026 estimate if nothing changes. None: left out of your plan.`) : null),
+      // Spec F222 (tester's finding B1): what the answer changes, said on the row. The one engine (M9P) run for each answer.
+      (() => { let C = null; try { C = ssChoices(ctx.store.doc, ref, { now: ctx.now(), m }); } catch { C = null; }
+        if (!C?.ready) return null;
+        const W = ssChoiceWords(C, v => money(Math.round(v)));
+        return h('div.nudge.ss-changes', { 'aria-live': 'polite' }, h('strong', {}, W.lead),
+          S.moreBlock('goals:ss:each', () => h('div.stack.small', { style: { gap: '4px' } }, W.rows.map(r => h('span', { style: r.picked ? { fontWeight: 700 } : null }, r.text)), W.math.map(t => h('span.muted', {}, t))), { label: 'All three answers, and the math' })); })(),
+      // Spec F209: a pension the client expects. Their own number from the pension statement; the projection counts it
+      // as income for life from its start age (js/math/pension.js, the same rule as the SLAM app).
+      h('div.preset-row.pension-row', {}, h('span.label', {}, 'Pension'), S.moneyInput(a.pensionMonthly ?? null, v => setA({ pensionMonthly: v }), { hint: 'A month', key: 'g:pension', width: 120 }),
+        h('span.muted.small', {}, 'from age'), S.textInput(a.pensionStartAge ?? null, v => setA({ pensionStartAge: v === null || !Number.isFinite(Number(v)) ? null : Number(v) }), { hint: String(ref.defaults.retireAge), width: 70, label: 'Pension start age' }),
+        h('span.muted.small', {}, 'Rises with prices?'), S.tapPick(['Yes', 'No'], a.pensionRises ?? null, v => setA({ pensionRises: v }), { label: 'Does the pension rise with prices?' }),
+        h('span.muted.small', {}, 'A month, from your pension statement. No or no answer on prices: it stays the same, so it buys less each year. Blank: no pension.')),
+      (() => { const w = pensionWords(pensionOf(a, a.inflation ?? ref.presets.inflation.default), v => money(Math.round(v)), { defaultAge: ref.defaults.retireAge, toAge: a.lifeExpectancy ?? ref.defaults.lifeExpectancy }); return w ? h('div.nudge.pension-line', {}, w.text,
+        S.moreBlock('goals:pension:math', () => h('div.stack.small', { style: { gap: '4px' } }, w.math.map(t => h('span', {}, t))), { label: 'Show the math' })) : null; })(),
       // Batch 48 (QUESTIONS 357, 360): the Lender's view reads this client's mortgage rate and taxes-and-insurance share.
-      lenderTermsControls(ctx)), { label: 'More: inflation, life expectancy, worth doing, Social Security, mortgage rate' }));
+      lenderTermsControls(ctx)), { label: 'More: inflation, life expectancy, worth doing, Social Security, pension, mortgage rate' }));
   const fiCard = h('div.card.fi-card', { style: { marginBottom: '16px' } }, left, right);
   // Batch 13 (item 1): the FI date and its assumptions are the core (open); the big deals, the FI ladder and the
   // outsource lens are caret sections, closed, each with its one line.

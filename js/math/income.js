@@ -130,7 +130,11 @@ const OWN_RETURN = new Set(['P3', 'P4', 'P5', 'P6', 'P7']);
 // children (batch 53): { kids, others } on the return that claims them (the household's when joint, else Me's), for the
 // Child Tax Credit. It is said apart (ctc) and is not taken off federal: take-home is what the paychecks hold back,
 // and the credit lands when the return is filed (unless the W-4's step 3 claims it), as the EITC does.
-export function householdTax(rows, { filingStatus = 'Single', place = null, year = null, children = null } = {}, ref) {
+// itemized (spec F039): a year of itemized deductions, the total of Schedule A, as the person typed it (blank: none).
+// The larger of it and the standard deduction is the one a return uses (IRS Topic 501). Like the Child Tax Credit it is
+// said apart and take-home does not move: paychecks hold back as if the standard deduction were taken, so what
+// itemizing saves comes back when the return is filed, or sooner through the W-4's step 4(b).
+export function householdTax(rows, { filingStatus = 'Single', place = null, year = null, children = null, itemized = null } = {}, ref) {
   const t = ref.tax, joint = filingKey(filingStatus) === 'joint';
   const personOf = r => (r.person === 'Partner' ? 'Partner' : OWN_RETURN.has(r.person) ? r.person : 'Me');
   const list = rows.filter(r => r.gross != null && r.taxType).map((r, i) => ({ ...r, tips: Math.min(r.tips ?? 0, Math.max(0, r.gross)), i, unit: OWN_RETURN.has(r.person) ? r.person : joint ? 'Household' : personOf(r), rank: rankOf(r.taxType) }))
@@ -203,12 +207,17 @@ export function householdTax(rows, { filingStatus = 'Single', place = null, year
     const earned = list.filter(r => r.unit === kidsUnit && !noFica(r.taxType)).reduce((s2, r) => s2 + Math.max(0, r.gross - (r.pretax ?? 0) - (out[r.id]?.seHalf ?? 0)), 0);
     return { ...childTaxCredit({ kids: children.kids, others: children.others, magi: uFed[kidsUnit], incomeTax: mine.reduce((s2, x) => s2 + x.federal, 0), earned, joint }, ref), unit: kidsUnit, earned };
   })() : null;
+  const itemize = itemized != null && itemized > 0 && units[kidsUnit] ? (() => {
+    const standard = stdOf(kidsUnit), extra = Math.max(0, itemized - standard), taxable = units[kidsUnit].taxable;
+    const saved = extra > 0 ? fedTax(taxable, kidsUnit).tax - fedTax(Math.max(0, taxable - extra), kidsUnit).tax : 0;
+    return { itemized, standard, extra, saved, taxable, uses: extra > 0 ? 'itemized' : 'standard', unit: kidsUnit, separate: !joint && /separate/i.test(filingStatus) };
+  })() : null;
   const total = { federal: add('federal'), state: add('state'), local: add('local'), fica: add('fica'), all: add('total'), gross: add('gross'), tipsSaved: add('tipsSaved') };
   const tipsList = Object.values(tipsDed);
   const tips = tipsList.length ? { tips: tipsList.reduce((s2, d) => s2 + d.tips, 0), deduction: tipsList.reduce((s2, d) => s2 + d.deduction, 0), saved: total.tipsSaved,
     inWindow: tipsOn, separate: sep, capped: tipsList.some(d => d.capped), phasedOut: tipsList.some(d => d.phasedOut), year } : null;
   total.ctc = ctc?.total ?? 0;
-  return { rows: out, units, total, joint, tips, ctc, text: `${all.length} income ${all.length === 1 ? 'row' : 'rows'} on ${Object.keys(units).length === 1 ? 'one return' : `${Object.keys(units).length} returns`}: federal ${fmt.money(total.federal)} + FICA ${fmt.money(total.fica)}${st ? ` + ${place.state} ${fmt.money(total.state)}${place.nyc ? ` + NYC ${fmt.money(total.local)}` : ''}` : ''} = ${fmt.money(total.all)} a year.` };
+  return { rows: out, units, total, joint, tips, ctc, itemize, text: `${all.length} income ${all.length === 1 ? 'row' : 'rows'} on ${Object.keys(units).length === 1 ? 'one return' : `${Object.keys(units).length} returns`}: federal ${fmt.money(total.federal)} + FICA ${fmt.money(total.fica)}${st ? ` + ${place.state} ${fmt.money(total.state)}${place.nyc ? ` + NYC ${fmt.money(total.local)}` : ''}` : ''} = ${fmt.money(total.all)} a year.` };
 }
 
 // Batch 35: the tips deduction as Taxes says it, in one line. hh: householdTax; income: the metrics' income rows (each
@@ -242,6 +251,22 @@ export function ctcLineOf(hh, ref, { guessed = false } = {}) {
   if (c.total <= 0.5) return { total: 0, tip, text: `Child Tax Credit: none at this income for ${who}${c.phasedOut ? ` (it phases out over ${fmt.money(c.phaseStart)})` : ' (no earnings or tax yet)'}.` };
   const parts = [c.nonrefundable > 0.5 ? `${fmt.money(c.nonrefundable)} off your federal tax` : null, c.refundable > 0.5 ? `${fmt.money(c.refundable)} back as a refund` : null].filter(Boolean).join(' and ');
   return { total: c.total, tip, text: `Child Tax Credit: ${fmt.money(c.total)} a year for ${who} (${parts}), when you file. Take-home here is before it${c.phasedOut ? `; it is smaller because income is over ${fmt.money(c.phaseStart)}` : ''}.` };
+}
+
+// Spec F039: what Taxes says about itemizing, with its math. hh: householdTax called with the typed total.
+// Federal only: a state's own itemized list is not worked out.
+export function itemizedLineOf(hh) {
+  const d = hh?.itemize;
+  if (!d) return null;
+  const M = fmt.money, tip = 'IRS Topic No. 501: a return takes the standard deduction or the itemized deductions on Schedule A, whichever is larger. A married couple filing separately must both take the same kind.';
+  const math = [`Your itemized deductions: ${M(d.itemized)} a year. The standard deduction for this return: ${M(d.standard)}.`,
+    d.extra > 0 ? `${M(d.itemized)} is the larger, by ${M(d.extra)}. That much more comes off the ${M(d.taxable)} of income the federal brackets tax.`
+      : `${M(d.standard)} is the larger, so the standard deduction is used and the tax here does not change.`,
+    ...(d.extra > 0 ? [`Federal income tax on ${M(d.taxable)} less federal income tax on ${M(Math.max(0, d.taxable - d.extra))} = ${M(d.saved)} a year.`,
+      'Paychecks hold back as if the standard deduction were taken, so this comes back when you file, or sooner with the W-4\'s deductions line (step 4b).'] : []),
+    'Federal only. Your state has its own list and it is not counted here.', ...(d.separate ? ['Married filing separately: both of you take the same kind, so check the other return too.'] : [])];
+  return { ...d, tip, math, text: d.extra > 0 ? `Itemizing: ${M(d.itemized)} is more than the ${M(d.standard)} standard deduction, so itemizing is used. About ${M(d.saved)} less federal income tax a year, when you file. Take-home here is before it.`
+    : `Itemizing: the ${M(d.standard)} standard deduction is more than your ${M(d.itemized)}, so the standard deduction is used.` };
 }
 
 // Batch 35 (QUESTIONS 306): what Taxes says about state tax, in one line. NY (and NYC) is worked out; a state with no

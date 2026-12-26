@@ -43,7 +43,7 @@ export const SCREEN_TABS = [
     blocks: [
       { math: 'Where this stands', rows: ['M12=Take-home a month', 'M13=Gross a year', 'M10=Federal income tax a year', 'M11=Social Security and Medicare a year', 'M14=Effective tax rate'] },
       { table: 'income', title: 'Income' },
-      { form: 'taxes', title: 'Taxes', fields: ['taxes.filingStatus', 'taxes.w4Status', 'taxes.w4Extra', 'taxes.quarterlyPaid', 'taxes.lastYearTax', 'taxes.lastYearAmount', P('taxes.lastYear'), P('taxes.withholdingChanged')], cols: ['filing', 'joint'] },
+      { form: 'taxes', title: 'Taxes', fields: ['taxes.filingStatus', 'taxes.w4Status', 'taxes.w4Extra', 'taxes.quarterlyPaid', 'taxes.itemized', 'taxes.lastYearTax', 'taxes.lastYearAmount', P('taxes.lastYear'), P('taxes.withholdingChanged')], cols: ['filing', 'joint'] },
       { form: 'profile', title: 'Variable income', fields: keys('variable', ['last12', 'typical', 'lowest', 'setAside', 'business', 'months']) },
       { form: 'profile', title: 'Work hours', fields: keys('hours', ['paidHours', 'commuteHours', 'prepHours', 'workCosts']) },
       { form: 'profile', title: 'Benefits now', fields: [...keys('cliff', ['snap', 'medicaid', 'essential', 'aca', 'kids', 'eitc', 'ccap', 'snapAmount', 'careCosts', 'careFull'])] },

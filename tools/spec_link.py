@@ -44,7 +44,7 @@ LINKS = {
     "F032": "type:income:Side hustle", "F033": "type:income:Partner job", "F034": "type:income:Unemployment; type:income:Benefits",
     "F035": "app:spending.calendar", "F036": "taxes.filingStatus; taxes.w4Status; taxes.w4Extra",
     "F037": "taxes.lastYearTax; taxes.lastYearAmount; profile.taxHistory", "F038": "taxes.quarterlyPaid",
-    "F039": "notyet: itemized deductions (the standard deduction is used)", "F040": "math:M14", "F041": "math:M11",
+    "F039": "taxes.itemized; math:M10", "F040": "math:M14", "F041": "math:M11",
     "F043": "kind:spending; spending.includesDebtPayments; spending.pass", "F044": "line:Rent", "F045": "line:Electric, gas, water", "F046": "line:Electric, gas, water",
     "F047": "line:Electric, gas, water", "F048": "line:Internet", "F049": "line:Renters insurance", "F050": "line:Groceries",
     "F051": "line:Dining out and takeout", "F052": "line:Coffee and snacks", "F053": "line:Car insurance", "F054": "line:Gas or charging",
@@ -95,7 +95,7 @@ LINKS = {
     "F211": "math:M41", "F212": "math:M40", "F213": "math:M62", "F214": "assumption:fiAge", "F215": "assumption:retireAge",
     "F216": "assumption:realReturn", "F217": "assumption:inflation", "F218": "assumption:withdrawalRate", "F219": "ref:presets.pace",
     "F220": "profile.settings.dollars; math:M02", "F221": "ref:defaults.lifeExpectancy; assumption:lifeExpectancy",
-    "F222": "app:assumptions.socialSecurity; math:M9J", "F223": "assumption:retirementSpending", "F224": "assumption:goGoShare; assumption:slowGoShare; assumption:noGoShare; assumption:slowGoAge; assumption:noGoAge",
+    "F222": "app:assumptions.socialSecurity; math:M9J; math:M9P", "F209": "app:assumptions.pensionMonthly; app:assumptions.pensionStartAge; app:assumptions.pensionRises; math:M9P", "F223": "assumption:retirementSpending", "F224": "assumption:goGoShare; assumption:slowGoShare; assumption:noGoShare; assumption:slowGoAge; assumption:noGoAge",
     "F229": "ref:rules.trueFiTax", "F101": "app:settings.recalc", "F018": "profile.signals", "F225": "math:M51", "F226": "math:M54",
     "F227": "math:M52; assumption:partTimeIncome", "F228": "math:M50", "F230": "math:M34",
     "F231": "kind:milestone; goals.name; goals.mode; goals.date; goals.condition", "F232": "math:M43",
@@ -115,7 +115,7 @@ LINKS = {
 }
 
 # Rows parked for now (Nov 3 2026): their Scope is set to Parked.
-PARK = ["F039", "F099"]
+PARK = ["F099"]
 
 AREA = {"profile": "Profile", "income": "Income", "debt": "Debt", "assets": "Assets", "protection": "Protection", "taxes": "Taxes",
         "spending": "Needs", "calendar": "Needs", "goals": "Goals", "gaps": "Assets", "backups": "Assets", "institutions": "Assets", "months": "Needs", "people": "Profile"}

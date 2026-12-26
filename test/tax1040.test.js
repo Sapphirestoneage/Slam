@@ -43,3 +43,27 @@ test('the picture: effective rate, bracket room, and a refund as money a month',
   assert.deepEqual(P.refund, { amount: 1866, perMonth: 155.5 }); assert.equal(P.owe, null); assert.equal(P.laterMoney, 9500); assert.equal(P.kept, 93610 - 12034);
   assert.deepEqual(returnPicture({}, 'Single', ref), { effective: null, bracket: null, refund: null, owe: null, laterMoney: null, kept: null });
 });
+
+// Spec F039: itemizing or the standard deduction, the larger of the two. Hand-worked on the 2026 numbers
+// (standard deduction $16,100 single, $32,200 joint; the 22% bracket runs from $50,400 to $105,700 single).
+test('itemizing: the larger of the typed total and the standard deduction is used, and the saving is said apart', async () => {
+  const { householdTax, itemizedLineOf } = await import('../js/math/income.js');
+  const R = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/reference-2026.json', import.meta.url), 'utf8'));
+  const row = [{ id: 'a', person: 'Me', gross: 100000, pretax: 0, taxType: 'W-2', tips: 0 }];
+  const none = householdTax(row, { year: 2026 }, R);
+  assert.equal(none.itemize, null, 'nothing typed: nothing said');
+  assert.equal(itemizedLineOf(none), null);
+  // $100,000 less $16,100 = $83,900 taxed. Itemized $26,100 is $10,000 more than the standard, all of it in the 22% bracket: $2,200.
+  const more = householdTax(row, { year: 2026, itemized: 26100 }, R);
+  assert.equal(more.itemize.uses, 'itemized');
+  assert.equal(more.itemize.standard, 16100); assert.equal(more.itemize.extra, 10000); assert.equal(more.itemize.taxable, 83900);
+  assert.ok(Math.abs(more.itemize.saved - 2200) < 0.01, String(more.itemize.saved));
+  assert.equal(more.total.federal, none.total.federal, 'take-home does not move: the saving lands when the return is filed');
+  const line = itemizedLineOf(more);
+  assert.match(line.text, /\$26,100 is more than the \$16,100 standard deduction/); assert.match(line.text, /\$2,200/);
+  assert.ok(line.math.some(t => /\$83,900/.test(t) && /\$73,900/.test(t)), 'the math shows both taxed amounts');
+  // A couple with $30,000 itemized: the $32,200 standard deduction is larger, so nothing changes.
+  const less = householdTax(row, { year: 2026, filingStatus: 'Married jointly', itemized: 30000 }, R);
+  assert.equal(less.itemize.uses, 'standard'); assert.equal(less.itemize.saved, 0);
+  assert.match(itemizedLineOf(less).text, /standard deduction is used/);
+});

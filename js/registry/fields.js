@@ -396,6 +396,7 @@ export const AREAS = [
       pick('w4Status', 'W-4 filing status', ['Single or married filing separately', 'Married filing jointly', 'Head of household']),
       f('w4Extra', 'Extra withheld a paycheck', 'money'),
       f('quarterlyPaid', 'Quarterly estimates paid this year', 'money'),
+      f('itemized', 'Itemized deductions a year (blank: the standard deduction)', 'money'), // spec F039: the larger of this and the standard deduction is used (income.householdTax)
     ],
   },
   {
@@ -568,6 +569,9 @@ export const NOT_IN_SHEET = {
   'session.feedback': 'Report this notes (coach only; the Coach notes tab when coach-only is ticked)',
   'session.timer': 'the onboarding timer (coach only; the Coach notes tab when coach-only is ticked)',
   'assumptions.socialSecurity': 'Social Security on Plan › Goals (spec F222): Full scheduled, Reduced % or None; the projection (M9P, M9J) reads it. The sheet has the same switch as SsTrustCut',
+  'assumptions.pensionMonthly': 'spec F209: the pension a month the client expects, typed on Plan › Goals from the pension statement; the projection (M9P) counts it as income for life from its start age (js/math/pension.js). The workbook has no projection, so no column',
+  'assumptions.pensionStartAge': 'spec F209: the age the pension starts (blank: the default retire age)',
+  'assumptions.pensionRises': 'spec F209: Yes when the pension rises with prices; else it buys less each year by the plan\'s inflation',
   history: 'dated history of every change; kept in the app and the backup file',
   snapshots: 'snapshots for change since last session; kept in the app and the backup file',
   parking: 'parking lot notes; kept in the app and the backup file',

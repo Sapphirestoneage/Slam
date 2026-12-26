@@ -121,6 +121,7 @@ export const FORMATS = [
   { version: 78, shape: '75763c80' }, // Nov 27 2026 (run A, What it is / What it could be): M91 the two numbers and the layer chart year by year, app-only math
   { version: 79, shape: 'de17e7be' }, // Nov 28 2026 (run CC-1, items 21 and 22): M8M the coaching fee (pays for itself, a flat fee next to a yearly fee on assets), app-only math; three rules for the coaching page's chart
   { version: 80, shape: '838018db' }, // Dec 19 2026 (SLAM-LADDER-1, Runs 2 and 3): Profile's quiz results (profile.signals, app-only); M9M the front page's questions (app-only math); five rules for them (the landlord's 40 times, the guilt-free band, the share of a bonus and of a raise to enjoy)
+  { version: 81, shape: '05f0667b' }, // Dec 27 2026 (SLAM-APP-ALL-1, sitting 2): Taxes › Itemized deductions a year (spec F039); a pension on Plan (spec F209, app-only); M9P is read by Plan's Social Security row
 ];
 export const FORMAT_VERSION = FORMATS.at(-1).version;
 export const formatOf = shape => FORMATS.findLast(f => f.shape === shape)?.version ?? null; // the newest version with that shape (batch 55: a type change keeps the shape)

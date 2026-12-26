@@ -9,7 +9,7 @@ import { asksTaxType, taxTypeFor } from '../math/portfolio.js';
 import { notesHidden, countable } from '../privacy.js';
 import { modeOf, EXTRA_IDS } from '../registry/couples.js';
 import { applies, recordFor, REAL_TYPES, PROTECTION_TYPES, LOAN_FOR } from '../gates.js';
-import { incomeRow, taxRates, takeHomeFromGross, fica, variableSafeBudget, monthlyFrom, isBenefitRow, householdRates, quarterlySetAside, irregularPlan, tipsDeductionOf, stateTaxLine, ctcLineOf, ctcKidsOf } from '../math/income.js';
+import { incomeRow, taxRates, takeHomeFromGross, fica, variableSafeBudget, monthlyFrom, isBenefitRow, householdRates, quarterlySetAside, irregularPlan, tipsDeductionOf, stateTaxLine, ctcLineOf, itemizedLineOf, ctcKidsOf } from '../math/income.js';
 import { foo } from '../math/foo.js';
 import { raiseOf } from '../math/raise.js';
 import { RULES } from '../registry/assumptions.js';
@@ -640,13 +640,17 @@ export function taxesScreen(ctx) {
         parkProfile(ctx.store, 'lastYearAmount')),
       labelled('W-4 filing status', tapPick(['Single or married filing separately', 'Married filing jointly', 'Head of household'], p.w4Status ?? null, v => set({ w4Status: v }), { label: 'W-4 filing status', key: 'tax:w4' }),
         { note: 'Step 1(c) on your W-4', ...parkProfile(ctx.store, 'w4Status') }),
-      labelled('Extra withheld a paycheck', moneyInput(p.w4Extra ?? null, v => set({ w4Extra: v }), { hint: 'Add amount', key: 'tax:w4extra', width: 136 }), { note: 'Step 4(c) on your W-4', ...parkProfile(ctx.store, 'w4Extra') })),
+      labelled('Extra withheld a paycheck', moneyInput(p.w4Extra ?? null, v => set({ w4Extra: v }), { hint: 'Add amount', key: 'tax:w4extra', width: 136 }), { note: 'Step 4(c) on your W-4', ...parkProfile(ctx.store, 'w4Extra') }),
+      // Spec F039: itemizing or standard. One number, only for someone who itemizes; blank means the standard deduction.
+      labelled('Itemized deductions a year', moneyInput(p.itemized ?? null, v => set({ itemized: v }), { hint: 'Add amount', key: 'tax:itemized', width: 136 }), { note: 'Only if you itemize: the total of Schedule A. Blank uses the standard deduction', ...parkProfile(ctx.store, 'itemized') })),
     (() => { const f = withholdingFlag({ lastYear: p.lastYearTax, amount: p.lastYearAmount ?? null }); return f ? h('div.nudge', { style: { marginTop: '12px' } }, f.text) : null; })(),
     // Batch 15, item 3: quarterly estimates from the real rates (SE tax in), with the four due dates (they are on the calendar).
     q ? h('div.nudge.quarterly', { style: { marginTop: '12px' } }, h('strong', {}, `Set aside ${Math.round((q.rate ?? 0) * 100)} cents of each self-employment dollar: ${money(q.each)} a quarter.`),
       ` Due ${q.due.map(due).join(', ')}. Your rates with self-employment tax in, on top of your other income.`) : null,
     // Batch 35 (QUESTIONS 300): the federal tips deduction, its own line (reported tips only).
     (() => { const td = tipsDeductionOf(hh, x.income, ctx.ref); return td ? h('div.nudge.tips-deduction', { style: { marginTop: '12px' } }, td.text, ' ', h('span.has-tip', { tabindex: 0, title: td.tip, 'aria-label': td.tip }, 'The rule')) : null; })(),
+    (() => { const d = itemizedLineOf(hh); return d ? h('div.nudge.itemize-line', { style: { marginTop: '12px' } }, d.text, ' ', h('span.has-tip', { tabindex: 0, title: d.tip, 'aria-label': d.tip }, 'The rule'),
+      moreBlock('tax:itemize:math', () => h('div.stack.small', { style: { gap: '4px' } }, d.math.map(t => h('span', {}, t))), { label: 'Show the math' })) : null; })(),
     // Batch 53: the Child Tax Credit, its own line (said apart from take-home: it lands when the return is filed).
     (() => { const c = ctcLineOf(hh, ctx.ref, { guessed: ctcKidsOf(p, ctx.ref).guessed }); return c ? h('div.nudge.ctc-line', { style: { marginTop: '12px' } }, c.text, ' ', h('span.has-tip', { tabindex: 0, title: c.tip, 'aria-label': c.tip }, 'The rule')) : null; })(),
     gap > 100 ? h('div.nudge', { style: { marginTop: '12px' } }, `Your paychecks hold back about ${money(gap)} a year less than ${EXTRA_IDS.includes(ctx.listPerson) ? 'your own return owes' : 'the household owes'} (each job withholds as if it were the only one). More withheld a paycheck (W-4 step 4c) or step 2 fixes it.`) : null,
