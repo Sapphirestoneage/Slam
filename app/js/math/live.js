@@ -2,15 +2,17 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy, goalPlans } from './picture.js?v=b055b5fe';
-import { forecast } from './forecast.js?v=b055b5fe';
-import { debtPlan } from './moves.js?v=b055b5fe';
-import { path, currentStep } from './path.js?v=b055b5fe';
-import { thingsToDo } from './todo.js?v=b055b5fe';
-import { fourNumbers } from './today.js?v=b055b5fe';
-import { keyDates } from './outlook.js?v=b055b5fe';
-import { labelOf } from './flow.js?v=b055b5fe';
-import { money, monthYear, addMonths } from './fmt.js?v=b055b5fe';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=93cb3678';
+import { goalPlans } from './goalplans.js?v=93cb3678';
+import { forecast } from './forecast.js?v=93cb3678';
+import { retirement } from './retire.js?v=93cb3678';
+import { debtPlan } from './moves.js?v=93cb3678';
+import { path, currentStep } from './path.js?v=93cb3678';
+import { thingsToDo } from './todo.js?v=93cb3678';
+import { fourNumbers } from './today.js?v=93cb3678';
+import { keyDates, pickedSay } from './outlook.js?v=93cb3678';
+import { labelOf } from './flow.js?v=93cb3678';
+import { money, monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -83,6 +85,7 @@ export function nextMilestone(p, now = new Date()) {
     when = m => monthYear(addMonths(now, m));
   if (step === 'cover') return 'Next: a month that ends with money left';
   if (step === 'littlee') return `Next: ${money(littleE(p))} buffer`;
+  if (step === 'match') return 'Next: your full 401(k) match';
   if (step === 'heavy' && first)
     return `Next: ${labelOf(heavy.find(d => d.id === first.id))} paid off by ${when(first.doneAt)}`;
   if (step === 'bige' && bigE(p).v != null) return `Next: big e, ${money(bigE(p).v)} saved`;
@@ -130,13 +133,15 @@ export function sideBySide(p, q, now = new Date()) {
       const fc = forecast(x, now);
       return fc?.fiAt == null
         ? 'Not in view yet'
-        : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.floor(fc.fiAge)})`;
+        : `${monthYear(addMonths(now, fc.fiAt))} (age ${Math.round(fc.fiAge)})`; // rounded, as on every screen
     },
+    picked = x => pickedSay(retirement(x, now)), // the age picked: its own row, apart from the age the plan reaches
     surplus = x => (leftOver(x).v == null ? null : leftOver(x).v + (x.a?.adj_invest ?? 0)),
     a = netWorthPath(p, now),
     b = netWorthPath(q, now);
   return [
-    { label: 'Work optional (FI)', real: fiWords(p), what: fiWords(q) },
+    { label: 'Work optional, following your plan', real: fiWords(p), what: fiWords(q) },
+    { label: 'To stop at the age you picked', real: picked(p), what: picked(q) },
     { label: 'Left each month', real: say(surplus(p)), what: say(surplus(q)) },
     ...(a && b
       ? a.map((x, i) => ({
@@ -146,20 +151,4 @@ export function sideBySide(p, q, now = new Date()) {
         }))
       : []),
   ];
-}
-
-// The one- to two-page summary a coach prints or saves as a PDF: the snapshot numbers, goals, the timeline to FI,
-// and next steps.
-/** @param {Plan} p */
-export function summary(p, now = new Date()) {
-  return {
-    day: now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    numbers: fourNumbers(p, now).map(n => [n.label, n.value]),
-    goals: goalPlans(p, now).map(g => [`Money for ${g.name}`, `${money(g.cost)} by ${g.by}`]),
-    timeline: keyDates(p, now)
-      .filter(d => d.m != null)
-      .sort((x, y) => x.m - y.m)
-      .map(d => [d.label, d.m <= 0 ? 'Done' : monthYear(addMonths(now, d.m))]),
-    steps: thingsToDo(p, now, 3).map(m => m.title),
-  };
 }

@@ -16,7 +16,7 @@ const ROUTES = ['#/home/session', '#/home/profile', '#/net-worth/assets', '#/net
   page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|net::ERR/.test(m.text())) errs.push(m.text()); });
   page.on('pageerror', e => errs.push(String(e)));
   const step = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); } };
-  await page.goto(`${BASE}/#/home/session`); await page.waitForTimeout(700);
+  await page.goto(`${BASE}/planner.html#/home/session`); await page.waitForTimeout(700);
   await step('load the Demo client', async () => { const b = page.locator('button', { hasText: /example numbers|Demo/i }).first(); if (await b.count()) { await b.click({ timeout: 3000 }); await page.waitForTimeout(700); } });
   // A session: start, answer Joy, add a suggestion, end through the gate.
   await step('Start session', () => page.locator('button', { hasText: /^Start session$/ }).first().click({ timeout: 3000 }));

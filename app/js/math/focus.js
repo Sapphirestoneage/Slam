@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple, goalPlan } from './picture.js?v=b055b5fe';
-import { retirement, paceLine } from './retire.js?v=b055b5fe';
-import { forecast } from './forecast.js?v=b055b5fe';
-import { path, currentStep } from './path.js?v=b055b5fe';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=b055b5fe';
-import { thingsToDo } from './todo.js?v=b055b5fe';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=b055b5fe';
-import { retiredDraw } from './flow.js?v=b055b5fe';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=b055b5fe';
+import { leftOver, cushion, bigE, toPay, takeHome, couple, blankDebts } from './picture.js?v=93cb3678';
+import { goalPlan } from './goalplans.js?v=93cb3678';
+import { retirement, paceLine } from './retire.js?v=93cb3678';
+import { forecast } from './forecast.js?v=93cb3678';
+import { path, currentStep } from './path.js?v=93cb3678';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=93cb3678';
+import { thingsToDo } from './todo.js?v=93cb3678';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=93cb3678';
+import { retiredDraw } from './flow.js?v=93cb3678';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -68,13 +69,19 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     step = currentStep(path(p)),
     first = nextMoves(p, now, 1)[0];
   const next = step ? ` Next: ${step.act[0].toLowerCase()}${step.act.slice(1)}.` : '';
-  // head: the one sentence that answers it (the plan page leads with it). rest: what follows.
+  // head: the one sentence that answers it (the plan page leads with it). rest: what follows. more: what follows
+  // without the "Next: ..." sentence, for Today, where the step of the road is named right under it.
   const say = line => {
     const [head, ...rest] = line.split(/(?<=[.!?]) /);
-    return { why, came: CAME_FOR[why], line, head, rest: rest.join(' ') };
+    const more = rest.filter(s => !s.startsWith('Next: ')).join(' ');
+    return { why, came: CAME_FOR[why], line, head, rest: rest.join(' '), more };
   };
   if (why === 'debt') {
     const debts = toPay(p);
+    // A debt on the list with no balance yet: say what is needed, never "you owe nothing".
+    const blank = blankDebts(p).length,
+      has = n => (n === 1 ? '1 debt has its balance' : `${n} debts have their balances`);
+    if (!debts.length && blank) return say(`Your debt-free date shows once ${has(blank)}.`);
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
     const plan = debtPlan(p, now);
     // Your 3 things to do get you there: said only when one of them pays debt down.

@@ -7,6 +7,7 @@
  "sources": {
   "scf2025": {
    "name": "Survey of Consumer Finances 2025: Changes in U.S. Family Finances from 2022 to 2025",
+   "shown": "Federal Reserve survey of family finances, 2025",
    "publisher": "Federal Reserve Board",
    "link": "https://www.federalreserve.gov/publications/files/scf26.pdf",
    "released": "2026-10-09"

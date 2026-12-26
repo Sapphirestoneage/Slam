@@ -35,7 +35,7 @@ async function launch({ width = 1440, height = 1000 } = {}) {
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e).slice(0, 200)));
-  await page.goto(`${BASE}/#/home/session`, { waitUntil: 'load' });
+  await page.goto(`${BASE}/planner.html#/home/session`, { waitUntil: 'load' });
   await settle(page, 1500);
   return { browser, ctx, page };
 }

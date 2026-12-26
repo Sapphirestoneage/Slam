@@ -9,7 +9,7 @@ import { SOLO, soloProgress, carryUrl, SECONDS_EACH } from '../solo.js';
 import { progressOf } from '../journey.js';
 import { newAccount, activeSpace, addShared, switchTo, removeSpace, joinShared, nameSpace, deviceAdapter } from '../accounts.js';
 import { cloudConfig, cloudOf, sessionFromHash } from '../cloud.js';
-import { pullAll, stampKey } from '../sync.js';
+import { pullAll, stampKey, foldGuest } from '../sync.js';
 import { DEMO_CONFIG, DEMO_CODE } from '../cloud-demo.js';
 import { cardIn, sinceOf } from '../pro.js';
 import { movedWords } from './moved.js';
@@ -39,6 +39,7 @@ async function sync() {
   try {
     if (!device.loadAccount()) device.saveAccount(newAccount((cloud.email() || 'Me').split('@')[0]));
     await pullAll(device, cloud);
+    const moved = await foldGuest(device, cloud, { pack, unpack }); if (moved) ui.note = 'What you did before signing in is now in your account.';
     const want = (() => { try { return localStorage.getItem('slam.join'); } catch { return null; } })();
     if (want) { await cloud.joinSpace(want); const a = joinShared(device.loadAccount(), { id: want, name: 'Ours', members: [] }); device.saveAccount(a); await cloud.saveAccount(a); localStorage.removeItem('slam.join'); await pullAll(device, cloud); ui.note = 'You are in. This is the plan you share with the others in it.'; }
     synced = true;

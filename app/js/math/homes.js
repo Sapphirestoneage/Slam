@@ -2,8 +2,8 @@
 // Home amounts to tap (Eli, Dec 12 2026): from $100,000 to $2,000,000, with bigger jumps at the top, starting from
 // the typical price where the person lives. Where they live is where they pay state tax, once that is answered.
 // Pure.
-import { REF } from './ref.js?v=b055b5fe';
-import { money } from './fmt.js?v=b055b5fe';
+import { REF } from './ref.js?v=93cb3678';
+import { money } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const STEPS = [100, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000].map(k => k * 1000),

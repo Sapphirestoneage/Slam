@@ -1,0 +1,95 @@
+{
+ "note": "Every quiz, quick game and checkup of the public site. kind: quiz (drawn by js/site/quiz.js from def or skin), hilo (the game), link (a page that already exists). group is its heading in the Library and on quizzes.html. tool: the tool to try next (an id of data/site/tools.json) when a result names none. shelf: its header on the Questions page and under See all 20 questions, when that is not its group (Money twins sits under Together there and under Quizzes on quizzes.html). hidden: true keeps it off every public list. After a change: node tools/site_pages.mjs.",
+ "coach": "Knowing your type is step one. Turning it into a plan you can follow is what I do with clients.",
+ "quizzes": [
+  {
+   "id": "personality",
+   "short": "Money personality",
+   "kind": "quiz",
+   "group": "Quizzes",
+   "page": "money-personality.html",
+   "def": "personality",
+   "title": "What's your money personality?",
+   "description": "Eight taps, under two minutes. Find your money element (Water, Earth, Air, Fire or Spirit), its strength and its blind spot. Free, no sign-up.",
+   "deeper": "mirror",
+   "tool": "freespend"
+  },
+  {
+   "id": "firetype",
+   "short": "Kind of FIRE",
+   "kind": "quiz",
+   "group": "Quizzes",
+   "page": "what-kind-of-fire.html",
+   "def": "firetype",
+   "title": "What kind of FIRE are you?",
+   "description": "Lean, Fat, Coast, Barista or SPARKS? Ten taps give your FIRE type and a four-character FI Address that says where you are on the way. Free, no sign-up.",
+   "follow": "collapse",
+   "tool": "fire"
+  },
+  {
+   "id": "twins",
+   "short": "Money twins",
+   "kind": "quiz",
+   "group": "Quizzes",
+   "page": "money-twins.html",
+   "def": "twins",
+   "shelf": "Together",
+   "title": "Are you and your person money twins?",
+   "description": "Eight taps each. Send your link to a partner, friend or roommate and see your money match percent, where you click and where you clash. Free, no sign-up.",
+   "tool": "combine"
+  },
+  {
+   "id": "mirror",
+   "short": "Money Mirror",
+   "kind": "quiz",
+   "group": "Quizzes",
+   "page": "money-mirror.html",
+   "skin": "enneagram",
+   "title": "The Money Mirror: what really drives you?",
+   "description": "Go one layer deeper than your money element. Nine types, a few taps, and the pattern under your money habits. Free, no sign-up.",
+   "tool": "freespend"
+  },
+  {
+   "id": "collapse",
+   "short": "Quantum Collapse",
+   "kind": "quiz",
+   "group": "Quizzes",
+   "page": "quantum-collapse.html",
+   "skin": "collapse",
+   "title": "Quantum Collapse: what's your one first move?",
+   "description": "Two to five taps. Each one cuts the plans still possible, until one first move is left. Free, no sign-up.",
+   "tool": "windfall"
+  },
+  {
+   "id": "city-nyc",
+   "short": "New Yorker quiz",
+   "kind": "quiz",
+   "group": "Local editions",
+   "page": "new-yorker-money-quiz.html",
+   "def": "city-nyc",
+   "title": "What kind of New Yorker are you with money?",
+   "description": "Seven taps. Hustler, Deal Hunter, Regular, Nester or Five-Year Planner: your New York money type and the one move that fits it. Free, no sign-up.",
+   "tool": "rent"
+  },
+  {
+   "id": "hilo",
+   "short": "Higher or Lower",
+   "kind": "hilo",
+   "group": "Quick games",
+   "page": "higher-or-lower.html",
+   "def": "hilo",
+   "title": "Higher or Lower: what does it really grow to?",
+   "description": "Six quick rounds. Guess what small monthly amounts turn into over time, then see the real math. Free, no sign-up.",
+   "tool": "growth"
+  },
+  {
+   "id": "era",
+   "short": "Find your era",
+   "kind": "link",
+   "group": "Checkups",
+   "page": "find-your-era.html",
+   "title": "Find your era (60 seconds)",
+   "description": "Six or seven taps. Your money era and the first move that fits it."
+  }
+ ]
+}

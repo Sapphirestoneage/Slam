@@ -19,6 +19,10 @@ public, and so are its issues.
 | Supabase, tables `app_admins`, `admin_audit`, `account_setup`, `player_entitlements`, `content_packs` | The admin's email, the log of admin actions, the setup row, who holds which add-on, and the keys that open the sealed add-on files. | Admin, the database |
 | Supabase, tables `reports`, `save_failures`, `app_steps`, `first_numbers`, `link_opens` | Bug reports and counters. A visitor can add a row. They hold no plan and no name, unless a person types one into a report. | Anyone |
 | Supabase, tables `card_library`, `reg_*` | Reference lists. No personal data. | Admin |
+| Supabase, table `sent_tips` (after migration `20261220120000_sent_tips.sql`) | The weekly tips that were emailed: title, words, day. No address and nothing about a person. Anyone reads it; only the mail function adds to it. | The mail function |
+| Supabase, table `tip_waiting` (after migration `20261220160000_tip_waiting.sql`) | The addresses of people who asked for the weekly tip and have not confirmed yet: the address, when they tapped the button, whether the confirm email went. Only the mail function writes it; only the admin reads it. An address leaves it when the person unsubscribes. | The mail function |
+| Supabase, table `tip_queue` (after migration `20261220140000_tip_queue.sql`) | The weekly tips Eli wrote and has not sent yet: title, words, the page of one tool, the order. Nothing about a person. Only the admin reads, adds, changes or removes one. | The admin page |
+| Supabase, table `file_invites` (after migration `20261220100000_file_invites.sql`) | One row for each link the admin made for a file: the person's name, the sha256 of the link's token (never the token), when it was opened, who joined with it and when. A visitor holding a link can learn the name on it and whether it still works, nothing else. | Admin |
 | Supabase, tables `plan_starts`, `plan_members`, `plan_links`, `question_edits` (after the migrations of section 5, items 4 to 9) | A file a coach started for someone by email; who is on a shared plan; the read-only copy a share link shows (made by the owner's app from what they switched on, never the plan itself); the admin's changes to the wording of the questions. | Coach, the person, the person, admin |
 | Supabase, table `ai_passes` (after the migration of section 5) | One row for each AI pass: who and when. | The database |
 | GitHub, this repository | Code, tests, documents. No client data: private fixtures are `fixtures/*.local.json` and git ignores them. | Developers |
@@ -228,3 +232,26 @@ node tools/csp.mjs --check            the policy line of every page is current
 node tools/db_scratch.mjs --fingerprint
 npm audit                             known issues in the build tools
 ```
+
+## 10. The security pass of Dec 19 2026 (SLAM-LADDER-1, Run 1)
+
+What was checked, on the live database, and what it showed.
+
+- **Every table has row security on.** 31 tables, none open. Four have row security and no rule at all, which
+  means the app cannot read or write them, on purpose: `admin_audit`, `ai_passes`, `app_admins` and the new
+  `content_packs_shelf`.
+- **Each person sees only their own data.** A plan or a game is read by its owner; by a coach only when the owner
+  shares it and is that coach's client; by the people the owner put on the plan; and by the admin. `test/doors.test.js`
+  tries each door as a visitor, a stranger, a client, a coach and the admin (30 tests, all pass).
+- **Supabase's own security check** reports no error. Its warnings are of three kinds:
+  - Functions that run with the owner's rights and that a signed-in person may call (33). This is how the admin,
+    coach and plan functions work; each one checks who is calling on its first line, and the door tests call each
+    one as the wrong person. Two of them a visitor may call, by design: reading a share link and checking an
+    invite link, each by a long random token.
+  - Tables with row security and no rule (the four above). Intended.
+  - "Leaked password protection" is off. It is a switch in the Supabase dashboard (Authentication, Passwords).
+    Eli can turn it on today; it stops mattering when sign-in moves to Google and email links (Run 6).
+- **New in this run:** the shelf for a retired add-on (closed to everyone), and "Export all data" now holds every
+  table people save to. Both have door tests and an undo file.
+- **Not checked here:** the Supabase dashboard settings of section 6, and the sign-in providers, which only the
+  owner can open.

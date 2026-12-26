@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Profile: everything the person has told the app, on one page, each line with a Change button. The rows come from
-// math/audit.js (profile); this file only draws them. The account (save, share, sign out) and Export are at the bottom.
-import { h, btn, bar, rail, mount, status } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { profile } from '../math/audit.js?v=b055b5fe';
-import { accountCard, startOver } from './account.js?v=b055b5fe';
+// math/audit.js (profile); this file only draws them. The account, Export and the way to Settings are at the bottom.
+import { h, btn, bar, rail, mount, status } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { profile } from '../math/audit.js?v=93cb3678';
+import { accountCard } from './account.js?v=93cb3678';
+import { keptCard } from './kept.js?v=93cb3678';
 
 // Which groups are open stays while the person goes off to change a line and comes back.
 const open = new Set();
@@ -72,7 +73,7 @@ export function profileScreen(root, data, go, now = new Date()) {
         ? [
             h('p', { class: 'muted' }, 'Everything you have told the app. Tap Change on any line to fix it.'),
             pr.check.n
-              ? fold('check', pr.check.title, 'Guesses, old numbers and stand-ins', [
+              ? fold('check', pr.check.title, 'Guesses, old numbers, and typical numbers used for now', [
                   h('ul', { class: 'list checks' }, pr.check.todo.map(check)),
                 ])
               : h('p', { class: 'muted small' }, 'Nothing to check right now.'),
@@ -84,7 +85,6 @@ export function profileScreen(root, data, go, now = new Date()) {
             ),
           ]
         : h('p', { class: 'muted' }, 'Nothing here yet. Your answers show up on this page as you give them.'),
-      h('h2', {}, 'Your account'),
       accountCard(go),
       p.revealed
         ? h(
@@ -99,12 +99,7 @@ export function profileScreen(root, data, go, now = new Date()) {
             btn('Export', () => go('export'), 'ghost small')
           )
         : null,
-      h(
-        'p',
-        { class: 'smalllinks' },
-        h('a', { href: '../game/privacy.html' }, 'What is kept, and how to delete it'),
-        p.started ? startOver(go) : null
-      )
+      keptCard(go)
     )
   );
 }

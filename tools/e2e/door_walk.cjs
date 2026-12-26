@@ -63,7 +63,7 @@ const junk = page => page.evaluate(() => /undefined|NaN/.test((document.querySel
   await shot(page, '1-landing-390');
   await page.locator('#door summary').click();
   chk('What is this? opens in place', await page.locator('#door .door-what').isVisible());
-  chk('it shows the advice line and the blank FIRE sheet button', /Education and tools, not financial advice\./.test(await page.locator('#door').innerText()) && (await page.locator('#door a.door-sheet').getAttribute('href')).endsWith('/copy'));
+  chk('it shows the advice line and the blank FIRE sheet button', /Coaching and education, not investment advice\./.test(await page.locator('#door').innerText()) && (await page.locator('#door a.door-sheet').getAttribute('href')).endsWith('/copy'));
   chk('open: no sideways scroll, no undefined', !(await sideways(page)) && !(await junk(page)));
   await shot(page, '2-landing-open-390');
   await page.locator('#door summary').click();

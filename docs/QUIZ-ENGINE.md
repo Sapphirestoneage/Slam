@@ -59,6 +59,11 @@ Three kinds of result (`def.result.by`):
 - `rules`: the first rule whose condition holds names the card (Quantum Collapse). A rule marked `early` ends the quiz
   before every question is asked.
 
+An answer that claims nothing (SLAM-HOME-2): an option marked `open: true` ("None of these fit me", "I'm not sure")
+gives no points. When every question is answered and nothing is in front (no points, or a tie after an open answer),
+`qzOpen` says so and the result is the card named in `result.none` (`result.open` is true), not a type picked by a
+tie-break. On a code quiz an axis may name `none`, the pole shown when that axis is open (the FI Address shows "?").
+
 Two kinds of scoring (`def.scoring`): `sum` (points add up) and `average` (statements on a scale, each trait the
 average of its statements, each group the average of its traits: the Money Chart).
 

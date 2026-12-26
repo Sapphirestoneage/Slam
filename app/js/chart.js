@@ -83,6 +83,9 @@ export function lineChart({ xs, ys, ys2 = null, names = null, cap = null, xLabel
   return wrap;
 }
 
+// About 26 characters of the small type fit beside a block. Longer: squeezed to the room there is.
+const fit = text => (text.length > 26 ? { textLength: 136, lengthAdjust: 'spacingAndGlyphs' } : {});
+
 // Where money goes, as a flow: one block on the left (what comes in), a block for each place it goes on the right,
 // and a ribbon between them as thick as the amount. Every block carries its name and amount in words.
 export function flowChart({ title, from, total, outs, fmt }) {
@@ -109,7 +112,12 @@ export function flowChart({ title, from, total, outs, fmt }) {
         d: `M70,${a}C150,${a} 150,${b} 190,${b}V${b + ht}C150,${b + ht} 150,${a + o.amt * scale} 70,${a + o.amt * scale}Z`,
       }),
       s('rect', { class: 'sknode', x: 190, y: b, width: 6, height: ht }),
-      s('text', { class: 'caxis', x: 200, y: b + Math.min(ht, 24) / 2 + 4 }, `${o.label} ${fmt(o.amt)}`),
+      // A long name with its amount is drawn a little narrower so it ends inside the chart.
+      s(
+        'text',
+        { class: 'caxis', x: 200, y: b + Math.min(ht, 24) / 2 + 4, ...fit(`${o.label} ${fmt(o.amt)}`) },
+        `${o.label} ${fmt(o.amt)}`
+      ),
     ];
   });
   return s(

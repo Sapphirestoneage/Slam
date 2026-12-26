@@ -67,6 +67,25 @@
     "taxSetAside": 0.25,
     "retireAge": 65
   },
+  "limits2027": {
+    "year": 2027,
+    "checked": "2026-12-19: the 2027 limits, the catch-up amounts and the Roth IRA income ranges here were confirmed by Eli against IRS news release IR-2026-136 (SLAM-NAV-1, Part 0).",
+    "k401": 25500,
+    "ira": 7500,
+    "rothIncomeSingle": {
+      "from": 158000,
+      "to": 173000
+    },
+    "rothIncomeJoint": { "from": 250000, "to": 260000 },
+    "rothIncomeSeparate": { "from": 0, "to": 10000 },
+    "catchUpAge": 50,
+    "k401CatchUp": 8500,
+    "k401CatchUpHigher": 11750,
+    "k401CatchUpHigherFrom": 60,
+    "k401CatchUpHigherTo": 63,
+    "iraCatchUp": 1100,
+    "source": "IRS news release IR-2026-136 (Nov 12 2026) and Notice 2026-66: for 2027 the 401(k) employee limit is $25,500, the IRA limit is $7,500, and the Roth IRA income phase-out for single filers runs from $158,000 to $173,000. Given by Eli in the prompt SLAM-TOOLS-1 on Dec 19 2026; irs.gov does not open from the build machine, so the notice itself was not read here. Used by the guided retirement calculator (js/math/retireplan.js). The 2026 limits stay in limits. Not in the spec Reference data tab yet. Added in SLAM-TOOLS-2 (Eli, Dec 19 2026, same release and notice, again as given and not read here): the Roth IRA phase-out is $250,000 to $260,000 married filing jointly and $0 to $10,000 married filing separately; the catch-up from age 50 is $8,500 in a 401(k), or $11,750 at ages 60 to 63, and $1,100 in an IRA."
+  },
   "limits": {
     "401k": {
       "base": 24500,
@@ -527,6 +546,20 @@
     "date": "2026-12-12",
     "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
   },
+  "costGrowth": {
+    "about": "NEXTQ-1 (Dec 20 2026): how fast a recurring cost usually rises in a year. A cost box on a calculator carries its rate, folded under the box and shown grey as typical until the person taps their own. Each rate is the most recent one-year change a dated source prints, not a long-run average (QUESTIONS 717 asks Eli whether to hold to a long-run average instead). A key listed in guess has no dated source: it is a Guess for Eli.",
+    "rates": { "rent": 0.028, "propertyTax": 0.03, "homeInsurance": 0.046, "hoa": 0.03, "maintenance": 0.03, "carInsurance": 0.059 },
+    "sources": {
+      "rent": "Bureau of Labor Statistics, Consumer Price Index, rent of primary residence, US city average (series CUUR0000SEHA): up 2.8% over the 12 months ending September 2026. Read through a web search of the FRED page on Dec 20 2026; bls.gov was not opened from the build",
+      "propertyTax": "ATTOM, 2025 property tax analysis (published April 2026): the average tax bill on a single-family home rose about 3% in 2025, to $4,427. Read through a web search on Dec 20 2026",
+      "homeInsurance": "NerdWallet, home insurance pricing report 2026: premiums rose about 4.6% nationally from the first quarter of 2025 to the first quarter of 2026. Other 2026 reports run from 2.2% (Insurify, first half of 2026) to 4.8% (Matic). Read through a web search on Dec 20 2026",
+      "hoa": "Guess for Eli: no dated source was found for the yearly rise of HOA dues. 3% is a placeholder (QUESTIONS 717)",
+      "maintenance": "Guess for Eli: no dated source was found for the yearly rise of home maintenance. 3% is a placeholder, the same pace the rent or buy tool starts home values at (QUESTIONS 717)",
+      "carInsurance": "Bureau of Labor Statistics, Consumer Price Index, motor vehicle insurance: up 5.9% over the 12 months ending February 2026, as quoted in a web search on Dec 20 2026. Premium trackers print far less for 2026 (Insurify about 1%, ValuePenguin 0.67%), so QUESTIONS 717 asks Eli which to hold to"
+    },
+    "guess": ["hoa", "maintenance"],
+    "date": "2026-12-20"
+  },
   "typicalHome": {
     "about": "The SLAM app (Eli, Dec 12 2026): the home amounts to tap start from the typical price where the person lives (app/js/math/homes.js), by the answer to where they pay state tax. Median sale prices of existing homes.",
     "us": 416700,
@@ -570,12 +603,14 @@
     "source": "Experian, What's the Average Credit Limit on a Credit Card? (June 2026 data; by generation: Gen Z 18 to 29, Millennials 30 to 45, Gen X 46 to 61, Baby Boomers 62 to 80, Silent 81 and up)"
   },
   "typicalInvested": {
+    "checked": "All five bands checked by Eli against the Federal Reserve's 2025 Survey of Consumer Finances (released 2026), median retirement savings among families with retirement accounts, Dec 19 2026 (SLAM-NAV-2). 35 to 44 changed from $61,200 to $61,000.",
     "about": "Run SLAM-ONBOARD-1 (Nov 27 2026): the chip No idea, use typical on the question About how much do you have invested? of the game's opening (game/features/couldbe.js, cbTypical). The row for the player's age is the amount, as a Guess. No row from age 75: the chip does not show there.",
-    "byAge": [[0, 21000], [35, 61200], [45, 133000], [55, 239000], [65, 257000]],
+    "byAge": [[0, 21000], [35, 61000], [45, 133000], [55, 239000], [65, 257000]],
     "to": 74,
     "who": "families that have a retirement account: the median balance among them, by age of the reference person",
-    "source": "Federal Reserve Board, Survey of Consumer Finances 2025 (Changes in U.S. Family Finances from 2022 to 2025, released Oct 9 2026): retirement accounts, median value for families that hold them, under 35, 35 to 44, 45 to 54, 55 to 64 and 65 to 74. Read through a web search on Nov 27 2026 from summaries of the Fed's tables (richify.ai for each age; financebuzz.com gives the same 55 to 64 figure); federalreserve.gov was not reachable from the session, so the five figures are not yet checked against the Fed's own table. The all-ages median of the same table, $106,000, is in data/priors-2026.json as a Primary row",
-    "date": "2026-11-27"
+    "source": "Federal Reserve SCF 2025, median among families with retirement accounts",
+    "shown": "Federal Reserve survey of family finances, 2025: the typical amount among families with retirement accounts",
+    "date": "2026-12-19"
   },
   "hoursPerMonthFallback": 173,
   "lists": {

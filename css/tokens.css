@@ -75,3 +75,20 @@
 :root[data-density="compact"] { --row: 36px; --input: 30px; }
 /* Client view (R170): text 15% bigger. */
 :root[data-client-view="on"] { --scale: 1.15; }
+
+/* The public site (SLAM-LADDER-1): dark sapphire, the same values as the SLAM app (app/tokens.css) and the game, so
+   the whole product has one look. A page asks for it with data-theme="sapphire" on <html>; the computer's own
+   light or dark setting does not change it. One accent for things you can tap, mint for progress, amber for
+   "needs attention", no alarm color. */
+:root[data-theme="sapphire"] {
+  color-scheme: dark;
+  --bg: #050B24; --card: #0A1638; --text: #EEF3FF; --text-2: #9BB0EA;
+  --primary: #3560F0; --on-primary: #FFFFFF; --primary-dark: #050B24; --primary-light: #16245A;
+  --link: #9DB4FF;
+  --computed: #0F1F4D; --border-input: #4A68C8; --border-row: #16245A; --border-filled: #233F8F;
+  --topbar-icon-bg: #0F1F4D; --topbar-icon-fg: #EEF3FF;
+  --income: #63E0C0; --debt: #C9A7F5; --assets: #7FD4E0; --taxes: #A9B4FF; --needs: #9DB4FF; --goals: #F0A8D0;
+  --roughly: #0F1F4D; --guess: #C9A7F5; --warn: #FFB648; --danger: #FFB648; --good: #63E0C0; --amber: #FFB648; --saved: #0F3A3A;
+  --shadow: none; --shadow-lift: 0 6px 24px rgba(2, 5, 18, .6);
+  --chip: #0F1F4D; --chip-text: #EEF3FF;
+}

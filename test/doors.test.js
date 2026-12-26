@@ -63,10 +63,10 @@ const changed = r => (r.refused ? `refused: ${r.refused}` : r.count);
 // "kept out": the database said no, or said yes and touched nothing (row security hides the row).
 const keptOut = r => Boolean(r.refused) || (r.rows.length === 0 && r.count === 0);
 
-const TABLES = ['account_setup', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs',
-  'first_numbers', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
+const TABLES = ['account_setup', 'accounts', 'admin_audit', 'ai_passes', 'app_admins', 'app_steps', 'call_requests', 'card_library', 'coach_clients', 'coach_notes', 'coaches', 'content_packs', 'content_packs_shelf', 'email_list',
+  'file_invites', 'first_numbers', 'funnel_events', 'games', 'homework', 'link_opens', 'live_invites', 'live_lines', 'live_sessions', 'plan_links', 'plan_members', 'plan_starts', 'plans',
   'player_entitlements', 'question_edits', 'reg_features',
-  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures'];
+  'reg_fields', 'reg_flow_steps', 'reg_links', 'reg_modules', 'reports', 'save_failures', 'sent_tips', 'site_settings', 'space_members', 'spaces', 'tip_queue', 'tip_waiting'];
 
 test('the list of tables here is the list in the database (a new table needs its doors tried)', async () => {
   const { rows: found } = await db.root(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1`);
@@ -75,11 +75,13 @@ test('the list of tables here is the list in the database (a new table needs its
   assert.deepEqual(open, [], 'a table without row security');
 });
 
-test('a visitor reads the card library and the changes to the questions, and nothing else', async () => {
+test('a visitor reads the card library, the changes to the questions and the tips that were sent, and nothing else', async () => {
   for (const t of TABLES) {
     const r = await attempt(VISITOR, `select * from ${t}`);
     if (t === 'card_library') assert.equal(rows(r), 1);
     else if (t === 'question_edits') assert.equal(rows(r), 0, 'the questions are public; no change is in the scene');
+    else if (t === 'sent_tips') assert.equal(rows(r), 0, 'sent tips are public; none is in the scene');
+    else if (t === 'site_settings') assert.deepEqual(r.rows.map(x => x.key), ['founding_spots_left'], 'a visitor reads the founding spots left and no other key');
     else assert.ok(r.refused, `a visitor read ${t}`);
   }
 });
@@ -92,7 +94,7 @@ test('a visitor adds a report, a step, a first number and a link open, and nothi
   // not in someone's name, not already marked fixed
   assert.ok((await attempt(VISITOR, `insert into reports (type, note, owner) values ('bug', 'as Ana', '${P.ana}')`)).refused);
   assert.ok((await attempt(VISITOR, `insert into reports (type, note, status) values ('bug', 'x', 'fixed')`)).refused);
-  for (const t of TABLES.filter(x => !['reports', 'app_steps', 'first_numbers', 'link_opens'].includes(x)))
+  for (const t of TABLES.filter(x => !['reports', 'app_steps', 'first_numbers', 'link_opens', 'funnel_events', 'call_requests'].includes(x)))
     assert.ok((await attempt(VISITOR, `insert into ${t} default values`)).refused, `a visitor added to ${t}`);
 });
 
@@ -103,22 +105,22 @@ test('nobody but the owner of the database can empty a table (truncate ignores r
 
 test('nobody changes or removes a row in the tables a visitor can add to', async () => {
   for (const who of [VISITOR, P.out, P.cal])
-    for (const t of ['reports', 'app_steps', 'first_numbers', 'link_opens', 'save_failures', 'admin_audit', 'app_admins']) {
+    for (const t of ['reports', 'app_steps', 'first_numbers', 'link_opens', 'save_failures', 'admin_audit', 'app_admins', 'funnel_events', 'call_requests', 'email_list']) {
       assert.ok(keptOut(await attempt(who, `delete from ${t}`)), `${who ?? 'a visitor'} deleted from ${t}`);
       assert.ok(keptOut(await attempt(who, `update ${t} set ${t === 'app_admins' ? 'email' : 'id'} = ${t === 'app_admins' ? 'email' : 'id'}`)), `${who ?? 'a visitor'} updated ${t}`);
     }
 });
 
-test('a visitor can call two functions: the check of an invite link and the read of a share link', async () => {
+test('a visitor can call four functions: the check of an invite link, the name on a file link, the read of a share link, and the counts of the tools page', async () => {
   const { rows: fns } = await db.root(`select p.oid::regprocedure::text as sig, has_function_privilege('anon', p.oid, 'execute') as anon,
     has_function_privilege('authenticated', p.oid, 'execute') as signed, p.prosecdef as definer, coalesce(p.proconfig::text, '') as config
     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' order by 1`);
-  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'plan_link_read(text)']);
+  assert.deepEqual(fns.filter(f => f.anon).map(f => f.sig), ['live_invite_check(text)', 'peek_invite(text)', 'plan_link_read(text)', 'tool_counts(integer)']);
   // A function that runs with the owner's rights pins where it looks names up.
   for (const f of fns.filter(x => x.definer)) assert.match(f.config, /search_path=public, pg_temp/, `${f.sig} does not pin its search path`);
   // Trigger and helper functions are called by nobody.
-  const closed = ['audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
-    'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp'];
+  const closed = ['spaces_sweep', 'funnel_events_guard', 'call_requests_guard', 'audit_row', 'first_numbers_guard', 'link_opens_guard', 'reports_guard', 'reg_touch', 'share_code_of', 'games_keep_owner', 'games_guard', 'app_steps_guard', 'save_failures_guard',
+    'shelve_pack', 'unshelve_pack', 'plan_starts_guard', 'plan_members_guard', 'plans_keep_owner', 'plan_links_touch', 'question_edits_stamp', 'file_invite_status'];
   for (const f of fns.filter(x => closed.some(c => x.sig.startsWith(c + '(')))) assert.equal(f.signed, false, `${f.sig} can be called by a signed-in person`);
   const r = await attempt(VISITOR, `select live_invite_check('tok-of-cal-0123456789') as c`);
   assert.equal(r.rows[0].c.state, 'open');
@@ -136,6 +138,21 @@ test('every admin function refuses everyone who is not the admin', async () => {
   assert.equal((await attempt(P.soon, 'select is_admin() as a')).rows[0].a, false, 'an email on the list that was never confirmed is not the admin');
   assert.equal((await attempt(P.admin, 'select admin_overview() as o')).rows[0].o.admin, true);
   assert.ok((await attempt(P.admin, 'select delete_my_account()')).refused, 'the admin account is not deleted from the app');
+});
+
+test('"Export all data": the admin gets one file with every table that holds what a person saved', async () => {
+  const file = (await attempt(P.admin, 'select admin_backup() as b')).rows[0].b;
+  for (const k of ['accounts', 'games', 'plans', 'plan_members', 'plan_starts', 'homework', 'coach_clients', 'coach_notes', 'account_setup', 'reports', 'entitlements', 'audit'])
+    assert.ok(Array.isArray(file[k]), `the file has ${k}`);
+  assert.equal(file.plans.length, (await db.root('select count(*)::int as n from plans')).rows[0].n, 'every plan');
+  assert.equal(file.games.length, (await db.root('select count(*)::int as n from games')).rows[0].n, 'every game');
+  assert.equal(JSON.stringify(file).includes('"k":'), false, 'no key of an add-on is in the file');
+  const { readFileSync } = await import('node:fs');
+  const undo = readFileSync(new URL('../supabase/undo/20261219110000_export_all_data.sql', import.meta.url), 'utf8');
+  const mig = readFileSync(new URL('../supabase/migrations/20261219110000_export_all_data.sql', import.meta.url), 'utf8');
+  assert.equal((await db.root(undo)).refused, undefined, 'the undo runs');
+  assert.equal((await db.as(P.admin, 'select admin_backup() as b')).rows[0].b.plans, undefined, 'after the undo the file is the old one');
+  assert.equal((await db.root(mig)).refused, undefined, 'and the migration runs again');
 });
 
 test('nobody makes themselves a coach, an admin, a client of a coach, or the holder of a pack', async () => {
@@ -330,6 +347,28 @@ test('deleting your account takes everything of yours and nothing of anyone else
     (select count(*) from games)::int as other_games, (select count(*) from plans)::int as other_plans, (select count(*) from auth.users)::int as other_accounts`);
   assert.deepEqual(left.rows[0], { account: 0, games: 0, plans: 0, homework: 0, notes: 0, reports: 0, sessions: 0, lines: 0, ties: 0, fails: 0, other_games: 3, other_plans: 2, other_accounts: 7 });
   assert.ok((await attempt(VISITOR, 'select delete_my_account()')).refused);
+});
+
+test('a shelved add-on is served to nobody, and only the owner of the database shelves one or brings it back', async () => {
+  await attempt(P.admin, 'select 1');
+  for (const who of [VISITOR, P.out, P.ana, P.cal, P.admin]) {
+    assert.ok((await db.as(who, 'select * from content_packs_shelf')).refused, 'the shelf is closed');
+    assert.ok((await db.as(who, `select shelve_pack('extra')`)).refused, 'the app cannot shelve');
+    assert.ok((await db.as(who, `select unshelve_pack('extra')`)).refused, 'the app cannot bring one back');
+  }
+  await db.root(`select shelve_pack('extra', 'a test')`);
+  assert.equal(rows(await db.as(P.ana, 'select * from content_packs')), 0, 'the holder no longer gets it');
+  assert.equal(rows(await db.as(P.admin, 'select * from content_packs')), 0, 'nor does the admin');
+  assert.equal((await db.root('select payload from content_packs_shelf')).rows.length, 1, 'the row and its key are kept');
+  await db.root(`select unshelve_pack('extra')`);
+  assert.equal(rows(await db.as(P.admin, 'select * from content_packs')), 1);
+  const { readFileSync } = await import('node:fs');
+  const undo = readFileSync(new URL('../supabase/undo/20261219100000_packs_shelf.sql', import.meta.url), 'utf8');
+  await db.root(`select shelve_pack('extra', 'a test')`);
+  assert.equal((await db.root(undo)).refused, undefined, 'the undo runs');
+  assert.equal(rows(await db.as(P.admin, 'select * from content_packs')), 1, 'the undo brings a shelved add-on back');
+  const mig = readFileSync(new URL('../supabase/migrations/20261219100000_packs_shelf.sql', import.meta.url), 'utf8');
+  assert.equal((await db.root(mig)).refused, undefined, 'and the migration runs again after it');
 });
 
 // ---- The seven additions of 2026-12-13 (supabase/migrations/202612131*.sql). Each has its undo in supabase/undo. ----
@@ -528,6 +567,9 @@ test('each of the seven additions has an undo that runs, and puts the rules back
   assert.equal(added.length, 7);
   const one = await scratch();
   try {
+    // The file links of 2026-12-20 lean on plan_starts, so their undo runs first.
+    const later = '20261220100000_file_invites.sql';
+    await one.root(readFileSync(new URL(`undo/${later}`, dir), 'utf8'));
     for (const f of [...added].reverse()) {
       const r = await one.root(readFileSync(new URL(`undo/${f}`, dir), 'utf8'));
       assert.equal(r.refused, undefined, `the undo of ${f}`);
@@ -538,7 +580,7 @@ test('each of the seven additions has an undo that runs, and puts the rules back
     assert.deepEqual(rules.map(r => r.policyname), ['admin reads all plans', 'coach reads shared plans', 'players own their plan']);
     assert.equal((await one.root(`select column_default as d from information_schema.columns where table_name = 'plans' and column_name = 'share_with_coach'`)).rows[0].d, 'true');
     // And each runs again after its undo.
-    for (const f of added) assert.equal((await one.root(readFileSync(new URL(`migrations/${f}`, dir), 'utf8'))).refused, undefined, f);
+    for (const f of [...added, later]) assert.equal((await one.root(readFileSync(new URL(`migrations/${f}`, dir), 'utf8'))).refused, undefined, f);
   } finally {
     await one.close();
   }
@@ -555,4 +597,261 @@ test('plans change live on a call (2026-12-15): the file only adds plans to the 
   } finally {
     await one.close();
   }
+});
+
+// ---- The public site (supabase/migrations/20261219120000_public_site.sql) ----
+const SITE = `
+insert into accounts (owner, data) values ('${P.ana}', '{"name": "Ana"}'), ('${P.ben}', '{"name": "Ben"}');
+insert into spaces (id, packed) values ('space-of-ana-0001', 'ana-plan'), ('space-ana-and-cal', 'shared-plan'), ('space-of-ben-0001', 'ben-plan');
+insert into space_members (space_id, member) values ('space-of-ana-0001', '${P.ana}'), ('space-ana-and-cal', '${P.ana}'), ('space-ana-and-cal', '${P.cal}'), ('space-of-ben-0001', '${P.ben}');
+insert into site_settings (key, value) values ('private_note', '"x"');
+insert into email_list (email, item, result) values ('ana@example.com', 'personality', 'water');
+`;
+const site = async (who, sql) => { await db.root(`truncate auth.users, app_admins, content_packs, admin_audit, card_library, first_numbers, link_opens, app_steps, reg_modules, save_failures, coach_notes, spaces, funnel_events, call_requests, email_list restart identity cascade; delete from site_settings where key <> 'founding_spots_left'; ${SCENE} ${SITE}`); return db.as(who, sql); };
+
+test('the site account: yours alone; a plan opens for its members (a partner or a coach who joined) and nobody else', async () => {
+  assert.equal(rows(await site(P.ana, 'select * from accounts')), 1);
+  assert.equal(rows(await site(P.ben, 'select * from accounts')), 1);
+  assert.equal(rows(await site(P.out, 'select * from accounts')), 0);
+  assert.equal(rows(await site(P.admin, 'select * from accounts')), 0, 'the admin does not read accounts through the site');
+  assert.ok(keptOut(await site(P.ben, `update accounts set data = '{}' where owner = '${P.ana}'`)));
+  assert.ok((await site(P.out, `insert into accounts (owner, data) values ('${P.ana}', '{}')`)).refused, 'an account in someone else\'s name');
+  assert.equal(rows(await site(P.ana, 'select * from spaces')), 2);
+  assert.equal(rows(await site(P.cal, 'select * from spaces')), 1, 'the coach reads the plan shared with him, and only that one');
+  assert.equal((await site(P.cal, 'select packed from spaces')).rows[0].packed, 'shared-plan');
+  assert.equal(rows(await site(P.eve, 'select * from spaces')), 0, 'another coach reads nothing');
+  assert.equal(rows(await site(P.out, 'select * from spaces')), 0);
+  assert.equal(changed(await site(P.cal, `update spaces set packed = 'by-coach' where id = 'space-ana-and-cal'`)), 1, 'a member writes');
+  assert.ok(keptOut(await site(P.cal, `update spaces set packed = 'x' where id = 'space-of-ana-0001'`)), 'a coach does not write a plan that was not shared');
+  assert.ok(keptOut(await site(P.out, `update spaces set packed = 'x'`)));
+  assert.ok(keptOut(await site(P.out, 'delete from spaces')), 'nobody deletes a plan through the API');
+  assert.ok((await site(P.out, `insert into space_members (space_id, member) values ('space-of-ana-0001', '${P.ben}')`)).refused, 'nobody adds someone else to a plan');
+  assert.equal(rows(await site(P.cal, 'select * from space_members')), 1, 'a member sees their own memberships only');
+  assert.ok((await site(VISITOR, 'select is_space_member(\'space-of-ana-0001\')')).refused);
+});
+
+test('the site account: leaving a plan, and deleting the account, take the plans nobody else is on', async () => {
+  assert.equal(changed(await site(P.cal, `delete from space_members where space_id = 'space-ana-and-cal'`)), 1, 'a coach leaves');
+  assert.equal((await db.root('select count(*)::int as n from spaces')).rows[0].n, 3, 'the plan stays for its other member');
+  assert.ok(keptOut(await site(P.cal, `delete from space_members where member = '${P.ana}'`)), 'nobody removes another member');
+  await site(P.ana, 'select delete_my_account()');
+  const left = (await db.root(`select (select count(*) from accounts)::int as accounts, (select string_agg(id, ',' order by id) from spaces) as spaces, (select count(*) from space_members)::int as members`)).rows[0];
+  assert.deepEqual(left, { accounts: 1, spaces: 'space-ana-and-cal,space-of-ben-0001', members: 2 }, 'her own plan is gone; the shared one stays for the coach; Ben is untouched');
+});
+
+test('the funnel: anyone adds a step, nobody adds one in another name or with a step that is not on the list, only the admin reads', async () => {
+  const row = `'${id('a')}', 'tool_opened', 'rent'`;
+  assert.equal(changed(await site(VISITOR, `insert into funnel_events (anonymous_id, step, item) values (${row})`)), 1);
+  assert.equal(changed(await site(P.ana, `insert into funnel_events (anonymous_id, step, item, user_id, ref) values (${row}, '${P.ana}', 'moishehouse')`)), 1);
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step, item, user_id) values (${row}, '${P.ana}')`)).refused, 'a step in someone\'s name');
+  assert.ok((await site(P.out, `insert into funnel_events (anonymous_id, step, item, user_id) values (${row}, '${P.ana}')`)).refused);
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step) values ('${id('a')}', 'made_up')`)).refused);
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step, item) values ('${id('a')}', 'tool_opened', 'My rent is $2,000')`)).refused, 'free text as the item');
+  assert.ok((await site(VISITOR, `insert into funnel_events (anonymous_id, step, ref) values ('${id('a')}', 'tool_opened', 'Not A Ref!')`)).refused);
+  await site(VISITOR, `insert into funnel_events (anonymous_id, step, created_at) values ('${id('a')}', 'tool_opened', '2020-01-01')`);
+  assert.equal((await db.root(`select count(*)::int as n from funnel_events where created_at > now() - interval '1 minute'`)).rows[0].n, 1, 'the time is the database\'s');
+  assert.equal(rows(await db.as(P.admin, 'select * from funnel_events')), 1);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok(keptOut(await db.as(who, 'select * from funnel_events')), `${who ?? 'a visitor'} read the funnel`);
+  // the admin's counts (20261219130000_admin_funnel.sql): steps, items and partner links, and no id of a device
+  const f = (await db.as(P.admin, 'select admin_funnel(7) as f')).rows[0].f;
+  assert.deepEqual(f.steps, [{ step: 'tool_opened', people: 1, events: 1 }]);
+  assert.equal(f.items.length, 0); assert.equal(f.refs.length, 0); assert.doesNotMatch(JSON.stringify(f), /[0-9a-f]{8}-[0-9a-f]{4}-/);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok((await db.as(who, 'select admin_funnel(7)')).refused, `${who ?? 'a visitor'} read the funnel's counts`);
+  // the tools page's Most used (20261219140000_tool_counts.sql): anyone reads a tool's code and a count, and nothing else
+  await db.root(`insert into funnel_events (anonymous_id, step, item, ref) values ('${id('b')}', 'tool_opened', 'fire', 'moishehouse'), ('${id('b')}', 'tool_opened', 'fire', null), ('${id('b')}', 'quiz_started', 'twins', null)`);
+  await db.root(`insert into funnel_events (anonymous_id, step, item) values ('${id('b')}', 'tool_opened', 'efund')`); await db.root(`update funnel_events set created_at = now() - interval '45 days' where item = 'efund'`);
+  for (const who of [VISITOR, P.out, P.admin]) {
+    const got = await db.as(who, 'select * from tool_counts()');
+    assert.deepEqual(got.rows, [{ item: 'fire', opens: 2 }, { item: 'twins', opens: 1 }], `${who ?? 'a visitor'}: tools opened and quizzes started in the last 30 days; no step without a tool, no tool opened 45 days ago`);
+    assert.deepEqual(Object.keys(got.rows[0]), ['item', 'opens']); assert.doesNotMatch(JSON.stringify(got.rows), /[0-9a-f]{8}-[0-9a-f]{4}-|moishehouse/, 'no id of a device, no partner word');
+  }
+  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(90)')), 3, 'a longer look, 90 days at most');
+  assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(100000)')), 3); assert.equal(rows(await db.as(VISITOR, 'select * from tool_counts(null)')), 2);
+  for (const who of [VISITOR, P.out]) assert.ok(keptOut(await db.as(who, 'select * from funnel_events')), 'the rows themselves stay closed');
+  await db.root(`delete from funnel_events where anonymous_id = '${id('b')}'`);
+  await db.root(`insert into funnel_events (anonymous_id, step) select '${id('a')}', 'tool_opened' from generate_series(1, 19999)`);
+  assert.match((await db.as(VISITOR, `insert into funnel_events (anonymous_id, step) values ('${id('a')}', 'tool_opened')`)).refused, /too many rows/);
+});
+
+test('the site settings: a visitor reads the founding spots left, the admin sets it, nobody else changes anything', async () => {
+  assert.deepEqual((await site(VISITOR, `select value from site_settings where key = 'founding_spots_left'`)).rows, [{ value: 10 }]);
+  assert.equal(rows(await site(P.out, 'select * from site_settings')), 1, 'a signed-in person sees the public key only');
+  assert.equal(rows(await site(P.admin, 'select * from site_settings')), 2);
+  assert.equal(changed(await site(P.admin, `update site_settings set value = '7' where key = 'founding_spots_left'`)), 1);
+  for (const who of [VISITOR, P.out, P.cal]) {
+    assert.ok(keptOut(await site(who, `update site_settings set value = '0'`)), `${who ?? 'a visitor'} changed a setting`);
+    assert.ok((await site(who, `insert into site_settings (key, value) values ('x', '1')`)).refused);
+    assert.ok(keptOut(await site(who, 'delete from site_settings')));
+  }
+});
+
+test('the email list and the call requests: nobody reads an address but the admin; anyone asks for a call', async () => {
+  for (const who of [VISITOR, P.out, P.ana, P.cal]) {
+    assert.ok(keptOut(await site(who, 'select * from email_list')), `${who ?? 'a visitor'} read the email list`);
+    assert.ok((await site(who, `insert into email_list (email) values ('x@example.com')`)).refused, 'only the mail function adds an address');
+  }
+  assert.equal(rows(await site(P.admin, 'select * from email_list')), 1);
+  assert.ok((await site(VISITOR, `insert into call_requests (anonymous_id, answers, user_id) values ('${id('a')}', '{}', '${P.ana}')`)).refused);
+  assert.equal(changed(await site(VISITOR, `insert into call_requests (anonymous_id, answers) values ('${id('a')}', '{"worry": "debt"}')`)), 1);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok(keptOut(await db.as(who, 'select * from call_requests')), `${who ?? 'a visitor'} read the call requests`);
+  assert.equal(rows(await db.as(P.admin, 'select * from call_requests')), 1);
+  const file = (await site(P.admin, 'select admin_backup_site() as b')).rows[0].b;
+  for (const k of ['site_accounts', 'spaces', 'space_members', 'site_settings', 'email_list', 'call_requests']) assert.ok(Array.isArray(file[k]), `the site file has ${k}`);
+  for (const who of [VISITOR, P.out, P.cal]) assert.ok((await site(who, 'select admin_backup_site()')).refused);
+});
+
+// SLAM-INVITE-1: a file made with a name, and the one-time link that hands it over.
+test('a file link: the admin makes it, a visitor learns only the name, one signed-in person claims it once', async () => {
+  const hash = t => `encode(sha256(convert_to('${t}', 'UTF8')), 'hex')`, TOK = 'tok-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  const peek = async (who, t = TOK) => (await db.as(who, `select peek_invite('${t}') as c`)).rows[0].c;
+  const claim = async (who, t = TOK) => (await db.as(who, `select claim_file('${t}') as c`)).rows?.[0].c;
+  const file = async (name, data = '{"a": {"age": 41}}') => (await db.as(P.admin, `insert into plan_starts (name, data) values ('${name}', '${data}') returning id`)).rows[0].id;
+  const link = (f, name, t, extra = '', vals = '') => `insert into file_invites (file_id, display_name, token_hash${extra}) values ('${f}', '${name}', ${hash(t)}${vals})`;
+  await attempt(P.admin, 'select 1'); // a fresh scene
+  // a file needs a name or an email
+  assert.ok((await db.as(P.admin, `insert into plan_starts (data) values ('{}')`)).refused, 'a file with no name and no email');
+  const f1 = await file('Sam');
+  // only the admin makes a link, in their own name, unopened and unclaimed, for 14 days at most
+  for (const who of [VISITOR, P.out, P.ana, P.cal]) assert.ok((await db.as(who, link(f1, 'Sam', 'x'))).refused, `${who ?? 'a visitor'} made a link`);
+  assert.equal(changed(await db.as(P.admin, link(f1, 'Sam', TOK))), 1);
+  assert.ok((await db.as(P.admin, link(f1, 'Sam', 'y', ', claimed_by', `, '${P.out}'`))).refused, 'a link made already claimed');
+  assert.ok((await db.as(P.admin, link(f1, 'Sam', 'y', ', expires_at', `, now() + interval '90 days'`))).refused, 'a link good for longer than 14 days');
+  assert.ok((await db.as(P.admin, link(f1, 'Sam', 'y', ', token_hash', `, 'tok-raw'`))).refused, 'a raw token where the hash goes');
+  // the table: the admin only
+  assert.equal(rows(await db.as(P.admin, 'select * from file_invites')), 1);
+  for (const who of [VISITOR, P.out, P.ana, P.cal, P.eve]) {
+    assert.ok(keptOut(await db.as(who, 'select * from file_invites')), `${who ?? 'a visitor'} read the links`);
+    assert.ok(keptOut(await db.as(who, 'update file_invites set revoked_at = now()')), `${who ?? 'a visitor'} cancelled a link`);
+    assert.ok(keptOut(await db.as(who, 'delete from file_invites')));
+  }
+  assert.ok((await db.as(P.admin, `update file_invites set claimed_by = '${P.admin}'`)).refused, 'the admin cannot mark a link claimed');
+  assert.ok((await db.as(P.admin, `update file_invites set expires_at = now() + interval '1 year'`)).refused, 'nor make it last longer');
+  const kept = (await db.root('select token_hash from file_invites')).rows[0].token_hash;
+  assert.match(kept, /^[0-9a-f]{64}$/); assert.ok(!kept.includes('AAAA'), 'the raw token is not in the table');
+  // a visitor: the name and the status, nothing else; the first look is noted
+  assert.deepEqual(await peek(VISITOR, 'no-such-token'), { status: 'not_found' });
+  assert.deepEqual(await peek(VISITOR, kept), { status: 'not_found' }, 'the hash from the table is not a working token');
+  assert.equal((await db.root('select opened_at from file_invites')).rows[0].opened_at, null);
+  assert.deepEqual(await peek(VISITOR), { display_name: 'Sam', status: 'ok' });
+  const opened = (await db.root('select opened_at from file_invites')).rows[0].opened_at; assert.ok(opened);
+  assert.deepEqual(await peek(P.out), { display_name: 'Sam', status: 'ok' });
+  assert.equal(String((await db.root('select opened_at from file_invites')).rows[0].opened_at), String(opened), 'only the first look is stamped');
+  // claiming: signed in only
+  assert.ok((await db.as(VISITOR, `select claim_file('${TOK}')`)).refused, 'a visitor claimed a file');
+  assert.deepEqual(await claim(P.out, 'no-such-token'), { status: 'not_found' });
+  // a new person (no plan yet): the file is theirs, coach on, and what was filled in comes back
+  assert.deepEqual(await claim(P.out), { status: 'ok', display_name: 'Sam', merged: false, data: { a: { age: 41 } } });
+  assert.deepEqual((await db.root(`select share_with_coach as s, data from plans where owner = '${P.out}'`)).rows[0], { s: true, data: {} });
+  const row = (await db.root('select claimed_by, claimed_email, claimed_at is not null as at from file_invites')).rows[0];
+  assert.deepEqual(row, { claimed_by: P.out, claimed_email: 'out@example.com', at: true });
+  assert.equal((await db.root(`select claimed_by from plan_starts where id = '${f1}'`)).rows[0].claimed_by, P.out, 'the coach-made file is archived: it left the waiting list');
+  // claim twice: someone else gets "used"; the same person gets the same answer again (a claim cut off can finish)
+  assert.deepEqual(await claim(P.ben), { status: 'used' });
+  assert.deepEqual(await peek(VISITOR), { display_name: 'Sam', status: 'used' });
+  assert.equal((await claim(P.out)).status, 'ok'); assert.deepEqual((await claim(P.out)).data, { a: { age: 41 } });
+  assert.equal((await db.root(`select count(*)::int as n from plans where owner = '${P.ben}' and share_with_coach`)).rows[0].n, 0, 'a refused claim changed nothing');
+  // expired
+  const f2 = await file('Old'); await db.as(P.admin, link(f2, 'Old', 'tok-old'));
+  await db.root(`update file_invites set expires_at = now() - interval '1 minute' where display_name = 'Old'`);
+  assert.deepEqual(await peek(VISITOR, 'tok-old'), { display_name: 'Old', status: 'expired' }); assert.deepEqual(await claim(P.ben, 'tok-old'), { status: 'expired' });
+  // revoked by the admin (New link, Cancel link)
+  const f3 = await file('Gone'); await db.as(P.admin, link(f3, 'Gone', 'tok-gone'));
+  assert.equal(changed(await db.as(P.admin, `update file_invites set revoked_at = now() where display_name = 'Gone'`)), 1);
+  assert.deepEqual(await peek(VISITOR, 'tok-gone'), { display_name: 'Gone', status: 'revoked' }); assert.deepEqual(await claim(P.ben, 'tok-gone'), { status: 'revoked' });
+  await db.as(P.admin, link(f3, 'Gone', 'tok-gone-2'));
+  assert.deepEqual(await peek(VISITOR, 'tok-gone-2'), { display_name: 'Gone', status: 'ok' }, 'the new link works; the old one does not');
+  // someone who already has a plan (Ben keeps coach off): their plan and their choice stay; the app merges what comes back
+  assert.deepEqual(await claim(P.ben, 'tok-gone-2'), { status: 'ok', display_name: 'Gone', merged: true, data: { a: { age: 41 } } });
+  assert.deepEqual((await db.root(`select share_with_coach as s, data from plans where owner = '${P.ben}'`)).rows[0], { s: false, data: { a: { age: 40 } } });
+  // the old way, by email, still hands over a file started before
+  assert.ok((await db.as(P.out, 'select * from file_invites')).rows.length === 0);
+});
+
+// SLAM-INVITE-2: the tips that were sent. Anyone reads them; only the mail function (the project's own key) adds one.
+test('sent tips: anyone reads them, and nobody but the mail function adds, changes or removes one', async () => {
+  await attempt(P.admin, 'select 1');
+  await db.root(`insert into sent_tips (title, body, sent_on) values ('Older', 'One.', '2026-12-01'), ('Newer', 'Two.', '2026-12-15')`);
+  for (const who of [VISITOR, P.out, P.cal, P.admin]) {
+    const r = await db.as(who, 'select title, body, sent_on from sent_tips order by sent_on desc');
+    assert.deepEqual(r.rows.map(x => x.title), ['Newer', 'Older'], `${who ?? 'a visitor'} reads the sent tips`);
+    assert.ok((await db.as(who, `insert into sent_tips (title, body) values ('Mine', 'Words.')`)).refused, `${who ?? 'a visitor'} added a tip`);
+    assert.ok(keptOut(await db.as(who, `update sent_tips set title = 'Changed'`)), `${who ?? 'a visitor'} changed a tip`);
+    assert.ok(keptOut(await db.as(who, 'delete from sent_tips')), `${who ?? 'a visitor'} removed a tip`);
+  }
+  assert.equal((await db.root('select count(*)::int as n from sent_tips')).rows[0].n, 2);
+  assert.ok((await db.root(`select 1`)).rows, 'the owner of the database (the function\'s key) is not held back by these rules');
+  await db.root('delete from sent_tips');
+});
+
+// SLAM-INVITE-6: an account that is deleted gets no more tips.
+test('deleting your account takes your address off the weekly tip (the waiting table and the tip list), and nobody else\'s', async () => {
+  await attempt(P.admin, 'select 1');
+  const mail = (await db.root(`select email from auth.users where id = '${P.ana}'`)).rows[0].email;
+  await db.root(`delete from tip_waiting; delete from email_list;
+    insert into tip_waiting (email, status) values ('${mail}', 'confirmed'), ('other@example.com', 'waiting');
+    insert into email_list (email, item) values ('${mail}', 'weeklytip'), ('other@example.com', 'weeklytip')`);
+  await db.as(P.ana, 'select delete_my_account()');
+  const left = (await db.root(`select (select string_agg(email, ',') from tip_waiting) as waiting, (select string_agg(email, ',') from email_list where item = 'weeklytip') as tips,
+    (select count(*) from auth.users where id = '${P.ana}')::int as account`)).rows[0];
+  assert.deepEqual(left, { waiting: 'other@example.com', tips: 'other@example.com', account: 0 });
+  await db.root('delete from tip_waiting; delete from email_list');
+});
+
+// SLAM-INVITE-5: the addresses waiting for the weekly tip. Only the mail function writes; only the admin reads.
+test('the waiting tip list: nobody but the mail function adds, changes or removes an address, and only the admin reads it', async () => {
+  await attempt(P.admin, 'select 1');
+  await db.root(`insert into tip_waiting (email) values ('waiting@example.com')`);
+  for (const who of [VISITOR, P.out, P.cal]) {
+    assert.ok(keptOut(await db.as(who, 'select * from tip_waiting')), `${who ?? 'a visitor'} read the waiting list`);
+    assert.ok((await db.as(who, `insert into tip_waiting (email) values ('mine@example.com')`)).refused, `${who ?? 'a visitor'} added an address`);
+    assert.ok(keptOut(await db.as(who, `update tip_waiting set status = 'confirmed'`)), `${who ?? 'a visitor'} confirmed an address`);
+    assert.ok(keptOut(await db.as(who, 'delete from tip_waiting')), `${who ?? 'a visitor'} removed an address`);
+  }
+  assert.deepEqual((await db.as(P.admin, 'select email, status from tip_waiting')).rows, [{ email: 'waiting@example.com', status: 'waiting' }]);
+  assert.ok((await db.as(P.admin, `insert into tip_waiting (email) values ('admin@example.com')`)).refused, 'the admin reads and does not write');
+  assert.ok(keptOut(await db.as(P.admin, `update tip_waiting set status = 'confirmed'`)));
+  assert.ok((await db.root(`insert into tip_waiting (email) values ('waiting@example.com')`).catch(e => ({ refused: String(e) }))).refused, 'one row for an address');
+  assert.ok((await db.root(`insert into tip_waiting (email, status) values ('b@example.com', 'sent')`).catch(e => ({ refused: String(e) }))).refused, 'a status is waiting, asked or confirmed');
+  await db.root('delete from tip_waiting');
+  // The mail function works as the project's own role, which holds only what a migration grants it by name.
+  const may = async (t, what) => (await db.root(`select has_table_privilege('service_role', 'public.${t}', '${what}') as ok`)).rows[0].ok;
+  for (const what of ['select', 'insert', 'update', 'delete']) assert.ok(await may('tip_waiting', what), `the mail function may ${what} tip_waiting`);
+  for (const [t, what] of [['email_list', 'select'], ['email_list', 'insert'], ['email_list', 'update'], ['call_requests', 'select'], ['sent_tips', 'insert']]) assert.ok(await may(t, what), `the mail function may ${what} ${t}`);
+  for (const [t, what] of [['email_list', 'delete'], ['sent_tips', 'update'], ['sent_tips', 'delete'], ['call_requests', 'insert'], ['plans', 'select'], ['tip_queue', 'select'], ['file_invites', 'select']]) assert.ok(!(await may(t, what)), `the mail function may not ${what} ${t}`);
+});
+
+// SLAM-INVITE-3: the queue of weekly tips. Only the admin reads, adds, changes or removes one; a sent tip keeps its link.
+test('the tip queue: only the admin reads, adds, changes or removes a tip, and it starts with twelve', async () => {
+  await attempt(P.admin, 'select 1');
+  const { readFileSync, existsSync } = await import('node:fs');
+  const first = (await db.root('select title, body, link from tip_queue order by position')).rows;
+  if (first.length) { // the twelve first tips: plain words, and each points to a public page that exists
+    assert.equal(first.length, 12);
+    for (const t of first) {
+      assert.ok(existsSync(new URL(`../${t.link}`, import.meta.url)), `${t.title}: ${t.link} is a page of the site`);
+      assert.ok(!/[\u2014\u2013]/.test(t.title + t.body), `${t.title}: no long dashes`);
+      const n = t.body.split(/(?<=[.?!])\s+/).length;
+      assert.ok(n >= 2 && n <= 4, `${t.title}: ${n} sentences`);
+    }
+  }
+  await db.root(`delete from tip_queue; insert into tip_queue (position, title, body, link) values (1, 'One', 'Words. More words.', 'fire-number.html'), (2, 'Two', 'Words. More words.', null)`);
+  for (const who of [VISITOR, P.out, P.cal]) {
+    const r = await db.as(who, 'select * from tip_queue');
+    assert.ok(r.refused || r.rows.length === 0, `${who ?? 'a visitor'} read the queue`);
+    assert.ok((await db.as(who, `insert into tip_queue (title, body) values ('Mine', 'Words.')`)).refused, `${who ?? 'a visitor'} added a tip`);
+    assert.ok(keptOut(await db.as(who, `update tip_queue set title = 'Changed'`)), `${who ?? 'a visitor'} changed a tip`);
+    assert.ok(keptOut(await db.as(who, 'delete from tip_queue')), `${who ?? 'a visitor'} removed a tip`);
+  }
+  assert.deepEqual((await db.as(P.admin, 'select title from tip_queue order by position')).rows.map(r => r.title), ['One', 'Two']);
+  assert.equal(changed(await db.as(P.admin, `insert into tip_queue (position, title, body, link) values (3, 'Three', 'Words.', 'money-twins.html')`)), 1);
+  assert.equal(changed(await db.as(P.admin, `update tip_queue set position = 0 where title = 'Three'`)), 1);
+  assert.equal(changed(await db.as(P.admin, `delete from tip_queue where title = 'Two'`)), 1);
+  assert.ok((await db.as(P.admin, `insert into tip_queue (title, body, link) values ('Bad', 'Words.', 'https://elsewhere.example/x')`)).refused, 'a link is a page of the site, never another address');
+  assert.ok((await db.as(P.admin, `insert into tip_queue (title, body) values (E'Two\\nlines', 'Words.')`)).refused, 'a title is one line');
+  await db.root(`insert into sent_tips (title, body, link) values ('Sent', 'Words.', 'fire-number.html')`);
+  assert.deepEqual((await db.as(VISITOR, 'select link from sent_tips')).rows, [{ link: 'fire-number.html' }]);
+  const undo = readFileSync(new URL('../supabase/undo/20261220140000_tip_queue.sql', import.meta.url), 'utf8'), again = readFileSync(new URL('../supabase/migrations/20261220140000_tip_queue.sql', import.meta.url), 'utf8');
+  assert.equal((await db.root(undo)).refused, undefined, 'the undo runs');
+  assert.equal((await db.root(again)).refused, undefined, 'and the migration runs again after it');
+  await db.root('delete from sent_tips');
 });

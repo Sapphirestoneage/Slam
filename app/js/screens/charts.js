@@ -2,12 +2,12 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=b055b5fe';
-import { lineChart, flowChart } from '../chart.js?v=b055b5fe';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=b055b5fe';
-import { moneyFlow } from '../math/flow.js?v=b055b5fe';
-import { rangeFor } from '../math/sharpen.js?v=b055b5fe';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=b055b5fe';
+import { h, math } from '../ui.js?v=93cb3678';
+import { lineChart, flowChart } from '../chart.js?v=93cb3678';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=93cb3678';
+import { moneyFlow } from '../math/flow.js?v=93cb3678';
+import { rangeFor } from '../math/sharpen.js?v=93cb3678';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=93cb3678';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -48,7 +48,6 @@ export function overTime(p, now = new Date()) {
         names: ['Following your plan', 'At today\u2019s pace'],
         xLabel: a => `Age ${a}`,
         yLabel: short,
-        cap: g.fi * 1.6,
         target: { y: g.fi, label: `FI: ${short(g.fi)}` },
         tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
       }),

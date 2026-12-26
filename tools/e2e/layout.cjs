@@ -315,7 +315,8 @@ function scan(opt) {
   const KIND_WORD = k => ({ box: 'box', 'box.pct': 'percent box', 'box.note': 'note box', select: 'dropdown', toggle: 'toggle', status: 'status pill', 'button.caret': 'Details button', 'button.menu-btn': '... button', 'button.will-get': 'Will get it button', 'button.from-btn': 'From button' }[k] || k.replace('button.', '').replace(/^btn$/, 'button') + (k.startsWith('button.') && k !== 'button.btn' ? ' button' : ''));
   const ctrlsIn = el => [...el.querySelectorAll(CTRLS)].filter(c => vis(c) && !c.parentElement.closest('label.field, .field, .seg, button, a.btn, [role=button], .pop') && !c.closest('tr.more, .pop'));
   // A row of answer chips (tap picks, timing chips) is one answer, not a column: column leaves its chips out.
-  const lined = c => !c.matches('.pick, .tag') && !c.closest('.picks, .tap-pick, .timing-chips, .day-grid');
+  // The same for a question of the card checker (.cp-q): its chips wrap, and "None of these" ends each row wherever the row ends.
+  const lined = c => !c.matches('.pick, .tag') && !c.closest('.picks, .tap-pick, .timing-chips, .day-grid, .cp-q .st-chips, .st-field > .st-chips'); // a field's chips sit in one grid of equal columns; a chip with words ("Nothing") is matched by its words, which shifted the count of the row
   const rowSets = () => {
     if (rowsCache) return rowsCache;
     const sets = [];
@@ -426,7 +427,9 @@ function scan(opt) {
   // footer never, a stuck header only where it floats below the bars above it (DESIGN.md rule 4).
   if (opt.checks.includes('sticky')) {
     const SKIP = '.topbar, .subtabs, .tabs, .toast, .pop, .report-this, .tracker, .parking-dock, .bulk-host, .ft-overlay, .find-overlay, [aria-modal="true"]';
-    const bars = [...document.querySelectorAll('.topbar, .subtabs')].filter(vis).map(b => b.getBoundingClientRect()).filter(r => r.top < innerHeight / 3); // the bars stuck at the top
+    // The bars stuck at the top: the planner's (.topbar, .subtabs), and the one bar of a stand-alone page (.st-top) or of
+    // a page of the public site (.si-top). US vs Israel (aliyah.html) has column heads that ride flush under .st-top.
+    const bars = [...document.querySelectorAll('.topbar, .subtabs, .st-top, .si-top')].filter(vis).map(b => b.getBoundingClientRect()).filter(r => r.top < innerHeight / 3);
     const barsBottom = Math.max(0, ...bars.map(r => r.bottom));
     const stickies = [...document.querySelectorAll('body *')].filter(el => getComputedStyle(el).position === 'sticky' && vis(el) && !el.closest(SKIP) && !el.parentElement.closest('[style*="sticky"]'));
     const rowCtrls = rowSets().flatMap(s => s.rows.flatMap(row => ctrlsIn(row.el).map(c => ({ c, row }))));
@@ -576,7 +579,7 @@ async function newContext(browser) {
   }
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
-  await page.goto(`${BASE}/#/home/session`, { waitUntil: 'load' }); await settle(page, 700);
+  await page.goto(`${BASE}/planner.html#/home/session`, { waitUntil: 'load' }); await settle(page, 700);
   return { ctx, page };
 }
 // Fast Track with simple numbers, scanning each step; finish only when asked.
@@ -696,7 +699,7 @@ async function fixedBill(page) {
 }
 
 async function runClient(page, client) {
-  const home = `${BASE}/#/home/session`;
+  const home = `${BASE}/planner.html#/home/session`;
   for (const width of WIDTHS) {
     for (const theme of THEMES) {
       console.log(`  ${client} at ${width} ${theme}...`);

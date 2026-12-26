@@ -57,7 +57,7 @@ const ALWAYS = { 'default-src': ["'none'"], 'base-uri': ["'none'"], 'form-action
 
 export function pages() {
   const html = (dir, kind) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter(f => f.endsWith('.html')).map(f => [join(dir, f), kind]) : []);
-  return [...html('', 'web'), ...html('app', 'app'), ...html('game', 'game'), ...['era', 'registry', 'intake'].flatMap(d => html(join('game', d), 'game'))];
+  return [...html('', 'web'), ...html('app', 'app'), ...html(join('app', 'join'), 'app'), ...html('game', 'game'), ...['era', 'registry', 'intake'].flatMap(d => html(join('game', d), 'game'))];
 }
 
 const INLINE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
@@ -76,6 +76,8 @@ export function lineFor(html, kind) {
   // The game's Export and Import (game/features/book.js) make and read the plan's spreadsheet with the same
   // library, so the one game page that loads that script names the one file too.
   if (kind === 'game' && /<script[^>]*\bsrc="features\/book\.js/.test(html)) named.push(sheetLibrary());
+  // aliyah.html (US vs Israel) reads the day's shekel rate; that one page may ask that one host, and sends nothing personal
+  if (kind === 'web' && /<script[^>]*\bsrc="js\/solo\/aliyah\.js/.test(html)) p['connect-src'] = [...p['connect-src'], 'https://api.frankfurter.dev'];
   p['script-src'] = [...p['script-src'], ...new Set(named), ...new Set(hashes)];
   const text = Object.entries(p).map(([k, v]) => `${k} ${v.join(' ')}`).join('; ');
   return `<meta http-equiv="Content-Security-Policy" content="${text}">`;

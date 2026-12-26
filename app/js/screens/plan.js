@@ -3,29 +3,31 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { terms } from '../terms.js?v=b055b5fe';
-import { steps, answered } from '../flow.js?v=b055b5fe';
-import { roughLine } from '../math/rough.js?v=b055b5fe';
-import { guesses } from '../math/sharpen.js?v=b055b5fe';
-import { returnOf, drawOf } from '../math/retire.js?v=b055b5fe';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=b055b5fe';
-import { labelOf } from '../math/flow.js?v=b055b5fe';
-import { numberFor } from '../math/moves.js?v=b055b5fe';
-import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=b055b5fe';
-import { focusAll } from '../math/focus.js?v=b055b5fe';
-import { level } from '../math/levels.js?v=b055b5fe';
-import { checkinCard } from './recur.js?v=b055b5fe';
-import { audit } from '../math/audit.js?v=b055b5fe';
-import { road } from './road.js?v=b055b5fe';
-import { todoBox, sessionCard } from './setup.js?v=b055b5fe';
-import { upToCard, logSpend } from './keep.js?v=b055b5fe';
-import { calLink, sharpenCard } from './outlook.js?v=b055b5fe';
-import * as auth from '../auth.js?v=b055b5fe';
-import { pct, dayMonth, monthYear } from '../math/fmt.js?v=b055b5fe';
-import { lead } from '../math/live.js?v=b055b5fe';
-import { gentleHero, bigNumbers } from './livecall.js?v=b055b5fe';
+import { gather } from '../math/gather.js?v=93cb3678';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { steps, stillOpen } from '../flow.js?v=93cb3678';
+import { roughLine } from '../math/rough.js?v=93cb3678';
+import { guesses } from '../math/sharpen.js?v=93cb3678';
+import { returnOf, drawOf } from '../math/retire.js?v=93cb3678';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=93cb3678';
+import { labelOf } from '../math/flow.js?v=93cb3678';
+import { numberFor } from '../math/moves.js?v=93cb3678';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=93cb3678';
+import { focusAll } from '../math/focus.js?v=93cb3678';
+import { checkinCard } from './recur.js?v=93cb3678';
+import { audit } from '../math/audit.js?v=93cb3678';
+import { road } from './road.js?v=93cb3678';
+import { todoBox, sessionCard } from './setup.js?v=93cb3678';
+import { upToCard, logSpend } from './keep.js?v=93cb3678';
+import { calLink, sharpenCard } from './outlook.js?v=93cb3678';
+import * as auth from '../auth.js?v=93cb3678';
+import { pct, dayMonth } from '../math/fmt.js?v=93cb3678';
+import { lead } from '../math/live.js?v=93cb3678';
+import { checkin } from '../math/outlook.js?v=93cb3678';
+import { pieces } from '../math/onepage.js?v=93cb3678';
+import { gentleHero, bigNumbers } from './livecall.js?v=93cb3678';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -33,7 +35,10 @@ export function sureness(p, data) {
     .map(s => store.statusOf(s.key));
   const items = [...(p.debts || []), ...(p.accounts || [])].flatMap(x => Object.values(x.st || {}));
   const all = [...typed, ...items];
-  const word = guesses(p).length ? 'Rough' : all.every(x => x === 'exact' || x === 'skip') ? 'Exact' : 'Close';
+  // A question still open, or an amount skipped for now, is a gap: the plan is rough until it is filled.
+  const gaps = stillOpen(p, data),
+    rough = guesses(p).length || gaps.open || gaps.skipped;
+  const word = rough ? 'Rough' : all.every(x => x === 'exact' || x === 'skip') ? 'Exact' : 'Close';
   // In words on Today: how much of the plan is typed in and checked, and how much is still a guess.
   const says = { Rough: 'A rough estimate', Close: 'A close estimate', Exact: 'Exact numbers' }[word];
   return { word, says };
@@ -43,52 +48,102 @@ export function plan(root, data, go) {
   const p = store.get(),
     now = new Date(),
     wide = isWide();
-  const missing = steps(p, data).filter(s => !answered(s, p));
-  if (missing.length) return go(`q/${missing[0].key}`);
   const st = standing(p, now),
     moves = thingsToDo(p, now),
     sure = sureness(p, data),
     came = focusAll(p, now);
 
+  // Net worth under zero, or FI more than 20 years off: the next milestone leads, and the big numbers wait one tap
+  // down (SLAM-LIVECALL-1). There the road is not drawn again, and the answer is left out when it is the task itself.
+  const ld = lead(p, now);
   // The one sentence that answers what they came for (ticket 21), or where they stand when they named nothing.
   const hero = h(
     'section',
     { class: 'hero' },
     h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
     h('h1', {}, came[0] ? terms(came[0].head) : st.line),
-    came[0]?.rest ? h('p', { class: 'muted' }, terms(came[0].rest)) : null,
-    stepBar(p, st, go, now),
-    btn('Try a what-if', () => go('whatif'), 'ghost small')
+    came[0]?.more ? h('p', { class: 'muted' }, terms(came[0].more)) : null,
+    ld.gentle ? null : stepBar(p, st, go, now)
   );
-  // Net worth under zero, or FI more than 20 years off: the next milestone and the first step lead, and the big
-  // numbers wait one tap down (SLAM-LIVECALL-1).
-  const ld = lead(p, now),
-    top = ld.gentle
-      ? gentleHero(ld, [stepBar(p, st, go, now), btn('Try a what-if', () => go('whatif'), 'ghost small')])
-      : hero,
-    big = x => (ld.gentle ? bigNumbers(hero, x) : x);
-  // One thing to do on a phone, with the rest a tap away. All of them on the desk. Then what is going right, and
-  // what was set aside (to bring back).
+  const top = ld.gentle ? gentleHero(ld, [stepBar(p, st, go, now)]) : hero,
+    big = x => (ld.gentle ? bigNumbers(came[0]?.why === 'stress' ? null : hero, x) : x);
+  // On a phone Today holds one thing to do; the whole list is one tap away, on Tasks. The desk has room for it all.
+  const list = wholeList(p, go, now, () => go('plan'), wide),
+    more = moves.length - 1 + keepDoing(p).length;
+  const one = h(
+    'section',
+    { class: 'mv' },
+    h('h2', {}, 'Your next thing to do'),
+    h('ol', { class: 'moves' }, moveCard(moves[0], 0, go)),
+    h(
+      'section',
+      { class: 'card slim' },
+      h(
+        'div',
+        {},
+        h('strong', {}, 'Your whole list'),
+        more ? h('small', { class: 'muted' }, `${more} more on it`) : null
+      ),
+      btn('Open', () => go('tasks'), 'ghost small')
+    )
+  );
+  const foot = h(
+    'p',
+    { class: 'muted small' },
+    `Numbers are in today’s dollars. Returns assume ${pct(returnOf(p))} a year after ` +
+      `inflation and a ${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
+  );
+
+  mount(
+    root,
+    rail(go),
+    wide
+      ? h(
+          'main',
+          { class: 'today desk' },
+          sessionCard(p, data, go, () => go('plan')),
+          openBar(p, data, go),
+          roughBar(p, data, go, now),
+          top,
+          upToCard(p, go, now),
+          big(tiles(p, now, go)),
+          h('div', { class: 'deskrow' }, list.move, h('div', {}, coachCard(), jobs(p, data, go, now))),
+          list.why,
+          foot
+        )
+      : h(
+          'main',
+          { class: 'today' },
+          sessionCard(p, data, go, () => go('plan')),
+          openBar(p, data, go),
+          roughBar(p, data, go, now),
+          top,
+          one,
+          coachCard(),
+          big(tiles(p, now, go)),
+          jobs(p, data, go, now),
+          foot
+        )
+  );
+}
+
+// The whole list: every thing to do, what is going right, what was set aside (to bring back), your own to-dos, and
+// what you came for in your order. Tasks shows it on a phone; the desk shows it on Today. "again" redraws the page.
+export function wholeList(p, go, now, again, desk = false) {
+  const moves = thingsToDo(p, now),
+    came = focusAll(p, now);
   const rest = moves.slice(1).map((m, i) => moveCard(m, i + 1, go));
   const keep = keepDoing(p),
     aside = setAsideList(p, now);
   const back = id => () => {
     store.change(pp => delete pp.done[id], 'Back on your list');
-    go('plan');
+    again();
   };
   const move = h(
     'section',
     { class: 'mv' },
-    h('h2', {}, wide && moves.length > 1 ? `Your next ${moves.length} things to do` : 'Your next thing to do'),
-    h('ol', { class: 'moves' }, moveCard(moves[0], 0, go), wide ? rest : null),
-    !wide && rest.length
-      ? h(
-          'details',
-          { class: 'then' },
-          h('summary', {}, rest.length === 1 ? 'Then 1 more' : `Then ${rest.length} more`),
-          h('ol', { class: 'moves from2' }, rest)
-        )
-      : null,
+    h('h2', {}, moves.length > 1 ? `Your next ${moves.length} things to do` : 'Your next thing to do'),
+    h('ol', { class: 'moves' }, moveCard(moves[0], 0, go), rest),
     keep.length
       ? h(
           'div',
@@ -120,7 +175,7 @@ export function plan(root, data, go) {
           )
         )
       : null,
-    todoBox(p, go, () => go('plan'), now)
+    todoBox(p, go, again, now)
   );
   const why = came.length
     ? h(
@@ -142,49 +197,12 @@ export function plan(root, data, go) {
             { class: 'cameline' },
             h('div', { class: 'label' }, x.came),
             h('p', {}, x.line),
-            i ? btn('Move up', () => rank(came, i, go), 'ghost small', { 'aria-label': `Move up: ${x.came}` }) : null
+            i ? btn('Move up', () => rank(came, i, again), 'ghost small', { 'aria-label': `Move up: ${x.came}` }) : null
           )
         )
       )
     : null;
-  const foot = h(
-    'p',
-    { class: 'muted small' },
-    `Numbers are in today’s dollars. Returns assume ${pct(returnOf(p))} a year after ` +
-      `inflation and a ${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
-  );
-
-  mount(
-    root,
-    rail(go),
-    wide
-      ? h(
-          'main',
-          { class: 'today desk' },
-          sessionCard(p, data, go, () => go('plan')),
-          roughBar(p, data, go, now),
-          top,
-          upToCard(p, go, now),
-          big(tiles(p, now, go)),
-          h('div', { class: 'deskrow' }, move, h('div', {}, coachCard(), jobs(p, data, go, now))),
-          why,
-          foot
-        )
-      : h(
-          'main',
-          { class: 'today' },
-          sessionCard(p, data, go, () => go('plan')),
-          roughBar(p, data, go, now),
-          top,
-          upToCard(p, go, now),
-          move,
-          coachCard(),
-          big(tiles(p, now, go)),
-          why,
-          jobs(p, data, go, now),
-          foot
-        )
-  );
+  return desk ? { move, why } : [upToCard(p, go, now), move, why];
 }
 
 // Where you are on the road: the nine steps in a line with "you are here", and the step in words.
@@ -224,6 +242,25 @@ const tiles = (p, now, go) =>
       )
     )
   );
+
+// Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
+// person left off, and one button for each area with something open or skipped. Gone once all are answered.
+function openBar(p, data, go) {
+  const so = stillOpen(p, data);
+  if (!so.areas.length) return null;
+  const n = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`,
+    said = [so.open ? `${n(so.open, 'question')} still open` : '', so.skipped ? `${so.skipped} skipped for now` : ''],
+    tag = r => [r.open ? `${r.open} open` : '', r.skipped ? `${r.skipped} skipped` : ''].filter(Boolean).join(', ');
+  return h(
+    'section',
+    { class: 'roughbar openbar' },
+    h('span', {}, `${said.filter(Boolean).join(', ')}. The plan uses typical numbers for them until you answer.`),
+    so.next ? btn('Pick up where I left off', () => go(`q/${so.next}?from=open`), 'primary small') : null,
+    so.areas
+      .filter(r => r.to !== so.next) // that one has its button already
+      .map(r => btn(`${r.title}: ${tag(r)}`, () => go(`q/${r.to}?from=${r.open ? 'open' : 'plan'}`), 'ghost small'))
+  );
+}
 
 // While numbers are still guesses: one line saying so, with the three that would sharpen the plan most, tappable.
 function roughBar(p, data, go, now) {
@@ -275,38 +312,50 @@ function coachCard() {
 
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
-  const L = level(p),
+  const need = gather(p),
     first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
       'section',
       { class: 'card slim' },
-      h('div', {}, h('strong', {}, title), h('small', { class: 'muted' }, sub)),
+      h('div', {}, h('strong', {}, title), sub ? h('small', { class: 'muted' }, sub) : null),
       btn(label, () => go(to), `${kind} small`)
     );
   return h(
     'div',
     { class: 'jobs' },
     h('h2', {}, 'When you have two minutes'),
+    pageRow(p, row),
     first ? row(first.label, first.note, 'Answer', first.to, 'primary') : null,
-    checkinCard(p, go, now),
+    checkin(p, now).due ? checkinCard(p, go, now) : null,
+    need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
     sharpenCard(p, data, go, now, true),
-    row('Add a bank or card file', 'Each one teaches your plan what a real month looks like.', 'Add', 'actual'),
-    row(`Level ${L.no} of ${L.of}: ${L.name}`, 'Short skills that move the step you are on.', 'Learn', 'skills'),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
+  );
+}
+
+// The one-page plan, with how much of it is in.
+function pageRow(p, row) {
+  const all = pieces(p),
+    got = all.filter(x => x.ok).length;
+  return row(
+    'Your one-page plan',
+    `${got} of ${all.length} pieces in. Print it, or save it as a PDF.`,
+    'Open',
+    'onepage'
   );
 }
 
 // One move: what to do, by when, why, and the three answers to it.
 // Ranking the wants happens here, after the first plan, when each one shows what it would take.
-function rank(came, i, go) {
+function rank(came, i, again) {
   const order = came.map(x => x.why);
   order.splice(i - 1, 0, ...order.splice(i, 1));
   store.change(pp => {
     pp.a.why = order;
     pp.a.why_ranked = true;
   }, 'Your order is saved');
-  go('plan');
+  again();
 }
 
 const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
@@ -326,7 +375,7 @@ export function moveCard(m, i, go) {
       'div',
       { class: 'mhead' },
       h('strong', {}, m.title),
-      h('span', { class: 'pill date' }, m.when ?? (m.date ? `by ${when(m.date)}` : 'after move 1'))
+      h('small', { class: 'muted when' }, m.when ?? sized(m).when) // the Road hands in a bare move: the same words
     ),
     m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
     h('p', {}, terms(m.why)),
@@ -347,5 +396,3 @@ export function moveCard(m, i, go) {
         )
   );
 }
-
-const when = d => (d.getFullYear() === new Date().getFullYear() ? dayMonth(d) : monthYear(d));

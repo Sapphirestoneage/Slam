@@ -19,11 +19,23 @@ const pages = readdirSync(root).filter(f => f.endsWith('.html')).sort();
 
 // Pages that are not a tool for a player, each with its reason.
 const SKIP = {
-  'index.html': 'the web app itself, not one tool',
+  'planner.html': 'the web app itself, not one tool',
   'start.html': 'the whole plan of the web app: a second home for the same numbers the game keeps',
   'pro.html': 'for coaches and planners; a player never sees a coach feature',
   'staples.html': 'a page of example numbers for the owner, not a tool',
+  'privacy.html': 'a page about the site, not a tool', 'terms.html': 'a page about the site, not a tool',
+  'guarantee.html': 'a page about the site, not a tool', 'about.html': 'a page about the site, not a tool',
+  'faq.html': 'a page about the site, not a tool', '404.html': 'the page for an address that does not exist',
+  'index.html': 'the home page of the public site', 'library.html': 'the list of the public site\'s tools',
 };
+// The public site's own pages (SLAM-LADDER-1): one page a question, each named in data/site/tools.json. They are the
+// site's front door, reached from the Library link of an account, not from inside the game.
+for (const t of JSON.parse(readFileSync(new URL('data/site/tools.json', root), 'utf8')).tools) SKIP[t.page] = 'a question page of the public site (data/site/tools.json)';
+for (const q of JSON.parse(readFileSync(new URL('data/site/quizzes.json', root), 'utf8')).quizzes) SKIP[q.page] = 'a quiz page of the public site (data/site/quizzes.json)';
+SKIP['quizzes.html'] = 'the list of quizzes of the public site';
+for (const f of ['resources.html', 'tips.html', 'blog.html']) SKIP[f] = 'a page of the public site (Resources, the weekly tips, the blog)';
+for (const f of ['account.html', 'admin.html', 'booked.html', 'work.html']) SKIP[f] = 'a page of the public site (the account, the admin page, the prep page, Work with Eli)';
+SKIP['stack.html'] = 'a page of the public site (My stack: answers set on one timeline)';
 // Add-on pages (Eli, Nov 27 2026): a fold of the front door that is an add-on is off for standard players, like the
 // other add-ons. Its pages are held out of the game: not in the list, not in the menu, not in Find a tool, and their
 // names are not in the game's data file. --held prints them for the test. Excluded here, not yet switchable: the

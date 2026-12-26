@@ -1,33 +1,44 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { lineChart } from '../chart.js?v=b055b5fe';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
+import { lineChart } from '../chart.js?v=93cb3678';
 import {
   afterWork,
   claimTable,
   kinds,
+  stopAges,
   healthChoices,
   WAYS,
   MIXES,
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=b055b5fe';
-import { CLAIMS, SCENES } from '../math/social.js?v=b055b5fe';
-import { WITHDRAWALS } from '../math/outlook.js?v=b055b5fe';
-import { RULES } from '../math/rules.js?v=b055b5fe';
-import { short, money, pct } from '../math/fmt.js?v=b055b5fe';
+} from '../math/later.js?v=93cb3678';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=93cb3678';
+import { CLAIMS, SCENES } from '../math/social.js?v=93cb3678';
+import { WITHDRAWALS } from '../math/outlook.js?v=93cb3678';
+import { RULES } from '../math/rules.js?v=93cb3678';
+import { short, money, pct } from '../math/fmt.js?v=93cb3678';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=b055b5fe')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=93cb3678')).json());
+
+// Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
+export { markets } from './markets.js?v=93cb3678';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
+    data = await loadQuestions(),
     p = store.get(),
     x = { ...(p.later ?? {}) },
+    ages = stopAges(p, now),
+    again = () => later(root, go, now),
     out = h('div', {});
+  // A stop age kept from an earlier visit that is no longer one of the choices: back to the plan's own.
+  if (!ages?.list.some(([a]) => a === x.stop)) delete x.stop;
   const draw = () => {
     const r = afterWork(p, history, x, now);
     if (!r)
@@ -45,14 +56,15 @@ export async function later(root, go, now = new Date()) {
         h(
           'p',
           {},
-          `Starting with ${money(r.start)} at ${r.stop}, spending ${money(r.spend)} a year. `,
+          r.retired
+            ? `Starting today with the ${money(r.start)} you have invested, with ${money(r.comes)} a year coming in ` +
+                `and ${money(r.spend)} a year going out. `
+            : `Starting with ${money(r.start)} at ${r.stop} (your FI number for stopping then), spending ` +
+                `${money(r.spend)} a year. `,
           all
             ? `Even the hardest start, ${r.worst.year}, made it.`
             : `The hardest start was ${r.worst.year}: the money ran out at ${r.worst.outAge}.`,
-          lean,
-          r.random
-            ? ` With the years in a random order it lasted in ${pct(r.random.share)} of ${r.random.runs} tries.`
-            : ''
+          lean
         ),
         lineChart({
           xs: r.ages,
@@ -115,14 +127,7 @@ export async function later(root, go, now = new Date()) {
         ...list.map(([v, l]) =>
           chip(l, null, (x[key] ?? start) === v, () => {
             x[key] = v;
-            store.change(
-              pp => {
-                pp.later = { ...x };
-              },
-              null,
-              true,
-              false
-            );
+            keep(x);
             paint();
             draw();
           })
@@ -134,7 +139,7 @@ export async function later(root, go, now = new Date()) {
       { class: 'pre' },
       h('div', { class: 'label' }, label),
       row,
-      note ? h('small', { class: 'muted' }, note) : null
+      note ? h('small', { class: 'muted' }, terms(note)) : null
     );
   };
   draw();
@@ -144,7 +149,7 @@ export async function later(root, go, now = new Date()) {
     rail(go),
     h(
       'main',
-      { class: 'plan' },
+      { class: 'plan after' },
       btn('← Back to my plan', () => go('plan'), 'ghost small'),
       h('h1', {}, 'After work stops'),
       h(
@@ -152,7 +157,36 @@ export async function later(root, go, now = new Date()) {
         { class: 'muted' },
         'Your plan, replayed through every market since 1871. Nothing here changes your plan.'
       ),
+      first
+        ? notCounted(p, data, again, {
+            ss: first.ss && { ...first.ss, claim: first.claim },
+            off: first.scene === 'none',
+            retired: first.retired,
+            tax: 'Tax on what you take out is not counted yet. Two taps add it.',
+          })
+        : null,
+      first
+        ? stopChips(ages, first.stop, a => {
+            x.stop = a;
+            keep(x);
+            again();
+          })
+        : null,
       out,
+      h(
+        'section',
+        { class: 'card' },
+        h(
+          'p',
+          {},
+          first?.retired
+            ? 'History is one test. Random markets is another: the same money and income in 1,000 made-up markets.'
+            : 'This page asks: would your FI number last? Random markets asks another question: would the money ' +
+                'your plan has by then last, in 1,000 made-up markets? The two start from different amounts, so ' +
+                'their counts can differ.'
+        ),
+        btn('Try random markets', () => go('markets'), 'ghost')
+      ),
       first
         ? h(
             'section',
@@ -164,12 +198,14 @@ export async function later(root, go, now = new Date()) {
               'steady',
               'Guardrails: spend 10% less when the pile runs low, 10% more when it runs ahead. Never below your needs.'
             ),
-            pick(
-              'How much you start with',
-              'draw',
-              WITHDRAWALS.map(([v, l]) => [v, `${Math.round(1 / v)} times a year of spending (${l})`]),
-              first.draw
-            ),
+            first.retired
+              ? null
+              : pick(
+                  'How much you start with',
+                  'draw',
+                  WITHDRAWALS.map(([v, l]) => [v, `${Math.round(1 / v)} times a year of spending (${l})`]),
+                  first.draw
+                ),
             pick('The mix, with the rest in bonds', 'stocks', MIXES, 0.75),
             pick(`Part-time pay a month, for the first ${RULES.partYears} years`, 'part', PARTS, 0),
             first.ss || x.scene === 'none'
@@ -177,13 +213,7 @@ export async function later(root, go, now = new Date()) {
                   pick('Social Security starts', 'claim', CLAIMS, 67, 'Waiting pays more each month, for life.'),
                   pick('How much of it to count', 'scene', SCENES, 'full'),
                 ]
-              : h(
-                  'div',
-                  { class: 'pre' },
-                  h('div', { class: 'label' }, 'Social Security and tax'),
-                  h('p', { class: 'muted' }, 'Not counted yet. They need your pay before tax.'),
-                  btn('Answer the pay and tax questions', () => go('q/filing?from=plan'), 'ghost small')
-                ),
+              : null,
             first.healthYears > 0
               ? pick(
                   `Health insurance a month, until ${RULES.medicareAge}`,
@@ -257,7 +287,7 @@ function kindsCard(p, x, now) {
           h(
             'li',
             {},
-            h('div', {}, h('strong', {}, `${k.name}: ${money(k.number)}`), h('small', {}, k.note)),
+            h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
             h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
           )
         )
@@ -268,14 +298,7 @@ function kindsCard(p, x, now) {
         { class: 'chips wrap' },
         chip('My part-time work would cover my health insurance', null, !!x.partCover, () => {
           x.partCover = !x.partCover;
-          store.change(
-            pp => {
-              pp.later = { ...x };
-            },
-            null,
-            true,
-            false
-          );
+          keep(x);
           draw();
         })
       ),
@@ -286,14 +309,7 @@ function kindsCard(p, x, now) {
         FATS.map(([v, l]) =>
           chip(l, null, (x.fat ?? 1.5) === v, () => {
             x.fat = v;
-            store.change(
-              pp => {
-                pp.later = { ...x };
-              },
-              null,
-              true,
-              false
-            );
+            keep(x);
             draw();
           })
         )

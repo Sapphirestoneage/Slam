@@ -2,11 +2,12 @@
 // A plan with other people in it: the people on the plan and the share link (both on the Share page), the read-only
 // page a link opens, and the coach's files and progress list. The words and the copies come from math/together.js;
 // the database calls are in auth.js. A part whose table is not in the database yet shows empty, and the app carries on.
-import { h, btn, mount, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import * as auth from '../auth.js?v=b055b5fe';
-import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=b055b5fe';
-import { road } from './road.js?v=b055b5fe';
+import { h, btn, mount, toast, loading } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import * as auth from '../auth.js?v=93cb3678';
+import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=93cb3678';
+import { road } from './road.js?v=93cb3678';
+import { peopleCard as peopleFiles } from './invite.js?v=93cb3678';
 
 export const field = (label, attrs) =>
   h('label', { class: 'tfield' }, h('span', { class: 'small muted' }, label), h('input', attrs));
@@ -152,7 +153,7 @@ export function linkCard(again) {
 
 // What someone with the link sees. No sign-in, nothing to tap but the road.
 export async function sharedScreen(root, token) {
-  mount(root, h('main', { class: 'plan' }, h('p', { class: 'muted' }, 'Loading...')));
+  mount(root, h('main', { class: 'plan' }, loading()));
   await auth.start();
   const got = await auth.readLink(token),
     v = got?.view;
@@ -183,60 +184,16 @@ export async function sharedScreen(root, token) {
   );
 }
 
-// The coach's page, added parts: start a file for someone by email, the files waiting, and how far each person got
+// The coach's page, added parts: the people and their file links (screens/invite.js), and how far each person got
 // (no numbers until they turn coach on). open(row, to): main.js opens a plan or a file to look at or fill in.
 export async function coachParts(open, names, total) {
-  const [files, rows, totals] = await Promise.all([auth.starts(), auth.progress(), auth.wantsTotals()]);
-  const email = h('input', { type: 'email', 'aria-label': 'Their email', placeholder: 'their@email.com' });
-  const start = async () => {
-    const f = email.value.includes('@') ? await auth.startFile(email.value) : null;
-    if (!f) return toast('That did not save. Check the email.');
-    open({ data: { email: f.email }, start: f.id }, 'plan');
-  };
+  const [people, rows, totals] = await Promise.all([peopleFiles(open), auth.progress(), auth.wantsTotals()]);
   const count = o =>
     Object.entries(o ?? {})
       .map(([k, n]) => `${k}: ${n}`)
       .join(' · ');
   return [
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', {}, 'Start a file for someone'),
-      h(
-        'p',
-        { class: 'muted small' },
-        'Fill in what you know. When they sign up with this email, it is theirs, and each answer asks them "Is this right?".'
-      ),
-      h('div', { class: 'row' }, email, btn('Start', start, 'primary small')),
-      h(
-        'ul',
-        { class: 'list' },
-        files.map(f =>
-          h(
-            'li',
-            {},
-            h(
-              'div',
-              {},
-              h('strong', {}, f.email),
-              h('small', { class: 'muted' }, f.claimed_at ? 'Claimed' : 'Waiting for them to sign up')
-            ),
-            f.claimed_at
-              ? null
-              : h(
-                  'div',
-                  { class: 'row' },
-                  btn(
-                    'Fill in',
-                    () => open({ data: { ...f.data, email: f.email }, start: f.id }, 'plan'),
-                    'primary small'
-                  ),
-                  btn('Remove', async () => (say(await auth.dropStart(f.id), 'Removed.'), open(null)), 'ghost small')
-                )
-          )
-        )
-      )
-    ),
+    people,
     rows.length
       ? h(
           'details',

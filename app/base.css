@@ -53,7 +53,6 @@ p {
 }
 .tip {
   background: var(--panel2);
-  border-left: 3px solid var(--good);
   padding: 8px 12px;
   border-radius: var(--r-s);
 }
@@ -166,7 +165,6 @@ a.btn.wide {
 }
 .iline {
   background: var(--panel2);
-  border-left: 3px solid var(--sap2);
   padding: 8px 12px;
   border-radius: var(--r-s);
 }
@@ -198,8 +196,11 @@ a.btn.wide {
 .chip small {
   color: var(--muted);
 }
-.chip:hover {
-  border-color: var(--sap2);
+/* Only where a pointer can hover: a phone keeps :hover on whatever lands under the last tap, and it read as picked. */
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--sap2);
+  }
 }
 .chip.on {
   border-color: var(--sap);
@@ -382,6 +383,31 @@ textarea:focus-visible {
   border-color: var(--good);
   color: var(--good);
 }
+/* The one loading look (ui.js loading()). */
+.skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 8px 0;
+}
+.skeleton > span {
+  height: 44px;
+  border-radius: var(--r-s);
+  background: var(--panel2);
+  animation: wait 1.2s ease-in-out infinite alternate;
+}
+.skeleton > span:last-child {
+  width: 60%;
+}
+@keyframes wait {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton > span {
+    animation: none;
+  }
+}
 /* ==== Cards and tiles ====
    A card is a box of content. A slim card is one line with a button. A tile is one number (ui.js tile()). */
 .tiles {
@@ -437,6 +463,15 @@ textarea:focus-visible {
   gap: 12px;
   padding: 10px 14px;
 }
+/* One button in the row: the whole row is the target (main.js passes the tap on). */
+:is(.card.slim, .skill, .steprow):has(.btn):not(:has(.btn ~ .btn)) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  :is(.card.slim, .skill):has(.btn):not(:has(.btn ~ .btn)):hover {
+    border-color: var(--sap2);
+  }
+}
 .card.slim small {
   display: block;
 }
@@ -460,6 +495,12 @@ details.card > .label {
 .tiles.four .tile details.math {
   margin-top: auto;
   padding-top: 6px;
+}
+/* Two across (a phone): a tile with its math open takes the whole row, so the math is not a tall thin column. */
+@media (max-width: 1099px) {
+  .tiles.four .tile:has(details.math[open]) {
+    grid-column: 1 / -1;
+  }
 }
 .card.slim > div {
   min-width: 0;
@@ -803,8 +844,14 @@ h2.more {
   justify-self: end;
 }
 /* A money term in a line of text: tap it for its plain meaning (terms.js). */
+.nb {
+  white-space: nowrap;
+}
 .term {
   font: inherit;
+  /* A button does not take these from its line by itself: inside a small capital label the term matches it. */
+  text-transform: inherit;
+  letter-spacing: inherit;
   color: inherit;
   background: none;
   border: 0;

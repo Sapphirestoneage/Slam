@@ -1,0 +1,221 @@
+{
+ "note": "The 20 questions of the home page, in order. Eli can edit the words here; then run: node tools/site_pages.mjs. q is what the home page shows; slug is the page's file name; tool is the tool's id in tools.json; title and description are what a search result or a pasted link shows. topic is its header on the tools page (library.html), the same word as the tool's group in tools.json. intro is the one line under the title on its own page and on its card of the tools page (short: what you give, what you get); a question without one shows the tool's own line.",
+ "questions": [
+  {
+   "n": 1,
+   "q": "Can I afford this apartment?",
+   "slug": "can-i-afford-this-apartment",
+   "tool": "rent",
+   "title": "Can I afford this apartment? A 30-second rent check",
+   "description": "Two numbers tell you if the rent fits your pay, how much room is left each month, and the income a landlord will ask to see. Free, no sign-up.",
+   "topic": "Home",
+   "intro": "Two numbers. You get a yes or a not yet, and what is left each month."
+  },
+  {
+   "n": 2,
+   "q": "Should I pay off debt or invest?",
+   "slug": "pay-off-debt-or-invest",
+   "tool": "debtinvest",
+   "title": "Should I pay off debt or invest? The order that works",
+   "description": "A few taps show whether your extra dollars do more against your debt or in the market, with the 8% line most planners use. Free, no sign-up.",
+   "topic": "Debt and credit",
+   "intro": "A few taps. You get which one comes first, on your rate."
+  },
+  {
+   "n": 3,
+   "q": "How fast can I get out of credit card debt?",
+   "slug": "credit-card-payoff",
+   "tool": "payoff",
+   "title": "Credit card payoff calculator: the month you are debt free",
+   "description": "See the month your card is paid off, what it costs in interest, and what an extra $100 a month does. Free, no sign-up.",
+   "topic": "Debt and credit",
+   "intro": "Three numbers. You get the month the card is gone, and what it costs."
+  },
+  {
+   "n": 4,
+   "q": "Am I behind for my age?",
+   "slug": "am-i-behind-for-my-age",
+   "tool": "agecheck",
+   "title": "Am I behind for my age? Net worth by age, without the shame",
+   "description": "Put your age, pay and net worth next to the best-known formula, adjusted for people under 40. A number to steer by, not a grade. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "Three numbers. You see where you stand for your age and pay."
+  },
+  {
+   "n": 5,
+   "q": "How big should my emergency fund be?",
+   "slug": "emergency-fund-size",
+   "tool": "efund",
+   "title": "How big should my emergency fund be? The Rule of 5",
+   "description": "Your age divided by 5 is the months of spending to hold. Three taps give you your number and how far along you are. Free, no sign-up.",
+   "topic": "Safety net",
+   "intro": "Three taps. You get your number, in months and in dollars."
+  },
+  {
+   "n": 6,
+   "q": "Am I on track to retire?",
+   "slug": "on-track-to-retire",
+   "tool": "retire",
+   "title": "Am I on track to retire? A guided retirement calculator",
+   "description": "Start from maxing a Roth IRA or 401(k), or from a yearly goal. See your growth chart, your gap, where it comes from and the moves that close it. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "One tap to start. You get a chart, your gap, and the moves that close it."
+  },
+  {
+   "n": 7,
+   "q": "What's my FIRE number?",
+   "slug": "fire-number",
+   "tool": "fire",
+   "title": "What is my FIRE number? Financial independence in one number",
+   "description": "Your spending times 25 is the amount that makes work optional. See your number, how far along you are, and how many years it takes. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "FIRE is Financial Independence, Retire Early. One number gets you yours."
+  },
+  {
+   "n": 8,
+   "q": "Where does my money actually go?",
+   "slug": "where-does-my-money-go",
+   "tool": "spendmap",
+   "title": "Where does my money actually go? A three-number spending map",
+   "description": "Needs, wants and what you keep, next to the 50/30/20 split. Three numbers show where each dollar goes. Free, no sign-up.",
+   "topic": "Spending",
+   "intro": "Three numbers. You see where each dollar goes."
+  },
+  {
+   "n": 9,
+   "q": "How much can I spend guilt-free?",
+   "slug": "guilt-free-spending",
+   "tool": "freespend",
+   "title": "How much can I spend guilt-free? Your free-to-spend number",
+   "description": "Pay the bills, pay your future, and the rest is yours. See your guilt-free amount by month, week and day. Free, no sign-up.",
+   "topic": "Spending",
+   "intro": "Three numbers. You get what is yours to spend, with no guilt."
+  },
+  {
+   "n": 10,
+   "q": "Am I leaving free 401(k) money on the table?",
+   "slug": "401k-match",
+   "tool": "match",
+   "title": "401(k) match calculator: are you leaving free money behind?",
+   "description": "Three taps show the match you get, the match you could get, and what the gap grows to. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "Three taps. You see if you are getting all of your match."
+  },
+  {
+   "n": 11,
+   "q": "Roth or traditional?",
+   "slug": "roth-or-traditional",
+   "tool": "roth",
+   "title": "Roth or traditional? Compare your tax rate now and later",
+   "description": "A few taps compare the tax on your last dollar today with the rate you expect later, and show which account leaves you more. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "A few taps. You see which account leaves you more."
+  },
+  {
+   "n": 12,
+   "q": "Which credit card is right for me?",
+   "slug": "which-credit-card",
+   "tool": "cardpick",
+   "title": "Which credit card is right for me? A card checker",
+   "description": "Check a card against how you actually spend: what the rewards are worth to you after the fee. Free, no sign-up.",
+   "topic": "Debt and credit"
+  },
+  {
+   "n": 13,
+   "q": "How many hours of my life does this cost?",
+   "slug": "real-hourly-wage",
+   "tool": "wage",
+   "title": "Real hourly wage calculator: what an hour of your life earns",
+   "description": "Your pay after the hours and costs the job really takes. Then any price becomes hours of your life. Free, no sign-up.",
+   "topic": "Spending",
+   "intro": "Your pay and your hours. Then any price becomes hours of your life."
+  },
+  {
+   "n": 14,
+   "q": "What does $100 a month turn into?",
+   "slug": "100-a-month",
+   "tool": "growth",
+   "title": "What does $100 a month turn into? Compound growth, simply",
+   "description": "Pick an amount and a number of years. See what you put in, what it grows to, and what it could pay you each month. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "Two taps. You see what a monthly amount grows to."
+  },
+  {
+   "n": 15,
+   "q": "Should I rent or buy?",
+   "slug": "rent-or-buy",
+   "tool": "rentbuy",
+   "title": "Should I rent or buy? All costs in, by how long you stay",
+   "description": "Three taps compare renting and buying with every cost counted, and give the year buying pulls ahead. Free, no sign-up.",
+   "topic": "Home",
+   "intro": "Three taps. You get the year buying pulls ahead."
+  },
+  {
+   "n": 16,
+   "q": "Should my partner and I combine money?",
+   "slug": "combine-money",
+   "tool": "combine",
+   "title": "Should we combine finances? Three set-ups that work",
+   "description": "Three taps point to the set-up that fits you two, and two numbers split the shared bills fairly. Free, no sign-up.",
+   "topic": "Together",
+   "intro": "Three taps. You get the set-up that fits you two, and a fair split."
+  },
+  {
+   "n": 17,
+   "q": "Am I paying my advisor too much?",
+   "slug": "advisor-fee",
+   "tool": "feexray",
+   "title": "Advisor fee calculator: what a 1% fee really costs",
+   "description": "See a yearly advisory fee in dollars over 10, 20 or 30 years, next to the same money without it. Free, no sign-up.",
+   "topic": "Your future",
+   "intro": "Three taps. You see the fee in dollars."
+  },
+  {
+   "n": 18,
+   "q": "How do I budget with uneven income?",
+   "slug": "uneven-income",
+   "tool": "uneven",
+   "title": "How to budget with uneven income: a steady paycheck plan",
+   "description": "Three numbers set a steady amount to pay yourself and the buffer that covers slow months. Free, no sign-up.",
+   "topic": "Work and pay",
+   "intro": "Three numbers. You get a steady amount to pay yourself."
+  },
+  {
+   "n": 19,
+   "q": "What if I lose my job?",
+   "slug": "lose-my-job",
+   "tool": "jobloss",
+   "title": "What if I lose my job? Your runway in months",
+   "description": "Two numbers show how many months you are covered, and what unemployment pay and a spending cut add. Free, no sign-up.",
+   "topic": "Safety net",
+   "intro": "Two numbers. You see how many months you are covered."
+  },
+  {
+   "n": 20,
+   "q": "What should I do with a raise or bonus?",
+   "slug": "raise-or-bonus",
+   "tool": "windfall",
+   "title": "What to do with a raise or bonus: a simple split",
+   "description": "Enjoy some, and send the rest to the next step of your plan. Three taps split it for you. Free, no sign-up.",
+   "topic": "Work and pay",
+   "intro": "Three taps. You get a split: some to enjoy, the rest to your plan."
+  }
+ ],
+ "top": [
+  "rent",
+  "debtinvest",
+  "payoff",
+  "efund",
+  "retire",
+  "spendmap"
+ ],
+ "topics": [
+  "Debt and credit",
+  "Spending",
+  "Home",
+  "Your future",
+  "Safety net",
+  "Work and pay",
+  "Together"
+ ]
+}

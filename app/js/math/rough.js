@@ -2,13 +2,13 @@
 // The rough plan: from the moment age and work are known, a plan built from typical numbers, shown greyed. Each
 // answer replaces a typical number with the person's own, and a line turns solid once every number under it is theirs.
 // The same math as the real plan runs on a copy, so when every answer is in the rough plan IS the plan.
-import { REF } from './ref.js?v=b055b5fe';
-import { RULES } from './rules.js?v=b055b5fe';
-import { taxOn } from './tax.js?v=b055b5fe';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=b055b5fe';
-import { outlook } from './outlook.js?v=b055b5fe';
-import { rankGuesses } from './sharpen.js?v=b055b5fe';
-import { money, monthYear, addMonths } from './fmt.js?v=b055b5fe';
+import { REF } from './ref.js?v=93cb3678';
+import { RULES } from './rules.js?v=93cb3678';
+import { taxOn } from './tax.js?v=93cb3678';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=93cb3678';
+import { outlook } from './outlook.js?v=93cb3678';
+import { rankGuesses } from './sharpen.js?v=93cb3678';
+import { money, monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)
@@ -86,7 +86,12 @@ export function roughPlan(p, now = new Date()) {
     {
       id: 'left',
       label: 'Left over each month',
-      value: left == null ? 'After what comes in and goes out is in' : `About ${money(left)}`,
+      value:
+        left == null
+          ? 'After what comes in and goes out is in'
+          : left < 0
+            ? `About ${money(-left)} short`
+            : `About ${money(left)}`,
       solid: !has('pay', 'spend'),
     },
     {
@@ -117,7 +122,11 @@ export function roughPlan(p, now = new Date()) {
     rough: typical.size > 0,
     summary:
       [
-        left == null ? null : `About ${money(left)} left over a month`,
+        left == null
+          ? null
+          : left < 0
+            ? `About ${money(-left)} more goes out than comes in a month`
+            : `About ${money(left)} left over a month`,
         age ? `work optional around age ${Math.round(age)}` : null,
       ]
         .filter(Boolean)
@@ -136,7 +145,10 @@ export function roughLine(p, now = new Date()) {
     .slice(0, 3);
   return top.length
     ? {
-        line: `This is a rough plan. ${top.length === 1 ? '1 number' : `${top.length} numbers`} would sharpen it most.`,
+        // A range that was tapped is a guess, so it can show here right after it was answered: say so.
+        line:
+          'This is a rough plan: a range you tapped, or a typical number, counts as a guess. ' +
+          `The real ${top.length === 1 ? 'number' : 'numbers'} here would sharpen it most:`,
         top,
       }
     : null;

@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { steps, roundMap } from '../js/flow.js';
-import { spending, savedNow, slowLeft, goalPlan } from '../js/math/picture.js';
+import { spending, savedNow, slowLeft } from '../js/math/picture.js';
+import { goalPlan } from '../js/math/goalplans.js';
 import { retirement } from '../js/math/retire.js';
 import { candidates } from '../js/math/moves.js';
 
@@ -50,11 +51,11 @@ test('Level 2 order follows why they came; follow-ups stay with their question',
   p.a.why = ['goal', 'debt'];
   assert.equal(keys(p, 2)[0], 'goal_kind');
   p.a.goal_kind = 'wedding';
-  assert.deepEqual(keys(p, 2).slice(0, 3), ['goal_kind', 'goal_amt', 'goal_when']);
+  assert.deepEqual(keys(p, 2).slice(0, 4), ['goal_kind', 'goal_amt', 'goal_help', 'goal_when']);
   p.a.why = ['work'];
   assert.equal(keys(p, 2)[0], 'ret_spend');
   p.a.why = ['goal', 'work'];
-  assert.deepEqual(keys(p, 2).slice(0, 4), ['goal_kind', 'goal_amt', 'goal_when', 'ret_spend']);
+  assert.deepEqual(keys(p, 2).slice(0, 5), ['goal_kind', 'goal_amt', 'goal_help', 'goal_when', 'ret_spend']);
   p.a.work = 'gigs';
   // Income that varies asks for a slow month on the way in now (ticket 18), so the plan can check it in session 1.
   assert.ok(keys(p, 1).includes('slow_month') && !keys(p, 2).includes('slow_month'));

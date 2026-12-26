@@ -3,7 +3,7 @@
 // (js/math/enough.js), on the app's own lines.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { enough, curveLines, STEPS } from '../js/math/joy.js';
+import { enough, curveLines, STEPS, joy, hourly } from '../js/math/joy.js';
 import { forecast } from '../js/math/forecast.js';
 import { enCurve, enEnough, EN_CURVE } from '../../js/math/enough.js';
 
@@ -110,4 +110,29 @@ test('the meter and the Enough number match the older engine', () => {
   assert.ok(e.number < e.fi, 'a life without what is past enough needs less');
   assert.ok(e.age <= Math.ceil(fc.fiAge), 'and the plan reaches it no later than FI');
   assert.match(e.how, /times 92%/);
+});
+
+test('joy per dollar says what the taps say, apart from the ranking by cost', () => {
+  const p = plan();
+  p.joy = { spend_home: 2, spend_food: 4, spend_move: 2, spend_bills: 1, spend_fun: 5 };
+  const j = joy(p);
+  // The ranking is the tap over the money, so the cheapest group leads even with a low tap.
+  assert.equal(j.ranked[0].name, 'Getting around');
+  // The line beside it is the person's own taps: the most joy and the least, by name.
+  assert.match(j.tapLine, /^By your own taps, Fun and everything else brings you the most joy \(5 of 5\)/);
+  assert.match(j.tapLine, /Bills and subscriptions the least \(1 of 5, \$250 a month\)/);
+  // Every group tapped the same: nothing to set apart.
+  p.joy = { spend_home: 3, spend_food: 3 };
+  assert.equal(joy(p).tapLine, null);
+});
+
+test('hours of work are counted only when there is pay for work', () => {
+  assert.ok(hourly(plan()) > 0);
+  // A student living on money from family: no job, so no "hours of work" at a made-up hourly pay.
+  const st = plan();
+  Object.assign(st.a, { work: 'student', pay_amt: undefined, pay_every: undefined, sources_done: true });
+  st.sources = [{ id: 's1', kind: 'family', amt: 1100, per: 'month', ends: 'on' }];
+  assert.equal(hourly(st), null);
+  st.joy = { spend_home: 2 };
+  assert.equal(joy(st).groups[0].hours, null);
 });

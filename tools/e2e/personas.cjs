@@ -76,7 +76,7 @@ async function runPersona(browser, id) {
   page.on('pageerror', e => errors.push({ route, text: String(e).slice(0, 300) }));
   const out = { id, loaded: false, errors, screens: [], numbers: [], story: [], app: null };
   try {
-    await page.goto(`${BASE}/#/tools/data`, { waitUntil: 'load' }); await settle(page, 1500);
+    await page.goto(`${BASE}/planner.html#/tools/data`, { waitUntil: 'load' }); await settle(page, 1500);
     route = 'import';
     const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.locator('button', { hasText: /^Import$/ }).first().click()]);
     await chooser.setFiles(path.join(DIR, `${id}.json`));

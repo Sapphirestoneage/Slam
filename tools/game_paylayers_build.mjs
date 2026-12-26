@@ -55,7 +55,7 @@ const typRef = {
     who: ceTotals[0].among, source: `${srcLine(ceTotals[0])}: total expenditures less personal insurance and pensions (payroll taxes and retirement contributions), annual mean per consumer unit`, date: priors.asOf },
   saveRate: { share: saveRow.share, source: `${srcLine(saveRow)}: ${saveRow.table}, ${saveRow.period}`, date: priors.sources[saveRow.source].released },
   inv: { rows: all.typicalInvested.byAge.map(([from, median], i, L) => ({ ages: [from || null, i + 1 < L.length ? L[i + 1][0] - 1 : all.typicalInvested.to], median })),
-    who: all.typicalInvested.who, source: all.typicalInvested.source, date: all.typicalInvested.date },
+    who: all.typicalInvested.who, source: all.typicalInvested.shown, date: all.typicalInvested.date },
 };
 const out = head + body + `// The go-go, slow-go and no-go shares and their source (data/reference-2026.json, retirementPhases), read with lyShapeBands.\nconst LY_SHAPE_REF = ${JSON.stringify(ref)};\n// The share of Social Security that the trust fund report says can still be paid (socialSecurity.trustFund).\nconst LY_SS_REF = ${JSON.stringify(ssRef)};\n// The federal tax lines of the back-end tax step and where each comes from (data/reference-2026.json, tax; js/registry/assumptions.js).\nconst LY_TAX_REF = ${JSON.stringify(taxRef)};\n\n// The typical values of the chip No idea, use typical, with their sources (data/priors-2026.json: CE 2024 by age and the BEA saving rate; data/reference-2026.json: typicalInvested).\nconst LY_TYP_REF = ${JSON.stringify(typRef)};\n`;
 if (process.argv.includes('--check')) {

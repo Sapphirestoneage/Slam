@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { goalPlans, GOALS, leftOver } from '../math/picture.js?v=b055b5fe';
-import { money } from '../math/fmt.js?v=b055b5fe';
+import { h, btn, chip } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { leftOver } from '../math/picture.js?v=93cb3678';
+import { goalPlans, GOALS } from '../math/goalplans.js?v=93cb3678';
+import { money } from '../math/fmt.js?v=93cb3678';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const WHENS = [
@@ -47,7 +48,7 @@ export function goalsCard(p, go, redraw) {
     'primary wide'
   );
   add.disabled = true;
-  form.append(
+  const fields = () => [
     pick(
       'What is it',
       'kind',
@@ -59,15 +60,16 @@ export function goalsCard(p, go, redraw) {
       COSTS.map(v => [v, money(v)])
     ),
     pick('When', 'when', WHENS),
-    add
-  );
+    add,
+  ];
+  form.append(...fields());
   const remove = id => {
     store.change(pp => {
       pp.goals = (pp.goals ?? []).filter(g => g.id !== id);
     }, 'Goal removed');
     redraw();
   };
-  return h(
+  const card = h(
     'section',
     { class: 'card' },
     h('h2', {}, list.length ? 'Your goals' : 'Something big coming up?'),
@@ -107,4 +109,13 @@ export function goalsCard(p, go, redraw) {
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),
     form
   );
+  // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
+  const want = /[?&]goal=(\w+)/.exec(location.hash)?.[1];
+  if (GOALS[want] && !list.some(g => g.name === GOALS[want])) {
+    draft.kind = want;
+    form.replaceChildren(...fields());
+    form.classList.remove('hide');
+    setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);
+  }
+  return card;
 }

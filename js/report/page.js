@@ -29,7 +29,8 @@ export function settingsFrom(text) {
   return url && key ? { url: url[1], key: key[1] } : null;
 }
 function cfg() {
-  cfgP = cfgP || fetch('game/account/supa.js').then(r => (r.ok ? r.text() : '')).then(settingsFrom).catch(() => null);
+  cfgP = cfgP || fetch(new URL('../../game/account/supa.js', import.meta.url)) // from this file's own address, so a page at any depth finds it
+    .then(r => (r.ok ? r.text() : '')).then(settingsFrom).catch(() => null);
   return cfgP.then(c => (c ? { ...c, fetch: (u, o) => fetch(u, o), token: null } : null));
 }
 const ls = () => { try { return globalThis.localStorage; } catch { return null; } };
@@ -65,7 +66,10 @@ if (typeof document !== 'undefined') {
   }, true);
   // a page that stands alone: the button has its own slim row above the page, in the flow, so it covers nothing and
   // the page's own top bar (which some pages draw again) cannot drop it
-  if (!shell) {
+  // a page of the public site has a place for the button in its footer (tools/site_pages.mjs writes it)
+  const slot = document.querySelector('[data-report-slot]');
+  if (slot) slot.appendChild(rpButton(document, 'Report a problem', openReport));
+  else if (!shell) {
     const row = document.createElement('div'), main = document.querySelector('main');
     row.className = 'rp-solorow';
     row.appendChild(rpButton(document, 'Report', openReport));

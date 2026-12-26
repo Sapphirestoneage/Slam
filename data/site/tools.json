@@ -1,0 +1,523 @@
+{
+ "note": "The one config of every public tool. id: the tool's name on the site. tool: the calculator it runs (the data-tool of its page). module: the script that draws it (js/solo/<module>.js). q: its question, on buttons and in the Library. short: its short name (two or three words), for the button at the end of a weekly tip (Open: Card payoff). group: its shelf in the Library. fills: the profile numbers it writes (js/profile.js KEYS). goal: the step of the path a result can become (starter, match, debt, fund, invest) or null. unlocks: the ratios of My numbers its answers feed. next: the tool its result points to. credit: whose idea it is, when the calculator does not say so itself. words: extra words the search box matches (the question and its description are matched already). io: what it reads or gives, in the words of ioWords, so My stack can say which tools pair well. stack: true when its answer can be stacked (its spec has effects). After a change: node tools/site_pages.mjs.",
+ "mostUsed": {
+  "note": "The tools page shows these six under Most used until the tools were opened enough times (the rules mostUsedDays and mostUsedMinOpens in js/registry/assumptions.js). Ids of this file.",
+  "fixed": ["retire", "rent", "payoff", "efund", "debtinvest", "spendmap"]
+ },
+ "lines": {
+  "note": "The one short line on a card of the tools page, for a tool or quiz whose question has no intro in data/site/questions.json. Ids of this file or of data/site/quizzes.json.",
+  "cardpick": "A few taps. You see which kind of card fits how you spend.",
+  "car": "Your pay and a few taps. You get a price that fits.",
+  "splitrent": "The rent and the rooms. You get a fair share for each of you.",
+  "twins": "Eight taps each. You get your match percent."
+ },
+ "groups": [
+  "Debt and credit",
+  "Spending",
+  "Home",
+  "Your future",
+  "Safety net",
+  "Work and pay",
+  "Together",
+  "Quizzes",
+  "Quick games",
+  "Checkups",
+  "Local editions"
+ ],
+ "tools": [
+  {
+   "id": "rent",
+   "short": "Apartment check",
+   "tool": "rent",
+   "module": "canon",
+   "page": "can-i-afford-this-apartment.html",
+   "q": "Can I afford this apartment?",
+   "group": "Home",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [
+    "housing"
+   ],
+   "next": "freespend",
+   "words": "rent apartment lease landlord housing move",
+   "io": ["pay", "rent"]
+  },
+  {
+   "id": "debtinvest",
+   "short": "Debt or invest",
+   "tool": "debtinvest",
+   "module": "canon",
+   "page": "pay-off-debt-or-invest.html",
+   "q": "Pay off debt or invest?",
+   "group": "Debt and credit",
+   "fills": [],
+   "goal": "debt",
+   "unlocks": [],
+   "next": "payoff",
+   "words": "debt invest loan student loans pay off extra",
+   "io": ["debt", "rate", "extra", "investing"],
+   "stack": true
+  },
+  {
+   "id": "payoff",
+   "short": "Card payoff",
+   "tool": "payoff",
+   "module": "canon",
+   "page": "credit-card-payoff.html",
+   "q": "How fast out of card debt?",
+   "group": "Debt and credit",
+   "fills": [],
+   "goal": "debt",
+   "unlocks": [
+    "debtToIncome"
+   ],
+   "next": "efund",
+   "words": "credit card debt payoff interest apr balance",
+   "io": ["debt", "rate", "payment"],
+   "stack": true
+  },
+  {
+   "id": "agecheck",
+   "short": "Savings by age",
+   "tool": "worth",
+   "module": "canon",
+   "page": "am-i-behind-for-my-age.html",
+   "q": "Am I behind for my age?",
+   "group": "Your future",
+   "fills": [],
+   "goal": null,
+   "unlocks": [
+    "netWorth"
+   ],
+   "next": "retire",
+   "credit": "the formula is from The Millionaire Next Door (Thomas Stanley and William Danko); the adjustment for people under 40 is The Money Guy Show's.",
+   "words": "net worth age compare savings",
+   "io": ["age", "netWorth"]
+  },
+  {
+   "id": "efund",
+   "short": "Emergency fund",
+   "tool": "efund",
+   "module": "canon",
+   "page": "emergency-fund-size.html",
+   "q": "How big should my emergency fund be?",
+   "group": "Safety net",
+   "fills": [
+    "gut"
+   ],
+   "goal": "fund",
+   "unlocks": [
+    "cushion",
+    "ruleOf5"
+   ],
+   "next": "jobloss",
+   "words": "emergency fund savings cushion rainy day",
+   "io": ["age", "spending", "cash"],
+   "stack": true
+  },
+  {
+   "id": "retire",
+   "short": "When can I retire",
+   "tool": "retire",
+   "module": "retireguide",
+   "page": "on-track-to-retire.html",
+   "q": "Am I on track to retire?",
+   "group": "Your future",
+   "fills": [
+    "gut",
+    "invested"
+   ],
+   "goal": "invest",
+   "unlocks": [
+    "toFi"
+   ],
+   "next": "fire",
+   "words": "retire retirement 401k savings pension",
+   "io": ["age", "spending", "investing"]
+  },
+  {
+   "id": "fire",
+   "short": "FIRE number",
+   "tool": "fire",
+   "module": "canon",
+   "page": "fire-number.html",
+   "q": "What's my FIRE number?",
+   "group": "Your future",
+   "fills": [
+    "gut",
+    "invested"
+   ],
+   "goal": "invest",
+   "unlocks": [
+    "toFi"
+   ],
+   "next": "growth",
+   "words": "fire financial independence retire early number",
+   "io": ["spending", "investing"]
+  },
+  {
+   "id": "spendmap",
+   "short": "Where money goes",
+   "tool": "split",
+   "module": "canon",
+   "page": "where-does-my-money-go.html",
+   "q": "Where does my money go?",
+   "group": "Spending",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [
+    "savingsRate"
+   ],
+   "next": "freespend",
+   "credit": "the 50/30/20 rule is from All Your Worth (Elizabeth Warren and Amelia Warren Tyagi).",
+   "words": "budget spending 50/30/20 needs wants statement",
+   "io": ["pay", "spending"]
+  },
+  {
+   "id": "freespend",
+   "short": "Guilt-free spending",
+   "tool": "freespend",
+   "module": "canon",
+   "page": "guilt-free-spending.html",
+   "q": "How much can I spend guilt-free?",
+   "group": "Spending",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [
+    "freeToSpend",
+    "savingsRate"
+   ],
+   "next": "efund",
+   "words": "spend guilt free fun money budget",
+   "io": ["pay", "spending", "extra"]
+  },
+  {
+   "id": "match",
+   "short": "401(k) match",
+   "tool": "match",
+   "module": "canon",
+   "page": "401k-match.html",
+   "q": "Am I missing free 401(k) money?",
+   "group": "Your future",
+   "fills": [],
+   "goal": "match",
+   "unlocks": [
+    "savingsRateMatch"
+   ],
+   "next": "roth",
+   "words": "401k match employer free money",
+   "io": ["pay", "investing"]
+  },
+  {
+   "id": "roth",
+   "short": "Roth or traditional",
+   "tool": "roth",
+   "module": "canon",
+   "page": "roth-or-traditional.html",
+   "q": "Roth or traditional?",
+   "group": "Your future",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "growth",
+   "words": "roth traditional ira 401k tax",
+   "io": ["pay", "investing"]
+  },
+  {
+   "id": "cardpick",
+   "short": "Card picker",
+   "tool": "cards",
+   "module": "cards",
+   "page": "which-credit-card.html",
+   "q": "Which credit card is right for me?",
+   "group": "Debt and credit",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "payoff",
+   "credit": "card terms are each issuer's own published terms, read on the date shown beside each card.",
+   "words": "credit card rewards points annual fee cash back",
+   "io": ["spending", "debt"]
+  },
+  {
+   "id": "wage",
+   "short": "Real hourly wage",
+   "tool": "wage",
+   "module": "canon",
+   "page": "real-hourly-wage.html",
+   "q": "How many hours of my life does this cost?",
+   "group": "Spending",
+   "fills": [
+    "takeHome"
+   ],
+   "goal": null,
+   "unlocks": [],
+   "next": "freespend",
+   "credit": "the real hourly wage is step 2 of Your Money or Your Life (Vicki Robin and Joe Dominguez).",
+   "words": "wage hourly hours pay cost time job",
+   "io": ["pay", "hours"]
+  },
+  {
+   "id": "growth",
+   "short": "$100 a month",
+   "tool": "growth",
+   "module": "canon",
+   "page": "100-a-month.html",
+   "q": "What does $100 a month turn into?",
+   "group": "Your future",
+   "fills": [],
+   "goal": "invest",
+   "unlocks": [],
+   "next": "fire",
+   "words": "invest monthly compound growth",
+   "io": ["extra", "investing"]
+  },
+  {
+   "id": "rentbuy",
+   "short": "Rent or buy",
+   "tool": "rentbuy",
+   "module": "canon",
+   "page": "rent-or-buy.html",
+   "q": "Should I rent or buy?",
+   "group": "Home",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "rent",
+   "words": "rent buy house home mortgage down payment",
+   "io": ["rent", "home", "cash"],
+   "stack": true
+  },
+  {
+   "id": "combine",
+   "short": "Combine money",
+   "tool": "combine",
+   "module": "canon",
+   "page": "combine-money.html",
+   "q": "Should we combine money?",
+   "group": "Together",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "freespend",
+   "words": "partner couple marriage joint accounts split bills",
+   "io": ["pay", "spending"]
+  },
+  {
+   "id": "feexray",
+   "short": "Advisor fee check",
+   "tool": "feexray",
+   "module": "canon",
+   "page": "advisor-fee.html",
+   "q": "Am I paying my advisor too much?",
+   "group": "Your future",
+   "fills": [
+    "invested"
+   ],
+   "goal": null,
+   "unlocks": [],
+   "next": "growth",
+   "words": "advisor fee aum investment fees",
+   "io": ["investing"]
+  },
+  {
+   "id": "uneven",
+   "short": "Uneven income",
+   "tool": "uneven",
+   "module": "canon",
+   "page": "uneven-income.html",
+   "q": "How do I budget with uneven income?",
+   "group": "Work and pay",
+   "fills": [],
+   "goal": "fund",
+   "unlocks": [],
+   "next": "efund",
+   "words": "uneven irregular income freelance gig budget",
+   "io": ["pay", "spending", "cash"]
+  },
+  {
+   "id": "jobloss",
+   "short": "Job loss plan",
+   "tool": "jobloss",
+   "module": "canon",
+   "page": "lose-my-job.html",
+   "q": "What if I lose my job?",
+   "group": "Safety net",
+   "fills": [
+    "gut"
+   ],
+   "goal": "fund",
+   "unlocks": [
+    "cushion"
+   ],
+   "next": "efund",
+   "words": "job loss laid off unemployment layoff runway",
+   "io": ["cash", "spending"]
+  },
+  {
+   "id": "windfall",
+   "short": "Raise or bonus",
+   "tool": "windfall",
+   "module": "canon",
+   "page": "raise-or-bonus.html",
+   "q": "What should I do with a raise or bonus?",
+   "group": "Work and pay",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "match",
+   "words": "raise bonus windfall tax refund extra money",
+   "io": ["pay", "extra"],
+   "stack": true
+  },
+  {
+   "id": "matters",
+   "short": "What matters most",
+   "tool": "matters",
+   "module": "canon",
+   "page": "what-matters-most.html",
+   "q": "What matters most: starting earlier, earning more, or adding $100?",
+   "group": "Quick games",
+   "title": "What matters most? Start earlier, earn more or add $100 a month",
+   "description": "A quick game with your own age: start 3 years earlier, earn 3 points more a year, or add $100 a month. See which one wins for you. Free, no sign-up.",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "growth",
+   "words": "game start early earn more invest",
+   "io": ["age", "investing"]
+  },
+  {
+   "id": "zombie",
+   "short": "Zombie apocalypse",
+   "tool": "zombie",
+   "module": "canon",
+   "page": "zombie-apocalypse.html",
+   "q": "Zombie apocalypse: how long would I last?",
+   "group": "Quick games",
+   "title": "Zombie apocalypse: how many months would your money last?",
+   "description": "The pay stops today. Three taps show how many months your cash carries you, next to other people and the Rule of 5. Free, no sign-up.",
+   "fills": [
+    "gut",
+    "savings"
+   ],
+   "goal": "fund",
+   "unlocks": [
+    "cushion",
+    "ruleOf5"
+   ],
+   "next": "efund",
+   "words": "game emergency months cash last",
+   "io": ["cash", "spending", "age"]
+  },
+  {
+   "id": "score",
+   "short": "Money score",
+   "tool": "score",
+   "module": "canon",
+   "page": "money-score.html",
+   "q": "What's my money score?",
+   "group": "Checkups",
+   "title": "What's my money score? One number out of 10",
+   "description": "Seven quick numbers give one money score out of 10 and the single move that raises it the most, with the math shown. Free, no sign-up.",
+   "fills": [
+    "takeHome",
+    "gut",
+    "savings"
+   ],
+   "goal": null,
+   "unlocks": [
+    "savingsRate",
+    "housingShare",
+    "cushion"
+   ],
+   "next": "lever",
+   "words": "score checkup health grade",
+   "io": ["pay", "spending", "cash", "debt", "investing"]
+  },
+  {
+   "id": "lever",
+   "short": "Biggest lever",
+   "tool": "lever",
+   "module": "canon",
+   "page": "biggest-lever.html",
+   "q": "What's my biggest lever?",
+   "group": "Checkups",
+   "title": "Biggest lever X-Ray: spend less, earn more or keep more growth?",
+   "description": "Three numbers show which lever buys back the most years: spending less, earning more or keeping more of your growth. Free, no sign-up.",
+   "fills": [
+    "takeHome",
+    "gut",
+    "invested"
+   ],
+   "goal": null,
+   "unlocks": [
+    "savingsRate",
+    "fiShare"
+   ],
+   "next": "fire",
+   "words": "lever checkup spend less earn more years",
+   "io": ["pay", "spending", "investing"]
+  },
+  {
+   "id": "car",
+   "short": "How much car",
+   "tool": "car",
+   "module": "canon",
+   "page": "how-much-car.html",
+   "q": "How much car fits my pay?",
+   "group": "Spending",
+   "title": "How much car fits my pay? The 20/3/8 rule",
+   "description": "Your pay before taxes gives the most car that fits: 20% down, paid off in 3 years, payments at 8% of pay or less. Free, no sign-up.",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "freespend",
+   "credit": "the 20/3/8 rule is The Money Guy Show's (Brian Preston and Bo Hanson).",
+   "words": "car auto vehicle truck loan payment price afford 20/3/8",
+   "io": ["pay", "car", "payment", "cash"],
+   "stack": true
+  },
+  {
+   "id": "splitrent",
+   "short": "Split the rent",
+   "tool": "roommates",
+   "module": "canon",
+   "page": "split-the-rent.html",
+   "q": "How should we split the rent?",
+   "group": "Together",
+   "title": "How should we split the rent? By room size, by income, or equally",
+   "description": "The rent and who lives there give each person's share: equally, by room size or by income, with the shared bills. Free, no sign-up.",
+   "fills": [],
+   "goal": null,
+   "unlocks": [],
+   "next": "combine",
+   "credit": "splitting by room size or by share of income are the two common fairness rules; there is no one fair split.",
+   "words": "rent split roommate roommates housemate share room bills fair partner",
+   "io": ["rent", "pay"]
+  }
+ ],
+ "ioWords": {
+  "note": "The plain words for io, as My stack shows them (Pairs well with).",
+  "pay": "your pay",
+  "rent": "rent",
+  "debt": "debt",
+  "rate": "an interest rate",
+  "extra": "money left over each month",
+  "investing": "investing",
+  "age": "your age",
+  "netWorth": "net worth",
+  "spending": "your spending",
+  "cash": "your cash",
+  "hours": "your hours",
+  "home": "a home",
+  "car": "a car",
+  "payment": "a monthly payment"
+ }
+}

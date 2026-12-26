@@ -12,11 +12,16 @@ import { cardPlanOf, addHeldCard } from '../cardplan.js';
 import { issuerName } from '../math/cards.js';
 import { RULES } from '../registry/assumptions.js';
 import * as P from '../math/cardplan.js';
+import { chartEl } from '../site/chart.js';
+import { track } from '../site/track.js';
+import { TRUST_LINE } from '../trust.js';
 
 const $ = id => document.getElementById(id);
 const SCORES = [['fair', 'Under 670'], ['good', '670 to 739'], ['excellent', '740 or more']];
 const LEVEL = { fits: 'Fits', maybe: 'Maybe', later: 'Later' };
-const UI = { open: {}, year: {}, all: false, bank: null, adding: null };
+const UI = { open: {}, year: {}, all: false, bank: null, adding: null, note: '' };
+const SITE_ID = document.documentElement.dataset.site ?? null; // a page of the public site: it ends like every other tool
+let site = null;
 const TOWARD = [['cushion', 'A first cushion'], ['roth', 'A Roth IRA'], ['invest', 'Invest it']]; // what is unfolded on this visit: not part of the plan
 let lib = null, off = null, tools = null, drill = null;
 
@@ -52,8 +57,11 @@ function draw(api) {
   // a credit's Use it tap: on the card's own row when the card is held, with the journey's choices when it is only being weighed
   const creditTaps = (id, label) => { const card = cardOf(id), held = R.held.find(x => x.card.id === id), uses = R.useOf(id);
     if (!card?.credits?.some(c => c.value > 0)) return null;
-    const flip = c => { const next = { ...uses, [c.id]: uses[c.id] === 'Use' ? null : 'Use' }; if (held) onRow(held.row, { cardUse: next }); else mine({ uses: { ...cp().uses, [id]: next } }); };
-    return question(label, card.credits.filter(c => c.value > 0).map(c => chip(`${c.name}, ${money(c.value)}`, uses[c.id] === 'Use', () => flip(c)))); };
+    // "None of these" (SLAM-HOME-2) is the person's own no: it clears every Use, and tapping a credit clears it
+    const list = card.credits.filter(c => c.value > 0), none = cp().noUses?.[id] === true && !list.some(c => uses[c.id] === 'Use'), setNone = on => ({ noUses: { ...cp().noUses, [id]: on ? true : null } });
+    const flip = c => { const next = { ...uses, [c.id]: uses[c.id] === 'Use' ? null : 'Use' }; if (held) { api.store.update(held.row.id, { cardUse: next }); mine(setNone(false)); } else mine({ uses: { ...cp().uses, [id]: next }, ...setNone(false) }); };
+    const clear = () => { const next = Object.fromEntries(list.map(c => [c.id, null])); if (held) { api.store.update(held.row.id, { cardUse: { ...uses, ...next } }); mine(setNone(!none)); } else mine({ uses: { ...cp().uses, [id]: { ...uses, ...next } }, ...setNone(!none) }); };
+    return question(label, [...list.map(c => chip(`${c.name}, ${money(c.value)}`, uses[c.id] === 'Use', () => flip(c))), chip('None of these', none, clear)]); };
 
   const next = () => {
     const spendKnown = R.inputs.spend.monthly != null;
@@ -107,12 +115,13 @@ function draw(api) {
         line('Growth and withdrawal', `${+(R.rr * 100).toFixed(1)}% and ${+(R.wr * 100).toFixed(1)}%`, from('From your plan'))),
       h('div.st-row', { style: { marginTop: '12px' } }, btn('Change these in my plan', async () => { location.href = carryUrl('plan', await pack(api.store.doc)); }, 'slim')),
       I.carryTap ? h('div.st-row', { style: { marginTop: '8px' } }, btn('I no longer carry a card balance', () => shared({ carry: null }), 'slim'), btn('Add the balance to my plan', async () => { location.href = carryUrl('debt', await pack(api.store.doc)); }, 'slim')) : null,
-      I.spend.fromBudget || I.spend.canCharge ? null : withId('q-spend', question('Until the Budget has them: what you put on cards in a month', [500, 1000, 2000, 4000].map(v => chip(v === 4000 ? '$4,000 or more' : `About ${money(v)}`, I.spendTap === v, () => mine({ spend: I.spendTap === v ? null : v }))))),
-      I.score.fromProfile ? null : withId('q-score', question('Until your score is in the plan', SCORES.map(([v, l]) => chip(l, cp().score === v, () => mine({ score: cp().score === v ? null : v }))))),
+      I.spend.fromBudget || I.spend.canCharge ? null : withId('q-spend', question('Until the Budget has them: what you put on cards in a month (tap the closest)', [500, 1000, 2000, 4000].map(v => chip(v === 4000 ? '$4,000 or more' : v === 500 ? '$500 or less' : `About ${money(v)}`, I.spendTap === v, () => mine({ spend: I.spendTap === v ? null : v }))))),
+      I.score.fromProfile ? null : withId('q-score', question('Until your score is in the plan', [...SCORES.map(([v, l]) => chip(l, cp().score === v, () => mine({ score: cp().score === v ? null : v, scoreUnsure: null }))), chip('I\'m not sure', !cp().score && cp().scoreUnsure === true, () => mine({ score: null, scoreUnsure: cp().scoreUnsure ? null : true }))])),
       h('div', { style: { marginTop: '14px' } }, fold('tune', 'Fine-tune: business cards, point value, airline and hotel points, other cards', [
-      question('A business or side income?', [chip('Yes', I.business === true, () => mine({ business: I.business === true ? null : true })), chip('No', I.business === false, () => mine({ business: I.business === false ? null : false }))]),
+      question('Do you have a business or side income?', [chip('Yes', I.business === true, () => mine({ business: I.business === true ? null : true })), chip('No', I.business === false, () => mine({ business: I.business === false ? null : false }))]),
       question('What a Chase point is worth to you', [[null, 'Cash, 1 cent'], [0.0125, '1.25 cents'], [0.015, '1.5 cents'], [0.02, '2 cents']].map(([v, l]) => chip(l, I.tv === v, () => shared({ tv: v })))),
-      question('Airline and hotel points you would really use', Object.entries(off.units).filter(([k, u]) => k !== 'cash' && !u.transferable).map(([k, u]) => chip(u.name, I.programs.includes(k), () => mine({ programs: I.programs.includes(k) ? I.programs.filter(v => v !== k) : [...I.programs, k] })))),
+      question('Airline and hotel points you would really use', [...Object.entries(off.units).filter(([k, u]) => k !== 'cash' && !u.transferable).map(([k, u]) => chip(u.name, I.programs.includes(k), () => mine({ programs: I.programs.includes(k) ? I.programs.filter(v => v !== k) : [...I.programs, k], noPrograms: null }))),
+        chip('None of these', !I.programs.length && cp().noPrograms === true, () => mine({ programs: [], noPrograms: cp().noPrograms && !I.programs.length ? null : true }))]),
       h('div.st-small.st-soft', {}, 'Their cards stay out of your moves until you tap one. Miles you would not use are worth nothing to you.'),
       h('div.cp-q', {}, h('div.st-flabel', {}, 'Other cards opened in the last two years that are not on your list'),
         I.openedOther.length ? h('div.st-chips', {}, I.openedOther.map((d, i) => h('button.st-chip.cp-chipx', { type: 'button', title: 'Remove this one', 'aria-label': `Remove the card opened ${monthSay(d)}`, onClick: () => mine({ opened: I.openedOther.filter((_, j) => j !== i) }) }, `${monthSay(d)} ×`))) : null,
@@ -196,12 +205,28 @@ function draw(api) {
     return $('plain-fold')?.querySelector('summary'); };
   goNext = () => { const t = targetOf(); if (!t) return; t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if (t.tagName === 'SUMMARY') t.focus({ preventScroll: true }); };
 
+  // The public page ends like every tool of the site: one picture, the next tool, Save this, Share this. The link
+  // shared opens the tool with nothing of this person's in it.
+  const me = () => site?.tools.find(t => t.id === SITE_ID) ?? null;
+  const tail = () => { const nextTool = site?.tools.find(t => t.id === me()?.next) ?? null, total = R.slots.used + R.slots.left;
+    const copy = async () => { track('chart_shared', SITE_ID, { once: false }); const url = `${location.origin}${location.pathname}?from=share`; try { await navigator.clipboard.writeText(url); UI.note = 'Link copied. It opens this tool with none of your answers in it.'; } catch { UI.note = url; } api.render(); };
+    return h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'What next?'),
+      chartEl({ kind: 'bars', caption: `New cards in the last ${off.rules.chase524.months} months, of the ${total} that ${off.rules.chase524.issuer} is reported to allow`, items: [{ label: 'Opened', value: R.slots.used, text: String(R.slots.used), tone: 'soft' }, { label: 'Still open to you', value: R.slots.left, text: String(R.slots.left) }] }),
+      h('details.st-fold', { id: 'math' }, h('summary', {}, 'Show the math'), h('ol.st-math', {}, [`${off.rules.chase524.words}. You said ${R.slots.used} were opened in it.`, `${total} minus ${R.slots.used} leaves ${R.slots.left}.`, 'The move at the top of this page is the first one on the list that fits your cards, your spending and your score range.'].map(m => h('li.st-small', {}, m)))),
+      nextTool ? h('div.st-row', { style: { marginTop: '10px' } }, h('a.st-btn.primary.big', { id: 'nexttool', href: nextTool.page }, `Next: ${nextTool.q} ›`)) : null,
+      h('div.st-row', { style: { marginTop: '10px' } }, h('a.st-btn.slim', { id: 'savethis', href: `account.html?from=${SITE_ID}`, onClick: () => track('save_tapped', SITE_ID, { once: false }) }, 'Save this'), btn('Share this', copy, 'slim')),
+      h('p.st-small', { id: 'sharenote', role: 'status', style: { margin: '8px 0 0', overflowWrap: 'anywhere' } }, UI.note),
+      h('p.st-small.st-soft', { style: { margin: '8px 0 0' } }, 'Your answers are kept on this device. Save this puts them on every device you sign in on.'),
+      h('p.st-small.st-soft', { style: { margin: '10px 0 0' } }, TRUST_LINE),
+      h('p.st-small', { style: { margin: '10px 0 0' } }, h('a', { href: 'library.html' }, 'Browse all tools'))); };
+
   const y = window.scrollY;
   $('main').replaceChildren(...[
     h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'Part of your plan'), h('h1', {}, 'Is this card right for me?'), h('p', { style: { marginBottom: 0 } }, 'Your next move, the move after it, and what each card opens and uses, worked out from your own plan. It will also tell you when the answer is no card at all.')),
     next(), built(), held(), dates(), plain(), practice(), pairs(),
-    h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'These answers are saved in your plan, so the link carries them.'),
-      h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await pack(api.store.doc)}`; }, 'slim')))].filter(Boolean));
+    SITE_ID ? tail() : h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'These answers are saved in your plan, so the link carries them.'),
+      h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await pack(api.store.doc)}`; }, 'slim'))),
+    SITE_ID && me()?.credit ? h('p.st-small.st-soft', { id: 'credit', style: { margin: '4px 4px 0' } }, `Where this comes from: ${me().credit}`) : null].filter(Boolean));
   foot();
   window.scrollTo(0, y);
   if (R.who === 'Me') { const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, last = all().last, cur = { line: R.line, left: R.slots.left, at: today };
@@ -219,6 +244,7 @@ function draw(api) {
 let watch = null, goNext = () => {};
 const json = r => r.json();
 let API = null;
+if (SITE_ID) { fetch('data/site/tools.json').then(json).then(t => { site = t; track('tool_opened', SITE_ID); if (document.documentElement.dataset.question) track('question_opened', SITE_ID); API?.render(); }).catch(() => null); }
 Promise.all([fetch('data/library/cards.json').then(json), fetch('data/library/card-offers.json').then(json), fetch('data/library/card-tools.json').then(json), fetch('data/library/card-drill.json').then(json)])
   .then(([a, b, c, e]) => { lib = a; off = b; tools = c; drill = e; if (API) API.render(); })
   .catch(() => $('main').replaceChildren(...[h('div.st-card', {}, h('h1', {}, 'Is this card right for me?'), h('p', {}, 'The card list did not load. Refresh the page to try again.'))].filter(Boolean)));

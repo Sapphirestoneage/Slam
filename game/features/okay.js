@@ -109,7 +109,7 @@ function okSheet() {
           : "") +
         `<button class="primary wide go" data-a="${o.next.a}" data-v="${o.next.v == null ? "" : o.next.v}">${esc(o.next.l || "Do the next step")}</button>`) +
     `<button class="ghost wide" data-a="elem">Meet your character</button>` +
-    `<details class="math"><summary>What this answer uses</summary><div class="inner tiny stack" style="gap:4px"><div>Cushion: your tap on "how long could you cover your bills", as months of typical spending. With your real cash and spending it becomes cash divided by a month of spending.</div><div>A $1,000 surprise: your own tap, yes or no.</div><div>In and out: typical take-home pay minus typical spending for your age, work and home, for one pay period.</div><div>Debt: the kinds you tapped. Cards, payday loans and the like count as a high rate.</div><div>Investing: your own tap.</div><div>Where that puts you: the first era whose step is not done yet.</div><div>Education and tools, not financial advice.</div></div></details>`
+    `<details class="math"><summary>What this answer uses</summary><div class="inner tiny stack" style="gap:4px"><div>Cushion: your tap on "how long could you cover your bills", as months of typical spending. With your real cash and spending it becomes cash divided by a month of spending.</div><div>A $1,000 surprise: your own tap, yes or no.</div><div>In and out: typical take-home pay minus typical spending for your age, work and home, for one pay period.</div><div>Debt: the kinds you tapped. Cards, payday loans and the like count as a high rate.</div><div>Investing: your own tap.</div><div>Where that puts you: the first era whose step is not done yet.</div><div>Coaching and education, not investment advice.</div></div></details>`
   );
 }
 /* Part of setupSheet() in ui.js. w is the setup state. A setup that came from the front door shows the
@@ -158,7 +158,7 @@ function homeDoorRow(h) {
 }
 /* Part of welcome() in ux.js. The welcome screen for a visitor with no account who closed the first question. */
 function welcomeDoor() {
-  return `<div class="stack welcomebox"><h1>SLAM the Game</h1><div class="small muted">Your money, one small step at a time.</div><div class="card stack" style="gap:10px"><div class="small">Four taps, then your first number.</div><button class="primary go wide" data-a="doorgo">Start</button><button class="ghost wide" data-a="doorin">I have an account. Sign in</button><div class="tiny muted">No numbers, no typing. Free. Education and tools, not financial advice.</div></div></div>`;
+  return `<div class="stack welcomebox"><h1>SLAM the Game</h1><div class="small muted">Your money, one small step at a time.</div><div class="card stack" style="gap:10px"><div class="small">Four taps, then your first number.</div><button class="primary go wide" data-a="doorgo">Start</button><button class="ghost wide" data-a="doorin">I have an account. Sign in</button><div class="tiny muted">No numbers, no typing. Free. Coaching and education, not investment advice.</div></div></div>`;
 }
 /* Part of suAcctSheet() in supa.js. "My account" for a visitor with no account. */
 function doorAcctSheet() {

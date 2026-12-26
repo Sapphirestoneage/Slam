@@ -1,0 +1,181 @@
+{
+  "note": "The pages about SLAM. node tools/site_pages.mjs writes one .html file for each. In text: [words](address) is a link, **words** is bold, {EMAIL} {PROGRAM} {CALL} {UPDATED} come from js/site/config.js. A page with \"legal\": true shows the placeholder notice while LEGAL_PLACEHOLDER is true.",
+  "pages": [
+    {
+      "file": "privacy.html",
+      "title": "Privacy, in plain words",
+      "description": "What Stress Less About Money stores, where it is kept, who can see it, and how to delete it. The free tools need no account.",
+      "eyebrow": "Privacy",
+      "lead": "The free tools and quizzes need no account. Here is what is stored when you do make one, where, who sees it, and how to delete it.",
+      "legal": true,
+      "body": [
+        { "h2": "The short version" },
+        { "ul": [
+          "**Free tools and quizzes:** nothing is sent anywhere. Your answers stay in your browser and in the link you choose to share.",
+          "**With a free account:** your email address and the numbers and answers you save.",
+          "**Where:** in a database at Supabase, the company that hosts the accounts, and in a copy in your browser.",
+          "**Who sees it:** you. Your coach, only while sharing with your coach is on. And Eli, who runs SLAM.",
+          "**Delete:** in your account, open Me, then Delete my account. It removes everything.",
+          "**Your information is never sold,** rented or traded. SLAM earns nothing when you pick a card, a bank or any product a tool names."
+        ] },
+        { "h2": "What is stored" },
+        { "fold": "If you only use the free tools and quizzes", "a": [
+          { "p": "No account, no email, no name. What you tap or type stays in your browser. A tool keeps your answers in its own link, so the link is the save: bookmark it or send it, and whoever opens it sees those answers." },
+          { "p": "The site counts visits to a page with a random id that is not tied to your name or email. It never counts an amount." }
+        ] },
+        { "fold": "If you make a free account", "a": [
+          { "ul": [
+            "Your email address and the times you signed up and last signed in.",
+            "What you save: your numbers, your answers, your goals and your quiz results. Each number keeps how sure it is: Guess, Close or Exact.",
+            "Whether sharing with your coach is on.",
+            "If you tap Report a problem: your note, the name of the page, your device and browser. Never an amount."
+          ] }
+        ] },
+        { "fold": "If you ask for your result by email", "a": [
+          { "p": "Your email address, which result you asked for, and the time you ticked the box. You get your result and a few short follow-ups. Every email has a one-tap unsubscribe, and after it no more are sent. The emails are sent through Resend, an email service." }
+        ] },
+        { "fold": "If you ask for the weekly money tip", "a": [
+          { "p": "Your email address and the time you tapped the button. You get one email that asks you to confirm, and no tip until you do. After that, one short email a week. Every email has a one-tap unsubscribe, and after it no more are sent." }
+        ] },
+        { "fold": "If you book a free call", "a": [
+          { "p": "Your five tap answers go to Eli. If you leave the box ticked, the numbers saved on your device go with them, so the call starts where you are. You pick the time on Calendly, which keeps your name and email under its own privacy policy." }
+        ] },
+        { "fold": "If you work with a coach", "a": [
+          { "p": "The notes and tasks your coach writes about your sessions are kept with your coach's account. Your answers to the booking questions go to your coach so the first call starts where you are." }
+        ] },
+        { "fold": "Bank and card files", "a": [
+          { "p": "A statement you add is read on your own device. The rows are not kept. Monthly totals are kept with your saved numbers." }
+        ] },
+        { "h2": "Who can see it" },
+        { "ul": [
+          "**You.**",
+          "**Your coach,** only while sharing with your coach is on. You can turn it off at any time in your account.",
+          "**Eli, who runs SLAM,** can open an account for safety and support.",
+          "**Nobody else.** The database refuses everyone else, and that rule is tested each time the site changes."
+        ] },
+        { "h2": "How to delete it, and how to get a copy" },
+        { "p": "In your account, open Me. **Delete my account** removes your account and everything saved with it. **Download my data** gives you a file with everything you saved. If you cannot sign in, write to [{EMAIL}](mailto:{EMAIL}) from the address of your account." },
+        { "h2": "Who an account is for" },
+        { "p": "Accounts are for adults, 18 and older. The free tools and quizzes need no account." },
+        { "h2": "Questions" },
+        { "p": "Write to [{EMAIL}](mailto:{EMAIL}). A person answers." }
+      ]
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms of use",
+      "description": "The terms for using Stress Less About Money: free tools, free accounts and coaching. Coaching and education, not investment advice.",
+      "eyebrow": "Terms",
+      "lead": "The short version: these are tools and coaching to help you think about your own money. They are education, not investment advice.",
+      "legal": true,
+      "body": [
+        { "h2": "What SLAM is" },
+        { "p": "Stress Less About Money (SLAM) is a set of free money tools and quizzes, a free account that saves your numbers, and coaching with Eli." },
+        { "h2": "Coaching and education, not investment advice" },
+        { "ul": [
+          "Nothing here is investment, tax or legal advice for your situation.",
+          "No tool or coach here picks a stock or a fund for you.",
+          "A tool shows its math so you can check it. Rates, limits and rules change; each tool names its source and year.",
+          "You make your own decisions. For advice on your own case, talk to a licensed professional."
+        ] },
+        { "h2": "Your account" },
+        { "ul": [
+          "Accounts are for adults, 18 and older.",
+          "Keep your sign-in to yourself. What is saved under it is yours, and you can download or delete it at any time.",
+          "Please do not put another person's private information in your account without their yes."
+        ] },
+        { "h2": "Coaching" },
+        { "p": "The first call is free. What paid coaching includes, and what it costs, is agreed in writing before you pay. The promises that come with it are on the [guarantee page](guarantee.html)." },
+        { "h2": "Fair use" },
+        { "p": "Use the site as a person would. Do not try to break it, copy other people's information, or use it to harm anyone." },
+        { "h2": "Changes" },
+        { "p": "When these terms change, this page shows the new date. Last changed: {UPDATED}." },
+        { "h2": "Contact" },
+        { "p": "Write to [{EMAIL}](mailto:{EMAIL})." }
+      ]
+    },
+    {
+      "file": "guarantee.html", "section": "work",
+      "title": "The guarantees",
+      "description": "Two plain promises that come with coaching at Stress Less About Money, and the terms that go with them.",
+      "eyebrow": "Guarantees",
+      "lead": "Two promises come with coaching. Here they are in Eli's words, with the terms that go with each.",
+      "legal": true,
+      "body": [
+        { "h2": "Money Setup Day" },
+        { "quote": "If I don't find you at least my fee in bank bonuses, card bonuses, or cut fees, you don't pay." },
+        { "ul": [
+          "What counts: bank bonuses and card bonuses you can qualify for, and fees you are paying that can be cut.",
+          "If the total found is under the fee, you do not pay.",
+          "The fee of a Money Setup Day rolls over toward the full program if you join within 30 days."
+        ] },
+        { "h2": "{PROGRAM}" },
+        { "quote": "Do the homework, and if you don't feel clearer by session 3, full refund." },
+        { "ul": [
+          "Your part: do the homework agreed at each session.",
+          "If you do not feel clearer by the end of session 3, say so and the full amount comes back to you."
+        ] },
+        { "h2": "How to ask" },
+        { "p": "Write to [{EMAIL}](mailto:{EMAIL}). No form, no reasons needed beyond the ones above." },
+        { "p": "The first call is free either way. [Book a free 45-minute call](work.html#book)." }
+      ]
+    },
+    {
+      "file": "about.html", "section": "work",
+      "title": "About Eli",
+      "description": "Eli is a money coach and former Big 4 auditor who has coached 250+ people. Stress Less About Money is his set of free tools and his coaching.",
+      "eyebrow": "About",
+      "lead": "Stress Less About Money is built and run by Eli, a money coach.",
+      "body": [
+        { "h2": "Eli, in five lines" },
+        { "ul": [
+          "**Money coach.** One person or one household at a time.",
+          "**Former Big 4 auditor.** Trained to check the numbers, and to show the work.",
+          "**250+ people coached.**",
+          "**Accredited Financial Counselor (AFC), in progress.**",
+          "**Guest on BiggerPockets Money.**"
+        ] },
+        { "h2": "What you will find here" },
+        { "ul": [
+          "**Free tools and quizzes.** One question, one answer, and the math behind it. No account needed.",
+          "**A free account.** It saves your numbers and shows your next step.",
+          "**Coaching.** A free 45-minute call first. If it fits, {PROGRAM}."
+        ] },
+        { "h2": "What this is, and is not" },
+        { "p": "Coaching and education, not investment advice. No tool or coach here picks a stock or a fund for you. Each tool credits where its idea comes from, in small text at the bottom." },
+        { "btns": [ ["Book a free 45-minute call", "work.html#book", "primary"], ["Write to Eli", "mailto:{EMAIL}", ""] ] }
+      ]
+    },
+    {
+      "file": "faq.html",
+      "title": "Help and contact",
+      "description": "Short answers about Stress Less About Money: what is free, what an account saves, who sees your numbers, and how to reach a person.",
+      "eyebrow": "Help",
+      "lead": "Short answers. Tap one to open it.",
+      "body": [
+        { "fold": "Is it really free?", "a": [ { "p": "Yes. Every tool and quiz is free and needs no account. A free account only adds memory: it saves your numbers so you do not type them twice. Coaching is the paid part, and the first call is free." } ] },
+        { "fold": "Do I need an account?", "a": [ { "p": "No. You get every answer and every quiz result without one. An account is for saving and for coming back on another device." } ] },
+        { "fold": "Who sees my numbers?", "a": [ { "p": "Without an account, nobody: they stay in your browser. With an account: you, your coach only while you share, and Eli, who runs the site. The [privacy page](privacy.html) has every detail." } ] },
+        { "fold": "Is this financial advice?", "a": [ { "p": "No. It is coaching and education, not investment advice. No tool here picks a stock or a fund. Each tool shows its math so you can check it." } ] },
+        { "fold": "Where do the numbers and rules come from?", "a": [ { "p": "Each tool has Show the math, and names its source in small text at the bottom: the idea's author, or the official table and its year." } ] },
+        { "fold": "How do I delete my account or get my data?", "a": [ { "p": "In your account, open Me. Delete my account and Download my data are both there." } ] },
+        { "fold": "What is coaching with Eli?", "a": [ { "p": "A free 45-minute call first, to see where you are and what would help. If it fits, {PROGRAM}. The promises that come with it are on the [guarantee page](guarantee.html)." }, { "btns": [ ["Book a free 45-minute call", "work.html#book", "primary"] ] } ] },
+        { "fold": "Something looks wrong. What do I do?", "a": [ { "p": "Tap **Report a problem** at the bottom of any page. It sends the name of the page and your note, never an amount." } ] },
+        { "h2": "Reach a person" },
+        { "p": "Write to [{EMAIL}](mailto:{EMAIL}). Eli reads it." }
+      ]
+    },
+    {
+      "file": "404.html",
+      "title": "That page is not here",
+      "description": "The page you were looking for is not here. Start from the home page of Stress Less About Money.",
+      "eyebrow": "Page not found",
+      "lead": "The link may be old, or a letter may be missing. Nothing is lost: your answers live in your browser or in your own link.",
+      "noindex": true,
+      "absolute": true,
+      "body": [
+        { "btns": [ ["Go to the home page", "/", "primary"], ["Help and contact", "/faq.html", ""] ] }
+      ]
+    }
+  ]
+}

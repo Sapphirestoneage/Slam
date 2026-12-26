@@ -244,16 +244,15 @@ function moneyTabBase() {
 }
 
 /* ---------- ME (and more) ---------- */
+/* What is not in the game yet. A part that is built leaves this list (Dec 25 2026: the mentors are in What if, the
+   judge is in Quest mode, Guilds is a row of the Menu, and Money fire drills is the practice for a hard day). */
 const SOON = [
   [
     "The Enneagram-style test",
     "A real set of questions about what drives you with money, with a result written in money terms.",
   ],
-  ["Mentors and the Judge", "Pick a mentor for tips, books and introductions. The Judge asks the hard questions."],
   ["Strategy collection", "Every strategy you learn is seen. Every one you use is caught. Some are legendary."],
-  ["Guilds", "Groups that share deals, knowledge and accountability."],
   ["Routes", "Different lifts up the mountain: index funds, real estate, a business. Speed, seats and risk."],
-  ["Practice raids", "Rehearse money emergencies before they happen."],
 ];
 /* ME TAB.
    meTab() makes the full tab. It calls each part by name, in the load order of the files.

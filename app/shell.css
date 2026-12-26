@@ -51,21 +51,6 @@ summary:focus-visible {
   background: var(--ink);
   border-right: 1px solid var(--line);
 }
-.drawer > .todo {
-  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-  background: var(--ink);
-  border-top: 1px solid var(--line);
-}
-.drawer > .todo .mlist {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding-bottom: 0;
-}
-.drawer > .todo .mlist > button {
-  justify-content: center;
-  padding: 6px 4px;
-  text-align: center;
-}
 .phead {
   display: flex;
   align-items: center;
@@ -139,13 +124,6 @@ summary:focus-visible {
   background: var(--panel2);
 }
 /* The two arms of the L: a small name, then its lines. Always open. */
-.marm {
-  border-top: 1px solid var(--edge);
-  padding-top: 8px;
-}
-.marm > .label {
-  padding: 0 8px 6px;
-}
 .mlist.home {
   padding-bottom: 12px;
 }
@@ -183,32 +161,6 @@ summary:focus-visible {
     font-size: var(--t-s);
     letter-spacing: 0.14em;
     color: var(--muted);
-  }
-  .rail > .todo {
-    position: fixed;
-    left: 208px;
-    right: 0;
-    bottom: 0;
-    z-index: 7;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 8px 28px;
-    background: var(--ink);
-    border-top: 1px solid var(--line);
-  }
-  .rail > .todo > .label {
-    padding: 0;
-  }
-  .rail > .todo .mlist {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
-  }
-  .rail > .todo .mlist > button {
-    min-height: 40px;
-    padding: 6px 16px;
   }
   body.railed #app {
     margin-left: 208px;
@@ -250,6 +202,8 @@ summary:focus-visible {
 /* One page to print or save as PDF: the plan only, light paper. */
 @media print {
   html {
+    color-scheme: light;
+    background: var(--paper);
     font-size: 12px;
   }
   body {
@@ -380,8 +334,96 @@ summary:focus-visible {
   .presence {
     display: none !important;
   }
-  .printing #app,
-  .printing .histbar {
+}
+
+/* ==== The five places (places.js) ====
+   A bar along the bottom of a phone. On a wide screen the rail holds the same five, so the bar is not shown. */
+.placebar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.placebar > button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 650;
+  cursor: pointer;
+}
+.placebar > button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.placebar > button.on {
+  color: var(--text);
+  box-shadow: inset 0 3px 0 var(--sap2);
+}
+/* Room for the bar. The Undo bar is part of the frame here, not a pill over the page: a strip along the bottom, on
+   top of the five places, with its words in full. A toast sits just above whichever of the two is there. */
+body.barred main {
+  padding-bottom: 128px;
+}
+body.barred .histbar {
+  left: 0;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  max-width: none;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+body.barred .histbar .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+body.barred .toast {
+  bottom: calc(68px + env(safe-area-inset-bottom));
+}
+body.barred:has(.histbar) .toast {
+  bottom: calc(136px + env(safe-area-inset-bottom));
+}
+main.place .amt {
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (min-width: 1100px) {
+  body.railed .placebar {
+    display: none;
+  }
+  body.railed.barred main {
+    padding-bottom: 72px;
+  }
+  body.railed.barred .histbar {
+    left: 208px;
+    bottom: 0;
+  }
+  body.railed.barred .toast,
+  body.railed.barred:has(.histbar) .toast {
+    bottom: 64px;
+  }
+}
+@media print {
+  .placebar {
     display: none !important;
   }
 }

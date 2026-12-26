@@ -1,7 +1,7 @@
 /* ============================================================================
    SLAM the Game: account/addon.js
    PURPOSE     Add-ons, part 2 of 2. At sign-in the game asks the account which add-ons are on. An
-               add-on comes as a sealed file and a key. This file opens the sealed file in the browser,
+               add-on comes as a sealed text and a key, both from the database. This file opens the sealed text in the browser,
                shows the Add-ons card to the owner, and keeps shared text and share cards free of add-on
                content.
    INPUT       The game: G.chars, G.demo, G.plain. The profile: c.x.ao, c.x.aok. The open sheet
@@ -23,7 +23,7 @@
                (docs/game-addons.sql). The retired copy inside Claude kept the same data in the stores
                grants/<person>, kit/<person>/p/<add-on> and roster/<person>.
    ========================================================================= */
-/* ---------- opening a sealed file: ChaCha20, the standard cipher, written out so it needs nothing from the browser ---------- */
+/* ---------- opening a sealed text: ChaCha20, the standard cipher, written out so it needs nothing from the browser ---------- */
 function adHex(h) {
   const o = new Uint8Array(h.length / 2);
   for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16);
@@ -222,10 +222,10 @@ function adApply(id, meta, code) {
 }
 /* ---------- sign-in ---------- */
 const adMeta = x => ({ t: x.t || "Add-on", one: x.one || "", gate: x.gate || null });
+/* The sealed text of an add-on comes from the database, in the same row as its key (x.d). The website holds
+   no sealed file. A row with no sealed text opens to nothing. */
 async function adFetch(x) {
-  const r = await fetch("./" + x.f);
-  const j = await r.json();
-  return adOpen(j.d, x);
+  return x && x.d ? adOpen(x.d, x) : null;
 }
 const adWeb = () => typeof SUPA !== "undefined" && SUPA && SUPA.on && SUPA.sb;
 /* on the website: two tables. One says which extras a person has (only the admin account can add or remove a row; there is an admin page for that). The other holds each extra's file name and key, and the database only shows a row to someone who has that extra. */
@@ -244,7 +244,7 @@ async function adStartWeb() {
     ADX.own = own;
     const q = await sb.from("content_packs").select("pack,payload"),
       list = (q.data || [])
-        .filter(r => r.payload && r.payload.f && r.payload.k)
+        .filter(r => r.payload && r.payload.d && r.payload.k)
         .map(r => ({ id: r.pack, x: r.payload }));
     if (own) {
       ADX.src = {};
@@ -300,7 +300,7 @@ async function adStart() {
       const q = await db.collection("vault").get();
       (q.docs || []).forEach(d => {
         const x = d.data() || {};
-        if (x.f && x.k) list.push({ id: d.id, x });
+        if (x.d && x.k) list.push({ id: d.id, x });
       });
       if (list.length) own = true;
       ADX.src = {};

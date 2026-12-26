@@ -243,11 +243,14 @@ test('the Money Chart on the engine: 240 answer sets give the same results as be
   assert.equal(MONEY_CHART.questions.length, 100); assert.equal(MONEY_CHART.traits.length, 25);
 });
 
-test('Quantum Collapse on the engine: all 5,250 answer sets give the same result as before (a kept digest)', () => {
-  const out = [], opts = COLLAPSE.map(q => [null, ...q.options.map(o => o[0])]);
-  const go = (i, a) => { if (i === COLLAPSE.length) { const c = collapseOf(a); out.push(JSON.stringify({ ...c, next: c.next?.id ?? null })); return; } for (const v of opts[i]) go(i + 1, v == null ? a : { ...a, [COLLAPSE[i].id]: v }); };
+test('Quantum Collapse on the engine: all 6,300 answer sets give the same result as before (a kept digest)', () => {
+  // SLAM-TOOLS-1 added "I'm not sure" to the cushion question. The 5,250 sets without it keep the move, the notes and the
+  // next question they had (the second digest was the same before and after; only the meter's counts grew).
+  const out = [], kept = [], opts = COLLAPSE.map(q => [null, ...q.options.map(o => o[0])]);
+  const go = (i, a) => { if (i === COLLAPSE.length) { const c = collapseOf(a); out.push(JSON.stringify({ ...c, next: c.next?.id ?? null })); if (a.cushion !== 'unsure') kept.push(JSON.stringify({ a, next: c.next?.id ?? null, done: c.done, shortened: c.shortened, move: c.move, notes: c.notes, mirror: c.mirror, asked: c.asked, answered: c.answered })); return; } for (const v of opts[i]) go(i + 1, v == null ? a : { ...a, [COLLAPSE[i].id]: v }); };
   go(0, {});
-  assert.equal(out.length, 5250); assert.equal(sha(out.join('\n')), '2acb176f57b4847f');
+  assert.equal(out.length, 6300); assert.equal(sha(out.join('\n')), '166b3899a4299a1f');
+  assert.equal(kept.length, 5250); assert.equal(sha(kept.join('\n')), 'fe687cdc0e91afe1');
   assert.equal(collapseOf({ press: 'behind' }).move.id, 'stabilize'); assert.equal(collapseOf({ work: 'job', press: 'cards', cushion: '3', match: 'all' }).move.id, 'debt');
   for (const q of COLLAPSE) assert.notEqual(typeof q.when, 'function', 'a condition is data');
   assert.equal(COLLAPSE_QUIZ.result.by, 'rules');
@@ -344,4 +347,19 @@ test('Quantum collapse in the game: the same questions and rules as js/collapse.
   assert.ok(qzPaths(C, { press: 'behind' }).share === 1);
   const page = read('js/solo/quiz.js');
   assert.match(page, /WEB_SKINS\.map/); assert.match(page, /where !== 'game'/, 'the web app keeps its own first screen for it');
+});
+
+test('nothing in front (SLAM-HOME-2): an open answer adds no points, and no type is claimed when it leaves no leader', () => {
+  const { qzOpen } = QZ;
+  assert.equal(qzOpen(0, false, false), true, 'no points'); assert.equal(qzOpen(2, true, true), true, 'a tie after an open answer');
+  assert.equal(qzOpen(2, true, false), false, 'a plain tie keeps the tie rule'); assert.equal(qzOpen(2, false, true), false, 'a leader stands');
+  const E = skinOf('enneagram'), none = Object.fromEntries(E.questions.map(q => [q.id, 'n'])), R = qzResult(E, none), C = qzCard(E, R);
+  for (const q of E.questions) assert.equal(q.options.filter(o => o.open).length, 1, q.id);
+  assert.equal(R.ready, true); assert.equal(R.id, 'open'); assert.equal(R.open, true); assert.equal(R.confidence.level, 'Guess'); assert.equal(C.title, 'No clear type yet'); assert.equal(C.also, null);
+  assert.equal(qzFeed(E, R, null).ask, false, 'an open result leans on no element');
+  assert.equal(qzResult(E, { ...none, e1: 'a' }).id, 't1');
+  // the FI Address: a character with nothing in front is "?", and the card still has two lines and a next step
+  const A = skinOf('address'), RA = qzResult(A, { work: 'job', invested: 'unsure', goal: 'no', numbers: 'unsure', feel: 'unsure', earn: 'unsure', spend: 'unsure' }), CA = qzCard(A, RA);
+  assert.equal(RA.code, '?J??'); assert.equal(RA.open, true); assert.ok(CA.lines.length >= 2 && CA.light && CA.next.skill);
+  assert.equal(qzResult(A, { work: 'job', invested: 'some', goal: 'no', numbers: 'building', feel: 'calm', earn: 'yes', spend: 'no' }).code, 'LJK↑', 'sure answers read as before');
 });

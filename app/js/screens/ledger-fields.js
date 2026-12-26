@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pickers one line is built from: a number with chips, a rate, a 0% promo, a name from a list, and the extra
 // fields a bank account has. fieldPickers(page) gets the list page's edit and set and returns the pickers.
-import { h, chip, btn } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=b055b5fe';
-import { itemName } from '../flow.js?v=b055b5fe';
-import { afterRate } from '../math/picture.js?v=b055b5fe';
-import { money } from '../math/fmt.js?v=b055b5fe';
+import { h, chip, btn } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { PROMO_MONTHS, RATE_CHIPS, RATE_DEFAULT, APY_CHIPS } from '../lists.js?v=93cb3678';
+import { itemName } from '../flow.js?v=93cb3678';
+import { afterRate } from '../math/picture.js?v=93cb3678';
+import { money, typed } from '../math/fmt.js?v=93cb3678';
 
 const EARNS = ['savings', 'hysa', 'checking'];
 const MFEES = [0, 5, 12, 15, 25],
@@ -267,10 +267,11 @@ export function fieldPickers(page) {
       inputmode: 'decimal',
       class: 'num',
       placeholder: isPct ? '6.66' : '0',
-      value: has && !chips.some(([v]) => v === cur) ? (isPct ? +(cur * 100).toFixed(2) : cur) : '',
+      // A tapped amount shows in the box too, so the box never reads as an empty 0 beside a lit chip.
+      value: has ? (isPct ? +(cur * 100).toFixed(2) : cur) : '',
     });
     box.onchange = () => {
-      const n = parseFloat(box.value.replace(/[$,%\s]/g, ''));
+      const n = typed(box.value);
       if (Number.isFinite(n) && n >= 0)
         edit(x.id, y => {
           y[f] = isPct ? n / 100 : n;

@@ -85,7 +85,7 @@ const KEYS = ['netWorth', 'liquidNetWorth', 'surplus', 'savingsRate', 'debtTotal
       return hits;
     };
 
-    await page.goto(`${BASE}/#/tools/data`, { waitUntil: 'load' }); await page.waitForTimeout(1800);
+    await page.goto(`${BASE}/planner.html#/tools/data`, { waitUntil: 'load' }); await page.waitForTimeout(1800);
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('button', { hasText: /^Import$/ }).first().click()]);
     await chooser.setFiles(FILE); await page.waitForTimeout(1500);
     // The coach's own numbers for each person view: every other view must match them.

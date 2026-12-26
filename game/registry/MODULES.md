@@ -1322,7 +1322,7 @@ Steps:
 1. Look at accounts: open their game, coach switch, add-ons, account tools. (8 fields)
 2. Add a card to the card library. (4 fields)
 3. Read the audit log and health. (2 fields)
-4. Download everything as a backup. (1 field)
+4. Export all data as a backup. (1 field)
 
 Parts:
 

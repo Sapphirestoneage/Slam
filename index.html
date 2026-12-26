@@ -1,39 +1,129 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="sapphire">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://twuxggigsfsdczsyvupk.supabase.co; manifest-src 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://twuxggigsfsdczsyvupk.supabase.co; manifest-src 'self'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLAM</title>
+<title>What's your money question?: Stress Less About Money</title>
+<meta name="description" content="Free money tools, plus a real coach when you want one. Straight answers to your money questions, with the math shown. No sign-up.">
+<link rel="canonical" href="https://play.stresslessaboutmoney.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stress Less About Money">
+<meta property="og:title" content="What's your money question?">
+<meta property="og:description" content="Free money tools, plus a real coach when you want one. Straight answers to your money questions, with the math shown. No sign-up.">
+<meta property="og:url" content="https://play.stresslessaboutmoney.com/">
+<meta property="og:image" content="https://play.stresslessaboutmoney.com/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050B24">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/phases.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/transitions.css">
-<link rel="stylesheet" href="css/afford.css">
-<link rel="stylesheet" href="css/cards.css">
-<link rel="stylesheet" href="css/identity.css">
-<link rel="stylesheet" href="css/truecost.css">
-<link rel="stylesheet" href="css/library.css">
-<link rel="stylesheet" href="css/typical.css">
-<link rel="stylesheet" href="css/lender.css">
-<link rel="stylesheet" href="css/cliff.css">
-<link rel="stylesheet" href="css/firedrill.css">
-<link rel="stylesheet" href="css/shiftpnl.css">
-<link rel="stylesheet" href="css/control.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header class="topbar" id="topbar"></header>
-<nav class="subtabs" id="subtabs" aria-label="Sub-tabs"></nav>
-<div class="banner" id="banner"></div>
-<main class="shell-page" id="main"></main>
-<aside class="tracker coach-only" id="tracker" hidden aria-label="Session tracker"></aside>
-<aside class="parking-dock coach-only" id="parking" hidden aria-label="Parking lot"></aside>
-<footer class="trust-foot" style="max-width:1040px;margin:0 auto;padding:12px 16px 104px;font-size:.875rem;color:var(--text-2,#555)">Education and tools, not financial advice. <a href="game/privacy.html">Privacy</a></footer>
-<script type="module" src="js/app.js"></script>
+<header class="si-top">
+<a class="si-brand" href="./"><img src="img/logo-192.png" alt="" width="36" height="36"><span><b>Stress Less About Money</b><small>Free money tools, plus a real coach when you want one.</small></span></a>
+<a class="si-icon" href="library.html#q" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+<button class="si-icon" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu"><svg class="si-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="si-x" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<div class="si-menu" id="menu" data-menu hidden>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-tools">Tools<span aria-hidden="true">▾</span></button>
+<div id="m-tools" hidden><ul><li><a href="library.html#cat-debt-and-credit">Debt and credit</a></li><li><a href="library.html#cat-spending">Spending</a></li><li><a href="library.html#cat-home">Home</a></li><li><a href="library.html#cat-your-future">Your future</a></li><li><a href="library.html#cat-safety-net">Safety net</a></li><li><a href="library.html#cat-work-and-pay">Work and pay</a></li><li><a href="library.html#cat-together">Together</a></li></ul></div></div>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-quizzes">Quizzes<span aria-hidden="true">▾</span></button>
+<div id="m-quizzes" hidden><ul><li><a href="money-personality.html">What's your money personality?</a></li><li><a href="what-kind-of-fire.html">What kind of FIRE are you?</a></li><li><a href="money-twins.html">Are you and your person money twins?</a></li><li><a href="money-mirror.html">The Money Mirror: what really drives you?</a></li><li><a href="quantum-collapse.html">Quantum Collapse: what's your one first move?</a></li><li><a href="what-matters-most.html">What matters most: starting earlier, earning more, or adding $100?</a></li><li><a href="zombie-apocalypse.html">Zombie apocalypse: how long would I last?</a></li><li><a href="higher-or-lower.html">Higher or Lower: what does it really grow to?</a></li><li><a href="money-score.html">What's my money score?</a></li><li><a href="biggest-lever.html">What's my biggest lever?</a></li><li><a href="find-your-era.html">Find your era (60 seconds)</a></li><li><a href="new-yorker-money-quiz.html">What kind of New Yorker are you with money?</a></li></ul></div></div>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-resources">Resources<span aria-hidden="true">▾</span></button>
+<div id="m-resources" hidden><ul><li><a href="faq.html">Help and contact</a></li><li><a href="about.html">About Eli</a></li><li><a href="work.html#book">Free Money Fit Call</a></li><li><a href="tips.html">Weekly tips</a></li></ul></div></div>
+<div class="si-msec"><button class="si-mhead" type="button" aria-expanded="false" aria-controls="m-account">Account<span aria-hidden="true">▾</span></button>
+<div id="m-account" hidden><ul data-when="out"><li><a href="account.html">Sign in</a></li><li><a href="account.html">Make a free account</a></li></ul><ul data-when="in" hidden><li><a href="account.html#home">My results</a></li><li><a href="account.html#path">My plan</a></li><li><a href="account.html#wrapped">My Wrapped</a></li><li><a href="app/#/settings">App settings</a></li><li><a href="account.html#signout">Sign out</a></li></ul></div></div>
+<a class="si-mlink" href="tips.html">Tips</a>
+<a class="si-btn primary wide" href="work.html">Work with Eli</a>
+</div>
+</header>
+<nav class="si-strip" aria-label="Sections" data-strip>
+<a href="library.html">Tools</a>
+<a href="quizzes.html">Quizzes</a>
+<a href="resources.html">Resources</a>
+<a href="account.html" data-account-link="My account">Sign in</a>
+<a href="tips.html">Tips</a>
+</nav>
+<main class="si-main si-home" id="main">
+<h1>What's your money question?</h1>
+<p class="si-lead">Straight answers. Math shown. No sign-up.</p>
+<div data-welcome-slot></div>
+<form class="si-search" role="search" action="library.html" method="get" data-search>
+<label class="si-vh" for="q">Search the questions and tools</label>
+<input type="search" id="q" name="q" placeholder="Try: car, rent, debt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="results">
+<button class="si-btn primary" type="submit">Search</button>
+</form>
+<div class="si-results" id="results" data-results data-none="Nothing matches that yet. Try one word, like rent or debt." data-all="See every question and tool" role="region" aria-live="polite" aria-label="Search results" hidden></div>
+<ul class="si-six">
+<li><a href="can-i-afford-this-apartment.html">Can I afford this apartment?</a></li>
+<li><a href="pay-off-debt-or-invest.html">Should I pay off debt or invest?</a></li>
+<li><a href="credit-card-payoff.html">How fast can I get out of credit card debt?</a></li>
+<li><a href="emergency-fund-size.html">How big should my emergency fund be?</a></li>
+<li><a href="on-track-to-retire.html">Am I on track to retire?</a></li>
+<li><a href="where-does-my-money-go.html">Where does my money actually go?</a></li>
+</ul>
+<p class="si-allq"><a class="si-btn wide" id="all" href="library.html">See all questions</a></p>
+<p class="si-start"><a class="si-btn wide" href="find-your-era.html">Not sure what to ask? Start here</a><span class="si-small">A 60-second check finds your money era and your first move.</span></p>
+<section class="si-band" aria-labelledby="mission">
+<h2 class="si-mission" id="mission">Most of us have money problems. The goal is to get to where your problems aren't money problems.</h2>
+<ol class="si-rules">
+<li><b>Money is a language nobody taught us.</b><span>The more you know about your money self, the better off you are.</span></li>
+<li><b>Anxiety lives in the unknown.</b><span>Stress only gets solved by facing it.</span></li>
+<li><b>Money is better with friends.</b><span>Take the <a href="money-twins.html">Money twins quiz</a> with someone, or <a href="account.html#me">share your plan</a>.</span></li>
+</ol>
+</section>
+<section aria-labelledby="how">
+<h2 id="how">How it works</h2>
+<div class="si-pair">
+<div class="si-card"><b>Simple, with the right tools.</b><span>One question, one tool, one straight answer.</span></div>
+<div class="si-card"><b>Everything is linked.</b><span>Every answer you give feeds the next tool, so you never start over.</span></div>
+</div>
+</section>
+<section aria-labelledby="quizzes">
+<h2 id="quizzes">Quizzes</h2>
+<div class="si-three">
+<a class="si-door" href="money-personality.html"><b>Money personality</b><span>Eight taps. Your money element.</span></a>
+<a class="si-door" href="what-kind-of-fire.html"><b>What kind of FIRE</b><span>Ten taps. Your FIRE type.</span></a>
+<a class="si-door" href="money-twins.html"><b>Money twins</b><span>Eight taps each. Your match percent.</span></a>
+</div>
+</section>
+<section class="si-card si-tip" aria-labelledby="tip" data-tip data-wait="You're on the list. We'll email you to confirm once tips start." data-asked="Check your email. One tap there confirms it." data-off="That did not send. Try again in a bit." data-bad="That does not look like an email address.">
+<h2 id="tip">A weekly money tip, by email</h2>
+<div class="si-tiprow">
+<label class="si-vh" for="tipmail">Your email</label>
+<input type="email" id="tipmail" autocomplete="email" inputmode="email" placeholder="you@example.com">
+<button class="si-btn primary" type="button" data-tip-go>Send me the tip</button>
+</div>
+<p class="si-small" data-tip-say role="status">One email a week. Unsubscribe anytime.</p>
+</section>
+<section class="si-card si-workcard" aria-labelledby="work">
+<h2 id="work">Work with Eli</h2>
+<p><b>A free 45-minute call. You leave with one real next step.</b></p>
+<p>If coaching is a fit, I'll walk you through the options and pricing on the call.</p>
+<p class="si-row"><a class="si-btn primary" href="work.html">Book a free call</a></p>
+</section>
+<section class="si-eli" aria-labelledby="eli">
+<img class="si-photo" src="img/eli.jpg" alt="Eli" width="112" height="112">
+<div>
+<h2 id="eli">Who is Eli?</h2>
+<p>I'm Eli. I was an auditor at Deloitte, I've coached 250+ people through their money, and I'm working toward my AFC. I built this so money stops being a mystery.</p>
+<p class="si-small"><a href="about.html">More about Eli</a></p>
+</div>
+</section>
+</main>
+<footer class="si-foot">
+<nav aria-label="About this site"><a href="./">Home</a><a href="work.html">Work with Eli</a><a href="about.html">About Eli</a><a href="faq.html">Help and contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="guarantee.html">Guarantees</a></nav>
+<p>Coaching and education, not investment advice. Contact: <a href="mailto:stresslessaboutmoney@gmail.com">stresslessaboutmoney@gmail.com</a></p>
+<div data-report-slot></div>
+</footer>
+<script type="module" src="js/site/home.js"></script>
+<script type="module" src="js/site/chrome.js"></script>
+<script type="module" src="js/report/page.js"></script>
 </body>
 </html>

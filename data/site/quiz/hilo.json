@@ -1,0 +1,71 @@
+{
+ "note": "Higher or Lower. Each round is a monthly amount, a number of years and a guess. The real answer is never typed here: the page works it out with the same growth math as the tool 'What does $100 a month turn into?' (js/math/ask.js askHiLo). To add a round, add a line. Keep the guess well away from the real answer.",
+ "id": "hilo",
+ "name": "Higher or Lower",
+ "blurb": "Six rounds. Guess what small monthly amounts really grow to.",
+ "intro": [
+  "Six quick rounds. Each one shows a monthly amount, a number of years and a guess.",
+  "Tap Higher or Lower. All amounts are in today's dollars, invested in the whole stock market."
+ ],
+ "rounds": [
+  {
+   "id": "r1",
+   "text": "$5 a day, invested for 30 years.",
+   "monthly": 150,
+   "years": 30,
+   "guess": 100000
+  },
+  {
+   "id": "r2",
+   "text": "$100 a month, invested for 40 years.",
+   "monthly": 100,
+   "years": 40,
+   "guess": 400000
+  },
+  {
+   "id": "r3",
+   "text": "$500 a month, invested for 10 years.",
+   "monthly": 500,
+   "years": 10,
+   "guess": 120000
+  },
+  {
+   "id": "r4",
+   "text": "$25 a month from age 15 to 65.",
+   "monthly": 25,
+   "years": 50,
+   "guess": 60000
+  },
+  {
+   "id": "r5",
+   "text": "$1,000 a month, invested for 20 years.",
+   "monthly": 1000,
+   "years": 20,
+   "guess": 350000
+  },
+  {
+   "id": "r6",
+   "text": "$50 a month, invested for 45 years.",
+   "monthly": 50,
+   "years": 45,
+   "guess": 250000
+  }
+ ],
+ "ends": [
+  {
+   "from": 6,
+   "line": "Six of six. You already think in decades."
+  },
+  {
+   "from": 4,
+   "line": "Most people guess low on the long ones. Time does more than the amount."
+  },
+  {
+   "from": 0,
+   "line": "Almost everyone guesses low on long stretches of time. That surprise is the whole point."
+  }
+ ],
+ "coach": "Knowing what steady investing does is one thing. Finding the monthly amount in a real budget is the #1 thing I help people with.",
+ "tool": "growth",
+ "credit": "compound growth; the game format is a classic. Each answer is worked out by the same math as the growth tool."
+}

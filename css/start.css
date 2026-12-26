@@ -15,6 +15,7 @@ a { color: var(--primary); text-underline-offset: 2px; }
 
 /* Buttons */
 .st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--primary); background: var(--card); color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); transition: transform .08s, box-shadow .08s; text-decoration: none; }
+.st-btn.wide { width: 100%; } /* the one main action of a screen spans its card at every width (the weekly tip's send button) */
 .st-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
 .st-btn:active { transform: none; box-shadow: none; filter: brightness(.86); }
 .st-btn:focus-visible, .st-chip:focus-visible, .st-stage:focus-visible, .st-box input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -336,7 +337,7 @@ h1.st-eyebrow { font-size: .875rem; line-height: 1.45; margin: 0 0 6px; }
 .st-bookrow { display: grid; grid-template-columns: 1fr auto auto 18px; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 6px 12px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
 .st-bookrow:hover { background: var(--primary-light); } .st-bookrow:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .st-bookname { font-weight: 700; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
-.st-booktag { font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--guess); color: var(--guess); white-space: nowrap; } .st-booktag.ok { border-color: var(--good); color: var(--good); }
+.st-booktag { justify-self: end; font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--guess); color: var(--guess); white-space: nowrap; } .st-booktag.ok { border-color: var(--good); color: var(--good); }
 .st-bookchev { color: var(--primary); font-weight: 800; }
 .st-bookbody { padding: 4px 12px 12px; border-top: 2px solid var(--border); }
 .st-bookbody .st-field { margin: 12px 0 0; }
@@ -356,7 +357,7 @@ h1.st-eyebrow { font-size: .875rem; line-height: 1.45; margin: 0 0 6px; }
 .st-part { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; justify-content: stretch; width: 100%; text-align: left; height: auto; min-height: 44px; white-space: normal; } .st-part.done { border-style: dashed; color: var(--text-2); }
 /* Books as a sheet: one line of small boxes per row, tap amounts under the box being filled */
 .st-bookitem { padding: 8px 10px; } .st-bookitem.open { border-color: var(--primary); }
-.st-bkline { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.st-bkline { display: grid; grid-template-columns: minmax(0, 1fr) 3.75rem auto; /* the tag's column is one width, so every name box ends at the same place */ gap: 8px; align-items: center; }
 .st-bksel { min-height: 44px; width: 100%; min-width: 0; padding: 0 8px; border: 2px solid var(--border-input); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; }
 .st-bksel:focus-visible, .st-bkcell input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .st-bkmore { white-space: nowrap; }
@@ -512,3 +513,35 @@ button.st-hubcard { width: 100%; text-align: left; font: inherit; cursor: pointe
 /* Hard moments (run Not built, Part 7): Leave this page, always in the same place at the top right */
 .st-top .st-exit { background: #fff; color: var(--primary-dark); border: 2px solid #fff; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
 @media (max-width: 520px) { .st-top:has(.st-exit) .st-solostep { display: none; } .st-top:has(.st-exit) .st-brand { white-space: normal; line-height: 1.15; } }
+
+/* The guided retirement calculator (js/solo/retireguide.js, SLAM-TOOLS-1): the starting buttons, the rows of the plan
+   (a guess is grey), the gap line, and the two choices of "this or that". */
+.rg-starts { display: grid; gap: 10px; }
+.st-btn.rg-start, .st-btn.rg-option { display: grid; gap: 2px; justify-items: start; justify-content: stretch; text-align: left; width: 100%; height: auto; min-height: 60px; padding: 10px 16px; white-space: normal; }
+.rg-start span, .rg-option span { font-weight: 500; font-size: .9375rem; color: var(--text-2); }
+.rg-other { border: 2px solid var(--border-input); border-radius: 12px; padding: 12px; display: grid; gap: 10px; justify-items: start; }
+.rg-rows { list-style: none; margin: 0; padding: 0; }
+.rg-rows li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 2px solid var(--border-row); }
+.rg-rows li:first-child { border-top: 0; }
+.rg-lab { font-weight: 600; min-width: 0; }
+.rg-val { font-weight: 800; white-space: nowrap; }
+.rg-guess .rg-val { color: var(--text-2); font-weight: 600; }
+.rg-guess .st-tag { border-color: var(--text-2); color: var(--text-2); }
+.st-tag.rg-close { border-color: var(--primary); color: var(--primary); }
+.rg-edit { grid-column: 1 / -1; padding: 6px 0 4px; }
+.rg-answer { font-size: 1.125rem; font-weight: 800; margin: 0 0 6px; }
+.rg-gap { font-weight: 700; margin: 0 0 8px; padding: 8px 12px; border: 2px solid var(--border-input); border-radius: 10px; }
+.rg-two { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.rg-or { align-self: center; font-weight: 800; color: var(--text-2); }
+.rg-picks { margin: 4px 0 10px; padding-left: 22px; }
+.rg-picks li { padding: 2px 0; font-weight: 600; }
+.rg-nav { margin: 4px 0 12px; align-items: center; }
+.rg-noteq { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.rg-noteq .st-wayinfo { margin: 0; }
+@media (max-width: 560px) {
+  .rg-rows li { grid-template-columns: 1fr auto auto; }
+  .rg-rows li .rg-lab { grid-column: 1 / -1; }
+  .rg-rows li > .st-btn.slim { min-width: 0; padding: 0 12px; }
+  .rg-two { grid-template-columns: 1fr; }
+  .rg-or { justify-self: center; }
+}

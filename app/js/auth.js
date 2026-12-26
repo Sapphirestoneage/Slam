@@ -2,7 +2,8 @@
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
 // are public by design.
-import { forAccount } from './math/actual.js?v=b055b5fe';
+import { forAccount } from './math/actual.js?v=93cb3678';
+import { newToken, hashToken } from './math/invite.js?v=93cb3678';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';
@@ -28,6 +29,13 @@ async function begin() {
   if (!globalThis.supabase?.createClient) return A; // the library did not load: the app still works, saved here only
   // The sign-in renews itself while the page is open, and is kept across reloads, so a call never ends in a sign-out.
   A.sb = globalThis.supabase.createClient(URL, KEY, { auth: { autoRefreshToken: true, persistSession: true } });
+  // Opened from a sign-in link in an email: the link's own sign-in is taken here, once.
+  if (arrived?.access_token) {
+    const r = await A.sb.auth
+      .setSession({ access_token: arrived.access_token, refresh_token: arrived.refresh_token })
+      .catch(() => ({ error: true }));
+    arrived.failed = !!r.error;
+  }
   const { data } = await A.sb.auth.getSession();
   A.user = data.session?.user ?? null;
   if (A.user) A.coach = await isCoach();
@@ -72,17 +80,56 @@ async function isCoach() {
   return A.admin || (!q.error && q.data.length > 0);
 }
 
+// "Email me a link" (SLAM-INVITE-6): the same sign-in link by email the website sends, so an account made on the
+// website gets into the app with the same address. The link comes back to this page, which takes it in (arrive,
+// then begin). The app keeps its own sign-in on this device; the website's is not touched.
+export const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v ?? ''));
+export async function sendLink(
+  email,
+  back = typeof location === 'undefined' ? null : `${location.origin}${location.pathname}`
+) {
+  if (!okEmail(email)) return 'Type your email first, then tap Email me a link.';
+  await start();
+  if (!A.sb) return 'The sign-in could not load. Check your connection and try again.';
+  const r = await A.sb.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, ...(back ? { emailRedirectTo: back } : {}) },
+  });
+  return r.error ? r.error.message : null;
+}
+// The address of a page opened from that link ends in "#access_token=..." (or "#error=..." when the link is old).
+export const fromLink = hash => /^#(access_token|error|error_code)=/.test(String(hash ?? ''));
+let arrived = null;
+export function arrive(hash) {
+  const q = new URLSearchParams(String(hash).replace(/^#/, ''));
+  arrived = {
+    access_token: q.get('access_token'),
+    refresh_token: q.get('refresh_token'),
+    failed: !q.get('access_token'),
+  };
+  return arrived;
+}
+export const cameByLink = () => arrived;
+// On opening: a sign-in link is taken in before any screen reads the address, and the address is tidied.
+export function takeLink() {
+  if (!fromLink(location.hash)) return;
+  arrive(location.hash);
+  history.replaceState(null, '', `${location.pathname}${location.search}#/signin`);
+}
+
 // The shortest password a new account may have. Checked here, whatever the sign-in service itself would accept.
 export const PW_MIN = 8;
 
-export async function signIn(email, password, isNew) {
+// meta: kept on a new account (the file link's token, so the file can be claimed after the email is confirmed).
+export async function signIn(email, password, isNew, meta = null) {
   if (isNew && String(password ?? '').length < PW_MIN)
     return `Use at least ${PW_MIN} letters or numbers for your password.`;
   const r = isNew
-    ? await A.sb.auth.signUp({ email, password })
+    ? await A.sb.auth.signUp({ email, password, ...(meta ? { options: { data: meta } } : {}) })
     : await A.sb.auth.signInWithPassword({ email, password });
   if (r.error) return r.error.message;
-  A.user = r.data.user ?? r.data.session?.user ?? null;
+  // A new account whose email is not confirmed yet has no session: it is not signed in.
+  A.user = r.data.session?.user ?? null;
   if (A.user) A.coach = await isCoach();
   return A.user ? null : 'Check your email for the link, then sign in.';
 }
@@ -152,13 +199,14 @@ export async function saveFor(owner, plan, start = null) {
   return q.error?.message ?? (q.data?.length ? null : 'This plan cannot be changed from here yet. Nothing was saved.');
 }
 
-// A file the coach starts for someone by email; the list of files waiting; and, for the person, claiming theirs.
-export const startFile = async email =>
-  (await A.sb.from('plan_starts').insert({ email: email.trim().toLowerCase() }).select('id,email,data').single())
-    .data ?? null;
-export const starts = async () =>
-  (await A.sb.from('plan_starts').select('id,email,data,made_at,claimed_at').order('made_at', { ascending: false }))
-    .data ?? [];
+// The files a coach made for people, and removing one. A file made by email before file links is still claimed
+// by that email (claimStarts).
+export async function starts() {
+  const read = cols => A.sb.from('plan_starts').select(cols).order('made_at', { ascending: false });
+  const q = await read('id,name,email,data,made_at,claimed_at');
+  // Until the file links are in the database (migration 20261220100000) a file has no name: read it the old way.
+  return (q.error ? (await read('id,email,data,made_at,claimed_at')).data : q.data) ?? [];
+}
 export const dropStart = async id => (await A.sb.from('plan_starts').delete().eq('id', id)).error?.message ?? null;
 export const claimStarts = async () => (A.user ? ((await A.sb.rpc('claim_starts')).data ?? []) : []);
 // Coach: everyone's progress with no numbers in it, and (admin) the totals of what brought people here.
@@ -272,3 +320,54 @@ export async function myHomework() {
 }
 export const tickHomework = async id =>
   (await A.sb.from('homework').update({ done_at: new Date().toISOString() }).eq('id', id)).error?.message ?? null;
+
+// ---- File links (math/invite.js): the admin makes a file with a name and texts a one-time link to claim it. ----
+const KEEP = 'slam_claim';
+export const addFile = async name =>
+  (await A.sb.from('plan_starts').insert({ name: name.trim() }).select('id,name,data').single()).data ?? null;
+export const invites = async () =>
+  A.admin ? ((await A.sb.from('file_invites').select('*').order('created_at', { ascending: false })).data ?? []) : [];
+// Cancel the links of a file that are still waiting. Gives back the error's words, or null.
+export const cancelInvites = async file =>
+  (
+    await A.sb
+      .from('file_invites')
+      .update({ revoked_at: new Date().toISOString() })
+      .eq('file_id', file)
+      .is('claimed_at', null)
+      .is('revoked_at', null)
+  ).error?.message ?? null;
+// A new link for a file: the one before it stops working. The token is given back once and kept nowhere.
+export async function newInvite(file, name) {
+  if (await cancelInvites(file)) return null;
+  const token = newToken();
+  const row = { file_id: file, display_name: name, token_hash: await hashToken(token) };
+  return (await A.sb.from('file_invites').insert(row)).error ? null : token;
+}
+export const peekInvite = async token => (await A.sb?.rpc('peek_invite', { raw_token: token }))?.data ?? null;
+export const claimFile = async token => (await A.sb.rpc('claim_file', { raw_token: token })).data ?? null;
+// The token waits in this tab and, for a new account, on the account itself (another device, after the email).
+export function keepClaim(token) {
+  try {
+    sessionStorage.setItem(KEEP, token);
+  } catch {
+    /* storage blocked: the account's copy still holds it */
+  }
+}
+export function pendingClaim() {
+  try {
+    return sessionStorage.getItem(KEEP) || A.user?.user_metadata?.claim_token || null;
+  } catch {
+    return A.user?.user_metadata?.claim_token ?? null;
+  }
+}
+export async function clearClaim() {
+  try {
+    sessionStorage.removeItem(KEEP);
+  } catch {
+    /* nothing was kept */
+  }
+  if (!A.user?.user_metadata?.claim_token) return;
+  const r = await A.sb.auth.updateUser({ data: { claim_token: null } });
+  if (r.data?.user) A.user = r.data.user;
+}

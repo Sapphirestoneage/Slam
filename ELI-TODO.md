@@ -1,0 +1,195 @@
+# Eli: what only you can do
+
+Written Dec 25 2026 by the launch run (SLAM-LAUNCH-1). Four things are built and switched off. Each one waits on a
+step in a screen that only you can open. Nothing here was switched on, and no SQL was run.
+
+**No key goes in the repository, in a chat or in a note.** Each key below goes from the screen that shows it
+straight into the Supabase screen named, and nowhere else.
+
+The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it directly.
+
+| Part | Switch in the code | What waits on you | Time |
+|------|--------------------|-------------------|------|
+| 1. Live Session Mode | `LIVE_SESSION_READY` in `game/account/liveflag.js` | Run one SQL file again (the live copy is an older one) | 5 minutes, then a dry run |
+| 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
+| 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
+| 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
+
+---
+
+## 1. Live Session Mode
+
+**Why it is still off.** The live database has the four tables and the seven functions, but from an older copy of
+the file. Read from the live database on Dec 25 2026 (a read only, nothing was changed):
+
+- `live_sessions` has no `coach_mic` and no `client_mic` column. The room's microphone step writes them, and Start
+  waits for them. With the switch on today, the microphone step would fail for both people.
+- `live_lines` has no delete right and no rule "the two members delete the lines". "Delete this transcript" would
+  do nothing.
+
+The newest copy of the file adds both. It is safe to run two times.
+
+**Steps.**
+
+1. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/sql/new
+   You should see: an empty SQL editor.
+2. On GitHub, open `supabase/migrations/20261125210000_live_sessions.sql`, click **Raw**, select all, copy.
+3. Paste it into the editor and click **Run**.
+   You should see: "Success. No rows returned".
+4. Check it. Paste this and click **Run**:
+
+   ```sql
+   select column_name from information_schema.columns
+   where table_schema = 'public' and table_name = 'live_sessions' and column_name in ('coach_mic', 'client_mic');
+   select policyname from pg_policies where tablename = 'live_lines';
+   ```
+
+   You should see: two columns, and three rules, one of them "the two members delete the lines".
+5. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/realtime/settings
+   You should see: "Allow public access" is ON. If it is off, turn it on and click **Save**.
+6. Tell Claude: "The live sessions file ran. Switch on Live Session Mode." The switch is one word in
+   `game/account/liveflag.js`; the tests run again before it goes out.
+7. Do the dry run in `docs/LIVE-SESSION-BUILD.md`, "The real dry run, as a checklist", with a second laptop, before a
+   real client.
+
+The AI pass after a call (`AI_PASS_READY`) is a second switch. It stays off. Its steps are in
+`docs/AI-PASS-SETUP.md` (an Anthropic key pasted into Supabase, Edge Functions, Secrets; the function
+`live-ai-pass` is not deployed).
+
+---
+
+## 2. The mail function and the sign-in emails
+
+Two things send email, and both wait on the same key.
+
+- **Supabase's own emails**: confirm your email, set a new password, the sign-in link on `account.html` and in the
+  app. Today they reach only the addresses of your Supabase team.
+- **The function `mail`** (deployed, version 5): "Email me my full result", the follow-ups, the brief before a call,
+  the weekly tip. It answers `not_set_up` and sends nothing until it has its key.
+
+The long version, with what each screen should show, is `docs/EMAIL-SETUP.md`. The short version:
+
+### 2a. Resend (the mail service)
+
+1. Open https://resend.com and sign up with the address the account should belong to.
+2. Left menu, **Domains**, then **Add Domain**. Type `mail.stresslessaboutmoney.com`. Click **Add**.
+   You should see: a list of DNS records (type, name, value).
+3. In a second tab, sign in where `stresslessaboutmoney.com` is managed and open its DNS page. Add each record from
+   Resend, one at a time, with the copy button. In Cloudflare, each of these records is "DNS only" (grey cloud).
+4. Back in Resend, click the button that checks the records. Wait until the domain says verified (often 15 minutes).
+5. Left menu, **API Keys**, then **Create API Key**. Name: `supabase-slam`. Permission: **Sending access**.
+   Domain: `mail.stresslessaboutmoney.com`. Click **Add**. Copy the key with the copy button. It is shown once.
+
+### 2b. The key goes in two Supabase screens
+
+**Screen one: the sign-in emails.**
+
+6. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/auth/smtp
+7. Turn on **Enable Custom SMTP** and fill in:
+
+   | Field | What goes in it |
+   |-------|-----------------|
+   | Sender email | `hello@mail.stresslessaboutmoney.com` |
+   | Sender name | `SLAM the Game` |
+   | Host | `smtp.resend.com` |
+   | Port number | `465` |
+   | Username | `resend` |
+   | Password | the key from step 5 |
+
+8. Click **Save**.
+9. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/auth/rate-limits . In the limit for sending
+   emails, type `100`. Click **Save**.
+10. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/auth/url-configuration . Under **Redirect
+    URLs**, click **Add URL** for each of these, then **Save**:
+    - `https://play.stresslessaboutmoney.com/account.html`
+    - `https://play.stresslessaboutmoney.com/app/**`
+    - `https://play.stresslessaboutmoney.com/game/**`
+    - `https://play.stresslessaboutmoney.com/game-next/**`
+11. Left menu, **Authentication**, **Emails**, the template **Magic Link**: keep the link, and add the code
+    `{{ .Token }}` in the text so a person can type it when the link opens on another device. Click **Save**.
+
+**Screen two: the function `mail`.**
+
+12. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/functions/secrets
+13. Click **Add new secret** two times:
+
+    | Name | Value |
+    |------|-------|
+    | `RESEND_API_KEY` | the same key from step 5 |
+    | `MAIL_FROM` | `Eli at Stress Less About Money <hello@mail.stresslessaboutmoney.com>` |
+
+    Optional: `COACH_EMAIL` (where the brief before a call goes; without it, stresslessaboutmoney@gmail.com).
+14. Click **Save**. Nothing has to be deployed. The next time the admin page opens, each address waiting for the
+    weekly tip gets one email, "Confirm your weekly money tip".
+
+### 2c. Test, then the two switches
+
+15. On the site, finish a quiz, open "Email me my full result", tick the box, send it to your own address.
+    You should see: the email within two minutes. If not: Resend, left menu, **Emails**, then **Logs**.
+16. On the admin page of the game, open your own second account and tap "Email them a link to set a new password".
+    You should see: the email, from `SLAM the Game`.
+17. Only after 16 worked: open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/auth/providers , click
+    the row **Email**, turn on **Confirm email**, click **Save**.
+18. Tell Claude: "Email works. Turn on EMAIL_READY." That shows "Forgot my password" on the game's sign-in screen.
+
+Not part of this: **Continue with Google** (`GOOGLE_READY` in `js/site/config.js`) needs a client id and secret from
+Google Cloud, pasted in Supabase, Authentication, Sign In / Providers, Google. It stays off.
+
+---
+
+## 3. Passkeys
+
+App lock (a PIN, and the device's own lock) is on today and needs nothing. Passkey **sign-in** is built and off.
+
+1. Open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/auth/providers
+2. Look for **Passkeys** (it may say WebAuthn, and it may be marked beta). If it is not in the list, your project
+   does not offer it yet: stop here, and passkeys stay off.
+3. Turn it on. Where it asks for the site (the "relying party"), type `play.stresslessaboutmoney.com`. Where it asks
+   for allowed origins, type `https://play.stresslessaboutmoney.com`. Click **Save**.
+4. No key is copied anywhere. The game uses only the public key it already has.
+5. Tell Claude: "Passkeys are on in Supabase. Check the call names and turn on PASSKEY_READY." Claude then checks
+   that the sign-in library the game ships (`game/vendor/supabase.js`) has the passkey calls under the names
+   `lkPasskeyApi()` looks for, sets the switch, and runs the game's tests.
+6. Test one sign-in with a test account on the live site before telling players.
+
+One thing to know: `docs/PASSKEYS.md` (Nov 26) names the site as `sapphirestoneage.github.io`. The game has since
+moved to `play.stresslessaboutmoney.com`. A passkey is tied to the site's name, so it has to be the new one.
+
+---
+
+## 4. Guilds between accounts: your yes or no
+
+A guild works today for the people of one game on one device. To reach people on other accounts it needs
+`supabase/migrations/20261126120000_guilds.sql`. It is **not applied**, and the launch does not need it.
+
+What the file does, all of it new (it changes no existing table, rule or function):
+
+- **Three tables**, each with row rules on, each closed to visitors who are not signed in:
+  - `guilds`: a name (40 letters at most), the day of the month of the money date (1 to 28), who made it, when.
+  - `guild_members`: one row for each person in a guild: what they chose to show (a small JSON, under 4,000 bytes,
+    never a money number), whether they offer to be asked as a mentor, when they joined.
+  - `guild_invites`: a one-time code, its guild, who made it, who used it.
+- **Two functions**, for signed-in people only:
+  - `is_guild_member(guild)`: is the person asking a member of that guild. The rules below use it.
+  - `join_guild(code)`: uses a code one time and adds the person asking as a member.
+- **What a signed-in person may do:**
+  - `guilds`: read a guild they are a member of; make one (as themself); change one they are a member of; delete
+    one they made.
+  - `guild_members`: read the members of their own guilds; add themself to a guild they made; change their own
+    row; remove their own row (leave).
+  - `guild_invites`: read and make invites for a guild they are a member of. No change, no delete.
+
+**Eli said yes on Dec 26 2026, with the column locked.** The file now holds that, and its doors are tried in
+`test/doors-guilds.test.js` (7 tests):
+
+- A member changes only a guild's name and its day. Who made it never changes, so nobody can take a guild and
+  delete it.
+- A member changes only their own switches and the mentor offer. A member row cannot move to another guild.
+- The person who made a guild reads it at once, before they join it.
+- Delete my account removes that person's guild rows. A guild they made goes with them, with its members' rows.
+
+**Applied to the live database on Dec 26 2026 by Claude** (new tables only, closed by default, doors tried). Read
+back from the live database after: the three tables have row security on, a visitor has no right on any of them,
+a signed-in person can change only `guilds.name`, `guilds.date_day`, `guild_members.shown` and
+`guild_members.mentor`, and neither function runs for a visitor. Nothing is left for you to do here.
+`supabase/schema.sql` does not hold these tables yet: the next refresh of that file adds them.

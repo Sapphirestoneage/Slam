@@ -19,6 +19,7 @@ export const ALLOWED = [
   [/\b(numbers?|math|idea|story|reason|thinking|formula|skill|habit|risk|chain|ways|cushion|stands?|sits?) behind\b/gi, 'what stands behind a thing (the formula behind a number, a cushion behind you), not a person behind on a plan'],
   [/\b(leav(?:e|ing)|left)(?: (?!you\b)[\w']+){0,6} behind\b/gi, 'what is left to others, or money left on the table (leave a book behind, free money left behind)'],
   [/'?(Behind on saving or retirement|Feeling behind)'?/g, 'two answers stored in files saved before Nov 25 2026; js/whynow.js reads them as the new words and never shows them (the test checks the chips themselves)'],
+  [/Am I behind for my age\??|am-i-behind-for-my-age/g, 'question 4 of the home page, in the visitor\'s own words (the SLAM-LADDER-1 prompt); the page answers with a number to steer by and never says the person is behind'],
   [/waiting behind\b/gi, 'an era that waits for the era before it'],
   [/\bfailed (save|saves|to load|to send|to read)\b/gi, 'a technical event (a save that did not reach the server), in admin text'],
   [/\b(save|sign-in|request|upload|download|import|export|check|connection) failed\b/gi, 'a technical event, not the person'],

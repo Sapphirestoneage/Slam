@@ -119,8 +119,21 @@
       btRows().some(r => /Live Session Mode/.test(r.n) && r.st === "p")
   );
 
+  /* Dec 25 2026: a person who already has an account joins from the game (question 592 (h)). */
+  chk(
+    "with the switch off, My account has no row for a live session",
+    acctLiveRow() === "" && /typeof acctLiveRow === "function" \? acctLiveRow\(\)/.test(read("account/supa.js"))
+  );
+
   /* ---------- THE SWITCH IS ON (the tests set it) ---------- */
   LIVE_SESSION_READY = true;
+  chk(
+    "with the switch on, My account has one row that opens the session page, and the row asks for nothing",
+    (acctLiveRow().match(/href="\.\/session\.html"/g) || []).length === 1 &&
+      acctLiveRow().includes("Live session with my coach") &&
+      !/data-a=|<input|<button/.test(acctLiveRow()) &&
+      !acctLiveRow().includes(String.fromCharCode(0x2014))
+  );
   const clock = simClock(Date.UTC(2026, 10, 25, 15)),
     db = simDb(clock),
     DAY = 864e5;

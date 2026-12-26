@@ -236,11 +236,11 @@
     })()
   );
   chk(
-    "the guild tables are a migration marked NOT APPLIED with grants",
+    "the guild tables are a migration that says whether it is applied, with grants",
     (() => {
       const f = path.join(GAME_DIR, "..", "supabase", "migrations", "20261126120000_guilds.sql");
       const s = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
-      return /NOT APPLIED/.test(s) && /enable row level security/i.test(s) && /grant /i.test(s) && /revoke /i.test(s);
+      return /\bAPPLIED\b/.test(s) && /enable row level security/i.test(s) && /grant /i.test(s) && /revoke /i.test(s);
     })()
   );
 

@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=b055b5fe';
-import { val, cushion, leftOver, realDebts, isHeavy, both } from './picture.js?v=b055b5fe';
-import { ladder } from './flow.js?v=b055b5fe';
-import { money, num, monthYear } from './fmt.js?v=b055b5fe';
+import { candidates, setAside, payday } from './moves.js?v=93cb3678';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=93cb3678';
+import { ladder } from './flow.js?v=93cb3678';
+import { money, num, monthYear } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -27,6 +27,12 @@ const SIZE = {
   invest: 'h1',
   fee: 'h1',
   life: 'pm',
+  taxpot: 'h1',
+  whereto: 'h1',
+  spare: 'h1',
+  disability: 'h1',
+  proxy: 'h1',
+  will: 'pm',
   freeup: 'pm',
 };
 const DAY = 864e5;
@@ -35,11 +41,14 @@ const DAY = 864e5;
 // math says they are done at today's pace.
 export function sized(m, now = new Date()) {
   const days = m.date ? (m.date.getTime() - now.getTime()) / DAY : null,
-    size = SIZE[m.id.split('-')[0]] ?? (days != null && days <= 92 ? 'wk' : 'big'),
+    size = (m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big'),
     quick = QUICK.includes(size);
   const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
-  const when =
-    days == null
+  const when = m.waits
+    ? m.date
+      ? `${m.id === 'bige' ? 'Saved by' : 'Starts'} ${monthYear(m.date)}`
+      : 'Starts after the first one'
+    : days == null
       ? 'Starts after the first one'
       : quick
         ? days <= 8
@@ -74,7 +83,7 @@ const openMoves = (p, now) => {
   const open = candidates(p, now)
     .filter(m => !setAside(p, m.id, now))
     .map(m => sized(m, now));
-  return { open, big: open.find(m => !m.quick) };
+  return { open, big: open.find(m => !m.quick && !m.waits) };
 };
 /** @param {Plan} p */
 export function laterList(p, now = new Date()) {
@@ -96,10 +105,11 @@ export function tasksBy(p, setup, now = new Date()) {
         title: t.title + (t.ask ? `: ${t.ask.toLowerCase()}` : t.stages.length > 1 ? `: ${t.next.toLowerCase()}` : ''),
         at: t.ask ? 0 : 1,
       })),
-    ...openMoves(p, now).open.map(m => ({
-      title: m.title,
-      at: m.size === 'm2' ? 0 : within(m, 8) || m.size === 'h1' ? 1 : within(m, 31) || m.size === 'pm' ? 2 : 3,
-    })),
+    ...openMoves(p, now).open.map(m => {
+      const at = m.size === 'm2' ? 0 : within(m, 8) || m.size === 'h1' ? 1 : within(m, 31) || m.size === 'pm' ? 2 : 3;
+      // Under Later a thing still says when, in the words Today uses for it ("paid off by Apr 2027").
+      return { title: at === 3 && m.date ? `${m.title}: ${m.when[0].toLowerCase()}${m.when.slice(1)}` : m.title, at };
+    }),
   ];
   return ['Today', 'This week', 'This month', 'Later'].map((name, i) => ({
     name,
@@ -164,13 +174,13 @@ export function keepDoing(p) {
   return [
     (p.debts ?? []).some(d => d.kind === 'card' && d.pif) && 'You pay your card in full every month',
     p.a?.match === 'getting' && 'You get your full employer match',
-    cu >= 3 && `Your cushion covers ${num(cu)} months`,
+    cu >= 3 && !ld.hold && `Your cushion covers ${num(cu)} months`,
     debts.length && p.a?.autopay === 'yes' && 'Your minimums are on autopay',
     debts.length && !debts.some(isHeavy) && 'You carry no heavy debt',
     put > 0 && `${money(put)} a month goes to retirement`,
     left > 0 && `You spend less than comes in: ${money(left)} is left each month`,
     ld.littlee.done === true && !ld.hold && 'Small surprises are covered',
-    val(p, 'age') != null && !debts.length && 'You owe nothing',
+    val(p, 'age') != null && !debts.length && !blankDebts(p).length && 'You owe nothing',
   ]
     .filter(Boolean)
     .slice(0, 3);

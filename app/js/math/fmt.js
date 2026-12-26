@@ -7,6 +7,9 @@ export const money = n => {
   return n < 0 ? '-' + s : s;
 };
 // Money for a chart's axis: $870k, $2.5M.
+// Dollars with cents, for a pay stub line: $1,234.50.
+export const cents = n =>
+  `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const short = v =>
   Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v);
 export const pct = (n, d = 0) => (n == null ? '?' : (n * 100).toFixed(d) + '%');
@@ -25,3 +28,26 @@ export const months = n => {
     m = n % 12;
   return `${y} ${y === 1 ? 'year' : 'years'}${m ? ` ${m} ${m === 1 ? 'month' : 'months'}` : ''}`;
 };
+
+// A number the way people type it: "1,800", "$1,800.50", "5k", "1.2m", "(500)", "1.800,00", "about 1800", "$2,400/mo".
+// Two numbers with a dash ("1800-2000") are a range: the middle. Null when there is no number in it, or it is under 0.
+export function typed(text) {
+  const t = String(text ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/(\d)\s(?=\d{3}\b)/g, '$1'); // "1 800" is 1800
+  if (/^-\s*[\d$.]/.test(t)) return null;
+  const one = m => {
+    let d = m[1];
+    // 1.800,00 (a comma for the cents) reads as 1800.00; otherwise a comma only groups thousands.
+    d =
+      /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(d) || /^\d+,\d{2}$/.test(d)
+        ? d.replace(/\./g, '').replace(',', '.')
+        : d.replace(/,/g, '');
+    const times = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 }[m[2]] ?? 1;
+    return parseFloat(d) * times;
+  };
+  const found = [...t.matchAll(/(\d[\d.,]*)\s*(k|thousand|million|m(?![a-z]))?/g)].map(one).filter(Number.isFinite);
+  if (!found.length) return null;
+  return found.length >= 2 && /\d\s*(-|to)\s*\$?\d/.test(t) ? (found[0] + found[1]) / 2 : found[0];
+}

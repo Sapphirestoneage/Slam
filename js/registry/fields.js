@@ -175,6 +175,9 @@ export const AREAS = [
       f('lifeAdmin', 'Life admin checklist', 'text', { sheet: { skip: 'done / not yet / not for me per item; on Net worth › Protection' } }),
       f('taxHistory', 'Refund history', 'text', { area: 'taxes', sheet: { skip: 'two earlier tax years; on the Taxes tab of SLAM' } }),
       f('later', "I'll find it later", 'text', { sheet: { skip: 'homework flags on profile answers; the Homework list in SLAM' } }),
+      // SLAM-LADDER-1 Run 2 (js/profile.js): quiz results, kept as soft signals beside the numbers and never as a money number.
+      f('signals', 'Quiz results', 'list', { sheet: { skip: 'quiz results are soft signals, not numbers; they show on the result cards and the account home' } }),
+      f('stack', 'My stack', 'list', { sheet: { skip: 'NEXTQ-1: tool answers set side by side (Main, Sim 1, 2, 3) on stack.html; each is a what-if on a tool page, not a row of the household' } }),
       f('laterDue', "I'll find it later: due", 'text', { sheet: { skip: 'homework due dates; the Homework list in SLAM' } }),
       f('incomeGaps', 'Income gaps', 'text', { sheet: { skip: 'its own tab: Income gaps' } }),
       f('people', 'People in the plan', 'text', { sheet: { skip: 'its own tab: People' } }), // batch 49
@@ -522,6 +525,7 @@ export const NOT_IN_SHEET = {
   'assumptions.lifeHealth': 'a Lifetime plan choice on the self-serve journey (health cover a month before 65); the lifetime engine (M9U) is app-only, so the sheet has no use for it yet',
   'assumptions.lifeEras': 'a Lifetime plan choice on the self-serve journey (whether spending drifts with age); the lifetime engine (M9U) is app-only, so the sheet has no use for it yet',
   'assumptions.lifeRetireAge': 'a Lifetime plan choice on the self-serve journey (the age work stops, when picked); the lifetime engine (M9U) is app-only, so the sheet has no use for it yet',
+  'settings.site': 'the account\'s own notes on the public site (the goal picked, steps skipped, what is in the way, ratios seen, the last visit\'s snapshot, the bucket list, payday check-ins, Game mode): screen choices and a log, not money inputs',
   'settings.start': 'the self-serve journey\'s own choices (what brought you here, what matters most, a home priced, drills ticked, the last statement read): screen choices, not money inputs',
   'settings.fastTrack': 'the last Fast Track run, kept to compare',
   'settings.exercises': 'the answers of the money exercises, by exercise id (the letter from your calm self and Home › Exercises, js/exercises/catalog.js): the person\'s own words and who sees them, Me only by default, not money inputs',

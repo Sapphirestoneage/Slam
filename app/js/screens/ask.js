@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=b055b5fe';
-import * as store from '../store.js?v=b055b5fe';
-import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=b055b5fe';
-import { ledger } from './ledger.js?v=b055b5fe';
-import { sharpened } from './outlook.js?v=b055b5fe';
-import { amount } from './amount.js?v=b055b5fe';
-import { totalLink } from './total.js?v=b055b5fe';
-import { sourceList } from './sources.js?v=b055b5fe';
-import { roughPlan, typicalOf } from '../math/rough.js?v=b055b5fe';
-import { terms } from '../terms.js?v=b055b5fe';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=93cb3678';
+import * as store from '../store.js?v=93cb3678';
+import { steps, nextOpen, progress, roundMap, subMap, because, levelOf, answered } from '../flow.js?v=93cb3678';
+import { ledger } from './ledger.js?v=93cb3678';
+import { sharpened } from './outlook.js?v=93cb3678';
+import { amount } from './amount.js?v=93cb3678';
+import { totalLink } from './total.js?v=93cb3678';
+import { sourceList } from './sources.js?v=93cb3678';
+import { roughPlan, typicalOf } from '../math/rough.js?v=93cb3678';
+import { terms } from '../terms.js?v=93cb3678';
 
 export function ask(root, data, key, go, from, catchLine, at = null) {
   const level = levelOf(data, key),
@@ -22,10 +22,13 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
   const i = list.indexOf(step),
     pr = progress(p, data, key);
   // From Profile it works as from the plan (one question, then back), and goes back to Profile.
-  const home = ['profile', 'tasks'].includes(from) ? from : 'plan';
-  from = ['done', 'profile', 'tasks'].includes(from) ? 'plan' : from;
+  // The same from a page of My money (Money in, Money out, What you owe, What you have, My paycheck).
+  const HOMES = ['profile', 'tasks', 'onepage', 'call', 'gather', 'in', 'out', 'owe', 'have', 'paycheck'],
+    home = HOMES.includes(from) ? from : 'plan';
+  from = from === 'done' || HOMES.includes(from) ? 'plan' : from;
+  // "open": the next open question, opened from Today. Back is Today; Next goes on to the one after it.
   const back = () =>
-    from === 'plan' || (level > 1 && i === 0)
+    from === 'plan' || from === 'open' || (level > 1 && i === 0)
       ? go(home)
       : i > 0
         ? go(`q/${list[i - 1].key}?from=${level > 1 ? 'l2' : ''}`)
@@ -46,7 +49,7 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       return to ? null : toast(sharpened(store.get()), null);
     }
     const n = nextOpen(store.get(), data, key);
-    go(n ? `q/${n.key}` : store.get().revealed ? 'plan' : 'reveal');
+    go(n ? `q/${n.key}${from === 'open' ? '?from=open' : ''}` : store.get().revealed ? 'plan' : 'reveal');
   };
   const done = (v, st) => {
     store.answer(
@@ -118,6 +121,8 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
       step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
       body,
+      // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
+      ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
       tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
       rp
         ? h(
@@ -151,9 +156,11 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         btn(
           home === 'profile'
             ? 'Back to Profile'
-            : from === 'plan' || level > 1
-              ? 'Back to my plan'
-              : "Stop here, I'll come back",
+            : home !== 'plan'
+              ? 'Back'
+              : from === 'plan' || level > 1
+                ? 'Back to my plan'
+                : "Stop here, I'll come back",
           () => go(store.get().started ? home : 'start'),
           'link'
         )
@@ -215,7 +222,7 @@ function multi(step, p, done) {
 // One slim bar for the rounds: a segment each, filled as far as that round is answered (mint when all of it is),
 // the one you are in marked. Tap a segment to go to that round's first question.
 function rounds(list, go) {
-  if (!list.length) return null;
+  if (!list.length) return []; // a later level has no rounds: nothing is drawn (null would print as a word)
   return h(
     'nav',
     { class: 'rounds', 'aria-label': 'Rounds' },

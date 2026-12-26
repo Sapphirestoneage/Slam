@@ -7,10 +7,11 @@ import { fmt } from '../math/result.js';
 import { Store, newHousehold } from '../records.js';
 import { pack, unpack } from '../start/link.js';
 import { soloOf, carryUrl, SOLO } from '../solo.js';
-import { deviceAdapter, activeSpace } from '../accounts.js';
+import { deviceAdapter, activeSpace, newAccount } from '../accounts.js';
 import { cloudConfig, cloudOf } from '../cloud.js';
 import { pusher } from '../sync.js';
 import { keptOnly, hardOf, HARD_PART } from '../hard.js';
+import { signal } from '../profile.js';
 export const device = deviceAdapter();
 // signed in: every save on the device follows to the server a beat later
 let up = null; cloudConfig().then(cfg => { const cloud = cloudOf(cfg); if (cloud?.signedIn()) up = pusher(device, cloud); }).catch(() => {});
@@ -19,7 +20,23 @@ export { h };
 export const money = v => fmt.money(v);
 export const btn = (label, onClick, kind = '') => h(`button.st-btn${kind ? '.' + kind.split(' ').join('.') : ''}`, { type: 'button', onClick }, label);
 export const chip = (label, on, onClick) => h('button.st-chip', { type: 'button', 'aria-pressed': on ? 'true' : 'false', onClick }, label);
+export const DAILY = true; // this copy can read the day's shekel rate (aliyah.html)
+export const KEEP = 'Your link keeps these answers.';
 const HERE = '#/d/';
+// A guest's answers are kept on this device from the first one: a plan of their own, with no name, email or sign-in.
+// Signing up later moves it into the account (js/sync.js foldGuest).
+const guest = () => { const a = newAccount('Me'); return device.saveAccount(a) ? a : null; };
+
+// A quiz result is kept in the same plan on this device, beside the numbers (js/profile.js signal). A guest's plan is
+// made here at the first result. Returns false when this browser keeps nothing.
+export async function keepSignal(quiz, result, extra = {}) {
+  const sp = activeSpace(device.loadAccount() ?? guest()); if (!sp) return false;
+  let doc = null; const kept = device.loadSpace(sp.id); if (kept) { try { doc = await unpack(kept); } catch { doc = null; } }
+  const store = new Store(doc ?? newHousehold({ name: 'My plan' }));
+  signal(store, quiz, result, extra);
+  device.saveSpace(sp.id, await pack(keptOnly(store.doc))); up?.push(sp.id);
+  return true;
+}
 
 // opts.private (the hard-moment pages, js/solo/hard.js): the page's answers live in settings.hard[id], and nothing is
 // written (not the address, not this device) until the person turns on Keep this; every save and every link carries
@@ -36,10 +53,11 @@ export async function boot(id, draw, opts = {}) {
   const priv = !!opts.private;
   const mine = priv ? () => hardOf(store.doc, id) : () => store.doc.settings?.start || {};
   const remember = priv ? patch => store.setDoc('settings', { [HARD_PART]: { ...(store.doc.settings?.[HARD_PART] || {}), [id]: { ...mine(), ...patch } } }) : patch => store.setDoc('settings', { start: { ...mine(), ...patch } });
+  const blank = () => !store.doc.records.length && !Object.keys(mine()).length; // nothing answered yet: no plan is made on the device for a page that was only opened
   let timer = null, packed = null, wrote = priv && mine().keep === true; // a private page writes nothing until something is kept
   const out = () => pack(keptOnly(store.doc));
   // the address follows the answers, a beat behind the typing
-  const save = () => { if (priv && !wrote && mine().keep !== true) return; wrote = true; clearTimeout(timer); timer = setTimeout(async () => { packed = await out(); history.replaceState(null, '', `${location.pathname}${location.search}${HERE}${packed}`); const sp = activeSpace(device.loadAccount()); if (sp) { device.saveSpace(sp.id, packed); up?.push(sp.id); } }, 250); };
+  const save = () => { if (priv && !wrote && mine().keep !== true) return; wrote = true; clearTimeout(timer); timer = setTimeout(async () => { packed = await out(); history.replaceState(null, '', `${location.pathname}${location.search}${HERE}${packed}`); const sp = activeSpace(device.loadAccount() ?? (blank() ? null : guest())); if (sp) { device.saveSpace(sp.id, packed); up?.push(sp.id); } }, 250); };
   const link = async () => { packed = await out(); return `${location.origin}${location.pathname}${HERE}${packed}`; };
   const nextUrl = async () => carryUrl(me.next, await out());
   const api = { store, ref, me, mine, remember, save, link, nextUrl, packed: out, private: priv, render: () => { draw(api); save(); } };
@@ -56,10 +74,13 @@ export function copyLink(api, label = 'Copy my link') {
 
 // One number: a box, and amounts to tap under it. onSet(value or null) on every change; picks are plain numbers.
 // unit: a box for a count, not money (hours, uses, square feet): no $ in front, the unit after, picks as plain numbers.
-export function numBox(label, value, picks, onSet, { id = null, help = null, unit = null } = {}) {
-  const show = v => (unit ? `${Number(v).toLocaleString('en-US')} ${v === 1 ? unit.replace(/s$/, '') : unit}` : money(v));
-  const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', id, 'aria-label': label, value: value == null ? '' : Number(value).toLocaleString('en-US'),
-    onInput: e => { const n = e.target.value.replace(/[^\d.]/g, ''); onSet(n === '' ? null : Number(n), true); }, onKeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+// scale: the box shows the kept value times this (unit '%' with scale 100: the box takes 7.5, the value kept is 0.075).
+// plain: the picks show as bare numbers (an age reads 30, not "30 years"); the unit still sits after the box.
+export function numBox(label, value, picks, onSet, { id = null, help = null, unit = null, scale = 1, plain = false } = {}) {
+  const out = v => +(Number(v) * scale).toFixed(4), back = n => Math.round(n / scale * 1e8) / 1e8; // no 7.000000000000001
+  const show = v => (unit === '%' ? `${out(v)}%` : plain ? out(v).toLocaleString('en-US') : unit ? `${out(v).toLocaleString('en-US')} ${out(v) === 1 ? unit.replace(/s$/, '') : unit}` : money(v));
+  const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', id, 'aria-label': label, value: value == null ? '' : out(value).toLocaleString('en-US'),
+    onInput: e => { const n = e.target.value.replace(/[^\d.]/g, ''); onSet(n === '' || Number.isNaN(Number(n)) ? null : back(Number(n)), true); }, onKeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
   return h('div.st-field', {}, h('div.st-flabel', {}, label), h('div.st-box.narrow', {}, h('div.in', {}, unit ? null : h('span', {}, '$'), input, unit ? h('span', { style: { whiteSpace: 'nowrap', flexShrink: 0, fontSize: '15px' } }, unit) : null)),
     h('div.st-chips', { style: { marginTop: '8px' } }, picks.map(v => chip(show(v), value === v, () => onSet(v, false)))), help ? h('div.st-small.st-soft', { style: { marginTop: '4px' } }, help) : null);
 }
@@ -81,4 +102,4 @@ export function gameWords(api) {
   if (own != null) return own === true;
   try { return JSON.parse(localStorage.getItem('slamgame4') || 'null')?.gamer === true; } catch { return false; }
 }
-export const foot = () => document.getElementById('foot').replaceChildren(trustFoot('Your answers stay in your browser and in the link you choose to share.'));
+export const foot = () => document.getElementById('foot')?.replaceChildren(trustFoot('Your answers stay in your browser and in the link you choose to share.'));

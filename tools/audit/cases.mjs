@@ -51,6 +51,9 @@ import { coFeesAbove, coPaysForItself, coFlatVsAum } from '../../js/math/coachfe
 import { arYearOn, arSwing, arRank, arStop, AR_RULES } from '../../js/math/askrank.js'; // asking fewer questions (run Finish everything partly built, Part 17, M8Y)
 import { gfBackwards, gfPastSelf, gfBottleneck, GF_KINDS } from '../../js/math/feel.js'; // game feel (run Finish everything partly built, Part 20, M8J)
 
+import { investedDifference, costVsRetirement, delayToGoal, hoursOfWork, fiChange } from '../../js/math/ripple.js'; // the shared next questions (NEXTQ-1, step 2)
+import { timelineOf, upFrontOf, setAsideOf } from '../../js/math/effects.js';
+import { stackRun, stackConflicts } from '../../js/math/stack.js'; // stacking (NEXTQ-1, step 5) // the effects contract (NEXTQ-1, step 1)
 const [out = '/tmp/slam-audit-cases.json', nArg = '500', seedArg = '20261114'] = process.argv.slice(2);
 const N = Number(nArg), ref = JSON.parse(readFileSync(new URL('../../data/reference-2026.json', import.meta.url)));
 const priorsAll = JSON.parse(readFileSync(new URL('../../data/priors-2026.json', import.meta.url))), priorsNw = priorsAll.rows.filter(r => r.field === 'netWorth');
@@ -142,7 +145,8 @@ for (let i = 0; i < N; i++) {
     add('snClimb', { hist, fixes, sinIds: SINS7 }, { n: snClimb(hist, fixes, SINS7).length }); }
   // Home buying and renting (js/math/homebuy.js, M9O): the payment, the first month line by line, each year's position, the breakeven year
   { const x = { price: money(90000, 1500000), downPct: pick([3, 5, 10, 20, 25]), ratePct: pick([0, 3, 4.5, 6, 6.5, 7.25, 9]), years: pick([15, 20, 30]), taxPct: pick([0, 0.5, 1.2, 2.5]), insYear: pick([0, 900, 1800, 4200]), pmiPct: pick([0.3, 0.75, 1.5]), hoa: pick([0, 0, 150, 600]), maintPct: pick([1, 1.5, 2]), repairsYear: pick([0, 1500, 5000]),
-      rent: money(500, 7000), rentIns: pick([0, 12, 25]), rentGrowthPct: pick([0, 2, 3, 3.5, 4, 6]), homeGrowthPct: pick([-1, 0, 2, 3, 5]), closingPct: pick([0, 2, 3, 5]), sellingPct: pick([0, 5, 6, 8]), retPct: pick([0, 4, 6, 7, 9]) };
+      rent: money(500, 7000), rentIns: pick([0, 12, 25]), rentGrowthPct: pick([0, 2, 3, 3.5, 4, 6]), homeGrowthPct: pick([-1, 0, 2, 3, 5]), closingPct: pick([0, 2, 3, 5]), sellingPct: pick([0, 5, 6, 8]), retPct: pick([0, 4, 6, 7, 9]),
+      taxGrowthPct: pick([null, null, 0, 3]), insGrowthPct: pick([null, null, 4.6, 8]), hoaGrowthPct: pick([null, 3]), maintGrowthPct: pick([null, null, 3]) };
     const r = hbRun({ ...x, stay: 30 }), b = hbBreakeven(x);
     add('homeBuy', x, { pmt: r.pmt, first: r.first, rent1: r.firstRent.total, pmiMonths: r.pmiMonths, ahead: r.byYear.map(y => y.ahead), ownOut: r.byYear.map(y => y.ownOut), rentOut: r.byYear.map(y => y.rentOut), year: b.year, never: b.never, ratio: hbPriceToRent(x.price, x.rent), five: hbFivePercent(x.price, x.rent).line, rentLess: hbFivePercent(x.price, x.rent).rentLess }); }
   // Quest mode (js/math/quest.js, M8Z): the stats, capacity, the weak spots, hidden costs, the rank and a duel
@@ -706,6 +710,30 @@ for (let i = 0; i < N; i++) {
   const ax = { start: money(1000, 3000000), add: pick([0, 3000, 6000, 12000, 24000]), years: pick([1, 10, 20, 30]), growth: pick([0.04, 0.07, 0.1]), aum: pick([0.0025, 0.01, 0.015]), flat: maybe(pick([500, 1500, 3000, 6000, 5000000]), 0.3) };
   const A = coFlatVsAum(ax);
   add('coFlatVsAum', ax, { none: A.end.none, flat: A.end.flat, aum: A.end.aum, aumFees: A.aumFees, aumCost: A.aumCost, flatCost: A.flatCost, gap: A.gap, mid: A.rows[Math.ceil(ax.years / 2)].aum });
+  // The effects contract (NEXTQ-1, step 1): a made-up list of effects, month by month
+  { const one = kind => ({ kind, amount: kind === 'monthly' || kind === 'oneTime' ? (rnd() < 0.7 ? -1 : 1) * money(20, 60000) : money(500, 600000), start: pick([0, 0, 0, 3, 12, 30]), end: rnd() < 0.4 ? null : whole(1, 140), growth: pick([0, 0, 0.02, 0.03, 0.046, 0.07, 0.24, -0.15]), label: kind, ...(kind === 'asset' && rnd() < 0.2 ? { as: 'cash' } : {}) });
+    const x = { list: Array.from({ length: whole(1, 6) }, () => one(pick(['monthly', 'oneTime', 'debt', 'asset']))), months: pick([12, 60, 120, 240]) }, T = timelineOf(x.list, x.months), at = [0, 1, 11, 12, 13, Math.floor(x.months / 2), x.months - 1].filter(m => m < x.months);
+    add('fxTimeline', x, { cash: at.map(m => T.cash[m]), debt: at.map(m => T.debt[m]), asset: at.map(m => T.asset[m]), cashSum: T.cash.reduce((a, b) => a + b, 0), upFront: upFrontOf(x.list), setAside: setAsideOf(x.list) }); }
+  // The ripple (NEXTQ-1, step 2): a gap invested, the cost at the age work stops, the delay to a goal, hours of work
+  { const x = { monthlyGap: pick([0, 1, -1]) * money(10, 4000), oneTime: pick([0, 1, 1, -1]) * money(100, 200000), years: pick([1, 5, 10, 30, 43]), rate: pick([0, 0.04, 0.07, 0.0914]), gapGrowth: pick([0, 0, 0.02, 0.028, 0.046]) }, r = investedDifference(x.monthlyGap, x.oneTime, x.years, x.rate, x.gapGrowth);
+    add('rpInvested', x, { total: r.total, put: r.put, gain: r.gain, mid: r.path[Math.ceil(x.years / 2)] }); }
+  { const x = { dollars: money(5, 90000), age: whole(18, 70), retireAge: pick([null, 55, 60, 65, 67]), rate: pick([0.05, 0.07]) }, r = costVsRetirement(x.dollars, x.age, x.retireAge, x.rate); add('rpRetire', x, { years: r.years, later: r.later, times: r.times }); }
+  { const x = { what: rnd() < 0.5 ? { dollars: money(20, 50000) } : { monthly: money(10, 1500) }, goal: { left: money(200, 120000), monthly: money(25, 3000) } }, r = delayToGoal(x.what, x.goal); add('rpDelay', x, { months: r.months, never: !!r.never }); }
+  { const x = { dollars: money(5, 90000), hourly: between(4, 140) }, r = hoursOfWork(x.dollars, x.hourly); add('rpHours', x, { hours: r.hours, days: r.days, weeks: r.weeks }); }
+  { const x = { who: { invested: pick([0, money(100, 900000)]), monthly: pick([0, money(20, 4000)]), spending: money(900, 12000), age: pick([null, whole(20, 62)]), retireAge: pick([60, 65, 67]) }, change: { oneTime: pick([0, -money(500, 60000), money(500, 60000)]), at: pick([0, 0, whole(1, 120)]), monthly: pick([0, -money(20, 1500), money(20, 1500)]), start: pick([0, whole(0, 24)]), end: pick([null, whole(25, 120)]), spending: pick([0, 0, money(20, 800)]) }, pace: { r: pick([0.05, 0.07]), wr: pick([0.035, 0.04]) } }, r = fiChange(x.who, x.change, x.pace);
+    add('rpFi', x, { fiBefore: r.fi.before, fiAfter: r.fi.after, coastBefore: r.coast.before, coastAfter: r.coast.after }); }
+  // Stacking (NEXTQ-1, step 5): made-up pieces on a made-up person's numbers, in a made-up order
+  { const price = money(120000, 900000), bal = money(500, 40000), n = whole(6, 72), kinds = {
+      buy: () => [{ kind: 'oneTime', amount: -Math.round(price * 0.23), label: 'Down payment and closing' }, { kind: 'monthly', amount: -money(100, 2500), growth: pick([0, 0.028, 0.03]), label: 'More a month than rent' }, { kind: 'asset', amount: price, growth: 0.03, label: 'The home' }, { kind: 'debt', amount: Math.round(price * 0.8), growth: 0.065, end: 360, label: 'The loan' }],
+      fund: () => [{ kind: 'asset', amount: money(1500, 60000), as: 'cash', label: 'Emergency fund' }],
+      card: () => [{ kind: 'debt', amount: bal, growth: pick([0.18, 0.22, 0.29]), end: n, label: 'Card' }, { kind: 'monthly', amount: -Math.round(bal / n * 1.2), end: n, label: 'Card payment' }],
+      raise: () => [{ kind: 'monthly', amount: money(50, 900), as: 'income', label: 'A raise' }],
+      bonus: () => [{ kind: 'oneTime', amount: money(500, 30000), label: 'A bonus' }],
+      car: () => [{ kind: 'oneTime', amount: -money(1000, 12000), label: 'Down' }, { kind: 'monthly', amount: -money(150, 900), end: 36, label: 'Payment' }, { kind: 'monthly', amount: -money(60, 300), growth: 0.059, label: 'Insurance' }, { kind: 'asset', amount: money(8000, 60000), growth: -0.15, label: 'The car' }],
+    }, names = Object.keys(kinds).sort(() => rnd() - 0.5).slice(0, whole(0, 4));
+    const take = money(2000, 16000), x = { pieces: names.map(k => ({ tool: k, name: k, effects: kinds[k]() })), base: { takeHome: rnd() < 0.1 ? null : take, spending: rnd() < 0.1 ? null : Math.round(take * between(0.5, 1.1)), cash: rnd() < 0.15 ? null : money(100, 150000), invested: rnd() < 0.15 ? null : money(100, 900000), debt: rnd() < 0.5 ? null : money(200, 60000) }, months: 480 };
+    const R = stackRun(x.pieces, x.base, ref, { months: x.months }), C = stackConflicts(R, x.base);
+    add('stackRun', x, { starts: R.pieces.map(p => p.start), short: R.pieces.map(p => p.short), flowNow: R.flowNow, at5: R.at[5], at10: R.at[10], at20: R.at[20], fiMonth: R.fiMonth, lowMonth: R.low?.month ?? null, cashEnd: R.cash.at(-1), investedEnd: R.invested.at(-1), conflicts: C.map(c => c.kind).join(',') }); }
 }
 writeFileSync(out, JSON.stringify({ seed: Number(seedArg), perFunction: N, made: new Date().toISOString().slice(0, 10), cases }));
 const count = {}; for (const c of cases) count[c.fn] = (count[c.fn] || 0) + 1;

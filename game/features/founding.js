@@ -27,7 +27,7 @@
    ========================================================================= */
 const FD_MAIL = "stresslessaboutmoney@gmail.com",
   FD_LIMIT = 50,
-  FD_SITE = "https://play.stresslessaboutmoney.com/game/",
+  FD_SITE = (typeof window !== "undefined" && window.QR_URL) || "" /* only where there is no address to read */,
   FD_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const FD = { tried: false, busy: false, wait: false };
 

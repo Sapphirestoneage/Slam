@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=b055b5fe';
+import { RULES, SIM } from './rules.js?v=93cb3678';
 import {
   val,
   usableCash,
+  bucket,
+  hasPay,
   takeHome,
   spending,
   minimums,
@@ -12,14 +14,14 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=b055b5fe';
-import { retirement, returnOf } from './retire.js?v=b055b5fe';
-import { payoff } from './debt.js?v=b055b5fe';
-import { MONEY } from './sims-money.js?v=b055b5fe';
-import { taxes } from './tax.js?v=b055b5fe';
-import { labelOf } from './flow.js?v=b055b5fe';
-import { typicalHome } from './homes.js?v=b055b5fe';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=b055b5fe';
+} from './picture.js?v=93cb3678';
+import { retirement, returnOf } from './retire.js?v=93cb3678';
+import { payoff } from './debt.js?v=93cb3678';
+import { MONEY } from './sims-money.js?v=93cb3678';
+import { taxes } from './tax.js?v=93cb3678';
+import { labelOf } from './flow.js?v=93cb3678';
+import { typicalHome } from './homes.js?v=93cb3678';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -75,58 +77,6 @@ const most = (p, vals, make) =>
 
 export const RUN = {
   ...MONEY,
-  rentbuy(p, x) {
-    const rent = val(p, 'spend_home') ?? 1800,
-      loan = x.price * (1 - x.down),
-      pi = pmt(loan, x.rate, 360),
-      R = returnOf(p) + SIM.inflation;
-    const carry = SIM.propTax + SIM.insure + SIM.maintain,
-      upfront = x.price * (x.down + SIM.buyCost);
-    let bal = loan,
-      own = x.price * SIM.buyCost,
-      rentCum = 0,
-      ahead = null,
-      atStay = null,
-      first = 0;
-    for (let y = 1; y <= 30; y += 1) {
-      let interest = 0;
-      for (let m = 0; m < 12; m += 1) {
-        const i = (bal * x.rate) / 12;
-        interest += i;
-        bal -= pi - i;
-      }
-      const value = x.price * (1 + SIM.homeUp) ** y,
-        pmi = x.down < 0.2 && bal > x.price * 0.8 ? loan * SIM.pmi : 0;
-      const year = interest + carry * x.price * (1 + SIM.homeUp) ** (y - 1) + pmi + upfront * R;
-      if (y === 1) first = year / 12;
-      own += year;
-      rentCum += rent * 12 * (1 + SIM.rentUp) ** (y - 1);
-      const net = own + value * SIM.sellCost - (value - x.price); // what owning cost if you sold this year
-      if (ahead == null && net < rentCum) ahead = y;
-      if (y === x.stay) atStay = rentCum - net;
-    }
-    const cash = usableCash(p) ?? 0;
-    return {
-      rows: [
-        ['The bank’s payment', `${money(pi)} a month`],
-        ['True cost of owning, year 1', `${money(first)} a month`],
-        ['Your home spending now', `${money(rent)} a month`],
-        ['Cash to get in', `${money(upfront)} (you have ${money(cash)})`],
-        ['Buying comes out ahead', ahead ? `after year ${ahead}` : 'not within 30 years'],
-        ['Price-to-rent ratio', `${num(x.price / (rent * 12))} (under 15 leans buy, over 20 leans rent)`],
-      ],
-      line:
-        atStay >= 0
-          ? `Staying ${x.stay} years, buying comes out about ${money(atStay)} ahead.`
-          : `Staying ${x.stay} years, renting comes out about ${money(-atStay)} ahead.`,
-      how:
-        `True cost counts what you never get back: interest, property tax ` +
-        `${pct(SIM.propTax, 1)}, insurance ${pct(SIM.insure, 1)}, upkeep ${pct(SIM.maintain)}, ` +
-        `PMI under 20% down, ${pct(SIM.buyCost)} to buy and ${pct(SIM.sellCost)} to sell, and ` +
-        `what the cash up front would earn invested (${pct(R)}). Homes and rent both rise ` +
-        `${pct(SIM.homeUp)} a year.`,
-    };
-  },
   payoff(p, x) {
     const d = realDebts(p).find(z => z.id === x.debt) ?? realDebts(p)[0];
     if (!d) return { rows: [], line: 'You have no debts, so every spare dollar can go to investing.', how: '' };
@@ -232,12 +182,22 @@ export const RUN = {
       };
     const cost = x.months * out,
       cash = usableCash(p) ?? 0,
+      short = cost - cash,
+      invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
       max = most(p, [1, 2, 3, 6, 9, 12, 18, 24, 36], make);
     return {
       q: make(x.months),
       rows: [
         ['Cost of the time off', money(cost)],
-        ['From your cash', cash >= cost ? 'covered' : `${money(cost - cash)} comes from investments`],
+        [
+          'Where it comes from',
+          short <= 0
+            ? 'your cash covers it'
+            : short <= invested
+              ? `${money(cash)} from cash, ${money(short)} from investments`
+              : `${money(cash)} from cash${invested ? `, ${money(invested)} from investments` : ''}, ` +
+                `${money(short - invested)} still to find`,
+        ],
         max ? ['Most time off that still gets you there', `${max} months`] : null,
       ].filter(Boolean),
       line: `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.`,
@@ -248,21 +208,29 @@ export const RUN = {
   },
   side(p, x) {
     const net = ((x.hours * 52) / 12) * x.rate * (1 - SIM.sideTax),
-      job = (takeHome(p).v ?? 0) / SIM.workHours,
+      // An hour of the job today, when there is one: money from family or school is not pay for an hour of work.
+      job = hasPay(p) && takeHome(p).v > 0 ? takeHome(p).v / SIM.workHours : null,
       hr = x.rate * (1 - SIM.sideTax);
     return {
       q: shift(copy(p), net, 0),
       rows: [
         ['Comes in a month', `${money(net)} after setting aside ${pct(SIM.sideTax)} for tax`],
-        ['An hour, after tax', `${money(hr)} (your pay now is about ${money(job)})`],
+        [
+          'An hour, after tax',
+          job == null ? money(hr) : `${money(hr)} (an hour of your pay now is about ${money(job)})`,
+        ],
       ],
       line:
-        hr >= job
-          ? 'An hour of this pays more than an hour of your job.'
-          : 'An hour of this pays less than an hour of your job, so it has to be worth it another way.',
+        job == null
+          ? `No pay from work is in your plan today, so this would be the first: ${money(net)} a month.`
+          : Math.round(hr) === Math.round(job)
+            ? 'An hour of this pays about the same as an hour of your job.'
+            : hr > job
+              ? 'An hour of this pays more than an hour of your job.'
+              : 'An hour of this pays less than an hour of your job, so it has to be worth it another way.',
       how:
         `${x.hours} hours a week × ${money(x.rate)} × 52 / 12, less ${pct(SIM.sideTax)} for tax. ` +
-        `Your hourly pay assumes a full-time month (${Math.round(SIM.workHours)} hours).`,
+        (job == null ? '' : `Your hourly pay assumes a full-time month (${Math.round(SIM.workHours)} hours).`),
     };
   },
   kid(p, x) {
@@ -315,21 +283,25 @@ export const RUN = {
       how: `Invested instead, it would grow ${pct(returnOf(p))} a year after inflation until age ${stopAge(p)}.`,
     };
   },
-  stop(p) {
+  stop(p, x, now = new Date()) {
     const s = stopAge(p),
+      reach = retirement(p, now).planAge,
       ages = [s - 5, s - 2, s, s + 2, s + 5].filter(a => a > (val(p, 'age') ?? 0));
     const rows = ages.map(a => {
       const q = copy(p);
       q.a.retire_age = a;
       const r = retirement(q);
       return [
-        `Age ${a}${a === s ? ' (your plan)' : ''}`,
+        `Age ${a}${a === s ? ' (the age you picked)' : ''}`,
         r.onTrack ? 'today’s pace gets you there' : r.need == null ? '?' : `${money(r.need)} a month`,
       ];
     });
     return {
       rows,
-      line: 'What it takes each month to make work optional by each age.',
+      // Three ages by design (retire.js): the age picked, the age the whole plan reaches, and today's pace.
+      line:
+        (reach == null ? '' : `Following your whole plan, work is optional around age ${Math.round(reach)}. `) +
+        'Below is a narrower question: with only what goes into retirement today, what each age asks a month.',
       how: retirement(p).how ?? '',
     };
   },
@@ -383,10 +355,20 @@ export const EFFECTS = {
   },
 };
 
+// Where "Refinance a debt" starts: the highest rate on offer that is under the rate of the debt it opens on (the
+// first one), so the first answer is a refinance that could be worth doing. Nothing lower on offer: the lowest.
+function refiStart(p, sim) {
+  const d = realDebts(p)[0],
+    rates = (sim.inputs.find(i => i.k === 'rate')?.opts ?? []).map(o => o[0]).sort((a, b) => a - b),
+    under = d ? rates.filter(r => r < rateOf(d)) : [];
+  return d && rates.length ? { rate: under.pop() ?? rates[0] } : {};
+}
+
 // Answers the plan already knows, used before a simulator's own defaults: your tax rates, the home price near you.
 /** @param {Plan} p */
 export function mine(p, sim) {
   const t = sim.id === 'roth' ? taxes(p) : null;
+  if (sim.id === 'refi') return refiStart(p, sim);
   return t ? { now: t.marginal, later: t.laterMarginal } : sim.id === 'rentbuy' ? { price: typicalHome(p).v } : {};
 }
 

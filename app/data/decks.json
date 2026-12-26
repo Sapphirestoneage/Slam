@@ -399,6 +399,7 @@
           "layer": "What you control",
           "title": "The down payment is a goal on your plan",
           "text": "With an amount and a date, it becomes a monthly number.",
+          "auto": [["goal_kind", "in", ["home"]], ["goal_amt", "told"]],
           "to": "life",
           "go": "Open goals"
         },
@@ -1275,14 +1276,14 @@
       "id": "tuition",
       "group": "Big purchases",
       "title": "The kids' tuition",
-      "sub": "A goal with a date, like any other",
+      "sub": "A checklist, not a calculator. The monthly number comes from making it a goal",
       "cards": [
         {
           "id": "goal",
           "title": "Make it a goal",
-          "text": "Tuition is a known cost on a known date. As a goal on your plan it becomes a monthly number, and it shows what it moves.",
-          "to": "life",
-          "go": "Add it to your goals"
+          "text": "There is no tuition calculator here yet. What your plan can do today: tuition is a known cost on a known date, so as a goal it becomes a monthly number, and it shows what it moves. The button opens the goal form with tuition picked. Tap about how much, and when.",
+          "to": "life?goal=tuition",
+          "go": "Add it as a goal"
         },
         {
           "id": "aid",
@@ -1301,7 +1302,7 @@
         {
           "id": "old",
           "title": "School by school",
-          "text": "The older SLAM has a tuition planner with real school prices.",
+          "text": "The older SLAM has a tuition planner with real school prices. It opens in a new tab and does not read your plan.",
           "to": "../tuition.html",
           "go": "Open it"
         }

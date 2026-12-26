@@ -11,15 +11,17 @@ import {
   leftOver,
   netWorth,
   takeHome,
-} from './picture.js?v=b055b5fe';
-import { retirement, returnOf, drawOf } from './retire.js?v=b055b5fe';
-import { debtPlan } from './moves.js?v=b055b5fe';
-import { labelOf, ladder } from './flow.js?v=b055b5fe';
-import { forecast } from './forecast.js?v=b055b5fe';
-import { rangeFor } from './sharpen.js?v=b055b5fe';
-import { taxes } from './tax.js?v=b055b5fe';
-import { RULES } from './rules.js?v=b055b5fe';
-import { money, pct } from './fmt.js?v=b055b5fe';
+  spending,
+} from './picture.js?v=93cb3678';
+import { retirement, returnOf, drawOf } from './retire.js?v=93cb3678';
+import { debtPlan } from './moves.js?v=93cb3678';
+import { labelOf, ladder } from './flow.js?v=93cb3678';
+import { forecast } from './forecast.js?v=93cb3678';
+import { rangeFor } from './sharpen.js?v=93cb3678';
+import { taxes } from './tax.js?v=93cb3678';
+import { isRetired } from './income.js?v=93cb3678';
+import { RULES, DEBT_KINDS } from './rules.js?v=93cb3678';
+import { money, pct, months as span } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -33,8 +35,11 @@ export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
     ),
     hm = plan.debts.filter(d => ids.has(d.id)).map(d => d.doneAt);
   const heavy = hm.length && hm.every(m => m != null) ? Math.max(...hm) : null,
-    all = toPay(p).length ? plan.months : null;
-  return { heavy, all, two: heavy != null && (all == null || heavy < all) };
+    all = toPay(p).length ? plan.months : null,
+    // Everything but a mortgage, which has its own long date.
+    rm = plan.debts.filter(d => !DEBT_KINDS[toPay(p).find(x => x.id === d.id)?.kind]?.inSpending).map(d => d.doneAt),
+    rest = !rm.length ? null : rm.every(m => m != null) ? Math.max(...rm) : null;
+  return { heavy, all, rest, two: heavy != null && (rest == null || heavy < rest) };
 }
 export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 
@@ -69,7 +74,7 @@ export function keyDates(p, now = new Date()) {
         return { id, label, m: metric(p, now), metric };
       })
       .filter(d => d.m),
-    ret.fi != null ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
+    ret.fi != null && !isRetired(p) ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
   ].filter(Boolean);
 }
 
@@ -164,11 +169,43 @@ export function outlook(p, now = new Date()) {
     // The age you could stop if your partner works on (forecast.js), when that is sooner than stopping together.
     solo: fc?.solo?.age != null && (fc.fiAge == null || fc.solo.age < Math.floor(fc.fiAge)) ? fc.solo : null,
     fi: fc?.fi ?? ret.fi,
+    fiEveryday: ret.fiEveryday ?? null,
+    stop: ret.stop ?? null,
+    need: ret.need ?? null,
     debtFree: dd.all,
     onTrack: ret.onTrack,
     heavyFree: dd.heavy,
   };
 }
+
+// Two work-optional ages in words: one age, or before \u2192 after. When both round to the same age the months
+// between them are said, so a small move still shows.
+export function agesSay(a, b) {
+  const one = v => (v ? `age ${Math.round(v)}` : 'not in view');
+  if (!a || !b || Math.round(a) !== Math.round(b)) return a === b ? one(a) : `${one(a)} \u2192 ${one(b)}`;
+  const m = Math.round((b - a) * 12);
+  return m ? `${one(a)}, ${span(Math.abs(m))} ${m > 0 ? 'later' : 'sooner'}` : one(a);
+}
+// The age the person picked is its own thing, apart from the age the plan reaches: what that age asks a month, at
+// what goes in today. r: what retirement() or outlook() returns.
+export const pickedSay = r =>
+  r.fi == null || r.stop == null
+    ? 'Not in view yet'
+    : `Age ${r.stop}: ` +
+      (r.onTrack
+        ? 'what goes in today gets you there'
+        : r.need == null
+          ? 'that age is here'
+          : `${money(Math.round(r.need))} a month`);
+// Why an FI number moved in a what-if when the everyday spending did not: it is one total, and its health part
+// depends on the age work stops.
+export const fiMoved = (base, after) =>
+  base.fi != null &&
+  after.fi != null &&
+  Math.round(base.fi) !== Math.round(after.fi) &&
+  Math.round(base.fiEveryday ?? 0) === Math.round(after.fiEveryday ?? 0)
+    ? 'The FI number moves with the age work stops: health and insurance are counted from that age.'
+    : null;
 
 // How sure the work-optional age is: the range the guesses allow. null when there is no age or nothing is a guess.
 /** @param {Plan} p */
@@ -249,6 +286,9 @@ export function snapshot(p, now = new Date()) {
     cash: usableCash(p),
     inv: (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
     owe: realDebts(p).reduce((t, d) => t + d.bal, 0),
+    // What came in and went out a month, as the plan had it then: the month-by-month page shows how they moved.
+    in: takeHome(p).v ?? null,
+    out: spending(p).v ?? null,
   };
 }
 /** @param {Plan} p */
@@ -269,3 +309,6 @@ export function checkin(p, now = new Date()) {
       : null;
   return { count: h.length, days, due: days == null || days >= 30, moved, history: h };
 }
+// The snapshots after a check-in. The first one also keeps the numbers as they stood before it (was), so "what
+// moved" has something to stand on from the first time. The last 60 are kept.
+export const checkedIn = (history, was, now) => [...(history ?? []), ...(history?.length ? [] : [was]), now].slice(-60);

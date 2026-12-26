@@ -1,0 +1,38 @@
+{
+ "note": "The words of Start here: the 60-second era check of the public site (find-your-era.html, drawn by js/site/era.js). The questions, the era and the first move come from the one era rule (game/features/erain.js and the engine it loads); this file holds only the words that belong to the website. answers: the website's words for an answer of the engine, by its id. tools: the public tool (an id of data/site/tools.json) that the first move opens, by the number of the era the move leads to; last is for someone in the last era. After a change: node tools/site_pages.mjs.",
+ "page": "find-your-era.html",
+ "title": "Find your money era",
+ "description": "A 60-second check. Six or seven taps find your money era and the first move that fits it. Free, no sign-up.",
+ "eyebrow": "A 60-second check",
+ "notSure": "I'm not sure",
+ "none": "None of these",
+ "many": "Tap each kind you have, or None of these. Then Next.",
+ "noTypical": "There is no typical amount for your age yet. Tap the closest one. Your best guess is fine.",
+ "questions": {
+  "age": { "last": "65 or older", "notSure": false },
+  "spend": { "q": "About how much do you spend in a month?" },
+  "cush": {
+   "q": "If your pay stopped today, how long could your cash pay your bills?",
+   "answers": { "no1k": "Less than 1 week", "Less than a month": "1 to 3 weeks", "1 to 3 months": "1 to 2 months", "3 to 6 months": "3 to 5 months", "Longer than 6 months": "6 months or more" }
+  },
+  "debts": { "notSure": false },
+  "inv": { "q": "About how much do you have invested?" },
+  "save": { "q": "About how much do you save or invest in a month?" }
+ },
+ "result": {
+  "eyebrow": "Your money era",
+  "step": "Step {N} of {OF} on the way to work being a choice.",
+  "read": "A first read, from a few taps and typical amounts for your age.",
+  "move": "Your first move",
+  "open": "Open: {TOOL}",
+  "lastTitle": "You are in the last era",
+  "lastLine": "Your investments can pay for your life. From here it is about keeping more of it for the people and causes you care about.",
+  "save": "Save this",
+  "saveLine": "A free account keeps your era and your numbers on every device.",
+  "work": "Work with Eli",
+  "workLine": "Want a person to walk the first move with you? The first call is free.",
+  "back": "Change my answers",
+  "again": "Start over"
+ },
+ "tools": { "1": "efund", "2": "match", "3": "payoff", "4": "efund", "5": "roth", "6": "retire", "7": "retire", "8": "fire", "9": "feexray", "last": "feexray" }
+}

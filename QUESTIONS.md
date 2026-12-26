@@ -30,17 +30,82 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 696. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 776. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (19)
+### December 2026: open (84)
 
 | # | What it is about |
 |---|---|
+| [775](docs/questions/2026-12.md#q775) | PROOF-1 (Dec 26 2026): What if, work left. |
+| [774](docs/questions/2026-12.md#q774) | PROOF-1 (Dec 26 2026): what a kid costs. |
+| [773](docs/questions/2026-12.md#q773) | PROOF-1 (Dec 26 2026): a tuition calculator. |
+| [772](docs/questions/2026-12.md#q772) | PROOF-1 (Dec 26 2026): Card vault rules. |
+| [771](docs/questions/2026-12.md#q771) | PROOF-1 (Dec 26 2026): money sent to family. |
+| [770](docs/questions/2026-12.md#q770) | PROOF-1 (Dec 26 2026): "today's pace" against a moving FI number. |
+| [769](docs/questions/2026-12.md#q769) | PROOF-1 (Dec 26 2026): how Joy per dollar ranks. |
+| [768](docs/questions/2026-12.md#q768) | PROOF-1 (Dec 26 2026): names in What if. |
+| [767](docs/questions/2026-12.md#q767) | PROOF-1 (Dec 26 2026): the monthly check-in. |
+| [766](docs/questions/2026-12.md#q766) | PROOF-1 (Dec 26 2026): four wordings on Today. |
+| [765](docs/questions/2026-12.md#q765) | PROOF-1 (Dec 26 2026): the Menu and the call page. |
+| [764](docs/questions/2026-12.md#q764) | PROOF-1 (Dec 26 2026): "Stretch your cash" for a person with no income. |
+| [763](docs/questions/2026-12.md#q763) | PROOF-1 (Dec 26 2026): the Undo strip. |
+| [762](docs/questions/2026-12.md#q762) | PROOF-1 (Dec 26 2026): the name of the debt tile. |
+| [761](docs/questions/2026-12.md#q761) | PROOF-1 (Dec 26 2026): Plan, calls left to you. |
+| [760](docs/questions/2026-12.md#q760) | PROOF-1 (Dec 26 2026): Tax view, numbers left. |
+| [759](docs/questions/2026-12.md#q759) | PROOF-1 (Dec 26 2026): what the Roth conversions card says. |
+| [758](docs/questions/2026-12.md#q758) | PROOF-1 (Dec 26 2026): a retired person who has not claimed Social Security. |
+| [757](docs/questions/2026-12.md#q757) | PROOF-1 (Dec 26 2026): the limits of "Find the one change". |
+| [756](docs/questions/2026-12.md#q756) | PROOF-1 (Dec 26 2026): a mortgage with no payment typed. |
+| [755](docs/questions/2026-12.md#q755) | PROOF-1 (Dec 26 2026): milestone dates on Goals and life. |
+| [754](docs/questions/2026-12.md#q754) | PROOF-1 (Dec 26 2026): My money, features left. |
+| [753](docs/questions/2026-12.md#q753) | PROOF-1 (Dec 26 2026): self-employed people. |
+| [752](docs/questions/2026-12.md#q752) | PROOF-1 (Dec 26 2026): year-so-far numbers saved before this batch. |
+| [751](docs/questions/2026-12.md#q751) | PROOF-1 (Dec 26 2026): the Taxes fold on Money in. |
+| [750](docs/questions/2026-12.md#q750) | PROOF-1 (Dec 26 2026): Me, calls left to you. |
+| [749](docs/questions/2026-12.md#q749) | PROOF-1 (Dec 26 2026): two emergency fund numbers. |
+| [748](docs/questions/2026-12.md#q748) | PROOF-1 (Dec 26 2026): Learn and the quizzes. |
+| [747](docs/questions/2026-12.md#q747) | PROOF-1 (Dec 26 2026): a privacy page for the app. |
+| [746](docs/questions/2026-12.md#q746) | PROOF-1 (Dec 26 2026): two states, and a state by name. |
+| [745](docs/questions/2026-12.md#q745) | PROOF-1 (Dec 26 2026): people in the home. |
+| [744](docs/questions/2026-12.md#q744) | PROOF-1 (Dec 26 2026): Bring your documents, work left. |
+| [743](docs/questions/2026-12.md#q743) | PROOF-1 (Dec 26 2026): Bring your documents, calls left to you. |
+| [742](docs/questions/2026-12.md#q742) | PROOF-1 (Dec 26 2026): "Yes, all N of these are right" on a document. |
+| [741](docs/questions/2026-12.md#q741) | PROOF-1 (Dec 26 2026): three gaps in Bring your documents. |
+| [740](docs/questions/2026-12.md#q740) | PROOF-1 (Dec 26 2026): the word for a rough mark on My paycheck. |
+| [739](docs/questions/2026-12.md#q739) | PROOF-1 (Dec 26 2026): five facts the independent proof marked unclear. |
+| [738](docs/questions/2026-12.md#q738) | PROOF-1 (Dec 26 2026): which batch goes to main. |
+| [737](docs/questions/2026-12.md#q737) | PROOF-1 (Dec 26 2026): a "not vibecoded" list for DESIGN.md. |
+| [736](docs/questions/2026-12.md#q736) | PROOF-1 (Dec 26 2026): the benchmark map's vendor cells. |
+| [735](docs/questions/2026-12.md#q735) | PROOF-1 (Dec 26 2026): the app's size limit. |
+| [734](docs/questions/2026-12.md#q734) | PROOF-1 (Dec 26 2026): Roth withdrawals in the retirement engine. |
+| [733](docs/questions/2026-12.md#q733) | PROOF-1 (Dec 26 2026): history replay against random markets. |
+| [732](docs/questions/2026-12.md#q732) | PROOF-1 (Dec 26 2026): spending in later life. |
+| [731](docs/questions/2026-12.md#q731) | PROOF-1 (Dec 26 2026): a retired person's income in the tax view. |
+| [730](docs/questions/2026-12.md#q730) | PROOF-1 (Dec 26 2026): four New York rules. |
+| [729](docs/questions/2026-12.md#q729) | PROOF-1 (Dec 26 2026): 2027 tax numbers. |
+| [728](docs/questions/2026-12.md#q728) | PROOF-1 (Dec 26 2026): payroll figures wait for a person's check. |
+| [727](docs/questions/2026-12.md#q727) | SLAM-LAUNCH-1 (Dec 25 2026): the launch check of beta. What waits on you, and what I chose. |
+| [724](docs/questions/2026-12.md#q724) | NEXTQ-1 (Dec 20 2026): where this work sits. |
+| [723](docs/questions/2026-12.md#q723) | NEXTQ-1 (Dec 20 2026): what a car loses in value. |
+| [722](docs/questions/2026-12.md#q722) | NEXTQ-1 (Dec 20 2026): rent or buy now gives slightly different answers. |
+| [721](docs/questions/2026-12.md#q721) | NEXTQ-1 (Dec 20 2026): payoff order on the card payoff tool. |
+| [720](docs/questions/2026-12.md#q720) | NEXTQ-1 (Dec 20 2026): should the Main stack feed the plan? |
+| [719](docs/questions/2026-12.md#q719) | NEXTQ-1 (Dec 20 2026): three small choices in the ladders. |
+| [718](docs/questions/2026-12.md#q718) | NEXTQ-1 (Dec 20 2026): the balance transfer on the card payoff tool. |
+| [717](docs/questions/2026-12.md#q717) | NEXTQ-1 (Dec 20 2026): how fast costs rise. |
+| [715](docs/questions/2026-12.md#q715) | SLAM-INVITE-4 (Dec 20 2026). (a) With no email key the weekly tip sign-up box now keeps no address ("change nothing"), s |
+| [712](docs/questions/2026-12.md#q712) | SLAM-NAV-2 (Dec 20 2026): what I chose on the way, say if any is wrong. (a) A tap on a spending range stands for one amo |
+| [711](docs/questions/2026-12.md#q711) | SLAM-INVITE-1 (Dec 20 2026), file links. (a) Someone who already has a plan and adds your file keeps their own coach set |
+| [710](docs/questions/2026-12.md#q710) | SLAM-NAV-1 (Dec 19 2026): what I chose on the way, say if any is wrong. |
+| [699](docs/questions/2026-12.md#q699) | (Dec 19 2026, SLAM-LADDER-1 Runs 6 to 9) (a) Game mode opens the game, and the game still keeps its own save beside the  |
+| [698](docs/questions/2026-12.md#q698) | (Dec 19 2026, SLAM-LADDER-1 Run 5, the quizzes) (a) Zombie apocalypse says that 54% of US adults have three months of ex |
+| [697](docs/questions/2026-12.md#q697) | SLAM-LADDER-1, Runs 3 and 4 (Dec 19 2026), about the 20 question tools. (a) Raise or bonus: the tool says enjoy 10% of a |
+| [696](docs/questions/2026-12.md#q696) | SLAM-LADDER-1, Run 0 (Dec 19 2026): six things only Eli can decide. |
 | [695](docs/questions/2026-12.md#q695) | Live call, Dec 15 2026: small calls I made, tell me if any is wrong. |
 | [694](docs/questions/2026-12.md#q694) | Live call, Dec 15 2026: to do by hand before the first live call. |
 | [693](docs/questions/2026-12.md#q693) | Live call, Dec 15 2026: the real fix for the sleeping database is Supabase Pro. |
@@ -61,19 +126,34 @@ Newest month first. The number opens the full text.
 | [669](docs/questions/2026-12.md#q669) | SLAM app, real months, kinds of FI and protection (Dec 5 2026). What I chose, for your yes or no. |
 | [668](docs/questions/2026-12.md#q668) | SLAM app, taxes and life after work (Dec 5 2026). What I chose, for your yes or no. |
 
-### December 2026: answered in part (4)
+### December 2026: answered in part (8)
 
 | # | What it is about |
 |---|---|
+| [725](docs/questions/2026-12.md#q725) | SLAM-INVITE-6 (Dec 20 2026). |
+| [716](docs/questions/2026-12.md#q716) | SLAM-INVITE-5 (Dec 20 2026). (a) The mail function's role has no read or write on any table of the live project, so resu |
+| [706](docs/questions/2026-12.md#q706) | Eli's photo and the bio line. |
+| [700](docs/questions/2026-12.md#q700) | The weekly tip: deploy the mail function, and who sends the tip? |
 | [683](docs/questions/2026-12.md#q683) | SLAM app, your answers to 682 are built (Dec 12 2026): the calls I made on the way. |
 | [682](docs/questions/2026-12.md#q682) | SLAM app, your answers to 681 are built (Dec 12 2026): the calls I made on the way. |
 | [681](docs/questions/2026-12.md#q681) | SLAM app, your answers to 680 are built (Dec 12 2026): the calls I made on the way. |
 | [680](docs/questions/2026-12.md#q680) | SLAM app, the overnight batch (39 pieces): what is live, what waits for you, and the calls I made (Dec 12 2026). |
 
-### December 2026: answered (5)
+### December 2026: answered (16)
 
 | # | What it is about |
 |---|---|
+| [726](docs/questions/2026-12.md#q726) | SLAM-CLIENTS-1, the one-page plan (Dec 25 2026). What I chose, for your yes or no. |
+| [714](docs/questions/2026-12.md#q714) | SLAM-INVITE-3 (Dec 20 2026). (a) The game's own files still name play.stresslessaboutmoney.com (the QR data, the front d |
+| [713](docs/questions/2026-12.md#q713) | SLAM-INVITE-2 (Dec 20 2026). (a) The sent tips migration is not applied to the live database: the database tool asked fo |
+| [709](docs/questions/2026-12.md#q709) | SLAM-TOOLS-2 (Dec 19 2026): what I chose on the way, say if any is wrong. |
+| [708](docs/questions/2026-12.md#q708) | SLAM-TOOLS-1 (Dec 19 2026): what I chose on the way, say if any is wrong. |
+| [707](docs/questions/2026-12.md#q707) | SLAM-HOME-2 (Dec 19 2026): what I chose on the way, say if any is wrong. |
+| [705](docs/questions/2026-12.md#q705) | Do the six headers hold the right questions? |
+| [704](docs/questions/2026-12.md#q704) | "Questions and contact" is now "Help and contact". OK? |
+| [703](docs/questions/2026-12.md#q703) | "Start here" opens the game's era check. Is that the right door? |
+| [702](docs/questions/2026-12.md#q702) | Search: bring the older tools into the public site? |
+| [701](docs/questions/2026-12.md#q701) | The weekly tip: is the button enough of a yes? |
 | [685](docs/questions/2026-12.md#q685) | SLAM the Game, Dec 13 2026: Eli's answers to the open questions of the UX pass (609, 610, 613, 616, 622), what was built |
 | [684](docs/questions/2026-12.md#q684) | An idea for after Dec 20, not a question (Eli, Dec 12 2026): help with the cost of marketplace cover, by income. |
 | [678](docs/questions/2026-12.md#q678) | SLAM app: the phone bar, the Menu and the Profile page, and the Dec 11 fixes on the new fixture (Dec 12 2026). |

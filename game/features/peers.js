@@ -128,7 +128,7 @@ function peSheet() {
   );
   const likeCard = dkCard(
     "People like you",
-    `<div class="stack" style="gap:6px">${P.map(p => `<div class="tile tiny"><div class="small">${esc(p.text)}</div><div class="muted">${p.byAge ? "Your age group" : "All households"}. ${esc(p.source.publisher + ", " + p.source.name + " (" + p.source.year + ")")}</div></div>`).join("")}</div>`,
+    `<div class="stack" style="gap:6px">${P.map(p => `<div class="tile tiny"><div class="small">${esc(p.text)}</div><div class="muted">${p.byAge ? "Your age group" : "All households"}. ${esc((p.source.publisher ? p.source.publisher + ", " : "") + p.source.name + " (" + p.source.year + ")")}</div></div>`).join("")}</div>`,
     {
       cap: "Published shares and middles, at your age where the table has an age split. What is common, not what anyone should be.",
     }
@@ -172,7 +172,7 @@ function peBook(c) {
     I = peIncome({ gross: pgNums(c).gross, data: PE_PRIORS });
   if (N.ready) {
     rows.push({ id: "pe_nw", label: "Net worth", v: d.nw });
-    rows.push({ id: "pe_mid", label: "The middle net worth at your age (SCF 2025)", v: N.median });
+    rows.push({ id: "pe_mid", label: "The middle net worth at your age (Federal Reserve survey, 2025)", v: N.median });
     rows.push({ id: "pe_ratio", label: "Your net worth, of the middle", v: N.ratio, f: "={pe_nw}/{pe_mid}" });
   }
   if (I.ready) {

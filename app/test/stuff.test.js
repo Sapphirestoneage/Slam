@@ -39,8 +39,8 @@ test('Money in: the paycheck and each source, a month, adding up to take-home', 
     ['Your paycheck', SOURCE_KINDS.gig.name]
   );
   assert.equal(Math.round(m.rows.reduce((t, x) => t + x.v, 0)), Math.round(takeHome(plan()).v));
-  assert.equal(m.rows[0].to, 'q/pay_amt?from=plan');
-  assert.equal(m.rows[1].to, 'q/sources?from=plan&open=s1');
+  assert.equal(m.rows[0].to, 'q/pay_amt?from=in');
+  assert.equal(m.rows[1].to, 'q/sources?from=in&open=s1');
   assert.equal(m.rough, null);
 });
 
@@ -115,10 +115,9 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
     dd = debtDates(two, now);
   assert.ok(dd.two && dd.heavy < dd.all);
   assert.equal(outlook(two, now).heavyFree, dd.heavy);
-  assert.match(
-    fourNumbers(two, now)[2].sub,
-    /^Heavy debt \(8% and up\) gone\. All debt gone by [A-Z][a-z]{2} 20\d\d\.$/
-  );
+  // The tile is named for the date it shows (think-aloud test, Dec 26 2026): not "Debt-free date" over the first one.
+  assert.equal(fourNumbers(two, now)[2].label, 'Heavy debt gone');
+  assert.match(fourNumbers(two, now)[2].sub, /^Debt at 8% and up\. All debt gone by [A-Z][a-z]{2} 20\d\d\.$/);
   assert.match(fourNumbers(two, now)[2].how, /pushes for the first date/);
   assert.deepEqual(
     keyDates(two, now)
@@ -235,6 +234,8 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
   b = beside(p, NOW);
   assert.equal(b.sparks.open, true);
   assert.equal(b.sparks.check, 'Top up your Roth IRA for 2026: $7,500');
+  // From 50 the limit is higher (the IRS catch-up): $8,600 in 2026.
+  assert.equal(beside({ ...p, a: { ...p.a, age: 61 } }, NOW).sparks.check, 'Top up your Roth IRA for 2026: $8,600');
   assert.equal(b.sparks.topped, false);
   p.done = { 'roth-2026': 'done' };
   assert.equal(beside(p, NOW).sparks.topped, true);

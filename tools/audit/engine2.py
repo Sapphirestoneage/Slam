@@ -1508,6 +1508,118 @@ def family_check(fn, x, o, ck):
         ck('NY 529 deducted', o['deducted'], d, 1e-9); ck('NY 529 saved', o['saved'], None if y['rate'] is None else d * y['rate'], 1e-9)
 
 
+
+def fx_norm(e):
+    """One effect of the contract (js/math/effects.js), read the way the contract says."""
+    start = max(0, int(round(e.get('start') or 0)))
+    end = e.get('end')
+    end = None if end is None or e['kind'] == 'oneTime' else max(start, int(round(end)))
+    return {**e, 'start': start, 'end': end, 'growth': e.get('growth') or 0}
+
+
+def fx_months(e, months):
+    """An effect month by month, stepped forward a month at a time (SLAM uses closed forms)."""
+    e = fx_norm(e); out = [0.0] * months
+    last = months if e['end'] is None else min(months, e['end'])
+    if e['kind'] == 'oneTime':
+        if e['start'] < months: out[e['start']] = e['amount']
+    elif e['kind'] == 'monthly':
+        v = e['amount']
+        for m in range(e['start'], last):
+            if m > e['start'] and (m - e['start']) % 12 == 0: v *= 1 + e['growth']
+            out[m] = v
+    elif e['kind'] == 'asset':
+        v, g = e['amount'], (1 + e['growth']) ** (1 / 12)
+        for m in range(e['start'], last):
+            out[m] = v; v *= g
+    else:   # a debt: interest for the month, then the level payment that clears it by the end
+        b, i = e['amount'], e['growth'] / 12
+        if e['end'] is None:
+            for m in range(e['start'], months): out[m] = b
+        else:
+            n = e['end'] - e['start']
+            if n == 0: return out
+            pay = b / n if i == 0 else None
+            if pay is None:   # the level payment by bisection: the one that leaves nothing after n months
+                lo, hi = 0.0, b * (1 + i) ** n
+                for _ in range(200):
+                    mid = (lo + hi) / 2; r = b
+                    for _k in range(n): r = r * (1 + i) - mid
+                    if r > 0: lo = mid
+                    else: hi = mid
+                pay = (lo + hi) / 2
+            for m in range(e['start'], last):
+                out[m] = max(0.0, b); b = b * (1 + i) - pay
+    return out
+
+
+def fx_check(x, o, ck):
+    ok = [e for e in x['list'] if e['amount'] != 0 and not (e['kind'] in ('debt', 'asset') and e['amount'] < 0)]
+    n = x['months']; rows = [(fx_norm(e), fx_months(e, n)) for e in ok]
+    cash = [sum(r[m] for e, r in rows if e['kind'] in ('monthly', 'oneTime')) for m in range(n)]
+    debt = [sum(r[m] for e, r in rows if e['kind'] == 'debt') for m in range(n)]
+    asset = [sum(r[m] for e, r in rows if e['kind'] == 'asset' and e.get('as') != 'cash') for m in range(n)]
+    at = [m for m in (0, 1, 11, 12, 13, n // 2, n - 1) if m < n]
+    for j, m in enumerate(at):
+        ck(f'cash in month {m}', o['cash'][j], cash[m], 0.01); ck(f'debt in month {m}', o['debt'][j], debt[m], 0.01); ck(f'assets in month {m}', o['asset'][j], asset[m], 0.01)
+    ck('all the cash moved', o['cashSum'], sum(cash), 0.5)
+    ck('cash needed up front', o['upFront'], max(0, -sum(e['amount'] for e, _ in rows if e['kind'] == 'oneTime' and e['start'] == 0)), 0.01)
+    ck('cash set aside', o['setAside'], sum(e['amount'] for e, _ in rows if e['kind'] == 'asset' and e.get('as') == 'cash'), 0.01)
+
+
+
+def stack_check(x, o, ck, law):
+    """My stack (js/math/stack.js), run a second time: each piece's effects laid out month by month first, then the
+    five rules of the run applied in order, with every amount kept in the dollars of its own month."""
+    P = law['presets']; r, infl, wr = P['realReturn']['default'], P['inflation']['default'], P['withdrawalRate']['default']
+    grow, n, little, max_wait = ((1 + r) * (1 + infl)) ** (1 / 12), x['months'], 1000, 120
+    b = {k: (v or 0) for k, v in x['base'].items()}
+    ps = []
+    for p in x['pieces']:
+        es = [fx_norm(e) for e in p['effects'] if e['amount'] != 0]
+        up = max(0, -sum(e['amount'] for e in es if e['kind'] == 'oneTime' and e['start'] == 0))
+        aside = sum(e['amount'] for e in es if e['kind'] == 'asset' and e.get('as') == 'cash')
+        rows = [(e, fx_months(e, n)) for e in es]
+        ps.append({'rows': rows, 'up': up, 'aside': aside, 'start': None if up > 0 or aside > 0 else 0, 'scale': 1.0, 'short': False,
+                   'monthly0': sum(e['amount'] for e in es if e['kind'] == 'monthly' and e['start'] == 0)})
+    waiting = [p for p in ps if p['start'] is None]
+    file_debt = max(0, b['debt'] - sum(e['amount'] for p in ps for e, _ in p['rows'] if e['kind'] == 'debt'))
+    def tot(m, want):
+        t = 0.0
+        for p in ps:
+            if p['start'] is None or m < p['start']: continue
+            t += sum(row[m - p['start']] for e, row in p['rows'] if want(e)) * p['scale']
+        return t
+    is_cash = lambda e: e['kind'] in ('monthly', 'oneTime')
+    cash, inv, fi, low, worth = b['cash'], b['invested'], None, None, []
+    for m in range(n):
+        price = (1 + infl) ** (m / 12); spare = (b['takeHome'] - b['spending']) * price
+        held = lambda: max(little, sum(p['aside'] for p in ps if p['start'] is not None)) * price
+        while waiting:
+            p = waiting[0]; enough = cash - p['up'] * price >= held() - 0.005
+            if not enough and m < max_wait and spare + tot(m, is_cash) > 0: break
+            p['start'], p['scale'], p['short'] = m, price, not enough; waiting.pop(0)
+        flow = spare + tot(m, is_cash); cash += flow
+        target = (held() + waiting[0]['up'] * price) * (1 + infl) ** (1 / 12) if waiting else held()
+        put = min(max(flow, 0), max(0, cash - target)); cash -= put; inv = inv * grow + put
+        worth.append((cash + inv + tot(m, lambda e: e['kind'] == 'asset' and e.get('as') != 'cash') - tot(m, lambda e: e['kind'] == 'debt')) / price - file_debt)
+        need = b['spending'] - tot(m, lambda e: e['kind'] == 'monthly' and e.get('as') != 'income') / price
+        if fi is None and b['spending'] > 0 and inv / price >= need * 12 / wr: fi = m
+        if low is None and x['base']['cash'] is not None and cash < little * price - 0.5 and cash < b['cash'] - 0.5: low = m
+    for i, p in enumerate(ps):
+        ck(f'piece {i} starts', o['starts'][i], p['start'], 0); ck(f'piece {i} short of cash', o['short'][i], p['short'])
+    ck('monthly cash flow', o['flowNow'], b['takeHome'] - b['spending'] + sum(p['monthly0'] for p in ps), 0.01)
+    for y in (5, 10, 20):
+        ck(f'net worth at {y} years', o[f'at{y}'], worth[y * 12], 1)
+    ck('the FI month', o['fiMonth'], fi, 0); ck('the first month cash is low', o['lowMonth'], low, 0)
+    ck('cash at the end', o['cashEnd'], cash / (1 + infl) ** ((n - 1) / 12), 1); ck('invested at the end', o['investedEnd'], inv / (1 + infl) ** ((n - 1) / 12), 1)
+    users = [p for p in ps if p['up'] > 0 or p['aside'] > 0]; kinds = []
+    if users and x['base']['cash'] is None: kinds.append('noCash')
+    elif len(users) > 1 and sum(p['up'] + p['aside'] for p in users) > b['cash']: kinds.append('sameCash')
+    if low is not None: kinds.append('lowCash')
+    ck('what to look at', o['conflicts'] == ','.join(kinds), True)
+
+
 def quick_check(fn, x, o, ck, law):
     """The quick calculators (M8Q), worked out again: closed forms where SLAM steps, and the other way round."""
     def fv(start, monthly, rate, n):
@@ -1975,8 +2087,13 @@ def run(cases, ref, il=None):
             fed, _, _ = law.federal(x['usGross'], 0, x['filing']); pay, _, _, _ = law.payroll(x['usGross'], x['filing'], False)
             us = (x['usGross'] - fed - pay) / 12 - x['usSpend'] - x['debt']
             pts = il_points(il, il['creditPoints']['residentBase']['man'], x['year'])
-            net = x['salary'] - il_tax(il, x['salary'], pts, None) / 12 - il_ni(il, x['salary'])[0] - x['ilSpend']
-            isr = net / x['rate'] - (x['usTaxAbroad'] or 0) / 12 - x['debt']
+            net = x['salary'] * (1 - il['other']['pensionEmployeeTypical']['rate']) - il_tax(il, x['salary'], pts, None) / 12 - il_ni(il, x['salary'])[0] - x['ilSpend']
+            # the US side: pay over the exclusion, taxed on top of it. The tax on the whole return's pay, less the tax on a
+            # return whose taxable income is the excluded part (its pay is that plus the standard deduction)
+            pay_us = x['salary'] * 12 / x['rate']; cap = min(pay_us, il['usAbroad']['exclusionAnnual'])
+            std = ref['tax']['standardDeduction']['joint' if x['filing'] == 'Married jointly' else 'single']
+            still = x['usTaxAbroad'] if x['usTaxAbroad'] is not None else max(0.0, law.federal(max(pay_us, cap + std), 0, x['filing'])[0] - law.federal(cap + std, 0, x['filing'])[0])
+            isr = net / x['rate'] - still / 12 - x['debt']
             ck('left in the US', o['usLeft'], us); ck('left in Israel', o['ilLeft'], isr); ck('the gap', o['diff'], isr - us)
             after = max(0, x['savings'] - x['moveCost']); out_us, out_il = x['usSpend'] + x['debt'], x['ilSpend'] / x['rate'] + x['debt']
             ck('months covered, US', o['monthsUs'], x['savings'] / out_us, 1e-6); ck('months covered, Israel', o['monthsIl'], after / out_il, 1e-6)
@@ -2219,7 +2336,8 @@ def run(cases, ref, il=None):
                 v = price * G ** (m - 1)
                 pmi = loan * x['pmiPct'] / 1200 if under and left(m - 1) > 0.8 * price else 0.0
                 pi = pay if m <= n else 0.0
-                return pi + v * (x['taxPct'] + x['maintPct']) / 1200 + (x['insYear'] / 12 + x['hoa'] + x['repairsYear'] / 12) * G ** (m - 1) + pmi, pmi
+                F = lambda k: (G if x.get(k) is None else (1 + x[k] / 100) ** (1 / 12)) ** (m - 1)   # a cost with its own growth rises at it; without one it follows the home
+                return pi + price * x['taxPct'] / 1200 * F('taxGrowthPct') + price * x['maintPct'] / 1200 * F('maintGrowthPct') + x['insYear'] / 12 * F('insGrowthPct') + x['hoa'] * F('hoaGrowthPct') + x['repairsYear'] / 12 * G ** (m - 1) + pmi, pmi
             rent = lambda m: (x['rent'] + x['rentIns']) * Gr ** (m - 1)
             ck('principal and interest', o['pmt'], pay, max(0.01, pay * 1e-9))
             f = o['first']
@@ -3116,6 +3234,57 @@ def run(cases, ref, il=None):
                     L['tax_gap_years'] += 1
                     if abs(y['tax_gap']) > abs(L['worst_tax_gap']):
                         L['worst_tax_gap'] = y['tax_gap']; L['worst_tax_case'] = {'age': y['age'], 'input': x}
+        elif fn == 'fxTimeline':
+            fx_check(x, o, ck)
+        elif fn == 'rpInvested':
+            # the lump by the closed form; each year's level gap as an annuity, grown to the end (SLAM steps month by month)
+            n, rm = x['years'], (1 + x['rate']) ** (1 / 12) - 1
+            total, put, gap, mid_at, mid = x['oneTime'] * (1 + x['rate']) ** n, x['oneTime'], x['monthlyGap'], math.ceil(n / 2), None
+            def upto(yrs):
+                t, g = x['oneTime'] * (1 + x['rate']) ** yrs, x['monthlyGap']
+                for y in range(yrs):
+                    year_end = g * 12 if rm == 0 else g * ((1 + rm) ** 12 - 1) / rm
+                    t += year_end * (1 + x['rate']) ** (yrs - 1 - y); g *= 1 + x['gapGrowth']
+                return t
+            for y in range(n):
+                put += gap * 12; gap *= 1 + x['gapGrowth']
+            total = upto(n)
+            ck('invested, the total', o['total'], total, 0.01); ck('put in', o['put'], put, 0.01); ck('the growth', o['gain'], total - put, 0.01); ck('half way', o['mid'], upto(mid_at), 0.01)
+        elif fn == 'rpRetire':
+            years = max(0, (x['retireAge'] or 65) - x['age']); later = x['dollars']
+            for _ in range(years): later *= 1 + x['rate']
+            ck('years to go', o['years'], years, 0); ck('worth then', o['later'], later, 0.01); ck('times', o['times'], later / x['dollars'], 1e-9)
+        elif fn == 'rpDelay':
+            w, g = x['what'], x['goal']
+            if 'dollars' in w:
+                months, never = -(-w['dollars'] // g['monthly']), False
+            else:
+                slow = g['monthly'] - w['monthly']; never = slow <= 0
+                months = None if never else -(-g['left'] // slow) - -(-g['left'] // g['monthly'])
+            ck('months of delay', o['months'], months, 0); ck('never', o['never'], never)
+        elif fn == 'rpHours':
+            hrs = x['dollars'] / x['hourly']
+            ck('hours', o['hours'], hrs, 1e-9); ck('days', o['days'], hrs / 8, 1e-9); ck('weeks', o['weeks'], hrs / 40, 1e-9)
+        elif fn == 'rpFi':
+            w, c = x['who'], x['change']; r, wr = x['pace']['r'], x['pace']['wr']
+            def when(ch):
+                target = (w['spending'] + (ch.get('spending') or 0 if ch else 0)) * 12 / wr
+                stop = None if w.get('age') is None else round((w['retireAge'] - w['age']) * 12)
+                inv, fi, coast = w['invested'], None, None
+                for m in range(0, 841):
+                    if fi is None and inv >= target: fi = m
+                    if coast is None and stop is not None and inv * (1 + r) ** (max(0, stop - m) / 12) >= target: coast = m
+                    add = w['monthly']
+                    if ch:
+                        if m >= (ch.get('start') or 0) and (ch.get('end') is None or m < ch['end']): add += ch.get('monthly') or 0
+                        if m == (ch.get('at') or 0): add += ch.get('oneTime') or 0
+                    inv = inv * (1 + r) ** (1 / 12) + add
+                return fi, coast
+            b, a = when(None), when(c)
+            ck('FI month before', o['fiBefore'], b[0], 0); ck('FI month after', o['fiAfter'], a[0], 0)
+            ck('coast month before', o['coastBefore'], b[1], 0); ck('coast month after', o['coastAfter'], a[1], 0)
+        elif fn == 'stackRun':
+            stack_check(x, o, ck, ref)
         elif fn == 'wayHistory':
             mine = way_history(x['cycles'], x['tolerate'])
             for name in ('n', 'ok', 'worst', 'cutsWorst'):

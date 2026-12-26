@@ -60,6 +60,7 @@ export const REF = {
       phaseOutPer1000: 50,
       ageUnder: 17,
     },
+    mortgageDebtLimit: 750000,
     seniorExtra: {
       single: 2050,
       married: 1650,
@@ -231,7 +232,7 @@ export const REF = {
   typicalInvested: {
     byAge: [
       [0, 21000],
-      [35, 61200],
+      [35, 61000],
       [45, 133000],
       [55, 239000],
       [65, 257000],

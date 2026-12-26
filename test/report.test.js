@@ -21,7 +21,7 @@ test('the game\'s copy of the core is made from js/report/core.js and is current
 test('every page of the web app has the Report button: the shell in its top bar, each other page through js/report/page.js', () => {
   const pages = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.html'));
   assert.ok(pages.length >= 30, `${pages.length} pages`);
-  for (const f of pages.filter(f => f !== 'index.html')) assert.match(read(f), /<script type="module" src="js\/report\/page\.js"><\/script>/, f);
+  for (const f of pages.filter(f => f !== 'planner.html')) assert.match(read(f), /<script type="module" src="\/?js\/report\/page\.js"><\/script>/, f); // the "not found" page names it from the top of the site
   const app = read('js/app.js');
   assert.match(app, /import \{ openReport \} from '\.\/report\/page\.js'/);
   assert.match(app, /'data-focus': 'report'[^\n]*'Report a bug or idea'/, 'the button of the top bar');

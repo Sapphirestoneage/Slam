@@ -63,10 +63,19 @@ test('taxOn matches the older income math, for each filing status and place', ()
             got = taxOn({ gross, pretax, filing, place, selfEmployed }),
             tag = `${filing} ${place} ${gross} ${selfEmployed}`;
           // With high state tax the itemized list beats the standard deduction, and the tax is lower than the older math.
-          if (got.deduction.itemized) assert.ok(got.federalBefore < fed.value, `itemized ${tag}`);
+          // The same when business profit gets its own deduction (the older math does not count it).
+          if (got.deduction.itemized || got.deduction.business > 0)
+            assert.ok(got.federalBefore < fed.value, `itemized or business ${tag}`);
           else near(got.federalBefore, fed.value, `federal ${tag}`);
           near(got.payroll, pay.value, `payroll ${tag}`);
-          near(got.stateBefore, st.state + st.local, `state ${tag}`);
+          // New York now has rules the older math does not (test/proof.test.js checks them against an independent
+          // answer): the take-back of low rates, the city school tax credits, the self-employed deduction.
+          if (place === 'none') near(got.stateBefore, st.state + st.local, `state ${tag}`);
+          else
+            assert.ok(
+              Math.abs(got.stateBefore - st.state - st.local) < 0.25 * (st.state + st.local) + 200,
+              `state ${tag}`
+            );
         }
 });
 

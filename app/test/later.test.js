@@ -5,7 +5,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { stress, afterWork, claimTable, pileMix, healthChoices, benchmarkAt, WAYS } from '../js/math/later.js';
+import {
+  stress,
+  stressRandom,
+  afterWork,
+  claimTable,
+  pileMix,
+  healthChoices,
+  benchmarkAt,
+  WAYS,
+} from '../js/math/later.js';
+import { stopAges } from '../js/math/fi.js';
+import { CLIENTS } from './clients.js';
 import { benefit, socialSecurity, spouseTopUp, heldBack, SCENES } from '../js/math/social.js';
 import { taxes } from '../js/math/tax.js';
 import { healthPile, fiSay } from '../js/math/after.js';
@@ -80,7 +91,13 @@ test('Social Security matches the older math at every claim age', () => {
 test('waiting to claim pays more, and it needs the pay questions', () => {
   const at = claim => socialSecurity(base(), { stop: 60, claim }, NOW).v;
   assert.ok(at(62) < at(67) && at(67) < at(70));
-  assert.equal(socialSecurity(base({ filing: undefined }), { stop: 60 }, NOW), null);
+  // Before filing status and state are answered the benefit is still estimated, from pay worked back with the usual
+  // filing status, and marked as an estimate. With no pay and no statement number there is nothing to go by.
+  const early = socialSecurity(base({ filing: undefined, state: undefined }), { stop: 60 }, NOW);
+  assert.ok(early.v > 0 && early.estimated);
+  assert.match(early.how, /Pay before tax is itself a guess/);
+  assert.equal(socialSecurity(base(), { stop: 60 }, NOW).estimated, false);
+  assert.equal(socialSecurity(base({ filing: undefined, pay_amt: undefined }), { stop: 60 }, NOW), null);
   assert.equal(socialSecurity(base(), { stop: 60, scene: 'none' }, NOW), null);
   assert.deepEqual(
     SCENES.map(x => x[0]),
@@ -421,7 +438,8 @@ test('the claim table runs the same plan at 62, 67 and 70', () => {
   );
   assert.ok(rows[0].monthly < rows[1].monthly && rows[1].monthly < rows[2].monthly);
   assert.ok(rows.every(r => r.runs > 0 && r.total > 0));
-  assert.deepEqual(claimTable(base({ filing: undefined }), history, {}, NOW), []);
+  assert.equal(claimTable(base({ filing: undefined }), history, {}, NOW).length, 3);
+  assert.deepEqual(claimTable(base({ pay_amt: undefined }), history, {}, NOW), []);
 });
 
 test('health insurance: the benchmark for the state is the start, unless it is already in spending', () => {
@@ -487,4 +505,77 @@ test('pay over the limit holds back a benefit started before full retirement age
   assert.equal(early.held, 5 * 5760);
   assert.match(early.how, /\$28,800 of benefits is held back/);
   assert.equal(afterWork(base(), history, { claim: 67, part: 3000 }, NOW).held, 0);
+});
+
+const client = (id, more = {}) => {
+  const p = structuredClone(CLIENTS.find(c => c.id === id).plan);
+  p.a = { ...p.a, ...more };
+  return p;
+};
+
+test('before the tax questions Social Security is still counted, so the count does not swing on two taps', () => {
+  // Dana, 61, with $2,700 on her statement and no filing status or state yet.
+  const before = afterWork(client('near-retired'), history, {}, NOW),
+    after = afterWork(client('near-retired', { filing: 'single', state: 'none' }), history, {}, NOW);
+  assert.equal(before.ss.v, 2700);
+  assert.equal(before.ss.estimated, false); // her own statement number, not an estimate
+  assert.equal(before.start, after.start);
+  // Only the tax on what comes out is still missing, and that is said.
+  assert.equal(before.taxFirst, null);
+  assert.ok(before.lasted >= after.lasted && after.lasted > before.runs * 0.9, `${before.lasted} ${after.lasted}`);
+  // No statement number: estimated from pay worked back from take-home, and marked.
+  const guess = afterWork(client('near-retired', { ss_pia: undefined }), history, {}, NOW);
+  assert.ok(guess.ss.v > 1500 && guess.ss.estimated);
+});
+
+test('already retired: the test starts from the money they have and counts what comes in now', () => {
+  // Ruth and Sam: $810,000 invested, $5,550 a month comes in, $4,500 goes out.
+  for (const tax of [{}, { filing: 'joint', state: 'none' }]) {
+    const r = afterWork(client('retired-couple', tax), history, {}, NOW);
+    assert.equal(r.retired, true);
+    assert.equal(r.start, 810000);
+    assert.equal(r.stop, 68);
+    assert.equal(r.comes, 5550 * 12);
+    assert.equal(r.ss, null); // the benefit is in what comes in now: none is added on top
+    assert.equal(r.lasted, r.runs);
+    assert.match(r.how, /Start today, at 68, with the \$810,000 you have invested/);
+    assert.match(r.how, /less the \$66,600 a year that comes in now/);
+  }
+  // A stop age tapped earlier means nothing to someone who has stopped.
+  assert.equal(afterWork(client('retired-couple'), history, { stop: 75 }, NOW).stop, 68);
+  assert.deepEqual(claimTable(client('retired-couple'), history, {}, NOW), []);
+  assert.equal(stopAges(client('retired-couple'), NOW), null);
+  // With less coming in than going out the money is drawn down, from the real amount.
+  const short = client('retired');
+  short.sources[0].amt = 900;
+  const s = afterWork(short, history, {}, NOW);
+  assert.equal(s.start, 260000);
+  assert.ok(s.lasted < s.runs);
+});
+
+test('the age work stops: the plan age unless another is tapped, and both are named when they differ', () => {
+  const p = client('near-retired'),
+    ages = stopAges(p, NOW),
+    r = afterWork(p, history, {}, NOW);
+  assert.equal(ages.said, 66);
+  assert.equal(ages.plan, r.stop);
+  assert.equal(ages.say, `Your plan gets there at ${ages.plan}. You said 66.`);
+  assert.deepEqual(
+    ages.list.map(x => x[0]),
+    [...new Set([ages.plan, 65, 66, 67, 70])].sort((a, b) => a - b)
+  );
+  assert.ok(ages.list.every(([a]) => a >= 61));
+  // Tapping her own age: the test stops there, with the number for that age.
+  const at66 = afterWork(p, history, { stop: 66 }, NOW),
+    hp = healthPile(p, { draw: at66.draw, grow: 0.07, at: 66 });
+  assert.equal(at66.stop, 66);
+  near(at66.start, at66.spend / at66.draw + hp.v);
+  // The same age said and reached: one line is enough.
+  assert.equal(stopAges(client('near-retired', { retire_age: ages.plan }), NOW).say, null);
+});
+
+test('the random order is counted out of 100, never as a percent', () => {
+  const t = stressRandom({ start: 1000000, spend: 40000, age: 65 }, history);
+  assert.equal(t.of100, Math.round(t.share * 100));
+  assert.match(afterWork(base(), history, {}, NOW).how, /in a random order it lasted in \d+ of 100 tries/);
 });

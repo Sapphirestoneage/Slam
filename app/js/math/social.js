@@ -4,7 +4,7 @@
 // the trustees project, or nothing). The rules are the shared core's own functions (shared/socialsecurity.js).
 // Also what one of a couple keeps when the other dies, and the limit on pay while a benefit has started before
 // full retirement age. Pure.
-import { REF } from './ref.js?v=b055b5fe';
+import { REF } from './ref.js?v=93cb3678';
 import {
   fullRetirementMonths,
   piaOf,
@@ -12,10 +12,11 @@ import {
   spousalExcess,
   spousalFactor,
   aimeFromPay,
-} from './shared/socialsecurity.js?v=b055b5fe';
-import { val, couple, payOf } from './picture.js?v=b055b5fe';
-import { taxes } from './tax.js?v=b055b5fe';
-import { money, pct } from './fmt.js?v=b055b5fe';
+} from './shared/socialsecurity.js?v=93cb3678';
+import { val, couple, payOf } from './picture.js?v=93cb3678';
+import { isRetired } from './income.js?v=93cb3678';
+import { taxes } from './tax.js?v=93cb3678';
+import { money, pct } from './fmt.js?v=93cb3678';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CLAIMS = [
@@ -57,13 +58,30 @@ export function benefit({ gross, stop, claim, birthYear }) {
 export const spouseTopUp = (own, other, startAge, birthYear) =>
   spousalExcess(own, other, SS) * spousalFactor(startAge * 12, fullAge(birthYear), SS);
 
+// Pay before tax needs filing status and state. Until both are answered it is worked back from take-home with the
+// usual filing status (joint for a couple, single for one person) and no state income tax, and marked as a guess,
+// so a benefit can be estimated before the tax questions. t is null when there is no take-home to start from.
+/** @param {Plan} p */
+export function payFacts(p) {
+  const t = taxes(p),
+    a = p.a ?? {};
+  if (t) return { t, guessed: false };
+  const filing = a.filing ?? (couple(p) ? 'joint' : 'single');
+  return { t: taxes({ ...p, a: { ...a, filing, state: a.state ?? 'none' } }), guessed: true };
+}
+
 // The household's benefits. stop: your age when work stops. claim: the age each person starts. scene: see SCENES.
-// Returns null until the pay and tax questions are answered. at(yourAge): a month of benefits when you are that age.
+// Each benefit is the number from the statement (ss_pia) when the person gave one, else an estimate from pay. With
+// no statement number and no pay there is nothing to go by: null. Already retired: null too, because what comes
+// in now already holds the benefit (math/after.js lifeIncome). estimated: pay was a guess (payFacts).
+// at(yourAge): a month of benefits when you are that age.
 /** @param {Plan} p */
 export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = new Date()) {
-  const t = taxes(p),
-    age = val(p, 'age');
-  if (!t || age == null || scene === 'none') return null;
+  const { t: known, guessed } = payFacts(p),
+    age = val(p, 'age'),
+    told = ['', 'p_'].some(pre => val(p, `${pre}ss_pia`) != null),
+    t = known ?? { gross: 0 };
+  if ((!known && !told) || age == null || scene === 'none' || isRetired(p)) return null;
   const two = couple(p),
     mine = payOf(p, '').v ?? 0,
     theirs = two ? (payOf(p, 'p_').v ?? 0) : 0,
@@ -125,12 +143,17 @@ export function socialSecurity(p, { stop, claim = 67, scene = 'full' }, now = ne
     // What is left a month when one dies, for each of the two who could be left. alone: the smaller of them.
     survivor,
     alone: survivor ? Math.min(...survivor.map(x => x.keeps)) : null,
+    estimated: guessed && people.some(x => !x.told),
     how:
       `Social Security. ${people.map(line).join(' ')} ` +
       (scene === 'cut'
         ? `Counted at ${pct(fund.payable)} from ${fund.year}, what the trustees project if nothing changes. `
         : '') +
       `An estimate uses today's pay every year from 22 until work stops, the best 35 years averaged. ` +
+      (guessed && people.some(x => !x.told)
+        ? `Pay before tax is itself a guess here, worked back from take-home with the usual filing status ` +
+          `and no state income tax where those two are not answered yet. `
+        : '') +
       (survivor
         ? `When one of you dies the other keeps the larger benefit, not both: ` +
           `${survivor.map(x => `${x.who === 'You' ? 'you' : 'your partner'} alone ${money(x.keeps)}`).join(', ')} a month. ` +

@@ -330,7 +330,7 @@ CB_AUTO.on = false;
   );
   chk(
     "each screen has the way out, Home, and the result has one primary button and a small Back",
-    /function eraTop\(\)[\s\S]*?<a class="linkbtn" id="exit" href="\.\.\/"/.test(view) &&
+    /function eraTop\(\)[\s\S]*?<a class="linkbtn" id="exit" href="\.\.\/\.\.\/"/.test(view) &&
       (view.match(/eraTop\(\) \+/g) || []).length === 2 &&
       (
         view
@@ -364,11 +364,11 @@ CB_AUTO.on = false;
   );
   chk(
     "the button goes to the game by a relative address",
-    /location\.href = ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/"/.test(view)
+    /location\.href = ERA_P\.to \? ERA_P\.to\(\) : "\.\.\/\?play=1"/.test(view)
   );
   chk(
     "the line Education, not advice is the one line of trust.js",
-    /TRUST_LINE/.test(view) && !/not financial advice/i.test(view + page)
+    /TRUST_LINE/.test(view) && !/not investment advice/i.test(view + page)
   );
   chk("a tap, not a typed answer: the page has no input field", !/<input|<textarea|<select/i.test(page + view));
   const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "game_era_build.mjs"), "--check"], {
@@ -381,7 +381,7 @@ CB_AUTO.on = false;
   );
   chk(
     "the print page names the demo's address in words and holds one QR picture",
-    /play\.stresslessaboutmoney\.com\/game\/era\//.test(print) && (print.match(/<svg/g) || []).length === 1
+    print.includes(QR_URL.replace("https://", "").replace("game/", "find-your-era.html")) && (print.match(/<svg/g) || []).length === 1
   );
 
   G = clone(G0);

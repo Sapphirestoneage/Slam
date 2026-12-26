@@ -1,5 +1,144 @@
 # Progress
 
+## SLAM-LADDER-1 checklist (started Dec 19 2026)
+
+The prompt's resume rule reads this list: continue from the first unchecked item, never redo a checked one. An item
+is checked only when it meets the prompt's Definition of Done. The older run log follows below the list.
+
+Notes of the runs: `INVENTORY.md` (what existed on Dec 19), `DECISIONS.md` from 46, `QUESTIONS.md` from 696.
+The profiles in the database were counted before and after Run 0 (4 accounts, 4 games, 1 plan, 2 coaches): the same.
+
+### Run 0: inventory, beta, cleanup
+
+- [x] INVENTORY.md: every tool, quiz, ratio, Wrapped piece, auth, coach mode, admin, add-on, import route, with state
+- [x] Branch `beta` created and pushed
+- [x] 18+ content saved on branch `archive-18plus`
+- [x] 18+ content removed from the app (themes, wording, assets, flags, references)
+- [x] Per-person add-on content out of deployed files (in Supabase, served only to enabled accounts); deployed build searched
+- [x] /game/ retired: redirects to the new home (`game/core/retire.js`; the new home is `index.html`, the coach's planner moved to `planner.html`)
+- [x] Existing profiles carry over untouched, coach mode still on (checked)
+
+### Run 1: foundations and trust
+
+- [x] Config file (CALENDLY_URL, COACH_EMAIL, PROGRAM_NAME, FOUNDING_SPOTS_LEFT from Supabase, legal placeholders) (`js/site/config.js` is written and tested; reading the founding spots left from the database comes with the admin setting in Run 7)
+- [x] Privacy page
+- [x] Terms page
+- [x] Guarantee terms page
+- [x] "Coaching and education, not investment advice" on results and recommendations; no stock or fund picks (the line is on every footer and on every result card of the tool frame and the quizzes; `test/site-pages.test.js` reads every page, data file and script of the public site and fails when one names a fund, a stock or a coin)
+- [x] About Eli page
+- [x] Security pass: row level security (own data only; coach sees only people sharing)
+- [x] "Delete my account" and "Download my data" in settings (the game has Delete my account and both products export; the account's Me page of Run 6 is where both go, and the privacy page already points there)
+- [x] 18+ confirmation tap at sign-up
+- [x] Admin "Export all data" button and BACKUPS.md
+- [x] Link previews for every page, quiz result and tool; favicon; friendly 404; fast load; contrast and text sizes (every one of the 45 pages has its own title, description and the preview image from the one `head()` of `tools/site_pages.mjs`; a shared quiz result opens with the quiz's own preview, decision 112)
+- [x] "Report a problem" button, short FAQ, contact email
+
+### Run 2: one profile, guest mode, data in
+
+- [x] One profile, one field registry; every quiz and tool reads and writes through it (`js/profile.js`; the calculators' plan boxes go through `offer`, every quiz result through `signal` by `keepSignal` in `js/solo/shell.js`)
+- [x] Every value stores source and confidence; more exact wins, then newer (`js/profile.js`, `test/profile.test.js`)
+- [x] Guest mode: everything works signed out, saved on device; guest data moves into the account at sign-up (`js/solo/shell.js` guest, `js/sync.js` foldGuest)
+- [x] Return visit banner (`js/site/welcome.js`, shown on the home page and the Library by `js/site/home.js`)
+- [x] Imports (statement CSV/PDF, Rocket Money export, photo, intake CSV) write into the same profile with tags (spreadsheet, intake form and tax return already tag their rows; a statement CSV or PDF and a Rocket Money or Monarch export are read on the spending map and tagged as an upload, `js/math/statement.js`; there was never a photo import to carry over, decision 113)
+
+### Run 3: question-first front page and the Library
+
+- [x] Questions data file (20 questions) and the home page "What's your money question?" (`data/site/questions.json`, `index.html`)
+- [x] A page for each question with a search-friendly title and description (one page a question, written by `node tools/site_pages.mjs`; `sitemap.xml`)
+- [x] Q1 Can I afford this apartment?
+- [x] Q2 Should I pay off debt or invest?
+- [x] Q3 How fast can I get out of credit card debt?
+- [x] Q4 Am I behind for my age?
+- [x] Q5 How big should my emergency fund be? (Rule of 5)
+- [x] Q6 Am I on track to retire?
+- [x] Q7 What's my FIRE number?
+- [x] Q8 Where does my money actually go? (the 50/30/20 map on three numbers, or on a statement file read on the device; Show the math on both)
+- [x] Q9 How much can I spend guilt-free?
+- [x] Q10 Am I leaving free 401(k) money on the table?
+- [x] Q11 Roth or traditional?
+- [x] Q12 Which credit card is right for me? (the card checker now ends like every tool: a chart, Show the math, Next tool, Save this, Share this, the trust line and where it comes from)
+- [x] Q13 How many hours of my life does this cost?
+- [x] Q14 What does $100 a month turn into?
+- [x] Q15 Should I rent or buy?
+- [x] Q16 Should my partner and I combine money?
+- [x] Q17 Am I paying my advisor too much?
+- [x] Q18 How do I budget with uneven income?
+- [x] Q19 What if I lose my job?
+- [x] Q20 What should I do with a raise or bonus?
+- [x] "Take a quiz", "Browse all tools" (the Library), "Work with Eli", small "Sign in" (Browse all tools is live; the doors to quizzes, Work with Eli and Sign in appear on the home page by themselves once those pages exist: Runs 5, 6, 7)
+
+### Run 4: every tool to the benchmark, two modes
+
+- [x] Tool layout: plain-sentence answer, one live chart, "Show the math", credits (`js/solo/calc.js`, `js/site/chart.js`; 19 of the 20, see Q12)
+- [x] Two modes: calculator signed out; pre-filled "Using your numbers" signed in, try other numbers without overwriting ("Using your numbers" and "Try other numbers" in `js/solo/calc.js`)
+- [x] "Share this": URL that reopens the tool with the same inputs (amounts off by default) and a share image (`js/site/share.js`)
+- [x] One config per tool: fields it fills, goal it creates, what it unlocks, next tool (`data/site/tools.json`)
+- [x] Every result ends with "Next tool" and "Save this" (both are on every result; Save this opens `account.html`, which Run 6 builds, so this is checked off then)
+- [x] Tools that cannot meet the bar hidden from public pages and listed in DECISIONS.md (DECISIONS 73)
+
+### Run 5: quizzes
+
+- [x] One quiz engine (questions, weights, results in data files) (`js/math/quizcore.js`; `data/site/quizzes.json`, `data/site/quiz/*.json`; drawn by `js/site/quiz.js`)
+- [x] Money personality (five elements) with "Go deeper" Money Mirror (`money-personality.html`, `money-mirror.html`)
+- [x] What kind of FIRE are you (FI Address code) with Quantum Collapse follow-up (`what-kind-of-fire.html`, `quantum-collapse.html`)
+- [x] Money compatibility for any pair (invite link, match percent, each controls what the other sees) (`money-twins.html`)
+- [x] Every result names one problem coaching fixes, linked to Work with Eli (the line is on every result; its button appears when `work.html` exists, Run 7)
+- [x] Result cards: share image (no dollar amounts), link back, "Try this tool next", "Email me my full result" (all four are on every result; the email sends once the mail function of Run 8 exists) (Run 8: the mail function is deployed; it sends once the email key is in the database's secrets, which is on Eli's setup list)
+- [x] Quick game: Higher or Lower (`higher-or-lower.html`)
+- [x] Quick game: What matters most? (`what-matters-most.html`)
+- [x] Quick game: Zombie apocalypse (`zombie-apocalypse.html`)
+- [x] Checkup: Find your era (`game/era/`, as it was; Home and its button now lead into the new site)
+- [x] Checkup: Biggest lever X-Ray (`biggest-lever.html`)
+- [x] Checkup: Money score with "how to raise it the most" (`money-score.html`)
+- [x] Local edition: New Yorker quiz as a city template (`new-yorker-money-quiz.html`, `data/site/quiz/city-nyc.json`)
+
+### Run 6: account (tier 2)
+
+- [x] Sign up: Continue with Google or email magic link, no passwords, 18+ confirmation (the email link and code work today in practice mode, `account.html?practice`; real emails need the mail sender in the database settings, and the Google button shows when `GOOGLE_READY` in `js/site/config.js` is true: both are on Eli's setup list)
+- [x] Account nav: Home, My path, My numbers, Me, and one Library link
+- [x] Home dashboard (numbers with Guess/Close/Exact, current goal, one next step, quiz types)
+- [ ] Game mode switch (eras, quests, skill tree, themes, rivals); one profile either way (the switch is on Home and opens the game; the game still keeps its own save beside the plan, so "one profile" is not true yet: decision 93)
+- [x] Goal chain: Tool, Result, Goal, Path; SLAM FOO prerequisites; "Doesn't apply to me"
+- [x] My numbers: ratio registry, locked ratios with "2 more answers to unlock this", unlock moment, healthy ranges
+- [x] Wrapped: 6 to 10 swipeable cards; shareable summary with no dollar amounts
+- [x] Life plan: path plus bucket list in life chapters on one timeline
+- [x] "What changed since last time"
+- [x] Partner or household sharing
+- [x] Payday check-in
+- [x] Monthly money date reminder
+- [x] Week-one quick win
+- [x] Save prompts only at the right moments
+
+### Run 7: coaching (tier 3)
+
+- [x] Work with Eli page (value equation layout, no prices, founding spots)
+- [x] Guarantee texts (Money Setup Day, program)
+- [x] "What this could be worth to you" estimate
+- [x] Booking flow: tap-only qualifying questions, then Calendly; brief emailed to the coach (the brief is kept for the admin page at once; the email copy goes once the email key is set)
+- [x] Confirmation page with "How to prep"; reminder email the day before (the reminder the day before is Calendly's own: decision 103)
+- [x] Coaching invites (stalled goal, milestone, roadblock; "Want a human to look at this?")
+- [x] Coach side: coach mode default, mark numbers Exact, client types, goals and ratios before the first call, admin sets founding spots
+- [x] Proof: one-tap testimonial request and consent-based progress card
+
+### Run 8: email, partners, funnel
+
+- [x] Email via Resend (key in Supabase secrets); emails stored with consent (built and deployed with no key in code; Eli adds the key as a secret, docs/EMAIL-SETUP.md)
+- [x] 5-email follow-up with one-click unsubscribe (email 3, the client story, is skipped until Eli writes it)
+- [x] Partner links: ?ref=name remembered and attached to events and bookings
+- [x] Table funnel_events with all steps, row level security
+- [x] Admin funnel view (7 days, 30 days, all time; drop-off; top items; partner report)
+
+### Run 9: full test, fix, launch
+
+- [x] Think-aloud on a phone, seven personas (seven scripted people at 360 wide, `tools/e2e/persona_walk.cjs`, with Claude reading each screen as a first-time visitor; all seven finish. No real person has tested yet: the friend script in `TESTING.md` is for that)
+- [x] Every screen checked against the Definition of Done; high and medium issues fixed (44 pages by script; one high and five medium fixed, three low listed in `TESTING.md`; point 6 is Eli's call)
+- [x] TESTING.md and a short script for Eli's friends
+- [x] Math matches before and after on existing profiles (19 test households, 96,783 numbers, none differ between `main` and `beta`; the database rows are the same count as before)
+- [x] Re-verified: no 18+ content and no add-on content in the deployed files (searched again Dec 19)
+- [ ] FINAL LAUNCH: Eli's setup items wired, beta merged to main, play.stresslessaboutmoney.com works end to end
+
+## The run log (before SLAM-LADDER-1)
+
 A few lines per run, newest at the bottom. What each run is for is in `ROADMAP.md`.
 
 Everything up to Nov 6 2026 (the phases, batches 1 to 63) is in `docs/archive/PROGRESS-to-2026-11-06.md`. The work of

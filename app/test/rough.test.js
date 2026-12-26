@@ -103,5 +103,8 @@ test('once the plan shows: a rough plan says so and names up to three numbers th
   p.debts[0].st = { bal: 'guess' };
   const r = roughLine(p, NOW);
   assert.ok(r.top.length >= 1 && r.top.length <= 3);
-  assert.match(r.line, /^This is a rough plan\. \d numbers? would sharpen it most\.$/);
+  assert.match(
+    r.line,
+    /^This is a rough plan: a range you tapped, .* counts as a guess\. The real numbers? here would/
+  );
 });

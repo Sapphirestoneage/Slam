@@ -107,7 +107,12 @@ export function tax({ gross, filing, pretax = 0, ficaFree = 0, selfEmployed = fa
   const medicare = base * t.medicareRate * times; // Medicare 1.45%
   const half = selfEmployed ? (ss + medicare) / 2 : 0; // half of self-employment tax comes off income
   const agi = gross - pretax - half; // adjusted gross income
-  const taxable = Math.max(0, agi - t.standardDeduction[filing]); // after the standard deduction
+  const afterStandard = Math.max(0, agi - t.standardDeduction[filing]); // after the standard deduction
+  // Business profit: 20% of it comes off too (section 199A), never more than 20% of what is left. Added Dec 25
+  // 2026 after the independent proof (app/test/proof/WORKED.md) showed that both this hand math and the app left
+  // it out. These households are all under the income line where the full 20% applies.
+  const business = selfEmployed ? 0.2 * Math.min(gross - half, afterStandard) : 0;
+  const taxable = afterStandard - business;
   const before = brackets(taxable, t.brackets[filing]); // federal income tax before credits
   const c = t.ctc,
     out = Math.max(0, agi - (filing === 'joint' ? c.phaseOutJoint : c.phaseOutSingle)), // over the phase-out line

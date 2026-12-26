@@ -3,7 +3,7 @@
    PURPOSE     Four more sections of the admin page (admin.html): the Reports inbox (each bug, idea
                and confusing screen that a person reported, the newest first), the audit log (who did
                what to whom, the newest first), the health view (sign-ups, accounts with no saved game,
-               failed saves), and "Download everything" (one backup file).
+               failed saves), and "Export all data" (one backup file).
    INPUT       The Supabase client of the admin page (sb). The database functions admin_audit_list,
                admin_health and admin_backup (supabase/migrations/20261124170000_roles_audit_coach.sql).
                The table reports (supabase/migrations/20261125190000_reports.sql).
@@ -46,7 +46,7 @@ const AM_ACT = {
   account_block: "Blocked",
   account_unblock: "Unblocked",
   account_delete: "Deleted the account of",
-  backup: "Downloaded everything",
+  backup: "Exported all data",
 };
 /* An action of the log in plain words. */
 function amAction(a) {
@@ -124,7 +124,7 @@ function amHTML() {
           : `<p class="muted">Nothing in the log yet.</p>`
         : wait
     }</div></details>` +
-    `<details class="card" style="padding:0 14px"><summary>Backup</summary><div class="tools"><button class="wide" data-a="ambackup">Download everything</button><p class="muted">One file with each account, each saved game, the coach notes, the card library and the audit log. Keep it somewhere private: it holds real money numbers.</p>${AM.msg ? `<p class="ok">${esc(AM.msg)}</p>` : ""}</div></details>`
+    `<details class="card" style="padding:0 14px"><summary>Backup</summary><div class="tools"><button class="wide" data-a="ambackup">Export all data</button><p class="muted">One file with each account, each saved game and plan, homework, the coach notes, the reports, the card library and the audit log. Keep it somewhere private: it holds real money numbers. The weekly routine is in BACKUPS.md.</p>${AM.msg ? `<p class="ok">${esc(AM.msg)}</p>` : ""}</div></details>`
   );
 }
 /* TIME TO THE FIRST NUMBER (run CC-1, item 8): the median and the longest one, next to the target. The math is
@@ -163,7 +163,7 @@ function amFunnelHTML(G1, T) {
                   .map(k => esc(k) + " " + refs[k])
                   .join(", ")}</p>`
               : ""
-          }<p class="muted">Add ?ref=a-name to a link (for example play.stresslessaboutmoney.com/game/?ref=friends) to see which link brought people.</p>`
+          }<p class="muted">Add ?ref=a-name to a link (for example ${esc(typeof fdLink === "function" ? fdLink("friends") : "?ref=friends")}) to see which link brought people.</p>`
         : `<p class="muted">Opens wait for the database file ${esc(typeof FN_OPEN_FILE === "string" ? FN_OPEN_FILE : "")} (supabase/migrations). Accounts so far: <b>${acc}</b>.</p>`
     }</div></details>`;
   } catch (e) {

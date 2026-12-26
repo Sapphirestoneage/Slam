@@ -1,0 +1,30 @@
+{
+ "note": "The words of the home page and of the top bar of every page. Eli can edit them here; then run: node tools/site_pages.mjs. The six questions up front and their headers are in data/site/questions.json (top, topics). The three quizzes are ids of data/site/quizzes.json. The photo: put a file in img/ and name it in ELI_PHOTO of js/site/config.js.",
+ "tagline": "Free money tools, plus a real coach when you want one.",
+ "hero": { "title": "What's your money question?", "line": "Straight answers. Math shown. No sign-up." },
+ "search": { "label": "Search the questions and tools", "placeholder": "Try: car, rent, debt", "button": "Search", "none": "Nothing matches that yet. Try one word, like rent or debt.", "all": "See every question and tool" },
+ "all": "See all questions",
+ "start": { "label": "Not sure what to ask? Start here", "href": "find-your-era.html", "line": "A 60-second check finds your money era and your first move." },
+ "mission": "Most of us have money problems. The goal is to get to where your problems aren't money problems.",
+ "rules": [
+  { "name": "Money is a language nobody taught us.", "line": "The more you know about your money self, the better off you are." },
+  { "name": "Anxiety lives in the unknown.", "line": "Stress only gets solved by facing it." },
+  { "name": "Money is better with friends.", "line": "Take the [Money twins quiz](money-twins.html) with someone, or [share your plan](account.html#me)." }
+ ],
+ "howTitle": "How it works",
+ "how": [
+  { "name": "Simple, with the right tools.", "line": "One question, one tool, one straight answer." },
+  { "name": "Everything is linked.", "line": "Every answer you give feeds the next tool, so you never start over." }
+ ],
+ "quizTitle": "Quizzes",
+ "quizzes": [
+  { "id": "personality", "name": "Money personality", "line": "Eight taps. Your money element." },
+  { "id": "firetype", "name": "What kind of FIRE", "line": "Ten taps. Your FIRE type." },
+  { "id": "twins", "name": "Money twins", "line": "Eight taps each. Your match percent." }
+ ],
+ "tip": { "title": "A weekly money tip, by email", "label": "Your email", "placeholder": "you@example.com", "button": "Send me the tip", "line": "One email a week. Unsubscribe anytime.",
+  "wait": "You're on the list. We'll email you to confirm once tips start.", "asked": "Check your email. One tap there confirms it.",
+   "off": "That did not send. Try again in a bit.", "bad": "That does not look like an email address." },
+ "work": { "title": "Work with Eli", "line": "A free 45-minute call. You leave with one real next step.", "pricing": "If coaching is a fit, I'll walk you through the options and pricing on the call.", "button": "Book a free call" },
+ "eli": { "title": "Who is Eli?", "bio": "I'm Eli. I was an auditor at Deloitte, I've coached 250+ people through their money, and I'm working toward my AFC. I built this so money stops being a mystery.", "photoAlt": "Eli", "placeholder": "Eli's photo goes here", "more": "More about Eli" }
+}
