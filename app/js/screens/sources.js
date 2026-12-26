@@ -2,22 +2,25 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=42c225c0';
-import * as store from '../store.js?v=42c225c0';
-import { money } from '../math/fmt.js?v=42c225c0';
+import { h, btn, chip } from '../ui.js?v=50790313';
+import * as store from '../store.js?v=50790313';
+import { money } from '../math/fmt.js?v=50790313';
 import {
   SOURCE_KINDS,
   SCHOOL,
   SCHOOL_PER,
   schoolPer,
   PER,
-  MONTHS_FOR,
   monthly,
   sourceName,
   whoseTaps,
-} from '../math/income.js?v=42c225c0';
-import { takeHome } from '../math/picture.js?v=42c225c0';
-import { amount } from './amount.js?v=42c225c0';
+  GOES,
+  MONTHS_FOR,
+  tempLeft,
+} from '../math/income.js?v=50790313';
+import { monthYear, addMonths } from '../math/fmt.js?v=50790313';
+import { takeHome } from '../math/picture.js?v=50790313';
+import { amount } from './amount.js?v=50790313';
 
 const CHIPS = [
   [500, ''],
@@ -69,6 +72,21 @@ export function sourceList(step, p, next, at = null) {
       edit(s.id, x => (x[f] = v), sourceName(s));
       draw();
     };
+    // "How long": an end also keeps its date, so the months left count down.
+    const ends = v => {
+      const to = MONTHS_FOR[v] ? addMonths(new Date(), MONTHS_FOR[v]) : null;
+      edit(
+        s.id,
+        x =>
+          Object.assign(x, {
+            ends: v,
+            until: to ? `${to.getFullYear()}-${String(to.getMonth() + 1).padStart(2, '0')}` : undefined,
+          }),
+        sourceName(s)
+      );
+      draw();
+    };
+    const until = MONTHS_FOR[s.ends] ? monthYear(addMonths(new Date(), tempLeft(s))) : null;
     const head = h(
       'button',
       {
@@ -166,8 +184,12 @@ export function sourceList(step, p, next, at = null) {
               'How long will that keep coming in?',
               LASTS.filter(([k]) => k !== 'on'),
               s.ends,
-              v => set('ends', v)
+              ends
             )
+          : null,
+        until ? pick(`It ends around ${until}. Where does this money go?`, GOES, s.goes, v => set('goes', v)) : null,
+        until && s.goes
+          ? h('p', { class: 'muted small' }, 'Temporary money never raises the spending your plan is built on.')
           : null,
         h(
           'details',
@@ -176,7 +198,7 @@ export function sourceList(step, p, next, at = null) {
           h(
             'div',
             { class: 'fields' },
-            kind.ends ? null : pick('How long will it keep coming in?', LASTS, s.ends ?? 'on', v => set('ends', v)),
+            kind.ends ? null : pick('How long will it keep coming in?', LASTS, s.ends ?? 'on', ends),
             pick(
               'Steady, or does it change?',
               [

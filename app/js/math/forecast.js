@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=42c225c0';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=50790313';
 import {
   val,
   usableCash,
@@ -18,15 +18,15 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-} from './picture.js?v=42c225c0';
-import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=42c225c0';
-import { ladder } from './flow.js?v=42c225c0';
-import { basics, monthsTo } from './retire.js?v=42c225c0';
-import { healthPlan, healthPile } from './after.js?v=42c225c0';
-import { debtPlan } from './moves.js?v=42c225c0';
-import { EFFECTS } from './sims.js?v=42c225c0';
-import { moveOut } from './edges.js?v=42c225c0';
-import { sources, monthly, MONTHS_FOR } from './income.js?v=42c225c0';
+} from './picture.js?v=50790313';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=50790313';
+import { ladder } from './flow.js?v=50790313';
+import { basics, monthsTo } from './retire.js?v=50790313';
+import { healthPlan, healthPile } from './after.js?v=50790313';
+import { debtPlan } from './moves.js?v=50790313';
+import { EFFECTS } from './sims.js?v=50790313';
+import { moveOut } from './edges.js?v=50790313';
+import { sources, monthly, MONTHS_FOR, isExtra, tempLeft } from './income.js?v=50790313';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -75,8 +75,11 @@ export function timeline(p, now = new Date()) {
   if (move?.more) add(move.months, { months: null, spend: move.more, counted: true });
   // School money that ends (a fellowship, a stipend): it stops coming in then.
   for (const s of sources(p))
-    if (s.kind === 'school' && MONTHS_FOR[s.ends] && monthly(s) > 0)
+    if (s.kind === 'school' && MONTHS_FOR[s.ends] && monthly(s) > 0 && !isExtra(s))
       add(MONTHS_FOR[s.ends], { months: null, income: -monthly(s) });
+  // Temporary money with a place to go stops the month it ends. Spent while it lasts, it never reaches the plan.
+  for (const s of sources(p).filter(x => isExtra(x) && monthly(x) > 0))
+    add(s.goes === 'spend' ? 0 : tempLeft(s, now), { months: null, income: -monthly(s) });
   return out;
 }
 

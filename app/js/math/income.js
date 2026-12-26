@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=42c225c0';
-import { PAYS_A_MONTH } from './rules.js?v=42c225c0';
+import { money } from './fmt.js?v=50790313';
+import { PAYS_A_MONTH } from './rules.js?v=50790313';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.
@@ -61,6 +61,24 @@ export const isRetired = p =>
 // to get, and the account from work is a solo 401(k) or a SEP IRA (Eli, Dec 12 2026).
 /** @param {Plan} p */
 export const soloWork = p => ['gigs', 'self'].includes(p.a?.work) && !p.a?.match;
+
+// Temporary money (part 5). Where it goes, asked once the person says when it ends. With a place to go it is extra:
+// it never raises planned spending (math/rough.js) and the plan stops counting it the month it ends (forecast.js).
+export const GOES = [
+  ['debt', 'To debt'],
+  ['efund', 'To my emergency fund'],
+  ['goal', 'To a goal'],
+  ['invest', 'To investing'],
+  ['spend', 'I spend it while it lasts'],
+];
+export const isExtra = s => !!MONTHS_FOR[s.ends] && GOES.some(([k]) => k === s.goes);
+/** @param {Plan} p */
+export const withoutExtra = p => ({ ...p, sources: (p.sources ?? []).filter(s => !isExtra(s)) });
+// The months a source that ends still comes: from its end date (until, '2027-06') when it has one.
+export function tempLeft(s, now = new Date()) {
+  const [y, m] = (s.until ?? '').split('-').map(Number);
+  return m ? Math.max(0, (y - now.getFullYear()) * 12 + m - 1 - now.getMonth()) : (MONTHS_FOR[s.ends] ?? null);
+}
 
 /** One source's amount a month, or null when it has no amount yet. Money that pays tuition directly is not cash. */
 export const monthly = s =>

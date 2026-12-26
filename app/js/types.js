@@ -94,6 +94,8 @@
  * @property {string} kind 'job', 'gig', 'biz', 'unemp', 'family', 'school' or 'other' (math/income.js).
  * @property {number} [amt] The amount, after taxes, each time it comes.
  * @property {string} [per] How often it comes: 'week', 'two_weeks', 'month' or 'year'. Month when missing.
+ * @property {string} [until] The month it ends ('2027-06'), kept when an end is picked.
+ * @property {string} [goes] Temporary money, where it goes: 'debt', 'efund', 'goal', 'invest' or 'spend' (math/income.js).
  * @property {string} [ends] How long it keeps coming: 'm1', 'm3', 'm6', 'm12', 'unsure', or 'on' for no end in sight.
  * @property {boolean} [varies] It changes from month to month: amt is a typical month.
  * @property {string} [who] Whose it is: 'me' or 'partner'. Me when missing.
@@ -123,10 +125,12 @@
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
- * @property {{ wants?: Record<string, string>, rank?: string[], view?: string, ways?: Record<string, string> }} [life]
+ * @property {{ wants?: Record<string, string>, rank?: string[], view?: string, ways?: Record<string, string>,
+ *   real?: boolean, tags?: Record<string, string> }} [life]
  *   The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like
  *   '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map (by the id
- *   of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out).
+ *   of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out);
+ *   real: the life line shows Real life; tags: what each goal does for the person, by goal id ('adds' or 'frees').
  * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
  *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.
  * @property {{id: string, name: string, email?: string}[]} [people] The people on the plan beyond the person and a partner.

@@ -2,21 +2,25 @@
 // The stops on the map (screens/map.js): a goal or a saved life change as a box between two steps, with three ways
 // there (Lean, Usual, Comfortable: math/map.js stopWays), and the plus that adds a stop without leaving the page.
 // A life change that takes cash and investments down shows as a step back, with the month they are back.
-import { h, btn, chip, math, status } from '../ui.js?v=42c225c0';
-import * as store from '../store.js?v=42c225c0';
-import { stopWays } from '../math/map.js?v=42c225c0';
-import { goalMoves } from '../math/goalmoves.js?v=42c225c0';
-import { deck, eventOf } from '../math/decks.js?v=42c225c0';
-import { monthOf } from '../math/forecast.js?v=42c225c0';
-import { money } from '../math/fmt.js?v=42c225c0';
-import { loadDecks } from './decks.js?v=42c225c0';
-import { goalForm, pickRow } from './goals.js?v=42c225c0';
+import { h, btn, chip, math, status } from '../ui.js?v=50790313';
+import * as store from '../store.js?v=50790313';
+import { stopWays } from '../math/map.js?v=50790313';
+import { goalMoves } from '../math/goalmoves.js?v=50790313';
+import { deck, eventOf } from '../math/decks.js?v=50790313';
+import { monthOf } from '../math/forecast.js?v=50790313';
+import { money } from '../math/fmt.js?v=50790313';
+import { loadDecks } from './decks.js?v=50790313';
+import { goalForm, pickRow } from './goals.js?v=50790313';
 
 const WHEN = [
   [0, 'Now'],
   [12, 'In a year'],
   [24, 'In 2 years'],
   [60, 'In 5 years'],
+];
+const KINDS = [
+  ['goal', 'A goal'],
+  ['life', 'A life change'],
 ];
 // What the plus is adding, kept over a redraw: { at: the step it sits before, kind: 'goal' or 'life' }.
 let adding = null;
@@ -66,7 +70,7 @@ export function stopBox(x, ctx, note = null) {
         'span',
         { class: 'what' },
         h('strong', {}, x.name),
-        h('small', {}, event ? (x.back ? 'A step back' : 'A life change') : 'A stop on the way')
+        h('small', {}, event ? (x.back ? 'A step back' : 'A life change') : (x.tag ?? 'A stop on the way'))
       ),
       h(
         'span',
@@ -149,45 +153,17 @@ function lifeForm({ p, data, now, changed }) {
 /** The plus between two steps. at: the id of the step it sits before. */
 export function plusBox(at, ctx) {
   const { p, box, changed } = ctx,
-    spot = h('div', {});
+    spot = h('div', {}),
+    d = { kind: adding?.at === at ? adding.kind : null },
+    done = () => ((adding = null), changed(null));
   const paint = () => {
-    const kind = adding?.at === at ? adding.kind : null;
+    if (d.kind) adding = { at, kind: d.kind };
     spot.replaceChildren(
-      ...[
-        h(
-          'div',
-          { class: 'seg', role: 'group', 'aria-label': 'What to add' },
-          [
-            ['goal', 'A goal'],
-            ['life', 'A life change'],
-          ].map(([k, label]) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                class: kind === k ? 'on' : '',
-                'aria-pressed': String(kind === k),
-                onclick: () => {
-                  adding = { at, kind: k };
-                  paint();
-                },
-              },
-              label
-            )
-          )
-        ),
-        kind
-          ? h('p', { class: 'muted small' }, 'It lands on the map where its date puts it, which may be another spot.')
-          : null,
-        kind === 'goal'
-          ? goalForm(p, () => {
-              adding = null;
-              changed(null);
-            })
-          : kind === 'life'
-            ? lifeForm(ctx)
-            : null,
-      ].filter(Boolean)
+      pickRow('What to add', 'kind', KINDS, d, paint),
+      d.kind
+        ? h('p', { class: 'muted small' }, 'It lands on the map where its date puts it, which may be another spot.')
+        : '',
+      d.kind === 'goal' ? goalForm(p, done) : d.kind === 'life' ? lifeForm(ctx) : ''
     );
   };
   return box(

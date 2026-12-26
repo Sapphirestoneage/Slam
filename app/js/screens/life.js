@@ -2,17 +2,39 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, chip } from '../ui.js?v=42c225c0';
-import * as store from '../store.js?v=42c225c0';
-import { milestones, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=42c225c0';
-import { pathView } from '../math/today.js?v=42c225c0';
-import { road } from './road.js?v=42c225c0';
-import { reorder } from './jobs.js?v=42c225c0';
+import { h, chip, btn, math, loadBeats } from '../ui.js?v=50790313';
+import * as store from '../store.js?v=50790313';
+import { milestones, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=50790313';
+import { realLife } from '../math/heartbeat.js?v=50790313';
+import { pathView } from '../math/today.js?v=50790313';
+import { road } from './road.js?v=50790313';
+import { reorder } from './jobs.js?v=50790313';
 
 const setLife = (change, label) =>
   store.change(pp => {
     change((pp.life ??= {}));
   }, label);
+
+// The typical bumps by age (data/heartbeat.json), once loaded.
+let bumps = null;
+const seg = (label, names, on, pick) =>
+  h(
+    'div',
+    { class: 'seg', role: 'tablist', 'aria-label': label },
+    names.map(v =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          class: v === on ? 'on' : '',
+          'aria-selected': String(v === on),
+          onclick: pick(v),
+        },
+        v
+      )
+    )
+  );
 
 export function lifeView(p, go, again) {
   const now = new Date(),
@@ -54,19 +76,57 @@ export function lifeView(p, go, again) {
   };
   const item = m => h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), dates(m), gap(m), want(m));
 
+  // Smooth: the milestones alone. Real life: also what the smooth line leaves out (math/heartbeat.js). A picture
+  // only, until the person asks for the bumps to count: then they are one life change, like any other.
+  const real = !!p.life?.real,
+    rl = real && bumps ? realLife(p, bumps, now) : null,
+    beats = rl?.beats ?? [];
+  if (real && !bumps) loadBeats().then(d => ((bumps = d.bumps), again()));
+  const count = () => {
+    store.change(pp => void (pp.stretches ??= []).push(rl.change), 'Typical bumps count in your plan');
+    again();
+  };
+  const beat = b =>
+    h(
+      'li',
+      { class: `ms beat ${b.kind}` },
+      h('strong', {}, b.label),
+      ' ',
+      b.text,
+      b.guess ? h('span', { class: 'pill guess' }, 'Guess') : null
+    );
+  const readout = () =>
+    rl
+      ? h(
+          'div',
+          { class: 'gap', role: 'status' },
+          h('p', {}, rl.say),
+          math(rl.how),
+          rl.counted
+            ? h(
+                'p',
+                { class: 'muted small' },
+                'These bumps count in your plan. Take them off on the road, under the life changes.'
+              )
+            : rl.month > 0
+              ? btn(rl.ask, count, 'ghost small')
+              : null
+        )
+      : null;
   const timeline = () => {
-    const years = [...new Set(list.map(m => m.year))];
+    const years = [...new Set([...list, ...beats].map(m => m.year))].sort((a, b) => (a ?? 9999) - (b ?? 9999));
     return h(
       'ol',
       { class: 'tline' },
       years.map(y => {
         const here = list.filter(m => m.year === y),
-          age = here[0].age;
+          mine = beats.filter(b => b.year === y),
+          age = (here[0] ?? mine[0]).age;
         return h(
           'li',
           {},
           h('div', { class: 'label' }, y == null ? 'Not in view yet' : `${y}${age == null ? '' : ` · age ${age}`}`),
-          h('ul', { class: 'list' }, here.map(item))
+          h('ul', { class: 'list' }, here.map(item), mine.map(beat))
         );
       })
     );
@@ -107,24 +167,22 @@ export function lifeView(p, go, again) {
   return h(
     'section',
     { class: 'card lifeview' },
-    h(
-      'div',
-      { class: 'seg', role: 'tablist', 'aria-label': 'Three views of the same milestones' },
-      VIEWS.map(v =>
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'tab',
-            class: v === view ? 'on' : '',
-            'aria-selected': String(v === view),
-            onclick: pickView(v),
-          },
-          v
+    seg('Three views of the same milestones', VIEWS, view, pickView),
+    view === 'Timeline'
+      ? seg(
+          'The life line, smooth or as real life',
+          ['Smooth', 'Real life'],
+          real ? 'Real life' : 'Smooth',
+          v => () => {
+            setLife(l => (l.real = v === 'Real life'), null);
+            again();
+          }
         )
-      )
-    ),
-    list.length ? body : h('p', { class: 'muted' }, 'Your milestones show here once your numbers are in.'),
+      : null,
+    view === 'Timeline' ? readout() : null,
+    list.length || (view === 'Timeline' && beats.length)
+      ? body
+      : h('p', { class: 'muted' }, 'Your milestones show here once your numbers are in.'),
     list.length ? h('p', { class: 'muted small cannote' }, CAN_NOTE) : null
   );
 }

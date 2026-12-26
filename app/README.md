@@ -113,6 +113,7 @@ The parts you will meet most:
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
 | `data/questions.json` | Every question, as data. |
 | `data/sims.json` | Every simulator's title and inputs, as data. |
+| `data/heartbeat.json` | Typical bumps by age for the Real life view of the life line: each row a guess, with the public table to check it against. |
 | `data/history.json` | Each year's market return after inflation since 1871. Written by `node tools/app_reference.cjs`. |
 | `data/places.json` | Words in a bank description and the spending group they point to. Written by the same tool. |
 
@@ -131,6 +132,7 @@ The parts you will meet most:
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
+| `js/math/heartbeat.js` | Life as a heartbeat: what the smooth life line leaves out in the next ten years. Saved life changes, one-time spends, incomes that stop, and the typical bumps by age (`data/heartbeat.json`, every row a guess until checked against the table it names). A picture only, until the person asks for the bumps to count as one life change. |
 | `js/math/map.js` | The map: the road as layers of data. Four sections over the nine steps (done, here, ahead), each step's numbers, math and the questions that feed it, the stops (goals) and saved life changes between the steps, a life change as a step back with the month cash and investments are back to where they were, three ways to a stop (Lean, Usual, Comfortable: `WAYS` in `rules.js`, each a guess) with price and date, and `moved`: what changed between two maps, in words. |
 | `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |

@@ -5,17 +5,17 @@
 // step back, with the month they are back to where they were. A stop has three ways there (RULES WAYS: Lean, Usual,
 // Comfortable), each with its price and date. `moved` compares two maps and says what moved in plain words.
 // Nothing new is worked out about the steps: they are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=42c225c0';
-import { pathView } from './today.js?v=42c225c0';
-import { forecast, monthsUntil } from './forecast.js?v=42c225c0';
-import { everyGoal, wayOf } from './goalplans.js?v=42c225c0';
-import { leftOver, bigE, littleE, val } from './picture.js?v=42c225c0';
-import { retirement } from './retire.js?v=42c225c0';
-import { EFFECTS } from './sims.js?v=42c225c0';
-import { notCounted } from './waits.js?v=42c225c0';
-import { isRetired } from './income.js?v=42c225c0';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=42c225c0';
-import { money, pct, monthYear, addMonths, months as span } from './fmt.js?v=42c225c0';
+import { RULES, WAYS } from './rules.js?v=50790313';
+import { pathView } from './today.js?v=50790313';
+import { forecast, monthsUntil } from './forecast.js?v=50790313';
+import { everyGoal, wayOf } from './goalplans.js?v=50790313';
+import { leftOver, bigE, littleE, val } from './picture.js?v=50790313';
+import { retirement } from './retire.js?v=50790313';
+import { EFFECTS } from './sims.js?v=50790313';
+import { notCounted } from './waits.js?v=50790313';
+import { isRetired } from './income.js?v=50790313';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=50790313';
+import { money, pct, monthYear, addMonths, months as span } from './fmt.js?v=50790313';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -96,6 +96,7 @@ const stopOf = g => ({
   m: g.side === 'after' ? null : g.months,
   by: g.by,
   side: g.side,
+  tag: g.tag,
   say:
     g.side === 'after'
       ? `${money(g.price - g.help)} from your retirement money at ${g.by}`
@@ -105,6 +106,7 @@ const stopOf = g => ({
 // The life changes saved into the plan, each as a step on the map. The whole plan is run twice (math/forecast.js),
 // with the change and without it. back: cash and investments together dip under where they stood the month the
 // change began; recover: the first month they are back to that level (the planner's "time to recover").
+const HOW = 'The whole plan run month by month, with this change and without it.';
 /** @param {Plan} p @returns {any[]} */
 export function lifeEvents(p, now = new Date()) {
   const list = p.stretches ?? [],
@@ -133,7 +135,22 @@ export function lifeEvents(p, now = new Date()) {
       upAt = back ? fc.liquid.findIndex((v, i) => i > lowAt && v >= level) : -1,
       recover = upAt > 0 ? upAt : null,
       // How far work being optional moved, in months (null: one of the two runs never gets there in view).
-      late = isRetired(p) || fc.fiAt == null || without?.fiAt == null ? null : fc.fiAt - without.fiAt;
+      late = fc.fiAt == null || without?.fiAt == null ? null : fc.fiAt - without.fiAt;
+    // Already retired: no date to recover by. What matters is how long the money lasts, with and without.
+    const ends = f => f?.liquid.findIndex(v => v <= 0) ?? -1,
+      [to, was] = [fc, without].map(f =>
+        ends(f) > 0 ? `to about ${monthYear(addMonths(now, ends(f)))}` : 'past the years in view'
+      ),
+      same = to === was ? ', the same as without it' : ` (without it: ${was})`;
+    if (isRetired(p))
+      return {
+        ...base,
+        wait: false,
+        back: to !== was,
+        lasts: `lasts ${to}`,
+        say: `Your money lasts ${to}${same}.`,
+        how: HOW,
+      };
     const fi =
       late == null ? '' : late ? ` Work optional: ${span(Math.abs(late))} ${late > 0 ? 'later' : 'sooner'}.` : '';
     return {
@@ -154,7 +171,7 @@ export function lifeEvents(p, now = new Date()) {
           : `A step back of ${money(level - low)}. You are back to where you were by ` +
             `${monthYear(addMonths(now, recover))}, ${span(recover - m)} after it starts.${fi}`,
       how:
-        `The whole plan run month by month, with this change and without it. In ${base.from} your cash and ` +
+        `${HOW} In ${base.from} your cash and ` +
         `investments are ${money(level)}. ` +
         (back ? `Their lowest point after that is ${money(low)}, in ${monthYear(addMonths(now, lowAt))}. ` : '') +
         'Recovered means back to that first amount, in today\u2019s dollars.',
@@ -266,13 +283,15 @@ export function stopWays(p, id, now = new Date()) {
     return row(w, {
       price,
       m: e?.recover ?? null,
-      by: e?.wait
-        ? 'Needs amounts'
-        : !e?.back
-          ? 'No step back'
-          : e.recoverBy
-            ? `back by ${e.recoverBy}`
-            : 'Not in view yet',
+      by: e?.lasts
+        ? e.lasts
+        : e?.wait
+          ? 'Needs amounts'
+          : !e?.back
+            ? 'No step back'
+            : e.recoverBy
+              ? `back by ${e.recoverBy}`
+              : 'Not in view yet',
       say: `${money(price)} in its first year. ${e?.say ?? ''}`,
     });
   });

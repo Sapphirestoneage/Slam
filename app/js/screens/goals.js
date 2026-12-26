@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, math, status } from '../ui.js?v=42c225c0';
-import * as store from '../store.js?v=42c225c0';
-import { leftOver } from '../math/picture.js?v=42c225c0';
-import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS } from '../math/goalplans.js?v=42c225c0';
-import { goalMoves } from '../math/goalmoves.js?v=42c225c0';
-import { money, pct } from '../math/fmt.js?v=42c225c0';
-import { loadTree } from './skills.js?v=42c225c0';
-import { statesOf } from './states.js?v=42c225c0';
+import { h, btn, chip, math, status } from '../ui.js?v=50790313';
+import * as store from '../store.js?v=50790313';
+import { leftOver } from '../math/picture.js?v=50790313';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=50790313';
+import { goalMoves } from '../math/goalmoves.js?v=50790313';
+import { money, pct } from '../math/fmt.js?v=50790313';
+import { loadTree } from './skills.js?v=50790313';
+import { statesOf } from './states.js?v=50790313';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const SIDES = [
@@ -160,7 +160,15 @@ export function goalsCard(p, go, redraw) {
     // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
     want = /[?&]goal=(\w+)/.exec(location.hash)?.[1],
     named = GOALS[want] && !list.some(g => g.name === GOALS[want]),
-    form = goalForm(p, redraw, named ? want : null);
+    form = goalForm(p, redraw, named ? want : null),
+    // One tap: what the goal does for you. Kept by goal id, shown here and on the map.
+    tags = { ...p.life?.tags },
+    tagged = () => {
+      store.change(pp => {
+        (pp.life ??= {}).tags = tags;
+      }, 'What a goal does for you');
+      redraw();
+    };
   if (!named) form.classList.add('hide');
   else setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);
   const remove = id => {
@@ -196,7 +204,8 @@ export function goalsCard(p, go, redraw) {
                 st(`goal:${g.id}`),
                 m ? h('p', { class: 'small' }, h('span', { class: 'label' }, 'What it moves '), m.say) : null,
                 m?.how ? math(m.how) : null,
-                prices(p, g, go, redraw)
+                prices(p, g, go, redraw),
+                pickRow('What does it do for you?', g.id, TAGS, tags, tagged)
               ),
               g.id === 'goal'
                 ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')

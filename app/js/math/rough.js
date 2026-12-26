@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Typical numbers that stand in, greyed, until the person's own are in: pay for an age, spending from that pay, what
 // is invested. The same math as the real plan runs on a copy, so with every answer in, the copy is the plan.
-import { REF } from './ref.js?v=42c225c0';
-import { RULES } from './rules.js?v=42c225c0';
-import { taxOn } from './tax.js?v=42c225c0';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=42c225c0';
-import { outlook } from './outlook.js?v=42c225c0';
-import { rankGuesses } from './sharpen.js?v=42c225c0';
-import { money, monthYear, addMonths } from './fmt.js?v=42c225c0';
+import { withoutExtra } from './income.js?v=50790313';
+import { REF } from './ref.js?v=50790313';
+import { RULES } from './rules.js?v=50790313';
+import { taxOn } from './tax.js?v=50790313';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=50790313';
+import { outlook } from './outlook.js?v=50790313';
+import { rankGuesses } from './sharpen.js?v=50790313';
+import { money, monthYear, addMonths } from './fmt.js?v=50790313';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)
@@ -44,7 +45,8 @@ export function typicalFill(p) {
     a.p_work = 'none';
     typical.add('pay');
   }
-  const pay = takeHome(q).v ?? 0;
+  // Typical spending is a share of the pay that lasts: temporary money with a place to go never raises it.
+  const pay = takeHome(withoutExtra(q)).v ?? 0;
   for (const k of SPEND_KEYS)
     if (val(q, k) == null && val(q, 'spend_total') == null) {
       a[k] = Math.round((pay * RULES.roughSpend[k]) / 25) * 25;

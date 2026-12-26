@@ -3,12 +3,12 @@
 // steps, then a step's numbers, then its details, then the question itself, each opening inside its box. Between the
 // steps sit the stops and the life changes (screens/stops.js), and a plus that adds one. After a change the map says
 // "Recalculating" and then what moved, and keeps a short list of it. The math is js/math/map.js.
-import { h, btn, math } from '../ui.js?v=42c225c0';
-import { map, moved } from '../math/map.js?v=42c225c0';
-import { terms } from '../terms.js?v=42c225c0';
-import { askIn } from './ask.js?v=42c225c0';
-import { stepName } from './road.js?v=42c225c0';
-import { stopBox, plusBox } from './stops.js?v=42c225c0';
+import { h, btn, math } from '../ui.js?v=50790313';
+import { map, moved } from '../math/map.js?v=50790313';
+import { terms } from '../terms.js?v=50790313';
+import { askIn } from './ask.js?v=50790313';
+import { stepName } from './road.js?v=50790313';
+import { stopBox, plusBox } from './stops.js?v=50790313';
 
 // Kept over a redraw: which boxes are open, the question that is open, the map as it last was (to say what moved),
 // what moved lately, and the box the last change came from.
@@ -18,6 +18,12 @@ let asking = null,
   last = null,
   cause = null;
 
+const ul = lines =>
+  h(
+    'ul',
+    {},
+    lines.map(l => h('li', {}, l))
+  );
 // A box that opens in place. key: its name in `open`. body(): built the first time it opens.
 export function box(key, cls, head, body) {
   const d = h('details', { class: cls, open: open.has(key) || null }, h('summary', {}, head));
@@ -61,11 +67,7 @@ export function mapView(p, data, go, again, parts = {}) {
         el.replaceChildren(
           ...[
             h('strong', {}, 'What moved'),
-            h(
-              'ul',
-              {},
-              diff.slice(0, 4).map(d => h('li', {}, d.say))
-            ),
+            ul(diff.slice(0, 4).map(d => d.say)),
             diff.length > 4
               ? h('small', { class: 'muted' }, `And ${diff.length - 4} more, in the list over the map.`)
               : null,
@@ -208,11 +210,7 @@ export function mapView(p, data, go, again, parts = {}) {
               'div',
               {},
               h('div', { class: 'label' }, e.at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })),
-              h(
-                'ul',
-                {},
-                e.lines.map(l => h('li', {}, l))
-              )
+              ul(e.lines)
             )
           )
         )
