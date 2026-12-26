@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A live call (math/live.js), walked with the made-up golden households (tests/golden/households).
+// A live call (math/people/live.js), walked with the made-up golden households (tests/golden/households).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { changes, recapText, lead, sideBySide, suggestedSteps, netWorthPath } from '../js/math/live.js';
-import { whatIf, pickedSay } from '../js/math/outlook.js';
-import { forecast } from '../js/math/forecast.js';
-import { simPlan, keepSays, tryIn, promote } from '../js/math/scen.js';
+import { changes, recapText, lead, sideBySide, suggestedSteps, netWorthPath } from '../js/math/people/live.js';
+import { whatIf, pickedSay } from '../js/math/plan/outlook.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { simPlan, keepSays, tryIn, promote } from '../js/math/whatif/scen.js';
 
 const NOW = new Date(2026, 11, 15, 12);
 const house = id =>

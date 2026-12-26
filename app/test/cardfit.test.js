@@ -2,7 +2,7 @@
 // The card vault's own checks: who a card could fit, and what holds it back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardFit } from '../js/math/cardfit.js';
+import { cardFit } from '../js/math/money/cardfit.js';
 import { CLIENTS } from './clients.js';
 
 const lib = { units: { cash: { v: 0.01, cash: true } }, scoreBands: { excellent: 740, good: 670 } },

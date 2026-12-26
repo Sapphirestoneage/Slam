@@ -2,7 +2,7 @@
    belongs in base.css.
    In this file: Start, A question, The lists of debts and accounts, The reveal, Today, The path, Where money flows, and the order of accounts, Check-in, simulators and "What if", The plan against real months, Ratios, Learn, Profile, Joy per dollar. */
 /* ==== Start ====
-   screens/start.js */
+   screens/ask/start.js */
 .start {
   text-align: center;
   padding-top: 12vh;
@@ -12,7 +12,7 @@
   font-size: 2rem;
 }
 /* ==== A question ====
-   screens/ask.js: the bar of rounds, the spot you are at and its tray of questions, the typed answer. */
+   screens/ask/ask.js: the bar of rounds, the spot you are at and its tray of questions, the typed answer. */
 .typed {
   margin-top: 18px;
   padding-top: 12px;
@@ -21,7 +21,7 @@
 .qsub {
   margin: 4px 0 12px;
 }
-/* The five numbers (screens/five.js): beside the question on a wide screen, one slim line under it on a phone. A
+/* The five numbers (screens/ask/five.js): beside the question on a wide screen, one slim line under it on a phone. A
    typical number is greyed until the person's own takes its place. */
 .askrow {
   display: grid;
@@ -249,7 +249,7 @@ details.five {
 .ask .subtabs[hidden] {
   display: none;
 }
-/* An amount: the ranges on one side, the box to type on the other, with equal weight (screens/amount.js). */
+/* An amount: the ranges on one side, the box to type on the other, with equal weight (screens/ask/amount.js). */
 .amt2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -293,7 +293,7 @@ details.five {
 .edges p {
   margin: 2px 0 6px;
 }
-/* One rough total over a list (screens/total.js). */
+/* One rough total over a list (screens/ask/total.js). */
 .card.total {
   padding: 10px 14px;
   margin: 10px 0;
@@ -302,7 +302,7 @@ details.five {
   margin: 0 0 6px;
 }
 /* ==== The lists of debts and accounts ====
-   screens/ledger.js, ledger-line.js, ledger-fields.js: add buttons, one line and its fields, filters, the counter. */
+   screens/money/ledger.js, ledger-line.js, ledger-fields.js: add buttons, one line and its fields, filters, the counter. */
 .adds {
   display: flex;
   flex-wrap: wrap;
@@ -494,7 +494,7 @@ input.count {
   text-align: center;
 }
 /* ==== The reveal ====
-   screens/reveal.js: the numbers that rise in one at a time. */
+   screens/ask/reveal.js: the numbers that rise in one at a time. */
 .reveal {
   text-align: center;
   max-width: 520px;
@@ -535,7 +535,7 @@ input.count {
   text-align: center;
 }
 /* ==== Today ====
-   screens/plan.js: the headline and its step bar, the moves, what came of it, where each dollar goes. */
+   screens/today/plan.js: the headline and its step bar, the moves, what came of it, where each dollar goes. */
 .plan section {
   margin: 18px 0;
 }
@@ -738,7 +738,7 @@ input.count {
   margin: 8px 0;
 }
 /* ==== The path ====
-   screens/path.js: one line down the left, a mark per step. */
+   screens/plan/path.js: one line down the left, a mark per step. */
 /* The path: one line down the left, a mark per step. */
 .steps {
   display: grid;
@@ -825,7 +825,7 @@ input.count {
   margin-bottom: 0;
 }
 /* ==== Where money flows, and the order of accounts ====
-   screens/jobs.js and the flow card. */
+   screens/money/jobs.js and the flow card. */
 .flowin {
   display: flex;
   gap: 8px;
@@ -888,7 +888,7 @@ input.count {
   color: var(--muted);
 }
 /* ==== Check-in, simulators and "What if" ====
-   screens/recur.js and the what-if card of screens/outlook.js. */
+   screens/today/recur.js and the what-if card of screens/whatif/outlook.js. */
 .whatif .slide {
   display: block;
   margin: 12px 0;
@@ -941,14 +941,14 @@ input.count {
   margin-top: 4px;
 }
 /* ==== The plan against real months ====
-   screens/actual.js */
+   screens/money/actual.js */
 .vs .vtop {
   display: flex;
   justify-content: space-between;
   gap: 10px;
 }
 /* ==== Ratios ====
-   screens/more.js */
+   screens/whatif/more.js */
 .ratios li {
   align-items: flex-start;
 }
@@ -959,7 +959,7 @@ input.count {
   gap: 4px;
 }
 /* ==== Learn ====
-   screens/skills.js */
+   screens/me/skills.js */
 .skill {
   display: flex;
   gap: 10px;
@@ -974,7 +974,7 @@ input.count {
   flex: none;
 }
 /* ==== Profile ====
-   screens/profile.js, and the account screens of screens/account.js. Each list of answers is one grid, so the value,
+   screens/me/profile.js, and the account screens of screens/me/account.js. Each list of answers is one grid, so the value,
    how sure it is and Change line up down the page. Helper text sits under its label and moves nothing else. */
 .menu section {
   margin: 14px 0;
@@ -1028,7 +1028,7 @@ input.count {
   }
 }
 /* ==== Joy per dollar ====
-   screens/joy.js: the four steps of the fulfillment curve. */
+   screens/money/joy.js: the four steps of the fulfillment curve. */
 /* The four steps of the fulfillment curve: two by two on a phone, one row when there is room. Always level. */
 /* The five joy taps: one level row, each wide enough for a thumb. */
 .chips.five {
@@ -1056,7 +1056,7 @@ input.count {
   }
 }
 
-/* ==== The pages of the L (screens/sections.js) ==== */
+/* ==== The pages of the L (screens/money/sections.js) ==== */
 .sect .card.total .big {
   font-size: 1.6rem;
   font-weight: 800;
@@ -1096,7 +1096,7 @@ input.count {
   margin: 4px 0 0;
   padding-left: 18px;
 }
-/* ==== The life view (screens/life.js) ====
+/* ==== The life view (screens/plan/life.js) ====
    Can and Want side by side, the gap under them, and the timeline as one line down the left. */
 .lifeview .seg {
   margin-bottom: 12px;
@@ -1140,7 +1140,7 @@ input.count {
   background: var(--sap2);
 }
 
-/* A plan with other people in it (js/screens/together.js): a typed field with its label above, the link, and the
+/* A plan with other people in it (js/screens/people/together.js): a typed field with its label above, the link, and the
    tag on an answer someone else filled in. */
 .tfield {
   display: grid;
@@ -1175,7 +1175,7 @@ input.count {
 .todos {
   margin-top: 14px;
 }
-/* The one-page plan (js/screens/onepage.js): a sheet of paper on the screen, and the only thing that prints. */
+/* The one-page plan (js/screens/plan/onepage.js): a sheet of paper on the screen, and the only thing that prints. */
 .sready {
   display: grid;
   gap: 6px;
@@ -1373,7 +1373,7 @@ input.count {
   }
 }
 
-/* File links (js/screens/invite.js): the Add a person button and its one field, the card with a person's link and
+/* File links (js/screens/people/invite.js): the Add a person button and its one field, the card with a person's link and
    its three buttons, the QR code, a person's row in the list, and the join page. */
 .addp > summary {
   list-style: none;
@@ -1430,7 +1430,7 @@ input.count {
   text-align: left;
 }
 
-/* What to gather (screens/gather.js): one card for each paper still needed. */
+/* What to gather (screens/docs/gather.js): one card for each paper still needed. */
 .card.need {
   display: grid;
   gap: 6px;
@@ -1472,7 +1472,7 @@ main.gather > .btn {
   margin-bottom: 4px;
 }
 
-/* Bring your documents (screens/docs.js): the checklist in two folds, then one card for each document. */
+/* Bring your documents (screens/docs/docs.js): the checklist in two folds, then one card for each document. */
 .docsum {
   display: grid;
   gap: 10px;
@@ -1597,8 +1597,8 @@ input.num.last4 {
   }
 }
 
-/* A picture of a paper (screens/docs-photo.js): a crop of the line a row was read from, and why to check it.
-   "Read it to me" (screens/docs-call.js): one field and a large number pad. */
+/* A picture of a paper (screens/docs/docs-photo.js): a crop of the line a row was read from, and why to check it.
+   "Read it to me" (screens/docs/docs-call.js): one field and a large number pad. */
 .docrow .crop {
   display: block;
   max-width: 100%;
@@ -1631,7 +1631,7 @@ input.num.last4 {
   font-size: 1.4rem;
 }
 
-/* How far you have come (screens/progress.js). */
+/* How far you have come (screens/today/progress.js). */
 main.progress .tiles {
   margin: 10px 0;
 }
@@ -1648,8 +1648,8 @@ main.progress .amt {
 main.progress .amt small {
   display: block;
 }
-/* My paycheck and the Tax view (screens/paycheck.js, screens/taxview.js; their shared parts are in
-   screens/tax-fields.js). One number after another down a card or a fold, with room between them. */
+/* My paycheck and the Tax view (screens/money/paycheck.js, screens/money/taxview.js; their shared parts are in
+   screens/money/tax-fields.js). One number after another down a card or a fold, with room between them. */
 :is(.paycheck, .taxview) .field {
   margin-top: 16px;
 }
@@ -1781,7 +1781,7 @@ main.progress .amt small {
 }
 
 /* ==== Change one thing ====
-   screens/livecall.js: the real plan beside the what-if, in three columns. A row that moved shows in mint. */
+   screens/people/livecall.js: the real plan beside the what-if, in three columns. A row that moved shows in mint. */
 .cmp .cmprow {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);

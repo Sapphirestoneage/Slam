@@ -5,15 +5,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { joy, joyLines, hourly } from '../js/math/joy.js';
-import { book, bookText } from '../js/math/book.js';
-import { afterWork } from '../js/math/later.js';
-import { forecast } from '../js/math/forecast.js';
-import { spending, leftOver, netWorth, savingsRate } from '../js/math/picture.js';
-import { taxes } from '../js/math/tax.js';
-import { SIM } from '../js/math/rules.js';
+import { joy, joyLines, hourly } from '../js/math/money/joy.js';
+import { book, bookText } from '../js/math/people/book.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { spending, leftOver, netWorth, savingsRate } from '../js/math/core/picture.js';
+import { taxes } from '../js/math/tax/tax.js';
+import { SIM } from '../js/math/core/rules.js';
 import { planBookPlan, PLAN_TAB } from '../../js/sheet/planbook.js';
-import { withIds, forGoogle, functionsIn, BOTH_KNOW, sheetDiff, bringIn, ID_HEAD, ID_COL } from '../js/math/bookin.js';
+import {
+  withIds,
+  forGoogle,
+  functionsIn,
+  BOTH_KNOW,
+  sheetDiff,
+  bringIn,
+  ID_HEAD,
+  ID_COL,
+} from '../js/math/people/bookin.js';
 import { workbookBuffer, readWorkbook } from '../../js/sheet/excel.js';
 
 const history = JSON.parse(readFileSync(new URL('../data/history.json', import.meta.url)));

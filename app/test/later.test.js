@@ -14,16 +14,16 @@ import {
   healthChoices,
   benchmarkAt,
   WAYS,
-} from '../js/math/later.js';
-import { stopAges } from '../js/math/fi.js';
+} from '../js/math/retire/later.js';
+import { stopAges } from '../js/math/retire/fi.js';
 import { CLIENTS } from './clients.js';
-import { benefit, socialSecurity, spouseTopUp, heldBack, SCENES } from '../js/math/social.js';
-import { taxes } from '../js/math/tax.js';
-import { healthPile, fiSay } from '../js/math/after.js';
-import { retirement } from '../js/math/retire.js';
-import { forecast } from '../js/math/forecast.js';
-import { REF } from '../js/math/ref.js';
-import { RULES } from '../js/math/rules.js';
+import { benefit, socialSecurity, spouseTopUp, heldBack, SCENES } from '../js/math/retire/social.js';
+import { taxes } from '../js/math/tax/tax.js';
+import { healthPile, fiSay } from '../js/math/retire/after.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { REF } from '../js/math/core/ref.js';
+import { RULES } from '../js/math/core/rules.js';
 import {
   aimeFromPay,
   piaOf,

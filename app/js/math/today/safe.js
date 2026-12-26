@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Safe to spend (Eli, answer to 682, Dec 12 2026). Two numbers, both about staying on the plan this month:
+//   Left in each category: the plan's amount for the group, less what was spent in it so far this month.
+//   Safe to spend overall: what is left for wants after needs, bills, debt payments and what the plan saves.
+// What was spent comes from the two places that exist: the bank and card files brought in (math/money/actual.js keeps each
+// month's totals) and spending logged in the money log (math/money/keep.js). Nothing here changes how much the plan sets
+// aside. Pure, except coverFrom, which store.change calls.
+import { cents } from '../core/small.js?v=b047a86d';
+import { RULES } from '../core/rules.js?v=b047a86d';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from '../core/picture.js?v=b047a86d';
+import { goalPlans } from '../plan/goalplans.js?v=b047a86d';
+import { keyDates } from '../plan/outlook.js?v=b047a86d';
+import { GROUPS } from '../money/actual.js?v=b047a86d';
+import { money, monthYear, addMonths } from '../core/fmt.js?v=b047a86d';
+/** @typedef {import('../../types.js').Plan} Plan */
+
+// The catch-all: spending logged with no group lands here, and wants are paid from here.
+const FLEX = 'spend_fun';
+// A category another one can be covered from: the ones a person can choose to spend less in this month. Home and
+// bills are owed whatever happens, so the room in them is not free until they are paid.
+const CAN_GIVE = ['spend_fun', 'spend_food', 'spend_move'];
+const DAY_WORDS = n => (n <= 0 ? 'last day of the month' : `${n} ${n === 1 ? 'day' : 'days'} to go`);
+
+// Free to spend in a whole month (Eli, Dec 12 2026): what is left for wants after needs, bills, debt payments and
+// what the plan saves. Needs are home, food and getting around (RULES.needGroups). Bills are bills and
+// subscriptions, the once-a-year costs, giving and money to a relative. null until all five spending groups are
+// in: a rough total cannot be split.
+/** @param {Plan} p */
+export function freeToSpend(p) {
+  const t = takeHome(p).v,
+    out = spending(p).v,
+    mins = minimums(p).v,
+    left = leftOver(p).v;
+  if (left == null || SPEND_KEYS.some(k => val(p, k) == null))
+    return { v: null, how: 'Needs pay and all five spending groups.' };
+  const needs = RULES.needGroups.reduce((s, k) => s + val(p, k), 0),
+    bills = out - needs - val(p, FLEX),
+    plan = Math.max(0, left),
+    raw = t - needs - bills - mins - plan,
+    v = Math.max(0, raw);
+  return {
+    v,
+    how:
+      `${money(t)} came in - ${money(needs)} needs (home, food, getting around) - ${money(bills)} bills (bills and ` +
+      `subscriptions, and any yearly costs, giving or money to a relative) - ${money(mins)} debt payments - ` +
+      `${money(plan)} your plan sets aside for savings and extra debt payments = ${money(raw)}` +
+      (raw < 0 ? ', so nothing is free this month' : '') +
+      '. This is for wants: fun and everything else.' +
+      (left < 0 ? ` The month is short by ${money(-left)}, and that comes off first.` : ''),
+  };
+}
+
+// The nearest date ahead among the steps of the road, being debt-free, and the person's own goals: the date the
+// money the plan sets aside is working on.
+/** @param {Plan} p */
+export function nextGoal(p, now = new Date()) {
+  return (
+    [
+      ...keyDates(p, now).filter(d => ['littlee', 'bige', 'heavyfree', 'debtfree', 'fi'].includes(d.id)),
+      ...goalPlans(p, now).map(g => ({ label: `Money for ${g.name}`, m: g.months })),
+    ]
+      .filter(d => d.m > 0)
+      .sort((a, b) => a.m - b.m)[0] ?? null
+  );
+}
+
+// What was spent in each group so far this month. A file brought in for this month counts up to its last day;
+// spending logged after that day is added on top, so a dollar is counted once. Logged spending with no group
+// counts as fun and everything else.
+/** @param {Plan} p */
+export function spentThisMonth(p, now = new Date()) {
+  const today = now.toISOString().slice(0, 10),
+    ym = today.slice(0, 7),
+    file = p.months?.[ym],
+    // Files kept before the last day was stored: the days they cover are taken as the first days of the month.
+    upTo = file ? (file.to ?? `${ym}-${String(file.days ?? 31).padStart(2, '0')}`) : '',
+    g = Object.fromEntries(GROUPS.map(([k]) => [k, file?.g?.[k] ?? 0]));
+  let logged = 0;
+  for (const f of p.flows ?? []) {
+    if (f.to !== 'out' || !f.at?.startsWith(ym) || f.at <= upTo) continue;
+    g[f.g in g ? f.g : FLEX] += f.amt;
+    logged += 1;
+  }
+  for (const k of Object.keys(g)) g[k] = cents(g[k]);
+  return { ym, g, any: !!file || logged > 0, fromFile: !!file, upTo: file ? upTo : null, logged };
+}
+
+// This month's amount for a group: the plan's amount, moved by what was covered from one category to another.
+const coversOf = (p, ym) => p.covers?.[ym] ?? [];
+const budgetOf = (p, ym, k) =>
+  (val(p, k) ?? 0) + coversOf(p, ym).reduce((s, c) => s + (c.to === k ? c.amt : 0) - (c.from === k ? c.amt : 0), 0);
+
+// How far a one-time amount moves the date the plan is working on: the plan sets aside `aside` a month, so the
+// amount is that many days of it. In words: "about 5 days", "about 3 weeks", "about 2 months".
+export function daysLater(over, aside) {
+  if (!(over > 0) || !(aside > 0)) return null;
+  const days = Math.max(1, Math.round((over / aside) * 30.44));
+  const words =
+    days < 14
+      ? `${days} ${days === 1 ? 'day' : 'days'}`
+      : days < 60
+        ? `${Math.round(days / 7)} weeks`
+        : `${Math.round(days / 30.44)} months`;
+  return { days, words: `about ${words}` };
+}
+
+// Left in each category, and safe to spend overall. null until every spending group has an amount.
+/** @param {Plan} p */
+export function safeToSpend(p, now = new Date()) {
+  const free = freeToSpend(p);
+  if (free.v == null) return null;
+  const spent = spentThisMonth(p, now),
+    ym = spent.ym,
+    [y, mo] = ym.split('-').map(Number),
+    daysLeft = new Date(Date.UTC(y, mo, 0)).getUTCDate() - now.getUTCDate(),
+    aside = Math.max(0, leftOver(p).v ?? 0),
+    goal = nextGoal(p, now);
+  const rows = GROUPS.map(([k, label]) => {
+    const of = budgetOf(p, ym, k),
+      used = spent.g[k],
+      left = cents(of - used);
+    return {
+      k,
+      label,
+      of,
+      spent: used,
+      left,
+      over: Math.max(0, -left),
+      // Filled in below when the category is over: the offers to cover it, and what happens if it is not.
+      covers: /** @type {{ from: string, to: string, amt: number, label: string }[]} */ ([]),
+      route: '',
+      line: left >= 0 ? `${label}: ${money(left)} left of ${money(of)}` : `${label}: ${money(-left)} over ${money(of)}`,
+    };
+  });
+  // Going over (Eli: "Recalculating route"): the date the plan is working on moves by the days of set-aside money
+  // the extra takes, unless it is covered from a category that still has room.
+  const room = k => rows.find(r => r.k === k).left;
+  for (const r of rows.filter(x => x.over > 0)) {
+    const later = daysLater(r.over, aside);
+    r.covers = CAN_GIVE.filter(k => k !== r.k && room(k) > 0)
+      .sort((a, b) => room(b) - room(a))
+      .map(k => {
+        const from = rows.find(x => x.k === k),
+          amt = Math.min(r.over, from.left);
+        return { from: k, to: r.k, amt, label: `Cover ${money(amt)} from ${from.label} (${money(from.left)} left)` };
+      });
+    r.route =
+      'Recalculating route. ' +
+      (later
+        ? `If nothing else changes, ${goal ? goal.label : 'the next date on your plan'} moves ${later.words} later` +
+          `${goal ? ` (it is ${monthYear(addMonths(now, goal.m))} now)` : ''}: ${money(r.over)} is ${later.words} of ` +
+          `the ${money(aside)} a month your plan sets aside.`
+        : `Nothing is set aside this month, so the ${money(r.over)} comes out of your cash.`) +
+      (r.covers.length ? ' Cover it from another category and nothing moves.' : '');
+  }
+  // Overall: the wants money, less what was spent on wants, less anything a need or a bill is still over its
+  // amount (that money has to come from somewhere, and this is where it comes from first), less what was moved out
+  // of wants to cover another category.
+  const flex = rows.find(r => r.k === FLEX),
+    given = cents((val(p, FLEX) ?? 0) - flex.of),
+    overElse = rows.filter(r => r.k !== FLEX).reduce((s, r) => s + r.over, 0),
+    raw = cents(free.v - given - flex.spent - overElse),
+    left = Math.max(0, raw),
+    past = rows.filter(r => r.over > 0).map(r => r.label);
+  return {
+    ym,
+    rows,
+    any: spent.any,
+    of: free.v,
+    left,
+    past: Math.max(0, -raw),
+    daysLeft,
+    value: spent.any ? `${money(left)} left of ${money(free.v)}` : money(free.v),
+    sub:
+      (spent.any ? '' : 'Nothing logged yet this month. ') +
+      DAY_WORDS(daysLeft).replace(/^./, c => c.toUpperCase()) +
+      (raw < 0 ? `. ${money(-raw)} past it: recalculating route` : ''),
+    // Staying inside every category means the dates hold (Eli, 2d).
+    holds: !past.length,
+    holdLine: past.length
+      ? `${past.join(' and ')} went past ${past.length === 1 ? 'its' : 'their'} amount this month. Cover it and the ` +
+        'dates on your plan hold.'
+      : 'You are inside every category, so the dates on your plan hold.',
+    how: !spent.any
+      ? `${free.how} Nothing is logged yet this month, so this is the full amount.`
+      : `${free.how} So far this month: ${money(flex.spent)} spent on fun and everything else` +
+        (given > 0 ? `, ${money(given)} moved to cover another category` : '') +
+        (overElse > 0 ? `, and ${money(overElse)} more than planned on needs and bills` : '') +
+        `. ${money(free.v)} - ${money(flex.spent + given + overElse)} = ${money(raw)}. ` +
+        (spent.fromFile
+          ? `Your files cover this month up to ${spent.upTo}; spending logged after that day is added. `
+          : 'From the spending in your money log. ') +
+        'Logged spending with no category counts as fun and everything else.',
+  };
+}
+
+// Cover a category that went over from one with room: this month only. The plan's own amounts stay as they are.
+/** @param {Plan} p */
+export function coverFrom(p, { from, to, amt }, now = new Date()) {
+  const ym = now.toISOString().slice(0, 7);
+  if (!(amt > 0) || from === to) return;
+  // Only this month's covers are kept.
+  p.covers = { [ym]: [...coversOf(p, ym), { from, to, amt: cents(amt) }] };
+}

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The lines behind the tabs of the L (js/math/stuff.js): each page shows what the math returns, and the rows add
+// The lines behind the tabs of the L (js/math/money/stuff.js): each page shows what the math returns, and the rows add
 // up to the totals the plan already uses.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moneyIn, moneyOut, have, allMath } from '../js/math/stuff.js';
-import { takeHome, spending, netWorth } from '../js/math/picture.js';
-import { SOURCE_KINDS } from '../js/math/income.js';
+import { moneyIn, moneyOut, have, allMath } from '../js/math/money/stuff.js';
+import { takeHome, spending, netWorth } from '../js/math/core/picture.js';
+import { SOURCE_KINDS } from '../js/math/core/income.js';
 
 const plan = () => ({
   a: {
@@ -77,7 +77,7 @@ test('Show the math: every main number comes with how it was worked out', () => 
 });
 
 test('the four numbers: safe to spend, net worth, the debt-free date, the time to the next goal', async () => {
-  const { fourNumbers } = await import('../js/math/today.js');
+  const { fourNumbers } = await import('../js/math/today/today.js');
   const four = fourNumbers(plan(), new Date('2026-12-12T12:00:00'));
   assert.deepEqual(
     four.map(x => x.label),
@@ -105,7 +105,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
   short.a.pay_amt = 500;
   assert.equal(fourNumbers(short)[0].value, '$0');
   // Two debt dates (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The tile leads with the first.
-  const { debtDates, outlook, keyDates } = await import('../js/math/outlook.js');
+  const { debtDates, outlook, keyDates } = await import('../js/math/plan/outlook.js');
   const two = plan();
   two.debts = [
     { id: 'c', kind: 'Credit card', bal: 4000, rate: 0.22, min: 100 },
@@ -142,7 +142,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
 });
 
 test('the real hourly wage: three taps, on paper against real, with the idea credited', async () => {
-  const { trueWage, hourly } = await import('../js/math/joy.js');
+  const { trueWage, hourly } = await import('../js/math/money/joy.js');
   const p = plan();
   assert.equal(trueWage(p), null); // not until the three taps are in
   const before = hourly(p);
@@ -161,8 +161,8 @@ test('the real hourly wage: three taps, on paper against real, with the idea cre
 });
 
 test('things to do: five sizes, a mix of quick and big, a date in words, Not now, and Keep doing this', async () => {
-  const { thingsToDo, sized, keepDoing, setAsideList, SIZES } = await import('../js/math/todo.js');
-  const { nextMoves } = await import('../js/math/moves.js');
+  const { thingsToDo, sized, keepDoing, setAsideList, SIZES } = await import('../js/math/today/todo.js');
+  const { nextMoves } = await import('../js/math/today/moves.js');
   const NOW = new Date('2026-12-12T12:00:00');
   assert.deepEqual(Object.values(SIZES), ['2 minutes', '1 hour', 'An afternoon', 'A few weeks', 'A big project']);
   const p = plan();
@@ -204,7 +204,7 @@ test('things to do: five sizes, a mix of quick and big, a date in words, Not now
 });
 
 test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and giving is a switch', async () => {
-  const { beside, path } = await import('../js/math/path.js');
+  const { beside, path } = await import('../js/math/today/path.js');
   const NOW = new Date('2026-12-12T12:00:00');
   const p = plan();
   assert.equal(path(p).length, 9); // SPARKS and giving are not numbered steps
@@ -222,12 +222,12 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
   p.a.giving_year = 1200;
   assert.match(beside(p, NOW).giving.line, /^On\. \$1,200 a year, about \$100 a month/);
   // On, giving is money going out: spending rises by $100 a month, left over falls by it, and the dates move.
-  const { spending, leftOver } = await import('../js/math/picture.js');
+  const { spending, leftOver } = await import('../js/math/core/picture.js');
   const off = { ...p, a: { ...p.a, giving_on: 'no' } };
   assert.equal(spending(p).v - spending(off).v, 100);
   assert.equal(leftOver(off).v - leftOver(p).v, 100);
   assert.match(spending(p).how, /\$100 of giving/);
-  const { outlook } = await import('../js/math/outlook.js');
+  const { outlook } = await import('../js/math/plan/outlook.js');
   assert.ok((outlook(p, NOW).fiAge ?? 99) >= (outlook(off, NOW).fiAge ?? 99), 'giving never brings FI closer');
   // Enough invested to coast: SPARKS is open, with this year's Roth top-up as its one check.
   p.accounts[1].bal = 3000000;
@@ -242,7 +242,7 @@ test('beside the road: SPARKS opens at Coast FI with a yearly Roth check, and gi
 });
 
 test('the life view: Can and Want for each milestone, the gap with one way to close it, and the cost of a new rank', async () => {
-  const { milestones, rankCost, rankedGoals, dateWords, wantTaps, CAN_NOTE } = await import('../js/math/life.js');
+  const { milestones, rankCost, rankedGoals, dateWords, wantTaps, CAN_NOTE } = await import('../js/math/plan/life.js');
   assert.equal(CAN_NOTE, 'This assumes your left-over money goes to your goals.');
   const NOW = new Date('2026-12-12T12:00:00');
   const p = plan();
@@ -293,8 +293,8 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
 });
 
 test('home amounts to tap run from $100,000 to $2,000,000, starting from the typical price where the person lives', async () => {
-  const { homeAmounts, typicalHome } = await import('../js/math/homes.js');
-  const { runSim } = await import('../js/math/sims.js');
+  const { homeAmounts, typicalHome } = await import('../js/math/core/homes.js');
+  const { runSim } = await import('../js/math/whatif/sims.js');
   const us = homeAmounts(plan());
   assert.deepEqual(us[0], [415000, '$415,000, typical in the United States']);
   assert.equal(us[1][0], 100000);

@@ -3,12 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { snapshot, checkin, likelyNow, keyDates, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
+import { snapshot, checkin, likelyNow, keyDates, outlook, agesSay, fiMoved } from '../js/math/plan/outlook.js';
 import { CLIENTS } from './clients.js';
-import { runSim, RUN } from '../js/math/sims.js';
-import { retirement } from '../js/math/retire.js';
-import { forecast } from '../js/math/forecast.js';
-import { leftOver, usableCash, hasPay } from '../js/math/picture.js';
+import { runSim, RUN } from '../js/math/whatif/sims.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { leftOver, usableCash, hasPay } from '../js/math/core/picture.js';
 
 const { sims } = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url)));
 const NOW = new Date(2026, 11, 4),
@@ -48,7 +48,7 @@ test('check-in: a snapshot each time, due after 30 days, and what moved since th
   const p = base();
   assert.equal(checkin(p, NOW).due, true);
   p.history = [snapshot(p, new Date(2026, 10, 1))];
-  // The snapshot also keeps what came in and went out that month, as the plan had it (math/progress.js reads them).
+  // The snapshot also keeps what came in and went out that month, as the plan had it (math/today/progress.js reads them).
   const { in: cameIn, out: wentOut, ...rest } = p.history[0];
   assert.deepEqual(rest, { at: '2026-11-01', nw: 63000, cash: 9000, inv: 60000, owe: 6000 });
   assert.ok((cameIn == null || cameIn > 0) && (wentOut == null || wentOut > 0));

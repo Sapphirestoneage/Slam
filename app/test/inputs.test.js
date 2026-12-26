@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sortOut } from '../js/math/actual.js';
-import { readBank } from '../js/math/bankfile.js';
-import { pdfRows } from '../js/math/pdf.js';
-import { typed } from '../js/math/fmt.js';
+import { sortOut } from '../js/math/money/actual.js';
+import { readBank } from '../js/math/money/bankfile.js';
+import { pdfRows } from '../js/math/money/pdf.js';
+import { typed } from '../js/math/core/fmt.js';
 import * as csv from '../../js/import/csv.js';
 
 const words = JSON.parse(readFileSync(new URL('../data/places.json', import.meta.url))).words;
@@ -162,10 +162,10 @@ test('a typed amount reads the way it was meant', () => {
 
 // A debt on the list with no balance yet is not "nothing owed".
 test('a debt with no balance yet: no page says nothing is owed, and the one-page plan keeps it open', async () => {
-  const { fourNumbers } = await import('../js/math/today.js');
-  const { keepDoing } = await import('../js/math/todo.js');
-  const { pieces } = await import('../js/math/onepage.js');
-  const { focusAll } = await import('../js/math/focus.js');
+  const { fourNumbers } = await import('../js/math/today/today.js');
+  const { keepDoing } = await import('../js/math/today/todo.js');
+  const { pieces } = await import('../js/math/plan/onepage.js');
+  const { focusAll } = await import('../js/math/today/focus.js');
   const NOW = new Date(2026, 11, 1),
     p = {
       a: {

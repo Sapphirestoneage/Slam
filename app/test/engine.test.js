@@ -18,17 +18,24 @@ test('a shared core file has no imports, so every part of SLAM can read it as it
 
 test('the app reads the shared rules and keeps no second copy of them', () => {
   const uses = {
-    'tax.js': ['byBrackets', 'childTaxCredit', 'eitcOf'],
-    'social.js': ['fullRetirementMonths', 'piaOf', 'claimFactor', 'spousalExcess', 'spousalFactor', 'aimeFromPay'],
-    'joy.js': ['enJoy', 'enCurve', 'enEnough'],
+    'tax/tax.js': ['byBrackets', 'childTaxCredit', 'eitcOf'],
+    'retire/social.js': [
+      'fullRetirementMonths',
+      'piaOf',
+      'claimFactor',
+      'spousalExcess',
+      'spousalFactor',
+      'aimeFromPay',
+    ],
+    'money/joy.js': ['enJoy', 'enCurve', 'enEnough'],
   };
   for (const [file, names] of Object.entries(uses)) {
     const src = read(file);
     for (const n of names) {
-      assert.match(src, new RegExp(`import \\{[^}]*\\b${n}\\b[^}]*\\} from './shared/`), `${file} imports ${n}`);
+      assert.match(src, new RegExp(`import \\{[^}]*\\b${n}\\b[^}]*\\} from '../shared/`), `${file} imports ${n}`);
       assert.doesNotMatch(src, new RegExp(`function ${n}\\b|const ${n} =`), `${file} has its own ${n}`);
     }
   }
   // The rates of the benefit formula are used in one place only: the shared file.
-  assert.doesNotMatch(read('social.js'), /piaRate1|bendPoint1|earlyFirst36|spousalFirst36/);
+  assert.doesNotMatch(read('retire/social.js'), /piaRate1|bendPoint1|earlyFirst36|spousalFirst36/);
 });

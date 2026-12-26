@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Writes app/js/math/ref.js from data/reference-2026.json: the tax tables, limits and Social Security numbers the
+// Writes app/js/math/core/ref.js from data/reference-2026.json: the tax tables, limits and Social Security numbers the
 // app's math needs, and nothing else. Also writes app/data/history.json from data/history-returns.json: each year's
 // return after inflation for stocks and bonds, for the stress test. One source of truth: change the number in data/reference-2026.json (with its
 // source and date), then run `node tools/app_reference.cjs`. app/test/tax.test.js fails when the two differ.
@@ -106,7 +106,7 @@ function places(d) {
 }
 module.exports = { build, history, places };
 if (require.main === module) {
-  const out = path.join(__dirname, '../app/js/math/ref.js');
+  const out = path.join(__dirname, '../app/js/math/core/ref.js');
   fs.writeFileSync(out, `${header}export const REF = ${JSON.stringify(build(src), null, 2)};\n`);
   console.log(`wrote ${path.relative(process.cwd(), out)} for ${src.year}`);
   const past = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/history-returns.json'), 'utf8'));

@@ -3,13 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { takeHome, leftOver, littleE } from '../js/math/picture.js';
-import { path } from '../js/math/path.js';
-import { nextMoves, candidates } from '../js/math/moves.js';
-import { focus, focusAll, wants, CAME_FOR } from '../js/math/focus.js';
+import { takeHome, leftOver, littleE } from '../js/math/core/picture.js';
+import { path } from '../js/math/today/path.js';
+import { nextMoves, candidates } from '../js/math/today/moves.js';
+import { focus, focusAll, wants, CAME_FOR } from '../js/math/today/focus.js';
 import { steps, roundMap, subMap, because, progress, answered, bandsOf, stillOpen } from '../js/flow.js';
-import { checkMoves } from '../js/math/checks.js';
-import { safety } from '../js/math/outlook.js';
+import { checkMoves } from '../js/math/today/checks.js';
+import { safety } from '../js/math/plan/outlook.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
@@ -376,7 +376,7 @@ test('stillOpen: nothing to show once every question has an answer', () => {
 
 // On a call: what to ask next.
 test('askNext: open questions first, then guesses to check, then skipped amounts, then the next level', async () => {
-  const { askNext } = await import('../js/math/coach.js');
+  const { askNext } = await import('../js/math/people/coach.js');
   const fresh = { a: { why: ['okay'] }, st: { age: 'skip' }, debts: [], accounts: [] },
     first = askNext(fresh, data, NOW);
   assert.equal(first.length, 5);

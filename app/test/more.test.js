@@ -4,15 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isFederal } from '../js/math/picture.js';
-import { goalPlans, goalPlan } from '../js/math/goalplans.js';
-import { forecast } from '../js/math/forecast.js';
-import { candidates } from '../js/math/moves.js';
-import { runSim } from '../js/math/sims.js';
-import { levelPayment, repay, planPayments } from '../js/math/sims-money.js';
-import { afterWork } from '../js/math/later.js';
-import { agenda, recap, sheet } from '../js/math/coach.js';
-import { appHome } from '../js/math/invite.js';
+import { isFederal } from '../js/math/core/picture.js';
+import { goalPlans, goalPlan } from '../js/math/plan/goalplans.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { candidates } from '../js/math/today/moves.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { levelPayment, repay, planPayments } from '../js/math/whatif/loans.js';
+import { afterWork } from '../js/math/retire/later.js';
+import { agenda, recap, sheet } from '../js/math/people/coach.js';
+import { appHome } from '../js/math/people/invite.js';
 import * as old from '../../js/math/studentloan.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));

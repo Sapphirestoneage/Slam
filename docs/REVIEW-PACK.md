@@ -33,7 +33,7 @@ Three things to know before you start.
 
 ### 3.1 Planning assumptions
 
-Source file for all rows: `app/js/math/rules.js` (`RULES` and `SIM`). The dates come from the comments in that file or from `js/registry/assumptions.js`.
+Source file for all rows: `app/js/math/core/rules.js` (`RULES` and `SIM`). The dates come from the comments in that file or from `js/registry/assumptions.js`.
 
 | Assumption | Value | Source | Date | Where in code |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ Source file for all rows: `app/js/math/rules.js` (`RULES` and `SIM`). The dates 
 
 ### 3.2 Federal tax, 2026
 
-Source file: `data/reference-2026.json`. The app reads a copy, `app/js/math/ref.js`. The "Source" column is the source text in `js/registry/assumptions.js` or in the reference file.
+Source file: `data/reference-2026.json`. The app reads a copy, `app/js/math/core/ref.js`. The "Source" column is the source text in `js/registry/assumptions.js` or in the reference file.
 
 | Assumption | Value | Source | Date | Where in code |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ Source for all rows: `socialSecurity` in `data/reference-2026.json`.
 | Assumption | Value | Source | Date | Where in code |
 |---|---|---|---|---|
 | Yearly returns after inflation, US stocks and 10-year government bonds | 152 years, 1871 to 2022 | Robert J. Shiller, Online Data, as published at github.com/datasets/s-and-p-500 | Fetched 2026-11-12 | `app/data/history.json` |
-| Default mix in the replay | 75% stocks, 25% bonds. The person can pick 100% or 60% stocks | SLAM rule | No date in code | `MIXES` in `app/js/math/later.js` |
+| Default mix in the replay | 75% stocks, 25% bonds. The person can pick 100% or 60% stocks | SLAM rule | No date in code | `MIXES` in `app/js/math/retire/later.js` |
 
 ### 3.7 Payroll and other tax rules
 
@@ -171,10 +171,10 @@ Source file: `app/data/payroll-2026.json`. Every rule in it has the date 2026-12
 | Assumption | Value | Source | Where in code |
 |---|---|---|---|
 | Engine | The retirement engine of Zack Williams, MIT license, commit 09f6a13 of github.com/boatbomber/RetirementPlanner | `game/vendor/RETIRE-ENGINE-LICENSE.txt` | `game/vendor/retire-engine.js` |
-| Number of runs and seed | 1,000 runs. Seed 20261123, so the same plan gives the same answer | SLAM rule | `RUNS`, `SEED` in `app/js/math/retireplan.js` |
+| Number of runs and seed | 1,000 runs. Seed 20261123, so the same plan gives the same answer | SLAM rule | `RUNS`, `SEED` in `app/js/math/retire/retireplan.js` |
 | Inflation | Fixed at 2% | `SIM.inflation` | `scenarioOf` in `retireplan.js` |
 | Market returns | The engine's own defaults. The adapter treats them as returns before inflation. US large companies: mean 5.5% a year, spread 18.5%. US small companies: 6.5%, 22%. Developed markets abroad: 6.5%, 19%. US bonds: 1.75%, 6.5%. Inflation-protected bonds: 1.8%, 5% | The engine's `DEFAULT_CMA`. SLAM did not choose these numbers | `E.defaults` |
-| Mix | Stocks: 70% US large, 15% US small, 15% abroad. The rest: 85% bonds, 15% inflation-protected bonds. Default 75% stocks | SLAM rule | `mixOf` in `app/js/math/retireways.js` |
+| Mix | Stocks: 70% US large, 15% US small, 15% abroad. The rest: 85% bonds, 15% inflation-protected bonds. Default 75% stocks | SLAM rule | `mixOf` in `app/js/math/retire/retireways.js` |
 | Target in the solver | 90 of 100 | SLAM rule | `TARGET` |
 
 ## 4. Methods
@@ -183,7 +183,7 @@ Each method is in one math file. Each number on a screen has a "Show the math" l
 
 ### 4.1 Take-home and left over
 
-File: `app/js/math/picture.js`.
+File: `app/js/math/core/picture.js`.
 
 - The app asks for take-home pay: the amount that lands in the bank. It does not work take-home out from gross pay.
 - Take-home a month = one paycheck x paychecks a month (52/12 for weekly, 26/12 for every two weeks, 2 for twice a month).
@@ -193,7 +193,7 @@ File: `app/js/math/picture.js`.
 
 ### 4.2 Tax for the year
 
-Files: `app/js/math/tax.js`, `app/js/math/statetax.js`.
+Files: `app/js/math/tax/tax.js`, `app/js/math/tax/statetax.js`.
 
 - Gross pay is the person's answer. If there is none, the app finds the gross pay that leaves the take-home they gave. The screen marks it as an estimate.
 - AGI = gross pay - lines taken before tax - student loan interest - half of self-employment tax + the taxed part of Social Security.
@@ -204,7 +204,7 @@ Files: `app/js/math/tax.js`, `app/js/math/statetax.js`.
 
 ### 4.3 The paycheck rebuild and the W-2 projection
 
-File: `app/js/math/paycheck.js`. Rules: `app/data/payroll-2026.json`.
+File: `app/js/math/tax/paycheck.js`. Rules: `app/data/payroll-2026.json`.
 
 - Taxed pay = gross pay - the lines that lower income tax.
 - Federal tax for one paycheck follows IRS Publication 15-T, Worksheet 1A: ((taxed pay x paychecks a year + Step 4(a) - Step 4(b) - standard deduction) through the brackets - Step 3) / paychecks + Step 4(c).
@@ -215,7 +215,7 @@ File: `app/js/math/paycheck.js`. Rules: `app/data/payroll-2026.json`.
 
 ### 4.4 The tax view in Form 1040 order
 
-File: `app/js/math/taxview.js`.
+File: `app/js/math/tax/taxview.js`.
 
 - It holds no tax rule. Every amount comes from the function in 4.2.
 - It lays the year out by the lines of Form 1040: wages (1a), adjustments (10), AGI (11), deduction (12), taxable income (15), tax (16), credits (19, 20, 27), total tax (24), tax taken from pay (25), refund (34) or amount owed (37).
@@ -225,7 +225,7 @@ File: `app/js/math/taxview.js`.
 
 ### 4.5 The FI number
 
-Files: `app/js/math/retire.js`, `app/js/math/after.js`.
+Files: `app/js/math/retire/retire.js`, `app/js/math/retire/after.js`.
 
 - Everyday part = a year of spending once work is optional / the withdrawal rate. At 4% this is 25 times yearly spending.
 - Health part, from 65: a year of Medicare costs for each person / the withdrawal rate. It is marked down by the plan's return for each year until 65.
@@ -235,7 +235,7 @@ Files: `app/js/math/retire.js`, `app/js/math/after.js`.
 
 ### 4.6 The age work becomes optional
 
-Files: `app/js/math/forecast.js`, `app/js/math/retire.js`.
+Files: `app/js/math/plan/forecast.js`, `app/js/math/retire/retire.js`.
 
 - The forecast goes month by month. Each month the invested money grows by (1 + return)^(1/12), then that month's money goes in.
 - The left-over money follows one order: the checking buffer, little e, heavy debt, big e, then investing. A payment freed by a debt that is gone joins in.
@@ -245,7 +245,7 @@ Files: `app/js/math/forecast.js`, `app/js/math/retire.js`.
 
 ### 4.7 Debt payoff date
 
-File: `app/js/math/debt.js`. The plan is `debtPlan` in `app/js/math/moves.js`.
+File: `app/js/math/core/debt.js`. The plan is `debtPlan` in `app/js/math/today/moves.js`.
 
 - Each month: interest = balance x rate / 12. Then each debt gets its own payment.
 - The extra money (the left over) goes to the heavy debt with the highest rate first. It starts after the buffer and little e are full.
@@ -255,7 +255,7 @@ File: `app/js/math/debt.js`. The plan is `debtPlan` in `app/js/math/moves.js`.
 
 ### 4.8 Social Security estimate
 
-File: `app/js/math/social.js`. The rules are in `app/js/math/shared/socialsecurity.js`.
+File: `app/js/math/retire/social.js`. The rules are in `app/js/math/shared/socialsecurity.js`.
 
 - If the person gives the benefit from their statement, the app uses it.
 - If not: today's pay for every year from age 22 to the stop age, the best 35 years averaged (short careers count zeros), through the three-step formula in 3.4.
@@ -266,7 +266,7 @@ File: `app/js/math/social.js`. The rules are in `app/js/math/shared/socialsecuri
 
 ### 4.9 The history replay: "lasted in N of M stretches"
 
-File: `app/js/math/later.js`. Data: `app/data/history.json`.
+File: `app/js/math/retire/later.js`. Data: `app/data/history.json`.
 
 - Start with the FI number at the age the plan gets there.
 - Each year: take out what the plan needs, then grow what is left by that year's real return of the mix (75% stocks by default).
@@ -276,7 +276,7 @@ File: `app/js/math/later.js`. Data: `app/data/history.json`.
 
 ### 4.10 Random markets: "X of 100 work"
 
-File: `app/js/math/retireplan.js`. It is the one adapter to the MIT-licensed retirement engine of Zack Williams in `game/vendor`.
+File: `app/js/math/retire/retireplan.js`. It is the one adapter to the MIT-licensed retirement engine of Zack Williams in `game/vendor`.
 
 - The adapter turns the plan into the engine's scenario. The engine runs 1,000 random markets with a fixed seed. X = the share of runs in which the money lasted to 95, as a count out of 100.
 - **The market assumptions are the engine's own defaults (3.8). They differ from SLAM's 7% after inflation.** The engine's mean for US large companies is 5.5% a year before inflation. With inflation at 2%, that is about 3.4% after inflation.
@@ -287,7 +287,7 @@ File: `app/js/math/retireplan.js`. It is the one adapter to the MIT-licensed ret
 
 ### 4.11 Net worth and the emergency fund targets
 
-File: `app/js/math/picture.js`.
+File: `app/js/math/core/picture.js`.
 
 - Net worth = cash + retirement accounts + other investments + home value - what is owed + (a business's cash - what the business owes).
 - Little e = $1,000, or the highest insurance deductible if that is smaller.
@@ -572,7 +572,7 @@ The test names each one. It fails if one of them starts to agree and the list is
 - Many 2026 figures were read through a web search of other sites, or written from memory. Section 3 marks them. No payroll rule in `app/data/payroll-2026.json` has been checked against its source by a person.
 - The New York rules beyond the brackets are the 2025 form rules with the 2026 amounts. The 2026 forms were not out when they were written.
 
-**Tax.** The first five lines are the list the tax view shows on its screen (`LIMITS` in `app/js/math/taxview.js`).
+**Tax.** The first five lines are the list the tax view shows on its screen (`LIMITS` in `app/js/math/tax/taxview.js`).
 
 - Interest, dividends and gains from selling investments are not counted, unless the person adds them.
 - No second state. New York is the only state with its own brackets. For any other state, one flat rate that the person gives stands in.
@@ -663,110 +663,110 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Area | Input or output | SLAM | Note |
 |---|---|---|---|
 | Input: household | Who is in the household (each adult, with age or birth date) | has it differently | On purpose: the plan asks for an age and whether there is a partner, not a name or a birth date. `app/data/questions.json` (`age`, `couple`, `p_age`). |
-| Input: household | Children and other people who depend on the household | has it | `app/data/questions.json` (`dependents`, `kids_n`), used by `app/js/math/tax.js`. |
-| Input: household | The person can fill in the plan, not only the professional | has it | Alone, or with a coach on a call: `app/js/screens/call.js`, `app/js/screens/together.js`, `app/js/screens/invite.js`. |
-| Input: household | Made-up data to start from before real numbers are in | has it differently | On purpose: typical numbers stand in, greyed, until each real answer replaces one. `app/js/math/rough.js`. |
-| Input: household | The professional can change the intake questions | has it | The admin edits wording, order and when a question shows: `app/js/screens/editor.js`. |
-| Input: income | Pay from a job | has it differently | On purpose: the plan asks for take-home pay, the number people know. Gross pay is worked back (`app/js/math/tax.js`) or taken from the stub (`app/js/math/paycheck.js`). |
-| Input: income | How often pay arrives | has it | `pay_every` in `app/data/questions.json`; pay periods in `app/js/math/paycheck.js`. |
-| Input: income | One paycheck rebuilt from gross pay to net pay, line by line | has it | `app/js/math/paycheck.js`, screen `#/paycheck`. It compares with the real stub and flags a line off by more than $5. Rules in `app/data/payroll-2026.json`. |
-| Input: income | Form W-4 or other withholding settings | has it | `federalWithholding` in `app/js/math/paycheck.js` (IRS Pub 15-T). |
-| Input: income | Workplace plan saving as dollars, a percent of pay, or the yearly limit | has it differently | Gap: dollars only (`retire_monthly`, and the pre-tax lines of the stub in `app/js/math/paycheck.js`). No percent of pay and no "up to the limit" choice. |
+| Input: household | Children and other people who depend on the household | has it | `app/data/questions.json` (`dependents`, `kids_n`), used by `app/js/math/tax/tax.js`. |
+| Input: household | The person can fill in the plan, not only the professional | has it | Alone, or with a coach on a call: `app/js/screens/people/call.js`, `app/js/screens/people/together.js`, `app/js/screens/people/invite.js`. |
+| Input: household | Made-up data to start from before real numbers are in | has it differently | On purpose: typical numbers stand in, greyed, until each real answer replaces one. `app/js/math/core/rough.js`. |
+| Input: household | The professional can change the intake questions | has it | The admin edits wording, order and when a question shows: `app/js/screens/people/editor.js`. |
+| Input: income | Pay from a job | has it differently | On purpose: the plan asks for take-home pay, the number people know. Gross pay is worked back (`app/js/math/tax/tax.js`) or taken from the stub (`app/js/math/tax/paycheck.js`). |
+| Input: income | How often pay arrives | has it | `pay_every` in `app/data/questions.json`; pay periods in `app/js/math/tax/paycheck.js`. |
+| Input: income | One paycheck rebuilt from gross pay to net pay, line by line | has it | `app/js/math/tax/paycheck.js`, screen `#/paycheck`. It compares with the real stub and flags a line off by more than $5. Rules in `app/data/payroll-2026.json`. |
+| Input: income | Form W-4 or other withholding settings | has it | `federalWithholding` in `app/js/math/tax/paycheck.js` (IRS Pub 15-T). |
+| Input: income | Workplace plan saving as dollars, a percent of pay, or the yearly limit | has it differently | Gap: dollars only (`retire_monthly`, and the pre-tax lines of the stub in `app/js/math/tax/paycheck.js`). No percent of pay and no "up to the limit" choice. |
 | Input: income | Employer match | has it differently | Gap: the plan asks whether the match is taken and for one amount (`match`, `match_amt`). It has no match formula by tiers. |
-| Input: income | Income from self-employment or a business | has it | `work` answer and income sources (`app/js/math/income.js`); self-employment tax in `app/js/math/tax.js`. |
+| Input: income | Income from self-employment or a business | has it | `work` answer and income sources (`app/js/math/core/income.js`); self-employment tax in `app/js/math/tax/tax.js`. |
 | Input: income | Pay in company stock (options, units that vest, purchase plans) | missing | Later: `BACKLOG.md` BL.6 (vesting schedule). |
-| Input: income | Rent from a property | has it differently | Gap: rent is one line under other income (`app/js/math/income.js`). The plan has no property costs and no rental tax lines. |
+| Input: income | Rent from a property | has it differently | Gap: rent is one line under other income (`app/js/math/core/income.js`). The plan has no property costs and no rental tax lines. |
 | Input: income | One-time money coming in (a windfall, an inheritance) | missing | Later: `SPEC-DRIFT.md` F210 (expected inheritance). |
-| Input: taxes | Filing status | has it | `filing` in `app/data/questions.json`; `app/js/math/tax.js`. |
-| Input: taxes | State of residence, for state tax | has it differently | Gap: New York (state and city) by its own brackets and credits. Any other state by one rate. `app/js/math/statetax.js`. |
-| Input: taxes | Bring in a federal return (Form 1040) as a PDF | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. No scans yet. `app/js/math/docread.js`, screen `#/docs`. In the build now (not in the tree on 2026-12-26). |
-| Input: taxes | Bring in a W-2, a 1099 or a pay stub | has it differently | Gap: pay stub and W-2 as text PDFs only, no 1099 and no photo. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
-| Input: taxes | Deductions: the standard amount or an itemized list | has it | `app/js/math/tax.js` takes the larger one; `app/js/math/taxview.js` shows which. `SPEC-DRIFT.md` F039 still lists this as not built. |
+| Input: taxes | Filing status | has it | `filing` in `app/data/questions.json`; `app/js/math/tax/tax.js`. |
+| Input: taxes | State of residence, for state tax | has it differently | Gap: New York (state and city) by its own brackets and credits. Any other state by one rate. `app/js/math/tax/statetax.js`. |
+| Input: taxes | Bring in a federal return (Form 1040) as a PDF | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. No scans yet. `app/js/math/docs/docread.js`, screen `#/docs`. In the build now (not in the tree on 2026-12-26). |
+| Input: taxes | Bring in a W-2, a 1099 or a pay stub | has it differently | Gap: pay stub and W-2 as text PDFs only, no 1099 and no photo. `app/js/math/docs/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Input: taxes | Deductions: the standard amount or an itemized list | has it | `app/js/math/tax/tax.js` takes the larger one; `app/js/math/tax/taxview.js` shows which. `SPEC-DRIFT.md` F039 still lists this as not built. |
 | Input: taxes | Choice of which future tax law to assume | missing | Gap: next year in the tax view uses the 2026 rules. The 2027 numbers are not in the data yet. |
-| Input: spending | Living costs as one total | has it | `spend_total`; `app/js/math/guess.js`. |
-| Input: spending | A budget by category | has it | Five spending groups in `app/data/questions.json`; `app/js/math/safe.js`, `app/js/math/keep.js`. |
-| Input: spending | Spending after work stops, set apart from spending today | has it | `ret_spend`; everyday spending by age in `app/js/math/after.js`. |
-| Input: spending | Health care and Medicare costs | has it | Own cover, then Medicare premiums and out-of-pocket costs, each person: `app/js/math/after.js`. |
-| Input: spending | Cost of long-term care | has it | A what-if late in life: `app/js/math/after.js`, `app/js/screens/later.js`. |
-| Input: debts | Loans and cards with balance, rate and payment | has it | Ten debt kinds in `app/js/math/rules.js`; `app/js/screens/ledger.js`; `app/js/math/debt.js`. |
-| Input: debts | A mortgage linked to its home | has it differently | Gap: the mortgage is a debt line and the home value is an account line. Nothing links the two. `app/js/math/rules.js`, `app/js/math/homes.js`. |
-| Input: debts | Extra payments on a debt | has it | `extra` in `app/js/math/debt.js`; simulator "Pay extra on a debt, or invest it" (`app/data/sims.json`). |
-| Input: debts | Order of payoff: highest rate first or smallest balance first | has it | Simulator "Which debt first": `app/js/math/sims-money.js`. |
-| Input: debts | What a refinance would change | has it | Simulator "Refinance a debt": `app/js/math/sims-money.js`. |
-| Input: accounts | Account kinds: workplace plan, IRA, Roth, HSA, education plan, taxable | has it differently | Gap: twelve kinds in `app/js/math/rules.js`, with no 529 and no 457 kind. Those go under "Something else". |
+| Input: spending | Living costs as one total | has it | `spend_total`; `app/js/math/core/guess.js`. |
+| Input: spending | A budget by category | has it | Five spending groups in `app/data/questions.json`; `app/js/math/today/safe.js`, `app/js/math/money/keep.js`. |
+| Input: spending | Spending after work stops, set apart from spending today | has it | `ret_spend`; everyday spending by age in `app/js/math/retire/after.js`. |
+| Input: spending | Health care and Medicare costs | has it | Own cover, then Medicare premiums and out-of-pocket costs, each person: `app/js/math/retire/after.js`. |
+| Input: spending | Cost of long-term care | has it | A what-if late in life: `app/js/math/retire/after.js`, `app/js/screens/plan/later.js`. |
+| Input: debts | Loans and cards with balance, rate and payment | has it | Ten debt kinds in `app/js/math/core/rules.js`; `app/js/screens/money/ledger.js`; `app/js/math/core/debt.js`. |
+| Input: debts | A mortgage linked to its home | has it differently | Gap: the mortgage is a debt line and the home value is an account line. Nothing links the two. `app/js/math/core/rules.js`, `app/js/math/core/homes.js`. |
+| Input: debts | Extra payments on a debt | has it | `extra` in `app/js/math/core/debt.js`; simulator "Pay extra on a debt, or invest it" (`app/data/sims.json`). |
+| Input: debts | Order of payoff: highest rate first or smallest balance first | has it | Simulator "Which debt first": `app/js/math/whatif/sims-money.js`. |
+| Input: debts | What a refinance would change | has it | Simulator "Refinance a debt": `app/js/math/whatif/sims-money.js`. |
+| Input: accounts | Account kinds: workplace plan, IRA, Roth, HSA, education plan, taxable | has it differently | Gap: twelve kinds in `app/js/math/core/rules.js`, with no 529 and no 457 kind. Those go under "Something else". |
 | Input: accounts | Holdings listed one by one, by ticker | missing | Later: `BACKLOG.md` BL.2 (look up tickers and fund data). |
-| Input: accounts | What was paid for an investment (cost basis) | has it differently | Gap: one rule stands in for every taxable account. Half of what comes out counts as growth (`gainShare` in `app/js/math/rules.js`). |
-| Input: accounts | Homes and other things owned | has it | Home value is an account kind (`app/js/math/rules.js`); amounts to tap in `app/js/math/homes.js`. |
-| Input: accounts | Assumed return and inflation | has it differently | On purpose: one set of assumptions, each with its source, so every screen agrees (`app/js/math/rules.js`). The person picks the share in stocks (`app/js/math/later.js`). |
+| Input: accounts | What was paid for an investment (cost basis) | has it differently | Gap: one rule stands in for every taxable account. Half of what comes out counts as growth (`gainShare` in `app/js/math/core/rules.js`). |
+| Input: accounts | Homes and other things owned | has it | Home value is an account kind (`app/js/math/core/rules.js`); amounts to tap in `app/js/math/core/homes.js`. |
+| Input: accounts | Assumed return and inflation | has it differently | On purpose: one set of assumptions, each with its source, so every screen agrees (`app/js/math/core/rules.js`). The person picks the share in stocks (`app/js/math/retire/later.js`). |
 | Input: insurance | Life insurance policies | has it differently | Gap: one answer and one amount (`life`, `life_amt`). No list of policies. |
 | Input: insurance | Disability and long-term care policies | has it differently | Gap: one answer about disability cover (`disability`). No policy details and no long-term care policy. |
 | Input: insurance | Home, car and umbrella policies | missing | Gap. |
-| Input: insurance | Annuities | missing | Gap. ("Annuity math" in `app/js/math/retireways.js` is a way to take money out, not an annuity the person owns.) |
+| Input: insurance | Annuities | missing | Gap. ("Annuity math" in `app/js/math/retire/retireways.js` is a way to take money out, not an annuity the person owns.) |
 | Input: goals | Age to stop working | has it | `retire_age`; simulator "Stop working earlier or later". |
-| Input: goals | Paying for education | has it | Goal kinds for school and for the kids' tuition: `app/js/math/goalplans.js`. |
-| Input: goals | A large purchase | has it | `app/js/math/goalplans.js`; simulators "Buy a car" and "A big one-time spend". |
-| Input: goals | Goals put in order of importance | has it | The rank decides which goal gets spare money first: `app/js/math/life.js`; drag to rank in `app/js/screens/life.js`. |
-| Input: goals | Life events on a timeline | has it | Each milestone has a "can" date and a "want" date: `app/js/math/life.js`, `app/js/screens/life.js`. |
+| Input: goals | Paying for education | has it | Goal kinds for school and for the kids' tuition: `app/js/math/plan/goalplans.js`. |
+| Input: goals | A large purchase | has it | `app/js/math/plan/goalplans.js`; simulators "Buy a car" and "A big one-time spend". |
+| Input: goals | Goals put in order of importance | has it | The rank decides which goal gets spare money first: `app/js/math/plan/life.js`; drag to rank in `app/js/screens/plan/life.js`. |
+| Input: goals | Life events on a timeline | has it | Each milestone has a "can" date and a "want" date: `app/js/math/plan/life.js`, `app/js/screens/plan/life.js`. |
 | Input: goals | Money to leave behind | missing | Gap. |
-| Input: retirement | The age the plan runs to | has it differently | On purpose: every plan is tested to age 95, longer than most lives (`planToAge` in `app/js/math/rules.js`). |
-| Input: retirement | Which accounts money comes out of first | has it differently | Gap: the order is the engine's default (`app/js/math/retireplan.js`). The person chooses how much comes out (eight ways), not from where. |
-| Input: retirement | A plan to move pre-tax money to Roth | has it differently | Gap: one rule, up to the top of the 22% bracket each year (`tryConversions` in `app/js/math/retireplan.js`). No other target. |
-| Input: retirement | Withdrawals the IRS requires from pre-tax accounts | has it | `requiredOut` in `app/js/math/retireplan.js`; `requiredWithdrawal` in `app/js/math/taxview.js`. |
+| Input: retirement | The age the plan runs to | has it differently | On purpose: every plan is tested to age 95, longer than most lives (`planToAge` in `app/js/math/core/rules.js`). |
+| Input: retirement | Which accounts money comes out of first | has it differently | Gap: the order is the engine's default (`app/js/math/retire/retireplan.js`). The person chooses how much comes out (eight ways), not from where. |
+| Input: retirement | A plan to move pre-tax money to Roth | has it differently | Gap: one rule, up to the top of the 22% bracket each year (`tryConversions` in `app/js/math/retire/retireplan.js`). No other target. |
+| Input: retirement | Withdrawals the IRS requires from pre-tax accounts | has it | `requiredOut` in `app/js/math/retire/retireplan.js`; `requiredWithdrawal` in `app/js/math/tax/taxview.js`. |
 | Input: retirement | Early access to retirement money without a penalty (72(t) payments) | missing | Gap. A related idea is Later: `BACKLOG.md` (Roth conversion ladder). |
-| Input: Social Security and pensions | Social Security benefit | has it | Estimated from pay, or the figure from the statement (`ss_pia`): `app/js/math/social.js`. |
-| Input: Social Security and pensions | Age to start Social Security | has it | `CLAIMS` in `app/js/math/social.js`. |
-| Input: Social Security and pensions | Pension | has it differently | Gap: a pension counts once it pays (`app/js/math/income.js`, `taxx.pension` in `app/js/math/taxview.js`). A pension that starts in the future is Later (`SPEC-DRIFT.md` F209). |
-| Input: estate | Checklist of papers: will, power of attorney, health care directive | has it differently | On purpose: the plan asks yes or no and turns a "no" into a thing to do. It does not hold the papers. `will`, `proxy`; `app/js/math/gaps.js`, `app/js/math/outlook.js`. |
+| Input: Social Security and pensions | Social Security benefit | has it | Estimated from pay, or the figure from the statement (`ss_pia`): `app/js/math/retire/social.js`. |
+| Input: Social Security and pensions | Age to start Social Security | has it | `CLAIMS` in `app/js/math/retire/social.js`. |
+| Input: Social Security and pensions | Pension | has it differently | Gap: a pension counts once it pays (`app/js/math/core/income.js`, `taxx.pension` in `app/js/math/tax/taxview.js`). A pension that starts in the future is Later (`SPEC-DRIFT.md` F209). |
+| Input: estate | Checklist of papers: will, power of attorney, health care directive | has it differently | On purpose: the plan asks yes or no and turns a "no" into a thing to do. It does not hold the papers. `will`, `proxy`; `app/js/math/today/gaps.js`, `app/js/math/plan/outlook.js`. |
 | Input: estate | Who inherits each account | has it differently | Gap: one yes or no for all retirement accounts (`benef`), not a name on each account. |
 | Input: estate | Trusts and planned gifts | missing | Gap. |
-| Output: net worth and cash flow | Net worth statement | has it | `app/js/screens/statements.js`; `app/js/math/picture.js`. |
-| Output: net worth and cash flow | Net worth over time | has it | One row a month from check-ins and bank files: `app/js/math/progress.js`, `app/js/screens/progress.js`. |
-| Output: net worth and cash flow | Cash flow table, year by year | has it differently | Gap: the forecast runs month by month (`app/js/math/forecast.js`) and the years after work come from `app/js/math/retireplan.js`. No one table shows every year of the plan. |
-| Output: net worth and cash flow | Cash flow drawn as a flow diagram | has it differently | Gap: where the money goes each month is a list by account (`app/js/math/flow.js`), not a diagram. |
-| Output: net worth and cash flow | Budget next to real spending | has it | From the money log and bank files: `app/js/math/safe.js`, `app/js/math/actual.js`. |
-| Output: net worth and cash flow | Debt payoff schedule | has it | Month by month: `app/js/math/debt.js`; chart in `app/js/screens/charts.js`. |
-| Output: tax | The year's tax in the order of Form 1040 | has it | `app/js/math/taxview.js`, screen `#/taxview`. From the plan's own numbers, each line with its math. |
-| Output: tax | Reads an uploaded return, including scans | has it differently | On purpose: text PDFs only, read in the browser. No server and no AI calls in this run, so no scan reading. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
-| Output: tax | Room left in the tax bracket | has it | `app/js/math/taxview.js`; "bracket room" in `app/js/math/depth.js`. |
-| Output: tax | Marginal rate and effective rate | has it | `app/js/math/taxview.js`. |
-| Output: tax | What Roth conversions change, year by year | has it | The same plan with and without conversions: `tryConversions` in `app/js/math/retireplan.js`. The screen is in the build now. |
-| Output: tax | Medicare premium tiers by income (IRMAA) | missing | Gap. Medicare premiums are counted (`app/js/math/after.js`), the income tiers are not. |
-| Output: tax | Capital gains brackets and the 3.8% tax on investment income | has it differently | Gap: gains are taxed by their own lines after work stops (`app/js/math/tax.js`, `app/js/math/later.js`). The tax view has no gains lines and the 3.8% tax is not counted. |
-| Output: tax | State tax estimate | has it | `app/js/math/statetax.js`. New York in full; any other state by one rate (see the state row above). |
-| Output: tax | Amount to pay during the year to avoid a penalty | missing | Gap. `app/js/math/paycheck.js` gives the refund or the amount owed for the year, not the penalty-safe amount. |
-| Output: tax | Two tax years or two cases side by side | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/taxview.js`), but next year uses the 2026 rules. |
-| Output: retirement | Random market runs | has it | 1,000 runs with a fixed seed: `app/js/math/retireplan.js`, on the MIT-licensed engine of Zack Williams in `game/vendor`. The screen is in the build now. |
-| Output: retirement | Replay of real market history | has it | Every stretch since 1871: `app/js/math/later.js`, `app/js/screens/later.js`, `app/data/history.json`. |
-| Output: retirement | Share of runs in which the money lasts | has it differently | On purpose: shown as a count, "X of 100 work", which reads plainer than a percent and carries no verdict. `app/js/math/retireplan.js`. |
-| Output: retirement | Range of outcomes (bands or percentiles) | has it | Percentile bands in `summaryOf`, `app/js/math/retireplan.js`. |
-| Output: retirement | Tests against hard times | has it | The hardest stretch of history (`app/js/math/later.js`); simulator "Lose my job". |
-| Output: retirement | Spending that moves with the market inside limits | has it | Guardrails and seven other ways to take money out: `app/js/math/retireways.js`, `app/js/math/later.js`. |
-| Output: retirement | One figure for how much is safe to spend a year after work | has it differently | Gap: the solver names the one change that reaches 90 of 100 (`oneChange` in `app/js/math/retireplan.js`), which can be a spending change. No standing figure. (`app/js/math/safe.js` is this month's spending, a different number.) |
-| Output: retirement | What-if cases or a solver | has it | Main and three sims (`app/js/math/scen.js`), 19 simulators (`app/data/sims.json`), and the solver in `app/js/math/retireplan.js`. |
-| Output: retirement | Switch between today's dollars and future dollars | has it differently | On purpose: every number is in today's dollars, so a person can compare it with prices they know. `app/js/math/later.js`, `app/js/math/retireplan.js`. |
-| Output: Social Security | Starting ages compared side by side | has it | `claimTable` in `app/js/math/later.js`. |
-| Output: Social Security | What the survivor keeps if one partner dies | has it | `survivor` in `app/js/math/social.js`. |
-| Output: insurance | How much life insurance is needed | has it differently | Gap: a rule of thumb, ten times a year of pay when someone counts on it (`app/js/math/gaps.js`). Not worked from the survivor's cash flow. |
-| Output: insurance | How much disability or long-term care cover is needed | has it differently | Gap: a thing to do ("price disability insurance", `app/js/math/gaps.js`) and a long-term care cost what-if (`app/js/math/after.js`). No cover amount. |
+| Output: net worth and cash flow | Net worth statement | has it | `app/js/screens/money/statements.js`; `app/js/math/core/picture.js`. |
+| Output: net worth and cash flow | Net worth over time | has it | One row a month from check-ins and bank files: `app/js/math/today/progress.js`, `app/js/screens/today/progress.js`. |
+| Output: net worth and cash flow | Cash flow table, year by year | has it differently | Gap: the forecast runs month by month (`app/js/math/plan/forecast.js`) and the years after work come from `app/js/math/retire/retireplan.js`. No one table shows every year of the plan. |
+| Output: net worth and cash flow | Cash flow drawn as a flow diagram | has it differently | Gap: where the money goes each month is a list by account (`app/js/math/core/flow.js`), not a diagram. |
+| Output: net worth and cash flow | Budget next to real spending | has it | From the money log and bank files: `app/js/math/today/safe.js`, `app/js/math/money/actual.js`. |
+| Output: net worth and cash flow | Debt payoff schedule | has it | Month by month: `app/js/math/core/debt.js`; chart in `app/js/screens/plan/charts.js`. |
+| Output: tax | The year's tax in the order of Form 1040 | has it | `app/js/math/tax/taxview.js`, screen `#/taxview`. From the plan's own numbers, each line with its math. |
+| Output: tax | Reads an uploaded return, including scans | has it differently | On purpose: text PDFs only, read in the browser. No server and no AI calls in this run, so no scan reading. `app/js/math/docs/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Output: tax | Room left in the tax bracket | has it | `app/js/math/tax/taxview.js`; "bracket room" in `app/js/math/plan/depth.js`. |
+| Output: tax | Marginal rate and effective rate | has it | `app/js/math/tax/taxview.js`. |
+| Output: tax | What Roth conversions change, year by year | has it | The same plan with and without conversions: `tryConversions` in `app/js/math/retire/retireplan.js`. The screen is in the build now. |
+| Output: tax | Medicare premium tiers by income (IRMAA) | missing | Gap. Medicare premiums are counted (`app/js/math/retire/after.js`), the income tiers are not. |
+| Output: tax | Capital gains brackets and the 3.8% tax on investment income | has it differently | Gap: gains are taxed by their own lines after work stops (`app/js/math/tax/tax.js`, `app/js/math/retire/later.js`). The tax view has no gains lines and the 3.8% tax is not counted. |
+| Output: tax | State tax estimate | has it | `app/js/math/tax/statetax.js`. New York in full; any other state by one rate (see the state row above). |
+| Output: tax | Amount to pay during the year to avoid a penalty | missing | Gap. `app/js/math/tax/paycheck.js` gives the refund or the amount owed for the year, not the penalty-safe amount. |
+| Output: tax | Two tax years or two cases side by side | has it differently | Gap: this year and next year side by side (`taxYears` in `app/js/math/tax/taxview.js`), but next year uses the 2026 rules. |
+| Output: retirement | Random market runs | has it | 1,000 runs with a fixed seed: `app/js/math/retire/retireplan.js`, on the MIT-licensed engine of Zack Williams in `game/vendor`. The screen is in the build now. |
+| Output: retirement | Replay of real market history | has it | Every stretch since 1871: `app/js/math/retire/later.js`, `app/js/screens/plan/later.js`, `app/data/history.json`. |
+| Output: retirement | Share of runs in which the money lasts | has it differently | On purpose: shown as a count, "X of 100 work", which reads plainer than a percent and carries no verdict. `app/js/math/retire/retireplan.js`. |
+| Output: retirement | Range of outcomes (bands or percentiles) | has it | Percentile bands in `summaryOf`, `app/js/math/retire/retireplan.js`. |
+| Output: retirement | Tests against hard times | has it | The hardest stretch of history (`app/js/math/retire/later.js`); simulator "Lose my job". |
+| Output: retirement | Spending that moves with the market inside limits | has it | Guardrails and seven other ways to take money out: `app/js/math/retire/retireways.js`, `app/js/math/retire/later.js`. |
+| Output: retirement | One figure for how much is safe to spend a year after work | has it differently | Gap: the solver names the one change that reaches 90 of 100 (`oneChange` in `app/js/math/retire/retireplan.js`), which can be a spending change. No standing figure. (`app/js/math/today/safe.js` is this month's spending, a different number.) |
+| Output: retirement | What-if cases or a solver | has it | Main and three sims (`app/js/math/whatif/scen.js`), 19 simulators (`app/data/sims.json`), and the solver in `app/js/math/retire/retireplan.js`. |
+| Output: retirement | Switch between today's dollars and future dollars | has it differently | On purpose: every number is in today's dollars, so a person can compare it with prices they know. `app/js/math/retire/later.js`, `app/js/math/retire/retireplan.js`. |
+| Output: Social Security | Starting ages compared side by side | has it | `claimTable` in `app/js/math/retire/later.js`. |
+| Output: Social Security | What the survivor keeps if one partner dies | has it | `survivor` in `app/js/math/retire/social.js`. |
+| Output: insurance | How much life insurance is needed | has it differently | Gap: a rule of thumb, ten times a year of pay when someone counts on it (`app/js/math/today/gaps.js`). Not worked from the survivor's cash flow. |
+| Output: insurance | How much disability or long-term care cover is needed | has it differently | Gap: a thing to do ("price disability insurance", `app/js/math/today/gaps.js`) and a long-term care cost what-if (`app/js/math/retire/after.js`). No cover amount. |
 | Output: insurance | Review of home, car and umbrella cover | missing | Gap. |
 | Output: estate | Chart of who gets what | missing | Gap. |
 | Output: estate | Federal estate tax estimate | missing | Gap. |
 | Output: estate | A will or trust summed up in plain words | missing | Gap. |
-| Output: the plan on paper | One-page summary | has it | `app/js/math/onepage.js`, `app/js/screens/onepage.js`. |
-| Output: the plan on paper | Full report as a PDF | has it differently | On purpose: the plan is one page, printed or saved as a PDF by the browser. No server builds a file. `app/js/screens/onepage.js`. |
-| Output: the plan on paper | The client can open the plan online | has it | A share link with a read-only page and file links: `app/js/screens/together.js`, `app/js/screens/invite.js`. |
+| Output: the plan on paper | One-page summary | has it | `app/js/math/plan/onepage.js`, `app/js/screens/plan/onepage.js`. |
+| Output: the plan on paper | Full report as a PDF | has it differently | On purpose: the plan is one page, printed or saved as a PDF by the browser. No server builds a file. `app/js/screens/plan/onepage.js`. |
+| Output: the plan on paper | The client can open the plan online | has it | A share link with a read-only page and file links: `app/js/screens/people/together.js`, `app/js/screens/people/invite.js`. |
 | Output: the plan on paper | The professional's own name and logo on reports | missing | Gap. |
-| Output: export | Spreadsheet file (CSV or Excel) | has it | An .xlsx with live formulas, a changed file brought back, and a CSV: `app/js/screens/export.js`, `app/js/math/book.js`, `app/js/math/bookin.js`. |
-| Output: export | PDF | has it | Print or save as PDF: `app/js/screens/onepage.js`. |
+| Output: export | Spreadsheet file (CSV or Excel) | has it | An .xlsx with live formulas, a changed file brought back, and a CSV: `app/js/screens/me/export.js`, `app/js/math/people/book.js`, `app/js/math/people/bookin.js`. |
+| Output: export | PDF | has it | Print or save as PDF: `app/js/screens/plan/onepage.js`. |
 | Output: export | Raw data file (JSON) or a programming interface | missing | Gap. The spreadsheet goes out and comes back, which covers part of the need. |
 | Output: documents | A place that stores the household's documents | missing | Not planned: a document is read in the browser and is not uploaded or kept. |
-| Output: documents | Reads statements into the plan | has it | Bank and card files and text PDF statements: `app/js/math/bankfile.js`, `app/js/math/pdf.js`, `app/js/math/actual.js`. More kinds in `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Output: documents | Reads statements into the plan | has it | Bank and card files and text PDF statements: `app/js/math/money/bankfile.js`, `app/js/math/money/pdf.js`, `app/js/math/money/actual.js`. More kinds in `app/js/math/docs/docread.js`. In the build now (not in the tree on 2026-12-26). |
 | Output: documents | Reads insurance policy pages | missing | Gap. The document reader takes a benefits summary, not a policy page. |
 | Output: documents | Reads estate documents | missing | Gap. |
-| Output: documents | Reads pay stubs | has it differently | Gap: a pay stub as a text PDF only (`app/js/math/docread.js`, in the build now (not in the tree on 2026-12-26)). A stub can also be typed in on `#/paycheck`. |
-| Output: documents | Leaves out Social Security and account numbers when it reads | has it differently | On purpose: nothing leaves the browser, so no server sees these numbers. Not checked here: whether `app/js/math/docread.js` drops them from what the plan keeps. |
+| Output: documents | Reads pay stubs | has it differently | Gap: a pay stub as a text PDF only (`app/js/math/docs/docread.js`, in the build now (not in the tree on 2026-12-26)). A stub can also be typed in on `#/paycheck`. |
+| Output: documents | Leaves out Social Security and account numbers when it reads | has it differently | On purpose: nothing leaves the browser, so no server sees these numbers. Not checked here: whether `app/js/math/docs/docread.js` drops them from what the plan keeps. |
 | Output: documents | A phone photo as the source | missing | Later: a later batch. `SPEC-DRIFT.md` F042 lists the pay stub or 1040 reader as Parked. |
-| Output: documents | The client can add documents alone | has it | The person adds files in their own browser: `app/js/screens/actual.js`, and screen `#/docs`. |
-| Output: linked data | Bank and investment accounts linked for live balances | has it differently | Gap: the person brings in bank and card files by hand (`app/js/math/actual.js`, `app/js/math/bankfile.js`). No live link. |
+| Output: documents | The client can add documents alone | has it | The person adds files in their own browser: `app/js/screens/money/actual.js`, and screen `#/docs`. |
+| Output: linked data | Bank and investment accounts linked for live balances | has it differently | Gap: the person brings in bank and card files by hand (`app/js/math/money/actual.js`, `app/js/math/money/bankfile.js`). No live link. |
 | Output: linked data | Insurance carriers linked | missing | Gap. |
 | Output: linked data | Statements sent by a custodian straight into storage | missing | Gap. |

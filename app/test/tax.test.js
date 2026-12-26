@@ -5,13 +5,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { REF } from '../js/math/ref.js';
-import { taxOn, grossFor, taxes, payRows, benefitsTaxed } from '../js/math/tax.js';
-import { rothLean, nextDollar } from '../js/math/accounts.js';
+import { REF } from '../js/math/core/ref.js';
+import { taxOn, grossFor, taxes, payRows, benefitsTaxed } from '../js/math/tax/tax.js';
+import { rothLean, nextDollar } from '../js/math/money/accounts.js';
 import { federalTax, fica, stateTax, childTaxCredit } from '../../js/math/income.js';
 import { eitcOf } from '../../js/math/cliff.js';
-import { ratios } from '../js/math/ratios.js';
-import { runSim, mine } from '../js/math/sims.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { runSim, mine } from '../js/math/whatif/sims.js';
 import { steps, laterLevels } from '../js/flow.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));

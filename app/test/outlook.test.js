@@ -2,9 +2,9 @@
 // Looking ahead: key dates, growth and payoff curves, What if, assumptions, safety net, the money-feeling check-in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keyDates, growth, debtCurve, whatIf, outlook, safety, feelCheck } from '../js/math/outlook.js';
-import { retirement } from '../js/math/retire.js';
-import { leftOver, takeHome, spending } from '../js/math/picture.js';
+import { keyDates, growth, debtCurve, whatIf, outlook, safety, feelCheck } from '../js/math/plan/outlook.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { leftOver, takeHome, spending } from '../js/math/core/picture.js';
 
 const NOW = new Date(2026, 11, 1);
 const base = () => ({

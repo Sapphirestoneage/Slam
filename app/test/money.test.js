@@ -4,13 +4,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { kinds, afterWork } from '../js/math/later.js';
-import { forecast } from '../js/math/forecast.js';
-import { healthPile } from '../js/math/after.js';
-import { runSim } from '../js/math/sims.js';
-import { payoff } from '../js/math/debt.js';
-import { safety } from '../js/math/outlook.js';
-import { RULES } from '../js/math/rules.js';
+import { kinds, afterWork } from '../js/math/retire/later.js';
+import { forecast } from '../js/math/plan/forecast.js';
+import { healthPile } from '../js/math/retire/after.js';
+import { runSim } from '../js/math/whatif/sims.js';
+import { payoff } from '../js/math/core/debt.js';
+import { safety } from '../js/math/plan/outlook.js';
+import { RULES } from '../js/math/core/rules.js';
 import { steps, laterLevels } from '../js/flow.js';
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));

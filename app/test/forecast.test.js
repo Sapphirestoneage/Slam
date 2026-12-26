@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { forecast, timeline, monthOf } from '../js/math/forecast.js';
-import { EFFECTS } from '../js/math/sims.js';
-import { rangeFor } from '../js/math/sharpen.js';
-import { retirement } from '../js/math/retire.js';
-import { outlook } from '../js/math/outlook.js';
+import { forecast, timeline, monthOf } from '../js/math/plan/forecast.js';
+import { EFFECTS } from '../js/math/whatif/sims.js';
+import { rangeFor } from '../js/math/today/sharpen.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { outlook } from '../js/math/plan/outlook.js';
 
 const { sims } = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);

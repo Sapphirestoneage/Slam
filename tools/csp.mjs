@@ -67,7 +67,7 @@ const OUTSIDE = /<script[^>]*\bsrc="(https:\/\/[^"]+)"/g;
 export function lineFor(html, kind) {
   const hashes = [...html.matchAll(INLINE)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const p = { ...ALWAYS, ...POLICY[kind] };
-  // The SLAM app makes and reads a spreadsheet with the same library (app/js/screens/export.js), so its one file is named there too.
+  // The SLAM app makes and reads a spreadsheet with the same library (app/js/screens/me/export.js), so its one file is named there too.
   const named = kind === 'web' ? [...[...html.matchAll(OUTSIDE)].map(m => m[1]), sheetLibrary()] : kind === 'app' ? [sheetLibrary()] : [];
   // The game's add-ons arrive sealed and are opened in the browser. The opened text runs as a file of the tab
   // (a blob address), on the one page that loads account/addon.js. Only code already running can make such an
@@ -78,7 +78,7 @@ export function lineFor(html, kind) {
   if (kind === 'game' && /<script[^>]*\bsrc="features\/book\.js/.test(html)) named.push(sheetLibrary());
   // aliyah.html (US vs Israel) reads the day's shekel rate; that one page may ask that one host, and sends nothing personal
   if (kind === 'web' && /<script[^>]*\bsrc="js\/solo\/aliyah\.js/.test(html)) p['connect-src'] = [...p['connect-src'], 'https://api.frankfurter.dev'];
-  // The app's one page reads a picture of a paper on the device (app/js/screens/docs-photo.js): the reading code is
+  // The app's one page reads a picture of a paper on the device (app/js/screens/docs/docs-photo.js): the reading code is
   // a compiled file (WebAssembly) that runs in a worker, both from this site (vendor/read). 'wasm-unsafe-eval' lets
   // a compiled file run and nothing else: code made from text (eval) stays refused.
   if (kind === 'app' && /<script[^>]*\bsrc="js\/main\.js/.test(html)) {

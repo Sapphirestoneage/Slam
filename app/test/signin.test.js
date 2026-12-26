@@ -40,7 +40,7 @@ test("a page opened from the link is told apart from the app's own addresses, an
 });
 
 test('the sign-in screen: a bordered button reads Email me a link, password sign-in stays, and the words are the ones asked for', () => {
-  const src = readFileSync(new URL('../js/screens/account.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../js/screens/me/account.js', import.meta.url), 'utf8');
   assert.match(src, /btn\('Email me a link', link, 'ghost wide'\)/); // .btn has a 2px border in base.css; ghost keeps it
   assert.match(src, /btn\('Continue', go1, 'primary wide'\)/);
   assert.ok(

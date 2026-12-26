@@ -3,19 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { standing, pathView, fourNumbers, HAVE } from '../js/math/today.js';
-import { candidates, numberFor } from '../js/math/moves.js';
-import { keepDoing, tasksBy, thingsToDo } from '../js/math/todo.js';
-import { lead } from '../js/math/live.js';
-import { snapshot, checkin, checkedIn } from '../js/math/outlook.js';
-import { focus } from '../js/math/focus.js';
-import { audit } from '../js/math/audit.js';
-import { five } from '../js/math/five.js';
-import { settleIncome } from '../js/math/income.js';
+import { standing, pathView, fourNumbers, HAVE } from '../js/math/today/today.js';
+import { candidates, numberFor } from '../js/math/today/moves.js';
+import { keepDoing, tasksBy, thingsToDo } from '../js/math/today/todo.js';
+import { lead } from '../js/math/people/live.js';
+import { snapshot, checkin, checkedIn } from '../js/math/plan/outlook.js';
+import { focus } from '../js/math/today/focus.js';
+import { audit } from '../js/math/today/audit.js';
+import { five } from '../js/math/today/five.js';
+import { settleIncome } from '../js/math/core/income.js';
 import { steps, answered } from '../js/flow.js';
 import { CLIENTS } from './clients.js';
-import { retirement, coastNeed, quietNeed } from '../js/math/retire.js';
-import { forecast } from '../js/math/forecast.js';
+import { retirement, coastNeed, quietNeed } from '../js/math/retire/retire.js';
+import { forecast } from '../js/math/plan/forecast.js';
 
 const NOW = new Date(2026, 11, 1);
 const base = () => ({

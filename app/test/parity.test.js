@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import * as old from '../../js/math/fi.js';
 import * as oldDebt from '../../js/math/debt.js';
 import * as oldAssets from '../../js/math/assets.js';
-import { monthsTo, monthlyFor } from '../js/math/retire.js';
-import { payoff } from '../js/math/debt.js';
-import { minimumOf, bigE } from '../js/math/picture.js';
-import { RULES } from '../js/math/rules.js';
+import { monthsTo, monthlyFor } from '../js/math/retire/retire.js';
+import { payoff } from '../js/math/core/debt.js';
+import { minimumOf, bigE } from '../js/math/core/picture.js';
+import { RULES } from '../js/math/core/rules.js';
 
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
 
@@ -85,7 +85,7 @@ test('big e matches the Rule of 5', () => {
 
 test('Quiet Quitting FI matches quietQuittingFi', async () => {
   const { quietQuittingFi } = await import('../../js/math/foo.js');
-  const { retirement } = await import('../js/math/retire.js');
+  const { retirement } = await import('../js/math/retire/retire.js');
   const p = {
     a: {
       age: 28,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pieces most screens are laid out with, made once so every screen has one skeleton: the page, a card with its
 // title, the two sizes of quiet text, and two rows. Each is a short name for an h(...) that was written out in full.
-import { h, btn, rail, mount, back } from './ui.js?v=0479a4fe';
+import { h, btn, rail, mount, back } from './ui.js?v=b047a86d';
 
 // A whole screen: the menu on the left (on a desk), a way back, the title, then what belongs to the screen.
 // kind: its class in the style sheets. up: the button above the title.

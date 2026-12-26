@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// On a call: one page for a coach and a client talking. The top says where the plan stands. "Ask next" is the short
+// list of what to ask, the most useful first (math/people/coach.js askNext). Under it, everything they have told you, by
+// area: tap an area, then Change on a line. Every question opened from here comes back here.
+import { page, soft } from '../../parts.js?v=b047a86d';
+import { h, btn, status } from '../../ui.js?v=b047a86d';
+import * as store from '../../store.js?v=b047a86d';
+import { askNext } from '../../math/people/coach.js?v=b047a86d';
+import { profile } from '../../math/today/audit.js?v=b047a86d';
+import { standing } from '../../math/today/today.js?v=b047a86d';
+import { fiveList } from '../ask/five.js?v=b047a86d';
+import { stillOpen } from '../../flow.js?v=b047a86d';
+
+const here = to => to.replace(/from=\w+/, 'from=call');
+// One line with one button: the whole row is the target (ui.js).
+const row = (label, small, right, word, to, go) =>
+  h(
+    'li',
+    { class: 'skill' },
+    h('div', {}, h('strong', {}, label), small ? h('small', { class: 'muted' }, small) : null),
+    right,
+    btn(word, () => go(to), 'ghost small', { 'aria-label': `${word}: ${label}` })
+  );
+
+export function call(root, go, data, now = new Date()) {
+  const p = store.get(),
+    asks = askNext(p, data, now),
+    so = stillOpen(p, data),
+    left = [so.open ? `${so.open} not answered` : '', so.skipped ? `${so.skipped} skipped` : ''].filter(Boolean);
+  page(
+    root,
+    go,
+    { title: 'On a call', kind: 'place call' },
+    h('p', { class: 'lead' }, standing(p, now).line),
+    h('section', { class: 'card five across', 'aria-label': 'The five numbers' }, fiveList(p, go)),
+    left.length ? soft(left.join(', ') + '.') : null,
+    h('h2', {}, 'Ask next'),
+    asks.length
+      ? h(
+          'ul',
+          { class: 'list' },
+          asks.map(x => row(x.label, x.why, null, 'Ask', x.to, go))
+        )
+      : soft('Nothing is open. Every answer is in.'),
+    h('h2', {}, 'What they told you'),
+    profile(p, data, now).groups.map(g =>
+      h(
+        'details',
+        { class: 'card fold' },
+        h('summary', {}, g.title),
+        h(
+          'ul',
+          { class: 'list' },
+          g.rows.map(r =>
+            row(r.label, null, h('span', { class: 'amt' }, r.value, status(r.sure)), 'Change', here(r.to), go)
+          ),
+          g.more ? row(g.more[0], null, null, 'Open', here(g.more[1]), go) : null
+        )
+      )
+    )
+  );
+}

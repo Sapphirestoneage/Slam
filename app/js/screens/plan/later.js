@@ -1,0 +1,303 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// After work stops: the plan replayed through every stretch of market history, with Social Security and health
+// insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
+import { chipRow, fine, page, panel, soft } from '../../parts.js?v=b047a86d';
+import { h, btn, chip, math } from '../../ui.js?v=b047a86d';
+import * as store from '../../store.js?v=b047a86d';
+import { terms } from '../../terms.js?v=b047a86d';
+import { lineChart } from '../../chart.js?v=b047a86d';
+import {
+  afterWork,
+  claimTable,
+  kinds,
+  stopAges,
+  healthChoices,
+  WAYS,
+  MIXES,
+  PARTS,
+  CARES,
+  FATS,
+} from '../../math/retire/later.js?v=b047a86d';
+import { notCounted, stopChips, keep } from './later-top.js?v=b047a86d';
+import { loadHistory, loadQuestions } from '../../data.js?v=b047a86d';
+import { CLAIMS, SCENES } from '../../math/retire/social.js?v=b047a86d';
+import { WITHDRAWALS } from '../../math/plan/outlook.js?v=b047a86d';
+import { RULES } from '../../math/core/rules.js?v=b047a86d';
+import { short, money, pct } from '../../math/core/fmt.js?v=b047a86d';
+
+// Random markets (screens/plan/markets.js) opens through this module: main.js has one line for both pages.
+export { markets } from './markets.js?v=b047a86d';
+
+export async function later(root, go, now = new Date()) {
+  const history = await loadHistory(),
+    data = await loadQuestions(),
+    p = store.get(),
+    x = { ...(p.later ?? {}) },
+    ages = stopAges(p, now),
+    again = () => later(root, go, now),
+    out = h('div', {});
+  // A stop age kept from an earlier visit that is no longer one of the choices: back to the plan's own.
+  if (!ages?.list.some(([a]) => a === x.stop)) delete x.stop;
+  const draw = () => {
+    const r = afterWork(p, history, x, now);
+    if (!r) return out.replaceChildren(soft('This needs your age, spending and what you have invested.'));
+    const all = r.lasted === r.runs,
+      lean = r.low < 1 ? ` In the leanest year you spent ${pct(r.low)} of your usual.` : '';
+    out.replaceChildren(
+      h(
+        'section',
+        { class: 'card big' },
+        h('div', { class: 'label' }, `To age ${RULES.planToAge}`),
+        h('h2', {}, `The money lasted in ${r.lasted} of ${r.runs} stretches of history.`),
+        h(
+          'p',
+          {},
+          r.retired
+            ? `Starting today with the ${money(r.start)} you have invested, with ${money(r.comes)} a year coming in ` +
+                `and ${money(r.spend)} a year going out. `
+            : `Starting with ${money(r.start)} at ${r.stop} (your FI number for stopping then), spending ` +
+                `${money(r.spend)} a year. `,
+          all
+            ? `Even the hardest start, ${r.worst.year}, made it.`
+            : `The hardest start was ${r.worst.year}: the money ran out at ${r.worst.outAge}.`,
+          lean
+        ),
+        lineChart({
+          xs: r.ages,
+          ys: r.median,
+          ys2: r.worst.pile,
+          names: ['A middle stretch', `The hardest (${r.worst.year})`],
+          cap: r.start * 4,
+          xLabel: a => String(a),
+          yLabel: short,
+          // Short amounts: the full ones ran past the left edge of the chart.
+          tip: i => `Age ${r.ages[i]}: ${short(r.median[i])} middle, ${short(r.worst.pile[i])} hardest`,
+          title: 'Your money by age, in a middle stretch of history and in the hardest',
+        }),
+        h(
+          'ul',
+          { class: 'list stmt' },
+          r.ss
+            ? h(
+                'li',
+                {},
+                h('span', {}, `Social Security from ${Math.max(r.ss.from, r.stop)}`),
+                h('strong', {}, `${money(r.ss.v)} a month`)
+              )
+            : null,
+          r.healthYears > 0
+            ? h(
+                'li',
+                {},
+                h('span', {}, `Health insurance until ${RULES.medicareAge}`),
+                h('strong', {}, r.health > 0 ? `${money(r.health)} a month` : 'In your spending')
+              )
+            : null,
+          h(
+            'li',
+            {},
+            h('span', {}, `Health and insurance from ${RULES.medicareAge}, each person`),
+            h('strong', {}, `${money(r.medicare)} a month`)
+          ),
+          r.care > 0
+            ? h(
+                'li',
+                {},
+                h('span', {}, `Long-term care, the last ${r.care} years`),
+                h('strong', {}, `${money(r.careYear)} a year`)
+              )
+            : null,
+          r.taxFirst == null
+            ? null
+            : h('li', {}, h('span', {}, 'Tax on what you take out, first year'), h('strong', {}, money(r.taxFirst)))
+        ),
+        math(r.ss ? `${r.how} ${r.ss.how}` : r.how)
+      ),
+      claimCard(claimTable(p, history, x, now), r.claim) ?? ''
+    );
+  };
+  const pick = (label, key, list, start, note = null) => {
+    const row = chipRow();
+    const paint = () =>
+      row.replaceChildren(
+        ...list.map(([v, l]) =>
+          chip(l, null, (x[key] ?? start) === v, () => {
+            x[key] = v;
+            keep(x);
+            paint();
+            draw();
+          })
+        )
+      );
+    paint();
+    return h(
+      'div',
+      { class: 'pre' },
+      h('div', { class: 'label' }, label),
+      row,
+      note ? h('small', { class: 'muted' }, terms(note)) : null
+    );
+  };
+  draw();
+  const first = afterWork(p, history, x, now);
+  page(
+    root,
+    go,
+    { title: 'After work stops', kind: 'plan after', up: btn('← Back to my plan', () => go('plan'), 'ghost small') },
+    soft('Your plan, replayed through every market since 1871. Nothing here changes your plan.'),
+    first
+      ? notCounted(p, data, again, {
+          ss: first.ss && { ...first.ss, claim: first.claim },
+          off: first.scene === 'none',
+          retired: first.retired,
+          tax: 'Tax on what you take out is not counted yet. Two taps add it.',
+        })
+      : null,
+    first
+      ? stopChips(ages, first.stop, a => {
+          x.stop = a;
+          keep(x);
+          again();
+        })
+      : null,
+    out,
+    h(
+      'section',
+      { class: 'card' },
+      h(
+        'p',
+        {},
+        first?.retired
+          ? 'History is one test. Random markets is another: the same money and income in 1,000 made-up markets.'
+          : 'This page asks: would your FI number last? Random markets asks another question: would the money ' +
+              'your plan has by then last, in 1,000 made-up markets? The two start from different amounts, so ' +
+              'their counts can differ.'
+      ),
+      btn('Try random markets', () => go('markets'), 'ghost')
+    ),
+    first
+      ? h(
+          'section',
+          { class: 'card' },
+          pick(
+            'How you take the money',
+            'way',
+            WAYS,
+            'steady',
+            'Guardrails: spend 10% less when the pile runs low, 10% more when it runs ahead. Never below your needs.'
+          ),
+          first.retired
+            ? null
+            : pick(
+                'How much you start with',
+                'draw',
+                WITHDRAWALS.map(([v, l]) => [v, `${Math.round(1 / v)} times a year of spending (${l})`]),
+                first.draw
+              ),
+          pick('The mix, with the rest in bonds', 'stocks', MIXES, 0.75),
+          pick(`Part-time pay a month, for the first ${RULES.partYears} years`, 'part', PARTS, 0),
+          first.ss || x.scene === 'none'
+            ? [
+                pick('Social Security starts', 'claim', CLAIMS, 67, 'Waiting pays more each month, for life.'),
+                pick('How much of it to count', 'scene', SCENES, 'full'),
+              ]
+            : null,
+          first.healthYears > 0
+            ? pick(
+                `Health insurance a month, until ${RULES.medicareAge}`,
+                'health',
+                healthChoices(p, first.stop),
+                first.health,
+                'The benchmark is the price before any help. Lower income in those years can lower it a lot.'
+              )
+            : null,
+          pick(
+            'Long-term care late in life: a what-if',
+            'care',
+            CARES,
+            0,
+            `Assisted living, about ${money(first.careYear)} a year: a typical number, in grey on the card ` +
+              '"Spending after work stops: two lines", where you can put in your own.'
+          ),
+          btn('See the two lines, and change the health numbers', () => go('deck/retire'), 'ghost small')
+        )
+      : null,
+    kindsCard(p, x, now)
+  );
+}
+
+// The same test at each age Social Security could start.
+function claimCard(rows, on) {
+  if (!rows.length) return null;
+  return panel(
+    'When to start Social Security',
+    h(
+      'ul',
+      { class: 'list' },
+      rows.map(r =>
+        h(
+          'li',
+          { class: r.claim === on ? 'on' : '' },
+          h(
+            'div',
+            {},
+            h('strong', {}, `At ${r.claim}: ${money(r.monthly)} a month`),
+            h(
+              'small',
+              {},
+              `${money(r.total)} in all by ${RULES.planToAge}` +
+                (r.alone != null ? ` \u00b7 one of you alone keeps ${money(r.alone)} a month` : '')
+            )
+          ),
+          h('span', { class: 'r' }, `Lasted ${r.lasted} of ${r.runs}`)
+        )
+      )
+    ),
+    fine('Same plan, same choices above. Only the starting age changes.')
+  );
+}
+
+// The kinds of FI, smallest number first, each with the age the plan reaches it. Fat FI is theirs to set.
+function kindsCard(p, x, now) {
+  const box = h('section', { class: 'card' });
+  const draw = () => {
+    const list = kinds(p, { part: x.part || 1000, fat: x.fat, covered: !!x.partCover }, now);
+    if (!list) return box.replaceChildren();
+    box.replaceChildren(
+      h('h2', {}, 'The kinds of FI'),
+      h(
+        'ul',
+        { class: 'list' },
+        list.map(k =>
+          h(
+            'li',
+            {},
+            h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
+            h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
+          )
+        )
+      ),
+      h('div', { class: 'label' }, 'Barista FI'),
+      chipRow(
+        chip('My part-time work would cover my health insurance', null, !!x.partCover, () => {
+          x.partCover = !x.partCover;
+          keep(x);
+          draw();
+        })
+      ),
+      h('div', { class: 'label' }, 'Fat FI, as a share of what you spend now'),
+      chipRow(
+        FATS.map(([v, l]) =>
+          chip(l, null, (x.fat ?? 1.5) === v, () => {
+            x.fat = v;
+            keep(x);
+            draw();
+          })
+        )
+      ),
+      fine('The age is when your plan gets there if every left-over dollar follows the path.')
+    );
+  };
+  draw();
+  return box;
+}

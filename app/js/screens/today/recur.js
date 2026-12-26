@@ -1,0 +1,376 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
+// simulators (the game's twelve, on your plan). The numbers come from math/plan/outlook.js and math/whatif/sims.js.
+import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../../parts.js?v=b047a86d';
+import { h, btn, chip, math, toast } from '../../ui.js?v=b047a86d';
+import { loadSims } from '../../data.js?v=b047a86d';
+import { terms } from '../../terms.js?v=b047a86d';
+import * as store from '../../store.js?v=b047a86d';
+import { lineChart } from '../../chart.js?v=b047a86d';
+import {
+  snapshot,
+  checkin,
+  checkedIn,
+  outlook,
+  FEELS,
+  feelCheck,
+  likelyNow,
+} from '../../math/plan/outlook.js?v=b047a86d';
+import { audit, HOW } from '../../math/today/audit.js?v=b047a86d';
+import { forecast, monthOf } from '../../math/plan/forecast.js?v=b047a86d';
+import { runSim, mine, EFFECTS } from '../../math/whatif/sims.js?v=b047a86d';
+import { realDebts } from '../../math/core/picture.js?v=b047a86d';
+import { homeAmounts } from '../../math/core/homes.js?v=b047a86d';
+import { level } from '../../math/today/levels.js?v=b047a86d';
+import { labelOf } from '../../math/core/flow.js?v=b047a86d';
+import { GONE } from '../../math/core/rules.js?v=b047a86d';
+import { money, pct, num, dayMonth, typed } from '../../math/core/fmt.js?v=b047a86d';
+import { compare } from '../whatif/outlook.js?v=b047a86d';
+import { library, scenCard, tryRow, graph } from '../whatif/decks.js?v=b047a86d';
+import { stillCard } from '../money/keep.js?v=b047a86d';
+
+const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
+const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
+
+// On the plan: one slim line that says when the next check-in is.
+export function checkinCard(p, go, now = new Date()) {
+  const c = checkin(p, now);
+  return h(
+    'section',
+    { class: `card slim${c.due ? ' due' : ''}` },
+    h(
+      'div',
+      {},
+      h('strong', {}, c.due ? 'Time for your monthly check-in' : `Next check-in in ${30 - c.days} days`),
+      h('small', { class: 'muted' }, 'New balances, one minute. See what moved.')
+    ),
+    btn(c.due ? 'Start' : 'Do it now', () => go('checkin'), c.due ? 'primary small' : 'ghost small')
+  );
+}
+
+export function checkinScreen(root, go, data, now = new Date()) {
+  const p = store.get(),
+    c = checkin(p, now),
+    f = feelCheck(p, now),
+    edits = {},
+    lines = [...(p.accounts ?? []), ...(p.debts ?? [])].filter(x => !GONE.includes(x.status));
+  let feel = null;
+  const feels = chipRow();
+  const drawFeels = () =>
+    feels.replaceChildren(
+      ...FEELS.map((l, i) =>
+        chip(l, null, feel === i + 1, () => {
+          feel = i + 1;
+          drawFeels();
+        })
+      )
+    );
+  drawFeels();
+  // One balance: tap a little less or more, tap what the plan expects, or type it. A tap is a guess; typing is close.
+  const balance = x => {
+    const id = `ck-${x.id}`,
+      likely = likelyNow(p, x, now);
+    const box = h('input', {
+      id,
+      class: 'num',
+      type: 'text',
+      inputmode: 'decimal',
+      value: x.bal == null ? '' : num(x.bal, 2), // with its commas, like every other amount
+      oninput: e => {
+        const n = typed(e.target.value);
+        edits[x.id] = Number.isFinite(n) && n >= 0 ? { bal: n, st: 'close' } : null;
+      },
+    });
+    const set = v => {
+      edits[x.id] = { bal: v, st: 'guess' };
+      box.value = num(v, 2);
+    };
+    const step = by => {
+      const at = () => edits[x.id]?.bal ?? x.bal ?? 0,
+        nudge = () => set(Math.max(0, at() + by * (at() >= 2000 ? 100 : 25))),
+        name = `${labelOf(x)}: a little ${by > 0 ? 'more' : 'less'}`;
+      return btn(by > 0 ? '+' : '\u2212', nudge, 'ghost small', { 'aria-label': name });
+    };
+    return h(
+      'li',
+      {},
+      h('label', { for: id }, labelOf(x)),
+      h('span', { class: 'row' }, step(-1), h('span', { class: 'unit' }, '$'), box, step(1)),
+      likely == null || likely === Math.round(x.bal)
+        ? null
+        : btn(`Paid the minimum? About ${money(likely)}`, () => set(likely), 'ghost small')
+    );
+  };
+  const save = () => {
+    store.change(pp => {
+      const was = snapshot(pp, now);
+      for (const x of [...(pp.accounts ?? []), ...(pp.debts ?? [])].filter(y => !GONE.includes(y.status))) {
+        const e = edits[x.id];
+        if (e && e.bal !== x.bal) {
+          x.bal = e.bal;
+          x.st = { ...x.st, bal: e.st };
+        }
+        x.at = now.toISOString().slice(0, 10); // looked at today, changed or not
+      }
+      if (feel) {
+        pp.a.feel = String(feel);
+        pp.feels = [...(pp.feels ?? []), { v: String(feel), at: now.toISOString() }];
+      }
+      pp.history = checkedIn(pp.history, was, snapshot(pp, now));
+    }, 'Monthly check-in');
+    go('checkin');
+  };
+  const m = c.moved,
+    L = level(p),
+    hist = c.history,
+    au = audit(p, data, now);
+  page(
+    root,
+    go,
+    { title: 'Monthly check-in', kind: 'plan' },
+    soft('New balances, one minute. Then this page shows what moved.'),
+    m
+      ? h(
+          'section',
+          { class: 'card came' },
+          h('div', { class: 'label' }, `Since ${day(m.since)}`),
+          h(
+            'p',
+            { class: 'lead' },
+            `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. ` +
+              `Invested is ${signed(m.inv)}.`
+          ),
+          fine(
+            `Step ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`
+          )
+        )
+      : null,
+    hist.length > 1
+      ? panel(
+          'Net worth, check-in by check-in',
+          lineChart({
+            title: 'Net worth at each check-in',
+            xs: hist.map((_, i) => i),
+            ys: hist.map(s => s.nw ?? 0),
+            xLabel: i => day(hist[i].at),
+            yLabel: money,
+            tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}`,
+          })
+        )
+      : null,
+    h(
+      c.days === 0 ? 'details' : 'section',
+      { class: 'card' },
+      c.days === 0 ? h('summary', {}, h('strong', {}, 'Checked in today. Update again \u25b8')) : null,
+      h(
+        'div',
+        { class: 'label' },
+        c.days == null
+          ? 'Your first check-in'
+          : c.days === 0
+            ? 'Today'
+            : `Last check-in ${c.days} ${c.days === 1 ? 'day' : 'days'} ago`
+      ),
+      h('h2', {}, 'What are the balances now?'),
+      fine('Leave the ones that did not move. Tap or type; rough is fine.'),
+      h('ul', { class: 'list ck' }, lines.map(balance)),
+      h('h2', {}, 'How do you feel about money right now?'),
+      feels,
+      btn('Save check-in', save, 'primary wide'),
+      btn('Add this month\u2019s bank file, so the plan learns', () => go('actual'), 'ghost wide')
+    ),
+    stillCard(p, data, go, () => checkinScreen(root, go, data, now), now),
+    // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
+    h(
+      'details',
+      { class: 'card fold', open: au.todo.length && c.days === 0 ? true : null },
+      h(
+        'summary',
+        {},
+        `Is everything up to date? ${au.todo.length ? `${au.of - au.ok} of ${au.of} to look at` : 'All current'}`
+      ),
+      fine(HOW),
+      h(
+        'ul',
+        { class: 'list' },
+        au.todo.map(i =>
+          h(
+            'li',
+            { class: 'skill' },
+            h('div', {}, h('strong', {}, i.label), h('small', { class: 'muted' }, i.note)),
+            i.to ? btn(i.state === 'stale' ? 'Update' : 'Fix', () => go(i.to), 'ghost small') : null
+          )
+        )
+      )
+    )
+  );
+}
+
+const WHEN = [
+  [0, 'Now'],
+  [12, 'In a year'],
+  [24, 'In 2 years'],
+  [36, 'In 3 years'],
+  [60, 'In 5 years'],
+];
+
+// The simulators. One list, then one screen each: tap the answers, the result redraws.
+const show = (i, v) => ({ money: money(v), pct: pct(v), pct1: pct(v, 1), n: String(v) })[i.f] ?? String(v);
+
+export async function sims(root, go, id, now = new Date()) {
+  const list = await loadSims(),
+    p = store.get(),
+    sim = list.find(s => s.id === id);
+  if (!sim)
+    return page(
+      root,
+      go,
+      { title: 'Big decisions', kind: 'plan', up: btn('\u2190 What if', () => go('try'), 'ghost small') },
+      soft(
+        'Try a decision before you make it. Your plan stays as it is until you tap "Use this in my plan" or make a sim your Main.'
+      ),
+      scenCard(p, () => sims(root, go, id, now), now),
+      btn('Change one thing: spend less, earn more, another age', () => go('whatif'), 'ghost wide'),
+      await library(go)
+    );
+  const own = mine(p, sim),
+    x = { ...(p.sims?.[id] ?? {}) },
+    out = h('div', {}),
+    base = outlook(p, now),
+    debts = realDebts(p);
+  // A life change that can be saved into the plan gets a "When?" and an "Add to my plan".
+  const canSave = !!EFFECTS[id],
+    stretch = r => ({
+      id: `s${Date.now().toString(36)}`,
+      sim: id,
+      title: r.title ?? sim.title,
+      x: r.x,
+      start: monthOf(now, when),
+    });
+  let when = 0,
+    added = false;
+  const whenRow = chipRow();
+  const paintWhen = () =>
+    whenRow.replaceChildren(
+      ...WHEN.map(([months, label]) =>
+        chip(label, null, when === months, () => {
+          when = months;
+          paintWhen();
+          draw();
+        })
+      )
+    );
+  // With this change in the plan from the month picked: the work-optional age the forecast gives.
+  const withIt = r => {
+    const after = outlook(r.q ?? p, now);
+    if (!canSave) return after;
+    const fc = forecast({ ...p, stretches: [...(p.stretches ?? []), stretch(r)] }, now);
+    // Starting later, the debt dates stay as they are today (the payoff plan does not look that far ahead yet).
+    const debtDates = when > 0 ? { heavyFree: base.heavyFree, debtFree: base.debtFree } : {};
+    return { ...after, ...debtDates, planAge: fc?.fiAge ?? null, fi: fc?.fi ?? after.fi };
+  };
+  const draw = () => {
+    const r = runSim(p, sim, x, now),
+      shown = out.querySelector('details.math')?.open; // Show the math stays open from one tap to the next
+    out.replaceChildren(
+      h(
+        'section',
+        { class: 'card came' },
+        h('p', { class: 'lead' }, terms(r.line)),
+        // A result that cannot be worked out yet says where its missing answers are.
+        r.to ? btn(r.go, () => go(r.to), 'primary') : null,
+        h(
+          'ul',
+          { class: 'list stmt' },
+          r.rows.map(([a, b]) => h('li', {}, h('span', {}, terms(a)), h('strong', {}, b)))
+        ),
+        graph(r.rows),
+        r.q && !added
+          ? [
+              h('div', { class: 'label' }, 'Your plan, today → with this'),
+              compare(base, withIt(r), now),
+              outlook(r.q, now).left < 0
+                ? fine('That is more than what is left over each month, so something else would have to give.')
+                : null,
+            ]
+          : null,
+        math(r.how),
+        sim.needs ? [fine(`What it depends on: ${sim.needs}`), fine(`What you can do: ${sim.do}`)] : null,
+        canSave && !added ? tryRow(() => ({ stretch: stretch(r) }), draw) : null,
+        // This one does change the real plan, so it says so, says where the change lives, and offers Undo.
+        canSave && !added
+          ? btn(
+              'Use this in my plan',
+              () => {
+                store.change(
+                  pp => void (pp.stretches ??= []).push(stretch(r)),
+                  `Added to your plan: ${sim.title}`,
+                  true
+                );
+                added = true;
+                draw();
+                toast(`Added to your real plan: ${sim.title}. Your dates now count it.`, () => {
+                  store.undo();
+                  sims(root, go, id, now);
+                });
+              },
+              'primary wide'
+            )
+          : null,
+        added
+          ? inRow(
+              h('span', { class: 'muted small' }, 'In your real plan now, under Life ahead. You can remove it there.'),
+              btn('Open Goals and life', () => go('life'), 'ghost small')
+            )
+          : null
+      )
+    );
+    if (shown) out.querySelector('details.math').open = true;
+  };
+  if (canSave) paintWhen();
+  const input = i => {
+    const yours = own[i.k],
+      listed = i.opts === 'debts' ? debts.map(d => [d.id, labelOf(d)]) : i.opts === 'homes' ? homeAmounts(p) : i.opts,
+      // A number from your own plan gets its own chip when it is not one of the usual choices.
+      opts =
+        yours != null && !listed.some(o => o[0] === yours) ? [[yours, `Yours: ${pct(yours, 1)}`], ...listed] : listed,
+      row = chipRow();
+    if (!opts.length) return null;
+    const paint = () =>
+      row.replaceChildren(
+        ...opts.map(([v, l]) =>
+          chip(l || show(i, v), null, (x[i.k] ?? yours ?? i.d ?? opts[0][0]) === v, () => {
+            x[i.k] = v;
+            store.change(
+              pp => {
+                (pp.sims ??= {})[id] = { ...x };
+              },
+              null,
+              true,
+              false
+            );
+            paint();
+            draw();
+          })
+        )
+      );
+    paint();
+    return h('div', { class: 'pre' }, h('div', { class: 'label' }, i.label), row);
+  };
+  draw();
+  page(
+    root,
+    go,
+    { title: sim.title, kind: 'plan', up: backBtn() },
+    soft(sim.sub),
+    sim.inputs.length || canSave // nothing to tap: no empty card
+      ? h(
+          'section',
+          { class: 'card' },
+          sim.inputs.map(input),
+          canSave ? h('div', { class: 'pre' }, h('div', { class: 'label' }, 'When?'), whenRow) : null
+        )
+      : null,
+    out
+  );
+}

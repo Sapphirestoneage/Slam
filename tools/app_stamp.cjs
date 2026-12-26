@@ -25,7 +25,7 @@ const imports = (file, lazy) => [...strip(fs.readFileSync(file, 'utf8')).matchAl
 const first = new Set();
 const reach = file => { if (first.has(file)) return; first.add(file); imports(file).forEach(reach); };
 reach(path.join(APP, 'js', 'main.js'));
-reach(path.join(APP, 'js', 'screens', 'start.js'));
+reach(path.join(APP, 'js', 'screens', 'ask', 'start.js'));
 const links = [...first].map(f => path.relative(APP, f).split(path.sep).join('/')).filter(f => f !== 'js/main.js').sort()
   .map(f => `<link rel="modulepreload" href="${f}?v=${v}">`);
 links.push(`<link rel="preload" as="fetch" crossorigin href="data/questions.json?v=${v}">`);

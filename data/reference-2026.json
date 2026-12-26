@@ -544,7 +544,7 @@
     "who": "full-time wage and salary workers: the median of usual weekly earnings, before taxes. weekly is all ages; byAge is each age group, from its first age",
     "source": "U.S. Bureau of Labor Statistics, Usual Weekly Earnings of Wage and Salary Workers, third quarter 2026 (release of Oct 21 2026), found by web search Dec 12 2026 and found the same in a second search the same day (bls.gov not reachable from the build, so not read from the BLS page itself)",
     "date": "2026-12-12",
-    "about": "The SLAM app's rough plan (app/js/math/rough.js): the pay that stands in, greyed, until the person gives their own."
+    "about": "The SLAM app's rough plan (app/js/math/core/rough.js): the pay that stands in, greyed, until the person gives their own."
   },
   "costGrowth": {
     "about": "NEXTQ-1 (Dec 20 2026): how fast a recurring cost usually rises in a year. A cost box on a calculator carries its rate, folded under the box and shown grey as typical until the person taps their own. Each rate is the most recent one-year change a dated source prints, not a long-run average (QUESTIONS 717 asks Eli whether to hold to a long-run average instead). A key listed in guess has no dated source: it is a Guess for Eli.",
@@ -561,7 +561,7 @@
     "date": "2026-12-20"
   },
   "typicalHome": {
-    "about": "The SLAM app (Eli, Dec 12 2026): the home amounts to tap start from the typical price where the person lives (app/js/math/homes.js), by the answer to where they pay state tax. Median sale prices of existing homes.",
+    "about": "The SLAM app (Eli, Dec 12 2026): the home amounts to tap start from the typical price where the person lives (app/js/math/core/homes.js), by the answer to where they pay state tax. Median sale prices of existing homes.",
     "us": 416700,
     "NY": 475000,
     "NYC": 860000,
@@ -571,7 +571,7 @@
     "date": "2026-12-12"
   },
   "healthAfter65": {
-    "about": "The SLAM app, spending after work stops (app/js/math/after.js; Eli, Dec 12 2026): health and insurance is its own line by age. From 65 it is Medicare Part B (cliff.medicare.partB), a drug plan and what a person pays out of pocket, each person; long-term care late in life is a what-if. A supplement is not counted twice (Eli, answer to 682, Dec 12 2026): the out-of-pocket number is the average over people with and without a supplement, so nothing is added for one unless the person gives their own price. Each number shows in grey as typical, with its year, until the person gives their own.",
+    "about": "The SLAM app, spending after work stops (app/js/math/retire/after.js; Eli, Dec 12 2026): health and insurance is its own line by age. From 65 it is Medicare Part B (cliff.medicare.partB), a drug plan and what a person pays out of pocket, each person; long-term care late in life is a what-if. A supplement is not counted twice (Eli, answer to 682, Dec 12 2026): the out-of-pocket number is the average over people with and without a supplement, so nothing is added for one unless the person gives their own price. Each number shows in grey as typical, with its year, until the person gives their own.",
     "partD": {
       "v": 38.99,
       "asOf": "2026",

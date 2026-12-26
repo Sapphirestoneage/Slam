@@ -3,7 +3,7 @@
 // ticks ("I have it", "Not for me") are kept. Made-up people only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gather, gatherText } from '../js/math/gather.js';
+import { gather, gatherText } from '../js/math/docs/gather.js';
 import { CLIENTS } from './clients.js';
 
 const base = () => ({

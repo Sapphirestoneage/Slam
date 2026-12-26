@@ -5,15 +5,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { settle } from '../js/math/guess.js';
-import { settleIncome } from '../js/math/income.js';
-import { onePage, pieces } from '../js/math/onepage.js';
-import { candidates } from '../js/math/moves.js';
-import { goalPlans } from '../js/math/goalplans.js';
-import { takeHome, leftOver, netWorth } from '../js/math/picture.js';
-import { fourNumbers } from '../js/math/today.js';
-import { ratios } from '../js/math/ratios.js';
-import { setAside, taxOn } from '../js/math/tax.js';
+import { settle } from '../js/math/core/guess.js';
+import { settleIncome } from '../js/math/core/income.js';
+import { onePage, pieces } from '../js/math/plan/onepage.js';
+import { candidates } from '../js/math/today/moves.js';
+import { goalPlans } from '../js/math/plan/goalplans.js';
+import { takeHome, leftOver, netWorth } from '../js/math/core/picture.js';
+import { fourNumbers } from '../js/math/today/today.js';
+import { ratios } from '../js/math/plan/ratios.js';
+import { setAside, taxOn } from '../js/math/tax/tax.js';
 
 const NOW = new Date(2026, 11, 25),
   data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')),

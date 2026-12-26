@@ -12,17 +12,17 @@ import {
   netWorth,
   littleE,
   bigE,
-} from '../../app/js/math/picture.js';
-import { taxes } from '../../app/js/math/tax.js';
-import { trueWage } from '../../app/js/math/joy.js';
-import { safeToSpend } from '../../app/js/math/safe.js';
-import { debtPlan } from '../../app/js/math/moves.js';
-import { MONEY } from '../../app/js/math/sims-money.js';
-import { CALCS } from '../../app/js/math/depth.js';
-import { retirement } from '../../app/js/math/retire.js';
-import { forecast } from '../../app/js/math/forecast.js';
-import { kinds } from '../../app/js/math/later.js';
-import { path, currentStep } from '../../app/js/math/path.js';
+} from '../../app/js/math/core/picture.js';
+import { taxes } from '../../app/js/math/tax/tax.js';
+import { trueWage } from '../../app/js/math/money/joy.js';
+import { safeToSpend } from '../../app/js/math/today/safe.js';
+import { debtPlan } from '../../app/js/math/today/moves.js';
+import { MONEY } from '../../app/js/math/whatif/sims-money.js';
+import { CALCS } from '../../app/js/math/plan/depth.js';
+import { retirement } from '../../app/js/math/retire/retire.js';
+import { forecast } from '../../app/js/math/plan/forecast.js';
+import { kinds } from '../../app/js/math/retire/later.js';
+import { path, currentStep } from '../../app/js/math/today/path.js';
 
 // One fixed day, so every date is the same on every run: Dec 15 2026, noon.
 export const NOW = new Date(2026, 11, 15, 12);

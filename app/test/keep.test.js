@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Between sessions (js/math/keep.js): the money log changes the balances it names and can be taken back; the
+// Between sessions (js/math/money/keep.js): the money log changes the balances it names and can be taken back; the
 // investments statement adds up to what the plan already counts as invested.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,10 +15,10 @@ import {
   paydays,
   passes,
   premises,
-} from '../js/math/keep.js';
-import { retirement } from '../js/math/retire.js';
-import { snapshot } from '../js/math/outlook.js';
-import { pdfRows } from '../js/math/pdf.js';
+} from '../js/math/money/keep.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { snapshot } from '../js/math/plan/outlook.js';
+import { pdfRows } from '../js/math/money/pdf.js';
 
 const NOW = new Date('2026-12-12T12:00:00Z');
 const plan = () => ({

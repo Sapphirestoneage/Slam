@@ -63,7 +63,7 @@ const HAS = ['path', 'profile', 'skills', 'sims', 'sims/roth', 'ratios', 'later'
   const out = process.argv[2];
   if (!out) throw new Error('name a folder for the pictures');
   // Two check-ins, made by the app's own math so the snapshots have the shape the screens expect.
-  const { snapshot } = await import('../../app/js/math/outlook.js');
+  const { snapshot } = await import('../../app/js/math/plan/outlook.js');
   const earlier = { ...PERSON, debts: PERSON.debts.map(d => ({ ...d, bal: d.bal + 900 })) };
   PERSON.history = [snapshot(earlier, new Date('2026-10-01T15:00:00Z')), snapshot(PERSON, new Date('2026-11-01T15:00:00Z'))];
   fs.mkdirSync(out, { recursive: true });

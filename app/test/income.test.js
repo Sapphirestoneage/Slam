@@ -15,9 +15,9 @@ import {
   sourceChecks,
   SCHOOL_PER,
   schoolPer,
-} from '../js/math/income.js';
-import { takeHome } from '../js/math/picture.js';
-import { runway } from '../js/math/flow.js';
+} from '../js/math/core/income.js';
+import { takeHome } from '../js/math/core/picture.js';
+import { runway } from '../js/math/core/flow.js';
 
 const plan = (a = {}, src = []) => ({
   v: 1,

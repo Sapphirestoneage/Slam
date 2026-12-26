@@ -25,7 +25,7 @@ const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: '
 async function readInPage({ pages, kind, stamp }) {
   const at = f => import(`${location.origin}/app/js/${f}?v=${stamp}`);
   const [{ look, rest }, { linesFrom, valuesFrom, paperOf }, { FIELDS, KIND_NAME }, { REFUSE }] =
-    await Promise.all(['screens/docs-photo.js', 'math/photoread.js', 'math/docread.js', 'math/photocheck.js'].map(at));
+    await Promise.all(['screens/docs/docs-photo.js', 'math/docs/photoread.js', 'math/docs/docread.js', 'math/docs/photocheck.js'].map(at));
   const start = performance.now(), ms = () => Math.round(performance.now() - start), lines = [];
   try {
     for (const [n, p] of pages.entries()) {

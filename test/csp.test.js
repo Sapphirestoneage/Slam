@@ -20,7 +20,7 @@ test('no policy allows inline code or code built from text', () => {
     const line = readFileSync(join(ROOT, f), 'utf8').match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
     const scripts = line.match(/script-src ([^;]*)/)[1];
     const name = f.split('\\').join('/');
-    // 'wasm-unsafe-eval' is for the one page that reads a picture of a paper (app/js/screens/docs-photo.js): it lets a
+    // 'wasm-unsafe-eval' is for the one page that reads a picture of a paper (app/js/screens/docs/docs-photo.js): it lets a
     // compiled file from this site run (the reader in vendor/read), and no code built from text. No other page has it.
     assert.equal(scripts.includes("'wasm-unsafe-eval'"), name === 'app/index.html', `${f}: 'wasm-unsafe-eval' in script-src`);
     assert.doesNotMatch(scripts.replace("'wasm-unsafe-eval'", ''), /unsafe-inline|unsafe-eval|\*|data:|http:/, `${f}: script-src is too wide`);

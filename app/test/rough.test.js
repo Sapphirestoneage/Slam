@@ -2,9 +2,9 @@
 // Typical numbers that stand in until the person's own are in. Made-up people only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { typicalFill, typicalPay, typicalInvested, roughLine } from '../js/math/rough.js';
-import { leftOver } from '../js/math/picture.js';
-import { outlook } from '../js/math/outlook.js';
+import { typicalFill, typicalPay, typicalInvested, roughLine } from '../js/math/core/rough.js';
+import { leftOver } from '../js/math/core/picture.js';
+import { outlook } from '../js/math/plan/outlook.js';
 
 const NOW = new Date(2026, 11, 12);
 const full = () => ({

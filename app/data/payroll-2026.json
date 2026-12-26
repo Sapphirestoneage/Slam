@@ -1,5 +1,5 @@
 {
-  "about": "The rules the paycheck rebuilder and the tax view need that the shared reference file (data/reference-2026.json) does not hold. Each rule has its source and the day it was last checked. node tools/app_payref.cjs writes app/js/math/payref.js from this file.",
+  "about": "The rules the paycheck rebuilder and the tax view need that the shared reference file (data/reference-2026.json) does not hold. Each rule has its source and the day it was last checked. node tools/app_payref.cjs writes app/js/math/core/payref.js from this file.",
   "year": 2026,
   "checked": "2026-12-25. Written from the published rules as the build assistant knows them. irs.gov and the state sites do not open from the build machine, so each number waits for a person to check it against its source (question in QUESTIONS.md).",
   "periods": {

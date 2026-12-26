@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The paycheck rebuilder (js/math/paycheck.js): one stub line by line, the compare with the real stub, and the
+// The paycheck rebuilder (js/math/tax/paycheck.js): one stub line by line, the compare with the real stub, and the
 // year. The amounts here are worked by hand from the 2026 brackets in ref.js; the independent proof of the same
 // math is test/proof.test.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { PAY } from '../js/math/payref.js';
+import { PAY } from '../js/math/core/payref.js';
 import {
   rebuild,
   compare,
@@ -17,7 +17,7 @@ import {
   homeOffer,
   shareTaps,
   OFF_BY,
-} from '../js/math/paycheck.js';
+} from '../js/math/tax/paycheck.js';
 
 const near = (a, b, what, by = 0.011) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} is not ${b}`);
 const line = (built, id) => Math.abs(built.lines.find(l => l.id === id)?.v ?? 0);

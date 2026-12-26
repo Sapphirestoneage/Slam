@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { typicalOf } from '../js/math/rough.js';
+import { typicalOf } from '../js/math/core/rough.js';
 
 const g = JSON.parse(readFileSync(new URL('../data/glossary.json', import.meta.url), 'utf8'));
 

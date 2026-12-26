@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { takeHome, leftOver, netWorth, cushion, minimums, isHeavy, savingsRate } from '../js/math/picture.js';
-import { rankGuesses } from '../js/math/sharpen.js';
-import { retirement } from '../js/math/retire.js';
-import { path, currentStep } from '../js/math/path.js';
-import { nextMoves } from '../js/math/moves.js';
+import { takeHome, leftOver, netWorth, cushion, minimums, isHeavy, savingsRate } from '../js/math/core/picture.js';
+import { rankGuesses } from '../js/math/today/sharpen.js';
+import { retirement } from '../js/math/retire/retire.js';
+import { path, currentStep } from '../js/math/today/path.js';
+import { nextMoves } from '../js/math/today/moves.js';
 import { steps, answered, nextOpen, holds } from '../js/flow.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
@@ -226,7 +226,7 @@ test('people not earning are not told to invest more', () => {
 });
 
 test('a 0% promo card: heavy because of the rate after, a move to clear it before it ends, payoff charges 0% first', async () => {
-  const { debtPlan } = await import('../js/math/moves.js');
+  const { debtPlan } = await import('../js/math/today/moves.js');
   const p = structuredClone(sam);
   p.debts = [
     {
@@ -300,8 +300,8 @@ test('business lines stay out of the personal plan but count in net worth', () =
 });
 
 test('statuses: closed and paid-off lines drop out, deferred loans owe no payment yet, idle cards with a fee get a move', async () => {
-  const { annualFees } = await import('../js/math/picture.js');
-  const { missing } = await import('../js/screens/ledger-line.js').catch(() => ({}));
+  const { annualFees } = await import('../js/math/core/picture.js');
+  const { missing } = await import('../js/screens/money/ledger-line.js').catch(() => ({}));
   const p = structuredClone(sam);
   p.debts.push(
     { id: 'old', kind: 'card', bal: 900, status: 'closed' },
@@ -335,7 +335,7 @@ test('statuses: closed and paid-off lines drop out, deferred loans owe no paymen
 });
 
 test('a card paid in full each month needs no rate, is not heavy, adds no minimum', async () => {
-  const { missing } = await import('../js/screens/ledger-line.js');
+  const { missing } = await import('../js/screens/money/ledger-line.js');
   const plat = { id: 'plat', kind: 'card', inst: 'Amex', name: 'Platinum', bal: 1200, fee: 895, pif: true };
   assert.deepEqual(missing(plat, true), { now: [], later: [] });
   const p = structuredClone(kim);
@@ -354,7 +354,7 @@ test('a locked account counts in net worth but not in the cushion', () => {
 });
 
 test('credit utilization: balance over limits on open cards', async () => {
-  const { utilization } = await import('../js/math/picture.js');
+  const { utilization } = await import('../js/math/core/picture.js');
   const p = {
     debts: [
       { kind: 'card', bal: 2000, limit: 10000 },
@@ -367,7 +367,7 @@ test('credit utilization: balance over limits on open cards', async () => {
 });
 
 test('jobs: the hub buffer, the money flow, and moves that name the accounts', async () => {
-  const { moneyFlow, hubBuffer } = await import('../js/math/flow.js');
+  const { moneyFlow, hubBuffer } = await import('../js/math/core/flow.js');
   const p = structuredClone(sam);
   p.accounts = [
     { id: 'chk', kind: 'checking', inst: 'Chase', bal: 300, role: 'hub' },
@@ -393,7 +393,7 @@ test('jobs: the hub buffer, the money flow, and moves that name the accounts', a
 });
 
 test('only one main hub and one main card', async () => {
-  const { applyJob } = await import('../js/screens/jobs.js');
+  const { applyJob } = await import('../js/screens/money/jobs.js');
   const xs = [{ id: 'a', role: 'hub' }, { id: 'b' }, { id: 'c', role: 'save' }];
   applyJob(xs, 'b', 'hub');
   assert.deepEqual(
@@ -403,7 +403,7 @@ test('only one main hub and one main card', async () => {
 });
 
 test('high-yield savings: interest a year, and a move when savings sits at under 1%', async () => {
-  const { cashInterest } = await import('../js/math/picture.js');
+  const { cashInterest } = await import('../js/math/core/picture.js');
   const p = structuredClone(kim);
   p.accounts = [
     { id: 'chk', kind: 'checking', bal: 3000, role: 'hub' },
@@ -455,7 +455,7 @@ test('bank accounts: a monthly fee and a bonus in progress each get a move', () 
 });
 
 test('couples: both incomes, both retirement amounts, partner questions only for couples', async () => {
-  const { takeHome, savingsRate } = await import('../js/math/picture.js');
+  const { takeHome, savingsRate } = await import('../js/math/core/picture.js');
   const p = structuredClone(sam);
   p.a.couple = 'yes';
   p.a.p_work = 'job';
@@ -469,7 +469,7 @@ test('couples: both incomes, both retirement amounts, partner questions only for
 });
 
 test('ratios: traditional and FIRE sets, each with a target and a source', async () => {
-  const { ratios, timesByAge } = await import('../js/math/ratios.js');
+  const { ratios, timesByAge } = await import('../js/math/plan/ratios.js');
   const t = ratios(kim, 'traditional'),
     f = ratios(kim, 'fire');
   assert.ok(t.find(r => r.id === 'housing') && t.find(r => r.id === 'debt') && t.find(r => r.id === 'retire'));
@@ -484,8 +484,8 @@ test('ratios: traditional and FIRE sets, each with a target and a source', async
 });
 
 test('date certainty: the card balance moves the debt-free date; a fun guess does not', async () => {
-  const { rankFor } = await import('../js/math/sharpen.js');
-  const { debtPlan } = await import('../js/math/moves.js');
+  const { rankFor } = await import('../js/math/today/sharpen.js');
+  const { debtPlan } = await import('../js/math/today/moves.js');
   const p = structuredClone(sam);
   p.debts[0].st = { bal: 'guess' };
   p.st = { spend_bills: 'guess' };

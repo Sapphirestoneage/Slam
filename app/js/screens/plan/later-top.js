@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
+// that fix it right there (nobody is sent away and left on another page), and the ages work could stop.
+import { chipRow, panel } from '../../parts.js?v=b047a86d';
+import { h, btn, chip } from '../../ui.js?v=b047a86d';
+import * as store from '../../store.js?v=b047a86d';
+import { facts } from '../money/tax-fields.js?v=b047a86d';
+import { field } from '../money/ledger-fields.js?v=b047a86d';
+import { amount } from '../ask/amount.js?v=b047a86d';
+import { money } from '../../math/core/fmt.js?v=b047a86d';
+
+let tapsOpen = false;
+
+// The choices of After work stops are kept in p.later; Random markets reads the stop age from there too.
+export const keep = x =>
+  store.change(
+    pp => {
+      pp.later = { ...x };
+    },
+    null,
+    true,
+    false
+  );
+
+// One box for the benefit on the statement, opened by a tap, saved as the answer to that question.
+function benefitBox(p, data, redraw, label) {
+  const q = data.questions.find(x => x.id === 'ss_pia'),
+    box = h('div', {}),
+    open = btn(
+      label,
+      () => {
+        open.remove();
+        box.replaceChildren(
+          field(
+            q.ask,
+            amount({ q, key: 'ss_pia' }, p, (v, st) => {
+              store.answer('ss_pia', v, st, 'Changed: Social Security monthly');
+              redraw();
+            })
+          )
+        );
+      },
+      'ghost small'
+    );
+  return h('div', {}, open, box);
+}
+
+// What the count above does not hold yet, said before the count and fixed in place. ss: what the math counted as
+// Social Security ({ v, estimated, claim } or null). off: the person chose to count none. tax: which tax the two
+// taps add, in words. retired: nothing is missing for someone whose income is what comes in now.
+export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
+  const a = p.a ?? {},
+    parts = [];
+  if (!retired && !ss && !off)
+    parts.push(
+      h(
+        'div',
+        {},
+        h('p', {}, 'Social Security is not counted yet: the plan has no pay and no benefit to go by.'),
+        benefitBox(p, data, redraw, 'Add my benefit')
+      )
+    );
+  else if (ss?.estimated)
+    parts.push(
+      h(
+        'div',
+        {},
+        h(
+          'p',
+          {},
+          `Social Security is an estimate from your take-home pay: about ${money(ss.v)} a month from ${ss.claim}. ` +
+            'Your statement at ssa.gov has your real number.'
+        ),
+        benefitBox(p, data, redraw, 'Add the number from my statement')
+      )
+    );
+  // The two taps open in place. Once open they stay open until both are answered (the page redraws on each tap).
+  if (!a.filing || !a.state || (a.state === 'other' && a.state_rate == null && p.st?.state_rate !== 'skip')) {
+    const box = h('div', {}),
+      show = () => box.replaceChildren(facts(p, data, redraw)),
+      open = btn(
+        'Answer with two taps',
+        () => {
+          tapsOpen = true;
+          open.remove();
+          show();
+        },
+        'ghost small'
+      );
+    if (tapsOpen) show();
+    parts.push(h('div', {}, h('p', {}, tax), tapsOpen ? null : open, box));
+  }
+  return parts.length ? panel('Not counted yet', parts) : null;
+}
+
+// The ages work could stop, as chips. ages: what math/retire/fi.js stopAges returns. on: the age the page uses.
+export const stopChips = (ages, on, pick) =>
+  ages
+    ? h(
+        'div',
+        { class: 'pre' },
+        h('div', { class: 'label' }, 'The age work stops'),
+        chipRow(ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))),
+        ages.say ? h('small', { class: 'muted' }, ages.say) : null
+      )
+    : null;

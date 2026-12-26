@@ -1,0 +1,181 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
+// choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
+// levers for a goal (what each one buys in time). Pure, except tryIn and promote.
+import { whatIf, outlook } from '../plan/outlook.js?v=b047a86d';
+import { returnOf, drawOf } from '../retire/retire.js?v=b047a86d';
+import { RULES } from '../core/rules.js?v=b047a86d';
+import { EFFECTS } from './sims.js?v=b047a86d';
+import { monthOf } from '../plan/forecast.js?v=b047a86d';
+import { milestones } from '../plan/life.js?v=b047a86d';
+import { realDebts, rateOf } from '../core/picture.js?v=b047a86d';
+import { money, pct, months } from '../core/fmt.js?v=b047a86d';
+/** @typedef {import('../../types.js').Plan} Plan */
+
+export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
+const empty = s => !s || (!Object.keys(s.w ?? {}).length && !(s.stretches ?? []).length);
+
+// The plan a sim stands for: Main with the sim's life changes and slider choices on top.
+/** @param {Plan} p */
+export const simPlan = (p, s) =>
+  whatIf({ ...p, stretches: [...(p.stretches ?? []), ...(s?.stretches ?? [])] }, s?.w ?? {});
+
+// Try something in a sim: slider choices replace the sim's own, a life change is added to it.
+/** @param {Plan} p */
+export function tryIn(p, i, { w = null, stretch = null } = {}) {
+  const s = ((p.scen ??= [])[i] ??= { w: {}, stretches: [] }),
+    main = { spend: 0, earn: 0, stop: p.a.retire_age, realReturn: returnOf(p), withdrawal: drawOf(p) };
+  if (w) s.w = Object.fromEntries(Object.entries(w).filter(([k, v]) => v != null && v !== main[k]));
+  if (stretch) s.stretches.push(stretch);
+  return !empty(s); // false: nothing differs from Main, so there is nothing to try yet
+}
+
+// What a sim's life changes do to a month from the start (those that have begun), so "left over" shows them.
+const atOnce = (p, s, now) =>
+  s.stretches
+    .filter(x => x.start <= monthOf(now, 0))
+    .flatMap(x => EFFECTS[x.sim]?.(p, x.x) ?? [])
+    .reduce((t, e) => t + (e.after ? 0 : (e.income ?? 0) - (e.spend ?? 0)), 0);
+
+// What a sim holds, in words.
+const what = s =>
+  [
+    s.w.spend ? `Spend ${money(s.w.spend)} less a month` : null,
+    s.w.earn ? `Earn ${money(s.w.earn)} more a month` : null,
+    s.w.stop != null ? `Work optional at ${s.w.stop}` : null,
+    s.w.realReturn != null ? `${pct(s.w.realReturn)} return` : null,
+    s.w.withdrawal != null ? `${pct(s.w.withdrawal, 1)} withdrawal` : null,
+    ...s.stretches.map(x => x.title),
+  ].filter(Boolean);
+
+// Main and each sim that holds something, with the numbers What if compares.
+/** @param {Plan} p */
+export function scens(p, now = new Date()) {
+  const sims = SLOTS.map((name, i) => ({ name, i, s: p.scen?.[i] })).filter(x => !empty(x.s));
+  return [
+    { name: 'Main', i: -1, what: [], o: outlook(p, now) },
+    ...sims.map(x => {
+      const o = outlook(simPlan(p, x.s), now);
+      return { name: x.name, i: x.i, what: what(x.s), o: { ...o, left: o.left + atOnce(p, x.s, now) } };
+    }),
+  ];
+}
+
+// What "Keep this" will do to the real plan, in words, for a set of slider choices (w): what changes at once (the
+// age asked for, the assumptions) and what goes on the list for the person to make real. any: false means the
+// choices are the plan's own, so there is nothing to keep.
+/** @param {Plan} p */
+export function keepSays(p, w = {}) {
+  const was = { stop: p.a?.retire_age ?? RULES.retireAge, realReturn: returnOf(p), withdrawal: drawOf(p) },
+    moved = k => w[k] != null && w[k] !== was[k],
+    plan = [
+      moved('stop') ? `work optional by age ${w.stop} (it was ${was.stop})` : null,
+      moved('realReturn') ? `a ${pct(w.realReturn)} return after inflation (it was ${pct(was.realReturn)})` : null,
+      moved('withdrawal') ? `a ${pct(w.withdrawal, 1)} withdrawal rate (it was ${pct(was.withdrawal, 1)})` : null,
+    ].filter(Boolean),
+    todo = what({ w: { spend: w.spend, earn: w.earn }, stretches: [] }),
+    any = plan.length + todo.length > 0;
+  const says = [
+    plan.length ? `Changes your real plan: ${plan.join('; ')}.` : null,
+    todo.length ? `Adds to your to-do list: ${todo.join(', ')}.` : null,
+  ].filter(Boolean);
+  return {
+    any,
+    plan,
+    todo,
+    // After the tap (the toast): what was kept. Before it (line): the same, and what does not change.
+    kept: `Kept. ${says.join(' ')}`,
+    line: !any
+      ? 'Nothing to keep yet. Move a slider first.'
+      : says.join(' ') + (todo.length ? ' Your spending and pay stay as they are until you change them.' : ''),
+  };
+}
+
+// Promote a sim: it becomes Main. What is a decision goes into the plan (the age, the assumptions, the life
+// changes). What only the person can make real (spending less, earning more) goes on their list, and the plan
+// follows once their numbers change. Returns what went on the list.
+/** @param {Plan} p */
+export function promote(p, i) {
+  const s = p.scen?.[i];
+  if (empty(s)) return [];
+  if (s.w.stop != null) p.a.retire_age = s.w.stop;
+  if (s.w.realReturn != null) p.assume = { ...p.assume, realReturn: s.w.realReturn };
+  if (s.w.withdrawal != null) p.assume = { ...p.assume, withdrawal: s.w.withdrawal };
+  p.stretches = [...(p.stretches ?? []), ...s.stretches];
+  const todo = what({ w: { spend: s.w.spend, earn: s.w.earn }, stretches: [] });
+  p.todos = [
+    ...(p.todos ?? []),
+    ...todo.map((text, n) => ({ id: `t${Date.now().toString(36)}${n}`, item: null, text, stage: 0, by: 'me' })),
+  ];
+  p.scen[i] = null;
+  return todo;
+}
+
+// The plan with a one-time amount in hand: off the highest-rate debt when the goal is debt, else into savings.
+const withCash = (p, once, toDebt) => {
+  const q = structuredClone(p),
+    d = toDebt ? realDebts(q).sort((a, b) => rateOf(b) - rateOf(a))[0] : null;
+  if (d) d.bal = Math.max(0, d.bal - once);
+  else (q.accounts ??= []).push({ id: 'lever', kind: 'savings', bal: once });
+  return q;
+};
+// The plan with more coming in or less going out each month (the same two knobs What if turns).
+const withMonthly = (p, { spend = 0, earn = 0 }) => {
+  const q = structuredClone(p);
+  q.a.adj_out = (q.a.adj_out ?? 0) - spend;
+  q.a.adj_in = (q.a.adj_in ?? 0) + earn;
+  return q;
+};
+
+// The milestone each goal is measured by. A full big e is what makes changing or leaving a job possible.
+const MARK = { debtfree: 'debtfree', bige: 'bige', coast: 'coast', job: 'bige' };
+const JOY = { '-1': 'Costs some joy', 0: 'Joy stays the same', 1: 'Often adds joy' };
+
+// The levers for one goal: every option tagged for it, with the time it buys and what it does to joy. The biggest
+// comes first; small everyday spending always comes last, whatever it buys.
+/** @param {Plan} p */
+export function levers(p, list, goal, now = new Date()) {
+  // Debt-free is measured to the day the high-interest debt is gone while there is some: the plan keeps low-rate
+  // debt on its minimums, so that date is the one money moves.
+  const heavy = goal === 'debtfree' && outlook(p, now).heavyFree != null,
+    at = q => {
+      if (heavy) return outlook(q, now).heavyFree ?? 0;
+      const all = milestones(q, now),
+        m = goal === 'home' ? all.find(x => /a home/.test(x.label)) : all.find(x => x.id === MARK[goal]);
+      return m?.can ?? null;
+    },
+    base = at(p);
+  const rows = list
+    .filter(l => l.goals.includes(goal))
+    .map(l => {
+      const after = at(l.w.once ? withCash(p, l.w.once, goal === 'debtfree') : withMonthly(p, l.w)),
+        gain = base != null && after != null ? base - after : null;
+      return {
+        ...l,
+        gain,
+        time:
+          gain > 0
+            ? `${months(gain)} sooner`
+            : base == null && after != null
+              ? 'Brings it into view'
+              : 'No sooner by itself',
+        joyText: JOY[l.joy ?? 0],
+      };
+    })
+    .sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (b.gain ?? 0) - (a.gain ?? 0));
+  const best = rows.find(r => r.gain > 0 && !r.last),
+    moves = rows.some(r => r.gain > 0 || r.time === 'Brings it into view');
+  return {
+    rows: moves ? rows : [],
+    base,
+    line:
+      base == null && !moves
+        ? 'This one is not on your road yet, so no lever has a date to move.'
+        : best
+          ? `Your biggest lever here: ${best.label.toLowerCase()}. ${best.time}${heavy ? ' for the high-interest debt' : ''}.`
+          : goal === 'debtfree' && !moves
+            ? 'Your plan keeps low-rate debt on its minimums, so more money does not move this date. ' +
+              'It goes to the steps that pay you more.'
+            : 'On your plan today these do not move this date. Spare money goes to the steps before it first.',
+  };
+}

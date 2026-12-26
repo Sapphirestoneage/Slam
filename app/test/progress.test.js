@@ -2,8 +2,8 @@
 // How far you have come: one row a month from the check-in snapshots and the bank files. Made-up people only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { progress } from '../js/math/progress.js';
-import { snapshot } from '../js/math/outlook.js';
+import { progress } from '../js/math/today/progress.js';
+import { snapshot } from '../js/math/plan/outlook.js';
 import { CLIENTS } from './clients.js';
 
 const snap = (at, nw, owe, cash, inv, inn = null, out = null) => ({ at, nw, owe, cash, inv, in: inn, out });

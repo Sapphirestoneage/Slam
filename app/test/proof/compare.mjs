@@ -6,12 +6,12 @@
 import { HOUSEHOLDS } from './households.js';
 import { EXPECTED } from './expected.js';
 import { CLIENTS } from '../clients.js';
-import { taxOn } from '../../js/math/tax.js';
-import { rebuild, projectYear, PERIODS, PRETAX } from '../../js/math/paycheck.js';
-import { requiredWithdrawal } from '../../js/math/taxview.js';
-import { netWorth } from '../../js/math/picture.js';
-import { claimShare } from '../../js/math/social.js';
-import { REF } from '../../js/math/ref.js';
+import { taxOn } from '../../js/math/tax/tax.js';
+import { rebuild, projectYear, PERIODS, PRETAX } from '../../js/math/tax/paycheck.js';
+import { requiredWithdrawal } from '../../js/math/tax/taxview.js';
+import { netWorth } from '../../js/math/core/picture.js';
+import { claimShare } from '../../js/math/retire/social.js';
+import { REF } from '../../js/math/core/ref.js';
 
 const ids = Object.keys(PRETAX),
   add = (o = {}, keep) => ids.filter(keep).reduce((n, id) => n + (o[id] ?? 0), 0),

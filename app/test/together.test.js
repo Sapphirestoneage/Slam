@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A plan with other people in it (js/math/together.js, and the store's guest changes): a file the coach started fills
+// A plan with other people in it (js/math/people/together.js, and the store's guest changes): a file the coach started fills
 // only the blanks, the coach's progress line holds no number, a share link shows only what was switched on, and the
 // admin's changes are laid over the questions the app ships with.
 import test from 'node:test';
@@ -14,8 +14,8 @@ import {
   applyEdits,
   notUsedYet,
   editLine,
-} from '../js/math/together.js';
-import { peopleOn, whoseTaps, sourceIncome } from '../js/math/income.js';
+} from '../js/math/people/together.js';
+import { peopleOn, whoseTaps, sourceIncome } from '../js/math/core/income.js';
 import * as store from '../js/store.js';
 import { steps } from '../js/flow.js';
 
