@@ -62,8 +62,8 @@ test('What you have: accounts by kind, and net worth under them', () => {
   assert.deepEqual(
     m.groups.map(g => [g.name, g.sum]),
     [
-      ['Cash', 1500],
-      ['Retirement', 9000],
+      ['Cash', '$1,500'],
+      ['Retirement', '$9,000'],
     ]
   );
   assert.equal(m.total.v, netWorth(plan()).v);

@@ -3,21 +3,31 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=1a021bff';
-import { REF } from './ref.js?v=1a021bff';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=1a021bff';
-import { rateOf, isHeavy, littleE, cashInterest, annualFees, both, couple, SPEND_KEYS } from './picture.js?v=1a021bff';
-import { drawOf } from './retire.js?v=1a021bff';
-import { taxes } from './tax.js?v=1a021bff';
-import { kinds } from './later.js?v=1a021bff';
-import { joy, trueWage } from './joy.js?v=1a021bff';
-import { ratios } from './ratios.js?v=1a021bff';
-import { investments } from './keep.js?v=1a021bff';
-import { MONEY } from './sims-money.js?v=1a021bff';
-import { money, pct, num } from './fmt.js?v=1a021bff';
-import { pathView } from './today.js?v=1a021bff';
-import { currentStep } from './path.js?v=1a021bff';
-import { twoLines, HEALTH_NUMS } from './after.js?v=1a021bff';
+import { RULES } from './rules.js?v=3931a3d4';
+import { REF } from './ref.js?v=3931a3d4';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=3931a3d4';
+import {
+  rateOf,
+  isHeavy,
+  littleE,
+  cashInterest,
+  annualFees,
+  both,
+  couple,
+  SPEND_KEYS,
+  blankDebts,
+} from './picture.js?v=3931a3d4';
+import { drawOf } from './retire.js?v=3931a3d4';
+import { taxes } from './tax.js?v=3931a3d4';
+import { kinds } from './later.js?v=3931a3d4';
+import { joy, trueWage } from './joy.js?v=3931a3d4';
+import { ratios } from './ratios.js?v=3931a3d4';
+import { investments } from './keep.js?v=3931a3d4';
+import { MONEY } from './sims-money.js?v=3931a3d4';
+import { money, pct, num } from './fmt.js?v=3931a3d4';
+import { pathView } from './today.js?v=3931a3d4';
+import { currentStep } from './path.js?v=3931a3d4';
+import { twoLines, HEALTH_NUMS } from './after.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -36,12 +46,17 @@ export function moreRatios(p) {
     j = joy(p),
     give = val(p, 'giving_year'),
     row = (id, v, ok, how) => ({ id, v, show: v == null ? 'Needs numbers' : pct(v), ok: v == null ? null : ok, how });
-  const i = debts.length && t > 0 ? interest / t : null,
+  const i = debts.length && t > 0 && !blankDebts(p).length ? interest / t : null,
     kept = w ? w.real / w.paper : null,
     loved = j.ready ? j.lovedShare : null,
     g = give != null && t > 0 ? give / 12 / t : null;
   return [
-    row('interest', i, i <= 0.05, `${money(interest)} of interest a month / ${money(t)} take-home.`),
+    row(
+      'interest',
+      i,
+      i <= 0.05,
+      i == null ? 'Needs each debt balance.' : `${money(interest)} of interest a month / ${money(t)} take-home.`
+    ),
     row('realwage', kept, kept >= 0.6, w?.how ?? 'Needs your hours, your commute and what work costs.'),
     row('loved', loved, loved >= 0.5, j.how ?? 'Needs your joy taps (Joy per dollar).'),
     { ...row('giving', g, null, `${money((give ?? 0) / 12)} a month given / ${money(t)} take-home.`), ok: null },

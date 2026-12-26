@@ -142,7 +142,8 @@ The parts you will meet most:
 | `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
 | `js/math/goalplans.js` | Goals with a cost and a date as a monthly amount, after what others cover and cash above the cushion. |
 | `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
-| `js/math/onepage.js` | The one-page plan, and the checklist of what a planner would ask for. |
+| `js/math/onepage.js` | The one-page plan: its numbers, rows and dates, in the words of someone who never opened the app. |
+| `js/math/pieces.js` | The checklist of what a planner would ask for, each piece with the question that adds it. |
 | `js/math/todo.js` | Things to do: the five sizes, the mix of quick and big, a date in words on each, what was set aside, and "Keep doing this". |
 | `js/math/stuff.js` | The lines behind the "your stuff" tabs: money in, money out, what you have, and every main number with its math. |
 | `js/math/edges.js` | The paths that are not the usual one: a student, living with family, supporting a parent, income that varies. |

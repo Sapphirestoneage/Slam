@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
 // first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
 // never counts as done.
-import { RULES } from './rules.js?v=1a021bff';
-import { REF } from './ref.js?v=1a021bff';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=1a021bff';
-import { ladder, retiredDraw } from './flow.js?v=1a021bff';
-import { retirement } from './retire.js?v=1a021bff';
-import { money } from './fmt.js?v=1a021bff';
-import { soloWork, isRetired } from './income.js?v=1a021bff';
+import { RULES } from './rules.js?v=3931a3d4';
+import { REF } from './ref.js?v=3931a3d4';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=3931a3d4';
+import { ladder, retiredDraw } from './flow.js?v=3931a3d4';
+import { retirement } from './retire.js?v=3931a3d4';
+import { money } from './fmt.js?v=3931a3d4';
+import { soloWork, isRetired } from './income.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -122,7 +122,7 @@ export function path(p) {
     },
     {
       id: 'quiet',
-      act: `Invest ${n(ret.quiet)}, so any job will do`,
+      act: ret.quiet == null ? 'Invest enough that any job will do' : `Invest ${n(ret.quiet)}, so any job will do`,
       name: 'Any job will do',
       coach: 'Quiet Quitting FI',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
@@ -130,7 +130,7 @@ export function path(p) {
     },
     {
       id: 'coast',
-      act: `Invest ${n(ret.coast)}, so saving can stop`,
+      act: ret.coast == null ? 'Invest enough that saving can stop' : `Invest ${n(ret.coast)}, so saving can stop`,
       name: 'Saving can stop',
       coach: 'Coast FI',
       get: 'You could stop saving for retirement completely and still get there.',
@@ -138,7 +138,7 @@ export function path(p) {
     },
     {
       id: 'fi',
-      act: `Reach FI: ${n(ret.fi)} invested`,
+      act: ret.fi == null ? 'Reach FI' : `Reach FI: ${n(ret.fi)} invested`,
       name: 'Financial independence',
       get: 'Your money covers your spending. Work is a choice.' + (ret.fi ? ` That is ${ret.fiSay}.` : ''),
       done: ret.fi ? ret.invested >= ret.fi : null,

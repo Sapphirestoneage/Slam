@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, num } from './fmt.js?v=1a021bff';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=1a021bff';
+import { money, pct, num } from './fmt.js?v=3931a3d4';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=3931a3d4';
 import {
   val,
   couple,
@@ -16,13 +16,14 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=1a021bff';
-import { sources, sourceName, monthly } from './income.js?v=1a021bff';
-import { fill, fillSay, TOTAL } from './guess.js?v=1a021bff';
-import { GROUPS } from './actual.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
-import { retirement } from './retire.js?v=1a021bff';
-import { taxes, setAside } from './tax.js?v=1a021bff';
+} from './picture.js?v=3931a3d4';
+import { sources, sourceName, monthly } from './income.js?v=3931a3d4';
+import { fill, fillSay, TOTAL } from './guess.js?v=3931a3d4';
+import { GROUPS } from './actual.js?v=3931a3d4';
+import { labelOf } from './flow.js?v=3931a3d4';
+import { notCounted } from './waits.js?v=3931a3d4';
+import { retirement } from './retire.js?v=3931a3d4';
+import { taxes, setAside } from './tax.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -95,7 +96,9 @@ export function moneyOut(p) {
 // What you have, by kind, with net worth under it.
 /** @param {Plan} p */
 export function have(p) {
-  const mine = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status) && typeof x.bal === 'number');
+  // A line with no amount is on the page too ("No amount yet"), and its group's sum reads "at least".
+  const mine = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status)),
+    nc = notCounted(p);
   const groups = [
     ['cash', 'Cash'],
     ['retire', 'Retirement'],
@@ -106,11 +109,11 @@ export function have(p) {
       const rows = mine
         .filter(x => (ACCOUNT_KINDS[x.kind] ?? {}).bucket === b)
         .map(x => ({ label: x.rough ? 'Not yet accounted for' : labelOf(x), v: x.bal, st: x.st?.bal }));
-      return { name, rows, sum: rows.reduce((t, x) => t + x.v, 0) };
+      return { name, rows, sum: nc.total(b) };
     })
     .filter(g => g.rows.length);
   // owned: the number the My money page shows beside "What you have", so net worth reads as that minus what is owed.
-  return { groups, biz: business(p), total: netWorth(p), owned: groups.reduce((t, g) => t + g.sum, 0) };
+  return { groups, biz: business(p), total: netWorth(p), owned: nc.total('have') };
 }
 
 // Show the math: every main number of the plan, in words, with how it was worked out.
@@ -118,8 +121,11 @@ export function have(p) {
 export function allMath(p) {
   const ret = retirement(p),
     tax = taxes(p),
-    big = bigE(p),
-    row = (label, x, show = money) => (x?.v == null ? null : { label, value: show(x.v), how: x.how });
+    big = bigE(p);
+  // With a line blank, a number that waits for it stays on the page and says what it needs.
+  const nc = notCounted(p),
+    row = (label, x, show = money) =>
+      x?.v != null ? { label, value: show(x.v), how: x.how } : nc.n ? { label, value: 'Not yet', how: x.how } : null;
   return [
     row('Comes in each month', takeHome(p)),
     row('Goes out each month', spending(p)),

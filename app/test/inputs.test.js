@@ -225,7 +225,7 @@ test('a blank balance is never zero: totals read "at least", dates wait, and eac
     four = Object.fromEntries(fourNumbers(p, NOW).map(t => [t.label, t]));
   assert.deepEqual(
     [top['Net worth'], top['Emergency fund'], top['Debt, not the mortgage']],
-    ['needs 5 amounts', 'needs 2 amounts', 'at least $5,000']
+    ['needs 5 amounts', 'needs 4 amounts', 'at least $5,000']
   );
   assert.deepEqual(
     o.worth.map(r => `${r[0]}: ${r[2]}`),
@@ -236,18 +236,21 @@ test('a blank balance is never zero: totals read "at least", dates wait, and eac
       'Net worth: needs 5 amounts',
     ]
   );
-  assert.deepEqual(o.retire.map(r => r[1]).filter(v => v.startsWith('needs')).length, 4, 'invested and the three ages');
+  assert.deepEqual(o.retire, [
+    ['Invested today', 'needs 1 amount'],
+    ['Work optional, on this plan', 'needs 5 amounts'],
+  ]);
   assert.deepEqual(o.dates, [
-    ['Debt free', 'needs 2 amounts'],
+    ['Debt free', 'needs 4 amounts'],
     ['Starter emergency fund saved', 'needs 2 amounts'],
     ['Full emergency fund saved', 'needs 4 amounts'],
     ['Work optional', 'needs 5 amounts'],
   ]);
   assert.deepEqual(
     [four['Net worth'].value, four['Net worth'].sub, four['Debt-free date'].value],
-    ['needs 5 amounts', SAY, 'needs 2 amounts']
+    ['needs 5 amounts', SAY, 'needs 4 amounts']
   );
-  assert.equal(focusAll(p, NOW)[0].line, 'You owe at least $5,000. Your debt-free date needs 2 amounts.');
+  assert.equal(focusAll(p, NOW)[0].line, 'You owe at least $5,000. Your debt-free date needs 4 amounts.');
   assert.ok(
     o.line.includes(SAY) &&
       ratios(p)

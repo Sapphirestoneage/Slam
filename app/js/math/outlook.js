@@ -6,6 +6,8 @@ import {
   bucket,
   usableCash,
   realDebts,
+  owed,
+  invested,
   toPay,
   isHeavy,
   leftOver,
@@ -14,16 +16,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=1a021bff';
-import { retirement, returnOf, drawOf } from './retire.js?v=1a021bff';
-import { debtPlan } from './moves.js?v=1a021bff';
-import { labelOf, ladder } from './flow.js?v=1a021bff';
-import { forecast } from './forecast.js?v=1a021bff';
-import { taxes } from './tax.js?v=1a021bff';
-import { isRetired } from './income.js?v=1a021bff';
-import { notCounted } from './waits.js?v=1a021bff';
-import { RULES, DEBT_KINDS } from './rules.js?v=1a021bff';
-import { money, pct, months as span } from './fmt.js?v=1a021bff';
+} from './picture.js?v=3931a3d4';
+import { retirement, returnOf, drawOf } from './retire.js?v=3931a3d4';
+import { debtPlan } from './moves.js?v=3931a3d4';
+import { labelOf, ladder } from './flow.js?v=3931a3d4';
+import { forecast } from './forecast.js?v=3931a3d4';
+import { taxes } from './tax.js?v=3931a3d4';
+import { isRetired } from './income.js?v=3931a3d4';
+import { notCounted } from './waits.js?v=3931a3d4';
+import { RULES, DEBT_KINDS } from './rules.js?v=3931a3d4';
+import { money, pct, months as span } from './fmt.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -81,13 +83,15 @@ export function keyDates(p, now = new Date()) {
         const metric = (q, n) => forecast(q, n)?.[key] ?? null;
         return { id, label, m: metric(p, now), metric };
       })
-      .filter(d => d.m),
-    ret.fi != null && !isRetired(p) ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
+      .filter(d => d.m || nc.n),
+    (ret.fi != null || nc.n) && !isRetired(p)
+      ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt }
+      : null,
   ]
     .filter(Boolean)
     .map(d => {
       // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
-      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'owed');
+      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid');
       return waits ? { ...d, m: null, waits } : { ...d, waits: null };
     });
 }
@@ -130,7 +134,7 @@ export function growth(p, now = new Date()) {
 /** @param {Plan} p */
 export function debtCurve(p, now = new Date()) {
   const plan = debtPlan(p, now);
-  if (!plan.owed || plan.owed[0] <= 0) return null;
+  if (!(plan.owed?.[0] > 0)) return null; // nothing owed, or a plan that waits for an amount
   const step = Math.max(1, Math.ceil(plan.owed.length / 60));
   const months = [],
     vals = [];
@@ -239,6 +243,7 @@ export const WITHDRAWALS = [
 export function safety(p) {
   const ld = ladder(p),
     debts = realDebts(p),
+    nc = notCounted(p),
     a = p.a ?? {};
   // A year of pay: before tax when the tax questions are answered, else take-home.
   const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
@@ -247,10 +252,10 @@ export function safety(p) {
     ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
     ld.hold
       ? ['Starter emergency fund (on hold: your cash is your runway)', null]
-      : ['Starter emergency fund', ld.littlee.done],
-    ['Full emergency fund', ld.bige.done],
+      : ['Starter emergency fund', ld.littlee.done, nc.needs('starter')],
+    ['Full emergency fund', ld.bige.done, nc.needs('starter')],
     debts.length ? ['Minimums on autopay', a.autopay ? a.autopay === 'yes' : null] : null,
-    debts.length ? ['No high-interest debt', !debts.some(isHeavy)] : null,
+    debts.length ? ['No high-interest debt', debts.some(isHeavy) ? false : nc.needs('owed') ? null : true] : null,
     [].concat(a.dependents ?? []).some(x => !['none', 'pet'].includes(x))
       ? ['Life insurance', a.life ? a.life !== 'no' : null]
       : null,
@@ -264,8 +269,19 @@ export function safety(p) {
     a.proxy ? ['Health care proxy and power of attorney', a.proxy === 'yes'] : null,
   ]
     .filter(Boolean)
-    .map(([label, ok]) => ({ label, ok }));
-  return { have: items.filter(i => i.ok).length, of: items.length, items };
+    .map(([label, ok, needs = null]) => ({ label, ok, needs }));
+  // A line that waits for an amount is not "to do": it is left out of the count, and the count says so.
+  const have = items.filter(i => i.ok).length,
+    wait = items.filter(i => i.needs).length;
+  return {
+    have,
+    of: items.length,
+    wait,
+    items,
+    say: wait
+      ? `${have} in place, ${wait} ${wait === 1 ? 'needs an amount' : 'need amounts'}`
+      : `${have} of ${items.length}`,
+  };
 }
 
 // The money feeling comes back after 30 days; the change is shown from the first answer to the latest.
@@ -295,8 +311,8 @@ export function snapshot(p, now = new Date()) {
     at: now.toISOString().slice(0, 10),
     nw: netWorth(p).v,
     cash: usableCash(p),
-    inv: (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
-    owe: realDebts(p).reduce((t, d) => t + d.bal, 0),
+    inv: invested(p),
+    owe: owed(p),
     // What came in and went out a month, as the plan had it then: the month-by-month page shows how they moved.
     in: takeHome(p).v ?? null,
     out: spending(p).v ?? null,

@@ -45,6 +45,7 @@ test('every client has a page: a bottom line, five numbers, something to do, and
 
 test('the month and the net worth add up, to the dollar', () => {
   each((p, id) => {
+    if (id === 'blanks') return; // lines with no amount: nothing adds up yet, each row says what it needs (inputs.test.js)
     const o = onePage(p, NOW),
       sum = rows => rows.slice(0, -1).reduce((s, r) => s + r[1], 0);
     assert.ok(Math.abs(sum(o.month) - o.month.at(-1)[1]) <= 1, `${id}: month ${sum(o.month)} ${o.month.at(-1)[1]}`);

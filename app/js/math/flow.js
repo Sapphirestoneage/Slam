@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=1a021bff';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=3931a3d4';
 import {
   spending,
   SPEND_KEYS,
@@ -15,9 +15,9 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=1a021bff';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=1a021bff';
-import { money, addDays } from './fmt.js?v=1a021bff';
+} from './picture.js?v=3931a3d4';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=3931a3d4';
+import { money, addDays } from './fmt.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);
@@ -42,7 +42,7 @@ export function hubBuffer(p) {
   return {
     v,
     hub,
-    short: Math.max(0, v - (hub.bal ?? 0)),
+    short: hub.bal == null ? null : Math.max(0, v - hub.bal),
     how:
       `${money(home)} home + ${money(bills)} bills + ${money(m)} debt minimums = ${money(v)}: ` +
       `one month of what comes out of ${labelOf(hub)}.`,
@@ -120,18 +120,20 @@ export function ladder(p) {
   const take = want => {
     const have = Math.min(rest, want);
     rest -= have;
-    return { need: want, have, gap: want - have, done: cash == null ? null : have >= want };
+    // Cash not known (a cash line with no amount, or no list yet): what a rung holds is not known either.
+    if (cash == null) return { need: want, have: null, gap: null, done: null };
+    return { need: want, have, gap: want - have, done: have >= want };
   };
   const littlee = take(littleE(p)),
     top = take(be == null ? 0 : Math.max(0, be - littlee.need)),
-    big = littlee.have + top.have;
+    big = cash == null ? null : littlee.have + top.have;
   return {
     cash,
     hold: !['job', 'gigs', 'self'].includes(p.a?.work) && !(left > 0) && !retiredDraw(p)?.ok,
     buffer: {
       need,
       have: kept,
-      gap: need - kept,
+      gap: cash == null ? null : need - kept,
       done: cash == null ? null : kept >= need,
       hub: buf.hub,
       how: buf.how,
@@ -140,7 +142,7 @@ export function ladder(p) {
     bige: {
       need: be,
       have: big,
-      gap: be == null ? null : be - big,
+      gap: be == null || big == null ? null : be - big,
       done: cash == null || be == null ? null : big >= be,
     },
   };

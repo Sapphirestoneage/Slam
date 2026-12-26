@@ -51,7 +51,7 @@ test('a balance not given yet is never a zero: the numbers and the ratios wait f
   p.accounts.forEach(x => delete x.bal);
   assert.deepEqual(waiting(p), ['debt', 'cash']);
   const x = by(p);
-  assert.equal(x.gap.sub, 'Rough, before debt payments');
+  assert.deepEqual([x.gap.state, x.gap.sub], ['wait', 'needs 3 amounts'], 'left each month waits for each debt');
   assert.deepEqual([x.cushion.state, x.debt.sub, x.worth.state], ['wait', 'Needs each balance', 'wait']);
   const r = Object.fromEntries(ratios(p).map(y => [y.id, y]));
   for (const id of ['save', 'debt', 'cushion', 'nw', 'back'])

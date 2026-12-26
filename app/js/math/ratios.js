@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=1a021bff';
-import { untilKnown } from './waits.js?v=1a021bff';
-import { DEBT_KINDS } from './rules.js?v=1a021bff';
-import { isRetired } from './income.js?v=1a021bff';
-import { retiredRows } from './retired.js?v=1a021bff';
-import { unnamed } from './gaps.js?v=1a021bff';
-import { retirement } from './retire.js?v=1a021bff';
-import { taxes } from './tax.js?v=1a021bff';
-import { money, pct, num } from './fmt.js?v=1a021bff';
+} from './picture.js?v=3931a3d4';
+import { untilKnown } from './waits.js?v=3931a3d4';
+import { DEBT_KINDS } from './rules.js?v=3931a3d4';
+import { isRetired } from './income.js?v=3931a3d4';
+import { retiredRows } from './retired.js?v=3931a3d4';
+import { unnamed } from './gaps.js?v=3931a3d4';
+import { retirement } from './retire.js?v=3931a3d4';
+import { taxes } from './tax.js?v=3931a3d4';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -50,7 +50,7 @@ export const row = (id, label, v, show, ok, target, source, how, goal = null) =>
   id,
   label,
   v,
-  show: v == null && String(show).includes('?') ? 'Needs numbers' : show,
+  show: v == null && String(show).includes(UNKNOWN) ? 'Needs numbers' : show,
   ok: v == null ? null : ok,
   target,
   source,
@@ -333,7 +333,7 @@ function allRatios(p, mode) {
             'cashcards',
             'Cash against card balances',
             of(cash, cards),
-            cash == null ? '?' : `${num(of(cash, cards))}x`,
+            cash == null ? UNKNOWN : `${num(of(cash, cards))}x`,
             of(cash, cards) >= 1,
             '1x or more: cash could clear the cards',
             RULE,
@@ -361,7 +361,7 @@ function allRatios(p, mode) {
       'retire',
       'Retirement saved for your age',
       saved,
-      saved == null ? '?' : `${num(saved)}x yearly pay`,
+      saved == null ? UNKNOWN : `${num(saved)}x yearly pay`,
       saved != null && byAge != null && saved >= byAge,
       age == null ? 'Needs your age' : `${num(byAge)}x yearly pay by age ${age}`,
       `Fidelity${tx ? '' : ' (uses take-home as pay)'}`,

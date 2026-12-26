@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=1a021bff';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=1a021bff';
-import { ladder } from './flow.js?v=1a021bff';
-import { money, num, monthYear } from './fmt.js?v=1a021bff';
+import { candidates, setAside, payday } from './moves.js?v=3931a3d4';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=3931a3d4';
+import { ladder } from './flow.js?v=3931a3d4';
+import { money, num, monthYear } from './fmt.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -41,7 +41,10 @@ const DAY = 864e5;
 // math says they are done at today's pace.
 export function sized(m, now = new Date()) {
   const days = m.date ? (m.date.getTime() - now.getTime()) / DAY : null,
-    size = (m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big'),
+    // A task whose date waits for an amount has no honest size yet.
+    size = m.needs
+      ? null
+      : ((m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big')),
     quick = QUICK.includes(size);
   const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
   const when = m.needs

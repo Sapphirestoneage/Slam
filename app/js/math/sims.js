@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=1a021bff';
+import { RULES, SIM } from './rules.js?v=3931a3d4';
 import {
   val,
   usableCash,
@@ -14,14 +14,15 @@ import {
   isHeavy,
   minimumOf,
   rateOf,
-} from './picture.js?v=1a021bff';
-import { retirement, returnOf } from './retire.js?v=1a021bff';
-import { payoff } from './debt.js?v=1a021bff';
-import { MONEY } from './sims-money.js?v=1a021bff';
-import { taxes } from './tax.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
-import { typicalHome } from './homes.js?v=1a021bff';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=1a021bff';
+} from './picture.js?v=3931a3d4';
+import { retirement, returnOf } from './retire.js?v=3931a3d4';
+import { payoff } from './debt.js?v=3931a3d4';
+import { MONEY } from './sims-money.js?v=3931a3d4';
+import { taxes } from './tax.js?v=3931a3d4';
+import { labelOf } from './flow.js?v=3931a3d4';
+import { typicalHome } from './homes.js?v=3931a3d4';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=3931a3d4';
+import { simWaits } from './waits.js?v=3931a3d4';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -293,7 +294,7 @@ export const RUN = {
       const r = retirement(q);
       return [
         `Age ${a}${a === s ? ' (the age you picked)' : ''}`,
-        r.onTrack ? 'today’s pace gets you there' : r.need == null ? '?' : `${money(r.need)} a month`,
+        r.onTrack ? 'today’s pace gets you there' : r.need == null ? UNKNOWN : `${money(r.need)} a month`,
       ];
     });
     return {
@@ -377,5 +378,5 @@ export function mine(p, sim) {
 export function runSim(p, sim, x = {}, now = new Date()) {
   const own = mine(p, sim),
     full = Object.fromEntries(sim.inputs.map(i => [i.k, x[i.k] ?? own[i.k] ?? i.d]));
-  return { x: full, ...RUN[sim.id](p, full, now) };
+  return { x: full, ...(simWaits(p, sim.id) ?? RUN[sim.id](p, full, now)) };
 }

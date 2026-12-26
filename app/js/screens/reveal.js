@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=1a021bff';
-import { retirement } from '../math/retire.js?v=1a021bff';
-import { candidates } from '../math/moves.js?v=1a021bff';
-import { path, currentStep } from '../math/path.js?v=1a021bff';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=1a021bff';
-import { notCounted } from '../math/waits.js?v=1a021bff';
-import { blanksBar } from './openbars.js?v=1a021bff';
-import { focusAll } from '../math/focus.js?v=1a021bff';
-import * as auth from '../auth.js?v=1a021bff';
-import { money, pct } from '../math/fmt.js?v=1a021bff';
+import { h, btn, mount } from '../ui.js?v=3931a3d4';
+import * as store from '../store.js?v=3931a3d4';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=3931a3d4';
+import { retirement } from '../math/retire.js?v=3931a3d4';
+import { candidates } from '../math/moves.js?v=3931a3d4';
+import { path, currentStep } from '../math/path.js?v=3931a3d4';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=3931a3d4';
+import { notCounted } from '../math/waits.js?v=3931a3d4';
+import { blanksBar } from './openbars.js?v=3931a3d4';
+import { focusAll } from '../math/focus.js?v=3931a3d4';
+import * as auth from '../auth.js?v=3931a3d4';
+import { money, pct } from '../math/fmt.js?v=3931a3d4';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -52,12 +52,14 @@ export function reveal(root, go) {
       ),
       stat(
         'Left over each month',
-        money(left),
-        left > 0
-          ? 'Yours to put to work'
-          : rw
-            ? 'Paid from your cash until income is back'
-            : 'The first thing to fix, and it is fixable',
+        nc.total('left', left),
+        nc.needs('left')
+          ? nc.say
+          : left > 0
+            ? 'Yours to put to work'
+            : rw
+              ? 'Paid from your cash until income is back'
+              : 'The first thing to fix, and it is fixable',
         0
       ),
       rw
@@ -69,7 +71,7 @@ export function reveal(root, go) {
           )
         : stat(
             'Savings rate, if you save what\u2019s left',
-            pct(sr),
+            nc.needs('left') ?? pct(sr),
             p.mode === 'fire'
               ? 'FIRE aims for 50% and up: about 17 years to work optional.'
               : 'The usual guideline is 20% or more. The US average is about 5%.',
@@ -91,9 +93,9 @@ export function reveal(root, go) {
         net.of
           ? stat(
               'Safety net',
-              `${net.have} of ${net.of} in place`,
+              net.wait ? net.say : `${net.say} in place`,
               net.items
-                .filter(i => !i.ok)
+                .filter(i => !i.ok && !i.needs)
                 .map(i => i.label)
                 .slice(0, 2)
                 .join(', ')
