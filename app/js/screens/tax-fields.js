@@ -2,12 +2,12 @@
 // The parts My paycheck and the Tax view share: one number kept in p.pay or p.taxx (quick taps beside a box, then
 // Guess / Close / Exact: the picker of ledger-fields.js), a fold that stays open when the screen redraws, a list of
 // lines with "Show the math", and the taps for filing status and state when the plan does not have them yet.
-import { h, btn, chip, math, info } from '../ui.js?v=ccdc7e4e';
-import * as store from '../store.js?v=ccdc7e4e';
-import { terms } from '../terms.js?v=ccdc7e4e';
-import { fieldPickers, field } from './ledger-fields.js?v=ccdc7e4e';
-import { amount } from './amount.js?v=ccdc7e4e';
-import { money } from '../math/fmt.js?v=ccdc7e4e';
+import { h, btn, chip, math, info } from '../ui.js?v=3cdb8655';
+import * as store from '../store.js?v=3cdb8655';
+import { terms } from '../terms.js?v=3cdb8655';
+import { fieldPickers, field } from './ledger-fields.js?v=3cdb8655';
+import { amount } from './amount.js?v=3cdb8655';
+import { money } from '../math/fmt.js?v=3cdb8655';
 
 // Read and write one value by its path inside a part of the plan: at(p.pay, 'pretax.k401').
 export const at = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);

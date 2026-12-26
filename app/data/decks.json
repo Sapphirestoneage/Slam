@@ -1479,6 +1479,79 @@
       ]
     },
     {
+      "id": "budget",
+      "group": "Paycheck",
+      "title": "Ways to budget",
+      "sub": "Five looks at the same month",
+      "cards": [
+        {
+          "id": "zero",
+          "title": "Give every dollar a job",
+          "calc": "zero",
+          "lines": {
+            "none": "This needs your pay, your spending and an amount on every debt.",
+            "short": "{open} more goes out than the {take} that comes in. Closing that gap is the first job.",
+            "zero": "Every dollar of your {take} has a job.",
+            "open": "{open} of your {take} has no job yet. Your plan gives it one: {next}."
+          },
+          "how": "{take} comes in. Each line is a job that money already has. What is left after them has no job yet.",
+          "by": "Zero-based budgeting, as Jesse Mecham teaches it (YNAB)"
+        },
+        {
+          "id": "split",
+          "title": "Needs, wants, saved",
+          "calc": "split",
+          "lines": {
+            "none": "This needs your pay and your spending.",
+            "short": "Needs take {needs} of what comes in and wants {wants}. More goes out than comes in right now, so nothing is saved yet.",
+            "ok": "Needs take {needs} of what comes in, wants {wants}, and {saved} is saved. The split beside each is yours to set."
+          },
+          "how": "Shares of {all}: take-home plus what goes to retirement from pay. Needs: home, food, getting around, bills and debt payments. Saved: what is left over plus the retirement money. Wants: the rest.",
+          "by": "Elizabeth Warren and Amelia Warren Tyagi, All Your Worth"
+        },
+        {
+          "id": "mid",
+          "title": "The mid-month check",
+          "calc": "mid",
+          "lines": {
+            "none": "This needs pay and all five spending groups.",
+            "zero": "{gone} of the month is gone. Nothing is free to spend this month: needs, bills and debt payments take all that comes in.",
+            "nolog": "{gone} of the month is gone. Nothing is logged yet, so all {left} still shows as free to spend. Add a bank file or log what you spent to see where the month is.",
+            "past": "{gone} of the month is gone and the free-to-spend money is used up, with {past} past it. Covering it from another category keeps your dates where they are.",
+            "ok": "{gone} of the month is gone and {used} of your free-to-spend money is used. {left} is left."
+          },
+          "how": "{math}",
+          "to": "statements",
+          "by": "A check on the 15th, asked for in the beta"
+        },
+        {
+          "id": "subs",
+          "title": "What each bill costs in days of work",
+          "calc": "subs",
+          "lines": {
+            "none": "This needs a few months of bank or card files, so the bills that repeat can be found, and a plan that reaches work optional.",
+            "ok": "Your {n} repeating bills come to {sum} a month. Each one is shown as how much sooner work would be optional without it. {most} moves the date most."
+          },
+          "how": "For each bill the forecast runs again with that much less spent each month: the amount you need is smaller and the money goes where your plan sends it. The days are the gap between the two dates.",
+          "to": "actual",
+          "by": "Vicki Robin and Joe Dominguez, Your Money or Your Life"
+        },
+        {
+          "id": "dials",
+          "title": "Your money dials",
+          "calc": "dials",
+          "lines": {
+            "none": "Rate what your spending brings you on Joy per dollar, and your dials show here.",
+            "flat": "Nothing is rated 4 or 5 yet. A dial is a part of spending you love: when one shows up it will be here.",
+            "ok": "Your dials: {names}. {share} of what you spend goes there."
+          },
+          "how": "The spending groups you rated 4 or 5 of 5 on Joy per dollar, each as a share of the five groups together.",
+          "to": "joy",
+          "by": "Ramit Sethi, I Will Teach You to Be Rich"
+        }
+      ]
+    },
+    {
       "id": "csp",
       "group": "Paycheck",
       "title": "The Conscious Spending Plan",

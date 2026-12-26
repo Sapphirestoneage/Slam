@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
+// your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
+// reads numbers the plan already has; depth.js adds these to its calculators. Pure.
+import { RULES, NEEDS } from './rules.js?v=3cdb8655';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=3cdb8655';
+import { GROUPS, repeatsOf } from './actual.js?v=3cdb8655';
+import { candidates } from './moves.js?v=3cdb8655';
+import { safeToSpend } from './safe.js?v=3cdb8655';
+import { forecast } from './forecast.js?v=3cdb8655';
+import { joyLines } from './joy.js?v=3cdb8655';
+import { money, pct, num } from './fmt.js?v=3cdb8655';
+/** @typedef {import('../types.js').Plan} Plan */
+
+// Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.
+const guide = (p, k) => p.quotes?.[`budget.split.${k}`] ?? RULES.split[k];
+const days = n => `about ${num(Math.round(n))} ${Math.round(n) === 1 ? 'day' : 'days'}`;
+
+// How many days sooner work is optional without one bill: the forecast with that much less spent each month (the
+// amount needed is smaller, and the money goes where the plan sends it), beside the forecast as it is.
+/** @param {Plan} p */
+export function billDays(p, amount, now = new Date()) {
+  const at = forecast(p, now)?.fiAge,
+    big = GROUPS.map(g => g[0]).sort((a, b) => (val(p, b) ?? 0) - (val(p, a) ?? 0))[0];
+  if (at == null || !(val(p, big) >= amount)) return null;
+  const q = structuredClone(p);
+  q.a[big] = val(p, big) - amount;
+  const then = forecast(q, now)?.fiAge;
+  return then == null ? null : Math.max(0, (at - then) * 365.25);
+}
+
+export const BUDGET = {
+  // Give every dollar a job (zero-based budgeting, as YNAB teaches it): what comes in, less every job it has, is
+  // what has no job yet. The plan then names the job its path gives that money first.
+  zero(p, now) {
+    const t = takeHome(p).v,
+      left = leftOver(p).v;
+    if (t == null || left == null) return { state: 'none' };
+    const named = GROUPS.map(([k, name]) => ({ name, v: val(p, k) ?? 0 })),
+      other = Math.round(spending(p).v - named.reduce((s, r) => s + r.v, 0)),
+      next = candidates(p, now).find(m => !m.waits)?.title;
+    return {
+      state: left < 0 ? 'short' : left < 1 ? 'zero' : 'open',
+      rows: [
+        ...named,
+        { name: 'Yearly costs, family, giving', v: other },
+        { name: 'Debt payments', v: minimums(p).v ?? 0 },
+      ]
+        .filter(r => r.v > 0)
+        .map(r => [r.name, money(r.v)])
+        .concat([[left < 0 ? 'Short' : 'No job yet', money(Math.abs(left))]]),
+      take: money(t),
+      open: money(Math.abs(left)),
+      next: next ?? 'the next step on your path',
+    };
+  },
+  // Needs, wants and saved as shares of what comes in, beside a split: 50/30/20 until you set your own. Needs: home,
+  // food, getting around, bills and debt payments. Saved: what is left over plus what goes to retirement from pay
+  // (added to what comes in too). Wants: the rest of what is spent. In a month that is short they add to over 100%.
+  split(p) {
+    const t = takeHome(p).v,
+      left = leftOver(p).v;
+    if (!t || left == null) return { state: 'none' };
+    const put = both(p, 'retire_monthly'),
+      all = t + put,
+      needs = NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) + (minimums(p).v ?? 0),
+      saved = Math.max(0, left) + put,
+      wants = spending(p).v - NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0),
+      g = { needs: guide(p, 'needs'), wants: guide(p, 'wants') },
+      row = (name, v, share) => [
+        name,
+        `${money(v)}, ${pct(v / all)}. Your split: ${pct(share)}, ${money(all * share)}`,
+      ];
+    return {
+      state: left < 0 ? 'short' : 'ok',
+      rows: [row('Needs', needs, g.needs), row('Wants', wants, g.wants), row('Saved', saved, 1 - g.needs - g.wants)],
+      all: money(all),
+      needs: pct(needs / all),
+      wants: pct(wants / all),
+      saved: pct(saved / all),
+      nums: ['needs', 'wants'].map(k => ({
+        k,
+        label: `${k === 'needs' ? 'Needs' : 'Wants'}, as a share of what comes in`,
+        v: RULES.split[k],
+        f: 'share',
+        source: 'The 50/30/20 guide (Elizabeth Warren and Amelia Warren Tyagi, All Your Worth, 2005). Set your own',
+      })),
+    };
+  },
+  // The mid-month check: the share of the month gone beside the share of free-to-spend money used, and what is left
+  // as an amount a day. From Safe to spend (safe.js), so it is the same number as on Today.
+  mid(p, now) {
+    const s = safeToSpend(p, now);
+    if (!s) return { state: 'none' };
+    const day = now.getUTCDate(),
+      of = day + s.daysLeft,
+      used = s.of - s.left;
+    return {
+      state: !s.of ? 'zero' : !s.any ? 'nolog' : s.past > 0 ? 'past' : 'ok',
+      rows: [
+        ['The month', `day ${day} of ${of}, ${pct(day / of)} gone`],
+        ['Free to spend this month', money(s.of)],
+        ['Used so far', s.any ? `${money(used)}, ${pct(s.of ? used / s.of : 0)}` : 'nothing logged yet'],
+        ['Left', `${money(s.left)}, ${money(s.left / (s.daysLeft + 1))} a day for ${num(s.daysLeft + 1)} days`],
+      ],
+      left: money(s.left),
+      past: money(s.past),
+      gone: pct(day / of),
+      used: pct(s.of ? used / s.of : 0),
+      math: s.how,
+    };
+  },
+  // Every repeating bill as days of work: how much sooner work is optional without it.
+  subs(p, now) {
+    const bills = repeatsOf(p.seen)
+      .slice(0, RULES.joyBills)
+      .map(b => ({ ...b, days: billDays(p, b.amount, now) }))
+      .filter(b => b.days != null);
+    if (!bills.length) return { state: 'none' };
+    return {
+      state: 'ok',
+      rows: bills.sort((a, b) => b.days - a.days).map(b => [b.name, `${money(b.amount)} a month: ${days(b.days)}`]),
+      n: num(bills.length),
+      sum: money(bills.reduce((s, b) => s + b.amount, 0)),
+      most: bills[0].name,
+    };
+  },
+  // Money dials (Ramit Sethi): the few things you love spending on, from your own joy taps, and their share.
+  dials(p) {
+    const lines = joyLines(p).filter(l => l.kind === 'group'),
+      loved = lines.filter(l => l.joy >= 4).sort((a, b) => b.joy - a.joy || b.amt - a.amt),
+      all = lines.reduce((s, l) => s + l.amt, 0);
+    if (!lines.some(l => l.joy != null) || !all) return { state: 'none' };
+    if (!loved.length) return { state: 'flat' };
+    const sum = loved.reduce((s, l) => s + l.amt, 0);
+    return {
+      state: 'ok',
+      rows: loved.map(l => [
+        l.name,
+        `${money(l.amt)} a month, ${pct(l.amt / all)} of what you spend. Joy ${l.joy} of 5`,
+      ]),
+      names: loved.map(l => l.name.toLowerCase()).join(' and '),
+      share: pct(sum / all),
+    };
+  },
+};

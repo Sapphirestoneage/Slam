@@ -38,7 +38,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `covers` | This month's covers ('2026-12'): money moved from one spending group's amount to another's, for this month only (math/safe.js). | `math/safe.js` | none |
 | `gather` | What to gather: the person's own tick on a line, by item id: 'have' or 'na'. | `screens/gather.js` | `math/gather.js` |
 | `ticks` | Deck cards ticked "I did this", by deck and card id, with the day. | `math/decks.js` | none |
-| `quotes` | The person's own number in place of a typical one on a deck card. | `math/decks.js` | `math/after.js` |
+| `quotes` | The person's own number in place of a typical one on a deck card. | `math/decks.js` | `math/after.js`, `math/budget.js` |
 | `recaps` | The recaps a coach sent after a call (End call), the last 20. | `screens/livecall.js` | none |
 | `scen` | Sim 1, 2 and 3: what each tries on top of Main (slider choices and life changes). Main is the plan itself. | `math/scen.js`, `screens/decks.js`, `screens/livecall.js` | none |
 | `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
@@ -50,7 +50,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `later` | The choices on "After work stops". | `math/gather.js`, `screens/later-top.js` | `math/after.js`, `math/audit.js`, `math/book.js`, `screens/export.js`, `screens/later.js`, `screens/markets.js` |
 | `goals` | Goals beyond the first one. | `screens/goals.js` | `math/audit.js`, `math/goalplans.js`, `math/levels.js` |
 | `months` | What bank files showed, by month ('2026-11'). At most 24. | `math/actual.js` | `math/book.js`, `math/focus.js`, `math/gather.js`, `math/life.js`, `math/outlook.js`, `math/progress.js`, `math/safe.js`, `screens/actual.js` |
-| `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/joy.js`, `screens/actual.js` |
+| `seen` | DEVICE ONLY unless shared. What each place got each month, by place name. Not saved to the account unless sharePlaces is on. | `math/actual.js` | `math/budget.js`, `math/joy.js`, `screens/actual.js` |
 | `places` | DEVICE ONLY unless shared. The group the person picked for a place. | `math/actual.js`, `screens/actual.js` | none |
 | `paySeen` | The paycheck the files showed. | `math/actual.js` | `screens/actual.js` |
 | `learnedAt` | When a file was last added. | `math/actual.js` | none |
@@ -180,7 +180,7 @@ One key for each question. The level is when the app asks it: 1 is the first run
 | `owe_total` | 1 | What you owe | All together, about how much do you owe? | amount | `math/guess.js`, `math/picture.js` |
 | `debts_amt` | 1 | Each account and debt | Still blank: what do you owe on each? | ledger | none |
 | `loans_paused` | 1 | What you owe | Are your student loans paused while you are in school? | pick | `math/edges.js`, `math/moves.js`, `math/picture.js` |
-| `retire_monthly` | 1 | From your pay stub | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/depth.js`, `math/docfields.js`, `math/five.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/tax.js`, `math/taxview.js`, `math/todo.js` |
+| `retire_monthly` | 1 | From your pay stub | Does money go to retirement before your pay lands? | amount | `math/accounts.js`, `math/book.js`, `math/budget.js`, `math/depth.js`, `math/docfields.js`, `math/five.js`, `math/later.js`, `math/moves.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/tax.js`, `math/taxview.js`, `math/todo.js` |
 | `match` | 1 | Your future | Does your job match what you put in a 401(k)? | pick | `math/accounts.js`, `math/book.js`, `math/docfields.js`, `math/focus.js`, `math/gather.js`, `math/income.js`, `math/levels.js`, `math/live.js`, `math/moves.js`, `math/path.js`, `math/pieces.js`, `math/taxview.js`, `math/todo.js`, `screens/path.js` |
 | `match_amt` | 1 | From your pay stub | About how much does your job add a month? | amount | `math/book.js`, `math/docfields.js`, `math/gather.js`, `math/later.js`, `math/picture.js`, `math/ratios.js`, `math/retire.js`, `math/retireways.js`, `math/sims-money.js`, `math/sims.js` |
 | `p_retire_monthly` | 1 | From your pay stub | Does any of their pay go to retirement first? | amount | none |

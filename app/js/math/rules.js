@@ -68,6 +68,9 @@ export const RULES = {
   // Roth account waits five tax years before it can (IRS Publication 590-B (2025), read Dec 26 2026).
   earlyAge: 59.5,
   convertWait: 5,
+  // Needs, wants and saved as shares of what comes in: the 50/30/20 guide (Elizabeth Warren and Amelia Warren Tyagi,
+  // All Your Worth, 2005). The rest is saved. A starting split; the person can set their own on the card.
+  split: { needs: 0.5, wants: 0.3 },
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
 };
 
