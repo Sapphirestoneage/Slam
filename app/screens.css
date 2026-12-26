@@ -1611,6 +1611,9 @@ input.num.last4 {
   display: block;
   color: var(--warn);
 }
+.callpad {
+  scroll-margin: 5rem 0 8rem;
+}
 .callpad .big {
   min-height: 2.6rem;
   font-size: 2rem;

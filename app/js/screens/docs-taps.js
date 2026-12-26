@@ -4,14 +4,15 @@
 // yet, each one a slim row that opens on a tap: amounts to tap where the app has them, a box with a border, then
 // Guess / Close / Exact. The same fields a file fills (math/doclist.js), saved the same way (enter in
 // math/docfields.js). A statement asks which card, loan or account it is before a number is entered.
-import { h, btn, chip } from '../ui.js?v=346a3fe2';
-import * as store from '../store.js?v=346a3fe2';
-import { terms } from '../terms.js?v=346a3fe2';
-import { FIELDS, KIND_NAME } from '../math/docread.js?v=346a3fe2';
-import { enter, openFields, whichLine } from '../math/docfields.js?v=346a3fe2';
-import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=346a3fe2';
-import { money } from '../math/fmt.js?v=346a3fe2';
-import { field, fieldPickers } from './ledger-fields.js?v=346a3fe2';
+import { h, btn, chip } from '../ui.js?v=099d9346';
+import * as store from '../store.js?v=099d9346';
+import { terms } from '../terms.js?v=099d9346';
+import { FIELDS, KIND_NAME } from '../math/docread.js?v=099d9346';
+import { enter, openFields, whichLine } from '../math/docfields.js?v=099d9346';
+import { typedAmount } from '../math/docpaper.js?v=099d9346';
+import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=099d9346';
+import { money } from '../math/fmt.js?v=099d9346';
+import { field, fieldPickers } from './ledger-fields.js?v=099d9346';
 
 // What was tapped this visit and is not a number of the plan: which kind of statement, the last 4, the kind of
 // account, which line of a list the paper belongs to, and the one row that is open. Kept in memory only.
@@ -238,9 +239,11 @@ export function changeBox(row, shown, done) {
       'aria-label': `The right number for: ${row.label}`,
       value: percent ? +(row.v * 100).toFixed(3) : row.v,
     }),
+    says = h('small', { class: 'muted', role: 'status' }, `It says ${shown} now.`),
     use = () => {
-      const n = Number(box.value.replace(/[^\d.]/g, ''));
-      if (box.value.trim() && Number.isFinite(n)) done(percent ? n / 100 : n);
+      const n = typedAmount(box.value);
+      if (n == null) says.textContent = 'Type the amount in numbers only, like 350.25. Nothing was changed.';
+      else done(percent ? n / 100 : n);
     };
   box.addEventListener('keydown', e => e.key === 'Enter' && use());
   return h(
@@ -249,6 +252,6 @@ export function changeBox(row, shown, done) {
     h('span', { class: 'unit' }, percent ? '%' : row.kind === 'last4' ? '#' : '$'),
     box,
     h('button', { class: 'btn primary small', type: 'button', onclick: use }, 'Save'),
-    h('small', { class: 'muted' }, `It says ${shown} now.`)
+    says
   );
 }

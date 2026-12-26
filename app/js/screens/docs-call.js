@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Bring your documents: "Read it to me", for a call. The person reads the paper aloud and the planner taps the numbers in: one field at a
-// time, in the order the paper prints them, with a large number pad. Next keeps the number (Close, so it shows in the card's list with
-// Yes and Change) and moves down. The number checks of math/docsums.js run on what is in so far: a value that does not add up is marked
-// "Check this one". The keyboard works too: digits, Backspace, Enter.
-import { h, btn, chip } from '../ui.js?v=346a3fe2';
-import * as store from '../store.js?v=346a3fe2';
-import { terms } from '../terms.js?v=346a3fe2';
-import { enter } from '../math/docfields.js?v=346a3fe2';
-import { show } from '../math/doccheck.js?v=346a3fe2';
-import { numberChecks, inOrder } from '../math/docsums.js?v=346a3fe2';
+// Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
+// the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
+// of math/docsums.js run on what is in so far.
+import { h, btn, chip } from '../ui.js?v=099d9346';
+import * as store from '../store.js?v=099d9346';
+import { terms } from '../terms.js?v=099d9346';
+import { enter } from '../math/docfields.js?v=099d9346';
+import { show } from '../math/doccheck.js?v=099d9346';
+import { numberChecks, inOrder } from '../math/docsums.js?v=099d9346';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};
@@ -43,8 +42,12 @@ export function callPad(card, draw) {
       const all = [...values.filter(x => x.k !== f.k), { k: f.k, v }];
       store.change(pp => void enter(pp, kind, all, f.k, 'close'), `Changed: ${f.label}`, true);
     },
+    // Moving to a line shows the number it has. The first key tapped then starts a new number (c.old).
     move = to => {
-      Object.assign(c, { at: Math.max(0, Math.min(fields.length, to)), typed: '' });
+      const at = Math.max(0, Math.min(fields.length, to)),
+        was = kept[fields[at]?.k]?.v,
+        typed = typeof was === 'number' ? String(+(was * (fields[at].kind === 'percent' ? 100 : 1)).toFixed(3)) : '';
+      Object.assign(c, { at, typed, old: true });
       again();
     },
     next = () => {
@@ -53,6 +56,8 @@ export function callPad(card, draw) {
     },
     press = key => {
       if (key === 'Enter') return next();
+      if (KEYS.includes(key) && c.old) c.typed = '';
+      c.old = false;
       if (key === 'Backspace') c.typed = c.typed.slice(0, -1);
       else if (KEYS.includes(key) && !(key === '.' && c.typed.includes('.')) && c.typed.length < 10) c.typed += key;
       else return;
@@ -65,24 +70,33 @@ export function callPad(card, draw) {
     hint = h('small', { class: 'muted' }, `${now}Leave it empty when the paper does not have this line.`),
     typed = h('div', { class: 'big', role: 'status' }, f?.kind === 'percent' ? `${c.typed}%` : `$${c.typed}`),
     where = f ? `Read it to me: ${c.at + 1} of ${fields.length}` : 'Read it to me: that was the last one.',
-    marked = x => h('li', { class: 'checkit' }, h('b', {}, 'Check this one. '), `${x.label}. ${broke[x.k].join(' ')}`);
+    // What does not add up, said once, with a button for each line it is about: a tap goes back to that line.
+    fix = x => btn(x.label, () => move(fields.findIndex(y => y.k === x.k)), 'ghost small'),
+    about = why => values.filter(x => broke[x.k]?.includes(why)).map(fix),
+    marked = why =>
+      h('li', { class: 'checkit' }, h('b', {}, 'Check these. '), why, h('div', { class: 'row' }, about(why)));
   const pad = h(
     'div',
     { class: 'docask callpad', tabindex: '0', onkeydown: e => f && f.kind !== 'pick' && press(e.key) },
     h('small', { class: 'muted' }, where),
     f ? h('p', {}, h('strong', {}, terms(f.label))) : null,
     f?.kind === 'pick' ? h('div', { class: 'chips wrap' }, f.picks.map(pick)) : null,
-    f && f.kind !== 'pick' ? [typed, hint, h('div', { class: 'keys' }, KEYS.map(key))] : null,
+    f && f.kind !== 'pick' ? [typed, hint] : null,
+    // Back and Next sit above the keys: the bars at the foot of the screen cannot cover them there.
     h(
       'div',
       { class: 'row' },
       c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
       f ? btn('Next', next, 'primary', { 'aria-label': `Next: after ${f.label}` }) : null
     ),
-    h('ul', { class: 'list' }, values.filter(x => broke[x.k]).map(marked))
+    f && f.kind !== 'pick' ? h('div', { class: 'keys' }, KEYS.map(key)) : null,
+    h('ul', { class: 'list' }, [...new Set(values.flatMap(x => broke[x.k] ?? []))].map(marked))
   );
   // The page is drawn again after every tap. The pad takes the keyboard back, so digits and Enter keep working.
-  const mine = () => pad.isConnected && document.activeElement === document.body && pad.focus({ preventScroll: true });
+  const mine = () => {
+    if (pad.isConnected && document.activeElement === document.body) pad.focus({ preventScroll: true });
+    pad.scrollIntoView?.({ block: 'nearest' });
+  };
   if (c.live) globalThis.requestAnimationFrame?.(mine);
   return (c.pad = pad);
 }

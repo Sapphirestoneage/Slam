@@ -10,6 +10,9 @@
 export const CENTS = /\(?-?\$?\d[\d,]*\.\d{2}\)?-?/g,
   LOOSE = /(?<![\w.%-])\$?\d[\d,]*(?:\.\d{0,2})?(?![\w%])/g;
 export const num = s => Math.abs(Number(String(s).replace(/[^\d.]/g, '')));
+/** What a person typed as an amount (350, $1,234.56), to the cent. null when it is not one: letters, a minus, nothing. */
+export const typedAmount = s =>
+  /^\$?\d[\d, ]*(\.\d*)?$/.test(String(s).trim()) ? Math.round(num(s) * 100) / 100 : null;
 // Is there one on this line? (These patterns find every one on a line, so test() would remember where it stopped.)
 export const seen = (re, line) => line.search(re) >= 0;
 
@@ -42,7 +45,7 @@ export function percentAfter(lines, label) {
 // last 4 of the whole number; 4 digits that start an amount (2500.00) are not an account.
 export function last4(lines) {
   for (const line of lines) {
-    const m = /\b(?:account|acct|card|loan)\b[^\d\n]{0,30}?((?:\d+-)*\d{4})(?!\d|[.,]\d)/i.exec(line);
+    const m = /\b(?:account|acct|card|loan)\b[^\d\n]{0,30}?((?:\d+[- ])*\d{4})(?!\d|[.,]\d|[- ]\d{4}\b)/i.exec(line);
     if (m) return { v: m[1].slice(-4), line };
   }
   return null;

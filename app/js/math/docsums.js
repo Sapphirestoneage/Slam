@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Bring your documents: the numbers of one paper, checked against each other. A paper adds up: gross pay minus what comes out is the
-// take-home pay, a statement's start plus money in minus money out is its end, and the boxes of a W-2 follow from each other.
-// numberChecks marks the values that break a check as "Check this one", with the reason; inOrder gives the fields of a paper from its top
-// to its bottom, for "Read it to me". The same checks run on a picture just read and on numbers said aloud on a call. Pure.
-import { FIELDS } from './doclist.js?v=346a3fe2';
-import { REF } from './ref.js?v=346a3fe2';
-import { cents, pct } from './fmt.js?v=346a3fe2';
+// Bring your documents: the numbers of one paper, checked against each other (gross pay minus what comes out is the take-home pay, a
+// statement's start plus in minus out is its end, the boxes of a W-2 follow from each other). numberChecks marks the values that break a
+// check, with the reason; inOrder gives the fields of a paper top to bottom. The same checks run on a picture and on a call. Pure.
+import { FIELDS } from './doclist.js?v=099d9346';
+import { REF } from './ref.js?v=099d9346';
+import { cents, pct } from './fmt.js?v=099d9346';
 
 const T = REF.tax,
   SS = T.socialSecurityRate,

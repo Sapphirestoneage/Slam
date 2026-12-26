@@ -2,15 +2,15 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=346a3fe2';
-import { loadDecks } from './decks.js?v=346a3fe2';
-import { loadTree } from './skills.js?v=346a3fe2';
-import { moreRatios } from '../math/depth.js?v=346a3fe2';
-import * as store from '../store.js?v=346a3fe2';
-import { ratios } from '../math/ratios.js?v=346a3fe2';
-import { cardFit } from '../math/cardfit.js?v=346a3fe2';
-import { realDebts, isHeavy } from '../math/picture.js?v=346a3fe2';
-import { money, dayMonth } from '../math/fmt.js?v=346a3fe2';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=099d9346';
+import { loadDecks } from './decks.js?v=099d9346';
+import { loadTree } from './skills.js?v=099d9346';
+import { moreRatios } from '../math/depth.js?v=099d9346';
+import * as store from '../store.js?v=099d9346';
+import { ratios } from '../math/ratios.js?v=099d9346';
+import { cardFit } from '../math/cardfit.js?v=099d9346';
+import { realDebts, isHeavy } from '../math/picture.js?v=099d9346';
+import { money, dayMonth } from '../math/fmt.js?v=099d9346';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -94,8 +94,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=346a3fe2'),
-    import('../../../js/quiz/skins/index.js?v=346a3fe2'),
+    import('../../../js/math/quizcore.js?v=099d9346'),
+    import('../../../js/quiz/skins/index.js?v=099d9346'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {

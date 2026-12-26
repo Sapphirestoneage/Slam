@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A picture of a paper, checked before it is read. Everything here works on plain numbers: the picture as shades of grey, one number (0
-// black to 255 white) for each dot, and how coloured each dot is. No page, no canvas, no file.
-// Each part says above itself what it gives. Pure.
+// A picture of a paper, checked before it is read. All of it works on plain numbers: the picture as shades of grey, one number (0 black
+// to 255 white) for each dot, and how coloured each dot is. No page, no canvas, no file. Pure.
 
 // Why a picture is not read: one plain reason and one tip for each.
 export const REFUSE = {
@@ -11,6 +10,12 @@ export const REFUSE = {
   blurry: { why: 'This picture is too blurry to read.', tip: 'Hold still, and tap the paper on the screen first.' },
   cut: { why: 'Part of the paper is cut off at the edge.', tip: 'Move back until all four corners show.' },
   notdoc: { why: 'We do not see a paper with numbers here.', tip: 'Lay the paper flat and fill the screen with it.' },
+  none: {
+    why: 'We could not find the numbers on this picture.',
+    tip: 'Move closer and hold still, so the print is sharp.',
+  },
+  file: { why: 'One file could not be opened as a picture.', tip: 'Pick it again, or take a new photo of that page.' },
+  broke: { why: 'We could not read this picture.', tip: 'Try once more, or use the taps. What you confirmed is kept.' },
 };
 const MIN_SIDE = 420, // dots on the short side: under this the print is too small
   DARK = 110, // the bright parts of a paper are brighter than this
@@ -38,8 +43,7 @@ function shadeAt(g, share) {
   return 255;
 }
 
-// How crisp the edges are: at each edge, how fast the step itself changes, against how big the step is. A sharp letter gives about 1, a
-// blurred one much less. Also the share of the dots that are an edge.
+// How crisp the edges are (a sharp letter gives about 1, a blurred one much less), and the share of the dots that are an edge.
 function edges({ g, w, h }) {
   let [steps, bends, n] = [0, 0, 0];
   for (let y = 1; y < h - 1; y++)
@@ -54,8 +58,7 @@ function edges({ g, w, h }) {
   return { crisp: steps ? bends / steps : 0, share: n / (w * h) };
 }
 
-// Print that runs off one side: along a thin strip at that side, the shade flips between print and paper many times (twice for each line
-// of print that reaches the side). A desk around the paper is one dark band, and an empty margin is one light band: neither flips.
+// Print that runs off one side: along a thin strip there, the shade flips between print and paper many times. A desk or a margin: once.
 function runsOff({ g, w, h }, ink) {
   const deep = Math.max(3, Math.round(Math.min(w, h) * 0.012)),
     flips = (len, at) => {
@@ -98,12 +101,12 @@ export function checkPicture(img) {
     mid = shadeAt(img.g, 0.5);
   if (high < DARK / 2) return 'dark';
   if (high - low < FLAT) return mid > 200 ? 'glare' : high < DARK ? 'dark' : 'notdoc';
-  // A bright spot: a part of the picture is pure white while the paper around it is not.
+  // A bright spot: pure white on a paper that is not. With hardly an edge of a letter anywhere it is a drawing, not a paper.
   let hot = 0;
   for (let i = 0; i < img.g.length; i++) if (img.g[i] >= HOT) hot++;
-  if (mid < 232 && hot / img.g.length > 0.05 && hot / img.g.length < 0.5) return 'glare';
-  // Light and dark parts but hardly an edge between them: nothing is in focus. (A softer picture is tried: the reading tells whether it
-  // can be read, and whyNot names the reason when it cannot.)
+  if (mid < 232 && hot / img.g.length > 0.05 && hot / img.g.length < 0.5)
+    return edges(img).share < 0.01 ? 'notdoc' : 'glare';
+  // Hardly an edge anywhere: nothing is in focus. (A softer picture is tried, and whyNot names the reason when it cannot be read.)
   if (edges(img).share < 0.002) return 'blurry';
   return runsOff(img, (low + high) / 2) ? 'cut' : null;
 }
@@ -161,9 +164,8 @@ export function spoiled({ lit, c, w, h }, b) {
   return pen >= 3 ? 'pen' : faint > b.y1 - b.y0 && faint > dark / 2 ? 'washed' : null;
 }
 
-// How many degrees the lines of print lean from level: 0 for a straight picture, about 90 for one on its side. Each dot on the edge of a
-// letter is counted on the row it would fall on if the picture were turned by an angle. At the right angle the dots pile up on the rows
-// of print and leave the gaps between them empty.
+// How many degrees the lines of print lean from level (about 90 for a picture on its side). Each dot on the edge of a letter is counted
+// on the row it would fall on if the picture were turned by an angle. At the right angle the dots pile up on the rows of print.
 export function tilt({ g, w, h }) {
   const by = Math.ceil(Math.max(w, h) / 600), // a big picture is looked at every few dots: that is enough
     size = Math.ceil(Math.hypot(w, h) / by) * 2 + 2,

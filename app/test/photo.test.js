@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { gray, checkPicture, whyNot, paperBox, forReading, spoiled, tilt, REFUSE } from '../js/math/photocheck.js';
 import { numberChecks, sumsOf, inOrder } from '../js/math/docsums.js';
 import { linesFrom, valuesFrom, paperOf, looksRead, sureness, inTurn, confirmRows } from '../js/math/photoread.js';
-import { readDoc, FIELDS } from '../js/math/docread.js';
+import { readDoc, scrub, FIELDS } from '../js/math/docread.js';
+import { typedAmount } from '../js/math/docpaper.js';
 import * as F from './docs.fixtures.js';
 
 // ---- made-up pictures: a white sheet with rows of small dark bars where the print would be ----
@@ -80,6 +81,9 @@ test('each picture that cannot be read is refused with its own reason and one ti
   const spot = each(sheet({ paper: 205 }), (v, x, y) => (Math.hypot(x - 500, y - 300) < 150 ? 255 : v));
   assert.equal(checkPicture(spot), 'glare');
   assert.equal(checkPicture(each(sheet(), () => 250)), 'glare', 'all light, nothing to see');
+  // A bright patch with no print around it (a drawing, a wall) is not a paper in bad light.
+  const bare = each(sheet(), (v, x, y) => (x > 300 && x < 500 && y > 200 && y < 500 ? 255 : 150));
+  assert.equal(checkPicture(bare), 'notdoc');
   assert.equal(checkPicture(each(sheet(), (v, x) => 120 + (x % 7))), 'notdoc', 'one flat shade');
   for (const k of ['small', 'dark', 'glare', 'blurry', 'cut', 'notdoc']) {
     assert.ok(REFUSE[k].why.endsWith('.') && REFUSE[k].tip.endsWith('.'), k);
@@ -536,4 +540,71 @@ test('a statement: the rows land on one new line of the list, each on its own Ye
   assert.deepEqual([p.debts[0].bal, p.debts[0].rate, p.debts[0].min], [2131.77, 0.2499, undefined]);
   assert.match(p.debts[0].name, /9921/);
   assert.deepEqual(Object.keys(p.docs.values).sort(), ['card_acct:9921', 'card_apr:9921', 'card_bal:9921']);
+});
+
+test('1. a line with a card number in groups, or one that names an account, gives no crop', () => {
+  // The engine put three of the four groups on the line above, as it did on a real picture.
+  const card = ['Northfield Card Services 7634 0691 0468', 'Account number: 5412', 'New balance 7,400.00'],
+    lines = linesFrom(wordsOf(card)),
+    rows = valuesFrom(lines, 'card');
+  assert.deepEqual(
+    lines.map(l => l.hid),
+    [true, true, false]
+  );
+  assert.ok(!JSON.stringify(lines).includes('7634 0691'), 'the groups are not kept as text');
+  assert.deepEqual([rows.find(r => r.k === 'card_acct').v, rows.find(r => r.k === 'card_acct').box], ['0468', null]);
+  assert.ok(rows.find(r => r.k === 'card_acct').check.length && rows.find(r => r.k === 'card_bal').box);
+  for (const text of [
+    '5412 7534 9921 0468',
+    '5412-7534-9921-0468',
+    '3782 822463 10005',
+    'Routing 021000021',
+    'Acct no 12345',
+  ])
+    assert.equal(valuesFrom(linesFrom(wordsOf([`Card ${text}`, 'New balance 7,400.00'])), 'card')[0].box, null, text);
+  assert.equal(scrub('Card 3782 822463 10005'), 'Card ****0005');
+  assert.equal(scrub('Paid 2,500.00 1,200.00 on 11/20/2026'), 'Paid 2,500.00 1,200.00 on 11/20/2026');
+  // A line at the height of a hidden one is hidden too: its crop would show the number beside it.
+  const words = wordsOf(['Account number: 5412 7534 9921 0468', 'New balance 7,400.00']);
+  for (const w of words.filter(x => /New|balance|7,400/.test(x.text)))
+    Object.assign(w.bbox, { y0: words[0].bbox.y0 + 4, y1: words[0].bbox.y1 + 6 });
+  assert.ok(linesFrom(words).every(l => l.hid));
+  // The crop of a value starts at its own name, not at a name from another column.
+  const [bal] = valuesFrom(linesFrom(wordsOf(['Previous balance 7,512.18 New balance 7,400.00'])), 'card');
+  assert.ok(bal.v === 7400 && bal.box.x0 > 200 && bal.box.x0 < bal.box.from);
+});
+
+test('2. what a person types over a value is an amount, to the cent, or it is not taken', () => {
+  for (const no of ['abc', '-50', '', ' ', '12abc', '\u0661\u0662\u0663', '1.2.3', '$'])
+    assert.equal(typedAmount(no), null, no);
+  assert.deepEqual(
+    ['350', '$350', '1,234.56', '3 5 0', '350.999', '0', '12.'].map(typedAmount),
+    [350, 350, 1234.56, 350, 351, 0, 12]
+  );
+});
+
+test('10. two papers picked as the pages of one are said, and every row is one to check', () => {
+  const pages = (a, b) => [...linesFrom(wordsOf(a), 0), ...linesFrom(wordsOf(b), 1)],
+    other = F.STUB_A.map(l => l.replace('2,500.00', '2,600.00').replace('1,742.04', '1,842.04')),
+    two = valuesFrom(pages(F.STUB_A, other), 'stub');
+  assert.ok(two.length >= 8 && two.every(r => r.check.includes('These pages do not look like one paper.')));
+  assert.ok(
+    valuesFrom(pages(F.STUB_A, F.W2), 'stub').every(r => r.mark === 'faint'),
+    'a page of another kind'
+  );
+  // The two pages of one stub, in either order: the same values and the same marks.
+  const top = F.STUB_A.slice(0, 6),
+    foot = F.STUB_A.slice(6),
+    key = rows => rows.map(r => `${r.k} ${r.v} ${r.mark}`).sort();
+  assert.deepEqual(key(valuesFrom(pages(top, foot), 'stub')), key(valuesFrom(pages(foot, top), 'stub')));
+  assert.ok(valuesFrom(pages(top, foot), 'stub').some(r => r.mark === 'clear'));
+  // A row is done while the plan holds it: after Undo it waits again.
+  const rows = [
+    { k: 'net', check: [], done: true },
+    { k: 'gross', check: [], done: true },
+  ];
+  assert.deepEqual(
+    inTurn(rows, { docs: { values: { net: { v: 1 } } } }).rest.map(r => r.k),
+    ['gross']
+  );
 });

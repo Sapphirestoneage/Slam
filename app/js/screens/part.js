@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The end of a part of the questions: one graph to stop and talk about, then on. After the last of the four, the plan
 // is ready, and what is left only makes it sharper. The numbers come from math/five.js.
-import { h, btn, bar, mount, math, isWide } from '../ui.js?v=346a3fe2';
-import * as store from '../store.js?v=346a3fe2';
-import { nextOpen, steps } from '../flow.js?v=346a3fe2';
-import { partGraph } from '../math/five.js?v=346a3fe2';
-import { lineChart, flowChart } from '../chart.js?v=346a3fe2';
-import { growthChart, debtChart } from './charts.js?v=346a3fe2';
-import { fiveBeside } from './five.js?v=346a3fe2';
-import { short, money } from '../math/fmt.js?v=346a3fe2';
+import { h, btn, bar, mount, math, isWide } from '../ui.js?v=099d9346';
+import * as store from '../store.js?v=099d9346';
+import { nextOpen, steps } from '../flow.js?v=099d9346';
+import { partGraph } from '../math/five.js?v=099d9346';
+import { lineChart, flowChart } from '../chart.js?v=099d9346';
+import { growthChart, debtChart } from './charts.js?v=099d9346';
+import { fiveBeside } from './five.js?v=099d9346';
+import { short, money } from '../math/fmt.js?v=099d9346';
 
 const DRAW = {
   spend: ({ flow: f }) => [
