@@ -29,6 +29,59 @@ scenarios, assets), six rows of `start.html#/tune` whose buttons do not line up,
 
 Add `WALK_OUT=some/folder` in front of a walk to keep a screenshot of every step.
 
+## Before the launch: every test and walk on the merged branch (SLAM-LAUNCH-1, Dec 25 2026)
+
+The branch `launch-1`: beta with main merged in (the five places, the one-page plan, US vs Israel, What to gather,
+How far you've come). Nothing here needed the network or a live account. Widths: 390, 1280 and 1440 where a walk
+takes a width; a walk with one width built in ran at that width.
+
+| Check | Command | Result |
+|---|---|---|
+| The app's tests | `npm test` (the same run as `node --test`) | 2,443 tests, 2,433 passed, 0 failed, 7 skipped, 3 to do |
+| The game's tests | `npm run test:game` | 176 files, 7,203 checks, 0 failed |
+| Layout | `node tools/e2e/layout.cjs` | 34 screens at 1440, 1280 and 390, light and dark: 0 findings in all nine checks |
+| Content security policy | `node tools/e2e/csp.cjs` | 148 pages, nothing refused |
+| Accessibility rules | `node tools/e2e/a11y_pages.cjs` | 145 pages, no rule broken |
+| The public site | `WALK_WIDTHS=390,1280,1440 node tools/e2e/site_walk.cjs` | passed at all three |
+| The account, Work with Eli, admin | `WALK_WIDTHS=390,1280,1440 node tools/e2e/account_walk.cjs` | passed |
+| Krug walk | `WALK_WIDTH=390` (then 1280, 1440) `node tools/e2e/krug_walk.cjs` | passed at all three, 50 pages |
+| The weekly tip screen | `WALK_WIDTH=...` `node tools/e2e/tip_walk.cjs` | passed at all three |
+| The tip box | `WALK_WIDTH=...` `node tools/e2e/tipbox_walk.cjs` | passed at all three |
+| Menu and top bar | `node tools/e2e/nav_walk.cjs` | passed at 390 |
+| File links | `node tools/e2e/invite_walk.cjs`, `invite6_walk.cjs` | passed at 390 |
+| Start here | `node tools/e2e/start_walk.cjs` | passed at 360 |
+| The calculator and tools page | `node tools/e2e/tools_walk.cjs` | passed at 360 |
+| The next question | `node tools/e2e/nextq_walk.cjs` | passed |
+| Seven people and every page | `node tools/e2e/persona_walk.cjs` | all seven finished at 360; 50 pages passed |
+| The SLAM app | `node tools/e2e/app_walk.cjs` | passed (390, then 1280) |
+| Sixteen made-up clients | `node tools/e2e/clients_walk.cjs` | every tab opens, one sheet each |
+| Every page opened once | a script of this run, 149 pages at 390, 1280 and 1440 | no console error, no dead link, see below |
+
+What did not pass at first, and what was done:
+
+- **`game/intake/` (the form before a call) was blank**: "NOT_SURE is not defined". The engine is 17 files and the
+  page loaded the first one. It loads all of them now, and `game/tests/pre-call-intake.js` compares the page with the
+  demo's list. The same defect is on main today.
+- **The game's Me tab listed built parts under "Coming soon"** (mentors and the judge, guilds, fire drills). They left
+  the list.
+- **The weekly tip's send button was not one big button on a wide screen.** `.st-btn.wide` had no rule. It spans its
+  card at every width now.
+- **Four walks had fallen behind the screens** and were brought up to date, with no check made weaker: the site walk
+  (a cost box now holds a second, folded box for its yearly rise, and the walk took that box's chip for the answer),
+  the invite walk (Settings is in the place "Me" of the menu, not under More), the app walk (Today shows one thing to
+  do on a phone; the walk now also checks the whole list of three on Tasks) and the layout walk (the bar of a
+  stand-alone page counts as a top bar, so the column heads of US vs Israel that ride flush under it pass).
+
+Still true, and not fixed:
+
+- `staples.html` (the owner's gallery of the planner's pieces, no public link) scrolls sideways at 390, and by 33
+  pixels at 1280.
+- Three older walks of the game do not pass, in the same way on main: `launch_walk.cjs`, `door_walk.cjs` and
+  `flow_walk.cjs` (12 of 592 checks). They are not in the table above. Question 727 (f).
+- One time, at 1440, the tip walk measured "Save changes" under 44 pixels high. It did not happen again in three more
+  runs.
+- "Coming soon" shows in one place on purpose: `game/session.html`, while Live Session Mode is off (`ELI-TODO.md`).
+
 ## The tip sign-up keeps the address, "App settings" (SLAM-INVITE-5, Dec 20 2026)
 
 - **`test/mail-fn.test.js`** (new, 4 tests): the deployed file itself is run against a stand-in database and a
