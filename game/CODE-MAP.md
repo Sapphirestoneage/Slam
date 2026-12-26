@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-25. Files: 280. Lines: 133,274. Top-level functions: 3338. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-26. Files: 280. Lines: 133,283. Top-level functions: 3339. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -18,11 +18,11 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 4 | `core/soon.js` | 130 | 10 | 1 | 0 | A part of the game that is not ready must never show as a broken or blank screen |
 | 5 | `features/firelink.js` | 35 | 1 | 0 | 0 | The button "Start from a blank FIRE sheet": one small function for each place that shows it (the Export entry of the game, the Export entry of the web... |
 | 6 | `account/trust.js` | 386 | 15 | 2 | 0 | Trust. Three things: (1) the one line "Coaching and education, not investment advice." and the link to the privacy page; (2) calm words for each answe... |
-| 7 | `account/liveflag.js` | 113 | 10 | 0 | 0 | The ONE switch of Live Session Mode (a coaching call that fills the client's profile while the two talk) |
+| 7 | `account/liveflag.js` | 122 | 11 | 0 | 0 | The ONE switch of Live Session Mode (a coaching call that fills the client's profile while the two talk) |
 | 8 | `data/qr.js` | 15 | 0 | 1 | 0 | Data only. One QR code as an SVG picture (window.QR_SVG), and the address that the code contains (window.QR_URL) |
 | 9 | `account/door.js` | 324 | 24 | 1 | 0 | The front door. A person who arrives from the QR code or a link, with no account on this device, sees one landing screen: one promise (your FI number,... |
 | 10 | `account/lock.js` | 254 | 16 | 2 | 0 | App lock and passkeys (run Not built, groups 1 to 5, Part 10b) |
-| 11 | `account/supa.js` | 833 | 30 | 7 | 0 | Accounts on the website. Each player signs in with an email address and a password, and gets a private saved game in the Supabase database |
+| 11 | `account/supa.js` | 834 | 30 | 7 | 0 | Accounts on the website. Each player signs in with an email address and a password, and gets a private saved game in the Supabase database |
 | 12 | `data/skills.js` | 5,163 | 0 | 0 | 0 | Data only. The skills of the skill tree: name, group, effort, reward, and the text of each skill |
 | 13 | `data/skillthemes.js` | 2,718 | 0 | 0 | 0 | Data only. Other names and words for the skills, one set for each theme |
 | 14 | `data/market.js` | 179 | 0 | 0 | 0 | Data only. US market history by calendar year, for the retirement odds (features/odds.js) |
@@ -87,7 +87,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 73 | `screens/ui-themes.js` | 270 | 8 | 4 | 0 | The themes: a look (colors, type) and a voice (words) for each world, and the functions that read the active theme |
 | 74 | `screens/ui-parts.js` | 311 | 20 | 2 | 0 | The small builders that every screen uses (rows, pills, bars, the math box), and the state changes: the functions that change the profile and save |
 | 75 | `screens/ui-home.js` | 412 | 18 | 22 | 0 | Three tabs: Home (the next step, the panels), the Map (the steps of the path) and Play |
-| 76 | `screens/ui-money.js` | 343 | 11 | 13 | 0 | Two tabs: Money (the ledger, one place for each number) and Me (and More) |
+| 76 | `screens/ui-money.js` | 342 | 11 | 13 | 0 | Two tabs: Money (the ledger, one place for each number) and Me (and More) |
 | 77 | `screens/ui-sheet.js` | 183 | 12 | 3 | 0 | The sheet: how a sheet opens, draws and closes, the heading of a sheet, the info sheet, and the sheets of a map node and of a skill |
 | 78 | `screens/ui-setup.js` | 391 | 11 | 7 | 0 | The sheets that take the first numbers: getting started (setup), the questions that make a number exact (sharpen), and the credit list |
 | 79 | `screens/ui-month.js` | 179 | 6 | 1 | 0 | The month round and the daily check: the sheet of the month, the feeling of the day, and the summary of the moves |

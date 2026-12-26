@@ -9,6 +9,7 @@
    INPUT       The address of the page (?invite=token). The browser storage: slam_live_invite.
    OUTPUT      The switches LIVE_SESSION_READY and AI_PASS_READY. Functions: liveOn, aiOn, liveTokenClean, liveTokenKeep, liveToken,
                liveTokenDone, liveBack, liveOurs, liveRowMark. Part of ledRow() in ui.js: ledRowHeard.
+               Part of suAcctSheet() in supa.js: acctLiveRow.
    DEPENDS ON  core/report.js. index.html, coach.html and session.html load this file.
    RULES       Set the switch to true only when the tests of the last part of the build pass and the
                owner ran supabase/migrations/20261125210000_live_sessions.sql. The tests set it on by
@@ -108,5 +109,13 @@ function ledRowHeard(h, sec, x) {
         () =>
           '<div class="tiny muted"><span class="lf-heard">confirmed out loud in your session</span></div></span><span class="row">'
       );
+}
+/* Part of suAcctSheet() in supa.js. A person who already has an account joins a live session from the game: this
+   row of My account opens the session page, and that page finds the room that their coach opened (lrMine in
+   account/liveroom.js). A new client does not need it: the invite link makes the account and opens the room.
+   With the switch off the row is not there. */
+function acctLiveRow() {
+  if (!liveOn()) return "";
+  return `<div class="tile small row between"><span><b>Live session with my coach</b><div class="tiny muted">When your coach starts a session, the room is here. Nothing is heard until you both tap OK.</div></span><a class="ghost" href="./session.html">Open the room</a></div>`;
 }
 if (typeof location !== "undefined" && typeof localStorage !== "undefined") liveBack(location, localStorage);

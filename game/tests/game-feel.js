@@ -191,6 +191,17 @@
     junk(app())
   );
   chk("Rivals left the Coming soon list", !SOON.some(s => s[0] === "Rivals"));
+  /* Dec 25 2026: a part that is in the game is not on the list "Coming soon". */
+  chk(
+    "the parts that are built left the Coming soon list (mentors, the judge, guilds, the practice for a hard day)",
+    !SOON.some(s => /mentor|judge|guild|raid/i.test(s[0])) &&
+      typeof gdView === "function" &&
+      typeof fdList === "function" &&
+      typeof qsJudge === "function" &&
+      Array.isArray(MENTORS) &&
+      !/<summary>Coming soon[\s\S]{0,600}(Guilds|Practice raids|Mentors and the Judge)/.test(app()),
+    SOON.map(s => s[0]).join(", ")
+  );
 
   /* ---- made-up stories in What if ---- */
   X("moves");
