@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=a8fa482c';
-import { forecast } from './forecast.js?v=a8fa482c';
-import { outlook, debtDates } from './outlook.js?v=a8fa482c';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=a8fa482c';
+import { path, currentStep } from './path.js?v=f5fdfb4d';
+import { forecast } from './forecast.js?v=f5fdfb4d';
+import { outlook, debtDates } from './outlook.js?v=f5fdfb4d';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=f5fdfb4d';
 import {
   littleE,
   bigE,
@@ -17,14 +17,14 @@ import {
   netWorth,
   blankDebts,
   blankSay,
-} from './picture.js?v=a8fa482c';
-import { ladder, retiredDraw } from './flow.js?v=a8fa482c';
-import { safeToSpend, nextGoal } from './safe.js?v=a8fa482c';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=a8fa482c';
-import { candidates, debtPlan } from './moves.js?v=a8fa482c';
-import { DEBT_KINDS, RULES } from './rules.js?v=a8fa482c';
-import { drawTile } from './retired.js?v=a8fa482c';
-import { netWorthPath } from './live.js?v=a8fa482c';
+} from './picture.js?v=f5fdfb4d';
+import { ladder, retiredDraw } from './flow.js?v=f5fdfb4d';
+import { safeToSpend, nextGoal } from './safe.js?v=f5fdfb4d';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=f5fdfb4d';
+import { candidates, debtPlan } from './moves.js?v=f5fdfb4d';
+import { DEBT_KINDS, RULES } from './rules.js?v=f5fdfb4d';
+import { drawTile } from './retired.js?v=f5fdfb4d';
+import { netWorthPath } from './live.js?v=f5fdfb4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.

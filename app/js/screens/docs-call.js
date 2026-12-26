@@ -3,12 +3,12 @@
 // time, in the order the paper prints them, with a large number pad. Next keeps the number (Close, so it shows in the card's list with
 // Yes and Change) and moves down. The number checks of math/docsums.js run on what is in so far: a value that does not add up is marked
 // "Check this one". The keyboard works too: digits, Backspace, Enter.
-import { h, btn, chip } from '../ui.js?v=a8fa482c';
-import * as store from '../store.js?v=a8fa482c';
-import { terms } from '../terms.js?v=a8fa482c';
-import { enter } from '../math/docfields.js?v=a8fa482c';
-import { show } from '../math/doccheck.js?v=a8fa482c';
-import { numberChecks, inOrder } from '../math/docsums.js?v=a8fa482c';
+import { h, btn, chip } from '../ui.js?v=f5fdfb4d';
+import * as store from '../store.js?v=f5fdfb4d';
+import { terms } from '../terms.js?v=f5fdfb4d';
+import { enter } from '../math/docfields.js?v=f5fdfb4d';
+import { show } from '../math/doccheck.js?v=f5fdfb4d';
+import { numberChecks, inOrder } from '../math/docsums.js?v=f5fdfb4d';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};

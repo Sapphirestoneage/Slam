@@ -3,9 +3,9 @@
 // take-home pay, a statement's start plus money in minus money out is its end, and the boxes of a W-2 follow from each other.
 // numberChecks marks the values that break a check as "Check this one", with the reason; inOrder gives the fields of a paper from its top
 // to its bottom, for "Read it to me". The same checks run on a picture just read and on numbers said aloud on a call. Pure.
-import { FIELDS } from './doclist.js?v=a8fa482c';
-import { REF } from './ref.js?v=a8fa482c';
-import { cents, pct } from './fmt.js?v=a8fa482c';
+import { FIELDS } from './doclist.js?v=f5fdfb4d';
+import { REF } from './ref.js?v=f5fdfb4d';
+import { cents, pct } from './fmt.js?v=f5fdfb4d';
 
 const T = REF.tax,
   SS = T.socialSecurityRate,
