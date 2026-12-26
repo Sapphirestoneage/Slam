@@ -25,6 +25,8 @@
 //   algebra of wealth   lnAlgebra: four taps, one sum (Scott Galloway, "The Algebra of Wealth").
 //   the regret check    lnRegret: a decision by the regret each way, looking back from 80 (Jeff Bezos's regret
 //                       minimization framework).
+import { fiMoveOf } from './fi.js';
+
 const lnBlank = v => v === null || v === undefined || v === '' || (typeof v === 'number' && !Number.isFinite(v));
 const lnNum = v => (lnBlank(v) || typeof v !== 'number' ? null : v);
 const lnRound = v => Math.round(v * 100) / 100;
@@ -187,4 +189,19 @@ export function lnRegret({ skip = null, tried = null, undo = null } = {}) {
   const a = LN_REGRET[skip], b = LN_REGRET[tried];
   if (a === undefined || b === undefined) return { ready: false, left: (a === undefined ? 1 : 0) + (b === undefined ? 1 : 0) };
   return { ready: true, skip, tried, undo: ['yes', 'partly', 'no'].includes(undo) ? undo : null, skipScore: a, triedScore: b, lean: a > b ? 'try' : a < b ? 'skip' : 'even', by: Math.abs(a - b) };
+}
+
+// ---------- the price tag in FI days ----------
+// Life energy (Vicki Robin and Joe Dominguez, "Your Money or Your Life") prices a thing in hours of work. This prices
+// it in days of the plan's own FI date (M53 through fiMoveOf, M9Z; one engine): the price is paid today out of what is
+// invested, and the date is worked out again. back: the money is put in today where it was taken out (looking back at
+// something bought: what the same money would do if it were invested now). m is metrics().
+// Returns { days (whole days the date moves; later when buying, sooner with back), later, before, after (months) },
+// or null without an FI date or a price.
+export function lnPriceFi(m, price, { from = new Date(), back = false } = {}) {
+  const p = lnNum(price);
+  if (p === null || !(p > 0)) return null;
+  const r = fiMoveOf(m, { once: back ? -p : p }, { from });
+  if (r == null || r.never || r.fineDays == null) return null;
+  return { days: Math.abs(r.fineDays), later: r.fineDays > 0, before: r.before, after: r.after };
 }

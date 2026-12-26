@@ -210,3 +210,18 @@ test('every calculator of the second set draws an answer from sample numbers, wi
   assert.match(LENS_SPECS.dreamline.answer(LENS_SPECS.dreamline.run(sample.dreamline)).big, /^\$6,650 a month$/);
   assert.match(LENS_SPECS.popup.answer(LENS_SPECS.popup.run(sample.popup, ref, api)).big, /^\$22\.50 an hour$/);
 });
+
+test('the price tag in FI days, by hand: $10,000 off $100,000 growing 7% with nothing added moves the date 569 days', async () => {
+  const { lnPriceFi } = await import('../js/math/lenses.js'); const { fiMoveOf } = await import('../js/math/fi.js');
+  const from = new Date('2026-12-27T12:00:00Z'), m = { inputs: { invested: 100000, realReturn: 0.07, withdrawalRate: 0.04 }, investing: { monthly: 0 }, fiNumber: { value: 1000000 } };
+  // with nothing added the pile only grows: months to the number = ln(number / pile) / ln(1.07) x 12. $90,000 in place of
+  // $100,000 adds ln(100/90) / ln(1.07) x 12 = 18.69 months; x 365.25 / 12 = 568.8 days
+  const byHand = Math.log(100 / 90) / Math.log(1.07) * 365.25;
+  assert.equal(Math.round(byHand), 569);
+  const F = lnPriceFi(m, 10000, { from }); assert.equal(F.days, 569); assert.equal(F.later, true);
+  assert.equal(F.days, fiMoveOf(m, { once: 10000 }, { from }).fineDays, 'one engine: the plan\'s own date');
+  // looking back: the same money put in moves it sooner: ln(110/100) / ln(1.07) x 365.25 = 514.5 days
+  const B = lnPriceFi(m, 10000, { from, back: true }); assert.equal(B.later, false); assert.ok(Math.abs(B.days - Math.log(110 / 100) / Math.log(1.07) * 365.25) <= 1, String(B.days));
+  assert.equal(lnPriceFi(m, 0, { from }), null); assert.equal(lnPriceFi(null, 500, { from }), null); assert.equal(lnPriceFi({ inputs: {} }, 500, { from }), null);
+  const more = { ...m, investing: { monthly: 1500 } }; assert.ok(lnPriceFi(more, 10000, { from }).days < F.days, 'a plan that adds each month is moved less by the same price');
+});

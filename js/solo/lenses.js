@@ -6,12 +6,14 @@ import { money } from './shell.js';
 import { money as moneyOf } from '../format.js';
 import { lnCommute, LN_COMMUTE, lnPocket, lnQuadrant, lnStage, LN_STAGE, lnDreamline, LN_DREAM, lnValue, lnPopup, lnAlgebra, lnRegret } from '../math/lenses.js';
 import { whoOf } from '../math/account.js';
+import { csStages, CS_STAGES, CS_SPLITS } from '../math/couplestage.js'; // BL.10
+import { federalTax } from '../math/income.js';
 
 const big = v => money(Math.round(v)), cents = v => moneyOf(v, { cents: true }); // cents: an hour's pay
 const perMile = v => `${+(v * 100).toFixed(1)} cents`; // the IRS rate is said in cents (72.5 cents a mile)
 const hrs = v => { const n = Math.round(v); return `${n.toLocaleString('en-US')} ${n === 1 ? 'hour' : 'hours'}`; };
 const one = v => (+v.toFixed(1)).toLocaleString('en-US'), pct = v => `${+(v * 100).toFixed(1)}%`;
-const MONTH = [0, 100, 300, 800, 1500, 3000], PAY = [0, 2000, 3500, 5000, 7500, 10000];
+const YEAR = [40000, 60000, 90000, 120000, 180000], MONTH = [0, 100, 300, 800, 1500, 3000], PAY = [0, 2000, 3500, 5000, 7500, 10000];
 // What an hour of your work pays: the box on the page, else the real hourly wage the plan has on file.
 const wageBox = { key: 'wage', label: 'What an hour of your work pays you', picks: [15, 20, 30, 45, 60, 90], optional: true, help: 'Take-home over the hours the job really takes. "What do I really make an hour?" works it out. Leave it empty to use the one on file, when there is one.' };
 const wageOf = (v, api, ref) => { if (v.wage > 0) return { hourly: v.wage, from: 'box' }; let w = null; try { w = whoOf(api.store.doc, ref); } catch { w = null; } return w?.hourly > 0 ? { hourly: w.hourly, from: w.hourlyFrom } : { hourly: null, from: null }; };
@@ -202,7 +204,32 @@ export const LENS_SPECS = {
       small: 'This weighs regret only. It does not know the odds of it going well, or who else lives with the choice. It is a way to hear your own answer, not an answer.',
       fold: [['Whose idea this is', 'Jeff Bezos has described a "regret minimization framework" for his choice to leave a job and start Amazon: picture yourself at 80 and ask which choice you would regret. He found he would not regret trying and failing, and would regret never trying.', 'Bill Perkins\'s "Die With Zero" makes a near point about experiences: some can only be had at a certain age. "What is my money for?" has a regret view of the things you plan to buy.']] }),
   },
+  couplestage: {
+    title: 'What changes for the two of us at each step?', why: 'Four steps a couple can take: now, engaged, married, a house. Tap a step to see what you would share in a month, how you would split it, and what the federal income tax on your two pays becomes.',
+    boxes: 'The step, the split, and a few numbers',
+    fields: [{ key: 'stage', label: 'The step to look at', options: CS_STAGES.map(([id, name]) => [name, id]) }, { key: 'split', label: 'How you split what you share', options: CS_SPLITS.map(([id, name]) => [name, id]), help: 'One pot: all pay lands in one place. By share of pay: the one who earns more puts in more.' },
+      { key: 'mine', label: 'Your pay in a year, before taxes', picks: YEAR }, { key: 'theirs', label: 'Your partner\'s pay in a year, before taxes', picks: YEAR },
+      { key: 'bills', label: 'Bills you share in a month', picks: [1500, 2500, 3500, 5000], help: 'Rent, food, utilities: what you both use. Rent is in this number.' },
+      { key: 'wedding', label: 'What the wedding costs', picks: [3000, 10000, 20000, 35000, 60000], optional: true, when: v => v.stage === 'engaged' }, { key: 'weddingMonths', label: 'Months until it', unit: 'months', picks: [6, 12, 18, 24], optional: true, when: v => v.stage === 'engaged' },
+      { key: 'rent', label: 'The rent inside those bills', picks: [1000, 1500, 2000, 3000], optional: true, when: v => v.stage === 'house' }, { key: 'housePay', label: 'The house payment in a month, all in', picks: [1800, 2500, 3200, 4500], optional: true, when: v => v.stage === 'house', help: 'Loan, property tax, insurance, upkeep. "How much home can I afford?" works it out.' },
+      { key: 'coverNow', label: 'Your two health plans together, a month', picks: [0, 200, 400, 700], optional: true, help: 'What comes out of your two paychecks. Leave it empty to leave health cover out.' },
+      { key: 'coverOne', label: 'One health plan for both of you, a month', picks: [150, 300, 500, 800], optional: true, when: v => v.stage === 'married' || v.stage === 'house', help: 'From the benefits page of the better of your two plans. Empty: the cover stays as it is.' }],
+    waiting: (v, R) => `This needs ${(R.needs?.length ? R.needs : ['your pay', 'your partner\'s pay', 'the bills you share']).join(', ')}.`,
+    run: (v, ref) => { const R = csStages({ pay: [v.mine, v.theirs], bills: v.bills, rent: v.rent, wedding: v.wedding, weddingMonths: v.weddingMonths, housePay: v.housePay, coverNow: v.coverNow, coverOne: v.coverOne, split: v.split ?? 'pay' },
+      { taxOf: (gross, status) => federalTax({ gross, filingStatus: status }, ref).value ?? 0 }); return R.ready ? { ...R, on: R.stages.find(s => s.id === (v.stage ?? 'now')) ?? R.stages[0], picked: v.split != null } : R; },
+    chart: R => ({ kind: 'bars', caption: 'What you two share in a month, step by step', items: R.stages.filter(s => s.ready).map(s => ({ label: s.name, value: s.shared, text: big(s.shared), tone: s.id === R.on.id ? 'second' : 'soft' })) }),
+    answer: R => { const S = R.on, splitName = CS_SPLITS.find(([k]) => k === R.split)[1].toLowerCase();
+      const taxLine = S.filing === 'joint' ? (Math.abs(S.taxLess) < 1 ? `On one joint return the federal income tax on your two pays is the same as today: ${big(S.tax)} a year.` : `On one joint return the federal income tax on your two pays is ${big(S.tax)} a year, ${big(Math.abs(S.taxLess))} ${S.taxLess > 0 ? 'less' : 'more'} than as two single filers.`) : `You each file as single: ${big(S.tax)} a year of federal income tax on your two pays.`;
+      return { lead: S.ready ? `${S.name}: what you two share in a month` : `${S.name}: this step needs`, big: S.ready ? `${big(S.shared)} a month` : S.needs.join(' and '),
+        line: [S.ready ? (R.split === 'pot' ? 'It comes out of one pot.' : `Split ${splitName}: you put in ${big(S.mine)} and your partner ${big(S.theirs)}.`) : null, taxLine].filter(Boolean).join(' '),
+        rows: R.stages.map(s => [s.name, s.ready ? [s.filing === 'joint' ? 'one joint return' : 'two single filers', s.extra > 0 ? `${big(s.extra)} a month for the wedding` : null, s.id === 'house' ? 'the house payment in place of rent' : null].filter(Boolean).join(', ') : `needs ${s.needs.join(' and ')}`, s.ready ? `${big(s.shared)} a month` : 'Not yet']),
+        math: [...(S.ready ? [`${S.name}: ${big(S.bills)} of bills${S.extra > 0 ? ` + ${big(S.extra)} for the wedding` : ''}${S.cover != null ? ` + ${big(S.cover)} of health cover` : ''} = ${big(S.shared)} a month.`,
+          ...(R.split === 'pot' ? [] : [R.split === 'half' ? `Half each: ${big(S.mine)} and ${big(S.theirs)}.` : `Your pay is ${pct(R.myShare)} of the two together (${big(R.pay[0])} of ${big(R.total)}). ${pct(R.myShare)} of ${big(S.shared)} = ${big(S.mine)}; the rest, ${big(S.theirs)}, is your partner's.`])] : []),
+          `Two single filers: ${big(R.apart)} a year of federal income tax. One joint return on ${big(R.total)}: ${big(R.joint)}.`, 'The tax is the federal income tax on pay alone, with the standard deduction, for 2026.'],
+        small: `${R.picked ? '' : 'No split tapped yet, so this uses share of pay. '}Not counted: state and city tax, Social Security and Medicare tax, credits, and anything a marriage changes in benefits or student loan payments. "Married or partners?" goes deeper on tax, health cover and Social Security.`,
+        fold: [['Where the three splits come from', 'One pot, half each, and by share of pay are the three set-ups couples use most. Ramit Sethi\'s "Money for Couples" teaches a shared account plus one each; splitting by share of pay is a common fairness rule.', '"Should my partner and I combine money?" helps the two of you choose.']] }; },
+  },
 };
 // The shelf on the hub, in order: [page, what the button says].
 export const LENS_SHELF = [['commute', 'What my drive to work costs'], ['pocket', 'In my pocket, or out of it?'], ['quadrant', 'Where my income comes from'],
-  ['stage', 'Building my pile, or living on it?'], ['dreamline', 'What my dream life costs'], ['offer', 'How strong my offer is'], ['popup', 'What my side business test paid'], ['algebra', 'Where my wealth is held back'], ['regret', 'Which I would regret more']];
+  ['stage', 'Building my pile, or living on it?'], ['dreamline', 'What my dream life costs'], ['offer', 'How strong my offer is'], ['popup', 'What my side business test paid'], ['algebra', 'Where my wealth is held back'], ['regret', 'Which I would regret more'], ['couplestage', 'The two of us, step by step']];

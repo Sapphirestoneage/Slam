@@ -6,6 +6,7 @@
 // device, the width and the day the page was published. Never the answers: they live in the address after "#/d/",
 // and that part is left out.
 import { rpTap, rpLabel, rpName, rpDevice, rpWebVersion, rpMake, rpLoad, rpKeep, rpQueueAdd, rpPending, rpFlush, rpStyle, rpButton, rpDialog } from './core.js';
+import { thinkOn, thinkAsk, thinkBar, thinkLift, THINK_KEY } from './think.js'; // ML.5
 
 let taps = [], cfgP = null;
 
@@ -61,7 +62,7 @@ if (typeof document !== 'undefined') {
   rpStyle(document, { bg: 'var(--card, #fff)', text: 'var(--text, #111)', line: 'var(--border-input, #5b6b9a)', a: 'var(--primary, #1746a2)', muted: 'var(--text-2, #5a6480)', in: 'var(--computed, transparent)' });
   document.addEventListener('click', e => {
     const el = e.target?.closest?.('button, a, summary, select, [role="button"], input[type="checkbox"], input[type="radio"]');
-    if (!el || el.closest('#rp-dialog') || el.matches('[data-rp="open"], [data-focus="report"]')) return;
+    if (!el || el.closest('#rp-dialog, #think-bar') || el.matches('[data-rp="open"], [data-focus="report"]')) return;
     taps = rpTap(taps, tapName(el, shell));
   }, true);
   // a page that stands alone: the button has its own slim row above the page, in the flow, so it covers nothing and
@@ -77,4 +78,15 @@ if (typeof document !== 'undefined') {
   }
   addEventListener('online', () => { flush(); });
   flush();
+  // ML.5: think-aloud test mode (js/report/think.js). ?think=1 pins the report bar open on every page of this browser.
+  const ask = thinkAsk(location.search);
+  if (ask != null) { try { ls()?.setItem(THINK_KEY, ask); } catch { /* storage off: the address alone decides */ } }
+  if (thinkOn(location.search, (() => { try { return ls()?.getItem(THINK_KEY); } catch { return null; } })())) {
+    const bar = thinkBar(document, { facts, send, store: ls() });
+    // sit above what the page already pins to the foot of the screen, and leave room so the bar covers nothing
+    const place = () => { if (!bar.isConnected) return; bar.style.bottom = '0px';
+      const fixed = [...document.querySelectorAll('body *')].filter(e => e !== bar && !bar.contains(e) && getComputedStyle(e).position === 'fixed' && e.offsetHeight > 0).map(e => e.getBoundingClientRect());
+      const lift = thinkLift(fixed, innerHeight); bar.style.bottom = `${lift}px`; document.body.style.paddingBottom = `${bar.offsetHeight + 8}px`; };
+    place(); addEventListener('resize', place); setTimeout(place, 800); addEventListener('hashchange', () => setTimeout(place, 300));
+  }
 }

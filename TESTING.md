@@ -10,6 +10,13 @@ first-time visitor would (Steve Krug's "don't make me think" questions: what is 
 start). No real person has used the site yet. A script finds what is broken. It does not find what is confusing to a
 tired person on a train. The friend script at the end is the real think-aloud, and it is still to do.
 
+## Think-aloud mode for a real tester (ML.5, Dec 27 2026)
+
+Send the tester a link with `?think=1` at its end (for example `planner.html?think=1`, or any calculator page). A bar
+named "Think aloud" stays open at the foot of every page of the web app in that browser: Bug, Idea or Confusing, a
+line of words, "Send note". The bar does not close after a note, and each note carries the screen and the last three
+taps, like any report. "Stop" on the bar (or a link with `?think=0`) turns it off. The game is not changed.
+
 ## How to run it
 
 | Check | Command | Result on Dec 19 |

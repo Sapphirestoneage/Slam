@@ -31,7 +31,7 @@ NEXTQ-1 (Dec 20 2026): a spec can carry `ladder` (The next question, under the a
 | Quick (`js/solo/quick.js`) | `hysa`, `dca`, `warranty`, `peruse`, `hassle`, `worthit`, `inflation`, `timemachine`, `cutinvest`, `waiting`, `consolidate`, `jobless`, `leave`, `kids`, `pet`, `apartment`, `roommates`, `w4`, `glance` |
 | Working for yourself (`js/solo/gig.js`) | `freelance`, `setaside`, `gigretire`, `gigapps`, `profitfirst`, `invoices` |
 | Frameworks (`js/solo/canonfw.js`) | `swan`, `trust`, `peak`, `zerotax`, `earned` |
-| More ways to look at it (`js/solo/lenses.js`) | `commute`, `pocket`, `quadrant`, `stage`, `dreamline`, `offer`, `popup`, `algebra`, `regret` |
+| More ways to look at it (`js/solo/lenses.js`) | `commute`, `pocket`, `quadrant`, `stage`, `dreamline`, `offer`, `popup`, `algebra`, `regret`, `couplestage` |
 | Family (`js/solo/family.js`) | `sandwich`, `boomerang`, `tuition` |
 | Private pages, neutral tab title (`js/solo/ownpath.js`, `hard.js`) | `carecost`, `idpapers`, `twosides`, `package`, `ownway`, `searchfund`, `plancheck`, `family`, `agecare`, `untangle`, `roomexit`, `grief`, `widowed`, `medicalbills`, `sayno`, `crisis`, `safety` |
 | From the whole plan (`js/solo/plans.js`) | `afford`, `cost`, `student` |
