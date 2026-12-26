@@ -19,7 +19,7 @@ Next: (the queue line now on top)
 
 ### 2026-12-25 first Better run, from a chat with Eli
 Item: old features and the look, on the screens of the client `cards` first
-Result: shipped to `beta` (commit caa6972e). Not live
+Result: shipped to `beta` (commit c26cf7cf). Not live
 Before and after, on a phone: Learn 2,665 to 990 pixels tall; card vault with card debt 1,858 to 844; check-in update of a balance from typing to 1 tap; Calculators 844 to 1,213 (four picks added on top)
 Scorecard: 1 Yes, 2 Yes, 3 Yes, 6 better (no more side stripe on a picked button), 8 better, 11 the whole app grew by 3 lines (new tests apart)
 Lab: `cards`, "what do I do next?", Learn told a person with 29% card debt to buy a first investment. Fixed
