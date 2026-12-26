@@ -22,6 +22,8 @@ Every client type reaches a solid one-page plan that a CFP could hand to them, i
 | 9 | Plain words, from the client's side. No em dashes, no red, no verdict words | The lint and the copy tests inside `node --test` |
 | 10 | Deeper than what is on the market, on the back end and not by more questions up front | One line in the log entry: what this item does that `docs/BENCHMARK.md` says the others do not |
 | 11 | The code stays lean and a beginner can follow it | Lines added and removed in the log entry. More removed than added is a win |
+| 12 | Better, not only new: old parts, the look, speed and safety improve too (Eli, Dec 25 night) | Two runs out of three come from the Better list, each with a before and an after in the log |
+| 13 | More secure over time | `test/doors.test.js`, `npm audit` and `node tools/e2e/csp.cjs` show nothing new |
 
 ## Only Eli can say yes to these
 
