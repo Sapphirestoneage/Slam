@@ -1817,3 +1817,15 @@ main.progress .amt small {
 .cmp .cmprow.moved strong {
   color: var(--good);
 }
+/* ==== values.js ====
+   What matters to you: four folds, each with how far it is on the right. */
+.values details.card {
+  margin: 10px 0;
+}
+.values details.card > summary {
+  justify-content: space-between;
+  gap: 8px;
+}
+.values .chips .pill {
+  align-self: center;
+}

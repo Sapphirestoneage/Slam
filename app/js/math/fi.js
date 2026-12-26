@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, NEEDS, RETIRE_SPEND } from './rules.js?v=08b02cb0';
-import { val, spending } from './picture.js?v=08b02cb0';
-import { drawOf, returnOf, basics } from './retire.js?v=08b02cb0';
-import { isRetired } from './income.js?v=08b02cb0';
-import { forecast } from './forecast.js?v=08b02cb0';
-import { money, pct } from './fmt.js?v=08b02cb0';
-import { healthPile, healthPlan, fiSay } from './after.js?v=08b02cb0';
+import { RULES, NEEDS, RETIRE_SPEND } from './rules.js?v=fb51145c';
+import { val, spending } from './picture.js?v=fb51145c';
+import { drawOf, returnOf, basics } from './retire.js?v=fb51145c';
+import { isRetired } from './income.js?v=fb51145c';
+import { forecast } from './forecast.js?v=fb51145c';
+import { money, pct } from './fmt.js?v=fb51145c';
+import { healthPile, healthPlan, fiSay } from './after.js?v=fb51145c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.

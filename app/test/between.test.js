@@ -396,7 +396,7 @@ test('12. the five places are the whole layout: every screen is in exactly one o
     'math',
   ]);
   assert.deepEqual(of('try'), ['whatif', 'sims', 'calc', 'cards', 'joy']);
-  assert.deepEqual(of('me'), ['profile', 'share', 'skills', 'quiz', 'export', 'settings', 'glossary']);
+  assert.deepEqual(of('me'), ['profile', 'values', 'share', 'skills', 'quiz', 'export', 'settings', 'glossary']);
   // No screen is in two places, and each one finds its place.
   const all = PLACES.flatMap(x => x.lines.map(l => l[0]));
   assert.equal(new Set(all).size, all.length);

@@ -164,6 +164,10 @@
  * @property {{amount: number, every: string|null}} [paySeen] The paycheck the files showed.
  * @property {string} [learnedAt] When a file was last added.
  * @property {Record<string, number>} [joy] Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device).
+ * @property {{pairs?: Record<string, string>, groups?: Record<string, string>, goals?: Record<string, {price?: string,
+ *   date?: string}>, ideal?: string[], trim?: number, done?: boolean}} [values] What matters to you: the area picked in
+ *   each pair ('home|fun': 'home'), each spending group as 'fixed', 'trim' or 'drop', each goal firm or flexible on
+ *   price and on date, the picks for the ideal life, the person's own trim share, and done once they tapped Done.
  * @property {Record<string, string>} [curve] The step each line sits on, by group or 'place:name': 'survival',
  *   'comforts', 'luxuries' or 'past'.
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.

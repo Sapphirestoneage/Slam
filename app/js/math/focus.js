@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=08b02cb0';
-import { notCounted } from './waits.js?v=08b02cb0';
-import { goalPlan } from './goalplans.js?v=08b02cb0';
-import { retirement, paceLine } from './retire.js?v=08b02cb0';
-import { forecast } from './forecast.js?v=08b02cb0';
-import { path, currentStep } from './path.js?v=08b02cb0';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=08b02cb0';
-import { thingsToDo } from './todo.js?v=08b02cb0';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=08b02cb0';
-import { retiredDraw } from './flow.js?v=08b02cb0';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=08b02cb0';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=fb51145c';
+import { notCounted } from './waits.js?v=fb51145c';
+import { goalPlan } from './goalplans.js?v=fb51145c';
+import { retirement, paceLine } from './retire.js?v=fb51145c';
+import { forecast } from './forecast.js?v=fb51145c';
+import { path, currentStep } from './path.js?v=fb51145c';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=fb51145c';
+import { thingsToDo } from './todo.js?v=fb51145c';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=fb51145c';
+import { retiredDraw } from './flow.js?v=fb51145c';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=fb51145c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {

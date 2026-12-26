@@ -198,6 +198,8 @@ The parts you will meet most:
 | `js/math/depth.js` | The deeper looks a deck card shows: Lean to Fat, two plans, the safety net with family help, bracket room, go-go spending, two ages, the oxygen mask rule, the Conscious Spending Plan, the score, the investment X-ray, Return on Hassle, and the second engine. Also four extra ratios. |
 | `js/math/scen.js` | Experiments: Main and Sim 1, 2, 3 (what each tries on, and promoting one to Main), and the levers for a goal. |
 | `js/math/states.js` | Three states for every main number: Now (the saved answers), Planned (with the saved life changes) and Could be (with the open Sim), each in words, with one sentence that says how and for which month. A number that waits, waits in all three. |
+| `js/math/values.js` | What matters to you: the weights of the six life areas from the pairs, the real floor (spending if what could be trimmed or dropped was), the month beside the weights, and the order of goals nobody ranked by hand. |
+| `js/math/valuelist.js` | The six life areas, the ten pairs, where each line of the month counts, the area each kind of goal leans on, and the ideal-life picks. Data only. |
 | `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow), the investments statement, "Here's where you're up to", the cash flow calendar, the budget passes and the "Still true?" premises. |
 | `js/math/live.js` | A live call: what changed during the call, the recap, the what-if next to the real plan and the gentle way in when the big numbers are far off. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
@@ -263,6 +265,7 @@ The parts you will meet most:
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
+| `js/screens/values.js` | What matters to you (`#/values`): the pairs, each spending group as Fixed, Could trim or Could drop, each goal firm or flexible, the ideal life. Also the two cards it feeds: the month beside what matters (Joy per dollar) and the real floor (Money out), and its row on Today. |
 | `js/screens/account.js` | The row at the foot of Profile that opens Settings, the Settings screen (who is signed in, the coach switch, Sign out), sign-in, and the coach's list of clients. |
 | `js/screens/kept.js` | What is kept and how to clear it: the row at the foot of Profile, the card on Settings with Start over, and who can see the plan on Share when nobody is signed in. |
 | `js/screens/profile.js` | The Profile tab: every answer in its group, each with a Change button, and things to check. |

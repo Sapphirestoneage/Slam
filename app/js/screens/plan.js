@@ -3,30 +3,31 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=08b02cb0';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=08b02cb0';
-import { openBar, roughBar, blanksBar } from './openbars.js?v=08b02cb0';
-import * as store from '../store.js?v=08b02cb0';
-import { terms } from '../terms.js?v=08b02cb0';
-import { steps, stillOpen } from '../flow.js?v=08b02cb0';
-import { guesses } from '../math/sharpen.js?v=08b02cb0';
-import { returnOf, drawOf } from '../math/retire.js?v=08b02cb0';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=08b02cb0';
-import { numberFor } from '../math/moves.js?v=08b02cb0';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=08b02cb0';
-import { focusAll } from '../math/focus.js?v=08b02cb0';
-import { checkinCard } from './recur.js?v=08b02cb0';
-import { audit } from '../math/audit.js?v=08b02cb0';
-import { road } from './road.js?v=08b02cb0';
-import { todoBox, sessionCard } from './setup.js?v=08b02cb0';
-import { upToCard, logSpend } from './keep.js?v=08b02cb0';
-import { calLink, sharpenCard } from './outlook.js?v=08b02cb0';
-import * as auth from '../auth.js?v=08b02cb0';
-import { pct, dayMonth } from '../math/fmt.js?v=08b02cb0';
-import { lead } from '../math/live.js?v=08b02cb0';
-import { checkin } from '../math/outlook.js?v=08b02cb0';
-import { pieces } from '../math/onepage.js?v=08b02cb0';
-import { gentleHero, bigNumbers } from './livecall.js?v=08b02cb0';
+import { gather } from '../math/gather.js?v=fb51145c';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=fb51145c';
+import { openBar, roughBar, blanksBar } from './openbars.js?v=fb51145c';
+import * as store from '../store.js?v=fb51145c';
+import { terms } from '../terms.js?v=fb51145c';
+import { steps, stillOpen } from '../flow.js?v=fb51145c';
+import { guesses } from '../math/sharpen.js?v=fb51145c';
+import { returnOf, drawOf } from '../math/retire.js?v=fb51145c';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=fb51145c';
+import { numberFor } from '../math/moves.js?v=fb51145c';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=fb51145c';
+import { focusAll } from '../math/focus.js?v=fb51145c';
+import { checkinCard } from './recur.js?v=fb51145c';
+import { audit } from '../math/audit.js?v=fb51145c';
+import { road } from './road.js?v=fb51145c';
+import { todoBox, sessionCard } from './setup.js?v=fb51145c';
+import { upToCard, logSpend } from './keep.js?v=fb51145c';
+import { calLink, sharpenCard } from './outlook.js?v=fb51145c';
+import * as auth from '../auth.js?v=fb51145c';
+import { pct, dayMonth } from '../math/fmt.js?v=fb51145c';
+import { lead } from '../math/live.js?v=fb51145c';
+import { checkin } from '../math/outlook.js?v=fb51145c';
+import { pieces } from '../math/onepage.js?v=fb51145c';
+import { gentleHero, bigNumbers } from './livecall.js?v=fb51145c';
+import { valuesProgress } from '../math/values.js?v=fb51145c';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -282,6 +283,7 @@ function coachCard() {
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
   const need = gather(p),
+    vp = valuesProgress(p),
     first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
@@ -299,6 +301,10 @@ function jobs(p, data, go, now) {
     checkin(p, now).due ? checkinCard(p, go, now) : null,
     need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
     sharpenCard(p, data, go, now, true),
+    // What matters to you: offered here until Done, never in the way of anything.
+    vp.done
+      ? null
+      : row('What matters to you', vp.started ? `${vp.line} so far` : 'About two minutes of taps', 'Open', 'values'),
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
   );
 }

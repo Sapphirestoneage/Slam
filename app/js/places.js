@@ -76,6 +76,7 @@ export const PLACES = [
     says: '',
     lines: [
       ['profile', 'Profile', 'Every answer you gave, each with Change.'],
+      ['values', 'What matters to you', 'About two minutes of taps: what matters more, and what could give.'],
       ['share', 'Share', 'Who can see your plan, and a page to show someone.'],
       ['skills', 'Learn', 'Small things to do, by topic. Tick them off as you go.'],
       ['quiz', 'Quizzes', 'A few taps each, for fun.'],

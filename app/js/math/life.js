@@ -2,13 +2,14 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=08b02cb0';
-import { val, leftOver, netWorth, toPay } from './picture.js?v=08b02cb0';
-import { goalPlans } from './goalplans.js?v=08b02cb0';
-import { forecast } from './forecast.js?v=08b02cb0';
-import { debtPlan } from './moves.js?v=08b02cb0';
-import { pathView } from './today.js?v=08b02cb0';
-import { guesses } from './sharpen.js?v=08b02cb0';
+import { money, addMonths, monthYear } from './fmt.js?v=fb51145c';
+import { val, leftOver, netWorth, toPay } from './picture.js?v=fb51145c';
+import { goalPlans } from './goalplans.js?v=fb51145c';
+import { forecast } from './forecast.js?v=fb51145c';
+import { debtPlan } from './moves.js?v=fb51145c';
+import { pathView } from './today.js?v=fb51145c';
+import { guesses } from './sharpen.js?v=fb51145c';
+import { goalLean } from './values.js?v=fb51145c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -41,10 +42,13 @@ function wantMonths(p, w, now) {
 export function rankedGoals(p, now = new Date()) {
   const rank = p.life?.rank ?? [],
     at = g => (rank.includes(g.id) ? rank.indexOf(g.id) : rank.length);
-  return goalPlans(p, now)
-    .map((g, i) => ({ g, i }))
-    .sort((a, b) => at(a.g) - at(b.g) || a.i - b.i)
-    .map(x => x.g);
+  return (
+    goalPlans(p, now)
+      .map((g, i) => ({ g, i }))
+      // Not ranked by hand: what the person said is firm, then what matters most to them (math/values.js).
+      .sort((a, b) => at(a.g) - at(b.g) || goalLean(p, b.g) - goalLean(p, a.g) || a.i - b.i)
+      .map(x => x.g)
+  );
 }
 
 // When each milestone can happen, in months from now (null: not in view). The steps of the road that are still

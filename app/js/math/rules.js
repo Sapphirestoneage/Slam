@@ -49,6 +49,10 @@ export const RULES = {
   offerShare: 0.1, // more than 10%.
   // Joy per dollar (js/math/joy.js).
   joyBills: 12, // up to 12 repeating bills from the bank files can be rated.
+  // What matters to you (js/math/values.js): a spending group marked "Could trim" comes down by a quarter for the
+  // real floor. The same share SLAM's gap lever trims a line by (rules.gapTrimLine in js/registry/assumptions.js,
+  // Batch 12 item 5, Nov 5 2026). A guess until the person picks their own (p.values.trim).
+  valuesTrim: 0.25,
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,
   // Help family could give in an emergency is a promise, not cash in hand, so it counts by how sure it is: in full,
