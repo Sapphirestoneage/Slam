@@ -744,12 +744,6 @@ h2.more {
   gap: 8px;
   align-items: center;
 }
-.matchbar .fbar {
-  height: 8px;
-  border-radius: var(--r-xs);
-  background: var(--panel2);
-  overflow: hidden;
-}
 .fbar.want i {
   background: var(--muted);
 }

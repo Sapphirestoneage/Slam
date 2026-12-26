@@ -175,69 +175,44 @@ export const SIM = {
   workHours: (40 * 52) / 12, // a full-time month
 };
 
-// Three ways to a stop on the map (js/math/map.js, SLAM-VISION-1 part 6; the depth view of part 10 reads the same
-// rows): Lean, Usual and Comfortable, each a share of the stop's usual price (or of a monthly amount). EVERY SHARE
-// IS A GUESS, SLAM's own, set Dec 26 2026: no public table splits the price of a goal into three levels. A quarter
-// under and a quarter over is the same step SLAM trims a spending line by (valuesTrim above). The app shows the
-// share beside each way, with the word Guess.
-const way = (id, name, share, say) => ({
-  id,
-  name,
-  share,
-  say,
-  source: 'SLAM\u2019s own guess',
-  date: '2026-12-26',
-  guess: true,
-});
+// Three ways to a stop on the map (js/math/map.js): each a share of the stop's usual price (or of a monthly amount).
+// EVERY SHARE IS A GUESS, SLAM's own, set Dec 26 2026: no public table splits the price of a goal into three
+// levels. A quarter under and over is the step SLAM trims a spending line by (valuesTrim above).
+const OWN = 'SLAM\u2019s own guess';
+const way = (id, name, share, say) => ({ id, name, share, say, source: OWN, date: '2026-12-26', guess: true });
 export const WAYS = [
   way('lean', 'Lean', 0.75, 'The plain version: a quarter under the usual price'),
   way('usual', 'Usual', 1, 'The price you gave'),
   way('comfortable', 'Comfortable', 1.25, 'With room to spare: a quarter over the usual price'),
 ];
 
-// Skills that lower a goal's price (js/math/goalplans.js, SLAM-VISION-1 part 4): for each kind of goal, skills of
-// the skill tree (game/data/skills.js, by id) with the share of the price each one could take off, low to high.
-// EVERY ROW IS A GUESS, read Dec 26 2026. No public table gives a saving as a share of a goal's price, so each
-// range is SLAM's own guess; where a public source shows that the saving is real, it is named, and the share is
-// still SLAM's reading of it. The app shows the middle of the range, the range itself, and the word Guess.
-const OWN = 'SLAM\u2019s own guess';
+// Skills that lower a goal's price (js/math/goalplans.js): for each kind of goal, skills of the skill tree
+// (game/data/skills.js, by id) with the share of the price each could take off, low to high. EVERY ROW IS A GUESS,
+// read Dec 26 2026: no public table gives a saving as a share of a goal's price. Where a public source shows the
+// saving is real it is named, and the share is still SLAM's reading of it.
 const skillRow = (skill, low, high, source = OWN) => ({ skill, low, high, source, date: '2026-12-26', guess: true });
+const QUOTES =
+  `${OWN}, from Freddie Mac, "Why Are Consumers Leaving Money On The Table?" (2018): one more rate quote ` +
+  'saves about $1,500 over the loan, five quotes about $3,000';
+// Every education credit you qualify for.
+const credits = skillRow(
+  'tax-strategy:4',
+  0.03,
+  0.1,
+  `${OWN}, from IRS Publication 970: the American Opportunity credit is up to $2,500 a year for each student`
+);
 export const GOAL_SKILLS = {
   travel: [
     skillRow('credit-cards:7', 0.03, 0.1), // a signup bonus
     skillRow('credit-cards:10', 0.15, 0.4), // a big trip on points
     skillRow('deals-smart-buying:5', 0.1, 0.25), // in its cheap season
   ],
-  home: [
-    skillRow('credit-cards:2', 0.01, 0.03), // a score of 740: lower loan fees and rate
-    skillRow(
-      'real-estate:1', // read (and compare) mortgage offers
-      0.02,
-      0.05,
-      `${OWN}, from Freddie Mac, "Why Are Consumers Leaving Money On The Table?" (2018): one more rate quote ` +
-        'saves about $1,500 over the loan, five quotes about $3,000'
-    ),
-  ],
+  // A score of 740 (lower loan fees and rate), then reading and comparing mortgage offers.
+  home: [skillRow('credit-cards:2', 0.01, 0.03), skillRow('real-estate:1', 0.02, 0.05, QUOTES)],
   car: [skillRow('deals-smart-buying:8', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
   wedding: [skillRow('deals-smart-buying:17', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
   baby: [skillRow('deals-smart-buying:3', 0.05, 0.15), skillRow('insurance-protection:1', 0.03, 0.1)],
-  school: [
-    skillRow(
-      'tax-strategy:4', // every credit you qualify for
-      0.03,
-      0.1,
-      `${OWN}, from IRS Publication 970: the American Opportunity credit is up to $2,500 a year for each student`
-    ),
-    skillRow('deals-smart-buying:3', 0.01, 0.03), // used books and gear
-  ],
-  tuition: [
-    skillRow('family-generational-wealth:5', 0.02, 0.08), // a 529 plan and its state tax break
-    skillRow(
-      'tax-strategy:4',
-      0.03,
-      0.1,
-      `${OWN}, from IRS Publication 970: the American Opportunity credit is up to $2,500 a year for each student`
-    ),
-  ],
+  school: [credits, skillRow('deals-smart-buying:3', 0.01, 0.03)], // used books and gear
+  tuition: [skillRow('family-generational-wealth:5', 0.02, 0.08), credits], // a 529 plan and its state tax break
   other: [skillRow('deals-smart-buying:5', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
 };

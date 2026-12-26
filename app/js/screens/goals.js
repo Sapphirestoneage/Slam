@@ -1,27 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, math, status } from '../ui.js?v=50790313';
-import * as store from '../store.js?v=50790313';
-import { leftOver } from '../math/picture.js?v=50790313';
-import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=50790313';
-import { goalMoves } from '../math/goalmoves.js?v=50790313';
-import { money, pct } from '../math/fmt.js?v=50790313';
-import { loadTree } from './skills.js?v=50790313';
-import { statesOf } from './states.js?v=50790313';
+import { h, btn, chip, taps, stmt, math, status } from '../ui.js?v=4d9f6d4e';
+import * as store from '../store.js?v=4d9f6d4e';
+import { leftOver } from '../math/picture.js?v=4d9f6d4e';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=4d9f6d4e';
+import { goalMoves } from '../math/goalmoves.js?v=4d9f6d4e';
+import { money, pct, cap } from '../math/fmt.js?v=4d9f6d4e';
+import { loadTree } from './skills.js?v=4d9f6d4e';
+import { statesOf } from './states.js?v=4d9f6d4e';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
-const SIDES = [
-  ['before', 'Before work stops'],
-  ['after', 'After work stops'],
-];
+const SIDES = Object.entries({ before: 'Before work stops', after: 'After work stops' });
 const REPEATS = [
   [1, 'Once'],
   [5, 'Each year for 5 years'],
   [10, 'Each year for 10 years'],
 ];
-const cap = s => s[0].toUpperCase() + s.slice(1);
 
+// "What it moves" (math/goalmoves.js) with its math: on a goal's card and on its stop on the map.
+export const movesLine = m => [
+  m ? h('p', { class: 'small' }, h('span', { class: 'label' }, 'What it moves '), m.say) : null,
+  m?.how ? math(m.how) : null,
+];
 // Three prices for a goal and the skills behind them (math/goalplans.js skillPrices; every saving is a guess). The
 // skills are ticked here or on Learn: one list (p.skills). Their names come with the skill tree, fetched when the
 // fold is first opened. open: the goals whose fold is open, kept over a redraw.
@@ -29,11 +30,7 @@ const open = new Set();
 function prices(p, g, go, redraw) {
   const sp = skillPrices(p, g);
   if (!sp.rows.length) return null;
-  const list = h('div', {
-      class: 'chips wrap',
-      role: 'group',
-      'aria-label': `Skills that lower the price of ${g.name}`,
-    }),
+  const list = taps(`Skills that lower the price of ${g.name}`, []),
     how = h('div', {});
   const tick = r => {
     const y = window.scrollY;
@@ -56,18 +53,15 @@ function prices(p, g, go, redraw) {
     );
     how.replaceChildren(math(named.how));
   };
-  const row = (label, v, more = '') => h('li', {}, h('span', {}, label), h('strong', {}, money(v) + more));
   if (open.has(g.id)) fill();
   return h(
     'div',
     { class: 'gprices' },
-    h(
-      'ul',
-      { class: 'list stmt' },
-      row('Full price', sp.full),
-      row('With skills you have', sp.have),
-      row('With skills you could learn', sp.could, ` (${money(sp.couldLow)} to ${money(sp.couldHigh)})`)
-    ),
+    stmt([
+      ['Full price', money(sp.full)],
+      ['With skills you have', money(sp.have)],
+      ['With skills you could learn', `${money(sp.could)} (${money(sp.couldLow)} to ${money(sp.couldHigh)})`],
+    ]),
     h(
       'details',
       {
@@ -94,9 +88,8 @@ export const pickRow = (label, key, options, draft, paint) =>
     'div',
     { class: 'pre' },
     h('div', { class: 'label' }, label),
-    h(
-      'div',
-      { class: 'chips wrap', role: 'group', 'aria-label': label },
+    taps(
+      label,
       options.map(([v, l, sub]) => chip(l, sub ?? null, draft[key] === v, () => ((draft[key] = v), paint())))
     )
   );
@@ -164,20 +157,16 @@ export function goalsCard(p, go, redraw) {
     // One tap: what the goal does for you. Kept by goal id, shown here and on the map.
     tags = { ...p.life?.tags },
     tagged = () => {
-      store.change(pp => {
-        (pp.life ??= {}).tags = tags;
-      }, 'What a goal does for you');
+      store.change(pp => void ((pp.life ??= {}).tags = tags), 'What a goal does for you');
       redraw();
     };
   if (!named) form.classList.add('hide');
   else setTimeout(() => form.scrollIntoView({ block: 'center' }), 0);
   const remove = id => {
-    store.change(pp => {
-      pp.goals = (pp.goals ?? []).filter(g => g.id !== id);
-    }, 'Goal removed');
+    store.change(pp => void (pp.goals = (pp.goals ?? []).filter(g => g.id !== id)), 'Goal removed');
     redraw();
   };
-  const card = h(
+  return h(
     'section',
     { class: 'card' },
     h('h2', {}, list.length ? 'Your goals' : 'Something big coming up?'),
@@ -185,9 +174,8 @@ export function goalsCard(p, go, redraw) {
       ? h(
           'ul',
           { class: 'list' },
-          list.map(g => {
-            const m = goalMoves(p, g.id);
-            return h(
+          list.map(g =>
+            h(
               'li',
               {},
               h(
@@ -202,16 +190,15 @@ export function goalsCard(p, go, redraw) {
                     : `${money(g.monthly)} a month, in its own savings account`
                 ),
                 st(`goal:${g.id}`),
-                m ? h('p', { class: 'small' }, h('span', { class: 'label' }, 'What it moves '), m.say) : null,
-                m?.how ? math(m.how) : null,
+                movesLine(goalMoves(p, g.id)),
                 prices(p, g, go, redraw),
                 pickRow('What does it do for you?', g.id, TAGS, tags, tagged)
               ),
               g.id === 'goal'
                 ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')
                 : btn('Remove', () => remove(g.id), 'ghost small')
-            );
-          })
+            )
+          )
         )
       : null,
     // The goals saved for month by month, together (a goal after work stops is not one of them).
@@ -230,5 +217,4 @@ export function goalsCard(p, go, redraw) {
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),
     form
   );
-  return card;
 }

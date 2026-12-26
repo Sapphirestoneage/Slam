@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Three states for every main number (SLAM-VISION-1, part 1). Now: the saved answers, today, with no life change
-// counted. Planned: the same math once the saved life changes (p.stretches) are in. Could be: the same math with the
-// open Sim (the first of p.scen that holds something) on top. Nothing new is worked out here: each state is a copy
-// of the plan handed to the math the screens already show. A number that waits for an answer waits in all three.
-// The date: a monthly number (income, spending, what is left, the emergency fund, the debt date, a goal) is read
-// for the month the last life change has begun, so the month is compared like with like, in today's dollars. The
-// retirement number comes from the whole plan run forward. Net worth is read for that same month. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=50790313';
-import { timeline, forecast } from './forecast.js?v=50790313';
-import { simPlan, openSim, what } from './scen.js?v=50790313';
-import { five } from './five.js?v=50790313';
-import { debtDates } from './outlook.js?v=50790313';
-import { debtPlan } from './moves.js?v=50790313';
-import { goalPlans, afterGoals } from './goalplans.js?v=50790313';
-import { isRetired } from './income.js?v=50790313';
-import { money, short, monthYear, addMonths } from './fmt.js?v=50790313';
+// Three states for every main number. Now: the saved answers, with no life change counted. Planned: the same math
+// once the saved life changes (p.stretches) are in. Could be: with the open Sim (the first of p.scen that holds
+// something) on top. Each state is a copy of the plan handed to the math the screens already show, so a number that
+// waits, waits in all three. A monthly number is read for the month the last life change has begun, so the month is
+// compared like with like, in today's dollars. The retirement number comes from the whole plan run forward. Pure.
+import { takeHome, spending, netWorth } from './picture.js?v=4d9f6d4e';
+import { timeline, forecast } from './forecast.js?v=4d9f6d4e';
+import { simPlan, openSim, what } from './scen.js?v=4d9f6d4e';
+import { five } from './five.js?v=4d9f6d4e';
+import { debtDates } from './outlook.js?v=4d9f6d4e';
+import { debtPlan } from './moves.js?v=4d9f6d4e';
+import { goalPlans, afterGoals } from './goalplans.js?v=4d9f6d4e';
+import { isRetired } from './income.js?v=4d9f6d4e';
+import { money, short, monthYear, addMonths } from './fmt.js?v=4d9f6d4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];
@@ -35,7 +33,7 @@ function side(p, whole, w, now) {
   return { whole, flow, at, inc, out, names: [...new Set(life.map(e => e.life))] };
 }
 
-// The three states of a plan. Worked out once and handed to threeStates for each number on a screen.
+// The three states of a plan, worked out once for every number on a screen.
 /** @param {Plan} p */
 export function three(p, now = new Date()) {
   const main = { ...p, stretches: [] },
@@ -64,15 +62,10 @@ const READ = {
   cushion: (s, now) => fiveRow(s.flow, 'cushion', now)?.value ?? null,
   // High-interest debt: the month it is gone. With a month that comes up short there is no honest date.
   debt: (s, now) => {
-    const x = fiveRow(s.flow, 'debt', now),
-      m = x && x.value !== 'None' && !/No end date/.test(x.sub) ? debtDates(s.flow, now).heavy : null;
-    return !x
-      ? null
-      : x.value === 'None'
-        ? 'None'
-        : m == null
-          ? 'No end date yet'
-          : `Gone ${monthYear(addMonths(now, m))}`;
+    const x = fiveRow(s.flow, 'debt', now);
+    if (!x || x.value === 'None') return x ? 'None' : null;
+    const m = /No end date/.test(x.sub) ? null : debtDates(s.flow, now).heavy;
+    return m == null ? 'No end date yet' : `Gone ${monthYear(addMonths(now, m))}`;
   },
   // The retirement number with the age the plan reaches it. Already retired: the share taken from savings.
   future: (s, now) => {
@@ -97,8 +90,8 @@ const READ = {
     return `${money(then)} by ${monthYear(addMonths(now, m))}`;
   },
 };
-// A goal ('goal:<id>'): its monthly amount, and whether it fits in what is left that month, after the heavy debt.
-// A goal after work stops is not saved for month by month: it is a spend at an age, from the retirement money.
+// A goal ('goal:<id>'): its monthly amount and whether it fits in what is left that month. A goal after work stops
+// is a spend at an age, from the retirement money.
 const goalSay = id => (s, now) => {
   const g = goalPlans(s.flow, now).find(x => x.id === id),
     later = g ? null : afterGoals(s.flow).find(x => x.id === id);

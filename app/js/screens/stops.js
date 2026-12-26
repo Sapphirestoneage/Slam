@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The stops on the map (screens/map.js): a goal or a saved life change as a box between two steps, with three ways
-// there (Lean, Usual, Comfortable: math/map.js stopWays), and the plus that adds a stop without leaving the page.
-// A life change that takes cash and investments down shows as a step back, with the month they are back.
-import { h, btn, chip, math, status } from '../ui.js?v=50790313';
-import * as store from '../store.js?v=50790313';
-import { stopWays } from '../math/map.js?v=50790313';
-import { goalMoves } from '../math/goalmoves.js?v=50790313';
-import { deck, eventOf } from '../math/decks.js?v=50790313';
-import { monthOf } from '../math/forecast.js?v=50790313';
-import { money } from '../math/fmt.js?v=50790313';
-import { loadDecks } from './decks.js?v=50790313';
-import { goalForm, pickRow } from './goals.js?v=50790313';
+// there (math/map.js stopWays), and the plus that adds a stop without leaving the page.
+import { h, btn, chip, taps, math, status } from '../ui.js?v=4d9f6d4e';
+import * as store from '../store.js?v=4d9f6d4e';
+import { stopWays } from '../math/map.js?v=4d9f6d4e';
+import { goalMoves } from '../math/goalmoves.js?v=4d9f6d4e';
+import { deck, eventOf } from '../math/decks.js?v=4d9f6d4e';
+import { monthOf } from '../math/forecast.js?v=4d9f6d4e';
+import { money } from '../math/fmt.js?v=4d9f6d4e';
+import { loadDecks } from './decks.js?v=4d9f6d4e';
+import { goalForm, pickRow, movesLine } from './goals.js?v=4d9f6d4e';
 
 const WHEN = [
   [0, 'Now'],
@@ -18,10 +17,7 @@ const WHEN = [
   [24, 'In 2 years'],
   [60, 'In 5 years'],
 ];
-const KINDS = [
-  ['goal', 'A goal'],
-  ['life', 'A life change'],
-];
+const KINDS = Object.entries({ goal: 'A goal', life: 'A life change' });
 // What the plus is adding, kept over a redraw: { at: the step it sits before, kind: 'goal' or 'life' }.
 let adding = null;
 
@@ -37,10 +33,10 @@ function ways(x, { p, now, changed }) {
     'div',
     { class: 'ways' },
     h('div', { class: 'label' }, 'Three ways there ', status('guess')),
-    h(
-      'div',
-      { class: 'chips three', role: 'group', 'aria-label': `Three ways to ${x.name}` },
-      w.rows.map(r => chip(r.name, `${money(r.price)} \u00b7 ${r.by}`, r.picked, pick(r)))
+    taps(
+      `Three ways to ${x.name}`,
+      w.rows.map(r => chip(r.name, `${money(r.price)} \u00b7 ${r.by}`, r.picked, pick(r))),
+      'three'
     ),
     h('p', { class: 'muted small' }, w.rows.find(r => r.picked)?.say),
     math(w.how)
@@ -51,7 +47,7 @@ function ways(x, { p, now, changed }) {
 export function stopBox(x, ctx, note = null) {
   const { p, now, box, changed, open } = ctx,
     event = x.kind === 'event',
-    moves = event ? null : goalMoves(p, x.id, now);
+    when = x.recoverBy ? `back by ${x.recoverBy}` : `from ${x.from}`;
   const remove = () => {
     store.change(pp => {
       if (event) pp.stretches = (pp.stretches ?? []).filter(s => s.id !== x.id);
@@ -72,17 +68,7 @@ export function stopBox(x, ctx, note = null) {
         h('strong', {}, x.name),
         h('small', {}, event ? (x.back ? 'A step back' : 'A life change') : (x.tag ?? 'A stop on the way'))
       ),
-      h(
-        'span',
-        { class: 'when' },
-        event
-          ? x.recoverBy
-            ? `back by ${x.recoverBy}`
-            : `from ${x.from}`
-          : x.side === 'after'
-            ? `at ${x.by}`
-            : `by ${x.by}`
-      ),
+      h('span', { class: 'when' }, event ? when : `${x.side === 'after' ? 'at' : 'by'} ${x.by}`),
     ],
     () =>
       h(
@@ -91,8 +77,7 @@ export function stopBox(x, ctx, note = null) {
         note,
         h('p', {}, x.say),
         event ? math(x.how) : null,
-        moves ? h('p', { class: 'small' }, h('span', { class: 'label' }, 'What it moves '), moves.say) : null,
-        moves?.how ? math(moves.how) : null,
+        event ? null : movesLine(goalMoves(p, x.id, now)),
         ways(x, ctx),
         // The first goal is an answer to a question: it changes there (Goals has the way).
         x.id === 'goal' ? null : btn('Take it off my map', remove, 'ghost small')
@@ -101,7 +86,7 @@ export function stopBox(x, ctx, note = null) {
 }
 
 // The taps that add a life change: which one, when. The list and its typical costs are the life event cards
-// (data/decks.json), with the person's own numbers where the plan has them.
+// (data/decks.json).
 function lifeForm({ p, data, now, changed }) {
   const form = h('div', { class: 'goalform' }, h('p', { class: 'muted small' }, 'One moment.')),
     draft = { when: 0 };

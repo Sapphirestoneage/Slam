@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Typical numbers that stand in, greyed, until the person's own are in: pay for an age, spending from that pay, what
 // is invested. The same math as the real plan runs on a copy, so with every answer in, the copy is the plan.
-import { withoutExtra } from './income.js?v=50790313';
-import { REF } from './ref.js?v=50790313';
-import { RULES } from './rules.js?v=50790313';
-import { taxOn } from './tax.js?v=50790313';
-import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=50790313';
-import { outlook } from './outlook.js?v=50790313';
-import { rankGuesses } from './sharpen.js?v=50790313';
-import { money, monthYear, addMonths } from './fmt.js?v=50790313';
+import { withoutExtra } from './income.js?v=4d9f6d4e';
+import { REF } from './ref.js?v=4d9f6d4e';
+import { RULES } from './rules.js?v=4d9f6d4e';
+import { taxOn } from './tax.js?v=4d9f6d4e';
+import { takeHome, leftOver, realDebts, SPEND_KEYS, val } from './picture.js?v=4d9f6d4e';
+import { outlook } from './outlook.js?v=4d9f6d4e';
+import { rankGuesses } from './sharpen.js?v=4d9f6d4e';
+import { money, monthYear, addMonths } from './fmt.js?v=4d9f6d4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Typical take-home a month for an age: the median full-time pay of that age group (BLS, in the reference file)

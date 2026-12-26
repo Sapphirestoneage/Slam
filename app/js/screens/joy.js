@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Joy per dollar: tap how much joy each part of your spending brings, and see where the money and the joy line up.
 // The taps are kept with the plan (p.joy). Nothing here changes the plan's numbers.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=50790313';
-import * as store from '../store.js?v=50790313';
-import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=50790313';
-import { matchCard } from './values.js?v=50790313';
-import { money, num, pct } from '../math/fmt.js?v=50790313';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=4d9f6d4e';
+import * as store from '../store.js?v=4d9f6d4e';
+import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=4d9f6d4e';
+import { link } from './sections.js?v=4d9f6d4e';
+import { matchCard } from './values.js?v=4d9f6d4e';
+import { money, num, pct } from '../math/fmt.js?v=4d9f6d4e';
 
 export function joyScreen(root, go) {
   const p = store.get(),
@@ -160,18 +161,7 @@ export function joyScreen(root, go) {
         : null,
       h('section', { class: 'card' }, h('h2', {}, 'Your spending'), h('ul', { class: 'list' }, j.groups.map(line))),
       // What matters to you (screens/values.js): the month beside the weights, or the way in while there are none.
-      matchCard(p) ??
-        h(
-          'section',
-          { class: 'card slim' },
-          h(
-            'div',
-            {},
-            h('strong', {}, 'What matters to you'),
-            h('small', { class: 'muted' }, 'Ten taps, then your month beside it')
-          ),
-          btn('Open', () => go('values'), 'ghost small')
-        ),
+      matchCard(p) ?? link('What matters to you', 'Ten taps, then your month beside it', 'values', go),
       curve,
       j.bills.length
         ? h(

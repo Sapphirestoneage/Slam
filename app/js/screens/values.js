@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What matters to you (`#/values`): about two minutes of taps, offered after the first plan and never forced. Which
-// of two life areas matters more, what each spending group could give, how firm each goal is, and the ideal life
-// right now. Every tap is kept at once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
-import { h, btn, chip, rail, mount, math, status, back } from '../ui.js?v=50790313';
-import * as store from '../store.js?v=50790313';
-import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=50790313';
-import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=50790313';
-import { everyGoal } from '../math/goalplans.js?v=50790313';
-import { money, pct } from '../math/fmt.js?v=50790313';
+// What matters to you (`#/values`): about two minutes of taps, never forced. Which of two life areas matters more,
+// what each spending group could give, how firm each goal is, and the ideal life right now. Every tap is kept at
+// once (p.values), so stopping anywhere loses nothing. The math is math/values.js.
+import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=4d9f6d4e';
+import * as store from '../store.js?v=4d9f6d4e';
+import { weights, nextPair, pairKey, realFloor, match, trimRate } from '../math/values.js?v=4d9f6d4e';
+import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=4d9f6d4e';
+import { everyGoal } from '../math/goalplans.js?v=4d9f6d4e';
+import { money, pct, cap } from '../math/fmt.js?v=4d9f6d4e';
 
-const cap = s => s[0].toUpperCase() + s.slice(1);
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
 const bars = r =>
@@ -62,12 +61,10 @@ export function floorCard(p, set = null) {
     h('div', { class: 'big' }, `${money(f.v)} a month`),
     h('p', { class: 'muted small' }, f.cut ? `${money(f.cut)} less than the ${money(f.now)} now.` : 'The same as now.'),
     set
-      ? h(
-          'div',
-          { class: 'chips wrap', role: 'group', 'aria-label': 'How much Could trim trims' },
+      ? taps('How much Could trim trims', [
           TRIMS.map(t => chip(`Trim ${pct(t)}`, null, trimRate(p) === t, () => set(v => (v.trim = t)))),
-          p.values?.trim == null ? status('guess') : null
-        )
+          p.values?.trim == null ? status('guess') : null,
+        ])
       : null,
     math(f.how)
   );
@@ -95,9 +92,8 @@ export function values(root, go) {
       i < 3 ? btn('Next part', () => ((at = i + 1), values(root, go)), 'ghost small') : null
     );
   const picks = (label, options, now, on) =>
-    h(
-      'div',
-      { class: 'chips wrap', role: 'group', 'aria-label': label },
+    taps(
+      label,
       options.map(([id, name]) => chip(name, null, now === id, () => on(id)))
     );
   const pairs = pair
@@ -111,11 +107,7 @@ export function values(root, go) {
         btn('Skip this pair', () => set(x => ((x.pairs ??= {})[pairKey(pair)] = 'skip')), 'ghost small'),
       ]
     : [
-        h(
-          'ul',
-          { class: 'list stmt' },
-          [...w.rows].sort((a, b) => b.w - a.w).map(r => h('li', {}, h('span', {}, r.name), h('strong', {}, pct(r.w))))
-        ),
+        stmt([...w.rows].sort((a, b) => b.w - a.w).map(r => [r.name, pct(r.w)])),
         math(w.how),
         btn('Ask me again', () => set(x => delete x.pairs), 'ghost small'),
       ];
@@ -179,9 +171,8 @@ export function values(root, go) {
         3,
         'Your ideal life right now',
         `${ideal.length} picked`,
-        h(
-          'div',
-          { class: 'chips wrap', role: 'group', 'aria-label': 'Your ideal life right now' },
+        taps(
+          'Your ideal life right now',
           IDEAL.map(([id, name]) => chip(name, null, ideal.includes(id), () => flip(id)))
         )
       ),

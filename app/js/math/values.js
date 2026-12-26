@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor ("what
-// you need if you trimmed what you said you could"), where the month goes beside what matters, and the order of the
-// goals. Nothing here judges: it sets two shares side by side and leaves the reading to the person. Pure.
-import { RULES } from './rules.js?v=50790313';
-import { val, both, spending } from './picture.js?v=50790313';
-import { GROUPS } from './actual.js?v=50790313';
-import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=50790313';
-import { money, pct, num } from './fmt.js?v=50790313';
+// What matters to you (p.values): weights for six life areas from "which matters more" taps, the real floor, where
+// the month goes beside what matters, and the order of the goals. Nothing here judges. Pure.
+import { RULES } from './rules.js?v=4d9f6d4e';
+import { val, both, spending } from './picture.js?v=4d9f6d4e';
+import { GROUPS } from './actual.js?v=4d9f6d4e';
+import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, tagsFor } from './valuelist.js?v=4d9f6d4e';
+import { money, pct, num } from './fmt.js?v=4d9f6d4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {string[]} pair */
@@ -18,9 +17,8 @@ const nameOf = Object.fromEntries(AREAS.map(([id, name]) => [id, name]));
 export const nextPair = p => PAIRS.find(pr => !p.values?.pairs?.[pairKey(pr)]) ?? null;
 
 // The weights. Each area's score is (times picked + 1) / (times asked + 2): its share of the pairs it won, pulled a
-// little toward one half so an area that lost every pair still counts for something, and one never asked about
-// sits at one half (paired comparison with add-one smoothing, the rule of succession). A weight is the score over
-// the sum of the six scores, so the weights add to 100%. With no taps every area weighs the same.
+// little toward one half so an area that lost every pair still counts (paired comparison with add-one smoothing,
+// the rule of succession). A weight is the score over the sum of the six, so with no taps every area weighs the same.
 /** @param {Plan} p */
 export function weights(p) {
   const said = p.values?.pairs ?? {},
@@ -51,8 +49,7 @@ export function weights(p) {
 export const trimRate = p => p.values?.trim ?? RULES.valuesTrim;
 
 // The real floor: a month of spending if every group marked Could trim came down by the trim share and every group
-// marked Could drop went to zero. Home is never dropped. A group with no mark, and everything outside the five
-// groups (what goes to family, once-a-year costs), stays as it is. said: at least one group has a mark.
+// marked Could drop went to zero. Everything else stays as it is. said: at least one group has a mark.
 /** @param {Plan} p */
 export function realFloor(p) {
   const now = spending(p).v,
@@ -89,7 +86,6 @@ export function realFloor(p) {
   };
 }
 
-// Each line of the month in dollars, by its name in COUNTS_AS.
 const lineAmounts = p => ({
   ...Object.fromEntries(GROUPS.map(([k]) => [k, val(p, k) ?? 0])),
   support: [].concat(p.a?.dependents ?? []).includes('parent') ? (val(p, 'support_amt') ?? 0) : 0,
@@ -98,8 +94,8 @@ const lineAmounts = p => ({
   save: val(p, 'save_now') ?? 0,
 });
 
-// Does your money match what matters: for each area, its share of the month beside its weight. No verdict: two
-// numbers side by side. ready: there is money to share out and at least one pair has an answer.
+// For each area, its share of the month beside its weight: two numbers side by side, no verdict. ready: there is
+// money to share out and at least one pair has an answer.
 /** @param {Plan} p */
 export function match(p) {
   const amt = lineAmounts(p),

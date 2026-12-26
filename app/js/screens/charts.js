@@ -2,12 +2,12 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=50790313';
-import { lineChart, flowChart } from '../chart.js?v=50790313';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=50790313';
-import { moneyFlow } from '../math/flow.js?v=50790313';
-import { rangeFor } from '../math/sharpen.js?v=50790313';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=50790313';
+import { h, math } from '../ui.js?v=4d9f6d4e';
+import { lineChart, flowChart } from '../chart.js?v=4d9f6d4e';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=4d9f6d4e';
+import { moneyFlow } from '../math/flow.js?v=4d9f6d4e';
+import { rangeFor } from '../math/sharpen.js?v=4d9f6d4e';
+import { short, money, cap, monthYear, addMonths } from '../math/fmt.js?v=4d9f6d4e';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
@@ -35,7 +35,7 @@ export const growthMarks = g =>
     ? h(
         'ol',
         { class: 'cmarks' },
-        g.marks.map(m => h('li', {}, `${m.name[0].toUpperCase()}${m.name.slice(1)}, age ${m.age}: ${money(m.cost)}`))
+        g.marks.map(m => h('li', {}, `${cap(m.name)}, age ${m.age}: ${money(m.cost)}`))
       )
     : null;
 export const debtChart = (dc, now) =>

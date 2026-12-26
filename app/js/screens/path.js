@@ -3,20 +3,20 @@
 // its details: each step holds the cards that belong to it (money flow under step 1, debts under heavy debt, taxes
 // under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=50790313';
-import * as store from '../store.js?v=50790313';
-import { road, besideRoad } from './road.js?v=50790313';
-import { mapView, openStep } from './map.js?v=50790313';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=50790313';
-import { returnOf, drawOf } from '../math/retire.js?v=50790313';
-import { pathView } from '../math/today.js?v=50790313';
-import { nextMoves } from '../math/moves.js?v=50790313';
-import { safety } from '../math/outlook.js?v=50790313';
-import { sharpenCard } from './outlook.js?v=50790313';
-import { overTime } from './charts.js?v=50790313';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=50790313';
-import { moveCard } from './plan.js?v=50790313';
-import { money, pct } from '../math/fmt.js?v=50790313';
+import { h, btn, tile, rail, mount } from '../ui.js?v=4d9f6d4e';
+import * as store from '../store.js?v=4d9f6d4e';
+import { road, besideRoad } from './road.js?v=4d9f6d4e';
+import { mapView, openStep } from './map.js?v=4d9f6d4e';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=4d9f6d4e';
+import { returnOf, drawOf } from '../math/retire.js?v=4d9f6d4e';
+import { pathView } from '../math/today.js?v=4d9f6d4e';
+import { nextMoves } from '../math/moves.js?v=4d9f6d4e';
+import { safety } from '../math/outlook.js?v=4d9f6d4e';
+import { sharpenCard } from './outlook.js?v=4d9f6d4e';
+import { overTime } from './charts.js?v=4d9f6d4e';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=4d9f6d4e';
+import { moveCard } from './plan.js?v=4d9f6d4e';
+import { money, pct } from '../math/fmt.js?v=4d9f6d4e';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),

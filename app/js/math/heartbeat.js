@@ -1,21 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Life as a heartbeat (SLAM-VISION-1, part 5): what the smooth life line leaves out, for the next ten years. The
-// life changes saved into the plan, the one-time spends (goals), the incomes that stop, and the typical bumps by age
-// (data/heartbeat.json: every row there is a guess until checked against the table it names). This is a picture
-// only: it changes no number of the plan. `counted` says the person asked for the bumps to count, which is one
-// ordinary life change (math/sims.js EFFECTS event) with the id BUMPS. Pure.
-import { val } from './picture.js?v=50790313';
-import { sources, monthly, sourceName, tempLeft } from './income.js?v=50790313';
-import { goalPlans } from './goalplans.js?v=50790313';
-import { monthsUntil } from './forecast.js?v=50790313';
-import { eventCost } from './map.js?v=50790313';
-import { money, addMonths } from './fmt.js?v=50790313';
+// Life as a heartbeat: what the smooth life line leaves out, for the next ten years. The saved life changes, the
+// one-time spends (goals), the incomes that stop, and the typical bumps by age (data/heartbeat.json: every row a
+// guess until checked against the table it names). A picture only, until the person asks for the bumps to count:
+// that is one ordinary life change (math/sims.js EFFECTS event) with the id BUMPS. Pure.
+import { val } from './picture.js?v=4d9f6d4e';
+import { sources, monthly, sourceName, tempLeft } from './income.js?v=4d9f6d4e';
+import { goalPlans } from './goalplans.js?v=4d9f6d4e';
+import { monthsUntil } from './forecast.js?v=4d9f6d4e';
+import { eventCost } from './map.js?v=4d9f6d4e';
+import { money, cap, addMonths } from './fmt.js?v=4d9f6d4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const BUMPS = 'bumps';
 const YEARS = 10;
-// The bumps that fall in each of the next ten years of age: a row counts in a year when the age is inside its range
-// and divides by its "every" (a car repair every 2 years lands on the even ages).
+// A row counts in a year when the age is inside its range and divides by its "every".
 const bumpsAt = (rows, age) => rows.filter(b => age >= b.from && age <= b.to && age % b.every === 0);
 
 /** @param {Plan} p @param {any[]} rows data/heartbeat.json bumps */
@@ -33,8 +31,7 @@ export function realLife(p, rows, now = new Date()) {
       cost ? `About ${money(cost)} in its first year` : ''
     );
   }
-  for (const g of goalPlans(p, now))
-    add(g.months, 'spend', `${g.name[0].toUpperCase()}${g.name.slice(1)}`, `${money(g.price)} leaves at once`);
+  for (const g of goalPlans(p, now)) add(g.months, 'spend', cap(g.name), `${money(g.price)} leaves at once`);
   for (const s of sources(p)) {
     const left = tempLeft(s, now);
     if (left != null && monthly(s) > 0)
@@ -54,7 +51,6 @@ export function realLife(p, rows, now = new Date()) {
     total,
     month,
     ask: `Count these bumps in my plan: ${money(month)} a month`,
-    // Counting them is one ordinary life change, from this month on.
     change: {
       id: BUMPS,
       sim: 'event',
