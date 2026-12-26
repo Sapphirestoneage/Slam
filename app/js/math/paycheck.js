@@ -32,26 +32,39 @@ function pretaxOf(pretax = {}) {
 
 // Federal income tax for one paycheck, the way IRS Publication 15-T says (Worksheet 1A). taxable: the pay of one
 // paycheck that income tax is taken from. w4: { step2, step3, a, b, c } from a Form W-4 of 2020 or later.
-/** @param {{taxable: number, every: string, filing?: string, w4?: any}} i */
-export function federalWithholding({ taxable, every, filing = 'single', w4 = {} }) {
+// rulesYear: the year whose standard deduction and brackets are used (taxrules.js): this year's unless asked.
+/** @param {{taxable: number, every: string, filing?: string, w4?: any, rulesYear?: number}} i */
+export function federalWithholding({ taxable, every, filing = 'single', w4 = {}, rulesYear }) {
   const n = PERIODS[every] ?? 26,
     year = taxable * n + (w4.a ?? 0) - (w4.b ?? 0),
-    t = REF.tax;
-  // A ticked Step 2 box (two jobs in the household): half the standard deduction and half of every bracket.
+    R = rulesOf(rulesYear),
+    t = R.tax;
+  // A ticked Step 2 box (two jobs in the household): half the standard deduction and half of every bracket. Where
+  // half an edge ends in 50 cents, Publication 15-T prints the next whole dollar and payroll runs on the printed
+  // table, so the edge is rounded up here: the tax at the edge, then the row's rate on the pay over the printed edge.
   const half = !!w4.step2,
-    standard = t.standardDeduction[filing] / (half ? PAY.withholding.step2Halves : 1),
+    parts = half ? PAY.withholding.step2Halves : 1,
+    standard = t.standardDeduction[filing] / parts,
     over = Math.max(0, year - standard),
-    tax = half ? byBrackets(over * 2, t.brackets[filing]).tax / 2 : byBrackets(over, t.brackets[filing]).tax,
+    edge = b => Math.ceil(standard + b[0] / parts),
+    row = half && t.brackets[filing].findLast(b => year >= edge(b)),
+    tax = !half
+      ? byBrackets(over, t.brackets[filing]).tax
+      : row
+        ? byBrackets(row[0], t.brackets[filing]).tax / parts + row[1] * (year - edge(row))
+        : 0,
     each = Math.max(0, tax - (w4.step3 ?? 0)) / n + (w4.c ?? 0);
   return {
     v: cents(each),
+    // The year's amount before Step 3, as the tables of Publication 15-T give it (the tests read it to the cent).
+    yearly: tax,
     how:
       `${money(taxable)} of this paycheck is taxed. Times ${n} paychecks is ${money(year)} a year. ` +
       `Less the standard deduction the W-4 counts (${money(standard)}) leaves ${money(over)}, ` +
-      `and the ${REF.year} brackets take ${money(tax)} of that` +
+      `and the ${R.year} brackets take ${money(tax)} of that` +
       `${w4.step3 ? `, less ${money(w4.step3)} from Step 3 of the W-4` : ''}. ` +
       `Spread over ${n} paychecks${w4.c ? `, plus the extra ${money(w4.c)} from Step 4(c)` : ''}: ${money(each)}. ` +
-      `(IRS Publication 15-T, ${REF.year}.)`,
+      `(IRS Publication 15-T, ${R.year}.)`,
   };
 }
 
@@ -64,7 +77,7 @@ export function federalWithholding({ taxable, every, filing = 'single', w4 = {} 
 /** @param {any} i */
 export function rebuild(i) {
   const n = PERIODS[i.every] ?? 26,
-    t = REF.tax,
+    t = rulesOf(i.rulesYear).tax,
     gross = i.gross ?? 0,
     off = pretaxOf(i.pretax),
     taxable = Math.max(0, gross - off.income),
@@ -84,7 +97,7 @@ export function rebuild(i) {
           ? 'Taken before tax. It lowers the pay that income tax, Social Security and Medicare are taken from.'
           : 'Taken before income tax. Social Security and Medicare are still taken from it.',
       });
-  const fed = federalWithholding({ taxable, every: i.every, filing: i.filing, w4: i.w4 });
+  const fed = federalWithholding({ taxable, every: i.every, filing: i.filing, w4: i.w4, rulesYear: i.rulesYear });
   lines.push({ id: 'federal', name: 'Federal income tax', v: -fed.v, group: 'tax', how: fed.how });
   // Social Security stops for the year at the wage limit. Medicare never stops, and adds 0.9% on high pay.
   const ssPay = Math.max(0, Math.min(payrollPay, t.socialSecurityWageBase - done)),
@@ -279,8 +292,8 @@ export function payOfYear(i, o) {
 export function projectYear(i, o = {}) {
   const { earlier = {}, prior = {}, facts = {} } = o;
   const { one, n, k, jobBox1, jobPayroll, gross, box1, payrollPay } = yearPay(i, o),
-    // The Social Security pay limit of the year asked for (facts.rulesYear: next year in the tax view).
-    t = rulesOf(facts.rulesYear).tax,
+    // The Social Security pay limit of the year asked for (i.rulesYear: next year in the tax view).
+    t = rulesOf(i.rulesYear).tax,
     line = id => i.stub?.[id] ?? Math.abs(one.lines.find(l => l.id === id)?.v ?? 0),
     // A year of one line: the paychecks to come, plus what the year already holds (given, or this line's share).
     year = id => line(id) * n + (earlier[id] ?? line(id) * k),

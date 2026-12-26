@@ -4,7 +4,7 @@
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
 import { REF } from './ref.js?v=1a021bff';
-import { rulesOf, bracketsYear, nextRules } from './taxrules.js?v=1a021bff';
+import { rulesOf, bracketsYear, nextRules, saverMatch } from './taxrules.js?v=1a021bff';
 import { PAY } from './payref.js?v=1a021bff';
 import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=1a021bff';
 import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=1a021bff';
@@ -24,11 +24,11 @@ export const LIMITS = [
 ];
 
 // How much of a traditional IRA payment comes off income. With a plan at work it fades over a range of income.
-function iraOff(put, income, filing, covered, limit) {
+function iraOff(put, income, filing, covered, R) {
   if (!(put > 0)) return 0;
-  const cap = Math.min(put, limit.base + limit.catchUp50);
+  const cap = Math.min(put, R.limits.ira.base + R.limits.ira.catchUp50);
   if (!covered) return cap;
-  const [from, to] = PAY.iraDeduction.covered[filing === 'joint' ? 'joint' : 'single'];
+  const [from, to] = R.pay.iraDeduction.covered[filing === 'joint' ? 'joint' : 'single'];
   return cap * Math.min(1, Math.max(0, (to - income) / (to - from)));
 }
 
@@ -91,7 +91,9 @@ export function taxInputs(p, next = false) {
     .filter(s => s.kind === 'unemp')
     .reduce((n, s) => n + (monthly(s) ?? 0) * (next ? 0 : (MONTHS_FOR[s.ends] ?? 12)), 0);
   // The paycheck page knows the pay to the dollar. Without it, gross pay is the answer on file or an estimate.
-  const stub = payScope(p) === 'whole' ? stubInput(p) : null,
+  const own = payScope(p) === 'whole' ? stubInput(p) : null,
+    // Next year's paychecks hold tax back by next year's tables.
+    stub = own && { ...own, rulesYear: year },
     // This year only: the paychecks still to come and the year so far, once that set is complete.
     part = next ? {} : yearSoFar(x).use,
     y = stub ? payOfYear(stub, part) : null;
@@ -99,7 +101,7 @@ export function taxInputs(p, next = false) {
   const pay = y ?? { gross: base?.gross ?? 0, pretax: base?.pretax ?? 0, ficaFree: 0 };
   if (!y && a.hsa_ok === 'yes') pay.ficaFree = val(p, 'hsa_put') ?? 0;
   const covered = (val(p, 'retire_monthly') ?? 0) > 0 || ['getting', 'partly'].includes(a.match),
-    ira = iraOff(x.ira ?? 0, pay.gross - pay.pretax, a.filing, covered, rulesOf(year).limits.ira),
+    ira = iraOff(x.ira ?? 0, pay.gross - pay.pretax, a.filing, covered, rulesOf(year)),
     adjustments = ira + (x.hsaDirect ?? 0),
     all = { ...facts, ...more, adjustments };
   // With a paycheck the year is the paycheck page's own projection: one sum, so the two pages cannot disagree.
@@ -311,6 +313,8 @@ export function taxView(p, next = false) {
     rulesYear: R.year,
     // Next year: which numbers are next year's own and which are still this year's rule.
     rules: next ? nextRules(a.filing) : null,
+    // Retirement money that the saver's credit no longer counts: the Saver's Match is named, with no amount.
+    match: R.tax.saver.retirement === false && inp.args.saved > 0 ? saverMatch() : null,
     next,
     rows,
     total,

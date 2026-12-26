@@ -88,7 +88,8 @@
   },
   "rules2027": {
     "year": 2027,
-    "checked": "2026-12-26: given by Eli in the prompt SLAM-NIGHT-1 (Task 7), each figure with its source, and entered here as given. The pages themselves were not read from the build machine.",
+    "checked": "2026-12-26: Eli gave the first figures in the prompt SLAM-NIGHT-1 (Task 7) with their sources. The same day the IRS documents were opened on irs.gov from the build machine and every figure here was read off them (Rev. Proc. 2026-35, Notice 2026-66, Publication 15-T for 2027, Publication 15 for 2027, news release IR-2026-148). None of Eli's figures differs. ssa.gov would not open, so the Social Security earnings limit is Eli's figure, not checked against the SSA page.",
+    "about": "The 2027 figures the SLAM app uses for next year in the tax view (app/js/math/taxrules.js), laid over the 2026 rules. A rule with no 2027 figure here keeps its 2026 number and is marked \"2026 rule\": the limit on state and local tax, the care and education credits, state and city tax, the premium credit's poverty lines, Medicare Part B. Married filing separately has its own 2027 brackets (37% from $396,825) but the app has no such filing status, so they are not here. The 2026 numbers stay where they are.",
     "standardDeduction": {
       "single": 16600,
       "joint": 33200,
@@ -154,23 +155,158 @@
           793650,
           0.37
         ]
+      ],
+      "head": [
+        [
+          0,
+          0.1
+        ],
+        [
+          18250,
+          0.12
+        ],
+        [
+          69650,
+          0.22
+        ],
+        [
+          109100,
+          0.24
+        ],
+        [
+          208300,
+          0.32
+        ],
+        [
+          264550,
+          0.35
+        ],
+        [
+          661350,
+          0.37
+        ]
       ]
     },
     "ctc": {
       "perChild": 2300,
       "refundableMax": 1800
     },
-    "taxSource": "IRS news release IR-2026-133 (Rev. Proc. 2026-35): for 2027 the standard deduction is $16,600 single, $33,200 married filing jointly and $24,925 head of household; the bracket starts for single and for married filing jointly; the Child Tax Credit is $2,300 a child, with up to $1,800 paid back. Given by Eli in the prompt SLAM-NIGHT-1 on Dec 26 2026. The head of household bracket starts were not given, so the 2026 ones stay in use for next year and the app marks them \"2026 rule\".",
-    "saversCreditTop": {
-      "single": 41500,
-      "head": 62250,
-      "joint": 83000
+    "seniorExtra": {
+      "single": 2100,
+      "married": 1700
     },
-    "saversSource": "IRS news release IR-2026-136 (Notice 2026-66): for 2027 the saver's credit ends over $41,500 single, $62,250 head of household and $83,000 married filing jointly. Given by Eli in the prompt SLAM-NIGHT-1 on Dec 26 2026. Only the top line of each status was given: the 50% and 20% lines stay at their 2026 amounts and the app marks them \"2026 rule\". The 2027 401(k), IRA and Roth IRA numbers of the same release are in limits2027.",
+    "dependentStandard": {
+      "floor": 1400,
+      "add": 500
+    },
+    "capitalGains": {
+      "zeroTo": {
+        "single": 51050,
+        "joint": 102100,
+        "head": 68350
+      },
+      "fifteenTo": {
+        "single": 563200,
+        "joint": 633600,
+        "head": 598400
+      }
+    },
+    "loanInterest": {
+      "singleFrom": 90000,
+      "singleTo": 105000,
+      "jointFrom": 180000,
+      "jointTo": 210000
+    },
+    "eitc": {
+      "rows": [
+        [
+          0,
+          8960,
+          685,
+          11210,
+          18730,
+          20164,
+          27684
+        ],
+        [
+          1,
+          13450,
+          4573,
+          24660,
+          32170,
+          53277,
+          60787
+        ],
+        [
+          2,
+          18880,
+          7552,
+          24660,
+          32170,
+          60519,
+          68029
+        ],
+        [
+          3,
+          18880,
+          8496,
+          24660,
+          32170,
+          65002,
+          72512
+        ]
+      ]
+    },
+    "qbiFullUnder": {
+      "single": 208300,
+      "joint": 416600,
+      "head": 208300
+    },
+    "taxSource": "IRS Rev. Proc. 2026-35 (https://www.irs.gov/pub/irs-drop/rp-26-35.pdf; news release IR-2026-133, Nov. 5 2026), for tax year 2027. Sec. 3.01: the tax rate tables (single Table 3, married filing jointly Table 1, heads of households Table 2). Sec. 3.03: the most taxable income at which long-term gains are taxed at 0% and at 15%. Sec. 3.05: the Child Tax Credit is $2,300 a child, with $1,800 the most paid back. Sec. 3.06: the earned income credit table (rows: children, the earned income amount, the most, where it starts to fade for all other and for joint, where it ends for all other and for joint). Sec. 3.15: the standard deduction ($16,600, $33,200, $24,925); for a dependent the larger of $1,400 and earned income plus $500; at 65 or blind $1,700 more, $2,100 if unmarried. Sec. 3.28: the business income deduction counts in full up to $416,600 of taxable income on a joint return, $208,300 on any other the app has. Sec. 3.31: student loan interest fades from $90,000 to $105,000 ($180,000 to $210,000 joint). Read on irs.gov on Dec 26 2026. Eli gave the standard deduction, the single and joint brackets and the Child Tax Credit in the prompt SLAM-NIGHT-1 the same day: they are the same.",
+    "saversCredit": {
+      "joint": [
+        50000,
+        54000,
+        83000
+      ],
+      "head": [
+        37500,
+        40500,
+        62250
+      ],
+      "single": [
+        25000,
+        27000,
+        41500
+      ],
+      "retirementContributions": false
+    },
+    "saversMatch": {
+      "rate": 0.5,
+      "upTo": 2000
+    },
+    "saversSource": "IRS Notice 2026-66 (https://www.irs.gov/pub/irs-drop/n-26-66.pdf; news release IR-2026-136, Nov. 12 2026): the 2027 income lines of the saver's credit (50%, 20%, 10%). Footnote 2 of the notice: \"Effective for taxable years beginning after December 31, 2026, Saver's Match contributions under section 6433 will replace the Saver's Credit under section 25B with respect to elective contributions made to qualifying retirement plans and IRAs. However, the Saver's Credit continues to be available after December 31, 2026, with respect to contributions made to ABLE accounts described in section 529A.\" So from 2027 these lines apply to ABLE contributions only, which the app does not hold, and next year's tax view gives no saver's credit on 401(k) or IRA money (retirementContributions: false). IRS news release IR-2026-148, Dec. 3 2026 (https://www.irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027): the Saver's Match is up to 50% of the first $2,000 put in, at most $1,000 a person a year, paid into the retirement plan or IRA. Its income lines were not on a page that was opened, so the app names the match and works out no amount. Read on irs.gov on Dec 26 2026. The 2027 401(k), IRA and Roth IRA numbers of the same notice are in limits2027.",
+    "iraDeduction": {
+      "covered": {
+        "single": [
+          83000,
+          93000
+        ],
+        "joint": [
+          133000,
+          153000
+        ]
+      }
+    },
+    "iraDeductionSource": "IRS Notice 2026-66 (https://www.irs.gov/pub/irs-drop/n-26-66.pdf; news release IR-2026-136, Nov. 12 2026): for 2027 the deduction for a traditional IRA fades between $83,000 and $93,000 for single individuals and heads of household with a plan at work, and between $133,000 and $153,000 on a joint return when the spouse who pays in has a plan at work. The same notice gives the Roth IRA range of $158,000 to $173,000 for singles and heads of household, so a head of household uses the single range. Read on irs.gov on Dec 26 2026.",
+    "withholding": {
+      "line1gJoint": 12900,
+      "line1gOther": 8600
+    },
+    "withholdingSource": "IRS Publication 15-T (2027), Federal Income Tax Withholding Methods, dated Dec 2 2026 (https://www.irs.gov/pub/irs-pdf/p15t.pdf), Worksheet 1A and the 2027 Percentage Method Tables for Automated Payroll Systems. Line 1g: $12,900 married filing jointly, $8,600 otherwise, when the Step 2 box is not ticked ($4,300 for each allowance on a form from 2019 or earlier, which the app does not take). The app copies no table: a year of the paycheck less the 2027 standard deduction goes through the 2027 brackets, halved when Step 2 is ticked. The standard tables are those brackets moved by the standard deduction less line 1g. In the Step 2 tables, where half a bracket edge ends in 50 cents the IRS prints the next whole dollar ($34,312.50 is printed $34,313) and keeps the tentative amount of the exact edge; payroll systems run on the printed table, so the rule rounds the edge up the same way (app/js/math/paycheck.js, federalWithholding). The 2026 edition (https://www.irs.gov/pub/irs-prior/p15t--2026.pdf) rounds the same way ($108,938 and $136,163 for single). app/test/taxrules.test.js checks all 48 rows of the six 2027 tables and the 24 Step 2 rows of 2026, to the cent. Read on irs.gov on Dec 26 2026.",
     "socialSecurityWageBase": 192300,
     "earningsTestExempt": 25560,
-    "socialSecuritySource": "SSA 2027 fact sheet: the most pay Social Security tax is taken from in 2027 is $192,300, and someone under full retirement age for the whole year has benefits held back over $25,560 of earnings. Given by Eli in the prompt SLAM-NIGHT-1 on Dec 26 2026.",
-    "about": "The 2027 figures the SLAM app uses for next year in the tax view (app/js/math/taxrules.js), laid over the 2026 rules. A rule with no 2027 figure here keeps its 2026 number and is marked \"2026 rule\". The 2026 numbers stay where they are."
+    "socialSecuritySource": "The pay limit, $192,300: checked against IRS Publication 15 (2027), (Circular E), Employer's Tax Guide, dated Dec 8 2026 (https://www.irs.gov/pub/irs-pdf/p15.pdf): \"The social security wage base limit is $192,300.\" Read on irs.gov on Dec 26 2026. The earnings limit before full retirement age, $25,560: Eli's figure, 2026-12-26 (from the SSA 2027 fact sheet, in the prompt SLAM-NIGHT-1); ssa.gov would not open from here, not checked against the SSA page."
   },
   "limits": {
     "401k": {

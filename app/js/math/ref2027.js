@@ -28,16 +28,80 @@ export const NEXT = {
         [529100, 0.35],
         [793650, 0.37],
       ],
+      head: [
+        [0, 0.1],
+        [18250, 0.12],
+        [69650, 0.22],
+        [109100, 0.24],
+        [208300, 0.32],
+        [264550, 0.35],
+        [661350, 0.37],
+      ],
     },
     ctc: {
       perChild: 2300,
       refundableMax: 1800,
     },
     socialSecurityWageBase: 192300,
-    saverTop: {
-      single: 41500,
-      head: 62250,
-      joint: 83000,
+    seniorExtra: {
+      single: 2100,
+      married: 1700,
+    },
+    loanInterest: {
+      singleFrom: 90000,
+      singleTo: 105000,
+      jointFrom: 180000,
+      jointTo: 210000,
+    },
+    gains: {
+      zeroTo: {
+        single: 51050,
+        joint: 102100,
+        head: 68350,
+      },
+      fifteenTo: {
+        single: 563200,
+        joint: 633600,
+        head: 598400,
+      },
+    },
+    eitc: {
+      rows: [
+        [0, 8960, 685, 11210, 18730, 20164, 27684],
+        [1, 13450, 4573, 24660, 32170, 53277, 60787],
+        [2, 18880, 7552, 24660, 32170, 60519, 68029],
+        [3, 18880, 8496, 24660, 32170, 65002, 72512],
+      ],
+    },
+    saver: {
+      retirement: false,
+    },
+    saverMatch: {
+      rate: 0.5,
+      upTo: 2000,
+    },
+  },
+  pay: {
+    dependentStandard: {
+      floor: 1400,
+      add: 500,
+    },
+    qbi: {
+      fullUnder: {
+        single: 208300,
+        joint: 416600,
+        head: 208300,
+      },
+    },
+    iraDeduction: {
+      covered: {
+        single: [83000, 93000],
+        joint: [133000, 153000],
+      },
+    },
+    withholding: {
+      line1gJoint: 12900,
+      line1gOther: 8600,
     },
   },
   limits: {
@@ -50,12 +114,23 @@ export const NEXT = {
       base: 7500,
       catchUp50: 1100,
     },
+    hsa: {
+      self: 4500,
+      family: 9000,
+      catchUp55: 1000,
+    },
     rothIncome: {
-      single: [158000, 173000],
-      joint: [250000, 260000],
+      single: 158000,
+      joint: 250000,
+    },
+    rothIncomeTo: {
+      single: 173000,
+      joint: 260000,
     },
   },
-  earningsTest: {
-    exempt: 25560,
+  socialSecurity: {
+    earningsTest: {
+      exempt: 25560,
+    },
   },
 };

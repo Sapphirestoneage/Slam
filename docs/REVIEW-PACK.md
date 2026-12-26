@@ -184,28 +184,46 @@ Source file: `app/data/payroll-2026.json`. Every rule in it has the date 2026-12
 
 ### 3.9 Next year: the 2027 figures in the data
 
-Source file: `data/reference-2026.json`, the blocks `rules2027` and `limits2027`. The app reads a copy, `app/js/math/ref2027.js`, and lays it over the 2026 rules for next year in the tax view (`app/js/math/taxrules.js`). Eli gave each figure with its source. They were entered as given: the build machine did not open the pages. The 2026 rows above stay as they are, and this year's tax is worked out from them alone.
+Source file: `data/reference-2026.json`, the blocks `rules2027` and `limits2027`. The app reads a copy, `app/js/math/ref2027.js`, and lays it over the 2026 rules for next year in the tax view (`app/js/math/taxrules.js`). Eli gave the first figures with their sources on 2026-12-26. The same day the IRS documents were opened on irs.gov from the build machine and every figure below was read off them; none of Eli's figures differed. One figure could not be checked: ssa.gov would not open, so the earnings limit is Eli's figure, and the tax view shows it with the tag "not confirmed yet". The 2026 rows above stay as they are, and this year's tax is worked out from them alone.
 
 | Assumption | Value | Source | Date | Where in code |
 |---|---|---|---|---|
-| Standard deduction, 2027 | $16,600 single. $33,200 joint. $24,925 head of household | IRS IR-2026-133 (Rev. Proc. 2026-35), given by Eli | 2026-12-26 | `rules2027.standardDeduction` |
-| Brackets, single, 2027 | 10% from $0. 12% from $12,800. 22% from $52,025. 24% from $109,125. 32% from $208,325. 35% from $264,550. 37% from $661,375 | IRS IR-2026-133 (Rev. Proc. 2026-35), given by Eli | 2026-12-26 | `rules2027.brackets.single` |
-| Brackets, married filing jointly, 2027 | 12% from $25,600. 22% from $104,050. 24% from $218,250. 32% from $416,650. 35% from $529,100. 37% from $793,650 | IRS IR-2026-133 (Rev. Proc. 2026-35), given by Eli | 2026-12-26 | `rules2027.brackets.joint` |
-| Child Tax Credit, 2027 | $2,300 a child. Up to $1,800 paid back | IRS IR-2026-133 (Rev. Proc. 2026-35), given by Eli | 2026-12-26 | `rules2027.ctc` |
-| Saver's credit, 2027: no credit over | $41,500 single. $62,250 head of household. $83,000 joint | IRS IR-2026-136 (Notice 2026-66), given by Eli | 2026-12-26 | `rules2027.saversCreditTop` |
-| 401(k) limit, 2027 | $25,500, plus $8,500 at 50, or $11,750 at 60 to 63 | IRS IR-2026-136 (Notice 2026-66), given by Eli | 2026-12-19, given again 2026-12-26 | `limits2027` |
-| IRA limit, 2027 | $7,500, plus $1,100 at 50 | IRS IR-2026-136 (Notice 2026-66), given by Eli | 2026-12-19, given again 2026-12-26 | `limits2027` |
-| Roth IRA income range, 2027 | $158,000 to $173,000 single. $250,000 to $260,000 joint | IRS IR-2026-136 (Notice 2026-66), given by Eli | 2026-12-19, given again 2026-12-26 | `limits2027` |
-| Social Security pay limit, 2027 | $192,300, for each person | SSA 2027 fact sheet, given by Eli | 2026-12-26 | `rules2027.socialSecurityWageBase` |
-| Limit on pay while a benefit has started early, 2027 | $25,560 | SSA 2027 fact sheet, given by Eli | 2026-12-26 | `rules2027.earningsTestExempt` |
+| Standard deduction, 2027 | $16,600 single. $33,200 joint. $24,925 head of household | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.standardDeduction` |
+| Brackets, single, 2027 | 10% from $0. 12% from $12,800. 22% from $52,025. 24% from $109,125. 32% from $208,325. 35% from $264,550. 37% from $661,375 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.brackets.single` |
+| Brackets, married filing jointly, 2027 | 12% from $25,600. 22% from $104,050. 24% from $218,250. 32% from $416,650. 35% from $529,100. 37% from $793,650 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.brackets.joint` |
+| Brackets, head of household, 2027 | 12% from $18,250. 22% from $69,650. 24% from $109,100. 32% from $208,300. 35% from $264,550. 37% from $661,350 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.brackets.head` |
+| Extra deduction at 65 or blind, 2027 | $2,100 unmarried. $1,700 each spouse | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.seniorExtra` |
+| Standard deduction of a dependent, 2027 | The larger of $1,400 and earned income plus $500 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.dependentStandard` |
+| Child Tax Credit, 2027 | $2,300 a child. Up to $1,800 paid back | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.ctc` |
+| Earned income credit, 2027 | The most: $685 with no child, $4,573 with one, $7,552 with two, $8,496 with three or more. Ends at $20,164, $53,277, $60,519, $65,002 of income ($27,684, $60,787, $68,029, $72,512 joint) | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.eitc.rows` |
+| Long-term gains, 2027 | 0% up to $51,050 single, $102,100 joint, $68,350 head of household. 15% up to $563,200, $633,600, $598,400 | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.capitalGains` |
+| Student loan interest, 2027 | Up to $2,500. Fades from $90,000 to $105,000 ($180,000 to $210,000 joint) | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.loanInterest` |
+| Business income deduction, 2027: counted in full up to | $208,300 of taxable income. $416,600 joint | IRS Rev. Proc. 2026-35 (irs.gov/pub/irs-drop/rp-26-35.pdf; IR-2026-133, Nov. 5, 2026) | Read 2026-12-26 | `rules2027.qbiFullUnder` |
+| Saver's credit, 2027: 50%, 20%, 10% up to | $25,000, $27,000, $41,500 single. $37,500, $40,500, $62,250 head of household. $50,000, $54,000, $83,000 joint. From 2027 for ABLE contributions only (see below) | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026), with its footnote 2 | Read 2026-12-26 | `rules2027.saversCredit` |
+| Saver's Match, from 2027 | Up to 50% of the first $2,000 put in, at most $1,000 a person a year, paid into the retirement account. Named in the tax view, no amount worked out | IRS news release IR-2026-148, Dec. 3, 2026 (irs.gov/newsroom/irs-reminder-savers-match-begins-in-2027) | Read 2026-12-26 | `rules2027.saversMatch` |
+| Traditional IRA deduction with a plan at work, 2027 | Fades from $83,000 to $93,000 single or head of household. $133,000 to $153,000 joint | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | Read 2026-12-26 | `rules2027.iraDeduction` |
+| 401(k) limit, 2027 | $25,500, plus $8,500 at 50, or $11,750 at 60 to 63 | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | 2026-12-19, read 2026-12-26 | `limits2027` |
+| IRA limit, 2027 | $7,500, plus $1,100 at 50 | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | 2026-12-19, read 2026-12-26 | `limits2027` |
+| Roth IRA income range, 2027 | $158,000 to $173,000 single or head of household. $250,000 to $260,000 joint | IRS Notice 2026-66 (irs.gov/pub/irs-drop/n-26-66.pdf; IR-2026-136, Nov. 12, 2026) | 2026-12-19, read 2026-12-26 | `limits2027` |
+| HSA limit, 2027 | $4,500 for one person. $9,000 for a family. $1,000 more at 55 | IRS Rev. Proc. 2026-24 (irs.gov/pub/irs-drop/rp-26-24.pdf, May 29, 2026) | Read 2026-12-26 | `benefits.hsa` |
+| Tax taken from pay, 2027: Worksheet 1A line 1g | $12,900 joint. $8,600 otherwise | IRS Publication 15-T (2027), Dec. 2, 2026 (irs.gov/pub/irs-pdf/p15t.pdf) | Read 2026-12-26 | `rules2027.withholding` |
+| Social Security pay limit, 2027 | $192,300, for each person | Checked against IRS Publication 15 (2027), Dec. 8, 2026 (irs.gov/pub/irs-pdf/p15.pdf). Eli gave the same figure from the SSA 2027 fact sheet | Read 2026-12-26 | `rules2027.socialSecurityWageBase` |
+| Limit on pay while a benefit has started early, 2027 | $25,560 | Eli's figure, 2026-12-26 (SSA 2027 fact sheet); ssa.gov would not open from here, not checked against the SSA page | 2026-12-26 | `rules2027.earningsTestExempt` |
 
-Not given for 2027, so next year's tax view keeps the 2026 number and marks the row "2026 rule":
+A rule that changes in 2027: the saver's credit. Footnote 2 of Notice 2026-66: for tax years that begin after December 31, 2026, Saver's Match contributions (section 6433) take the place of the saver's credit (section 25B) for money put in retirement plans and IRAs, and the credit stays for ABLE accounts only. So next year's tax view gives no saver's credit on 401(k) or IRA money. In its place it shows one row, "Saver's Match", with no dollar amount: IR-2026-148 gives the 50% and the $2,000, but the income lines of the match were not on a page that was opened, so the app does not work the amount out. This year (2026) is unchanged.
 
-- The head of household bracket starts. A head of household filer gets the 2027 standard deduction and the 2026 brackets, and the tax row says so.
-- The 50% and 20% lines of the saver's credit. Only the top line of each filing status is a 2027 figure.
-- The extra deduction at 65, the limit on the state and local tax deduction, the earned income credit, the care credit and the education credits.
+The tax taken from each paycheck next year runs the same rule as this year (4.3) on the 2027 standard deduction and brackets. No table is copied in. A test checks the rule against all 48 rows of the six 2027 tables of Publication 15-T, and against the 24 Step 2 rows of the 2026 edition, to the cent.
+
+No 2027 figure is in the data for these, so next year's tax view keeps the 2026 number and marks the row "2026 rule":
+
+- The limit on the state and local tax deduction ($40,400).
+- The care credit and the education credits.
 - New York State and City tax, and the one flat rate for any other state.
-- The tax taken from each paycheck (the W-4 tables of 3.7), and every other line and limit.
+- The poverty lines and income shares of the premium credit.
+- Medicare Part B ($202.90 a month).
+- Every other line and limit not in the table above.
+
+Left out: married filing separately. The 2027 documents give it its own brackets and ranges, but the app has no such filing status.
 
 ## 4. Methods
 
@@ -238,6 +256,7 @@ File: `app/js/math/paycheck.js`. Rules: `app/data/payroll-2026.json`.
 
 - Taxed pay = gross pay - the lines that lower income tax.
 - Federal tax for one paycheck follows IRS Publication 15-T, Worksheet 1A: ((taxed pay x paychecks a year + Step 4(a) - Step 4(b) - standard deduction) through the brackets - Step 3) / paychecks + Step 4(c).
+- With the Step 2 box ticked, the standard deduction and every bracket edge are halved. Where half an edge ends in 50 cents, Publication 15-T prints the next whole dollar (2026, single: $108,937.50 is printed $108,938) and keeps the amount of the exact edge. Payroll systems run on the printed table, so the app rounds the edge up the same way. Against the exact halves this moves a year's withholding by at most 18 cents, and only for a single filer with Step 2 ticked and $108,938 to $328,350 of yearly pay in 2026. Source: IRS Publication 15-T, 2026 and 2027 editions, the Percentage Method Tables for Automated Payroll Systems.
 - Social Security = 6.2% of pay that payroll tax reaches, until the year's limit. Medicare = 1.45%, plus 0.9% over $200,000.
 - State and city income tax for one paycheck = a year of this pay through the state's brackets / paychecks. This line is an estimate: payroll tables differ a little from the tax.
 - The app compares its stub with the real one. It flags a line that is off by more than $5 and gives a likely reason.
@@ -609,7 +628,10 @@ The test names each one. It fails if one of them starts to agree and the list is
 - No alternative minimum tax, and no extra tax on investment income at high pay.
 - The new deductions for tips, overtime and car loan interest are not counted.
 - Tax taken from pay by a partner's job is not counted, unless the person adds it.
-- Next year's tax view uses the 2027 figures of 3.9 and the 2026 rule for everything else: head of household brackets, the lower saver's credit lines, the earned income and care credits, state and city tax, the tax taken from pay.
+- Next year's tax view uses the 2027 figures of 3.9 and the 2026 rule for everything else: the limit on state and local tax, the care and education credits, state and city tax, the premium credit's poverty lines, Medicare Part B.
+- Next year's Saver's Match is named with no amount: its income lines are not in the data.
+- The 2027 earnings limit for Social Security ($25,560) is not checked against the SSA page.
+- Married filing separately is not a filing status in the app, this year or next.
 - The New York household credit is not counted (limit A).
 - The limit on itemized deductions for very high New York income is not confirmed and not applied (limit B).
 - The Empire State child credit uses $500 a child. A child under 4 gets $1,000 in the law.
@@ -670,7 +692,7 @@ Count: 108 rows. 50 "has it". 35 "has it differently". 23 "missing".
 
 Most useful first. Copied from `docs/BENCHMARK.md`.
 
-1. **Next year's tax rules.** The tax view's next year uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest, marked row by row. There is no choice of future tax law. Still needs the 2027 head of household brackets, the lower saver's credit lines, the earned income credit rows and the state numbers.
+1. **Next year's tax rules.** The tax view's next year uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest, marked row by row. There is no choice of future tax law. Still needs the income lines of the Saver's Match, the 2027 state numbers, the 2027 limit on state and local tax, the care and education credits and the premium credit's 2027 poverty lines.
 2. **Photos and scans.** The document reader takes text PDFs and CSV only. No 1099. Later (`SPEC-DRIFT.md` F042, Parked).
 3. **Medicare premium tiers by income.** Not counted, in the tax view or with Roth conversions.
 4. **Amount to pay during the year to avoid a penalty.** The paycheck page gives the refund or the amount owed only.

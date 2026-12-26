@@ -74,25 +74,36 @@ function build(d) {
 }
 
 // Next year's figures, as far as they are published: only what data/reference-2026.json holds for that year
-// (rules2027, limits2027). The app lays them over this year's rules (app/js/math/taxrules.js).
+// (rules2027, limits2027, benefits.hsa), in the shape of this year's rules, so the app lays one over the other
+// (app/js/math/taxrules.js). tax and limits and socialSecurity go over ref.js; pay goes over payref.js.
 function next(d) {
   const r = d.rules2027,
     l = d.limits2027;
   return {
     year: r.year,
     tax: {
-      ...pick(r, ['standardDeduction', 'brackets', 'ctc', 'socialSecurityWageBase']),
-      saverTop: r.saversCreditTop,
+      ...pick(r, ['standardDeduction', 'brackets', 'ctc', 'socialSecurityWageBase', 'seniorExtra', 'loanInterest']),
+      gains: r.capitalGains,
+      eitc: r.eitc,
+      // From 2027 the saver's credit is for ABLE accounts only: the Saver's Match takes its place (named, no amount).
+      saver: { retirement: r.saversCredit.retirementContributions },
+      saverMatch: r.saversMatch,
+    },
+    pay: {
+      dependentStandard: r.dependentStandard,
+      qbi: { fullUnder: r.qbiFullUnder },
+      iraDeduction: r.iraDeduction,
+      // Line 1g of Worksheet 1A (IRS Publication 15-T): what the standard tables take off first. The test reads it.
+      withholding: r.withholding,
     },
     limits: {
       k401: { base: l.k401, catchUp50: l.k401CatchUp, catchUp60to63: l.k401CatchUpHigher },
       ira: { base: l.ira, catchUp50: l.iraCatchUp },
-      rothIncome: {
-        single: [l.rothIncomeSingle.from, l.rothIncomeSingle.to],
-        joint: [l.rothIncomeJoint.from, l.rothIncomeJoint.to],
-      },
+      hsa: pick(d.benefits.hsa, ['self', 'family', 'catchUp55']),
+      rothIncome: { single: l.rothIncomeSingle.from, joint: l.rothIncomeJoint.from },
+      rothIncomeTo: { single: l.rothIncomeSingle.to, joint: l.rothIncomeJoint.to },
     },
-    earningsTest: { exempt: r.earningsTestExempt },
+    socialSecurity: { earningsTest: { exempt: r.earningsTestExempt } },
   };
 }
 

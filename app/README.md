@@ -177,8 +177,8 @@ The parts you will meet most:
 | `js/math/progress.js` | One row a month from the check-in snapshots and the bank files: net worth, owed, in, out, kept, and how net worth moved. |
 | `js/math/pdf.js` | Rows from the text of a PDF statement: a line that starts with a date and ends with an amount. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
-| `js/math/ref2027.js` | Next year's figures, as far as they are published (standard deduction, bracket starts, Child Tax Credit, limits). Written by `node tools/app_reference.cjs`. Do not edit by hand. |
-| `js/math/taxrules.js` | The rules of a tax year: this year's as they are, or next year's published figures laid over them. Which rows of next year's tax view are next year's own and which are still a "2026 rule". |
+| `js/math/ref2027.js` | Next year's figures, as far as they are published (standard deduction, brackets, credits, limits, the paycheck rules that change). Written by `node tools/app_reference.cjs`. Do not edit by hand. |
+| `js/math/taxrules.js` | The rules of a tax year, tax tables and paycheck rules together: this year's as they are, or next year's published figures laid over them. Which rows of next year's tax view are next year's own and which are still a "2026 rule", and the Saver's Match row that takes the saver's credit's place next year. |
 | `js/math/payref.js` | The paycheck and tax-view rules (how a W-4 is read, lines taken before tax, state programs, education credit, premium credit). Written by `node tools/app_payref.cjs` from `data/payroll-2026.json`. Do not edit by hand. |
 | `js/math/paycheck.js` | The paycheck rebuilder: one stub line by line, the compare with the real stub, the W-2 boxes and the refund or amount owed. |
 | `js/math/statetax.js` | State and city income tax: New York by its brackets, credits and its own rules; any other state by one rate. |

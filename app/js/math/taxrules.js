@@ -1,79 +1,102 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The rules of a tax year. This year's are ref.js as it is. Next year's are the same rules with the figures already
-// published for that year laid over them (ref2027.js): a rule with no new figure keeps this year's number, and the
-// tax view names it a "2026 rule". No tax rule is written here: tax.js works a year out from the set it is handed.
-// Pure.
+// The rules of a tax year. This year's are ref.js and payref.js as they are. Next year's are the same rules with the
+// figures already published for that year laid over them (ref2027.js): a rule with no new figure keeps this year's
+// number, and the tax view names it a "2026 rule". No tax rule is written here: tax.js and paycheck.js work a year
+// out from the set they are handed. Pure.
 import { REF } from './ref.js?v=1a021bff';
+import { PAY } from './payref.js?v=1a021bff';
 import { NEXT } from './ref2027.js?v=1a021bff';
 import { money, pct } from './fmt.js?v=1a021bff';
 
-const T = REF.tax,
-  N = NEXT.tax,
-  L = NEXT.limits,
-  // The saver's credit: only the top income line of next year is published. The 50% and 20% lines stay.
-  saverLines = k => [...T.saver[k].slice(0, -1), N.saverTop[k]];
-const NEXT_RULES = {
-  ...REF,
-  year: NEXT.year,
-  tax: {
-    ...T,
-    standardDeduction: N.standardDeduction,
-    // A filing status with no new table (head of household) keeps this year's.
-    brackets: { ...T.brackets, ...N.brackets },
-    socialSecurityWageBase: N.socialSecurityWageBase,
-    ctc: { ...T.ctc, ...N.ctc },
-    saver: { ...T.saver, single: saverLines('single'), head: saverLines('head'), joint: saverLines('joint') },
-  },
-  limits: {
-    ...REF.limits,
-    k401: L.k401,
-    ira: L.ira,
-    rothIncome: { single: L.rothIncome.single[0], joint: L.rothIncome.joint[0] },
-  },
-  socialSecurity: {
-    ...REF.socialSecurity,
-    earningsTest: { ...REF.socialSecurity.earningsTest, ...NEXT.earningsTest },
-  },
-};
+// One set over another: a list or a number takes the place of the old one, a group is gone into key by key.
+const over = (base, top) =>
+  top && typeof top === 'object' && !Array.isArray(top)
+    ? Object.fromEntries(
+        [...new Set([...Object.keys(base ?? {}), ...Object.keys(top)])].map(k => [
+          k,
+          k in top ? over(base?.[k], top[k]) : base[k],
+        ])
+      )
+    : top;
+// pay: the paycheck and tax-view rules (payref.js), carried beside the tax tables so one set holds the whole year.
+const NOW = { ...REF, pay: PAY },
+  THEN = over(NOW, NEXT);
 
 /** The rules of a year: next year's where they are published, this year's for any other year. */
-export const rulesOf = year => (year === NEXT.year ? NEXT_RULES : REF);
+export const rulesOf = year => (year === NEXT.year ? THEN : NOW);
 
 /** The year the bracket starts of a filing status are from, in a year's rules. */
-export const bracketsYear = (R, filing) => (R === REF || N.brackets[filing] ? R.year : REF.year);
+export const bracketsYear = (R, filing) => (R === NOW || NEXT.tax.brackets[filing] ? R.year : REF.year);
+
+// Next year, in place of the saver's credit on 401(k) and IRA money: the Saver's Match, named with no amount (its
+// income lines are not in the data). name, amt and note are the row; how is behind "Show the math".
+export function saverMatch() {
+  const m = THEN.tax.saverMatch;
+  return {
+    name: 'Saver’s Match',
+    amt: 'Not worked out yet',
+    note:
+      `It may add up to ${pct(m.rate)} of the first ${money(m.upTo)} you put in a 401(k) or an IRA, paid into the ` +
+      'account, not taken off your tax. The plan does not work the amount out yet.',
+    how:
+      `From ${THEN.year} the Saver’s Match takes the place of the saver’s credit for money put in a 401(k) or an ` +
+      `IRA, so ${THEN.year} has no saver’s credit row. The match depends on your income and how you file, and its ` +
+      'income lines are not in the app yet. The saver’s credit stays for ABLE accounts only. Sources: IRS Notice ' +
+      '2026-66, footnote 2. IRS news release IR-2026-148, Dec. 3, 2026.',
+  };
+}
 
 // Which numbers next year's tax view runs on, one row each: name, the number in words (v), the year it is from
 // and the mark the screen shows ("2027", or "2026 rule" where next year's figure is not in the data).
 export function nextRules(filing = 'single') {
-  const R = NEXT_RULES,
+  const R = THEN,
     t = R.tax,
+    L = R.limits,
     f = t.brackets[filing] ? filing : 'single',
-    roth = L.rothIncome[f === 'joint' ? 'joint' : 'single'],
-    starts = t.brackets[f]
-      .slice(1)
-      .map(([from, rate]) => `${pct(rate)} from ${money(from)}`)
-      .join(', '),
-    k = R.limits.k401;
+    j = f === 'joint' ? 'joint' : 'single',
+    list = rows => rows.map(([from, rate]) => `${pct(rate)} from ${money(from)}`).join(', '),
+    range = ([from, to]) => `${money(from)} to ${money(to)}`,
+    loan = t.loanInterest;
   return [
     ['Standard deduction', money(t.standardDeduction[f]), true],
-    ['Bracket starts', starts, bracketsYear(R, f) === R.year],
-    ['Child Tax Credit', `${money(t.ctc.perChild)} a child, up to ${money(t.ctc.refundableMax)} paid back`, true],
-    ['Social Security pay limit', money(t.socialSecurityWageBase), true],
-    ['Saver’s credit, the top income', money(t.saver[f].at(-1)), true],
-    ['Saver’s credit, the 50% and 20% lines', t.saver[f].slice(0, -1).map(money).join(' and '), false],
-    ['IRA limit', `${money(R.limits.ira.base)}, and ${money(R.limits.ira.catchUp50)} more from 50`, true],
+    ['Bracket starts', list(t.brackets[f].slice(1)), bracketsYear(R, f) === R.year],
+    ['Extra deduction at 65', money(f === 'joint' ? t.seniorExtra.married : t.seniorExtra.single), true],
     [
-      '401(k) limit',
-      `${money(k.base)}, and ${money(k.catchUp50)} more from 50 (${money(k.catchUp60to63)} at 60 to 63)`,
+      'Standard deduction for a dependent',
+      `${money(R.pay.dependentStandard.floor)}, or earnings plus ${money(R.pay.dependentStandard.add)}`,
       true,
     ],
-    ['Roth IRA income range', `${money(roth[0])} to ${money(roth[1])}`, true],
-    ['Earnings limit before full Social Security age', money(R.socialSecurity.earningsTest.exempt), true],
-    ['Extra deduction at 65', money(f === 'joint' ? t.seniorExtra.married : t.seniorExtra.single), false],
+    ['Child Tax Credit', `${money(t.ctc.perChild)} a child, up to ${money(t.ctc.refundableMax)} paid back`, true],
+    ['Earned income credit', `up to ${money(Math.max(...t.eitc.rows.map(r => r[2])))}, by children and income`, true],
+    ['Long-term gains', `0% up to ${money(t.gains.zeroTo[f])}, 15% up to ${money(t.gains.fifteenTo[f])}`, true],
+    [
+      'Student loan interest fades',
+      range(j === 'joint' ? [loan.jointFrom, loan.jointTo] : [loan.singleFrom, loan.singleTo]),
+      true,
+    ],
+    ['Business income deduction, in full up to', money(R.pay.qbi.fullUnder[f]), true],
+    ['Social Security pay limit', money(t.socialSecurityWageBase), true],
+    ['Tax taken from each paycheck', `the ${R.year} tables (IRS Publication 15-T)`, true],
+    ['Saver’s credit on 401(k) and IRA money', 'none: the Saver’s Match takes its place', true],
+    ['IRA limit', `${money(L.ira.base)}, and ${money(L.ira.catchUp50)} more from 50`, true],
+    ['Traditional IRA deduction fades, with a plan at work', range(R.pay.iraDeduction.covered[j]), true],
+    [
+      '401(k) limit',
+      `${money(L.k401.base)}, and ${money(L.k401.catchUp50)} more from 50 (${money(L.k401.catchUp60to63)} at 60 to 63)`,
+      true,
+    ],
+    ['Roth IRA income range', range([L.rothIncome[j], L.rothIncomeTo[j]]), true],
+    ['HSA limit', `${money(L.hsa.self)} for one person, ${money(L.hsa.family)} for a family`, true],
+    [
+      'Earnings limit before full Social Security age',
+      `${money(R.socialSecurity.earningsTest.exempt)}, not confirmed yet`,
+      true,
+    ],
     ['Limit on state and local tax', money(t.saltCap), false],
-    ['Earned income credit, care credit, education credits', '', false],
+    ['Care credit and education credits', '', false],
     ['State and city income tax', '', false],
-    ['Tax taken from each paycheck', '', false],
+    ['Premium credit: the poverty lines', '', false],
+    ['Medicare Part B, a month', `$${R.health.later.partB.v.toFixed(2)}`, false],
     ['Every other line and limit', '', false],
   ].map(([name, v, fresh]) => ({
     name,

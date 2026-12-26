@@ -64,7 +64,8 @@ function educationCredit({ tuition, early, income, joint }) {
 function saverCredit({ saved, savers, income, filing }, c) {
   const lines = c[filing] ?? c.single,
     rate = c.rates[lines.findIndex(top => income <= top)] ?? 0;
-  return rate * Math.min(saved, c.maxContribution * savers);
+  // From 2027 the credit is for ABLE accounts only (the Saver's Match takes its place): retirement money gets none.
+  return c.retirement === false ? 0 : rate * Math.min(saved, c.maxContribution * savers);
 }
 
 // A year's tax. gross: pay before anything comes out. pretax: what goes to a pre-tax 401(k) or HSA.
@@ -113,7 +114,8 @@ export function taxOn({
   mortgageBalance = 0,
   second = 0,
 }) {
-  const t = rulesOf(rulesYear).tax,
+  const R = rulesOf(rulesYear),
+    t = R.tax,
     joint = filing === 'joint',
     // ficaFree: pay that payroll tax does not reach (HSA money taken from pay, a cafeteria plan).
     wageBase = gross - ficaFree - unearned,
@@ -174,7 +176,7 @@ export function taxOn({
   const usual = dependent
       ? Math.min(
           t.standardDeduction[filing],
-          Math.max(PAY.dependentStandard.floor, earnedPay + PAY.dependentStandard.add)
+          Math.max(R.pay.dependentStandard.floor, earnedPay + R.pay.dependentStandard.add)
         )
       : t.standardDeduction[filing],
     // The limit on state and local tax falls at high income, down to a floor. Interest counts on the first part
@@ -190,7 +192,7 @@ export function taxOn({
     // Business profit: a fifth of it comes off too, under an income line (see payroll-2026.json, qbi).
     profit = selfEmployed ? Math.max(0, gross - unearned - halfSelfEmployed) : 0,
     beforeProfit = Math.max(0, agi - gains - Math.max(standard, listed) - bonus65),
-    business = beforeProfit <= PAY.qbi.fullUnder[filing] ? PAY.qbi.rate * Math.min(profit, beforeProfit) : 0,
+    business = beforeProfit <= R.pay.qbi.fullUnder[filing] ? PAY.qbi.rate * Math.min(profit, beforeProfit) : 0,
     deduction = Math.max(standard, listed) + bonus65 + business;
 
   // Pay, withdrawals and taxed benefits go through the brackets. Gains sit on top with their own three rates.
