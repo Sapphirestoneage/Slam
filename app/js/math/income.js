@@ -2,8 +2,8 @@
 // Income as a list of sources (ticket 18). Each source is complete on its own: what it is, whose it is, how much and
 // how often, steady or varies, and how long it keeps coming. The paycheck of the main job stays in its own two
 // answers (pay_every, pay_amt); every other source is a line in plan.sources. Unemployment is one kind of source.
-import { money } from './fmt.js?v=124b5fca';
-import { PAYS_A_MONTH } from './rules.js?v=124b5fca';
+import { money } from './fmt.js?v=9d58b774';
+import { PAYS_A_MONTH } from './rules.js?v=9d58b774';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The kinds of source, in the order they are offered. ends: this kind runs out, so "how long" is asked.

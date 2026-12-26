@@ -30,6 +30,10 @@ export const RULES = {
   guardBand: 0.2,
   guardStep: 0.1,
   flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
+  // Learning to spend (js/math/spendlearn.js): shown from five years before work stops (Eli's brief, Dec 26 2026).
+  // Practice spends are these shares of the safe amount. Guess: SLAM's own, set Dec 26 2026.
+  spendNear: 5,
+  practiceShares: [0.1, 0.25, 0.5],
   // What comes out of a regular investing account is part growth (taxed) and part your own money back. Half and
   // half is a middle guess.
   gainShare: 0.5,

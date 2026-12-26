@@ -2,17 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=124b5fca';
-import * as store from '../store.js?v=124b5fca';
-import { terms } from '../terms.js?v=124b5fca';
-import { deck, eventOf, tick, quote } from '../math/decks.js?v=124b5fca';
-import { toolsFor } from '../math/levels.js?v=124b5fca';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=124b5fca';
-import { monthOf } from '../math/forecast.js?v=124b5fca';
-import { compare } from './outlook.js?v=124b5fca';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=9d58b774';
+import * as store from '../store.js?v=9d58b774';
+import { terms } from '../terms.js?v=9d58b774';
+import { deck, eventOf, tick, quote, shown } from '../math/decks.js?v=9d58b774';
+import { toolsFor } from '../math/levels.js?v=9d58b774';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=9d58b774';
+import { monthOf } from '../math/forecast.js?v=9d58b774';
+import { compare } from './outlook.js?v=9d58b774';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=124b5fca')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=9d58b774')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -158,7 +158,7 @@ const card = (c, again, now, only = false) =>
 export async function deckScreen(root, go, data, id, now = new Date()) {
   const all = await loadDecks(),
     d = all.decks.find(x => x.id === id);
-  if (!d) return go('calc');
+  if (!d || !shown(store.get(), d)) return go('calc');
   goTo = go;
   const f = deck(store.get(), d, data, now, all),
     again = () => deckScreen(root, go, data, id, now);
@@ -188,7 +188,7 @@ export async function library(go) {
   const pick = (to, title, sub) => door(to, [h('span', {}, title), h('small', {}, sub)], 'chip');
   const every = [
     ...sims.map(s => [s.group, `sims/${s.id}`, s.title, s.sub]),
-    ...all.decks.map(d => [d.group, `deck/${d.id}`, d.title, d.sub]),
+    ...all.decks.filter(d => shown(store.get(), d)).map(d => [d.group, `deck/${d.id}`, d.title, d.sub]),
     ...all.links,
   ];
   const fit = toolsFor(store.get())

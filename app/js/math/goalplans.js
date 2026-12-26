@@ -2,12 +2,12 @@
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
 // cushion come off first, and it waits until the heavy debt is gone. A goal after work stops is spending at an age,
 // paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=124b5fca';
-import { ladder } from './flow.js?v=124b5fca';
-import { debtPlan } from './moves.js?v=124b5fca';
-import { isRetired } from './income.js?v=124b5fca';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=124b5fca';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=124b5fca';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=9d58b774';
+import { ladder } from './flow.js?v=9d58b774';
+import { debtPlan } from './moves.js?v=9d58b774';
+import { isRetired } from './income.js?v=9d58b774';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=9d58b774';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=9d58b774';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.

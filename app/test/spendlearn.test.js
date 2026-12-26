@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Learning to spend (math/spendlearn.js and the deck "spend"): who it shows for across all 25 clients, the practice
+// spends and the meter by hand for the client near stopping and the two retired ones.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { learnsToSpend, practice, meter } from '../js/math/spendlearn.js';
+import { deck, shown } from '../js/math/decks.js';
+import { toolsFor } from '../js/math/levels.js';
+import { RULES } from '../js/math/rules.js';
+import { CLIENTS } from './clients.js';
+
+const all = JSON.parse(readFileSync(new URL('../data/decks.json', import.meta.url), 'utf8')),
+  data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8')),
+  SPEND = all.decks.find(d => d.id === 'spend'),
+  now = new Date('2026-12-15T12:00:00Z'),
+  plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan),
+  spendFun = amt => ({ id: 'f1', from: 'cash', to: 'out', amt, at: '2026-12-10', g: 'spend_fun' });
+
+test('shown or not, all 25 clients: only within five years of the stop age, or retired', () => {
+  // near-retired is 61 and stops at 66 (5 years). retired is 78. retired-couple is 68. Nobody else is within 5.
+  const yes = CLIENTS.filter(c => learnsToSpend(c.plan)).map(c => c.id);
+  assert.deepEqual(yes, ['near-retired', 'retired', 'retired-couple']);
+  assert.equal(RULES.spendNear, 5);
+  for (const c of CLIENTS) {
+    assert.equal(shown(c.plan, SPEND), yes.includes(c.id), c.id);
+    assert.equal(toolsFor(c.plan).includes('deck/spend'), yes.includes(c.id), `${c.id}: among the ones that fit`);
+    assert.ok(
+      all.decks.filter(d => d.id !== 'spend').every(d => shown(c.plan, d)),
+      `${c.id}: every other deck`
+    );
+  }
+  // 60 with a stop age of 66 is six years away: not yet. 61 is.
+  const p = plan('near-retired');
+  p.a.age = 60;
+  assert.equal(learnsToSpend(p), false);
+});
+
+test('practice spends by hand: shares of the safe amount, none past one guardrail step', () => {
+  // Near stopping: $700 a month for wants. 10% = $70, 25% = $175, 50% = $350. One guardrail step is 10% of the
+  // $3,300 a month spent = $330, so the large one is held at $330.
+  const near = practice(plan('near-retired'));
+  assert.deepEqual([near.state, near.safe, near.sizes], ['ok', '$700', [70, 175, 330]]);
+  assert.deepEqual(near.rows[2], ['A large one: 50% of the safe amount, held at one guardrail step', '$330']);
+  assert.deepEqual(near.rows[0], ['A small one: 10% of the safe amount', '$70']);
+  // Retired, 78: $2,100 comes in, $2,500 goes out, so $400 a month comes from $260,000 invested. At 4% a year
+  // savings can pay 260,000 x 0.04 / 12 = $866.67. Safe amount: 400 fun - 400 + 866.67 = $866.67.
+  // 10% = $86.67, 25% = $216.67, 50% = $433.33, held at 10% of $2,500 = $250.
+  const old = practice(plan('retired'));
+  assert.deepEqual([old.safe, old.sizes], ['$867', [87, 217, 250]]);
+  assert.match(old.math, /\$260,000 invested x 4\.0% \/ 12\) = \$867\./);
+  // A retired couple: $1,100 for fun, nothing from savings yet, 810,000 x 0.04 / 12 = $2,700: $3,800.
+  // 10% = $380. 25% = $950 and 50% = $1,900 are both held at 10% of $4,500 = $450.
+  assert.deepEqual(practice(plan('retired-couple')).sizes, [380, 450, 450]);
+  // No spending groups yet: it says what it needs.
+  assert.equal(practice(plan('unsure')).state, 'none');
+});
+
+test('the meter by hand: spent on wants this month over the safe amount, and never 0% with nothing logged', () => {
+  const p = plan('near-retired');
+  assert.deepEqual([meter(p, now).state, meter(p, now).safe, meter(p, now).share], ['log', '$700', undefined]);
+  // $140 logged on fun this month: 140 / 700 = 20%, $560 left.
+  p.flows = [spendFun(140)];
+  const m = meter(p, now);
+  assert.deepEqual([m.state, m.share, m.spent, m.left], ['ok', '20%', '$140', '$560']);
+  assert.equal(m.v, 0.2);
+  // Spending in another group counts as logged, and is not wants: 0 of 700, now a real 0%.
+  p.flows = [{ ...spendFun(90), g: 'spend_food' }];
+  assert.deepEqual([meter(p, now).state, meter(p, now).share], ['ok', '0%']);
+  // Last month's spending is not this month's.
+  p.flows = [{ ...spendFun(140), at: '2026-11-20' }];
+  assert.equal(meter(p, now).state, 'log');
+  // Retired: $260 of $866.67 = 30%.
+  const r = plan('retired');
+  r.flows = [spendFun(260)];
+  assert.deepEqual([meter(r, now).share, meter(r, now).left], ['30%', '$607']);
+});
+
+test('the deck fills in for the three it shows for: every blank has a number, and no account is touched', () => {
+  for (const id of ['near-retired', 'retired', 'retired-couple']) {
+    const p = plan(id),
+      before = JSON.stringify(p),
+      f = deck(p, SPEND, data, now, all);
+    assert.equal(JSON.stringify(p), before, `${id}: the plan is as it was`);
+    for (const c of f.cards) assert.ok(c.text && !/[{}?]|undefined/.test(c.text + c.how), `${id}: ${c.id}: ${c.text}`);
+    assert.equal(f.cards.find(c => c.id === 'practice').rows.length, 3, id);
+    assert.match(f.cards.find(c => c.id === 'meter').text, /needs this month's spending/);
+  }
+  assert.match(SPEND.cards[0].text, /moves no money and touches no account/);
+});
