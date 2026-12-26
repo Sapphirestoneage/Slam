@@ -77,3 +77,29 @@ test('no math function reads a line with no amount as zero, and a filled plan re
   assert.ok(asked > 150, `only ${asked} functions were asked`);
   assert.deepEqual(leaks, []);
 });
+
+// The rough total (roads): one tap for "about how much cash" or "about how much you owe" is an answer, so the lines
+// under it stop waiting. No tap is not zero: the same numbers go on waiting.
+test('a rough total the person tapped is an answer; with no tap the blank lines are still not zero', async () => {
+  const { settle } = await import('../js/math/guess.js'),
+    { bucket, cushion, netWorth } = await import('../js/math/picture.js'),
+    { notCounted } = await import('../js/math/waits.js'),
+    make = a => {
+      const p = twin('blank');
+      Object.assign(p.a, a);
+      return settle(p);
+    };
+  const none = make({});
+  assert.equal(bucket(none, 'cash'), null);
+  assert.equal(cushion(none).v, null);
+  assert.equal(netWorth(none).v, null);
+  assert.equal(notCounted(none).total('have'), 'needs 3 amounts');
+  const cash = make({ have_total: 3000 });
+  assert.equal(bucket(cash, 'cash'), 3000);
+  assert.equal(netWorth(cash).v, null, 'the debts and the 401(k) still have no amount');
+  assert.match(notCounted(cash).say, /2 debts and 1 account have no amount yet/);
+  const both = make({ have_total: 3000, owe_total: 9000 });
+  assert.equal(notCounted(both).total('owed'), '$9,000');
+  assert.ok(cushion(both).v > 0);
+  assert.equal(netWorth(both).v, null, 'one account still has no amount');
+});

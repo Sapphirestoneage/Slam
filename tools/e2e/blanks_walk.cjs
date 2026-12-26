@@ -21,6 +21,7 @@ const twin = (plan, how) => {
   const p = structuredClone(plan);
   for (const x of [...p.debts, ...p.accounts]) if (x.id in FILL && how !== 'blank') x.bal = how === 'zero' ? 0 : FILL[x.id];
   p.revealed = true;
+  p.started = true; // so #/see/... opens the graph at the end of a part, not the next open question
   for (const k of ['match_amt', 'benef', 'slow_month']) if (p.a[k] == null) p.st[k] = 'skip';
   return p;
 };
@@ -104,7 +105,9 @@ async function read(browser, BASE, plan, width, routes, ways = false) {
       for (const f of mine) if (zeros.has(f) && !filled.has(f)) say(f, 'reads a blank line as zero');
       // On neither twin, even as a bare figure: worked out from only part of the lines. A question page is left out: the blank plan has its empty lines open, with their chips.
       const bare = t => new Set(t.replace(/at least -?\$[\d,]+/g, 'at least').match(FIGURE) || []), known = new Set([...bare(zero.texts[r]), ...bare(full.texts[r])]);
-      if (!r.startsWith('q/')) for (const f of bare(blank.texts[r])) if (!known.has(f)) say(f, 'is worked out from part of the lines');
+      // The same for an address that sent the blank plan on to a question (its first line is where the page landed):
+      // the ranges to tap there are choices, not the plan's numbers.
+      if (!r.startsWith('q/') && !blank.texts[r].startsWith('#/q/')) for (const f of bare(blank.texts[r])) if (!known.has(f)) say(f, 'is worked out from part of the lines');
       for (const re of r === 'cards' ? NEVER.slice(1) : NEVER) { // the card vault marks what is yours to look up with "?"
         const m = blank.texts[r].match(new RegExp(`.{0,50}(?:${re.source}).{0,30}`));
         if (m) problems.push(`${width} #/${r}: shows "${m[0].replace(/\s+/g, ' ')}"`);
