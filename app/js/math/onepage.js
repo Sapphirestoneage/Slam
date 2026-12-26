@@ -1,36 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
-// another. pieces() is the checklist behind it: what a planner would ask for, what is in, and where to add the rest.
-// Pure.
-import {
-  val,
-  takeHome,
-  spending,
-  minimums,
-  leftOver,
-  netWorth,
-  cushion,
-  bigE,
-  savingsRate,
-  blankDebts,
-} from './picture.js?v=c84df342';
-import { notCounted } from './waits.js?v=c84df342';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=c84df342';
-import { goalPlans } from './goalplans.js?v=c84df342';
-import { retirement, returnOf, drawOf } from './retire.js?v=c84df342';
-import { retiredDraw } from './flow.js?v=c84df342';
-import { forecast } from './forecast.js?v=c84df342';
-import { keyDates, debtDates, safety } from './outlook.js?v=c84df342';
-import { ratios } from './ratios.js?v=c84df342';
-import { taxes } from './tax.js?v=c84df342';
-import { rothLean } from './accounts.js?v=c84df342';
-import { candidates, setAside, payday } from './moves.js?v=c84df342';
-import { sized } from './todo.js?v=c84df342';
-import { unnamed } from './gaps.js?v=c84df342';
-import { isRetired } from './income.js?v=c84df342';
-import { DEBT_KINDS, GONE } from './rules.js?v=c84df342';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=c84df342';
+// another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=e7013962';
+import { savingsRate, blankDebts, savingNow } from './picture.js?v=e7013962';
+import { notCounted } from './waits.js?v=e7013962';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=e7013962';
+import { goalPlans } from './goalplans.js?v=e7013962';
+import { retirement, returnOf, drawOf } from './retire.js?v=e7013962';
+import { retiredDraw } from './flow.js?v=e7013962';
+import { forecast } from './forecast.js?v=e7013962';
+import { keyDates, debtDates, safety } from './outlook.js?v=e7013962';
+import { ratios } from './ratios.js?v=e7013962';
+import { taxes } from './tax.js?v=e7013962';
+import { rothLean } from './accounts.js?v=e7013962';
+import { candidates, setAside, payday } from './moves.js?v=e7013962';
+import { sized } from './todo.js?v=e7013962';
+import { unnamed } from './gaps.js?v=e7013962';
+import { isRetired } from './income.js?v=e7013962';
+import { DEBT_KINDS, GONE } from './rules.js?v=e7013962';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=e7013962';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const WORK = {
@@ -220,10 +209,19 @@ const ROWS = ['save', 'housing', 'back', 'retrate', 'retire', 'util', 'draw', 'd
 function health(p) {
   const all = ratios(p),
     retired = isRetired(p);
-  return ROWS.map(id => all.find(r => r.id === id))
-    .filter(r => r && r.v != null && (r.id !== 'debt' || (retired && r.v > 0)))
-    .slice(0, 6)
-    .map(r => ({ label: r.label, show: r.show, target: r.target, ok: r.ok }));
+  return (
+    ROWS.map(id => all.find(r => r.id === id))
+      .filter(r => r && r.v != null && (r.id !== 'debt' || (retired && r.v > 0)))
+      .slice(0, 6)
+      // The savings rate counts what is left over as saved. Until money goes to savings, it is what is possible.
+      .map(r => ({
+        label: r.label,
+        show: r.show,
+        target: r.target,
+        ok: r.ok,
+        possible: r.id === 'save' && !savingNow(p),
+      }))
+  );
 }
 
 /** @param {Plan} p */
@@ -235,6 +233,8 @@ function retire(p, now) {
   careful.assume = { ...careful.assume, realReturn: Math.max(0.01, returnOf(p) - CAREFUL) };
   const slow = forecast(careful, now)?.fiAge,
     nc = notCounted(p),
+    yrs = ret.planAge != null && ret.planAge <= ret.stop ? ret.stop - Math.round(ret.planAge) : null, // the age shown
+    sooner = yrs == null ? null : yrs ? `about ${yrs} ${yrs === 1 ? 'year' : 'years'} sooner` : 'at about that age',
     age = x => nc.needs('fi') ?? (x == null ? 'Not in view yet' : `About age ${Math.round(x)}`);
   return [
     ['Invested today', nc.total('invested', ret.invested)],
@@ -242,11 +242,13 @@ function retire(p, now) {
     ['Going in each month now', money(ret.monthly)],
     ['Work optional, on this plan', age(ret.planAge)],
     [`If returns run ${CAREFUL * 100} points lower`, age(slow)],
-    [
-      `To stop at ${ret.stop} instead`,
-      nc.needs('fi') ?? (ret.need > 0 ? `${money(ret.need)} a month from today` : 'Already covered'),
-    ],
-  ];
+    // The age asked for: how much sooner the plan gets there or, only when it falls short, what that age takes.
+    nc.needs('fi')
+      ? [`To stop at ${ret.stop}`, nc.needs('fi')]
+      : sooner != null
+        ? [`You asked for ${ret.stop}.`, `This plan gets there ${sooner}.`]
+        : ret.need > 0 && [`To stop at ${ret.stop}`, `${money(ret.need)} a month`],
+  ].filter(Boolean);
 }
 
 /** @param {Plan} p */
@@ -339,7 +341,11 @@ export function onePage(p, now = new Date()) {
             value: Number.isFinite(draw.share) ? pct(draw.share, 1) : '?',
             sub: 'a year, of what is invested',
           }
-        : { label: 'Savings rate', value: sr == null ? '?' : pct(sr), sub: 'if what is left over is saved' },
+        : {
+            label: 'Savings rate',
+            value: sr == null ? '?' : pct(sr),
+            sub: `${savingNow(p) ? '' : 'is possible, '}if what is left over is saved`,
+          },
       {
         label: 'Debt, not the mortgage',
         value: nc.total(

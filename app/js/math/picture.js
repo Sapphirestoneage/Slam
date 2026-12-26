@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=347f9593';
-import { money, num } from './fmt.js?v=347f9593';
-import { fill, fillSay } from './guess.js?v=347f9593';
-import { sourceIncome } from './income.js?v=347f9593';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=e7013962';
+import { money, num } from './fmt.js?v=e7013962';
+import { fill, fillSay } from './guess.js?v=e7013962';
+import { sourceIncome } from './income.js?v=e7013962';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=347f9593';
+import { setAside } from './tax.js?v=e7013962';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -286,6 +286,11 @@ export function savingsRate(p) {
       `${(v * 100).toFixed(0)}%, if what is left over gets saved.`
   );
 }
+
+// Is money going to savings today: to retirement, a match, or an amount put away each month? Until it is, a savings
+// rate is what is possible, not what is happening. (The plan holds no payment above a debt's minimum to read.)
+/** @param {Plan} p */
+export const savingNow = p => both(p, 'retire_monthly') + both(p, 'match_amt') + (val(p, 'save_now') ?? 0) > 0;
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.
 /** @param {Plan} p */

@@ -10,7 +10,8 @@ import { settleIncome } from '../js/math/income.js';
 import { onePage, pieces } from '../js/math/onepage.js';
 import { candidates } from '../js/math/moves.js';
 import { goalPlans } from '../js/math/goalplans.js';
-import { takeHome, leftOver, netWorth } from '../js/math/picture.js';
+import { takeHome, leftOver, netWorth, savingNow } from '../js/math/picture.js';
+import { retirement } from '../js/math/retire.js';
 import { fourNumbers } from '../js/math/today.js';
 import { ratios } from '../js/math/ratios.js';
 import { setAside, taxOn } from '../js/math/tax.js';
@@ -164,4 +165,30 @@ test('while the cushion fills, investing goes only as far as the match', () => {
   assert.equal(move(get('couple-kids'), 'invest').waits, true);
   assert.doesNotMatch(move(get('part-time'), 'bige')?.why ?? '', /full match/); // no match at this job
   assert.equal(onePage(get('cards'), NOW).steps[0].title, 'Raise your 401(k) to the full match');
+});
+
+// SLAM-NIGHT-1: the age asked for, and a savings rate that is only possible so far.
+test('the plan gets there sooner than asked: it says so; "To stop at X" shows only when the plan falls short', () => {
+  const row = (p, start) => onePage(p, NOW).retire.find(r => r[0].startsWith(start));
+  const early = get('blanks');
+  for (const x of [...early.debts, ...early.accounts]) x.bal ??= 0;
+  early.a.retire_age = 67; // the plan reaches work optional at about 60
+  const age = Math.round(retirement(early, NOW).planAge),
+    said = `This plan gets there about ${67 - age} years sooner.`;
+  assert.deepEqual(row(early, 'You asked'), ['You asked for 67.', said]);
+  assert.equal(row(early, 'To stop at'), undefined);
+  early.a.retire_age = 40; // sooner than the plan can do
+  assert.equal(row(early, 'You asked'), undefined);
+  assert.match(row(early, 'To stop at 40')[1], /^\$[\d,]+ a month$/);
+});
+
+test('the savings rate reads "is possible" until money goes to savings', () => {
+  const p = get('blanks');
+  for (const x of [...p.debts, ...p.accounts]) x.bal ??= 0;
+  const save = q => onePage(q, NOW).health.find(r => r.label === 'Savings rate'),
+    tile = q => onePage(q, NOW).top.find(t => t.label === 'Savings rate').sub;
+  assert.equal(savingNow(p), false, 'nothing goes to retirement, a match or savings yet');
+  assert.deepEqual([save(p).possible, tile(p)], [true, 'is possible, if what is left over is saved']);
+  p.a.retire_monthly = 300;
+  assert.deepEqual([savingNow(p), save(p).possible, tile(p)], [true, false, 'if what is left over is saved']);
 });
