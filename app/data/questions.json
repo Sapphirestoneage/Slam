@@ -3434,6 +3434,156 @@
       ]
     },
     {
+      "level": 3,
+      "round": "tax",
+      "id": "pension",
+      "short": "A pension",
+      "type": "pick",
+      "if": [
+        "work",
+        "notin",
+        [
+          "retired"
+        ]
+      ],
+      "moves": "Your money after work stops",
+      "ask": "Will a pension pay you once work stops?",
+      "sub": "A monthly amount for life from an employer or a union. Not a 401(k).",
+      "options": [
+        [
+          "no",
+          "No",
+          ""
+        ],
+        [
+          "yes",
+          "Yes",
+          ""
+        ],
+        [
+          "unsure",
+          "Not sure",
+          "Your HR office or the plan's yearly letter says"
+        ]
+      ]
+    },
+    {
+      "level": 3,
+      "round": "tax",
+      "id": "pension_amt",
+      "short": "Pension monthly",
+      "type": "amount",
+      "if": [
+        "pension",
+        "in",
+        [
+          "yes"
+        ]
+      ],
+      "moves": "Your money after work stops",
+      "ask": "What will the pension pay a month?",
+      "sub": "Before tax, in today's money. The plan's yearly letter has it.",
+      "chips": [
+        [
+          500,
+          ""
+        ],
+        [
+          1000,
+          ""
+        ],
+        [
+          1500,
+          ""
+        ],
+        [
+          2000,
+          ""
+        ],
+        [
+          3000,
+          ""
+        ],
+        [
+          4000,
+          ""
+        ]
+      ]
+    },
+    {
+      "level": 3,
+      "round": "tax",
+      "id": "pension_age",
+      "short": "Pension starts at",
+      "type": "amount",
+      "unit": "years",
+      "if": [
+        "pension",
+        "in",
+        [
+          "yes"
+        ]
+      ],
+      "moves": "Your money after work stops",
+      "ask": "At what age does it start?",
+      "chips": [
+        [
+          55,
+          "55"
+        ],
+        [
+          60,
+          "60"
+        ],
+        [
+          62,
+          "62"
+        ],
+        [
+          65,
+          "65"
+        ],
+        [
+          67,
+          "67"
+        ]
+      ]
+    },
+    {
+      "level": 3,
+      "round": "tax",
+      "id": "pension_cola",
+      "short": "Pension rises with prices",
+      "type": "pick",
+      "if": [
+        "pension",
+        "in",
+        [
+          "yes"
+        ]
+      ],
+      "moves": "Your money after work stops",
+      "ask": "Does it rise with prices each year?",
+      "i": "Many public pensions do. Most company pensions do not.",
+      "options": [
+        [
+          "yes",
+          "Yes",
+          ""
+        ],
+        [
+          "no",
+          "No",
+          ""
+        ],
+        [
+          "unsure",
+          "Not sure",
+          "Counted as not rising until you know"
+        ]
+      ]
+    },
+    {
       "id": "will",
       "still": "year",
       "short": "A will",

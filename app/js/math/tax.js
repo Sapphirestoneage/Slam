@@ -6,14 +6,14 @@
 // functions (shared/taxcore.js). The rest gives the same answers as federalTax, fica and stateTax in js/math/income.js
 // (checked in app/test/tax.test.js). Pure. Not counted: the tax on investment income at very high pay, and the extra
 // deduction for blindness.
-import { REF } from './ref.js?v=599fc49a';
-import { rulesOf } from './taxrules.js?v=599fc49a';
-import { PAY } from './payref.js?v=599fc49a';
-import { stateTax as stateTaxOf } from './statetax.js?v=599fc49a';
-import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=599fc49a';
-import { val, both, takeHome, spending, rateOf, perMonth, payOf } from './picture.js?v=599fc49a';
-import { RETIRE_SPEND } from './rules.js?v=599fc49a';
-import { money, pct } from './fmt.js?v=599fc49a';
+import { REF } from './ref.js?v=ccdc7e4e';
+import { rulesOf } from './taxrules.js?v=ccdc7e4e';
+import { PAY } from './payref.js?v=ccdc7e4e';
+import { stateTax as stateTaxOf } from './statetax.js?v=ccdc7e4e';
+import { byBrackets, childTaxCredit, eitcOf } from './shared/taxcore.js?v=ccdc7e4e';
+import { val, both, takeHome, spending, rateOf, perMonth, payOf } from './picture.js?v=ccdc7e4e';
+import { RETIRE_SPEND } from './rules.js?v=ccdc7e4e';
+import { money, pct } from './fmt.js?v=ccdc7e4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const FILING = { single: 'Single', joint: 'Married, filing together', head: 'Head of household' };

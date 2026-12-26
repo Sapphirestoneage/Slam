@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/onepage.js.
-import { h, btn, bar, mount } from '../ui.js?v=599fc49a';
-import * as store from '../store.js?v=599fc49a';
-import { blanksBar } from './openbars.js?v=599fc49a';
-import { onePage } from '../math/onepage.js?v=599fc49a';
-import { money } from '../math/fmt.js?v=599fc49a';
+import { h, btn, bar, mount, math } from '../ui.js?v=ccdc7e4e';
+import * as store from '../store.js?v=ccdc7e4e';
+import { blanksBar } from './openbars.js?v=ccdc7e4e';
+import { onePage } from '../math/onepage.js?v=ccdc7e4e';
+import { money } from '../math/fmt.js?v=ccdc7e4e';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.
@@ -136,6 +136,24 @@ export function sheet(o, name) {
         o.tax ? block('Taxes', h('p', {}, o.tax)) : null
       )
     ),
+    o.after?.length
+      ? block(
+          'Once work stops',
+          h(
+            'ul',
+            { class: 'srows smath' },
+            o.after.map(r =>
+              h(
+                'li',
+                { class: r.waits ? 'noprint' : '' },
+                h('span', {}, r.label),
+                h('strong', {}, r.value),
+                math(r.how)
+              )
+            )
+          )
+        )
+      : null,
     o.have < o.of
       ? h(
           'p',

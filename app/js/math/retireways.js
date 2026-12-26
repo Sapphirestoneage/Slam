@@ -1,15 +1,15 @@
 // The ways to take money out that the retirement engine knows, with its settings for each, and the plan as the
 // plain facts the adapter starts from. This file does not call the engine (js/math/retireplan.js is the one
 // adapter that does).
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=599fc49a';
-import { couple, both, takeHome } from './picture.js?v=599fc49a';
-import { basics, monthlyFor } from './retire.js?v=599fc49a';
-import { isRetired } from './income.js?v=599fc49a';
-import { forecast } from './forecast.js?v=599fc49a';
-import { socialSecurity, payFacts } from './social.js?v=599fc49a';
-import { healthChoices } from './later.js?v=599fc49a';
-import { money } from './fmt.js?v=599fc49a';
-import { medicareMonth } from './after.js?v=599fc49a';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=ccdc7e4e';
+import { couple, both, takeHome, val } from './picture.js?v=ccdc7e4e';
+import { basics, monthlyFor } from './retire.js?v=ccdc7e4e';
+import { isRetired } from './income.js?v=ccdc7e4e';
+import { forecast } from './forecast.js?v=ccdc7e4e';
+import { socialSecurity, payFacts } from './social.js?v=ccdc7e4e';
+import { healthChoices } from './later.js?v=ccdc7e4e';
+import { money } from './fmt.js?v=ccdc7e4e';
+import { medicareMonth, pensionAt } from './after.js?v=ccdc7e4e';
 
 // The ways to take money out: id, name, one plain line. The first is the one the plan uses.
 export const WAYS = [
@@ -138,11 +138,27 @@ export function factsOf(p, x = {}, now = new Date()) {
     medicare: medicareMonth(p) * 12 * people,
     benefit: ss ? ss.people.reduce((sum, who) => sum + who.full + (who.topUp ?? 0), 0) : 0,
     claim,
+    // A pension the person typed in, as the engine takes an income: before tax, from its start age. One with no
+    // rise for prices is left to fade (the engine counts inflation itself).
+    pension: pensionAt(p, RULES.planToAge - 1) > 0 ? pensionIncome(p) : null,
     stocks: x.stocks ?? 0.75,
     inflation: SIM.inflation,
     fixed: x.fixed ?? null,
   };
 }
+
+const pensionIncome = p => ({
+  id: 'pension',
+  owner: 'self',
+  label: 'Pension',
+  type: 'pension',
+  annualAmount: val(p, 'pension_amt') * 12,
+  startAge: val(p, 'pension_age') ?? RULES.retireAge,
+  inflationAdjusted: p.a?.pension_cola === 'yes',
+  growthRate: 0,
+  taxable: true,
+  endsAtRetirement: false,
+});
 
 // Income after work in words: what comes in now (already retired), a benefit, or the plain fact that none is counted.
 export const incomeSay = f =>

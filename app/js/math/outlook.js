@@ -16,16 +16,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=599fc49a';
-import { retirement, returnOf, drawOf } from './retire.js?v=599fc49a';
-import { debtPlan } from './moves.js?v=599fc49a';
-import { ladder, nameIn } from './flow.js?v=599fc49a';
-import { forecast } from './forecast.js?v=599fc49a';
-import { taxes } from './tax.js?v=599fc49a';
-import { isRetired } from './income.js?v=599fc49a';
-import { notCounted } from './waits.js?v=599fc49a';
-import { RULES, DEBT_KINDS } from './rules.js?v=599fc49a';
-import { money, pct, months as span } from './fmt.js?v=599fc49a';
+} from './picture.js?v=ccdc7e4e';
+import { retirement, returnOf, drawOf } from './retire.js?v=ccdc7e4e';
+import { debtPlan } from './moves.js?v=ccdc7e4e';
+import { ladder, nameIn } from './flow.js?v=ccdc7e4e';
+import { forecast } from './forecast.js?v=ccdc7e4e';
+import { taxes } from './tax.js?v=ccdc7e4e';
+import { isRetired } from './income.js?v=ccdc7e4e';
+import { notCounted } from './waits.js?v=ccdc7e4e';
+import { RULES, DEBT_KINDS } from './rules.js?v=ccdc7e4e';
+import { money, pct, months as span } from './fmt.js?v=ccdc7e4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan

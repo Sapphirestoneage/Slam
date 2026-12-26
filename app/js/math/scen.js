@@ -2,14 +2,14 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=599fc49a';
-import { returnOf, drawOf } from './retire.js?v=599fc49a';
-import { RULES } from './rules.js?v=599fc49a';
-import { EFFECTS } from './sims.js?v=599fc49a';
-import { monthOf } from './forecast.js?v=599fc49a';
-import { milestones } from './life.js?v=599fc49a';
-import { realDebts, rateOf } from './picture.js?v=599fc49a';
-import { money, pct, months } from './fmt.js?v=599fc49a';
+import { whatIf, outlook } from './outlook.js?v=ccdc7e4e';
+import { returnOf, drawOf } from './retire.js?v=ccdc7e4e';
+import { RULES } from './rules.js?v=ccdc7e4e';
+import { EFFECTS } from './sims.js?v=ccdc7e4e';
+import { monthOf } from './forecast.js?v=ccdc7e4e';
+import { milestones } from './life.js?v=ccdc7e4e';
+import { realDebts, rateOf } from './picture.js?v=ccdc7e4e';
+import { money, pct, months } from './fmt.js?v=ccdc7e4e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];

@@ -1300,6 +1300,24 @@ input.count {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.smath li {
+  flex-wrap: wrap;
+}
+.smath li > span {
+  flex: 1 1 40%;
+}
+.smath details {
+  margin-top: 0;
+}
+.smath details[open] {
+  flex: 0 0 100%;
+}
+.smath details.math summary {
+  color: var(--paper-sap);
+}
+.smath details.math p {
+  color: var(--paper-muted);
+}
 .smark {
   flex: none;
   color: var(--paper-muted);
@@ -1374,8 +1392,32 @@ input.count {
   .srows li {
     padding: 1.5px 0;
   }
-  .srows li {
-    padding: 1.5px 0;
+  /* Once work stops, on paper: one run of text, so the page stays one sheet. */
+  .srows.smath li {
+    display: inline;
+    border: 0;
+    padding: 0;
+    font-size: 7.5pt;
+  }
+  .sblock:has(.smath) h2,
+  .srows.smath {
+    display: inline;
+    margin-right: 6px;
+  }
+  .sblock:has(.smath) {
+    margin-bottom: 2px;
+  }
+  .ssteps li {
+    margin-bottom: 2px;
+  }
+  .sblock:has(.smath) ~ .sfine {
+    margin-top: 2px;
+  }
+  .smath li:not(.noprint) ~ li:not(.noprint)::before {
+    content: ' · ';
+  }
+  .smath li span::after {
+    content: ': ';
   }
 }
 

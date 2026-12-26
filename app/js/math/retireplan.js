@@ -5,9 +5,9 @@
 //
 // His engine counts in future dollars. The adapter sets his fixed-inflation mode, so every number can be turned
 // back into today's dollars exactly. The seed is fixed, so the same plan gives the same answer.
-import { RULES } from './rules.js?v=599fc49a';
-import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=599fc49a';
-import { money } from './fmt.js?v=599fc49a';
+import { RULES } from './rules.js?v=ccdc7e4e';
+import { WAYS, strategy, mixOf, factsOf, incomeSay } from './retireways.js?v=ccdc7e4e';
+import { money } from './fmt.js?v=ccdc7e4e';
 
 export const CREDIT = 'Random markets by the retirement engine of Zack Williams (MIT license).';
 export const SEED = 20261123;
@@ -95,8 +95,8 @@ export function scenarioOf(E, f, o = {}) {
     ].filter(
       a => a.balance > 0 || a.annualContribution > 0 || a.employerMatch > 0 || (o.conversions && a.id === 'tax-free')
     ),
-    incomeSources:
-      f.gross > 0 && f.age < f.stop
+    incomeSources: [
+      ...(f.gross > 0 && f.age < f.stop
         ? [
             {
               id: 'pay',
@@ -129,7 +129,10 @@ export function scenarioOf(E, f, o = {}) {
                 endsAtRetirement: false,
               },
             ]
-          : [],
+          : []),
+      // A pension the person typed in (retireways.js factsOf), to the end of the plan.
+      ...(f.pension ? [{ ...f.pension, endAge: last }] : []),
+    ],
     expenses: o.plan === false ? [] : costs,
     lifeEvents: [],
     socialSecurity: {

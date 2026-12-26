@@ -2,12 +2,12 @@
 // Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
 // the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
 // of math/docsums.js run on what is in so far.
-import { h, btn, chip } from '../ui.js?v=599fc49a';
-import * as store from '../store.js?v=599fc49a';
-import { terms } from '../terms.js?v=599fc49a';
-import { enter, forget } from '../math/docfields.js?v=599fc49a';
-import { show } from '../math/doccheck.js?v=599fc49a';
-import { numberChecks, inOrder } from '../math/docsums.js?v=599fc49a';
+import { h, btn, chip } from '../ui.js?v=ccdc7e4e';
+import * as store from '../store.js?v=ccdc7e4e';
+import { terms } from '../terms.js?v=ccdc7e4e';
+import { enter, forget } from '../math/docfields.js?v=ccdc7e4e';
+import { show } from '../math/doccheck.js?v=ccdc7e4e';
+import { numberChecks, inOrder } from '../math/docsums.js?v=ccdc7e4e';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};

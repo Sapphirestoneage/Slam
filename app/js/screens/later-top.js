@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
 // that fix it right there (nobody is sent away and left on another page), and the ages work could stop.
-import { h, btn, chip } from '../ui.js?v=599fc49a';
-import * as store from '../store.js?v=599fc49a';
-import { facts } from './tax-fields.js?v=599fc49a';
-import { field } from './ledger-fields.js?v=599fc49a';
-import { amount } from './amount.js?v=599fc49a';
-import { money } from '../math/fmt.js?v=599fc49a';
+import { h, btn, chip } from '../ui.js?v=ccdc7e4e';
+import * as store from '../store.js?v=ccdc7e4e';
+import { facts } from './tax-fields.js?v=ccdc7e4e';
+import { field } from './ledger-fields.js?v=ccdc7e4e';
+import { amount } from './amount.js?v=ccdc7e4e';
+import { money } from '../math/fmt.js?v=ccdc7e4e';
 
 let DATA = null,
   tapsOpen = false;
-export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=599fc49a')).json());
+export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=ccdc7e4e')).json());
 
 // The choices of After work stops are kept in p.later; Random markets reads the stop age from there too.
 export const keep = x =>

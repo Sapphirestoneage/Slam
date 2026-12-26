@@ -64,6 +64,10 @@ export const RULES = {
   // Return on Hassle (js/math/depth.js): a high-yield account pays about 3.5 points more than a big bank's savings;
   // a call often takes about 3 points off a card's rate; a balance transfer costs about 3%. Typical, SLAM's lines.
   hassle: { yieldGap: 0.035, rateCut: 0.03, transferFee: 0.03 },
+  // Money comes out of a retirement account with no 10% additional tax from 59 and a half, and each conversion to a
+  // Roth account waits five tax years before it can (IRS Publication 590-B (2025), read Dec 26 2026).
+  earlyAge: 59.5,
+  convertWait: 5,
   indexFee: 0.0005, // a broad index fund: about 0.05% a year (the big three fund companies' total-market funds).
 };
 

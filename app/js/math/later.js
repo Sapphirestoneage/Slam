@@ -3,15 +3,15 @@
 // with Social Security (social.js), health insurance before Medicare, part-time pay, and the tax on what comes out
 // of the pile. Also the kinds of FI. Everything is in today's dollars (the history file's returns are already
 // after inflation). Pure: the history is handed in.
-import { REF } from './ref.js?v=599fc49a';
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS } from './rules.js?v=599fc49a';
-import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=599fc49a';
-import { drawOf, returnOf, basics } from './retire.js?v=599fc49a';
-import { taxes, taxOn } from './tax.js?v=599fc49a';
-import { isRetired } from './income.js?v=599fc49a';
-import { socialSecurity, heldBack, CLAIMS } from './social.js?v=599fc49a';
-import { forecast } from './forecast.js?v=599fc49a';
-import { money, pct } from './fmt.js?v=599fc49a';
+import { REF } from './ref.js?v=ccdc7e4e';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, SIM } from './rules.js?v=ccdc7e4e';
+import { val, couple, spending, both, payOf, takeHome } from './picture.js?v=ccdc7e4e';
+import { drawOf, returnOf, basics } from './retire.js?v=ccdc7e4e';
+import { taxes, taxOn } from './tax.js?v=ccdc7e4e';
+import { isRetired } from './income.js?v=ccdc7e4e';
+import { socialSecurity, heldBack, CLAIMS } from './social.js?v=ccdc7e4e';
+import { forecast } from './forecast.js?v=ccdc7e4e';
+import { money, pct } from './fmt.js?v=ccdc7e4e';
 import {
   benchmarkAt,
   medicareAt,
@@ -20,12 +20,13 @@ import {
   healthNum,
   healthPile,
   fiSay,
-} from './after.js?v=599fc49a';
+  pensionAt,
+} from './after.js?v=ccdc7e4e';
 export { benchmarkAt };
 /** @typedef {import('../types.js').Plan} Plan */
 
-import { needsOf } from './fi.js?v=599fc49a';
-export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=599fc49a';
+import { needsOf } from './fi.js?v=ccdc7e4e';
+export { kinds, ownHealth, FATS, stopAges } from './fi.js?v=ccdc7e4e';
 
 export const WAYS = [
   ['steady', 'The same every year'],
@@ -168,6 +169,42 @@ export function pileMix(p, stop) {
     : { pre: 1, free: 0, taxable: 0 };
 }
 
+// Where and how a year after work is taxed: filing status and state as answered, the ages that year (from 65 the
+// deductions are larger, one of them only through a set year). null until the tax questions are answered.
+/** @param {Plan} p */
+export const taxPlace = (p, t, at, now = new Date()) => {
+  const age = val(p, 'age') ?? at,
+    f = t?.facts;
+  if (!f) return null;
+  const partnerAge = f.partnerAge == null ? null : f.partnerAge + at - age;
+  return {
+    filing: t.filing,
+    place: f.place,
+    stateRate: f.stateRate,
+    wages: false,
+    age: at,
+    partnerAge,
+    year: now.getFullYear() + at - age,
+  };
+};
+// Tax on a year of what comes out of the pile. The pile has to cover the tax too, so the amount is found by going
+// round a few times: take out more, owe a little more, until it settles. cash: what the year needs from the pile.
+// mix: the pile's shares (pileMix). pay: part-time pay (its own tax is not the pile's). pens: a pension, taxed in full.
+export function drawTax(then, mix, cash, pay = 0, benefits = 0, pens = 0) {
+  if (!then || (cash <= 0 && !pens)) return 0;
+  const alone = taxOn({ ...then, gross: pay }).total;
+  let out = cash;
+  for (let i = 0; i < 8; i += 1) {
+    const from = Math.max(0, out),
+      income = { gross: pay + pens + mix.pre * from, gains: mix.taxable * from * RULES.gainShare, benefits };
+    out = cash + taxOn({ ...then, ...income }).total - alone;
+  }
+  return out - cash;
+}
+const pensionSay = p =>
+  `, less your pension from ${val(p, 'pension_age') ?? RULES.retireAge} (${money((val(p, 'pension_amt') ?? 0) * 12)} a year` +
+  (p.a?.pension_cola === 'yes' ? ')' : `, buying ${pct(SIM.inflation)} less each year: it does not rise with prices)`);
+
 // The plan's own test: the pile and age the forecast reaches, spending as planned, with health insurance,
 // part-time pay, Social Security and tax counted year by year. x: the choices on the screen (draw, way, stocks,
 // claim, scene, health a month, part-time pay a month, stop: another age to stop at, with the number for that age).
@@ -207,19 +244,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     mix = pileMix(p, stop);
   // Tax on a year of what comes out, once filing status and state are known. The pile has to cover the tax too, so
   // the amount is found by going round a few times: take out more, owe a little more, until it settles.
-  const where = t && { filing: t.filing, place: t.facts.place, stateRate: t.facts.stateRate, wages: false },
-    taxFor = (cash, pay, benefits, at) => {
-      if (!where || cash <= 0) return 0;
-      // at: your age that year. From 65 the deductions are larger (one of them only through a set year).
-      const then = { ...where, age: at, partnerAge: t.facts.partnerAge == null ? null : t.facts.partnerAge + at - age },
-        alone = taxOn({ ...then, gross: pay, year: now.getFullYear() + at - age }).total;
-      let out = cash;
-      for (let i = 0; i < 8; i += 1) {
-        const income = { gross: pay + mix.pre * out, gains: mix.taxable * out * RULES.gainShare, benefits };
-        out = cash + taxOn({ ...then, ...income, year: now.getFullYear() + at - age }).total - alone;
-      }
-      return out - cash;
-    };
+  const taxFor = (cash, pay, benefits, at, pens) => drawTax(taxPlace(p, t, at, now), mix, cash, pay, benefits, pens);
   // Year by year: what the pile has to cover on top of spending (health, tax) or is spared (part-time pay, benefits).
   const years = Math.max(1, RULES.planToAge - stop),
     extra = [],
@@ -238,11 +263,12 @@ export function afterWork(p, history, x = {}, now = new Date()) {
       // A benefit started before full retirement age is held back in part while that person still earns.
       held = ss ? heldBack(ss, a, [pay, i < partnerYears ? (ss.people[1]?.gross ?? 0) : 0]) : 0,
       benefits = ss ? ss.at(a) * 12 - held : 0,
-      tax = taxFor(spend + ease + care + late - pay - benefits - theirs - comes, pay, benefits, a);
+      pens = pensionAt(p, a),
+      tax = taxFor(spend + ease + care + late - pay - benefits - theirs - comes - pens, pay, benefits, a, pens);
     taxes0.push(tax);
     cares.push(care);
     heldAll += held;
-    extra.push([a, a + 1, ease + care + late - pay - benefits - theirs - comes + tax]);
+    extra.push([a, a + 1, ease + care + late - pay - benefits - theirs - comes - pens + tax]);
   }
   const floor = Math.min(1, (needsOf(p) * 12) / spend),
     args = { start, spend, age: stop, extra, way: x.way ?? 'steady', stocks: x.stocks ?? 0.75, floor },
@@ -270,6 +296,7 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     ssLine = ss
       ? `, less Social Security from ${Math.max(ss.from, stop)} (${money(ss.v * 12)} a year once it has all started)`
       : '',
+    pensionLine = pensionAt(p, RULES.planToAge - 1) > 0 ? pensionSay(p) : '',
     partLine =
       (part > 0 ? `, less ${money(part * 12)} a year of part-time pay for ${RULES.partYears} years` : '') +
       (partnerPay > 0
@@ -312,7 +339,8 @@ export function afterWork(p, history, x = {}, now = new Date()) {
     how:
       `${startLine}Each year the pile pays for ` +
       `everyday spending (all of it, ${pct(RULES.phases[1].part)} from ${RULES.phases[1].from}, ` +
-      `${pct(RULES.phases[2].part)} from ${RULES.phases[2].from})${healthLine}${lateLine}${partLine}${comesLine}${ssLine}, then grows by ` +
+      `${pct(RULES.phases[2].part)} from ${RULES.phases[2].from})${healthLine}${lateLine}${partLine}${comesLine}` +
+      `${ssLine}${pensionLine}, then grows by ` +
       `what the market did that year. Tried from every starting year ${test.first} to ${test.lastYear}, to age ` +
       `${RULES.planToAge}. Returns are after inflation (Shiller). ${randomLine}${taxLine}${heldLine}` +
       `Easing never takes spending below your ` +

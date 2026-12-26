@@ -53,13 +53,17 @@ Later or Parked (13):
 
 Rows feeding the one-page plan first (app; each ends as a slim line with Show the math on `onepage.js`):
 
-- [ ] 1. True FI (after tax): the amount needed once tax on what comes out is counted. Has: tax year by year in `later.js` afterWork. Left: the number, the line
-- [ ] 2. Social Security for early retirees: the benefit a month and what stopping early takes off it. Has: `social.js` (best 35 years, zeros counted; `app/test/later.test.js`). Left: the compare, the line
-- [ ] 3. Pension (F209): a month and a start age for someone still working, counted like Social Security. Has: retired people only (a source of income). Left: the question, the math, the line
-- [ ] 4. Go-go, slow-go, no-go: spending by age. Has: `RULES.phases`, `after.js` twoLines, the deck card (`app/test/depth.test.js`). Left: the line
-- [ ] 5. Roth conversion ladder: for a stop before 59 and a half, what to convert each year, its tax, and the five years to cover first. Has: conversions in Random markets (`retireplan.js` tryConversions). Left: the ladder math, the line
-- [ ] 6. Healthcare bridge optimizer: the years of your own cover before 65, their price, and the income line the premium credit ends at. Has: the bridge in `after.js` healthPile, `taxview.js` premiumCredit. Left: the line
-- [ ] 7. Guardrails withdrawal: the two pile sizes at which spending moves, and by how much. Has: `later.js` (way: guard), `retireways.js`. Left: the dollar lines, the line
+- [x] 1. True FI (after tax): `trueFi` in `app/js/math/stopwork.js`, on the tax of `later.js` (`drawTax`, one loop for both). Line "Needed, with tax on what comes out"; waits for filing status and state. Test: `app/test/stopwork.test.js` (hand-worked: $1,000,000 becomes $1,074,432)
+- [x] 2. Social Security for early retirees: line "Social Security, from 67" with what stopping before 67 takes off a month (`social.js`, the same engine at two stop ages). Test: `stopwork.test.js`
+- [x] 3. Pension (F209, app part): four questions (`pension`, `pension_amt`, `pension_age`, `pension_cola`), `pensionAt` and `lifeIncome` in `after.js` (taken off the amount needed), counted year by year and taxed in After work stops (`later.js`), handed to Random markets (`retireways.js`). One with no rise for prices fades 2% a year. Test: `stopwork.test.js`. Left: a partner's pension
+- [x] 4. Go-go, slow-go, no-go: line "Spending by age" from `after.js` twoLines, now from the age the plan stops. Test: `stopwork.test.js`, `depth.test.js`
+- [x] 5. Roth conversion ladder: `rothLadder` in `stopwork.js` (the years before 59 and a half, five from a regular account, then yearly conversions and their tax). `RULES.earlyAge`, `RULES.convertWait` (IRS Pub. 590-B (2025), read Dec 26 2026). Test: `stopwork.test.js` (hand-worked)
+- [x] 6. Healthcare bridge: line "Health cover until 65" (years, price, the part of the number that is for it, the income line the premium credit ends at, the credit at the ladder's income). Not an optimizer: it says the line, it does not shape income. Test: `stopwork.test.js`
+- [x] 7. Guardrails withdrawal: `guardrails` in `stopwork.js` (the two amounts of money at which spending moves 10%, never below the needs). Test: `stopwork.test.js` (hand-worked)
+
+All seven show as the block "Once work stops" on the one-page plan (`onepage.js`, `screens/onepage.js`), each a slim line
+with Show the math; on paper the block is one run of text so the page stays one sheet (`clients_walk.cjs`). Seen at
+390, 1280 and 1440 for three clients and as a PDF. App lines after: 34,792.
 
 Budgeting rows (in this order):
 

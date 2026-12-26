@@ -162,6 +162,7 @@ The parts you will meet most:
 | `js/math/retireways.js` | The eight ways to take money out that the engine knows, with its settings for each, and the plan as the plain facts the adapter starts from. |
 | `js/math/homes.js` | Home amounts to tap: $100,000 to $2,000,000, starting from the typical price where the person lives. |
 | `js/math/after.js` | Spending after work stops as two lines: everyday spending by age, and health and insurance by age (own cover, then Medicare), with long-term care as a what-if. The health part of the FI number for any stopping age. |
+| `js/math/stopwork.js` | Once work stops, for the one-page plan: the amount needed with tax on what comes out, Social Security and what stopping early takes off it, a pension, spending by age, the Roth conversion ladder before 59 and a half, health cover until 65 with the premium credit line, and guardrails in dollars. Each a value and its math. |
 | `js/math/social.js` | Social Security: each person's benefit, a spouse's top-up, and three ways the future could go. |
 | `js/math/actual.js` | Learning from bank files: monthly totals, bills that repeat, the paycheck, offers to update the plan. |
 | `js/math/bankfile.js` | Reads a bank or card file however the bank wrote it: commas, tabs or semicolons, summary lines above the header, no header, a misleading column name. |
