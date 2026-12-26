@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=0a1e42e5';
-import { money, num } from './fmt.js?v=0a1e42e5';
-import { fill, fillSay } from './guess.js?v=0a1e42e5';
-import { sourceIncome } from './income.js?v=0a1e42e5';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=473cdf9a';
+import { money, num, pct } from './fmt.js?v=473cdf9a';
+import { fill, fillSay } from './guess.js?v=473cdf9a';
+import { sourceIncome } from './income.js?v=473cdf9a';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=0a1e42e5';
+import { setAside } from './tax.js?v=473cdf9a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -277,28 +277,26 @@ export function netWorth(p) {
 }
 
 // Savings rate: what goes to retirement before pay lands, plus your job's match, plus what is left over (if it gets
-// saved), out of everything you earn after taxes.
+// saved), out of everything you earn after taxes. going: the part that goes in today (retirement, the match, what you
+// said you put away each month). Until all of it does, say reads "9% going in, 25% is possible", never a plain rate.
 /** @param {Plan} p */
 export function savingsRate(p) {
   const t = takeHome(p).v,
     left = leftOver(p).v,
     pre = both(p, 'retire_monthly'),
     match = both(p, 'match_amt');
-  if (t == null || left == null || t + pre <= 0) return r(null, 'Needs pay and spending.');
-  const saved = pre + match + Math.max(0, left),
-    v = saved / (t + pre + match);
-  return r(
-    v,
-    `(${money(pre)} to retirement + ${money(match)} match + ${money(Math.max(0, left))} left ` +
-      `over) / (${money(t)} take-home + ${money(pre)} + ${money(match)}) = ` +
-      `${(v * 100).toFixed(0)}%, if what is left over gets saved.`
-  );
+  if (t == null || left == null || t + pre <= 0)
+    return { ...r(null, 'Needs pay and spending.'), going: null, sure: false, say: pct(null) };
+  const over = Math.max(0, left),
+    v = (pre + match + over) / (t + pre + match),
+    going = (pre + match + Math.min(over, val(p, 'save_now') ?? 0)) / (t + pre + match),
+    sure = pct(going) === pct(v),
+    how =
+      `(${money(pre)} to retirement + ${money(match)} match + ${money(over)} left over) / (${money(t)} take-home + ` +
+      `${money(pre)} + ${money(match)}) = ${pct(v)}, if what is left over gets saved.`;
+  const say = sure ? pct(v) : `${going > 0 ? `${pct(going)} going in, ` : ''}${pct(v)} is possible`;
+  return { ...r(v, how), going, sure, say };
 }
-
-// Is money going to savings today: to retirement, a match, or an amount put away each month? Until it is, a savings
-// rate is what is possible, not what is happening. (The plan holds no payment above a debt's minimum to read.)
-/** @param {Plan} p */
-export const savingNow = p => both(p, 'retire_monthly') + both(p, 'match_amt') + (val(p, 'save_now') ?? 0) > 0;
 
 // Level 2: what actually gets saved today (not just what could be), when they told us.
 /** @param {Plan} p */

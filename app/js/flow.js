@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=0a1e42e5';
-import { SPEND_KEYS } from './math/picture.js?v=0a1e42e5';
-import { REF } from './math/ref.js?v=0a1e42e5';
-import { varies } from './math/edges.js?v=0a1e42e5';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=473cdf9a';
+import { SPEND_KEYS } from './math/picture.js?v=473cdf9a';
+import { REF } from './math/ref.js?v=473cdf9a';
+import { varies } from './math/edges.js?v=473cdf9a';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -114,13 +114,14 @@ export function bandsOf(chips) {
 
 // A step is answered when it has a value, the player chose its skip, or (a list page) they said they're done.
 export function answered(step, p) {
+  if (p.st?.[step.key] === 'skip') return true;
   // The amounts visit of a list: done when the person went on, or when no line is waiting for a balance.
   if (step.q.fill)
     return p.a[`${step.key}_done`] === true || !live(p[step.q.list]).some(x => typeof x.bal !== 'number');
   if (step.q.type === 'ledger') return p.a[`${step.q.list}_done`] === true;
   if (step.q.type === 'sources') return p.a.sources_done === true;
   const v = p.a[step.key];
-  return (v !== undefined && v !== null && !(Array.isArray(v) && !v.length)) || p.st?.[step.key] === 'skip';
+  return v !== undefined && v !== null && !(Array.isArray(v) && !v.length);
 }
 
 // The amounts set aside with "Skip for now" that nothing answers yet. A part that a rough total stands in for is not
@@ -128,7 +129,8 @@ export function answered(step, p) {
 /** @param {Plan} p */
 export function skipped(p, data) {
   const covered = data.questions.filter(q => q.skips && p.a[q.id] != null).flatMap(q => q.skips);
-  return steps(p, data).filter(s => p.st?.[s.key] === 'skip' && p.a[s.key] == null && !covered.includes(s.key));
+  const bare = { ...p, st: {} }; // the plan without its "skip" marks: is the question answered some other way?
+  return steps(p, data).filter(s => p.st?.[s.key] === 'skip' && !answered(s, bare) && !covered.includes(s.key));
 }
 
 // What is still to answer on the way in, by area, for someone who jumped ahead: questions with no answer yet (open)

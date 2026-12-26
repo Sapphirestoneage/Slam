@@ -3,13 +3,13 @@
 // is done. One name for each step, for clients; `coach` is the coach's word, shown beside it only in coach view. The
 // first step that is not done is "now". A step that does not apply is "skip". Unknown inputs give "unknown", which
 // never counts as done.
-import { RULES } from './rules.js?v=0a1e42e5';
-import { REF } from './ref.js?v=0a1e42e5';
-import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=0a1e42e5';
-import { ladder, retiredDraw } from './flow.js?v=0a1e42e5';
-import { retirement } from './retire.js?v=0a1e42e5';
-import { money } from './fmt.js?v=0a1e42e5';
-import { soloWork, isRetired } from './income.js?v=0a1e42e5';
+import { RULES } from './rules.js?v=473cdf9a';
+import { REF } from './ref.js?v=473cdf9a';
+import { littleE, leftOver, toPay, isHeavy, bigE, val, couple, blankDebts } from './picture.js?v=473cdf9a';
+import { ladder, retiredDraw } from './flow.js?v=473cdf9a';
+import { retirement } from './retire.js?v=473cdf9a';
+import { money } from './fmt.js?v=473cdf9a';
+import { soloWork, isRetired } from './income.js?v=473cdf9a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -97,7 +97,7 @@ export function path(p) {
     {
       id: 'heavy',
       act: 'Pay off high-interest debt',
-      name: 'Heavy debt (8% and up)',
+      name: 'High-interest debt (8% and up)',
       get: 'Your money stops working for the bank.',
       // A debt with no balance yet is not "no debt": the step is not done until its number is in.
       done: heavy.length ? false : blankDebts(p).length ? null : true,
@@ -123,16 +123,16 @@ export function path(p) {
     {
       id: 'quiet',
       act: ret.quiet == null ? 'Invest enough that any job will do' : `Invest ${n(ret.quiet)}, so any job will do`,
-      name: 'Any job will do',
-      coach: 'Quiet Quitting FI',
+      name: 'Quiet Quitting FI',
+      sub: 'Any job will do',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
       done: retired ? 'skip' : ret.fi ? ret.quietDone : null,
     },
     {
       id: 'coast',
       act: ret.coast == null ? 'Invest enough that saving can stop' : `Invest ${n(ret.coast)}, so saving can stop`,
-      name: 'Saving can stop',
-      coach: 'Coast FI',
+      name: 'Coast FI',
+      sub: 'Saving can stop',
       get: 'You could stop saving for retirement completely and still get there.',
       done: retired ? 'skip' : ret.fi ? ret.coastDone : null,
     },
@@ -191,7 +191,7 @@ export function beside(p, now = new Date()) {
       can: done('heavy'),
       on,
       line: !done('heavy')
-        ? 'You can turn this on once the heavy debt is gone. Until then, every spare dollar there does more.'
+        ? 'You can turn this on once the high-interest debt is gone. Until then, every spare dollar there does more.'
         : !on
           ? 'Off. Turn it on to count what you give as money going out, so your dates include it.'
           : give

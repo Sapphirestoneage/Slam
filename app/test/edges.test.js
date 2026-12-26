@@ -94,7 +94,10 @@ test('income that varies: the plan runs on the typical month and checks the slow
   p.a.slow_month = 1500;
   assert.equal(slowCheck(p).line, 'Covered even in a slow month, with $300 to spare.');
   p.a.slow_month = 900;
-  assert.equal(slowCheck(p).line, 'Short about $300 in a slow month. That gap is the first thing your cushion is for.');
+  assert.equal(
+    slowCheck(p).line,
+    'Short about $300 in a slow month. That gap is the first thing your emergency fund is for.'
+  );
   assert.equal(varies(plan({}, { sources: [{ id: 'g', kind: 'gig', amt: 300, varies: true }] })), true);
   assert.ok(!keys(plan()).includes('slow_month'));
 });

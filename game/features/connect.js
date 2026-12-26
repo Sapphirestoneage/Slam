@@ -82,7 +82,7 @@ function cxShort(t) {
 const CX_ROUTES = [
   [/offer is worth|job offer/i, "offers", "", "Put two offers side by side", 1],
   [/which account gets money first/i, "nxa", "", "See which account is next", 1],
-  [/before you quit|cash cushion before you retire|time your biggest purchases/i, "cdn", "", "Start a countdown"],
+  [/before you quit|cash reserve before you retire|time your biggest purchases/i, "cdn", "", "Start a countdown"],
   [
     /usual order for spending|sell by a rule|first year of withdrawals/i,
     "takeout",

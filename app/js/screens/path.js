@@ -3,19 +3,19 @@
 // move, later steps carry their date. Each step holds the details that belong to it (money flow under step 1,
 // debts under heavy debt, taxes under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=0a1e42e5';
-import * as store from '../store.js?v=0a1e42e5';
-import { road, besideRoad, stepName } from './road.js?v=0a1e42e5';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=0a1e42e5';
-import { returnOf, drawOf } from '../math/retire.js?v=0a1e42e5';
-import { pathView } from '../math/today.js?v=0a1e42e5';
-import { nextMoves } from '../math/moves.js?v=0a1e42e5';
-import { safety } from '../math/outlook.js?v=0a1e42e5';
-import { sharpenCard } from './outlook.js?v=0a1e42e5';
-import { overTime } from './charts.js?v=0a1e42e5';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=0a1e42e5';
-import { moveCard } from './plan.js?v=0a1e42e5';
-import { money, pct } from '../math/fmt.js?v=0a1e42e5';
+import { h, btn, tile, rail, mount } from '../ui.js?v=473cdf9a';
+import * as store from '../store.js?v=473cdf9a';
+import { road, besideRoad, stepName } from './road.js?v=473cdf9a';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=473cdf9a';
+import { returnOf, drawOf } from '../math/retire.js?v=473cdf9a';
+import { pathView } from '../math/today.js?v=473cdf9a';
+import { nextMoves } from '../math/moves.js?v=473cdf9a';
+import { safety } from '../math/outlook.js?v=473cdf9a';
+import { sharpenCard } from './outlook.js?v=473cdf9a';
+import { overTime } from './charts.js?v=473cdf9a';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=473cdf9a';
+import { moveCard } from './plan.js?v=473cdf9a';
+import { money, pct } from '../math/fmt.js?v=473cdf9a';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -54,7 +54,12 @@ export function pathScreen(root, data, go) {
         'summary',
         {},
         h('span', { class: 'mark' }, s.state === 'done' ? '✓' : String(i + 1)),
-        h('span', { class: 'what' }, h('strong', {}, s.act), h('small', {}, stepName(s))),
+        h(
+          'span',
+          { class: 'what' },
+          h('strong', {}, s.act),
+          h('small', {}, s.sub ? `${stepName(s)} · ${s.sub}` : stepName(s))
+        ),
         h('span', { class: 'when' }, s.whenText)
       ),
       h(
@@ -93,7 +98,7 @@ export function pathScreen(root, data, go) {
         )
       : tile('Savings rate', pct(sr.v), 'If what is left over gets saved', sr.how),
     sl.v != null
-      ? tile('In a slow month', money(sl.v), sl.v >= 0 ? 'Still covered' : 'Comes from your cushion', sl.how)
+      ? tile('In a slow month', money(sl.v), sl.v >= 0 ? 'Still covered' : 'Comes from your emergency fund', sl.how)
       : null,
     tile(
       'Safety net',

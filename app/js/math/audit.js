@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=0a1e42e5';
-import { labelOf, MONTHS_FOR } from './flow.js?v=0a1e42e5';
-import { sourceChecks, sourceName, monthly } from './income.js?v=0a1e42e5';
-import { GONE, DEBT_KINDS } from './rules.js?v=0a1e42e5';
-import { REF } from './ref.js?v=0a1e42e5';
+import { steps, answered, laterLevels } from '../flow.js?v=473cdf9a';
+import { labelOf, MONTHS_FOR } from './flow.js?v=473cdf9a';
+import { sourceChecks, sourceName, monthly } from './income.js?v=473cdf9a';
+import { GONE, DEBT_KINDS } from './rules.js?v=473cdf9a';
+import { REF } from './ref.js?v=473cdf9a';
 import {
   val,
   realDebts,
@@ -19,10 +19,10 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=0a1e42e5';
-import { GOALS } from './goalplans.js?v=0a1e42e5';
-import { totals } from './waits.js?v=0a1e42e5';
-import { money, pct, num } from './fmt.js?v=0a1e42e5';
+} from './picture.js?v=473cdf9a';
+import { GOALS } from './goalplans.js?v=473cdf9a';
+import { totals } from './waits.js?v=473cdf9a';
+import { money, pct, num } from './fmt.js?v=473cdf9a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -221,7 +221,7 @@ export function profile(p, data, now = new Date()) {
       // Two to four plain words; the question itself shows on Change. A homeowner's home line does not say "Rent".
       label: s.q.shortBy?.[a[s.q.askKey]] ?? s.q.short ?? s.ask,
       ask: s.ask,
-      value: text ?? (skip ? (s.q.skip ?? 'Skipped') : 'Not answered yet'),
+      value: text ?? (skip ? (s.q.alt ?? 'Skipped') : 'Not answered yet'),
       sure: text ? sureOf(p.st?.[s.key]) : null,
       help: null,
       assumed: false,

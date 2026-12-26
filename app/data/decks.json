@@ -13,7 +13,7 @@
     ["debtfree", "Debt-free"],
     ["bige", "Full emergency fund"],
     ["home", "Buy a home"],
-    ["coast", "Saving can stop"],
+    ["coast", "Coast FI"],
     ["job", "Change or quit a job"]
   ],
   "levers": [
@@ -319,7 +319,7 @@
           "id": "home",
           "kind": "check",
           "layer": "What you control",
-          "title": "The cushion has its own account",
+          "title": "The emergency fund has its own account",
           "text": "A savings account apart from the one you spend from, so it is not spent by accident."
         },
         {

@@ -2,25 +2,25 @@
 // The one-page plan: what a planner would hand across the table, from the numbers the plan already has. It fits one
 // sheet of paper. Every number here is read from the same math as the rest of the app, so no page disagrees with
 // another. pieces() is the checklist behind it: what a planner asks for, what is in, where to add the rest. Pure.
-import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=0a1e42e5';
-import { savingsRate, savingNow, business, soFar } from './picture.js?v=0a1e42e5';
-import { notCounted } from './waits.js?v=0a1e42e5';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=0a1e42e5';
-import { goalPlans } from './goalplans.js?v=0a1e42e5';
-import { retirement, returnOf, drawOf } from './retire.js?v=0a1e42e5';
-import { retiredDraw } from './flow.js?v=0a1e42e5';
-import { forecast } from './forecast.js?v=0a1e42e5';
-import { keyDates, debtDates, safety } from './outlook.js?v=0a1e42e5';
-import { ratios } from './ratios.js?v=0a1e42e5';
-import { taxes } from './tax.js?v=0a1e42e5';
-import { rothLean } from './accounts.js?v=0a1e42e5';
-import { candidates, setAside, payday } from './moves.js?v=0a1e42e5';
-import { pieces } from './pieces.js?v=0a1e42e5';
-import { sized } from './todo.js?v=0a1e42e5';
-import { unnamed } from './gaps.js?v=0a1e42e5';
-import { isRetired } from './income.js?v=0a1e42e5';
-import { DEBT_KINDS } from './rules.js?v=0a1e42e5';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=0a1e42e5';
+import { val, takeHome, spending, minimums, leftOver, netWorth, cushion, bigE } from './picture.js?v=473cdf9a';
+import { savingsRate, business, soFar } from './picture.js?v=473cdf9a';
+import { notCounted } from './waits.js?v=473cdf9a';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS } from './picture.js?v=473cdf9a';
+import { goalPlans } from './goalplans.js?v=473cdf9a';
+import { retirement, returnOf, drawOf } from './retire.js?v=473cdf9a';
+import { retiredDraw } from './flow.js?v=473cdf9a';
+import { forecast } from './forecast.js?v=473cdf9a';
+import { keyDates, debtDates, safety } from './outlook.js?v=473cdf9a';
+import { ratios } from './ratios.js?v=473cdf9a';
+import { taxes } from './tax.js?v=473cdf9a';
+import { rothLean } from './accounts.js?v=473cdf9a';
+import { candidates, setAside, payday } from './moves.js?v=473cdf9a';
+import { pieces } from './pieces.js?v=473cdf9a';
+import { sized } from './todo.js?v=473cdf9a';
+import { unnamed } from './gaps.js?v=473cdf9a';
+import { isRetired } from './income.js?v=473cdf9a';
+import { DEBT_KINDS } from './rules.js?v=473cdf9a';
+import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=473cdf9a';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -41,9 +41,8 @@ const list = v => [].concat(v ?? []);
 // The app's own names in the words of someone who has never opened it: the page is often read by a parent, a partner
 // or another adviser.
 const PLAIN = [
-  [/your cushion\b/, 'your emergency fund'],
   [/^Work optional \(FI\)$/, 'Work optional'],
-  [/^Heavy debt \(8% and up\) gone$/, 'High-interest debt gone'],
+  [/^High-interest debt \(8% and up\) gone$/, 'High-interest debt gone'],
   [/^Not yet accounted for paid off$/, 'The rest of what you owe paid off'],
   [/your FI number/, 'the amount you need'],
 ];
@@ -161,19 +160,10 @@ const ROWS = ['save', 'housing', 'back', 'retrate', 'retire', 'util', 'draw', 'd
 function health(p) {
   const all = ratios(p),
     retired = isRetired(p);
-  return (
-    ROWS.map(id => all.find(r => r.id === id))
-      .filter(r => r && r.v != null && (r.id !== 'debt' || (retired && r.v > 0)))
-      .slice(0, 6)
-      // The savings rate counts what is left over as saved. Until money goes to savings, it is what is possible.
-      .map(r => ({
-        label: r.label,
-        show: r.show,
-        target: r.target,
-        ok: r.ok,
-        possible: r.id === 'save' && !savingNow(p),
-      }))
-  );
+  return ROWS.map(id => all.find(r => r.id === id))
+    .filter(r => r && r.v != null && (r.id !== 'debt' || (retired && r.v > 0)))
+    .slice(0, 6)
+    .map(r => ({ label: r.label, show: r.show, target: r.target, ok: r.ok }));
 }
 
 /** @param {Plan} p */
@@ -265,7 +255,7 @@ export function onePage(p, now = new Date()) {
     then = open.filter(m => m.waits && (m.date || m.needs)).slice(0, 2),
     got = pieces(p),
     net = safety(p),
-    sr = savingsRate(p).v,
+    sr = savingsRate(p),
     left = leftOver(p).v,
     dd = debtDates(p, now),
     debts = realDebts(p).filter(d => !d.pif && !DEBT_KINDS[d.kind]?.inSpending),
@@ -297,8 +287,11 @@ export function onePage(p, now = new Date()) {
           }
         : {
             label: 'Savings rate',
-            value: nc.needs('left') ?? pct(sr),
-            sub: `${savingNow(p) ? '' : 'is possible, '}if what is left over is saved`,
+            // What is left over counts as saved. Until it goes in, the rate is what is possible, with the part going in.
+            value: nc.needs('left') ?? pct(sr.v),
+            sub: sr.sure
+              ? 'of what you earn is saved'
+              : `is possible, if what is left over is saved${sr.going > 0 ? `. ${pct(sr.going)} is going in now` : ''}`,
           },
       {
         label: 'Debt, not the mortgage',

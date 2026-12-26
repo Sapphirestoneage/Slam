@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=0a1e42e5';
-import { notCounted } from './waits.js?v=0a1e42e5';
-import { goalPlan } from './goalplans.js?v=0a1e42e5';
-import { retirement, paceLine } from './retire.js?v=0a1e42e5';
-import { forecast } from './forecast.js?v=0a1e42e5';
-import { path, currentStep } from './path.js?v=0a1e42e5';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=0a1e42e5';
-import { thingsToDo } from './todo.js?v=0a1e42e5';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=0a1e42e5';
-import { retiredDraw } from './flow.js?v=0a1e42e5';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=0a1e42e5';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=473cdf9a';
+import { notCounted } from './waits.js?v=473cdf9a';
+import { goalPlan } from './goalplans.js?v=473cdf9a';
+import { retirement, paceLine } from './retire.js?v=473cdf9a';
+import { forecast } from './forecast.js?v=473cdf9a';
+import { path, currentStep } from './path.js?v=473cdf9a';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=473cdf9a';
+import { thingsToDo } from './todo.js?v=473cdf9a';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=473cdf9a';
+import { retiredDraw } from './flow.js?v=473cdf9a';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=473cdf9a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
   okay: 'A check on where you stand',
   debt: 'Getting out of debt',
-  cushion: 'Having a cushion',
+  cushion: 'Having an emergency fund',
   work: 'Making work optional',
   job: 'A job change',
   goal: 'Something big coming up',
@@ -123,7 +123,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
           `away. ${first.short > 0 ? `Move 1 finds the ${money(first.short)} in between.` : 'That covers the gap.'}`
       );
     }
-    if (cu == null) return say(`Your cushion needs your accounts to measure.${next}`);
+    if (cu == null) return say(`Your emergency fund needs your accounts to measure.${next}`);
     if (nc.needs('cash')) return say(`Your emergency fund ${nc.needs('cash')} before it can be measured.${next}`);
     // Between jobs: one sentence with both numbers, with what still comes in and if that stops (moves.js).
     const rw = candidates(p, now).find(m => m.id === 'runway');

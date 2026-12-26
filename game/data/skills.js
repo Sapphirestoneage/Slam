@@ -1853,11 +1853,11 @@ window.SKILLS = {
     ],
   },
   "cash-safety-net": {
-    name: "Your cash cushion",
+    name: "Your emergency fund",
     skills: [
       [
         "Save your first $1,000",
-        "Build a starter cushion fast.",
+        "Build a starter emergency fund fast.",
         "$1,000 sitting untouched.",
         "Most emergencies are smaller than this.",
         "w",
@@ -1865,7 +1865,7 @@ window.SKILLS = {
       ],
       [
         "Move savings to a high-yield account",
-        "Move your cushion from a near-zero account to a high-yield one.",
+        "Move your emergency fund from a near-zero account to a high-yield one.",
         "Your emergency cash sits in a high-yield account.",
         "The same money earns hundreds of times more interest.",
         "m",
@@ -1968,9 +1968,9 @@ window.SKILLS = {
         "B",
       ],
       [
-        "Build a cash cushion before you retire",
+        "Build a cash reserve before you retire",
         "Save one to three years of spending before you quit.",
-        "The cushion funded on your countdown schedule.",
+        "The cash reserve funded on your countdown schedule.",
         "Protects you if the market drops right as you stop working.",
         "M",
         "A",

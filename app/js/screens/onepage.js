@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/onepage.js.
-import { h, btn, bar, mount } from '../ui.js?v=0a1e42e5';
-import * as store from '../store.js?v=0a1e42e5';
-import { blanksBar } from './openbars.js?v=0a1e42e5';
-import { onePage } from '../math/onepage.js?v=0a1e42e5';
-import { money } from '../math/fmt.js?v=0a1e42e5';
+import { h, btn, bar, mount } from '../ui.js?v=473cdf9a';
+import * as store from '../store.js?v=473cdf9a';
+import { blanksBar } from './openbars.js?v=473cdf9a';
+import { onePage } from '../math/onepage.js?v=473cdf9a';
+import { money } from '../math/fmt.js?v=473cdf9a';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.
@@ -102,8 +102,9 @@ export function sheet(o, name) {
                       'strong',
                       {},
                       r.show,
-                      r.possible
-                        ? h('span', { class: 'smark' }, 'is possible')
+                      // A rate that is only possible so far says so in its own words (math/picture.js savingsRate).
+                      r.ok == null && /possible/.test(r.show)
+                        ? null
                         : mark(r.ok, ['on target', 'room to grow', 'not known'])
                     )
                   )

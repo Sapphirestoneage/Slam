@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=0a1e42e5';
-import { untilKnown } from './waits.js?v=0a1e42e5';
-import { DEBT_KINDS } from './rules.js?v=0a1e42e5';
-import { isRetired } from './income.js?v=0a1e42e5';
-import { retiredRows } from './retired.js?v=0a1e42e5';
-import { unnamed } from './gaps.js?v=0a1e42e5';
-import { retirement } from './retire.js?v=0a1e42e5';
-import { taxes } from './tax.js?v=0a1e42e5';
-import { money, pct, num, UNKNOWN } from './fmt.js?v=0a1e42e5';
+} from './picture.js?v=473cdf9a';
+import { untilKnown } from './waits.js?v=473cdf9a';
+import { DEBT_KINDS } from './rules.js?v=473cdf9a';
+import { isRetired } from './income.js?v=473cdf9a';
+import { retiredRows } from './retired.js?v=473cdf9a';
+import { unnamed } from './gaps.js?v=473cdf9a';
+import { retirement } from './retire.js?v=473cdf9a';
+import { taxes } from './tax.js?v=473cdf9a';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=473cdf9a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -128,8 +128,8 @@ function allRatios(p, mode) {
         'save',
         'Savings rate',
         sr.v,
-        pct(sr.v),
-        sr.v >= 0.5,
+        sr.say,
+        sr.sure ? sr.v >= 0.5 : null,
         '50% or more (about 17 years to FI)',
         'Mr. Money Mustache, The Shockingly Simple Math',
         sr.how,
@@ -174,7 +174,7 @@ function allRatios(p, mode) {
       ),
       row(
         'coast',
-        'Saving can stop, so far',
+        'Coast FI, so far',
         of(ret.invested, ret.coast),
         pct(of(ret.invested, ret.coast)),
         ret.coastDone,
@@ -185,7 +185,7 @@ function allRatios(p, mode) {
       ),
       row(
         'quiet',
-        'Any job will do, so far',
+        'Quiet Quitting FI, so far',
         qq,
         pct(qq),
         ret.quietDone,
@@ -207,7 +207,7 @@ function allRatios(p, mode) {
       ),
       row(
         'cushion',
-        'Cushion',
+        'Emergency fund',
         cu.v,
         `${num(cu.v)} months`,
         months != null && cu.v >= months,
@@ -241,8 +241,8 @@ function allRatios(p, mode) {
       'save',
       'Savings rate',
       sr.v,
-      pct(sr.v),
-      sr.v >= 0.2,
+      sr.say,
+      sr.sure ? sr.v >= 0.2 : null, // in range only once all of it goes in: until then it is what is possible
       '20% or more (15% for retirement)',
       'The 50/30/20 rule; Fidelity',
       sr.how,

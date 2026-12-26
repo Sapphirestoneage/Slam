@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=0a1e42e5';
-import * as store from '../store.js?v=0a1e42e5';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=0a1e42e5';
-import { retirement } from '../math/retire.js?v=0a1e42e5';
-import { candidates } from '../math/moves.js?v=0a1e42e5';
-import { path, currentStep } from '../math/path.js?v=0a1e42e5';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=0a1e42e5';
-import { notCounted } from '../math/waits.js?v=0a1e42e5';
-import { blanksBar } from './openbars.js?v=0a1e42e5';
-import { focusAll } from '../math/focus.js?v=0a1e42e5';
-import * as auth from '../auth.js?v=0a1e42e5';
-import { money, pct } from '../math/fmt.js?v=0a1e42e5';
+import { h, btn, mount } from '../ui.js?v=473cdf9a';
+import * as store from '../store.js?v=473cdf9a';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=473cdf9a';
+import { retirement } from '../math/retire.js?v=473cdf9a';
+import { candidates } from '../math/moves.js?v=473cdf9a';
+import { path, currentStep } from '../math/path.js?v=473cdf9a';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=473cdf9a';
+import { notCounted } from '../math/waits.js?v=473cdf9a';
+import { blanksBar } from './openbars.js?v=473cdf9a';
+import { focusAll } from '../math/focus.js?v=473cdf9a';
+import * as auth from '../auth.js?v=473cdf9a';
+import { money, pct } from '../math/fmt.js?v=473cdf9a';
 
 export function reveal(root, go) {
   const p = store.get(),
     left = leftOver(p).v,
     nw = netWorth(p).v,
-    sr = savingsRate(p).v,
+    sr = savingsRate(p),
     ret = retirement(p),
     nc = notCounted(p);
   const planAge = outlook(p).planAge;
@@ -71,7 +71,7 @@ export function reveal(root, go) {
           )
         : stat(
             'Savings rate, if you save what\u2019s left',
-            nc.needs('left') ?? pct(sr),
+            nc.needs('left') ?? sr.say,
             p.mode === 'fire'
               ? 'FIRE aims for 50% and up: about 17 years to work optional.'
               : 'The usual guideline is 20% or more. The US average is about 5%.',

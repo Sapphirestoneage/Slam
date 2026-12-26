@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=0a1e42e5';
-import * as store from '../store.js?v=0a1e42e5';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=473cdf9a';
+import * as store from '../store.js?v=473cdf9a';
 import {
   steps,
   nextOpen,
@@ -13,16 +13,16 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=0a1e42e5';
-import { ledger } from './ledger.js?v=0a1e42e5';
-import { sharpened } from './outlook.js?v=0a1e42e5';
-import { amount } from './amount.js?v=0a1e42e5';
-import { totalLink } from './total.js?v=0a1e42e5';
-import { sourceList } from './sources.js?v=0a1e42e5';
-import { fiveBeside } from './five.js?v=0a1e42e5';
-import { PARTS, partGraph } from '../math/five.js?v=0a1e42e5';
-import { typicalOf } from '../math/rough.js?v=0a1e42e5';
-import { terms } from '../terms.js?v=0a1e42e5';
+} from '../flow.js?v=473cdf9a';
+import { ledger } from './ledger.js?v=473cdf9a';
+import { sharpened } from './outlook.js?v=473cdf9a';
+import { amount } from './amount.js?v=473cdf9a';
+import { totalLink } from './total.js?v=473cdf9a';
+import { sourceList } from './sources.js?v=473cdf9a';
+import { fiveBeside } from './five.js?v=473cdf9a';
+import { PARTS, partGraph } from '../math/five.js?v=473cdf9a';
+import { typicalOf } from '../math/rough.js?v=473cdf9a';
+import { terms } from '../terms.js?v=473cdf9a';
 
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown).
 let shown = null;
@@ -90,6 +90,12 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
       store.change(pp => step.q.skips.forEach(k => pp.a[k] == null && (pp.st[k] = 'skip')), null, true, false);
     next();
   };
+  // A list page has no one answer to leave empty: the page itself is marked as set aside.
+  const setAside = () => {
+    if (!['ledger', 'sources'].includes(step.q.type)) return done(null, 'skip');
+    store.change(pp => (pp.st[step.key] = 'skip'), null, true);
+    next();
+  };
   // The question that holds the rough total this one is a part of, if it has one (math/guess.js).
   const tq = step.q.total ? data.questions.find(q => q.id === step.q.total) : null;
 
@@ -152,10 +158,10 @@ export function ask(root, data, key, go, from, catchLine, at = null) {
         help ? [btn('Help with this', () => (help.hidden = !help.hidden), 'link'), help] : null,
         step.q.sub ? h('p', { class: 'muted qsub' }, terms(step.q.sub)) : null,
         body,
-        // A tap question can be set aside too, like an amount: Today lists it as skipped until it is answered.
-        // The same link under the answers as an amount has (amount.js): one style on every question.
-        ['pick', 'multi'].includes(step.q.type) ? btn('Skip for now', () => done(null, 'skip'), 'link') : null,
         tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
+        // Every question can wait: a skipped one is a gap in the plan, never an error (SLAM-LIVECALL-1). One link, the
+        // same words, under the answers of every kind of question. Today lists it as skipped until it is answered.
+        btn('Skip for now', setAside, 'link'),
         h(
           'p',
           { class: 'foot' },

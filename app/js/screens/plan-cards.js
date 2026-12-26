@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=0a1e42e5';
-import { edgeLines } from '../math/edges.js?v=0a1e42e5';
-import { terms } from '../terms.js?v=0a1e42e5';
-import * as store from '../store.js?v=0a1e42e5';
-import { steps, debtName, itemName } from '../flow.js?v=0a1e42e5';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0a1e42e5';
+import { h, btn, math } from '../ui.js?v=473cdf9a';
+import { edgeLines } from '../math/edges.js?v=473cdf9a';
+import { terms } from '../terms.js?v=473cdf9a';
+import * as store from '../store.js?v=473cdf9a';
+import { steps, debtName, itemName } from '../flow.js?v=473cdf9a';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=473cdf9a';
 import {
   business,
   annualFees,
@@ -18,14 +18,14 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=0a1e42e5';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=0a1e42e5';
-import { rankGuesses } from '../math/sharpen.js?v=0a1e42e5';
-import { notCounted } from '../math/waits.js?v=0a1e42e5';
-import { debtPlan } from '../math/moves.js?v=0a1e42e5';
-import { taxes } from '../math/tax.js?v=0a1e42e5';
-import { rothLean, nextDollar } from '../math/accounts.js?v=0a1e42e5';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0a1e42e5';
+} from '../math/picture.js?v=473cdf9a';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=473cdf9a';
+import { rankGuesses } from '../math/sharpen.js?v=473cdf9a';
+import { notCounted } from '../math/waits.js?v=473cdf9a';
+import { debtPlan } from '../math/moves.js?v=473cdf9a';
+import { taxes } from '../math/tax.js?v=473cdf9a';
+import { rothLean, nextDollar } from '../math/accounts.js?v=473cdf9a';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=473cdf9a';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -233,7 +233,7 @@ export function bizCard(p) {
     h(
       'p',
       { class: 'muted small' },
-      'The business pays these, so they stay out of your cushion, minimums and moves. What it ' +
+      'The business pays these, so they stay out of your emergency fund, minimums and moves. What it ' +
         'is worth is in your net worth.'
     ),
     h(

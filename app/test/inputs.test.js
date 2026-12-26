@@ -286,3 +286,28 @@ test('a tap question that was skipped counts as skipped, not as answered for goo
   );
   assert.equal(stillOpen(p, data).areas.find(r => r.id === 'you').skipped, 2);
 });
+
+// "Skip for now" is on every kind of question, list pages too. A list set aside lets the flow go on, shows as skipped,
+// and stops showing as skipped once the list is done. The words are the same everywhere: no question has its own.
+test('a list page can be set aside like any question, and no question words its own skip', async () => {
+  const { skipped, steps, answered, nextOpen } = await import('../js/flow.js');
+  const data = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
+  const p = { a: { work: 'job' }, st: {}, debts: [], accounts: [] },
+    debts = () => steps(p, data).find(s => s.key === 'debts');
+  assert.equal(answered(debts(), p), false);
+  p.st.debts = 'skip';
+  assert.equal(answered(debts(), p), true, 'the flow moves on');
+  assert.notEqual(nextOpen(p, data, 'debts')?.key, 'debts');
+  assert.ok(
+    skipped(p, data).some(s => s.key === 'debts'),
+    'and Today lists it as skipped'
+  );
+  p.a.debts_done = true;
+  assert.ok(!skipped(p, data).some(s => s.key === 'debts'), 'done later: no longer skipped');
+  assert.deepEqual(
+    data.questions.filter(q => q.skip).map(q => q.id),
+    [],
+    'a way on in its own words is an answer choice (alt), never the skip'
+  );
+  assert.deepEqual(data.questions.find(q => q.id === 'p_match_amt').altIs, 0, '"No match" is an answer of 0');
+});

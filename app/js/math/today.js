@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=0a1e42e5';
-import { forecast } from './forecast.js?v=0a1e42e5';
-import { outlook, debtDates } from './outlook.js?v=0a1e42e5';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=0a1e42e5';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=0a1e42e5';
-import { notCounted } from './waits.js?v=0a1e42e5';
-import { ladder, retiredDraw } from './flow.js?v=0a1e42e5';
-import { safeToSpend, nextGoal } from './safe.js?v=0a1e42e5';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=0a1e42e5';
-import { candidates, debtPlan } from './moves.js?v=0a1e42e5';
-import { DEBT_KINDS, RULES } from './rules.js?v=0a1e42e5';
-import { drawTile } from './retired.js?v=0a1e42e5';
-import { netWorthPath } from './live.js?v=0a1e42e5';
+import { path, currentStep } from './path.js?v=473cdf9a';
+import { forecast } from './forecast.js?v=473cdf9a';
+import { outlook, debtDates } from './outlook.js?v=473cdf9a';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=473cdf9a';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=473cdf9a';
+import { notCounted } from './waits.js?v=473cdf9a';
+import { ladder, retiredDraw } from './flow.js?v=473cdf9a';
+import { safeToSpend, nextGoal } from './safe.js?v=473cdf9a';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=473cdf9a';
+import { candidates, debtPlan } from './moves.js?v=473cdf9a';
+import { DEBT_KINDS, RULES } from './rules.js?v=473cdf9a';
+import { drawTile } from './retired.js?v=473cdf9a';
+import { netWorthPath } from './live.js?v=473cdf9a';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -211,7 +211,7 @@ export function fourNumbers(p, now = new Date()) {
     },
     {
       // Two dates: the big one is the heavy debt, so the tile is named for it and the line under it has the rest.
-      label: debts.length && dd.two ? 'Heavy debt gone' : 'Debt-free date',
+      label: debts.length && dd.two ? 'High-interest debt gone' : 'Debt-free date',
       value:
         nc.needs('paid') ??
         (!debts.length

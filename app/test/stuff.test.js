@@ -116,7 +116,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
   assert.ok(dd.two && dd.heavy < dd.all);
   assert.equal(outlook(two, now).heavyFree, dd.heavy);
   // The tile is named for the date it shows (think-aloud test, Dec 26 2026): not "Debt-free date" over the first one.
-  assert.equal(fourNumbers(two, now)[2].label, 'Heavy debt gone');
+  assert.equal(fourNumbers(two, now)[2].label, 'High-interest debt gone');
   assert.match(fourNumbers(two, now)[2].sub, /^Debt at 8% and up\. All debt gone by [A-Z][a-z]{2} 20\d\d\.$/);
   assert.match(fourNumbers(two, now)[2].how, /pushes for the first date/);
   assert.deepEqual(
@@ -124,7 +124,7 @@ test('the four numbers: safe to spend, net worth, the debt-free date, the time t
       .filter(d => /free$/.test(d.id))
       .map(d => [d.id, d.label, d.m]),
     [
-      ['heavyfree', 'Heavy debt (8% and up) gone', dd.heavy],
+      ['heavyfree', 'High-interest debt (8% and up) gone', dd.heavy],
       ['debtfree', 'All debt gone', dd.all],
     ]
   );
