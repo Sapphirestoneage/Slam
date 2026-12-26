@@ -44,7 +44,7 @@ The SLAM app keeps one object, the plan (`js/store.js`). Every screen reads it a
 | `yearly` | The year of the last yearly review ("Still true?" for every premise, and the new limits). | `screens/keep.js` | `math/keep.js` |
 | `stretches` | Changes ahead added from a simulator (a raise, a move, a child): what changes and when. | `math/scen.js`, `screens/decks.js`, `screens/outlook.js`, `screens/recur.js` | `math/forecast.js`, `math/states.js`, `screens/five.js` |
 | `assume` | The person's own return and withdrawal rates. | `math/scen.js` | `math/five.js`, `math/flow.js`, `math/outlook.js`, `math/retire.js`, `math/retired.js` |
-| `skills` | The skills done, by skill id, with the day. | `screens/skills.js` | `math/levels.js` |
+| `skills` | The skills done, by skill id, with the day. | `screens/goals.js`, `screens/skills.js` | `math/goalplans.js`, `math/levels.js` |
 | `sims` | The last choices in each simulator, by simulator id. | `screens/recur.js` | none |
 | `quiz` | Each finished quiz, by quiz id. | `screens/more.js` | none |
 | `later` | The choices on "After work stops". | `screens/later-top.js`, `screens/ledger-line.js` | `math/after.js`, `math/audit.js`, `math/book.js`, `screens/export.js`, `screens/later.js`, `screens/markets.js` |

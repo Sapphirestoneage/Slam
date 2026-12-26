@@ -174,3 +174,50 @@ export const SIM = {
   sideTax: 0.25, // set aside from side income for tax (self-employment 15.3% plus income tax, rounded)
   workHours: (40 * 52) / 12, // a full-time month
 };
+
+// Skills that lower a goal's price (js/math/goalplans.js, SLAM-VISION-1 part 4): for each kind of goal, skills of
+// the skill tree (game/data/skills.js, by id) with the share of the price each one could take off, low to high.
+// EVERY ROW IS A GUESS, read Dec 26 2026. No public table gives a saving as a share of a goal's price, so each
+// range is SLAM's own guess; where a public source shows that the saving is real, it is named, and the share is
+// still SLAM's reading of it. The app shows the middle of the range, the range itself, and the word Guess.
+const OWN = 'SLAM\u2019s own guess';
+const skillRow = (skill, low, high, source = OWN) => ({ skill, low, high, source, date: '2026-12-26', guess: true });
+export const GOAL_SKILLS = {
+  travel: [
+    skillRow('credit-cards:7', 0.03, 0.1), // a signup bonus
+    skillRow('credit-cards:10', 0.15, 0.4), // a big trip on points
+    skillRow('deals-smart-buying:5', 0.1, 0.25), // in its cheap season
+  ],
+  home: [
+    skillRow('credit-cards:2', 0.01, 0.03), // a score of 740: lower loan fees and rate
+    skillRow(
+      'real-estate:1', // read (and compare) mortgage offers
+      0.02,
+      0.05,
+      `${OWN}, from Freddie Mac, "Why Are Consumers Leaving Money On The Table?" (2018): one more rate quote ` +
+        'saves about $1,500 over the loan, five quotes about $3,000'
+    ),
+  ],
+  car: [skillRow('deals-smart-buying:8', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
+  wedding: [skillRow('deals-smart-buying:17', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
+  baby: [skillRow('deals-smart-buying:3', 0.05, 0.15), skillRow('insurance-protection:1', 0.03, 0.1)],
+  school: [
+    skillRow(
+      'tax-strategy:4', // every credit you qualify for
+      0.03,
+      0.1,
+      `${OWN}, from IRS Publication 970: the American Opportunity credit is up to $2,500 a year for each student`
+    ),
+    skillRow('deals-smart-buying:3', 0.01, 0.03), // used books and gear
+  ],
+  tuition: [
+    skillRow('family-generational-wealth:5', 0.02, 0.08), // a 529 plan and its state tax break
+    skillRow(
+      'tax-strategy:4',
+      0.03,
+      0.1,
+      `${OWN}, from IRS Publication 970: the American Opportunity credit is up to $2,500 a year for each student`
+    ),
+  ],
+  other: [skillRow('deals-smart-buying:5', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
+};

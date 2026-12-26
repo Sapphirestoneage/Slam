@@ -2,12 +2,12 @@
 // Goals with a cost and a date. A goal before work stops is a monthly amount: what others cover and cash above the
 // cushion come off first, and it waits until the heavy debt is gone. A goal after work stops is spending at an age,
 // paid from the retirement money, so it is part of the retirement number. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=8b8a0832';
-import { ladder } from './flow.js?v=8b8a0832';
-import { debtPlan } from './moves.js?v=8b8a0832';
-import { monthYear, addMonths } from './fmt.js?v=8b8a0832';
-import { isRetired } from './income.js?v=8b8a0832';
-import { RULES } from './rules.js?v=8b8a0832';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=ce0b67e1';
+import { ladder } from './flow.js?v=ce0b67e1';
+import { debtPlan } from './moves.js?v=ce0b67e1';
+import { isRetired } from './income.js?v=ce0b67e1';
+import { RULES, GOAL_SKILLS } from './rules.js?v=ce0b67e1';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=ce0b67e1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -43,6 +43,45 @@ export function goalWhen(p, when) {
   const after = age != null && (isRetired(p) || when === 'after' || (when !== 'before' && age + years >= stop));
   return { years: Math.max(after ? 0 : 1, years), side: after ? 'after' : 'before' };
 }
+// Three prices for a goal (RULES GOAL_SKILLS, every row a guess): full, with the skills you have (the ones marked
+// done on Learn, p.skills) and with every skill listed for this kind of goal. Each skill takes the middle of its
+// range off what is left after the one before, so two skills never take off more than the whole price.
+// S: the skill tree (game/data/skills.js), for the names. Without it a skill is named by its id.
+/** @param {Plan} p @param {{kind?: string, cost?: number}} g */
+export function skillPrices(p, g, S = null) {
+  const rows = (GOAL_SKILLS[g.kind] ?? []).map(r => {
+      const [group, i] = r.skill.split(':');
+      return {
+        ...r,
+        mid: (r.low + r.high) / 2,
+        has: !!p.skills?.[r.skill],
+        name: S?.[group]?.skills[i]?.[0] ?? r.skill,
+      };
+    }),
+    cost = g.cost ?? 0,
+    at = (list, k) => Math.round(cost * list.reduce((t, r) => t * (1 - r[k]), 1)),
+    has = rows.filter(r => r.has),
+    say = list => list.map(r => `${r.name} ${pct(r.mid, 1)} (${pct(r.low)} to ${pct(r.high)})`).join(', ');
+  return {
+    rows,
+    full: cost,
+    have: at(has, 'mid'),
+    could: at(rows, 'mid'),
+    // The range of the lowest price: every skill at the high end of its range, then at the low end.
+    couldLow: at(rows, 'high'),
+    couldHigh: at(rows, 'low'),
+    how: !rows.length
+      ? 'No skill is listed for this kind of goal yet.'
+      : `Full price ${money(cost)}. ` +
+        (has.length
+          ? `With the skills you have: ${say(has)}, each taken off what is left, ${money(at(has, 'mid'))}. `
+          : '') +
+        `With every skill here: ${say(rows)}, ${money(at(rows, 'mid'))} (between ${money(at(rows, 'high'))} and ` +
+        `${money(at(rows, 'low'))}). Each saving is a guess: the middle of a range, not a promise. ` +
+        [...new Set(rows.map(r => r.source))].join('. ') +
+        '.',
+  };
+}
 // The dates to tap for a new goal: the four spans, then ages ahead (every five years at first, then every ten), then
 // no date. 'open' is not kept: the next tap, before or after work stops, is.
 /** @param {Plan} p */
@@ -69,7 +108,11 @@ const dated = p =>
     ...(p.goals ?? []),
   ])
     .filter(g => GOALS[g.kind] && g.cost != null && goalWhen(p, g.when))
-    .map(g => ({ ...g, help: Math.min(g.cost, g.help ?? 0), ...goalWhen(p, g.when) }));
+    .map(g => {
+      // price: what the goal costs with the skills the person has. The monthly amount is worked out from it.
+      const price = skillPrices(p, g).have;
+      return { ...g, price, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
+    });
 // The goals before work stops, each as a monthly amount. fits: this goal and the ones before it fit in what is
 // left over.
 /** @param {Plan} p */
@@ -89,9 +132,9 @@ export function goalPlans(p, now = new Date()) {
     .map(g => {
       const months = Math.round(g.years * 12),
         help = g.help,
-        mine = Math.round(Math.min(own, g.cost - help)),
+        mine = Math.round(Math.min(own, g.price - help)),
         starts = wait < months ? wait : 0,
-        monthly = Math.ceil((g.cost - help - mine) / (months - starts) / 10) * 10;
+        monthly = Math.ceil((g.price - help - mine) / (months - starts) / 10) * 10;
       own -= mine;
       used += monthly;
       return {
@@ -101,6 +144,7 @@ export function goalPlans(p, now = new Date()) {
         side: 'before',
         when: g.when,
         cost: g.cost,
+        price: g.price,
         months,
         monthly,
         help,
@@ -124,8 +168,9 @@ export function afterGoals(p) {
       name: GOALS[g.kind],
       side: 'after',
       cost: g.cost,
+      price: g.price,
       help: g.help,
-      net: g.cost - g.help,
+      net: g.price - g.help,
       age: Math.round(age + g.years),
       years: Math.max(1, Math.round(g.repeat ?? 1)),
       by: `age ${Math.round(age + g.years)}`,

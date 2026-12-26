@@ -2,14 +2,14 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=8b8a0832';
-import { val, leftOver, netWorth, toPay } from './picture.js?v=8b8a0832';
-import { goalPlans } from './goalplans.js?v=8b8a0832';
-import { forecast } from './forecast.js?v=8b8a0832';
-import { debtPlan } from './moves.js?v=8b8a0832';
-import { pathView } from './today.js?v=8b8a0832';
-import { guesses } from './sharpen.js?v=8b8a0832';
-import { goalLean } from './values.js?v=8b8a0832';
+import { money, addMonths, monthYear } from './fmt.js?v=ce0b67e1';
+import { val, leftOver, netWorth, toPay } from './picture.js?v=ce0b67e1';
+import { goalPlans } from './goalplans.js?v=ce0b67e1';
+import { forecast } from './forecast.js?v=ce0b67e1';
+import { debtPlan } from './moves.js?v=ce0b67e1';
+import { pathView } from './today.js?v=ce0b67e1';
+import { guesses } from './sharpen.js?v=ce0b67e1';
+import { goalLean } from './values.js?v=ce0b67e1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -87,10 +87,10 @@ function cans(p, now) {
   }
   let t = 0;
   for (const g of rankedGoals(p, now)) {
-    t = left > 0 && t != null ? t + Math.ceil(g.cost / left) : null;
+    t = left > 0 && t != null ? t + Math.ceil(g.price / left) : null;
     out.push({
       id: g.id,
-      label: `Money for ${g.name}: ${money(g.cost)}`,
+      label: `Money for ${g.name}: ${money(g.price)}`,
       kind: 'goal',
       can: t,
       when: g.when,

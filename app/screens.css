@@ -1838,3 +1838,11 @@ main.progress .amt small {
   color: var(--muted);
   font-size: var(--t-xs);
 }
+/* ==== goals.js ====
+   A goal's three prices and the skills behind them. */
+.gprices {
+  margin-top: 8px;
+}
+.gprices .fold {
+  margin: 6px 0;
+}

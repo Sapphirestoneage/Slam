@@ -14,18 +14,18 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=8b8a0832';
-import { retirement, returnOf, drawOf } from './retire.js?v=8b8a0832';
-import { debtPlan } from './moves.js?v=8b8a0832';
-import { labelOf, ladder } from './flow.js?v=8b8a0832';
-import { forecast } from './forecast.js?v=8b8a0832';
-import { afterWork } from './later.js?v=8b8a0832';
-import { goalPlans, afterGoals } from './goalplans.js?v=8b8a0832';
-import { taxes } from './tax.js?v=8b8a0832';
-import { isRetired } from './income.js?v=8b8a0832';
-import { notCounted } from './waits.js?v=8b8a0832';
-import { RULES, DEBT_KINDS } from './rules.js?v=8b8a0832';
-import { money, pct, months as span } from './fmt.js?v=8b8a0832';
+} from './picture.js?v=ce0b67e1';
+import { retirement, returnOf, drawOf } from './retire.js?v=ce0b67e1';
+import { debtPlan } from './moves.js?v=ce0b67e1';
+import { labelOf, ladder } from './flow.js?v=ce0b67e1';
+import { forecast } from './forecast.js?v=ce0b67e1';
+import { afterWork } from './later.js?v=ce0b67e1';
+import { goalPlans, afterGoals } from './goalplans.js?v=ce0b67e1';
+import { taxes } from './tax.js?v=ce0b67e1';
+import { isRetired } from './income.js?v=ce0b67e1';
+import { notCounted } from './waits.js?v=ce0b67e1';
+import { RULES, DEBT_KINDS } from './rules.js?v=ce0b67e1';
+import { money, pct, months as span } from './fmt.js?v=ce0b67e1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -125,7 +125,7 @@ export function growth(p, now = new Date()) {
   }
   const plan = ages.map((a, i) => (down && a > stop ? Math.round(down.median[a - stop]) : (fc.vals[i] ?? null))),
     marks = [
-      ...goalPlans(p, now).map(g => ({ age: Math.round(age + g.months / 12), name: g.name, cost: g.cost })),
+      ...goalPlans(p, now).map(g => ({ age: Math.round(age + g.months / 12), name: g.name, cost: g.price })),
       ...afterGoals(p).map(g => ({ age: Math.max(g.age, stop), name: g.name, cost: g.net })),
     ]
       .filter(m => m.age <= end)

@@ -6,15 +6,15 @@
 // The date: a monthly number (income, spending, what is left, the emergency fund, the debt date, a goal) is read
 // for the month the last life change has begun, so the month is compared like with like, in today's dollars. The
 // retirement number comes from the whole plan run forward. Net worth is read for that same month. Pure.
-import { takeHome, spending, netWorth } from './picture.js?v=8b8a0832';
-import { timeline, forecast } from './forecast.js?v=8b8a0832';
-import { simPlan, openSim, what } from './scen.js?v=8b8a0832';
-import { five } from './five.js?v=8b8a0832';
-import { debtDates } from './outlook.js?v=8b8a0832';
-import { debtPlan } from './moves.js?v=8b8a0832';
-import { goalPlans, afterGoals } from './goalplans.js?v=8b8a0832';
-import { isRetired } from './income.js?v=8b8a0832';
-import { money, short, monthYear, addMonths } from './fmt.js?v=8b8a0832';
+import { takeHome, spending, netWorth } from './picture.js?v=ce0b67e1';
+import { timeline, forecast } from './forecast.js?v=ce0b67e1';
+import { simPlan, openSim, what } from './scen.js?v=ce0b67e1';
+import { five } from './five.js?v=ce0b67e1';
+import { debtDates } from './outlook.js?v=ce0b67e1';
+import { debtPlan } from './moves.js?v=ce0b67e1';
+import { goalPlans, afterGoals } from './goalplans.js?v=ce0b67e1';
+import { isRetired } from './income.js?v=ce0b67e1';
+import { money, short, monthYear, addMonths } from './fmt.js?v=ce0b67e1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STATE_KEYS = ['gap', 'cushion', 'debt', 'future', 'worth', 'income', 'spending'];

@@ -6,10 +6,10 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=8b8a0832';
-import { rateAssumed, couple } from './picture.js?v=8b8a0832';
-import { itemName } from '../flow.js?v=8b8a0832';
-import { money } from './fmt.js?v=8b8a0832';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=ce0b67e1';
+import { rateAssumed, couple } from './picture.js?v=ce0b67e1';
+import { itemName } from '../flow.js?v=ce0b67e1';
+import { money } from './fmt.js?v=ce0b67e1';
 
 /** @typedef {import('../types.js').Plan} Plan */
 

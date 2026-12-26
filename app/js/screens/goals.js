@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, math } from '../ui.js?v=8b8a0832';
-import * as store from '../store.js?v=8b8a0832';
-import { leftOver } from '../math/picture.js?v=8b8a0832';
-import { everyGoal, goalWhen, whenChoices, GOALS } from '../math/goalplans.js?v=8b8a0832';
-import { goalMoves } from '../math/goalmoves.js?v=8b8a0832';
-import { money } from '../math/fmt.js?v=8b8a0832';
-import { statesOf } from './states.js?v=8b8a0832';
+import { h, btn, chip, math, status } from '../ui.js?v=ce0b67e1';
+import * as store from '../store.js?v=ce0b67e1';
+import { leftOver } from '../math/picture.js?v=ce0b67e1';
+import { everyGoal, goalWhen, whenChoices, skillPrices, GOALS } from '../math/goalplans.js?v=ce0b67e1';
+import { goalMoves } from '../math/goalmoves.js?v=ce0b67e1';
+import { money, pct } from '../math/fmt.js?v=ce0b67e1';
+import { loadTree } from './skills.js?v=ce0b67e1';
+import { statesOf } from './states.js?v=ce0b67e1';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const SIDES = [
@@ -20,6 +21,71 @@ const REPEATS = [
   [10, 'Each year for 10 years'],
 ];
 const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// Three prices for a goal and the skills behind them (math/goalplans.js skillPrices; every saving is a guess). The
+// skills are ticked here or on Learn: one list (p.skills). Their names come with the skill tree, fetched when the
+// fold is first opened. open: the goals whose fold is open, kept over a redraw.
+const open = new Set();
+function prices(p, g, go, redraw) {
+  const sp = skillPrices(p, g);
+  if (!sp.rows.length) return null;
+  const list = h('div', {
+      class: 'chips wrap',
+      role: 'group',
+      'aria-label': `Skills that lower the price of ${g.name}`,
+    }),
+    how = h('div', {});
+  const tick = r => {
+    const y = window.scrollY;
+    store.change(
+      pp => {
+        if (r.has) delete pp.skills?.[r.skill];
+        else (pp.skills ??= {})[r.skill] = new Date().toISOString().slice(0, 10);
+      },
+      `${r.has ? 'Not done after all' : 'Marked done'}: ${r.name}`
+    );
+    redraw();
+    window.scrollTo(0, y);
+  };
+  const fill = async () => {
+    const named = skillPrices(p, g, await loadTree().catch(() => null));
+    list.replaceChildren(
+      ...named.rows.map(r =>
+        chip(r.name, `about ${pct(r.mid, 1)} off (${pct(r.low)} to ${pct(r.high)})`, r.has, () => tick(r))
+      )
+    );
+    how.replaceChildren(math(named.how));
+  };
+  const row = (label, v, more = '') => h('li', {}, h('span', {}, label), h('strong', {}, money(v) + more));
+  if (open.has(g.id)) fill();
+  return h(
+    'div',
+    { class: 'gprices' },
+    h(
+      'ul',
+      { class: 'list stmt' },
+      row('Full price', sp.full),
+      row('With skills you have', sp.have),
+      row('With skills you could learn', sp.could, ` (${money(sp.couldLow)} to ${money(sp.couldHigh)})`)
+    ),
+    h(
+      'details',
+      {
+        class: 'fold',
+        open: open.has(g.id) || null,
+        ontoggle: e => {
+          if (e.target.open && !open.has(g.id)) fill();
+          open[e.target.open ? 'add' : 'delete'](g.id);
+        },
+      },
+      h('summary', {}, h('span', {}, 'Skills that lower this price '), status('guess')),
+      h('p', { class: 'muted small' }, 'Tap the ones you have done. Learn keeps the same list.'),
+      list,
+      how
+    ),
+    g.kind === 'travel' ? btn('See which card fits this trip', () => go('cards'), 'ghost small') : null
+  );
+}
 
 export function goalsCard(p, go, redraw) {
   const list = everyGoal(p),
@@ -119,7 +185,8 @@ export function goalsCard(p, go, redraw) {
                 ),
                 st(`goal:${g.id}`),
                 m ? h('p', { class: 'small' }, h('span', { class: 'label' }, 'What it moves '), m.say) : null,
-                m?.how ? math(m.how) : null
+                m?.how ? math(m.how) : null,
+                prices(p, g, go, redraw)
               ),
               g.id === 'goal'
                 ? btn('Change', () => go('q/goal_kind?from=plan'), 'ghost small')

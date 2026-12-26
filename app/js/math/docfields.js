@@ -10,10 +10,10 @@
 // (line: the id of the card, loan or account the person said it belongs to). Never the file, never its name, never
 // a line of its text.
 // A value from a document replaces an empty field, a guess and a typed "close" number. Pure.
-import { FIELDS, GROUPS, base, fieldOf } from './doclist.js?v=8b8a0832';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE, PAYS_A_MONTH } from './rules.js?v=8b8a0832';
-import { PAY } from './payref.js?v=8b8a0832';
-import { cents } from './fmt.js?v=8b8a0832';
+import { FIELDS, GROUPS, base, fieldOf } from './doclist.js?v=ce0b67e1';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, PAYS_A_MONTH } from './rules.js?v=ce0b67e1';
+import { PAY } from './payref.js?v=ce0b67e1';
+import { cents } from './fmt.js?v=ce0b67e1';
 
 /** @typedef {import('../types.js').Plan} Plan */
 

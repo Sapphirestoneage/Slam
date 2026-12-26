@@ -2,13 +2,13 @@
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. Nothing new
 // is worked out here: the whole plan is run twice (math/forecast.js), once as it is and once on a copy with that
 // one goal taken out. A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=8b8a0832';
-import { everyGoal } from './goalplans.js?v=8b8a0832';
-import { returnOf } from './retire.js?v=8b8a0832';
-import { isRetired } from './income.js?v=8b8a0832';
-import { notCounted } from './waits.js?v=8b8a0832';
-import { agesSay } from './outlook.js?v=8b8a0832';
-import { money, pct } from './fmt.js?v=8b8a0832';
+import { forecast } from './forecast.js?v=ce0b67e1';
+import { everyGoal } from './goalplans.js?v=ce0b67e1';
+import { returnOf } from './retire.js?v=ce0b67e1';
+import { isRetired } from './income.js?v=ce0b67e1';
+import { notCounted } from './waits.js?v=ce0b67e1';
+import { agesSay } from './outlook.js?v=ce0b67e1';
+import { money, pct } from './fmt.js?v=ce0b67e1';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).

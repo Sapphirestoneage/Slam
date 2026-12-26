@@ -3,8 +3,21 @@
 // adds to the retirement number and to spending by age, what each goal moves, and the growth chart for a whole life.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { goalWhen, goalPlans, afterGoals, goalPile, goalYears, whenChoices, stopAge } from '../js/math/goalplans.js';
+import { GOAL_SKILLS } from '../js/math/rules.js';
+import {
+  goalWhen,
+  goalPlans,
+  afterGoals,
+  everyGoal,
+  goalPile,
+  goalYears,
+  whenChoices,
+  stopAge,
+  skillPrices,
+  GOALS,
+} from '../js/math/goalplans.js';
 import { goalMoves, withoutGoal } from '../js/math/goalmoves.js';
 import { forecast } from '../js/math/forecast.js';
 import { retirement } from '../js/math/retire.js';
@@ -278,4 +291,94 @@ test('every client: goals on both sides run, and a number that waits keeps waiti
     }
     assert.equal(JSON.stringify(p), kept, `${c.id}: the plan is not touched`);
   }
+});
+
+// ---- Part 4: skills lower a goal's price ----
+const S = new Function(
+  'window',
+  `${readFileSync(new URL('../../game/data/skills.js', import.meta.url), 'utf8')};return window.SKILLS`
+)({});
+
+test('the map: every kind of goal has skills, every skill is in the skill tree, every row is a guess with a source', () => {
+  assert.deepEqual(Object.keys(GOAL_SKILLS).sort(), Object.keys(GOALS).sort());
+  for (const [kind, rows] of Object.entries(GOAL_SKILLS)) {
+    assert.ok(rows.length >= 1, kind);
+    for (const r of rows) {
+      const [group, i] = r.skill.split(':');
+      assert.ok(S[group]?.skills[i], `${kind}: ${r.skill} is in the skill tree`);
+      assert.ok(r.low > 0 && r.low < r.high && r.high <= 0.5, `${kind} ${r.skill}: ${r.low} to ${r.high}`);
+      assert.equal(r.guess, true);
+      assert.match(r.source, /SLAM\u2019s own guess/);
+      assert.match(r.date, /^\d{4}-\d\d-\d\d$/);
+    }
+  }
+});
+
+test('three prices for a trip, worked by hand', () => {
+  const p = base(),
+    g = { kind: 'travel', cost: 20000 };
+  // No skill done: with skills you have is the full price.
+  let sp = skillPrices(p, g, S);
+  assert.deepEqual([sp.full, sp.have], [20000, 20000]);
+  // Every skill at the middle of its range: a signup bonus 6.5% (3% to 10%), a trip on points 27.5% (15% to 40%),
+  // the cheap season 17.5% (10% to 25%), each off what is left: 20,000 x 0.935 x 0.725 x 0.825 = 11,185.
+  assert.equal(sp.could, 11185);
+  // The range: all at the high end 20,000 x 0.90 x 0.60 x 0.75 = 8,100; all at the low end
+  // 20,000 x 0.97 x 0.85 x 0.90 = 14,841.
+  assert.deepEqual([sp.couldLow, sp.couldHigh], [8100, 14841]);
+  assert.deepEqual(
+    sp.rows.map(r => r.name),
+    ['Earn a signup bonus', 'Book a big trip on points', 'Buy things in their cheap season']
+  );
+  // One skill done on Learn (p.skills): the cheap season. 20,000 x 0.825 = 16,500.
+  p.skills = { 'deals-smart-buying:5': '2026-12-01' };
+  sp = skillPrices(p, g, S);
+  assert.equal(sp.have, 16500);
+  assert.match(sp.how, /With the skills you have: Buy things in their cheap season 17.5% \(10% to 25%\).*\$16,500/);
+  assert.match(sp.how, /a guess/);
+  // A kind with no row, or no cost yet: nothing to take off.
+  assert.equal(skillPrices(p, { kind: 'nope', cost: 500 }).have, 500);
+  assert.equal(skillPrices(p, { kind: 'travel' }).have, 0);
+});
+
+test('ticking a skill changes the monthly amount, and the chips and what it moves follow', () => {
+  // A plan with no cash above the cushion, so the whole price is saved month by month.
+  const p = base();
+  p.accounts[0].bal = 18000; // exactly the cushion: 6 months of $3,000
+  p.goals = [{ id: 'g1', kind: 'travel', cost: 20000, when: 'y2' }];
+  // 20,000 / 24 months = 833.33, to the next $10: $840 a month.
+  assert.equal(goalPlans(p, NOW)[0].monthly, 840);
+  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$840 a month, fits');
+  const slow = goalMoves(p, 'g1', NOW);
+  p.skills = { 'deals-smart-buying:5': '2026-12-01' };
+  // 16,500 / 24 = 687.50, to the next $10: $690 a month. The full price is still said.
+  const g = goalPlans(p, NOW)[0];
+  assert.deepEqual([g.cost, g.price, g.monthly], [20000, 16500, 690]);
+  assert.equal(threeStates(p, 'goal:g1', NOW).now.say, '$690 a month, fits');
+  const quick = goalMoves(p, 'g1', NOW);
+  assert.match(quick.how, /\$690 a month goes to it/);
+  assert.ok(quick.age[1] <= slow.age[1]);
+  // A goal after work stops: the spend at that age is the lower price too. Points and season: 0.725 x 0.825.
+  p.skills['credit-cards:10'] = '2026-12-02';
+  p.goals = [{ id: 'g2', kind: 'travel', cost: 20000, when: 'age:70' }];
+  // 20,000 x 0.725 x 0.825 = 11,962.50, to the dollar.
+  near(afterGoals(p)[0].net, 11962.5, 0.5);
+});
+
+test('every client: the three prices run for every kind of goal, with and without skills', () => {
+  for (const c of CLIENTS)
+    for (const kind of Object.keys(GOALS)) {
+      const p = structuredClone(c.plan);
+      p.goals = [{ id: 'g1', kind, cost: 30000, when: 'y5' }];
+      const none = skillPrices(p, p.goals[0], S);
+      p.skills = Object.fromEntries(GOAL_SKILLS[kind].map(r => [r.skill, '2026-12-01']));
+      const all = skillPrices(p, p.goals[0], S),
+        g = everyGoal(p, NOW).find(x => x.id === 'g1');
+      assert.equal(none.have, 30000, `${c.id} ${kind}`);
+      assert.equal(all.have, all.could, `${c.id} ${kind}`);
+      assert.ok(all.couldLow <= all.could && all.could <= all.couldHigh && all.couldHigh < 30000, `${c.id} ${kind}`);
+      assert.equal(g.price, all.could, `${c.id} ${kind}`);
+      assert.ok(goalMoves(p, 'g1', NOW).say.length > 10, `${c.id} ${kind}`);
+      assert.doesNotMatch(all.how, /\u2014|undefined|NaN/);
+    }
 });
