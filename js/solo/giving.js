@@ -15,6 +15,7 @@ import { answer, onFile } from '../journey.js';
 import { crDayWords } from '../math/career.js';
 import { pack } from '../start/link.js';
 import { GV_RULES, GV_BASES, gvIsGiving, gvRate, gvTarget, gvGift, gvBunch, gvEnvelopes, gvCredit } from '../math/giving.js';
+import { gvVolunteer } from '../math/volunteer.js'; // backlog BL.7: volunteer hours next to the share
 
 const $ = id => document.getElementById(id);
 const k = key => `gv_${key}`;
@@ -26,6 +27,7 @@ const math = (id, lines) => (lines.filter(Boolean).length ? fold(id, 'Show the m
 const pct = v => `${Math.round(v * 1000) / 10}%`;
 const round = v => money(Math.round(v));
 const one = v => String(Math.round(v * 10) / 10);
+const wageWords = v => `$${(Math.round(v * 100) / 100).toFixed(2)}`; // an hourly wage keeps its cents, so hours x wage adds up on the page
 const head = (title, level) => h('div.st-row', { style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h2', { style: { margin: 0 } }, title), tag(level));
 const tiles = list => h('div.st-tiles', {}, list.map(([l, v, s]) => h('div.st-tile', {}, h('div.st-small.st-soft', {}, l), h('div.v', {}, v), s ? h('div.st-small.st-soft', {}, s) : null)));
 const bar = (v, label) => h('div.st-pv', {}, h('div.st-pbar', { role: 'progressbar', 'aria-label': label, 'aria-valuenow': String(Math.round((v ?? 0) * 100)), 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i', { style: { width: `${Math.round((v ?? 0) * 100)}%` } })));
@@ -101,6 +103,21 @@ function page(api) {
       mv ? `Days: your plan's FI date runs twice, as it is and with the gift ${monthly ? `taken from what you invest each month, and a freedom number ${round(move.fi)} larger so it can go on after work` : 'paid now from what you have invested'}.` : 'Days need your plan\'s FI date: what comes in, what goes out and what you have invested.',
       G.grown != null ? `Grown: ${monthly ? `${round(G.amount)} a month` : round(G.amount)} at ${pct(x.realReturn)} a year after inflation for ${one(G.years)} years = ${round(G.grown)}.` : null]) : null);
 
+  // ---------- volunteer hours (backlog BL.7) ----------
+  const V = gvVolunteer({ hours: get('volHours'), wage, count: get('volCount') === true, target: Tg });
+  const volCard = h('div.st-card', { id: 'gv-vol' }, head('Hours you volunteer', V.ready ? (wageGuess ? 'Guess' : 'Close') : null),
+    h('p.st-soft', {}, 'Time given is giving too. This puts your hours next to your money, at what an hour of your work pays you.'),
+    numBox('Hours you volunteer in a month', get('volHours'), [0, 2, 4, 8, 12, 20], (v, t) => (t ? keep('volHours', v) : set('volHours', v)), { id: 'gv_volHours', help: 'A rough number is enough.', unit: 'hours' }),
+    h('div.st-field', {}, h('div.st-flabel', {}, 'Count the hours toward your share?'), h('div.st-chips', { role: 'group', 'aria-label': 'Count the hours toward your share?' }, [[true, 'Yes'], [false, 'No, money only']].map(([v, l]) => chip(l, (get('volCount') === true) === v, () => set('volCount', v)))),
+      h('div.st-small.st-soft', { style: { marginTop: '4px' } }, 'Your own call. Many count money only toward maaser; how time counts is yours and your community\'s.')),
+    V.ready ? tiles([['Your hours are worth', round(V.value), `${one(V.hours)} h a month at ${wageWords(V.wage)} an hour`], ['A year of them', round(V.yearValue), `${one(V.yearHours)} hours`],
+      ['To reach your share', V.gap == null ? 'Tap what you give' : V.gap > 0 ? `${round(V.gap)} more` : 'Reached', V.count ? 'a month, with the hours counted' : 'a month, money only'], // eslint-disable-line no-nested-ternary -- three plain states of one tile
+    ]) : h('p.st-soft', {}, `Tap ${V.needs.join(' and ')} above and it shows here.`),
+    V.ready ? math('gv-m-vol', [`Your hours: ${one(V.hours)} a month x ${wageWords(V.wage)} an hour${wageGuess ? ' (take-home over 40 hours a week until your hours are in)' : ', your real hourly wage'} = ${round(V.value)} a month.`,
+      V.share != null && V.given != null ? (V.count ? `Your share is ${round(V.share)} a month. Money given ${round(V.given)} + hours ${round(V.counted)} = ${round(V.withHours)}. ${V.gap > 0 ? `${round(V.gap)} to go.` : 'Reached.'}`
+        : `Your share is ${round(V.share)} a month. Money given ${round(V.given)}; the hours are shown beside it and not counted. ${V.gapMoney > 0 ? `${round(V.gapMoney)} to go.` : 'Reached.'}`) : null,
+      'No tax is counted here: the IRS gives no deduction for the value of your time (Publication 526), only for costs you pay to volunteer.']) : null);
+
   // ---------- bunching ----------
   const filing = get('filing') ?? filingOf(x.filingStatus), agi = get('agi') ?? x.grossAnnual ?? null, yearGive = get('yearGive') ?? (given != null ? Math.round(given * 12) : null);
   const years = get('years') ?? 2, cash = get('daf') !== true;
@@ -164,8 +181,8 @@ function page(api) {
       math('gv-m-credit', [`Each month: the balance before, plus what you gave, less ${round(owed)}.`, ahead ? 'Above zero is credit and carries to the next month.' : 'Giving ahead does not carry: the balance stops at zero.', 'The share is the same each month here; a month with a raise or a bonus is yours to log as more.'])));
 
   const carry = h('div.st-card', { id: 'carry' }, h('h2', { style: { marginTop: 0 } }, 'Take it with you'), h('p.st-small', {}, 'Your link keeps these answers.'), h('div.st-row', {}, copyLink(api), btn('All the steps', async () => { location.href = `one.html#/d/${await pack(api.store.doc)}`; }, 'slim')));
-  for (const c of [rateCard, giftCard, bunchCard, envCard, creditCard]) c.addEventListener('focusout', e => { const t = e.relatedTarget, main = $('main'); if (!t || t === main || !main.contains(t) || t.tagName !== 'INPUT') setTimeout(() => api.render(), 0); });
+  for (const c of [rateCard, giftCard, volCard, bunchCard, envCard, creditCard]) c.addEventListener('focusout', e => { const t = e.relatedTarget, main = $('main'); if (!t || t === main || !main.contains(t) || t.tagName !== 'INPUT') setTimeout(() => api.render(), 0); });
   $('main').replaceChildren(h('div.st-card.hero', {}, h('div.st-eyebrow', {}, 'Giving'), h('h1', {}, 'Giving: what it costs and how to plan it'), h('p', { style: { marginBottom: 0 } }, 'Your giving rate, one gift in hours and days, bunching for taxes, envelopes inside one account, and a running maaser count.')),
-    rateCard, giftCard, bunchCard, envCard, creditCard, carry);
+    rateCard, giftCard, volCard, bunchCard, envCard, creditCard, carry);
 }
 boot('giving', api => { foot(); const step = $('step'); if (step) step.textContent = 'On its own'; page(api); });

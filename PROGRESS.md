@@ -73,11 +73,11 @@ Budgeting rows (in this order):
 - [x] Conscious Spending Plan (app): deck card `csp` (`app/js/math/depth.js` csp, `app/test/depth.test.js`). Checked against the book's guide (fixed 50 to 60%, investing 10%, saving 5 to 10%, guilt-free 20 to 35%): it matches, nothing to fix
 - [ ] BL.17 Needs vs wants by tap, custom splits (app): PARTLY. Built: needs / wants / saved beside 50/30/20, with your own split set on the card (deck `budget`, card `split`, `RULES.split`, `app/test/budget.ways.test.js`). Left: moving one spending group between needs and wants by tap
 - [x] BL.8 Safe to spend and a check-in on the 15th (app): `safe.js` (`app/test/safe.test.js`) and the mid-month check (deck `budget`, card `mid`, `app/test/budget.ways.test.js`): share of the month gone beside share of free-to-spend used, and what is left a day. Not a reminder that is sent: it is a card the person opens
-- [ ] BL.7 Volunteer hours toward maaser (web app): the one part of BL.7 not built (`js/math/giving.js`)
+- [x] BL.7 Volunteer hours toward maaser (web app): built Dec 27 (sitting 2). `giving.html`, card "Hours you volunteer": hours a month by tap, worth hours x your real hourly wage, shown beside the money; "Count the hours toward your share?" is the person's own tap and starts at No (many count money only toward maaser). `js/math/volunteer.js` `gvVolunteer`, on `gvTarget` (kept out of `js/math/giving.js` because that file is copied into the game). Test: `test/giving.test.js` "volunteer hours next to the share", by hand. Seen at 390, 1280, 1440. Said on the card: no tax deduction for the value of time (IRS Publication 526)
 - [ ] BL.16 Group several expenses into one event (app): a tag on money-log rows, one total
 - [x] Money Dials (app): deck `budget`, card `dials` (BUDGET.dials, `app/test/budget.ways.test.js`): the groups rated 4 or 5 on Joy per dollar and their share. Built on `joy.js`, no new taps, so it does not overlap vision-1's values weights
 - [x] Every subscription's FI cost (app): deck `budget`, card `subs` (`billDays` in `app/js/math/budget.js`, `app/test/budget.ways.test.js`): each repeating bill from the bank files as days sooner work is optional without it (two runs of `forecast.js`)
-- [ ] Latte factor (web app): `habit.html` is built and tested (`habitCostOf`, `test/solo.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. Left: the hours view (hours of work per latte)
+- [x] Latte factor (web app): `habit.html` (`habitCostOf`, `test/solo.test.js`). Sitting 2 added the hours view: an optional "What an hour of your work pays you", and the cost in hours of work each time, a year, and in 8-hour work days (`habitCostOf` `hours`; test "what a habit costs, in hours of work", by hand: $25 a week at $20 an hour is 1 hour 15 minutes a week, 65 hours a year). Seen at 390, 1280, 1440
 - [x] Pareto of spending, Lifestyle creep detector, Enough and room for error: in "Built since this list was made" (Nov 25 2026), not rebuilt
 - [x] Graceful degradation (web app): `ladder.html`, the card "How long at each level" (`ntDegrade` in `js/math/safetynet.js`; test: `test/safetynet.test.js`, not batch10). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Zombie apocalypse runway (web app): `zombie-apocalypse.html` (days you would last, the survey's line, the Rule of 5; `ntDays`, `test/safetynet.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
@@ -112,7 +112,7 @@ The rest (phase 4):
 
 The rest (phase 5):
 
-- [ ] Life simulator (web app, F233): see Part 2
+- [x] Life simulator (web app, F233): built Dec 27 (sitting 2), see Part 2 (`js/math/lifesim.js`, `test/lifesim.test.js`)
 - [ ] Accumulate vs preserve stage (web app): NOT BUILT. Sitting 1's search was wrong: `js/math/canonmath.js` has no stage; only the F-You money meter is from that book. To build: which stage (still adding, or living on it) and the stock share that goes with it
 - [x] Three-fund portfolio check (web app): `invest.html`, "Three-fund check" (`ivMix` three, `test/invest.test.js` "the three-fund check"). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Memory dividends (web app): Plan, Goals, "Rich-life list" (`enRich`: an experience and the years its memory pays back; `test/joy.enough.test.js`). The section was seen open with no item in it

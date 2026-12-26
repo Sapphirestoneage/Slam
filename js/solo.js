@@ -130,11 +130,15 @@ export function tripCostOf({ cost = null, age = null, invested = null, monthly =
 // The printed 752 and 173 compound 7% a year in weekly and monthly pieces; here a year is the plan's return and no more,
 // so they come out near 743 and 171 at 7% (tools/canon/replicate.mjs, docs/CANON.md).
 export const HABIT_PER = [['week', 'A week', 52], ['month', 'A month', 12]], HABIT_PICKS = { week: [10, 25, 50, 100, 200], month: [15, 50, 100, 250, 500] }, HABIT_YEARS = [5, 10, 20, 30];
-export function habitCostOf({ amount = null, per = 'month', years = 10, ref } = {}) {
+// wage: what an hour of your work pays you (optional). With it, the same cost in hours of work: each time, a year,
+// and a year in 8-hour work days (HABIT_DAY). Blank wage: no hours.
+export const HABIT_WAGES = [15, 20, 30, 45, 60, 90], HABIT_DAY = 8;
+export function habitCostOf({ amount = null, per = 'month', years = 10, wage = null, ref } = {}) {
   if (!(amount > 0)) return { ready: false };
   const r = ref.presets.realReturn.default, wr = ref.presets.withdrawalRate.default, n = (HABIT_PER.find(p => p[0] === per) ?? HABIT_PER[1])[2];
   const g = (1 + r) ** (1 / n), times = (g ** (n * years) - 1) / (g - 1), aYear = amount * n;
-  return { ready: true, amount, per, years, aYear, spent: aYear * years, times, grown: amount * times, growth: amount * times - aYear * years, needs: aYear / wr, realReturn: r, withdrawalRate: wr,
+  const hours = wage > 0 ? { wage, each: amount / wage, aYear: aYear / wage, days: aYear / wage / HABIT_DAY, over: aYear * years / wage } : null;
+  return { ready: true, amount, per, years, aYear, spent: aYear * years, times, grown: amount * times, growth: amount * times - aYear * years, needs: aYear / wr, realReturn: r, withdrawalRate: wr, hours,
     byYears: HABIT_YEARS.map(y => ({ years: y, grown: amount * (g ** (n * y) - 1) / (g - 1) })) };
 }
 
