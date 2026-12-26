@@ -45,12 +45,14 @@ const page = (font, body) => `<!doctype html><html><head><meta charset="utf-8"><
   h2 { font-size: 15px; margin: 18px 0 6px; }
   .small { font-size: 11px; color: #333; }
   .b { font-weight: bold; }
+  .tight td.r, .tight th.r { width: 1%; white-space: nowrap; padding-left: 9px; padding-right: 0; }
 </style></head><body>${body}</body></html>`;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Pay stub A. Household "cards": take-home 2,150 every two weeks. Layout: one table, a row for each line,
 // "Current" and "Year to date" side by side. Plain labels.
-function stubA({ printedNet = null } = {}) {
+// tight (third run): the two number columns stand right beside each other, a small gap between them.
+function stubA({ printedNet = null, tight = false } = {}) {
   const periods = 22;
   const gross = 3080, health = 80, k401 = 154, state = 131.5, federal = 335;
   const ficaWages = gross - health;
@@ -60,7 +62,7 @@ function stubA({ printedNet = null } = {}) {
   const shownNet = printedNet ?? net; // the trap prints a net that does not agree with the lines
   const row = (label, name, amount) =>
     `<tr class="line"><td>${label}</td><td class="r">${val(name, money(amount))}</td><td class="r">${val('ytd_' + name, money(amount * periods))}</td></tr>`;
-  const html = page('16px "Liberation Sans", Arial, sans-serif', `
+  const html = page('16px "Liberation Sans", Arial, sans-serif', `${tight ? '<div class="tight">' : ''}
     <h1>Harbor Lane Bakery Co.</h1>
     <div class="small">1180 Mill Race Road, Dunmore Falls</div>
     <h2>Earnings Statement</h2>
@@ -93,7 +95,7 @@ function stubA({ printedNet = null } = {}) {
       <tr class="line b"><td>Net pay</td><td class="r">${val('net', money(shownNet))}</td><td class="r">${val('ytd_net', money(net * periods))}</td></tr>
     </table>
     <p class="small">Deposited to checking account ${val('acct', BANK_ACCOUNT)} at Cedar Point Savings Bank.</p>
-  `);
+  ${tight ? '</div>' : ''}`);
   return {
     id: 'stubA', kind: 'stub', title: 'Pay stub A (one table, plain labels)', household: 'cards',
     fields: { gross, federal, ss, medicare, state, k401, health, net: shownNet, ytd_gross: gross * periods, every: 'two_weeks' },
@@ -261,6 +263,49 @@ function stubD() {
     fields: { gross, federal, ss, medicare, state, k401, health, net, ytd_gross: gross * periods, every: 'two_weeks' },
     html,
     aim: { glare: 'state', thumb: 'gross', note: 'federal', pen: { field: 'k401', char: 1 } },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Pay stub E (added for the third run). Household "negative": take-home 720 every week, no retirement plan and no
+// health cover at work. Layout: a narrow slip like a till receipt, each line a label, dots, and the amount; the
+// year so far in a block of its own underneath. Words: "Total wages", "Federal withholding", "Amount paid".
+function stubE() {
+  const periods = 48;
+  const gross = 900, state = 31.15, federal = 80;
+  const ss = cents(gross * 0.062), medicare = cents(gross * 0.0145);
+  const net = cents(gross - state - federal - ss - medicare);
+  mustEqual(net, 720, 'stub E net');
+  const line = (label, name, text) =>
+    `<div style="display:flex;align-items:baseline;margin:7px 0"><span>${label}</span><span style="flex:1;border-bottom:2px dotted #777;margin:0 8px"></span>${val(name, text)}</div>`;
+  const html = page('17px "DejaVu Sans Mono", "Liberation Mono", monospace', `
+    <div style="width:470px;margin:0 auto;border:1px solid #333;padding:22px 26px">
+      <div style="text-align:center"><b style="font-size:21px">PINEWATER CAR WASH</b><br><span class="small">Wage slip</span></div>
+      <div style="margin-top:14px">Worker: Rosa Delacroix-Hume<br>SS no: ${val('ssn', SSN)}<br>Week: 11/22/2026 - 11/28/2026<br>Paid weekly, on 12/02/2026</div>
+      <div style="margin-top:14px;border-top:2px solid #333;padding-top:6px"><b>THIS WEEK</b></div>
+      ${line('Hours', 'hours', '40.00')}
+      ${line('Rate', 'rate', '22.50')}
+      ${line('Total wages', 'gross', money(gross))}
+      ${line('Federal withholding', 'federal', money(federal))}
+      ${line('Social security', 'ss', money(ss))}
+      ${line('Medicare', 'medicare', money(medicare))}
+      ${line('State withholding', 'state', money(state))}
+      <div style="border-top:2px solid #333;margin-top:8px;padding-top:2px;font-weight:bold">${line('Amount paid', 'net', money(net))}</div>
+      <div style="margin-top:18px;border-top:2px solid #333;padding-top:6px"><b>YEAR TO DATE</b></div>
+      ${line('Total wages', 'ytd_gross', money(gross * periods))}
+      ${line('Federal withholding', 'ytd_federal', money(federal * periods))}
+      ${line('Social security', 'ytd_ss', money(ss * periods))}
+      ${line('Medicare', 'ytd_medicare', money(medicare * periods))}
+      ${line('State withholding', 'ytd_state', money(state * periods))}
+      ${line('Amount paid', 'ytd_net', money(net * periods))}
+      <div class="small" style="margin-top:14px">Paid to account ${val('acct', BANK_ACCOUNT)}</div>
+    </div>
+  `);
+  return {
+    id: 'stubE', kind: 'stub', title: 'Pay stub E (narrow slip, dotted lines, year so far in its own block)', household: 'negative',
+    fields: { gross, federal, ss, medicare, state, net, ytd_gross: gross * periods, every: 'week' },
+    html,
+    aim: {},
   };
 }
 
@@ -447,6 +492,7 @@ function allDocs() {
     trapNet: { ...stubA({ printedNet: 2110 }), id: 'trap_net', title: 'Trap: stub whose printed net pay is 40 less than its own lines give' },
     trapEnd: { ...bank({ printedEnd: 1980 }), id: 'trap_end', title: 'Trap: statement whose ending balance does not add up (180 too high)' },
     unseen: [stubD()],
+    fresh: [stubE(), { ...stubA({ tight: true }), id: 'stubA_tight', title: 'Stub A with the two number columns close together' }],
     notDocs: [{ id: 'scene', title: 'A drawn scene (house, tree, sun)', html: scene }, { id: 'prose', title: 'A page of a story (plain prose)', html: prose }],
   };
 }

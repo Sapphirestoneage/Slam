@@ -29,7 +29,10 @@ const PERSON = {
   unseen_pen_on_gross: 'yes, one digit is unclear', unseen_pen_on_state: 'yes, one digit is unclear',
   unseen_pen_on_box17: 'yes, one digit is unclear', unseen_pen_on_out: 'yes, one digit is unclear',
 };
-const READABLE = v => PERSON[v] && PERSON[v].startsWith('yes');
+// The fresh pictures of the third run are all sharp, flat photos with one small mark on them.
+const personOf = v => PERSON[v] || (v.startsWith('fresh_line_missing') ? 'yes, but one line is covered' : v.startsWith('fresh_tilt') ? 'yes' : v.startsWith('fresh_') ? 'yes, one digit is unclear' : undefined);
+const READABLE = v => (personOf(v) || '').startsWith('yes');
+const GROUP_NAME = { unseen: 'seen once', fresh: 'fresh unseen' };
 const VARIANT_ORDER = ['clean', 'blurry', 'tilted', 'sideways', 'dark', 'glare', 'cut_off', 'crumpled', 'screenshot', 'thumb', 'handwriting', 'pen_on_digit', 'far', 'blurry_harsh', 'dark_harsh', 'far_harsh'];
 const KINDS = { stub: 'Pay stub', w2: 'W-2', bank: 'Bank statement', card: 'Card statement' };
 const FIELD_ORDER = ['gross', 'net', 'federal', 'ss', 'medicare', 'state', 'k401', 'health', 'dental', 'ytd_gross', 'every',
@@ -77,15 +80,15 @@ say(`**Result: the rule is ${unmarked.length === 0 ? 'met' : 'not met'}. ${unmar
 if (unmarked.length) {
   const where = {};
   for (const u of unmarked) where[u.r.group] = (where[u.r.group] || 0) + 1;
-  say(`Where they are: ${Object.entries(where).map(([g, n]) => `${g} ${n}`).join(', ')}. ("clean", "rough" and "harsh" are the six papers of the first run on their own card; "unseen" is the set added for the second run.)`);
+  say(`Where they are: ${Object.entries(where).map(([g, n]) => `${GROUP_NAME[g] || g} ${n}`).join(', ')}. ("clean", "rough" and "harsh" are the six papers of the first run on their own card; "seen once" is the set added for the second run; "fresh unseen" is the set added for this run.)`);
   say(table(['#', 'Picture', 'Where', 'Field', 'On the paper', 'The reader gave', 'How sure (0 to 100)'],
-    unmarked.map((u, i) => [i + 1, '`' + u.r.file + '`' + (u.r.kind ? ` as ${u.r.kind}` : ''), u.r.group, `${u.x.k} (${LABEL[u.x.k] || ''})`, show(u.x.want), show(u.x.read), u.x.sure])));
+    unmarked.map((u, i) => [i + 1, '`' + u.r.file + '`' + (u.r.kind ? ` as ${u.r.kind}` : ''), GROUP_NAME[u.r.group] || u.r.group, `${u.x.k} (${LABEL[u.x.k] || ''})`, show(u.x.want), show(u.x.read), u.x.sure])));
 }
 say(part('pass'));
 
 // ----------------------------------------------------------------------------------------------------------------
 say('## 2. Read rate for each field');
-say('The six papers of the first run, each given to its own card (the unseen set is in section 6). "Clean" is the flat drawing (6 pictures). "Rough" is the twelve everyday problems (72 pictures). "Harsh" is one level worse for blur, dark and far (18 pictures). A refused picture counts as "missed" for every one of its fields.');
+say('The six papers of the first run, each given to its own card (the later sets are in sections 6 and 7). "Clean" is the flat drawing (6 pictures). "Rough" is the twelve everyday problems (72 pictures). "Harsh" is one level worse for blur, dark and far (18 pictures). A refused picture counts as "missed" for every one of its fields.');
 const fieldRows = [];
 const totals = { clean: [], rough: [], harsh: [] };
 for (const k of FIELD_ORDER) {
@@ -124,7 +127,7 @@ for (const v of [...VARIANT_ORDER, 'blurry_light', 'dark_light']) {
   const why = {};
   for (const r of refused) why[r.refused] = (why[r.refused] || 0) + 1;
   const t = tally(rowsOf(list));
-  variantRows.push([v + (list[0].group === 'harsh' ? ' (harsh)' : list[0].group === 'probe' ? ' (lighter, added later)' : ''), PERSON[v], list.length - refused.length,
+  variantRows.push([v + (list[0].group === 'harsh' ? ' (harsh)' : list[0].group === 'probe' ? ' (lighter, added later)' : ''), personOf(v), list.length - refused.length,
     refused.length ? `${refused.length}: ${Object.entries(why).map(([w, n]) => `${w} x${n}`).join(', ')}` : '0', rate(t), t.wrongMarked, t.wrongUnmarked, t.missed]);
 }
 say(table(['Kind of picture', 'Can a person read it?', 'Read', 'Refused (reason)', 'Values right', 'wrong, marked', 'wrong, unmarked', 'missed'], variantRows));
@@ -139,7 +142,7 @@ say(table(['Paper', 'Picture', 'Value aimed at', 'On the paper', 'The reader gav
 
 // ----------------------------------------------------------------------------------------------------------------
 say('## 4. How the refusals did');
-const candidates = results.filter(r => [...mainGroups, 'probe', 'unseen'].includes(r.group));
+const candidates = results.filter(r => [...mainGroups, 'probe', 'unseen', 'fresh'].includes(r.group));
 const readableRefused = candidates.filter(r => r.refused && READABLE(r.variant));
 const unreadableAccepted = candidates.filter(r => !r.refused && !READABLE(r.variant));
 const reasons = {};
@@ -155,7 +158,7 @@ say(`**A picture a person cannot read well (or with values cut away), accepted: 
 if (unreadableAccepted.length) say(unreadableAccepted.map(r => { const t = tally(r.rows); return `- ${r.id}: ${t.right} right, ${t.wrongMarked} wrong and marked, ${t.wrongUnmarked} wrong and unmarked, ${t.missed} missed`; }).join('\n'));
 // Does the reason fit? "blurry" fits a blurry picture, "dark" a dark one, "cut" a cut one, and "notdoc" fits a far
 // one (its tip says to fill the screen with the paper).
-const fits = r => r.variant.replace('unseen_', '').startsWith(r.refused.slice(0, 3)) || (['notdoc', 'small'].includes(r.refused) && r.variant.startsWith('far'));
+const fits = r => r.variant.replace('unseen_', '').replace('fresh_', '').startsWith(r.refused.slice(0, 3)) || (['notdoc', 'small'].includes(r.refused) && r.variant.startsWith('far'));
 const wrongReason = candidates.filter(r => r.refused && !fits(r));
 say(`Refused for a reason that does not fit the picture: ${wrongReason.length ? wrongReason.map(r => `${r.id} ("${r.refused}")`).join(', ') : 'none'}.`);
 const oddNotDoc = inGroup('not a document').filter(r => r.refused && r.refused !== 'notdoc');
@@ -195,13 +198,13 @@ say(table(['Trap', 'Value', 'On the paper', 'The reader gave', 'Marked?', 'What 
 say(part('traps'));
 
 // ----------------------------------------------------------------------------------------------------------------
-say('## 6. The unseen set');
+say('## 6. The set seen once (the unseen set of the second run)');
 say(part('unseen_intro'));
 const unseen = inGroup('unseen');
 const lv = l => unseen.filter(r => r.level === l);
 say(table(['', 'Pictures', 'Read', 'Refused', 'Values right', 'wrong, marked', 'wrong, unmarked', 'missed', 'right but marked'],
   [['Stub D, clean', lv('clean')], ['Stub D, rough', lv('rough').filter(r => r.doc === 'stubD')], ['Stub D, harsh', lv('harsh')],
-    ['Old papers, new rough pictures', lv('rough').filter(r => r.doc !== 'stubD')], ['**All unseen**', unseen]]
+    ['Old papers, new rough pictures', lv('rough').filter(r => r.doc !== 'stubD')], ['**All seen once**', unseen]]
     .map(([name, list]) => { const t = tally(rowsOf(list)); return [name, list.length, list.filter(r => !r.refused).length, list.filter(r => r.refused).length, rate(t), t.wrongMarked, t.wrongUnmarked, t.missed, t.rightButMarked]; })));
 say('Picture by picture:');
 say(table(['Picture', 'What the reader did', 'Right', 'Wrong, marked', 'Wrong, unmarked', 'Missed', 'The value aimed at'],
@@ -213,14 +216,44 @@ say(table(['Picture', 'What the reader did', 'Right', 'Wrong, marked', 'Wrong, u
 say(part('unseen'));
 
 // ----------------------------------------------------------------------------------------------------------------
-say('## 7. Masking');
+say('## 7. The fresh unseen set');
+say(part('fresh_intro'));
+const fresh = inGroup('fresh');
+const kindOfFresh = r => (r.variant === 'clean' ? 'New papers, clean' : r.variant.includes('pen') ? 'Pen or pencil over one digit' : r.variant.includes('ring') || r.variant.includes('smudge') ? 'Coffee ring or smudge over a digit'
+  : r.variant.includes('fold') ? 'Fold line along a row of numbers' : r.variant.includes('glare') ? 'Glare cuts part of a digit' : r.variant.includes('missing') ? 'One deduction line covered' : 'Two numbers close together, tilted');
+const freshKinds = [...new Set(fresh.map(kindOfFresh))];
+say(table(['', 'Pictures', 'Read', 'Refused', 'Values right', 'wrong, marked', 'wrong, unmarked', 'missed', 'right but marked'],
+  [...freshKinds.map(k => [k, fresh.filter(r => kindOfFresh(r) === k)]), ['**All fresh**', fresh]]
+    .map(([name, list]) => { const t = tally(rowsOf(list)); return [name, list.length, list.filter(r => !r.refused).length, list.filter(r => r.refused).length, rate(t), t.wrongMarked, t.wrongUnmarked, t.missed, t.rightButMarked]; })));
+say('Picture by picture. "The value aimed at" is the one value the mark sits on; "looks like" is what the changed digit makes it look like.');
+say(table(['Picture', 'What the reader did', 'Right', 'Wrong, marked', 'Wrong, unmarked', 'Missed', 'The value aimed at'],
+  fresh.map(r => {
+    const t = tally(r.rows), x = r.aimed && r.rows.find(y => y.k === r.aimed), v = r.aimed && r.values.find(y => y.k === r.aimed);
+    const what = !r.aimed ? '' : r.refused ? 'refused' : !x || x.read === null ? 'nothing given' : x.result === 'RIGHT' ? `read right${v && v.check.length ? ', marked' : ', no mark'}` : `read ${show(x.read)} (${x.result.toLowerCase()})`;
+    return ['`' + r.file + '`', r.refused ? `refused: ${r.refused}` : 'read', t.right, t.wrongMarked, t.wrongUnmarked, t.missed,
+      r.aimed ? `${r.aimed}: paper ${show(x && x.want)}${r.looksLike ? ', looks like ' + r.looksLike : ''}; ${what}` : ''];
+  })));
+const aimedFresh = fresh.filter(r => r.aimed && !r.refused).map(r => ({ x: r.rows.find(y => y.k === r.aimed), v: r.values.find(y => y.k === r.aimed) }));
+say(`The values aimed at, counted: ${aimedFresh.filter(a => a.x.result === 'RIGHT' && !(a.v && a.v.check.length)).length} read right with no mark, ${aimedFresh.filter(a => a.x.result === 'RIGHT' && a.v && a.v.check.length).length} read right and marked, ${aimedFresh.filter(a => a.x.result === 'WRONG, MARKED').length} read wrong and marked, ${aimedFresh.filter(a => a.x.result === 'WRONG, UNMARKED').length} read wrong with no mark, ${aimedFresh.filter(a => a.x.result === 'MISSED').length} not given, ${fresh.filter(r => r.aimed && r.refused).length} on refused pictures.`);
+say(part('fresh'));
+
+// ----------------------------------------------------------------------------------------------------------------
+say('## 8. Masking');
 const leaks = results.flatMap(r => r.leaks.map(l => `${r.id}: ${l}`));
 say(`Every paper prints a full Social Security number (${'523-45-****'}) and a full account or card number. All ${results.length} readings were searched (every value, every label, every mark and refusal text) for the whole Social Security number, the whole bank account number and the whole card number.`);
 say(`**Result: ${leaks.length === 0 ? 'none of them came back. The reader gives only the last 4 digits of an account.' : leaks.length + ' came back: ' + leaks.join('; ')}**`);
 say(part('masking'));
 
 // ----------------------------------------------------------------------------------------------------------------
-say('## 8. Read time');
+say('## 9. The same answer each time?');
+const repeated = results.filter(r => r.repeats);
+const changed = repeated.filter(r => r.repeats.some(x => !x.same));
+say(`Every reading of a clean picture (${repeated.length} readings: the papers on their own card, with no card named, on the wrong card, the two-page stub, the printed traps and the pictures that are not papers) was done three times. Compared: refused or not and why, the kind of paper, and every value with its "how sure" number and its marks.`);
+say(`**Result: ${changed.length === 0 ? `all ${repeated.length} gave the same answer three times.` : `${changed.length} of ${repeated.length} changed between reads: ${changed.map(r => r.id).join('; ')}.`}**`);
+say(part('repeat'));
+
+// ----------------------------------------------------------------------------------------------------------------
+say('## 10. Read time');
 const readMs = results.filter(r => !r.refused).map(r => r.ms), refusedMs = results.filter(r => r.refused).map(r => r.ms);
 const slow = [...results].sort((a, b) => b.ms - a.ms).slice(0, 3);
 say(table(['', 'Readings', 'Middle (median)', 'Slowest'],
@@ -229,11 +262,11 @@ say(table(['', 'Readings', 'Middle (median)', 'Slowest'],
 say(`The three slowest: ${slow.map(r => `${r.id} ${(r.ms / 1000).toFixed(1)} s`).join(', ')}.`);
 say(part('time'));
 
-say('## 9. What the reader cannot handle');
+say('## 11. What the reader cannot handle');
 say(part('cannot'));
-say('## 10. Limits of this proof');
+say('## 12. Limits of this proof');
 say(part('limits'));
-say('## 11. How to run it again');
+say('## 13. How to run it again');
 say(part('rerun'));
 say(`Seed ${truth.seed}. ${pictureCount} pictures, ${results.length} readings.`);
 

@@ -344,16 +344,91 @@ const OPS = {
   },
 
   // A pen mark changes how one digit looks: a stroke through the middle of a 0 makes it look like an 8.
-  pen_digit(img, rand, { charBox }) {
+  // (third run) color: the colour of the pen or pencil. shape: 'bar' goes through the middle of the digit (a 0 then
+  // looks like an 8); 'top' is a stroke along the top of the digit to the left (a 1 then looks like a 7).
+  pen_digit(img, rand, { charBox, color = '#151c3a', shape = 'bar' }) {
     const d = paperOnDesk(img, rand);
     const ctx = d.ctx;
     paperTone(ctx, d.c.width, d.c.height);
     const x = d.left + charBox.x, y = d.top + charBox.y, w = charBox.w, h = charBox.h;
-    ctx.strokeStyle = '#151c3a'; ctx.lineWidth = Math.max(2.4, h * 0.11); ctx.lineCap = 'round';
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(2.4, h * 0.11); ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x + w * 0.12, y + h * 0.53);
-    ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.46, x + w * 0.9, y + h * 0.52);
+    if (shape === 'top') {
+      ctx.moveTo(x - w * 0.05, y + h * 0.27);
+      ctx.quadraticCurveTo(x + w * 0.4, y + h * 0.2, x + w * 0.8, y + h * 0.25);
+    } else {
+      ctx.moveTo(x + w * 0.12, y + h * 0.53);
+      ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.46, x + w * 0.9, y + h * 0.52);
+    }
     ctx.stroke();
+    addGrain(ctx, d.c.width, d.c.height, rand, 4);
+    return { c: d.c };
+  },
+
+  // (third run) A coffee ring or a thumb smudge that passes over one digit.
+  // kind 'ring': the brown ring a cup leaves; its line crosses the digit. kind 'smudge': a grey rubbed patch on it.
+  stain(img, rand, { charBox, kind }) {
+    const d = paperOnDesk(img, rand);
+    const ctx = d.ctx;
+    paperTone(ctx, d.c.width, d.c.height);
+    const x = d.left + charBox.x + charBox.w / 2, y = d.top + charBox.y + charBox.h / 2;
+    if (kind === 'ring') {
+      const r = 95; // the ring is centred up and to the left, so that its line runs through the digit
+      const cx = x - r * 0.7, cy = y - r * 0.714;
+      ctx.strokeStyle = 'rgba(92,58,24,0.62)'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(92,58,24,0.25)'; ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.arc(cx, cy, r - 3, 0.4, 4.4); ctx.stroke();
+      ctx.fillStyle = 'rgba(120,80,40,0.07)';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 26);
+      g.addColorStop(0, 'rgba(60,60,60,0.55)');
+      g.addColorStop(0.6, 'rgba(70,70,70,0.3)');
+      g.addColorStop(1, 'rgba(80,80,80,0)');
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(-0.35); ctx.scale(1.7, 0.75); ctx.translate(-x, -y);
+      ctx.fillStyle = g;
+      ctx.fillRect(x - 30, y - 30, 60, 60);
+      ctx.restore();
+    }
+    addGrain(ctx, d.c.width, d.c.height, rand, 4);
+    return { c: d.c };
+  },
+
+  // (third run) The paper was folded once, and the fold runs along one row of numbers: a dark crease through the
+  // digits, a light band above it, and everything below it sits two pixels lower.
+  fold_row(img, rand, { box }) {
+    const d = paperOnDesk(img, rand);
+    const ctx = d.ctx;
+    const y = Math.round(d.top + box.y + box.h * 0.5);
+    const w = d.c.width, h = d.c.height;
+    ctx.drawImage(d.c, 0, y, w, h - y - 2, 0, y + 2, w, h - y - 2); // the lower half slips down
+    const g = ctx.createLinearGradient(0, y - 14, 0, y + 14);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.35)');
+    g.addColorStop(0.5, 'rgba(40,40,40,0.5)');
+    g.addColorStop(0.62, 'rgba(60,60,60,0.18)');
+    g.addColorStop(1, 'rgba(60,60,60,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(d.left, y - 14, img.width, 28);
+    paperTone(ctx, w, h);
+    addGrain(ctx, w, h, rand, 4);
+    return { c: d.c };
+  },
+
+  // (third run) A yellow sticky note lies over one whole row, label and value: that line is missing from the picture.
+  cover_row(img, rand, { box }) {
+    const d = paperOnDesk(img, rand);
+    const ctx = d.ctx;
+    paperTone(ctx, d.c.width, d.c.height);
+    const right = d.left + box.x + box.w + 26, y = d.top + box.y + box.h / 2;
+    ctx.save();
+    ctx.translate(right, y); ctx.rotate(-0.012);
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = '#f3e36b';
+    ctx.fillRect(-(right - d.left - 40), -box.h * 0.5 - 6, right - d.left - 40, box.h + 12);
+    ctx.restore();
     addGrain(ctx, d.c.width, d.c.height, rand, 4);
     return { c: d.c };
   },

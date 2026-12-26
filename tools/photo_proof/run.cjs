@@ -65,10 +65,26 @@ async function main() {
       const out = await readPictures(part.map(t => (t.files ? t.files.map(f => path.join(PICTURES, f)) : path.join(PICTURES, t.file))), { kind: key || null });
       part.forEach((t, n) => {
         const got = out[n];
-        results.push({ id: t.id, file: t.file, doc: t.doc, variant: t.variant, group: t.group, level: t.level || null, kind: t.kind, looks: got.looks || null, unsure: !!got.unsure, expectKind: t.expectKind, aimed: t.aimed || null,
+        results.push({ id: t.id, file: t.file, doc: t.doc, variant: t.variant, group: t.group, level: t.level || null, looksLike: t.looksLike || null, kind: t.kind, looks: got.looks || null, unsure: !!got.unsure, expectKind: t.expectKind, aimed: t.aimed || null,
           refused: got.refused, why: got.why || null, tip: got.tip || null, readAs: got.kind, ms: got.ms, values: got.values, rows: score(t, got), leaks: leaks(got) });
       });
       console.log(`${results.length} of ${truth.length} read`);
+    }
+  }
+  // Third run: does the reader give the same answer each time? Every clean picture is read two more times, and the
+  // three answers are compared (everything but the time it took).
+  const answer = got => JSON.stringify({ refused: got.refused, why: got.why || null, kind: got.kind, values: got.values });
+  const cleanOnes = results.filter(r => r.file.includes('__clean'));
+  for (const round of [2, 3]) {
+    const groups = new Map();
+    for (const r of cleanOnes) { const key = r.kind || ''; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(r); }
+    for (const [key, list] of groups) {
+      const out = await readPictures(list.map(r => { const t = truth.find(x => x.id === r.id); return t.files ? t.files.map(f => path.join(PICTURES, f)) : path.join(PICTURES, t.file); }), { kind: key || null });
+      list.forEach((r, n) => {
+        const first = answer({ refused: r.refused, why: r.why, kind: r.readAs, values: r.values });
+        (r.repeats = r.repeats || []).push({ round, same: answer(out[n]) === first, values: answer(out[n]) === first ? undefined : out[n].values, refused: out[n].refused });
+      });
+      console.log(`round ${round}: ${list.length} clean readings as ${key || 'no card'} read again`);
     }
   }
   fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify({ note: 'What the reader gave for each picture, and the score. Written by run.cjs.', results }, null, 1) + '\n');

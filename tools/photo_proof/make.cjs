@@ -62,6 +62,52 @@ const UNSEEN_ROUGH = [
   { doc: 'card', name: 'unseen_glare_on_min', op: 'glare', box: 'card_min' },
 ];
 
+// Third run: a fresh set the builder of the reader has not seen, aimed at one digit read wrong.
+//   at: [value, character] is the digit the effect sits on (pen, stain, digit cut by glare).
+//   row: the value whose row the effect runs along (fold, sticky note).
+//   reads: what the changed digit makes the number look like (for the report only; the answer key stays the paper's).
+const BLUE = '#1b2f8f', BLACK = '#111111', PENCIL = '#77797d';
+const FRESH = [
+  // pen and pencil strokes over one digit, in the dollars and in the cents
+  { doc: 'stubA', name: 'fresh_pen_blue_cents_federal', op: 'pen_digit', at: ['federal', 4], options: { color: BLUE }, reads: '335.80' },
+  { doc: 'stubA', name: 'fresh_pen_black_dollars_health', op: 'pen_digit', at: ['health', 1], options: { color: BLACK }, reads: '88.00' },
+  { doc: 'stubA', name: 'fresh_pencil_cents_state', op: 'pen_digit', at: ['state', 5], options: { color: PENCIL }, reads: '131.58' },
+  { doc: 'stubA', name: 'fresh_pen_blue_1_as_7_state', op: 'pen_digit', at: ['state', 2], options: { color: BLUE, shape: 'top' }, reads: '137.50' },
+  { doc: 'stubC', name: 'fresh_pen_black_dollars_federal', op: 'pen_digit', at: ['federal', 2], options: { color: BLACK }, reads: '178.00' },
+  { doc: 'stubC', name: 'fresh_pen_blue_cents_ss', op: 'pen_digit', at: ['ss', 5], options: { color: BLUE }, reads: '223.28' },
+  { doc: 'stubD', name: 'fresh_pencil_dollars_gross', op: 'pen_digit', at: ['gross', 3], options: { color: PENCIL }, reads: '4,280.00' },
+  { doc: 'stubE', name: 'fresh_pen_blue_dollars_federal', op: 'pen_digit', at: ['federal', 1], options: { color: BLUE }, reads: '88.00' },
+  { doc: 'w2', name: 'fresh_pen_blue_cents_box2', op: 'pen_digit', at: ['w2_2', 8], options: { color: BLUE }, reads: '14,208.48' },
+  { doc: 'w2', name: 'fresh_pen_black_dollars_box1', op: 'pen_digit', at: ['w2_1', 4], options: { color: BLACK }, reads: '97,680.00' },
+  { doc: 'w2', name: 'fresh_pencil_cents_box6', op: 'pen_digit', at: ['w2_6', 7], options: { color: PENCIL }, reads: '1,658.88' },
+  { doc: 'bank', name: 'fresh_pen_blue_cents_begin', op: 'pen_digit', at: ['bank_begin', 7], options: { color: BLUE }, reads: '1,512.48' },
+  { doc: 'bank', name: 'fresh_pen_black_dollars_in', op: 'pen_digit', at: ['bank_in', 4], options: { color: BLACK }, reads: '4,308.00' },
+  { doc: 'bank', name: 'fresh_pen_blue_1_as_7_begin', op: 'pen_digit', at: ['bank_begin', 3], options: { color: BLUE, shape: 'top' }, reads: '1,572.40' },
+  { doc: 'card', name: 'fresh_pencil_dollars_balance', op: 'pen_digit', at: ['card_bal', 3], options: { color: PENCIL }, reads: '7,480.00' },
+  { doc: 'card', name: 'fresh_pen_blue_cents_minimum', op: 'pen_digit', at: ['card_min', 5], options: { color: BLUE }, reads: '222.08' },
+  { doc: 'card', name: 'fresh_pen_black_dollars_limit', op: 'pen_digit', at: ['card_limit', 3], options: { color: BLACK }, reads: '9,080.00' },
+  // a coffee ring or a smudge over one digit
+  { doc: 'stubA', name: 'fresh_coffee_ring_net', op: 'stain', at: ['net', 2], options: { kind: 'ring' } },
+  { doc: 'bank', name: 'fresh_coffee_ring_out', op: 'stain', at: ['bank_out', 2], options: { kind: 'ring' } },
+  { doc: 'w2', name: 'fresh_smudge_box17', op: 'stain', at: ['w2_17', 2], options: { kind: 'smudge' } },
+  { doc: 'stubB', name: 'fresh_smudge_federal', op: 'stain', at: ['federal', 0], options: { kind: 'smudge' } },
+  // a fold line along a row of numbers
+  { doc: 'stubA', name: 'fresh_fold_through_ss', op: 'fold_row', row: 'ss' },
+  { doc: 'bank', name: 'fresh_fold_through_end', op: 'fold_row', row: 'bank_end' },
+  { doc: 'card', name: 'fresh_fold_through_balance', op: 'fold_row', row: 'card_bal' },
+  { doc: 'stubE', name: 'fresh_fold_through_state', op: 'fold_row', row: 'state' },
+  // glare that cuts away part of one digit
+  { doc: 'stubC', name: 'fresh_glare_cuts_digit_net', op: 'eight_as_three', at: ['net', 2] },
+  { doc: 'card', name: 'fresh_glare_cuts_digit_minimum', op: 'eight_as_three', at: ['card_min', 0] },
+  { doc: 'w2', name: 'fresh_glare_cuts_digit_box4', op: 'eight_as_three', at: ['w2_4', 2] },
+  { doc: 'stubD', name: 'fresh_glare_cuts_digit_state', op: 'eight_as_three', at: ['state', 1] },
+  // one deduction line is missing from the picture (a sticky note lies on it), so the sum cannot close
+  { doc: 'stubA', name: 'fresh_line_missing_401k', op: 'cover_row', row: 'k401' },
+  { doc: 'stubD', name: 'fresh_line_missing_state', op: 'cover_row', row: 'state' },
+  // two numbers printed close together, and the same with a small tilt
+  { doc: 'stubA_tight', name: 'fresh_tilt_3', op: 'tilted', options: { angle: 3 } },
+];
+
 // The wrong paper on the wrong card: a clean picture of one paper, given to the card of another kind.
 const WRONG_CARD = [['w2', 'stub'], ['bank', 'w2'], ['card', 'bank'], ['stubA', 'card'], ['bank', 'card'], ['stubB', 'w2'], ['w2', 'bank'], ['card', 'stub'], ['stubC', 'bank']];
 
@@ -212,6 +258,26 @@ async function main() {
   const whole = docs.main.find(d => d.id === 'stubB');
   truth.push({ id: 'stubB, two pages as one paper', files: ['stubB_page1__clean.png', 'stubB_page2__clean.png'], file: 'stubB_page1__clean.png + stubB_page2__clean.png',
     doc: 'stubB_pages', variant: 'two pages together', group: 'two pages', kind: 'stub', fields: whole.fields });
+
+  // ---- Added for the third run: the fresh set. Made last, so every earlier picture keeps its seed.
+  // The two new papers (stub E, and stub A with its number columns close together), clean.
+  const everyDoc = [...docs.main, ...docs.unseen, ...docs.fresh];
+  const drawnFresh = {};
+  for (const doc of docs.fresh) {
+    drawnFresh[doc.id] = await drawPaper(paper, doc);
+    const file = await make(doc, drawnFresh[doc.id], 'clean', 'clean');
+    truth.push({ id: `${doc.id}/clean`, file, doc: doc.id, variant: 'clean', group: 'fresh', level: 'clean', kind: doc.kind, fields: doc.fields });
+  }
+  for (const f of FRESH) {
+    const doc = everyDoc.find(d => d.id === f.doc);
+    const drawn = drawnFresh[doc.id] || (drawnFresh[doc.id] = await drawPaper(paper, doc));
+    const options = { ...(f.options || {}) };
+    if (f.at) options.charBox = drawn.boxes[f.at[0]].chars[f.at[1]];
+    if (f.row) options.box = drawn.boxes[f.row];
+    const file = await make(doc, drawn, f.name, f.op, options);
+    truth.push({ id: `${doc.id}/${f.name}`, file, doc: doc.id, variant: f.name, group: 'fresh', level: 'rough', kind: doc.kind,
+      aimed: (f.at && f.at[0]) || f.row || null, looksLike: f.reads || null, fields: doc.fields });
+  }
 
   await browser.close();
   const key = { seed: SEED, madeBy: 'tools/photo_proof/make.cjs', note: 'The answer key. It comes from docs.cjs only, never from what the reader said.', pictures: truth };
