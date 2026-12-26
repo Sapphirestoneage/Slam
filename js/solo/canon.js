@@ -11,6 +11,7 @@ import { QUICK_SPECS } from './quick.js'; // the quick calculators (run Not buil
 import { GIG_SPECS } from './gig.js'; // working for yourself (run Not built, groups 1 to 5, Part 5), drawn the same way
 import { FW_SPECS } from './canonfw.js'; // Eli's frameworks and the canon (run Not built, groups 1 to 5, Part 4), drawn the same way
 import { FAMILY_SPECS } from './family.js'; // family money (run Not built, groups 1 to 5, Part 8), drawn the same way
+import { LENS_SPECS } from './lenses.js'; // more of the canon (SLAM-APP-ALL-1, sitting 3), drawn the same way
 import { OWN_SPECS } from './ownpath.js'; // your own path, private pages (run Not built, groups 1 to 5, Part 6), drawn the same way
 import { ASK_SPECS, once, needs, fiRung } from './ask.js'; // the front page's questions (SLAM-LADDER-1, Run 3), drawn the same way
 import { nqCar } from '../math/nextq.js';
@@ -149,6 +150,6 @@ const SPECS = {
       fold: [['Whose rule this is, and what it leaves out', 'The 28/36 rule is the starting point conventional lenders use. Many approve above 36%, and some loan types draw the lines elsewhere, so a lender may offer you more.', 'What a lender will lend and what fits your life are different numbers. This one ignores what you want left over each month. The whole plan answers that one.']] }),
   },
 };
-const id = document.documentElement.dataset.tool, ALL = { ...SPECS, ...QUICK_SPECS, ...GIG_SPECS, ...FW_SPECS, ...FAMILY_SPECS, ...OWN_SPECS, ...ASK_SPECS };
+const id = document.documentElement.dataset.tool, ALL = { ...SPECS, ...QUICK_SPECS, ...GIG_SPECS, ...FW_SPECS, ...FAMILY_SPECS, ...OWN_SPECS, ...ASK_SPECS, ...LENS_SPECS };
 if (ALL[id]) calcPage(id, ALL[id]);
 export { SPECS, ALL };

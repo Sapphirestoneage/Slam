@@ -53,3 +53,71 @@ test('the planner: the pyramid reads the Budget\'s own lines (your share), and a
   s.undo();
   assert.equal(pyramidOf(s.doc, metrics(s.doc, ref, { now: NOW })).levels[2].amt, 100, 'undoable like any change');
 });
+
+// ---------- the drive to work (commute.html) ----------
+test('the drive to work, by hand: 15 miles and 30 minutes each way, 5 days a week', async () => {
+  const { lnCommute, LN_COMMUTE } = await import('../js/math/lenses.js');
+  assert.equal(LN_COMMUTE.weeks, 48);
+  const R = lnCommute({ miles: 15, minutes: 30, days: 5, perMile: 0.725, hourly: 25 });
+  assert.equal(R.trips, 480, '2 x 5 days x 48 weeks');
+  assert.equal(R.driveHours, 240, '480 trips x 30 minutes / 60');
+  assert.equal(R.milesYear, 7200, '480 x 15');
+  assert.ok(Math.abs(R.cost - 5220) < 1e-9, '7,200 miles x $0.725');
+  assert.ok(Math.abs(R.payHours - 208.8) < 1e-9, '$5,220 / $25 an hour');
+  assert.ok(Math.abs(R.hours - 448.8) < 1e-9, '240 driving + 208.8 paying');
+  assert.ok(Math.abs(R.workDays - 56.1) < 1e-9, '448.8 / 8');
+  assert.ok(Math.abs(R.closer.cost - 348) < 1e-9, 'one mile closer: 480 x $0.725');
+  assert.equal(R.closer.hours, 16, '2 minutes a mile x 480 trips / 60');
+});
+test('the drive to work: empty is not zero', async () => {
+  const { lnCommute } = await import('../js/math/lenses.js');
+  assert.equal(lnCommute({}).ready, false);
+  assert.equal(lnCommute({ miles: 15, minutes: 30 }).ready, false, 'no days a week yet');
+  assert.equal(lnCommute({ days: 5 }).ready, false, 'neither miles nor minutes');
+  const noPay = lnCommute({ miles: 10, minutes: 20, days: 3, perMile: 0.725 });
+  assert.equal(noPay.payHours, null); assert.equal(noPay.hours, null, 'no pay: no total in hours'); assert.equal(noPay.driveHours, 96); assert.ok(Math.abs(noPay.cost - 2088) < 1e-9);
+  const noMiles = lnCommute({ minutes: 20, days: 3, perMile: 0.725, hourly: 30 });
+  assert.equal(noMiles.cost, null); assert.equal(noMiles.driveHours, 96); assert.equal(noMiles.workDays, 12);
+  const noMin = lnCommute({ miles: 10, days: 3, perMile: 0.725, hourly: 30 });
+  assert.equal(noMin.driveHours, null); assert.equal(noMin.hours, null); assert.ok(Math.abs(noMin.payHours - 69.6) < 1e-9);
+});
+test('every lens page is a page drawn by the one renderer, on the hub shelf and in the layout check, with the IRS rate read from the reference data', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  globalThis.document ??= { documentElement: { dataset: {} } };
+  const { LENS_SPECS, LENS_SHELF } = await import('../js/solo/lenses.js');
+  assert.deepEqual(LENS_SHELF.map(x => x[0]).sort(), Object.keys(LENS_SPECS).sort());
+  const layout = read('tools/e2e/layout.cjs'), view = read('js/solo/lenses.js');
+  for (const id of Object.keys(LENS_SPECS)) {
+    assert.ok(existsSync(new URL(`../${id}.html`, import.meta.url)), `${id}.html`);
+    assert.match(read(`${id}.html`), new RegExp(`data-tool="${id}"`)); assert.ok(layout.includes(`'${id}'`), `${id} in the layout check`);
+    const S = LENS_SPECS[id]; assert.ok(S.title && S.why && S.fields.length && S.run && S.answer, id);
+  }
+  assert.doesNotMatch(view, /0\.725|\*\* |Math\.pow/, 'no rate typed in and no growth worked out in the view');
+  const ref = JSON.parse(read('data/reference-2026.json'));
+  const R = LENS_SPECS.commute.run({ miles: 15, minutes: 30, days: 5, wage: 25 }, ref, null), A = LENS_SPECS.commute.answer(R);
+  assert.equal(A.big, '449 hours'); assert.match(A.line, /7,200 miles at 72\.5 cents a mile is \$5,220 a year/);
+});
+
+// ---------- in or out of pocket (pocket.html), the four quadrants (quadrant.html) ----------
+test('in or out of pocket, by hand: a rental, a home you live in, and a thing with no numbers', async () => {
+  const { lnPocket } = await import('../js/math/lenses.js');
+  const rental = lnPocket({ brings: 2000, payment: 1200, costs: 400, value: 300000, owed: 200000 });
+  assert.equal(rental.net, 400, '2,000 - 1,200 - 400'); assert.equal(rental.year, 4800); assert.equal(rental.side, 'in'); assert.equal(rental.equity, 100000);
+  assert.ok(Math.abs(rental.cashOn - 0.048) < 1e-12, '4,800 / 100,000');
+  const home = lnPocket({ payment: 1800, costs: 600, value: 400000, owed: 250000 });
+  assert.equal(home.net, -2400); assert.equal(home.side, 'out'); assert.equal(home.year, -28800); assert.equal(home.equity, 150000); assert.ok(Math.abs(home.cashOn + 0.192) < 1e-12);
+  assert.equal(lnPocket({}).ready, false); assert.equal(lnPocket({ value: 5000 }).ready, false, 'a price alone says nothing about cash');
+  const fund = lnPocket({ brings: 50 }); assert.equal(fund.net, 50); assert.equal(fund.equity, null, 'no value typed: net worth left out'); assert.equal(fund.cashOn, null);
+  assert.equal(lnPocket({ brings: 500, payment: 500 }).side, 'even');
+  assert.equal(lnPocket({ brings: 100, value: 1000, owed: 1500 }).cashOn, null, 'owing more than it is worth: no rate');
+});
+test('the four quadrants, by hand: 4,000 from a job, 1,000 self-employed, 0 business, 500 from investments', async () => {
+  const { lnQuadrant } = await import('../js/math/lenses.js');
+  const R = lnQuadrant({ job: 4000, self: 1000, investing: 500, spending: 4000 });
+  assert.equal(R.total, 5500); assert.equal(R.working, 5000); assert.equal(R.without, 500); assert.equal(R.widest, 'job');
+  assert.ok(Math.abs(R.withoutShare - 500 / 5500) < 1e-12); assert.equal(R.covered, 0.125, '500 / 4,000');
+  assert.deepEqual(R.parts.map(p => p.letter), ['E', 'S', 'B', 'I']); assert.ok(Math.abs(R.parts.reduce((t, p) => t + p.share, 0) - 1) < 1e-12);
+  assert.equal(lnQuadrant({}).ready, false); assert.equal(lnQuadrant({ job: 0 }).ready, false, 'no income: no shares');
+  assert.equal(lnQuadrant({ job: 3000 }).covered, null, 'no spending typed: no cover');
+});
