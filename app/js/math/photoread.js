@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Bring your documents: from the words found on a picture (each with its place and how sure the reading is) to rows a person can check.
-// A value is clear only when the reading was sure, the picture is clean there, and a sum or the print of the number agrees. Every other
-// value is a "Check this one" row, with the reasons. Nothing goes in the plan before the person says Yes (confirmRows).
+// A value is clear only when the reading was sure, the picture is clean there, and a sum on the paper agrees with it to the cent. Every
+// other value is a "Check this one" row, with the reasons. Nothing goes in the plan before the person says Yes (confirmRows).
 // Pure: no picture file, no page.
-import { scrub, readDoc, kindOf, kindPoints } from './docread.js?v=cd4cef84';
-import { sumsOf, SUMMED } from './docsums.js?v=cd4cef84';
-import { place, keep, confirm } from './docfields.js?v=cd4cef84';
-import { base, fieldOf } from './doclist.js?v=cd4cef84';
-import { num } from './docpaper.js?v=cd4cef84';
-import { spoiled } from './photocheck.js?v=cd4cef84';
+import { scrub, readDoc, kindOf, kindPoints } from './docread.js?v=346a3fe2';
+import { sumsOf } from './docsums.js?v=346a3fe2';
+import { place, keep, confirm } from './docfields.js?v=346a3fe2';
+import { base, fieldOf } from './doclist.js?v=346a3fe2';
+import { num } from './docpaper.js?v=346a3fe2';
+import { spoiled } from './photocheck.js?v=346a3fe2';
 
 // A word read this surely (of 100) or more counts as read clearly.
 const CLEAR = 80,
@@ -19,8 +19,7 @@ const CLEAR = 80,
   SPOT = {
     pen: 'Pen marks are on this line of the picture.',
     washed: 'Part of this line is hard to see on the picture.',
-  },
-  WHOLE = /^\(?-?\$?\d{1,3}(?:,\d{3})*(?:\.\d{2})?\)?%?$/; // a number printed whole: 1,234.56 or 26.00%
+  };
 const mid = w => (w.bbox.y0 + w.bbox.y1) / 2;
 
 /** Did the reading find a paper? At least a few sure words, and a number among them. */
@@ -75,7 +74,7 @@ export function paperOf(texts, kinds) {
 export function valuesFrom(lines, kind, unsure = false) {
   const texts = lines.map(l => l.text),
     found = readDoc(texts, kind),
-    { broke, held } = sumsOf(kind, found, texts);
+    { broke, soft, held } = sumsOf(kind, found, texts);
   return found.flatMap(x => {
     const f = fieldOf(kind, x.k),
       line = lines.find(l => l.text === x.line) ?? null,
@@ -85,14 +84,14 @@ export function valuesFrom(lines, kind, unsure = false) {
       left = line?.words[at - 1],
       sure = Math.round(word?.sure ?? line?.sure ?? 0),
       box = line && !line.hid ? { x0: line.x0, y0: line.y0, x1: (word ?? line).x1, y1: line.y1, from: word?.x0 } : null,
-      agrees = SUMMED.includes(x.k) ? held.includes(x.k) : typeof x.v !== 'number' || WHOLE.test(word?.t ?? ''),
+      sums = broke[x.k] ?? soft[x.k],
       check = [
-        ...(broke[x.k] ?? []),
+        ...(sums ?? []),
         unsure && UNSURE,
         sure < CLEAR && FAINT,
         line?.img?.dim && DIM,
         box && line.img && SPOT[spoiled(line.img, box)],
-        !agrees && !broke[x.k] && ALONE,
+        !sums && !held.includes(x.k) && ALONE, // one misread digit shows only in a sum: a value in none is never clear
       ].filter(Boolean),
       row = { k: x.k, label: x.label, v: x.v, kind: f?.kind, picks: f?.picks ?? null, quiet: !!f?.quiet };
     // A number cut in two (4,0 12.40 or 105, 800.00): the piece before it stops inside a group of thousands. Not offered.

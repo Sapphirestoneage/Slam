@@ -158,7 +158,7 @@ export function spoiled({ lit, c, w, h }, b) {
     if (lo < 128) dark++;
     else if (lo < 190) faint++;
   }
-  return pen >= 8 ? 'pen' : faint > b.y1 - b.y0 && faint > dark / 2 ? 'washed' : null;
+  return pen >= 3 ? 'pen' : faint > b.y1 - b.y0 && faint > dark / 2 ? 'washed' : null;
 }
 
 // How many degrees the lines of print lean from level: 0 for a straight picture, about 90 for one on its side. Each dot on the edge of a

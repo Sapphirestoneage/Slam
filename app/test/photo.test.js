@@ -288,20 +288,14 @@ test('every value keeps how clearly it was read, and a faint one is a "Check thi
   assert.deepEqual([net.sure, net.mark, net.check], [93, 'clear', []]);
   assert.deepEqual(net.box, { x0: 40, y0: 610, x1: 228, y1: 630, from: 132 }, 'from the name to the value');
   const { top, rest } = inTurn(rows);
-  assert.deepEqual(
-    top.map(r => r.k),
-    ['ss']
-  );
-  assert.equal(rest.length, rows.length - 1);
+  // The year so far and how often are in no sum: one misread digit would not show, so they are never clear.
+  assert.deepEqual(top.map(r => r.k).sort(), ['every', 'ss', 'ytd_gross']);
+  assert.equal(rest.length, rows.length - 3);
   // A value that breaks a number check is on top too, with the reason.
   const off = swap(F.STUB_A, 'Net Pay 1,742.04', 'Net Pay 1,942.04'),
     marked = inTurn(valuesFrom(linesFrom(wordsOf(off)), 'stub'));
   assert.ok(marked.top.some(r => r.k === 'net' && /take-home/.test(r.check[0])));
-  assert.deepEqual(
-    marked.rest.map(r => r.k),
-    ['every'],
-    'the year so far has no sum that agrees with it any more, so it is one to check too'
-  );
+  assert.deepEqual(marked.rest, [], 'nothing of a paper that does not add up is clear');
 });
 
 // ---- A: the wrong paper on a card ----
@@ -425,8 +419,60 @@ test('C. a sum that does not close marks every row in it, and a sum that cannot 
   // A paper that adds up: its numbers are held by the sum, and none is marked.
   const { broke, held } = sumsOf('stub', readDoc(F.STUB_A, 'stub'), F.STUB_A);
   assert.deepEqual(broke, {});
-  assert.ok(['gross', 'net', 'federal', 'ss', 'medicare', 'ytd_gross'].every(k => held.includes(k)));
+  assert.ok(['gross', 'net', 'federal', 'ss', 'medicare'].every(k => held.includes(k)) && !held.includes('ytd_gross'));
   assert.deepEqual(sumsOf('w2', readDoc(F.W2, 'w2')).held.sort(), ['w2_3', 'w2_4', 'w2_5', 'w2_6']);
+});
+
+test('a sum that closes within a dollar but not to the cent confirms nothing', () => {
+  // State tax printed 98.40, read as 98.48 under a pen stroke: 8 cents off. Not broken (a dollar is allowed), not clear.
+  const off = swap(F.STUB_A, 'State Income Tax 98.40', 'State Income Tax 98.48'),
+    found = readDoc(off, 'stub'),
+    { broke, soft, held } = sumsOf('stub', found, off),
+    rows = valuesFrom(linesFrom(wordsOf(off)), 'stub');
+  assert.deepEqual([broke, held], [{}, []], 'the call pad says nothing, and no value is held');
+  assert.deepEqual(soft.state, ['These add up to within a few cents, not exactly.']);
+  assert.ok(rows.length >= 8 && rows.every(r => r.mark === 'faint'), 'every row is one to check');
+  assert.ok(
+    rows.find(r => r.k === 'state').check.includes(soft.state[0]) && rows.find(r => r.k === 'net').check.length
+  );
+  // The same for a statement and for the boxes of a W-2.
+  const bank = sumsOf(
+    'bank',
+    [
+      ['bank_begin', 100],
+      ['bank_in', 50],
+      ['bank_out', 30],
+      ['bank_end', 120.3],
+    ].map(([k, v]) => ({ k, v }))
+  );
+  assert.deepEqual([bank.broke, bank.held, Object.keys(bank.soft).length], [{}, [], 4]);
+  const w2 = sumsOf(
+    'w2',
+    [
+      ['w2_3', 55000],
+      ['w2_4', 3410.4],
+      ['w2_5', 55000],
+      ['w2_6', 797.5],
+    ].map(([k, v]) => ({ k, v }))
+  );
+  assert.deepEqual(
+    [w2.held, Object.keys(w2.soft)],
+    [
+      ['w2_5', 'w2_6'],
+      ['w2_3', 'w2_4'],
+    ]
+  );
+  // A value in no sum is never clear, whatever the paper: box 1 of a W-2, the lines of a card statement.
+  for (const [doc, kind] of [
+    [F.W2, 'w2'],
+    [F.CARD, 'card'],
+    [F.LOAN, 'loan'],
+    [F.INVEST, 'invest'],
+  ]) {
+    const { held: in_ } = sumsOf(kind, readDoc(doc, kind), doc);
+    for (const r of valuesFrom(linesFrom(wordsOf(doc)), kind))
+      assert.equal(r.mark === 'clear', in_.includes(r.k), `${kind} ${r.k}`);
+  }
 });
 
 test('the rules of a table are taken out before the reading, and a dim picture is made light', () => {

@@ -3,9 +3,9 @@
 // take-home pay, a statement's start plus money in minus money out is its end, and the boxes of a W-2 follow from each other.
 // numberChecks marks the values that break a check as "Check this one", with the reason; inOrder gives the fields of a paper from its top
 // to its bottom, for "Read it to me". The same checks run on a picture just read and on numbers said aloud on a call. Pure.
-import { FIELDS } from './doclist.js?v=cd4cef84';
-import { REF } from './ref.js?v=cd4cef84';
-import { cents, pct } from './fmt.js?v=cd4cef84';
+import { FIELDS } from './doclist.js?v=346a3fe2';
+import { REF } from './ref.js?v=346a3fe2';
+import { cents, pct } from './fmt.js?v=346a3fe2';
 
 const T = REF.tax,
   SS = T.socialSecurityRate,
@@ -15,6 +15,9 @@ const T = REF.tax,
 const OUT = 'federal ss medicare state city k401 roth401k health dental vision hsa fsa'.split(' '),
   BEFORE_FICA = OUT.slice(7);
 const near = (a, b, by = 1) => Math.abs(a - b) <= by + 1e-9;
+// A sum within a dollar is not broken. It says its values are right only when it closes to the cent.
+const SOFT = 'These add up to within a few cents, not exactly.',
+  exact = (a, b) => near(a, b, 0.005);
 const AMOUNT = /\d[\d,]*\.\d+/g,
   n = s => Number(String(s).replace(/,/g, '')),
   amounts = line => (String(line ?? '').match(AMOUNT) ?? []).map(n);
@@ -33,8 +36,7 @@ function stub(v, has, mark, hold, values, lines) {
     sum = k => k.reduce((s, x) => s + (v[x] ?? 0), 0),
     left = v.gross - sum(outs),
     off = `Gross pay minus what comes out is ${cents(left)}, and the take-home pay here is ${cents(v.net)}.`;
-  if (has('gross', 'net') && !near(left, v.net)) mark(['gross', ...outs, 'net'], off);
-  else if (has('gross', 'net')) hold(['gross', ...outs, 'net', ...(v.ytd_gross >= v.gross ? ['ytd_gross'] : [])]);
+  if (has('gross', 'net')) hold(['gross', ...outs, 'net'], left, v.net, off);
   // Gross pay is the biggest number of a paycheck: the take-home pay and each thing that comes out are below it.
   for (const k of ['net', ...outs])
     if (has('gross', k) && v[k] > v.gross) mark(['gross', k], 'Gross pay is below another line of this paycheck.');
@@ -63,31 +65,39 @@ function stub(v, has, mark, hold, values, lines) {
 
 // A W-2: Social Security and Medicare tax follow from their wages, and no tax is more than the pay it is on.
 function w2(v, has, mark, hold) {
-  const pair = (keys, off, why) => has(...keys) && (off ? mark(keys, why) : hold(keys));
-  pair(['w2_3', 'w2_4'], !near(v.w2_4, v.w2_3 * SS), `Box 4 is ${pct(SS, 1)} of box 3: ${cents(v.w2_3 * SS)}.`);
-  const off6 = v.w2_6 < v.w2_5 * MED - 1 || v.w2_6 > v.w2_5 * MED_TOP + 1;
-  pair(['w2_5', 'w2_6'], off6, `Box 6 is ${pct(MED, 2)} of box 5: ${cents(v.w2_5 * MED)}.`);
+  if (has('w2_3', 'w2_4'))
+    hold(['w2_3', 'w2_4'], v.w2_3 * SS, v.w2_4, `Box 4 is ${pct(SS, 1)} of box 3: ${cents(v.w2_3 * SS)}.`);
+  // Box 6 may hold the extra Medicare tax of high pay: then it is not broken, and nothing confirms it either.
+  const six = ['w2_5', 'w2_6'],
+    high = v.w2_6 > v.w2_5 * MED + 1 && v.w2_6 <= v.w2_5 * MED_TOP + 1;
+  if (has(...six) && !high)
+    hold(six, v.w2_5 * MED, v.w2_6, `Box 6 is ${pct(MED, 2)} of box 5: ${cents(v.w2_5 * MED)}.`);
   if (has('w2_3', 'w2_5') && v.w2_3 > v.w2_5 + 1) mark(['w2_3', 'w2_5'], 'Box 3 is never more than box 5.');
   for (const [tax, pay] of ['2 1', '17 16', '19 18'].map(x => x.split(' ').map(box => `w2_${box}`)))
     if (has(tax, pay) && v[tax] >= v[pay]) mark([tax, pay], 'The tax is as big as the pay it was taken from.');
 }
 
 // The numbers of one paper, checked against each other. broke: { k: [reason] } for the values that break a check. held: the values that a
-// sum or a rate on the paper agrees with. values: [{ k, v, line }] as a reader gives them (line may be missing). lines: the printed lines
-// of the paper, when there are some.
+// sum on the paper agrees with to the cent. soft: { k: [reason] } for the values of a sum that closes within a dollar only.
+// values: [{ k, v, line }] as a reader gives them (line may be missing). lines: the printed lines of the paper, when there are some.
 const BANK = ['bank_begin', 'bank_in', 'bank_out', 'bank_end'];
 export function sumsOf(kind, values, lines = []) {
   const v = Object.fromEntries(values.map(x => [x.k, x.v])),
     has = (...keys) => keys.every(k => typeof v[k] === 'number'),
     out = {},
+    soft = {},
     held = new Set(),
-    hold = keys => keys.forEach(k => held.add(k)),
     mark = (keys, why) => keys.filter(k => k in v).forEach(k => (out[k] = [...new Set([...(out[k] ?? []), why])])),
+    // A sum of these values: a should be b. Off by more than a dollar it is broken (why); to the cent it holds them.
+    hold = (keys, a, b, why) => {
+      if (!near(a, b)) mark(keys, why);
+      else keys.forEach(k => (exact(a, b) ? held.add(k) : (soft[k] = [SOFT])));
+    },
     end = v.bank_begin + v.bank_in - v.bank_out,
     off = `The start plus money in minus money out is ${cents(end)}, and the end here is ${cents(v.bank_end)}.`;
   if (kind === 'stub') stub(v, has, mark, hold, values, lines);
   if (kind === 'w2') w2(v, has, mark, hold);
-  if (kind === 'bank' && has(...BANK)) near(end, v.bank_end) ? hold(BANK) : mark(BANK, off);
+  if (kind === 'bank' && has(...BANK)) hold(BANK, end, v.bank_end, off);
   if (kind === 'card' && has('card_min', 'card_bal') && v.card_min > v.card_bal + 1)
     mark(['card_min', 'card_bal'], 'The minimum payment is more than the balance.');
   if (kind === 'loan' && has('loan_escrow', 'loan_pay') && v.loan_escrow > v.loan_pay)
@@ -98,12 +108,10 @@ export function sumsOf(kind, values, lines = []) {
     if (has('f_34', 'f_37') && v.f_34 > 0 && v.f_37 > 0)
       mark(['f_34', 'f_37'], 'A return has a refund or an amount you owe, not both.');
   }
-  return { broke: out, held: [...held].filter(k => !out[k]) };
+  return { broke: out, soft, held: [...held].filter(k => !out[k] && !soft[k]) };
 }
 /** The values of one paper that break a check: { k: [reason] }. */
 export const numberChecks = (kind, values, lines) => sumsOf(kind, values, lines).broke;
-// The values that are clear only when a sum on the paper agrees with them. The other values have no sum to be in.
-export const SUMMED = ['gross', 'net', 'ytd_gross', ...OUT, ...BANK, 'w2_3', 'w2_4', 'w2_5', 'w2_6'];
 
 // A pay stub from its top to its bottom: how often, the earnings, the taxes, what else comes out, the take-home pay.
 const STUB = ['every', 'gross', 'ytd_gross', ...OUT, 'net'];
