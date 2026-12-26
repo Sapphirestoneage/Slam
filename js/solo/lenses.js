@@ -4,7 +4,7 @@
 // to ask and how to say the answer. Whose idea each one is, is in its fold, by author and title.
 import { money } from './shell.js';
 import { money as moneyOf } from '../format.js';
-import { lnCommute, LN_COMMUTE, lnPocket, lnQuadrant } from '../math/lenses.js';
+import { lnCommute, LN_COMMUTE, lnPocket, lnQuadrant, lnStage, LN_STAGE, lnDreamline, LN_DREAM, lnValue, lnPopup, lnAlgebra, lnRegret } from '../math/lenses.js';
 import { whoOf } from '../math/account.js';
 
 const big = v => money(Math.round(v)), cents = v => moneyOf(v, { cents: true }); // cents: an hour's pay
@@ -16,6 +16,16 @@ const MONTH = [0, 100, 300, 800, 1500, 3000], PAY = [0, 2000, 3500, 5000, 7500, 
 const wageBox = { key: 'wage', label: 'What an hour of your work pays you', picks: [15, 20, 30, 45, 60, 90], optional: true, help: 'Take-home over the hours the job really takes. "What do I really make an hour?" works it out. Leave it empty to use the one on file, when there is one.' };
 const wageOf = (v, api, ref) => { if (v.wage > 0) return { hourly: v.wage, from: 'box' }; let w = null; try { w = whoOf(api.store.doc, ref); } catch { w = null; } return w?.hourly > 0 ? { hourly: w.hourly, from: w.hourlyFrom } : { hourly: null, from: null }; };
 const wageWords = from => (from === 'wage' ? 'your real hourly wage, from the wage tool' : from === 'usual' ? 'your take-home over a usual month of work' : 'the hourly pay you typed');
+
+const pts = v => { const n = Math.round(Math.abs(v) * 100); return `${n} ${n === 1 ? 'point' : 'points'}`; };
+const whole = v => `${Math.round(v * 100)}%`, two = v => (+v.toFixed(2)).toLocaleString('en-US');
+// Five taps, 1 to 5, with a word on each end.
+const FIVE = (low, high) => [[`1 · ${low}`, 1], ['2', 2], ['3', 3], ['4', 4], [`5 · ${high}`, 5]];
+const VALUE_NAME = { outcome: 'They want it more', likely: 'They are surer of it', delay: 'They see it sooner', effort: 'It asks less of them' };
+const STEP = { outcome: 'make the result one they want more.', likely: 'make them surer they will get it.', delay: 'get them a first result sooner.', effort: 'ask less work of them.' };
+const ALG_NAME = { focus: 'Focus', stoicism: 'Stoicism', time: 'Time', diversification: 'Diversification' };
+const ALG_STEP = { focus: 'That is the income side: the skill or the work that pays more.', stoicism: 'That is more months where spending stays under what comes in.', time: 'That is starting sooner and leaving the money in.', diversification: 'That is spreading what you own over more things, such as a broad fund.' };
+const REGRET = [['Not at all', 'none'], ['Some', 'some'], ['A lot', 'alot']], REGRET_WORD = { none: 'no regret', some: 'some regret', alot: 'a lot of regret' };
 
 export const LENS_SPECS = {
   commute: {
@@ -81,6 +91,118 @@ export const LENS_SPECS = {
       small: 'No mix is the right one. A paycheck is steady and comes with benefits; the right side takes money or years to build.',
       fold: [['Whose idea this is', 'Robert Kiyosaki\'s "Rich Dad\'s Cashflow Quadrant" names four ways to earn: E for employee, S for self-employed, B for business owner, I for investor. The left side (E and S) trades hours for money; the right side (B and I) does not.', 'The book argues for moving to the right side. This page only shows the mix.']] }),
   },
+  stage: {
+    title: 'Am I building my pile, or living on it?', why: 'Two stages, by which way the money moves: adding to your investments, or taking from them. Each stage goes with a different mix of stocks and bonds.',
+    boxes: 'A month of your investments',
+    fields: [{ key: 'adding', label: 'What you add to your investments in a month', picks: [0, 200, 500, 1000, 2000], optional: true, help: 'A 401(k), an IRA, a brokerage account: all of it together. $0 is an answer.' },
+      { key: 'taking', label: 'What you take out of them in a month', picks: [0, 500, 1500, 3000, 5000], optional: true, help: '$0 while you are still working and adding.' },
+      { key: 'invested', plan: 'invested', label: 'What you have invested', picks: [10000, 50000, 150000, 500000, 1000000], optional: true, help: 'Leave it empty to leave the dollars out.' },
+      { key: 'stockNow', label: 'The share of it in stocks today', picks: [0.4, 0.6, 0.8, 0.9, 1], unit: '%', scale: 100, optional: true, help: 'Stock funds count. "What is in my investments?" works it out from your accounts.' }],
+    waiting: 'Tap what you add in a month, or what you take out. $0 is an answer.',
+    run: v => lnStage(v),
+    chart: R => (R.stockNow != null ? { kind: 'bars', caption: 'The share in stocks', items: [{ label: 'Today', value: R.stockNow, text: whole(R.stockNow), tone: 'second' }, { label: 'This stage, by the book', value: R.stock, text: whole(R.stock) }] } : null),
+    answer: R => ({ lead: R.stage === 'building' ? 'More goes in than comes out. The stage you are in is' : R.stage === 'living' ? 'More comes out than goes in. The stage you are in is' : 'As much comes out as goes in. You are', big: R.stage === 'building' ? 'building it' : R.stage === 'living' ? 'living on it' : 'between the two',
+      line: [`${big(R.adding)} a month goes in and ${big(R.taking)} comes out.`, `For this stage the book's mix is about ${whole(R.stock)} in stocks${R.rest > 0 ? ` and ${whole(R.rest)} in bonds and cash` : ''}.`,
+        R.gap != null ? (Math.abs(R.gap) < 0.05 ? `You hold ${whole(R.stockNow)} in stocks, which is close to it.` : `You hold ${whole(R.stockNow)} in stocks, ${pts(R.gap)} ${R.gap > 0 ? 'more' : 'less'} than that.`) : null,
+        R.rate != null ? `What you take out in a year is ${pct(R.rate)} of the pile.` : null].filter(Boolean).join(' '),
+      rows: [['Goes in', 'a month', big(R.adding)], ['Comes out', 'a month', big(R.taking)], ['The mix for this stage', 'stocks', whole(R.stock)], ...(R.stockNow != null ? [['Your mix today', 'stocks', whole(R.stockNow)]] : []),
+        ...(R.move != null && Math.abs(R.gap) >= 0.05 ? [[R.move > 0 ? 'To match it, into stocks' : 'To match it, out of stocks', null, big(Math.abs(R.move))]] : [])],
+      math: [`${big(R.adding)} in less ${big(R.taking)} out = ${big(R.net)} a month. ${R.net > 0 ? 'Above zero: building.' : R.net < 0 ? 'Under zero: living on it.' : 'Zero: between the two.'}`,
+        ...(R.gap != null ? [`${whole(R.stockNow)} today less ${whole(R.stock)} for the stage = ${pts(R.gap)} ${R.gap >= 0 ? 'more' : 'less'}.`] : []),
+        ...(R.move != null ? [`${pts(R.gap)} of every 100, on ${big(R.invested)} = ${big(Math.abs(R.move))}.`] : []), ...(R.rate != null ? [`${big(R.taking - R.adding)} a month x 12, over ${big(R.invested)} = ${pct(R.rate)} a year.`] : [])],
+      small: `${whole(LN_STAGE.building)} in stocks while building and about ${whole(LN_STAGE.living)} once living on it is SLAM's own reading of the book, to be checked against it. It is one author's view, not a rule: how you sleep when stocks fall counts too, and so does money you will need within a few years.`,
+      fold: [['Whose idea this is', 'JL Collins\'s "The Simple Path to Wealth" splits an investing life in two: the wealth accumulation stage, while you work and add, and the wealth preservation stage, once you live on what you built. He holds nearly all stocks in the first and adds bonds in the second.', 'Most target-date funds do the same thing more slowly, by age. "What is in my investments?" shows that guide next to your own mix.']] }),
+  },
+  dreamline: {
+    title: 'What would my dream life cost in a month?', why: 'Dreams feel far away until they have a price and a date. Price up to three, pick a timeline, and see the monthly income that pays for them and for life as it is.',
+    boxes: 'Up to three dreams, and a timeline',
+    fields: [{ key: 'd1', label: 'A thing you dream of having: what it costs', picks: [500, 2000, 5000, 15000, 40000], optional: true, help: 'One time. A rough price is fine.' },
+      { key: 'd2', label: 'A thing you dream of doing: what it costs', picks: [500, 2000, 5000, 15000, 40000], optional: true, help: 'A trip, a course, a season somewhere.' },
+      { key: 'd3', label: 'A thing you dream of being: what it costs', picks: [500, 2000, 5000, 15000, 40000], optional: true, help: 'Being is priced as doing: "fluent in Spanish" is the lessons.' },
+      { key: 'monthly', label: 'What the dreams would add to each month', picks: [0, 100, 300, 800, 1500], optional: true, help: 'A payment, a membership, rent somewhere better.' },
+      { key: 'months', label: 'The timeline', options: LN_DREAM.months.map(m => [`${m} months`, m]) },
+      { key: 'spending', plan: 'spending', label: 'What you spend in a month now', picks: [2000, 3500, 5000, 7500] },
+      { key: 'takeHome', plan: 'takeHome', label: 'What you bring home in a month', picks: PAY, optional: true, help: 'Leave it empty to leave the comparison out.' }],
+    waiting: (v, R) => `This needs ${(R.needs ?? ['a dream with a cost']).join(', and ')}.`,
+    run: v => lnDreamline({ dreams: [{ name: 'Having', cost: v.d1 }, { name: 'Doing', cost: v.d2 }, { name: 'Being', cost: v.d3 }], months: v.months, monthly: v.monthly, spending: v.spending, takeHome: v.takeHome }),
+    chart: R => ({ kind: 'bars', caption: 'The month that pays for it', items: [{ label: 'Life as it is, with a cushion', value: R.life, text: big(R.life), tone: 'soft' }, { label: 'The dreams', value: R.dreamMonth, text: big(R.dreamMonth), tone: 'second' }] }),
+    answer: R => ({ lead: `To pay for these dreams in ${R.months} months, and for life as it is, the month to aim for is`, big: `${big(R.tmi)} a month`,
+      line: [`That is ${cents(R.tdi)} a day.`, `The dreams are ${big(R.dreamMonth)} of it; life as it is, with a cushion, is ${big(R.life)}.`,
+        R.gap == null ? null : R.gap > 0 ? `You bring home ${big(R.takeHome)}, so the dreams ask for ${big(R.gap)} more a month.` : `You bring home ${big(R.takeHome)}, which already covers it with ${big(-R.gap)} to spare.`].filter(Boolean).join(' '),
+      rows: [...R.rows.map(d => [d.name, `${big(d.cost)} over ${R.months} months`, `${big(d.month)} a month`]), ...(R.monthly > 0 ? [['Added to each month', null, `${big(R.monthly)} a month`]] : []), ['Life as it is', `${big(R.spending)} x ${R.buffer}`, `${big(R.life)} a month`]],
+      math: [...R.rows.map(d => `${d.name}: ${big(d.cost)} divided by ${R.months} months = ${big(d.month)} a month.`), `The dreams: ${[...R.rows.map(d => big(d.month)), ...(R.monthly > 0 ? [big(R.monthly)] : [])].join(' + ')} = ${big(R.dreamMonth)} a month.`,
+        `Life as it is: ${big(R.spending)} x ${R.buffer} = ${big(R.life)}.`, `${big(R.dreamMonth)} + ${big(R.life)} = ${big(R.tmi)} a month. Divided by ${LN_DREAM.days} days = ${cents(R.tdi)} a day.`, ...(R.gap != null ? [`${big(R.tmi)} less ${big(R.takeHome)} of take-home = ${big(R.gap)}.`] : [])],
+      small: `The ${R.buffer} is the worksheet's cushion on monthly costs, and a month is counted as ${LN_DREAM.days} days. Both are as SLAM recalls the worksheet, to be checked against the book. Paying for a dream over ${R.months} months means saving for it or financing it; this page prices it, it does not say which.`,
+      fold: [['Whose idea this is', 'Tim Ferriss\'s "The 4-Hour Workweek" calls this dreamlining: list what you want to have, be and do in the next 6 or 12 months, price each one, and work out the target monthly income. His point is that the number is often far smaller than "being rich".', 'The book goes on to the first steps to take this week. Here, a dream worth keeping can go into your plan as a goal with a date.']] }),
+  },
+  offer: {
+    title: 'How strong is my offer?', why: 'Four taps on something you sell, or want to sell: a service, a product, your own work. They show what a buyer weighs, and the one change that would lift it most.',
+    boxes: 'Four taps, as your buyer sees it',
+    fields: [{ key: 'outcome', label: 'How much do they want the result?', options: FIVE('A little', 'Badly') }, { key: 'likely', label: 'How sure are they that they will get it?', options: FIVE('Not sure', 'Certain'), help: 'Proof, a guarantee and a track record raise this.' },
+      { key: 'delay', label: 'How long until they see it?', options: FIVE('Right away', 'A long wait') }, { key: 'effort', label: 'How much work does it ask of them?', options: FIVE('None', 'A lot'), help: 'What they must do, learn or give up.' }],
+    waiting: (v, R) => `${R.left ?? 4} ${R.left === 1 ? 'tap' : 'taps'} to go.`,
+    run: v => lnValue(v),
+    chart: R => ({ kind: 'bars', caption: 'What a buyer weighs', items: [{ label: 'Pulls them in: want x sure', value: R.top, text: String(R.top), tone: 'second' }, { label: 'Holds them off: wait x work', value: R.bottom, text: String(R.bottom) }] }),
+    answer: R => ({ lead: 'What pulls a buyer in, over what holds them off:', big: `${R.top} over ${R.bottom}`,
+      line: [`That is ${two(R.value)}, on a scale that runs from 0.04 to 25.`, R.best ? `The one step that lifts it most: ${STEP[R.best.key]} It would go to ${two(R.best.value)} (${whole(R.best.gain)} more).` : 'Every tap is already at its end.'].join(' '),
+      rows: R.steps.filter(x => x.to != null).map(x => [VALUE_NAME[x.key], `${R[x.key]} to ${x.to}`, `${two(x.value)} (${whole(x.gain)} more)`]),
+      math: [`Want ${R.outcome} x sure ${R.likely} = ${R.top}.`, `Wait ${R.delay} x work ${R.effort} = ${R.bottom}.`, `${R.top} divided by ${R.bottom} = ${two(R.value)}.`, 'Each row above changes one tap by one step and works it out again.'],
+      small: 'The taps are your own read of your buyer, so the number is only as good as that read. Asking three buyers the same four questions is the check. The number says nothing about price or cost.',
+      fold: [['Whose idea this is', 'Alex Hormozi\'s "$100M Offers" calls this the value equation: the dream outcome times the perceived likelihood of getting it, divided by the time delay times the effort and sacrifice. He argues most sellers work on the top and the bottom is where the room is.', 'The book is about pricing and packaging an offer. This page is only the equation.']] }),
+  },
+  popup: {
+    title: 'What did my side business test pay an hour?', why: 'A small test tells more than a long plan: sell the thing once, for a weekend or a week, with what you have. Then look at what an hour of it paid.',
+    boxes: 'One small test',
+    fields: [{ key: 'sales', label: 'What came in', picks: [0, 100, 300, 800, 2000], help: 'Real sales only. $0 is an answer, and a useful one.' }, { key: 'costs', label: 'What you spent on it', picks: [0, 20, 100, 300, 800], optional: true, help: 'Materials, fees, a stall, ads. The book\'s rule is to spend as close to nothing as you can.' },
+      { key: 'hours', label: 'Hours it took', unit: 'hours', picks: [4, 10, 20, 40, 80], help: 'Making, selling, messages, travel: all of it.' }, wageBox],
+    waiting: (v, R) => `This needs ${(R.needs ?? ['what came in', 'the hours it took']).join(' and ')}.`,
+    run: (v, ref, api) => { const W = wageOf(v, api, ref); return { ...lnPopup({ sales: v.sales, costs: v.costs, hours: v.hours, wage: W.hourly }), wageFrom: W.from }; },
+    chart: R => (R.wage != null ? { kind: 'bars', caption: 'An hour of each', items: [{ label: 'The test', value: Math.max(0, R.perHour), text: cents(R.perHour), tone: 'second' }, { label: 'Your main work', value: R.wage, text: cents(R.wage) }] } : null),
+    answer: R => ({ lead: R.perHour >= 0 ? 'An hour of the test paid you' : 'An hour of the test cost you', big: `${cents(Math.abs(R.perHour))} an hour`,
+      line: [`${big(R.sales)} came in and ${big(R.costs)} went out, over ${hrs(R.hours)}.`, R.margin != null ? `You kept ${whole(R.margin)} of each dollar of sales.` : null,
+        R.vsWage != null ? `An hour of your main work pays ${cents(R.wage)}. For the same hours to pay that, the test would bring in ${big(R.salesToMatch)}.` : null].filter(Boolean).join(' '),
+      rows: [['Came in', null, big(R.sales)], ['Spent', null, big(R.costs)], ['Kept', R.margin != null ? `${whole(R.margin)} of sales` : null, big(R.profit)], ['Hours', null, hrs(R.hours)]],
+      math: [`${big(R.sales)} less ${big(R.costs)} = ${big(R.profit)} kept.`, `${big(R.profit)} divided by ${hrs(R.hours)} = ${cents(R.perHour)} an hour.`,
+        ...(R.salesToMatch != null ? [`To match ${cents(R.wage)} an hour (${wageWords(R.wageFrom)}): ${big(R.costs)} + ${cents(R.wage)} x ${hrs(R.hours)} = ${big(R.salesToMatch)} of sales.`] : [])],
+      small: 'This is before tax: money a side business keeps is taxed as self-employment income. A first test is slow, and the second run of the same thing often takes fewer hours. What it taught you about who buys is not in the number.',
+      fold: [['Whose idea this is', 'Alan Donegan and the PopUp Business School teach starting a business with no money and no debt: sell first, make it after, and test an idea in days with what you already have, where the usual advice is to write a plan and borrow.', 'The hourly number is SLAM\'s way of reading a test, not theirs.']] }),
+  },
+  algebra: {
+    title: 'Where is my wealth held back?', why: 'One author\'s sum for building wealth has four parts. Three of them multiply, so the lowest holds the others back. Four taps show which.',
+    boxes: 'Four taps, as things are today',
+    fields: [{ key: 'focus', label: 'Focus: how much of your working energy goes to your main income?', options: FIVE('A little', 'Nearly all'), help: 'A career or business you are getting better at, on purpose.' },
+      { key: 'stoicism', label: 'Stoicism: how often does spending stay under what comes in?', options: FIVE('Rarely', 'Every month') },
+      { key: 'time', label: 'Time: how many years has your money had to grow, and how many are ahead?', options: FIVE('Just starting', 'Decades') },
+      { key: 'diversification', label: 'Diversification: how spread out is what you own?', options: FIVE('One or two things', 'Whole markets'), help: 'Broad funds are spread out. One stock, one property or one employer is not.' }],
+    waiting: (v, R) => `${R.left ?? 4} ${R.left === 1 ? 'tap' : 'taps'} to go.`,
+    run: v => lnAlgebra(v),
+    chart: R => ({ kind: 'bars', caption: 'Your four taps, out of 5', items: [['focus', 'Focus'], ['stoicism', 'Stoicism'], ['time', 'Time'], ['diversification', 'Diversification']].map(([k, label]) => ({ label, value: R[k], text: `${R[k]} of 5`, tone: R.best?.key === k ? 'second' : 'soft' })) }),
+    answer: R => ({ lead: R.best ? 'One step up here moves the sum most:' : 'Every tap is at 5:', big: R.best ? ALG_NAME[R.best.key] : 'all four',
+      line: [`Your sum is ${R.focus} + (${R.stoicism} x ${R.time} x ${R.diversification}) = ${R.score}, on a scale from ${R.least} to ${R.most}.`, R.best ? `One step up on ${ALG_NAME[R.best.key].toLowerCase()} adds ${R.best.gain}. ${ALG_STEP[R.best.key]}` : null].filter(Boolean).join(' '),
+      rows: R.steps.filter(x => x.to != null).map(x => [ALG_NAME[x.key], `${R[x.key]} to ${x.to}`, `adds ${x.gain}`]),
+      math: [`Focus ${R.focus} + (stoicism ${R.stoicism} x time ${R.time} x diversification ${R.diversification}) = ${R.focus} + ${R.product} = ${R.score}.`, 'Each row above raises one tap by one step and works the sum out again.',
+        'The three in the brackets multiply, so a step up on the lowest of them is worth the most. Focus is added, so a step on it is always worth 1.'],
+      small: 'The author gives the sum as an idea, not as something to score; the 1 to 5 taps are SLAM\'s way to make it tappable. Time cannot be tapped up: its step is starting sooner and leaving the money in.',
+      fold: [['Whose idea this is', 'Scott Galloway\'s "The Algebra of Wealth" puts it as: wealth = focus + (stoicism x time x diversification). Focus is the income you build, stoicism is living under your means, time is compounding, diversification is not betting it on one thing.', 'The other tools here put dollars on each part: savings rate, the investing mix, the years to work being optional.']] }),
+  },
+  regret: {
+    title: 'Which would I regret more?', why: 'A decision you keep going around: a move, a job, a leap, a big purchase. Picture yourself at 80, looking back, and tap twice.',
+    boxes: 'Looking back from 80',
+    fields: [{ key: 'skip', label: 'If you never tried it, how much would you regret that?', options: REGRET }, { key: 'tried', label: 'If you tried it and it went badly, how much would you regret having tried?', options: REGRET },
+      { key: 'undo', label: 'If it went badly, could you undo it?', options: [['Yes', 'yes'], ['Partly', 'partly'], ['No', 'no']] },
+      { key: 'cost', label: 'What trying it would cost', picks: [500, 2000, 10000, 30000, 100000], optional: true, help: 'Leave it empty when it has no price.' }, { key: 'invested', plan: 'invested', label: 'What you have invested', picks: [10000, 50000, 150000, 500000], optional: true, when: v => v.cost != null }],
+    waiting: (v, R) => `${R.left ?? 2} ${R.left === 1 ? 'tap' : 'taps'} to go.`,
+    run: v => ({ ...lnRegret(v), cost: v.cost ?? null, invested: v.invested ?? null, share: v.cost > 0 && v.invested > 0 ? v.cost / v.invested : null }),
+    answer: R => ({ lead: 'Looking back from 80, the regret is', big: R.lean === 'try' ? 'bigger if you never try' : R.lean === 'skip' ? 'bigger if it goes badly' : 'about the same each way',
+      line: [`Never trying: ${REGRET_WORD[R.skip]}. Trying and it going badly: ${REGRET_WORD[R.tried]}.`,
+        R.undo === 'yes' ? 'You said it can be undone, so the downside has an end.' : R.undo === 'partly' ? 'You said it can be partly undone.' : R.undo === 'no' ? 'You said it cannot be undone, which is worth sitting with before you move.' : null,
+        R.cost != null ? `Its price is ${big(R.cost)}${R.share != null ? `, ${pct(R.share)} of what you have invested` : ''}.` : null].filter(Boolean).join(' '),
+      rows: [['If you never try', null, REGRET_WORD[R.skip]], ['If you try and it goes badly', null, REGRET_WORD[R.tried]], ...(R.undo ? [['Can it be undone', null, R.undo === 'yes' ? 'Yes' : R.undo === 'partly' ? 'Partly' : 'No']] : [])],
+      math: ['No regret counts as 0, some as 1, a lot as 2. The two are set side by side; nothing else goes into it.', ...(R.share != null ? [`${big(R.cost)} over ${big(R.invested)} invested = ${pct(R.share)}.`] : [])],
+      small: 'This weighs regret only. It does not know the odds of it going well, or who else lives with the choice. It is a way to hear your own answer, not an answer.',
+      fold: [['Whose idea this is', 'Jeff Bezos has described a "regret minimization framework" for his choice to leave a job and start Amazon: picture yourself at 80 and ask which choice you would regret. He found he would not regret trying and failing, and would regret never trying.', 'Bill Perkins\'s "Die With Zero" makes a near point about experiences: some can only be had at a certain age. "What is my money for?" has a regret view of the things you plan to buy.']] }),
+  },
 };
 // The shelf on the hub, in order: [page, what the button says].
-export const LENS_SHELF = [['commute', 'What my drive to work costs'], ['pocket', 'In my pocket, or out of it?'], ['quadrant', 'Where my income comes from']];
+export const LENS_SHELF = [['commute', 'What my drive to work costs'], ['pocket', 'In my pocket, or out of it?'], ['quadrant', 'Where my income comes from'],
+  ['stage', 'Building my pile, or living on it?'], ['dreamline', 'What my dream life costs'], ['offer', 'How strong my offer is'], ['popup', 'What my side business test paid'], ['algebra', 'Where my wealth is held back'], ['regret', 'Which I would regret more']];

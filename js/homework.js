@@ -34,6 +34,7 @@ const WHERE = {
   allocation: 'The account\'s holdings page', hsaInvested: 'HSA site: invested vs cash', hsaCash: 'HSA site: invested vs cash',
   hsaManagedFee: 'HSA site: fee schedule', hsaSelfFee: 'HSA site: fee schedule', matchTiers: 'Benefits portal or plan summary',
   vestingSchedule: 'Benefits portal: vesting schedule',
+  vestDate: 'Benefits portal or the plan summary: the date you are fully vested',
   statementDay: 'Card app or statement: closing date', autopay: 'Card app: payments or autopay settings', rewards: 'Card app or the back of the card',
   lastYearAmount: 'Last year\'s tax return: refund or amount owed', w4Status: 'Your W-4, or the payroll site', w4Extra: 'Your W-4 step 4(c), or the payroll site',
   deductible: 'Insurance card or benefits summary (SBC)', oopMax: 'Benefits summary (SBC)', copays: 'Insurance card', term: 'Benefits portal: disability',
@@ -56,7 +57,7 @@ const LABEL = {
   last4: 'last 4 digits', apr: 'APR', apy: 'APY', yield7: '7-day yield', contribution: 'putting in', taxType: 'Roth or traditional', unvested: 'unvested amount',
   costBasis: 'cost basis', rothBasis: 'Roth IRA contributions so far', contributionsToDate: 'contributions to date', dividends: 'dividends', realized: 'realized gains',
   fees: 'expense ratio', accountFee: 'account fee', beneficiary: 'beneficiary', holdings: 'holdings', allocation: 'allocation', hsaInvested: 'invested amount',
-  hsaCash: 'cash amount', hsaManagedFee: 'managed fee', hsaSelfFee: 'self-directed fee', matchTiers: 'match tiers', vestingSchedule: 'vesting schedule', value: 'value',
+  hsaCash: 'cash amount', hsaManagedFee: 'managed fee', hsaSelfFee: 'self-directed fee', matchTiers: 'match tiers', vestingSchedule: 'vesting schedule', vestDate: 'fully vested month', value: 'value',
   limit: 'credit limit', dueDay: 'due day', promoApr: '0% promo rate and end', promoEnd: '0% promo end', annualFee: 'annual fee', servicer: 'loan servicer', plan: 'repayment plan', monthsLeft: 'months left', yearsLeft: 'years left', rateType: 'fixed or adjustable', paymentsLeft: 'payments left', reimbursed: 'amount paid back to you',
   statementDay: 'statement closing day', autopay: 'autopay', rewards: 'rewards type', creditScore: 'Credit score', deductible: 'deductible', oopMax: 'out-of-pocket max', copays: 'copays', term: 'short-term or long-term', benefitPct: 'replaces this % of your pay', duration: 'benefit period', waiting: 'waiting period', coverage: 'coverage amount', plannedChange: 'planned change', lastYearAmount: 'Last year\'s refund or amount owed', w4Status: 'W-4 filing status', w4Extra: 'Extra withholding a paycheck',
 };

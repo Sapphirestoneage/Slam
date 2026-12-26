@@ -115,10 +115,10 @@ The rest (phase 4):
 The rest (phase 5):
 
 - [x] Life simulator (web app, F233): built Dec 27 (sitting 2), see Part 2 (`js/math/lifesim.js`, `test/lifesim.test.js`)
-- [ ] Accumulate vs preserve stage (web app): NOT BUILT. Sitting 1's search was wrong: `js/math/canonmath.js` has no stage; only the F-You money meter is from that book. To build: which stage (still adding, or living on it) and the stock share that goes with it
+- [x] Accumulate vs preserve stage (web app): built Dec 27 (sitting 3), page `stage.html` "Am I building my pile, or living on it?". The stage is read from which way the money moves (what goes into the investments in a month less what comes out), with the stock share that goes with it, the gap to the share held today in points and dollars, and the share of the pile taken out in a year. The shares (all stocks while building, about 75% once living on it) are SLAM's own reading of JL Collins, The Simple Path to Wealth, to be checked against the book; the page says so. Seen at 390, 1280, 1440. Math in `js/math/lenses.js`, spec in `js/solo/lenses.js`, by-hand test in `test/lenses.test.js`, on the hub shelf "More ways to look at it"
 - [x] Three-fund portfolio check (web app): `invest.html`, "Three-fund check" (`ivMix` three, `test/invest.test.js` "the three-fund check"). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Memory dividends (web app): Plan, Goals, "Rich-life list" (`enRich`: an experience and the years its memory pays back; `test/joy.enough.test.js`). The section was seen open with no item in it
-- [ ] Dreamlining (web app): dreams with costs and a target monthly income. Not built
+- [x] Dreamlining (web app): built Dec 27 (sitting 3), page `dreamline.html` "What would my dream life cost in a month?". Up to three dreams with a cost (having, doing, being), a 6 or 12 month timeline, what they add to a month, and spending: the target monthly income, a day of it, and the gap to take-home. The 1.3 cushion and the 30-day month are as SLAM recalls the worksheet in Tim Ferriss, The 4-Hour Workweek, to be checked against the book; the page says so. Seen at 390, 1280, 1440. Math in `js/math/lenses.js`, spec in `js/solo/lenses.js`, by-hand test in `test/lenses.test.js`, on the hub shelf "More ways to look at it"
 - [ ] Mini-retirement planner (app): has the sim `break`. Left: placed on the timeline
 - [x] House hack calculator (web app): `career.html`, the fold "A house hack" (rent in, costs added, years, as days on the FI date; `crHack`, `test/career.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] Yield shield and cash cushion (web app): code and test are there (`js/math/withdraw.js` way `held-shield`, `test/withdraw.test.js` "how the money is held"). Left: walk it on the screen (the ways card of the lifetime screen in `start.html`, `js/start/ways-ui.js`), which needs a filled plan
@@ -126,8 +126,8 @@ The rest (phase 5):
 - [x] Safe withdrawal and sequence risk (app): After work stops replays every stretch since 1871 and names the hardest start (`later.js` stress, `app/test/later.test.js`); Random markets beside it. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] HSA as a retirement account (app): has the tax deck card `hsa`. Left: invest it and keep receipts, as a move
 - [x] Travel rewards value (web app): `trip.html`, "Points: pay cash or redeem?" (the cents a point a redemption gets beside your own value of a point; `js/math/trip.js`, `test/trip.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. Points earned from normal spending are the card pages (`which-credit-card.html`)
-- [ ] Value Equation for income (web app): not built
-- [ ] Pop-up side hustle test (web app): not built
+- [x] Value Equation for income (web app): built Dec 27 (sitting 3), page `offer.html` "How strong is my offer?". Four 1 to 5 taps as the buyer sees it (want, sure, wait, work): (want x sure) over (wait x work), and the one tap, one step, that lifts it most (Alex Hormozi, $100M Offers). No dollars: the page says the number is only as good as the read of the buyer. Seen at 390, 1280, 1440. Math in `js/math/lenses.js`, spec in `js/solo/lenses.js`, by-hand test in `test/lenses.test.js`, on the hub shelf "More ways to look at it"
+- [x] Pop-up side hustle test (web app): built Dec 27 (sitting 3), page `popup.html` "What did my side business test pay an hour?". What came in, what was spent, the hours: what an hour of the test paid, the share of sales kept, and next to an hour of the main work (typed, or the real hourly wage on file) the sales the same hours would need to match it (Alan Donegan, PopUp Business School). Seen at 390, 1280, 1440. Math in `js/math/lenses.js`, spec in `js/solo/lenses.js`, by-hand test in `test/lenses.test.js`, on the hub shelf "More ways to look at it"
 - [ ] BL.10 Scenario toggle (now, engaged, married, house), couples splits (web app): has `married.html`, `combine-money.html` (`test/couples.test.js`). Left: the toggle
 - [x] BL.12 FIRE dashboard with Show the math, pace presets, milestones timeline (web app): Plan, FIRE (every status with its number and date, the pace taps, the FIRE types in plain words; each number opens its math) and Milestones on Plan, Goals (`js/ui/fire-ui.js`, `test/firesheet.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440 with the demo client
 - [x] ML.1 Roth vs traditional per account (web app): `invest.html`, "Roth or traditional, by account" (federal + state + city now beside an estimate for later; `ivRoth`, `test/invest.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
@@ -135,7 +135,7 @@ The rest (phase 5):
 
 The rest (phase 6):
 
-- [ ] Algebra of wealth scorecard (web app): not built
+- [x] Algebra of wealth scorecard (web app): built Dec 27 (sitting 3), page `algebra.html` "Where is my wealth held back?". Four 1 to 5 taps: focus + (stoicism x time x diversification), and the one step up that adds most (Scott Galloway, The Algebra of Wealth). The 1 to 5 scale is SLAM's own; the page says so. Seen at 390, 1280, 1440. Math in `js/math/lenses.js`, spec in `js/solo/lenses.js`, by-hand test in `test/lenses.test.js`, on the hub shelf "More ways to look at it"
 - [ ] Uber Frugal month (app): a one-month challenge with a daily tick. Not built
 - [ ] Life energy price tag (web app): has `wage.html`, `peruse.html`. Left: the FI days beside the hours
 - [ ] Present vs future self slider (app): a what-if, so a slider is allowed. Not built
@@ -147,7 +147,7 @@ The rest (phase 6):
 
 The rest (phase 7):
 
-- [ ] Regret minimization check (web app): has the regret view in `enough.js`. Left: a decision scored
+- [x] Regret minimization check (web app): built Dec 27 (sitting 3), page `regret.html` "Which would I regret more?". Looking back from 80: the regret of never trying next to the regret of trying and it going badly (the same three words as the regret view in `enough.js`), whether it can be undone, and its price as a share of what is invested. It says which regret is bigger and what it does not know (the odds, the other people). Seen at 390, 1280, 1440. Math in `js/math/lenses.js`, spec in `js/solo/lenses.js`, by-hand test in `test/lenses.test.js`, on the hub shelf "More ways to look at it"
 - [ ] Shareable milestones with no balances (app): has the share link with no numbers (`together.js`). Left: a card for one milestone
 - [x] Peer comparison by age (web app): `peers.html` (the Federal Reserve's SCF 2025 by age, private to the page; `js/math/peers.js`, `test/peers.test.js`) and `am-i-behind-for-my-age.html`. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [ ] BL.21 Beta stages and version notes (web app): has What's new (`js/ui/whatsnew-ui.js`, `test/whatsnew.test.js`). Left: named stages
@@ -211,7 +211,7 @@ Pays back, the title of the sheet "Working for yourself".
 - [ ] A profit engine for a one-person business: leads, capacity, price (status now: n): leads, capacity and price give the profit, on math that lives in `js/math`.
 - [ ] A community cost-of-living planner (status now: n): the planner is in the game on math that lives in `js/math`, with a dated source for each figure.
 - [x] Benefits cliff map (was p, now b, Dec 26 2026, sitting 2): Benefits and health, the tab A raise (Menu: A raise and your benefits). Food help, the EITC, child care help and the children's coverage at your pay, and what a raise keeps after tax and after the benefits you tapped as yours. The math is cut word for word from `js/math/cliff.js` by `tools/game_cliff_build.mjs` into `core/cliffcore.js` (with `--check`); one seam: the tax on a raise is the game's own tax engine, and the Child Tax Credit is not counted (the tab says so). Child care help and the children's coverage are New York's; food help has New York's and New Jersey's lines and the federal ones elsewhere. `features/cliffmap.js`, `game/tests/benefits-cliff-map.js` (24 checks).
-- [ ] If the pay stopped: what to use first (status now: p): unemployment pay, family help and tripwires are in the ladder.
+- [x] If the pay stopped: what to use first (was p, now b, Dec 26 2026, sitting 2): Fire drills, If the pay stopped. Under the ladder, a card with unemployment pay and help from family counted (the player's own numbers: the amount differs by state, so the game guesses none), the gap, how long the cash lasts, and the three tripwires with the plan B. The answers and the math are the ones of Break in case of emergency (`trCalc`, `trTrips` in `features/transit.js`), so the two sheets agree. `game/tests/if-the-pay-stopped.js` (17 checks).
 - [ ] Comparing with peers: you and people like you (status now: p): savings rate and income percentiles by age, when a dated table can be opened; otherwise the row says what it waits for.
 
 ### 3. Plan rows

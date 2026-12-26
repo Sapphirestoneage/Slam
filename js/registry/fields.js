@@ -335,6 +335,7 @@ export const AREAS = [
       f('rothPct', 'Roth part %', 'pct', { kinds: ['account'] }), f('rothPerPaycheck', 'Roth part a paycheck', 'money', { kinds: ['account'] }),
       pick('vestingSchedule', 'Vesting schedule', ['Immediate', 'Cliff', 'Graded'], { kinds: ['account'] }),
       f('vestYears', 'Fully vested after (years)', 'number', { kinds: ['account'] }),
+      f('vestDate', 'Fully vested in (month)', 'month', { kinds: ['account'] }), // BL.6 (Dec 27 2026): a date does not go stale the way "years from now" does; it drives the unvested amount by date
       f('contributionsYtd', 'Put in this year', 'money', { kinds: ['account'] }),
       f('contributionsToDate', 'Contributions to date', 'money', { kinds: ['account'] }),
       f('costBasis', 'Cost basis', 'money', { kinds: ['account'] }), f('rothBasis', 'Roth IRA contributions so far', 'money', { kinds: ['account'] }),

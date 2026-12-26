@@ -851,3 +851,5 @@ table.rows.mini.dest-stress td.dest-cur { font-weight: 700; outline: 2px solid v
 .gf-bar { display: block; height: 12px; border-radius: 6px; background: var(--chip); overflow: hidden; }
 .gf-bar i { display: block; height: 100%; border-radius: 6px; background: var(--primary); }
 @media (max-width: 720px) { .gf-row { grid-template-columns: 1fr auto; } .gf-bar { grid-column: 1 / -1; grid-row: 2; } .gf-row > :nth-child(4) { grid-column: 1 / -1; } .gf-row.loose > :nth-child(2) { display: none; } }
+/* BL.6 (Dec 27 2026): an account's vesting steps: when, what becomes yours, what is still unvested after. */
+.vest-steps { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }

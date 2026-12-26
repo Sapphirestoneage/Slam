@@ -134,3 +134,79 @@ test('every page that draws an answer chart loads the stylesheet that has the ch
   assert.ok(draws.length > 60, `${draws.length} pages`);
   assert.deepEqual(draws.filter(f => !/href="css\/start\.css"/.test(read(f))), []);
 });
+
+// ---------- sitting 3, the second set: the stage, dreamlining, the value equation, a pop-up test, the algebra of wealth, the regret check ----------
+import { lnStage, LN_STAGE, lnDreamline, lnValue, lnPopup, lnAlgebra, lnRegret } from '../js/math/lenses.js';
+
+test('the stage, by hand: $500 in and $0 out is building; 60% in stocks of $100,000 is 40 points and $40,000 from all stocks', () => {
+  const B = lnStage({ adding: 500, invested: 100000, stockNow: 0.6 });
+  assert.equal(B.stage, 'building'); assert.equal(B.net, 500); assert.equal(B.stock, LN_STAGE.building); assert.equal(B.gap, -0.4); assert.equal(B.move, 40000); assert.equal(B.rate, null);
+  // living on it: $0 in, $3,000 out of $900,000: 36,000 / 900,000 = 4% a year; 90% in stocks is 15 points over 75%: $135,000 out of stocks
+  const L = lnStage({ adding: 0, taking: 3000, invested: 900000, stockNow: 0.9 });
+  assert.equal(L.stage, 'living'); assert.equal(L.net, -3000); assert.equal(L.stock, 0.75); assert.equal(L.rest, 0.25); assert.equal(L.gap, 0.15); assert.equal(L.move, -135000); assert.equal(L.rate, 0.04);
+  const E = lnStage({ adding: 1000, taking: 1000 }); assert.equal(E.stage, 'between'); assert.equal(E.gap, null); assert.equal(E.move, null);
+  assert.equal(lnStage({}).ready, false, 'empty is not zero'); assert.equal(lnStage({ adding: 0, taking: 0 }).stage, 'between');
+});
+
+test('dreamlining, by hand: $12,000 and $3,000 over 12 months, $200 a month more, on $4,000 of spending', () => {
+  const D = lnDreamline({ dreams: [{ name: 'Having', cost: 12000 }, { name: 'Doing', cost: 3000 }, { name: 'Being', cost: null }], months: 12, monthly: 200, spending: 4000, takeHome: 5000 });
+  // 12,000/12 = 1,000; 3,000/12 = 250; + 200 = 1,450. Life: 4,000 x 1.3 = 5,200. 1,450 + 5,200 = 6,650. /30 = 221.67. Gap: 6,650 - 5,000 = 1,650
+  assert.deepEqual(D.rows.map(d => d.month), [1000, 250]); assert.equal(D.oneTime, 15000); assert.equal(D.dreamMonth, 1450); assert.equal(D.life, 5200); assert.equal(D.tmi, 6650); assert.equal(D.tdi, 221.67); assert.equal(D.gap, 1650);
+  // 6 months doubles the dreams' month: 2,000 + 500 + 200 = 2,700
+  assert.equal(lnDreamline({ dreams: [{ cost: 12000 }, { cost: 3000 }], months: 6, monthly: 200, spending: 4000 }).dreamMonth, 2700);
+  assert.deepEqual(lnDreamline({ spending: 4000 }).needs, ['a dream with a cost']); assert.deepEqual(lnDreamline({ dreams: [{ cost: 500 }], spending: 4000 }).needs, ['a timeline']);
+  assert.deepEqual(lnDreamline({ dreams: [{ cost: 500 }], months: 6 }).needs, ['what you spend in a month']);
+  assert.equal(lnDreamline({ monthly: 300, spending: 1000 }).tmi, 1600, 'a monthly dream alone needs no timeline'); assert.equal(lnDreamline({ dreams: [{ cost: 600 }], months: 6, spending: 1000 }).gap, null);
+});
+
+test('the value equation, by hand: want 4, sure 2, wait 4, work 2', () => {
+  const V = lnValue({ outcome: 4, likely: 2, delay: 4, effort: 2 });
+  // (4 x 2) / (4 x 2) = 1. One step: want 5 -> 10/8 = 1.25; sure 3 -> 12/8 = 1.5; wait 3 -> 8/6 = 1.333; work 1 -> 8/4 = 2
+  assert.equal(V.top, 8); assert.equal(V.bottom, 8); assert.equal(V.value, 1);
+  assert.deepEqual(V.steps.map(s => [s.key, s.to, Math.round(s.value * 1000) / 1000]), [['outcome', 5, 1.25], ['likely', 3, 1.5], ['delay', 3, 1.333], ['effort', 1, 2]]);
+  assert.equal(V.best.key, 'effort'); assert.equal(V.best.gain, 1);
+  const top = lnValue({ outcome: 5, likely: 5, delay: 1, effort: 1 }); assert.equal(top.value, 25); assert.equal(top.best, null, 'every tap at its end');
+  assert.equal(lnValue({ outcome: 1, likely: 1, delay: 5, effort: 5 }).value, 0.04);
+  assert.equal(lnValue({ outcome: 4 }).ready, false); assert.equal(lnValue({ outcome: 4 }).left, 3); assert.equal(lnValue({ outcome: 6, likely: 2, delay: 2, effort: 2 }).ready, false);
+});
+
+test('a pop-up test, by hand: $600 in, $150 spent, 20 hours, next to $30 an hour', () => {
+  const P = lnPopup({ sales: 600, costs: 150, hours: 20, wage: 30 });
+  // 600 - 150 = 450; / 20 = 22.50 an hour; 450/600 = 75% kept; 22.5/30 = 75% of the wage; to match: 150 + 30 x 20 = 750
+  assert.equal(P.profit, 450); assert.equal(P.perHour, 22.5); assert.equal(P.margin, 0.75); assert.equal(P.vsWage, 0.75); assert.equal(P.salesToMatch, 750);
+  const loss = lnPopup({ sales: 0, costs: 80, hours: 8 }); assert.equal(loss.profit, -80); assert.equal(loss.perHour, -10); assert.equal(loss.margin, null); assert.equal(loss.salesToMatch, null);
+  assert.deepEqual(lnPopup({ costs: 10 }).needs, ['what came in', 'the hours it took']); assert.deepEqual(lnPopup({ sales: 10, hours: 0 }).needs, ['the hours it took']);
+});
+
+test('the algebra of wealth, by hand: focus 3, stoicism 2, time 4, diversification 3', () => {
+  const A = lnAlgebra({ focus: 3, stoicism: 2, time: 4, diversification: 3 });
+  // 3 + (2 x 4 x 3) = 27. One step up: focus +1; stoicism 3 x 4 x 3 = 36, +12; time 2 x 5 x 3 = 30, +6; diversification 2 x 4 x 4 = 32, +8
+  assert.equal(A.product, 24); assert.equal(A.score, 27); assert.deepEqual(A.steps.map(s => s.gain), [1, 12, 6, 8]); assert.equal(A.best.key, 'stoicism');
+  assert.equal(A.most, 130); assert.equal(A.least, 2); assert.equal(lnAlgebra({ focus: 1, stoicism: 1, time: 1, diversification: 1 }).score, 2); assert.equal(lnAlgebra({ focus: 5, stoicism: 5, time: 5, diversification: 5 }).score, 130);
+  assert.equal(lnAlgebra({ focus: 5, stoicism: 5, time: 5, diversification: 5 }).best, null); assert.equal(lnAlgebra({ focus: 2, stoicism: 5, time: 5, diversification: 5 }).best.key, 'focus', 'only focus has a step left');
+  assert.equal(lnAlgebra({ focus: 3 }).ready, false);
+});
+
+test('the regret check: the two regrets side by side, nothing else', () => {
+  const R = lnRegret({ skip: 'alot', tried: 'some', undo: 'partly' });
+  assert.equal(R.lean, 'try'); assert.equal(R.by, 1); assert.equal(R.undo, 'partly');
+  assert.equal(lnRegret({ skip: 'none', tried: 'alot' }).lean, 'skip'); assert.equal(lnRegret({ skip: 'none', tried: 'alot' }).by, 2); assert.equal(lnRegret({ skip: 'some', tried: 'some' }).lean, 'even');
+  assert.equal(lnRegret({ skip: 'alot' }).ready, false); assert.equal(lnRegret({ skip: 'alot' }).left, 1); assert.equal(lnRegret({ skip: 'alot', tried: 'none', undo: 'maybe' }).undo, null);
+});
+
+test('every calculator of the second set draws an answer from sample numbers, with its math, and names whose idea it is', async () => {
+  const { LENS_SPECS, LENS_SHELF } = await import('../js/solo/lenses.js');
+  const sample = { stage: { adding: 0, taking: 3000, invested: 900000, stockNow: 0.9 }, dreamline: { d1: 12000, d2: 3000, months: 12, monthly: 200, spending: 4000, takeHome: 5000 }, offer: { outcome: 4, likely: 2, delay: 4, effort: 2 },
+    popup: { sales: 600, costs: 150, hours: 20, wage: 30 }, algebra: { focus: 3, stoicism: 2, time: 4, diversification: 3 }, regret: { skip: 'alot', tried: 'some', undo: 'no', cost: 20000, invested: 100000 } };
+  const api = { store: { doc: { records: [], settings: {} } } }, ref = { mileage: { rate: 0.725 } };
+  for (const [id, v] of Object.entries(sample)) {
+    const S = LENS_SPECS[id]; assert.ok(S, id); assert.ok(LENS_SHELF.some(([p]) => p === id), `${id} is on the shelf`);
+    const R = S.run(v, ref, api); assert.equal(R.ready, true, id);
+    const A = S.answer(R), text = JSON.stringify([A, S.chart?.(R) ?? null], (k, x) => (x === null ? '' : x)); // a row's middle cell may be empty
+    assert.ok(A.big && A.lead && A.math.length && A.fold[0][0] === 'Whose idea this is', id);
+    assert.ok(!/NaN|undefined|null|Infinity|\u2014/.test(text), `${id}: ${text.match(/.{20}(NaN|undefined|null|Infinity)/)?.[0]}`);
+    const E = S.run({}, ref, api); assert.equal(E.ready, false, `${id}: empty is not an answer`); assert.equal(typeof (typeof S.waiting === 'function' ? S.waiting({}, E) : S.waiting), 'string');
+  }
+  assert.match(LENS_SPECS.dreamline.answer(LENS_SPECS.dreamline.run(sample.dreamline)).big, /^\$6,650 a month$/);
+  assert.match(LENS_SPECS.popup.answer(LENS_SPECS.popup.run(sample.popup, ref, api)).big, /^\$22\.50 an hour$/);
+});

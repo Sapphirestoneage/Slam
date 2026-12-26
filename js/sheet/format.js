@@ -123,6 +123,7 @@ export const FORMATS = [
   { version: 80, shape: '838018db' }, // Dec 19 2026 (SLAM-LADDER-1, Runs 2 and 3): Profile's quiz results (profile.signals, app-only); M9M the front page's questions (app-only math); five rules for them (the landlord's 40 times, the guilt-free band, the share of a bonus and of a raise to enjoy)
   { version: 81, shape: '05f0667b' }, // Dec 27 2026 (SLAM-APP-ALL-1, sitting 2): Taxes › Itemized deductions a year (spec F039); a pension on Plan (spec F209, app-only); M9P is read by Plan's Social Security row
   { version: 82, shape: '5e8177d9' }, // Dec 27 2026 (SLAM-APP-ALL-1, sitting 2): M8A the life simulator (spec F233, and F210 an inheritance as one of its events; app-only)
+  { version: 83, shape: 'edd83a60' }, // Dec 27 2026 (SLAM-APP-ALL-1, sitting 3): Assets › Fully vested in (month), BL.6: the vesting schedule gives the unvested amount by date
 ];
 export const FORMAT_VERSION = FORMATS.at(-1).version;
 export const formatOf = shape => FORMATS.findLast(f => f.shape === shape)?.version ?? null; // the newest version with that shape (batch 55: a type change keeps the shape)

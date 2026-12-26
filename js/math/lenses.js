@@ -14,6 +14,17 @@
 //                       net worth statement (Robert Kiyosaki, "Rich Dad Poor Dad").
 //   the four quadrants  lnQuadrant: a month of income by how it is earned: a job, self-employed, a business that runs
 //                       without you, investments (Robert Kiyosaki, "Rich Dad's Cashflow Quadrant").
+//   the stage           lnStage: still adding to the pile, or living on it, and the stock share that goes with each
+//                       (JL Collins, "The Simple Path to Wealth").
+//   dreamlining         lnDreamline: dreams with costs, spread over months, and the monthly income that pays for
+//                       them and for life as it is (Tim Ferriss, "The 4-Hour Workweek").
+//   the value equation  lnValue: four taps on an offer, and the one tap that moves it most (Alex Hormozi,
+//                       "$100M Offers").
+//   a pop-up test       lnPopup: a small test of a side business by what an hour of it paid (Alan Donegan, the
+//                       PopUp Business School).
+//   algebra of wealth   lnAlgebra: four taps, one sum (Scott Galloway, "The Algebra of Wealth").
+//   the regret check    lnRegret: a decision by the regret each way, looking back from 80 (Jeff Bezos's regret
+//                       minimization framework).
 const lnBlank = v => v === null || v === undefined || v === '' || (typeof v === 'number' && !Number.isFinite(v));
 const lnNum = v => (lnBlank(v) || typeof v !== 'number' ? null : v);
 const lnRound = v => Math.round(v * 100) / 100;
@@ -91,4 +102,89 @@ export function lnQuadrant({ job = null, self = null, business = null, investing
   const without = lnRound(parts[2].amt + parts[3].amt), sp = lnNum(spending); // B and I: it comes in in a month you do not work
   return { ready: true, total, parts, widest: [...parts].sort((a, b) => b.amt - a.amt)[0].id, working: lnRound(parts[0].amt + parts[1].amt), without, withoutShare: without / total,
     spending: sp > 0 ? sp : null, covered: sp > 0 ? without / sp : null };
+}
+
+// ---------- the stage: building it, or living on it ----------
+// The stock share that goes with each stage. SLAM's own reading of JL Collins, "The Simple Path to Wealth" (all in
+// stocks while you are adding; about three quarters in stocks, the rest in bonds and cash, once you live on it), to be
+// checked against the book. between: the middle of the two, for a month that neither adds nor takes.
+export const LN_STAGE = { building: 1, living: 0.75, between: 0.875 };
+// adding, taking: dollars a month into and out of the investments. invested: the pile. stockNow: the share in stocks
+// today (0 to 1). The stage is read from the money's direction, not from age.
+export function lnStage({ adding = null, taking = null, invested = null, stockNow = null } = {}) {
+  const a = lnNum(adding), t = lnNum(taking), inv = lnNum(invested), now = lnNum(stockNow);
+  if (a === null && t === null) return { ready: false };
+  const net = lnRound((a ?? 0) - (t ?? 0)), stage = net > 0 ? 'building' : net < 0 ? 'living' : 'between', stock = LN_STAGE[stage];
+  return { ready: true, adding: a ?? 0, taking: t ?? 0, net, stage, stock, rest: lnRound(1 - stock), invested: inv, stockNow: now,
+    gap: now === null ? null : lnRound(now - stock), move: now === null || inv === null ? null : lnRound((stock - now) * inv), // dollars to move into stocks (minus: out of them)
+    rate: stage === 'living' && inv > 0 ? (-net * 12) / inv : null }; // the share of the pile taken out in a year
+}
+
+// ---------- dreamlining ----------
+// buffer: the worksheet multiplies monthly expenses by 1.3 (a 30% cushion) and divides the month by 30 for a day.
+// As SLAM recalls the worksheet in Tim Ferriss, "The 4-Hour Workweek"; to be checked against the book.
+export const LN_DREAM = { buffer: 1.3, days: 30, months: [6, 12] };
+// dreams: [{ name, cost }] one-time costs (empty ones are left out). months: the timeline (6 or 12). monthly: what the
+// dreams cost each month once they are running. spending: a month of life as it is. takeHome: optional, for the gap.
+export function lnDreamline({ dreams = [], months = null, monthly = null, spending = null, takeHome = null } = {}) {
+  const D = dreams.map((d, i) => ({ name: d?.name || `Dream ${i + 1}`, cost: lnNum(d?.cost) })).filter(d => d.cost !== null && d.cost > 0);
+  const mo = lnNum(months), each = lnNum(monthly), sp = lnNum(spending), th = lnNum(takeHome);
+  const needs = [!D.length && !(each > 0) ? 'a dream with a cost' : null, D.length && !(mo > 0) ? 'a timeline' : null, sp === null ? 'what you spend in a month' : null].filter(Boolean);
+  if (needs.length) return { ready: false, needs };
+  const rows = D.map(d => ({ ...d, month: lnRound(d.cost / mo) })), oneTime = lnRound(rows.reduce((t, d) => t + d.cost, 0)), dreamMonth = lnRound(rows.reduce((t, d) => t + d.month, 0) + (each ?? 0));
+  const life = lnRound(sp * LN_DREAM.buffer), tmi = lnRound(dreamMonth + life);
+  return { ready: true, months: mo, rows, oneTime, monthly: each ?? 0, dreamMonth, spending: sp, life, buffer: LN_DREAM.buffer, tmi, tdi: lnRound(tmi / LN_DREAM.days),
+    takeHome: th, gap: th === null ? null : lnRound(tmi - th) };
+}
+
+// ---------- the value equation ----------
+// Four taps, 1 to 5. Up is more: outcome (how much the buyer wants the result), likely (how sure they are they will
+// get it), delay (how long until they see it), effort (how much work and giving up it asks of them).
+// value = (outcome x likely) / (delay x effort). best: the one tap, one step, that raises it most.
+export const LN_VALUE = [['outcome', 'top', 1], ['likely', 'top', 1], ['delay', 'bottom', -1], ['effort', 'bottom', -1]];
+export function lnValue(x = {}) {
+  const v = Object.fromEntries(LN_VALUE.map(([k]) => [k, lnNum(x[k])]));
+  if (LN_VALUE.some(([k]) => v[k] === null || v[k] < 1 || v[k] > 5)) return { ready: false, left: LN_VALUE.filter(([k]) => v[k] === null).length };
+  const of = o => (o.outcome * o.likely) / (o.delay * o.effort), value = of(v);
+  const steps = LN_VALUE.map(([k, , by]) => { const to = v[k] + by; return to < 1 || to > 5 ? { key: k, to: null, value: null, gain: null } : { key: k, to, value: of({ ...v, [k]: to }), gain: of({ ...v, [k]: to }) / value - 1 }; });
+  const open = steps.filter(s => s.to !== null);
+  return { ready: true, ...v, top: v.outcome * v.likely, bottom: v.delay * v.effort, value, steps, best: open.length ? [...open].sort((a, b) => b.gain - a.gain)[0] : null };
+}
+
+// ---------- a pop-up test of a side business ----------
+// sales: money that came in from the test. costs: money spent on it. hours: hours it took. wage: what an hour of your
+// main work pays (optional).
+export function lnPopup({ sales = null, costs = null, hours = null, wage = null } = {}) {
+  const s = lnNum(sales), c = lnNum(costs), hr = lnNum(hours), w = lnNum(wage);
+  const needs = [s === null ? 'what came in' : null, hr === null || !(hr > 0) ? 'the hours it took' : null].filter(Boolean);
+  if (needs.length) return { ready: false, needs };
+  const profit = lnRound(s - (c ?? 0)), perHour = profit / hr;
+  return { ready: true, sales: s, costs: c ?? 0, hours: hr, profit, perHour, wage: w > 0 ? w : null, vsWage: w > 0 ? perHour / w : null,
+    margin: s > 0 ? profit / s : null, // the share of each sale that is kept
+    // the sales the same hours would need for an hour of it to pay what an hour of the main work pays
+    salesToMatch: w > 0 ? lnRound((c ?? 0) + w * hr) : null };
+}
+
+// ---------- the algebra of wealth ----------
+// Four taps, 1 to 5. wealth = focus + (stoicism x time x diversification). The three in the brackets multiply, so the
+// lowest of them holds the others back; best: the one tap, one step up, that raises the sum most.
+export const LN_ALGEBRA = ['focus', 'stoicism', 'time', 'diversification'];
+export function lnAlgebra(x = {}) {
+  const v = Object.fromEntries(LN_ALGEBRA.map(k => [k, lnNum(x[k])]));
+  if (LN_ALGEBRA.some(k => v[k] === null || v[k] < 1 || v[k] > 5)) return { ready: false, left: LN_ALGEBRA.filter(k => v[k] === null).length };
+  const of = o => o.focus + o.stoicism * o.time * o.diversification, score = of(v);
+  const steps = LN_ALGEBRA.map(k => (v[k] >= 5 ? { key: k, to: null, gain: null } : { key: k, to: v[k] + 1, gain: of({ ...v, [k]: v[k] + 1 }) - score }));
+  const open = steps.filter(s => s.to !== null);
+  return { ready: true, ...v, product: v.stoicism * v.time * v.diversification, score, most: 5 + 125, least: 2, steps, best: open.length ? [...open].sort((a, b) => b.gain - a.gain)[0] : null };
+}
+
+// ---------- the regret check ----------
+// Looking back from 80. skip: how much you would regret never having tried ('none' | 'some' | 'alot', the same three
+// words as the regret view in js/math/enough.js). tried: how much you would regret having tried if it went badly.
+// undo: can it be undone ('yes' | 'partly' | 'no').
+export const LN_REGRET = { none: 0, some: 1, alot: 2 };
+export function lnRegret({ skip = null, tried = null, undo = null } = {}) {
+  const a = LN_REGRET[skip], b = LN_REGRET[tried];
+  if (a === undefined || b === undefined) return { ready: false, left: (a === undefined ? 1 : 0) + (b === undefined ? 1 : 0) };
+  return { ready: true, skip, tried, undo: ['yes', 'partly', 'no'].includes(undo) ? undo : null, skipScore: a, triedScore: b, lean: a > b ? 'try' : a < b ? 'skip' : 'even', by: Math.abs(a - b) };
 }
