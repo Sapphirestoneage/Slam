@@ -2,17 +2,17 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES, SIM } from './rules.js?v=511a1b4c';
-import { homeHelp } from './goalplans.js?v=511a1b4c';
-import { moveOut } from './edges.js?v=511a1b4c';
-import { REF } from './ref.js?v=511a1b4c';
-import { taxes, taxOn } from './tax.js?v=511a1b4c';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=511a1b4c';
-import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=511a1b4c';
-import { returnOf } from './retire.js?v=511a1b4c';
-import { payoff } from './debt.js?v=511a1b4c';
-import { labelOf } from './flow.js?v=511a1b4c';
-import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=511a1b4c';
+import { RULES, SIM } from './rules.js?v=8466303f';
+import { homeHelp } from './goalplans.js?v=8466303f';
+import { moveOut } from './edges.js?v=8466303f';
+import { REF } from './ref.js?v=8466303f';
+import { taxes, taxOn } from './tax.js?v=8466303f';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=8466303f';
+import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=8466303f';
+import { returnOf } from './retire.js?v=8466303f';
+import { payoff } from './debt.js?v=8466303f';
+import { labelOf } from './flow.js?v=8466303f';
+import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=8466303f';
 
 // A level payment that clears an amount at a yearly rate over so many months.
 export const levelPayment = (amount, rate, n) =>

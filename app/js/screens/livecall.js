@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, rail, mount, toast } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=511a1b4c';
-import { RETURNS } from '../math/outlook.js?v=511a1b4c';
-import { returnOf } from '../math/retire.js?v=511a1b4c';
-import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=511a1b4c';
-import { money } from '../math/fmt.js?v=511a1b4c';
+import { h, btn, chip, bar, rail, mount, toast } from '../ui.js?v=8466303f';
+import * as store from '../store.js?v=8466303f';
+import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=8466303f';
+import { RETURNS, WITHDRAWALS } from '../math/outlook.js?v=8466303f';
+import { returnOf, drawOf } from '../math/retire.js?v=8466303f';
+import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=8466303f';
+import { tryRow } from './decks.js?v=8466303f';
+import { money } from '../math/fmt.js?v=8466303f';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
@@ -54,18 +55,21 @@ export function whatIfScreen(root, go, now = new Date()) {
       })
     );
   };
-  const returns = h('div', { class: 'chips wrap' });
-  const drawReturns = () =>
-    returns.replaceChildren(
-      ...RETURNS.map(([v, l]) =>
-        chip(l, null, (w.realReturn ?? returnOf(p)) === v, () => {
-          w.realReturn = v;
-          drawReturns();
-          redraw();
-        })
-      )
-    );
-  drawReturns();
+  const presets = (label, list, key, cur) => {
+    const row = h('div', { class: 'chips wrap' });
+    const draw = () =>
+      row.replaceChildren(
+        ...list.map(([v, l]) =>
+          chip(l, null, (w[key] ?? cur) === v, () => {
+            w[key] = v;
+            draw();
+            redraw();
+          })
+        )
+      );
+    draw();
+    return h('div', { class: 'pre' }, h('span', { class: 'muted small' }, label), row);
+  };
   redraw();
   // Back, Keep and Discard all stay in the What if place.
   const leave = () => {
@@ -93,7 +97,8 @@ export function whatIfScreen(root, go, now = new Date()) {
         slider('The age you want work to be optional', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v =>
           String(v)
         ),
-        h('div', { class: 'pre' }, h('span', { class: 'muted small' }, 'Return after inflation'), returns)
+        presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
+        presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p))
       ),
       h('section', { class: 'card' }, h('h2', {}, 'Side by side'), table),
       will,
@@ -124,7 +129,8 @@ export function whatIfScreen(root, go, now = new Date()) {
           'primary'
         ),
         btn('Discard', leave, 'ghost')
-      )
+      ),
+      tryRow(() => ({ w: { ...w } }), leave)
     )
   );
 }

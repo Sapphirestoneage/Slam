@@ -72,7 +72,7 @@ const PICKS = [
   await page.goto(`${BASE}/app/`);
   if (await page.locator('.menubtn').count()) errors.push('the Menu shows on Start, before the plan has been shown');
   await page.getByRole('button', { name: 'Find out' }).click();
-  await page.waitForTimeout(200);
+  await page.locator('.menubtn').waitFor({ timeout: 5000 }).catch(() => {}); // the screen's file loads on first use
   // From the first question on, the Menu is there: a person can jump ahead to any stage and come back.
   if (!(await page.locator('.menubtn').count())) errors.push('no Menu on the first question: there is no way to jump ahead');
   for (const to of ['actual', 'onepage', 'path', 'charts', 'sims', 'whatif', 'export', 'paycheck', 'taxview', 'docs']) {

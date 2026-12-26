@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { terms } from '../terms.js?v=511a1b4c';
-import { whatIf, outlook, agesSay, fiMoved, pickedSay, RETURNS, WITHDRAWALS } from '../math/outlook.js?v=511a1b4c';
-import { returnOf, drawOf } from '../math/retire.js?v=511a1b4c';
-import { steps, answered, laterLevels } from '../flow.js?v=511a1b4c';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=511a1b4c';
-import { tryRow } from './decks.js?v=511a1b4c';
-import { appHome } from '../math/invite.js?v=511a1b4c';
+import { h, btn, chip, math } from '../ui.js?v=8466303f';
+import * as store from '../store.js?v=8466303f';
+import { terms } from '../terms.js?v=8466303f';
+import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=8466303f';
+import { steps, answered, laterLevels } from '../flow.js?v=8466303f';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=8466303f';
+import { appHome } from '../math/invite.js?v=8466303f';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -50,120 +48,6 @@ export function compare(base, after, now = new Date()) {
       : h('li', {}, h('span', {}, 'To stop at the age you picked'), h('strong', {}, pickedSay(after))),
     row(terms('FI number'), base.fi, after.fi, v => (v == null ? '?' : money(v))),
     fiMoved(base, after) ? h('li', {}, h('small', { class: 'muted' }, fiMoved(base, after))) : null
-  );
-}
-
-// What if: nothing here is saved unless you keep the assumptions. Sliders redraw only the results.
-let w = {};
-export function whatIfCard(p, again, now = new Date()) {
-  const base = outlook(p, now),
-    out = h('div', {});
-  const age = p.a.age ?? 30,
-    stop0 = p.a.retire_age ?? 65;
-  const redraw = () => out.replaceChildren(compare(base, outlook(whatIf(p, w), now), now));
-  const slider = (label, key, min, max, step, start, fmt) => {
-    const show = h('strong', {}, fmt(w[key] ?? start));
-    const input = h('input', {
-      type: 'range',
-      min,
-      max,
-      step,
-      value: w[key] ?? start,
-      'aria-label': label,
-      oninput: e => {
-        w[key] = +e.target.value;
-        show.textContent = fmt(w[key]);
-        redraw();
-      },
-    });
-    return h('label', { class: 'slide' }, h('span', { class: 'srow' }, h('span', {}, label), show), input);
-  };
-  const presets = (label, list, key, cur) => {
-    const chips = h('div', { class: 'chips wrap' });
-    const draw = () =>
-      chips.replaceChildren(
-        ...list.map(([v, l]) =>
-          chip(l, null, (w[key] ?? cur) === v, () => {
-            w[key] = v;
-            draw();
-            redraw();
-          })
-        )
-      );
-    draw();
-    return h('div', { class: 'pre' }, h('span', { class: 'muted small' }, label), chips);
-  };
-  redraw();
-  // Collapsed until opened: a tap on the title shows the sliders.
-  return h(
-    'details',
-    { class: 'card whatif fold', open: Object.keys(w).length ? true : null },
-    h(
-      'summary',
-      {},
-      h(
-        'div',
-        {},
-        h('h2', {}, 'Quick sliders'),
-        h('span', { class: 'muted small' }, 'Spend less, earn more, a different age: see every date move')
-      )
-    ),
-    h(
-      'p',
-      { class: 'muted small' },
-      'Try it. Nothing changes in your plan unless you keep it. Money freed up goes where your ' +
-        'plan sends it: heavy debt first, then investing.'
-    ),
-    slider('Spend less each month', 'spend', 0, 1000, 50, 0, money),
-    slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
-    slider(
-      'The age you want work to be optional',
-      'stop',
-      Math.max(35, Math.ceil(age) + 5),
-      75,
-      1,
-      stop0,
-      v => `age ${v}`
-    ),
-    presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
-    presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p)),
-    out,
-    h(
-      'div',
-      { class: 'row' },
-      btn(
-        'Keep this return and withdrawal rate',
-        () => {
-          store.change(
-            pp => {
-              pp.assume = {
-                ...pp.assume,
-                ...(w.realReturn && { realReturn: w.realReturn }),
-                ...(w.withdrawal && { withdrawal: w.withdrawal }),
-              };
-            },
-            `Assumptions: ${pct(w.realReturn ?? returnOf(p))} return, ${pct(w.withdrawal ?? drawOf(p), 1)} withdrawal`
-          );
-          w = {};
-          again();
-        },
-        'ghost small'
-      ),
-      tryRow(() => ({ w }), again),
-      btn(
-        'Reset',
-        () => {
-          w = {};
-          again();
-        },
-        'link'
-      )
-    ),
-    math(
-      `Today's plan uses a ${pct(returnOf(p))} return after inflation and a ` +
-        `${pct(drawOf(p), 1)} withdrawal rate. A higher return or withdrawal rate makes every ` +
-        `date sooner and the plan less sure.`
-    )
   );
 }
 

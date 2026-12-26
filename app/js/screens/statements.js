@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=511a1b4c';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=511a1b4c';
-import { payRows } from '../math/tax.js?v=511a1b4c';
-import { keyDates } from '../math/outlook.js?v=511a1b4c';
-import { rankFor } from '../math/sharpen.js?v=511a1b4c';
-import { steps } from '../flow.js?v=511a1b4c';
-import { labelOf } from '../math/flow.js?v=511a1b4c';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=511a1b4c';
-import { logCard, investCard } from './keep.js?v=511a1b4c';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=8466303f';
+import * as store from '../store.js?v=8466303f';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=8466303f';
+import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=8466303f';
+import { payRows } from '../math/tax.js?v=8466303f';
+import { keyDates } from '../math/outlook.js?v=8466303f';
+import { rankFor } from '../math/sharpen.js?v=8466303f';
+import { steps } from '../flow.js?v=8466303f';
+import { labelOf } from '../math/flow.js?v=8466303f';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=8466303f';
+import { logCard, investCard } from './keep.js?v=8466303f';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -111,7 +111,14 @@ export function statements(root, go, data) {
         h(
           'ul',
           { class: 'list stmt' },
-          dates.map(d => h('li', {}, h('span', {}, d.label), h('strong', {}, when(d.m))))
+          dates.map(d =>
+            h(
+              'li',
+              {},
+              h('span', {}, d.label, d.note ? h('small', { class: 'muted' }, ` ${d.note}`) : null),
+              h('strong', {}, when(d.m))
+            )
+          )
         ),
         h('h2', {}, 'Which date do you want to be more sure about?'),
         h(

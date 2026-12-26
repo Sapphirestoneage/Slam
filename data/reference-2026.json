@@ -3167,6 +3167,18 @@
       },
       {
         "words": [
+          "mortgage",
+          "mtg pmt",
+          "mr. cooper",
+          "mr cooper",
+          "pennymac",
+          "newrez",
+          "loandepot"
+        ],
+        "category": "Rent or mortgage"
+      },
+      {
+        "words": [
           "payment thank you",
           "autopay payment",
           "credit card payment",
@@ -3182,7 +3194,11 @@
           "mohela",
           "aidvantage",
           "sallie mae",
-          "auto loan"
+          "auto loan",
+          "dept of ed",
+          "dept education",
+          "edfinancial",
+          "firstmark"
         ],
         "kind": "debt"
       },
@@ -3299,7 +3315,12 @@
           "nj transit",
           "path",
           "amtrak",
-          "metro"
+          "metro",
+          "transit",
+          "septa",
+          "mbta",
+          "wmata",
+          "lirr"
         ],
         "category": "Transit"
       },

@@ -838,38 +838,25 @@ input.count {
 .whatif .pre {
   margin: 10px 0;
 }
-details.whatif > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-}
-details.whatif > summary span {
-  display: block;
-  font-weight: 400;
-}
-details.whatif > summary::-webkit-details-marker {
-  display: none;
-}
-details.whatif[open] > summary h2 {
-  margin-bottom: 4px;
-}
 .ck li {
-  display: flex;
+  display: grid; /* the name, then the box: every box starts and ends at the same place */
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
 }
 .ck input.num {
-  width: 120px;
+  width: 104px;
 }
 .simlist {
   display: grid;
   gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
+.ck li > .btn {
+  grid-column: 1 / -1; /* what the plan expects, under the box it fills */
+  justify-self: end;
+}
 .ck label {
-  flex: 1 1 auto;
   min-width: 0;
 }
 .ck .row {
@@ -985,9 +972,6 @@ details.whatif[open] > summary h2 {
   align-items: center;
   padding: 8px 0;
   min-height: 44px;
-}
-.chips.five .chip.on {
-  box-shadow: inset 0 -4px 0 var(--sap);
 }
 .chips.steps4 {
   display: grid;
@@ -1446,7 +1430,8 @@ main.gather > .btn {
 .docask {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--warn);
+  background: var(--panel2);
+  border-radius: var(--r-s);
 }
 .docask p {
   margin: 2px 0;

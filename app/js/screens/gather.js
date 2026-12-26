@@ -2,9 +2,9 @@
 // What to gather (math/gather.js): the papers the plan still needs, each with what it is for, where to find it, and
 // the screen that takes it in. A line ticks itself when the plan holds what the paper gives. "I have it" and "Not for
 // me" are the person's own ticks. Copy the list sends it to someone as a message (a coach to a client before a call).
-import { h, btn, rail, mount, toast } from '../ui.js?v=511a1b4c';
-import * as store from '../store.js?v=511a1b4c';
-import { gather, gatherText } from '../math/gather.js?v=511a1b4c';
+import { h, btn, rail, mount, toast } from '../ui.js?v=8466303f';
+import * as store from '../store.js?v=8466303f';
+import { gather, gatherText } from '../math/gather.js?v=8466303f';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {

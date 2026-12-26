@@ -7,7 +7,7 @@ import { forecast, timeline, monthOf } from '../js/math/forecast.js';
 import { EFFECTS } from '../js/math/sims.js';
 import { rangeFor } from '../js/math/sharpen.js';
 import { retirement } from '../js/math/retire.js';
-import { fiRange, outlook } from '../js/math/outlook.js';
+import { outlook } from '../js/math/outlook.js';
 
 const { sims } = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url)));
 const NOW = new Date(2026, 11, 1);
@@ -124,14 +124,7 @@ test('guesses make a range; exact numbers close it', () => {
     fiAt = (q, n) => forecast(q, n)?.fiAt ?? null;
   const exact = rangeFor(p, fiAt, NOW);
   assert.equal(exact.low, exact.high);
-  assert.equal(fiRange(p, NOW), null);
   p.st = { spend_fun: 'guess', pay_amt: 'guess' };
   const r = rangeFor(p, fiAt, NOW);
   assert.ok(r.low < r.base && r.high > r.base);
-  const ages = fiRange(p, NOW);
-  assert.ok(
-    ages.low < ages.high &&
-      ages.low <= Math.round(outlook(p, NOW).planAge) &&
-      ages.high >= Math.round(outlook(p, NOW).planAge)
-  );
 });
