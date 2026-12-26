@@ -14,23 +14,23 @@ import {
   bigE,
   savingsRate,
   blankDebts,
-  blankSay,
-} from './picture.js?v=099d9346';
-import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=099d9346';
-import { goalPlans } from './goalplans.js?v=099d9346';
-import { retirement, returnOf, drawOf } from './retire.js?v=099d9346';
-import { retiredDraw } from './flow.js?v=099d9346';
-import { forecast } from './forecast.js?v=099d9346';
-import { keyDates, debtDates, safety } from './outlook.js?v=099d9346';
-import { ratios } from './ratios.js?v=099d9346';
-import { taxes } from './tax.js?v=099d9346';
-import { rothLean } from './accounts.js?v=099d9346';
-import { candidates, setAside, payday } from './moves.js?v=099d9346';
-import { sized } from './todo.js?v=099d9346';
-import { unnamed } from './gaps.js?v=099d9346';
-import { isRetired } from './income.js?v=099d9346';
-import { DEBT_KINDS, GONE } from './rules.js?v=099d9346';
-import { money, pct, num, monthYear, addMonths } from './fmt.js?v=099d9346';
+} from './picture.js?v=347f9593';
+import { notCounted } from './waits.js?v=347f9593';
+import { bucket, realDebts, isHeavy, couple, SPEND_KEYS, rateAssumed, rateOf } from './picture.js?v=347f9593';
+import { goalPlans } from './goalplans.js?v=347f9593';
+import { retirement, returnOf, drawOf } from './retire.js?v=347f9593';
+import { retiredDraw } from './flow.js?v=347f9593';
+import { forecast } from './forecast.js?v=347f9593';
+import { keyDates, debtDates, safety } from './outlook.js?v=347f9593';
+import { ratios } from './ratios.js?v=347f9593';
+import { taxes } from './tax.js?v=347f9593';
+import { rothLean } from './accounts.js?v=347f9593';
+import { candidates, setAside, payday } from './moves.js?v=347f9593';
+import { sized } from './todo.js?v=347f9593';
+import { unnamed } from './gaps.js?v=347f9593';
+import { isRetired } from './income.js?v=347f9593';
+import { DEBT_KINDS, GONE } from './rules.js?v=347f9593';
+import { money, pct, num, monthYear, addMonths } from './fmt.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const WORK = {
@@ -143,6 +143,7 @@ function bottomLine(p, now) {
     be = bigE(p),
     cu = cushion(p).v,
     when = m => monthYear(addMonths(now, m)),
+    nc = notCounted(p),
     out = [];
   if (left == null) return 'Add what comes in and what goes out, and this page fills in.';
   if (isRetired(p)) {
@@ -160,13 +161,15 @@ function bottomLine(p, now) {
         : `${money(-left)} more goes out each month than comes in. Closing that gap comes before everything else.`
     );
   else out.push(`${money(t)} a month comes in and ${money(left)} of it is left over.`);
-  if (left > 0 && heavy.length && dd.heavy != null)
+  if (nc.n) out.push(`${nc.say}, so the dates wait for them.`);
+  else if (left > 0 && heavy.length && dd.heavy != null)
     out.push(`It goes to your high-interest debt first, which is gone by ${when(dd.heavy)}.`);
   else if (left > 0 && be.v != null && cu != null && cu < be.monthsOf)
     out.push(`It fills your emergency fund first: ${num(cu)} of ${num(be.monthsOf)} months are there now.`);
   const set = goalPlans(p, now).filter(g => g.monthly && !g.starts && g.fits),
     sum = set.reduce((s, g) => s + g.monthly, 0);
   if (left > 0 && sum) out.push(`${money(sum)} a month is set aside for ${set.map(g => g.name).join(' and ')}.`);
+  if (nc.n) return out.join(' ');
   if (ret.planAge != null && left >= 0)
     out.push(`On this plan, work is optional around age ${Math.round(ret.planAge)}.`);
   else if (left >= 0) out.push('Work being optional is not in view yet. The steps below are what bring it closer.');
@@ -197,17 +200,20 @@ function month(p) {
 
 /** @param {Plan} p */
 function worth(p) {
-  const biz = netWorth(p).v == null ? 0 : netWorth(p).v - ownTotal(p) + owedTotal(p);
+  const biz = netWorth(p).v == null ? 0 : netWorth(p).v - ownTotal(p) + owedTotal(p),
+    nc = notCounted(p);
+  // The third part is what a row says in place of its amount while a line of it has no amount yet.
   return [
-    ['Cash', bucket(p, 'cash')],
-    ['Retirement accounts', bucket(p, 'retire')],
-    ['Other investments', bucket(p, 'invest')],
-    ['Home', bucket(p, 'home')],
+    ['Cash', bucket(p, 'cash'), 'cash'],
+    ['Retirement accounts', bucket(p, 'retire'), 'retire'],
+    ['Other investments', bucket(p, 'invest'), 'invest'],
+    ['Home', bucket(p, 'home'), 'home'],
     ['Your business', Math.round(biz)],
-    ['Owed', -owedTotal(p)],
+    ['Owed', -owedTotal(p), 'owed'],
+    ['Net worth', netWorth(p).v, 'nw'],
   ]
-    .filter(r => r[1])
-    .concat([['Net worth', netWorth(p).v]]);
+    .filter(r => r[1] || r[2] === 'nw' || nc.needs(r[2]))
+    .map(([label, v, k]) => [label, v, nc.needs(k) ? nc.total(k, k === 'nw' ? v : Math.abs(v ?? 0)) : undefined]);
 }
 const ownTotal = p => ['cash', 'retire', 'invest', 'home'].reduce((s, b) => s + (bucket(p, b) ?? 0), 0);
 const owedTotal = p => realDebts(p).reduce((s, d) => s + d.bal, 0);
@@ -233,14 +239,18 @@ function retire(p, now) {
   const careful = structuredClone(p);
   careful.assume = { ...careful.assume, realReturn: Math.max(0.01, returnOf(p) - CAREFUL) };
   const slow = forecast(careful, now)?.fiAge,
-    age = x => (x == null ? 'Not in view yet' : `About age ${Math.round(x)}`);
+    nc = notCounted(p),
+    age = x => nc.needs('fi') ?? (x == null ? 'Not in view yet' : `About age ${Math.round(x)}`);
   return [
-    ['Invested today', money(ret.invested)],
+    ['Invested today', nc.total('invested', ret.invested)],
     ['Needed to stop working', money(ret.fi)],
     ['Going in each month now', money(ret.monthly)],
     ['Work optional, on this plan', age(ret.planAge)],
     [`If returns run ${CAREFUL * 100} points lower`, age(slow)],
-    [`To stop at ${ret.stop} instead`, ret.need > 0 ? `${money(ret.need)} a month from today` : 'Already covered'],
+    [
+      `To stop at ${ret.stop} instead`,
+      nc.needs('fi') ?? (ret.need > 0 ? `${money(ret.need)} a month from today` : 'Already covered'),
+    ],
   ];
 }
 
@@ -281,7 +291,12 @@ function dates(p, now) {
     .filter(
       (d, i, xs) => !(d.id && xs.some((y, j) => j > i && y.m === d.m && ['heavyfree', 'debtfree'].includes(y.id)))
     )
-    .map(d => [plain(d.label), monthYear(addMonths(now, d.m))]);
+    .map(d => [plain(d.label), monthYear(addMonths(now, d.m))])
+    .concat(
+      keyDates(p, now)
+        .filter(d => d.waits && ['debtfree', 'littlee', 'bige', 'fi'].includes(d.id))
+        .map(d => [plain(d.label), d.waits])
+    );
 }
 
 // The page. steps: up to five things to do now, then up to two that wait their turn.
@@ -291,7 +306,7 @@ export function onePage(p, now = new Date()) {
       .filter(m => !setAside(p, m.id, now))
       .map(m => sized(m, now)),
     start = open.filter(m => !m.waits).slice(0, 5),
-    then = open.filter(m => m.waits && m.date).slice(0, 2),
+    then = open.filter(m => m.waits && (m.date || m.needs)).slice(0, 2),
     got = pieces(p),
     net = safety(p),
     sr = savingsRate(p).v,
@@ -300,13 +315,14 @@ export function onePage(p, now = new Date()) {
     debts = realDebts(p).filter(d => !d.pif && !DEBT_KINDS[d.kind]?.inSpending),
     be = bigE(p),
     cu = cushion(p).v,
+    nc = notCounted(p),
     draw = isRetired(p) ? retiredDraw(p) : null;
   return {
     day: now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
     who: who(p),
     line: bottomLine(p, now),
     top: [
-      { label: 'Net worth', value: money(netWorth(p).v), sub: 'What you have less what you owe' },
+      { label: 'Net worth', value: nc.total('nw', netWorth(p).v), sub: nc.say || 'What you have less what you owe' },
       {
         label: left < 0 ? (draw ? 'From savings each month' : 'Short each month') : 'Left each month',
         value: left == null ? '?' : money(Math.abs(left)),
@@ -314,7 +330,12 @@ export function onePage(p, now = new Date()) {
       },
       {
         label: 'Emergency fund',
-        value: cu == null ? '?' : `${num(cu)} months`,
+        value:
+          cu == null
+            ? '?'
+            : nc.needs('cash') && !cu
+              ? nc.needs('cash')
+              : `${nc.needs('cash') ? 'at least ' : ''}${num(cu)} months`,
         sub: be.v == null ? '' : `Goal: ${num(be.monthsOf)} months, ${money(be.v)}`,
       },
       draw
@@ -326,18 +347,21 @@ export function onePage(p, now = new Date()) {
         : { label: 'Savings rate', value: sr == null ? '?' : pct(sr), sub: 'if what is left over is saved' },
       {
         label: 'Debt, not the mortgage',
-        value: money(debts.reduce((s, d) => s + d.bal, 0)),
-        sub: !debts.length
-          ? blankDebts(p).length
-            ? blankSay(blankDebts(p).length)
-            : 'Nothing owed'
-          : left < 0
-            ? `Its date comes once the ${money(-left)} gap closes`
-            : dd.rest == null
-              ? 'No date in view yet'
-              : dd.two
-                ? `High-interest part gone ${monthYear(addMonths(now, dd.heavy))}`
-                : `Gone by ${monthYear(addMonths(now, dd.rest))}`,
+        value: nc.total(
+          'owed',
+          debts.reduce((s, d) => s + d.bal, 0)
+        ),
+        sub: nc.needs('owed')
+          ? `Its date ${nc.needs('owed')}`
+          : !debts.length
+            ? 'Nothing owed'
+            : left < 0
+              ? `Its date comes once the ${money(-left)} gap closes`
+              : dd.rest == null
+                ? 'No date in view yet'
+                : dd.two
+                  ? `High-interest part gone ${monthYear(addMonths(now, dd.heavy))}`
+                  : `Gone by ${monthYear(addMonths(now, dd.rest))}`,
       },
     ],
     steps: (start.length || then.length ? start : [sized(payday(now), now)]).map(m => ({

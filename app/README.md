@@ -125,7 +125,7 @@ The parts you will meet most:
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
 | `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
-| `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero by a ratio or one of the five numbers. |
+| `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. |
 | `js/math/five.js` | The five numbers beside the questions (left each month, cushion, high-interest debt, retirement number, net worth), each typical, rough, solid or waiting, and the graph that closes each part of the questions. |
 | `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
@@ -177,6 +177,8 @@ The parts you will meet most:
 | `js/math/progress.js` | One row a month from the check-in snapshots and the bank files: net worth, owed, in, out, kept, and how net worth moved. |
 | `js/math/pdf.js` | Rows from the text of a PDF statement: a line that starts with a date and ends with an amount. |
 | `js/math/ref.js` | This year's tax brackets and limits. Written by `node tools/app_reference.cjs`. Do not edit by hand. |
+| `js/math/ref2027.js` | Next year's figures, as far as they are published (standard deduction, bracket starts, Child Tax Credit, limits). Written by `node tools/app_reference.cjs`. Do not edit by hand. |
+| `js/math/taxrules.js` | The rules of a tax year: this year's as they are, or next year's published figures laid over them. Which rows of next year's tax view are next year's own and which are still a "2026 rule". |
 | `js/math/payref.js` | The paycheck and tax-view rules (how a W-4 is read, lines taken before tax, state programs, education credit, premium credit). Written by `node tools/app_payref.cjs` from `data/payroll-2026.json`. Do not edit by hand. |
 | `js/math/paycheck.js` | The paycheck rebuilder: one stub line by line, the compare with the real stub, the W-2 boxes and the refund or amount owed. |
 | `js/math/statetax.js` | State and city income tax: New York by its brackets, credits and its own rules; any other state by one rate. |
@@ -233,7 +235,7 @@ The parts you will meet most:
 | `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
-| `js/screens/openbars.js` | The two slim lines on Today: questions still open or skipped, and numbers that are still guesses. |
+| `js/screens/openbars.js` | The slim lines on Today: questions still open or skipped, numbers that are still guesses, and (also on the reveal, the one-page plan and the ratios) debts and accounts with no amount, one tap each. |
 | `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
 | `js/screens/outlook.js` | The What if sliders, the life view, Level 2 "Sharpen your plan". |
@@ -327,7 +329,9 @@ screen tells people the numbers are for the old year (`js/math/audit.js`).
 1. Update `data/reference-2026.json` (or its new-year copy): brackets, the standard deduction, the 401(k), IRA and
    HSA limits, the Social Security wage base and bend points, the Child Tax Credit and earned income credit rows,
    the benchmark health plan prices. Each number keeps its source and the date it was read.
-2. `node tools/app_reference.cjs` writes `js/math/ref.js`, `data/history.json` and `data/places.json`.
+2. `node tools/app_reference.cjs` writes `js/math/ref.js`, `js/math/ref2027.js`, `data/history.json` and
+   `data/places.json`. Next year's figures go in `rules2027` and `limits2027` as they are published: the tax view
+   uses them for next year and marks every other row "2026 rule" (`js/math/taxrules.js`).
 3. `npm run format:app`, then `npm run test:app`. The tests compare the app's tax math with the older math in
    `js/math`, so a number changed in one place and not the other fails.
 4. Ask a planner or a CPA to read the tax card and the After work stops screen for one real household.

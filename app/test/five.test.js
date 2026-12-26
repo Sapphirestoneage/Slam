@@ -56,7 +56,7 @@ test('a balance not given yet is never a zero: the numbers and the ratios wait f
   const r = Object.fromEntries(ratios(p).map(y => [y.id, y]));
   for (const id of ['save', 'debt', 'cushion', 'nw', 'back'])
     assert.deepEqual([r[id].v, r[id].show, r[id].ok], [null, 'Needs your balances', null], id);
-  assert.equal(r.cushion.how, 'Waits for what you owe and your cash.');
+  assert.equal(r.cushion.how, 'Waits for what you owe and your cash. 3 debts and 2 accounts have no amount yet.');
   assert.ok(r.housing.v > 0, 'housing reads no balance, so it stands');
   // With the balances in, every one of them is back.
   assert.ok(ratios(client('cards')).every(y => y.show !== 'Needs your balances'));
@@ -107,7 +107,8 @@ test('each part closes with a graph when there is something to draw', () => {
 });
 
 test('every made-up client gets all five numbers, with nothing broken in the words', () => {
-  for (const c of CLIENTS)
+  // The client with blank lines is the one who waits by design (inputs.test.js holds what each page says for them).
+  for (const c of CLIENTS.filter(x => x.id !== 'blanks'))
     for (const x of five(c.plan, NOW)) {
       assert.ok(x.state === 'solid' && x.value, `${c.id}: ${x.id} is ${x.state} (${x.sub})`);
       assert.doesNotMatch(`${x.value} ${x.sub}`, /NaN|undefined|Infinity|null/, c.id);

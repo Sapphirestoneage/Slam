@@ -3,10 +3,10 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=099d9346';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=099d9346';
-import { ladder } from './flow.js?v=099d9346';
-import { money, num, monthYear } from './fmt.js?v=099d9346';
+import { candidates, setAside, payday } from './moves.js?v=347f9593';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=347f9593';
+import { ladder } from './flow.js?v=347f9593';
+import { money, num, monthYear } from './fmt.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -44,19 +44,21 @@ export function sized(m, now = new Date()) {
     size = (m.waits ? 'big' : SIZE[m.id.split('-')[0]]) ?? (days != null && days <= 92 ? 'wk' : 'big'),
     quick = QUICK.includes(size);
   const lead = m.pays ? 'Paid off by' : ['littlee', 'bige'].includes(m.id) ? 'Saved by' : 'By';
-  const when = m.waits
-    ? m.date
-      ? `${m.id === 'bige' ? 'Saved by' : 'Starts'} ${monthYear(m.date)}`
-      : 'Starts after the first one'
-    : days == null
-      ? 'Starts after the first one'
-      : quick
-        ? days <= 8
-          ? 'This week'
-          : days <= 31
-            ? 'This month'
-            : `By ${monthYear(m.date)}`
-        : `${lead} ${monthYear(m.date)}`;
+  const when = m.needs
+    ? m.needs
+    : m.waits
+      ? m.date
+        ? `${m.id === 'bige' ? 'Saved by' : 'Starts'} ${monthYear(m.date)}`
+        : 'Starts after the first one'
+      : days == null
+        ? 'Starts after the first one'
+        : quick
+          ? days <= 8
+            ? 'This week'
+            : days <= 31
+              ? 'This month'
+              : `By ${monthYear(m.date)}`
+          : `${lead} ${monthYear(m.date)}`;
   return { ...m, size, sizeName: SIZES[size], quick, when };
 }
 

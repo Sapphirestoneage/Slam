@@ -20,7 +20,8 @@ const KNOWN = {
 
 test('there are at least 24 households, each with facts and an independent answer', () => {
   assert.ok(CLIENTS.length >= 24);
-  for (const c of CLIENTS) {
+  // A client made for another reason (proof: false) has no independent tax answer, and none is made up for it.
+  for (const c of CLIENTS.filter(x => x.proof !== false)) {
     assert.ok(
       HOUSEHOLDS.some(h => h.id === c.id),
       `facts for ${c.id}`

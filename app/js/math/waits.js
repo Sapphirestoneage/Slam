@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts } from './picture.js?v=099d9346';
+import { blankDebts, blankAccounts } from './picture.js?v=347f9593';
+import { labelOf } from './flow.js?v=347f9593';
+import { money } from './fmt.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -29,11 +31,60 @@ const WAITS_FOR = {
 };
 /** @param {Plan} p @param {any[]} rows */
 export const untilKnown = (p, rows) => {
-  const gaps = waiting(p);
+  const gaps = waiting(p),
+    say = notCounted(p).say;
   return rows.map(r => {
     const g = gaps.filter(k => READS[k].includes(r.id)).map(k => WAITS_FOR[k]);
     return g.length && r.v != null
-      ? { ...r, v: null, show: 'Needs your balances', ok: null, bar: null, how: `Waits for ${g.join(' and ')}.` }
+      ? {
+          ...r,
+          v: null,
+          show: 'Needs your balances',
+          ok: null,
+          bar: null,
+          how: `Waits for ${g.join(' and ')}.${say && ` ${say}.`}`,
+        }
       : r;
   });
+};
+
+// What the plan does not count yet: every debt and account on the lists with no amount. A blank is never zero, so a
+// total that leaves a line out reads "at least", and a date that depends on one is not shown as a date.
+// what: 'owed' (blank debts), 'cash' and 'starter' (blank cash accounts), 'full' (the full emergency fund comes after
+// the debt: both), 'invested', and 'nw' and 'fi' (every blank line).
+const few = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** @param {Plan} p */
+export function notCounted(p) {
+  const debts = blankDebts(p),
+    accts = blankAccounts(p),
+    cash = blankAccounts(p, ['cash']),
+    all = [...debts, ...accts],
+    invested = blankAccounts(p, ['retire', 'invest']),
+    on = { owed: debts, cash, starter: cash, full: [...debts, ...cash], invested, nw: all, fi: all },
+    of = what => on[what] ?? blankAccounts(p, [what]); // or one bucket by its name
+  const needs = what => (of(what).length ? `needs ${few(of(what).length, 'amount')}` : null);
+  return {
+    n: all.length,
+    // One line each, to tap: the list it is on and its id open that line.
+    lines: all.map(x => ({ id: x.id, list: debts.includes(x) ? 'debts' : 'accounts', label: labelOf(x) })),
+    say: all.length
+      ? [debts.length && few(debts.length, 'debt'), accts.length && few(accts.length, 'account')]
+          .filter(Boolean)
+          .join(' and ') + ` ${all.length === 1 ? 'has' : 'have'} no amount yet`
+      : '',
+    needs,
+    // A total in words. Net worth with a blank debt has no floor, so it waits; so does a total with nothing in it.
+    total: (what, v) =>
+      !of(what).length ? money(v) : (what === 'nw' ? !debts.length : v > 0) ? `at least ${money(v)}` : needs(what),
+  };
+}
+// A thing to do keeps its place on the list, but a date worked out from the lists waits while an amount is missing.
+/** @param {Plan} p @param {any[]} moves */
+export const undated = (p, moves) => {
+  const nc = notCounted(p),
+    reads = m => (m.id === 'littlee' ? 'starter' : m.id === 'bige' ? 'full' : m.pays ? 'owed' : 'fi'),
+    dated = m => m.pays || m.waits || ['littlee', 'bige', 'invest'].includes(m.id);
+  return nc.n
+    ? moves.map(m => (dated(m) && nc.needs(reads(m)) ? { ...m, date: null, needs: nc.needs(reads(m)) } : m))
+    : moves;
 };

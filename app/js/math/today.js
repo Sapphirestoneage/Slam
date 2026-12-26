@@ -1,30 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=099d9346';
-import { forecast } from './forecast.js?v=099d9346';
-import { outlook, debtDates } from './outlook.js?v=099d9346';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=099d9346';
-import {
-  littleE,
-  bigE,
-  leftOver,
-  spending,
-  minimums,
-  toPay,
-  isHeavy,
-  val,
-  netWorth,
-  blankDebts,
-  blankSay,
-} from './picture.js?v=099d9346';
-import { ladder, retiredDraw } from './flow.js?v=099d9346';
-import { safeToSpend, nextGoal } from './safe.js?v=099d9346';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=099d9346';
-import { candidates, debtPlan } from './moves.js?v=099d9346';
-import { DEBT_KINDS, RULES } from './rules.js?v=099d9346';
-import { drawTile } from './retired.js?v=099d9346';
-import { netWorthPath } from './live.js?v=099d9346';
+import { path, currentStep } from './path.js?v=347f9593';
+import { forecast } from './forecast.js?v=347f9593';
+import { outlook, debtDates } from './outlook.js?v=347f9593';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=347f9593';
+import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=347f9593';
+import { notCounted } from './waits.js?v=347f9593';
+import { ladder, retiredDraw } from './flow.js?v=347f9593';
+import { safeToSpend, nextGoal } from './safe.js?v=347f9593';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=347f9593';
+import { candidates, debtPlan } from './moves.js?v=347f9593';
+import { DEBT_KINDS, RULES } from './rules.js?v=347f9593';
+import { drawTile } from './retired.js?v=347f9593';
+import { netWorthPath } from './live.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -85,6 +74,9 @@ export function pathView(p, now = new Date()) {
   const heavy = toPay(p)
     .filter(isHeavy)
     .reduce((sum, d) => sum + (d.bal ?? 0), 0);
+  // A blank line is not zero: a step that reads one shows no amount and no date, only what it needs.
+  const nc = notCounted(p),
+    READS = { littlee: 'starter', heavy: 'owed', bige: 'full', invest: 'invested', quiet: 'fi', coast: 'fi', fi: 'fi' };
   const inMonths = m => (m == null ? null : addMonths(now, m));
   const yearsLeft = age => Math.max(0, ret.stop - age);
   // Quiet Quitting and Coast FI are numbers that move with your age: find the first year the plan reaches them.
@@ -105,7 +97,7 @@ export function pathView(p, now = new Date()) {
               : `${money(-left)} short each month`,
     },
     littlee: { have: ld.cash == null ? null : ld.littlee.have, need: littleE(p), when: inMonths(fc?.littleAt) },
-    heavy: { figure: heavy ? `${money(heavy)} to go` : null, when: inMonths(look.heavyFree) },
+    heavy: { figure: heavy ? `${nc.total('owed', heavy)} to go` : null, when: inMonths(look.heavyFree) },
     bige: { have: ld.cash == null ? null : ld.bige.have, need: bigE(p).v, when: inMonths(fc?.bigAt) },
     invest: !ret.need // nothing more is needed each month: no figure
       ? {}
@@ -128,9 +120,10 @@ export function pathView(p, now = new Date()) {
     fi: ret.fi ? { have: ret.invested, need: ret.fi, age: fc?.fiAge ?? null } : {},
   };
   return steps.map(s => {
-    const x = more[s.id] ?? {},
+    const dated = s.state === 'now' || s.state === 'next',
+      wait = dated ? nc.needs(READS[s.id]) : null,
+      x = wait ? { figure: more[s.id]?.figure?.startsWith('at least') ? more[s.id].figure : null } : (more[s.id] ?? {}),
       filling = x.have != null && x.need > 0;
-    const dated = s.state === 'now' || s.state === 'next';
     return {
       ...s,
       have: x.have ?? null,
@@ -142,7 +135,9 @@ export function pathView(p, now = new Date()) {
           : (x.figure ?? (filling && s.state !== 'done' ? `${money(x.have)} of ${money(x.need)}` : null)),
       when: dated ? (x.when ?? null) : null,
       age: dated ? (x.age ?? null) : null,
+      waits: wait,
       whenText:
+        wait ??
         s.word ??
         STATE_WORD[s.state] ??
         (x.when
@@ -186,12 +181,14 @@ export function fourNumbers(p, now = new Date()) {
     dd = debtDates(p, now),
     months = dd.two ? dd.heavy : dd.rest,
     by = m => (m == null ? 'not in view yet' : `by ${monthYear(addMonths(now, m))}`);
+  const nc = notCounted(p);
   // Safe to spend (math/safe.js): what is left this month for wants after needs, bills, debt payments and what the
   // plan saves, with what was spent so far taken off. With only a rough total for spending, left over stands in.
   const free = safe
     ? { label: 'Safe to spend this month', value: safe.value, how: safe.how, log: true }
     : { label: 'Left over each month', value: left.v == null ? 'Not yet' : money(left.v), how: left.how };
-  const ahead = nextStop(p, now);
+  // With an amount missing no step has an honest date yet, and neither has the next net worth mark.
+  const ahead = nc.n ? null : nextStop(p, now);
   const span = m =>
     m < 3 ? `${Math.round((m * 52) / 12)} weeks` : m < 24 ? `${m} months` : `${Math.round(m / 12)} years`;
   // More goes out than comes in: the minimums are not covered yet, so every debt date waits on that.
@@ -204,33 +201,33 @@ export function fourNumbers(p, now = new Date()) {
     },
     {
       label: 'Net worth',
-      value: nw.v == null ? 'Not yet' : money(nw.v),
-      sub: nw.v < 0 ? 'Zero is your first milestone' : 'What you have minus what you owe',
+      value: nw.v == null ? 'Not yet' : nc.total('nw', nw.v),
+      sub: nc.n ? nc.say : nw.v < 0 ? 'Zero is your first milestone' : 'What you have minus what you owe',
       how: nw.how,
     },
     {
       // Two dates: the big one is the heavy debt, so the tile is named for it and the line under it has the rest.
       label: debts.length && dd.two ? 'Heavy debt gone' : 'Debt-free date',
-      value: !debts.length
-        ? blankDebts(p).length
-          ? 'Not yet'
-          : house
+      value:
+        nc.needs('owed') ??
+        (!debts.length
+          ? house
             ? 'Only the mortgage'
             : 'No debt'
-        : months == null
-          ? 'Not in view'
-          : monthYear(addMonths(now, months)),
-      sub: !debts.length
-        ? blankDebts(p).length
-          ? blankSay(blankDebts(p).length)
-          : house
+          : months == null
+            ? 'Not in view'
+            : monthYear(addMonths(now, months))),
+      sub: nc.needs('owed')
+        ? nc.say
+        : !debts.length
+          ? house
             ? 'Everything else is paid'
             : 'Nothing owed that counts here'
-        : dd.two
-          ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
-          : (left.v ?? 0) > 0
-            ? `Following your plan${house ? ', not counting the mortgage' : ''}`
-            : `On minimums for now.${short}`,
+          : dd.two
+            ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
+            : (left.v ?? 0) > 0
+              ? `Following your plan${house ? ', not counting the mortgage' : ''}`
+              : `On minimums for now.${short}`,
       how: debts.length
         ? `Every debt on its minimum, and what is left over each month (${money(Math.max(0, left.v ?? 0))}) on the ` +
           'heaviest one first.' +
@@ -240,7 +237,11 @@ export function fourNumbers(p, now = new Date()) {
     drawTile(p) ?? {
       label: 'Time to your next goal',
       value: ahead ? span(ahead.m) : 'Not yet',
-      sub: ahead ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}` : 'No step or goal of yours has a date yet',
+      sub: ahead
+        ? `${ahead.label}, ${monthYear(addMonths(now, ahead.m))}`
+        : nc.n
+          ? `The dates ${nc.needs('fi').replace('needs', 'need')} first`
+          : 'No step or goal of yours has a date yet',
       how: ahead ? 'The nearest date ahead among the steps of your road, being debt-free and your own goals.' : '',
     },
   ];

@@ -184,14 +184,90 @@ test('a debt with no balance yet: no page says nothing is owed, and the one-page
       accounts: [],
     };
   const tile = fourNumbers(p, NOW).find(t => t.label === 'Debt-free date');
-  assert.deepEqual([tile.value, tile.sub], ['Not yet', '1 debt needs its balance']);
+  assert.deepEqual([tile.value, tile.sub], ['needs 1 amount', '1 debt has no amount yet']);
   assert.ok(!keepDoing(p).includes('You owe nothing'));
   assert.equal(pieces(p).find(x => x.label === 'Each debt, with its rate').ok, false);
-  assert.match(focusAll(p, NOW)[0].line, /shows once 1 debt has its balance/);
+  assert.match(focusAll(p, NOW)[0].line, /^Your debt-free date needs 1 amount\.$/);
   // With the balance in, it is a debt like any other. With the debt gone from the list, nothing is owed.
   p.debts = [];
   assert.ok(keepDoing(p).includes('You owe nothing'));
   assert.equal(fourNumbers(p, NOW).find(t => t.label === 'Debt-free date').value, 'No debt');
+});
+
+// SLAM-NIGHT-1: six lines added, one balance typed, "Go on, I will fill the rest in later". Before this, the reveal
+// said "Debt free by May 2027" and the one-page plan said Owed $5,000, Net worth -$5,000 and Emergency fund 0 months.
+test('a blank balance is never zero: totals read "at least", dates wait, and each page names what is not counted', async () => {
+  const { CLIENTS } = await import('./clients.js');
+  const { fourNumbers, pathView } = await import('../js/math/today.js');
+  const { onePage } = await import('../js/math/onepage.js');
+  const { focusAll } = await import('../js/math/focus.js');
+  const { ratios } = await import('../js/math/ratios.js');
+  const { notCounted } = await import('../js/math/waits.js');
+  const { firstSnapshot } = await import('../js/math/outlook.js');
+  const NOW = new Date(2026, 11, 26),
+    p = structuredClone(CLIENTS.find(c => c.id === 'blanks').plan),
+    SAY = '2 debts and 3 accounts have no amount yet',
+    nc = notCounted(p);
+  assert.equal(nc.say, SAY);
+  assert.deepEqual(
+    nc.lines.map(x => `${x.list} ${x.id}`),
+    [
+      'debts d-card-blank',
+      'debts d-student-blank',
+      'accounts a-checking-blank',
+      'accounts a-savings-blank',
+      'accounts a-k401-blank',
+    ],
+    'one tap to each blank line'
+  );
+  const o = onePage(p, NOW),
+    top = Object.fromEntries(o.top.map(t => [t.label, t.value])),
+    four = Object.fromEntries(fourNumbers(p, NOW).map(t => [t.label, t]));
+  assert.deepEqual(
+    [top['Net worth'], top['Emergency fund'], top['Debt, not the mortgage']],
+    ['needs 5 amounts', 'needs 2 amounts', 'at least $5,000']
+  );
+  assert.deepEqual(
+    o.worth.map(r => `${r[0]}: ${r[2]}`),
+    [
+      'Cash: needs 2 amounts',
+      'Retirement accounts: needs 1 amount',
+      'Owed: at least $5,000',
+      'Net worth: needs 5 amounts',
+    ]
+  );
+  assert.deepEqual(o.retire.map(r => r[1]).filter(v => v.startsWith('needs')).length, 4, 'invested and the three ages');
+  assert.deepEqual(o.dates, [
+    ['Debt free', 'needs 2 amounts'],
+    ['Starter emergency fund full', 'needs 2 amounts'],
+    ['Emergency fund full', 'needs 4 amounts'],
+    ['Work optional', 'needs 5 amounts'],
+  ]);
+  assert.deepEqual(
+    [four['Net worth'].value, four['Net worth'].sub, four['Debt-free date'].value],
+    ['needs 5 amounts', SAY, 'needs 2 amounts']
+  );
+  assert.equal(focusAll(p, NOW)[0].line, 'You owe at least $5,000. Your debt-free date needs 2 amounts.');
+  assert.ok(
+    o.line.includes(SAY) &&
+      ratios(p)
+        .find(r => r.id === 'nw')
+        .how.includes(SAY),
+    'named on the page and in the ratios'
+  );
+  // No date and no age anywhere on Today, the road or the one-page plan while an amount is missing.
+  o.day = '';
+  assert.doesNotMatch(
+    JSON.stringify([o, fourNumbers(p, NOW), pathView(p, NOW), focusAll(p, NOW)]),
+    /[A-Z][a-z]{2} 20\d\d|bout age \d/
+  );
+  assert.equal(firstSnapshot(p, NOW), undefined, 'no net worth is kept in the history yet');
+  // Every amount typed, a 0 included: the totals and the dates are back.
+  for (const x of [...p.debts, ...p.accounts]) x.bal ??= 0;
+  assert.equal(notCounted(p).n, 0);
+  assert.equal(onePage(p, NOW).top[0].value, '-$5,000');
+  assert.equal(fourNumbers(p, NOW).find(t => t.label === 'Debt-free date').value, 'May 2027');
+  assert.equal(firstSnapshot(p, NOW)[0].nw, -5000);
 });
 
 test('a tap question that was skipped counts as skipped, not as answered for good', async () => {

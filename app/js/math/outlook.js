@@ -14,15 +14,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=099d9346';
-import { retirement, returnOf, drawOf } from './retire.js?v=099d9346';
-import { debtPlan } from './moves.js?v=099d9346';
-import { labelOf, ladder } from './flow.js?v=099d9346';
-import { forecast } from './forecast.js?v=099d9346';
-import { taxes } from './tax.js?v=099d9346';
-import { isRetired } from './income.js?v=099d9346';
-import { RULES, DEBT_KINDS } from './rules.js?v=099d9346';
-import { money, pct, months as span } from './fmt.js?v=099d9346';
+} from './picture.js?v=347f9593';
+import { retirement, returnOf, drawOf } from './retire.js?v=347f9593';
+import { debtPlan } from './moves.js?v=347f9593';
+import { labelOf, ladder } from './flow.js?v=347f9593';
+import { forecast } from './forecast.js?v=347f9593';
+import { taxes } from './tax.js?v=347f9593';
+import { isRetired } from './income.js?v=347f9593';
+import { notCounted } from './waits.js?v=347f9593';
+import { RULES, DEBT_KINDS } from './rules.js?v=347f9593';
+import { money, pct, months as span } from './fmt.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -50,7 +51,8 @@ export const HEAVY_GONE = `Heavy debt (${pct(RULES.heavyApr)} and up) gone`;
 export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
     debts = toPay(p).filter(d => !d.pif),
-    ret = retirement(p, now);
+    ret = retirement(p, now),
+    nc = notCounted(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const dd = debtDates(p, now, plan),
     allAt = (q, n) => debtPlan(q, n).months;
@@ -81,7 +83,13 @@ export function keyDates(p, now = new Date()) {
       })
       .filter(d => d.m),
     ret.fi != null && !isRetired(p) ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt } : null,
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .map(d => {
+      // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
+      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'owed');
+      return waits ? { ...d, m: null, waits } : { ...d, waits: null };
+    });
 }
 
 // Invested money by year, two ways: at today's pace (vals) and following the whole plan (plan). To a little past
@@ -275,6 +283,10 @@ export function feelCheck(p, now = new Date()) {
 }
 
 // The monthly check-in: a snapshot each time, and what moved since the one before.
+// The first one, kept at the reveal: not while an amount is missing, or a net worth that left lines out would stand
+// in the history as if it were real.
+/** @param {Plan} p */
+export const firstSnapshot = (p, now = new Date()) => (notCounted(p).n ? undefined : [snapshot(p, now)]);
 /** @param {Plan} p */
 export function snapshot(p, now = new Date()) {
   return {

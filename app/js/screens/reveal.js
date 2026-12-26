@@ -1,22 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=099d9346';
-import * as store from '../store.js?v=099d9346';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=099d9346';
-import { retirement } from '../math/retire.js?v=099d9346';
-import { candidates } from '../math/moves.js?v=099d9346';
-import { path, currentStep } from '../math/path.js?v=099d9346';
-import { safety, snapshot, outlook } from '../math/outlook.js?v=099d9346';
-import { focusAll } from '../math/focus.js?v=099d9346';
-import * as auth from '../auth.js?v=099d9346';
-import { money, pct } from '../math/fmt.js?v=099d9346';
+import { h, btn, mount } from '../ui.js?v=347f9593';
+import * as store from '../store.js?v=347f9593';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=347f9593';
+import { retirement } from '../math/retire.js?v=347f9593';
+import { candidates } from '../math/moves.js?v=347f9593';
+import { path, currentStep } from '../math/path.js?v=347f9593';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=347f9593';
+import { notCounted } from '../math/waits.js?v=347f9593';
+import { blanksBar } from './openbars.js?v=347f9593';
+import { focusAll } from '../math/focus.js?v=347f9593';
+import * as auth from '../auth.js?v=347f9593';
+import { money, pct } from '../math/fmt.js?v=347f9593';
 
 export function reveal(root, go) {
   const p = store.get(),
     left = leftOver(p).v,
     nw = netWorth(p).v,
     sr = savingsRate(p).v,
-    ret = retirement(p);
+    ret = retirement(p),
+    nc = notCounted(p);
   const planAge = outlook(p).planAge;
   const f = focusAll(p),
     signedIn = !!auth.A.user,
@@ -38,6 +41,7 @@ export function reveal(root, go) {
       'main',
       { class: 'reveal' },
       h('div', { class: 'label' }, "Here's where you stand"),
+      blanksBar(p, go),
       f.map(x =>
         h(
           'div',
@@ -71,11 +75,16 @@ export function reveal(root, go) {
               : 'The usual guideline is 20% or more. The US average is about 5%.',
             1
           ),
-      stat('Net worth', money(nw), nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe', 2),
+      stat(
+        'Net worth',
+        nc.total('nw', nw),
+        nc.say || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
+        2
+      ),
       stat(
         'Work optional, if you follow your plan',
-        planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet',
-        planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
+        nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
+        nc.n ? nc.say : planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
         3
       ),
       (net =>
@@ -102,7 +111,7 @@ export function reveal(root, go) {
           () => {
             store.change(pp => {
               pp.revealed = true;
-              pp.history ??= [snapshot(pp)];
+              pp.history ??= firstSnapshot(pp);
             });
             go('plan');
           },
@@ -118,7 +127,7 @@ export function reveal(root, go) {
                 () => {
                   store.change(pp => {
                     pp.revealed = true;
-                    pp.history ??= [snapshot(pp)];
+                    pp.history ??= firstSnapshot(pp);
                   });
                   go('signin');
                 },

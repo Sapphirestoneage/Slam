@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=099d9346';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=347f9593';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=099d9346';
-import { goalPlans } from './goalplans.js?v=099d9346';
-import { retirement } from './retire.js?v=099d9346';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=099d9346';
-import { payoff } from './debt.js?v=099d9346';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=099d9346';
-import { checkMoves } from './checks.js?v=099d9346';
-import { soloWork } from './income.js?v=099d9346';
-import { slowCheck } from './edges.js?v=099d9346';
-import { REF } from './ref.js?v=099d9346';
-import { forecast } from './forecast.js?v=099d9346';
+} from './picture.js?v=347f9593';
+import { goalPlans } from './goalplans.js?v=347f9593';
+import { retirement } from './retire.js?v=347f9593';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=347f9593';
+import { payoff } from './debt.js?v=347f9593';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=347f9593';
+import { checkMoves } from './checks.js?v=347f9593';
+import { soloWork } from './income.js?v=347f9593';
+import { slowCheck } from './edges.js?v=347f9593';
+import { REF } from './ref.js?v=347f9593';
+import { forecast } from './forecast.js?v=347f9593';
 import {
   taxMove,
   namesMove,
@@ -36,7 +36,8 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=099d9346';
+} from './gaps.js?v=347f9593';
+import { undated } from './waits.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
@@ -335,16 +336,15 @@ export function candidates(p, now = new Date()) {
       waits,
     });
   paperMoves(p, now).forEach(add);
-  // What waits its turn goes after everything that can start now.
-  return [...out.filter(m => !m.waits), ...out.filter(m => m.waits)];
+  // What waits its turn goes after everything that can start now. A date that reads a blank line waits (waits.js).
+  return undated(p, [...out.filter(m => !m.waits), ...out.filter(m => m.waits)]);
 }
 
 // The one debt plan every screen shows: spare money fills the hub buffer and little e first, then goes to heavy
 // debt, highest rate first.
 /** @param {Plan} p */
 export function debtPlan(p, now = new Date()) {
-  const left = leftOver(p).v,
-    spare = left != null && left > 0 ? left : 0,
+  const spare = Math.max(0, leftOver(p).v ?? 0),
     ld = ladder(p),
     gap = ld.buffer.gap + ld.littlee.gap;
   return payoff(

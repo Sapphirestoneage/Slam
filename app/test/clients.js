@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Twenty-four made-up clients, one for each kind of household Eli coaches. No real person's numbers are here. The tests
+// Twenty-five made-up clients, one for each kind of household Eli coaches. No real person's numbers are here. The tests
 // and the browser walk (tools/e2e/clients_walk.cjs) both use them, so a fix that helps one and breaks another shows.
 const spend = (home, food, move, bills, fun) => ({
   spend_home: home,
@@ -499,4 +499,26 @@ export const CLIENTS = [
     [acct('checking', 1500), acct('savings', 2800), acct('k401', 9000), acct('hsa', 2100)],
     [debt('card', 1900, 0.24)]
   ),
+  // Six lines added and one balance typed: "Go on, I will fill the rest in later". A blank is never zero. The proof
+  // set has no independent tax answer for this one (proof: false).
+  {
+    ...client(
+      'blanks',
+      'Late 20s, six lines added, one balance typed, the rest left for later',
+      {
+        age: 28,
+        why: ['debt', 'okay'],
+        ...job('two_weeks', 2900),
+        retire_age: 60,
+        ...spend(2100, 700, 450, 600, 1000),
+      },
+      ['checking', 'savings', 'k401'].map(kind => ({ id: `a-${kind}-blank`, kind, st: {} })),
+      [
+        debt('card', 5000, 0.25),
+        { id: 'd-card-blank', kind: 'card', st: {} },
+        { id: 'd-student-blank', kind: 'student', st: {} },
+      ]
+    ),
+    proof: false,
+  },
 ];

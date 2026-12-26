@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=099d9346';
-import { money, num } from './fmt.js?v=099d9346';
-import { fill, fillSay } from './guess.js?v=099d9346';
-import { sourceIncome } from './income.js?v=099d9346';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=347f9593';
+import { money, num } from './fmt.js?v=347f9593';
+import { fill, fillSay } from './guess.js?v=347f9593';
+import { sourceIncome } from './income.js?v=347f9593';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=099d9346';
+import { setAside } from './tax.js?v=347f9593';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -203,8 +203,6 @@ export const blankAccounts = (p, buckets = null) =>
       !GONE.includes(x.status) &&
       (!buckets || buckets.includes((ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket))
   );
-// "your credit card" for one, "your 3 debts" for more: how a page names them.
-export const blankSay = n => (n === 1 ? '1 debt needs its balance' : `${n} debts need their balances`);
 
 // A business debt the person pays from their own pocket for now ("Who pays it right now?": Me). Its minimum is part
 // of the personal month; its balance stays on the business side of net worth.
