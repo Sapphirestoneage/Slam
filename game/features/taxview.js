@@ -13,6 +13,8 @@
                "Your tax view".
    DEPENDS ON  core/engine.js, screens/ui.js, core/metrics.js, features/retire.js (retireTax, RETIRE_STATES),
                features/kit.js.
+   USES LATER  features/citytax.js (ctCalc, ctAsk, ctLine, ctMath, ctBookRows: the city income tax),
+               behind a typeof test.
    RULES       Pre-tax or Roth uses the same rule as the account line (acRec in eras.js): Roth at a top rate
                of 12% or below, or when the rate now is below the rate later. The state is one tap list;
                a state with no income tax, or "Not sure", counts no state tax and says so. Payroll tax is
@@ -47,7 +49,9 @@ function taxvCalc(c, over) {
     pre = (over.pre != null ? over.pre : I.pre.v) * 12,
     state = over.state != null ? over.state : I.state.v,
     X = retireTax(gross, pre, filing, state, c.age),
-    net = Math.max(0, gross - pre - X.federal - X.fica - X.state),
+    /* citytax.js: New York City from the reference data, or the player's own rate for another city */
+    city = typeof ctCalc === "function" ? ctCalc(c, { gross, pre, filing, state }) : { kind: "", tax: 0 },
+    net = Math.max(0, gross - pre - X.federal - X.fica - X.state - city.tax),
     d = derive(c);
   let later = 0.12,
     laterTaxable = 0;
@@ -70,9 +74,11 @@ function taxvCalc(c, over) {
     taxable: X.taxable,
     federal: X.federal,
     stateTax: X.state,
+    cityTax: city.tax,
+    city,
     top: X.top,
     room: X.next == null ? null : X.next - X.taxable,
-    avg: gross > 0 ? (X.federal + X.state) / gross : 0,
+    avg: gross > 0 ? (X.federal + X.state + city.tax) / gross : 0,
     fedAvg: gross > 0 ? X.federal / gross : 0,
     fica: X.fica,
     net,
@@ -159,7 +165,13 @@ function taxvBook(c) {
       note: T.state ? "No state income tax on pay" : "No state picked",
     });
   rows.push(
-    { id: "tx_avg", label: "Average rate, federal plus state", v: T.avg, f: "=({tx_fed}+{tx_state})/{tx_gross}" },
+    ...(typeof ctBookRows === "function" ? ctBookRows(T) : [{ id: "tx_city", label: "City income tax", v: 0 }]),
+    {
+      id: "tx_avg",
+      label: "Average rate, federal, state and city",
+      v: T.avg,
+      f: "=({tx_fed}+{tx_state}+{tx_city})/{tx_gross}",
+    },
     {
       id: "tx_fica",
       label: "Social Security and Medicare",
@@ -170,7 +182,7 @@ function taxvBook(c) {
       id: "tx_net",
       label: "Take-home pay, a year",
       v: T.net,
-      f: "=MAX(0,{tx_gross}-{tx_pre}-{tx_fed}-{tx_fica}-{tx_state})",
+      f: "=MAX(0,{tx_gross}-{tx_pre}-{tx_fed}-{tx_fica}-{tx_state}-{tx_city})",
     },
     { id: "tx_gains", label: "Room for 0% long-term gains", v: T.gainsRoom, f: "=MAX(0," + X.zero + "-{tx_taxable})" }
   );
@@ -229,9 +241,10 @@ function taxvSheet() {
       I.state.v,
       { help: "Nine states tax no pay. Not sure counts no state tax." }
     ) +
-    `<div class="grid2">${kitTile("Top federal bracket", P(T.top), "the rate on your last dollar", T.st, "bracket")}${kitTile("Average rate", P(T.avg), "federal plus state, of all your pay", T.st, "avgrate")}${kitTile("Room left in this bracket", T.room == null ? "Top bracket" : money(T.room), T.room == null ? "no higher bracket" : "before the rate goes up", T.st)}${kitTile("Room for 0% long-term gains", money(T.gainsRoom), "of taxable income", T.st, "gains0")}</div>` +
+    (typeof ctAsk === "function" ? ctAsk(c, T) : "") +
+    `<div class="grid2">${kitTile("Top federal bracket", P(T.top), "the rate on your last dollar", T.st, "bracket")}${kitTile("Average rate", P(T.avg), (T.cityTax > 0 ? "federal, state and city" : "federal plus state") + ", of all your pay", T.st, "avgrate")}${kitTile("Room left in this bracket", T.room == null ? "Top bracket" : money(T.room), T.room == null ? "no higher bracket" : "before the rate goes up", T.st)}${kitTile("Room for 0% long-term gains", money(T.gainsRoom), "of taxable income", T.st, "gains0")}</div>` +
     `<div class="tile small kitlean"><b>${esc(lean)}</b> ${kitPill(T.st)}</div>` +
-    `<div class="tile small">Take-home from these numbers: <b>${money(Math.round(T.net / 12))} a month</b>. ${T.state ? (T.stateTax > 0 ? "State tax in it: " + money(Math.round(T.stateTax)) + " a year." : T.state + " has no state income tax on pay.") : "No state picked, so no state tax is in it."} ${kitPill(T.st)}</div>` +
+    `<div class="tile small">Take-home from these numbers: <b>${money(Math.round(T.net / 12))} a month</b>. ${T.state ? (T.stateTax > 0 ? "State tax in it: " + money(Math.round(T.stateTax)) + " a year." : T.state + " has no state income tax on pay.") : "No state picked, so no state tax is in it."}${typeof ctLine === "function" ? esc(ctLine(T)) : ""} ${kitPill(T.st)}</div>` +
     (T.given
       ? `<div class="tiny muted">Your key numbers now use this view for pay before taxes, not the 80% default.</div>`
       : `<div class="tiny muted">Tap your pay before taxes and your key numbers use this view in place of the 80% default.</div>`) +
@@ -253,10 +266,12 @@ function taxvSheet() {
           money(Math.round(T.stateTax)) +
           ", from the state's own brackets and deduction."
         : "State tax: none counted.",
+      ...(typeof ctMath === "function" ? ctMath(T) : []),
       "Average rate: (" +
         money(Math.round(T.federal)) +
         " + " +
         money(Math.round(T.stateTax)) +
+        (T.cityTax > 0 ? " + " + money(Math.round(T.cityTax)) : "") +
         ") ÷ " +
         money(T.gross) +
         " = " +

@@ -277,8 +277,8 @@
   );
   chk(
     "no em dash, no verdict word, no broken number",
-    !/—|NaN|undefined|\bgood\b|\bbad\b|warning|danger/i.test(text()),
-    text().match(/—|NaN|undefined|\bgood\b|\bbad\b|warning|danger/i)
+    !/\u2014|NaN|undefined|\bgood\b|\bbad\b|warning|danger/i.test(text()),
+    text().match(/\u2014|NaN|undefined|\bgood\b|\bbad\b|warning|danger/i)
   );
 
   /* ---- the doors ---- */

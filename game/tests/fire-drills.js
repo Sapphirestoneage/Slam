@@ -226,7 +226,7 @@
         ].includes(r.n)
       )
       .every(r => r.st === "b") &&
-      btRows().find(r => r.n.startsWith("If the pay stopped")).st === "p" &&
+      btRows().find(r => r.n.startsWith("If the pay stopped")).st === "b" &&
       btCount(btRows()).x === 0
   );
   X("close");

@@ -10,8 +10,9 @@
                quick income, advantages). The open sheet (W.kind): transit, with W.tab and W.ev (what
                is happening: layoff, or a change of features/nets.js).
    OUTPUT      Functions: trCalc, trTrips, trSheet, trBook. Actions (ACT): transit, trtab, trtrip,
-               trcard, trquick, tradv. Parts of functions in other files: goalsTabTransit (goalsTab in
-               ux.js). Menu: "Break in case of emergency".
+               trcard, trquick, tradv, trtripopen. Parts of functions in other files: goalsTabTransit
+               (goalsTab in ux.js), trLadderPart (ldSheet in drills.js: the ladder with unemployment
+               pay, help from family and the tripwires). Menu: "Break in case of emergency".
    DEPENDS ON  core/report.js, core/engine.js, screens/ui.js, features/drills.js (ldOf, fdBase),
                features/kit.js.
    USES LATER  features/hard.js (trHardRow: the row Other hard moments), features/nets.js (ntKindRow,
@@ -112,11 +113,12 @@ function trSlotName(s) {
   return typeof G !== "undefined" && G && G.gamer ? s[2] + " / " + s[1] : s[1];
 }
 /* THE MATH of the dip. */
-function trCalc(c) {
+function trCalc(c, o) {
   const d = derive(c),
     g = (k, fb) => kitValue(c, "tr", k, fb),
     months = g("months", 6),
-    level = g("level", "full"),
+    /* o.level: the ladder sheet has its own switch (spending as now, or just the basics) */
+    level = o && o.level ? { v: o.level, cf: 2, given: true } : g("level", "full"),
     ui = g("ui", 0),
     sev = g("sev", 0),
     fam = g("fam", 0),
@@ -168,6 +170,52 @@ function trTrips(c, T) {
       at = T.gap > 0 ? (T.cash - level) / T.gap : null;
     return { k: t[0], n: t[1], opts: t[2], level, at, now: T.cash <= level, pick: trX(c).trip[t[0]] || null };
   });
+}
+/* Part of ldSheet() in drills.js ("If the pay stopped: what to use first"): the same ladder with unemployment pay
+   and help from family counted, and the tripwires. The answers are the ones of this sheet (c.x.tr), so the two
+   sheets cannot disagree. L: what ldOf returned (its level is used). */
+function trLadderPart(c, L) {
+  const T = trCalc(c, { level: L.level }),
+    M = v => money(Math.round(v)),
+    R = trTrips(c, T),
+    any = T.ui > 0 || T.fam > 0 || T.quick > 0 || T.sev > 0,
+    pct = Math.round(T.share * 100);
+  return (
+    `<div class="card stack" style="gap:8px" data-fid="ld:help"><b class="small">With unemployment pay and help from family</b>` +
+    (any
+      ? `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Your cash lasts${T.st === "Guess" ? " · <b>Guess</b>" : ""}</div><div class="bignum" data-fid="ld:helpbig">${T.gap > 0 ? trMo(T.runway) : "The whole time"}</div><div class="small">${T.gap > 0 ? "The gap is " + M(T.gap) + " a month, paid from " + M(T.cash) + " of cash" + (T.sev > 0 ? " (with the severance)" : "") + "." : "The money coming in covers " + (T.level === "lean" ? "the basics" : "your spending") + ", so the cash is not used."}</div></div>` +
+        `<div class="small">Money in each month: unemployment pay ${M(T.ui)}` +
+        (T.fam > 0 ? ` + help from family ${M(T.famCount)} (${pct}% of ${M(T.fam)} is counted)` : "") +
+        (T.quick > 0 ? ` + quick income ${M(T.quick)}` : "") +
+        ` = ${M(T.inMo)}.</div>`
+      : `<div class="small">Nothing is counted yet. Tap your own numbers below. The amount of unemployment pay is different in each state, so the game does not guess it.</div>`) +
+    kitAsk(c, "tr", "ui", "Unemployment pay a month", TR_UI, 0, {
+      typed: true,
+      help: "Your state's unemployment site has a calculator. Most states pay it for a set number of weeks.",
+    }) +
+    kitAsk(c, "tr", "fam", "Help from family a month", TR_FAM, 0, { typed: true }) +
+    `<b class="small">Tripwires</b><div class="tiny muted">A cash level where you switch to plan B, decided on a calm day.</div>` +
+    R.map(
+      r =>
+        `<div class="tile stack" style="gap:2px;width:100%;box-sizing:border-box" data-fid="ld:trip"><div class="row between" style="gap:8px"><b class="small">${esc(r.n)}: ${M(r.level)}</b><span class="tiny muted" style="text-align:right">${r.now ? "You are there now" : r.at == null ? "Not reached" : "About month " + Math.max(1, Math.ceil(r.at))}</span></div><div class="tiny muted">${r.pick ? "Your plan B: " + esc(r.pick) + "." : "No plan B picked yet."}</div></div>`
+    ).join("") +
+    `<button class="ghost slim" data-a="trtripopen">${R.some(r => r.pick) ? "Change what you would do" : "Pick what you would do at each one"}</button>` +
+    mathBox([
+      "The gap a month: " + M(T.need) + " - " + M(T.inMo) + " = " + M(T.gap) + ".",
+      T.gap > 0
+        ? "Cash: " +
+          M(T.cash) +
+          " ÷ " +
+          M(T.gap) +
+          " = " +
+          trMo(T.runway) +
+          ". Investments are not in this number: they are the next rung above."
+        : "The gap is $0, so the cash is not used.",
+      "Help from family is counted at " + pct + "%: how sure it is, on Break in case of emergency, Family.",
+      "A tripwire: the months × your basic costs a month (" + M(T.basic) + "). When: (cash - the level) ÷ the gap.",
+    ]) +
+    `</div>`
+  );
 }
 function trBook(c) {
   const T = trCalc(c);
@@ -357,6 +405,11 @@ kitMenu("Break in case of emergency", "transit", "If the pay stopped: the number
 Object.assign(ACT, {
   transit: () => {
     W = { kind: "transit", tab: "dip", o: {} };
+    sheet(trSheet);
+  },
+  /* from the ladder sheet: straight to the tripwires */
+  trtripopen: () => {
+    W = { kind: "transit", tab: "trip", o: {} };
     sheet(trSheet);
   },
   trtab: t => {

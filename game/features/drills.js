@@ -10,7 +10,7 @@
                Actions (ACT): drills, fdopen, fddone, ladder, ldlevel. Menu: "Fire drills".
    DEPENDS ON  core/engine.js, screens/ui.js, screens/planner.js, features/reveal.js.
    USES LATER  Names from files that the browser loads later. Behind a typeof test, thus safe while the
-               page loads: features/gig.js, features/ideasz.js.
+               page loads: features/gig.js, features/ideasz.js, features/transit.js (trLadderPart).
    RULES       A drill on a guess says Guess and gets no "covered" tag. The expensive steps of the
                ladder are shown, but they are not counted in the months.
    SOURCE      The fire drills ("financial exposure therapy", an idea of the owner) and the ladder are
@@ -383,7 +383,8 @@ function ldSheet() {
  <div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Before anything that costs extra${L.real ? "" : " · <b>Guess</b>"}</div><div class="bignum" data-fid="ld:big">${L.need > 0 ? ldMo(L.months) : "Covered"}</div><div class="small">${L.need > 0 ? "You would need " + money(Math.round(L.need)) + " a month" + (L.other > 0 ? " after the " + money(Math.round(L.other)) + " that keeps coming in" : "") + (typeof unitTxt === "function" && unitTxt(c, L.need) ? ", " + unitTxt(c, L.need) : "") + "." : "What keeps coming in already covers " + (L.level === "lean" ? "the basics" : "your spending") + "."}</div></div>
  <b class="small">In this order</b><div class="stack" style="gap:6px">${L.rungs.length ? L.rungs.map((r, i) => `<div class="tile row between" style="gap:10px;align-items:flex-start"><span style="min-width:0"><b class="small">${i + 1}. ${esc(r.n)} · ${money(Math.round(r.amt))}</b><div class="tiny muted">${esc(r.note)}</div></span><b class="small" style="flex:none;text-align:right">${r.mo == null ? "" : ldMo(r.mo)}${r.to != null ? `<div class="tiny muted">gone by month ${Math.max(1, Math.ceil(r.to))}</div>` : ""}</b></div>`).join("") : `<div class="tile small">Nothing set aside yet. The first $1,000 is the rung that changes this page the most.</div>`}</div>
  <b class="small">After that, the ones that cost extra</b><div class="stack" style="gap:6px">${L.costly.map(r => `<div class="tile" style="border-left:4px solid var(--a3)"><b class="small">${esc(r.n)}${r.amt ? " · " + money(Math.round(r.amt)) : ""}</b><div class="tiny muted">${esc(r.note)}</div></div>`).join("")}</div>
- ${mathBox([(L.level === "lean" ? "The basics (home, food, getting around, bills): " : "Everything you spend: ") + money(Math.round(L.out)) + " a month.", L.other > 0 ? "Income besides your biggest one, " + money(Math.round(L.other)) + " a month, is assumed to keep coming." : "No other income is counted.", "Each rung's dollars divided by what you would need a month.", "Unemployment pay and help from family are not counted, so the real number is often longer.", "The expensive rungs are listed and never added to the months."])}
+ ${typeof trLadderPart === "function" ? trLadderPart(c, L) : "" /* transit.js: unemployment pay, help from family, the tripwires */}
+ ${mathBox([(L.level === "lean" ? "The basics (home, food, getting around, bills): " : "Everything you spend: ") + money(Math.round(L.out)) + " a month.", L.other > 0 ? "Income besides your biggest one, " + money(Math.round(L.other)) + " a month, is assumed to keep coming." : "No other income is counted.", "Each rung's dollars divided by what you would need a month.", "These months count no unemployment pay and no help from family. The card above this one adds them.", "The expensive rungs are listed and never added to the months."])}
  <button class="ghost wide slim" data-a="drills">Practice it: the fire drills</button>`
   );
 }

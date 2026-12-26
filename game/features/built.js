@@ -770,10 +770,10 @@ const WB = [
   [
     "plan",
     "City income tax in the tax view",
-    "n",
-    null,
-    "Not built. State tax is in. City tax (for example New York City) is not.",
-    null,
+    "b",
+    () => WB_FN("ctCalc") && WB_FN("ctAsk") && typeof ctStateTax === "function" && typeof CT_REF !== "undefined",
+    "Your tax view asks if your city taxes your pay. New York City comes from the city's own brackets in the reference data, on New York taxable income, with the web app's own function; Show the math says how far that source was checked. Any other city is your own rate on pay: the game has no rate on file for it and guesses none. The take-home pay and the average rate count it.",
+    "taxv",
   ],
   [
     "plan",
@@ -1524,9 +1524,9 @@ const WB = [
   [
     "slam",
     "If the pay stopped: what to use first",
-    "p",
-    () => WB_HAS("ladder") && WB_FN("ldOf"),
-    "Your own money in order, and the rungs that cost extra. Unemployment pay, family help and tripwires are not in it yet.",
+    "b",
+    () => WB_HAS("ladder") && WB_FN("ldOf") && WB_FN("trLadderPart") && WB_FN("trTrips"),
+    "Fire drills, If the pay stopped. Your own money in order, the rungs that cost extra, then the same ladder with unemployment pay and help from family (your own numbers: the amount differs by state, so the game does not guess it) and the three tripwires with your plan B. The answers are shared with Break in case of emergency.",
     "ladder",
   ],
   [
