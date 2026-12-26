@@ -67,14 +67,14 @@ with Show the math; on paper the block is one run of text so the page stays one 
 
 Budgeting rows (in this order):
 
-- [ ] Give every dollar a job (app): income less every planned line = $0, with what is not yet given a job. Has: Safe to spend (`safe.js`), the budget passes (`keep.js`)
-- [ ] Conscious Spending Plan (app): has the deck card (`depth.js` csp, `app/test/depth.test.js`). Left: check it against the book's ranges, tick or fix
-- [ ] BL.17 Needs vs wants by tap, custom splits (app): taps, not drag (tap over type). Has: `RULES.needGroups`
-- [ ] BL.8 Safe to spend and a check-in on the 15th (app): has `safe.js` (`app/test/safe.test.js`). Left: the mid-month check-in
+- [x] Give every dollar a job (app): deck `budget`, card `zero` (`app/js/math/budget.js` BUDGET.zero, `app/test/budget.ways.test.js`): every job the month's money has, what has none yet, and the job the plan gives it. Seen at 390, 1280, 1440
+- [x] Conscious Spending Plan (app): deck card `csp` (`app/js/math/depth.js` csp, `app/test/depth.test.js`). Checked against the book's guide (fixed 50 to 60%, investing 10%, saving 5 to 10%, guilt-free 20 to 35%): it matches, nothing to fix
+- [ ] BL.17 Needs vs wants by tap, custom splits (app): PARTLY. Built: needs / wants / saved beside 50/30/20, with your own split set on the card (deck `budget`, card `split`, `RULES.split`, `app/test/budget.ways.test.js`). Left: moving one spending group between needs and wants by tap
+- [x] BL.8 Safe to spend and a check-in on the 15th (app): `safe.js` (`app/test/safe.test.js`) and the mid-month check (deck `budget`, card `mid`, `app/test/budget.ways.test.js`): share of the month gone beside share of free-to-spend used, and what is left a day. Not a reminder that is sent: it is a card the person opens
 - [ ] BL.7 Volunteer hours toward maaser (web app): the one part of BL.7 not built (`js/math/giving.js`)
 - [ ] BL.16 Group several expenses into one event (app): a tag on money-log rows, one total
-- [ ] Money Dials (app): the few groups the person loves spending on. Has: `joy.js`. Waits for vision-1 if it overlaps the values plan
-- [ ] Every subscription's FI cost (app): each repeating bill as days on the work-optional date. Has: repeating bills from bank files (`actual.js`)
+- [x] Money Dials (app): deck `budget`, card `dials` (BUDGET.dials, `app/test/budget.ways.test.js`): the groups rated 4 or 5 on Joy per dollar and their share. Built on `joy.js`, no new taps, so it does not overlap vision-1's values weights
+- [x] Every subscription's FI cost (app): deck `budget`, card `subs` (`billDays` in `app/js/math/budget.js`, `app/test/budget.ways.test.js`): each repeating bill from the bank files as days sooner work is optional without it (two runs of `forecast.js`)
 - [ ] Latte factor (web app): a tool page. Has: `habit.html` ($100 a month). Check, then tick or add the hours view
 - [x] Pareto of spending, Lifestyle creep detector, Enough and room for error: in "Built since this list was made" (Nov 25 2026), not rebuilt
 - [ ] Graceful degradation (web app): has months at each level (M8U, `test/batch10.test.js`). Check, tick
@@ -186,7 +186,7 @@ app (`js/math`) comes into the game through the build tools (`tools/game_*_build
 
 ### 2. Rows "Not ported" from the web app (the web app's math, through the build tools)
 
-- [ ] Session summary, plan report and FIRE dashboard (status now: n): the game shows the session summary, the plan report and the FIRE dashboard from the web app's own functions.
+- [x] Session summary, plan report and FIRE dashboard (status now: b, Dec 26 2026): the game shows the session summary, the plan report and the FIRE dashboard from the web app's own functions.
 - [ ] The 20 levels (status now: n): the game shows the web app's level next to the era, from the web app's own level rules.
 - [ ] Read my papers: a tax return, a W-2, a pay stub (status now: n): the typed and file parts of the web app's paper reader are in the game; the photo part stays with SLAM-PHOTO-1.
 - [ ] Platform P&L: fees and payout timing by app (status now: n): the gig screens list each app with its fee, its payout timing and the money on its way, from the web app's math.

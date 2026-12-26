@@ -53,14 +53,15 @@ function fxRead(c) {
     rows,
     fi,
     today: fi > 0 ? x.invested / fi : null,
-    cross: rows.find(r => r.pctToFi != null && r.pctToFi >= 1 && r.age < x.stopAge) || null,
+    cross: rows.find(r => r.pctToFi != null && r.pctToFi >= 1) || null,
     stop: iStop > 0 ? rows[iStop - 1] : null,
     dry: rows.find(r => r.age >= x.stopAge && r.balance <= 0.5) || null,
     own: { fi: d.fi, age: d.etaAge },
   };
 }
 /* The session summary: what the numbers were at the start of this visit, what they are now, and the next steps.
-   { recap (sessionRecap of core/firesheet.js), text (recapText), first } */
+   { recap (sessionRecap of core/firesheet.js), text (recapText), first (no earlier numbers), moved (how many
+   lines say that a number moved) } */
 function fxRecap(c, today) {
   today = today || todayISO();
   const d = derive(c),
@@ -85,9 +86,12 @@ function fxRecap(c, today) {
       { before, now, changes: [], moves, todo },
       { at: today.slice(0, 7), beforeAt: b && b.d ? String(b.d).slice(0, 7) : null, fiOk: true }
     );
+  /* a line that a first visit would not say is a line about a number that moved */
+  const plain = recapNumbers(null, now, { at: today.slice(0, 7), fiOk: true }).map(t => t.text);
   return {
     recap,
     first: !b,
+    moved: recap.takeaways.filter(t => plain.indexOf(t.text) < 0).length,
     text: recapText(recap, { title: c.name + ": summary of " + nice(today) }),
   };
 }
@@ -107,7 +111,8 @@ function fxBook(c) {
     ],
   };
 }
-if (typeof BOOK_PARTS !== "undefined" && Array.isArray(BOOK_PARTS) && BOOK_PARTS.indexOf(fxBook) < 0) BOOK_PARTS.push(fxBook);
+if (typeof BOOK_PARTS !== "undefined" && Array.isArray(BOOK_PARTS) && BOOK_PARTS.indexOf(fxBook) < 0)
+  BOOK_PARTS.push(fxBook);
 
 /* ---------- views ---------- */
 const FX_TABS = [
@@ -115,13 +120,17 @@ const FX_TABS = [
   ["recap", "Session summary"],
   ["report", "Plan report"],
 ];
+/* A rate as words: 0.07 is "7%". */
+const fxRate = v => Math.round(v * 1000) / 10 + "%";
 const fxPct = v => (v == null ? "Not yet" : Math.round(v * 100) + "%");
 function fxTiles(F) {
   return dkStatRow([
-    dkTile("FI number", F.fi > 0 ? money(Math.round(F.fi)) : "Not yet", { sub: "spending after work, 25 times" }),
+    dkTile("FI number", F.fi > 0 ? money(Math.round(F.fi)) : "Not yet", {
+      sub: "a year of spending after work, times " + Math.round(1 / SWR),
+    }),
     dkTile("Invested today", fxPct(F.today), { sub: "of that number" }),
-    dkTile("Reaches it", F.cross ? "Age " + F.cross.age : F.today >= 1 ? "Now" : "After " + F.x.stopAge, {
-      sub: F.cross ? "in " + F.cross.year : F.today >= 1 ? "already there" : "on these rows",
+    dkTile("Reaches it", F.today >= 1 ? "Now" : F.cross ? "Age " + F.cross.age : "Not yet", {
+      sub: F.today >= 1 ? "already there" : F.cross ? "in " + F.cross.year : "not on these rows",
     }),
     dkTile("When work stops", F.stop ? money(Math.round(F.stop.balance)) : money(Math.round(F.x.invested)), {
       sub: "invested at " + F.x.stopAge,
@@ -131,7 +140,8 @@ function fxTiles(F) {
 /* The rows as a table. every: 1 for each year, 5 for each fifth year (the stop year and the last year always show). */
 function fxTable(F, every) {
   const R2 = F.rows.filter(
-    (r, i) => every === 1 || i === 0 || i === F.rows.length - 1 || r.age === F.x.stopAge || (r.age - F.x.age) % every === 0
+    (r, i) =>
+      every === 1 || i === 0 || i === F.rows.length - 1 || r.age === F.x.stopAge || (r.age - F.x.age) % every === 0
   );
   return `<div style="overflow-x:auto"><table class="fxtable small" style="width:100%;border-collapse:collapse"><thead><tr><th scope="col" style="text-align:left;padding:4px 6px">Age</th><th scope="col" style="text-align:left;padding:4px 6px">Stage</th><th scope="col" style="text-align:right;padding:4px 6px">In or out</th><th scope="col" style="text-align:right;padding:4px 6px">Invested</th><th scope="col" style="text-align:right;padding:4px 6px">Of FI</th></tr></thead><tbody>${R2.map(
     r =>
@@ -145,10 +155,13 @@ function fxOwn(F) {
 }
 function fxMath(F) {
   return mathBox([
-    "FI number = spending a year after work / the share taken a year = " + money(Math.round(F.x.spendingAfter)) + " / " + SWR * 100 + "%",
-    "A working year: invested x (1 + " + R * 100 + "%) + what you save that year (added a twelfth each month)",
-    "A year after work: what you need comes out at the start of the year, then the rest grows " + R * 100 + "%",
-    "All in today's dollars: " + R * 100 + "% is the return after inflation that the whole game uses",
+    "FI number = spending a year after work / the share taken a year = " +
+      money(Math.round(F.x.spendingAfter)) +
+      " / " +
+      fxRate(SWR),
+    "A working year: invested x (1 + " + fxRate(R) + ") + what you save that year (added a twelfth each month)",
+    "A year after work: what you need comes out at the start of the year, then the rest grows " + fxRate(R),
+    "All in today's dollars: " + fxRate(R) + " is the return after inflation that the whole game uses",
     "No income tax, one balance, no Social Security in these rows",
   ]);
 }
@@ -163,7 +176,9 @@ function fxFire(c) {
       { label: "Invested money by age", faint: F.rows.map(() => F.fi), dots: true }
     )}<div class="row between tiny muted"><span>Age ${F.x.age}</span><span>The dotted line is the FI number</span><span>Age ${F.x.lastAge}</span></div><div class="small" data-fid="fx:line">${
       F.dry
-        ? "On these rows the invested money lasts to age " + F.dry.age + ". A later stop age, more saved or lower spending moves that age."
+        ? "On these rows the invested money lasts to age " +
+          F.dry.age +
+          ". A later stop age, more saved or lower spending moves that age."
         : "On these rows the invested money lasts past age " + F.x.lastAge + "."
     }</div></div>` +
     fxOwn(F) +
@@ -177,7 +192,7 @@ function fxRecapView(c, w) {
     T = S.recap.takeaways,
     N = S.recap.steps;
   return (
-    `<div class="small muted" data-fid="fx:rhow">${S.first ? "Your numbers as they are today, and your next steps. After your next visit this page also says what moved." : "What moved since the start of this visit, and your next steps. A draft: copy it, then change any word."}</div>` +
+    `<div class="small muted" data-fid="fx:rhow">${S.moved ? "What moved since the start of this visit, and your next steps. A draft: copy it, then change any word." : "Your numbers as they are today, and your next steps. When a number moves, this page says by how much."}</div>` +
     `<div class="card stack" style="gap:6px"><h3>${T.length === 1 ? "Top takeaway" : "Top takeaways"}</h3>${T.length ? `<ol class="small" style="margin:0;padding-left:20px">${T.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since the start of this visit.</div>`}</div>` +
     `<div class="card stack" style="gap:6px"><h3>${N.length === 1 ? "Your next step" : "Your next steps"}</h3>${N.length ? `<ol class="small" style="margin:0;padding-left:20px">${N.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">No step is waiting. Next Steps has the moves you can add.</div><button class="ghost slim" data-a="go" data-v="plan" style="align-self:flex-start;min-height:44px">Open Next Steps</button>`}</div>` +
     `<button class="primary wide slim" data-a="fxcopy">${w.copied ? "Copied ✓" : "Copy the summary"}</button>`
@@ -203,13 +218,15 @@ function fxReport(c) {
       dkTile("FI number", money(Math.round(d.fi)), { sub: "the game's own" }),
       dkTile("FI age", d.etaAge == null ? "Not yet" : "About " + Math.round(d.etaAge), { sub: "at this pace" }),
     ])}</div>` +
-    `<div class="card stack" style="gap:6px"><h3>${S.first ? "Your numbers today" : "What moved"}</h3>${S.recap.takeaways.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.takeaways.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since the start of this visit.</div>`}</div>` +
+    `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved" : "Your numbers today"}</h3>${S.recap.takeaways.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.takeaways.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since the start of this visit.</div>`}</div>` +
     `<div class="card stack" style="gap:6px"><h3>Next steps</h3>${S.recap.steps.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<div class="small">No step is waiting.</div>`}</div>` +
     (gaps.length
       ? `<div class="card stack" style="gap:6px"><h3>Top gaps</h3>${gaps.map((g, i) => `<div class="small">${i + 1}. <b>${esc(g.n)}</b> <span class="muted">(${esc(g.area)}${g.impact ? ", " + esc(g.impact) : ""})</span></div>`).join("")}</div>`
       : "") +
-    (F.fi > 0 ? `<div class="card stack" style="gap:6px"><h3>The years ahead</h3>${fxTable(F, 5)}<div class="tiny muted">Each fifth year, the year work stops and the last year. The plain spreadsheet way: no income tax, one balance, ${R * 100}% a year after inflation.</div></div>` : "") +
-    `<div class="card stack" style="gap:4px"><h3>What this rests on</h3><div class="small">Stop work at ${F.x.stopAge}. The plan runs to ${F.x.lastAge}. ${R * 100}% a year after inflation. ${SWR * 100}% taken a year after work.</div><div class="small">${guesses ? guesses + (guesses === 1 ? " number is" : " numbers are") + " still a Guess. The report gets closer as you make them real." : "Each number the report uses is Close or Exact."}</div></div></div>` +
+    (F.fi > 0
+      ? `<div class="card stack" style="gap:6px"><h3>The years ahead</h3>${fxTable(F, 5)}<div class="tiny muted">Each fifth year, the year work stops and the last year. The plain spreadsheet way: no income tax, one balance, ${fxRate(R)} a year after inflation.</div></div>`
+      : "") +
+    `<div class="card stack" style="gap:4px"><h3>What this rests on</h3><div class="small">Stop work at ${F.x.stopAge}. The plan runs to ${F.x.lastAge}. ${fxRate(R)} a year after inflation. ${fxRate(SWR)} taken a year after work.</div><div class="small">${guesses ? guesses + (guesses === 1 ? " number is" : " numbers are") + " still a Guess. The report gets closer as you make them real." : "Each number the report uses is Close or Exact."}</div></div></div>` +
     `<button class="primary wide slim" data-a="summaryprint">Print or save as a PDF</button>`
   );
 }
@@ -251,4 +268,13 @@ Object.assign(ACT, {
     drawSheet();
   },
 });
-kitMenu("FIRE dashboard and reports", "firedash", "Each year to the end of the plan, a summary to copy, a report to print", "plans");
+kitMenu(
+  "FIRE dashboard and reports",
+  "firedash",
+  "Each year to the end of the plan, a summary to copy, a report to print",
+  "summary"
+);
+if (typeof MENU_GROUPS !== "undefined") {
+  const g = MENU_GROUPS.find(x => x[0] === "plans");
+  if (g && g[3].indexOf("firedash") < 0) g[3].push("firedash");
+}

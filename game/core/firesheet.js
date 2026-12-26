@@ -87,7 +87,7 @@ function fireSheetRows(x) {
 // the client's next steps, drafted from what the session changed. Pure: no DOM, no new money math. Each number comes
 // from keyNumbers (js/math/metrics.js) now and in the snapshot saved before the session; each date from the one debt
 // plan (M34) and the FI date (M53) those snapshots carry; the steps are the next moves (M82) and the client's homework.
-// The coach edits the draft on Report › One-pager before it is sent.
+// The coach edits the draft on Report, One-pager before it is sent.
 
 const RECAP_MAX = { takeaways: 10, steps: 5 };
 // The kinds of rows, in words (one and many).

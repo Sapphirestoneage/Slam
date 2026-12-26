@@ -153,10 +153,15 @@ const WB = [
   [
     "slam",
     "Session summary, plan report and FIRE dashboard",
-    "n",
-    null,
-    "Not ported. In the web app: Report, One-pager (the session summary, drafted for you), the Plan report, and Plan, FIRE.",
-    null,
+    "b",
+    () =>
+      WB_HAS("firedash") &&
+      typeof fireSheetRows === "function" &&
+      typeof sessionRecap === "function" &&
+      WB_FN("fxRead") &&
+      WB_FN("fxRecap"),
+    "Menu, FIRE dashboard and reports. The FIRE dashboard: one row for each year to the last year of your plan, the plain spreadsheet way, with the game's own FI number beside it. The session summary: what moved since the start of this visit and your next steps, as a draft to copy. The plan report: one page to print or save as a PDF. The rows and the summary are the web app's own math (core/firesheet.js is a copy of js/math/firesheet.js and js/math/recap.js).",
+    "firedash",
   ],
   ["in", "Subscription hunt from a statement", "b", () => WB_HAS("subs"), "", "subs"],
   ["in", "Log money in, out, debt payments and moves", "b", () => WB_HAS("flow") && WB_FN("applyFlow"), "", null],

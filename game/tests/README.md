@@ -42,6 +42,7 @@ Each file has the name of its feature.
 | `front-door.js` | The front door: a new visitor sees the landing screen, a signed-in person does not, Start opens the one opening (What it is / What it could be: four taps to the first number) with no account, its last screen opens the rest of setup ("Am I okay?"), the taps end on the answer (a Guess, no verdict word), the offer to save by making an account, the link marks stay, the built list row | `account/door.js`, `features/okay.js`, and their calls in `account/supa.js`, `screens/ui.js`, `screens/ux.js`, `screens/planner.js`, `account/cloud.js` |
 | `insurance-needs.js` | Insurance needs | `features/cover.js` |
 | `investment-mix-and-fees.js` | Investment mix and fees, and the key number Stock share | `features/mix.js` |
+| `session-report-fire.js` | The FIRE dashboard, the session summary and the plan report: the copy of the web app's math is current, the rows by hand, the tiles, a first and a later visit, the report to print | `core/firesheet.js`, `features/firedash.js` |
 | `plan-spreadsheet.js` | The spreadsheet of the plan: each formula worked out and compared with the game | `features/book.js` |
 | `plan-summary.js` | My plan on one page | `features/plan.js` |
 | `rocket-money-import.js` | The statement import reads a Rocket Money export by its own columns and categories (made-up rows); a plain bank file still reads the generic way | `features/import.js`, `features/games2.js` (csvRows) |
