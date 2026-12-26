@@ -1809,3 +1809,40 @@ main.progress .amt small {
 .cmp .cmprow.moved strong {
   color: var(--good);
 }
+
+/* The wrap-up and money found (screens/finish.js), and the stage card of a session (screens/session.js). */
+.card.found .big {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--good);
+}
+.card.found .amt {
+  white-space: nowrap;
+}
+.foundadd {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+input.amtbox {
+  width: 7em;
+}
+.thennow {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+}
+.thennow th,
+.thennow td {
+  text-align: right;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--edge);
+}
+.thennow th[scope='row'] {
+  text-align: left;
+  font-weight: 500;
+}
+.card.stage {
+  display: grid;
+  gap: 6px;
+}

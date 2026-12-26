@@ -2,9 +2,10 @@
 // What to gather (math/gather.js): the papers the plan still needs, each with what it is for, where to find it, and
 // the screen that takes it in. A line ticks itself when the plan holds what the paper gives. "I have it" and "Not for
 // me" are the person's own ticks. Copy the list sends it to someone as a message (a coach to a client before a call).
-import { h, btn, rail, mount, toast } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import { gather, gatherText } from '../math/gather.js?v=1a021bff';
+import { h, btn, rail, mount, toast } from '../ui.js?v=25d1b278';
+import * as store from '../store.js?v=25d1b278';
+import { gather, gatherText } from '../math/gather.js?v=25d1b278';
+import { gatherWorth } from '../math/worth.js?v=25d1b278';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {
@@ -22,7 +23,8 @@ const mark = (id, how, again) => {
 function gatherScreen(root, go) {
   const again = () => gatherScreen(root, go),
     g = gather(store.get()),
-    open = g.items.filter(i => !i.done && !i.na),
+    // Open papers, the one the most dollars ride on first (math/worth.js).
+    open = gatherWorth(store.get(), g.items).filter(i => !i.done && !i.na),
     done = g.items.filter(i => i.done),
     na = g.items.filter(i => i.na);
   const copy = async () => {
@@ -66,6 +68,7 @@ function gatherScreen(root, go) {
           'section',
           { class: 'card need' },
           h('strong', {}, i.what),
+          i.worth ? h('div', { class: 'label worth' }, i.worth.line) : null,
           h('p', {}, i.why),
           h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), h('p', { class: 'muted' }, i.find)),
           h(

@@ -2,7 +2,7 @@
 // Where the money goes each month, by account: paycheck into the main hub, then out to bills, card payments, everyday
 // spending and savings. Also the buffer the hub keeps so nothing bounces: a month of the bills that come out of it.
 // The cash ladder (buffer, little e, big e) and the runway: how long cash lasts while more goes out than comes in.
-import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=1a021bff';
+import { DEBT_KINDS, ACCOUNT_KINDS, GONE, RULES } from './rules.js?v=25d1b278';
 import {
   spending,
   SPEND_KEYS,
@@ -15,9 +15,9 @@ import {
   bigE,
   bucket,
   MONTHS_TO_JOB,
-} from './picture.js?v=1a021bff';
-import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=1a021bff';
-import { money, addDays } from './fmt.js?v=1a021bff';
+} from './picture.js?v=25d1b278';
+import { MONTHS_FOR, stops as sourceStops, isRetired } from './income.js?v=25d1b278';
+import { money, addDays } from './fmt.js?v=25d1b278';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status) && !x.biz);

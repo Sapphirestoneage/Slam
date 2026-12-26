@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=1a021bff';
-import * as store from '../store.js?v=1a021bff';
-import * as auth from '../auth.js?v=1a021bff';
-import { withDevice } from '../math/actual.js?v=1a021bff';
-import { brief } from '../math/levels.js?v=1a021bff';
-import { focusAll } from '../math/focus.js?v=1a021bff';
-import { fillBlanks } from '../math/together.js?v=1a021bff';
-import { coachParts, filledNote } from './together.js?v=1a021bff';
-import { steps } from '../flow.js?v=1a021bff';
-import { modeSwitch, buildNote } from '../live.js?v=1a021bff';
-import { keptPart } from './kept.js?v=1a021bff';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=25d1b278';
+import { stageOf, byQuiet } from '../math/stage.js?v=25d1b278';
+import * as store from '../store.js?v=25d1b278';
+import * as auth from '../auth.js?v=25d1b278';
+import { withDevice } from '../math/actual.js?v=25d1b278';
+import { brief } from '../math/levels.js?v=25d1b278';
+import { focusAll } from '../math/focus.js?v=25d1b278';
+import { fillBlanks } from '../math/together.js?v=25d1b278';
+import { coachParts, filledNote } from './together.js?v=25d1b278';
+import { steps } from '../flow.js?v=25d1b278';
+import { modeSwitch, buildNote } from '../live.js?v=25d1b278';
+import { keptPart } from './kept.js?v=25d1b278';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -241,12 +242,21 @@ export async function coach(root, go, data, open) {
     h('main', {}, loading())
   );
   const names = Object.fromEntries(data.questions.map(q => [q.id, q.short])),
-    [rows, stops, extra, built] = await Promise.all([
+    [shared, stops, extra, built] = await Promise.all([
       auth.shared(),
       auth.funnel(),
       coachParts(open, names, steps(store.get(), data).length),
       buildNote(),
     ]);
+  // Each client with their stage (math/stage.js); the ones quiet the longest come first.
+  const staged = r => {
+    try {
+      return stageOf(r.data ?? {}, data, new Date(), { updated: r.updated_at });
+    } catch {
+      return { n: 1, of: 7, id: 'invited', name: 'Invited', open: null, quiet: null, quietLine: null };
+    }
+  };
+  const rows = byQuiet(shared.map(r => ({ ...r, stage: staged(r) })));
   const line = d => {
     try {
       const b = brief(d),
@@ -275,8 +285,10 @@ export async function coach(root, go, data, open) {
                   'div',
                   {},
                   h('strong', {}, r.data?.email || 'A player'),
+                  h('small', {}, `Stage ${r.stage.n} of ${r.stage.of}: ${r.stage.name}`),
+                  r.stage.open ? h('small', {}, r.stage.open.line) : null,
                   h('small', {}, line(r.data)),
-                  h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`),
+                  h('small', { class: 'muted' }, r.stage.quietLine ?? ''),
                   filledNote(r.data ?? {})
                 ),
                 h(

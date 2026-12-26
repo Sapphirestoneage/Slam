@@ -136,8 +136,14 @@
  * @property {{id: string, item?: string|null, text: string, stage: number, by: string, wait?: {why: string, back?: string}}[]} [todos]
  *   To-dos the person or their coach added: a ready-made one (item, from data/setup.json) or their own words, the
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
- * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
- *   see: which session, the day it started, and what was ticked by hand.
+ * @property {{n: number, kind?: string, at: string, done: Record<string, boolean>}} [session] The session checklist
+ *   both people see: which session, its kind (math/coach.js SHAPES), the day it started, what was ticked by hand.
+ * @property {{n: number, kind: string, at: string, ended: string, did: number, of: number}[]} [sessions] The sessions
+ *   that ended: which, its kind, the days it started and ended, and how much of its checklist got done.
+ * @property {{id: string, what: string, v: number, per: string, at: string, est?: boolean}[]} [found] Money found
+ *   (math/found.js): what it was, the dollars, 'once' or a 'year', the day, and whether the figure is an estimate.
+ * @property {number} [fee] What the coaching cost, set by the coach: the money found is shown next to it.
+ * @property {string} [finished] The day the coach marked the work finished (math/stage.js).
  * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string}[]} [flows] The money log: each
  *   move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
  *   spending group it was for in g). Newest first.

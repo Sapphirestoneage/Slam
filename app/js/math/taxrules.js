@@ -3,10 +3,10 @@
 // figures already published for that year laid over them (ref2027.js): a rule with no new figure keeps this year's
 // number, and the tax view names it a "2026 rule". No tax rule is written here: tax.js and paycheck.js work a year
 // out from the set they are handed. Pure.
-import { REF } from './ref.js?v=1a021bff';
-import { PAY } from './payref.js?v=1a021bff';
-import { NEXT } from './ref2027.js?v=1a021bff';
-import { money, pct } from './fmt.js?v=1a021bff';
+import { REF } from './ref.js?v=25d1b278';
+import { PAY } from './payref.js?v=25d1b278';
+import { NEXT } from './ref2027.js?v=25d1b278';
+import { money, pct } from './fmt.js?v=25d1b278';
 
 // One set over another: a list or a number takes the place of the old one, a group is gone into key by key.
 const over = (base, top) =>

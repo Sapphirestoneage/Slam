@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, laterLevels, itemName, answered, skipped } from '../flow.js?v=1a021bff';
-import { labelOf } from './flow.js?v=1a021bff';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=1a021bff';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=1a021bff';
-import { thingsToDo } from './todo.js?v=1a021bff';
-import { audit, profile, said } from './audit.js?v=1a021bff';
-import { sourceName, monthly } from './income.js?v=1a021bff';
-import { learned } from './actual.js?v=1a021bff';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=1a021bff';
-import { brief } from './levels.js?v=1a021bff';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=1a021bff';
+import { steps, laterLevels, itemName, answered, skipped } from '../flow.js?v=25d1b278';
+import { labelOf } from './flow.js?v=25d1b278';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=25d1b278';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=25d1b278';
+import { thingsToDo } from './todo.js?v=25d1b278';
+import { audit, profile, said } from './audit.js?v=25d1b278';
+import { sourceName, monthly } from './income.js?v=25d1b278';
+import { learned } from './actual.js?v=25d1b278';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=25d1b278';
+import { brief } from './levels.js?v=25d1b278';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=25d1b278';
+import { gather } from './gather.js?v=25d1b278';
+import { worthOf, rides, keyOf } from './worth.js?v=25d1b278';
+import { found } from './found.js?v=25d1b278';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -83,17 +86,95 @@ export const SESSION1 = [
   ['moves', 'Pick your first moves', 'plan'],
   ['setup', 'Set up accounts', 'plan'],
 ];
+// Every session has the same shape: what changed, the top things by dollars, this checklist, homework, the recap.
+// Only the checklist differs, by where the work stands (math/stage.js picks the one that fits). [name, items]; an
+// item is [id, title, the screen it opens].
+export const SHAPES = {
+  setup: ['Money setup day', SESSION1],
+  sharpen: [
+    'Make the numbers exact',
+    [
+      ['gather', 'Go through what to gather', 'gather'],
+      ['docs', 'Bring in the documents', 'docs'],
+      ['guesses', 'Firm up the biggest guesses', 'call'],
+      ['plan', 'Look at what moved in the plan', 'path'],
+    ],
+  ],
+  decide: [
+    'Decide on the plan',
+    [
+      ['onepage', 'Read the one-page plan together', 'onepage'],
+      ['whatif', 'Try the big what ifs', 'whatif'],
+      ['why', 'Rank what matters most', 'q/why?from=plan'],
+      ['moves', 'Pick the first things to do', 'plan'],
+    ],
+  ],
+  act: [
+    'Get it done',
+    [
+      ['top', 'Do the top thing together', 'plan'],
+      ['setup', 'Set up or fix the accounts', 'plan'],
+      ['auto', 'Put it on a day of the month', 'tasks'],
+      ['found', 'Add up the money found', 'finish'],
+    ],
+  ],
+  month: [
+    'Monthly money date',
+    [
+      ['checkin', 'Update the balances', 'checkin'],
+      ['moved', 'See what moved', 'progress'],
+      ['next', 'Pick the next thing to do', 'plan'],
+      ['found', 'Add up the money found', 'finish'],
+    ],
+  ],
+  year: [
+    'Year review',
+    [
+      ['moved', 'See how far you have come', 'progress'],
+      ['checkin', 'Check that everything is still true', 'checkin'],
+      ['tax', 'Look at the tax year', 'taxview'],
+      ['wrap', 'Read the wrap-up and pick next year', 'finish'],
+    ],
+  ],
+};
+const today = now => now.toISOString().slice(0, 10);
+// A new session of one shape, numbered after the ones that ended.
+/** @param {Plan} p */
+export const startSession = (p, kind, now = new Date()) => ({
+  n: (p.sessions ?? []).length + 1,
+  kind: SHAPES[kind] ? kind : 'setup',
+  at: today(now),
+  done: {},
+});
+// The list of ended sessions with this one added: which, its shape, the day it started and ended, how much got done.
+/** @param {Plan} p */
+export function endSession(p, data, now = new Date()) {
+  if (!p.session) return p.sessions ?? [];
+  const c = checklist(p, data, now);
+  return [
+    ...(p.sessions ?? []),
+    { n: p.session.n, kind: c.kind, at: p.session.at, ended: today(now), did: c.n, of: c.items.length },
+  ];
+}
 /** @param {Plan} p */
 export function checklist(p, data, now = new Date()) {
   const b = bars(p, data, now),
+    kind = SHAPES[p.session?.kind] ? p.session.kind : 'setup',
+    since = p.session?.at ?? '',
+    g = gather(p),
     auto = {
       why: !!p.a?.why_ranked,
       numbers: b.answered >= 1,
       moves: (p.log ?? []).length > 0,
       setup: (p.todos ?? []).some(t => (t.stage ?? 0) > 0),
+      gather: g.of > 0 && g.got >= g.of,
+      guesses: b.solid >= 0.8,
+      found: (p.found ?? []).some(r => r.at >= since),
+      checkin: checkin(p, now).days === 0 && checkin(p, now).count > 1,
     },
-    items = SESSION1.map(([id, title, to]) => ({ id, title, to, done: !!(p.session?.done?.[id] || auto[id]) }));
-  return { items, n: items.filter(i => i.done).length, bars: b };
+    [name, list] = SHAPES[kind],
+    items = list.map(([id, title, to]) => ({ id, title, to, done: !!(p.session?.done?.[id] || auto[id]) }));
+  return { kind, name, items, n: items.filter(i => i.done).length, bars: b };
 }
 // Two bars. Answered: how much of the picture is filled in at all. Solid: how much of it is Close or Exact (a tap
 // that is not a number counts as solid). Session 1 aims to fill Answered; sessions 2 and 3 aim to fill Solid.
@@ -117,6 +198,14 @@ export function recap(p, { homework = [], next = null, link = null } = {}, now =
   const b = brief(p),
     look = outlook(p, now),
     left = leftOver(p).v,
+    moves = thingsToDo(p, now),
+    f = found(p),
+    // Each thing to do with its dollars beside it, when it has any.
+    withTag = t => {
+      const m = moves.find(x => x.title === t),
+        w = m && worthOf(p, m);
+      return w ? `${t} (${w.line[0].toLowerCase()}${w.line.slice(1)})` : t;
+    },
     lines = [
       `Your SLAM plan, ${monthYear(now)}`,
       '',
@@ -124,9 +213,10 @@ export function recap(p, { homework = [], next = null, link = null } = {}, now =
       `Net worth: ${money(netWorth(p).v ?? 0)}`,
       left == null ? null : `Left over each month: ${money(left)}`,
       look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
+      f.rows.length ? `Money found so far: ${f.line}` : null,
       '',
       'What to do before we meet again:',
-      ...(homework.length ? homework : thingsToDo(p, now).map(m => m.title)).map((t, i) => `${i + 1}. ${t}`),
+      ...(homework.length ? homework : moves.map(m => m.title)).map((t, i) => `${i + 1}. ${withTag(t)}`),
       next ? `\nNext session: ${next}` : null,
       '',
       link ? `Your plan: ${link}` : null,
@@ -180,13 +270,17 @@ export function sheet(p, data, now = new Date()) {
 // says is a guess or out of date; then an amount that was skipped; then the next sharpening question. Each one:
 // { label, why, to }. "to" opens the question and comes back to the call page.
 export function askNext(p, data, now = new Date(), n = 5) {
-  const ask = (s, why) => ({ label: s.q.short ?? s.ask, why, to: `q/${s.key}?from=call` });
+  // The dollars that ride on each (math/worth.js). Guesses to firm up go most dollars first; open questions stay in
+  // the order of the conversation.
+  const tagged = x => ({ ...x, worth: rides(p, keyOf(x.to)) }),
+    ask = (s, why) => tagged({ label: s.q.short ?? s.ask, why, to: `q/${s.key}?from=call` });
   const open = steps(p, data)
     .filter(s => !answered(s, p))
     .map(s => ask(s, 'Not answered yet'));
   const checks = audit(p, data, now)
     .todo.filter(t => t.to.startsWith('q/'))
-    .map(t => ({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call') }));
+    .map(t => tagged({ label: t.label, why: t.note, to: t.to.replace(/from=\w+/, 'from=call') }))
+    .sort((a, b) => (b.worth?.v ?? 0) - (a.worth?.v ?? 0));
   const aside = skipped(p, data).map(s => ask(s, 'Skipped for now'));
   const level = laterLevels(data).find(l => steps(p, data, l).some(s => !answered(s, p))),
     sharpen = level ? steps(p, data, level).filter(s => !answered(s, p)) : [],
