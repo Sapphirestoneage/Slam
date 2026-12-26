@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { h, btn, rail, mount, loadGlobal, loading } from '../ui.js?v=21f3c9a5';
-import * as store from '../store.js?v=21f3c9a5';
-import { level, skillsFor } from '../math/levels.js?v=21f3c9a5';
-import { terms } from '../terms.js?v=21f3c9a5';
+import { h, btn, rail, mount, loadGlobal, loading } from '../ui.js?v=f5fdfb4d';
+import * as store from '../store.js?v=f5fdfb4d';
+import { level, skillsFor } from '../math/levels.js?v=f5fdfb4d';
+import { terms } from '../terms.js?v=f5fdfb4d';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
 
 // What stays over a redraw: which groups are open, where the page was, and the skill just ticked (to take it back).
-const open = new Set();
+const open = new Set(),
+  ALL = 'all'; // the fold around the whole tree
 let keepY = null,
   last = null;
 const mark = (s, on, again) => {
@@ -54,7 +55,7 @@ export async function skills(root, go) {
   // Opened from a quiz's next step (#/skills?at=a group, or a skill of it): that group is open and in view.
   const at = new URLSearchParams(location.hash.split('?')[1] ?? '').get('at'),
     here = at && keepY == null ? Object.keys(S).find(g => at === g || at.startsWith(`${g}-`)) : null;
-  if (here) open.add(here);
+  if (here) open.add(ALL).add(here);
   mount(
     root,
     rail(go),
@@ -87,46 +88,55 @@ export async function skills(root, go) {
           skillsFor(store.get(), S).map(s => row(s, again))
         )
       ),
-      h('h2', { class: 'more' }, 'Every skill, by topic'),
-      Object.entries(S).map(([g, grp]) => {
-        const n = grp.skills.filter((_, i) => did[`${g}:${i}`]).length;
-        return h(
-          'details',
-          {
-            class: 'card fold',
-            id: `skills-${g}`,
-            open: open.has(g) ? true : null,
-            ontoggle: e => (e.target.open ? open.add(g) : open.delete(g)),
-          },
-          h(
-            'summary',
-            {},
-            h('strong', {}, grp.name),
-            h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length}`)
-          ),
-          h(
-            'ul',
-            { class: 'list' },
-            grp.skills.map(([name, how, proof], i) =>
-              did[`${g}:${i}`]
-                ? h(
-                    'li',
-                    { class: 'skill' },
-                    h(
-                      'div',
-                      {},
-                      h('strong', {}, `✓ ${name}`),
-                      h('small', { class: 'muted' }, `Done ${day(did[`${g}:${i}`])}`)
-                    ),
-                    btn('Not done', () => mark({ id: `${g}:${i}`, name }, false, again), 'ghost small', {
-                      'aria-label': `Not done: ${name}`,
-                    })
-                  )
-                : row({ id: `${g}:${i}`, name, how, proof }, again)
+      // The whole tree waits behind one tap, so the page is the three that matter now.
+      h(
+        'details',
+        {
+          class: 'card fold',
+          open: open.has(ALL) ? true : null,
+          ontoggle: e => e.target === e.currentTarget && (e.target.open ? open.add(ALL) : open.delete(ALL)),
+        },
+        h('summary', {}, `All ${Object.values(S).reduce((n, g) => n + g.skills.length, 0)} skills, by topic`),
+        Object.entries(S).map(([g, grp]) => {
+          const n = grp.skills.filter((_, i) => did[`${g}:${i}`]).length;
+          return h(
+            'details',
+            {
+              class: 'card fold',
+              id: `skills-${g}`,
+              open: open.has(g) ? true : null,
+              ontoggle: e => (e.target.open ? open.add(g) : open.delete(g)),
+            },
+            h(
+              'summary',
+              {},
+              h('strong', {}, grp.name),
+              h('span', { class: 'muted small' }, ` ${n} of ${grp.skills.length}`)
+            ),
+            h(
+              'ul',
+              { class: 'list' },
+              grp.skills.map(([name, how, proof], i) =>
+                did[`${g}:${i}`]
+                  ? h(
+                      'li',
+                      { class: 'skill' },
+                      h(
+                        'div',
+                        {},
+                        h('strong', {}, `✓ ${name}`),
+                        h('small', { class: 'muted' }, `Done ${day(did[`${g}:${i}`])}`)
+                      ),
+                      btn('Not done', () => mark({ id: `${g}:${i}`, name }, false, again), 'ghost small', {
+                        'aria-label': `Not done: ${name}`,
+                      })
+                    )
+                  : row({ id: `${g}:${i}`, name, how, proof }, again)
+              )
             )
-          )
-        );
-      })
+          );
+        })
+      )
     )
   );
   // After a tick the page stays where it was.

@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=21f3c9a5';
-import { terms } from '../terms.js?v=21f3c9a5';
-import * as store from '../store.js?v=21f3c9a5';
-import { lineChart } from '../chart.js?v=21f3c9a5';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck } from '../math/outlook.js?v=21f3c9a5';
-import { audit, HOW } from '../math/audit.js?v=21f3c9a5';
-import { forecast, monthOf } from '../math/forecast.js?v=21f3c9a5';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=21f3c9a5';
-import { realDebts } from '../math/picture.js?v=21f3c9a5';
-import { homeAmounts } from '../math/homes.js?v=21f3c9a5';
-import { level } from '../math/levels.js?v=21f3c9a5';
-import { labelOf } from '../math/flow.js?v=21f3c9a5';
-import { GONE } from '../math/rules.js?v=21f3c9a5';
-import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=21f3c9a5';
-import { compare, whatIfCard } from './outlook.js?v=21f3c9a5';
-import { library, scenCard, tryRow, graph } from './decks.js?v=21f3c9a5';
-import { stillCard } from './keep.js?v=21f3c9a5';
+import { h, btn, chip, math, rail, mount, loadSims, toast, back } from '../ui.js?v=f5fdfb4d';
+import { terms } from '../terms.js?v=f5fdfb4d';
+import * as store from '../store.js?v=f5fdfb4d';
+import { lineChart } from '../chart.js?v=f5fdfb4d';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=f5fdfb4d';
+import { audit, HOW } from '../math/audit.js?v=f5fdfb4d';
+import { forecast, monthOf } from '../math/forecast.js?v=f5fdfb4d';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=f5fdfb4d';
+import { realDebts } from '../math/picture.js?v=f5fdfb4d';
+import { homeAmounts } from '../math/homes.js?v=f5fdfb4d';
+import { level } from '../math/levels.js?v=f5fdfb4d';
+import { labelOf } from '../math/flow.js?v=f5fdfb4d';
+import { GONE } from '../math/rules.js?v=f5fdfb4d';
+import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=f5fdfb4d';
+import { compare } from './outlook.js?v=f5fdfb4d';
+import { library, scenCard, tryRow, graph } from './decks.js?v=f5fdfb4d';
+import { stillCard } from './keep.js?v=f5fdfb4d';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -56,13 +56,49 @@ export function checkinScreen(root, go, data, now = new Date()) {
       )
     );
   drawFeels();
+  // One balance: tap a little less or more, tap what the plan expects, or type it. A tap is a guess; typing is close.
+  const balance = x => {
+    const id = `ck-${x.id}`,
+      likely = likelyNow(p, x, now);
+    const box = h('input', {
+      id,
+      class: 'num',
+      type: 'text',
+      inputmode: 'decimal',
+      value: x.bal == null ? '' : num(x.bal, 2), // with its commas, like every other amount
+      oninput: e => {
+        const n = typed(e.target.value);
+        edits[x.id] = Number.isFinite(n) && n >= 0 ? { bal: n, st: 'close' } : null;
+      },
+    });
+    const set = v => {
+      edits[x.id] = { bal: v, st: 'guess' };
+      box.value = num(v, 2);
+    };
+    const step = by => {
+      const at = () => edits[x.id]?.bal ?? x.bal ?? 0,
+        nudge = () => set(Math.max(0, at() + by * (at() >= 2000 ? 100 : 25))),
+        name = `${labelOf(x)}: a little ${by > 0 ? 'more' : 'less'}`;
+      return btn(by > 0 ? '+' : '\u2212', nudge, 'ghost small', { 'aria-label': name });
+    };
+    return h(
+      'li',
+      {},
+      h('label', { for: id }, labelOf(x)),
+      h('span', { class: 'row' }, step(-1), h('span', { class: 'unit' }, '$'), box, step(1)),
+      likely == null || likely === Math.round(x.bal)
+        ? null
+        : btn(`Paid the minimum? About ${money(likely)}`, () => set(likely), 'ghost small')
+    );
+  };
   const save = () => {
     store.change(pp => {
       const was = snapshot(pp, now);
       for (const x of [...(pp.accounts ?? []), ...(pp.debts ?? [])].filter(y => !GONE.includes(y.status))) {
-        if (edits[x.id] != null && edits[x.id] !== x.bal) {
-          x.bal = edits[x.id];
-          x.st = { ...x.st, bal: 'close' };
+        const e = edits[x.id];
+        if (e && e.bal !== x.bal) {
+          x.bal = e.bal;
+          x.st = { ...x.st, bal: e.st };
         }
         x.at = now.toISOString().slice(0, 10); // looked at today, changed or not
       }
@@ -100,7 +136,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
             h(
               'p',
               { class: 'muted small' },
-              `Level ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`
+              `Step ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`
             )
           )
         : null,
@@ -133,34 +169,8 @@ export function checkinScreen(root, go, data, now = new Date()) {
               : `Last check-in ${c.days} ${c.days === 1 ? 'day' : 'days'} ago`
         ),
         h('h2', {}, 'What are the balances now?'),
-        h('p', { class: 'muted small' }, 'Change only the ones that moved. Rough is fine.'),
-        h(
-          'ul',
-          { class: 'list ck' },
-          lines.map(x =>
-            h(
-              'li',
-              {},
-              h('label', { for: `ck-${x.id}` }, labelOf(x)),
-              h(
-                'span',
-                { class: 'row' },
-                h('span', { class: 'unit' }, '$'),
-                h('input', {
-                  id: `ck-${x.id}`,
-                  class: 'num',
-                  type: 'text',
-                  inputmode: 'decimal',
-                  value: x.bal == null ? '' : num(x.bal, 2), // with its commas, like every other amount
-                  oninput: e => {
-                    const n = typed(e.target.value);
-                    edits[x.id] = Number.isFinite(n) && n >= 0 ? n : null;
-                  },
-                })
-              )
-            )
-          )
-        ),
+        h('p', { class: 'muted small' }, 'Leave the ones that did not move. Tap or type; rough is fine.'),
+        h('ul', { class: 'list ck' }, lines.map(balance)),
         h('h2', {}, 'How do you feel about money right now?'),
         feels,
         btn('Save check-in', save, 'primary wide'),
@@ -224,7 +234,7 @@ export async function sims(root, go, id, now = new Date()) {
           'Try a decision before you make it. Your plan stays as it is until you tap "Use this in my plan" or make a sim your Main.'
         ),
         scenCard(p, () => sims(root, go, id, now), now),
-        whatIfCard(p, () => go('sims'), now),
+        btn('Change one thing: spend less, earn more, another age', () => go('whatif'), 'ghost wide'),
         await library(go)
       )
     );

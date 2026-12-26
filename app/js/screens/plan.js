@@ -3,31 +3,30 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=21f3c9a5';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=21f3c9a5';
-import * as store from '../store.js?v=21f3c9a5';
-import { terms } from '../terms.js?v=21f3c9a5';
-import { steps, stillOpen } from '../flow.js?v=21f3c9a5';
-import { roughLine } from '../math/rough.js?v=21f3c9a5';
-import { guesses } from '../math/sharpen.js?v=21f3c9a5';
-import { returnOf, drawOf } from '../math/retire.js?v=21f3c9a5';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=21f3c9a5';
-import { labelOf } from '../math/flow.js?v=21f3c9a5';
-import { numberFor } from '../math/moves.js?v=21f3c9a5';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=21f3c9a5';
-import { focusAll } from '../math/focus.js?v=21f3c9a5';
-import { checkinCard } from './recur.js?v=21f3c9a5';
-import { audit } from '../math/audit.js?v=21f3c9a5';
-import { road } from './road.js?v=21f3c9a5';
-import { todoBox, sessionCard } from './setup.js?v=21f3c9a5';
-import { upToCard, logSpend } from './keep.js?v=21f3c9a5';
-import { calLink, sharpenCard } from './outlook.js?v=21f3c9a5';
-import * as auth from '../auth.js?v=21f3c9a5';
-import { pct, dayMonth } from '../math/fmt.js?v=21f3c9a5';
-import { lead } from '../math/live.js?v=21f3c9a5';
-import { checkin } from '../math/outlook.js?v=21f3c9a5';
-import { pieces } from '../math/onepage.js?v=21f3c9a5';
-import { gentleHero, bigNumbers } from './livecall.js?v=21f3c9a5';
+import { gather } from '../math/gather.js?v=f5fdfb4d';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=f5fdfb4d';
+import { openBar, roughBar } from './openbars.js?v=f5fdfb4d';
+import * as store from '../store.js?v=f5fdfb4d';
+import { terms } from '../terms.js?v=f5fdfb4d';
+import { steps, stillOpen } from '../flow.js?v=f5fdfb4d';
+import { guesses } from '../math/sharpen.js?v=f5fdfb4d';
+import { returnOf, drawOf } from '../math/retire.js?v=f5fdfb4d';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=f5fdfb4d';
+import { numberFor } from '../math/moves.js?v=f5fdfb4d';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=f5fdfb4d';
+import { focusAll } from '../math/focus.js?v=f5fdfb4d';
+import { checkinCard } from './recur.js?v=f5fdfb4d';
+import { audit } from '../math/audit.js?v=f5fdfb4d';
+import { road } from './road.js?v=f5fdfb4d';
+import { todoBox, sessionCard } from './setup.js?v=f5fdfb4d';
+import { upToCard, logSpend } from './keep.js?v=f5fdfb4d';
+import { calLink, sharpenCard } from './outlook.js?v=f5fdfb4d';
+import * as auth from '../auth.js?v=f5fdfb4d';
+import { pct, dayMonth } from '../math/fmt.js?v=f5fdfb4d';
+import { lead } from '../math/live.js?v=f5fdfb4d';
+import { checkin } from '../math/outlook.js?v=f5fdfb4d';
+import { pieces } from '../math/onepage.js?v=f5fdfb4d';
+import { gentleHero, bigNumbers } from './livecall.js?v=f5fdfb4d';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -94,6 +93,9 @@ export function plan(root, data, go) {
       `inflation and a ${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
   );
 
+  // Questions still open come first; a number the person chose to skip waits under the next step.
+  const gaps = stillOpen(p, data),
+    bar = openBar(p, data, go);
   mount(
     root,
     rail(go),
@@ -102,9 +104,10 @@ export function plan(root, data, go) {
           'main',
           { class: 'today desk' },
           sessionCard(p, data, go, () => go('plan')),
-          openBar(p, data, go),
+          gaps.open ? bar : null,
           roughBar(p, data, go, now),
           top,
+          gaps.open ? null : bar,
           upToCard(p, go, now),
           big(tiles(p, now, go)),
           h('div', { class: 'deskrow' }, list.move, h('div', {}, coachCard(), jobs(p, data, go, now))),
@@ -115,10 +118,11 @@ export function plan(root, data, go) {
           'main',
           { class: 'today' },
           sessionCard(p, data, go, () => go('plan')),
-          openBar(p, data, go),
+          gaps.open ? bar : null,
           roughBar(p, data, go, now),
           top,
           one,
+          gaps.open ? null : bar,
           coachCard(),
           big(tiles(p, now, go)),
           jobs(p, data, go, now),
@@ -242,43 +246,6 @@ const tiles = (p, now, go) =>
       )
     )
   );
-
-// Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
-// person left off, and one button for each area with something open or skipped. Gone once all are answered.
-function openBar(p, data, go) {
-  const so = stillOpen(p, data);
-  if (!so.areas.length) return null;
-  const n = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`,
-    said = [so.open ? `${n(so.open, 'question')} still open` : '', so.skipped ? `${so.skipped} skipped for now` : ''],
-    tag = r => [r.open ? `${r.open} open` : '', r.skipped ? `${r.skipped} skipped` : ''].filter(Boolean).join(', ');
-  return h(
-    'section',
-    { class: 'roughbar openbar' },
-    h('span', {}, `${said.filter(Boolean).join(', ')}. The plan uses typical numbers for them until you answer.`),
-    so.next ? btn('Pick up where I left off', () => go(`q/${so.next}?from=open`), 'primary small') : null,
-    so.areas
-      .filter(r => r.to !== so.next) // that one has its button already
-      .map(r => btn(`${r.title}: ${tag(r)}`, () => go(`q/${r.to}?from=${r.open ? 'open' : 'plan'}`), 'ghost small'))
-  );
-}
-
-// While numbers are still guesses: one line saying so, with the three that would sharpen the plan most, tappable.
-function roughBar(p, data, go, now) {
-  const rl = roughLine(p, now);
-  if (!rl) return null;
-  // Each guess by its short name: a line of a list ("Visa rate"), or the question's own short label.
-  const name = g =>
-    g.item
-      ? `${labelOf(g.item)} ${g.field === 'rate' ? 'rate' : 'balance'}`
-      : (data.questions.find(q => q.id === g.key)?.short ?? g.key);
-  const to = g => (g.item ? `q/${g.path[0]}?from=plan&open=${g.item.id}` : `q/${g.key}?from=plan`);
-  return h(
-    'section',
-    { class: 'roughbar' },
-    h('span', {}, rl.line),
-    rl.top.map(g => btn(name(g), () => go(to(g)), 'ghost small', { title: g.why }))
-  );
-}
 
 // What your coach asked you to do before next time. It loads after the screen is up, and stays empty (and takes
 // no room) when there is none, when signed out, or while a coach is looking at a client's plan.

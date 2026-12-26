@@ -2,8 +2,8 @@
 // Accounts (Supabase, the same project as the game). Each person has one row in "plans". The database rules let only
 // the owner, the people they added, and their coach and the admin when it is shared, read it. The two keys below
 // are public by design.
-import { forAccount } from './math/actual.js?v=21f3c9a5';
-import { newToken, hashToken } from './math/invite.js?v=21f3c9a5';
+import { forAccount } from './math/actual.js?v=f5fdfb4d';
+import { newToken, hashToken } from './math/invite.js?v=f5fdfb4d';
 
 const URL = 'https://twuxggigsfsdczsyvupk.supabase.co';
 const KEY = 'sb_publishable_tSWobVdlrb-I5pTiGORWHA_z9JD5K-Z';

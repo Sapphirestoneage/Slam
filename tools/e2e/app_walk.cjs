@@ -62,7 +62,7 @@ const PICKS = [
   await page.goto(`${BASE}/app/`);
   if (await page.locator('.menubtn').count()) errors.push('the Menu shows on Start, before the plan has been shown');
   await page.getByRole('button', { name: 'Find out' }).click();
-  await page.waitForTimeout(200);
+  await page.locator('.menubtn').waitFor({ timeout: 5000 }).catch(() => {}); // the screen's file loads on first use
   // From the first question on, the Menu is there: a person can jump ahead to any stage and come back.
   if (!(await page.locator('.menubtn').count())) errors.push('no Menu on the first question: there is no way to jump ahead');
   for (const to of ['actual', 'onepage', 'path', 'charts', 'sims', 'whatif', 'export', 'paycheck', 'taxview', 'docs']) {
@@ -186,7 +186,8 @@ const PICKS = [
   const at = async route => { await page.evaluate(r => { location.hash = `#/${r}`; }, route); await page.waitForTimeout(500); };
   await at('sims'); await page.waitForSelector('details.card.fold');
   const lib = await page.evaluate(() => ({ groups: document.querySelectorAll('main > details.card.fold').length, open: document.querySelectorAll('main > details.card.fold[open]').length }));
-  if (lib.groups !== 9 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
+  // Eight, not nine: this person owes at 26%, and the card vault waits until heavy debt is gone.
+  if (lib.groups !== 8 || lib.open) errors.push(`library: ${JSON.stringify(lib)}`);
   await at('deck/gates-debtfree'); await page.waitForSelector('details.card.fold');
   const gates = await page.evaluate(() => ({ cards: document.querySelectorAll('details.card.fold').length, open: document.querySelectorAll('details.card.fold[open]').length, h1: document.querySelector('h1')?.textContent }));
   if (gates.cards < 5 || gates.open || gates.h1 !== 'Gates to debt-free') errors.push(`gates: ${JSON.stringify(gates)}`);

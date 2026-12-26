@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { level, skillsFor, SKILLS_FOR, brief } from '../js/math/levels.js';
+import { readFileSync } from 'node:fs';
+import { CLIENTS } from './clients.js';
+import { level, skillsFor, SKILLS_FOR, brief, toolsFor } from '../js/math/levels.js';
 
 globalThis.window = {};
 createRequire(import.meta.url)('../../game/data/skills.js');
@@ -57,4 +59,29 @@ test('skills fit the step, mix groups, and drop off once done', () => {
   assert.ok(!skillsFor(p, SKILLS).some(x => x.id === s[0].id));
   assert.match(brief(p).level, /^Level 2 of \d+: Little e/);
   assert.equal(brief(p).skills, 1);
+});
+
+test('card debt at the match step: the match comes first, and investing and card offers wait', () => {
+  const S = SKILLS,
+    p = structuredClone(CLIENTS.find(c => c.id === 'cards').plan),
+    next = skillsFor(p, S),
+    all = skillsFor(p, S, 60).map(s => s.name);
+  assert.equal(level(p).step, 'match');
+  assert.equal(next[0].name, "Get all of your job's free retirement money");
+  assert.ok(next.some(s => s.group === 'Paying off debt'));
+  for (const no of ['Buy your first investment', 'Switch to a fund that owns the whole market', 'Earn a signup bonus'])
+    assert.ok(!all.includes(no), no);
+});
+
+test('the calculators picked for a person all exist, and follow what they owe', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))),
+    sims = [read('sims')].flatMap(x => x.sims ?? x).map(s => `sims/${s.id}`),
+    decks = read('decks'),
+    real = new Set([...sims, ...decks.decks.map(d => `deck/${d.id}`), ...decks.links.map(l => l[1])]);
+  for (const c of CLIENTS) {
+    const t = toolsFor(c.plan);
+    assert.ok(t.length >= 3 && t.length <= 4, c.id);
+    for (const to of t) assert.ok(real.has(to), `${c.id}: ${to}`);
+  }
+  assert.equal(toolsFor(CLIENTS.find(c => c.id === 'cards').plan)[0], 'sims/order');
 });

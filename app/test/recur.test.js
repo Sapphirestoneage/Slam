@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { snapshot, checkin, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
+import { snapshot, checkin, likelyNow, keyDates, outlook, agesSay, fiMoved } from '../js/math/outlook.js';
 import { CLIENTS } from './clients.js';
 import { runSim, RUN } from '../js/math/sims.js';
 import { retirement } from '../js/math/retire.js';
@@ -187,4 +187,27 @@ test('two ages that round the same still show the months between them; the FI nu
 test('what a fee costs with nothing invested says so, with no row of zeros read as a result', () => {
   const r = runSim(who('student'), sim('fees'), { fee: 0.01 }, NOW);
   assert.match(r.line, /^Nothing is invested yet/);
+});
+
+test('check-in: what a debt is likely at now, after its interest and minimums', () => {
+  const now = new Date('2026-12-25T12:00:00'),
+    d = { id: 'c1', kind: 'card', bal: 1000, rate: 0.24, min: 50, at: '2026-11-25' },
+    p = { a: {}, st: {}, debts: [d], accounts: [] };
+  assert.equal(likelyNow(p, d, now), 970); // 1000 + 20 of interest - 50
+  assert.equal(likelyNow(p, { ...d }, now), null, 'only a debt of this plan');
+  d.pif = true;
+  assert.equal(likelyNow(p, d, now), null, 'paid in full each month: nothing to guess');
+  delete d.pif;
+  d.at = '2026-12-24';
+  assert.equal(likelyNow(p, d, now), null, 'looked at yesterday: nothing has moved');
+});
+
+test('a mortgage with no payment typed says its date is assumed; a typed payment drops the note', () => {
+  const p = structuredClone(CLIENTS.find(c => c.plan.debts.some(d => d.kind === 'mortgage')).plan),
+    m = p.debts.find(d => d.kind === 'mortgage'),
+    note = () => keyDates(p, new Date('2026-12-25T12:00:00')).find(d => d.id === m.id).note;
+  delete m.min;
+  assert.match(note(), /Assumes 30 years/);
+  m.min = 2400;
+  assert.equal(note(), null);
 });

@@ -403,6 +403,9 @@ body.barred:has(.histbar) .toast {
   bottom: calc(136px + env(safe-area-inset-bottom));
 }
 main.place .amt {
+  margin-left: auto; /* every amount ends at the same place, beside its button */
+  text-align: right;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   white-space: nowrap;
 }

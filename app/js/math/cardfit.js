@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The card math of the card vault: is this card right for me, from the plan's own spending and debts. Pure.
-import { val, realDebts, isHeavy, spending } from './picture.js?v=21f3c9a5';
-import { money } from './fmt.js?v=21f3c9a5';
+import { val, realDebts, isHeavy, spending, takeHome } from './picture.js?v=f5fdfb4d';
+import { money } from './fmt.js?v=f5fdfb4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Is this card right for me? Each check is plain: true, false, or null (something to look up yourself).
@@ -10,7 +10,10 @@ export function cardFit(p, card, lib) {
   const unit = lib.units[card.unit] ?? { v: 0.01, n: 'points' },
     bonus = Math.round((card.amt ?? 0) * unit.v),
     fee = card.fee ?? 0;
-  const everyday = (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0),
+  // Money sent to a parent or relative is not card spending.
+  const sent = [].concat(p.a?.dependents ?? []).includes('parent') ? (val(p, 'support_amt') ?? 0) : 0,
+    noPay = takeHome(p).v === 0,
+    everyday = Math.max(0, (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0) - sent),
     need = card.spend && card.months ? card.spend / card.months : 0,
     heavy = realDebts(p).some(isHeavy);
   const checks = [
@@ -19,6 +22,13 @@ export function cardFit(p, card, lib) {
       !heavy,
       heavy ? 'Rewards are worth 1 to 5%. Card interest is 20% and up. Clear it first.' : 'Nothing at 8% or more.',
     ],
+    noPay && fee
+      ? [
+          'Money coming in to cover the fee',
+          false,
+          `Nothing comes in right now, and this card costs ${money(fee)} a year. A card with no fee can wait with you.`,
+        ]
+      : null,
     need
       ? [
           'You reach the spending without spending more',

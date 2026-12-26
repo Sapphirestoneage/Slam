@@ -2,14 +2,15 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=21f3c9a5';
-import { loadDecks } from './decks.js?v=21f3c9a5';
-import { loadTree } from './skills.js?v=21f3c9a5';
-import { moreRatios } from '../math/depth.js?v=21f3c9a5';
-import * as store from '../store.js?v=21f3c9a5';
-import { ratios } from '../math/ratios.js?v=21f3c9a5';
-import { cardFit } from '../math/cardfit.js?v=21f3c9a5';
-import { money, dayMonth } from '../math/fmt.js?v=21f3c9a5';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=f5fdfb4d';
+import { loadDecks } from './decks.js?v=f5fdfb4d';
+import { loadTree } from './skills.js?v=f5fdfb4d';
+import { moreRatios } from '../math/depth.js?v=f5fdfb4d';
+import * as store from '../store.js?v=f5fdfb4d';
+import { ratios } from '../math/ratios.js?v=f5fdfb4d';
+import { cardFit } from '../math/cardfit.js?v=f5fdfb4d';
+import { realDebts, isHeavy } from '../math/picture.js?v=f5fdfb4d';
+import { money, dayMonth } from '../math/fmt.js?v=f5fdfb4d';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -93,8 +94,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=21f3c9a5'),
-    import('../../../js/quiz/skins/index.js?v=21f3c9a5'),
+    import('../../../js/math/quizcore.js?v=f5fdfb4d'),
+    import('../../../js/quiz/skins/index.js?v=f5fdfb4d'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {
@@ -211,6 +212,7 @@ export async function quiz(root, go, id) {
 // The card vault: tap a bank to narrow it; cards that fit you come first, by what year one is worth.
 let bank = null,
   shown = 10,
+  peek = false,
   biz = false;
 export async function cards(root, go) {
   mount(root, rail(go), h('main', {}, loading()));
@@ -219,7 +221,11 @@ export async function cards(root, go) {
   if (!lib)
     return mount(root, rail(go), h('main', {}, h('p', { class: 'muted' }, 'The card vault needs a connection.')));
   const banks = [...new Set(lib.offers.map(c => c.bank))],
-    again = () => cards(root, go);
+    again = () => cards(root, go),
+    show = (b, kind) => {
+      [bank, biz, shown] = [b, kind, 10];
+      again();
+    };
   const list = lib.offers
     .filter(c => (!bank || c.bank === bank) && !!c.biz === biz)
     .map(c => ({ c, f: cardFit(p, c, lib) }))
@@ -228,7 +234,85 @@ export async function cards(root, go) {
     day = iso => (/^\d{4}-\d\d-\d\d$/.test(iso) ? `${dayMonth(new Date(`${iso}T12:00:00`))}, ${iso.slice(0, 4)}` : iso),
     // When one check holds every card back, it is said once at the top, not one tap inside each card.
     held = list.length && list.every(x => !x.f.fits) ? list[0].f.checks.find(k => k.ok === false) : null,
+    alike = list.every(x => x.f.fits === list[0].f.fits),
     same = held && list.every(x => x.f.checks.some(k => k.ok === false && k.label === held.label));
+  // The cards themselves: the kind, the bank, then ten at a time.
+  const shelf = [
+    h(
+      'div',
+      { class: 'seg mini' },
+      [
+        [false, 'Personal cards'],
+        [true, 'Business cards'],
+      ].map(([v, l]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: biz === v ? 'on' : '',
+            onclick: () => show(bank, v),
+          },
+          l
+        )
+      )
+    ),
+    h(
+      'div',
+      { class: 'chips wrap' },
+      chip('All banks', null, !bank, () => show(null, biz)),
+      banks.map(b => chip(b, null, bank === b, () => show(b, biz)))
+    ),
+    list.slice(0, shown).map(({ c, f }) =>
+      h(
+        'details',
+        { class: 'card' },
+        h(
+          'summary',
+          { class: 'skill' },
+          h(
+            'div',
+            {},
+            h('strong', {}, `${c.bank} ${c.n}`),
+            h(
+              'small',
+              { class: 'muted' },
+              `Year one, offer less fee: about ${money(f.value)} · fee ${money(c.fee ?? 0)} a year`
+            )
+          ),
+          // A label marks a difference: when every card here gets the same one, the line at the top says it.
+          alike ? null : h('span', { class: `pill ${f.fits ? 'exact' : 'guess'}` }, f.fits ? 'Could fit' : 'Not yet')
+        ),
+        h(
+          'ul',
+          { class: 'list' },
+          f.checks.map(k =>
+            h(
+              'li',
+              {},
+              h('div', {}, h('strong', {}, `${mark(k.ok)} ${k.label}`), h('small', { class: 'muted' }, k.note))
+            )
+          )
+        ),
+        c.earn?.words ? h('p', { class: 'small' }, `Earns: ${c.earn.words}.`) : null,
+        (c.credits ?? []).filter(x => x.value).map(x => h('p', { class: 'small muted' }, `${x.name}: ${x.words}.`)),
+        h(
+          'p',
+          { class: 'small muted' },
+          `Checked ${day(c.checked)}. Look at the offer on the bank's own page before you apply.`
+        )
+      )
+    ),
+    list.length > shown
+      ? btn(
+          `Show ${Math.min(10, list.length - shown)} more`,
+          () => {
+            shown += 10;
+            again();
+          },
+          'ghost wide'
+        )
+      : null,
+  ];
   mount(
     root,
     rail(go),
@@ -243,105 +327,22 @@ export async function cards(root, go) {
         ? h(
             'section',
             { class: 'card slim' },
-            h(
-              'div',
-              {},
-              h('strong', {}, 'Every card here says "Not yet" for the same reason.'),
-              h('small', {}, `${held.label}: ${held.note}`)
-            )
+            h('div', {}, h('strong', {}, 'A new card can wait'), h('small', {}, held.note)),
+            realDebts(p).some(isHeavy) ? btn('See my debt plan', () => go('sims/order'), 'primary small') : null
           )
         : h(
             'p',
             { class: 'muted small' },
             '"Could fit" means no check here rules the card out. It is not a yes: a "?" inside a card is yours to look up.'
           ),
-      h(
-        'div',
-        { class: 'seg mini' },
-        [
-          [false, 'Personal cards'],
-          [true, 'Business cards'],
-        ].map(([v, l]) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: biz === v ? 'on' : '',
-              onclick: () => {
-                biz = v;
-                shown = 10;
-                again();
-              },
-            },
-            l
+      same
+        ? h(
+            'details',
+            { class: 'card fold', open: peek ? true : null, ontoggle: e => (peek = e.target.open) },
+            h('summary', {}, 'Look at the cards anyway'),
+            shelf
           )
-        )
-      ),
-      h(
-        'div',
-        { class: 'chips wrap' },
-        chip('All banks', null, !bank, () => {
-          bank = null;
-          shown = 10;
-          again();
-        }),
-        banks.map(b =>
-          chip(b, null, bank === b, () => {
-            bank = b;
-            shown = 10;
-            again();
-          })
-        )
-      ),
-      list.slice(0, shown).map(({ c, f }) =>
-        h(
-          'details',
-          { class: 'card' },
-          h(
-            'summary',
-            { class: 'skill' },
-            h(
-              'div',
-              {},
-              h('strong', {}, `${c.bank} ${c.n}`),
-              h(
-                'small',
-                { class: 'muted' },
-                `Year one, offer less fee: about ${money(f.value)} · fee ${money(c.fee ?? 0)} a year`
-              )
-            ),
-            h('span', { class: `pill ${f.fits ? 'exact' : 'guess'}` }, f.fits ? 'Could fit' : 'Not yet')
-          ),
-          h(
-            'ul',
-            { class: 'list' },
-            f.checks.map(k =>
-              h(
-                'li',
-                {},
-                h('div', {}, h('strong', {}, `${mark(k.ok)} ${k.label}`), h('small', { class: 'muted' }, k.note))
-              )
-            )
-          ),
-          c.earn?.words ? h('p', { class: 'small' }, `Earns: ${c.earn.words}.`) : null,
-          (c.credits ?? []).filter(x => x.value).map(x => h('p', { class: 'small muted' }, `${x.name}: ${x.words}.`)),
-          h(
-            'p',
-            { class: 'small muted' },
-            `Checked ${day(c.checked)}. Look at the offer on the bank's own page before you apply.`
-          )
-        )
-      ),
-      list.length > shown
-        ? btn(
-            `Show ${Math.min(10, list.length - shown)} more`,
-            () => {
-              shown += 10;
-              again();
-            },
-            'ghost wide'
-          )
-        : null
+        : shelf
     )
   );
 }

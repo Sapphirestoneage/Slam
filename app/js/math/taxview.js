@@ -3,15 +3,15 @@
 // next year. No tax rule is written here: every amount comes from taxOn (tax.js), and the rules that are only
 // used here (the IRA deduction range, the premium credit) are data in payref.js. Pure.
 // What it does not count is listed in LIMITS, and the screen shows that list.
-import { REF } from './ref.js?v=21f3c9a5';
-import { PAY } from './payref.js?v=21f3c9a5';
-import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=21f3c9a5';
-import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=21f3c9a5';
-import { payScope, stubInput } from './payyear.js?v=21f3c9a5';
-import { val, spending } from './picture.js?v=21f3c9a5';
-import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=21f3c9a5';
-import { benchmarkAt } from './after.js?v=21f3c9a5';
-import { money, pct } from './fmt.js?v=21f3c9a5';
+import { REF } from './ref.js?v=f5fdfb4d';
+import { PAY } from './payref.js?v=f5fdfb4d';
+import { taxOn, taxes, taxFacts, FILING } from './tax.js?v=f5fdfb4d';
+import { projectYear, payOfYear, yearSoFar } from './paycheck.js?v=f5fdfb4d';
+import { payScope, stubInput } from './payyear.js?v=f5fdfb4d';
+import { val, spending } from './picture.js?v=f5fdfb4d';
+import { sources, monthly, sourceName, isRetired, MONTHS_FOR } from './income.js?v=f5fdfb4d';
+import { benchmarkAt } from './after.js?v=f5fdfb4d';
+import { money, pct } from './fmt.js?v=f5fdfb4d';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const LIMITS = [
@@ -298,7 +298,9 @@ export function taxView(p, next = false) {
   // Room left in the bracket: how much more taxable income fits before the next rate starts.
   const table = REF.tax.brackets[a.filing] ?? REF.tax.brackets.single,
     at = table.findLastIndex(([from]) => P.ordinary >= from),
-    nextStep = table[at + 1] ?? null;
+    nextStep = table[at + 1] ?? null,
+    // Deductions larger than income: the next dollars are covered too, so they are taxed at nothing.
+    spare = P.ordinary > 0 ? 0 : Math.max(0, Math.round(t.deduction.amount - P.agi));
   return {
     year: inp.args.year,
     rulesYear: REF.year,
@@ -311,23 +313,27 @@ export function taxView(p, next = false) {
     estimated: inp.estimated,
     why: inp.why,
     marginal: {
-      v: P.rate,
-      how:
-        `The next dollar of income is taxed at ${pct(P.rate)} by the federal brackets` +
-        (t.marginal > P.rate ? `, and ${pct(t.marginal - P.rate, 1)} by your state and city.` : '.'),
+      v: spare ? 0 : P.rate,
+      how: spare
+        ? `Your deductions cover ${money(spare)} more of income, so the next dollar has no federal income tax.`
+        : `The next dollar of income is taxed at ${pct(P.rate)} by the federal brackets` +
+          (t.marginal > P.rate ? `, and ${pct(t.marginal - P.rate, 1)} by your state and city.` : '.'),
     },
     effective: {
       v: P.agi > 0 ? Math.max(0, t.federal) / P.agi : 0,
       how: `Federal income tax after credits (${money(Math.max(0, t.federal))}) as a share of adjusted gross income (${money(P.agi)}).`,
     },
     room: {
-      v: nextStep ? nextStep[0] - P.ordinary : null,
-      rate: P.rate,
-      nextRate: nextStep?.[1] ?? null,
-      how: nextStep
-        ? `Your taxable income is ${money(P.ordinary)}. The ${pct(nextStep[1])} rate starts at ` +
-          `${money(nextStep[0])}, so ${money(nextStep[0] - P.ordinary)} more fits at ${pct(P.rate)}.`
-        : 'You are in the top bracket.',
+      v: spare || (nextStep ? nextStep[0] - P.ordinary : null),
+      rate: spare ? 0 : P.rate,
+      nextRate: spare ? P.rate : (nextStep?.[1] ?? null),
+      how: spare
+        ? `Your deductions are ${money(t.deduction.amount)} and your income is ${money(P.agi)}. ` +
+          `${money(spare)} more fits before any federal income tax.`
+        : nextStep
+          ? `Your taxable income is ${money(P.ordinary)}. The ${pct(nextStep[1])} rate starts at ` +
+            `${money(nextStep[0])}, so ${money(nextStep[0] - P.ordinary)} more fits at ${pct(P.rate)}.`
+          : 'You are in the top bracket.',
     },
     premium:
       a.health === 'market'
