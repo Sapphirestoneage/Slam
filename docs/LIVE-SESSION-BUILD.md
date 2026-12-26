@@ -456,8 +456,15 @@ Delete this transcript. Start now waits until the client allowed the microphone 
 
 ### What was not built
 
-A button inside the game for an existing client to join a session (they open the session page; QUESTIONS 592 (h)); a
-screen that shows ceilings and floors (593 (l)); one line for each credit card in the live fill (593 (j)).
+A screen that shows ceilings and floors (593 (l)); one line for each credit card in the live fill (593 (j)).
+
+Built Dec 25 2026 (SLAM-LAUNCH-1): the way in for a client who already has an account (QUESTIONS 592 (h)). With the
+switch on, My account in the game has the row "Live session with my coach"; it opens the session page, which finds
+the room (`acctLiveRow` in `game/account/liveflag.js`, called by `suAcctSheet` in `supa.js`).
+
+Still off on Dec 25 2026, and why: the live database holds an OLDER copy of the SQL file (read that day:
+`live_sessions` has no `coach_mic` and `client_mic`, `live_lines` has no delete right and no delete rule). The
+microphone step and Delete this transcript need the newest copy. `ELI-TODO.md`, part 1, has the steps.
 
 ### Not checked in a real browser with real things
 
