@@ -13,7 +13,7 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 | 1. Live Session Mode | `LIVE_SESSION_READY` in `game/account/liveflag.js` | Run one SQL file again (the live copy is an older one) | 5 minutes, then a dry run |
 | 2. The mail function and sign-in emails | `EMAIL_READY` in `game/account/supa.js`; the function `mail` switches itself on when it has its key | A Resend account, your domain's DNS, one key pasted in two Supabase screens | 30 minutes plus a wait |
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
-| 4. Guilds between accounts | none (the game checks for the tables) | Your yes or no to one SQL file | 5 minutes |
+| 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
 
 ---
 
@@ -188,6 +188,8 @@ What the file does, all of it new (it changes no existing table, rule or functio
 - The person who made a guild reads it at once, before they join it.
 - Delete my account removes that person's guild rows. A guild they made goes with them, with its members' rows.
 
-**Your step (2 minutes):** open https://supabase.com/dashboard/project/twuxggigsfsdczsyvupk/sql/new , paste the
-whole of `supabase/migrations/20261126120000_guilds.sql`, click **Run**. It is safe to run two times. Then tell
-Claude "guilds file is run": Claude checks the live tables and updates `supabase/schema.sql`.
+**Applied to the live database on Dec 26 2026 by Claude** (new tables only, closed by default, doors tried). Read
+back from the live database after: the three tables have row security on, a visitor has no right on any of them,
+a signed-in person can change only `guilds.name`, `guilds.date_day`, `guild_members.shown` and
+`guild_members.mentor`, and neither function runs for a visitor. Nothing is left for you to do here.
+`supabase/schema.sql` does not hold these tables yet: the next refresh of that file adds them.

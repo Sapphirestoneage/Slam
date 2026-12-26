@@ -1,5 +1,5 @@
 -- SLAM the Game: guilds between accounts, and their monthly group money date (run Not built, groups 1 to 5, Part 10b).
--- NOT APPLIED. The owner runs this file one time in the Supabase SQL Editor (the same project as the game's
+-- APPLIED to the live database on Dec 26 2026 (Eli said yes). It was written to be run in the SQL Editor (the game's
 -- sign-in), when guilds should reach people on other accounts. It is safe to run two times.
 -- Until it runs, a guild is the people of one game on one device (game/features/guild.js), and nothing goes to the
 -- database.
