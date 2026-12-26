@@ -56,4 +56,4 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ## Done
 
-- Dec 25: check-in by taps; Learn and the calculators follow the person; the card vault waits for debt; My money amounts line up; bank words, mortgage date and the 0% tax line fixed. On `beta`, commit b215d4b3.
+- Dec 25: check-in by taps; Learn and the calculators follow the person; the card vault waits for debt; My money amounts line up; bank words, mortgage date and the 0% tax line fixed. On `beta`, commit caa6972e.

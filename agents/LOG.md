@@ -19,11 +19,12 @@ Next: (the queue line now on top)
 
 ### 2026-12-25 first Better run, from a chat with Eli
 Item: old features and the look, on the screens of the client `cards` first
-Result: shipped to `beta` (commit b215d4b3). Not live
+Result: shipped to `beta` (commit caa6972e). Not live
 Before and after, on a phone: Learn 2,665 to 990 pixels tall; card vault with card debt 1,858 to 844; check-in update of a balance from typing to 1 tap; Calculators 844 to 1,213 (four picks added on top)
-Scorecard: 1 Yes, 2 Yes, 3 Yes, 6 better (no more side stripe on a picked button), 8 better, 11 app code +333 / -234 lines (new tests apart)
+Scorecard: 1 Yes, 2 Yes, 3 Yes, 6 better (no more side stripe on a picked button), 8 better, 11 the whole app grew by 3 lines (new tests apart)
 Lab: `cards`, "what do I do next?", Learn told a person with 29% card debt to buy a first investment. Fixed
 Lesson: look at the screens as one made-up client before reading the list of known problems. The worst thing was not on the list
+Merged two into one: "Quick sliders" and "Change one thing". App size 31,999 of 32,000 lines, so the next addition needs a cut first
 Not checked: `layout.cjs` was stopped before its end (it covers the older web app; `app/` was measured apart, 576 screens, no problem)
 Next: Ready line 1 on Monday
 
