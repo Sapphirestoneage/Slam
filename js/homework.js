@@ -38,6 +38,11 @@ const WHERE = {
   lastYearAmount: 'Last year\'s tax return: refund or amount owed', w4Status: 'Your W-4, or the payroll site', w4Extra: 'Your W-4 step 4(c), or the payroll site',
   deductible: 'Insurance card or benefits summary (SBC)', oopMax: 'Benefits summary (SBC)', copays: 'Insurance card', term: 'Benefits portal: disability',
   benefitPct: 'Benefits portal: disability', duration: 'Benefits portal: disability', waiting: 'Benefits portal: disability', coverage: 'Policy or benefits portal', plannedChange: 'Your plans',
+  // BL.1 (SLAM-APP-ALL-1, sitting 3): the Debt and Spending boxes that are read off a statement or an app
+  limit: 'Card app or statement: credit limit', dueDay: 'The bill or statement: payment due date', promoApr: 'Card statement, or the offer letter: the promo rate and the month it ends',
+  promoEnd: 'Card statement, or the offer letter: the month the promo ends', annualFee: 'Card statement, or the card\'s terms', servicer: 'studentaid.gov for a federal loan, or the loan statement',
+  plan: 'studentaid.gov, or your servicer\'s site: repayment plan', monthsLeft: 'Loan statement: payments or months left', yearsLeft: 'Mortgage statement: the maturity date',
+  rateType: 'Mortgage statement, or the closing papers', paymentsLeft: 'The app you bought it through: payments left', reimbursed: 'Your employer\'s expense policy, or the HSA or FSA site',
   creditScore: 'Credit Karma, or your bank or card app (free)', value: 'A recent estimate (Kelley Blue Book, Zillow)',
 };
 const LABEL = {
@@ -52,6 +57,7 @@ const LABEL = {
   costBasis: 'cost basis', rothBasis: 'Roth IRA contributions so far', contributionsToDate: 'contributions to date', dividends: 'dividends', realized: 'realized gains',
   fees: 'expense ratio', accountFee: 'account fee', beneficiary: 'beneficiary', holdings: 'holdings', allocation: 'allocation', hsaInvested: 'invested amount',
   hsaCash: 'cash amount', hsaManagedFee: 'managed fee', hsaSelfFee: 'self-directed fee', matchTiers: 'match tiers', vestingSchedule: 'vesting schedule', value: 'value',
+  limit: 'credit limit', dueDay: 'due day', promoApr: '0% promo rate and end', promoEnd: '0% promo end', annualFee: 'annual fee', servicer: 'loan servicer', plan: 'repayment plan', monthsLeft: 'months left', yearsLeft: 'years left', rateType: 'fixed or adjustable', paymentsLeft: 'payments left', reimbursed: 'amount paid back to you',
   statementDay: 'statement closing day', autopay: 'autopay', rewards: 'rewards type', creditScore: 'Credit score', deductible: 'deductible', oopMax: 'out-of-pocket max', copays: 'copays', term: 'short-term or long-term', benefitPct: 'replaces this % of your pay', duration: 'benefit period', waiting: 'waiting period', coverage: 'coverage amount', plannedChange: 'planned change', lastYearAmount: 'Last year\'s refund or amount owed', w4Status: 'W-4 filing status', w4Extra: 'Extra withholding a paycheck',
 };
 // Who does the homework (batch 7, item 9): the client finds the number, or the coach makes a field and enters it.

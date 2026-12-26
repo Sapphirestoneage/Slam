@@ -83,10 +83,10 @@ Budgeting rows (in this order):
 - [x] Pareto of spending, Lifestyle creep detector, Enough and room for error: in "Built since this list was made" (Nov 25 2026), not rebuilt
 - [x] Graceful degradation (web app): `ladder.html`, the card "How long at each level" (`ntDegrade` in `js/math/safetynet.js`; test: `test/safetynet.test.js`, not batch10). Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] Zombie apocalypse runway (web app): `zombie-apocalypse.html` (days you would last, the survey's line, the Rule of 5; `ntDays`, `test/safetynet.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440
-- [ ] Life Pyramid lens (web app): spending as a pyramid bar chart. Has: the pyramid quiz skin only
+- [x] Life Pyramid lens (web app): built Dec 27 (sitting 3). Cash flow, Budget, "Life Pyramid": a month of spending by level (Basics, Safety, Belonging, Growth, Purpose: the Money Pyramid quiz's words), drawn as a pyramid of bars with Purpose on top, each bar as wide as its share. A category starts where that kind of spending often sits (SLAM's own starting guess, tagged "A start"); one tap makes it the person's (`settings.lenses.pyramid`, undoable). Debt payments and saving are not spending, so they are not in it. `lnPyramid` in `js/math/lenses.js` on the Budget's own lines (`js/lenses.js`, `js/ui/lenses-ui.js`); Show the math; Find knows "pyramid". Test: `test/lenses.test.js` (3, by hand). Seen at 390, 1280, 1440
 - [x] Statement upload, CSV and PDF (app): Bank and card files (`actual.js`, `bankfile.js`, `pdf.js`; `app/test/actual.test.js`). A month uploaded again takes the place of the same month, so nothing is counted twice (test: "a month added again takes the place of the old one"); single rows are not flagged one by one, because rows are never kept. Walked Dec 27 (sitting 2) at 390, 1280, 1440
 - [x] BL.14 Rocket Money and spreadsheet import, Excel export (web app and app): `js/math/statement.js` and `js/import/apps.js` (`test/import-apps.test.js`), the statement card on `where-does-my-money-go.html`, the planner's "Open in a spreadsheet" and "Bring a spreadsheet back" on Report, One-pager; the app's `screens/export.js` (`app/test/export.test.js`). Walked Dec 27 (sitting 2) at 390, 1280, 1440. "Private shareable app" is the share link with no numbers (`together.js`)
-- [ ] BL.1 "I'll find it later" on Debt, Protection and Spending fields (web app)
+- [x] BL.1 "I'll find it later" on Debt, Protection and Spending fields (web app): built Dec 27 (sitting 3). Will get it (the name this button has had since batch 8) is now on every box of Debt and Spending that is read off a statement or an app and did not have it: credit limit, due day, the 0% promo, annual fee, a student loan's servicer and repayment plan, months left, years left, fixed or adjustable, payments left, a Budget line's due day and the amount paid back. It shows while the box is empty, so a filled box stays slim; the Homework list names each in plain words with where to look (`js/homework.js`). Protection had it already on every such box (coverage, deductible, out-of-pocket max, copays, the disability terms). Test: `test/later-fields.test.js` (3). Seen at 390, 1280, 1440 (a card's Details, a Budget line's panel)
 - [ ] BL.9 Goal calendar with monthly-needed math (app): code and tests are there (`goalplans.js`: each goal as a monthly amount that has to fit with the others; `app/test/more.test.js` "several goals", `level2.test.js`). Left: walk the Goals card, and a view by month (it is a list by date, not a calendar)
 
 The rest (phase 4):
@@ -183,6 +183,17 @@ its probe and its new status in WB, has tests in `game/tests`, passed the three 
 `python3 tools/game_codemap.py`, `npm run test:game`) and was seen in a browser at 390 and 1280 wide. One commit per
 row, on `beta`. Each ticked row then gets one think-aloud pass by an agent that did not build it. The math of the web
 app (`js/math`) comes into the game through the build tools (`tools/game_*_build.mjs`); it is never written twice.
+
+### The tester's first sitting on the five rows of sitting 1 (Dec 27 2026): fixed in sitting 2
+
+`docs/krug-game-all-1/SITTING-1.md` has the findings (1 blocker, 21 major, 17 minor) and, at its end, a "Fixes" section
+with one line for each. Fixed: the blocker (one page, each FI number named), each major but one part, and the minors
+that were wrong output. Not built, on purpose: taking another person off a shared plan (a rule for the owner). One new
+database file, not applied: `supabase/migrations/20261228100000_together_uninvite.sql` (cancel an open invite link;
+doors in `test/doors-together-uninvite.test.js`, 7 tests; the click path is ELI-TODO.md section 7). Still open from the
+minors: the cut word in the sheet header at 390, the count of a Menu group, Home while offline, the helper line of the
+sign-up screen, the cut invite link in its box, a year column in the FIRE table, "x 29.8 years" in the math line of
+Pays back, the title of the sheet "Working for yourself".
 
 ### 1. Own accounts, then one plan two people edit from their own phones
 
