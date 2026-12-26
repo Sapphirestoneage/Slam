@@ -2,14 +2,14 @@
 // Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
 // your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
 // reads numbers the plan already has; depth.js adds these to its calculators. Pure.
-import { RULES, NEEDS } from './rules.js?v=3cdb8655';
-import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=3cdb8655';
-import { GROUPS, repeatsOf } from './actual.js?v=3cdb8655';
-import { candidates } from './moves.js?v=3cdb8655';
-import { safeToSpend } from './safe.js?v=3cdb8655';
-import { forecast } from './forecast.js?v=3cdb8655';
-import { joyLines } from './joy.js?v=3cdb8655';
-import { money, pct, num } from './fmt.js?v=3cdb8655';
+import { RULES, NEEDS } from './rules.js?v=235e82a5';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=235e82a5';
+import { GROUPS, repeatsOf } from './actual.js?v=235e82a5';
+import { candidates } from './moves.js?v=235e82a5';
+import { safeToSpend } from './safe.js?v=235e82a5';
+import { forecast } from './forecast.js?v=235e82a5';
+import { joyLines } from './joy.js?v=235e82a5';
+import { money, pct, num } from './fmt.js?v=235e82a5';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.
@@ -27,6 +27,33 @@ export function billDays(p, amount, now = new Date()) {
   q.a[big] = val(p, big) - amount;
   const then = forecast(q, now)?.fiAge;
   return then == null ? null : Math.max(0, (at - then) * 365.25);
+}
+
+// The spend-more number (ML.2): how much more could go out each month with work still optional by the age you picked.
+// Found by trying amounts on the forecast (halving the gap ten times), rounded down to $10. null with no forecast.
+/** @param {Plan} p */
+export function spendMore(p, now = new Date()) {
+  const stop = val(p, 'retire_age') ?? RULES.retireAge,
+    at = forecast(p, now)?.fiAge,
+    left = Math.max(0, leftOver(p).v ?? 0),
+    big = GROUPS.map(g => g[0]).sort((a, b) => (val(p, b) ?? 0) - (val(p, a) ?? 0))[0];
+  if (at == null) return null;
+  const ok = x => {
+    const q = structuredClone(p);
+    q.a[big] = (val(p, big) ?? 0) + x;
+    const age = forecast(q, now)?.fiAge;
+    return age != null && age <= stop;
+  };
+  let lo = 0,
+    hi = left;
+  if (at > stop || !left) return { v: 0, at, stop };
+  if (ok(hi)) return { v: Math.floor(hi / 10) * 10, at, stop };
+  for (let i = 0; i < 10; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (ok(mid)) lo = mid;
+    else hi = mid;
+  }
+  return { v: Math.floor(lo / 10) * 10, at, stop };
 }
 
 export const BUDGET = {
@@ -124,6 +151,13 @@ export const BUDGET = {
       sum: money(bills.reduce((s, b) => s + b.amount, 0)),
       most: bills[0].name,
     };
+  },
+  // Room to spend more and still stop on time (ML.2).
+  more(p, now) {
+    const m = spendMore(p, now);
+    if (!m) return { state: 'none' };
+    const o = { at: num(Math.round(m.at)), stop: num(m.stop), v: money(m.v) };
+    return { state: m.at > m.stop ? 'late' : m.v > 0 ? 'ok' : 'tight', ...o };
   },
   // Money dials (Ramit Sethi): the few things you love spending on, from your own joy taps, and their share.
   dials(p) {

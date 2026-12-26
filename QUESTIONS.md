@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 801. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 802. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (104)
+### December 2026: open (105)
 
 | # | What it is about |
 |---|---|
+| [801](docs/questions/2026-12.md#q801) | SLAM-APP-ALL-1, sitting 1 (Dec 27 2026): the one-page plan's "Once work stops" block, Ways to budget, and the spec rows. |
 | [800](docs/questions/2026-12.md#q800) | SLAM-ROADS-1 (Dec 26 2026): Take a picture and Pick a file open the documents page on that line. |
 | [799](docs/questions/2026-12.md#q799) | SLAM-ROADS-1 (Dec 26 2026): the screen count leaves out the graphs. |
 | [798](docs/questions/2026-12.md#q798) | SLAM-ROADS-1 (Dec 26 2026): a credit report number is saved as Close, not Exact. |

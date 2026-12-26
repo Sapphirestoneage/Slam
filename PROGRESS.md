@@ -11,6 +11,8 @@ a row that would need a game file is listed, not built. Each feature: math first
 `npm run format:app`, `node tools/app_plan.mjs`, `npm run check:app`, `npm run test:app`, the three root tests
 (coverage, lint, tone), the walks (blanks, app, clients, csp), then the lead commits from the file list.
 
+Sitting 1 ended Dec 27 2026 with the app at 34,980 counted lines (this batch stops adding to `app/` at 35,400). Next in order: F039 and F209 in the web app, BL.17's tap, BL.16, then the "Check, tick" rows of Part 3 (each needs its screen walked before its tick), Duolingo mode, Wrapped, Part 4. Open questions: QUESTIONS.md 801.
+
 ### Part 1: the values layer (waits for vision-1 to reach beta; nothing of it is built on beta)
 
 Branch `vision-1` already has: `p.values` (weights of six life areas from ten pairs), each spending group Fixed /
@@ -127,7 +129,7 @@ The rest (phase 5):
 - [ ] BL.10 Scenario toggle (now, engaged, married, house), couples splits (web app): has `married.html`, `combine-money.html` (`test/couples.test.js`). Left: the toggle
 - [ ] BL.12 FIRE dashboard with Show the math, pace presets, milestones timeline (web app): has M50 to M57, the FIRE sheet. Check, tick
 - [ ] ML.1 Roth vs traditional per account (web app): has M8I "Roth or traditional account by account" (`test/invest.test.js`). Check, tick
-- [ ] ML.2 Spend-more number (app): how much more a month and still reach work optional at the same age, from `forecast.js`
+- [x] ML.2 Spend-more number (app): deck `budget`, card `more` (`spendMore` in `app/js/math/budget.js`, `app/test/budget.ways.test.js`): the most extra a month with work still optional by the age the plan stops work, found on `forecast.js`. Seen at 390, 1280, 1440
 
 The rest (phase 6):
 

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { BUDGET, billDays } from '../js/math/budget.js';
+import { BUDGET, billDays, spendMore } from '../js/math/budget.js';
 import { deck } from '../js/math/decks.js';
 import { forecast } from '../js/math/forecast.js';
 import { safeToSpend } from '../js/math/safe.js';
@@ -136,11 +136,32 @@ test('money dials: the groups rated 4 or 5, with their share of the spending', (
   assert.equal(BUDGET.dials(plan()).state, 'none');
 });
 
+test('the spend-more number: the most extra a month that still has work optional by the age picked', () => {
+  // Stopping at 60 is the pick. The answer is checked both ways on the forecast itself: that much more still gets
+  // there by 60, and $10 more than that does not (unless all that is left over is already the answer).
+  const p = plan(),
+    m = spendMore(p, MID),
+    age = x => forecast(plan({ spend_home: 1500 + x }), MID)?.fiAge;
+  assert.equal(m.stop, 60);
+  assert.ok(m.at <= 60 ? m.v > 0 : m.v === 0);
+  if (m.v > 0) {
+    assert.equal(m.v % 10, 0);
+    assert.ok(age(m.v) <= 60);
+    assert.ok(m.v + 10 > 2150 || !(age(m.v + 10) <= 60));
+  }
+  // An age the plan cannot reach: no room, and the card says the plan's own age.
+  const late = spendMore(plan({ retire_age: 35 }), MID);
+  assert.equal(late.v, 0);
+  assert.equal(BUDGET.more(plan({ retire_age: 35 }), MID).state, 'late');
+  assert.equal(spendMore({ a: {}, st: {}, accounts: [], debts: [] }, MID), null);
+  assert.equal(card(plan({ work: 'retired' }), 'more'), undefined);
+});
+
 test('every client: each card has a sentence for its state, and no broken numbers', () => {
   const d = decks.decks.find(x => x.id === 'budget');
   for (const c of CLIENTS) {
     const cards = deck(c.plan, d, data, MID, decks).cards;
-    assert.equal(cards.length, 5, c.id);
+    assert.equal(cards.length, c.plan.a.work === 'retired' ? 5 : 6, c.id);
     for (const k of cards) {
       assert.ok(k.text.length > 20, `${c.id} ${k.id}: no sentence for this state`);
       assert.doesNotMatch(JSON.stringify(k), /NaN|undefined|Infinity|\$\?|\$-/, `${c.id} ${k.id}`);
