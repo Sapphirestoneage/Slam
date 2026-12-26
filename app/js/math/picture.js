@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=f5fdfb4d';
-import { money, num } from './fmt.js?v=f5fdfb4d';
-import { fill, fillSay } from './guess.js?v=f5fdfb4d';
-import { sourceIncome } from './income.js?v=f5fdfb4d';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=cd4cef84';
+import { money, num } from './fmt.js?v=cd4cef84';
+import { fill, fillSay } from './guess.js?v=cd4cef84';
+import { sourceIncome } from './income.js?v=cd4cef84';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=f5fdfb4d';
+import { setAside } from './tax.js?v=cd4cef84';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -193,6 +193,16 @@ export const realDebts = p => (p.debts || []).filter(d => (d.bal ?? 0) > 0 && !d
 /** @param {Plan} p */
 export const blankDebts = p =>
   (p.debts || []).filter(d => d.bal == null && !d.pif && !d.biz && !GONE.includes(d.status));
+// An account on the list with no balance typed yet, in the buckets asked for (all of them when none is named).
+/** @param {Plan} p @param {string[] | null} [buckets] */
+export const blankAccounts = (p, buckets = null) =>
+  (p.accounts || []).filter(
+    x =>
+      x.bal == null &&
+      !x.biz &&
+      !GONE.includes(x.status) &&
+      (!buckets || buckets.includes((ACCOUNT_KINDS[x.kind] ?? ACCOUNT_KINDS.otheracct).bucket))
+  );
 // "your credit card" for one, "your 3 debts" for more: how a page names them.
 export const blankSay = n => (n === 1 ? '1 debt needs its balance' : `${n} debts need their balances`);
 

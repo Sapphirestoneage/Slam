@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The foot of a list page (ledger.js): the buttons that add lines by kind, and the way on. The list is visited twice:
-// first with no amounts ("just tap what you have"), later for the amounts. Neither visit holds anyone back: you can
-// always go on, and a line with no balance waits on Profile under "Things to check".
-import { h, btn } from '../ui.js?v=f5fdfb4d';
-import * as store from '../store.js?v=f5fdfb4d';
+// The foot of a list page (ledger.js): the buttons that add lines by kind, and the way on. The list never holds anyone
+// back: you can always go on, and a line with no balance waits on Profile under "Things to check".
+import { h, btn } from '../ui.js?v=cd4cef84';
+import * as store from '../store.js?v=cd4cef84';
 
 export function adder({ step, list, isDebt, kinds, sel, setKind, addPicked, items, blank, next, all, showAll }) {
   const things = n => (isDebt ? (n === 1 ? 'debt' : 'debts') : n === 1 ? 'account' : 'accounts'),
@@ -11,7 +10,7 @@ export function adder({ step, list, isDebt, kinds, sel, setKind, addPicked, item
   const goOn = () => {
     store.change(pp => {
       pp.a[`${list}_done`] = true;
-      if (step.q.fill) pp.a[`${step.key}_done`] = true;
+      if (step.q.fill || step.q.amounts) pp.a[`${list}_amt_done`] = true;
     });
     next();
   };
@@ -61,13 +60,7 @@ export function adder({ step, list, isDebt, kinds, sel, setKind, addPicked, item
     picked
       ? null
       : items.length
-        ? [
-            btn(step.q.fill && blank ? 'Go on, I will fill the rest in later' : 'Done, next', goOn, 'primary wide'),
-            // The line is only true while no card shows an amount.
-            step.q.fill || items.some(x => typeof (x.bal ?? x.amt) === 'number')
-              ? null
-              : h('p', { class: 'muted small hint' }, 'No amounts yet. Those come after a few more taps.'),
-          ]
+        ? [btn(blank ? 'Go on, I will fill the rest in later' : 'Done, next', goOn, 'primary wide')]
         : btn(
             step.q.none,
             () => {

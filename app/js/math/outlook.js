@@ -12,16 +12,17 @@ import {
   netWorth,
   takeHome,
   spending,
-} from './picture.js?v=f5fdfb4d';
-import { retirement, returnOf, drawOf } from './retire.js?v=f5fdfb4d';
-import { debtPlan } from './moves.js?v=f5fdfb4d';
-import { labelOf, ladder } from './flow.js?v=f5fdfb4d';
-import { forecast } from './forecast.js?v=f5fdfb4d';
-import { rangeFor } from './sharpen.js?v=f5fdfb4d';
-import { taxes } from './tax.js?v=f5fdfb4d';
-import { isRetired } from './income.js?v=f5fdfb4d';
-import { RULES, DEBT_KINDS } from './rules.js?v=f5fdfb4d';
-import { money, pct, months as span } from './fmt.js?v=f5fdfb4d';
+  minimumOf,
+  rateOf,
+} from './picture.js?v=cd4cef84';
+import { retirement, returnOf, drawOf } from './retire.js?v=cd4cef84';
+import { debtPlan } from './moves.js?v=cd4cef84';
+import { labelOf, ladder } from './flow.js?v=cd4cef84';
+import { forecast } from './forecast.js?v=cd4cef84';
+import { taxes } from './tax.js?v=cd4cef84';
+import { isRetired } from './income.js?v=cd4cef84';
+import { RULES, DEBT_KINDS } from './rules.js?v=cd4cef84';
+import { money, pct, months as span } from './fmt.js?v=cd4cef84';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -59,6 +60,11 @@ export function keyDates(p, now = new Date()) {
       id: d.id,
       label: `${labelOf(d)} paid off`,
       m: plan.debts.find(x => x.id === d.id)?.doneAt ?? null,
+      // A mortgage with no payment typed runs on a new 30-year loan, so its date is only as good as that.
+      note:
+        DEBT_KINDS[d.kind]?.inSpending && typeof d.min !== 'number'
+          ? 'Assumes 30 years from today. Add your payment to get your real date.'
+          : null,
       metric: debtAt(d.id),
     })),
     dd.two ? { id: 'heavyfree', label: HEAVY_GONE, m: dd.heavy, metric: (q, n) => debtDates(q, n).heavy } : null,
@@ -85,7 +91,7 @@ export function growth(p, now = new Date()) {
   const ret = retirement(p, now),
     age = val(p, 'age');
   if (ret.fi == null || age == null) return null;
-  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop)) + 5),
+  const end = Math.min(90, Math.max(ret.stop, Math.ceil(ret.fiAge ?? ret.stop), Math.ceil(ret.planAge ?? 0)) + 5),
     G = (1 + returnOf(p)) ** (1 / 12);
   const ages = [],
     vals = [];
@@ -207,15 +213,6 @@ export const fiMoved = (base, after) =>
     ? 'The FI number moves with the age work stops: health and insurance are counted from that age.'
     : null;
 
-// How sure the work-optional age is: the range the guesses allow. null when there is no age or nothing is a guess.
-/** @param {Plan} p */
-export function fiRange(p, now = new Date()) {
-  const age = val(p, 'age'),
-    r = rangeFor(p, (q, n) => forecast(q, n)?.fiAt ?? null, now);
-  if (!r || age == null || Math.round(r.high - r.low) < 12) return null;
-  return { low: Math.round(age + r.low / 12), high: Math.round(age + r.high / 12) };
-}
-
 // Assumption presets Eli uses to show how much they matter (Nov 2026).
 export const RETURNS = [
   [0.06, '6%'],
@@ -290,6 +287,18 @@ export function snapshot(p, now = new Date()) {
     in: takeHome(p).v ?? null,
     out: spending(p).v ?? null,
   };
+}
+// A debt's likely balance at this check-in: its interest added and its minimum taken off, for each month since the
+// last one. null when the plan cannot say (paid in full, on pause, or nothing owed).
+/** @param {Plan} p */
+export function likelyNow(p, d, now = new Date()) {
+  if (!d.kind || !(d.bal > 0) || d.pif || d.status === 'deferred' || !(p.debts ?? []).includes(d)) return null;
+  const last = d.at ?? p.history?.at(-1)?.at,
+    months = last ? Math.min(12, Math.round((now.getTime() - new Date(last).getTime()) / 864e5 / 30.44)) : 1;
+  if (months < 1) return null;
+  let bal = d.bal;
+  for (let i = 0; i < months; i += 1) bal = Math.max(0, bal * (1 + rateOf(d) / 12) - minimumOf({ ...d, bal }));
+  return Math.round(bal);
 }
 /** @param {Plan} p */
 export function checkin(p, now = new Date()) {

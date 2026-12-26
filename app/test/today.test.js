@@ -10,7 +10,7 @@ import { lead } from '../js/math/live.js';
 import { snapshot, checkin, checkedIn } from '../js/math/outlook.js';
 import { focus } from '../js/math/focus.js';
 import { audit } from '../js/math/audit.js';
-import { roughPlan } from '../js/math/rough.js';
+import { five } from '../js/math/five.js';
 import { settleIncome } from '../js/math/income.js';
 import { steps, answered } from '../js/flow.js';
 import { CLIENTS } from './clients.js';
@@ -178,9 +178,8 @@ test('caring for someone with no income: every line follows from that', () => {
   const goal = fourNumbers(client('no-income'), NOW).find(t => t.label === 'Time to your next goal');
   if (goal.value === 'Not yet') assert.doesNotMatch(goal.sub, /numbers are in/);
   // More going out than coming in is said in words, never as "-$2,450 left over".
-  const rough = roughPlan(settleIncome(client('no-income')), NOW);
-  assert.match(rough.summary, /^About \$2,450 more goes out than comes in a month/);
-  assert.equal(rough.lines[0].value, 'About $2,450 short');
+  const gap = five(settleIncome(client('no-income')), NOW)[0];
+  assert.deepEqual([gap.value, gap.sub], ['$2,450 short', 'More goes out than comes in']);
 });
 
 test('two debt dates: the tile is named for the date it shows, and one next thing leads', () => {

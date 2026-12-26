@@ -21,30 +21,98 @@
 .qsub {
   margin: 4px 0 12px;
 }
-/* The rough plan under a question: one slim line, opened by a tap. A line on typical numbers is greyed. */
-.card.roughplan {
+/* The five numbers (screens/five.js): beside the question on a wide screen, one slim line under it on a phone. A
+   typical number is greyed until the person's own takes its place. */
+.askrow {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 280px;
+  justify-content: center;
+  align-items: start;
+  gap: 24px;
+}
+.askrow main {
+  width: 100%;
+}
+.askrow .five {
+  position: sticky;
+  top: 16px;
+  margin-top: 16px;
+}
+details.five {
   margin-top: 18px;
   padding: 10px 14px;
 }
-.roughplan summary {
+.five summary {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   gap: 2px 10px;
-  align-items: baseline;
+  min-height: 28px;
+  align-items: center;
   cursor: pointer;
+}
+.fives {
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.roughplan li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 12px;
+.fives li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
 }
-.roughplan li small {
-  grid-column: 1 / -1;
+.fives li:last-child,
+.fives li.how {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.fives .label,
+.fives strong,
+.fives small {
+  display: block;
+}
+.fives strong {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+/* One still to come is one quiet line. */
+.fives li.wait {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.fives li.typical strong {
   color: var(--muted);
+  font-weight: 500;
 }
-.roughplan li.typical {
-  opacity: 0.55;
+@media (min-width: 1100px) {
+  .five.across .fives {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+  /* Five in a row stay level: a label takes two lines whether it needs them or not. */
+  .five.across li.wait {
+    display: block;
+  }
+  .five.across .label {
+    min-height: 2.9em;
+  }
+  .five.across strong {
+    font-size: 1.1rem;
+  }
+  .five.across li.how {
+    grid-column: 1 / -1;
+  }
+  .five.across li {
+    padding: 0;
+    border: 0;
+  }
+}
+.part .chart {
+  margin: 12px 0;
 }
 .because {
   margin: 4px 0 0;
@@ -838,38 +906,25 @@ input.count {
 .whatif .pre {
   margin: 10px 0;
 }
-details.whatif > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-}
-details.whatif > summary span {
-  display: block;
-  font-weight: 400;
-}
-details.whatif > summary::-webkit-details-marker {
-  display: none;
-}
-details.whatif[open] > summary h2 {
-  margin-bottom: 4px;
-}
 .ck li {
-  display: flex;
+  display: grid; /* the name, then the box: every box starts and ends at the same place */
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
 }
 .ck input.num {
-  width: 120px;
+  width: 104px;
 }
 .simlist {
   display: grid;
   gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
+.ck li > .btn {
+  grid-column: 1 / -1; /* what the plan expects, under the box it fills */
+  justify-self: end;
+}
 .ck label {
-  flex: 1 1 auto;
   min-width: 0;
 }
 .ck .row {
@@ -985,9 +1040,6 @@ details.whatif[open] > summary h2 {
   align-items: center;
   padding: 8px 0;
   min-height: 44px;
-}
-.chips.five .chip.on {
-  box-shadow: inset 0 -4px 0 var(--sap);
 }
 .chips.steps4 {
   display: grid;
@@ -1446,7 +1498,8 @@ main.gather > .btn {
 .docask {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--warn);
+  background: var(--panel2);
+  border-radius: var(--r-s);
 }
 .docask p {
   margin: 2px 0;

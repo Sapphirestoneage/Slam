@@ -169,3 +169,14 @@ test('a year so far that is half typed leaves both pages on the whole year', () 
     /so far/
   );
 });
+
+test('deductions larger than income: the next dollar is taxed at nothing, and the room says how much more fits', () => {
+  const v = taxView(
+    plan('retired', { filing: 'single', state: 'none' }, { taxx: { benefits: 25200, withdrawals: 0 } })
+  );
+  assert.equal(v.marginal.v, 0);
+  assert.equal(v.room.rate, 0);
+  assert.equal(v.room.nextRate, 0.1);
+  assert.ok(v.room.v > 0);
+  assert.match(v.room.how, /before any federal income tax/);
+});

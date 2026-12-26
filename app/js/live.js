@@ -2,8 +2,8 @@
 // On a live call (SLAM-LIVECALL-1): client mode, the bigger text for a shared screen, the save light, the queue of
 // saves that wait for the connection, who else has the plan open, and the note after a new build. The page around
 // every screen, not a screen: main.js starts it.
-import { h, btn } from './ui.js?v=f5fdfb4d';
-import * as auth from './auth.js?v=f5fdfb4d';
+import { h, btn } from './ui.js?v=cd4cef84';
+import * as auth from './auth.js?v=cd4cef84';
 
 const MODE = 'slam_client_mode',
   WAITING = 'slam_save_waiting';
@@ -27,14 +27,11 @@ const read = k => {
 // On: the coach's own parts are hidden (the client list, the admin rows, private notes), no toast or note pops up,
 // and the text is a quarter bigger for a shared screen. Kept on this device until turned off.
 let client = read(MODE) === 'on';
-const changed = new Set();
 export const clientMode = () => client;
-export const onMode = fn => changed.add(fn);
 export function setClientMode(on) {
   client = !!on;
   keep(MODE, client ? 'on' : null);
   paint();
-  changed.forEach(fn => fn(client));
 }
 function paint() {
   const root = document.documentElement;

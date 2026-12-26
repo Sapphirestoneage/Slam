@@ -2,15 +2,38 @@
 // The Charts page (ticket 27): four charts, one at a time. Growth over time leads, then where your money goes, the
 // milestone timeline and debt payoff. Each uses the person's own numbers and opens "Show the math". The numbers
 // come from math/outlook.js and math/flow.js; this file lays them out.
-import { h, math } from '../ui.js?v=f5fdfb4d';
-import { lineChart, flowChart } from '../chart.js?v=f5fdfb4d';
-import { keyDates, growth, debtCurve } from '../math/outlook.js?v=f5fdfb4d';
-import { moneyFlow } from '../math/flow.js?v=f5fdfb4d';
-import { rangeFor } from '../math/sharpen.js?v=f5fdfb4d';
-import { short, money, monthYear, addMonths } from '../math/fmt.js?v=f5fdfb4d';
+import { h, math } from '../ui.js?v=cd4cef84';
+import { lineChart, flowChart } from '../chart.js?v=cd4cef84';
+import { keyDates, growth, debtCurve } from '../math/outlook.js?v=cd4cef84';
+import { moneyFlow } from '../math/flow.js?v=cd4cef84';
+import { rangeFor } from '../math/sharpen.js?v=cd4cef84';
+import { short, money, monthYear, addMonths } from '../math/fmt.js?v=cd4cef84';
 
 const span = m => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ''}`);
 let tab = 'growth';
+
+// The two line charts, for here and for the end of a part of the questions (part.js).
+export const growthChart = g =>
+  lineChart({
+    title: 'Invested money by age',
+    xs: g.ages,
+    ys: g.plan,
+    ys2: g.vals,
+    names: ['Following your plan', 'At today\u2019s pace'],
+    xLabel: a => `Age ${a}`,
+    yLabel: short,
+    target: { y: g.fi, label: `FI: ${short(g.fi)}` },
+    tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
+  });
+export const debtChart = (dc, now) =>
+  lineChart({
+    title: 'What you owe, month by month',
+    xs: dc.months,
+    ys: dc.vals,
+    xLabel: m => monthYear(addMonths(now, m)),
+    yLabel: short,
+    tip: i => `${monthYear(addMonths(now, dc.months[i]))}: ${money(dc.vals[i])}`,
+  });
 
 export function overTime(p, now = new Date()) {
   const g = growth(p, now),
@@ -40,17 +63,7 @@ export function overTime(p, now = new Date()) {
   };
   const CHARTS = {
     growth: () => [
-      lineChart({
-        title: 'Invested money by age',
-        xs: g.ages,
-        ys: g.plan,
-        ys2: g.vals,
-        names: ['Following your plan', 'At today\u2019s pace'],
-        xLabel: a => `Age ${a}`,
-        yLabel: short,
-        target: { y: g.fi, label: `FI: ${short(g.fi)}` },
-        tip: i => `Age ${g.ages[i]}: ${money(g.plan[i])} (today\u2019s pace ${money(g.vals[i])})`,
-      }),
+      growthChart(g),
       note(
         g.planAge
           ? `Follow your plan and you cross the FI line around age ${Math.round(g.planAge)}` +
@@ -89,14 +102,7 @@ export function overTime(p, now = new Date()) {
       math('Each date is the month your plan reaches it, counted from today with the numbers you gave.'),
     ],
     debt: () => [
-      lineChart({
-        title: 'What you owe, month by month',
-        xs: dc.months,
-        ys: dc.vals,
-        xLabel: m => monthYear(addMonths(now, m)),
-        yLabel: short,
-        tip: i => `${monthYear(addMonths(now, dc.months[i]))}: ${money(dc.vals[i])}`,
-      }),
+      debtChart(dc, now),
       note(
         dc.done != null
           ? `Down to $0 by ${monthYear(addMonths(now, dc.done))}.`

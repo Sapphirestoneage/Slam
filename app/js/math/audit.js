@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answered, laterLevels } from '../flow.js?v=f5fdfb4d';
-import { labelOf, MONTHS_FOR } from './flow.js?v=f5fdfb4d';
-import { sourceChecks, sourceName, monthly } from './income.js?v=f5fdfb4d';
-import { GONE, DEBT_KINDS } from './rules.js?v=f5fdfb4d';
-import { REF } from './ref.js?v=f5fdfb4d';
+import { steps, answered, laterLevels } from '../flow.js?v=cd4cef84';
+import { labelOf, MONTHS_FOR } from './flow.js?v=cd4cef84';
+import { sourceChecks, sourceName, monthly } from './income.js?v=cd4cef84';
+import { GONE, DEBT_KINDS } from './rules.js?v=cd4cef84';
+import { REF } from './ref.js?v=cd4cef84';
 import {
   val,
   realDebts,
@@ -19,9 +19,9 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=f5fdfb4d';
-import { GOALS } from './goalplans.js?v=f5fdfb4d';
-import { money, pct, num } from './fmt.js?v=f5fdfb4d';
+} from './picture.js?v=cd4cef84';
+import { GOALS } from './goalplans.js?v=cd4cef84';
+import { money, pct, num } from './fmt.js?v=cd4cef84';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -166,7 +166,8 @@ export const GROUPS = [
 const BY_ROUND = {
   income: 'in',
   debt: 'owe',
-  checks: 'safe',
+  split: 'spend',
+  future: 'later',
   protect: 'safe',
   sharpen: 'goals',
   papers: 'safe',
@@ -180,6 +181,16 @@ const PLACE = {
   ret_spend: 'later',
   retire_age: 'later',
   behind: 'owe',
+  autopay: 'owe',
+  sources: 'in',
+  pay_every: 'you',
+  home: 'you',
+  move_out: 'you',
+  dependents: 'you',
+  feel: 'you',
+  support_amt: 'spend',
+  support_how: 'spend',
+  support_grow: 'spend',
 };
 const PAY = /^(p_)?(retire_monthly|match|match_amt)$/, // part of the pay (item 678 c)
   LATER = /^(p_)?(ss_pia|stop)$/;

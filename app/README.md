@@ -124,7 +124,9 @@ The parts you will meet most:
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
 | `js/math/debt.js` | Debt payoff month by month, highest rate first. |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI, Quiet Quitting FI. |
-| `js/math/rough.js` | The rough plan: typical numbers stand in, greyed, until each answer is in. |
+| `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
+| `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero by a ratio or one of the five numbers. |
+| `js/math/five.js` | The five numbers beside the questions (left each month, cushion, high-interest debt, retirement number, net worth), each typical, rough, solid or waiting, and the graph that closes each part of the questions. |
 | `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. |
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
@@ -227,8 +229,11 @@ The parts you will meet most:
 | `js/screens/ledger-fields.js` | The pickers a line is made of: a number, a rate, a bank. |
 | `js/screens/jobs.js` | The job of each account (main hub, backup) and the Reorder view. |
 | `js/screens/ledger-add.js` | The foot of a list page: add lines by kind, and the way on (never held back by a blank). |
+| `js/screens/five.js` | The five numbers on screen: beside the question on a wide screen, one slim line under it on a phone, and on the call page. |
+| `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
+| `js/screens/openbars.js` | The two slim lines on Today: questions still open or skipped, and numbers that are still guesses. |
 | `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
 | `js/screens/outlook.js` | The What if sliders, the life view, Level 2 "Sharpen your plan". |
@@ -303,7 +308,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 32,200 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 32,700 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class

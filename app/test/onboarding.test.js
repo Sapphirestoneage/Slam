@@ -47,18 +47,30 @@ const base = () => ({
 });
 const keys = p => steps(p, data).map(s => s.key);
 
-test('onboarding opens with why you came and the taps about you, before any number', () => {
-  // The taps about you: what brought you here, age, work, how you get paid, who is in it. No number of dollars.
-  assert.deepEqual(keys(base()).slice(0, 8), [
-    'why',
-    'age',
-    'work',
-    'pay_every',
-    'couple',
-    'dependents',
-    'home',
-    'feel',
-  ]);
+test('onboarding opens with why you came and who it is for, then goes straight to the money', () => {
+  // Four taps about you, then pay, spending, balances and debts (Eli, Dec 25 2026): each one fills in the five
+  // numbers beside the questions. The rest waits until after those.
+  const p = base();
+  for (const k of ['spend_food', 'spend_move', 'spend_bills', 'spend_fun']) delete p.a[k];
+  p.debts = [{ id: 'c', kind: 'card', bal: 900 }];
+  assert.deepEqual(
+    keys(p)
+      .filter(k => !k.endsWith('_amt') || k === 'pay_amt')
+      .slice(0, 14),
+    [
+      'why',
+      'age',
+      'work',
+      'couple',
+      'pay_every',
+      'pay_amt',
+      'spend_total',
+      'home',
+      'spend_home',
+      'accounts',
+      'debts',
+    ].concat(['retire_monthly', 'match', 'retire_age'])
+  );
   assert.equal(Object.keys(CAME_FOR).length, data.questions.find(q => q.id === 'why').options.length);
 });
 
@@ -171,22 +183,21 @@ test('round bubbles: one per round, filled by what is answered, each opening its
   const r = roundMap(p, data, 'spend_bills');
   assert.deepEqual(
     r.map(x => x.short),
-    ['You', 'Check', 'Lists', 'In', 'Out', 'Have', 'Future'] // nothing owed: no Owe amounts to ask
+    ['You', 'In', 'Out', 'Have', 'Owe', 'Future', 'Split', 'Safety']
   );
-  const sp = r.find(x => x.id === 'spend');
-  assert.equal(sp.fill, 3 / 5);
+  const sp = r.find(x => x.id === 'split');
+  assert.equal(sp.fill, 2 / 4);
   assert.ok(sp.here);
-  assert.equal(sp.first, 'spend_home');
+  assert.equal(sp.first, 'spend_food');
   assert.equal(r.find(x => x.id === 'you').fill, 1);
-  assert.equal(r.find(x => x.id === 'lists').fill, 0.5);
-  assert.ok(!r.some(x => x.id === 'debt'), 'no debts on the list: no amounts to ask for');
+  assert.equal(r.find(x => x.id === 'debt').fill, 0);
 });
 
-test('the lists come with no amounts, the amounts come later, and a blank never holds anyone back', () => {
+test('the lists take their balances right there, and a blank never holds anyone back', () => {
   const p = base();
   const k = keys(p);
-  assert.ok(k.indexOf('cover') < k.indexOf('debts') && k.indexOf('accounts') < k.indexOf('pay_amt'));
-  assert.ok(k.indexOf('spend_fun') < k.indexOf('accounts_amt'), 'balances are asked after the money in and out');
+  assert.ok(k.indexOf('pay_amt') < k.indexOf('accounts') && k.indexOf('accounts') < k.indexOf('debts'));
+  assert.ok(['accounts', 'debts'].every(id => data.questions.find(q => q.id === id).amounts));
   assert.ok(!k.includes('debts_amt'), 'nothing owed: no amounts visit');
   // Two kinds tapped, no balances: the list itself is done, and the amounts visit is waiting.
   p.debts = [
@@ -245,18 +256,18 @@ test('sub-tabs: every question in the current round, answered ones marked, the c
   const subs = subMap(p, data, 'spend_bills');
   assert.deepEqual(
     subs.map(s => s.key),
-    ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun']
+    ['spend_food', 'spend_move', 'spend_bills', 'spend_fun']
   );
   assert.deepEqual(
     subs.map(s => s.done),
-    [true, true, true, false, true]
+    [true, true, false, true]
   );
-  assert.ok(subs[3].here);
+  assert.ok(subs[2].here);
 });
 
-test("three quick checks come right after the taps about you, and each takes I don't know", () => {
+test("the quick checks come once the money is in, and each takes I don't know", () => {
   const k = keys(base());
-  assert.deepEqual(k.slice(k.indexOf('feel') + 1, k.indexOf('feel') + 4), ['health', 'behind', 'cover']);
+  for (const id of ['health', 'behind', 'cover', 'feel']) assert.ok(k.indexOf(id) > k.indexOf('retire_age'), id);
   for (const id of ['health', 'behind', 'cover'])
     assert.ok(
       data.questions.find(q => q.id === id).options.some(o => o[0] === 'idk'),

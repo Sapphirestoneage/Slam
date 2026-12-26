@@ -3,12 +3,12 @@
 // A value is clear only when the reading was sure, the picture is clean there, and a sum or the print of the number agrees. Every other
 // value is a "Check this one" row, with the reasons. Nothing goes in the plan before the person says Yes (confirmRows).
 // Pure: no picture file, no page.
-import { scrub, readDoc, kindOf, kindPoints } from './docread.js?v=f5fdfb4d';
-import { sumsOf, SUMMED } from './docsums.js?v=f5fdfb4d';
-import { place, keep, confirm } from './docfields.js?v=f5fdfb4d';
-import { base, fieldOf } from './doclist.js?v=f5fdfb4d';
-import { num } from './docpaper.js?v=f5fdfb4d';
-import { spoiled } from './photocheck.js?v=f5fdfb4d';
+import { scrub, readDoc, kindOf, kindPoints } from './docread.js?v=cd4cef84';
+import { sumsOf, SUMMED } from './docsums.js?v=cd4cef84';
+import { place, keep, confirm } from './docfields.js?v=cd4cef84';
+import { base, fieldOf } from './doclist.js?v=cd4cef84';
+import { num } from './docpaper.js?v=cd4cef84';
+import { spoiled } from './photocheck.js?v=cd4cef84';
 
 // A word read this surely (of 100) or more counts as read clearly.
 const CLEAR = 80,

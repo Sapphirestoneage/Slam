@@ -2,16 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=f5fdfb4d';
-import * as store from '../store.js?v=f5fdfb4d';
-import { terms } from '../terms.js?v=f5fdfb4d';
-import { deck, eventOf, tick, quote } from '../math/decks.js?v=f5fdfb4d';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=f5fdfb4d';
-import { monthOf } from '../math/forecast.js?v=f5fdfb4d';
-import { compare } from './outlook.js?v=f5fdfb4d';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=cd4cef84';
+import * as store from '../store.js?v=cd4cef84';
+import { terms } from '../terms.js?v=cd4cef84';
+import { deck, eventOf, tick, quote } from '../math/decks.js?v=cd4cef84';
+import { toolsFor } from '../math/levels.js?v=cd4cef84';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=cd4cef84';
+import { monthOf } from '../math/forecast.js?v=cd4cef84';
+import { compare } from './outlook.js?v=cd4cef84';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=f5fdfb4d')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=cd4cef84')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -185,19 +186,37 @@ export async function library(go) {
   const [sims, all] = await Promise.all([loadSims(), loadDecks()]);
   goTo = go;
   const pick = (to, title, sub) => door(to, [h('span', {}, title), h('small', {}, sub)], 'chip');
-  return all.groups.map(g => {
-    const rows = [
-      ...sims.filter(s => s.group === g).map(s => pick(`sims/${s.id}`, s.title, s.sub)),
-      ...all.decks.filter(d => d.group === g).map(d => pick(`deck/${d.id}`, d.title, d.sub)),
-      ...all.links.filter(l => l[0] === g).map(l => pick(l[1], l[2], l[3])),
-    ];
-    return h(
-      'details',
-      { class: 'card fold', open: OPEN.has(g) ? true : null, ontoggle: e => keep(g, e) },
-      h('summary', {}, `${g}: ${rows.length} to try`),
-      h('div', { class: 'simlist' }, rows)
-    );
-  });
+  const every = [
+    ...sims.map(s => [s.group, `sims/${s.id}`, s.title, s.sub]),
+    ...all.decks.map(d => [d.group, `deck/${d.id}`, d.title, d.sub]),
+    ...all.links,
+  ];
+  const fit = toolsFor(store.get())
+    .map(to => every.find(x => x[1] === to))
+    .filter(Boolean);
+  return [
+    fit.length
+      ? h(
+          'section',
+          { class: 'card' },
+          h('h2', {}, 'Good ones for you right now'),
+          h(
+            'div',
+            { class: 'simlist' },
+            fit.map(([, ...x]) => pick(...x))
+          )
+        )
+      : null,
+    all.groups.map(g => {
+      const rows = every.filter(x => x[0] === g).map(([, ...x]) => pick(...x));
+      return h(
+        'details',
+        { class: 'card fold', open: OPEN.has(g) ? true : null, ontoggle: e => keep(g, e) },
+        h('summary', {}, `${g}: ${rows.length} to try`),
+        h('div', { class: 'simlist' }, rows)
+      );
+    }),
+  ];
 }
 
 // Main and the sims, side by side. A sim becomes Main with one tap, and Undo brings the old Main back.

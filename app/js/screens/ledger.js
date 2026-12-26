@@ -3,15 +3,15 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=f5fdfb4d';
-import * as store from '../store.js?v=f5fdfb4d';
-import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=f5fdfb4d';
-import { reorder } from './jobs.js?v=f5fdfb4d';
-import { itemName } from '../flow.js?v=f5fdfb4d';
-import { money } from '../math/fmt.js?v=f5fdfb4d';
-import { adder } from './ledger-add.js?v=f5fdfb4d';
-import { totalRow } from './total.js?v=f5fdfb4d';
-import { lineEditor, missing } from './ledger-line.js?v=f5fdfb4d';
+import { h, btn } from '../ui.js?v=cd4cef84';
+import * as store from '../store.js?v=cd4cef84';
+import { DEBT_KINDS, ACCOUNT_KINDS, STATUSES } from '../math/rules.js?v=cd4cef84';
+import { reorder } from './jobs.js?v=cd4cef84';
+import { itemName } from '../flow.js?v=cd4cef84';
+import { money } from '../math/fmt.js?v=cd4cef84';
+import { adder } from './ledger-add.js?v=cd4cef84';
+import { totalRow } from './total.js?v=cd4cef84';
+import { lineEditor, missing } from './ledger-line.js?v=cd4cef84';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
@@ -27,10 +27,10 @@ let newId = 0;
 
 export function ledger(step, p, next, at = null, totalQ = null) {
   if (at) (open.clear(), open.add(at)); // Profile and the audit link to one line by its id: show it open
-  // Two visits to one page: first the list with no amounts (step.q.fill is off), later the amounts, where the first
-  // line that still needs a balance is open.
-  const fill = !!step.q.fill || !!at,
-    first = step.q.fill && !at && (p[step.q.list] || []).find(x => missing(x, step.q.list === 'debts').now.length);
+  // The kinds and their balances are one page (step.q.amounts). A line left blank waits on its own page (step.q.fill),
+  // where the first line that still needs a balance is open.
+  const fill = !!step.q.fill || !!step.q.amounts || !!at,
+    first = fill && !at && (p[step.q.list] || []).find(x => missing(x, step.q.list === 'debts').now.length);
   if (first) (open.clear(), open.add(first.id));
   const list = step.q.list,
     isDebt = list === 'debts',
@@ -83,7 +83,7 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     );
     sel.clear();
     open.clear();
-    if (lines.length === 1 && fill) open.add(lines[0].id);
+    if (fill) open.add(lines[0].id);
     draw();
   };
   const edit = (id, fn) => {
@@ -308,6 +308,11 @@ export function ledger(step, p, next, at = null, totalQ = null) {
     draw,
     open,
     more,
+    // Done with one line: the next one that still needs its balance opens by itself.
+    onward: () => {
+      const n = fill && (store.get()[list] || []).find(x => !x.rough && missing(x, isDebt).now.length);
+      if (n) open.add(n.id);
+    },
     picked,
     empty,
     get picking() {
