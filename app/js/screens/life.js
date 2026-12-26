@@ -2,12 +2,13 @@
 // The life view (ticket 24): the same milestones three ways. Timeline: one line from today forward, by year and
 // age. List: each with Can, Want and the gap, and where the goals are ranked. Road: the nine steps with "you are
 // here". It opens on the view last picked. The math is js/math/life.js.
-import { h, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { milestones, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=4647d968';
-import { pathView } from '../math/today.js?v=4647d968';
-import { road } from './road.js?v=4647d968';
-import { reorder } from './jobs.js?v=4647d968';
+import { chipRow, soft } from '../parts.js?v=0479a4fe';
+import { h, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { milestones, rankedGoals, rankCost, wantTaps, VIEWS, CAN_NOTE } from '../math/life.js?v=0479a4fe';
+import { pathView } from '../math/today.js?v=0479a4fe';
+import { road } from './road.js?v=0479a4fe';
+import { reorder } from './jobs.js?v=0479a4fe';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -44,9 +45,7 @@ export function lifeView(p, go, again) {
       'details',
       { class: 'math' },
       h('summary', {}, m.wantText ? 'Change when you want it' : 'When do you want it?'),
-      h(
-        'div',
-        { class: 'chips wrap' },
+      chipRow(
         wantTaps(p).map(([v, label]) => chip(label, null, m.pick === v, set(v))),
         h('label', { class: 'field' }, h('span', {}, 'Or pick a month'), month)
       )
@@ -124,7 +123,7 @@ export function lifeView(p, go, again) {
         )
       )
     ),
-    list.length ? body : h('p', { class: 'muted' }, 'Your milestones show here once your numbers are in.'),
+    list.length ? body : soft('Your milestones show here once your numbers are in.'),
     list.length ? h('p', { class: 'muted small cannote' }, CAN_NOTE) : null
   );
 }

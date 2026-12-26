@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Joy per dollar: tap how much joy each part of your spending brings, and see where the money and the joy line up.
 // The taps are kept with the plan (p.joy). Nothing here changes the plan's numbers.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=4647d968';
-import { money, num, pct } from '../math/fmt.js?v=4647d968';
+import { fine, inRow, page, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, math } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { joy, enough, JOYS, STEPS } from '../math/joy.js?v=0479a4fe';
+import { money, num, pct } from '../math/fmt.js?v=0479a4fe';
 
 export function joyScreen(root, go) {
   const p = store.get(),
@@ -49,13 +50,9 @@ export function joyScreen(root, go) {
         ),
         btn('Add a file', () => go('actual'), 'ghost small')
       )
-    : h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'Your fulfillment curve'),
-        h(
-          'p',
-          { class: 'muted' },
+    : panel(
+        'Your fulfillment curve',
+        soft(
           'Where does each part sit for you? Past enough means more of it no longer adds to your life. Only you can say.'
         ),
         e.ready
@@ -114,71 +111,54 @@ export function joyScreen(root, go) {
             l.share == null ? '' : ` · ${pct(l.share)} of the money, ${pct(l.joyShare)} of the joy`
           )
     );
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan' },
-      btn('← What if', () => go('try'), 'ghost small'),
-      h('h1', {}, 'Joy per dollar'),
-      h(
-        'p',
-        { class: 'muted' },
-        'How much joy does each part of your spending bring? Tap 1 (none) to 5 (love it). There is no right answer.'
-      ),
-      j.ready
-        ? h(
-            'section',
-            { class: 'card big' },
-            h('div', { class: 'label' }, `${j.rated} of ${j.of} rated, most joy per $100 first`),
-            h('h2', {}, `An average dollar brings you ${num(j.dollarJoy)} of 5.`),
-            j.tapLine ? h('p', {}, j.tapLine) : null,
-            h(
-              'ul',
-              { class: 'list stmt' },
-              j.ranked.map(l =>
-                h(
-                  'li',
-                  {},
-                  h('span', {}, `${l.name} (you tapped ${l.joy})`),
-                  h('strong', {}, `${num(l.per100)} joy per $100`)
-                )
-              ),
-              h('li', {}, h('span', {}, 'Money on what you rated 4 or 5'), h('strong', {}, pct(j.lovedShare)))
+    go,
+    { title: 'Joy per dollar', kind: 'plan', up: btn('← What if', () => go('try'), 'ghost small') },
+    soft('How much joy does each part of your spending bring? Tap 1 (none) to 5 (love it). There is no right answer.'),
+    j.ready
+      ? h(
+          'section',
+          { class: 'card big' },
+          h('div', { class: 'label' }, `${j.rated} of ${j.of} rated, most joy per $100 first`),
+          h('h2', {}, `An average dollar brings you ${num(j.dollarJoy)} of 5.`),
+          j.tapLine ? h('p', {}, j.tapLine) : null,
+          h(
+            'ul',
+            { class: 'list stmt' },
+            j.ranked.map(l =>
+              h(
+                'li',
+                {},
+                h('span', {}, `${l.name} (you tapped ${l.joy})`),
+                h('strong', {}, `${num(l.per100)} joy per $100`)
+              )
             ),
-            math(j.how),
-            // What to do with it: nothing here changes the plan, so the next step is a place that can.
-            h(
-              'div',
-              { class: 'row' },
-              btn('Try spending less on one', () => go('whatif'), 'ghost small'),
-              btn('Change a number in Money out', () => go('out'), 'ghost small')
-            )
+            h('li', {}, h('span', {}, 'Money on what you rated 4 or 5'), h('strong', {}, pct(j.lovedShare)))
+          ),
+          math(j.how),
+          // What to do with it: nothing here changes the plan, so the next step is a place that can.
+          inRow(
+            btn('Try spending less on one', () => go('whatif'), 'ghost small'),
+            btn('Change a number in Money out', () => go('out'), 'ghost small')
           )
-        : null,
-      h('section', { class: 'card' }, h('h2', {}, 'Your spending'), h('ul', { class: 'list' }, j.groups.map(line))),
-      curve,
-      j.bills.length
+        )
+      : null,
+    panel('Your spending', h('ul', { class: 'list' }, j.groups.map(line))),
+    curve,
+    j.bills.length
+      ? panel(
+          'Bills that repeat, from your files',
+          fine('Each one is already inside a group above. Rate the ones you want a closer look at.'),
+          h('ul', { class: 'list' }, j.bills.map(line))
+        )
+      : e.open // one "Add a file" on the page: while the curve is still closed, its card carries this line
         ? h(
             'section',
             { class: 'card' },
-            h('h2', {}, 'Bills that repeat, from your files'),
-            h(
-              'p',
-              { class: 'muted small' },
-              'Each one is already inside a group above. Rate the ones you want a closer look at.'
-            ),
-            h('ul', { class: 'list' }, j.bills.map(line))
+            soft('Add a bank or card file and each bill that repeats shows up here to rate.'),
+            btn('Add a file', () => go('actual'), 'ghost small')
           )
-        : e.open // one "Add a file" on the page: while the curve is still closed, its card carries this line
-          ? h(
-              'section',
-              { class: 'card' },
-              h('p', { class: 'muted' }, 'Add a bank or card file and each bill that repeats shows up here to rate.'),
-              btn('Add a file', () => go('actual'), 'ghost small')
-            )
-          : null
-    )
+        : null
   );
 }

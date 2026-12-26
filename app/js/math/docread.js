@@ -7,10 +7,10 @@
 //   4. readDoc   the reader for that kind (docpaper.js, docstatement.js) finds the values
 // Nothing reads a line before scrub has run on it, so no Social Security number can reach a value, the screen or
 // the plan. What is done with the values (where they go, what they replace) is docfields.js. Pure.
-import { readStub, readW2, readReturn } from './docpaper.js?v=4647d968';
-import { readBank, readCard, readInvest, readLoan, readBenefits } from './docstatement.js?v=4647d968';
-import { fieldOf } from './doclist.js?v=4647d968';
-export { DOCS, FIELDS, SOURCE, KIND_NAME } from './doclist.js?v=4647d968';
+import { readStub, readW2, readReturn } from './docpaper.js?v=0479a4fe';
+import { readBank, readCard, readInvest, readLoan, readBenefits } from './docstatement.js?v=0479a4fe';
+import { fieldOf } from './doclist.js?v=0479a4fe';
+export { DOCS, FIELDS, SOURCE, KIND_NAME } from './doclist.js?v=0479a4fe';
 
 // A Social Security number: 123-45-6789 or 123 45 6789 (digits or a mask), or 9 digits after the words.
 const SSN_NAME = String.raw`\b(ssn|ss#|ss no\.?|social security(?: (?:number|no\.?|#))?|soc\.? sec\.?(?: (?:number|no\.?|#))?)`,

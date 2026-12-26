@@ -2,11 +2,12 @@
 // The question editor, for the admin (ticket 12): change a question's wording, help text, short label, typical value
 // and when it shows; drag a set into a new order; add a question; and undo any change from the history. Each save is
 // one row in the database (auth.js addEdit) and is live at once; math/together.js lays the rows over the questions.
-import { h, btn, bar, mount, toast } from '../ui.js?v=4647d968';
-import * as auth from '../auth.js?v=4647d968';
-import { NEW_KINDS, notUsedYet, editLine } from '../math/together.js?v=4647d968';
-import { reorder } from './jobs.js?v=4647d968';
-import { field, say } from './together.js?v=4647d968';
+import { fine, inRow, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, bar, mount, toast } from '../ui.js?v=0479a4fe';
+import * as auth from '../auth.js?v=0479a4fe';
+import { NEW_KINDS, notUsedYet, editLine } from '../math/together.js?v=0479a4fe';
+import { reorder } from './jobs.js?v=0479a4fe';
+import { field, say } from './together.js?v=0479a4fe';
 
 // data: the questions with every change laid over. reload(): read the changes again and draw.
 export async function editor(root, go, data, reload) {
@@ -114,12 +115,10 @@ export async function editor(root, go, data, reload) {
     h(
       'main',
       { class: 'plan' },
-      h('p', { class: 'muted' }, 'Every change is live at once and kept in the history below, with Undo next to it.'),
+      soft('Every change is live at once and kept in the history below, with Undo next to it.'),
       waiting.length
-        ? h(
-            'section',
-            { class: 'card' },
-            h('h2', {}, `Not used in the plan yet: ${waiting.length}`),
+        ? panel(
+            `Not used in the plan yet: ${waiting.length}`,
             h('p', { class: 'small' }, waiting.join(', ')),
             btn(
               'Copy for Claude',
@@ -136,18 +135,9 @@ export async function editor(root, go, data, reload) {
           )
         : null,
       data.rounds.map(round),
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'Add a question'),
-        ask,
-        short,
-        h('div', { class: 'row' }, where, kind, btn('Add', add, 'primary small'))
-      ),
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'History'),
+      panel('Add a question', ask, short, inRow(where, kind, btn('Add', add, 'primary small'))),
+      panel(
+        'History',
         hist.length
           ? h(
               'ul',
@@ -170,7 +160,7 @@ export async function editor(root, go, data, reload) {
                 )
               )
             )
-          : h('p', { class: 'muted small' }, 'No changes yet. The app is asking the questions it ships with.')
+          : fine('No changes yet. The app is asking the questions it ships with.')
       )
     )
   );

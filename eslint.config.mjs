@@ -70,6 +70,8 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: BROWSER },
     rules: { ...SURE, 'no-undef': 'error' },
   },
+  // The SLAM app also keeps no name it does not use: an import left behind makes a file look tied to one it is not.
+  { files: ['app/js/**/*.js'], rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] } },
   // One file of the older app is also copied into the game, where report() of core/report.js exists. It asks
   // "typeof report" before it calls it.
   { files: ['js/report/core.js'], languageOptions: { globals: { report: 'readonly' } } },

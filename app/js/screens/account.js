@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account card at the bottom of Profile (save, share, sign out), sign-in, and the coach's list of shared plans.
-import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import * as auth from '../auth.js?v=4647d968';
-import { withDevice } from '../math/device.js?v=4647d968';
-import { brief } from '../math/levels.js?v=4647d968';
-import { focusAll } from '../math/focus.js?v=4647d968';
-import { fillBlanks } from '../math/together.js?v=4647d968';
-import { coachParts, filledNote } from './together.js?v=4647d968';
-import { steps } from '../flow.js?v=4647d968';
-import { modeSwitch, buildNote } from '../live.js?v=4647d968';
-import { keptPart } from './kept.js?v=4647d968';
+import { fine, inRow, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, bar, back, rail, mount, toast, loading } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import * as auth from '../auth.js?v=0479a4fe';
+import { withDevice } from '../math/device.js?v=0479a4fe';
+import { brief } from '../math/levels.js?v=0479a4fe';
+import { focusAll } from '../math/focus.js?v=0479a4fe';
+import { fillBlanks } from '../math/together.js?v=0479a4fe';
+import { coachParts, filledNote } from './together.js?v=0479a4fe';
+import { steps } from '../flow.js?v=0479a4fe';
+import { modeSwitch, buildNote } from '../live.js?v=0479a4fe';
+import { keptPart } from './kept.js?v=0479a4fe';
 
 // At the foot of Profile (and on Share). Signed in: one row that opens Settings. Not signed in: one line that offers
 // to save the plan.
@@ -53,7 +54,7 @@ export function settings(root, go) {
         });
         auth.saveMine(store.get(), e.target.checked);
       }),
-      h('p', { class: 'muted small' }, 'Eli sees your numbers only while this is ticked.'),
+      fine('Eli sees your numbers only while this is ticked.'),
       btn(
         'Sign out',
         async () => {
@@ -74,7 +75,7 @@ export function settings(root, go) {
         });
         auth.saveMine(store.get());
       }),
-      h('div', { class: 'row' }, clearOut(go))
+      inRow(clearOut(go))
     ),
   ];
   // Once the plan is shown, Settings keeps the same frame as the rest of Me (the rail on a wide screen).
@@ -91,7 +92,7 @@ export function settings(root, go) {
             'section',
             { class: 'card form' },
             h('p', {}, 'You have no account on this device yet, so there is nothing to set.'),
-            h('p', { class: 'muted' }, 'An account keeps your plan on every device and lets you share it.'),
+            soft('An account keeps your plan on every device and lets you share it.'),
             btn('Sign in or make an account', () => go('signin'), 'primary wide')
           ),
       keptPart(go, user)
@@ -279,16 +280,14 @@ export async function coach(root, go, data, open) {
                   h('small', { class: 'muted' }, `Updated ${new Date(r.updated_at).toLocaleDateString()}`),
                   filledNote(r.data ?? {})
                 ),
-                h(
-                  'div',
-                  { class: 'row' },
+                inRow(
                   btn('Session', () => open(r, 'session'), 'primary small'),
                   btn('Plan', () => open(r), 'ghost small')
                 )
               )
             )
           )
-        : h('p', { class: 'muted' }, 'No one has shared a plan with you yet.'),
+        : soft('No one has shared a plan with you yet.'),
       extra,
       stops.length
         ? h(
@@ -341,7 +340,7 @@ export function clientModeOn(root, go, off) {
       'main',
       { class: 'start' },
       h('h1', {}, 'Client mode is on'),
-      h('p', { class: 'muted' }, 'Your client list is hidden while it is on.'),
+      soft('Your client list is hidden while it is on.'),
       btn('Turn off client mode', off),
       btn('Back to the plan', () => go('plan'), 'ghost')
     )

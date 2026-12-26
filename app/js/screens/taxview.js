@@ -2,13 +2,14 @@
 // The Tax view: the year in the order of Form 1040, this year and next (math/taxview.js). On a phone one year shows
 // at a time, with two buttons to switch; on a wide screen the two sit side by side. What the plan cannot know yet
 // (an IRA paid in by hand, college costs, retirement income) is added in a fold and kept in p.taxx.
-import { h, btn, chip, rail, mount, tile, info, back } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { taxYears, LIMITS } from '../math/taxview.js?v=4647d968';
-import { isRetired } from '../math/income.js?v=4647d968';
-import { money, pct } from '../math/fmt.js?v=4647d968';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=4647d968';
+import { backBtn, chipRow, fine, page, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, tile, info } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { taxYears, LIMITS } from '../math/taxview.js?v=0479a4fe';
+import { isRetired } from '../math/income.js?v=0479a4fe';
+import { money, pct } from '../math/fmt.js?v=0479a4fe';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=0479a4fe';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const IRA = [1000, 3000, 5000, 7500],
@@ -23,17 +24,12 @@ export function taxview(root, go, data) {
   const out = h('div', {});
   const draw = () => out.replaceChildren(...body(store.get(), go, data, draw).flat().filter(Boolean));
   draw();
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan taxview' },
-      btn('\u2190 Back', back, 'ghost small'),
-      h('h1', {}, 'Tax view'),
-      h('p', { class: 'muted' }, 'Your year in the order of the tax form, this year and next.'),
-      out
-    )
+    go,
+    { title: 'Tax view', kind: 'plan taxview', up: backBtn() },
+    soft('Your year in the order of the tax form, this year and next.'),
+    out
   );
 }
 
@@ -44,11 +40,9 @@ function body(p, go, data, draw) {
     return [
       // Filing status and state come first. With those in, what is missing is the pay itself.
       a.filing && a.state
-        ? h(
-            'section',
-            { class: 'card' },
-            h('h2', {}, 'This view needs your pay'),
-            h('p', { class: 'muted' }, 'One paycheck is enough: the year is worked out from it.'),
+        ? panel(
+            'This view needs your pay',
+            soft('One paycheck is enough: the year is worked out from it.'),
             btn('Add my paycheck', () => go('paycheck'), 'primary')
           )
         : h('p', {}, 'This view needs two taps: how you file, and where you pay state income tax.'),
@@ -77,11 +71,7 @@ function body(p, go, data, draw) {
     twins
       ? [
           yearCard(years.now, 'now', go, retired, years.then.year),
-          h(
-            'p',
-            { class: 'muted small' },
-            `Nothing the plan knows changes in ${years.then.year}, so next year reads the same as this one.`
-          ),
+          fine(`Nothing the plan knows changes in ${years.then.year}, so next year reads the same as this one.`),
         ]
       : [
           h(
@@ -96,7 +86,7 @@ function body(p, go, data, draw) {
             yearCard(years.now, 'now', go, retired),
             yearCard(years.then, 'then', go, retired)
           ),
-          h('p', { class: 'muted small' }, years.note),
+          fine(years.note),
         ],
     moreFold(p, draw),
     fold(
@@ -122,12 +112,10 @@ function yearCard(v, k, go, retired, also = null) {
     { class: `card taxyear ${k}` },
     h('div', { class: 'label' }, also ? 'This year and next' : k === 'now' ? 'This year' : 'Next year'),
     h('h2', {}, also ? `${v.year} and ${also}` : String(v.year)),
-    h('p', { class: 'muted small' }, v.why),
+    fine(v.why),
     v.estimated && !retired
       ? [
-          h(
-            'p',
-            { class: 'muted small' },
+          fine(
             'A higher state tax means more pay before tax for the same take-home, so the federal lines move with it.'
           ),
           btn('Make it exact with a pay stub', () => go('paycheck'), 'ghost small'),
@@ -198,17 +186,12 @@ function moreFold(p, draw) {
           'div',
           { class: 'field' },
           h('div', { class: 'label' }, 'Is it one of the first four years of college?'),
-          h(
-            'div',
-            { class: 'chips wrap' },
-            chip('Yes', null, early, first4(true)),
-            chip('No', null, !early, first4(false))
-          )
+          chipRow(chip('Yes', null, early, first4(true)), chip('No', null, !early, first4(false)))
         )
       : null,
     p.a?.health === 'market'
       ? numField('taxx', 'benchmark', 'Price of the benchmark marketplace plan, for a year', PLAN_YEAR, draw)
       : null,
-    h('p', { class: 'muted small' }, 'Each number changes the rows above as soon as it is in.')
+    fine('Each number changes the rows above as soon as it is in.')
   );
 }

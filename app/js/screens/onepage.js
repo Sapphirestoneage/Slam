@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one-page plan on screen and on paper: a sheet a planner would hand over. Above it, what is still missing, each
 // one tap away and straight back. The numbers and words come from math/onepage.js.
-import { h, btn, bar, mount } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { onePage } from '../math/onepage.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
+import { chipRow, fine } from '../parts.js?v=0479a4fe';
+import { h, btn, bar, mount } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { onePage } from '../math/onepage.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
 
 const block = (title, ...kids) => h('section', { class: 'sblock' }, h('h2', {}, title), ...kids);
 // A mark and its word, so the state never rests on color or shape alone.
@@ -173,14 +174,10 @@ export function onePageScreen(root, go, who = null, now = new Date()) {
               'details',
               { class: 'then' },
               h('summary', {}, `Add what is missing: ${open.length}`),
-              h('p', { class: 'muted small' }, 'Tap one, answer it, and you land back here.'),
-              h(
-                'div',
-                { class: 'chips wrap' },
-                open.map(x => btn(x.label, () => go(x.to), 'ghost small'))
-              )
+              fine('Tap one, answer it, and you land back here.'),
+              chipRow(open.map(x => btn(x.label, () => go(x.to), 'ghost small')))
             )
-          : h('p', { class: 'muted small' }, 'Everything a planner would ask for is here.'),
+          : fine('Everything a planner would ask for is here.'),
         h('label', { class: 'sname' }, h('span', { class: 'label' }, 'Name on the page'), box),
         btn('Print or save as PDF', () => window.print(), 'primary wide')
       ),

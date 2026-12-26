@@ -2,8 +2,9 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
+import { chipRow, fine, inRow, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, math } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
 import {
   places,
   spendFrom,
@@ -15,11 +16,11 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=4647d968';
-import { tasksBy } from '../math/todo.js?v=4647d968';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=4647d968';
-import { GROUPS } from '../math/actual.js?v=4647d968';
-import { money, pct, dayMonth } from '../math/fmt.js?v=4647d968';
+} from '../math/keep.js?v=0479a4fe';
+import { tasksBy } from '../math/todo.js?v=0479a4fe';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=0479a4fe';
+import { GROUPS } from '../math/actual.js?v=0479a4fe';
+import { money, pct, dayMonth } from '../math/fmt.js?v=0479a4fe';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -41,9 +42,7 @@ export function logCard(p, again, now = new Date()) {
     all = places(p),
     d = (draft ??= { what: null, from: null, to: null, g: null });
   const pick = (key, list) =>
-    h(
-      'div',
-      { class: 'chips wrap' },
+    chipRow(
       list.map(x =>
         chip(x.name, null, d[key] === x.id, () => {
           d[key] = x.id;
@@ -67,22 +66,14 @@ export function logCard(p, again, now = new Date()) {
     draft = null;
     again();
   };
-  const card = h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Money log'),
-    h(
-      'p',
-      { class: 'muted small' },
-      `This month: ${money(log.in)} in, ${money(log.out)} out, ${money(log.moved)} moved.`
-    ),
+  const card = panel(
+    'Money log',
+    fine(`This month: ${money(log.in)} in, ${money(log.out)} out, ${money(log.moved)} moved.`),
     h(
       'details',
       { class: 'math', open: d.what ? true : null },
       h('summary', {}, 'Log a move'),
-      h(
-        'div',
-        { class: 'chips wrap' },
+      chipRow(
         WHAT.map(([k, l]) =>
           chip(l, null, d.what === k, () => {
             draft = { what: k, from: null, to: null, g: null };
@@ -102,9 +93,7 @@ export function logCard(p, again, now = new Date()) {
             ),
           ]
         : null,
-      d.what
-        ? h('div', { class: 'row' }, h('span', {}, 'How much? $'), amt, btn('Log it', save, 'primary small'))
-        : null
+      d.what ? inRow(h('span', {}, 'How much? $'), amt, btn('Log it', save, 'primary small')) : null
     ),
     log.rows.length
       ? h(
@@ -126,7 +115,7 @@ export function logCard(p, again, now = new Date()) {
             )
           )
         )
-      : h('p', { class: 'muted' }, 'Nothing logged yet. Log a move and the balances of both places follow.')
+      : soft('Nothing logged yet. Log a move and the balances of both places follow.')
   );
   // Arriving from "Log a spend": bring the log into view once, when the page is drawn.
   if (d.jump) {
@@ -140,10 +129,8 @@ export function logCard(p, again, now = new Date()) {
 export function investCard(p) {
   const s = investments(p);
   if (!s) return null;
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Investments'),
+  return panel(
+    'Investments',
     h(
       'ul',
       { class: 'list stmt' },
@@ -166,9 +153,7 @@ export function upToCard(p, go, now = new Date()) {
     h('summary', {}, 'Here\u2019s where you\u2019re up to'),
     h('p', {}, `${u.done} ${u.last}`),
     u.since ? h('p', {}, u.since) : null,
-    h(
-      'div',
-      { class: 'row' },
+    inRow(
       btn('Update balances', () => go('checkin'), u.due ? 'primary small' : 'ghost small'),
       btn('Log a move', () => go('statements'), 'ghost small')
     )
@@ -177,10 +162,8 @@ export function upToCard(p, go, now = new Date()) {
 
 // Everything open, by when: today, this week, this month, later. An empty group is left out.
 export const tasksCard = (p, su, now = new Date()) =>
-  h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'What to do, by when'),
+  panel(
+    'What to do, by when',
     tasksBy(p, su, now)
       .filter(g => g.items.length)
       .map(g => [
@@ -206,19 +189,13 @@ export function calendarCard(p, go, again, now = new Date()) {
     store.change(pp => (pp.a.payday = iso), `Next payday: ${dayMonth(date(iso))}`);
     again();
   };
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Cash flow calendar'),
-    h('p', { class: 'muted small' }, `${c.hub}, the next five weeks. It has ${money(c.start)} today.`),
+  return panel(
+    'Cash flow calendar',
+    fine(`${c.hub}, the next five weeks. It has ${money(c.start)} today.`),
     c.needsPayday
       ? [
           h('div', { class: 'label' }, 'When is your next payday?'),
-          h(
-            'div',
-            { class: 'chips wrap' },
-            next14.map(d => chip(wd(d), null, false, () => setDay(d)))
-          ),
+          chipRow(next14.map(d => chip(wd(d), null, false, () => setDay(d)))),
         ]
       : null,
     h(
@@ -254,9 +231,7 @@ export function calendarCard(p, go, again, now = new Date()) {
       )
     ),
     h('p', {}, c.line),
-    h(
-      'div',
-      { class: 'row' },
+    inRow(
       p.a.payday
         ? btn('Change payday', () => (store.change(pp => delete pp.a.payday, null, true), again()), 'ghost small')
         : null,
@@ -276,11 +251,9 @@ export function leftCard(p, go, again, now = new Date()) {
     store.change(pp => coverFrom(pp, c, now), 'Covered. Nothing on your plan moves.');
     again();
   };
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Left this month'),
-    h('p', { class: 'muted small' }, `Safe to spend: ${s.value}. ${s.sub}.`),
+  return panel(
+    'Left this month',
+    fine(`Safe to spend: ${s.value}. ${s.sub}.`),
     h(
       'ul',
       { class: 'list' },
@@ -292,11 +265,7 @@ export function leftCard(p, go, again, now = new Date()) {
           r.over
             ? [
                 h('small', { class: 'muted' }, r.route),
-                h(
-                  'div',
-                  { class: 'chips wrap' },
-                  r.covers.map(c => btn(c.label, cover(c), 'ghost small'))
-                ),
+                chipRow(r.covers.map(c => btn(c.label, cover(c), 'ghost small'))),
               ]
             : null
         )
@@ -316,10 +285,8 @@ export function leftCard(p, go, again, now = new Date()) {
 // On Money out: the budget pass by pass, Gut to Actual. The next pass has the button.
 export function passCard(p, go) {
   const b = passes(p);
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Your budget, pass by pass'),
+  return panel(
+    'Your budget, pass by pass',
     h(
       'ol',
       { class: 'list' },
@@ -339,7 +306,7 @@ export function passCard(p, go) {
         )
       )
     ),
-    b.line ? h('p', { class: 'muted small' }, b.line) : null
+    b.line ? fine(b.line) : null
   );
 }
 
@@ -360,7 +327,7 @@ export function stillCard(p, data, go, again, now = new Date()) {
     'details',
     { class: 'card fold', open: stillOpen, ontoggle: e => (stillOpen = e.target.open) },
     h('summary', {}, s.yearly ? `Your yearly review for ${s.year}: ${count}` : `Still true? ${count}`),
-    s.limits ? h('p', { class: 'muted small' }, s.limits) : null,
+    s.limits ? fine(s.limits) : null,
     h(
       'ul',
       { class: 'list' },

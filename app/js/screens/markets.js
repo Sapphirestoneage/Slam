@@ -3,10 +3,11 @@
 // take money out, Roth conversions, required withdrawals, and the one change that gets the plan to 90 of 100.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { lineChart } from '../chart.js?v=4647d968';
+import { fine, page, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, math, loadGlobal } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { lineChart } from '../chart.js?v=0479a4fe';
 import {
   factsOf,
   runPlan,
@@ -16,11 +17,11 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=4647d968';
-import { stopAges } from '../math/fi.js?v=4647d968';
-import { notCounted, stopChips, keep } from './later-top.js?v=4647d968';
-import { loadQuestions } from '../data.js?v=4647d968';
-import { money, short } from '../math/fmt.js?v=4647d968';
+} from '../math/retireplan.js?v=0479a4fe';
+import { stopAges } from '../math/fi.js?v=0479a4fe';
+import { notCounted, stopChips, keep } from './later-top.js?v=0479a4fe';
+import { loadQuestions } from '../data.js?v=0479a4fe';
+import { money, short } from '../math/fmt.js?v=0479a4fe';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.
@@ -38,10 +39,10 @@ function onTap(title, line, label, fill) {
         go.remove();
       } catch {
         go.disabled = false;
-        body.replaceChildren(h('p', { class: 'muted' }, 'That did not finish. Tap to try again.'));
+        body.replaceChildren(soft('That did not finish. Tap to try again.'));
       }
     });
-  return h('section', { class: 'card' }, h('h2', {}, title), h('p', { class: 'muted' }, terms(line)), go, body);
+  return panel(title, soft(terms(line)), go, body);
 }
 
 export async function markets(root, go, now = new Date()) {
@@ -54,45 +55,42 @@ export async function markets(root, go, now = new Date()) {
     again = () => markets(root, go, now),
     top = h('div', {}, working('Working. 1,000 markets take a moment.')),
     rest = h('div', {});
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan markets' },
-      btn('\u2190 Back to After work stops', () => go('later'), 'ghost small'),
-      h('h1', {}, 'Random markets'),
-      h('p', { class: 'muted' }, 'Your plan, run through 1,000 made-up markets. Nothing here changes your plan.'),
-      f
-        ? notCounted(p, data, again, {
-            ss: f.benefit > 0 && { v: f.benefit, estimated: f.estimated, claim: f.claim },
-            retired: f.retired,
-            tax:
-              `Until these two are answered, tax here is worked out for ` +
-              `${f.filing === 'joint' ? 'a couple filing together' : 'a single person'} with no state income tax.`,
-          })
-        : null,
-      f
-        ? stopChips(ages, f.stop, a => {
-            keep({ ...(store.get().later ?? {}), stop: a });
-            again();
-          })
-        : null,
-      top,
-      rest
-    )
+    go,
+    {
+      title: 'Random markets',
+      kind: 'plan markets',
+      up: btn('\u2190 Back to After work stops', () => go('later'), 'ghost small'),
+    },
+    soft('Your plan, run through 1,000 made-up markets. Nothing here changes your plan.'),
+    f
+      ? notCounted(p, data, again, {
+          ss: f.benefit > 0 && { v: f.benefit, estimated: f.estimated, claim: f.claim },
+          retired: f.retired,
+          tax:
+            `Until these two are answered, tax here is worked out for ` +
+            `${f.filing === 'joint' ? 'a couple filing together' : 'a single person'} with no state income tax.`,
+        })
+      : null,
+    f
+      ? stopChips(ages, f.stop, a => {
+          keep({ ...(store.get().later ?? {}), stop: a });
+          again();
+        })
+      : null,
+    top,
+    rest
   );
   if (!f) {
-    top.replaceChildren(h('p', { class: 'muted' }, 'This needs your age, spending and what you have invested.'));
+    top.replaceChildren(soft('This needs your age, spending and what you have invested.'));
     return;
   }
   let E;
   try {
     E = await loadEngine();
   } catch {
-    top.replaceChildren(
-      h('p', { class: 'muted' }, 'The random markets did not load. Check the connection and open this page again.')
-    );
+    top.replaceChildren(soft('The random markets did not load. Check the connection and open this page again.'));
     return;
   }
   const base = await soon(() => runPlan(E, f));
@@ -132,11 +130,7 @@ export async function markets(root, go, now = new Date()) {
         row('Spending in the first year, with health costs', money(base.first))
       ),
       math(base.how),
-      h(
-        'p',
-        { class: 'muted small' },
-        'This is a test of the plan, not a promise. Real markets will differ from all 1,000.'
-      )
+      fine('This is a test of the plan, not a promise. Real markets will differ from all 1,000.')
     )
   );
   rest.replaceChildren(
@@ -155,7 +149,7 @@ export async function markets(root, go, now = new Date()) {
               'li',
               { class: 'way' },
               h('div', { class: 'vtop' }, h('strong', {}, terms(w.name)), h('span', { class: 'pill' }, w.say)),
-              h('p', { class: 'muted small' }, w.line),
+              fine(w.line),
               h(
                 'ul',
                 { class: 'list stmt' },
@@ -253,20 +247,12 @@ export async function markets(root, go, now = new Date()) {
         );
       }
     ),
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', {}, 'The same plan through real history'),
-      h(
-        'p',
-        { class: 'muted' },
-        'Random markets are made up. The replay uses every real stretch of market history since 1871.'
-      ),
+    panel(
+      'The same plan through real history',
+      soft('Random markets are made up. The replay uses every real stretch of market history since 1871.'),
       btn('Open After work stops', () => go('later'), 'ghost')
     ),
-    h(
-      'p',
-      { class: 'muted small' },
+    fine(
       `${CREDIT} `,
       h(
         'a',

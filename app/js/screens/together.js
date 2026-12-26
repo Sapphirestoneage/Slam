@@ -2,12 +2,13 @@
 // A plan with other people in it: the people on the plan and the share link (both on the Share page), the read-only
 // page a link opens, and the coach's files and progress list. The words and the copies come from math/together.js;
 // the database calls are in auth.js. A part whose table is not in the database yet shows empty, and the app carries on.
-import { h, btn, mount, toast, loading } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import * as auth from '../auth.js?v=4647d968';
-import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=4647d968';
-import { road } from './road.js?v=4647d968';
-import { peopleCard as peopleFiles } from './invite.js?v=4647d968';
+import { fine, inRow, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, mount, toast, loading } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import * as auth from '../auth.js?v=0479a4fe';
+import { SHOWS, shareView, progressLine, filledLine } from '../math/together.js?v=0479a4fe';
+import { road } from './road.js?v=0479a4fe';
+import { peopleCard as peopleFiles } from './invite.js?v=0479a4fe';
 
 export const field = (label, attrs) =>
   h('label', { class: 'tfield' }, h('span', { class: 'small muted' }, label), h('input', attrs));
@@ -46,15 +47,9 @@ export async function peopleCard(again) {
     'details',
     { class: 'card fold' },
     h('summary', {}, `People on this plan: ${list.length + 1}`),
-    h(
-      'p',
-      { class: 'muted small' },
-      'Someone you share money with. A roommate who only splits the rent is not on your plan.'
-    ),
+    fine('Someone you share money with. A roommate who only splits the rent is not on your plan.'),
     auth.A.asked.map(a =>
-      h(
-        'div',
-        { class: 'row' },
+      inRow(
         h('span', {}, `${a.by} added you to their plan. Your own plan stays yours.`),
         btn(
           'Join their plan',
@@ -82,7 +77,7 @@ export async function peopleCard(again) {
               )
             )
           ),
-          h('div', { class: 'row' }, name, email, btn('Add a person', add, 'primary small')),
+          inRow(name, email, btn('Add a person', add, 'primary small')),
         ]
       : h('p', { class: 'small' }, `You are on a shared plan${p.email ? `, started by ${p.email}` : ''}.`)
   );
@@ -106,15 +101,9 @@ export function linkCard(again) {
       return toast('The link could not be made just now. Nothing is shared.');
     set(k => Object.assign(k, { token, on: true }));
   };
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'A link to your plan'),
-    h(
-      'p',
-      { class: 'muted small' },
-      'Whoever has the link sees a read-only copy: your road, your dates and your things to do.'
-    ),
+  return panel(
+    'A link to your plan',
+    fine('Whoever has the link sees a read-only copy: your road, your dates and your things to do.'),
     h('div', { class: 'label' }, 'Also show'),
     SHOWS.map(([id, label]) =>
       h(
@@ -131,9 +120,7 @@ export function linkCard(again) {
     l.on
       ? [
           h('p', { class: 'small linkout' }, linkOf(l.token)),
-          h(
-            'div',
-            { class: 'row' },
+          inRow(
             btn(
               'Copy the link',
               async () => (await navigator.clipboard?.writeText(linkOf(l.token)), toast('Copied.')),
@@ -141,11 +128,7 @@ export function linkCard(again) {
             ),
             btn('Turn the link off', () => set(k => (k.on = false)), 'ghost small')
           ),
-          h(
-            'p',
-            { class: 'muted small' },
-            'It shows your plan as it is each day. Turn it off and it stops working at once.'
-          ),
+          fine('It shows your plan as it is each day. Turn it off and it stops working at once.'),
         ]
       : btn(l.token ? 'Make a new link' : 'Make the link', make, 'primary small')
   );
@@ -157,10 +140,7 @@ export async function sharedScreen(root, token) {
   await auth.start();
   const got = await auth.readLink(token),
     v = got?.view;
-  const list = (title, rows, line) =>
-    rows?.length
-      ? h('section', { class: 'card' }, h('h2', {}, title), h('ul', { class: 'list' }, rows.map(line)))
-      : null;
+  const list = (title, rows, line) => (rows?.length ? panel(title, h('ul', { class: 'list' }, rows.map(line))) : null);
   const two = (a, b) => h('li', {}, h('span', {}, a), b ? h('strong', {}, b) : null);
   mount(
     root,
@@ -170,7 +150,7 @@ export async function sharedScreen(root, token) {
       h('h1', {}, 'A shared plan'),
       v
         ? [
-            h('p', { class: 'muted' }, `Read only. Last updated ${new Date(got.updated_at).toLocaleDateString()}.`),
+            soft(`Read only. Last updated ${new Date(got.updated_at).toLocaleDateString()}.`),
             road(v.road, () => {}),
             list('Numbers', v.numbers, n => two(n.label, n.value)),
             list('Things to do', v.todo, m => two(m.title, m.when)),
@@ -179,7 +159,7 @@ export async function sharedScreen(root, token) {
             list('What they owe', v.owe, x => two(x.name, x.bal)),
           ]
         : h('p', {}, 'This link is not on. Ask the person who sent it for a new one.'),
-      h('p', { class: 'muted small' }, 'Made with SLAM. ', h('a', { href: '#/start' }, 'Make your own plan'))
+      fine('Made with SLAM. ', h('a', { href: '#/start' }, 'Make your own plan'))
     )
   );
 }
@@ -211,11 +191,7 @@ export async function coachParts(open, names, total) {
             )
           ),
           totals
-            ? h(
-                'p',
-                { class: 'muted small' },
-                `Across all ${totals.people}: came for ${count(totals.why)}. Feels ${count(totals.feel)}.`
-              )
+            ? fine(`Across all ${totals.people}: came for ${count(totals.why)}. Feels ${count(totals.feel)}.`)
             : null
         )
       : null,

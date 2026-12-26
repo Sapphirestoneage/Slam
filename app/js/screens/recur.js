@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The two places you come back to: the monthly check-in (new balances, how money feels, what moved) and the
 // simulators (the game's twelve, on your plan). The numbers come from math/outlook.js and math/sims.js.
-import { h, btn, chip, math, rail, mount, toast, back } from '../ui.js?v=4647d968';
-import { loadSims } from '../data.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { lineChart } from '../chart.js?v=4647d968';
-import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=4647d968';
-import { audit, HOW } from '../math/audit.js?v=4647d968';
-import { forecast, monthOf } from '../math/forecast.js?v=4647d968';
-import { runSim, mine, EFFECTS } from '../math/sims.js?v=4647d968';
-import { realDebts } from '../math/picture.js?v=4647d968';
-import { homeAmounts } from '../math/homes.js?v=4647d968';
-import { level } from '../math/levels.js?v=4647d968';
-import { labelOf } from '../math/flow.js?v=4647d968';
-import { GONE } from '../math/rules.js?v=4647d968';
-import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=4647d968';
-import { compare } from './outlook.js?v=4647d968';
-import { library, scenCard, tryRow, graph } from './decks.js?v=4647d968';
-import { stillCard } from './keep.js?v=4647d968';
+import { backBtn, chipRow, fine, inRow, page, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, math, toast } from '../ui.js?v=0479a4fe';
+import { loadSims } from '../data.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { lineChart } from '../chart.js?v=0479a4fe';
+import { snapshot, checkin, checkedIn, outlook, FEELS, feelCheck, likelyNow } from '../math/outlook.js?v=0479a4fe';
+import { audit, HOW } from '../math/audit.js?v=0479a4fe';
+import { forecast, monthOf } from '../math/forecast.js?v=0479a4fe';
+import { runSim, mine, EFFECTS } from '../math/sims.js?v=0479a4fe';
+import { realDebts } from '../math/picture.js?v=0479a4fe';
+import { homeAmounts } from '../math/homes.js?v=0479a4fe';
+import { level } from '../math/levels.js?v=0479a4fe';
+import { labelOf } from '../math/flow.js?v=0479a4fe';
+import { GONE } from '../math/rules.js?v=0479a4fe';
+import { money, pct, num, dayMonth, typed } from '../math/fmt.js?v=0479a4fe';
+import { compare } from './outlook.js?v=0479a4fe';
+import { library, scenCard, tryRow, graph } from './decks.js?v=0479a4fe';
+import { stillCard } from './keep.js?v=0479a4fe';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
@@ -46,7 +47,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
     edits = {},
     lines = [...(p.accounts ?? []), ...(p.debts ?? [])].filter(x => !GONE.includes(x.status));
   let feel = null;
-  const feels = h('div', { class: 'chips wrap' });
+  const feels = chipRow();
   const drawFeels = () =>
     feels.replaceChildren(
       ...FEELS.map((l, i) =>
@@ -115,89 +116,81 @@ export function checkinScreen(root, go, data, now = new Date()) {
     L = level(p),
     hist = c.history,
     au = audit(p, data, now);
-  mount(
+  page(
     root,
-    rail(go),
+    go,
+    { title: 'Monthly check-in', kind: 'plan' },
+    soft('New balances, one minute. Then this page shows what moved.'),
+    m
+      ? h(
+          'section',
+          { class: 'card came' },
+          h('div', { class: 'label' }, `Since ${day(m.since)}`),
+          h(
+            'p',
+            { class: 'lead' },
+            `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. ` +
+              `Invested is ${signed(m.inv)}.`
+          ),
+          fine(
+            `Step ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`
+          )
+        )
+      : null,
+    hist.length > 1
+      ? panel(
+          'Net worth, check-in by check-in',
+          lineChart({
+            title: 'Net worth at each check-in',
+            xs: hist.map((_, i) => i),
+            ys: hist.map(s => s.nw ?? 0),
+            xLabel: i => day(hist[i].at),
+            yLabel: money,
+            tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}`,
+          })
+        )
+      : null,
     h(
-      'main',
-      { class: 'plan' },
-      h('h1', {}, 'Monthly check-in'),
-      h('p', { class: 'muted' }, 'New balances, one minute. Then this page shows what moved.'),
-      m
-        ? h(
-            'section',
-            { class: 'card came' },
-            h('div', { class: 'label' }, `Since ${day(m.since)}`),
-            h(
-              'p',
-              { class: 'lead' },
-              `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. ` +
-                `Invested is ${signed(m.inv)}.`
-            ),
-            h(
-              'p',
-              { class: 'muted small' },
-              `Step ${L.no} of ${L.of}: ${L.name}.${f.moved ? ` Money felt "${f.from}" at the start. Now: "${f.to}".` : ''}`
-            )
-          )
-        : null,
-      hist.length > 1
-        ? h(
-            'section',
-            { class: 'card' },
-            h('h2', {}, 'Net worth, check-in by check-in'),
-            lineChart({
-              title: 'Net worth at each check-in',
-              xs: hist.map((_, i) => i),
-              ys: hist.map(s => s.nw ?? 0),
-              xLabel: i => day(hist[i].at),
-              yLabel: money,
-              tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}`,
-            })
-          )
-        : null,
+      c.days === 0 ? 'details' : 'section',
+      { class: 'card' },
+      c.days === 0 ? h('summary', {}, h('strong', {}, 'Checked in today. Update again \u25b8')) : null,
       h(
-        c.days === 0 ? 'details' : 'section',
-        { class: 'card' },
-        c.days === 0 ? h('summary', {}, h('strong', {}, 'Checked in today. Update again \u25b8')) : null,
-        h(
-          'div',
-          { class: 'label' },
-          c.days == null
-            ? 'Your first check-in'
-            : c.days === 0
-              ? 'Today'
-              : `Last check-in ${c.days} ${c.days === 1 ? 'day' : 'days'} ago`
-        ),
-        h('h2', {}, 'What are the balances now?'),
-        h('p', { class: 'muted small' }, 'Leave the ones that did not move. Tap or type; rough is fine.'),
-        h('ul', { class: 'list ck' }, lines.map(balance)),
-        h('h2', {}, 'How do you feel about money right now?'),
-        feels,
-        btn('Save check-in', save, 'primary wide'),
-        btn('Add this month\u2019s bank file, so the plan learns', () => go('actual'), 'ghost wide')
+        'div',
+        { class: 'label' },
+        c.days == null
+          ? 'Your first check-in'
+          : c.days === 0
+            ? 'Today'
+            : `Last check-in ${c.days} ${c.days === 1 ? 'day' : 'days'} ago`
       ),
-      stillCard(p, data, go, () => checkinScreen(root, go, data, now), now),
-      // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
+      h('h2', {}, 'What are the balances now?'),
+      fine('Leave the ones that did not move. Tap or type; rough is fine.'),
+      h('ul', { class: 'list ck' }, lines.map(balance)),
+      h('h2', {}, 'How do you feel about money right now?'),
+      feels,
+      btn('Save check-in', save, 'primary wide'),
+      btn('Add this month\u2019s bank file, so the plan learns', () => go('actual'), 'ghost wide')
+    ),
+    stillCard(p, data, go, () => checkinScreen(root, go, data, now), now),
+    // The audit: every number, how old it is and how sure. Only the ones that need a look are listed.
+    h(
+      'details',
+      { class: 'card fold', open: au.todo.length && c.days === 0 ? true : null },
       h(
-        'details',
-        { class: 'card fold', open: au.todo.length && c.days === 0 ? true : null },
-        h(
-          'summary',
-          {},
-          `Is everything up to date? ${au.todo.length ? `${au.of - au.ok} of ${au.of} to look at` : 'All current'}`
-        ),
-        h('p', { class: 'muted small' }, HOW),
-        h(
-          'ul',
-          { class: 'list' },
-          au.todo.map(i =>
-            h(
-              'li',
-              { class: 'skill' },
-              h('div', {}, h('strong', {}, i.label), h('small', { class: 'muted' }, i.note)),
-              i.to ? btn(i.state === 'stale' ? 'Update' : 'Fix', () => go(i.to), 'ghost small') : null
-            )
+        'summary',
+        {},
+        `Is everything up to date? ${au.todo.length ? `${au.of - au.ok} of ${au.of} to look at` : 'All current'}`
+      ),
+      fine(HOW),
+      h(
+        'ul',
+        { class: 'list' },
+        au.todo.map(i =>
+          h(
+            'li',
+            { class: 'skill' },
+            h('div', {}, h('strong', {}, i.label), h('small', { class: 'muted' }, i.note)),
+            i.to ? btn(i.state === 'stale' ? 'Update' : 'Fix', () => go(i.to), 'ghost small') : null
           )
         )
       )
@@ -221,23 +214,16 @@ export async function sims(root, go, id, now = new Date()) {
     p = store.get(),
     sim = list.find(s => s.id === id);
   if (!sim)
-    return mount(
+    return page(
       root,
-      rail(go),
-      h(
-        'main',
-        { class: 'plan' },
-        btn('\u2190 What if', () => go('try'), 'ghost small'),
-        h('h1', {}, 'Big decisions'),
-        h(
-          'p',
-          { class: 'muted' },
-          'Try a decision before you make it. Your plan stays as it is until you tap "Use this in my plan" or make a sim your Main.'
-        ),
-        scenCard(p, () => sims(root, go, id, now), now),
-        btn('Change one thing: spend less, earn more, another age', () => go('whatif'), 'ghost wide'),
-        await library(go)
-      )
+      go,
+      { title: 'Big decisions', kind: 'plan', up: btn('\u2190 What if', () => go('try'), 'ghost small') },
+      soft(
+        'Try a decision before you make it. Your plan stays as it is until you tap "Use this in my plan" or make a sim your Main.'
+      ),
+      scenCard(p, () => sims(root, go, id, now), now),
+      btn('Change one thing: spend less, earn more, another age', () => go('whatif'), 'ghost wide'),
+      await library(go)
     );
   const own = mine(p, sim),
     x = { ...(p.sims?.[id] ?? {}) },
@@ -255,7 +241,7 @@ export async function sims(root, go, id, now = new Date()) {
     });
   let when = 0,
     added = false;
-  const whenRow = h('div', { class: 'chips wrap' });
+  const whenRow = chipRow();
   const paintWhen = () =>
     whenRow.replaceChildren(
       ...WHEN.map(([months, label]) =>
@@ -296,21 +282,12 @@ export async function sims(root, go, id, now = new Date()) {
               h('div', { class: 'label' }, 'Your plan, today → with this'),
               compare(base, withIt(r), now),
               outlook(r.q, now).left < 0
-                ? h(
-                    'p',
-                    { class: 'muted small' },
-                    'That is more than what is left over each month, so something else would have to give.'
-                  )
+                ? fine('That is more than what is left over each month, so something else would have to give.')
                 : null,
             ]
           : null,
         math(r.how),
-        sim.needs
-          ? [
-              h('p', { class: 'muted small' }, `What it depends on: ${sim.needs}`),
-              h('p', { class: 'muted small' }, `What you can do: ${sim.do}`),
-            ]
-          : null,
+        sim.needs ? [fine(`What it depends on: ${sim.needs}`), fine(`What you can do: ${sim.do}`)] : null,
         canSave && !added ? tryRow(() => ({ stretch: stretch(r) }), draw) : null,
         // This one does change the real plan, so it says so, says where the change lives, and offers Undo.
         canSave && !added
@@ -333,9 +310,7 @@ export async function sims(root, go, id, now = new Date()) {
             )
           : null,
         added
-          ? h(
-              'div',
-              { class: 'row' },
+          ? inRow(
               h('span', { class: 'muted small' }, 'In your real plan now, under Life ahead. You can remove it there.'),
               btn('Open Goals and life', () => go('life'), 'ghost small')
             )
@@ -351,7 +326,7 @@ export async function sims(root, go, id, now = new Date()) {
       // A number from your own plan gets its own chip when it is not one of the usual choices.
       opts =
         yours != null && !listed.some(o => o[0] === yours) ? [[yours, `Yours: ${pct(yours, 1)}`], ...listed] : listed,
-      row = h('div', { class: 'chips wrap' });
+      row = chipRow();
     if (!opts.length) return null;
     const paint = () =>
       row.replaceChildren(
@@ -375,24 +350,19 @@ export async function sims(root, go, id, now = new Date()) {
     return h('div', { class: 'pre' }, h('div', { class: 'label' }, i.label), row);
   };
   draw();
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan' },
-      btn('← Back', back, 'ghost small'),
-      h('h1', {}, sim.title),
-      h('p', { class: 'muted' }, sim.sub),
-      sim.inputs.length || canSave // nothing to tap: no empty card
-        ? h(
-            'section',
-            { class: 'card' },
-            sim.inputs.map(input),
-            canSave ? h('div', { class: 'pre' }, h('div', { class: 'label' }, 'When?'), whenRow) : null
-          )
-        : null,
-      out
-    )
+    go,
+    { title: sim.title, kind: 'plan', up: backBtn() },
+    soft(sim.sub),
+    sim.inputs.length || canSave // nothing to tap: no empty card
+      ? h(
+          'section',
+          { class: 'card' },
+          sim.inputs.map(input),
+          canSave ? h('div', { class: 'pre' }, h('div', { class: 'label' }, 'When?'), whenRow) : null
+        )
+      : null,
+    out
   );
 }

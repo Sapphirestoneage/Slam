@@ -2,15 +2,16 @@
 // From the More tab: every ratio, the quizzes and the card vault. The quizzes run on the one quiz engine and its
 // skins (js/math/quizcore.js, js/quiz/skins), and the cards are the game's library (game/data/cards2026.js): one copy
 // of each, loaded only when opened.
-import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=4647d968';
-import { loadDecks } from '../data.js?v=4647d968';
-import { loadTree } from './skills.js?v=4647d968';
-import { moreRatios } from '../math/depth.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { ratios } from '../math/ratios.js?v=4647d968';
-import { cardFit } from '../math/cardfit.js?v=4647d968';
-import { realDebts, isHeavy } from '../math/picture.js?v=4647d968';
-import { money, dayMonth } from '../math/fmt.js?v=4647d968';
+import { backBtn, chipRow, fine, page, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, math, rail, mount, loadGlobal, back, loading } from '../ui.js?v=0479a4fe';
+import { loadDecks } from '../data.js?v=0479a4fe';
+import { loadTree } from './skills.js?v=0479a4fe';
+import { moreRatios } from '../math/depth.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { ratios } from '../math/ratios.js?v=0479a4fe';
+import { cardFit } from '../math/cardfit.js?v=0479a4fe';
+import { realDebts, isHeavy } from '../math/picture.js?v=0479a4fe';
+import { money, dayMonth } from '../math/fmt.js?v=0479a4fe';
 
 // One ratio per line: the number, a bar with the benchmark in the middle, the target and where it comes from.
 export const ratioRows = rows =>
@@ -65,26 +66,21 @@ export async function ratiosScreen(root, go) {
       ['FIRE', card(ratios(p, 'fire'))],
       ['More', card(moreRatios(p))],
     ];
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan' },
-      btn('← Back', back, 'ghost small'),
-      h('h1', {}, 'All your ratios'),
-      h('p', { class: 'muted' }, 'The line in the middle of each bar is the benchmark.'),
-      sets.map(([name, rows]) =>
+    go,
+    { title: 'All your ratios', kind: 'plan', up: backBtn() },
+    soft('The line in the middle of each bar is the benchmark.'),
+    sets.map(([name, rows]) =>
+      h(
+        'section',
+        { class: 'card' },
         h(
-          'section',
-          { class: 'card' },
-          h(
-            'div',
-            { class: 'label' },
-            `${name} · ${rows.filter(r => r.ok).length} of ${rows.filter(r => r.ok != null).length} in range`
-          ),
-          ratioRows(rows)
-        )
+          'div',
+          { class: 'label' },
+          `${name} · ${rows.filter(r => r.ok).length} of ${rows.filter(r => r.ok != null).length} in range`
+        ),
+        ratioRows(rows)
       )
     )
   );
@@ -94,8 +90,8 @@ export async function ratiosScreen(root, go) {
 let QZ = null;
 const loadQuiz = () =>
   (QZ ??= Promise.all([
-    import('../../../js/math/quizcore.js?v=4647d968'),
-    import('../../../js/quiz/skins/index.js?v=4647d968'),
+    import('../../../js/math/quizcore.js?v=0479a4fe'),
+    import('../../../js/quiz/skins/index.js?v=0479a4fe'),
   ]).then(([core, skins]) => ({ ...core, SKINS: skins.WEB_SKINS.filter(s => !s.soon) })));
 
 export async function quiz(root, go, id) {
@@ -103,7 +99,7 @@ export async function quiz(root, go, id) {
   mount(root, top(), h('main', {}, loading()));
   const Q = await loadQuiz().catch(() => null),
     p = store.get();
-  if (!Q) return mount(root, top(), h('main', {}, h('p', { class: 'muted' }, 'The quizzes need a connection.')));
+  if (!Q) return mount(root, top(), h('main', {}, soft('The quizzes need a connection.')));
   const def = Q.SKINS.find(s => s.id === id);
   if (!def)
     return mount(
@@ -114,7 +110,7 @@ export async function quiz(root, go, id) {
         { class: 'plan' },
         btn('← Back', back, 'ghost small'),
         h('h1', {}, 'Quizzes'),
-        h('p', { class: 'muted' }, 'For fun, not tests. A few taps each. Each ends on a card with one next step.'),
+        soft('For fun, not tests. A few taps each. Each ends on a card with one next step.'),
         h(
           'div',
           { class: 'simlist' },
@@ -165,7 +161,7 @@ export async function quiz(root, go, id) {
           { class: 'chips' },
           opts.map(([v, l]) => chip(l, null, false, () => set(q.id, v)))
         ),
-        h('p', { class: 'muted small' }, `${F.answered + 1} of ${F.of}`),
+        fine(`${F.answered + 1} of ${F.of}`),
         last ? btn('← Back one', () => set(last), 'link') : null
       )
     );
@@ -188,14 +184,14 @@ export async function quiz(root, go, id) {
             { class: 'card came' },
             h('h1', {}, c.title),
             c.lines.map(l => h('p', {}, l)),
-            c.light ? h('p', { class: 'muted' }, c.light) : null,
+            c.light ? soft(c.light) : null,
             c.next?.label
               ? h('p', { class: 'lead' }, `Next: ${group ? `Open the ${group} skills` : c.next.label}`)
               : null,
             at ? btn('Open it in Learn', () => go(`skills?at=${at}`), 'primary') : null,
-            c.confidence ? h('p', { class: 'muted small' }, `${c.confidence.word}. ${c.note ?? ''}`) : null
+            c.confidence ? fine(`${c.confidence.word}. ${c.note ?? ''}`) : null
           )
-        : h('p', { class: 'muted' }, 'No clear read from these answers. Try it again.'),
+        : soft('No clear read from these answers. Try it again.'),
       btn(
         'Take it again',
         () => {
@@ -218,8 +214,7 @@ export async function cards(root, go) {
   mount(root, rail(go), h('main', {}, loading()));
   const lib = await loadGlobal('../game/data/cards2026.js', 'CARDS2026').catch(() => null),
     p = store.get();
-  if (!lib)
-    return mount(root, rail(go), h('main', {}, h('p', { class: 'muted' }, 'The card vault needs a connection.')));
+  if (!lib) return mount(root, rail(go), h('main', {}, soft('The card vault needs a connection.')));
   const banks = [...new Set(lib.offers.map(c => c.bank))],
     again = () => cards(root, go),
     show = (b, kind) => {
@@ -256,9 +251,7 @@ export async function cards(root, go) {
         )
       )
     ),
-    h(
-      'div',
-      { class: 'chips wrap' },
+    chipRow(
       chip('All banks', null, !bank, () => show(null, biz)),
       banks.map(b => chip(b, null, bank === b, () => show(b, biz)))
     ),
@@ -313,36 +306,29 @@ export async function cards(root, go) {
         )
       : null,
   ];
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan' },
-      btn('← Back', back, 'ghost small'),
-      h('h1', {}, 'Card vault'),
-      h('p', { class: 'muted' }, 'Is this card right for me? Each card is set next to your spending and your debts.'),
-      h('p', { class: 'muted small' }, `${lib.note} Offers as of ${day(lib.asOf)}.`),
-      same
-        ? h(
-            'section',
-            { class: 'card slim' },
-            h('div', {}, h('strong', {}, 'A new card can wait'), h('small', {}, held.note)),
-            realDebts(p).some(isHeavy) ? btn('See my debt plan', () => go('sims/order'), 'primary small') : null
-          )
-        : h(
-            'p',
-            { class: 'muted small' },
-            '"Could fit" means no check here rules the card out. It is not a yes: a "?" inside a card is yours to look up.'
-          ),
-      same
-        ? h(
-            'details',
-            { class: 'card fold', open: peek ? true : null, ontoggle: e => (peek = e.target.open) },
-            h('summary', {}, 'Look at the cards anyway'),
-            shelf
-          )
-        : shelf
-    )
+    go,
+    { title: 'Card vault', kind: 'plan', up: backBtn() },
+    soft('Is this card right for me? Each card is set next to your spending and your debts.'),
+    fine(`${lib.note} Offers as of ${day(lib.asOf)}.`),
+    same
+      ? h(
+          'section',
+          { class: 'card slim' },
+          h('div', {}, h('strong', {}, 'A new card can wait'), h('small', {}, held.note)),
+          realDebts(p).some(isHeavy) ? btn('See my debt plan', () => go('sims/order'), 'primary small') : null
+        )
+      : fine(
+          '"Could fit" means no check here rules the card out. It is not a yes: a "?" inside a card is yours to look up.'
+        ),
+    same
+      ? h(
+          'details',
+          { class: 'card fold', open: peek ? true : null, ontoggle: e => (peek = e.target.open) },
+          h('summary', {}, 'Look at the cards anyway'),
+          shelf
+        )
+      : shelf
   );
 }

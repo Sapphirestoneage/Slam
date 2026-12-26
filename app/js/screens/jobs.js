@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Jobs and ranking for accounts and cards: which one is the main hub, the main card, a savings bucket, a backup; and
 // a Reorder view where lines are dragged (or nudged with the arrows) into rank order.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import { JOBS, ONE_ONLY, BUCKETS, JOB_KINDS } from '../math/rules.js?v=4647d968';
+import { chipRow, fine } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import { JOBS, ONE_ONLY, BUCKETS, JOB_KINDS } from '../math/rules.js?v=0479a4fe';
 
 export const hasJobs = x => JOB_KINDS.includes(x.kind);
 export const jobName = x => (JOBS[x.kind === 'card' ? 'card' : 'accounts'].find(([k]) => k === x.role) ?? [])[1];
@@ -13,15 +14,9 @@ export function jobPicker(x, setJob, setBucket) {
   return h(
     'div',
     {},
-    h(
-      'div',
-      { class: 'chips wrap' },
-      jobs.map(([k, l, sub]) => chip(l, sub, x.role === k, () => setJob(x.id, x.role === k ? null : k)))
-    ),
+    chipRow(jobs.map(([k, l, sub]) => chip(l, sub, x.role === k, () => setJob(x.id, x.role === k ? null : k)))),
     x.role === 'save'
-      ? h(
-          'div',
-          { class: 'chips wrap' },
+      ? chipRow(
           BUCKETS.map(([k, l]) => chip(l, null, x.bucket === k, () => setBucket(x.id, x.bucket === k ? null : k)))
         )
       : null
@@ -91,7 +86,7 @@ export function reorder(items, label, save, done, hint = 'Number 1 is the one yo
   return h(
     'div',
     { class: 'card' },
-    h('p', { class: 'muted small' }, `Drag the ☰ handle, or use the arrows. ${hint}`),
+    fine(`Drag the ☰ handle, or use the arrows. ${hint}`),
     ul,
     btn('Done reordering', done, 'primary wide')
   );

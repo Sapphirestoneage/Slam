@@ -3,30 +3,31 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=4647d968';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=4647d968';
-import { openBar, roughBar } from './openbars.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { steps, stillOpen } from '../flow.js?v=4647d968';
-import { guesses } from '../math/sharpen.js?v=4647d968';
-import { returnOf, drawOf } from '../math/retire.js?v=4647d968';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=4647d968';
-import { numberFor } from '../math/moves.js?v=4647d968';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=4647d968';
-import { focusAll } from '../math/focus.js?v=4647d968';
-import { checkinCard } from './recur.js?v=4647d968';
-import { audit } from '../math/audit.js?v=4647d968';
-import { road } from './road.js?v=4647d968';
-import { todoBox, sessionCard } from './setup.js?v=4647d968';
-import { upToCard, logSpend } from './keep.js?v=4647d968';
-import { calLink, sharpenCard } from './outlook.js?v=4647d968';
-import * as auth from '../auth.js?v=4647d968';
-import { pct, dayMonth } from '../math/fmt.js?v=4647d968';
-import { lead } from '../math/live.js?v=4647d968';
-import { checkin } from '../math/outlook.js?v=4647d968';
-import { pieces } from '../math/onepage.js?v=4647d968';
-import { gentleHero, bigNumbers } from './livecall.js?v=4647d968';
+import { fine, inRow, soft } from '../parts.js?v=0479a4fe';
+import { gather } from '../math/gather.js?v=0479a4fe';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=0479a4fe';
+import { openBar, roughBar } from './openbars.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { steps, stillOpen } from '../flow.js?v=0479a4fe';
+import { guesses } from '../math/sharpen.js?v=0479a4fe';
+import { returnOf, drawOf } from '../math/retire.js?v=0479a4fe';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=0479a4fe';
+import { numberFor } from '../math/moves.js?v=0479a4fe';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=0479a4fe';
+import { focusAll } from '../math/focus.js?v=0479a4fe';
+import { checkinCard } from './recur.js?v=0479a4fe';
+import { audit } from '../math/audit.js?v=0479a4fe';
+import { road } from './road.js?v=0479a4fe';
+import { todoBox, sessionCard } from './setup.js?v=0479a4fe';
+import { upToCard, logSpend } from './keep.js?v=0479a4fe';
+import { calLink, sharpenCard } from './outlook.js?v=0479a4fe';
+import * as auth from '../auth.js?v=0479a4fe';
+import { pct, dayMonth } from '../math/fmt.js?v=0479a4fe';
+import { lead } from '../math/live.js?v=0479a4fe';
+import { checkin } from '../math/outlook.js?v=0479a4fe';
+import { pieces } from '../math/onepage.js?v=0479a4fe';
+import { gentleHero, bigNumbers } from './livecall.js?v=0479a4fe';
 
 export function sureness(p, data) {
   const typed = steps(p, data)
@@ -61,7 +62,7 @@ export function plan(root, data, go) {
     { class: 'hero' },
     h('div', { class: 'label' }, `${came[0] ? came[0].came : 'Am I okay?'} · ${sure.says}`),
     h('h1', {}, came[0] ? terms(came[0].head) : st.line),
-    came[0]?.more ? h('p', { class: 'muted' }, terms(came[0].more)) : null,
+    came[0]?.more ? soft(terms(came[0].more)) : null,
     ld.gentle ? null : stepBar(p, st, go, now)
   );
   const top = ld.gentle ? gentleHero(ld, [stepBar(p, st, go, now)]) : hero,
@@ -86,9 +87,7 @@ export function plan(root, data, go) {
       btn('Open', () => go('tasks'), 'ghost small')
     )
   );
-  const foot = h(
-    'p',
-    { class: 'muted small' },
+  const foot = fine(
     `Numbers are in today’s dollars. Returns assume ${pct(returnOf(p))} a year after ` +
       `inflation and a ${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
   );
@@ -187,9 +186,7 @@ export function wholeList(p, go, now, again, desk = false) {
         { class: 'card came' },
         h('summary', {}, `You came for: ${came.map(x => x.came.toLowerCase()).join(', ')}`),
         came.length > 1
-          ? h(
-              'p',
-              { class: 'muted small' },
+          ? fine(
               p.a.why_ranked
                 ? 'In your order. Tap Move up to change it.'
                 : 'In the order your numbers say matters most. Tap Move up to put them in yours.'
@@ -347,15 +344,11 @@ export function moveCard(m, i, go) {
     m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
     h('p', {}, terms(m.why)),
     m.id === 'payday'
-      ? h(
-          'div',
-          { class: 'row' },
+      ? inRow(
           btn('Update balances', () => go('checkin'), 'primary small'),
           btn('Log what I moved', () => go('statements'), 'ghost small')
         )
-      : h(
-          'div',
-          { class: 'row' },
+      : inRow(
           btn('I did this', () => mark('done'), 'primary small'),
           calLink(m),
           btn('Not now', () => mark('later'), 'ghost small'),

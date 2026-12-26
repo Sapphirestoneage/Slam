@@ -2,19 +2,20 @@
 // File links. The admin's side: "Add a person" (a name is enough), the card with their link (copy it, text it,
 // show it as a QR code) and the list of people with where each link stands. The person's side: the join page the
 // link opens. The words and the token come from math/invite.js; the database calls are in auth.js.
-import { h, btn, mount, toast } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import * as auth from '../auth.js?v=4647d968';
-import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=4647d968';
-import { qr } from '../math/qr.js?v=4647d968';
-import { fillBlanks } from '../math/together.js?v=4647d968';
-import { withDevice } from '../math/device.js?v=4647d968';
+import { fine, inRow, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, mount, toast } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import * as auth from '../auth.js?v=0479a4fe';
+import { joinLink, inviteText, smsHref, inviteStatus, newestByFile, splitJoined } from '../math/invite.js?v=0479a4fe';
+import { qr } from '../math/qr.js?v=0479a4fe';
+import { fillBlanks } from '../math/together.js?v=0479a4fe';
+import { withDevice } from '../math/device.js?v=0479a4fe';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The link as a QR code: one square of the picture for each square of the grid, with a quiet edge around it.
 function qrPicture(link) {
   const grid = qr(link);
-  if (!grid) return h('p', { class: 'muted small' }, 'This link is too long for a QR code. Copy it or text it.');
+  if (!grid) return fine('This link is too long for a QR code. Copy it or text it.');
   const svg = document.createElementNS(SVG, 'svg'),
     path = document.createElementNS(SVG, 'path');
   svg.setAttribute('viewBox', `-4 -4 ${grid.length + 8} ${grid.length + 8}`);
@@ -52,7 +53,7 @@ function linkCard(name, token) {
     ),
     spot,
     h('p', { class: 'linkout small' }, link),
-    h('p', { class: 'muted small' }, 'It works once, for 14 days. It shows only now: make a new link if you lose it.')
+    fine('It works once, for 14 days. It shows only now: make a new link if you lose it.')
   );
 }
 
@@ -65,7 +66,7 @@ export async function peopleCard(open) {
     name = h('input', { type: 'text', maxlength: 80, autocomplete: 'off', id: 'addname' }),
     msg = h('p', { class: 'msg', role: 'status' });
   const fill = f => open({ data: { ...f.data, email: f.name ?? f.email }, start: f.id }, 'plan');
-  const none = h('p', { class: 'muted small' }, 'Nobody yet. Add a person and text them their link.');
+  const none = fine('Nobody yet. Add a person and text them their link.');
   const show = (f, token) => (
     none.remove(),
     made.replaceChildren(
@@ -107,8 +108,8 @@ export async function peopleCard(open) {
       'div',
       { class: 'form' },
       h('label', { class: 'label', for: 'addname' }, 'Their name'),
-      h('div', { class: 'row' }, name, btn('Save', add, 'primary')),
-      h('p', { class: 'muted small' }, 'A first name is enough. You get a link to text them.'),
+      inRow(name, btn('Save', add, 'primary')),
+      fine('A first name is enough. You get a link to text them.'),
       msg
     )
   );
@@ -122,9 +123,7 @@ export async function peopleCard(open) {
       h('div', {}, h('strong', {}, f.name ?? f.email), ' ', h('span', { class: 'pill' }, label)),
       f.claimed_at
         ? null
-        : h(
-            'div',
-            { class: 'row' },
+        : inRow(
             btn('Fill in', () => fill(f), 'ghost small'),
             f.name ? btn('New link', () => again(f), 'ghost small') : null,
             st?.live ? btn('Cancel link', () => cancel(f), 'ghost small') : null,
@@ -132,10 +131,8 @@ export async function peopleCard(open) {
           )
     );
   };
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'People'),
+  return panel(
+    'People',
     auth.A.admin ? form : null,
     made,
     files.length ? h('ul', { class: 'list' }, split.current.map(row)) : none,
@@ -153,7 +150,7 @@ export async function peopleCard(open) {
 // ---- The join page: what the link opens. token: from the link, or the one kept from before. ----
 export async function join(root, go, fromLink) {
   const page = (...kids) => mount(root, h('main', { class: 'start join' }, ...kids));
-  page(h('p', { class: 'muted' }, 'One moment...'));
+  page(soft('One moment...'));
   await auth.start();
   const token = fromLink || auth.pendingClaim();
   const gone = async () => {
@@ -184,7 +181,7 @@ export async function join(root, go, fromLink) {
   // see: may Eli see the plan (coach on). A file Eli made for a new person is coach-on; someone who already has a
   // plan is asked, and their answer sets it.
   const take = async see => {
-    page(h('p', { class: 'muted' }, 'Getting your plan...'));
+    page(soft('Getting your plan...'));
     const got = await auth.claimFile(token);
     if (got?.status !== 'ok') return gone();
     store.setWho(auth.A.user.email.split('@')[0]);
@@ -235,16 +232,14 @@ export async function join(root, go, fromLink) {
     draw();
     page(
       h('h1', {}, `Hi ${name}, Eli set up your plan.`),
-      h('p', { class: 'muted' }, `You are signed in as ${auth.A.user.email}.`),
+      soft(`You are signed in as ${auth.A.user.email}.`),
       has
         ? h(
             'section',
             { class: 'card form', id: 'letsee' },
             h('strong', {}, 'Let Eli see this plan?'),
             pick,
-            h(
-              'p',
-              { class: 'muted small' },
+            fine(
               'You already have a plan here. Your answers stay; Eli only fills the blanks. You can change this in ',
               h('a', { href: '#/settings' }, 'Settings'),
               ' at any time.'

@@ -2,9 +2,10 @@
 // What to gather (math/gather.js): the papers the plan still needs, each with what it is for, where to find it, and
 // the screen that takes it in. A line ticks itself when the plan holds what the paper gives. "I have it" and "Not for
 // me" are the person's own ticks. Copy the list sends it to someone as a message (a coach to a client before a call).
-import { h, btn, rail, mount, toast } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { gather, gatherText } from '../math/gather.js?v=4647d968';
+import { inRow, page, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, toast } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { gather, gatherText } from '../math/gather.js?v=0479a4fe';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {
@@ -51,36 +52,30 @@ function gatherScreen(root, go) {
           )
         )
       : null;
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'place gather' },
-      h('h1', {}, 'What to gather'),
-      h('p', { class: 'lead' }, `${g.got} of ${g.of} in. Each one turns a guess into an exact number.`),
-      btn('Bring your documents: let a file fill the numbers in', () => go('docs'), 'ghost small'),
-      open.length ? btn('Copy the list as a message', copy, 'ghost small') : null,
-      open.map(i =>
-        h(
-          'section',
-          { class: 'card need' },
-          h('strong', {}, i.what),
-          h('p', {}, i.why),
-          h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), h('p', { class: 'muted' }, i.find)),
-          h(
-            'div',
-            { class: 'row' },
-            btn(i.to === 'actual' ? 'Add the file' : 'Enter it', () => go(i.to), 'primary small'),
-            btn('I have it', () => mark(i.id, 'have', again), 'ghost small', { 'aria-label': `I have it: ${i.what}` }),
-            btn('Not for me', () => mark(i.id, 'na', again), 'ghost small', { 'aria-label': `Not for me: ${i.what}` })
-          )
+    go,
+    { title: 'What to gather', kind: 'place gather' },
+    h('p', { class: 'lead' }, `${g.got} of ${g.of} in. Each one turns a guess into an exact number.`),
+    btn('Bring your documents: let a file fill the numbers in', () => go('docs'), 'ghost small'),
+    open.length ? btn('Copy the list as a message', copy, 'ghost small') : null,
+    open.map(i =>
+      h(
+        'section',
+        { class: 'card need' },
+        h('strong', {}, i.what),
+        h('p', {}, i.why),
+        h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), soft(i.find)),
+        inRow(
+          btn(i.to === 'actual' ? 'Add the file' : 'Enter it', () => go(i.to), 'primary small'),
+          btn('I have it', () => mark(i.id, 'have', again), 'ghost small', { 'aria-label': `I have it: ${i.what}` }),
+          btn('Not for me', () => mark(i.id, 'na', again), 'ghost small', { 'aria-label': `Not for me: ${i.what}` })
         )
-      ),
-      open.length ? null : h('p', { class: 'muted' }, 'Nothing left to gather.'),
-      quiet('In', done, 'Undo'),
-      quiet('Not for me', na, 'Bring back')
-    )
+      )
+    ),
+    open.length ? null : soft('Nothing left to gather.'),
+    quiet('In', done, 'Undo'),
+    quiet('Not for me', na, 'Bring back')
   );
 }
 export { gatherScreen as gather };

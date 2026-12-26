@@ -3,20 +3,19 @@
 // the kinds), which card, loan or account a statement belongs to (asked before a number is written), and which of
 // two sources is right when they disagree: one question for a whole paper that came in twice, or one for each
 // value. This file only asks and shows; the answers are written by math/docfields.js.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { SOURCE, KIND_NAME } from '../math/docread.js?v=4647d968';
-import { confirm } from '../math/docfields.js?v=4647d968';
-import { show } from '../math/doccheck.js?v=4647d968';
+import { chipRow, fine, inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { SOURCE, KIND_NAME } from '../math/docread.js?v=0479a4fe';
+import { confirm } from '../math/docfields.js?v=0479a4fe';
+import { show } from '../math/doccheck.js?v=0479a4fe';
 
 const paper = k => KIND_NAME[k].replace(/^an? /, '');
 
 // Every kind of paper as a tap, so the page's guess is never the only way on. readAs(kind) reads the file as that.
 const kindTaps = (not, readAs) =>
-  h(
-    'div',
-    { class: 'chips wrap' },
+  chipRow(
     Object.keys(KIND_NAME)
       .filter(k => k !== not)
       .map(k => chip(paper(k)[0].toUpperCase() + paper(k).slice(1), null, false, () => readAs(k)))
@@ -29,9 +28,7 @@ export function otherKind(mine, readAs, toTaps, draw) {
     'div',
     { class: 'docask' },
     h('p', {}, `This looks like ${KIND_NAME[kind]}.`),
-    h(
-      'div',
-      { class: 'row' },
+    inRow(
       btn(`Use it as ${KIND_NAME[kind]}`, () => readAs(kind), 'primary small'),
       btn(
         'It is something else',
@@ -44,9 +41,7 @@ export function otherKind(mine, readAs, toTaps, draw) {
       ),
       btn('Enter it by taps', toTaps, 'ghost small')
     ),
-    mine.any
-      ? [h('p', { class: 'muted small' }, 'Tap what it is and we read it as that.'), kindTaps(kind, readAs)]
-      : null
+    mine.any ? [fine('Tap what it is and we read it as that.'), kindTaps(kind, readAs)] : null
   );
 }
 
@@ -66,14 +61,10 @@ export function whichAsk(mine, pick) {
     'div',
     { class: 'docask' },
     h('strong', {}, ask.ask),
-    h(
-      'p',
-      { class: 'muted small' },
+    fine(
       `We read ${SOURCE[kind]}${ask.about ? ` (${ask.about})` : ''}. Nothing changes in your plan until you tap one.`
     ),
-    h(
-      'div',
-      { class: 'chips wrap' },
+    chipRow(
       ask.lines.map(l => chip(l.name, l.has ? `${l.has} in your plan now` : null, false, () => pick(l.id))),
       chip(ask.fresh, null, false, () => pick('new'))
     )
@@ -93,13 +84,8 @@ function clashRow(mine, c, draw) {
     'div',
     { class: 'docask' },
     h('strong', {}, terms(c.label)),
-    h('p', { class: 'muted small' }, 'Two sources say different things. Which one is right?'),
-    h(
-      'div',
-      { class: 'row' },
-      one(c.a, word(c.a, c.b)),
-      one(c.b, c.a.from === c.b.from ? 'this file' : SOURCE[c.b.from])
-    )
+    fine('Two sources say different things. Which one is right?'),
+    inRow(one(c.a, word(c.a, c.b)), one(c.b, c.a.from === c.b.from ? 'this file' : SOURCE[c.b.from]))
   );
 }
 
@@ -121,7 +107,7 @@ function allAsk(mine, same, draw) {
     'div',
     { class: 'docask' },
     h('strong', {}, `This ${name} and the one from before differ on ${same.length} things.`),
-    h('p', { class: 'muted small' }, `Is this file the newer ${name}? Use the newer one for all of these?`),
+    fine(`Is this file the newer ${name}? Use the newer one for all of these?`),
     h(
       'ul',
       { class: 'list docboth' },
@@ -135,9 +121,7 @@ function allAsk(mine, same, draw) {
         )
       )
     ),
-    h(
-      'div',
-      { class: 'row' },
+    inRow(
       btn(`Yes, use this file for all ${same.length}`, settle('b'), 'primary small'),
       btn('No, keep the one from before', settle('a'), 'ghost small'),
       btn(

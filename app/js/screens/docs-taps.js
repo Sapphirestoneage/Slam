@@ -4,15 +4,16 @@
 // yet, each one a slim row that opens on a tap: amounts to tap where the app has them, a box with a border, then
 // Guess / Close / Exact. The same fields a file fills (math/doclist.js), saved the same way (enter in
 // math/docfields.js). A statement asks which card, loan or account it is before a number is entered.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { FIELDS, KIND_NAME } from '../math/docread.js?v=4647d968';
-import { enter, openFields, whichLine } from '../math/docfields.js?v=4647d968';
-import { typedAmount } from '../math/docpaper.js?v=4647d968';
-import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
-import { field, fieldPickers } from './ledger-fields.js?v=4647d968';
+import { chipRow, fine, inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { FIELDS, KIND_NAME } from '../math/docread.js?v=0479a4fe';
+import { enter, openFields, whichLine } from '../math/docfields.js?v=0479a4fe';
+import { typedAmount } from '../math/docpaper.js?v=0479a4fe';
+import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
+import { field, fieldPickers } from './ledger-fields.js?v=0479a4fe';
 
 // What was tapped this visit and is not a number of the plan: which kind of statement, the last 4, the kind of
 // account, which line of a list the paper belongs to, and the one row that is open. Kept in memory only.
@@ -92,9 +93,7 @@ function numberBox(kind, f, redraw) {
 // A choice: one tap. A quiet choice (the kind of account) waits in memory until a number is entered with it.
 function pickBox(kind, f, redraw) {
   const cur = f.quiet ? draft[kind]?.[f.k] : store.get().docs?.values?.[keyOf(kind, f)]?.v;
-  return h(
-    'div',
-    { class: 'chips wrap' },
+  return chipRow(
     f.picks.map(([v, label]) =>
       chip(label, null, cur === v, () => {
         if (!f.quiet) return save(kind, f, v, 'exact', redraw);
@@ -157,9 +156,7 @@ function whichBox(kind, ask, redraw) {
   };
   return field(
     ask.ask,
-    h(
-      'div',
-      { class: 'chips wrap' },
+    chipRow(
       ask.lines.map(l => chip(l.name, l.has ? `${l.has} in your plan now` : null, lineOf[kind] === l.id, tap(l.id))),
       chip(ask.fresh, null, lineOf[kind] === 'new', tap('new'))
     )
@@ -175,9 +172,7 @@ export function tapFields(card, redraw) {
       card.kinds.length > 1
         ? field(
             'Which one is it?',
-            h(
-              'div',
-              { class: 'chips wrap' },
+            chipRow(
               card.kinds.map(k =>
                 chip(name(k)[0].toUpperCase() + name(k).slice(1), null, k === kind, () => {
                   kindPicked[card.id] = k;
@@ -209,7 +204,7 @@ export function tapFields(card, redraw) {
               ? field(`${f.label} (if you have more than one)`, last4Box(kind, f, redraw))
               : field(terms(f.label), pickBox(kind, f, redraw))
           ),
-          need.length ? null : h('p', { class: 'muted small' }, 'Everything this paper usually shows is in.'),
+          need.length ? null : fine('Everything this paper usually shows is in.'),
           tapRows(kind, need, redraw),
           more.length
             ? h(
@@ -225,12 +220,7 @@ export function tapFields(card, redraw) {
 
 // Change one value: a box (or the choices) and Save. done(value) gets the new value, as the plan keeps it.
 export function changeBox(row, shown, done) {
-  if (row.kind === 'pick')
-    return h(
-      'div',
-      { class: 'chips wrap' },
-      row.picks.map(([v, label]) => chip(label, null, row.v === v, () => done(v)))
-    );
+  if (row.kind === 'pick') return chipRow(row.picks.map(([v, label]) => chip(label, null, row.v === v, () => done(v))));
   const percent = row.kind === 'percent',
     box = h('input', {
       type: 'text',
@@ -246,9 +236,7 @@ export function changeBox(row, shown, done) {
       else done(percent ? n / 100 : n);
     };
   box.addEventListener('keydown', e => e.key === 'Enter' && use());
-  return h(
-    'div',
-    { class: 'row' },
+  return inRow(
     h('span', { class: 'unit' }, percent ? '%' : row.kind === 'last4' ? '#' : '$'),
     box,
     h('button', { class: 'btn primary small', type: 'button', onclick: use }, 'Save'),

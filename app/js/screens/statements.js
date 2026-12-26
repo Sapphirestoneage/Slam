@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=4647d968';
-import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=4647d968';
-import { payRows } from '../math/tax.js?v=4647d968';
-import { keyDates } from '../math/outlook.js?v=4647d968';
-import { rankFor } from '../math/sharpen.js?v=4647d968';
-import { steps } from '../flow.js?v=4647d968';
-import { labelOf } from '../math/flow.js?v=4647d968';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=4647d968';
-import { logCard, investCard } from './keep.js?v=4647d968';
+import { chipRow, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=0479a4fe';
+import { takeHome, leftOver, netWorth, minimums, realDebts, business, couple } from '../math/picture.js?v=0479a4fe';
+import { payRows } from '../math/tax.js?v=0479a4fe';
+import { keyDates } from '../math/outlook.js?v=0479a4fe';
+import { rankFor } from '../math/sharpen.js?v=0479a4fe';
+import { steps } from '../flow.js?v=0479a4fe';
+import { labelOf } from '../math/flow.js?v=0479a4fe';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=0479a4fe';
+import { logCard, investCard } from './keep.js?v=0479a4fe';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -47,10 +48,8 @@ export function statements(root, go, data) {
     h(
       'main',
       { class: 'plan' },
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'Net worth'),
+      panel(
+        'Net worth',
         h(
           'ul',
           { class: 'flow' },
@@ -80,10 +79,8 @@ export function statements(root, go, data) {
         ),
         math(nw.how)
       ),
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'Cash flow, a month'),
+      panel(
+        'Cash flow, a month',
         h(
           'ul',
           { class: 'list stmt' },
@@ -104,10 +101,8 @@ export function statements(root, go, data) {
       ),
       investCard(p),
       logCard(p, () => statements(root, go, data), now),
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'Key dates'),
+      panel(
+        'Key dates',
         h(
           'ul',
           { class: 'list stmt' },
@@ -121,9 +116,7 @@ export function statements(root, go, data) {
           )
         ),
         h('h2', {}, 'Which date do you want to be more sure about?'),
-        h(
-          'div',
-          { class: 'chips wrap' },
+        chipRow(
           dates.map(d =>
             chip(d.label, null, picked === d.id, () => {
               picked = picked === d.id ? null : d.id;
@@ -164,7 +157,7 @@ export function statements(root, go, data) {
                   )
                 )
               )
-            : h('p', { class: 'muted' }, 'None of your guesses moves this date. It is as sure as your numbers.')
+            : soft('None of your guesses moves this date. It is as sure as your numbers.')
           : null
       ),
       btn('Back to my plan', () => go('plan'), 'ghost wide')

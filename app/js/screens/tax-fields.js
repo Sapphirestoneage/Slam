@@ -2,12 +2,13 @@
 // The parts My paycheck and the Tax view share: one number kept in p.pay or p.taxx (quick taps beside a box, then
 // Guess / Close / Exact: the picker of ledger-fields.js), a fold that stays open when the screen redraws, a list of
 // lines with "Show the math", and the taps for filing status and state when the plan does not have them yet.
-import { h, btn, chip, math, info } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { fieldPickers, field } from './ledger-fields.js?v=4647d968';
-import { amount } from './amount.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
+import { chipRow, fine, panel } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, math, info } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { fieldPickers, field } from './ledger-fields.js?v=0479a4fe';
+import { amount } from './amount.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
 
 // Read and write one value by its path inside a part of the plan: at(p.pay, 'pretax.k401').
 export const at = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
@@ -105,9 +106,7 @@ export function facts(p, data, redraw) {
     taps = id =>
       field(
         terms(q(id).ask),
-        h(
-          'div',
-          { class: 'chips wrap' },
+        chipRow(
           q(id).options.map(([v, label, sub]) =>
             chip(label, sub || null, a[id] === v, () => {
               store.answer(id, v, null, `Changed: ${q(id).short}`);
@@ -120,9 +119,7 @@ export function facts(p, data, redraw) {
   const rateOpen = a.state === 'other' && a.state_rate == null && p.st?.state_rate !== 'skip',
     missing = !a.filing || !a.state || rateOpen;
   if (!missing && !changing)
-    return h(
-      'p',
-      { class: 'muted small' },
+    return fine(
       `${word('filing')} \u00b7 ${word('state')} `,
       btn(
         'Change',
@@ -133,10 +130,8 @@ export function facts(p, data, redraw) {
         'link'
       )
     );
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Two things the tax goes by'),
+  return panel(
+    'Two things the tax goes by',
     a.filing && !changing ? null : taps('filing'),
     a.state && !changing ? null : taps('state'),
     rateOpen || (changing && a.state === 'other')

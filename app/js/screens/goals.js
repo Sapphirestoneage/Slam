@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { leftOver } from '../math/picture.js?v=4647d968';
-import { goalPlans, GOALS } from '../math/goalplans.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
+import { chipRow, fine, panel } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { leftOver } from '../math/picture.js?v=0479a4fe';
+import { goalPlans, GOALS } from '../math/goalplans.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const WHENS = [
@@ -23,7 +24,7 @@ export function goalsCard(p, go, redraw) {
     draft = {},
     form = h('div', { class: 'hide' });
   const pick = (label, key, options) => {
-    const row = h('div', { class: 'chips wrap' });
+    const row = chipRow();
     const paint = () =>
       row.replaceChildren(
         ...options.map(([v, l]) =>
@@ -69,10 +70,8 @@ export function goalsCard(p, go, redraw) {
     }, 'Goal removed');
     redraw();
   };
-  const card = h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, list.length ? 'Your goals' : 'Something big coming up?'),
+  const card = panel(
+    list.length ? 'Your goals' : 'Something big coming up?',
     list.length
       ? h(
           'ul',
@@ -95,9 +94,7 @@ export function goalsCard(p, go, redraw) {
         )
       : null,
     list.length > 1 || (list.length && left != null && total > left)
-      ? h(
-          'p',
-          { class: 'muted small' },
+      ? fine(
           `Together: ${money(total)} a month. `,
           left == null
             ? ''

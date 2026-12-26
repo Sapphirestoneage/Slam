@@ -2,13 +2,14 @@
 // My paycheck, the year: the refund or the amount to pay (the tax view's own number, math/taxview.js paycheckYear),
 // the W-2 boxes of this job, and the boxes for a year that is not all this paycheck: the job so far, and a job left
 // this year. Also the card a person who works for themselves sees in place of the page. This file only asks and shows.
-import { h, btn, math } from '../ui.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { paycheckYear } from '../math/taxview.js?v=4647d968';
-import { PRETAX, AFTER } from '../math/paycheck.js?v=4647d968';
-import { REF } from '../math/ref.js?v=4647d968';
-import { cents } from '../math/fmt.js?v=4647d968';
-import { numField, changePart, fold, lines } from './tax-fields.js?v=4647d968';
+import { fine, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, math } from '../ui.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { paycheckYear } from '../math/taxview.js?v=0479a4fe';
+import { PRETAX, AFTER } from '../math/paycheck.js?v=0479a4fe';
+import { REF } from '../math/ref.js?v=0479a4fe';
+import { cents } from '../math/fmt.js?v=0479a4fe';
+import { numField, changePart, fold, lines } from './tax-fields.js?v=0479a4fe';
 
 const SO_FAR = [10000, 20000, 40000, 60000],
   TAX_SO_FAR = [1000, 2500, 5000, 10000],
@@ -42,10 +43,8 @@ const codeName = code => Object.values({ ...PRETAX, ...AFTER }).find(l => l.box1
 
 // Work for yourself and no employer: the page says what it is for, and where the year is.
 export const ownCard = go =>
-  h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'This page is for a paycheck from an employer'),
+  panel(
+    'This page is for a paycheck from an employer',
     h(
       'p',
       {},
@@ -54,7 +53,7 @@ export const ownCard = go =>
     ),
     h('p', {}, 'Your tax for the year, with self-employment tax, is on the Tax view.'),
     btn('See my year on the Tax view', () => go('taxview'), 'primary'),
-    h('p', { class: 'muted small' }, 'Also paid by an employer? Add "A job" to what you do, and this page opens.'),
+    fine('Also paid by an employer? Add "A job" to what you do, and this page opens.'),
     btn('Change what I do', () => go('q/work?from=paycheck'), 'ghost small')
   );
 
@@ -64,35 +63,25 @@ function headline(y, go) {
   if (wait)
     return [
       h('h2', { class: 'yearline' }, 'Your year shows here once the boxes below are in'),
-      h('p', { class: 'muted' }, `Still needed: ${y.soFar.missing.map(id => NEED[id]).join(', ')}.`),
+      soft(`Still needed: ${y.soFar.missing.map(id => NEED[id]).join(', ')}.`),
     ];
   if (y.scope === 'job')
     return [
       h('h2', { class: 'yearline' }, 'This page covers this one job'),
-      h(
-        'p',
-        { class: 'muted' },
-        'Your year has more in it than this paycheck, so the refund or the amount to pay is on the Tax view.'
-      ),
+      soft('Your year has more in it than this paycheck, so the refund or the amount to pay is on the Tax view.'),
       btn('See my whole year on the Tax view', () => go('taxview'), 'ghost small'),
     ];
   return [
     h('h2', { class: 'yearline' }, y.line, y.varies ? [' ', h('span', { class: 'pill guess' }, 'Guess')] : null),
     math(terms(y.how)),
     y.varies
-      ? h(
-          'p',
-          { class: 'muted small' },
+      ? fine(
           'Your pay changes, so this counts every paycheck as the usual one. The year-to-date numbers on your latest ' +
             'stub, in the boxes below, bring it closer.'
         )
       : null,
     y.apart
-      ? h(
-          'p',
-          { class: 'muted small' },
-          `Not counted here or on the Tax view yet: ${y.apart}. Tax on that work adds to what you pay.`
-        )
+      ? fine(`Not counted here or on the Tax view yet: ${y.apart}. Tax on that work adds to what you pay.`)
       : null,
   ];
 }
@@ -117,8 +106,7 @@ export function yearCard(p, go, draw) {
         ? LOCAL.map(b => ({ ...box(b), note: b[0] !== 'box16' && given[b[0]] == null ? guess : '' }))
         : [],
     more = (...kids) => h('details', { class: 'fold' }, h('summary', {}, 'More from that stub'), kids),
-    group = (title, sub, ...kids) =>
-      h('div', { class: 'group' }, h('h3', {}, title), h('p', { class: 'muted small' }, sub), kids);
+    group = (title, sub, ...kids) => h('div', { class: 'group' }, h('h3', {}, title), fine(sub), kids);
   return h(
     'section',
     { class: 'card' },
@@ -128,9 +116,7 @@ export function yearCard(p, go, draw) {
       ? null
       : [
           h('div', { class: 'label' }, terms('What your W-2 would show')),
-          y.soFar.ready && x.prior?.gross > 0
-            ? h('p', { class: 'muted small' }, 'For this job only. The job you left sends its own W-2.')
-            : null,
+          y.soFar.ready && x.prior?.gross > 0 ? fine('For this job only. The job you left sends its own W-2.') : null,
           lines([...BOXES.map(box), ...codes, ...local]),
         ],
     fold(
@@ -197,7 +183,7 @@ export function yearCard(p, go, draw) {
           })
         )
       ),
-      wait ? h('p', { class: 'muted' }, `Still needed: ${y.soFar.missing.map(id => NEED[id]).join(', ')}.`) : null,
+      wait ? soft(`Still needed: ${y.soFar.missing.map(id => NEED[id]).join(', ')}.`) : null,
       y.soFar.started
         ? btn(
             'Count a whole year of this paycheck',

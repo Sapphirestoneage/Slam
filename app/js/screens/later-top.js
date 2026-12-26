@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
 // that fix it right there (nobody is sent away and left on another page), and the ages work could stop.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { facts } from './tax-fields.js?v=4647d968';
-import { field } from './ledger-fields.js?v=4647d968';
-import { amount } from './amount.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
+import { chipRow, panel } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { facts } from './tax-fields.js?v=0479a4fe';
+import { field } from './ledger-fields.js?v=0479a4fe';
+import { amount } from './amount.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
 
 let tapsOpen = false;
 
@@ -89,7 +90,7 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
     if (tapsOpen) show();
     parts.push(h('div', {}, h('p', {}, tax), tapsOpen ? null : open, box));
   }
-  return parts.length ? h('section', { class: 'card' }, h('h2', {}, 'Not counted yet'), parts) : null;
+  return parts.length ? panel('Not counted yet', parts) : null;
 }
 
 // The ages work could stop, as chips. ages: what math/fi.js stopAges returns. on: the age the page uses.
@@ -99,11 +100,7 @@ export const stopChips = (ages, on, pick) =>
         'div',
         { class: 'pre' },
         h('div', { class: 'label' }, 'The age work stops'),
-        h(
-          'div',
-          { class: 'chips wrap' },
-          ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))
-        ),
+        chipRow(ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))),
         ages.say ? h('small', { class: 'muted' }, ages.say) : null
       )
     : null;

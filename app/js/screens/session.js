@@ -2,14 +2,15 @@
 // A coaching session with one client: the agenda their plan suggests, homework, notes, and what to send after.
 // Notes are the coach's own rows. Homework shows in the client's own app (Today), where they tick it off, and
 // goes in the recap too.
-import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=4647d968';
-import * as auth from '../auth.js?v=4647d968';
-import { agenda, recap, sheet } from '../math/coach.js?v=4647d968';
-import { thingsToDo } from '../math/todo.js?v=4647d968';
-import { calLink } from './outlook.js?v=4647d968';
-import { appHome } from '../math/invite.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { sessionCard } from './setup.js?v=4647d968';
+import { chipRow, inRow, panel } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, bar, mount, toast, download } from '../ui.js?v=0479a4fe';
+import * as auth from '../auth.js?v=0479a4fe';
+import { agenda, recap, sheet } from '../math/coach.js?v=0479a4fe';
+import { thingsToDo } from '../math/todo.js?v=0479a4fe';
+import { calLink } from './outlook.js?v=0479a4fe';
+import { appHome } from '../math/invite.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { sessionCard } from './setup.js?v=0479a4fe';
 
 const WHEN = [
   [14, 'In 2 weeks'],
@@ -37,9 +38,7 @@ export async function session(root, go, data, client, now = new Date()) {
   };
   const typed = (label, kind) => {
     const box = h('textarea', { rows: 2, placeholder: label, 'aria-label': label });
-    return h(
-      'div',
-      { class: 'row' },
+    return inRow(
       box,
       btn('Save', () => save(kind, box.value), 'primary')
     );
@@ -92,10 +91,8 @@ export async function session(root, go, data, client, now = new Date()) {
             },
             'primary small noprint'
           ),
-        h(
-          'section',
-          { class: 'card' },
-          h('h2', {}, 'Agenda, from their plan'),
+        panel(
+          'Agenda, from their plan',
           h(
             'ul',
             { class: 'list' },
@@ -111,10 +108,8 @@ export async function session(root, go, data, client, now = new Date()) {
             )
           )
         ),
-        h(
-          'section',
-          { class: 'card' },
-          h('h2', {}, 'Homework'),
+        panel(
+          'Homework',
           h('p', { class: 'muted small noprint' }, 'Tap a next move from their plan, or type your own.'),
           h(
             'div',
@@ -138,9 +133,7 @@ export async function session(root, go, data, client, now = new Date()) {
           { class: 'card noprint' },
           h('h2', {}, 'After the session'),
           h('div', { class: 'label' }, 'Next session'),
-          h(
-            'div',
-            { class: 'chips wrap' },
+          chipRow(
             WHEN.map(([n, l]) =>
               chip(l, null, next === n, () => {
                 next = n;

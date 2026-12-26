@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, rail, mount, toast } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=4647d968';
-import { RETURNS, WITHDRAWALS } from '../math/outlook.js?v=4647d968';
-import { returnOf, drawOf } from '../math/retire.js?v=4647d968';
-import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=4647d968';
-import { tryRow } from './decks.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
+import { chipRow, fine, inRow, page, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=0479a4fe';
+import { RETURNS, WITHDRAWALS } from '../math/outlook.js?v=0479a4fe';
+import { returnOf, drawOf } from '../math/retire.js?v=0479a4fe';
+import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=0479a4fe';
+import { tryRow } from './decks.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
@@ -56,7 +57,7 @@ export function whatIfScreen(root, go, now = new Date()) {
     );
   };
   const presets = (label, list, key, cur) => {
-    const row = h('div', { class: 'chips wrap' });
+    const row = chipRow();
     const draw = () =>
       row.replaceChildren(
         ...list.map(([v, l]) =>
@@ -76,62 +77,51 @@ export function whatIfScreen(root, go, now = new Date()) {
     w = {};
     go('try');
   };
-  mount(
+  page(
     root,
-    rail(go),
+    go,
+    { title: 'Change one thing', kind: 'plan', up: btn('\u2190 What if', leave, 'ghost small') },
+    soft('Move a slider and see your plan beside the change. Nothing is saved until you tap Keep this.'),
     h(
-      'main',
-      { class: 'plan' },
-      btn('\u2190 What if', leave, 'ghost small'),
-      h('h1', {}, 'Change one thing'),
-      h(
-        'p',
-        { class: 'muted' },
-        'Move a slider and see your plan beside the change. Nothing is saved until you tap Keep this.'
+      'section',
+      { class: 'card whatif' },
+      slider('Spend less each month', 'spend', 0, 2000, 50, 0, money),
+      slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
+      slider('The age you want work to be optional', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v =>
+        String(v)
       ),
-      h(
-        'section',
-        { class: 'card whatif' },
-        slider('Spend less each month', 'spend', 0, 2000, 50, 0, money),
-        slider('Earn more each month', 'earn', 0, 3000, 100, 0, money),
-        slider('The age you want work to be optional', 'stop', Math.max(35, Math.ceil(age) + 5), 75, 1, stop0, v =>
-          String(v)
-        ),
-        presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
-        presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p))
+      presets('Return after inflation', RETURNS, 'realReturn', returnOf(p)),
+      presets('Withdrawal rate', WITHDRAWALS, 'withdrawal', drawOf(p))
+    ),
+    panel('Side by side', table),
+    will,
+    inRow(
+      btn(
+        'Keep this',
+        () => {
+          // The same step as promoting an experiment: dates and rates change now; spending less and earning more
+          // go on the list as things to do, and the plan follows once those numbers change.
+          const kept = { ...w },
+            says = keepSays(p, kept);
+          if (!says.any) return toast(says.line);
+          store.change(
+            pp => {
+              const i = (pp.scen ??= []).length;
+              tryIn(pp, i, { w: kept });
+              promote(pp, i);
+              pp.scen.length = Math.min(pp.scen.length, i);
+            },
+            'Kept a what-if',
+            true
+          );
+          leave();
+          toast(says.kept, () => store.undo());
+        },
+        'primary'
       ),
-      h('section', { class: 'card' }, h('h2', {}, 'Side by side'), table),
-      will,
-      h(
-        'div',
-        { class: 'row' },
-        btn(
-          'Keep this',
-          () => {
-            // The same step as promoting an experiment: dates and rates change now; spending less and earning more
-            // go on the list as things to do, and the plan follows once those numbers change.
-            const kept = { ...w },
-              says = keepSays(p, kept);
-            if (!says.any) return toast(says.line);
-            store.change(
-              pp => {
-                const i = (pp.scen ??= []).length;
-                tryIn(pp, i, { w: kept });
-                promote(pp, i);
-                pp.scen.length = Math.min(pp.scen.length, i);
-              },
-              'Kept a what-if',
-              true
-            );
-            leave();
-            toast(says.kept, () => store.undo());
-          },
-          'primary'
-        ),
-        btn('Discard', leave, 'ghost')
-      ),
-      tryRow(() => ({ w: { ...w } }), leave)
-    )
+      btn('Discard', leave, 'ghost')
+    ),
+    tryRow(() => ({ w: { ...w } }), leave)
   );
 }
 
@@ -160,9 +150,7 @@ export function endCall(root, go, data, start, email, now = new Date()) {
   const stepsBox = h('div', {});
   const drawSteps = () => {
     stepsBox.replaceChildren(
-      h(
-        'div',
-        { class: 'chips wrap' },
+      chipRow(
         offered.map(s =>
           chip(s, null, picked.includes(s), () => {
             picked = picked.includes(s) ? picked.filter(x => x !== s) : [...picked, s].slice(-3);
@@ -192,29 +180,19 @@ export function endCall(root, go, data, start, email, now = new Date()) {
     h(
       'main',
       { class: 'plan' },
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'What changed in the plan this call'),
+      panel(
+        'What changed in the plan this call',
         changed.length
           ? h(
               'ul',
               { class: 'list' },
               changed.map(c => h('li', {}, c.line))
             )
-          : h('p', { class: 'muted' }, 'Nothing changed. You looked it over together.')
+          : soft('Nothing changed. You looked it over together.')
       ),
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', {}, 'Next steps'),
-        h('p', { class: 'muted small' }, 'Tap 2 or 3. Change the words in the boxes if you like.'),
-        stepsBox
-      ),
-      h('section', { class: 'card' }, h('h2', {}, 'The recap'), area),
-      h(
-        'div',
-        { class: 'row' },
+      panel('Next steps', fine('Tap 2 or 3. Change the words in the boxes if you like.'), stepsBox),
+      panel('The recap', area),
+      inRow(
         btn(
           'Copy recap',
           async () => {

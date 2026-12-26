@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Plan cards that look ahead: What if, the life view and the money-feeling check-in. Every number comes from
 // math/outlook.js; this file lays them out. The charts are screens/charts.js.
-import { h, btn, chip, math } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=4647d968';
-import { steps, answered, laterLevels } from '../flow.js?v=4647d968';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=4647d968';
-import { appHome } from '../math/invite.js?v=4647d968';
+import { chipRow, fine } from '../parts.js?v=0479a4fe';
+import { h, btn } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { outlook, agesSay, fiMoved, pickedSay } from '../math/outlook.js?v=0479a4fe';
+import { steps, answered, laterLevels } from '../flow.js?v=0479a4fe';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=0479a4fe';
+import { appHome } from '../math/invite.js?v=0479a4fe';
 
 const ageOf = fiAge => (fiAge ? `age ${Math.round(fiAge)}` : 'not in view');
 
@@ -98,11 +99,7 @@ export function sharpenCard(p, data, go, now = new Date(), slim = false) {
         h('strong', {}, 'Your plan is sharpened \u25b8'),
         h('small', { class: 'muted' }, 'Change an answer')
       ),
-      h(
-        'div',
-        { class: 'chips wrap' },
-        all.map(s => btn(s.ask, () => go(`q/${s.key}?from=plan`), 'ghost small'))
-      )
+      chipRow(all.map(s => btn(s.ask, () => go(`q/${s.key}?from=plan`), 'ghost small')))
     );
   }
   const done = cur.list.length - cur.open.length,
@@ -124,7 +121,7 @@ export function sharpenCard(p, data, go, now = new Date(), slim = false) {
     { class: 'card l2' },
     h('div', { class: 'label' }, `Level ${cur.level} \u00b7 ${done} of ${cur.list.length} done`),
     h('h2', {}, cur.title),
-    h('p', { class: 'muted small' }, `${count}. Each one makes a date or number more true to you.`),
+    fine(`${count}. Each one makes a date or number more true to you.`),
     h(
       'ol',
       { class: 'l2list' },
@@ -186,7 +183,7 @@ export function lifeCard(p, go) {
             )
           )
         )
-      : h('p', { class: 'muted small' }, 'A kid, a move, time off: try one, then add it so your dates count it.'),
+      : fine('A kid, a move, time off: try one, then add it so your dates count it.'),
     btn(list.length ? 'Add another' : 'Try a life change', () => go('sims'), 'ghost small')
   );
 }

@@ -3,10 +3,11 @@
 // only how you answer: a tap becomes one number at once (its middle, "About $2,500"), saved as a Guess, that you can
 // nudge or type over. A typed number is Close. Exact is for sharpening, when the statement is open. Rates, ages and
 // counts keep their plain chips.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=4647d968';
-import { money, typed } from '../math/fmt.js?v=4647d968';
-import { perMonth } from '../math/picture.js?v=4647d968';
+import { inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import { chipsOf, weekChipsOf, bandsOf } from '../flow.js?v=0479a4fe';
+import { money, typed } from '../math/fmt.js?v=0479a4fe';
+import { perMonth } from '../math/picture.js?v=0479a4fe';
 
 const seg = (label, options, get, set) => {
   const box = h('div', { class: 'seg mini', role: 'group', 'aria-label': label });
@@ -131,13 +132,7 @@ export function amount(step, p, done, next, sharpening) {
     'div',
     { class: 'typed' },
     banded ? h('div', { class: 'label' }, 'Or type the number') : null,
-    h(
-      'div',
-      { class: 'row' },
-      h('span', { class: 'unit' }, isRate ? '%' : plain ? '' : '$'),
-      input,
-      banded ? [nudge(-1), nudge(1)] : null
-    ),
+    inRow(h('span', { class: 'unit' }, isRate ? '%' : plain ? '' : '$'), input, banded ? [nudge(-1), nudge(1)] : null),
     banded ? note : null,
     // A typical value is a suggestion in grey. It is the person's own only once they tap it (then it is a guess).
     banded && step.typical != null && cur == null
@@ -150,9 +145,7 @@ export function amount(step, p, done, next, sharpening) {
     // Exact is for sharpening, from the plan, when the statement is open.
     plain || !sharpening
       ? null
-      : h(
-          'div',
-          { class: 'row' },
+      : inRow(
           h('span', { class: 'muted small' }, 'How sure?'),
           seg(
             'How sure',
@@ -167,9 +160,7 @@ export function amount(step, p, done, next, sharpening) {
     'div',
     {},
     step.q.per
-      ? h(
-          'div',
-          { class: 'row' },
+      ? inRow(
           h('span', { class: 'muted small' }, 'It comes in'),
           seg(
             'How often',

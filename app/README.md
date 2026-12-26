@@ -38,9 +38,10 @@ Run the last two before you commit. The tests also check the limits of section 9
    the page. Files in `js/screens/` show what the math returns. They never calculate.
 4. **Every number can show its math.** A math function returns `{ v, how }`: the value, and one sentence that says
    how it was worked out. The screens show `how` under "Show the math".
-5. **Screens are built with one helper, `h`.** `h('p', { class: 'muted' }, 'Hello')` makes `<p class="muted">Hello</p>`.
+5. **Screens are built with one helper, `h`, and a few ready pieces.** `h('p', { class: 'muted' }, 'Hello')` makes `<p class="muted">Hello</p>`.
    The first part is the tag, the second its attributes, the rest what goes inside. `js/ui.js` has it, with the
-   button, the chip and the other parts every screen uses.
+   button, the chip and the other parts every screen uses. `js/parts.js` has the frame of a page and a card with its
+   title: start a new screen with `page(root, go, { title, kind }, ...)`.
 
 ## 4. What happens when someone taps
 
@@ -106,6 +107,7 @@ The parts you will meet most:
 | `js/types.js` | The dictionary of the plan for the editor: every key, its type, what it holds. No code runs from it. |
 | `js/flow.js` | Which question comes next, and the progress bar of rounds. |
 | `js/ui.js` | The parts every screen uses: `h`, button, chip, the Menu button, the rail, the bar of the five places on a phone, toast. |
+| `js/parts.js` | The pieces most screens are laid out with: `page` (the frame, the way back, the title), `panel` (a card with a title), `soft` and `fine` (quiet text), `inRow`, `chipRow`. |
 | `js/places.js` | The five places (Today, My money, Plan, What if, Me) and which screen is in which. The bar, the menu and the rail are drawn from it. |
 | `js/auth.js` | Sign-in and saving to the account (Supabase). |
 | `js/live.js` | On a live call: client mode and the bigger text, the save light and the queue of saves waiting for the connection, who else has the plan open (Supabase Realtime), the note after a new build. |
@@ -297,7 +299,7 @@ Three things are borrowed from the rest of the repository, so there is one copy 
 
 **A ratio.** Add one `row(...)` to the list in `js/math/ratios.js`: its name, the value, the target, the source.
 
-**A screen.** Write a function in `js/screens/` that takes `(root, go)` and calls `mount(root, ...)`. In `js/main.js`,
+**A screen.** Write a function in `js/screens/` that takes `(root, go)` and calls `page(root, go, { title, kind }, ...)`. In `js/main.js`,
 add its file to the table `S` and its address to `screen`. Add a button somewhere that calls `go('your-address')`.
 
 **A style.** The four style sheets load in the order `tokens.css`, `base.css`, `screens.css`, `shell.css`, and a

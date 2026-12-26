@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=4647d968';
-import { edgeLines } from '../math/edges.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { steps, debtName, itemName } from '../flow.js?v=4647d968';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=4647d968';
+import { fine, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, math } from '../ui.js?v=0479a4fe';
+import { edgeLines } from '../math/edges.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { steps, debtName, itemName } from '../flow.js?v=0479a4fe';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0479a4fe';
 import {
   business,
   annualFees,
@@ -17,13 +17,13 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=4647d968';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=4647d968';
-import { rankGuesses } from '../math/sharpen.js?v=4647d968';
-import { debtPlan } from '../math/moves.js?v=4647d968';
-import { taxes } from '../math/tax.js?v=4647d968';
-import { rothLean, nextDollar } from '../math/accounts.js?v=4647d968';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=4647d968';
+} from '../math/picture.js?v=0479a4fe';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=0479a4fe';
+import { rankGuesses } from '../math/sharpen.js?v=0479a4fe';
+import { debtPlan } from '../math/moves.js?v=0479a4fe';
+import { taxes } from '../math/tax.js?v=0479a4fe';
+import { rothLean, nextDollar } from '../math/accounts.js?v=0479a4fe';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=0479a4fe';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -33,10 +33,8 @@ export function debtCard(p, left) {
   const plan = debtPlan(p);
   const when = id => plan.debts.find(d => d.id === id)?.doneAt;
   const order = [...ds].sort((a, b) => rateOf(b) - rateOf(a));
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Your debts, in payoff order'),
+  return panel(
+    'Your debts, in payoff order',
     h(
       'ul',
       { class: 'list' },
@@ -77,16 +75,12 @@ export function debtCard(p, left) {
       )
     ),
     utilization(p).v != null
-      ? h(
-          'p',
-          { class: 'muted small' },
+      ? fine(
           `Credit used: ${pct(utilization(p).v)} of your limits${utilization(p).v > 0.3 ? '. Under 30% helps your score.' : '.'}`
         )
       : null,
     annualFees(p).total
-      ? h(
-          'p',
-          { class: 'muted small' },
+      ? fine(
           `Card annual fees: ${money(annualFees(p).total)} a year across ` +
             `${annualFees(p).cards.length} ${annualFees(p).cards.length === 1 ? 'card' : 'cards'}.`
         )
@@ -132,7 +126,7 @@ export function taxCard(p, go) {
     h('p', {}, lean.line),
     btn('Try it with my numbers', () => go('sims/roth'), 'ghost small'),
     h('div', { class: 'label' }, 'Where the next dollar of investing goes, by tax saved'),
-    next.started ? null : h('p', { class: 'muted' }, 'This starts once your path reaches investing.'),
+    next.started ? null : soft('This starts once your path reaches investing.'),
     h(
       'ul',
       { class: 'list' },
@@ -161,10 +155,8 @@ export function flowCard(p) {
   const f = moneyFlow(p);
   if (!f) return null;
   const buf = hubBuffer(p);
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Where your money goes each month'),
+  return panel(
+    'Where your money goes each month',
     h(
       'div',
       { class: 'flowin' },
@@ -186,25 +178,17 @@ export function flowCard(p) {
       )
     ),
     buf.v
-      ? h(
-          'p',
-          { class: 'muted small' },
+      ? fine(
           ladder(p).hold
             ? `Hub floor (${money(buf.v)} in ${labelOf(buf.hub)}): on hold: your cash is your runway.`
             : `Hub floor: keep ${money(buf.v)} in ${labelOf(buf.hub)} so nothing bounces` +
                 (buf.short ? ` (${money(buf.short)} short now).` : ' (covered).')
         )
       : null,
-    cashInterest(p).v > 0
-      ? h('p', { class: 'muted small' }, `Your cash earns about ${money(cashInterest(p).v)} a year in interest.`)
-      : null,
+    cashInterest(p).v > 0 ? fine(`Your cash earns about ${money(cashInterest(p).v)} a year in interest.`) : null,
     buf.v
       ? math(buf.how)
-      : h(
-          'p',
-          { class: 'muted small' },
-          'Tip: mark your main checking as "Main hub" in What you have to see the flow by account.'
-        )
+      : fine('Tip: mark your main checking as "Main hub" in What you have to see the flow by account.')
   );
 }
 
@@ -213,13 +197,9 @@ export function bizCard(p) {
   if (!b.any) return null;
   const line = (x, kinds, sign) =>
     h('li', {}, h('span', {}, itemName(x, kinds)), h('strong', { class: 'r' }, `${sign}${money(x.bal)}`));
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, `Your business: ${money(b.net)}`),
-    h(
-      'p',
-      { class: 'muted small' },
+  return panel(
+    `Your business: ${money(b.net)}`,
+    fine(
       'The business pays these, so they stay out of your cushion, minimums and moves. What it ' +
         'is worth is in your net worth.'
     ),
@@ -249,13 +229,9 @@ export function sharpen(p, data, go) {
     );
   const top = ranked.filter(g => g.score > 0).slice(0, 3),
     rest = ranked.filter(g => !top.includes(g));
-  return h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, top.length ? 'Make these exact first' : 'Your guesses'),
-    h(
-      'p',
-      { class: 'muted small' },
+  return panel(
+    top.length ? 'Make these exact first' : 'Your guesses',
+    fine(
       top.length
         ? 'Guesses are fine. These are the ones that can change your plan, so they are worth looking up.'
         : 'None of your guesses changes the plan much. They can stay guesses.'
@@ -285,7 +261,7 @@ export function edgeCard(p, go) {
         { class: 'edge' },
         h('div', { class: 'label' }, x.label),
         h('p', {}, terms(x.line)),
-        x.how ? h('p', { class: 'muted small' }, x.how) : null,
+        x.how ? fine(x.how) : null,
         x.to ? btn(x.toLabel, () => go(x.to), 'ghost small') : null
       )
     )

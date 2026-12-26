@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=4647d968';
+import { PLACES, placeOf } from './places.js?v=0479a4fe';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);

@@ -2,9 +2,10 @@
 // The list of what comes in besides the main paycheck (math/income.js). Tap a kind to add a line; each line is
 // complete on its own. Only the basics are asked up front, as taps: how much, how often, and for the kinds that run
 // out, how long it keeps coming. The rest sits under "More" for when someone sharpens a source.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
+import { fine, inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
 import {
   SOURCE_KINDS,
   SCHOOL,
@@ -15,9 +16,9 @@ import {
   monthly,
   sourceName,
   whoseTaps,
-} from '../math/income.js?v=4647d968';
-import { takeHome } from '../math/picture.js?v=4647d968';
-import { amount } from './amount.js?v=4647d968';
+} from '../math/income.js?v=0479a4fe';
+import { takeHome } from '../math/picture.js?v=0479a4fe';
+import { amount } from './amount.js?v=0479a4fe';
 
 const CHIPS = [
   [500, ''],
@@ -199,9 +200,7 @@ export function sourceList(step, p, next, at = null) {
             whoseTaps(p).length ? pick('Whose is it?', whoseTaps(p, false), s.who ?? 'me', v => set('who', v)) : null
           )
         ),
-        h(
-          'div',
-          { class: 'row' },
+        inRow(
           btn(
             'Done with this one',
             () => {
@@ -237,7 +236,7 @@ export function sourceList(step, p, next, at = null) {
     const pay = takeHome(pp);
     wrap.replaceChildren(
       ...[
-        pay.v != null && pay.how ? h('p', { class: 'muted small' }, `So far: ${pay.how}`) : null,
+        pay.v != null && pay.how ? fine(`So far: ${pay.how}`) : null,
         items.map(line),
         h('div', { class: 'label' }, items.length ? 'Add another' : 'Tap each kind that comes in'),
         h(

@@ -2,18 +2,19 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=4647d968';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=4647d968';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=4647d968';
-import { itemName } from '../flow.js?v=4647d968';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
-import { whoseTaps } from '../math/income.js?v=4647d968';
-import { homeAmounts } from '../math/homes.js?v=4647d968';
+import { chipRow, fine, inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip, status } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=0479a4fe';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=0479a4fe';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=0479a4fe';
+import { itemName } from '../flow.js?v=0479a4fe';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
+import { whoseTaps } from '../math/income.js?v=0479a4fe';
+import { homeAmounts } from '../math/homes.js?v=0479a4fe';
 
-import { field, fieldPickers } from './ledger-fields.js?v=4647d968';
+import { field, fieldPickers } from './ledger-fields.js?v=0479a4fe';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };
@@ -153,11 +154,7 @@ export function lineEditor(page) {
         'div',
         { class: 'fields' },
         gone
-          ? h(
-              'p',
-              { class: 'muted small' },
-              `${statusName(x, isDebt)}: out of your plan now. Change it under More, or tap Remove.`
-            )
+          ? fine(`${statusName(x, isDebt)}: out of your plan now. Change it under More, or tap Remove.`)
           : [
               field(
                 isDebt ? 'How much is left' : 'Balance today',
@@ -173,11 +170,7 @@ export function lineEditor(page) {
               isDebt && (x.bal ?? 1) > 0 && !kind.inSpending ? field('Interest rate', ratePicker(x, kind)) : null,
               isDebt && x.promo ? promoFields(x) : null,
               isDebt && kind.inSpending
-                ? h(
-                    'p',
-                    { class: 'muted small' },
-                    'Its payment is already in your Home spending, so it is not counted twice.'
-                  )
+                ? fine('Its payment is already in your Home spending, so it is not counted twice.')
                 : null,
             ],
         h(
@@ -197,9 +190,7 @@ export function lineEditor(page) {
           whose.length
             ? field(
                 'Whose is it?',
-                h(
-                  'div',
-                  { class: 'chips wrap' },
+                chipRow(
                   whose.map(([k, l]) =>
                     chip(l, null, (x.owner ?? 'me') === k, () =>
                       edit(x.id, y => {
@@ -212,9 +203,7 @@ export function lineEditor(page) {
             : null,
           field(
             'Status',
-            h(
-              'div',
-              { class: 'chips wrap' },
+            chipRow(
               statusesOf(x, isDebt).map(([k, l], i) =>
                 chip(l, null, (x.status ?? statusesOf(x, isDebt)[0][0]) === k, () => setStatus(k, l, i))
               )
@@ -230,9 +219,7 @@ export function lineEditor(page) {
                 x.kind === 'student'
                   ? field(
                       'Federal or private?',
-                      h(
-                        'div',
-                        { class: 'chips wrap' },
+                      chipRow(
                         [
                           [true, 'Federal'],
                           [false, 'Private'],
@@ -333,9 +320,7 @@ export function lineEditor(page) {
                 isDebt && x.biz
                   ? field(
                       'Who pays it right now?',
-                      h(
-                        'div',
-                        { class: 'chips wrap' },
+                      chipRow(
                         [
                           ['', 'The business', 'It stays out of your month'],
                           ['me', 'Me', 'Its minimum counts in your month'],
@@ -351,9 +336,7 @@ export function lineEditor(page) {
                   : null,
               ]
         ),
-        h(
-          'div',
-          { class: 'row' },
+        inRow(
           btn(
             'Done with this one',
             () => {

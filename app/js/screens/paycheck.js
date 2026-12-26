@@ -3,17 +3,18 @@
 // real stub, and carried through the year: the W-2 boxes, and a refund or an amount to pay. Everything entered is
 // kept in p.pay (a year that is not all this paycheck in p.taxx; that part is screens/paycheck-year.js). This file
 // only asks and shows.
-import { h, btn, chip, rail, mount, back } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { rebuild, compare, homeOffer, shareTaps, PERIODS, PRETAX, AFTER, OFF_BY } from '../math/paycheck.js?v=4647d968';
-import { payScope, stubInput } from '../math/payyear.js?v=4647d968';
-import { val } from '../math/picture.js?v=4647d968';
-import { REF } from '../math/ref.js?v=4647d968';
-import { money, cents } from '../math/fmt.js?v=4647d968';
-import { field } from './ledger-fields.js?v=4647d968';
-import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=4647d968';
-import { yearCard, ownCard } from './paycheck-year.js?v=4647d968';
+import { backBtn, chipRow, fine, page, panel, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { rebuild, compare, homeOffer, shareTaps, PERIODS, PRETAX, AFTER, OFF_BY } from '../math/paycheck.js?v=0479a4fe';
+import { payScope, stubInput } from '../math/payyear.js?v=0479a4fe';
+import { val } from '../math/picture.js?v=0479a4fe';
+import { REF } from '../math/ref.js?v=0479a4fe';
+import { money, cents } from '../math/fmt.js?v=0479a4fe';
+import { field } from './ledger-fields.js?v=0479a4fe';
+import { numField, changePart, fold, lines, facts } from './tax-fields.js?v=0479a4fe';
+import { yearCard, ownCard } from './paycheck-year.js?v=0479a4fe';
 
 // Amounts to tap. A tapped one is saved as a guess; the box beside it takes the exact number.
 const GROSS = {
@@ -33,17 +34,12 @@ export function paycheck(root, go, data) {
   const out = h('div', {});
   const draw = () => out.replaceChildren(...body(store.get(), go, data, draw).flat().filter(Boolean));
   draw();
-  mount(
+  page(
     root,
-    rail(go),
-    h(
-      'main',
-      { class: 'plan paycheck' },
-      btn('\u2190 Back', back, 'ghost small'),
-      h('h1', {}, 'My paycheck'),
-      h('p', { class: 'muted' }, 'One paycheck, line by line, and what it adds up to for the year.'),
-      out
-    )
+    go,
+    { title: 'My paycheck', kind: 'plan paycheck', up: backBtn() },
+    soft('One paycheck, line by line, and what it adds up to for the year.'),
+    out
   );
 }
 
@@ -63,7 +59,7 @@ function body(p, go, data, draw) {
     linesCard(pay, draw),
     built
       ? [stubCard(built), homeCard(p, every, built, draw), compareFold(pay, built, draw), yearCard(p, go, draw)]
-      : h('p', { class: 'muted' }, 'Your stub shows here once the pay, how often, and the two tax taps are in.'),
+      : soft('Your stub shows here once the pay, how often, and the two tax taps are in.'),
     btn('See the year as a tax form', () => go('taxview'), 'ghost wide'),
   ];
 }
@@ -83,9 +79,7 @@ function payCard(p, data, every, draw) {
     { class: 'card' },
     field(
       'How often you are paid',
-      h(
-        'div',
-        { class: 'chips wrap' },
+      chipRow(
         often.map(([v, label, sub]) =>
           chip(label, sub || null, every === v, () => {
             changePart('pay', 'Changed: How often you are paid', o => {
@@ -98,9 +92,7 @@ function payCard(p, data, every, draw) {
     ),
     field(
       'Is every paycheck the same?',
-      h(
-        'div',
-        { class: 'chips wrap' },
+      chipRow(
         chip('About the same', null, !varies, same(false)),
         chip('It changes', 'Commission, tips, overtime, hours', varies, same(true))
       )
@@ -140,12 +132,7 @@ function w4Fold(pay, draw) {
     h('div', {}, terms('Your W-4'), h('small', { class: 'muted' }, 'Leave it closed if yours is blank after Step 1.')),
     field(
       'Step 2: is the box for two jobs ticked?',
-      h(
-        'div',
-        { class: 'chips wrap' },
-        chip('No', null, !w4.step2, set(false)),
-        chip('Yes', null, !!w4.step2, set(true))
-      )
+      chipRow(chip('No', null, !w4.step2, set(false)), chip('Yes', null, !!w4.step2, set(true)))
     ),
     numField(
       'pay',
@@ -196,9 +183,7 @@ function linesCard(pay, draw) {
             'details',
             { class: 'fold' },
             h('summary', {}, `Add a line taken ${word} tax`),
-            h(
-              'div',
-              { class: 'chips wrap' },
+            chipRow(
               rest.map(id =>
                 chip(names[id].name, null, false, () => {
                   adding.add(`${key}.${id}`);
@@ -214,7 +199,7 @@ function linesCard(pay, draw) {
     'section',
     { class: 'card paylines' },
     h('h2', {}, 'Taken out of each paycheck'),
-    h('p', { class: 'muted small' }, 'Taxes are worked out for you. Add the other lines your stub shows.'),
+    fine('Taxes are worked out for you. Add the other lines your stub shows.'),
     group('pretax', PRETAX, 'before'),
     group('after', AFTER, 'after')
   );
@@ -222,10 +207,8 @@ function linesCard(pay, draw) {
 
 // The stub, rebuilt: every line in stub order, each with its math.
 const stubCard = built =>
-  h(
-    'section',
-    { class: 'card' },
-    h('h2', {}, 'Your stub, rebuilt'),
+  panel(
+    'Your stub, rebuilt',
     lines([
       ...built.lines.map(l => ({ name: l.name, note: l.estimate ? 'estimate' : '', amt: cents(l.v), how: l.how })),
       { name: 'Net pay', amt: cents(built.net), how: 'Gross pay less every line above.', cls: 'total' },
@@ -288,7 +271,7 @@ function compareFold(pay, built, draw) {
           : 'Enter what your stub shows, line by line.'
       )
     ),
-    h('p', { class: 'muted small' }, 'The tax lines you enter from your real stub are the ones your year uses.'),
+    fine('The tax lines you enter from your real stub are the ones your year uses.'),
     c.checked
       ? h(
           'ul',

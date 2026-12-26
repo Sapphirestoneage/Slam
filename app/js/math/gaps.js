@@ -2,14 +2,14 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { has } from './small.js?v=4647d968';
-import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, payOf, netWorth } from './picture.js?v=4647d968';
-import { RULES, GONE } from './rules.js?v=4647d968';
-import { TOTAL, fill } from './guess.js?v=4647d968';
-import { afterMove } from './edges.js?v=4647d968';
-import { isRetired } from './income.js?v=4647d968';
-import { taxes, setAside } from './tax.js?v=4647d968';
-import { money, pct, addDays } from './fmt.js?v=4647d968';
+import { has } from './small.js?v=0479a4fe';
+import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, netWorth } from './picture.js?v=0479a4fe';
+import { RULES, GONE } from './rules.js?v=0479a4fe';
+import { TOTAL, fill } from './guess.js?v=0479a4fe';
+import { afterMove } from './edges.js?v=0479a4fe';
+import { isRetired } from './income.js?v=0479a4fe';
+import { taxes, setAside } from './tax.js?v=0479a4fe';
+import { money, pct, addDays } from './fmt.js?v=0479a4fe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Spending the person told as one total, less what the groups add up to: money with no name on it yet.

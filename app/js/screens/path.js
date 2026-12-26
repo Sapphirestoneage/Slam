@@ -3,19 +3,20 @@
 // move, later steps carry their date. Each step holds the details that belong to it (money flow under step 1,
 // debts under heavy debt, taxes under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { road, besideRoad } from './road.js?v=4647d968';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=4647d968';
-import { returnOf, drawOf } from '../math/retire.js?v=4647d968';
-import { pathView } from '../math/today.js?v=4647d968';
-import { nextMoves } from '../math/moves.js?v=4647d968';
-import { safety } from '../math/outlook.js?v=4647d968';
-import { sharpenCard } from './outlook.js?v=4647d968';
-import { overTime } from './charts.js?v=4647d968';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=4647d968';
-import { moveCard } from './plan.js?v=4647d968';
-import { money, pct } from '../math/fmt.js?v=4647d968';
+import { fine, inRow, soft } from '../parts.js?v=0479a4fe';
+import { h, btn, tile, rail, mount } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { road, besideRoad } from './road.js?v=0479a4fe';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=0479a4fe';
+import { returnOf, drawOf } from '../math/retire.js?v=0479a4fe';
+import { pathView } from '../math/today.js?v=0479a4fe';
+import { nextMoves } from '../math/moves.js?v=0479a4fe';
+import { safety } from '../math/outlook.js?v=0479a4fe';
+import { sharpenCard } from './outlook.js?v=0479a4fe';
+import { overTime } from './charts.js?v=0479a4fe';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=0479a4fe';
+import { moveCard } from './plan.js?v=0479a4fe';
+import { money, pct } from '../math/fmt.js?v=0479a4fe';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -60,7 +61,7 @@ export function pathScreen(root, data, go) {
       h(
         'div',
         { class: 'body' },
-        h('p', { class: 'muted' }, s.get),
+        soft(s.get),
         s.share == null
           ? null
           : h(
@@ -114,9 +115,7 @@ export function pathScreen(root, data, go) {
         'section',
         { class: 'hero' },
         h('h1', {}, 'Your road'),
-        h(
-          'p',
-          { class: 'muted' },
+        soft(
           cur
             ? `Nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap any step to open it.`
             : 'Every step is done. Work is a choice.'
@@ -133,9 +132,7 @@ export function pathScreen(root, data, go) {
       fold('Sharpen your plan', [sharpenCard(p, data, go, now), sharpen(p, data, go)]),
       fold('More numbers', [numbers]),
       btn('Change my answers', () => go('profile'), 'ghost small'),
-      h(
-        'p',
-        { class: 'muted small' },
+      fine(
         `Numbers are in today\u2019s dollars. Returns assume ${pct(returnOf(p))} a year after inflation and a ` +
           `${pct(drawOf(p), 1)} withdrawal rate. Not investment advice.`
       )
@@ -143,7 +140,7 @@ export function pathScreen(root, data, go) {
   );
 }
 
-const row = (...kids) => h('div', { class: 'row' }, kids);
+const row = (...kids) => inRow(kids);
 
 // A part of the plan, closed until asked for. Nothing to show means no row at all.
 function fold(title, kids) {

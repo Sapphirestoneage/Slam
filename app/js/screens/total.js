@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One rough total, for someone who does not know each line yet (math/guess.js keeps the rule: the guess stays the
 // total until the lines fill it). On a list it is a fold over the lines. On a question it is one button.
-import { h, btn } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { money } from '../math/fmt.js?v=4647d968';
-import { listFill, fillSay } from '../math/guess.js?v=4647d968';
-import { takeHome, spending } from '../math/picture.js?v=4647d968';
-import { amount } from './amount.js?v=4647d968';
+import { fine } from '../parts.js?v=0479a4fe';
+import { h, btn } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { money } from '../math/fmt.js?v=0479a4fe';
+import { listFill, fillSay } from '../math/guess.js?v=0479a4fe';
+import { takeHome, spending } from '../math/picture.js?v=0479a4fe';
+import { amount } from './amount.js?v=0479a4fe';
 
 // Over a list of debts or accounts: give one rough total, or see how much of it the lines account for.
 export function totalRow(q, list, redraw) {
@@ -22,7 +23,7 @@ export function totalRow(q, list, redraw) {
       'details',
       { class: 'fold total' },
       h('summary', {}, 'Not sure of each one? Give one rough total'),
-      h('p', { class: 'muted small' }, q.i),
+      fine(q.i),
       entry()
     );
   return h(
@@ -43,7 +44,7 @@ export function totalRow(q, list, redraw) {
 // once there is one, how much of it the parts account for.
 const HOW = { in_total: takeHome, spend_total: spending };
 export function totalLink(step, tq, p, go) {
-  if (typeof p.a[tq.id] === 'number') return h('p', { class: 'muted small' }, HOW[tq.id](p).how);
+  if (typeof p.a[tq.id] === 'number') return fine(HOW[tq.id](p).how);
   return btn(
     step.q.totalAsk,
     () => {

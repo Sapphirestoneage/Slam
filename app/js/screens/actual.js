@@ -4,26 +4,27 @@
 // what to add next. The file is read on this device. Monthly totals, the bills that repeat and the paycheck are
 // kept with the plan (p.months, p.paySeen). What each place got (p.seen) and the groups picked for places
 // (p.places) stay on this device unless the person shares them (forAccount in math/actual.js).
-import { loadWords } from '../data.js?v=4647d968';
-import { h, btn, rail, mount, math, toast } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { lineChart } from '../chart.js?v=4647d968';
-import { readBank } from '../math/bankfile.js?v=4647d968';
-import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=4647d968';
-import { pdfRows } from '../math/pdf.js?v=4647d968';
-import { money, short, monthYear } from '../math/fmt.js?v=4647d968';
+import { fine, page, panel } from '../parts.js?v=0479a4fe';
+import { loadWords } from '../data.js?v=0479a4fe';
+import { h, btn, math, toast } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { lineChart } from '../chart.js?v=0479a4fe';
+import { readBank } from '../math/bankfile.js?v=0479a4fe';
+import { sortOut, outAsMinus, remember, learned, versus, GROUPS, SKIP } from '../math/actual.js?v=0479a4fe';
+import { pdfRows } from '../math/pdf.js?v=0479a4fe';
+import { money, short, monthYear } from '../math/fmt.js?v=0479a4fe';
 
 let rows = null; // the rows of the files picked this visit; never saved
 const SURE = { exact: 'Exact', close: 'Close', guess: 'A first look' };
 const EVERY = { week: 'every week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'once a month' };
 
 async function read(files) {
-  const csv = await import('../../../js/import/csv.js?v=4647d968'),
+  const csv = await import('../../../js/import/csv.js?v=0479a4fe'),
     all = [];
   for (const f of files) {
     // A PDF statement is read here in the browser, like a CSV: the file never leaves the device.
     if (/\.pdf$/i.test(f.name)) {
-      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=4647d968');
+      const { pdfPages } = await import('../../../js/import/pdf-text.js?v=0479a4fe');
       all.push(...outAsMinus(pdfRows(await pdfPages(await f.arrayBuffer(), { max: 40 }))));
       continue;
     }
@@ -101,158 +102,147 @@ export async function actual(root, go) {
       )
     );
   const label = ym => monthYear(new Date(`${ym}-15T12:00`));
-  mount(
+  page(
     root,
-    rail(go),
+    go,
+    {
+      title: 'Teach your plan with real months',
+      kind: 'plan',
+      up: btn('← Back to my plan', () => go('plan'), 'ghost small'),
+    },
     h(
-      'main',
-      { class: 'plan' },
-      btn('← Back to my plan', () => go('plan'), 'ghost small'),
-      h('h1', {}, 'Teach your plan with real months'),
+      'section',
+      { class: 'card' },
       h(
-        'section',
-        { class: 'card' },
-        h(
-          'p',
-          {},
-          'Pick the file your bank or card lets you download: a CSV, or a PDF statement. Every file makes the plan know more.'
-        ),
-        picker,
-        btn(know ? 'Add more files' : 'Pick a file', () => picker.click(), know ? 'ghost' : 'primary wide'),
-        h(
-          'p',
-          { class: 'muted small' },
-          'The file is read on this device, and the rows are never kept. Monthly totals and your paycheck are kept ' +
-            'with your plan. The names of places stay on this device unless you turn on sharing them, on Profile.'
-        )
+        'p',
+        {},
+        'Pick the file your bank or card lets you download: a CSV, or a PDF statement. Every file makes the plan know more.'
       ),
-      know
-        ? h(
-            'section',
-            { class: 'card' },
-            h(
-              'div',
-              { class: 'label' },
-              `${know.months} ${know.months === 1 ? 'month' : 'months'} · ${know.rows} rows · ${SURE[know.sure]}`
-            ),
-            h('h2', {}, 'What your files have taught your plan'),
-            h(
-              'ul',
-              { class: 'list stmt' },
-              h('li', {}, h('span', {}, 'An average month of spending'), h('strong', {}, money(know.total))),
-              know.pay
-                ? h(
-                    'li',
-                    {},
-                    h('span', {}, know.pay.every ? `Paycheck, ${EVERY[know.pay.every]}` : 'One paycheck seen'),
-                    h('strong', {}, money(know.pay.amount))
-                  )
-                : null,
-              know.repeats.length
-                ? h(
-                    'li',
-                    {},
-                    h('span', {}, `${know.repeats.length} bills that repeat`),
-                    h('strong', {}, `${money(know.repeatTotal)} a month`)
-                  )
-                : null,
-              know.debt > 0
-                ? h('li', {}, h('span', {}, 'Card and loan payments'), h('strong', {}, `${money(know.debt)} a month`))
-                : null
-            ),
-            know.next.length ? h('div', { class: 'label' }, 'To teach it more') : null,
-            know.next.map(n => h('p', { class: 'muted small' }, n)),
-            btn(
-              'Forget what the files taught',
-              () => {
-                store.change(pp => {
-                  for (const k of ['months', 'seen', 'paySeen', 'learnedAt', 'actual', 'repeats']) delete pp[k];
-                }, 'File history cleared');
-                rows = null;
-                again();
-              },
-              'link'
-            )
-          )
-        : null,
-      know?.offers.length
-        ? h(
-            'section',
-            { class: 'card big' },
-            h('h2', {}, 'Your plan can catch up'),
-            h(
-              'ul',
-              { class: 'list' },
-              know.offers.map(o =>
-                h(
+      picker,
+      btn(know ? 'Add more files' : 'Pick a file', () => picker.click(), know ? 'ghost' : 'primary wide'),
+      fine(
+        'The file is read on this device, and the rows are never kept. Monthly totals and your paycheck are kept ' +
+          'with your plan. The names of places stay on this device unless you turn on sharing them, on Profile.'
+      )
+    ),
+    know
+      ? h(
+          'section',
+          { class: 'card' },
+          h(
+            'div',
+            { class: 'label' },
+            `${know.months} ${know.months === 1 ? 'month' : 'months'} · ${know.rows} rows · ${SURE[know.sure]}`
+          ),
+          h('h2', {}, 'What your files have taught your plan'),
+          h(
+            'ul',
+            { class: 'list stmt' },
+            h('li', {}, h('span', {}, 'An average month of spending'), h('strong', {}, money(know.total))),
+            know.pay
+              ? h(
                   'li',
                   {},
-                  h('span', {}, o.line),
-                  btn(`Use ${money(o.seen)}`, () => use([o]), 'primary small')
+                  h('span', {}, know.pay.every ? `Paycheck, ${EVERY[know.pay.every]}` : 'One paycheck seen'),
+                  h('strong', {}, money(know.pay.amount))
                 )
+              : null,
+            know.repeats.length
+              ? h(
+                  'li',
+                  {},
+                  h('span', {}, `${know.repeats.length} bills that repeat`),
+                  h('strong', {}, `${money(know.repeatTotal)} a month`)
+                )
+              : null,
+            know.debt > 0
+              ? h('li', {}, h('span', {}, 'Card and loan payments'), h('strong', {}, `${money(know.debt)} a month`))
+              : null
+          ),
+          know.next.length ? h('div', { class: 'label' }, 'To teach it more') : null,
+          know.next.map(n => fine(n)),
+          btn(
+            'Forget what the files taught',
+            () => {
+              store.change(pp => {
+                for (const k of ['months', 'seen', 'paySeen', 'learnedAt', 'actual', 'repeats']) delete pp[k];
+              }, 'File history cleared');
+              rows = null;
+              again();
+            },
+            'link'
+          )
+        )
+      : null,
+    know?.offers.length
+      ? h(
+          'section',
+          { class: 'card big' },
+          h('h2', {}, 'Your plan can catch up'),
+          h(
+            'ul',
+            { class: 'list' },
+            know.offers.map(o =>
+              h(
+                'li',
+                {},
+                h('span', {}, o.line),
+                btn(`Use ${money(o.seen)}`, () => use([o]), 'primary small')
               )
-            ),
-            know.offers.length > 1 ? btn('Use all of them', () => use(know.offers), 'ghost wide') : null
-          )
-        : null,
-      v
-        ? h(
-            'section',
-            { class: 'card' },
-            h('div', { class: 'label' }, `${v.when}, an average month`),
-            h(
-              'h2',
-              {},
-              Math.abs(v.diff) < 25
-                ? `You spent what you planned: ${money(v.actual)} a month.`
-                : `You spent ${money(v.actual)} a month. Your plan says ${money(v.plan)}.`
-            ),
-            h('ul', { class: 'list' }, v.rows.map(pair)),
-            math(v.how)
-          )
-        : null,
-      know && know.trend.length > 1
-        ? h(
-            'section',
-            { class: 'card' },
-            h('h2', {}, 'Month by month'),
-            lineChart({
-              xs: know.trend.map((_, i) => i),
-              ys: know.trend.map(t => t.total),
-              names: ['Spending'],
-              xLabel: i => label(know.trend[Math.round(i)]?.ym ?? know.from),
-              yLabel: short,
-              tip: i => `${label(know.trend[i].ym)}: ${money(know.trend[i].total)}`,
-              title: 'What you spent in each month',
-            })
-          )
-        : null,
-      know?.repeats.length
-        ? h(
-            'details',
-            { class: 'card' },
-            h('summary', {}, `Bills that repeat: ${money(know.repeatTotal)} a month ▸`),
-            h(
-              'ul',
-              { class: 'list stmt' },
-              know.repeats.map(r => h('li', {}, h('span', {}, r.name), h('strong', {}, money(r.amount))))
             )
+          ),
+          know.offers.length > 1 ? btn('Use all of them', () => use(know.offers), 'ghost wide') : null
+        )
+      : null,
+    v
+      ? h(
+          'section',
+          { class: 'card' },
+          h('div', { class: 'label' }, `${v.when}, an average month`),
+          h(
+            'h2',
+            {},
+            Math.abs(v.diff) < 25
+              ? `You spent what you planned: ${money(v.actual)} a month.`
+              : `You spent ${money(v.actual)} a month. Your plan says ${money(v.plan)}.`
+          ),
+          h('ul', { class: 'list' }, v.rows.map(pair)),
+          math(v.how)
+        )
+      : null,
+    know && know.trend.length > 1
+      ? panel(
+          'Month by month',
+          lineChart({
+            xs: know.trend.map((_, i) => i),
+            ys: know.trend.map(t => t.total),
+            names: ['Spending'],
+            xLabel: i => label(know.trend[Math.round(i)]?.ym ?? know.from),
+            yLabel: short,
+            tip: i => `${label(know.trend[i].ym)}: ${money(know.trend[i].total)}`,
+            title: 'What you spent in each month',
+          })
+        )
+      : null,
+    know?.repeats.length
+      ? h(
+          'details',
+          { class: 'card' },
+          h('summary', {}, `Bills that repeat: ${money(know.repeatTotal)} a month ▸`),
+          h(
+            'ul',
+            { class: 'list stmt' },
+            know.repeats.map(r => h('li', {}, h('span', {}, r.name), h('strong', {}, money(r.amount))))
           )
-        : null,
-      got
-        ? h(
-            'section',
-            { class: 'card' },
-            h('h2', {}, 'The biggest places in these files'),
-            h(
-              'p',
-              { class: 'muted small' },
-              'In the wrong group? Pick the right one and the totals follow. It is remembered.'
-            ),
-            h('ul', { class: 'list' }, got.places.map(place))
-          )
-        : null
-    )
+        )
+      : null,
+    got
+      ? panel(
+          'The biggest places in these files',
+          fine('In the wrong group? Pick the right one and the totals follow. It is remembered.'),
+          h('ul', { class: 'list' }, got.places.map(place))
+        )
+      : null
   );
 }
 const LEFT = ['pay', 'transfer', 'debt', SKIP];

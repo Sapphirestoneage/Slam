@@ -3,11 +3,12 @@
 // has three stages; "Waiting on something" with a day to check back; the later list; and how much shows at once.
 // And the session checklist both people see, with its two bars (ticket 25). The lists come from math/todo.js and
 // math/coach.js; the ready-made to-dos are data/setup.json.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { ownTodos, laterList, EXAMPLES } from '../math/todo.js?v=4647d968';
-import { checklist } from '../math/coach.js?v=4647d968';
-import { loadSetup } from '../data.js?v=4647d968';
+import { chipRow, fine, inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { ownTodos, laterList, EXAMPLES } from '../math/todo.js?v=0479a4fe';
+import { checklist } from '../math/coach.js?v=0479a4fe';
+import { loadSetup } from '../data.js?v=0479a4fe';
 
 // A link that leaves the app, in a new tab.
 const out = (href, words, rel = '') =>
@@ -41,9 +42,7 @@ export function todoBox(p, go, again, now = new Date()) {
       'details',
       { class: 'math' },
       h('summary', {}, t.waiting ?? 'Waiting on something?'),
-      h(
-        'div',
-        { class: 'chips wrap' },
+      chipRow(
         su.wait.map(([k, l]) =>
           chip(l, null, t.wait?.why === k, () => edit(t.id, x => (x.wait = { ...x.wait, why: k }), `Waiting on: ${l}`))
         )
@@ -69,7 +68,7 @@ export function todoBox(p, go, again, now = new Date()) {
       t.look ? h('p', {}, t.look) : null,
       t.examples.length
         ? [
-            h('p', { class: 'muted small' }, EXAMPLES),
+            fine(EXAMPLES),
             h(
               'ul',
               { class: 'list eg' },
@@ -87,9 +86,7 @@ export function todoBox(p, go, again, now = new Date()) {
           ]
         : null,
       t.ask ? h('p', {}, h('strong', {}, t.ask)) : null,
-      h(
-        'div',
-        { class: 'row' },
+      inRow(
         t.stages.map((s, i) =>
           s.done
             ? h('span', { class: 'pill exact' }, `✓ ${s.name}`)
@@ -133,16 +130,12 @@ export function todoBox(p, go, again, now = new Date()) {
             {},
             `Add to your list${mine.length - open.length ? ` (done: ${mine.length - open.length})` : ''}`
           ),
-          h(
-            'div',
-            { class: 'chips wrap' },
+          chipRow(
             su.items
               .filter(i => !mine.some(t => t.item === i.id))
               .map(i => chip(i.name, null, false, () => add(i.id, i.name)))
           ),
-          h(
-            'div',
-            { class: 'row' },
+          inRow(
             text,
             btn('Add', () => text.value.trim() && add(null, text.value.trim()), 'primary small')
           ),
@@ -207,10 +200,6 @@ export function sessionCard(p, data, go, again) {
     ),
     bar('Answered', c.bars.answered),
     bar('Solid', c.bars.solid),
-    h(
-      'p',
-      { class: 'muted small' },
-      'Answered: how much of your picture is filled in. Solid: how much of it is close or exact.'
-    )
+    fine('Answered: how much of your picture is filled in. Solid: how much of it is close or exact.')
   );
 }

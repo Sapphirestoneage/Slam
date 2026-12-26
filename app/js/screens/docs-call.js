@@ -2,12 +2,13 @@
 // Bring your documents: "Read it to me", for a call. The planner taps in what the person reads aloud: one field at a time, in the order
 // the paper prints them, on a large number pad (the keyboard works too). Next keeps the number as Close and moves down. The number checks
 // of math/docsums.js run on what is in so far.
-import { h, btn, chip } from '../ui.js?v=4647d968';
-import * as store from '../store.js?v=4647d968';
-import { terms } from '../terms.js?v=4647d968';
-import { enter } from '../math/docfields.js?v=4647d968';
-import { show } from '../math/doccheck.js?v=4647d968';
-import { numberChecks, inOrder } from '../math/docsums.js?v=4647d968';
+import { chipRow, inRow } from '../parts.js?v=0479a4fe';
+import { h, btn, chip } from '../ui.js?v=0479a4fe';
+import * as store from '../store.js?v=0479a4fe';
+import { terms } from '../terms.js?v=0479a4fe';
+import { enter } from '../math/docfields.js?v=0479a4fe';
+import { show } from '../math/doccheck.js?v=0479a4fe';
+import { numberChecks, inOrder } from '../math/docsums.js?v=0479a4fe';
 
 // Where the call is on each card: which field, and the digits tapped so far. Memory only.
 const calls = {};
@@ -73,19 +74,16 @@ export function callPad(card, draw) {
     // What does not add up, said once, with a button for each line it is about: a tap goes back to that line.
     fix = x => btn(x.label, () => move(fields.findIndex(y => y.k === x.k)), 'ghost small'),
     about = why => values.filter(x => broke[x.k]?.includes(why)).map(fix),
-    marked = why =>
-      h('li', { class: 'checkit' }, h('b', {}, 'Check these. '), why, h('div', { class: 'row' }, about(why)));
+    marked = why => h('li', { class: 'checkit' }, h('b', {}, 'Check these. '), why, inRow(about(why)));
   const pad = h(
     'div',
     { class: 'docask callpad', tabindex: '0', onkeydown: e => f && f.kind !== 'pick' && press(e.key) },
     h('small', { class: 'muted' }, where),
     f ? h('p', {}, h('strong', {}, terms(f.label))) : null,
-    f?.kind === 'pick' ? h('div', { class: 'chips wrap' }, f.picks.map(pick)) : null,
+    f?.kind === 'pick' ? chipRow(f.picks.map(pick)) : null,
     f && f.kind !== 'pick' ? [typed, hint] : null,
     // Back and Next sit above the keys: the bars at the foot of the screen cannot cover them there.
-    h(
-      'div',
-      { class: 'row' },
+    inRow(
       c.at > 0 ? btn('Back', () => move(c.at - 1), 'ghost') : null,
       f ? btn('Next', next, 'primary', { 'aria-label': `Next: after ${f.label}` }) : null
     ),
