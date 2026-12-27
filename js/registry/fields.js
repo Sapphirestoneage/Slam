@@ -577,6 +577,7 @@ export const NOT_IN_SHEET = {
   'assumptions.socialSecurity': 'Social Security on Plan › Goals (spec F222): Full scheduled, Reduced % or None; the lifetime plan (M9U, M9J) reads it. The sheet has the same switch as SsTrustCut',
   'settings.googleSheet': 'the live Google Sheets link (off by default, js/sheet/google-config.js): the connected sheet\'s id, link and name, and whether it updates on save. A pointer to the person\'s own file, not a money input; the sign-in token is never kept',
   'settings.lenses': 'the lenses on the planner (SLAM-APP-ALL-1, sitting 3): where each Budget category sits on the Life Pyramid, tapped by the person. Screen choices on numbers the plan already has, not money inputs, so no column',
+  'settings.ranked': 'spec F234: the order you moved the two lists of Plan › Goals into (Fund first, Remove first), kept by row id. The tags and What matters most to you, which the lists are made from, are in the sheet',
   'settings.lifeSim': 'spec F233 and F210: the life simulator\'s events on Plan › Goals (a kind, a year, amounts; an expected inheritance is one of them). A what-if kept apart from the plan: no money input of the plan, so no column',
   'assumptions.pensionMonthly': 'spec F209: the pension a month the client expects, typed on Plan › Goals from the pension statement; the lifetime plan (M9U) counts it as income for life from its start age (js/math/pension.js). The workbook has no lifetime plan, so no column',
   'assumptions.pensionStartAge': 'spec F209: the age the pension starts (blank: the default retire age)',

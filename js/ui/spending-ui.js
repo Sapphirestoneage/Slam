@@ -93,7 +93,7 @@ export function budgetScreen(app, ctx) {
     h('button.icon-btn.tiny', { type: 'button', 'aria-label': 'Close this note', 'data-tip': 'Close', onclick: () => ctx.store.setDoc('settings', { fadedNote: null }) }, icon('x'))) : null;
   return [head('Budget', 'Every spending line, planned and actual', S.live(ctx, () => fillCounter(app, budgetCompletion(ctx), { core: true }) ?? h('span'))), fadedNote, passBar, strip, recalcParts(app, ctx, 'budget'), S.live(ctx, () => creepCard(app, ctx) ?? h('span')), doc.session?.community ? S.sec('budget:community', { title: 'Community presets' }, () => S.live(ctx, () => communityCard(ctx))) : null, ...body, // batch 14: X of Y filled in the head
     S.recordList(ctx, { ...irregularList(ctx.ref, { onWalk: a => walkIrregular(ctx, a) }), open: false }), // batch 13: secondary sections start closed
-    tagsSection(ctx), // spec F100, F102, F103: need or want, whose value, what it serves
+    tagsSection(app, ctx), // spec F100, F102, F103: need or want, whose value, what it serves
     creepSection(ctx), paretoSection(ctx), // Lifestyle creep and the Pareto of spending (run Not built, groups 1 to 5, Part 3)
     pyramidSection(ctx), // SLAM-APP-ALL-1, sitting 3: the Life Pyramid lens
     joySection(ctx, () => categoryJoyBlock(ctx)), subsSection(ctx)]; // run Finish everything partly built, Part 8: Joy per dollar (the F6 category ratings inside), every subscription in days

@@ -10,8 +10,7 @@ None.
 
 Known gaps, named on their spec rows (notyet: why).
 
-## In the spec as Later or Parked (3)
+## In the spec as Later or Parked (2)
 
 - F042 Taxes › Paystub or 1040 reader (Parked)
-- F234 Goals › Ranked priorities (fund and remove) (Later)
 - F235 Goals › Best case / dream life (Parked)

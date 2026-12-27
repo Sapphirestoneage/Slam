@@ -67,7 +67,7 @@ LINKS = {
     "F093": "spending.reimbursed", "F094": "math:M22", "F095": "profile.hasCar", "F096": "profile.hasPets",
     "F097": "spending.per; spending.amountType; spending.low; spending.high; spending.timing; spending.dueDay", "F098": "months.actual; months.estimate",
     "F099": "notyet: a happiness rating per line (Bedazzle marks joy lines)",
-    "F100": "spending.need; math:M8B", "F102": "spending.whose; math:M8B", "F103": "spending.serves; profile.whatMatters; math:M8B",
+    "F100": "spending.need; math:M8B", "F102": "spending.whose; math:M8B", "F103": "spending.serves; profile.whatMatters; math:M8B", "F234": "app:settings.ranked; math:M8C",
     "F104": DEBT("Credit card"), "F105": "debt.balance", "F106": "debt.apr", "F107": "debt.payment", "F108": "debt.minimum; debt.extra",
     "F109": "debt.promoApr; debt.promoEnd", "F110": "debt.dueDay; debt.statementDay; debt.autopay", "F111": "debt.limit", "F112": "debt.use",
     "F113": "debt.bonus; debt.bonusSpend; debt.bonusBy; debt.rewards", "F114": "debt.opened", "F115": "math:M9C",

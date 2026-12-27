@@ -860,6 +860,16 @@ table.rows.mini.dest-stress td.dest-cur { font-weight: 700; outline: 2px solid v
   .tag-head { grid-template-columns: 1fr auto; } .tag-head > strong { grid-column: 1; }
   .tag-lines[data-q="need"] .tag-line { grid-template-columns: 1fr 58px auto; gap: 6px 10px; } .tag-lines[data-q="need"] .tag-line > :nth-child(3) { grid-column: 3; } .tag-lines[data-q="need"] .tag-line .num .small { display: block; line-height: 1.2; white-space: normal; }
 }
+/* Plan, Goals: Fund first, remove first (spec F234): number, row, month, Up and Down in the same place on every row */
+.rk-list { max-width: 900px; }
+.rk-head, .rk-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 120px 76px; gap: 4px 12px; align-items: center; }
+.rk-head { align-items: baseline; } .rk-head h3 { grid-column: 1 / 3; margin: 0; color: var(--text); font-size: 1rem; }
+.rk-list > .btn { margin-top: 8px; }
+.rk-row { min-height: 46px; padding: 6px 0; border-bottom: 1px solid var(--border-row); }
+.rk-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.rk-list .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rk-move { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 720px) { .rk-head, .rk-row { grid-template-columns: 18px minmax(0, 1fr) 64px 72px; gap: 4px 8px; } .rk-head h3 { grid-column: 1 / 2; white-space: nowrap; } .rk-head > .num { grid-column: 2 / 4; } }
 /* BL.4 (Dec 27 2026): Plan, Goals, the goals your accounts are funding. One row a goal: its name, a bar, the dollars, the words. */
 .gf-row { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(80px, 1fr) minmax(130px, auto) minmax(180px, 1.6fr); gap: 4px 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-row); }
 .gf-row:last-child { border-bottom: 0; }

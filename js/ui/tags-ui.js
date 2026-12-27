@@ -7,6 +7,7 @@
 // an untagged line says so. No verdict on what anyone spends on. Every tap is undoable like any change.
 import { h } from './dom.js';
 import * as S from './staples.js';
+import { land } from './arrive.js';
 import { mattersOf, lineTagsOf } from '../tags.js';
 import { TG_NEED, TG_WHOSE, TG_MATTERS, TG_MATTERS_TOP, TG_QUESTIONS, TG_WORD_MAX, tgOf, tgSame, tgTap, tgLeft, tgWord } from '../math/tags.js';
 import { CATEGORIES, categoryName } from '../math/spending.js';
@@ -86,7 +87,7 @@ function totalsOf(ctx, T, q) {
 }
 const payLine = T => (!T.pay.ready ? null : h('p.small', { style: { margin: 0 } }, `${T.need.none.n || T.loose > 0 ? 'So far, ' : ''}${[T.pay.need == null ? null : `needs take ${share(T.pay.need)}`, T.pay.want == null ? null : `wants ${T.pay.need == null ? 'take ' : ''}${share(T.pay.want)}`].filter(Boolean).join(' and ')} of your take-home pay. The 50/30/20 budget draws its lines at ${share(T.pay.lines.need)} for needs and ${share(T.pay.lines.want)} for wants. Where rent is high, needs run past half for almost everyone.`));
 
-function tagsBody(ctx) {
+function tagsBody(app, ctx) {
   const T = lineTagsOf(ctx.store.doc, ctx.metrics()), q = UI.q;
   if (!T.ready) return h('p.muted', { style: { margin: 0 } }, 'Add amounts to your Budget lines and they show up here to tag.');
   const groups = CATEGORIES.map(key => ({ key, name: categoryName(key), mine: T.lines.filter(l => l.key === key) })).filter(g => g.mine.length);
@@ -101,6 +102,7 @@ function tagsBody(ctx) {
     q === 'serves' ? (T.matters.length ? mattersBlock(ctx, 'budget') : mattersPicker(ctx)) : null,
     canTag ? totalsOf(ctx, T, q) : null, q === 'need' ? payLine(T) : null,
     canTag ? h('div.tag-lines', { 'data-q': q }, groups.map(group)) : null,
+    h('div.row-line', { style: { gap: '8px' } }, S.button('Rank what to fund and what to remove', { size: 'small', iconName: 'right', tip: 'Plan, Goals: two lists made from these tags', onClick: () => land(app, '#/plan/goals', { focus: 'sec:goals:ranked' }) })),
     S.moreBlock('budget:tags:math', () => h('div.stack.small', { style: { gap: '4px' } },
       h('span', {}, `Each line's month (your share), added up by its tag: ${money(T.total)} in all. A line not tagged stays in the total and says so.`),
       T.blank ? h('span', {}, `${lines(T.blank)} with no amount yet: counted apart, never as $0.`) : null,
@@ -110,4 +112,4 @@ function tagsBody(ctx) {
 }
 const tagsSum = ctx => { const el = h('span'), fill = () => { el.textContent = safe(() => { const T = lineTagsOf(ctx.store.doc, ctx.metrics()), [n, w] = T.need.rows;
   return !T.tagged ? 'Need or want, whose value, what it serves' : T.need.tagged ? `${[n.amt == null ? null : `${money(n.amt)} needs`, w.amt == null ? null : `${money(w.amt)} wants`].filter(Boolean).join(', ') || `${lines(T.need.tagged)} tagged`}${T.need.none.n ? `, ${lines(T.need.none.n)} not tagged` : ''}` : `${T.tagged} of ${lines(T.of)} tagged`; }) ?? ''; }; ctx.onRefresh(fill); fill(); return el; };
-export const tagsSection = ctx => S.sec('budget:tags', { title: 'Tag your lines', summary: tagsSum(ctx), tip: 'Need or want, whose value it is, and what it serves: every line in one place' }, () => S.live(ctx, () => safe(() => tagsBody(ctx)) ?? h('span')));
+export const tagsSection = (app, ctx) => S.sec('budget:tags', { title: 'Tag your lines', summary: tagsSum(ctx), tip: 'Need or want, whose value it is, and what it serves: every line in one place' }, () => S.live(ctx, () => safe(() => tagsBody(app, ctx)) ?? h('span')));
