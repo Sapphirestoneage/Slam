@@ -175,6 +175,7 @@ if (typeof module !== "undefined")
     ssEst,
     passives,
     endsOf,
+    payEnds,
     fiNeed,
     hiRate,
     survival,

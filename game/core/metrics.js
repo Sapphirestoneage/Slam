@@ -1398,6 +1398,7 @@ function knMetrics(c, d) {
       ],
       math: [
         "Your freedom number in the game: " + money(d.fi),
+        debtNumberWords(c) || null,
         "Net worth today: " + money(d.nw),
         d.fi > 0 ? money(Math.max(0, d.nw)) + " ÷ " + money(d.fi) + " = " + Math.round(d.pct) + "%" : null,
       ],
@@ -1548,7 +1549,7 @@ function knMetrics(c, d) {
   {
     const need = sum(RW.needs),
       /* the same Lean number as the FIRE statuses (coast.js): the plan's number with only the needs to pay */
-      ln = fiNeed(c, c.age, { passive: Math.max(0, spend - need) }),
+      ln = fiNeed(c, c.age, { passive: Math.max(0, spend - need), lean: true }),
       r = ln > 0 ? Math.max(0, d.nw) / ln : null;
     if (RW.needs.length)
       add({

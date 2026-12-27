@@ -59,6 +59,7 @@ function yearsTo(inv, save, goal) {
 /* yearsToFi(c, inv, save, from, opt): the first whole year n (0 to 80) in which money that starts at inv at age `from`,
    grows R a year and gets `save` at each year end, reaches fiNeed(c, from + n). null when it never does. */
 function yearsToFi(c, inv, save, from, opt) {
+  opt = Object.assign({ ends: payEnds(c) }, opt); /* once: each year asks for the need */
   if (inv >= fiNeed(c, from, opt)) return 0;
   for (let n = 1; n <= 80; n++) {
     inv = inv * (1 + R) + save;

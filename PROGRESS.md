@@ -16,6 +16,11 @@
   cycle, the last game rows, and tax by kind of income. Checked: the full suite and the game tests (8,798 checks, 0 failed)
   on that version; the four app walks and the policy walk on e0d6f14f (the same app code); the layout walk (0 findings at
   390, 1280 and 1440, light and dark) on 4cff3dbc; the independent proof, 626 of 630. The app's limit is 43,200 lines.
+- **Dec 27 2026: a debt payment ends in the game's retirement number (the owner's yes).** It counts until its debt is gone, as
+  a mortgage did already: `debtEnds` and `payEnds` in `game/core/engine-life.js`. A payment that does not end its debt still
+  counts for good. Hand sums: `game/tests/debt-payment-in-spending.js`. What it could be does not count these payments: it
+  counts only what the player taps. The release step of the big launch stopped on a test file whose name ended with
+  `-test.js`; it has a new name (`money-numbers-by-hand.js`).
 - **Next:** nothing is started. What testers left is in `docs/vision-1/JOINED-TRY.md` and questions 830 to 834. SLAM-GAME-ALL-1
   has these rows left: the community cost-of-living planner, 11 strategies that wait for a source, and savings rate by age.
 
@@ -216,7 +221,7 @@ Pays back, the title of the sheet "Working for yourself".
 
 ### The seven wrong money numbers of the play test (Dec 27 2026): fixed
 
-- [x] A paid-off debt is money left (with one question when the game cannot know), the payment for all cards and loans is used, a move's result follows each answer at once, the 10% extra tax before 59 and a half is counted and said, each date has the amount it waits for, selling and renting waits for what the home costs, and setup names the home loan and does not add the quick total again. Hand sums: `game/tests/money-numbers-after-play-test.js`.
+- [x] A paid-off debt is money left (with one question when the game cannot know), the payment for all cards and loans is used, a move's result follows each answer at once, the 10% extra tax before 59 and a half is counted and said, each date has the amount it waits for, selling and renting waits for what the home costs, and setup names the home loan and does not add the quick total again. Hand sums: `game/tests/money-numbers-by-hand.js`.
 
 ### 1. Own accounts, then one plan two people edit from their own phones
 
