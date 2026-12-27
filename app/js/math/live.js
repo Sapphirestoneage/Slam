@@ -2,15 +2,15 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=8fbb2df4';
-import { forecast, worthAt } from './forecast.js?v=8fbb2df4';
-import { retirement } from './retire.js?v=8fbb2df4';
-import { debtPlan } from './moves.js?v=8fbb2df4';
-import { path, currentStep } from './path.js?v=8fbb2df4';
-import { thingsToDo } from './todo.js?v=8fbb2df4';
-import { pickedSay } from './outlook.js?v=8fbb2df4';
-import { labelOf } from './flow.js?v=8fbb2df4';
-import { money, monthYear, addMonths } from './fmt.js?v=8fbb2df4';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=5b3d6728';
+import { forecast, worthAt, timeOff } from './forecast.js?v=5b3d6728';
+import { retirement } from './retire.js?v=5b3d6728';
+import { debtPlan } from './moves.js?v=5b3d6728';
+import { path, currentStep } from './path.js?v=5b3d6728';
+import { thingsToDo } from './todo.js?v=5b3d6728';
+import { pickedSay } from './outlook.js?v=5b3d6728';
+import { labelOf } from './flow.js?v=5b3d6728';
+import { money, monthYear, addMonths } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -74,13 +74,15 @@ export function recapText(p, { changed = [], steps = [], name = '' } = {}, now =
 // The next milestone on the road, in a few words, for the gentle way in ("Next: your full 401(k) match").
 /** @param {Plan} p */
 export function nextMilestone(p, now = new Date()) {
-  const step = currentStep(path(p))?.id,
+  const off = timeOff(p, now),
+    step = currentStep(path(p))?.id,
     heavy = toPay(p).filter(isHeavy),
     plan = debtPlan(p, now),
     first = plan.debts
       .filter(d => heavy.some(x => x.id === d.id) && d.doneAt != null)
       .sort((a, b) => a.doneAt - b.doneAt)[0],
     when = m => monthYear(addMonths(now, m));
+  if (off?.short) return `Next: pay is back in ${off.back}`;
   if (step === 'cover') return 'Next: a month that ends with money left';
   if (step === 'littlee') return `Next: a starter emergency fund of ${money(littleE(p))}`;
   if (step === 'match') return 'Next: your full 401(k) match';
@@ -135,7 +137,7 @@ export function sideBySide(p, q, now = new Date()) {
   return [
     { label: 'Work optional, following your plan', real: fiWords(p), what: fiWords(q) },
     { label: 'To stop at the age you picked', real: picked(p), what: picked(q) },
-    { label: 'Left each month', real: say(surplus(p)), what: say(surplus(q)) },
+    { label: `Left each month${timeOff(p, now) ? ' with pay' : ''}`, real: say(surplus(p)), what: say(surplus(q)) },
     ...(a && b
       ? a.map((x, i) => ({
           label: x.years ? `Net worth in ${x.years} years` : 'Net worth today',

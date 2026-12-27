@@ -3,10 +3,11 @@
 // weeks, a big project. The plan serves a mix: the one bigger thing the road is on, plus the quick ones that help
 // today, so a big project never sits alone. Each has a date in words. "Keep doing this" is up to three things
 // going right, from the person's own numbers.
-import { candidates, setAside, payday } from './moves.js?v=8fbb2df4';
-import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=8fbb2df4';
-import { ladder } from './flow.js?v=8fbb2df4';
-import { money, num, monthYear, localDay } from './fmt.js?v=8fbb2df4';
+import { candidates, setAside, payday } from './moves.js?v=5b3d6728';
+import { val, cushion, leftOver, realDebts, isHeavy, both, blankDebts } from './picture.js?v=5b3d6728';
+import { ladder } from './flow.js?v=5b3d6728';
+import { timeOff } from './forecast.js?v=5b3d6728';
+import { money, num, monthYear, localDay } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SIZES = { m2: '2 minutes', h1: '1 hour', pm: 'An afternoon', wk: 'A few weeks', big: 'A big project' };
@@ -21,6 +22,7 @@ const SIZE = {
   behind: 'h1',
   health: 'h1',
   benefits: 'h1',
+  timeoff: 'h1',
   buffer: 'h1',
   match: 'h1',
   hysa: 'h1',
@@ -52,7 +54,7 @@ export function sized(m, now = new Date()) {
     ? m.needs
     : m.waits
       ? m.date
-        ? `${m.id === 'bige' ? 'Saved by' : 'Starts'} ${monthYear(m.date)}`
+        ? `${lead === 'By' ? 'Starts' : lead} ${monthYear(m.date)}`
         : 'Starts after the first one'
       : days == null
         ? 'Starts after the first one'
@@ -178,11 +180,12 @@ export const setAsideList = (p, now = new Date()) =>
 
 // Keep doing this: up to three things going right.
 /** @param {Plan} p */
-export function keepDoing(p) {
+export function keepDoing(p, now = new Date()) {
   const debts = realDebts(p),
     cu = cushion(p).v,
-    left = leftOver(p).v,
-    put = both(p, 'retire_monthly'),
+    off = timeOff(p, now), // a pay that stopped this month: nothing is kept of it and nothing goes in from it
+    left = leftOver(off?.plan ?? p).v,
+    put = both(off?.plan ?? p, 'retire_monthly'),
     ld = ladder(p);
   return [
     (p.debts ?? []).some(d => d.kind === 'card' && d.pif) && 'You pay your card in full every month',

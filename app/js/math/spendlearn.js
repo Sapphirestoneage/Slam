@@ -2,11 +2,11 @@
 // Learning to spend: for a plan within five years of the day work stops, or already past it. Three things, all of
 // them counting only (no money moves): who it shows for, practice spends sized from the safe amount, and a meter
 // of how much of the safe amount this month's spending has used (from the money log and bank files). Pure.
-import { RULES } from './rules.js?v=8fbb2df4';
-import { val, spending } from './picture.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { freeToSpend, safeToSpend } from './safe.js?v=8fbb2df4';
-import { money, pct } from './fmt.js?v=8fbb2df4';
+import { RULES } from './rules.js?v=5b3d6728';
+import { val, spending } from './picture.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { freeToSpend, safeToSpend } from './safe.js?v=5b3d6728';
+import { money, pct } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -17,8 +17,8 @@ export const learnsToSpend = p =>
 // Practice spends: shares of the safe amount (RULES.practiceShares), none larger than RULES.practiceCap of a
 // month's spending. Both are SLAM's own guess.
 /** @param {Plan} p */
-export function practice(p) {
-  const safe = freeToSpend(p);
+export function practice(p, now = new Date()) {
+  const safe = freeToSpend(p, now);
   if (!safe.v) return { state: safe.v == null ? 'none' : 'zero', math: safe.how };
   const cap = RULES.practiceCap * spending(p).v,
     names = ['A small one', 'A medium one', 'A large one'],
@@ -39,7 +39,7 @@ export function practice(p) {
 // needs: it never shows 0%.
 /** @param {Plan} p */
 export function meter(p, now = new Date()) {
-  const safe = freeToSpend(p),
+  const safe = freeToSpend(p, now),
     s = safeToSpend(p, now);
   if (!safe.v) return { state: safe.v == null ? 'none' : 'zero', math: safe.how };
   if (!s.any) return { state: 'log', safe: money(safe.v), math: `The safe amount: ${safe.how}` };

@@ -2,14 +2,15 @@
 // The travel agent: three stops to suggest on Goals, from data/suggest.json. A row shows only when every one of its
 // conditions holds for this plan, so nothing written for parents reaches someone without kids. The rows left are
 // ranked by what matters to the person (math/values.js), each with what it would move (math/goalmoves.js). Pure.
-import { val, leftOver } from './picture.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { pathView } from './today.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { weights } from './values.js?v=8fbb2df4';
-import { everyGoal } from './goalplans.js?v=8fbb2df4';
-import { goalMoves } from './goalmoves.js?v=8fbb2df4';
-import { money, pct, cap } from './fmt.js?v=8fbb2df4';
+import { val, leftOver } from './picture.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { pathView } from './today.js?v=5b3d6728';
+import { notCounted } from './waits.js?v=5b3d6728';
+import { weights } from './values.js?v=5b3d6728';
+import { everyGoal } from './goalplans.js?v=5b3d6728';
+import { goalMoves } from './goalmoves.js?v=5b3d6728';
+import { money, pct, cap } from './fmt.js?v=5b3d6728';
+import { thisMonth } from './forecast.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What the conditions are checked against. step: the step of the path the plan is on, 10 once all nine are done.
@@ -56,7 +57,7 @@ export function suggest(p, rows, now = new Date()) {
     narrow = r => Object.keys(r.if ?? {}).length,
     liked = r => Number((r.ideal ?? []).some(i => (p.values?.ideal ?? []).includes(i))),
     // A month that comes up short, or a plan still before its starter emergency fund: what costs least comes first.
-    tight = leftOver(p).v < 0 || facts.step <= 2,
+    tight = leftOver(thisMonth(p, now)).v < 0 || facts.step <= 2,
     open = rows
       .filter(r => facts.age != null && fits(r, facts) && !(p.values?.no ?? []).includes(r.id))
       .filter(r => !held.some(g => g.name === r.goal || (g.kind === r.kind && ONCE.includes(r.kind))))

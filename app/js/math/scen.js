@@ -2,17 +2,17 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=8fbb2df4';
-import { returnOf, drawOf } from './retire.js?v=8fbb2df4';
-import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=8fbb2df4';
-import { EFFECTS } from './sims.js?v=8fbb2df4';
-import { monthOf, forecast } from './forecast.js?v=8fbb2df4';
-import { milestones } from './life.js?v=8fbb2df4';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=8fbb2df4';
-import { trueWage } from './joy.js?v=8fbb2df4';
-import { GROUPS } from './actual.js?v=8fbb2df4';
-import { ladder, retiredDraw } from './flow.js?v=8fbb2df4';
-import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=8fbb2df4';
+import { whatIf, outlook } from './outlook.js?v=5b3d6728';
+import { returnOf, drawOf } from './retire.js?v=5b3d6728';
+import { RULES } from './rules.js?v=5b3d6728';
+import { EFFECTS, once } from './sims.js?v=5b3d6728';
+import { monthOf, forecast, timeOff } from './forecast.js?v=5b3d6728';
+import { milestones } from './life.js?v=5b3d6728';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=5b3d6728';
+import { trueWage } from './joy.js?v=5b3d6728';
+import { GROUPS } from './actual.js?v=5b3d6728';
+import { ladder, retiredDraw } from './flow.js?v=5b3d6728';
+import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
@@ -203,8 +203,7 @@ export function elsewhere(p, { amt, how }, now = new Date()) {
     w = trueWage(p),
     base = { short, cash, left, hours: w?.real > 0 ? amt / w.real : null, moved: [], fi: 0, wait: null };
   if (short > 0 && (every || left <= 0)) return { ...base, cannot: true };
-  if (!every) takeCash(q, amt - short);
-  if (short) q.a.adj_owed = (q.a.adj_owed ?? 0) + short;
+  if (!every) once(amt, q, true); // out of cash, and what is more than the cash there is has to be found
   const was = milestones(p, now),
     then = milestones(q, now),
     at = [forecast(p, now)?.fiAge, forecast(q, now)?.fiAge],
@@ -249,17 +248,6 @@ export function elsewhere(p, { amt, how }, now = new Date()) {
     fiSay: fi == null ? 'out of view' : pair(Math.round((at[0] - age) * 12), Math.round(fiAt)),
   };
 }
-// A one-time amount out of the cash that can be reached, on a copy of the plan.
-function takeCash(q, amt) {
-  let owed = amt;
-  for (const x of (q.accounts ?? []).filter(
-    x => ACCOUNT_KINDS[x.kind]?.bucket === 'cash' && !x.biz && x.status !== 'locked' && !GONE.includes(x.status)
-  )) {
-    const take = Math.min(owed, x.bal ?? 0);
-    x.bal = (x.bal ?? 0) - take;
-    owed -= take;
-  }
-}
 // A choice when a month already takes more than comes in: what it does to the money that covers the month. Retired and
 // living on savings, it is the share taken from savings a year; otherwise, how many months the cash lasts.
 /** @param {Plan} p */
@@ -281,7 +269,10 @@ function onSavings(p, { amt, how }, e) {
                 ['Out of your cash', money(amt - e.short)],
                 ...(e.short ? [['Out of your investments', `${money(e.short)}, before any tax on it`]] : []),
               ]),
-          ['Share of your savings a year', `${pct((gap * 12) / pot, 1)}, was ${pct(rd.share, 1)}`],
+          [
+            'Taken from your investments a year (cash not counted)',
+            `${pct((gap * 12) / pot, 1)}, was ${pct(rd.share, 1)}`,
+          ],
           ['The most the plan counts on lasting', pct(most, 1)],
         ],
       };
@@ -361,11 +352,12 @@ export const CHOICES = {
   // Now and later on one slider: how much of what is left over is enjoyed now, and both lives beside it. Enjoying more now
   // raises what a month costs, so work optional needs more and gets less: the same rule as the spend-more number.
   selves(p, now, all, x = {}) {
-    const left = leftOver(p).v,
+    const off = timeOff(p, now),
+      left = leftOver(off?.plan ?? p).v,
       age = val(p, 'age'),
       base = blankDebts(p).length ? null : forecast(p, now)?.fiAge,
       l = ladder(p);
-    if (left <= 0 && left != null) return { state: 'short', bare: true };
+    if (left <= 0 && left != null) return { state: off ? 'away' : 'short', bare: true, said: off?.say };
     if (left == null || age == null || base == null || l.littlee.done == null) return { state: 'none' };
     if (!l.littlee.done || realDebts(p).some(isHeavy)) return { state: 'wait', bare: true };
     const share = x.share ?? 0,

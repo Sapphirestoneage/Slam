@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The simulators (the game's twelve, rebuilt on the app's plan). Each takes the plan and a few tapped answers and
 // returns rows, one plain line, the math, and often a changed copy (q) to compare. The saved plan is not touched. Pure.
-import { RULES, SIM } from './rules.js?v=8fbb2df4';
-import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=8fbb2df4';
-import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=8fbb2df4';
-import { retirement, returnOf } from './retire.js?v=8fbb2df4';
-import { payoff } from './debt.js?v=8fbb2df4';
-import { MONEY } from './sims-money.js?v=8fbb2df4';
-import { taxes } from './tax.js?v=8fbb2df4';
-import { labelOf } from './flow.js?v=8fbb2df4';
-import { typicalHome, moveTax } from './homes.js?v=8fbb2df4';
-import { money, pct, num, monthYear, addMonths, UNKNOWN } from './fmt.js?v=8fbb2df4';
-import { simWaits } from './waits.js?v=8fbb2df4';
+import { GONE, RULES, SIM } from './rules.js?v=5b3d6728';
+import { val, usableCash, bucket, hasPay, takeHome, spending, minimums, couple, payOf } from './picture.js?v=5b3d6728';
+import { realDebts, isHeavy, minimumOf, rateOf } from './picture.js?v=5b3d6728';
+import { retirement, returnOf } from './retire.js?v=5b3d6728';
+import { payoff, drawTax, noDebt } from './debt.js?v=5b3d6728';
+import { MONEY } from './sims-money.js?v=5b3d6728';
+import { taxes } from './tax.js?v=5b3d6728';
+import { stopAge } from './goalplans.js?v=5b3d6728';
+import { labelOf } from './flow.js?v=5b3d6728';
+import { typicalHome, moveTax } from './homes.js?v=5b3d6728';
+import { money, pct, num, UNKNOWN } from './fmt.js?v=5b3d6728';
+import { simWaits, whenIn } from './waits.js?v=5b3d6728';
+import { putsIn } from './forecast.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */
@@ -23,9 +25,7 @@ const copy = p => {
 const pmt = (loan, rate, n) => (rate ? (loan * rate) / 12 / (1 - (1 + rate / 12) ** -n) : loan / n);
 const fv = (amount, years, r) => amount * (1 + r) ** Math.max(0, years);
 /** @param {Plan} p */
-const yearsLeft = p => Math.max(0, (val(p, 'retire_age') ?? RULES.retireAge) - (val(p, 'age') ?? 30));
-/** @param {Plan} p */
-const stopAge = p => val(p, 'retire_age') ?? RULES.retireAge;
+const yearsLeft = p => Math.max(0, stopAge(p) - (val(p, 'age') ?? 30));
 
 // Money a month: more or less coming in, more or less going out. Spare money goes where the plan sends it
 // (heavy debt first, otherwise investing); a shortfall shows in what is left over.
@@ -42,15 +42,12 @@ function shift(q, dIn, dOut) {
 const leftBy = v =>
   v == null ? 'Not known yet' : v ? `${money(Math.abs(v))} ${v < 0 ? 'less' : 'more'} left over` : 'The same left over';
 const more = v => (v ? `${money(v)} a month` : 'The same');
-// A one-time cost: from cash first (biggest account first), then from investments.
-function once(
-  q,
-  amount,
-  kinds = ['checking', 'savings', 'hysa', 'cashhome', 'brokerage', 'otheracct', 'crypto', 'hsa', 'roth', 'ira', 'k401']
-) {
-  for (const k of kinds)
+// A one-time cost out of q, a copy: cash first (the biggest account first), then investments. cashOnly: cash alone.
+const CASH = ['checking', 'savings', 'hysa', 'cashhome'];
+export function once(amount, q, cashOnly = false) {
+  for (const k of cashOnly ? CASH : [...CASH, 'brokerage', 'otheracct', 'crypto', 'hsa', 'roth', 'ira', 'k401'])
     for (const a of (q.accounts ?? [])
-      .filter(x => x.kind === k && !x.biz && x.status !== 'locked')
+      .filter(x => x.kind === k && !x.biz && x.status !== 'locked' && !GONE.includes(x.status))
       .sort((x, y) => (y.bal ?? 0) - (x.bal ?? 0))) {
       const take = Math.min(amount, Math.max(0, a.bal ?? 0));
       a.bal -= take;
@@ -75,9 +72,9 @@ const moveCosts = (p, x) =>
 
 export const RUN = {
   ...MONEY,
-  payoff(p, x) {
+  payoff(p, x, now = new Date()) {
     const d = realDebts(p).find(z => z.id === x.debt) ?? realDebts(p)[0];
-    if (!d) return { rows: [], line: 'You have no debts, so every spare dollar can go to investing.', how: '' };
+    if (!d) return { rows: [], line: noDebt(p, now), how: '' };
     const a = payoff([d]),
       b = payoff([d], { extra: x.extra }),
       g = (1 + returnOf(p)) ** (1 / 12),
@@ -95,12 +92,12 @@ export const RUN = {
     };
     const debtFirst = grow(pay + x.extra, a.months - b.months),
       investFirst = grow(x.extra, a.months),
-      now = new Date();
+      when = whenIn(p, now);
     return {
       rows: [
-        ['Paid off', `${monthYear(addMonths(now, a.months))} → ${monthYear(addMonths(now, b.months))}`],
+        ['Paid off', `${when(a.months, true)} → ${when(b.months)}`],
         ['Interest you skip', money(a.interest - b.interest)],
-        [`Debt first: invested by ${monthYear(addMonths(now, a.months))}`, money(debtFirst)],
+        [`Debt first: invested by ${when(a.months)}`, money(debtFirst)],
         ['Invest first: invested by then', money(investFirst)],
       ],
       line:
@@ -121,7 +118,7 @@ export const RUN = {
       pay = n ? pmt(x.price, x.rate, n) : 0;
     if (n)
       q.debts = [...(q.debts ?? []), { id: 'sim-car', kind: 'car', bal: x.price, rate: x.rate, min: Math.round(pay) }];
-    else once(q, x.price);
+    else once(x.price, q);
     return {
       q,
       rows: [
@@ -175,7 +172,8 @@ export const RUN = {
   break(p, x) {
     // With two incomes the other one keeps coming in, so the time off costs only what that pay does not cover.
     const { stays, out } = breakMonth(p, x),
-      make = m => shift(once(copy(p), m * out + m * (retirement(p).monthly ?? 0)), x.back * offPay(p, x), 0);
+      skip = (retirement(p).monthly ?? 0) - putsIn(p, [whose(p, x)]), // the other one's saving goes on
+      make = m => shift(once(m * out + m * skip, copy(p)), x.back * offPay(p, x), 0);
     const cost = x.months * out,
       cash = usableCash(p) ?? 0,
       short = cost - cash,
@@ -196,7 +194,9 @@ export const RUN = {
         ],
         max ? ['Most time off that still gets you there', `${max} months`] : null,
       ].filter(Boolean),
-      line: `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.`,
+      line:
+        `${x.months} months off costs ${money(cost)}, plus the saving you skip while away.` +
+        (short > 0 && invested > 0 ? drawTax(p) : ''),
       how:
         `${money(out)} a month of spending and minimums` +
         (stays > 0 ? `, after the ${money(stays)} a month that still comes in` : '') +
@@ -233,8 +233,7 @@ export const RUN = {
   },
   kid(p, x) {
     const q = copy(p);
-    // Years of cost, not forever: it lowers what is left, not your FI number
-    q.a.adj_in = (q.a.adj_in ?? 0) - x.cost - x.care;
+    q.a.adj_in = (q.a.adj_in ?? 0) - x.cost - x.care; // years of cost, not forever: what is left falls, not the FI number
     const total = x.cost * 12 * 18 + x.care * 12 * 5;
     return {
       q,
@@ -256,7 +255,7 @@ export const RUN = {
       // An unknown tax is not zero: no "with this" until it is known, and one tap to the answer it needs.
       ...(net == null
         ? { to: `q/${first}?from=sims/city`, go: first === 'state' ? 'Add your state' : 'Add how you file' }
-        : { q: once(shift(copy(p), x.pay - tax, dOut), x.move) }),
+        : { q: once(x.move, shift(copy(p), x.pay - tax, dOut)) }),
       rows: [
         ['Spending change', more(dOut)],
         ['Pay change', more(x.pay)],
@@ -278,7 +277,7 @@ export const RUN = {
     };
   },
   spend(p, x) {
-    const make = v => once(copy(p), v),
+    const make = v => once(v, copy(p)),
       day = (spending(p).v ?? 0) / 30,
       max = most(p, [1000, 2500, 5000, 10000, 25000, 50000, 100000, 200000], make);
     return {
@@ -341,20 +340,21 @@ export const RUN = {
 // A break from work for a couple: whose pay stops (x.who: 'me' or 'partner'; anything else, or no answer, is both).
 export const breakWho = p =>
   couple(p) ? Object.entries({ me: 'Mine', partner: 'My partner\u2019s', both: 'Both' }) : [];
-const offPay = (p, x) => (couple(p) && { me: payOf(p, ''), partner: payOf(p, 'p_') }[x.who]?.v) || (takeHome(p).v ?? 0);
+const whose = (p, x) => (couple(p) && { me: payOf(p, ''), partner: payOf(p, 'p_') }[x.who]?.v ? x.who : 'both');
+const offPay = (p, x) => (({ me: payOf(p, ''), partner: payOf(p, 'p_') })[whose(p, x)] ?? takeHome(p)).v ?? 0;
 // A month of a break: the pay that still comes in, and what it costs (spending and minimums that pay does not cover).
 export const breakMonth = (p, x) => {
   const stays = (takeHome(p).v ?? 0) - offPay(p, x);
   return { stays, out: Math.max(0, (spending(p).v ?? 0) + (minimums(p).v ?? 0) - stays) };
 };
 // What each life change does to the months ahead, saved into the plan as a stretch (math/forecast.js reads these).
-// One effect: { after, months, income, spend, invest, once, pause }. months: null means from then on. A month, today's $.
+// One effect: { after, months, income, spend, invest, once, pause }. months: null means from then on. pause: whose pay stops.
 export const EFFECTS = {
   event: (p, x) => [{ once: x.once ?? 0 }, { months: x.months || null, spend: x.monthly ?? 0, income: x.income ?? 0 }],
   spend: (p, x) => [{ once: x.amount }],
   afford: (p, x) => (x.how === 'monthly' ? [{ months: null, spend: x.amount }] : [{ once: x.amount }]),
   break: (p, x) => [
-    { months: x.months, income: -offPay(p, x), pause: true },
+    { months: x.months, income: -offPay(p, x), pause: whose(p, x) },
     { after: x.months, months: null, income: x.back * offPay(p, x) },
   ],
   job: (p, x) => [{ months: null, income: x.pay, invest: x.match }],

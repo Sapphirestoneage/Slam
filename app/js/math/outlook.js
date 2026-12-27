@@ -16,22 +16,23 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=8fbb2df4';
-import { retirement, returnOf } from './retire.js?v=8fbb2df4';
-import { debtPlan } from './moves.js?v=8fbb2df4';
-import { ladder, nameIn } from './flow.js?v=8fbb2df4';
-import { forecast } from './forecast.js?v=8fbb2df4';
-import { afterWork } from './later.js?v=8fbb2df4';
-import { goalPlans, afterGoals } from './goalplans.js?v=8fbb2df4';
-import { taxes } from './tax.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { RULES, DEBT_KINDS } from './rules.js?v=8fbb2df4';
-import { money, pct, short, months as span, localDay } from './fmt.js?v=8fbb2df4';
+} from './picture.js?v=5b3d6728';
+import { retirement, returnOf } from './retire.js?v=5b3d6728';
+import { debtPlan } from './moves.js?v=5b3d6728';
+import { ladder, nameIn } from './flow.js?v=5b3d6728';
+import { forecast, thisMonth } from './forecast.js?v=5b3d6728';
+import { afterWork } from './later.js?v=5b3d6728';
+import { goalPlans, afterGoals } from './goalplans.js?v=5b3d6728';
+import { taxes } from './tax.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
+import { RULES, DEBT_KINDS } from './rules.js?v=5b3d6728';
+import { money, pct, short, months as span, localDay } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
-// pushes for the first. `two` is true when they are different dates worth showing apart.
+// pushes for the first. `two` is true when they are different dates worth showing apart. None is a date while a month is
+// short (waits.js gapFirst): a payoff date counts on every payment being made.
 /** @param {Plan} p */
 export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
   const ids = new Set(
@@ -45,7 +46,8 @@ export function debtDates(p, now = new Date(), plan = debtPlan(p, now)) {
     // Everything but a mortgage, which has its own long date.
     rm = plan.debts.filter(d => !DEBT_KINDS[toPay(p).find(x => x.id === d.id)?.kind]?.inSpending).map(d => d.doneAt),
     rest = !rm.length ? null : rm.every(m => m != null) ? Math.max(...rm) : null;
-  return { heavy, all, rest, two: heavy != null && (rest == null || heavy < rest) };
+  const two = heavy != null && (rest == null || heavy < rest);
+  return gapFirst(p, now) ? { heavy: null, all: null, rest: null, two } : { heavy, all, rest, two };
 }
 export const HEAVY_GONE = `High-interest debt (${pct(RULES.heavyApr)} and up) gone`;
 
@@ -56,11 +58,12 @@ export function keyDates(p, now = new Date()) {
   const plan = debtPlan(p, now),
     debts = toPay(p).filter(d => !d.pif),
     ret = retirement(p, now),
+    ld = ladder(p),
+    gap = gapFirst(p, now),
     nc = notCounted(p);
   const debtAt = id => (q, n) => debtPlan(q, n).debts.find(d => d.id === id)?.doneAt ?? null;
   const dd = debtDates(p, now, plan),
     allAt = (q, n) => debtPlan(q, n).months;
-  const fiAt = (q, n) => forecast(q, n)?.fiAt ?? null;
   return [
     ...debts.map(d => ({
       id: d.id,
@@ -80,20 +83,20 @@ export function keyDates(p, now = new Date()) {
     ...[
       ['littlee', 'Starter emergency fund saved', 'littleAt'],
       ['bige', 'Full emergency fund saved', 'bigAt'],
+      ['fi', 'Work optional (FI)', 'fiAt'],
     ]
       .map(([id, label, key]) => {
         const metric = (q, n) => forecast(q, n)?.[key] ?? null;
         return { id, label, m: metric(p, now), metric };
       })
-      .filter(d => d.m || nc.n),
-    (ret.fi != null || nc.n) && !isRetired(p)
-      ? { id: 'fi', label: 'Work optional (FI)', m: fiAt(p, now), metric: fiAt }
-      : null,
+      .filter(d =>
+        d.id === 'fi' ? (ret.fi != null || nc.n) && !isRetired(p) : d.m || nc.n || (gap && !ld[d.id].done)
+      ),
   ]
     .filter(Boolean)
     .map(d => {
       // A date that reads a line with no amount yet is not a date: it says what it needs (math/waits.js).
-      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid');
+      const waits = nc.needs({ littlee: 'starter', bige: 'full', fi: 'fi' }[d.id] ?? 'paid') ?? gap;
       return waits ? { ...d, m: null, waits } : { ...d, waits: null };
     });
 }
@@ -220,8 +223,7 @@ export function whatIf(p, { spend = 0, earn = 0, stop = null, realReturn = null,
 /** @param {Plan} p */
 export function outlook(p, now = new Date()) {
   const ret = retirement(p, now),
-    plan = debtPlan(p, now);
-  const dd = debtDates(p, now, plan),
+    dd = debtDates(p, now),
     fc = forecast(p, now);
   return {
     // In a What if, money that earning more or spending less frees up is left over first; the plan then sends it to
@@ -233,11 +235,8 @@ export function outlook(p, now = new Date()) {
     solo: fc?.solo?.age != null && (fc.fiAge == null || fc.solo.age < Math.floor(fc.fiAge)) ? fc.solo : null,
     fi: fc?.fi ?? ret.fi,
     fiEveryday: ret.fiEveryday ?? null,
-    stop: ret.stop ?? null,
-    need: ret.need ?? null,
-    debtFree: dd.all,
-    onTrack: ret.onTrack,
-    heavyFree: dd.heavy,
+    ...{ stop: ret.stop ?? null, need: ret.need ?? null, onTrack: ret.onTrack },
+    ...{ debtFree: dd.all, heavyFree: dd.heavy },
   };
 }
 
@@ -359,7 +358,7 @@ export function snapshot(p, now = new Date()) {
     inv: invested(p),
     owe: owed(p),
     // What came in and went out a month, as the plan had it then: the month-by-month page shows how they moved.
-    in: takeHome(p).v ?? null,
+    in: takeHome(thisMonth(p, now)).v ?? null,
     out: spending(p).v ?? null,
   };
 }

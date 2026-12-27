@@ -2,17 +2,19 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear, months as span } from './fmt.js?v=8fbb2df4';
-import { val, netWorth, toPay, spending, minimums, leftOver } from './picture.js?v=8fbb2df4';
-import { goalPlans, wantMonths } from './goalplans.js?v=8fbb2df4';
-import { forecast, worthAt } from './forecast.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { debtPlan } from './moves.js?v=8fbb2df4';
-import { pathView } from './today.js?v=8fbb2df4';
-import { breakMonth } from './sims.js?v=8fbb2df4';
-import { eventCost } from './map.js?v=8fbb2df4';
-import { moveTax } from './homes.js?v=8fbb2df4';
-import { guesses } from './sharpen.js?v=8fbb2df4';
+import { money, addMonths, monthYear, months as span } from './fmt.js?v=5b3d6728';
+import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=5b3d6728';
+import { goalPlans, wantMonths } from './goalplans.js?v=5b3d6728';
+import { forecast, worthAt } from './forecast.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { debtPlan } from './moves.js?v=5b3d6728';
+import { pathView } from './today.js?v=5b3d6728';
+import { breakMonth } from './sims.js?v=5b3d6728';
+import { eventCost } from './map.js?v=5b3d6728';
+import { moveTax } from './homes.js?v=5b3d6728';
+import { guesses } from './sharpen.js?v=5b3d6728';
+import { gapFirst } from './waits.js?v=5b3d6728';
+import { drawTax } from './debt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Steps'];
@@ -49,7 +51,10 @@ function cans(p, now) {
   const until = d => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
   for (const s of pathView(p, now)) {
     const m = s.when ? until(s.when) : s.age != null && age != null ? Math.round((s.age - age) * 12) : null;
-    if (m != null && m > 0) out.push({ id: s.id, label: s.act, kind: 'road', can: m });
+    // An amount that grows with age is named as it stands on its date, with today's beside it.
+    const label =
+      s.then > s.need ? `${s.act.replace(money(s.need), `${money(s.then)} by then`)} (${money(s.need)} today)` : s.act;
+    if (m > 0 || s.gap) out.push({ id: s.id, label, kind: 'road', can: m });
   }
   const owed = plan.owed ?? [0];
   if (fc && nw != null) {
@@ -68,7 +73,9 @@ function cans(p, now) {
   }
   for (const g of rankedGoals(p, now))
     out.push({ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, kind: 'goal', can: g.at, when: g.when });
-  return out;
+  // A month that is short closes its gap first, and that is what each line says in place of a date.
+  const gap = gapFirst(p, now);
+  return gap ? out.map(o => ({ ...o, can: null, canText: gap.replace('once', 'Once') })) : out;
 }
 
 // A date in words. Resting on guesses it is a rough window ("Around mid 2028"); with numbers that are close or
@@ -115,7 +122,7 @@ export function milestones(p, now = new Date()) {
         ...ms,
         age: age == null || ms.can == null ? null : Math.round(age + ms.can / 12),
         year: ms.can == null ? null : addMonths(now, ms.can).getFullYear(),
-        canText: dateWords(ms.can, rough, now),
+        canText: ms.canText ?? dateWords(ms.can, rough, now),
         pick,
         wantText: pick === 'asap' ? 'As soon as you can' : want == null ? null : monthYear(addMonths(now, want)),
         gap,
@@ -189,9 +196,11 @@ export function lifeMarks(p, now = new Date()) {
             ? ` About ${money(gap)} of that is more than your cash and investments, so it would have to be borrowed or ` +
               'found. Your dates count paying it back first, with no interest.'
             : '',
+        // Cash first, then investments: what comes out of those can be taxed.
+        sold = out * x.months > (usableCash(p) ?? 0) && bucket(p, 'retire') + bucket(p, 'invest') > 0 ? drawTax(p) : '',
         pay = x.back ? `At ${x.back > 0 ? 'more' : 'less'} pay than today.` : 'At the same pay.';
       return [
-        mark(s.id, s.title, `${span(x.months)} off. ${cost}${find}`, at),
+        mark(s.id, s.title, `${span(x.months)} off. ${cost}${find}${sold}`, at),
         mark(`${s.id}-back`, 'Back at work', pay, at + x.months),
       ];
     })

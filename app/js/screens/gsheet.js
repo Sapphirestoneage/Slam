@@ -2,9 +2,9 @@
 // The plan as a Google Sheet in the person's own Drive: send, update, bring changes back. Drawn on Export only while the switch
 // is on (js/sheet/google-config.js; it is off). Every call to Google is in js/sheet/google.js, which both apps share.
 // tools: file() makes the workbook's bytes; read(bytes) shows what is different, as for a file picked by hand.
-import { h, btn, toast } from '../ui.js?v=8fbb2df4';
-import * as store from '../store.js?v=8fbb2df4';
-import { googleLink, sheetsOn, sheetUrlOf } from '../../../js/sheet/google.js?v=8fbb2df4';
+import { h, btn, toast } from '../ui.js?v=5b3d6728';
+import * as store from '../store.js?v=5b3d6728';
+import { googleLink, sheetsOn, sheetUrlOf } from '../../../js/sheet/google.js?v=5b3d6728';
 
 let link = null;
 // A tap, then Google's sign-in if this tab has none, then the work. What Google said is shown when it fails.

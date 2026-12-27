@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=8fbb2df4';
-import * as store from '../store.js?v=8fbb2df4';
-import { terms } from '../terms.js?v=8fbb2df4';
-import { lineChart } from '../chart.js?v=8fbb2df4';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=5b3d6728';
+import * as store from '../store.js?v=5b3d6728';
+import { terms } from '../terms.js?v=5b3d6728';
+import { lineChart } from '../chart.js?v=5b3d6728';
 import {
   afterWork,
   claimTable,
@@ -16,18 +16,18 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=8fbb2df4';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=8fbb2df4';
-import { CLAIMS, SCENES } from '../math/social.js?v=8fbb2df4';
-import { WITHDRAWALS } from '../math/outlook.js?v=8fbb2df4';
-import { RULES } from '../math/rules.js?v=8fbb2df4';
-import { short, money, pct } from '../math/fmt.js?v=8fbb2df4';
+} from '../math/later.js?v=5b3d6728';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=5b3d6728';
+import { CLAIMS, SCENES } from '../math/social.js?v=5b3d6728';
+import { WITHDRAWALS } from '../math/outlook.js?v=5b3d6728';
+import { RULES } from '../math/rules.js?v=5b3d6728';
+import { short, money, pct, cap } from '../math/fmt.js?v=5b3d6728';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=8fbb2df4')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=5b3d6728')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=8fbb2df4';
+export { markets } from './markets.js?v=5b3d6728';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -290,7 +290,7 @@ function kindsCard(p, x, now) {
             'li',
             {},
             h('div', {}, h('strong', {}, terms(k.name), `: ${money(k.number)}`), h('small', {}, k.note)),
-            h('span', { class: 'r' }, k.age == null ? 'Past your plan' : `Age ${k.age}`)
+            h('span', { class: 'r' }, k.undated ? cap(k.undated) : `Age ${k.age}`)
           )
         )
       ),

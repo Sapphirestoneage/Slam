@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=8fbb2df4';
-import { edgeLines } from '../math/edges.js?v=8fbb2df4';
-import { terms } from '../terms.js?v=8fbb2df4';
-import * as store from '../store.js?v=8fbb2df4';
-import { answers, debtName, itemName } from '../flow.js?v=8fbb2df4';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=8fbb2df4';
+import { h, btn, math } from '../ui.js?v=5b3d6728';
+import { edgeLines } from '../math/edges.js?v=5b3d6728';
+import { terms } from '../terms.js?v=5b3d6728';
+import * as store from '../store.js?v=5b3d6728';
+import { answers, debtName, itemName } from '../flow.js?v=5b3d6728';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=5b3d6728';
 import {
   business,
   annualFees,
@@ -18,14 +18,15 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=8fbb2df4';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=8fbb2df4';
-import { rankGuesses } from '../math/sharpen.js?v=8fbb2df4';
-import { notCounted } from '../math/waits.js?v=8fbb2df4';
-import { debtPlan } from '../math/moves.js?v=8fbb2df4';
-import { taxes } from '../math/tax.js?v=8fbb2df4';
-import { rothLean, nextDollar } from '../math/accounts.js?v=8fbb2df4';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=8fbb2df4';
+} from '../math/picture.js?v=5b3d6728';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=5b3d6728';
+import { rankGuesses } from '../math/sharpen.js?v=5b3d6728';
+import { notCounted, gapFirst } from '../math/waits.js?v=5b3d6728';
+import { debtPlan } from '../math/moves.js?v=5b3d6728';
+import { taxes } from '../math/tax.js?v=5b3d6728';
+import { rothLean, nextDollar } from '../math/accounts.js?v=5b3d6728';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=5b3d6728';
+import { timeOff } from '../math/forecast.js?v=5b3d6728';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -78,9 +79,8 @@ export function debtCard(p, left) {
                 ? d.bal == null
                   ? 'not counted'
                   : `its date ${nc.needs('paid')}`
-                : when(d.id)
-                  ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}`
-                  : 'needs a bigger payment'
+                : (gapFirst(p) ??
+                    (when(d.id) ? `gone ${monthYear(addMonths(new Date(), when(d.id)))}` : 'needs a bigger payment'))
             )
           )
         )
@@ -171,13 +171,15 @@ export function taxCard(p, go) {
 
 // Where the money goes each month, by account: a simple flow from the paycheck through the main hub.
 export function flowCard(p) {
-  const f = moneyFlow(p);
+  const off = timeOff(p),
+    f = moneyFlow(off?.plan ?? p); // this month as it stands
   if (!f) return null;
   const buf = hubBuffer(p);
   return h(
     'section',
     { class: 'card' },
     h('h2', {}, 'Where your money goes each month'),
+    off ? h('p', { class: 'muted small' }, `${off.say}.`) : null,
     h(
       'div',
       { class: 'flowin' },

@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=8fbb2df4';
-import { val, spending } from './picture.js?v=8fbb2df4';
-import { drawOf, returnOf, basics } from './retire.js?v=8fbb2df4';
-import { moveOut } from './edges.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { forecast } from './forecast.js?v=8fbb2df4';
-import { money, pct } from './fmt.js?v=8fbb2df4';
-import { healthPile, healthPlan, fiSay } from './after.js?v=8fbb2df4';
+import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=5b3d6728';
+import { val, spending } from './picture.js?v=5b3d6728';
+import { drawOf, returnOf, basics } from './retire.js?v=5b3d6728';
+import { moveOut } from './edges.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { forecast } from './forecast.js?v=5b3d6728';
+import { gapFirst } from './waits.js?v=5b3d6728';
+import { money, pct } from './fmt.js?v=5b3d6728';
+import { healthPile, healthPlan, fiSay } from './after.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs once work stops: spending never eases below these, and Lean FI is these alone. For someone about to move
@@ -27,14 +28,20 @@ export function stopAges(p, now = new Date()) {
   if (age == null || !fc || isRetired(p)) return null;
   const said = val(p, 'retire_age'),
     plan = Math.max(Math.round(age), Math.round(fc.fiAge ?? said ?? RULES.retireAge)),
-    note = a => (a === plan ? ' (your plan gets there)' : a === said ? ' (you said)' : ''),
+    // A plan that never gets there has no age to name: the same words as the one-page plan.
+    far = fc.fiAge == null,
+    note = a => (a === plan && !far ? ' (your plan gets there)' : a === said ? ' (you said)' : ''),
     ages = [...new Set([plan, said, 65, 67, 70])].filter(a => a != null && a >= age).sort((a, b) => a - b);
   return {
     plan,
     said: said ?? null,
     list: ages.map(a => [a, `${a}${note(a)}`]),
     // Shown when the two differ, so nobody wonders where their own age went.
-    say: said != null && said !== plan ? `Your plan gets there at ${plan}. You said ${said}.` : null,
+    say: far
+      ? 'The age your plan gets there is not in view yet.'
+      : said != null && said !== plan
+        ? `Your plan gets there at ${plan}. You said ${said}.`
+        : null,
   };
 }
 
@@ -66,7 +73,9 @@ export function ownHealth(p, fc, everyday, cover = true) {
 // covered: "My part-time work would cover my health insurance", so Barista FI leaves out your own cover before 65.
 /** @param {Plan} p */
 export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {}, now = new Date()) {
-  const fc = forecast(p, now),
+  const run = forecast(p, now),
+    gap = gapFirst(p, now),
+    fc = gap && run ? { ...run, vals: [] } : run, // a month that is short: no kind has an age until the gap closes
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
   const draw = drawOf(p),
@@ -92,6 +101,7 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
     health: h.gross,
     note: `${note} ${fiSay(everyday, h.gross, h.income, h.name, after)}.`,
     age: h.age,
+    undated: h.age == null ? (gap ?? 'not in view yet') : null,
   });
   return [
     row(

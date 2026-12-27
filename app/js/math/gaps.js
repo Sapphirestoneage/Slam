@@ -2,15 +2,15 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, netWorth, blankDebts } from './picture.js?v=8fbb2df4';
-import { RULES, GONE } from './rules.js?v=8fbb2df4';
-import { hsaLimit } from './accounts.js?v=8fbb2df4';
-import { REF } from './ref.js?v=8fbb2df4';
-import { TOTAL, fill } from './guess.js?v=8fbb2df4';
-import { afterMove } from './edges.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { taxes, setAside } from './tax.js?v=8fbb2df4';
-import { money, pct, addDays, addMonths } from './fmt.js?v=8fbb2df4';
+import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, netWorth, blankDebts } from './picture.js?v=5b3d6728';
+import { RULES, GONE } from './rules.js?v=5b3d6728';
+import { hsaLimit } from './accounts.js?v=5b3d6728';
+import { REF } from './ref.js?v=5b3d6728';
+import { TOTAL, fill } from './guess.js?v=5b3d6728';
+import { afterMove } from './edges.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { taxes, setAside } from './tax.js?v=5b3d6728';
+import { money, pct, addDays, addMonths, mo } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -298,3 +298,16 @@ export function hsaMove(p, waits, now = new Date()) {
     waits,
   };
 }
+
+// Time off with no pay, saved in the plan (forecast.js timeOff): what carries the months until pay is back.
+export const cashCovers = (off, cash) =>
+  `Your cash covers about ${mo(cash / off.short)} of ${off.short < off.out ? 'what is missing' : 'it'}.`;
+export const timeOffMove = (off, cash, now) => ({
+  id: 'timeoff',
+  title: `Cover the months until pay is back in ${off.back}`,
+  why:
+    `${off.say}, and ${money(off.out)} a month goes out. ${cashCovers(off, cash)} ` +
+    (cash < off.short * off.months ? 'The rest comes from investments, or has to be borrowed or found. ' : '') +
+    'Saving and extra debt payments start again once pay is back.',
+  date: addDays(now, 7),
+});

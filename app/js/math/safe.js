@@ -5,16 +5,17 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=8fbb2df4';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=8fbb2df4';
-import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=8fbb2df4';
-import { keyDates } from './outlook.js?v=8fbb2df4';
-import { GROUPS } from './actual.js?v=8fbb2df4';
-import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=8fbb2df4';
-import { retiredDraw } from './flow.js?v=8fbb2df4';
-import { drawOf, returnOf } from './retire.js?v=8fbb2df4';
-import { taxes, taxOn } from './tax.js?v=8fbb2df4';
-import { taxPlace, pileMix } from './later.js?v=8fbb2df4';
+import { RULES } from './rules.js?v=5b3d6728';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=5b3d6728';
+import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=5b3d6728';
+import { keyDates } from './outlook.js?v=5b3d6728';
+import { GROUPS } from './actual.js?v=5b3d6728';
+import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=5b3d6728';
+import { retiredDraw } from './flow.js?v=5b3d6728';
+import { drawOf, returnOf } from './retire.js?v=5b3d6728';
+import { taxes, taxOn } from './tax.js?v=5b3d6728';
+import { taxPlace, pileMix } from './later.js?v=5b3d6728';
+import { timeOff, thisMonth } from './forecast.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.
@@ -41,19 +42,23 @@ const drawnTax = (p, out, income, age) => {
 // Free to spend in a whole month (Eli, Dec 12 2026): what is left for wants after needs, bills, debt payments and
 // what the plan saves. Needs are home, food and getting around (RULES.needGroups). Bills are bills and
 // subscriptions, the once-a-year costs, giving and money to a relative. null until all five spending groups are
-// in: a rough total cannot be split.
+// in: a rough total cannot be split. In time off (forecast.js timeOff) the pay that stopped is not in it: what the
+// plan has cash and investments carry of the month is, and what they cannot carry comes off first.
 /** @param {Plan} p */
-export function freeToSpend(p) {
-  const t = takeHome(p).v,
+export function freeToSpend(p, now = new Date()) {
+  const off = timeOff(p, now),
+    q = off?.plan ?? p,
+    t = takeHome(q).v,
     out = spending(p).v,
     mins = minimums(p).v,
-    left = leftOver(p).v;
+    left = leftOver(q).v,
+    held = off?.held ?? 0;
   if (left == null || SPEND_KEYS.some(k => val(p, k) == null))
     return { v: null, how: 'Needs pay and all five spending groups.' };
   const needs = RULES.needGroups.reduce((s, k) => s + val(p, k), 0),
     bills = out - needs - val(p, FLEX),
     plan = Math.max(0, left),
-    raw = t - needs - bills - mins - plan,
+    raw = t + held - needs - bills - mins - plan,
     v = Math.max(0, raw),
     d = retiredDraw(p);
   // Work has stopped: savings pay the gap. The one safe amount (Today and the spend deck) is the wants money, less
@@ -83,12 +88,18 @@ export function freeToSpend(p) {
   return {
     v,
     how:
-      `${money(t)} came in - ${money(needs)} for home, food and getting around - ${money(bills)} bills (bills and ` +
-      `subscriptions, and any yearly costs, giving or money to a relative) - ${money(mins)} debt payments - ` +
+      (off ? `${off.say}. ` : '') +
+      `${money(t)} came in${held ? ` + ${money(held)} from your savings` : ''} - ${money(needs)} for home, food and ` +
+      `getting around - ${money(bills)} bills (bills and subscriptions, and any yearly costs, giving or money to a ` +
+      `relative) - ${money(mins)} debt payments - ` +
       `${money(plan)} your plan sets aside for savings and extra debt payments = ${money(raw)}` +
       (raw < 0 ? ', so nothing is free this month' : '') +
       '. This is for wants: fun and everything else.' +
-      (left < 0 ? ` The month is short by ${money(-left)}, and that comes off first.` : ''),
+      (held
+        ? ` From your savings: what this month needs past its pay, ${money(off.short)}, as far as cash and investments ` +
+          `can carry it to ${off.back}.`
+        : '') +
+      (left + held < -0.5 ? ` The month is short by ${money(-left - held)}, and that comes off first.` : ''),
   };
 }
 
@@ -148,13 +159,13 @@ export function daysLater(over, aside) {
 // Left in each category, and safe to spend overall. null until every spending group has an amount.
 /** @param {Plan} p */
 export function safeToSpend(p, now = new Date()) {
-  const free = freeToSpend(p);
+  const free = freeToSpend(p, now);
   if (free.v == null) return null;
   const spent = spentThisMonth(p, now),
     ym = spent.ym,
     [y, mo] = ym.split('-').map(Number),
     daysLeft = new Date(Date.UTC(y, mo, 0)).getUTCDate() - now.getUTCDate(),
-    aside = Math.max(0, leftOver(p).v ?? 0),
+    aside = Math.max(0, leftOver(thisMonth(p, now)).v ?? 0),
     goal = nextGoal(p, now);
   const rows = GROUPS.map(([k, label]) => {
     const of = budgetOf(p, ym, k),

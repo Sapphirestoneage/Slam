@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a goal moves: the age work is optional and the retirement number, with the goal and without it. The whole
 // plan is run twice (math/forecast.js). A number that waits for a blank balance waits here too. Pure.
-import { forecast } from './forecast.js?v=8fbb2df4';
-import { everyGoal } from './goalplans.js?v=8fbb2df4';
-import { returnOf } from './retire.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { agesSay } from './outlook.js?v=8fbb2df4';
-import { money, pct, months, cap } from './fmt.js?v=8fbb2df4';
+import { forecast } from './forecast.js?v=5b3d6728';
+import { everyGoal } from './goalplans.js?v=5b3d6728';
+import { returnOf } from './retire.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
+import { agesSay } from './outlook.js?v=5b3d6728';
+import { money, pct, months, cap } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // A copy of the plan with one goal taken out ('goal' is the one from the sharpening questions).
@@ -24,6 +24,7 @@ export function withoutGoal(p, id) {
 export function goalMoves(p, id, now = new Date()) {
   const g = everyGoal(p, now).find(x => x.id === id),
     needs = notCounted(p).needs('fi'),
+    gap = gapFirst(p, now), // a month that is short closes its gap before any goal gets a date
     a = g && forecast(withoutGoal(p, id), now),
     b = g && forecast(p, now);
   if (!g) return null;
@@ -61,7 +62,7 @@ export function goalMoves(p, id, now = new Date()) {
       : one(b.fiAge) + (!a.fiAge === !b.fiAge ? '' : ` (${one(a.fiAge)} without it)`);
   // The same in a few words, for the closed card: the date it moves, else the number, and always when it does not fit.
   const short = [
-    g.fits === false && 'does not fit yet',
+    g.fits === false && (gap ? `gets a date ${gap}` : 'does not fit yet'),
     m
       ? `work optional ${months(Math.abs(m))} ${m > 0 ? 'later' : 'sooner'}`
       : !a.fiAge !== !b.fiAge

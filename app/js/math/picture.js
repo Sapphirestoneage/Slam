@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Where you stand: take-home, spending, minimums, left over, net worth, cushion. Every number comes with the words
 // that show how it was worked out ("Show the math"). A missing input gives null, never a made-up number.
-import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=8fbb2df4';
-import { money, num, pct } from './fmt.js?v=8fbb2df4';
-import { fill, fillSay } from './guess.js?v=8fbb2df4';
-import { sourceIncome } from './income.js?v=8fbb2df4';
+import { RULES, DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './rules.js?v=5b3d6728';
+import { money, num, pct } from './fmt.js?v=5b3d6728';
+import { fill, fillSay } from './guess.js?v=5b3d6728';
+import { sourceIncome } from './income.js?v=5b3d6728';
 // tax.js reads this file too: each uses the other only inside a function, never while loading.
-import { setAside } from './tax.js?v=8fbb2df4';
+import { setAside } from './tax.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SPEND_KEYS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills', 'spend_fun'];
@@ -106,11 +106,13 @@ export function takeHome(p) {
   const me = payOf(p, ''),
     them = couple(p) ? payOf(p, 'p_') : { v: 0 };
   // One rough total for all of it: it stays the total until the pay lines pass it (math/guess.js).
-  const g = fill(val(p, 'in_total'), (me.v ?? 0) + (them.v ?? 0));
-  if (g) return r(g.total + (p.a?.adj_in ?? 0), `Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`);
+  const g = fill(val(p, 'in_total'), (me.v ?? 0) + (them.v ?? 0)),
+    say = how => (p.a?.adj_say ? `${how} ${p.a.adj_say}.` : how); // a pay that stopped (forecast.js timeOff)
+  if (g) return r(g.total + (p.a?.adj_in ?? 0), say(`Your rough total: ${money(g.guess)} a month. ${fillSay(g)}`));
   if (me.v == null || them.v == null) return r(null, 'Needs pay and how often it lands.');
-  const v = me.v + them.v + (p.a?.adj_in ?? 0); // adj_in: a What if, never saved
-  return r(v, couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`);
+  const v = me.v + them.v,
+    all = couple(p) ? `You: ${me.how}. Partner: ${them.how}. Together ${money(v)} a month.` : `${me.how}.`;
+  return r(v + (p.a?.adj_in ?? 0), say(all)); // adj_in: a What if, never saved
 }
 
 // Little e: $1,000, or the highest deductible if that is smaller (Eli, Nov 3 2026). "No deductibles" keeps $1,000,
@@ -347,11 +349,7 @@ export function bigE(p) {
   if ([age, s, m].includes(null)) return r(null, 'Needs age and spending.');
   const mo = age / RULES.bigEDivisor,
     v = mo * (s + m);
-  return {
-    v,
-    monthsOf: mo,
-    how: `Age ${age} / 5 = ${num(mo)} months x ${money(s + m)} a month = ${money(v)}.`,
-  };
+  return { v, monthsOf: mo, how: `Age ${age} / 5 = ${num(mo)} months x ${money(s + m)} a month = ${money(v)}.` };
 }
 
 // Card annual fees on open cards (personal and business), a year.

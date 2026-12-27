@@ -129,7 +129,7 @@ test('living with family and about to move out: the place of their own is in the
   assert.ok(forecast(ends, NOW).fiAge > forecast(lasts, NOW).fiAge);
 });
 
-test('more goes out than comes in: the debt date says what it counts on, and no "keep a month in checking"', () => {
+test('more goes out than comes in: no debt date until the gap closes, and no "keep a month in checking"', () => {
   const p = P(
     { age: 33, retire_age: 65, ...job(3200), ...spend(1700, 600, 400, 300, 500) },
     [{ id: 'c', kind: 'checking', bal: 300, role: 'hub' }],
@@ -138,8 +138,14 @@ test('more goes out than comes in: the debt date says what it counts on, and no 
       { id: 'c2', kind: 'card', bal: 4000, rate: 0.22 },
     ]
   );
-  assert.match(tile(p, 'Debt-free date').sub, /That counts on closing the \$[\d,]+ gap first\.$/);
-  assert.match(focus(p, NOW, 'debt').line, /counts? on closing the \$[\d,]+ gap first: for now the minimums are more/);
+  // Changed Dec 27 2026: the tile showed a date with "That counts on closing the gap first" under it. A payoff date counts
+  // on every payment being made, and this month cannot make them, so no screen shows one (waits.js gapFirst).
+  assert.equal(tile(p, 'Debt-free date').value, 'No date yet');
+  assert.match(tile(p, 'Debt-free date').sub, /^Its date comes once the \$[\d,]+ gap closes$/);
+  assert.match(
+    focus(p, NOW, 'debt').line,
+    /Its end date comes once the \$[\d,]+ gap closes: for now more goes out than comes in\./
+  );
   assert.ok(!candidates(p, NOW).some(m => m.id === 'buffer'));
 });
 

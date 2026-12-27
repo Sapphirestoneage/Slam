@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=8fbb2df4';
-import * as store from '../store.js?v=8fbb2df4';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=8fbb2df4';
-import { retirement } from '../math/retire.js?v=8fbb2df4';
-import { candidates } from '../math/moves.js?v=8fbb2df4';
-import { path, currentStep } from '../math/path.js?v=8fbb2df4';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=8fbb2df4';
-import { notCounted } from '../math/waits.js?v=8fbb2df4';
-import { blanksBar } from './openbars.js?v=8fbb2df4';
-import { focusAll } from '../math/focus.js?v=8fbb2df4';
-import * as auth from '../auth.js?v=8fbb2df4';
-import { money } from '../math/fmt.js?v=8fbb2df4';
+import { h, btn, mount } from '../ui.js?v=5b3d6728';
+import * as store from '../store.js?v=5b3d6728';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=5b3d6728';
+import { retirement } from '../math/retire.js?v=5b3d6728';
+import { candidates } from '../math/moves.js?v=5b3d6728';
+import { path, currentStep } from '../math/path.js?v=5b3d6728';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=5b3d6728';
+import { notCounted } from '../math/waits.js?v=5b3d6728';
+import { blanksBar } from './openbars.js?v=5b3d6728';
+import { focusAll } from '../math/focus.js?v=5b3d6728';
+import * as auth from '../auth.js?v=5b3d6728';
+import { money } from '../math/fmt.js?v=5b3d6728';
+import { timeOff } from '../math/forecast.js?v=5b3d6728';
 
 export function reveal(root, go) {
   const p = store.get(),
-    left = leftOver(p).v,
+    off = timeOff(p),
+    left = leftOver(off?.plan ?? p).v,
     nw = netWorth(p).v,
     sr = savingsRate(p),
     ret = retirement(p),
@@ -61,11 +63,13 @@ export function reveal(root, go) {
         nc.total('left', left),
         nc.needs('left')
           ? nc.say
-          : left > 0
-            ? 'Yours to put to work'
-            : rw
-              ? 'Paid from your cash until income is back'
-              : 'The first thing to fix, and it is fixable',
+          : off
+            ? off.say
+            : left > 0
+              ? 'Yours to put to work'
+              : rw
+                ? 'Paid from your cash until income is back'
+                : 'The first thing to fix, and it is fixable',
         0
       ),
       rw

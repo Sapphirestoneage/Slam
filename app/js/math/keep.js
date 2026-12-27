@@ -2,17 +2,18 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=8fbb2df4';
-import { retirement, returnOf } from './retire.js?v=8fbb2df4';
-import { labelOf, withJob } from './flow.js?v=8fbb2df4';
-import { val, takeHome, spending, minimums, couple } from './picture.js?v=8fbb2df4';
-import { standing } from './today.js?v=8fbb2df4';
-import { versus, GROUPS } from './actual.js?v=8fbb2df4';
-import { said } from './audit.js?v=8fbb2df4';
-import { holds } from '../flow.js?v=8fbb2df4';
-import { REF } from './ref.js?v=8fbb2df4';
-import { snapshot } from './outlook.js?v=8fbb2df4';
-import { money, pct, dayMonth, localDay } from './fmt.js?v=8fbb2df4';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=5b3d6728';
+import { retirement, returnOf } from './retire.js?v=5b3d6728';
+import { labelOf, withJob } from './flow.js?v=5b3d6728';
+import { val, takeHome, spending, minimums, couple } from './picture.js?v=5b3d6728';
+import { standing } from './today.js?v=5b3d6728';
+import { versus, GROUPS } from './actual.js?v=5b3d6728';
+import { said } from './audit.js?v=5b3d6728';
+import { holds } from '../flow.js?v=5b3d6728';
+import { REF } from './ref.js?v=5b3d6728';
+import { snapshot } from './outlook.js?v=5b3d6728';
+import { timeOff } from './forecast.js?v=5b3d6728';
+import { money, pct, dayMonth, localDay } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -253,24 +254,31 @@ export function calendar(p, at = new Date(), days = 35) {
   if (!hub || comes == null || out == null || hub.bal == null || minimums(p).v == null) return null;
   const end = plus(noon(now), days),
     who = payers(p),
-    dated = who.filter(x => x.day).map(x => ({ ...x, days: paydays(p, now, end, x.pre) })),
-    known = dated.filter(x => x.days.length).reduce((s, x) => s + x.pay * x.per, 0);
+    dated = who.filter(x => x.day).map(x => ({ ...x, days: paydays(p, now, end, x.pre) }));
   const home = val(p, 'spend_home') ?? 0,
-    mins = minimums(p).v ?? 0,
-    daily = (out - home - (comes - known)) / (365.25 / 12);
+    mins = minimums(p).v ?? 0;
   const on = (key, fallback) => ({ day: +(p.a?.[key] ?? fallback), assumed: p.a?.[key] == null });
   const rent = on('rent_day', 1),
     min = on('min_day', 15);
+  // In a month of time off the pay that stopped has no payday, and does not come in a little each day either.
+  const away = d => timeOff(p, at, d.getUTCMonth() - at.getMonth() + 12 * (d.getUTCFullYear() - at.getFullYear())),
+    fall = d => {
+      const off = away(d),
+        known = dated.filter(x => x.days.length && !off?.stops(x.pre)).reduce((s, x) => s + x.pay * x.per, 0);
+      return (out - home - ((off ? takeHome(off.plan).v : comes) - known)) / (365.25 / 12);
+    };
   let bal = hub.bal ?? 0,
     low = { date: iso(now), bal };
   const rows = [];
   for (let d = plus(noon(now), 1); iso(d) <= iso(end); d = plus(d, 1)) {
     const items = [
-      ...dated.filter(x => x.days.includes(iso(d))).map(x => ({ label: x.label, amt: x.pay })),
+      ...dated
+        .filter(x => x.days.includes(iso(d)) && !away(d)?.stops(x.pre))
+        .map(x => ({ label: x.label, amt: x.pay })),
       home > 0 && d.getUTCDate() === rent.day && { label: 'Home', amt: -home, assumed: rent.assumed },
       mins > 0 && d.getUTCDate() === min.day && { label: 'Debt minimums', amt: -mins, assumed: min.assumed },
     ].filter(Boolean);
-    bal += items.reduce((t, i) => t + i.amt, 0) - daily;
+    bal += items.reduce((t, i) => t + i.amt, 0) - fall(d);
     if (bal < low.bal) low = { date: iso(d), bal };
     if (items.length) rows.push({ date: iso(d), items, bal: Math.round(bal) });
   }
@@ -279,7 +287,7 @@ export function calendar(p, at = new Date(), days = 35) {
     hub: labelOf(hub),
     start: hub.bal ?? 0,
     rows,
-    daily: Math.round(daily),
+    daily: Math.round(fall(now)),
     // The paydays to ask for, and the ones given (to change).
     asks: who.filter(x => !x.day),
     given: who.filter(x => x.day),
@@ -290,8 +298,8 @@ export function calendar(p, at = new Date(), days = 35) {
         : `Lowest point: about ${money(low.bal)} around ${day}.`,
     how:
       `Starts at ${money(hub.bal ?? 0)} in ${labelOf(hub)}. Pay lands on its days. Home leaves on day ${rent.day}, ` +
-      `debt minimums on day ${min.day}. Everything else, about ${money(Math.abs(daily))} a day, ` +
-      (daily < 0
+      `debt minimums on day ${min.day}. Everything else, about ${money(Math.abs(fall(now)))} a day, ` +
+      (fall(now) < 0
         ? 'comes in a little each day: money with no payday yet, less what you spend.'
         : 'leaves a little each day.'),
   };

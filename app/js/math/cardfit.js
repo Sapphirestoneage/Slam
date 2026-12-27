@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The card math of the card vault: is this card right for me, from the plan's own spending and debts. Pure.
-import { val, realDebts, isHeavy, spending, takeHome, blankDebts } from './picture.js?v=8fbb2df4';
-import { money, cents } from './fmt.js?v=8fbb2df4';
+import { val, realDebts, isHeavy, spending, takeHome, blankDebts } from './picture.js?v=5b3d6728';
+import { thisMonth } from './forecast.js?v=5b3d6728';
+import { money, cents } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Is this card right for me? Each check is plain: true, false, or null (something to look up yourself).
@@ -12,7 +13,7 @@ export function cardFit(p, card, lib) {
     fee = card.fee ?? 0;
   // Money sent to a parent or relative is not card spending.
   const sent = [].concat(p.a?.dependents ?? []).includes('parent') ? (val(p, 'support_amt') ?? 0) : 0,
-    noPay = takeHome(p).v === 0,
+    noPay = takeHome(thisMonth(p)).v === 0,
     everyday = Math.max(0, (spending(p).v ?? 0) - (val(p, 'spend_home') ?? 0) - sent),
     need = card.spend && card.months ? card.spend / card.months : 0,
     heavy = realDebts(p).some(isHeavy);

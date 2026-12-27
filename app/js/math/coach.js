@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=8fbb2df4';
-import { labelOf } from './flow.js?v=8fbb2df4';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=8fbb2df4';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=8fbb2df4';
-import { thingsToDo } from './todo.js?v=8fbb2df4';
-import { audit, profile, said } from './audit.js?v=8fbb2df4';
-import { sourceName, monthly } from './income.js?v=8fbb2df4';
-import { learned } from './actual.js?v=8fbb2df4';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=8fbb2df4';
-import { brief } from './levels.js?v=8fbb2df4';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=8fbb2df4';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=5b3d6728';
+import { labelOf } from './flow.js?v=5b3d6728';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=5b3d6728';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=5b3d6728';
+import { thingsToDo } from './todo.js?v=5b3d6728';
+import { audit, profile, said } from './audit.js?v=5b3d6728';
+import { sourceName, monthly } from './income.js?v=5b3d6728';
+import { learned } from './actual.js?v=5b3d6728';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=5b3d6728';
+import { brief } from './levels.js?v=5b3d6728';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=5b3d6728';
+import { timeOff } from './forecast.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -116,13 +117,18 @@ export function bars(p, data, now = new Date()) {
 export function recap(p, { homework = [], next = null, link = null } = {}, now = new Date()) {
   const b = brief(p),
     look = outlook(p, now),
-    left = leftOver(p).v,
+    off = timeOff(p, now),
+    left = leftOver(off?.plan ?? p).v,
     lines = [
       `Your SLAM plan, ${monthYear(now)}`,
       '',
       b.level,
       `Net worth: ${money(netWorth(p).v ?? 0)}`,
-      left == null ? null : `Left over each month: ${money(left)}`,
+      left == null
+        ? null
+        : off?.short
+          ? `To cover each month until ${off.back}: ${money(off.short)}`
+          : `Left over each month: ${money(left)}`,
       look?.fiAge == null ? null : `Work optional at about ${Math.round(look.planAge ?? look.fiAge)}`,
       '',
       'What to do before we meet again:',
@@ -141,13 +147,15 @@ const cell = v => {
 // The plan as a sheet: key numbers, every answer with how sure it is, accounts and debts.
 /** @param {Plan} p */
 export function sheet(p, data, now = new Date()) {
-  const rows = [['SLAM plan', monthYear(now)], [], ['Key numbers', 'Value']],
+  const off = timeOff(p, now),
+    month = off?.plan ?? p, // this month as it stands
+    rows = [['SLAM plan', monthYear(now)], [], ['Key numbers', 'Value'], ...(off ? [['Time off', off.say]] : [])],
     look = outlook(p, now),
     asked = [1, ...laterLevels(data)].flatMap(l => answers(p, data, l));
   rows.push(
-    ['Take-home a month', takeHome(p).v],
+    ['Take-home a month', takeHome(month).v],
     ['Spending a month', spending(p).v],
-    ['Left over a month', leftOver(p).v],
+    ['Left over a month', leftOver(month).v],
     ['Net worth', netWorth(p).v],
     ['Savings rate', savingsRate(p).v == null ? null : pct(savingsRate(p).v)],
     ['FI number', look?.fi],

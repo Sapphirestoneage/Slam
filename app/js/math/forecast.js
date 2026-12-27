@@ -4,7 +4,7 @@
 // heavy debt, then big e, then investing. Payments freed by a debt that is gone join in. Life changes saved into the
 // plan (p.stretches: a kid, a break, a move) change the months they cover. "Today's pace" (retire.js) counts only
 // what already goes to retirement; this counts the whole plan. Pure.
-import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=8fbb2df4';
+import { RULES, RETIRE_SPEND, DEBT_KINDS } from './rules.js?v=5b3d6728';
 import {
   val,
   usableCash,
@@ -18,17 +18,18 @@ import {
   MONTHS_TO_JOB,
   couple,
   payOf,
-  both,
   bucket,
-} from './picture.js?v=8fbb2df4';
-import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=8fbb2df4';
-import { ladder } from './flow.js?v=8fbb2df4';
-import { basics, monthsTo, returnOf } from './retire.js?v=8fbb2df4';
-import { healthPlan, healthPile } from './after.js?v=8fbb2df4';
-import { debtPlan } from './moves.js?v=8fbb2df4';
-import { EFFECTS } from './sims.js?v=8fbb2df4';
-import { moveOut } from './edges.js?v=8fbb2df4';
-import { sources, monthly, withoutExtra, isExtra, tempLeft } from './income.js?v=8fbb2df4';
+} from './picture.js?v=5b3d6728';
+import { goalPlans, afterGoals, goalPile, stopAge, wayOf } from './goalplans.js?v=5b3d6728';
+import { ladder } from './flow.js?v=5b3d6728';
+import { basics, monthsTo, returnOf } from './retire.js?v=5b3d6728';
+import { healthPlan, healthPile } from './after.js?v=5b3d6728';
+import { debtPlan } from './moves.js?v=5b3d6728';
+import { EFFECTS } from './sims.js?v=5b3d6728';
+import { moveOut } from './edges.js?v=5b3d6728';
+import { sources, monthly, withoutExtra, isExtra, tempLeft } from './income.js?v=5b3d6728';
+import { gapFirst } from './waits.js?v=5b3d6728';
+import { money, addMonths, monthYear } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Whole months from now to the first of a month written as "2027-06".
@@ -84,6 +85,51 @@ export function lifeChanges(p, now = new Date()) {
   return out;
 }
 
+const pot = p => (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0);
+// Whose pay stops. pauses: 'me', 'partner' or 'both' for each break in force (sims.js EFFECTS); pre: '' or 'p_'.
+const stopsPay = (pauses, pre) => pauses.some(w => w === 'both' || (w === 'partner') === (pre === 'p_'));
+// What goes into retirement a month, with the match on it, out of the pay that still comes in.
+const PUTS = ['retire_monthly', 'match_amt'];
+/** @param {Plan} p */
+export const putsIn = (p, pauses = []) =>
+  (couple(p) ? ['', 'p_'] : [''])
+    .filter(pre => !stopsPay(pauses, pre))
+    .reduce((s, pre) => s + PUTS.reduce((t, k) => t + (val(p, pre + k) ?? 0), 0), 0);
+
+// Time off, `m` months from now: the plan as that month stands (without the pay that stopped, and what is saved out of it),
+// and the month pay is back. null in a month with every pay. The cards about this month read it, so none moves money out of
+// a paycheck that does not come. stops(pre): does that pay stop? With two incomes the other one still lands. lost: the pay
+// that does not come. out: what goes out. short: the part of it this month's pay does not cover (0: the other pay does).
+// held: the part of that which cash, then investments, carry until pay is back.
+/** @param {Plan} p */
+export function timeOff(p, now = new Date(), m = 0) {
+  const on = lifeChanges(p, now).filter(e => e.pause && e.from <= m && m < e.to),
+    t = takeHome(p).v;
+  if (!on.length || !t) return null;
+  const months = Math.max(...on.map(e => e.to)),
+    when = addMonths(now, months),
+    back = monthYear(when),
+    pauses = on.map(e => e.pause),
+    lost = Math.min(
+      t,
+      on.reduce((s, e) => s - e.income, 0)
+    ),
+    none = ['', 'p_'].filter(pre => stopsPay(pauses, pre)).flatMap(pre => PUTS.map(k => [pre + k, 0])),
+    say = lost < t ? `Only ${money(t - lost)} a month comes in until ${back}` : `No pay comes in until ${back}`,
+    plan = { ...p, a: { ...p.a, ...Object.fromEntries(none), adj_in: (p.a.adj_in ?? 0) - lost, adj_say: say } },
+    left = leftOver(plan).v ?? 0,
+    short = Math.max(0, -left),
+    have = (usableCash(p) ?? 0) + pot(p);
+  return {
+    ...{ months, when, back, plan, pauses, lost, short, say, out: t - lost - left },
+    held: Math.min(short, have / (months - m)),
+    stops: pre => stopsPay(pauses, pre),
+  };
+}
+// The plan as this month stands: what comes in now and what is left of it.
+/** @param {Plan} p */
+export const thisMonth = (p, now = new Date()) => timeOff(p, now)?.plan ?? p;
+
 // The whole list, goals included: { from, to, income, spend, invest, once, pause, goal }. from and to are months from now;
 // to is Infinity when the change is for good.
 /** @param {Plan} p */
@@ -127,9 +173,13 @@ export function walk(p, { changes, debts = [], heavyGone = 0, months = RULES.max
     little = littleE(p),
     big = bigE(p).v ?? 0,
     growth = (1 + returnOf(p)) ** (1 / 12),
-    monthly = both(p, 'retire_monthly') + both(p, 'match_amt') + (p.a?.adj_invest ?? 0),
-    invested = (bucket(p, 'retire') ?? 0) + (bucket(p, 'invest') ?? 0),
-    s = { kept: ld.buffer.have, cash: (usableCash(p) ?? 0) - ld.buffer.have, invested, owed: p.a?.adj_owed ?? 0 },
+    monthly = putsIn(p) + (p.a?.adj_invest ?? 0),
+    s = {
+      kept: ld.buffer.have,
+      cash: (usableCash(p) ?? 0) - ld.buffer.have,
+      invested: pot(p),
+      owed: p.a?.adj_owed ?? 0,
+    },
     out = { open: [], cash: [], missing: s.owed };
   // A shortfall of cash: the hub's month of bills, then investments, then what has to be found.
   const cover = () => {
@@ -148,15 +198,15 @@ export function walk(p, { changes, debts = [], heavyGone = 0, months = RULES.max
     each?.(m, s);
     let free = (left ?? 0) + debts.filter(d => d.gone <= m).reduce((sum, d) => sum + d.pay, 0),
       put = monthly,
-      aside = 0,
-      paused = false;
+      aside = 0;
+    const pauses = [];
     for (const e of changes) {
       if (e.once && e.from === m) s.cash -= e.once;
       if (m < e.from || m >= e.to) continue;
       if (e.goal) aside += e.spend;
       else free += (e.income ?? 0) - (e.spend ?? 0);
       put += e.invest ?? 0;
-      paused ||= !!e.pause;
+      if (e.pause) pauses.push(e.pause);
     }
     const pay = (k, most) => {
       const v = Math.max(0, Math.min(free, most));
@@ -182,7 +232,9 @@ export function walk(p, { changes, debts = [], heavyGone = 0, months = RULES.max
     }
     cover();
     out.cash.push(s.cash);
-    s.invested = s.invested * growth + (paused ? 0 : put);
+    // With no pay nothing goes in; with one of two pays stopped, the other one's saving goes on.
+    if (pauses.length) put = ['', 'p_'].every(pre => stopsPay(pauses, pre)) ? 0 : put - putsIn(p) + putsIn(p, pauses);
+    s.invested = s.invested * growth + put;
   }
   return out;
 }
@@ -229,6 +281,9 @@ export function forecast(p, now = new Date()) {
       }
     },
   }).missing;
+  // A month that is short closes its gap first, so no fund and no age has a date yet (waits.js).
+  const gap = gapFirst(p, now);
+  if (gap) Object.assign(out, { littleAt: null, bigAt: null, fiAt: null });
   out.fiAge = out.fiAt == null ? null : age + out.fiAt / 12;
   // The one total: the number for the age the plan gets there. A plan that does not get there in view is counted as
   // stopping at 65 or later: no cover before Medicare, no markdown.
@@ -240,10 +295,10 @@ export function forecast(p, now = new Date()) {
   const fi = Math.max(0, everyday + more + out.hp.v + out.goals),
     pace = monthsTo(ret.invested, ret.monthly, fi - more, R);
   out.fi = fi;
-  out.paceAge = pace == null ? null : age + pace / 12;
+  out.paceAge = pace == null || gap ? null : age + pace / 12;
   // A partner who keeps working after you stop (5 or 10 more years): you can stop sooner. The pile has to cover
   // only what their take-home does not for those years, and still grow to the FI number by the end of them.
-  const years = couple(p) ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0;
+  const years = couple(p) && !gap ? ({ y5: 5, y10: 10 }[p.a?.p_stop] ?? 0) : 0;
   if (years) {
     const G = (1 + R) ** years,
       theirs = (payOf(p, 'p_').v ?? 0) * 12,

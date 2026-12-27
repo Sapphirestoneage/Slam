@@ -3,9 +3,9 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=8fbb2df4';
-import { REF } from './ref.js?v=8fbb2df4';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=8fbb2df4';
+import { RULES } from './rules.js?v=5b3d6728';
+import { REF } from './ref.js?v=5b3d6728';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=5b3d6728';
 import {
   rateOf,
   isHeavy,
@@ -16,23 +16,24 @@ import {
   couple,
   SPEND_KEYS,
   blankDebts,
-} from './picture.js?v=8fbb2df4';
-import { drawOf } from './retire.js?v=8fbb2df4';
-import { practice, meter } from './spendlearn.js?v=8fbb2df4';
-import { taxes } from './tax.js?v=8fbb2df4';
-import { kinds } from './later.js?v=8fbb2df4';
-import { joy, trueWage } from './joy.js?v=8fbb2df4';
-import { ratios } from './ratios.js?v=8fbb2df4';
-import { investments } from './keep.js?v=8fbb2df4';
-import { MONEY } from './sims-money.js?v=8fbb2df4';
-import { money, pct, num } from './fmt.js?v=8fbb2df4';
-import { pathView } from './today.js?v=8fbb2df4';
-import { currentStep } from './path.js?v=8fbb2df4';
-import { BUDGET } from './budget.js?v=8fbb2df4';
-import { CHOICES } from './scen.js?v=8fbb2df4';
-import { HABITS } from './habits.js?v=8fbb2df4';
-import { wrapped } from './daily.js?v=8fbb2df4';
-import { twoLines, HEALTH_NUMS } from './after.js?v=8fbb2df4';
+} from './picture.js?v=5b3d6728';
+import { drawOf } from './retire.js?v=5b3d6728';
+import { practice, meter } from './spendlearn.js?v=5b3d6728';
+import { taxes } from './tax.js?v=5b3d6728';
+import { kinds } from './later.js?v=5b3d6728';
+import { joy, trueWage } from './joy.js?v=5b3d6728';
+import { ratios } from './ratios.js?v=5b3d6728';
+import { investments } from './keep.js?v=5b3d6728';
+import { MONEY } from './sims-money.js?v=5b3d6728';
+import { money, pct, num } from './fmt.js?v=5b3d6728';
+import { pathView } from './today.js?v=5b3d6728';
+import { currentStep } from './path.js?v=5b3d6728';
+import { BUDGET } from './budget.js?v=5b3d6728';
+import { CHOICES } from './scen.js?v=5b3d6728';
+import { HABITS } from './habits.js?v=5b3d6728';
+import { wrapped } from './daily.js?v=5b3d6728';
+import { twoLines, HEALTH_NUMS } from './after.js?v=5b3d6728';
+import { thisMonth } from './forecast.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -89,12 +90,12 @@ export const CALCS = {
   fats(p, now) {
     const k = kinds(p, {}, now);
     if (!k) return { state: 'none' };
-    const rows = k.map(x => [x.name, `${money(x.number)}, ${x.age ? `about age ${x.age}` : 'not in view yet'}`]);
+    const rows = k.map(x => [x.name, `${money(x.number)}, ${x.undated ?? `about age ${x.age}`}`]);
     return { state: 'ok', rows, low: money(k[0].number), high: money(k.at(-1).number), draw: pct1(drawOf(p)) };
   },
   // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
   twoPlans(p, now) {
-    const o = MONEY.order(p, { extra: Math.max(0, leftOver(p).v ?? 0) }, now),
+    const o = MONEY.order(p, { extra: Math.max(0, leftOver(thisMonth(p, now)).v ?? 0) }, now),
       j = joy(p),
       keep = j.ready ? [['Joy first keeps', `${j.most.label}, ${money(j.most.amt)} a month`]] : [],
       trim = j.ready && j.least ? [['Joy first trims first', `${j.least.label}, ${money(j.least.amt)} a month`]] : [];
@@ -245,8 +246,9 @@ export const CALCS = {
     return { state: 'ok', rows, best: jobs[0].name.toLowerCase(), hour: money(jobs[0].hour), ...rules };
   },
   // A second engine: the main numbers worked out again in the plainest way, next to the plan's own.
-  engine2(p) {
-    const a = p.a ?? {},
+  engine2(plan, now) {
+    const p = thisMonth(plan, now),
+      a = p.a ?? {},
       live = list => (p[list] ?? []).filter(x => !x.biz && !['closed', 'paid'].includes(x.status)),
       sum = (list, k = 'bal') => list.reduce((s, x) => s + (typeof x[k] === 'number' ? x[k] : 0), 0),
       out = sum(SPEND_KEYS.map(k => ({ bal: a[k] }))),

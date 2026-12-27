@@ -2,14 +2,15 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=8fbb2df4';
-import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=8fbb2df4';
-import { money, pct, num } from './fmt.js?v=8fbb2df4';
-import { moveOut } from './edges.js?v=8fbb2df4';
-import { fiSay, healthPile } from './after.js?v=8fbb2df4';
-import { afterGoals, goalPile } from './goalplans.js?v=8fbb2df4';
+import { RETIRE_SPEND, RULES } from './rules.js?v=5b3d6728';
+import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=5b3d6728';
+import { money, pct, num } from './fmt.js?v=5b3d6728';
+import { moveOut } from './edges.js?v=5b3d6728';
+import { fiSay, healthPile } from './after.js?v=5b3d6728';
+import { afterGoals, goalPile } from './goalplans.js?v=5b3d6728';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=8fbb2df4';
+import { forecast } from './forecast.js?v=5b3d6728';
+import { gapFirst } from './waits.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
@@ -110,7 +111,10 @@ export function retirement(p, now = new Date()) {
     later = afterGoals(p),
     fi = fc.fi;
   const n = monthsTo(invested, monthly, fi, R);
-  const fiAge = n == null ? null : age + n / 12;
+  // Today's pace as an age. A month that is short has none until its gap closes (waits.js).
+  const pace = n == null ? null : age + n / 12,
+    gap = gapFirst(p, now),
+    fiAge = gap ? null : pace;
   const yearsLeft = Math.max(0, stop - age);
   // The FI number for stopping at a given age (Eli, answer to 683). "Stopping at 45 needs $X a month" and Quiet
   // Quitting FI are about the age the person wants, so they use the number for that age: someone who really stops
@@ -128,7 +132,7 @@ export function retirement(p, now = new Date()) {
     coastFi = numberAt(coastAge),
     coastYears = Math.max(0, coastAge - age);
   const need = monthlyFor(invested, fiStop, yearsLeft * 12, R);
-  const onTrack = fiAge != null && fiAge <= stop;
+  const onTrack = pace != null && pace <= stop;
   const coast = coastNeed(p, coastFi, coastYears),
     minYear = quietYear(p),
     // At least one full year in: with nothing invested the step is not done, however small the number works out.
@@ -148,7 +152,9 @@ export function retirement(p, now = new Date()) {
       `match, and growing ${pct(R)} a year after inflation), ` +
       (n == null
         ? 'it does not get there within 70 years.'
-        : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`) +
+        : gap
+          ? `it has no age yet: it gets one ${gap}.`
+          : `you get there in ${num(n / 12)} years, at about age ${Math.round(pace)}.`) +
       (fc.fiAge
         ? ` Following the whole plan, with what is left over going down the path: about age ${Math.round(fc.fiAge)}.`
         : ''),

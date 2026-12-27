@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, mo } from './fmt.js?v=8fbb2df4';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=8fbb2df4';
+import { money, pct, mo } from './fmt.js?v=5b3d6728';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=5b3d6728';
 import {
   val,
   couple,
@@ -16,14 +16,15 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=8fbb2df4';
-import { sources, sourceName, monthly } from './income.js?v=8fbb2df4';
-import { fill, fillSay, TOTAL } from './guess.js?v=8fbb2df4';
-import { GROUPS } from './actual.js?v=8fbb2df4';
-import { nameIn } from './flow.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { retirement } from './retire.js?v=8fbb2df4';
-import { taxes, setAside } from './tax.js?v=8fbb2df4';
+} from './picture.js?v=5b3d6728';
+import { sources, sourceName, monthly } from './income.js?v=5b3d6728';
+import { fill, fillSay, TOTAL } from './guess.js?v=5b3d6728';
+import { GROUPS } from './actual.js?v=5b3d6728';
+import { nameIn } from './flow.js?v=5b3d6728';
+import { notCounted } from './waits.js?v=5b3d6728';
+import { retirement } from './retire.js?v=5b3d6728';
+import { taxes, setAside } from './tax.js?v=5b3d6728';
+import { timeOff, thisMonth } from './forecast.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -35,7 +36,7 @@ const rough = (p, list, sum) => {
 
 // Money in: each paycheck and each other source, as an amount a month.
 /** @param {Plan} p */
-export function moneyIn(p) {
+export function moneyIn(p, now = new Date()) {
   /** @type {any[]} */
   const rows = [];
   for (const [pre, who] of couple(p)
@@ -65,8 +66,11 @@ export function moneyIn(p) {
       sub: monthly(s) == null ? 'Needs its amount' : s.direct ? 'Paid straight to the school' : '',
       to: s.old ? 'q/between_in?from=in' : `q/sources?from=in&open=${s.id}`,
     });
-  const total = takeHome(p),
+  const off = timeOff(p, now),
+    total = takeHome(off?.plan ?? p),
     said = rows.reduce((t, x) => t + (x.v ?? 0), 0);
+  // A pay that stopped this month (forecast.js timeOff) comes off, so the rows still add up to the total.
+  if (off) rows.push({ label: 'Time off', sub: off.say, v: -off.lost });
   // Pay that varies: the slow month sits under the typical one, to see and to change. It is not part of the total.
   if (p.a?.pay_every === 'varies')
     rows.splice(1, 0, {
@@ -81,7 +85,7 @@ export function moneyIn(p) {
 
 // Money out: the five groups, what goes to family, once-a-year costs spread over the year, and debt minimums.
 /** @param {Plan} p */
-export function moneyOut(p) {
+export function moneyOut(p, now = new Date()) {
   /** @type {any[]} */
   const rows = GROUPS.map(([k, label]) => ({ label, v: val(p, k), st: p.st?.[k], to: `q/${k}?from=out` }));
   const sup = [].concat(p.a?.dependents ?? []).includes('parent') ? val(p, 'support_amt') : null;
@@ -90,7 +94,7 @@ export function moneyOut(p) {
     rows.push({ label: 'Once-a-year costs, a month', v: Math.round(val(p, 'yearly') / 12), to: 'q/yearly?from=out' });
   const said = rows.reduce((t, x) => t + (x.v ?? 0), 0),
     min = minimums(p);
-  return { rows, total: spending(p), min, left: leftOver(p), rough: rough(p, 'out', said) };
+  return { rows, total: spending(p), min, left: leftOver(thisMonth(p, now)), rough: rough(p, 'out', said) };
 }
 
 // What you have, by kind, with net worth under it.
@@ -139,8 +143,10 @@ const workOptional = (ret, nc) => {
 
 // Show the math: every main number of the plan, in words, with how it was worked out.
 /** @param {Plan} p */
-export function allMath(p) {
-  const ret = retirement(p),
+export function allMath(p, now = new Date()) {
+  const off = timeOff(p, now),
+    month = off?.plan ?? p, // this month as it stands
+    ret = retirement(p),
     tax = taxes(p),
     big = bigE(p);
   // With a line blank, a number that waits for it stays on the page and says what it needs.
@@ -153,14 +159,16 @@ export function allMath(p) {
           ? { label, value: 'Not yet', how: x.how, key }
           : null;
   return [
-    row('Comes in each month', takeHome(p), money, 'income'),
+    row('Comes in each month', takeHome(month), money, 'income'),
     row('Goes out each month', spending(p), money, 'spending'),
     row('Debt minimums each month', minimums(p)),
-    row('Left over each month', leftOver(p), money, 'gap'),
+    row('Left over each month', leftOver(month), money, 'gap'),
     row('Net worth', netWorth(p), money, 'worth'),
     row('Emergency fund', cushion(p), mo, 'cushion'),
     row('Full emergency fund', big),
-    row('Savings rate', savingsRate(p), () => savingsRate(p).say),
+    off
+      ? { label: 'Savings rate', value: 'On hold', how: `${off.say}. Saving starts again then.` }
+      : row('Savings rate', savingsRate(p), () => savingsRate(p).say),
     tax
       ? { label: 'Taxes a year', value: `${money(tax.total)}, ${pct(tax.effective)} of your pay`, how: tax.how }
       : null,

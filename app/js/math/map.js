@@ -4,17 +4,17 @@
 // date puts it. A life change that takes cash and investments down is a step back, with the month they are back.
 // A stop has three ways there (RULES WAYS), each with its price and date. `moved` says what moved between two maps.
 // The steps themselves are math/today.js pathView. Pure.
-import { RULES, WAYS } from './rules.js?v=8fbb2df4';
-import { pathView } from './today.js?v=8fbb2df4';
-import { forecast, monthsUntil } from './forecast.js?v=8fbb2df4';
-import { everyGoal, wayOf } from './goalplans.js?v=8fbb2df4';
-import { leftOver, bigE, littleE, val } from './picture.js?v=8fbb2df4';
-import { retirement } from './retire.js?v=8fbb2df4';
-import { EFFECTS } from './sims.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { steps as asked, answered, laterLevels } from '../flow.js?v=8fbb2df4';
-import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=8fbb2df4';
+import { RULES, WAYS } from './rules.js?v=5b3d6728';
+import { pathView } from './today.js?v=5b3d6728';
+import { forecast, monthsUntil, thisMonth } from './forecast.js?v=5b3d6728';
+import { everyGoal, wayOf } from './goalplans.js?v=5b3d6728';
+import { leftOver, bigE, littleE, val } from './picture.js?v=5b3d6728';
+import { retirement } from './retire.js?v=5b3d6728';
+import { EFFECTS } from './sims.js?v=5b3d6728';
+import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { steps as asked, answered, laterLevels } from '../flow.js?v=5b3d6728';
+import { money, pct, cap, monthYear, addMonths, months as span } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The four sections of the road, in order, and the steps each one holds.
@@ -53,7 +53,7 @@ const LIST_OF = { littlee: 'accounts', bige: 'accounts', heavy: 'debts' };
 // The math behind a step, in one sentence, from the function that owns the number. ret(): the sentence the four
 // last steps share. The match has none.
 const HOWS = {
-  cover: p => leftOver(p).how,
+  cover: (p, now) => leftOver(thisMonth(p, now)).how,
   littlee: p =>
     `A starter emergency fund is ${money(littleE(p))}: ${money(RULES.littleE)}, or your highest deductible when ` +
     'that is less. Cash above what your main account keeps for the month counts toward it.',
@@ -62,7 +62,7 @@ const HOWS = {
     'the highest rate first.',
   bige: p => bigE(p).how,
 };
-const howOf = (p, s, ret) => (s.id === 'match' ? '' : (HOWS[s.id]?.(p) ?? ret()));
+const howOf = (p, s, ret, now) => (s.id === 'match' ? '' : (HOWS[s.id]?.(p, now) ?? ret()));
 
 // A date as months from now and in words, for a step: null when it has no date.
 const until = (d, now) => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
@@ -84,7 +84,7 @@ const stopOf = g => ({
     g.side === 'after'
       ? `${money(g.price - g.help)} from your retirement money at ${g.by}`
       : g.at == null
-        ? `${money(g.price)}: no date in view yet`
+        ? `${money(g.price)}: ${g.undated}`
         : `${money(g.price)} by ${g.by}: ${g.each}`,
 });
 
@@ -96,15 +96,21 @@ const HOW = 'The whole plan run month by month, with this change and without it.
 export function lifeEvents(p, now = new Date()) {
   const list = p.stretches ?? [],
     needs = notCounted(p).needs('fi'),
+    gap = gapFirst(p, now), // short each month: the money never comes back up by itself, so there is no month to name
     fc = list.length ? forecast(p, now) : null;
   return /** @type {any[]} */ (list).map(s => {
     const m = Math.max(0, monthsUntil(s.start, now)),
       base = { id: s.id, kind: 'event', name: s.title ?? 'A life change', m, from: monthYear(addMonths(now, m)) };
-    if (!fc || needs)
+    if (!fc || needs || gap)
       return {
         ...base,
         wait: true,
-        say: needs ? `The date you recover ${needs} first.` : 'Shows once age, spending and what you have are in.',
+        undated: needs ?? gap,
+        say: needs
+          ? `The date you recover ${needs} first.`
+          : gap
+            ? `The date you recover shows ${gap}.`
+            : 'Shows once age, spending and what you have are in.',
         how: 'A blank amount is never counted as zero.',
       };
     const without = forecast({ ...p, stretches: list.filter(x => x !== s) }, now),
@@ -200,7 +206,7 @@ export function map(p, now = new Date(), data = null) {
         s.figure && !(s.have != null && s.need > 0) ? { label: 'Where it stands', value: s.figure } : null,
         { label: 'When', value: s.whenText || 'No date yet' },
       ].filter(Boolean),
-      how: howOf(p, s, retHow),
+      how: howOf(p, s, retHow, now),
       asks: [
         ...blanks.map(l => ({ key: l.list, ask: `The amount for ${l.label}`, answered: false, at: l.id })),
         ...asks,
@@ -255,8 +261,7 @@ export function stopWays(p, id, now = new Date()) {
           price = o.price;
         if (g.side === 'after')
           return row(w, { price, by: g.by, say: `${money(price)} at ${g.by}, from your retirement money.` });
-        if (o.at == null)
-          return row(w, { price, m: null, by: 'Not in view yet', say: `${money(price)}: no date yet.` });
+        if (o.at == null) return row(w, { price, m: null, by: cap(o.undated), say: `${money(price)}: ${o.undated}.` });
         const need = Math.max(0, price - o.help - o.mine),
           monthly = o.put,
           m = o.fits && pace > 0 ? o.starts + Math.ceil(need / pace) : o.at,
@@ -277,7 +282,7 @@ export function stopWays(p, id, now = new Date()) {
         e = lifeEvents(q, now).find(x => x.id === id),
         price = Math.round(usual * w.share),
         back = !e?.back ? 'No step back' : e.recoverBy ? `back by ${e.recoverBy}` : 'Not in view yet',
-        by = e?.lasts || (e?.wait ? 'Needs amounts' : back);
+        by = e?.lasts || (e?.wait ? cap(e.undated ?? 'needs amounts') : back);
       return row(w, { price, m: e?.recover ?? null, by, say: `${money(price)} in its first year. ${e?.say ?? ''}` });
     })
   );

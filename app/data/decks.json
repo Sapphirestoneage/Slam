@@ -1889,6 +1889,7 @@
           "lines": {
             "none": "This needs your pay, your spending and an amount on every debt.",
             "short": "{open} more goes out than the {take} that comes in. Closing that gap is the first job.",
+            "away": "{said}. That leaves {open} a month to cover until then.",
             "zero": "Every dollar of your {take} has a job.",
             "open": "{open} of your {take} has no job yet. Your plan gives it one: {next}."
           },
@@ -1958,6 +1959,7 @@
             "tight": "Your plan reaches work optional around age {at}. Nothing is left over each month right now, so there is no room to spend more yet.",
             "ok": "You could spend about {v} more a month and work would still be optional by {stop}. Your plan gets there around age {at} as it is.",
             "short": "No room: more goes out than comes in each month. Closing that gap comes first.",
+            "away": "{said}, so there is no room to spend more until then.",
             "never": "Your plan does not reach work optional yet, so there is no room to spend more and still get there.",
             "goal": "You could spend about {v} more a month and work would still be optional by {stop}. But {aside} of that is money your plan sets aside each month for {goal}: spend it and that date or cost has to move."
           },
@@ -1989,6 +1991,8 @@
               "short": "In a usual month {left} more goes out than comes in. Closing that gap comes before putting money away, so one answer is yours to tap.",
               "shortdone": "Next month the one thing is: {better}. What it frees goes to closing your {left} gap first.",
               "draw": "Your savings cover {left} a month, as your plan counts on, so there is nothing more to put away. One answer is yours to tap.",
+              "away": "{said}, so there is nothing to put away now. One answer is yours to tap.",
+              "awaydone": "Next month the one thing is: {better}. What it frees makes your savings last longer.",
               "drawdone": "Next month the one thing is: {better}. What it frees stays in your savings.",
             "done": "Next month you want to keep {save}, and the one thing is: {better}. What you keep goes to {place}."
           },
@@ -2082,6 +2086,7 @@
           "lines": {
             "none": "This needs your age, your pay, your spending, your cash and an amount on every debt.",
             "short": "Nothing is left over right now, so there is nothing to split yet. Closing that gap comes first.",
+            "away": "{said}, so there is nothing to split until then.",
             "wait": "What is left over has a job first: your starter emergency fund, then high-interest debt. The slider opens once both are done.",
             "start": "{left} is left over each month. All of it goes to later now: work optional at {base}. Move the slider to see both lives.",
             "ok": "{amt} a month for you now, {invest} for you later. Neither end is the right one: it is yours to pick."

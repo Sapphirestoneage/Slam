@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
-import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { goalPlan } from './goalplans.js?v=8fbb2df4';
-import { retirement, paceLine } from './retire.js?v=8fbb2df4';
-import { forecast } from './forecast.js?v=8fbb2df4';
-import { path, currentStep } from './path.js?v=8fbb2df4';
-import { nextMoves, debtPlan, candidates } from './moves.js?v=8fbb2df4';
-import { thingsToDo } from './todo.js?v=8fbb2df4';
-import { debtDates, HEAVY_GONE } from './outlook.js?v=8fbb2df4';
-import { retiredDraw } from './flow.js?v=8fbb2df4';
-import { money, num, pct, monthYear, addMonths } from './fmt.js?v=8fbb2df4';
+import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=5b3d6728';
+import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
+import { goalPlan } from './goalplans.js?v=5b3d6728';
+import { retirement, paceLine } from './retire.js?v=5b3d6728';
+import { forecast, timeOff } from './forecast.js?v=5b3d6728';
+import { path, currentStep } from './path.js?v=5b3d6728';
+import { nextMoves, debtPlan, candidates } from './moves.js?v=5b3d6728';
+import { thingsToDo } from './todo.js?v=5b3d6728';
+import { debtDates, HEAVY_GONE } from './outlook.js?v=5b3d6728';
+import { retiredDraw } from './flow.js?v=5b3d6728';
+import { money, num, pct, monthYear, addMonths } from './fmt.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const CAME_FOR = {
@@ -66,11 +66,17 @@ export function focusAll(p, now = new Date()) {
 export function focus(p, now = new Date(), why = wants(p)[0]) {
   if (!CAME_FOR[why]) return null;
   const left = leftOver(p).v,
+    off = timeOff(p, now), // a pay that stopped this month: what is said about now counts without it
+    nowLeft = leftOver(off?.plan ?? p).v,
     cu = cushion(p).v,
     step = currentStep(path(p)),
     nc = notCounted(p),
     first = nextMoves(p, now, 1)[0];
-  const next = step ? ` Next: ${step.act[0].toLowerCase()}${step.act.slice(1)}.` : '';
+  const next = off?.short
+    ? ` Next: cover the months until pay is back in ${off.back}.`
+    : step
+      ? ` Next: ${step.act[0].toLowerCase()}${step.act.slice(1)}.`
+      : '';
   // head: the one sentence that answers it (the plan page leads with it). rest: what follows. more: what follows
   // without the "Next: ..." sentence, for Today, where the step of the road is named right under it.
   const say = line => {
@@ -86,6 +92,12 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
       return say(`${owed ? `You owe ${nc.total('owed', owed)}. ` : ''}Your debt-free date ${nc.needs('paid')}.`);
     }
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
+    // A month that is short closes its gap first (waits.js), so what is owed is said, and no date for it.
+    if (gapFirst(p, now))
+      return say(
+        `You owe ${money(debts.reduce((t, d) => t + d.bal, 0))}. Its end date comes once the ${money(-left)} gap closes: ` +
+          `for now more goes out than comes in.${next}`
+      );
     const plan = debtPlan(p, now);
     // Your 3 things to do get you there: said only when one of them pays debt down.
     const todo = thingsToDo(p, now);
@@ -98,10 +110,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
         : ' Your things to do get you there.'
       : left > 0
         ? ` ${dates} already ${two ? 'count' : 'counts'} your left-over money, after the steps that come first.`
-        : left < 0 && ['job', 'gigs', 'self'].includes(p.a?.work)
-          ? ` ${dates} ${two ? 'count' : 'counts'} on closing the ${money(-left)} gap first: for now the minimums ` +
-            'are more than what comes in.'
-          : ` On minimums for now. ${dates} ${two ? 'move' : 'moves'} up as soon as money is left over.`;
+        : ` On minimums for now. ${dates} ${two ? 'move' : 'moves'} up as soon as money is left over.`;
     if (two)
       return say(
         `${HEAVY_GONE} by ${monthYear(addMonths(now, dd.heavy))}. All debt gone by ` +
@@ -136,6 +145,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     const ret = retirement(p, now),
       fc = forecast(p, now);
     if (nc.n) return say(`The age work becomes optional ${nc.needs('fi')}: ${nc.say}.${next}`);
+    if (gapFirst(p, now)) return say(`The age work becomes optional shows ${gapFirst(p, now)}.${next}`);
     return say(
       fc?.fiAge
         ? `Follow your plan and work becomes optional around age ${Math.round(fc.fiAge)}, at ${money(fc.fi)} invested.` +
@@ -153,15 +163,19 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     );
   if (why === 'goal')
     return say(
-      left > 0
-        ? `${money(left)} a month is free for it. Your emergency fund steps come first, so a surprise ` +
+      nowLeft > 0
+        ? `${money(nowLeft)} a month is free for it. Your emergency fund steps come first, so a surprise ` +
             `doesn't land on the goal.`
-        : `Right now nothing is left over each month, so the first move makes room for it.`
+        : off
+          ? `${off.say}, so nothing is set aside for it until then.`
+          : `Right now nothing is left over each month, so the first move makes room for it.`
     );
   if (why === 'together')
     return couple(p)
       ? say(
-          `Together you bring in ${money(takeHome(p).v)} a month and keep ${money(left)}. One plan, both of you in it.`
+          `Together you bring in ${money(takeHome(p).v)} a month and ` +
+            `${left < 0 ? `${money(-left)} more than that goes out` : `keep ${money(left)}`}` +
+            `${off ? ` once pay is back in ${off.back}` : ''}. One plan, both of you in it.`
         )
       : say(`This plan is just you for now. Pick "The two of us" in your answers to plan together.`);
   if (why === 'stress')
@@ -171,10 +185,18 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
         : `Nothing urgent. Your path below shows what's next.`
     );
   const rd = retiredDraw(p);
+  if (off)
+    return say(`${off.say}.${off.short ? '' : ` It covers the month, with ${money(nowLeft)} left over.`}${next}`);
   if (rd?.ok && left < 0)
     return say(
       `Your savings cover the ${money(-left)} a month that income does not. That is ${pct(rd.share, 1)} of them ` +
         `a year, inside the share that lasts.${next}`
     );
-  return say(left != null ? `You keep ${money(left)} a month.${next}` : next.trim());
+  return say(
+    left == null
+      ? next.trim()
+      : left < 0
+        ? `${money(-left)} more goes out than comes in each month.${next}`
+        : `You keep ${money(left)} a month.${next}`
+  );
 }

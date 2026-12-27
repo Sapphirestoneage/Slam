@@ -313,3 +313,124 @@ Minor
 - 17: the line under the question says that What it could be does not count the pension until "Count this" is tapped.
 - 24: fixed but for two: how large the business income deduction is, and the two extra rules for gifts from an IRA.
 - Open: 3 (squeezed words when net worth is a range), 5 (the name cut at 390), 7 (26 px "i" buttons), 8 (39 rows in one list), 10 (the weather result below the questions), 23 (long cards).
+
+## Re-test
+
+Done on Dec 27 2026 on a clean checkout at commit `9423b633`, folder `game/`, port 8817, at 390 and 1280, by a tester who did not build the game. Same four players, put in as saved games. Every host but this machine was stopped (the font host and the live database host were asked for and stopped). No code was changed. Screenshots: `/tmp/claude-0/s/858274643774/scratchpad/gametest5/shots/`.
+
+### Counts
+
+| | Fixed | Partly | Not fixed |
+|---|---|---|---|
+| Blockers (4) | 4 | 0 | 0 |
+| Majors (10) | 6 | 4 | 0 |
+
+New in this re-test: 1 blocker, 3 majors, 6 minors. The blocker is in the new Saver's Match card.
+
+### The 4 blockers
+
+1. **Fixed.** By hand, Ben with $4,000 from 65: 27 years of $51,600 at 4%, plus 2 years of $3,600, is $844,961. Ana with $2,000: 39 years of $34,800, plus 2 years of $10,800, is $685,953. Both are on the FIRE dashboard and on Check the math twice, to the dollar. For all four players and pensions of $0 to $5,000 the number never goes up, and the age never gets later. `pen-ben-390.png`, `pen-ana-390.png`
+2. **Fixed.** Link 2 says a deducted IRA is added back for the Roth line. Publication 590-A, Worksheet 2-1, does add it back, with the student loan interest deduction. `ch-pretax-cora-390-full.png`
+3. **Fixed.** Cora, 61: $25,500 + $11,750 = $37,250, and $75,000 + $11,750 = $86,750. Both cards show both. The space stays $49,500. `pr-bigbackdoor-cora-390-full.png`, `pr-solo-cora-390-full.png`
+4. **Fixed.** Bronze and catastrophic plans count since January 2026, through the marketplace or not. The IRS page says the same. `pr-hsalater-cora-390-full.png`
+
+### The 10 majors
+
+1. **Fixed.** Check the math twice shows the retirement and coast numbers of the other screens, for all four.
+2. **Partly.** Home, the debt plan and Check the math agree (Ana July 2035, the couple March 2028 for costly debt). The Map does not. See new major 1.
+3. **Partly.** The plain number has one age everywhere (75, 60, 69, 61). For Ben, Cora and the couple the reason beside it is right. For Ana it is not. See new major 2.
+4. **Fixed.** "$7,800 at up to 26%".
+5. **Partly.** No cash answer reads "not known yet" on all four screens. But Home and other screens still count it as zero, and a debt that was never asked about still reads "$0, Nothing here". See new major 3.
+6. **Fixed.** Ana's list has no "Read these first" group. Ben and Cora no longer get the loss card there.
+7. **Fixed.** Home after "Put it back" is the same as Home before, word for word, at 390 and 1280. `m7-back-390-full.png`
+8. **Partly.** Three of four steps land well. "Ask before you renew" has the button "See your notice date", and lands on The next few months, which has no notice date and no place to put one. `m8-renting-3-lands-full.png`
+9. **Fixed.** Each exception of Part B is there. The card that was added with it, the Saver's Match, has a wrong income line (the new blocker).
+10. **Fixed.** "pension" finds What it could be, the FIRE dashboard and Your tax view.
+
+### The Saver's Match by hand (IRS Notice 2026-48)
+
+| | By hand | The card | The Notice |
+|---|---|---|---|
+| Single, $30,000, nothing before tax | 50 x 9,500 / 15,000 = 31.67, down to 31. 50 less 31 = 19%, up to $380 | 19%, $380 | Example 1: 19% |
+| Couple, $63,000, nothing before tax | 50 x 22,000 / 30,000 = 36.67, down to 36. 50 less 36 = 14%, up to $280 each | 14%, $280 | Example 2: 14% |
+| Single, $36,000, with $3,600 into a 401(k) before tax | Income counts as $36,000. No match | **11%, up to $220** | Q&A B-3 and B-4 |
+| Single, $30,000, with $2,400 before tax | 19%, up to $380 | **27%, up to $540** | Q&A B-3 |
+| Couple, $75,000, with $6,000 before tax | Over $71,000. No match | **4%, up to $80** | Q&A B-3 and B-4 |
+
+### New or still open, by rank
+
+**Blocker**
+
+1. **Saver's Match: the income line leaves out money that the IRS adds back.** The card uses pay less what goes in before tax. Notice 2026-48, Q&A B-3, says the income for this match is adjusted gross income PLUS pre-tax money put into a plan at work PLUS a deducted IRA. So the people the match is for, those who save in a 401(k), read a match that is too large, or one they do not get. It also puts the card under "Read these first" for them. `match-pre-36000-390-full.png`, `match-pre-75000-1280-full.png`
+
+**Major**
+
+1. **The Map shows a second debt-free date and a second coast date, with no word on why.** All widths.
+
+   | Player | Debt-free: Home | Debt-free: Map, era 3 | Coast: status, on Home and the Map | Coast: Map, era 7 |
+   |---|---|---|---|---|
+   | Ana | July 2035 | May 2038, age 37 | none | none |
+   | Ben | now | reached | Feb 2031 | Sep 2032, age 44 |
+   | Cora | now | reached | reached | Aug 2027, age 62 |
+   | The couple | March 2028 | Feb 2027, age 35 | May 2033 | March 2035, age 43 |
+
+   Both coast dates stand on the same screen. Home says "if all the money left goes there" for the couple; the Map does not. Trips and the journey, and You and people like you, repeat the era dates. `tab-map-ben-390-full.png`, `era3-ana-390.png`, `era7-cora-390.png`
+2. **Ana: the reason for "age 75" next to "no FI age" is the wrong one.** What it is and the FIRE dashboard say that the plain number leaves out Social Security. Counting that makes her number smaller ($780,506), so it should come sooner, not never. The real reason is that her plan pays the card and fills the emergency fund first, and the plain rows do not. No screen says so, and What it is never says that her own plan has no age yet. `whatitis-ana-390-full.png`, `fire-ana-390-full.png`
+3. **A blank still reads as zero, on Home too.**
+   - Ana, cash not answered: Home, Your numbers, "Months of cushion 0 mo", marked Close and not Guess. Am I okay: "Your bills are covered for under a month. You would need to borrow for it today", also Close. Insurance needs: "your cushion of $0". Daily challenge: "You have 0.0 months of spending in cash today". What depends on what: "Your cushion 0 months". Our household: "$0 cash". If the pay stopped: "under a month".
+   - A real new player after the four opening taps, debts not asked: Home says "Not asked yet", which is right. Then What you own: "You owe $0, Nothing here". Which account next: "High-interest debt, Done ✓". Our household: "$0 owed". What each debt costs you: "$0". Trips: "Debt free: $0 owed, reached".
+   - `z-homeopen-ana-full.png`, `z-okay-ana-full.png`, `z-ownowe-real4-full.png`, `z-nxa-real4-full.png`
+
+**Minor**
+
+1. Renting well, step 4: no notice date where the button lands (rest of major 8).
+2. "Use a loss to lower the tax" now says a stopped loss "is then added to the price of the new one, for later". Not when the new one is bought in an IRA: Publication 550 leaves that case out, so that loss is gone. The Watch line names the IRA but says only that it can "break the rule".
+3. Saver's Match: "It is paid into the account and not to you" is not so for a match under $100, which can come as a refund (Q&A D-2). The match also cannot go straight into a Roth account (Q&A D-1). The card says neither.
+4. The 401(k) total "stops at $75,000". It also stops at your own pay, which matters for a small business (one-participant page: up to 100% of pay for the worker's part).
+5. "A low-income year" and "Move money to Roth": from 65 the standard deduction is larger. Not said, and those are the years after work the card is for (Rev. Proc. 2026-35, Sec. 3.15).
+6. Best case, likely, worst case, Show the math: "The amount you need for work to be optional is the same on all three lines." It is not: Ben needs $853,579 at 56 and $817,967 at 58.
+
+### One number, one answer: the seven screens
+
+- Retirement number: one for each player on Home, Map, FIRE dashboard, Plan report and Check the math ($780,506, $1,074,570, $746,350, $1,689,039). The plain number is always next to words that say what it leaves out.
+- Coast number: one for each player ($53,159, $175,932, $443,525, $201,815). The coast date is not (major 1).
+- Work-optional age: none, 56, 62, 57 on every screen, Best / likely / worst too. The plain age is named as the plain way. Only Ana's reason is wrong (major 2).
+- Debt-free date: not one (major 1).
+
+### Every row of the Menu, on an empty game
+
+All 125 rows were opened by script, each from its own row in the Menu, at 390 and 1280, on two games: nothing answered, and only income answered. Then again at 390 on a real new game after the four opening taps, the same game with an income, and the four players.
+
+| Looked for | Hits |
+|---|---|
+| Console or page errors, "Something broke" | 0 |
+| undefined, NaN, null, Infinity | 0 |
+| Sideways scroll | 0 |
+| Red in text, borders, backgrounds, drawings (emoji not checked) | 0 |
+| Em dashes | 0 |
+| A blank shown as zero | See below |
+
+Blank as zero, nothing answered (and the same with only income):
+
+| Row or screen | What it says | Picture |
+|---|---|---|
+| Home | "Free of costly debt: Now", and "Debt-free date: Now, Exact", while net worth is -$7,000 because of a guessed debt | `z-homeopen-blank-full.png` |
+| Money audit score | "High-interest debt, $0, None, Full points" | `z-audit-blank-full.png` |
+| Which account next | "High-interest debt, Done ✓" | `z-nxa-blank-full.png` |
+| What each debt costs you | "$0. You don't owe anything the game knows about" | `z-owed-blank-full.png` |
+| Insurance needs | "your cushion of $0" | `z-cover-blank-full.png` |
+| Strengths and your element | "0 months of cushion" (marked Guess) | no picture kept |
+| Our household; If the pay stopped; What depends on what; Daily challenge; Trips | $0 cash; $0 / $3,600 = 0.0 months; 0 months; 0.0 months; $0 owed, reached | the same screens for Ana: `z-house-ana-full.png`, `z-ladder-ana-full.png`, `z-dep-ana-full.png`, `z-lsopen-ana-full.png` |
+
+This "nothing answered" game is one the script made. Closing the opening leaves a player on the start page, so a real player gets the four-tap game above.
+
+### The tax words, read once more
+
+Read in full: the 5 chains and the 16 cards. Opened again on www.irs.gov: Notices 2026-48 and 2026-66, Rev. Proc. 2026-35, Publications 550, 590-A, 590-B and 969, the one-participant page, the child credit page and the Working families page. One wrong rule (the blocker) and four gaps (minors 2 to 5). The new sentences on Medicare and the HSA, the Roth catch-up over $155,000, the $2,500 of pay for the child credit, the $12,600 of investment income and "cannot be undone" are right. Still open from before: how large the business income deduction is, and the two extra rules for gifts from an IRA.
+
+### What I could not test
+
+- A real phone, Safari, Firefox, the light look, a real coach account, state tax rules.
+- The rows for a coach and for the admin.
+- Only the first screen of each Menu row was opened on the empty games, with its closed parts opened. Buttons deeper inside were not pressed.
+- How the Saver's Match will be claimed: Notice 2026-48 says the final rules and the form are still to come.

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, mount, math } from '../ui.js?v=8fbb2df4';
-import * as store from '../store.js?v=8fbb2df4';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=8fbb2df4';
+import { h, btn, chip, bar, mount, math } from '../ui.js?v=5b3d6728';
+import * as store from '../store.js?v=5b3d6728';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=5b3d6728';
 import {
   takeHome,
   leftOver,
@@ -14,15 +14,16 @@ import {
   soFar,
   business,
   couple,
-} from '../math/picture.js?v=8fbb2df4';
-import { payRows } from '../math/tax.js?v=8fbb2df4';
-import { keyDates } from '../math/outlook.js?v=8fbb2df4';
-import { notCounted } from '../math/waits.js?v=8fbb2df4';
-import { rankFor } from '../math/sharpen.js?v=8fbb2df4';
-import { answers } from '../flow.js?v=8fbb2df4';
-import { labelOf, nameIn } from '../math/flow.js?v=8fbb2df4';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=8fbb2df4';
-import { logCard, investCard } from './keep.js?v=8fbb2df4';
+} from '../math/picture.js?v=5b3d6728';
+import { payRows } from '../math/tax.js?v=5b3d6728';
+import { keyDates } from '../math/outlook.js?v=5b3d6728';
+import { notCounted } from '../math/waits.js?v=5b3d6728';
+import { rankFor } from '../math/sharpen.js?v=5b3d6728';
+import { answers } from '../flow.js?v=5b3d6728';
+import { labelOf, nameIn } from '../math/flow.js?v=5b3d6728';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=5b3d6728';
+import { logCard, investCard } from './keep.js?v=5b3d6728';
+import { timeOff } from '../math/forecast.js?v=5b3d6728';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;
@@ -33,6 +34,9 @@ export function statements(root, go, data) {
   // A line with no amount is listed too ("not known yet"): it is not counted, and its total reads "at least".
   const accts = (p.accounts || []).filter(x => !x.biz && !GONE.includes(x.status)),
     nc = notCounted(p);
+  const off = timeOff(p, now), // a pay that stopped this month: it comes off, so the lines still add up
+    month = off?.plan ?? p,
+    pays = payRows(p) ?? (off ? [['Pay', takeHome(p).v]] : null);
   const debts = [...realDebts(p), ...bareDebts(p)],
     biz = business(p),
     nw = netWorth(p);
@@ -98,8 +102,9 @@ export function statements(root, go, data) {
         h(
           'ul',
           { class: 'list stmt' },
-          (payRows(p) ?? []).map(([l, v]) => line(l, v)),
-          line(couple(p) ? 'Take-home pay (both of you)' : 'Take-home pay', takeHome(p).v, payRows(p) ? 'total' : ''),
+          (pays ?? []).map(([l, v]) => line(l, v)),
+          off ? line(`Time off until ${off.back}`, -off.lost) : null,
+          line(couple(p) ? 'Take-home pay (both of you)' : 'Take-home pay', takeHome(month).v, pays ? 'total' : ''),
           [
             ['spend_home', 'Home'],
             ['spend_food', 'Food'],
@@ -108,9 +113,9 @@ export function statements(root, go, data) {
             ['spend_fun', 'Fun and everything else'],
           ].map(([k, l]) => line(l, p.a[k] == null ? null : -p.a[k])),
           line('Debt minimums', minimums(p).v == null ? null : -minimums(p).v),
-          line('Left over', leftOver(p).v, 'total')
+          line('Left over', leftOver(month).v, 'total')
         ),
-        math(leftOver(p).how),
+        math(leftOver(month).how),
         btn('Check it against a real month', () => go('actual'), 'ghost small')
       ),
       investCard(p),

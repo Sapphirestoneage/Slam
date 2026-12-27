@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business } from './picture.js?v=8fbb2df4';
-import { nameIn } from './flow.js?v=8fbb2df4';
-import { money } from './fmt.js?v=8fbb2df4';
+import { blankDebts, blankAccounts, soFar, business, leftOver, usableCash, invested } from './picture.js?v=5b3d6728';
+import { lifeChanges } from './forecast.js?v=5b3d6728'; // each uses the other only inside a function
+import { nameIn } from './flow.js?v=5b3d6728';
+import { money, months, monthYear, addMonths } from './fmt.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -106,6 +108,31 @@ export function notCounted(p) {
     },
   };
 }
+// A month that is short closes its gap first: until then no debt, fund, goal or age has a date (the one-page plan's rule).
+// The one check: forecast.js, debtDates and goalPlans leave their dates out by it, and these are the words in their place.
+// Not for someone retired on savings, or between jobs: there the plan counts what covers the month. Nor when a saved change
+// that lasts (a raise, a move) closes the gap itself and what they have carries the months until then. null: no gap.
+/** @param {Plan} p */
+export function gapFirst(p, now = new Date()) {
+  const left = leftOver(p).v;
+  if (!(left < 0) || isRetired(p) || p.a?.work === 'between') return null;
+  let month = left,
+    closes = Infinity;
+  for (const e of lifeChanges(p, now)
+    .filter(x => x.to === Infinity && (x.income || x.spend))
+    .sort((a, b) => a.from - b.from)) {
+    month += (e.income ?? 0) - (e.spend ?? 0);
+    closes = month < 0 ? Infinity : Math.min(closes, Math.max(0, e.from));
+  }
+  return (usableCash(p) ?? 0) + (invested(p) ?? 0) >= -left * closes ? null : 'once your monthly gap closes';
+}
+// A month from now, as a date. For someone short each month it is a length, counted from when the gap closes: bare leaves
+// that part to the end of a longer line.
+/** @param {Plan} p */
+export const whenIn = (p, now = new Date()) =>
+  gapFirst(p, now)
+    ? (m, bare = false) => (m == null ? 'not in view' : `${months(m)}${bare ? '' : ' after the gap closes'}`)
+    : m => (m == null ? 'not in view' : monthYear(addMonths(now, m)));
 // A thing to do keeps its place on the list, but a date worked out from the lists waits while an amount is missing.
 /** @param {Plan} p @param {any[]} moves */
 export const undated = (p, moves) => {

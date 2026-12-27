@@ -3,16 +3,16 @@
 // emergency fund come off first, and it waits until the starter emergency fund is full and the high-interest debt is
 // gone. A goal after work stops is spending at an age, paid from the retirement money, so it is part of the retirement
 // number. Pure.
-import { val, bigE } from './picture.js?v=8fbb2df4';
-import { ladder } from './flow.js?v=8fbb2df4';
-import { debtPlan } from './moves.js?v=8fbb2df4';
+import { val, bigE } from './picture.js?v=5b3d6728';
+import { ladder } from './flow.js?v=5b3d6728';
+import { debtPlan } from './moves.js?v=5b3d6728';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
-import { walk, freed, lifeChanges } from './forecast.js?v=8fbb2df4';
-import { notCounted } from './waits.js?v=8fbb2df4';
-import { isRetired } from './income.js?v=8fbb2df4';
-import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=8fbb2df4';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=8fbb2df4';
-import { goalLean } from './values.js?v=8fbb2df4';
+import { walk, freed, lifeChanges } from './forecast.js?v=5b3d6728';
+import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
+import { isRetired } from './income.js?v=5b3d6728';
+import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=5b3d6728';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=5b3d6728';
+import { goalLean } from './values.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -143,7 +143,7 @@ const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
 // (p.life.rank, then math/values.js goalLean), and a goal that does not fit (fits: false) takes what is free, so its date
 // comes later. runs: what goes in, as [from, to, a month]; put: that amount in the first of those months. each: the
 // monthly amount in words, with its date (a late goal takes a different amount as money frees up, so it is about). waits: an
-// amount on the lists is missing, so nothing is dated.
+// amount on the lists is missing, so nothing is dated. undated: the words where a date would stand (null: it has one).
 /** @param {Plan} p @returns {any[]} */
 export function goalPlans(p, now = new Date()) {
   const list = dated(p).filter(g => g.side === 'before');
@@ -158,13 +158,14 @@ export function goalPlans(p, now = new Date()) {
     debts = freed(p, plan),
     heavyGone = Math.max(0, ...debts.filter(d => d.heavy).map(d => d.gone)),
     waits = plan.waits ? notCounted(p).needs('paid') : null,
+    gap = gapFirst(p, now),
     path = walk(p, { changes: lifeChanges(p, now), debts, heavyGone }),
-    open = path.open.map((v, m) => (m < heavyGone || waits ? 0 : Math.max(0, v))),
+    open = path.open.map((v, m) => (m < heavyGone || waits || gap ? 0 : Math.max(0, v))),
     from = open.findIndex(v => v > 0),
     starts = from < 0 ? null : from;
   // Cash above a full cushion counts toward the first goal, then the next, unless time off needs it before then.
   const ld = ladder(p);
-  let own = waits || ld.hold || !ld.bige.done ? 0 : Math.max(0, ld.cash - ld.buffer.have - ld.bige.need);
+  let own = waits || gap || ld.hold || !ld.bige.done ? 0 : Math.max(0, ld.cash - ld.buffer.have - ld.bige.need);
   const done = order.map((g, rank) => {
     const pick = p.life?.wants?.[g.id],
       asap = pick === 'asap',
@@ -211,6 +212,7 @@ export function goalPlans(p, now = new Date()) {
       ...{ ...core(g), when: g.when, months, monthly, mine, at, runs, waits, rank },
       starts: rest > 0 || waits ? starts : 0,
       ...{ by, fits, say, put: Math.round(fits ? monthly : (runs[0]?.[2] ?? 0)) },
+      undated: at == null ? (waits ?? gap ?? 'no date in view yet') : null,
       want: monthYear(addMonths(now, months)),
       each: `${fits ? '' : 'about '}${money(fits || !runs.length ? monthly : rest / (runs.at(-1)[1] - runs[0][0]))} a month`,
     };
@@ -301,7 +303,7 @@ export function goalMonths(p, now = new Date()) {
     pages: Array.from({ length: Math.ceil(shown.length / 12) }, (_, i) => shown.slice(i * 12, i * 12 + 12)),
     note: [
       waits && `This ${waits} first: high-interest debt is paid before you save for a goal, and a blank is not zero.`,
-      !waits && goals.some(g => g.at == null) && 'Nothing is free for a goal yet, so there is no month to show for it.',
+      !waits && goals.some(g => g.at == null) && goals.find(g => g.at == null).say.replace('it yet', 'a goal yet'),
       start > 0 &&
         `Setting aside starts in ${monthYear(addMonths(now, start))}: your starter emergency fund, high-interest debt and ` +
           'any time off come first.',

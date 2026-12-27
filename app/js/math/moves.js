@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=8fbb2df4';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=5b3d6728';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=8fbb2df4';
-import { goalPlans } from './goalplans.js?v=8fbb2df4';
-import { retirement } from './retire.js?v=8fbb2df4';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=8fbb2df4';
-import { debtPlan, cashToDebt } from './debt.js?v=8fbb2df4';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=8fbb2df4';
-import { checkMoves } from './checks.js?v=8fbb2df4';
-import { soloWork } from './income.js?v=8fbb2df4';
-import { slowCheck } from './edges.js?v=8fbb2df4';
-import { REF } from './ref.js?v=8fbb2df4';
-import { forecast } from './forecast.js?v=8fbb2df4';
+} from './picture.js?v=5b3d6728';
+import { goalPlans } from './goalplans.js?v=5b3d6728';
+import { retirement } from './retire.js?v=5b3d6728';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=5b3d6728';
+import { debtPlan, cashToDebt } from './debt.js?v=5b3d6728';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=5b3d6728';
+import { checkMoves } from './checks.js?v=5b3d6728';
+import { soloWork } from './income.js?v=5b3d6728';
+import { slowCheck } from './edges.js?v=5b3d6728';
+import { REF } from './ref.js?v=5b3d6728';
+import { forecast, timeOff } from './forecast.js?v=5b3d6728';
 import {
   taxMove,
   namesMove,
@@ -37,12 +37,15 @@ import {
   feeMoves,
   accountMoves,
   hsaMove,
-} from './gaps.js?v=8fbb2df4';
-import { undated } from './waits.js?v=8fbb2df4';
+  timeOffMove,
+} from './gaps.js?v=5b3d6728';
+import { undated } from './waits.js?v=5b3d6728';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
 const up25 = n => Math.ceil(n / 25) * 25;
+// What waits while time off brings no pay (goals wait by their own calendar).
+const NEEDS_PAY = ['littlee', 'buffer', 'slow', 'match', 'heavy', 'bige', 'spare', 'invest', 'hsa'];
 // A debt by its nickname, else its bank, else what it is and what is on it: "0% card ($7,000)".
 const debtLabel = d => {
   const kind = (DEBT_KINDS[d.kind] ?? DEBT_KINDS.other).name.toLowerCase();
@@ -61,7 +64,9 @@ const takeOut = p => {
 export function candidates(p, now = new Date()) {
   const out = [],
     add = m => out.push(m);
-  const left = leftOver(p).v,
+  const away = timeOff(p, now), // the month as it stands: a pay that stopped does not come in
+    off = away?.short ? away : null, // nothing left to move, so what needs money waits for pay to be back
+    left = leftOver(away?.plan ?? p).v,
     cash = usableCash(p) ?? 0,
     debts = toPay(p),
     heavy = debts.filter(isHeavy),
@@ -70,16 +75,18 @@ export function candidates(p, now = new Date()) {
   const spare = left != null && left > 0 ? left : 0,
     goals = goalPlans(p, now),
     // One set of dates: the forecast knows about goals and freed payments, so a move and the timeline never differ.
-    fc = spare ? forecast(p, now) : null,
+    fc = spare || off ? forecast(p, now) : null,
     at = m => (m == null ? null : addMonths(now, Math.max(1, m)));
 
   const earning = ['job', 'gigs', 'self'].includes(p.a?.work),
     outgo = takeOut(p);
   /** @type {any} */
-  const run = left != null && left <= 0 && !earning && outgo && !lives ? runway(p, cash, outgo, now) : null,
+  const run =
+      left != null && left <= 0 && !earning && outgo && !lives ? runway(away?.plan ?? p, cash, outgo, now) : null,
     // Cash carries a person between jobs to the next one: the gap is planned for, not one more thing to fix.
     bridged = run?.until && run.short === 0 && !run.open;
   if (run) add(run);
+  if (off) add(timeOffMove(off, cash, now));
   if (p.a?.work === 'between' && takeHome(p).v === 0)
     add({
       id: 'benefits',
@@ -89,7 +96,7 @@ export function candidates(p, now = new Date()) {
         'Payments usually count from the week you apply, so sooner is worth more.',
       date: addDays(now, 7),
     });
-  else if (left != null && left <= 0 && !lives && !bridged) {
+  else if (left != null && left <= 0 && !lives && !bridged && !off) {
     const x = up25(-left + 50);
     add({
       id: 'freeup',
@@ -232,7 +239,7 @@ export function candidates(p, now = new Date()) {
     const first = [...heavy].sort((a, b) => rateOf(b) - rateOf(a))[0];
     const at = plan.debts.find(d => d.id === first.id)?.doneAt;
     const label = debtLabel(first),
-      c2d = cashToDebt(p, first.id, `${label} (${pct(rateOf(first), 0)})`);
+      c2d = off ? null : cashToDebt(p, first.id, `${label} (${pct(rateOf(first), 0)})`);
     if (left != null && left <= 0 && !earning)
       add({
         id: 'heavy',
@@ -245,7 +252,7 @@ export function candidates(p, now = new Date()) {
     else
       add({
         id: 'heavy',
-        pays: spare > 0,
+        pays: spare > 0 || !!off,
         // The one tap that says the left-over money is going to the debt (picture.js savingsRate reads it).
         did: spare > 0 ? 'I am paying extra' : undefined,
         title: (c2d?.title ?? `Pay off the ${label} (${pct(rateOf(first), 0)}) first`).replace(') (', ', '),
@@ -253,7 +260,7 @@ export function candidates(p, now = new Date()) {
           (c2d?.why ?? '') +
           `Highest rate first. Put every spare dollar${spare ? ` (${money(spare)} a month)` : ''} ` +
           `on it, minimums on the rest.`,
-        date: c2d?.clears ? addDays(now, 14) : at && spare ? addMonths(now, at) : null,
+        date: c2d?.clears ? addDays(now, 14) : at && (spare || off) ? addMonths(now, at) : null,
       });
   }
   const life = lifeMove(p, now),
@@ -341,7 +348,9 @@ export function candidates(p, now = new Date()) {
   [hsaMove(p, waits, now)].filter(Boolean).forEach(add);
   paperMoves(p, now).forEach(add);
   // What waits its turn goes after everything that can start now. A date that reads a blank line waits (waits.js).
-  return undated(p, [...out.filter(m => !m.waits), ...out.filter(m => m.waits)]);
+  const later = m => ({ ...m, waits: true, date: m.date && m.date < off.when ? off.when : m.date }),
+    all = off ? out.map(m => (NEEDS_PAY.includes(m.id) ? later(m) : m)) : out;
+  return undated(p, [...all.filter(m => !m.waits), ...all.filter(m => m.waits)]);
 }
 
 // After "I did this", the number that should change, so the plan stays true.
