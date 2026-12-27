@@ -231,7 +231,7 @@ Pays back, the title of the sheet "Working for yourself".
 
 ### 4. See and feel rows
 
-- [ ] A dashboard you can rearrange, with modes for who you are (status now: n): the player moves and hides the cards of Home by taps, and picks a mode; the order is kept.
+- [x] A dashboard you can rearrange, with modes for who you are (was n, now b, Dec 27 2026, sitting 4): Home, the button Arrange Home (or Menu, Rearrange Home: the same sheet as before, with one new block on top). The cards of Home under Your next win are a list: Up, Down, Hide, Show, by taps. Five modes set the list in one tap: The usual, New here, I like numbers, I go by how it feels, Basics first. A move makes the order the player's own. Kept with each person (`c.x.dash`); an old save has the usual three cards. Two more cards to show: Your level and Emergency fund (numbers of `levels.js` and `catch.js`). A later file adds its card with `ARR_MORE.push`. `features/arrange.js` (parts of `homeResultsMore` in `results.js` and of `dashSheet` in `ui-statements.js`), `tests/a-dashboard-you-can-rearrange.js` (38 checks). Seen at 390, 1280 and 1440.
 - [ ] Money weather: how it feels, Clear to Storm (status now: n): one word of weather from the numbers the game already has, with the reason; no verdict.
 - [ ] One number shown as a thermometer, a bucket or a bar (status now: n): any goal number can be seen in each of the three shapes.
 - [ ] Needs first: the life pyramid lens (status now: n): the plan seen as layers of needs, the lowest open layer first.

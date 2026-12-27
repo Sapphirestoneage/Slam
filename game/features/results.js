@@ -554,27 +554,42 @@ function homeResultsMore(c, d) {
     if (typeof dkSec !== "function")
       return `<div class="rsgrid">${rsMonthCard(c, d)}${rsRouteCard(c, d)}${rsTilesCard(c, d)}</div>`;
     const E = rsMonthEnd(c, d);
+    let secs = [
+      {
+        id: "month",
+        html: dkSec(
+          "home-month",
+          "📅",
+          "By the end of " + (E.next ? "next" : "this") + " month",
+          "Your net worth then, with your next win.",
+          `<span class="${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</span>`,
+          rsMonthCard(c, d)
+        ),
+      },
+      {
+        id: "route",
+        html: dkSec("home-route", "🧭", "You are here", "Your place on the route.", "", rsRouteCard(c, d)),
+      },
+      {
+        id: "nums",
+        /* a number from typical amounts is labeled "typical": the label stays in view while the section is closed */
+        html: dkSec(
+          "home-nums",
+          "🔢",
+          "Your numbers",
+          "Four key numbers.",
+          rsTiles(c, d).some(x => x.typ) ? `<span class="pill rstyp">typical</span>` : "",
+          rsTilesCard(c, d)
+        ),
+      },
+    ];
+    /* arrange.js: the player's own order, the cards the player hid and the cards the player added */
+    if (typeof homeArrange === "function") secs = homeArrange(c, d, secs);
     return (
       `<div class="rsgrid rssecs">` +
-      dkSec(
-        "home-month",
-        "📅",
-        "By the end of " + (E.next ? "next" : "this") + " month",
-        "Your net worth then, with your next win.",
-        `<span class="${E.st === "Guess" ? "guess" : ""}">${esc(E.txt)}</span>`,
-        rsMonthCard(c, d)
-      ) +
-      dkSec("home-route", "🧭", "You are here", "Your place on the route.", "", rsRouteCard(c, d)) +
-      /* a number from typical amounts is labeled "typical": the label stays in view while the section is closed */
-      dkSec(
-        "home-nums",
-        "🔢",
-        "Your numbers",
-        "Four key numbers.",
-        rsTiles(c, d).some(x => x.typ) ? `<span class="pill rstyp">typical</span>` : "",
-        rsTilesCard(c, d)
-      ) +
-      `</div>`
+      secs.map(x => x.html).join("") +
+      `</div>` +
+      (typeof homeArrangeBtn === "function" ? homeArrangeBtn(c) : "") /* arrange.js: the button Arrange Home */
     );
   } catch (e) {
     report(e, "results.js: homeResultsMore");
