@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals with a cost and a date, each as a monthly amount: what others cover and cash above the cushion come off first,
 // and a goal waits until the heavy debt is gone. Pure.
-import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=96840cdc';
-import { ladder } from './flow.js?v=96840cdc';
-import { debtPlan } from './moves.js?v=96840cdc';
-import { monthYear, addMonths } from './fmt.js?v=96840cdc';
+import { val, leftOver, toPay, isHeavy, minimumOf } from './picture.js?v=9178780e';
+import { ladder } from './flow.js?v=9178780e';
+import { debtPlan } from './moves.js?v=9178780e';
+import { monthYear, addMonths, money } from './fmt.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -75,3 +75,43 @@ export const homeHelp = p =>
 // The first goal (the one the plan talks about most).
 /** @param {Plan} p */
 export const goalPlan = (p, now = new Date()) => goalPlans(p, now)[0] ?? null;
+
+// The goal calendar (BL.9): month by month, what to set aside for which goal, what is saved so far, and the month each goal
+// is paid. Each goal's last month is smaller when its monthly amount was rounded up, so what is saved never passes the cost.
+/** @param {Plan} p */
+export function goalMonths(p, now = new Date()) {
+  const goals = goalPlans(p, now),
+    end = Math.max(0, ...goals.map(g => g.months)),
+    got = goals.map(g => g.mine + g.help),
+    rows = [];
+  for (let i = 0; i <= end; i += 1) {
+    const at = addMonths(now, i),
+      parts = [];
+    goals.forEach((g, k) => {
+      const put = i >= g.starts && i < g.months ? Math.min(g.monthly, g.cost - got[k]) : 0;
+      if (put > 0) parts.push({ name: g.name, amt: put });
+      got[k] += put;
+    });
+    const due = goals.filter(g => g.months === i),
+      saved = goals.reduce((s, g, k) => s + (g.months > i ? got[k] : 0), 0);
+    rows.push({
+      month: monthYear(at),
+      total: parts.reduce((s, x) => s + x.amt, 0),
+      what: [
+        ...parts.map(x => `${money(x.amt)} for ${x.name}`),
+        ...due.map(g => `${g.name[0].toUpperCase()}${g.name.slice(1)}: ${money(g.cost)} is due`),
+      ].join('. '),
+      due: due.length > 0,
+      saved,
+    });
+  }
+  return {
+    // A page is twelve months; the last page holds what is left.
+    pages: Array.from({ length: Math.ceil(rows.length / 12) }, (_, i) => rows.slice(i * 12, i * 12 + 12)),
+    how:
+      'Each goal: its cost, less what others cover and what you already have, over the months until its date, rounded up to ' +
+      '$10. High-interest debt goes first, so a goal starts the month that debt is gone. A goal due ' +
+      'before that is counted from now, and its date or cost may need to move. Close, not exact: a goal\u2019s date is ' +
+      'the year you tapped, counted from today.',
+  };
+}

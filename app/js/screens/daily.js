@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Today's two (math/daily.js): one or two small things a day, and how many days in a row. Each opens its question
 // and comes back here. No pressure: a day missed is never named.
-import { h, btn, rail, mount } from '../ui.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
-import { run, two } from '../math/daily.js?v=96840cdc';
+import { h, btn, rail, mount } from '../ui.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
+import { run, two } from '../math/daily.js?v=9178780e';
 
 export function daily(root, go, data, now = new Date()) {
   const p = store.get(),

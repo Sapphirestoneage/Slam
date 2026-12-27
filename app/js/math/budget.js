@@ -2,15 +2,15 @@
 // Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
 // your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
 // reads numbers the plan already has; depth.js adds these to its calculators. Pure.
-import { RULES, NEEDS } from './rules.js?v=96840cdc';
-import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=96840cdc';
-import { GROUPS, repeatsOf } from './actual.js?v=96840cdc';
-import { candidates } from './moves.js?v=96840cdc';
-import { safeToSpend } from './safe.js?v=96840cdc';
-import { forecast } from './forecast.js?v=96840cdc';
-import { goalPlans } from './goalplans.js?v=96840cdc';
-import { joyLines } from './joy.js?v=96840cdc';
-import { money, pct, num } from './fmt.js?v=96840cdc';
+import { RULES, isNeed, needKeys } from './rules.js?v=9178780e';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=9178780e';
+import { GROUPS, repeatsOf } from './actual.js?v=9178780e';
+import { candidates } from './moves.js?v=9178780e';
+import { safeToSpend } from './safe.js?v=9178780e';
+import { forecast } from './forecast.js?v=9178780e';
+import { goalPlans } from './goalplans.js?v=9178780e';
+import { joyLines } from './joy.js?v=9178780e';
+import { money, pct, num } from './fmt.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.
@@ -18,6 +18,10 @@ const guide = (p, k) => p.quotes?.[`budget.split.${k}`] ?? RULES.split[k];
 // The forecast moves a month at a time, so the gap is said in months, never finer than it is known.
 const span = d => (d < 15 ? 'less than a month' : `about ${num(Math.round(d / 30.44))} ${d < 46 ? 'month' : 'months'}`);
 const DAYS = n => `${num(n)} ${n === 1 ? 'day' : 'days'} to go`;
+const NEED_OR_WANT = [
+  ['need', 'Need'],
+  ['want', 'Want'],
+];
 const named = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
 
 // How many days sooner work is optional without one bill: the forecast with that much less spent each month (the
@@ -92,15 +96,17 @@ export const BUDGET = {
   // Needs, wants and saved as shares of what comes in, beside a split: 50/30/20 until you set your own. Needs: home,
   // food, getting around, bills and debt payments. Saved: what is left over plus what goes to retirement from pay
   // (added to what comes in too). Wants: the rest of what is spent. In a month that is short they add to over 100%.
+  // A tap moves a whole group from one side to the other (p.needs).
   split(p) {
     const t = takeHome(p).v,
       left = leftOver(p).v;
     if (!t || left == null) return { state: 'none' };
     const put = both(p, 'retire_monthly'),
       all = t + put,
-      needs = NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0) + (minimums(p).v ?? 0),
+      told = needKeys(p).reduce((s, k) => s + (val(p, k) ?? 0), 0),
+      needs = told + (minimums(p).v ?? 0),
       saved = Math.max(0, left) + put,
-      wants = spending(p).v - NEEDS.reduce((s, k) => s + (val(p, k) ?? 0), 0),
+      wants = spending(p).v - told,
       g = { needs: guide(p, 'needs'), wants: guide(p, 'wants') },
       row = (name, v, share) => [
         name,
@@ -114,6 +120,13 @@ export const BUDGET = {
         row('Saved', saved, 1 - g.needs - g.wants),
       ],
       all: money(all),
+      which: p.needs
+        ? `the groups you tapped as a need (${needKeys(p).length} of ${GROUPS.length}) and debt payments`
+        : 'home, food, getting around, bills and debt payments, as the 50/30/20 guide counts them',
+      taps: GROUPS.filter(([k]) => val(p, k) != null).map(([k, name]) => ({
+        ...{ set: 'needs', k, label: `${name}, ${money(val(p, k))} a month`, on: isNeed(p, k) ? 'need' : 'want' },
+        opts: NEED_OR_WANT,
+      })),
       needs: pct(needs / all),
       wants: pct(wants / all),
       saved: pct(saved / all),

@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
 import { BUDGET, billDays, spendMore } from '../js/math/budget.js';
-import { deck } from '../js/math/decks.js';
+import { deck, choose } from '../js/math/decks.js';
+import { ratios } from '../js/math/ratios.js';
+import { needsOf } from '../js/math/fi.js';
 import { forecast } from '../js/math/forecast.js';
 import { safeToSpend } from '../js/math/safe.js';
 
@@ -183,6 +185,36 @@ test('fix round: no room is said for what it is, room that is a goal\u2019s mone
     card(plan({ spend_home: 4000 }), 'zero').how,
     /More goes out than comes in, so no dollar is left to give a job\.$/
   );
+});
+
+test('needs or wants by tap (BL.17): a group moves whole, and every place that splits the two follows', () => {
+  // Food (500) called a want: needs 1,500 + 300 + 300 + 150 = 2,250 of 5,400 (42%); wants 300 + 500 = 800 (15%).
+  const p = plan();
+  assert.equal(needsOf(p), 2600);
+  choose(p, 'budget.split', { set: 'needs', k: 'spend_food' }, 'want');
+  assert.deepEqual(p.needs, { spend_food: 'want' });
+  assert.equal(p.sims, undefined, 'kept as a part of the plan, not as a last choice');
+  const s = BUDGET.split(p);
+  assert.equal(s.rows[0][1], '$2,250, 42%. Your split: 50%, $2,700');
+  assert.equal(s.rows[1][1], '$800, 15%. Your split: 30%, $1,620');
+  assert.equal(s.rows[2][1], '$2,350, 44%. Your split: 20%, $1,080', 'what is saved does not move');
+  assert.equal(needsOf(p), 2100, 'Lean FI and the floor of the stress test read the same taps');
+  const r = id => ratios(p).find(x => x.id === id).v;
+  assert.ok(Math.abs(r('needs') - 2250 / 5200) < 1e-9 && Math.abs(r('wants') - 800 / 5200) < 1e-9);
+  const c = card(p, 'split');
+  assert.deepEqual(
+    c.taps.map(t => [t.label, t.on]),
+    [
+      ['Home, $1,500 a month', 'need'],
+      ['Food, $500 a month', 'want'],
+      ['Getting around, $300 a month', 'need'],
+      ['Bills and subscriptions, $300 a month', 'need'],
+      ['Fun and everything else, $300 a month', 'want'],
+    ]
+  );
+  assert.match(c.how, /the groups you tapped as a need \(3 of 5\)/);
+  // A group with no amount has nothing to move, so it is not offered.
+  assert.equal(BUDGET.split(plan({ spend_food: undefined })).taps?.some(t => t.k === 'spend_food') ?? false, false);
 });
 
 test('every client: each card has a sentence for its state, and no broken numbers', () => {

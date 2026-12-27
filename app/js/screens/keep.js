@@ -2,8 +2,8 @@
 // Between sessions. On Statements: the money log (log a move with four taps; the balances follow) and the
 // investments statement. On Today: "Here's where you're up to", with what changed since the last check-in. The
 // numbers and words come from math/keep.js.
-import { h, btn, chip, math } from '../ui.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
+import { h, btn, chip, math } from '../ui.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
 import {
   places,
   spendFrom,
@@ -15,11 +15,12 @@ import {
   calendar,
   passes,
   premises,
-} from '../math/keep.js?v=96840cdc';
-import { tasksBy } from '../math/todo.js?v=96840cdc';
-import { safeToSpend, coverFrom } from '../math/safe.js?v=96840cdc';
-import { GROUPS } from '../math/actual.js?v=96840cdc';
-import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=96840cdc';
+} from '../math/keep.js?v=9178780e';
+import { tasksBy } from '../math/todo.js?v=9178780e';
+import { safeToSpend, coverFrom } from '../math/safe.js?v=9178780e';
+import { GROUPS } from '../math/actual.js?v=9178780e';
+import { eventsFold } from './events.js?v=9178780e';
+import { money, pct, dayMonth, localDay } from '../math/fmt.js?v=9178780e';
 
 const WHAT = [
   ['in', 'Money came in'],
@@ -111,7 +112,7 @@ export function logCard(p, again, now = new Date()) {
             h(
               'li',
               {},
-              h('div', {}, h('span', {}, r.text), h('small', { class: 'muted' }, r.at)),
+              h('div', {}, h('span', {}, r.text), h('small', { class: 'muted' }, r.ev ? `${r.at} · ${r.ev}` : r.at)),
               btn(
                 'Undo',
                 () => {
@@ -123,7 +124,8 @@ export function logCard(p, again, now = new Date()) {
             )
           )
         )
-      : h('p', { class: 'muted' }, 'Nothing logged yet. Log a move and the balances of both places follow.')
+      : h('p', { class: 'muted' }, 'Nothing logged yet. Log a move and the balances of both places follow.'),
+    eventsFold(p, again, now)
   );
   // Arriving from "Log a spend": bring the log into view once, when the page is drawn.
   if (d.jump) {

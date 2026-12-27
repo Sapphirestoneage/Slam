@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip } from '../ui.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
-import { leftOver } from '../math/picture.js?v=96840cdc';
-import { goalPlans, GOALS } from '../math/goalplans.js?v=96840cdc';
-import { money } from '../math/fmt.js?v=96840cdc';
+import { h, btn, chip, math } from '../ui.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
+import { leftOver } from '../math/picture.js?v=9178780e';
+import { goalPlans, goalMonths, GOALS } from '../math/goalplans.js?v=9178780e';
+import { money } from '../math/fmt.js?v=9178780e';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000];
 const WHENS = [
@@ -15,6 +15,42 @@ const WHENS = [
   ['y5', 'About 5 years'],
 ];
 const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// The goal calendar, closed: twelve months at a time, what to set aside for which goal and the month each is paid.
+function monthsFold(p) {
+  const { pages, how } = goalMonths(p),
+    box = h('div');
+  const show = i =>
+    box.replaceChildren(
+      pages.length > 1
+        ? h(
+            'div',
+            { class: 'chips wrap' },
+            pages.map((pg, k) => chip(pg[0].month, null, k === i, () => show(k)))
+          )
+        : '',
+      h(
+        'ul',
+        { class: 'list' },
+        pages[i].map(r =>
+          h(
+            'li',
+            {},
+            h(
+              'div',
+              {},
+              h('strong', {}, `${r.month}: ${money(r.total)}`),
+              h('small', {}, r.what || 'Nothing to set aside')
+            ),
+            h('small', { class: 'muted' }, `${money(r.saved)} in place`)
+          )
+        )
+      ),
+      math(how)
+    );
+  show(0);
+  return h('details', { class: 'math' }, h('summary', {}, 'Month by month'), box);
+}
 
 export function goalsCard(p, go, redraw) {
   const list = goalPlans(p),
@@ -106,6 +142,7 @@ export function goalsCard(p, go, redraw) {
               : `That is more than the ${money(Math.max(0, left))} left over, so a date or a cost may need to move.`
         )
       : null,
+    list.length ? monthsFold(p) : null,
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),
     form
   );

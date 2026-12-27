@@ -160,6 +160,7 @@ The parts you will meet most:
 | `js/math/fi.js` | The kinds of FI (Lean, Barista, FI, Fat) with the age the plan reaches each, and the ages work could stop that the two tests offer. |
 | `js/math/retireplan.js` | The one adapter to the retirement engine of Zack Williams (`game/vendor`, MIT): a plan in, SLAM numbers in today's dollars out. Nothing else calls the engine. |
 | `js/math/retireways.js` | The eight ways to take money out that the engine knows, with its settings for each, and the plan as the plain facts the adapter starts from. |
+| `js/math/habits.js` | Small habits as deck cards: the four monthly questions, a careful month with one tick a day, the days money moves, and where the next spare dollar goes. |
 | `js/math/homes.js` | Home amounts to tap: $100,000 to $2,000,000, starting from the typical price where the person lives. |
 | `js/math/after.js` | Spending after work stops as two lines: everyday spending by age, and health and insurance by age (own cover, then Medicare), with long-term care as a what-if. The health part of the FI number for any stopping age. |
 | `js/math/budget.js` | Ways to budget, as the cards of one deck: every dollar a job, needs / wants / saved beside 50/30/20 or your own split, the mid-month check (from Safe to spend), each repeating bill as days of work, your money dials from the joy taps, and the spend-more number. |
@@ -267,6 +268,7 @@ The parts you will meet most:
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
+| `js/screens/events.js` | Several moves of the money log under one event, with one total: a fold on the money log. |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
 | `js/screens/account.js` | The row at the foot of Profile that opens Settings, the Settings screen (who is signed in, the coach switch, Sign out), sign-in, and the coach's list of clients. |

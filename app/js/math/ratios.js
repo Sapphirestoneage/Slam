@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=96840cdc';
-import { untilKnown } from './waits.js?v=96840cdc';
-import { DEBT_KINDS } from './rules.js?v=96840cdc';
-import { isRetired } from './income.js?v=96840cdc';
-import { retiredRows } from './retired.js?v=96840cdc';
-import { unnamed } from './gaps.js?v=96840cdc';
-import { retirement } from './retire.js?v=96840cdc';
-import { taxes } from './tax.js?v=96840cdc';
-import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=96840cdc';
+} from './picture.js?v=9178780e';
+import { untilKnown } from './waits.js?v=9178780e';
+import { DEBT_KINDS, wantKeys } from './rules.js?v=9178780e';
+import { isRetired } from './income.js?v=9178780e';
+import { retiredRows } from './retired.js?v=9178780e';
+import { unnamed } from './gaps.js?v=9178780e';
+import { retirement } from './retire.js?v=9178780e';
+import { taxes } from './tax.js?v=9178780e';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -225,7 +225,9 @@ function allRatios(p, mode) {
     nwr = expected && nw.v != null ? nw.v / expected : null;
   // The fuller set: where the money goes (50/30/20), what lenders look at, and how the balance sheet is built.
   const s = spending(p).v,
-    fun = val(p, 'spend_fun'),
+    wants = wantKeys(p).map(k => val(p, k)),
+    fun = wants.includes(null) ? null : wants.reduce((x, v) => x + v, 0),
+    own = !!p.needs, // some groups were moved by tap (rules.js)
     // Part of a rough total has no name yet: it cannot be called a need or a want.
     needs = s == null || fun == null || unnamed(p) > s * 0.05 ? null : s - fun + (debtPay ?? 0),
     cash = usableCash(p),
@@ -269,7 +271,8 @@ function allRatios(p, mode) {
       'The 50/30/20 rule (Warren and Tyagi, All Your Worth)',
       needs == null
         ? 'Needs your spending split into its groups.'
-        : `Everything you spend except fun, plus debt minimums: ${money(needs)} / ${money(t)} take-home.`,
+        : `Everything you spend except ${own ? 'what you tapped as a want' : 'fun'}, plus debt minimums: ` +
+            `${money(needs)} / ${money(t)} take-home.`,
       0.5
     ),
     row(
@@ -280,7 +283,7 @@ function allRatios(p, mode) {
       of(fun, t) <= 0.3,
       '30% of take-home or less',
       'The 50/30/20 rule (Warren and Tyagi, All Your Worth)',
-      `Fun and everything else: ${money(fun)} / ${money(t)} take-home.`,
+      `${own ? 'What you tapped as a want' : 'Fun and everything else'}: ${money(fun)} / ${money(t)} take-home.`,
       0.3
     ),
     row(

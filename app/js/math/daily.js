@@ -2,9 +2,9 @@
 // Two small things a day (backlog BL.13), and the year in review (Wrapped). Pure. Nothing new is stored: the days
 // the person came by are read from what the plan already dates (answers, skills, moves, the money log, check-ins).
 // The count is a fact with no pressure in it: a day missed is never named, and nothing is ever lost.
-import { askNext } from './coach.js?v=96840cdc';
-import { progress } from './progress.js?v=96840cdc';
-import { money, monthYear, localDay } from './fmt.js?v=96840cdc';
+import { askNext } from './coach.js?v=9178780e';
+import { progress } from './progress.js?v=9178780e';
+import { money, monthYear, localDay } from './fmt.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const DAILY = 2; // how many a day
@@ -15,7 +15,13 @@ const dayOf = s => (typeof s !== 'string' || s.length < 10 ? null : s.length > 1
 /** @param {Plan} p */
 export function days(p, now = new Date()) {
   const dated = [...(p.log ?? []), ...(p.flows ?? []), ...(p.history ?? []), ...(p.feels ?? [])].map(x => x.at),
-    all = [...(p.days ?? []), ...Object.values(p.when ?? {}), ...Object.values(p.skills ?? {}), ...dated];
+    all = [
+      ...(p.days ?? []),
+      ...(p.careful?.days ?? []),
+      ...Object.values(p.when ?? {}),
+      ...Object.values(p.skills ?? {}),
+      ...dated,
+    ];
   return new Set(all.map(dayOf).filter(d => d && d <= localDay(now)));
 }
 

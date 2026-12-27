@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=96840cdc';
-import { edgeLines } from '../math/edges.js?v=96840cdc';
-import { terms } from '../terms.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
-import { answers, debtName, itemName } from '../flow.js?v=96840cdc';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=96840cdc';
+import { h, btn, math } from '../ui.js?v=9178780e';
+import { edgeLines } from '../math/edges.js?v=9178780e';
+import { terms } from '../terms.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
+import { answers, debtName, itemName } from '../flow.js?v=9178780e';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=9178780e';
 import {
   business,
   annualFees,
@@ -18,14 +18,14 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=96840cdc';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=96840cdc';
-import { rankGuesses } from '../math/sharpen.js?v=96840cdc';
-import { notCounted } from '../math/waits.js?v=96840cdc';
-import { debtPlan } from '../math/moves.js?v=96840cdc';
-import { taxes } from '../math/tax.js?v=96840cdc';
-import { rothLean, nextDollar } from '../math/accounts.js?v=96840cdc';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=96840cdc';
+} from '../math/picture.js?v=9178780e';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=9178780e';
+import { rankGuesses } from '../math/sharpen.js?v=9178780e';
+import { notCounted } from '../math/waits.js?v=9178780e';
+import { debtPlan } from '../math/moves.js?v=9178780e';
+import { taxes } from '../math/tax.js?v=9178780e';
+import { rothLean, nextDollar } from '../math/accounts.js?v=9178780e';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=9178780e';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -211,6 +211,7 @@ export function flowCard(p) {
     cashInterest(p).v > 0
       ? h('p', { class: 'muted small' }, `Your cash earns about ${money(cashInterest(p).v)} a year in interest.`)
       : null,
+    h('a', { class: 'btn ghost small', href: '#/deck/movedays' }, 'The days your money moves'),
     buf.v
       ? math(buf.how)
       : h(

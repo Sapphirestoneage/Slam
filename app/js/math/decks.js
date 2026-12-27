@@ -2,15 +2,15 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=96840cdc';
-import { said } from './audit.js?v=96840cdc';
-import { RULES } from './rules.js?v=96840cdc';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=96840cdc';
-import { retirement } from './retire.js?v=96840cdc';
-import { trueWage } from './joy.js?v=96840cdc';
-import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=96840cdc';
-import { totals } from './waits.js?v=96840cdc';
-import { CALCS, familyHelp } from './depth.js?v=96840cdc';
+import { holds } from '../flow.js?v=9178780e';
+import { said } from './audit.js?v=9178780e';
+import { RULES } from './rules.js?v=9178780e';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=9178780e';
+import { retirement } from './retire.js?v=9178780e';
+import { trueWage } from './joy.js?v=9178780e';
+import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=9178780e';
+import { totals } from './waits.js?v=9178780e';
+import { CALCS, familyHelp } from './depth.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
@@ -77,7 +77,7 @@ export function deck(p, d, data, now = new Date(), all = null) {
       const key = `${d.id}.${c.id}`,
         q = c.q ? data.questions.find(x => x.id === c.q) : null,
         answer = q ? p.a?.[c.q] : null,
-        calc = c.calc ? CALCS[c.calc](p, now, all) : null,
+        calc = c.calc ? CALCS[c.calc](p, now, all, p.sims?.[key] ?? {}) : null,
         t = { ...n, ...calc },
         fill = s => (s ?? '').replace(/\{(\w+)\}/g, (_, k) => t[k] ?? UNKNOWN),
         own = calc?.state === 'none' ? [] : (c.rows ?? []).filter(r => !r[2] || t[r[2]] != null);
@@ -90,10 +90,13 @@ export function deck(p, d, data, now = new Date(), all = null) {
             ? 'Not answered yet.'
             : `You said: ${said(q, answer)}.`
           : fill(calc ? c.lines?.[calc.state] : c.text),
-        how: calc?.state === 'none' ? '' : fill(c.how),
+        how: calc?.state === 'none' || calc?.bare ? '' : fill(c.how),
         rows: [...own.map(r => [fill(r[0]), fill(r[1])]), ...(calc?.rows ?? [])],
         to: q ? `q/${c.q}?from=plan` : c.to,
         done: c.kind === 'check' ? !!p.ticks?.[key] || (c.auto ? holds(c.auto, p) : false) : null,
+        // Choices to tap on the card (taps) and one-tap things to do (acts): choose() below keeps them.
+        taps: calc?.taps ?? [],
+        acts: calc?.acts ?? [],
         nums: [...(c.nums ?? []), ...(calc?.nums ?? [])].map(x => typical(p, key, x)),
       };
     });
@@ -121,4 +124,26 @@ export function tick(p, key, now = new Date()) {
 export function quote(p, key, v) {
   if (v == null || Number.isNaN(v)) delete (p.quotes ??= {})[key];
   else (p.quotes ??= {})[key] = v;
+}
+
+// A tap on a card's choices. set names where it is kept: a part of the plan (KEEP), else this card's own last choices.
+/** @type {Record<string, (p: Plan, k: string, v: any, now: Date) => void>} */
+const KEEP = {
+  needs: (p, k, v) => ((p.needs ??= {})[k] = v),
+  reflect: (p, k, v, now) => {
+    const m = localDay(now).slice(0, 7);
+    p.reflect = { ...p.reflect, [m]: { ...p.reflect?.[m], [k]: v } };
+  },
+  careful: (p, k, v, now) => {
+    const day = localDay(now),
+      had = p.careful?.days ?? [];
+    if (k === 'start') p.careful = { at: day, days: [] };
+    else if (k === 'stop') delete p.careful;
+    else p.careful = { ...p.careful, days: v ? [...had, day] : had.filter(d => d !== day) };
+  },
+};
+/** @param {Plan} p */
+export function choose(p, key, { set = '', k }, v, now = new Date()) {
+  if (KEEP[set]) KEEP[set](p, k, v, now);
+  else (p.sims ??= {})[key] = { ...p.sims[key], [k]: v };
 }

@@ -2,17 +2,17 @@
 // Between sessions: the money log (what came in, went out, or moved, from where to where), the investments
 // statement, and "Here's where you're up to" with what changed since the last check-in. A logged move changes the
 // balances it touches, so the ledger and the log never tell two stories.
-import { ACCOUNT_KINDS, GONE } from './rules.js?v=96840cdc';
-import { retirement, returnOf } from './retire.js?v=96840cdc';
-import { labelOf, withJob } from './flow.js?v=96840cdc';
-import { val, takeHome, spending, minimums } from './picture.js?v=96840cdc';
-import { standing } from './today.js?v=96840cdc';
-import { versus, GROUPS } from './actual.js?v=96840cdc';
-import { said } from './audit.js?v=96840cdc';
-import { holds } from '../flow.js?v=96840cdc';
-import { REF } from './ref.js?v=96840cdc';
-import { snapshot } from './outlook.js?v=96840cdc';
-import { money, pct, dayMonth, localDay } from './fmt.js?v=96840cdc';
+import { ACCOUNT_KINDS, GONE } from './rules.js?v=9178780e';
+import { retirement, returnOf } from './retire.js?v=9178780e';
+import { labelOf, withJob } from './flow.js?v=9178780e';
+import { val, takeHome, spending, minimums } from './picture.js?v=9178780e';
+import { standing } from './today.js?v=9178780e';
+import { versus, GROUPS } from './actual.js?v=9178780e';
+import { said } from './audit.js?v=9178780e';
+import { holds } from '../flow.js?v=9178780e';
+import { REF } from './ref.js?v=9178780e';
+import { snapshot } from './outlook.js?v=9178780e';
+import { money, pct, dayMonth, localDay } from './fmt.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const live = xs => (xs ?? []).filter(x => !GONE.includes(x.status));
@@ -77,6 +77,52 @@ export function moneyLog(p, now = new Date()) {
   return { rows, in: sum('in'), out: sum('out'), moved: sum('moved') };
 }
 
+// Several moves under one name (a day trip, a move of house): one total for what it really cost (BL.16). Money that came
+// in under the same name (a friend's share) comes off; a transfer between your own places costs nothing. A tag never
+// changes a balance or a month's amount. ids: the moves; name: the event, or nothing to take the tag off.
+/** @param {Plan} p @param {string[]} ids */
+export function tagEvent(p, ids, name) {
+  const ev = String(name ?? '')
+    .trim()
+    .slice(0, 40);
+  for (const f of p.flows ?? [])
+    if (ids.includes(f.id)) {
+      if (ev) f.ev = ev;
+      else delete f.ev;
+    }
+}
+/** @param {Plan} p */
+export function events(p) {
+  const { rows } = moneyLog(p),
+    names = [...new Set(rows.map(r => r.ev).filter(Boolean))],
+    /** @param {any[]} xs */
+    sum = (xs, k) => xs.filter(r => r.kind === k).reduce((s, r) => s + r.amt, 0);
+  return names.map(name => {
+    const mine = rows.filter(r => r.ev === name),
+      out = sum(mine, 'out'),
+      back = sum(mine, 'in'),
+      moved = mine.filter(r => r.kind === 'moved').length,
+      days = mine.map(r => r.at).sort(),
+      day = d => dayMonth(new Date(`${d}T12:00:00`));
+    return {
+      name,
+      n: mine.length,
+      total: out - back,
+      when: days[0] === days.at(-1) ? day(days[0]) : `${day(days[0])} to ${day(days.at(-1))}`,
+      how:
+        `${money(out)} went out${back ? ` - ${money(back)} came in under the same name = ${money(out - back)}` : ''}, from ` +
+        `${mine.length} ${mine.length === 1 ? 'move' : 'moves'} you logged.` +
+        (moved ? ' A move between your own places is not a cost, so it is not counted.' : '') +
+        ((p.flows ?? []).length >= 200 ? ' The log keeps your last 200 moves, so an older one may be missing.' : ''),
+    };
+  });
+}
+// Ready names to tap, each with the month, so two day trips stay two events.
+export const eventNames = (now = new Date()) =>
+  ['Day trip', 'Trip', 'Birthday', 'Holiday', 'Moving'].map(
+    n => `${n}, ${now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+  );
+
 // The investments statement: each account that is invested, its share of the whole, what goes in each month, and
 // the growth the plan assumes. Cash and a home are on the net worth statement, not here.
 /** @param {Plan} p */
@@ -138,7 +184,7 @@ const iso = d => d.toISOString().slice(0, 10);
 const plus = (d, n) => new Date(d.getTime() + n * 864e5),
   noon = d => new Date(`${iso(d)}T12:00:00Z`);
 const STEP = { week: 7, two_weeks: 14 };
-const PERS = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1 }; // paydays in a month
+export const PERS = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month: 1 }; // paydays in a month
 /** @param {Plan} p */
 export function paydays(p, from, to) {
   const every = p.a?.pay_every,

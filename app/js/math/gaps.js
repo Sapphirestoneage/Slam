@@ -2,13 +2,24 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, payOf, netWorth } from './picture.js?v=96840cdc';
-import { RULES, GONE } from './rules.js?v=96840cdc';
-import { TOTAL, fill } from './guess.js?v=96840cdc';
-import { afterMove } from './edges.js?v=96840cdc';
-import { isRetired } from './income.js?v=96840cdc';
-import { taxes, setAside } from './tax.js?v=96840cdc';
-import { money, pct, addDays } from './fmt.js?v=96840cdc';
+import {
+  val,
+  takeHome,
+  leftOver,
+  spending,
+  couple,
+  SPEND_KEYS,
+  payOf,
+  netWorth,
+  blankDebts,
+} from './picture.js?v=9178780e';
+import { RULES, GONE } from './rules.js?v=9178780e';
+import { REF } from './ref.js?v=9178780e';
+import { TOTAL, fill } from './guess.js?v=9178780e';
+import { afterMove } from './edges.js?v=9178780e';
+import { isRetired } from './income.js?v=9178780e';
+import { taxes, setAside } from './tax.js?v=9178780e';
+import { money, pct, addDays } from './fmt.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -262,4 +273,33 @@ export function accountMoves(p, now = new Date()) {
       });
   }
   return out;
+}
+
+// An HSA used as a retirement account: no tax going in, none on the growth, none coming out for health costs. It waits for
+// high-interest debt and the full emergency fund (the path's own order), and is not named while a debt has no amount. The
+// rules are the IRS's own (Publication 969, irs.gov/publications/p969, read Dec 27 2026); a new Medicare member stops
+// putting money in, so it is not named from 65 on.
+/** @param {Plan} p */
+export function hsaMove(p, waits, now = new Date()) {
+  const a = p.a ?? {},
+    age = val(p, 'age');
+  if (a.hsa_ok !== 'yes' || age == null || age >= 65 || a.work === 'retired' || blankDebts(p).length) return null;
+  const family = a.couple === 'yes' || [].concat(a.dependents ?? []).includes('kids'),
+    L = REF.limits.hsa,
+    most = (family ? L.family : L.self) + (age >= 55 ? L.catchUp55 : 0),
+    put = val(p, 'hsa_put'),
+    ded = val(p, 'deductible');
+  return {
+    id: 'hsa',
+    title: `${waits ? 'Then use' : 'Use'} your HSA as a retirement account`,
+    why:
+      `Up to ${money(most)} can go in for ${REF.year}${family ? ' when the plan covers a family' : ''}, what your job adds ` +
+      `included${put == null ? '' : `; you put in ${money(put)} a year now`}. Keep ` +
+      `${ded == null ? 'one year\u2019s deductible' : `your deductible (${money(ded)})`} in cash inside it and invest the rest. ` +
+      'Pay small health costs from everyday money and keep the receipts: taking money out for them later is tax free when ' +
+      'nothing else paid them and the HSA was open first. From 65, money for anything else is taxed like income, with no ' +
+      'extra 20% (IRS Publication 969).',
+    date: waits ? null : addDays(now, 30),
+    waits,
+  };
 }

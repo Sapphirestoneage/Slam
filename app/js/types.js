@@ -139,7 +139,7 @@
  *   stage it is at, who added it, and what it is waiting on with a day to check back.
  * @property {{n: number, at: string, done: Record<string, boolean>}} [session] The session checklist both people
  *   see: which session, the day it started, and what was ticked by hand.
- * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string}[]} [flows] The money log: each
+ * @property {{id: string, at: string, amt: number, from: string, to: string, g?: string, ev?: string}[]} [flows] The money log: each
  *   move, from where to where (an account or debt id, 'in' for money coming in, 'out' for money spent, with the
  *   spending group it was for in g). Newest first.
  * @property {Record<string, {from: string, to: string, amt: number}[]>} [covers] This month's covers ('2026-12'): money
@@ -154,7 +154,12 @@
  * @property {object[]} [stretches] Changes ahead added from a simulator (a raise, a move, a child): what changes and when.
  * @property {{realReturn?: number, withdrawal?: number}} [assume] The person's own return and withdrawal rates.
  * @property {Record<string, string>} [skills] The skills done, by skill id, with the day.
- * @property {Record<string, object>} [sims] The last choices in each simulator, by simulator id.
+ * @property {Record<string, any>} [sims] The last choices in each simulator (by its id) and on a deck card (deck and card id).
+ * @property {Record<string, {save?: number, better?: string}>} [reflect] The four monthly questions, by month ('2026-12'):
+ *   what you would like to keep next month, and the one thing to do differently (math/habits.js).
+ * @property {{at: string, days: string[]}} [careful] A careful month: the day it started and the days ticked.
+ * @property {Record<string, string>} [needs] Spending groups moved by tap: 'need' or 'want', by group. A group not here is
+ *   what the 50/30/20 guide says (isNeed in math/rules.js).
  * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
  * @property {Later} [later] The choices on "After work stops".
  * @property {{id: string, kind: string, cost: number, when: string}[]} [goals] Goals beyond the first one.

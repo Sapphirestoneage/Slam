@@ -2,17 +2,17 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
-import { terms } from '../terms.js?v=96840cdc';
-import { deck, eventOf, tick, quote } from '../math/decks.js?v=96840cdc';
-import { toolsFor } from '../math/levels.js?v=96840cdc';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=96840cdc';
-import { monthOf } from '../math/forecast.js?v=96840cdc';
-import { compare } from './outlook.js?v=96840cdc';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
+import { terms } from '../terms.js?v=9178780e';
+import { deck, eventOf, tick, quote, choose } from '../math/decks.js?v=9178780e';
+import { toolsFor } from '../math/levels.js?v=9178780e';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=9178780e';
+import { monthOf } from '../math/forecast.js?v=9178780e';
+import { compare } from './outlook.js?v=9178780e';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=96840cdc')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=9178780e')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
@@ -105,6 +105,19 @@ const numRow = (n, again) => {
   );
 };
 
+// One choice of a card: its name, and a chip for each answer.
+const picks = (t, set) =>
+  h(
+    'div',
+    { class: 'pre', role: 'group', 'aria-label': t.label },
+    h('div', { class: 'label' }, t.label),
+    h(
+      'div',
+      { class: 'chips wrap' },
+      t.opts.map(([v, label]) => chip(label, null, t.on === v, () => set(v)))
+    )
+  );
+
 const OPEN = new Set(),
   keep = (k, e) => OPEN[e.target.open ? 'add' : 'delete'](k);
 // only: the one card of its page opens by itself, so the page is not a single closed fold.
@@ -126,6 +139,7 @@ const card = (c, again, now, only = false) =>
         )
       : null,
     graph(c.rows),
+    c.taps.map(t => picks(t, v => quiet(pp => choose(pp, c.key, t, v, now), again))),
     c.nums.length
       ? h(
           'ul',
@@ -145,6 +159,9 @@ const card = (c, again, now, only = false) =>
             c.done ? 'ghost small' : 'primary small'
           )
         : null,
+      c.acts.map(a =>
+        btn(a.label, () => quiet(pp => choose(pp, c.key, a, a.v, now), again), a.soft ? 'ghost small' : 'primary small')
+      ),
       c.to ? door(c.to, c.go ?? 'Open', 'btn ghost small') : null,
       c.kind === 'event'
         ? btn(
@@ -169,7 +186,12 @@ export async function deckScreen(root, go, data, id, now = new Date()) {
   if (!d) return go('calc');
   goTo = go;
   const f = deck(store.get(), d, data, now, all),
-    again = () => deckScreen(root, go, data, id, now);
+    // A tap redraws the page where it is: it never jumps to the top.
+    again = async () => {
+      const y = window.scrollY;
+      await deckScreen(root, go, data, id, now);
+      window.scrollTo(0, y);
+    };
   let layer = null;
   mount(
     root,
@@ -187,6 +209,25 @@ export async function deckScreen(root, go, data, id, now = new Date()) {
       ])
     )
   );
+}
+
+// A deck's one card, closed, inside another page (the four questions at the check-in). It fills in once the cards are read.
+export function deckCard(go, data, id, now = new Date()) {
+  const box = h('div');
+  const draw = async () => {
+    const all = await loadDecks(),
+      f = deck(
+        store.get(),
+        all.decks.find(d => d.id === id),
+        data,
+        now,
+        all
+      );
+    goTo = go;
+    box.replaceChildren(card(f.cards[0], draw, now));
+  };
+  draw();
+  return box;
 }
 
 // The library: every calculator, deck and tool, in its group.

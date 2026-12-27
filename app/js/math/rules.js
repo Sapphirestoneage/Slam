@@ -159,6 +159,12 @@ export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month
 // (Eli, Dec 5 2026), plus bills (Dec 8 2026): the phone, power and internet do not stop in a bad market, and a
 // floor without them makes the stress test look safer than it is. Fun and everything else is the part that eases.
 export const NEEDS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills'];
+// The person's own taps (p.needs, on the card Needs, wants, saved) move a whole group from one side to the other. Every
+// place that splits needs from wants reads these two, so a tap changes them together.
+const GROUP_KEYS = [...NEEDS, 'spend_fun'];
+export const isNeed = (p, k) => (p.needs?.[k] ?? (NEEDS.includes(k) ? 'need' : 'want')) === 'need';
+export const needKeys = p => GROUP_KEYS.filter(k => isNeed(p, k));
+export const wantKeys = p => GROUP_KEYS.filter(k => !isNeed(p, k));
 
 // Level 2: spending once work is optional, compared with today.
 export const RETIRE_SPEND = { less30: 0.7, less15: 0.85, same: 1, more15: 1.15 };

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your next 3 moves, each with a date. Candidates follow the path order; protection gaps slot in where an advisor
 // would put them. A move the player marked done or "doesn't apply" (p.done[id]) is left out.
-import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=96840cdc';
+import { RULES, DEBT_KINDS, GONE as GONE_ } from './rules.js?v=9178780e';
 import {
   usableCash,
   cashInterest,
@@ -14,17 +14,17 @@ import {
   rateOf,
   afterRate,
   promoLeft,
-} from './picture.js?v=96840cdc';
-import { goalPlans } from './goalplans.js?v=96840cdc';
-import { retirement } from './retire.js?v=96840cdc';
-import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=96840cdc';
-import { debtPlan, cashToDebt } from './debt.js?v=96840cdc';
-import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=96840cdc';
-import { checkMoves } from './checks.js?v=96840cdc';
-import { soloWork } from './income.js?v=96840cdc';
-import { slowCheck } from './edges.js?v=96840cdc';
-import { REF } from './ref.js?v=96840cdc';
-import { forecast } from './forecast.js?v=96840cdc';
+} from './picture.js?v=9178780e';
+import { goalPlans } from './goalplans.js?v=9178780e';
+import { retirement } from './retire.js?v=9178780e';
+import { hubBuffer, saveFor, labelOf, withJob, ladder, runway, retiredDraw } from './flow.js?v=9178780e';
+import { debtPlan, cashToDebt } from './debt.js?v=9178780e';
+import { money, pct, addMonths, addDays, monthYear } from './fmt.js?v=9178780e';
+import { checkMoves } from './checks.js?v=9178780e';
+import { soloWork } from './income.js?v=9178780e';
+import { slowCheck } from './edges.js?v=9178780e';
+import { REF } from './ref.js?v=9178780e';
+import { forecast } from './forecast.js?v=9178780e';
 import {
   taxMove,
   namesMove,
@@ -36,8 +36,9 @@ import {
   goalWhy,
   feeMoves,
   accountMoves,
-} from './gaps.js?v=96840cdc';
-import { undated } from './waits.js?v=96840cdc';
+  hsaMove,
+} from './gaps.js?v=9178780e';
+import { undated } from './waits.js?v=9178780e';
 export { debtPlan };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -344,6 +345,7 @@ export function candidates(p, now = new Date()) {
       date: waits ? at(fc?.bigAt) : addDays(now, 30),
       waits,
     });
+  [hsaMove(p, waits, now)].filter(Boolean).forEach(add);
   paperMoves(p, now).forEach(add);
   // What waits its turn goes after everything that can start now. A date that reads a blank line waits (waits.js).
   return undated(p, [...out.filter(m => !m.waits), ...out.filter(m => m.waits)]);

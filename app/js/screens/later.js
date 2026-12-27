@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
-import { terms } from '../terms.js?v=96840cdc';
-import { lineChart } from '../chart.js?v=96840cdc';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
+import { terms } from '../terms.js?v=9178780e';
+import { lineChart } from '../chart.js?v=9178780e';
 import {
   afterWork,
   claimTable,
@@ -16,18 +16,18 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=96840cdc';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=96840cdc';
-import { CLAIMS, SCENES } from '../math/social.js?v=96840cdc';
-import { WITHDRAWALS } from '../math/outlook.js?v=96840cdc';
-import { RULES } from '../math/rules.js?v=96840cdc';
-import { short, money, pct } from '../math/fmt.js?v=96840cdc';
+} from '../math/later.js?v=9178780e';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=9178780e';
+import { CLAIMS, SCENES } from '../math/social.js?v=9178780e';
+import { WITHDRAWALS } from '../math/outlook.js?v=9178780e';
+import { RULES } from '../math/rules.js?v=9178780e';
+import { short, money, pct } from '../math/fmt.js?v=9178780e';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=96840cdc')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=9178780e')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=96840cdc';
+export { markets } from './markets.js?v=9178780e';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),

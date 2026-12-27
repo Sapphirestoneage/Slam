@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, NEEDS, RETIRE_SPEND } from './rules.js?v=96840cdc';
-import { val, spending } from './picture.js?v=96840cdc';
-import { drawOf, returnOf, basics } from './retire.js?v=96840cdc';
-import { isRetired } from './income.js?v=96840cdc';
-import { forecast } from './forecast.js?v=96840cdc';
-import { money, pct } from './fmt.js?v=96840cdc';
-import { healthPile, healthPlan, fiSay } from './after.js?v=96840cdc';
+import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=9178780e';
+import { val, spending } from './picture.js?v=9178780e';
+import { drawOf, returnOf, basics } from './retire.js?v=9178780e';
+import { isRetired } from './income.js?v=9178780e';
+import { forecast } from './forecast.js?v=9178780e';
+import { money, pct } from './fmt.js?v=9178780e';
+import { healthPile, healthPlan, fiSay } from './after.js?v=9178780e';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.
 /** @param {Plan} p */
-export const needsOf = p => NEEDS.reduce((n, k) => n + (val(p, k) ?? 0), 0);
+export const needsOf = p => needKeys(p).reduce((n, k) => n + (val(p, k) ?? 0), 0);
 
 // The ages work could stop, to tap: the age the plan gets there, the age the person said, and 65, 67, 70. None is
 // below today's age. plan: the age the forecast reaches the FI number (what both tests start from unless another
@@ -93,7 +93,9 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
       'lean',
       'Lean FI',
       lean,
-      'Your needs only: home, food, getting around, bills.',
+      p.needs
+        ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
+        : 'Your needs only: home, food, getting around, bills.',
       side(ownHealth(p, fc, lean), Math.min)
     ),
     row(

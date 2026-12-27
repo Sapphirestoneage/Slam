@@ -3,21 +3,21 @@
 // (pick a changed file, see each difference, tick the ones to bring in). Also a CSV file, text to paste, paper.
 // The .xlsx is written and read by the export engine both apps share (js/sheet), loaded when a button is tapped; it
 // needs a connection for the spreadsheet tool. Everything is made and read on this device. The math: math/bookin.js.
-import { h, btn, rail, mount, toast, download } from '../ui.js?v=96840cdc';
-import * as store from '../store.js?v=96840cdc';
-import { book, bookText } from '../math/book.js?v=96840cdc';
-import { withIds, forGoogle, sheetDiff, bringIn } from '../math/bookin.js?v=96840cdc';
-import { afterWork } from '../math/later.js?v=96840cdc';
-import { sheet } from '../math/coach.js?v=96840cdc';
-import { terms } from '../terms.js?v=96840cdc';
+import { h, btn, rail, mount, toast, download } from '../ui.js?v=9178780e';
+import * as store from '../store.js?v=9178780e';
+import { book, bookText } from '../math/book.js?v=9178780e';
+import { withIds, forGoogle, sheetDiff, bringIn } from '../math/bookin.js?v=9178780e';
+import { afterWork } from '../math/later.js?v=9178780e';
+import { sheet } from '../math/coach.js?v=9178780e';
+import { terms } from '../terms.js?v=9178780e';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 // The shared engine and the spreadsheet tool, loaded on the first tap.
 const engine = async () => {
   const [lay, file, tool] = await Promise.all([
-    import('../../../js/sheet/planbook.js?v=96840cdc'),
-    import('../../../js/sheet/excel.js?v=96840cdc'),
-    import('../../../js/sheet/load.js?v=96840cdc'),
+    import('../../../js/sheet/planbook.js?v=9178780e'),
+    import('../../../js/sheet/excel.js?v=9178780e'),
+    import('../../../js/sheet/load.js?v=9178780e'),
   ]);
   return { ...lay, ...file, ExcelJS: await tool.loadExcelJS() };
 };
@@ -28,7 +28,7 @@ const GOOGLE = [
 
 let HISTORY = null,
   kept = {}; // { at, choosing, forG, found, off, done }: see exportScreen
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=96840cdc')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=9178780e')).json());
 
 export async function exportScreen(root, go, data) {
   const p = store.get(),
