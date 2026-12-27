@@ -1747,7 +1747,14 @@ const WB = [
     "Home, the button Arrange Home (or Menu, Rearrange Home). The cards under Your next win are a list: move a card up or down, hide it, or show one more, by taps. Five modes set the cards in one tap (The usual, New here, I like numbers, I go by how it feels, Basics first). The order is kept with each person. Your next win stays on top.",
     "dash",
   ],
-  ["see", "One number shown as a thermometer, a bucket or a bar", "n", null, "Not built.", null],
+  [
+    "see",
+    "One number shown as a thermometer, a bucket or a bar",
+    "b",
+    () => WB_HAS("numshape") && WB_FN("shpOf") && WB_FN("shpSvg"),
+    "Menu, One number, three shapes (in My money), or its card on Home. Pick a number with a mark to reach (the emergency fund, the retirement number, or one of your goals) and a shape: a thermometer, a bucket or a bar. The shape fills to what is there, and the words say the mark and what is left. A number the game does not have shows the empty shape and the words not known yet.",
+    "numshape",
+  ],
   [
     "see",
     "Money weather: how it feels, Clear to Storm",
@@ -1952,7 +1959,14 @@ const WB = [
     "Menu, Career and education, Side by side. Three paths in three columns: the whole price, the raise after tax, the lifetime value and the days on your freedom date. You pick the three: a 4-year degree, trade school, a certificate, one skill, your own path, or staying as you are. Each pair says what differs the most. The math is the web app's career engine (core/career.js).",
     "career",
   ],
-  ["slam", "Needs first: the life pyramid lens", "n", null, "Not built.", null],
+  [
+    "slam",
+    "Needs first: the life pyramid lens",
+    "b",
+    () => WB_HAS("pyramid") && WB_FN("pyrOf") && WB_FN("lnPyramid") && typeof LN_PYRAMID !== "undefined",
+    "Menu, Needs first: your month as a pyramid (in My money), or its card on Home. A month of your spending on five levels: Basics at the base, then Safety, Belonging, Growth and Purpose. Move a kind of spending to the level it is for. It names the lowest level with nothing on it. The levels and the sum are the SLAM app's own lens. There is no right shape.",
+    "pyramid",
+  ],
   [
     "biz",
     "A profit engine for a one-person business: leads, capacity, price",
