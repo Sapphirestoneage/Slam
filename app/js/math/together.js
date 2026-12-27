@@ -5,11 +5,11 @@
 //  3. The read-only copy a share link shows: only what the person switched on is in it.
 //     And a card for one milestone, with no amount and no name on it.
 //  4. The changes the admin made to the questions, laid over the questions the app ships with.
-import { pathView, fourNumbers } from './today.js?v=9604142e';
-import { thingsToDo } from './todo.js?v=9604142e';
-import { milestones } from './life.js?v=9604142e';
-import { realDebts } from './picture.js?v=9604142e';
-import { money } from './fmt.js?v=9604142e';
+import { pathView, fourNumbers } from './today.js?v=ae7b4221';
+import { thingsToDo } from './todo.js?v=ae7b4221';
+import { milestones } from './life.js?v=ae7b4221';
+import { realDebts } from './picture.js?v=ae7b4221';
+import { money } from './fmt.js?v=ae7b4221';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LISTS = ['debts', 'accounts', 'sources', 'goals'];

@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 820. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 821. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (123)
+### December 2026: open (124)
 
 | # | What it is about |
 |---|---|
+| [820](docs/questions/2026-12.md#q820) | The app's last backlog rows: the calls made while building. |
 | [819](docs/questions/2026-12.md#q819) | SLAM-GAME-ALL-1, sitting 4 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [818](docs/questions/2026-12.md#q818) | SLAM-GAME-ALL-1, sitting 3 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [817](docs/questions/2026-12.md#q817) | SLAM-GAME-ALL-1, sittings 1 and 2 of the game (Dec 27 2026): what I chose, for your yes or no. |
