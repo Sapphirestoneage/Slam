@@ -1457,9 +1457,15 @@ const WB = [
   [
     "who",
     "Guilds",
-    "p",
-    () => WB_HAS("guild") && WB_FN("gdMembers") && WB_FN("gdView"),
-    "A private guild of the people in this game (a household, or the people a coach helps): each person joins and picks what the others see, never a money number. No public feed. Between accounts it needs the tables of supabase/migrations/20261126120000_guilds.sql, not applied yet.",
+    "b",
+    () =>
+      WB_HAS("guild") &&
+      WB_FN("gdMembers") &&
+      WB_FN("gdView") &&
+      WB_FN("gnLoad") &&
+      WB_HAS("gfmake") &&
+      WB_HAS("gfenter"),
+    "Menu, Your guild. Signed in: make a guild or join with a code that works one time, pick what the others see (era, steps this month, day streak, latest win; never a money number), one day a month for the money date, and leave. With no account, a guild is the people in this game, on this device. No public feed.",
     "guild",
   ],
   [

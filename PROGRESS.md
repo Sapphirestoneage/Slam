@@ -265,7 +265,7 @@ Pays back, the title of the sheet "Working for yourself".
 
 ### 8. Rows of the list that the order does not name (after item 7)
 
-- [ ] Guilds (status now: p): the guild works between accounts on the tables of the guilds migration; the tables are applied (Dec 26); the game does not write to them yet.
+- [x] Guilds (was p, now b, Dec 27 2026): Menu, Your guild. Signed in: make a guild, join with a one-time code, four switches (never a money number), leave, the monthly money date; with no account the guild of one device works as before. `account/guildnet.js`, `features/guildfar.js`; `tests/guilds-between-phones.js` (a stand-in database).
 - [x] 60-second find-your-era demo (was n, now b, Dec 27 2026, sitting 4): the demo was already in `game/era/`; the row has its probe and its status.
 - [x] One small question at a time, each with why we ask and where to look (was p, now b, Dec 27 2026): Log money, a schedule, Add a goal, a goal's price, date and account, a countdown and each tab of Working for yourself ask one question at a time; a blank says Not known yet. `features/oneq.js`, `features/smallasks.js`, `features/gigasks.js`; `tests/one-question-at-a-time.js`.
 - [ ] A city edition, and a stand-alone lever link with a result to share (status now: n): the lever as a link with a result to share; the city edition waits for the atlas data.

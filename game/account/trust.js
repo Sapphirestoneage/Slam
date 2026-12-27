@@ -293,6 +293,13 @@ async function tuDelete(sb, uid, stores) {
       }
     }
     try {
+      /* out of each guild too: what the others could see goes away */
+      const q = await sb.from("guild_members").delete().eq("user_id", uid);
+      if (q.error && !tuMissing(q.error)) throw q.error;
+    } catch (e) {
+      report(e, "trust.js: tuDelete (4)");
+    }
+    try {
       const q = await sb.from("games").select("id").eq("owner", uid);
       if (q.error) throw q.error;
       res.left = (q.data || []).length;

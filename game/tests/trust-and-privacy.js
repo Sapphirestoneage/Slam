@@ -404,7 +404,7 @@
       !res.full &&
       res.games === 3 &&
       res.left === 0 &&
-      d.log.join() === "rpc delete_my_account,delete games,select games,signOut",
+      d.log.join() === "rpc delete_my_account,delete games,delete guild_members,select games,signOut",
     d.log.join()
   );
   chk(
