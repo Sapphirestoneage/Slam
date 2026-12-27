@@ -3,12 +3,12 @@
 // numbers, its details and the question itself, each opening inside its box. Between the steps sit the stops and the
 // life changes (screens/stops.js), and a plus that adds one. After a change the map says "Recalculating", then what
 // moved, and keeps a short list of it. The math is js/math/map.js.
-import { h, btn, math, stmt } from '../ui.js?v=49b50cd9';
-import { map, moved } from '../math/map.js?v=49b50cd9';
-import { terms } from '../terms.js?v=49b50cd9';
-import { askIn } from './ask.js?v=49b50cd9';
-import { stepName } from './road.js?v=49b50cd9';
-import { stopBox, plusBox } from './stops.js?v=49b50cd9';
+import { h, btn, math, stmt } from '../ui.js?v=ad4f9398';
+import { map, moved } from '../math/map.js?v=ad4f9398';
+import { terms } from '../terms.js?v=ad4f9398';
+import { askIn } from './ask.js?v=ad4f9398';
+import { stepName } from './road.js?v=ad4f9398';
+import { stopBox, plusBox } from './stops.js?v=ad4f9398';
 
 // Kept over a redraw: which boxes are open, the question that is open, the map as it last was (to say what moved),
 // what moved lately, and the box the last change came from.

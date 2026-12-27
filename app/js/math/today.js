@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=49b50cd9';
-import { forecast, timeOff } from './forecast.js?v=49b50cd9';
-import { outlook, debtDates } from './outlook.js?v=49b50cd9';
-import { retirement } from './retire.js?v=49b50cd9';
-import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth, val } from './picture.js?v=49b50cd9';
-import { notCounted, gapFirst } from './waits.js?v=49b50cd9';
-import { ladder, retiredDraw } from './flow.js?v=49b50cd9';
-import { safeToSpend, nextGoal } from './safe.js?v=49b50cd9';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=49b50cd9';
-import { candidates } from './moves.js?v=49b50cd9';
-import { DEBT_KINDS, RULES } from './rules.js?v=49b50cd9';
-import { drawTile } from './retired.js?v=49b50cd9';
-import { netWorthPath } from './live.js?v=49b50cd9';
+import { path, currentStep } from './path.js?v=ad4f9398';
+import { forecast, timeOff } from './forecast.js?v=ad4f9398';
+import { outlook, debtDates } from './outlook.js?v=ad4f9398';
+import { retirement } from './retire.js?v=ad4f9398';
+import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth, val } from './picture.js?v=ad4f9398';
+import { notCounted, gapFirst } from './waits.js?v=ad4f9398';
+import { ladder, retiredDraw } from './flow.js?v=ad4f9398';
+import { safeToSpend, nextGoal } from './safe.js?v=ad4f9398';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=ad4f9398';
+import { candidates } from './moves.js?v=ad4f9398';
+import { DEBT_KINDS, RULES } from './rules.js?v=ad4f9398';
+import { drawTile } from './retired.js?v=ad4f9398';
+import { netWorthPath } from './live.js?v=ad4f9398';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHORT = 'The month is short right now';

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Goals on the plan: each one with its monthly amount and date, and three taps to add another (what, how much,
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
-import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=49b50cd9';
-import * as store from '../store.js?v=49b50cd9';
+import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=ad4f9398';
+import * as store from '../store.js?v=ad4f9398';
 import {
   everyGoal,
   goalMonths,
@@ -11,13 +11,13 @@ import {
   skillPrices,
   GOALS,
   TAGS,
-} from '../math/goalplans.js?v=49b50cd9';
-import { suggest } from '../math/suggest.js?v=49b50cd9';
-import { goalMoves } from '../math/goalmoves.js?v=49b50cd9';
-import { firmSay, orderSay } from '../math/values.js?v=49b50cd9';
-import { money, pct, cap, localDay } from '../math/fmt.js?v=49b50cd9';
-import { loadTree } from './skills.js?v=49b50cd9';
-import { statesOf } from './states.js?v=49b50cd9';
+} from '../math/goalplans.js?v=ad4f9398';
+import { suggest } from '../math/suggest.js?v=ad4f9398';
+import { goalMoves } from '../math/goalmoves.js?v=ad4f9398';
+import { firmSay, orderSay } from '../math/values.js?v=ad4f9398';
+import { money, pct, cap, localDay } from '../math/fmt.js?v=ad4f9398';
+import { loadTree } from './skills.js?v=ad4f9398';
+import { statesOf } from './states.js?v=ad4f9398';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),

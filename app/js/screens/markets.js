@@ -4,10 +4,10 @@
 // too, the one change that gets that to 90 of 100, other ways to take money out, Roth conversions, required withdrawals.
 // Every number comes from math/retireplan.js, the one adapter to the retirement engine of Zack Williams (MIT).
 // The engine is a large file, so it loads when this page opens and not before. Nothing here is saved.
-import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=49b50cd9';
-import * as store from '../store.js?v=49b50cd9';
-import { terms } from '../terms.js?v=49b50cd9';
-import { lineChart } from '../chart.js?v=49b50cd9';
+import { h, btn, rail, mount, math, loadGlobal } from '../ui.js?v=ad4f9398';
+import * as store from '../store.js?v=ad4f9398';
+import { terms } from '../terms.js?v=ad4f9398';
+import { lineChart } from '../chart.js?v=ad4f9398';
 import {
   factsOf,
   runPlan,
@@ -17,13 +17,13 @@ import {
   oneChange,
   WAYS,
   CREDIT,
-} from '../math/retireplan.js?v=49b50cd9';
-import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../math/retireways.js?v=49b50cd9';
-import { stopAges, startWords } from '../math/fi.js?v=49b50cd9';
-import { afterWork } from '../math/later.js?v=49b50cd9';
-import { gapNote } from '../math/waits.js?v=49b50cd9';
-import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=49b50cd9';
-import { money, short, pct } from '../math/fmt.js?v=49b50cd9';
+} from '../math/retireplan.js?v=ad4f9398';
+import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../math/retireways.js?v=ad4f9398';
+import { stopAges, startWords } from '../math/fi.js?v=ad4f9398';
+import { afterWork } from '../math/later.js?v=ad4f9398';
+import { gapNote } from '../math/waits.js?v=ad4f9398';
+import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=ad4f9398';
+import { money, short, pct } from '../math/fmt.js?v=ad4f9398';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
 // Let the page draw its "Working" line before a long sum starts.

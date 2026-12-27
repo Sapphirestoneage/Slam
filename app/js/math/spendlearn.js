@@ -2,11 +2,11 @@
 // Learning to spend: for a plan within five years of the day work stops, or already past it. Three things, all of
 // them counting only (no money moves): who it shows for, practice spends sized from the safe amount, and a meter
 // of how much of the safe amount this month's spending has used (from the money log and bank files). Pure.
-import { RULES } from './rules.js?v=49b50cd9';
-import { val, spending } from './picture.js?v=49b50cd9';
-import { isRetired } from './income.js?v=49b50cd9';
-import { freeToSpend, safeToSpend } from './safe.js?v=49b50cd9';
-import { money, pct } from './fmt.js?v=49b50cd9';
+import { RULES } from './rules.js?v=ad4f9398';
+import { val, spending } from './picture.js?v=ad4f9398';
+import { isRetired } from './income.js?v=ad4f9398';
+import { freeToSpend, safeToSpend } from './safe.js?v=ad4f9398';
+import { money, pct } from './fmt.js?v=ad4f9398';
 /** @typedef {import('../types.js').Plan} Plan */
 
 /** @param {Plan} p */

@@ -2,15 +2,15 @@
 // The travel agent: three stops to suggest on Goals, from data/suggest.json. A row shows only when every one of its
 // conditions holds for this plan, so nothing written for parents reaches someone without kids. The rows left are
 // ranked by what matters to the person (math/values.js), each with what it would move (math/goalmoves.js). Pure.
-import { val, leftOver } from './picture.js?v=49b50cd9';
-import { isRetired } from './income.js?v=49b50cd9';
-import { pathView } from './today.js?v=49b50cd9';
-import { notCounted } from './waits.js?v=49b50cd9';
-import { weights } from './values.js?v=49b50cd9';
-import { everyGoal } from './goalplans.js?v=49b50cd9';
-import { goalMoves } from './goalmoves.js?v=49b50cd9';
-import { money, pct, cap } from './fmt.js?v=49b50cd9';
-import { thisMonth } from './forecast.js?v=49b50cd9';
+import { val, leftOver } from './picture.js?v=ad4f9398';
+import { isRetired } from './income.js?v=ad4f9398';
+import { pathView } from './today.js?v=ad4f9398';
+import { notCounted } from './waits.js?v=ad4f9398';
+import { weights } from './values.js?v=ad4f9398';
+import { everyGoal } from './goalplans.js?v=ad4f9398';
+import { goalMoves } from './goalmoves.js?v=ad4f9398';
+import { money, pct, cap } from './fmt.js?v=ad4f9398';
+import { thisMonth } from './forecast.js?v=ad4f9398';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What the conditions are checked against. step: the step of the path the plan is on, 10 once all nine are done.
