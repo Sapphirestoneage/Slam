@@ -124,6 +124,6 @@ for (let i = 0; i < N; i++) {
   c.goalShare = pick([null, 0, 0.25, 0.5, 1]);
   const opt = pick([{}, {}, { monthly: -Math.round(c.take * 0.05) }, { once: money(100, 20000) }, { keep: 0.5 }, { all: true }]);
   const d2 = derive(c), sim = goalSim(c, opt);
-  add('gGoalSim', Object.assign(raw(c), { goals: c.goals, goalShare: c.goalShare, opt, era: d2.era, cash: d2.cash }), { M: sim.M, eraAt: sim.eraAt, goalAt: sim.goalAt, share: sim.share, runway: sim.runway, freeAt: freeAt(c, opt) });
+  add('gGoalSim', Object.assign(raw(c), { goals: c.goals, goalShare: c.goalShare, opt, era: d2.era, cash: d2.cash }), { M: sim.M, eraAt: sim.eraAt, goalAt: sim.goalAt, share: sim.share, runway: sim.runway, debtAt: sim.debtAt, freeAt: freeAt(c, opt) });
 }
 process.stdout.write(JSON.stringify(cases));

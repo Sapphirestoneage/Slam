@@ -172,6 +172,10 @@ export const REF = {
           [25000000, 0.109],
         ],
       },
+      recapture: {
+        over: 107650,
+        span: 50000,
+      },
     },
     NYC: {
       brackets: {

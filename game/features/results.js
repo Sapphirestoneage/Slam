@@ -21,7 +21,8 @@
                in nav.js). Actions (ACT): rsfirst, gohome.
    DEPENDS ON  core/metrics.js (knMetrics, knNet, knRows, knPct, knN1, knSt), core/frameworks.js (fwLead,
                fwDtiMonths, fwMonthEnd, fwWealthStage, FW_WEALTH), core/engine.js (derive, freeAt, ERAS),
-               features/debts.js (dbPlan, dbLive, dbPay, dbStatus), features/strat.js (stgRank),
+               core/engine-life.js (dbMine, dbLive, dbPay), features/debts.js (dbStatus),
+               features/strat.js (stgRank),
                features/spiral.js (spRoute, spDest, spWhen), features/look.js (lkNwText, lkK),
                features/games2.js (cashCal, calOf), features/kit.js (kitPill, kitDays, whereFromText),
                features/canon.js (fwNextDollarLine, fwStepOf), core/frameworks.js (FW_STEP_HEAD), screens/dash.js (dkTile, dkArea, dkMonth, goalFwd).
@@ -51,7 +52,7 @@ function rsPutKey(c, id) {
   const sl = typeof sharpList === "function" ? sharpList(c) : [];
   return (RS_KEYS[id] || []).find(k => sl.includes(k) && !isSharp(c, k)) || null;
 }
-/* Months to the end of every debt: the one debt-free date (dbMine in debts.js). extra: a what-if. 0 with no debt. */
+/* Months to the end of every debt: the one debt-free date (dbMine in engine-life.js). extra: a what-if. 0 with no debt. */
 function rsDebtFree(c, extra) {
   if (!dbLive(c).length) return { months: 0, plan: null };
   const p = dbMine(c, extra);
@@ -190,7 +191,8 @@ function rsCard(c, d, id, M) {
       v: "cushion",
       math: (m.math || []).concat([
         "Target: your age ÷ 5 months of spending.",
-        "Time: what is missing ÷ the money left each month, after the stops before it on your route.",
+        "Time: your plan run month by month. The money left goes to the stops before it on your route, then to what is missing here.",
+        runDebtWords(c),
       ]),
     });
   }
@@ -258,6 +260,7 @@ function rsCard(c, d, id, M) {
     v: "fi",
     math: (m.math || []).concat([
       "FI date: month by month, what you invest grows and the money left each month goes in.",
+      runDebtWords(c),
     ]),
   });
 }

@@ -175,7 +175,8 @@ function stGame(c, d, opt) {
           "Your Coast number for age " + c.ret + ": " + money(Math.round(d.coastNum)) + ".",
           "It is your freedom number at that age, brought back to today at the return of your plan.",
           "The date is your plan run month by month: the emergency fund and costly debt come first, then the money is invested.",
-        ],
+          runDebtWords(c),
+        ].filter(Boolean),
       },
       {
         key: "Lean",
@@ -196,7 +197,8 @@ function stGame(c, d, opt) {
                 "Your freedom number with only the needs to pay: " +
                   money(Math.round(lean)) +
                   ". The date is your plan run month by month.",
-              ],
+                runDebtWords(c),
+              ].filter(Boolean),
       },
       { key: "Barista", value: null, needs: off },
       {
@@ -204,7 +206,10 @@ function stGame(c, d, opt) {
         value: d.fi > 0 ? d.fi : null,
         months: fiM,
         needs: ["Your spending"],
-        math: ["Your freedom number: " + money(Math.round(d.fi)) + ". The date is your plan run month by month."],
+        math: [
+          "Your freedom number: " + money(Math.round(d.fi)) + ". The date is your plan run month by month.",
+          runDebtWords(c),
+        ].filter(Boolean),
       },
       { key: "Chubby", value: null, needs: off },
       { key: "Fat", value: null, needs: off },

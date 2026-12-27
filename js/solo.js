@@ -242,7 +242,7 @@ export function realWageOf({ takeHome = null, hoursWeek = null, commuteWeek = 0,
 
 // Where does each dollar go? (split.html) The 50/30/20 rule (Elizabeth Warren and Amelia Warren Tyagi, All Your Worth):
 // of take-home, half to needs, 30% to wants, 20% to saving and paying down debt.
-export const SPLIT_RULE = { needs: 0.5, wants: 0.3, left: 0.2 };
+export const SPLIT_RULE = { needs: RULES.splitNeedShare, wants: RULES.splitWantShare, left: RULES.splitKeepShare };
 export function splitOf({ takeHome = null, needs = null, wants = null } = {}) {
   if (!(takeHome > 0) || needs == null || wants == null) return { ready: false };
   const left = takeHome - needs - wants, of = v => v / takeHome;

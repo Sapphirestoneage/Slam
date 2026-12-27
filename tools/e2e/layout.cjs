@@ -409,7 +409,7 @@ function scan(opt) {
   // A button with no words needs a name (aria-label) and a hover tip (title or data-tip), and its picture must be one
   // everyone reads the same way; anything else says what it does in words (DESIGN.md rule 8).
   if (opt.checks.includes('unlabeled')) {
-    const KNOWN = ['dots', 'x', 'left', 'right', 'down', 'search', 'gear', 'info', 'plus', 'minus', 'trash', 'undo', 'redo', 'check'];
+    const KNOWN = ['dots', 'x', 'left', 'right', 'up', 'down', 'search', 'gear', 'info', 'plus', 'minus', 'trash', 'undo', 'redo', 'check'];
     for (const b of document.querySelectorAll('button, a.btn, [role=button]')) {
       if (!vis(b) || b.closest('.pop') && !vis(b.closest('.pop'))) continue;
       if (b.innerText.replace(/[\s›‹·]+/g, '')) continue; // it has visible words

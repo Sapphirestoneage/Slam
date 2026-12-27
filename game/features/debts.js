@@ -1,12 +1,13 @@
 /* ============================================================================
    SLAM the Game: features/debts.js
    PURPOSE     The debt picture by taps (rate, monthly payment, card limit, how much the debt troubles
-               the player), then three payoff plans side by side.
+               the player), then three payoff plans side by side. The math of the plan (dbRate, dbPay, dbLive,
+               dbPlan, dbMine) is in core/engine-life.js since Dec 27 2026: the plan run pays the same debts.
    INPUT       The profile: c.x.dplan. The open sheet (W.kind): dbone, dbplan. The taps of the player
                (the actions in OUTPUT).
-   OUTPUT      18 functions. Parts of functions in other files: moneyTabDebtPlan. Actions (ACT):
+   OUTPUT      14 functions. Parts of functions in other files: moneyTabDebtPlan. Actions (ACT):
                debtplan, dbone, dbset, dbextra, dborder, dbpick.
-   DEPENDS ON  core/engine.js, screens/ui.js, screens/planner.js, core/metrics.js.
+   DEPENDS ON  core/engine.js, core/engine-life.js, screens/ui.js, screens/planner.js, core/metrics.js.
    USES LATER  Names from files that the browser loads later. Behind a typeof test, thus safe while the
                page loads: features/ask2.js, features/owed.js, features/sim.js.
    RULES       Each debt gets its own payment. The extra amount and each freed payment go to the first
@@ -19,36 +20,6 @@ const DB_ORD = [
   ["snowball", "Smallest first", "Quickest first win"],
   ["hassle", "Most annoying first", "Clears your head"],
 ];
-function dbRate(x) {
-  /* the one rate of a debt: debtRate() in core/engine.js. Here it gets its level.
-     x.ratecf: only a live session sets it (account/liveland.js). 0: a rate that was heard, a Guess. 2: confirmed out loud, Close. */
-  const r = debtRate(x);
-  if (r.typed) return { v: r.r, cf: x.ratecf != null ? +x.ratecf : 3 };
-  if (r.real) return { v: r.r, cf: x.apr === "No interest" ? 3 : 2 };
-  return { v: r.r, cf: 0 };
-}
-function dbEst(x) {
-  const r = dbRate(x).v / 100 / 12,
-    b = x.amt || 0;
-  if (b <= 0) return 0;
-  if (/card/i.test(x.k)) return Math.round(Math.min(b, Math.max(25, b * 0.01 + b * r)));
-  const n = /student/i.test(x.k)
-    ? 120
-    : /car/i.test(x.k)
-      ? 60
-      : /famil|friend/i.test(x.k)
-        ? 24
-        : /later/i.test(x.k)
-          ? 4
-          : 36;
-  return Math.max(1, Math.round(r > 0 ? (b * r) / (1 - Math.pow(1 + r, -n)) : b / n));
-}
-function dbPay(x) {
-  return x.pay != null ? { v: +x.pay, cf: x.paycf || 2 } : { v: dbEst(x), cf: 0 };
-}
-function dbLive(c) {
-  return (c.debts || []).map((x, i) => ({ x, i })).filter(o => o.x.amt > 0);
-}
 /* sums for Key numbers: only when every debt (or every card) has the answer, so nothing is half-counted */
 function dbSum(c, what) {
   const L = dbLive(c);
@@ -81,80 +52,6 @@ function dbMonth(n, today) {
     " " +
     t.getFullYear()
   );
-}
-function dbPlan(c, order, extra) {
-  const list = dbLive(c).map(o => {
-    const x = o.x;
-    return {
-      i: o.i,
-      name: typeof debtName === "function" ? debtName(x, c) : x.k /* mycards.js: each card by its name */,
-      end: typeof cardEndOf === "function" ? cardEndOf(x) : 999999 /* mycards.js: when a 0% ends */,
-      bal: x.amt,
-      apr: dbRate(x).v / 100,
-      pay: dbPay(x).v,
-      hassle: x.hassle,
-      left: x.amt,
-      interest: 0,
-      off: null,
-    };
-  });
-  const hp = d => (d.hassle != null && d.bal > 0 ? d.hassle / d.bal : -1),
-    ORD = {
-      avalanche: (a, b) => b.apr - a.apr || a.end - b.end || a.bal - b.bal,
-      snowball: (a, b) => a.bal - b.bal || b.apr - a.apr,
-      hassle: (a, b) => hp(b) - hp(a) || b.apr - a.apr,
-    };
-  list.sort(ORD[order] || ORD.avalanche);
-  let month = 0,
-    total = 0;
-  const series = [list.reduce((t, d) => t + d.left, 0)];
-  while (list.some(d => d.left > 0.005) && month < 1200) {
-    month++;
-    let pool = extra || 0;
-    for (const d of list) if (d.left <= 0.005) pool += d.pay;
-    for (const d of list) {
-      if (d.left <= 0.005) continue;
-      const i = (d.left * d.apr) / 12;
-      d.interest += i;
-      total += i;
-      d.left += i;
-      const p = Math.min(d.left, d.pay);
-      d.left -= p;
-      pool += d.pay - p;
-    }
-    for (const d of list) {
-      if (d.left <= 0.005 || pool <= 0) continue;
-      const p = Math.min(d.left, pool);
-      d.left -= p;
-      pool -= p;
-    }
-    for (const d of list) if (d.left <= 0.005 && d.off === null) d.off = month;
-    series.push(
-      Math.max(
-        0,
-        list.reduce((t, d) => t + d.left, 0)
-      )
-    );
-  }
-  const done = list.every(d => d.left <= 0.005);
-  return {
-    order,
-    extra: extra || 0,
-    months: done ? month : null,
-    interest: total,
-    debts: list,
-    first: list[0] || null,
-    paying: list.reduce((t, d) => t + d.pay, 0) + (extra || 0),
-    series /* the total still owed at the start and after each month (for the balance chart) */,
-  };
-}
-/* THE ONE DEBT-FREE DATE. Each screen that names it reads this run: every debt at the payment it has today, the order
-   and the extra a month that the player kept in the debt plan (c.x.dplan; none kept: the highest rate first, no extra).
-   more: a what-if on top. Before Dec 27 2026 Home left the kept extra out, and Check the math twice sent every dollar
-   left over to the debt, so one plan had three dates (docs/krug-game-all-1/SITTING-4.md, major 2). */
-function dbMine(c, more) {
-  const P = (c.x && c.x.dplan) || {};
-  return dbPlan(c, P.order || "avalanche", (P.extra || 0) + (more || 0));
 }
 /* The pace of that date in words. */
 function dbPace(c) {

@@ -138,8 +138,12 @@ test('more goes out than comes in: the debt date says what it counts on, and no 
       { id: 'c2', kind: 'card', bal: 4000, rate: 0.22 },
     ]
   );
-  assert.match(tile(p, 'Debt-free date').sub, /That counts on closing the \$[\d,]+ gap first\.$/);
-  assert.match(focus(p, NOW, 'debt').line, /counts? on closing the \$[\d,]+ gap first: for now the minimums are more/);
+  assert.equal(tile(p, 'Debt-free date').value, 'Not yet');
+  assert.match(tile(p, 'Debt-free date').sub, /^The date comes once the \$[\d,]+ monthly gap closes$/);
+  assert.match(
+    focus(p, NOW, 'debt').line,
+    /^Your debt-free date comes once the \$[\d,]+ monthly gap closes: for now more goes out/
+  );
   assert.ok(!candidates(p, NOW).some(m => m.id === 'buffer'));
 });
 

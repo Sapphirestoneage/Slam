@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The road (ticket 23): the nine steps in a line, done ones filled in, a "you are here" marker and the expected
 // date under each. Tapping a step opens it. Beside the road: SPARKS, which opens at Coast FI, and the giving switch.
-import { h, btn } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import { beside } from '../math/path.js?v=0da269b2';
-import { terms } from '../terms.js?v=0da269b2';
-import { clientMode } from '../live.js?v=0da269b2';
+import { h, btn } from '../ui.js?v=129fdc0f';
+import * as store from '../store.js?v=129fdc0f';
+import { beside } from '../math/path.js?v=129fdc0f';
+import { terms } from '../terms.js?v=129fdc0f';
+import { clientMode } from '../live.js?v=129fdc0f';
 
 // Coach view: a coach inside a client's plan with client mode off. Only there the coach's word for a step (Little e,
 // Big e) shows beside its plain name. Everyone else sees one name for each step. Steps 7 and 8 carry their FI name for
@@ -68,8 +68,8 @@ export function besideRoad(p, go, again) {
     { class: 'beside' },
     card(
       `SPARKS: go all in on your thing${b.sparks.open ? '' : ' (not open yet)'}`,
-      b.sparks.open ? `${b.sparks.line} ${b.sparks.check}.` : b.sparks.line,
-      !b.sparks.open
+      b.sparks.open && b.sparks.check ? `${b.sparks.line} ${b.sparks.check}.` : b.sparks.line,
+      !b.sparks.open || !b.sparks.check
         ? null
         : b.sparks.topped
           ? h('span', { class: 'pill exact' }, 'Topped up')

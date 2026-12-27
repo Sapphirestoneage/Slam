@@ -161,7 +161,7 @@ function fdTry() {
         end();
         if (!r) return;
         if (r.error || !r.data) {
-          FD.wait = true; /* the database file has not run yet: no mark, no card, try again at the next visit */
+          FD.wait = true; /* the account records did not answer: no mark, no card, try again at the next visit */
           return;
         }
         if (SUPA.as || fdUid() !== uid || G.demo) return;

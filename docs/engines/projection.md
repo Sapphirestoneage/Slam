@@ -17,6 +17,8 @@ agrees with the lifetime engine to the dollar (`tools/audit`). The three parts a
 - **What one thing changes.** `js/math/lifechange.js` runs the engine with and without it: the first age work can stop
   (someone retired: how long the money lasts), and the least amount that lasts from the same stopping age. The Life
   simulator (`js/math/lifesim.js`) turns each event into scenario blocks. `js/lifetime/goals.js` joins file and math.
+- **A best case (spec F235).** `lcDream` in the same file runs the plan on the month it counts after work and on the
+  month of a life the person describes, then looks for the least saving a month that keeps the plan's own stopping age.
 - **What the engine learned for it.** A block can count only while working or only after (`when`), can be taxed
   (`taxed`), and can be money in once (`once` below zero). `ssCut` pays a share of Social Security from an age. Income
   above a year's cost once work stops pays that year's tax first; the rest is taken as spent.

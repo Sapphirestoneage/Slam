@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=0da269b2';
-import { SPEND_KEYS } from './math/picture.js?v=0da269b2';
-import { REF } from './math/ref.js?v=0da269b2';
-import { varies } from './math/edges.js?v=0da269b2';
-import { nameIn } from './math/flow.js?v=0da269b2';
-import { isRetired } from './math/income.js?v=0da269b2';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=129fdc0f';
+import { SPEND_KEYS } from './math/picture.js?v=129fdc0f';
+import { REF } from './math/ref.js?v=129fdc0f';
+import { varies } from './math/edges.js?v=129fdc0f';
+import { nameIn } from './math/flow.js?v=129fdc0f';
+import { isRetired } from './math/income.js?v=129fdc0f';
+import { leftOut, leftOutSay } from './math/guess.js?v=129fdc0f';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
 const someone = v => Array.isArray(v) && v.some(x => !['none', 'pet'].includes(x));
 
+// A question's short name for this person: a homeowner's home line does not say "Rent" (shortBy, by the answer askKey).
+export const shortOf = (q, p) => q.shortBy?.[p.a?.[q.askKey]] ?? q.short;
 export function holds(cond, p) {
   if (!cond) return true;
   if (Array.isArray(cond[0])) return cond.every(c => holds(c, p)); // several conditions: all of them hold
@@ -27,6 +30,7 @@ export function holds(cond, p) {
   if (op === 'whole')
     return typeof p.a.spend_total === 'number' || !SPEND_KEYS.slice(1).some(k => typeof p.a[k] === 'number');
   if (op === 'working') return !isRetired(p); // asked of someone who has not stopped work
+  if (op === 'leftout') return !!leftOut(p); // a mortgage, and Home spending too small to hold its payment
   if (op === 'skipped') return p.st?.[key] === 'skip' && p.a[key] == null;
   const v = p.a[key];
   if (op === 'told') return v !== undefined && v !== null; // only once it has an answer: never asked on the way in
@@ -102,6 +106,10 @@ export const answers = (p, data, level = 1) =>
     return qs.map(q => ({ key: q.id, q, round: s.round, ask: q.askBy?.[p.a[q.askKey]] ?? q.ask }));
   });
 export const levelOf = (data, key) => data.questions.find(q => q.id === key)?.level ?? 1;
+
+// The rhythm an amount is typed in. Only a question that shows the week / month switch can start by the week: any
+// other amount is a month, as tapped (a gig source of $500 a month is $500, with no unemployment quick picks).
+export const perOf = step => (step.q.per && step.q.perStart) || 'month';
 
 // Chips for an amount by the week (unemployment): the question's own, then the most New York pays in a week, read
 // from the reference file. These are amounts, not ranges: a tap saves as Close.
@@ -271,6 +279,7 @@ export function roundMap(p, data, key) {
 // Why a question is showing: the earlier answer that opened it ("Because you picked: Between jobs").
 export function because(step, p, data) {
   const [key, op] = step.q.if ?? [];
+  if (op === 'leftout') return leftOutSay(p);
   if (!['in', 'someone'].includes(op) || key === 'debts' || key === 'accounts') return null;
   const src = data.questions.find(q => q.id === key),
     picked = [].concat(p.a?.[key] ?? []);

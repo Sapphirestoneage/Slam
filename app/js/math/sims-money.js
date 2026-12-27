@@ -2,21 +2,19 @@
 // More simulators about where money goes: the order to pay debts in, what a fee costs, the federal student loan
 // plans side by side, and refinancing a debt. Each takes the plan
 // (p) and the taps (x) and returns { rows, line, how }, like the ones in sims.js. Pure.
-import { RULES, SIM } from './rules.js?v=0da269b2';
-import { homeHelp } from './goalplans.js?v=0da269b2';
-import { moveOut } from './edges.js?v=0da269b2';
-import { REF } from './ref.js?v=0da269b2';
-import { taxes, taxOn } from './tax.js?v=0da269b2';
-import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=0da269b2';
-import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=0da269b2';
-import { returnOf } from './retire.js?v=0da269b2';
-import { payoff } from './debt.js?v=0da269b2';
-import { labelOf } from './flow.js?v=0da269b2';
-import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=0da269b2';
+import { RULES, SIM, levelPayment } from './rules.js?v=129fdc0f';
+import { homeHelp } from './goalplans.js?v=129fdc0f';
+import { moveOut } from './edges.js?v=129fdc0f';
+import { REF } from './ref.js?v=129fdc0f';
+import { taxes, taxOn } from './tax.js?v=129fdc0f';
+import { val, bucket, both, realDebts, couple, rateOf, minimumOf, isFederal, takeHome } from './picture.js?v=129fdc0f';
+import { leftOver, usableCash, spending, littleE, promoLeft } from './picture.js?v=129fdc0f';
+import { returnOf } from './retire.js?v=129fdc0f';
+import { payoff } from './debt.js?v=129fdc0f';
+import { labelOf } from './flow.js?v=129fdc0f';
+import { money, pct, num, months, monthYear, addMonths } from './fmt.js?v=129fdc0f';
 
-// A level payment that clears an amount at a yearly rate over so many months.
-export const levelPayment = (amount, rate, n) =>
-  rate ? (amount * rate) / 12 / (1 - (1 + rate / 12) ** -n) : amount / n;
+export { levelPayment };
 
 // A federal student loan, month by month at one payment for up to so many months. Interest is simple: what a
 // payment leaves unpaid waits beside the principal. On RAP that unpaid interest is waived, and a payment that

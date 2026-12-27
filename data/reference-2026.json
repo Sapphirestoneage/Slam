@@ -89,7 +89,7 @@
   "rules2027": {
     "year": 2027,
     "checked": "2026-12-26: Eli gave the first figures in the prompt SLAM-NIGHT-1 (Task 7) with their sources. The same day the IRS documents were opened on irs.gov from the build machine and every figure here was read off them (Rev. Proc. 2026-35, Notice 2026-66, Publication 15-T for 2027, Publication 15 for 2027, news release IR-2026-148). None of Eli's figures differs. ssa.gov would not open, so the Social Security earnings limit is Eli's figure, not checked against the SSA page.",
-    "about": "The 2027 figures the SLAM app uses for next year in the tax view (app/js/math/taxrules.js), laid over the 2026 rules. A rule with no 2027 figure here keeps its 2026 number and is marked \"2026 rule\": the limit on state and local tax, the care and education credits, state and city tax, the premium credit's poverty lines, Medicare Part B. Married filing separately has its own 2027 brackets (37% from $396,825) but the app has no such filing status, so they are not here. The 2026 numbers stay where they are.",
+    "about": "The 2027 figures the SLAM app uses for next year in the tax view (app/js/math/taxrules.js), laid over the 2026 rules. A rule with no 2027 figure here keeps its 2026 number and is marked \"2026 rule\": the limit on state and local tax, the care and education credits, New York City's tax and New York's deduction and credits (New York State's brackets are in state), the premium credit's poverty lines, Medicare Part B. Married filing separately has its own 2027 brackets (37% from $396,825) but the app has no such filing status, so they are not here. The 2026 numbers stay where they are.",
     "standardDeduction": {
       "single": 16600,
       "joint": 33200,
@@ -263,6 +263,127 @@
       "head": 208300
     },
     "taxSource": "IRS Rev. Proc. 2026-35 (https://www.irs.gov/pub/irs-drop/rp-26-35.pdf; news release IR-2026-133, Nov. 5 2026), for tax year 2027. Sec. 3.01: the tax rate tables (single Table 3, married filing jointly Table 1, heads of households Table 2). Sec. 3.03: the most taxable income at which long-term gains are taxed at 0% and at 15%. Sec. 3.05: the Child Tax Credit is $2,300 a child, with $1,800 the most paid back. Sec. 3.06: the earned income credit table (rows: children, the earned income amount, the most, where it starts to fade for all other and for joint, where it ends for all other and for joint). Sec. 3.15: the standard deduction ($16,600, $33,200, $24,925); for a dependent the larger of $1,400 and earned income plus $500; at 65 or blind $1,700 more, $2,100 if unmarried. Sec. 3.28: the business income deduction counts in full up to $416,600 of taxable income on a joint return, $208,300 on any other the app has. Sec. 3.31: student loan interest fades from $90,000 to $105,000 ($180,000 to $210,000 joint). Read on irs.gov on Dec 26 2026. Eli gave the standard deduction, the single and joint brackets and the Child Tax Credit in the prompt SLAM-NIGHT-1 the same day: they are the same.",
+    "state": {
+      "NY": {
+        "brackets": {
+          "single": [
+            [
+              0,
+              0.038
+            ],
+            [
+              8500,
+              0.043
+            ],
+            [
+              11700,
+              0.0505
+            ],
+            [
+              13900,
+              0.053
+            ],
+            [
+              80650,
+              0.058
+            ],
+            [
+              215400,
+              0.0685
+            ],
+            [
+              1077550,
+              0.0965
+            ],
+            [
+              5000000,
+              0.103
+            ],
+            [
+              25000000,
+              0.109
+            ]
+          ],
+          "joint": [
+            [
+              0,
+              0.038
+            ],
+            [
+              17150,
+              0.043
+            ],
+            [
+              23600,
+              0.0505
+            ],
+            [
+              27900,
+              0.053
+            ],
+            [
+              161550,
+              0.058
+            ],
+            [
+              323200,
+              0.0685
+            ],
+            [
+              2155350,
+              0.0965
+            ],
+            [
+              5000000,
+              0.103
+            ],
+            [
+              25000000,
+              0.109
+            ]
+          ],
+          "head": [
+            [
+              0,
+              0.038
+            ],
+            [
+              12800,
+              0.043
+            ],
+            [
+              17650,
+              0.0505
+            ],
+            [
+              20900,
+              0.053
+            ],
+            [
+              107650,
+              0.058
+            ],
+            [
+              269300,
+              0.0685
+            ],
+            [
+              1616450,
+              0.0965
+            ],
+            [
+              5000000,
+              0.103
+            ],
+            [
+              25000000,
+              0.109
+            ]
+          ]
+        }
+      }
+    },
+    "stateSource": "New York Tax Law 601(a), (b) and (c) as changed by chapter 59 of the laws of 2025 (signed May 9 2025), for tax years after 2026 and before 2033: the 2026 lines with the five lower rates a tenth of a point lower (3.8, 4.3, 5.05, 5.3 and 5.8%), the rates from 6.85% up unchanged. The text of the section is quoted in 2025 Senate bill S8720 (https://www.nysenate.gov/legislation/bills/2025/S8720) and 2025 Assembly bill A3009-C (https://www.nysenate.gov/legislation/bills/2025/A3009/amendment/C), read through a web search on Dec 27 2026: the law's dollar amounts for the first lines and for the top joint and head of household lines ($2,477,616 and $2,493,626 at $25,000,000) are what these rows add up to. The 2027 form is not out yet. The take-back keeps the line and the stretch of income of the 2026 form (tax.state.NY.recapture). The deduction, the credits and New York City's rates keep their 2026 figures.",
     "saversCredit": {
       "joint": [
         50000,
@@ -487,7 +608,11 @@
     "selfEmployedBase": 0.9235,
     "state": {
       "NY": {
-        "source": "NY 2026 single brackets match NY Tax Law 601(c)(1)(vii) (checked Nov 3 2026). Joint and head of household thresholds match several tax sites (checked Nov 4 2026) and use the same rates as single; not yet checked against the law itself. The recapture over about $107k AGI and the 2027 to 2032 schedule are not modeled (LATER).",
+        "source": "New York State 2026 Form IT-201-I, the tax rate schedules for single, married filing jointly and head of household (https://www.tax.ny.gov/forms/current-forms/it/it201i.htm): starts, rates and the dollar amounts of each line, checked Dec 27 2026 (read through a web search, the site does not open from the build machine). The same as NY Tax Law 601(a), (b) and (c) for 2026. recapture: New York takes the gain from the lower rates back once New York adjusted gross income is over the first line, across the next stretch of income, and again above each higher bracket (Tax Law 601(d); the tax computation worksheets of the same form). Worked by takenBack in js/math/taxcore.js, which gives the form's own amounts: joint $333, then $807, $3,071 and $60,350; single $568, then $2,047 and $30,172; head of household $787, then $2,559 and $45,260. Income over $25,000,000 is taxed at the top rate in full by New York; here the top rate counts on taxable income over that line.",
+        "recapture": {
+          "over": 107650,
+          "span": 50000
+        },
         "standardDeduction": {
           "single": 8000,
           "joint": 16050,
@@ -613,7 +738,7 @@
     },
     "local": {
       "NYC": {
-        "source": "NYC resident income tax, on NY taxable income. Rates and the single and joint cutoffs match several tax sites (checked Nov 4 2026); not yet checked against NYC Finance or the law itself.",
+        "source": "New York State 2026 Form IT-201-I, the New York City tax rate schedule (https://www.tax.ny.gov/forms/current-forms/it/it201i.htm): starts, rates and the dollar amounts of each line for single, married filing jointly and head of household, checked Dec 27 2026 (read through a web search). NYC resident income tax, on New York taxable income. The city takes no lower rates back.",
         "brackets": {
           "single": [
             [
@@ -1781,6 +1906,9 @@
       {"terms": ["ratios", "ratio", "key ratios", "current ratio", "solvency", "solvency ratio", "credit mix", "loan to value", "ltv", "home equity", "price to income", "human capital", "income replacement", "interest to principal", "longevity", "real wage", "revolving vs installment", "self-insurance", "side income share", "spending volatility", "tax efficiency", "total comp", "financial confidence", "discretionary income", "fixed vs variable"], "label": "Ratios (one line each, in groups)", "go": ["focus:sec:overview:ratios@#/report/overview"], "add": "none", "why": "run Not built, groups 1 to 5, Part 9: Report › Overview, the ratios in groups with their formulas"},
       {"terms": ["lifestyle creep", "creep", "spending creep", "spending growth", "spending over the years", "year over year", "mutant expenses", "faster than inflation", "faster than prices", "spending vs income"], "label": "Spending over the years (lifestyle creep)", "go": ["focus:sec:budget:creep@#/cash-flow/budget"], "add": "none", "why": "run Not built, groups 1 to 5, Part 3: Cash flow › Budget, each category this year next to last year and next to income"},
       {"terms": ["pareto", "80/20", "80 20", "biggest expenses", "biggest lines", "where most of it goes", "the few lines"], "label": "The few lines that make most of it", "go": ["focus:sec:budget:pareto@#/cash-flow/budget"], "add": "none", "why": "run Not built, groups 1 to 5, Part 3: Cash flow › Budget, the Pareto of the Budget lines"},
+      {"terms": ["need or want", "needs and wants", "needs or wants", "tag your lines", "tag my lines", "tag lines", "whose value", "what it serves", "values based spending"], "label": "Tag your lines", "go": ["focus:sec:budget:tags@#/cash-flow/budget"], "add": "none", "why": "spec F100, F102, F103: Cash flow › Budget, the three tags of every line in one place and the month by tag"},
+      {"terms": ["what matters most", "what matters", "what matters to me", "my values", "my priorities", "priorities", "ranked priorities", "fund first", "what to fund first", "remove first", "what to remove first", "what to cut first", "rank my goals"], "label": "Fund first, remove first", "go": ["focus:sec:goals:ranked@#/plan/goals"], "add": "none", "why": "spec F234: Plan › Goals, what comes first when there is more money and what goes first when there is less"},
+      {"terms": ["best case", "dream life", "my dream life", "best case life", "ideal life", "life i want"], "label": "Best case", "go": ["focus:sec:goals:dream@#/plan/goals"], "add": "none", "why": "spec F235: Plan › Goals, a life in your own words with a rough cost a month, and what that asks of the plan"},
       {"terms": ["pyramid", "life pyramid", "maslow", "spending by level", "basics safety belonging"], "label": "Life Pyramid", "go": ["focus:sec:budget:pyramid@#/cash-flow/budget"], "add": "none", "why": "SLAM-APP-ALL-1, sitting 3: Cash flow › Budget, a month of spending by level"},
       {"terms": ["enough", "enough number", "my enough number", "room for error", "margin of safety", "housel", "how much is enough"], "label": "Enough and room for error", "go": ["focus:sec:goals:enough@#/plan/goals"], "add": "none", "why": "run Not built, groups 1 to 5, Part 3: Plan › Goals, the enough number and the margin of safety (Morgan Housel)"},
       {"terms": ["true cost", "true cost of debt", "cost of debt", "what my debt costs", "interest in today's dollars", "debt fi", "fi months"], "label": "The true cost of each debt", "go": ["focus:sec:payoff:truecost@#/plan/debt-payoff"], "add": "none", "why": "batch 29: one line per debt on Plan › Debt payoff (interest in today's dollars, the FI months it costs, the rate after tax)"},

@@ -1,5 +1,5 @@
 -- SLAM the Game: one plan that two people edit from their own phones (run SLAM-GAME-ALL-1, order item 1).
--- NOT APPLIED. Add only: four tables, seven functions, one trigger. Undo: supabase/undo/20261227100000_together_plans.sql. It changes no table, no column, no rule and no
+-- APPLIED to the live database on Dec 27 2026, with Eli's yes. Add only: four tables, seven functions, one trigger. Undo: supabase/undo/20261227100000_together_plans.sql. It changes no table, no column, no rule and no
 -- row that exists. It is safe to run two times. Until it runs, the game works as it does today (one game for one
 -- account), and the screen "One plan, two phones" says that it waits.
 --

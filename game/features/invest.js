@@ -5,7 +5,7 @@
                player's own debts and return marked. "Roth or traditional, by account": for each
                account with a choice, the marginal rate now (federal + state + city) next to an
                estimated rate in retirement, and what each way leaves to invest.
-   INPUT       The profile: the debts (features/debts.js, dbLive and dbRate), the return of the plan
+   INPUT       The profile: the debts (core/engine-life.js, dbLive and dbRate), the return of the plan
                (features/paths.js, pathsAssume), the accounts and their tax kind (features/mix.js,
                mixAccounts), the tax view (features/taxview.js, taxvCalc; features/retire.js, retireTax),
                c.x.ivr (the answers of the Roth sheet, as { v, cf }). The open sheet (W.kind): ivheat,

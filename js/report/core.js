@@ -3,7 +3,7 @@
 // and a picture if they want, and the report carries where they were: the screen name, the last 3 taps (the names of
 // the buttons, never what was typed), the device, the browser width and the app version. No money number goes with it.
 // A report is kept on the device first, then sent to the table public.reports (supabase/migrations/
-// 20261125190000_reports.sql). Until that table exists, it stays on the device and sends itself later.
+// 20261125190000_reports.sql, live). With no connection it stays on the device and sends itself later.
 // The game has classic scripts: tools/game_report_build.mjs makes game/core/reportcore.js from this file.
 
 export const RP_TYPES = [
@@ -21,7 +21,7 @@ export const RP_TABLE = 'reports';
 export const RP_FILE = '20261125190000_reports.sql';
 export const RP_SAID = {
   sent: 'Sent. Thank you.',
-  saved: 'Saved on this device. It sends itself when the report inbox is ready.',
+  saved: 'Saved on this device. It sends itself the next time SLAM opens with a connection.',
   fixed: "You reported this. It's fixed.",
 };
 

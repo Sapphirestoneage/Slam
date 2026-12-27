@@ -162,19 +162,39 @@
   play(cora);
   chk("Cora: the Coast number is reached, and the Map says so", /Coast number/i.test(plain(ltMapHtml(cora, D))));
 
-  /* ---- major 2: ANA'S 75 ---- */
+  /* ---- major 2: ANA'S 75 ----
+     Her own plan had no age until Dec 27 2026: the run left out the $190 a month she pays on the card, which is a part
+     of her spending. With it the card is gone in month 31 and $390 a month is left from then on: age 63 (the hand sums
+     are in debt-payment-in-spending.js). The line "no age yet" is for a plan that has none: the same person with
+     $20,000 on the card. Its interest is 20,000 x 26% / 12 = $433 a month, and her $190 with the $200 left is $390. */
   play(ana);
   const isAge = cbNumbers(ana, D).is.age,
     why = t =>
-      /Your own plan has no age yet/.test(t) && /pays your costly debt \(\$7,800\)/.test(t) && /emergency fund/.test(t);
-  chk("Ana: the plain way has an age and her plan has none", isAge === 75 && workOptional(ana).mo === null, isAge);
+      /Your own plan has no age yet/.test(t) &&
+      /pays your costly debt \(\$20,000\) first, and today's payment with all the money left does not end it/.test(t);
+  chk("Ana: the plain way has an age, and her plan has its own", isAge === 75 && workOptional(ana).at === 63, isAge);
+  chk("a plan with an age gets no line about a missing one", fxNoAge(ana, null, isAge) === "");
+  const stuck = make(
+    Object.assign({}, ana, {
+      name: "Stuck",
+      debt: 20000,
+      debts: [row("Credit card", 20000, { rate: 26, high: true, min: 190, pay: 190 })],
+      x: {},
+    })
+  );
+  play(stuck);
+  chk(
+    "a card that does not end: the plain way has an age and the plan has none",
+    cbNumbers(stuck, D).is.age === 75 && workOptional(stuck).mo === null
+  );
   cbIsView && (W = { kind: "cb" });
   chk(
-    "What it is says that her own plan has no age yet, and why",
+    "What it is says that this plan has no age yet, and why",
     why(plain(cbIsView())),
     plain(cbIsView()).slice(0, 700)
   );
   chk("the FIRE dashboard says the same", why(open("firedash")));
+  play(ana);
   /* the reason is the real one: with the card gone and the fund full, her plan has an age */
   const free = make(
     Object.assign({}, ana, { name: "Free", debts: [], debt: 0, cashes: [row("Savings", 25000)], x: {} })

@@ -3,19 +3,19 @@
 // move, later steps carry their date. Each step holds the details that belong to it (money flow under step 1,
 // debts under heavy debt, taxes under retiring on time, the chart under FI). The rest of the plan is folded below.
 // Views never calculate: every number here comes from math/.
-import { h, btn, tile, rail, mount } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import { road, besideRoad, stepName } from './road.js?v=0da269b2';
-import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=0da269b2';
-import { returnOf, drawOf } from '../math/retire.js?v=0da269b2';
-import { pathView } from '../math/today.js?v=0da269b2';
-import { nextMoves } from '../math/moves.js?v=0da269b2';
-import { safety } from '../math/outlook.js?v=0da269b2';
-import { sharpenCard } from './outlook.js?v=0da269b2';
-import { overTime } from './charts.js?v=0da269b2';
-import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=0da269b2';
-import { moveCard } from './plan.js?v=0da269b2';
-import { money, pct } from '../math/fmt.js?v=0da269b2';
+import { h, btn, tile, rail, mount } from '../ui.js?v=129fdc0f';
+import * as store from '../store.js?v=129fdc0f';
+import { road, besideRoad, stepName } from './road.js?v=129fdc0f';
+import { leftOver, savingsRate, savedNow, slowLeft } from '../math/picture.js?v=129fdc0f';
+import { returnOf, drawOf } from '../math/retire.js?v=129fdc0f';
+import { pathView, standing } from '../math/today.js?v=129fdc0f';
+import { nextMoves } from '../math/moves.js?v=129fdc0f';
+import { safety } from '../math/outlook.js?v=129fdc0f';
+import { sharpenCard } from './outlook.js?v=129fdc0f';
+import { overTime } from './charts.js?v=129fdc0f';
+import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=129fdc0f';
+import { moveCard } from './plan.js?v=129fdc0f';
+import { money, pct } from '../math/fmt.js?v=129fdc0f';
 
 export function pathScreen(root, data, go) {
   const p = store.get(),
@@ -124,7 +124,7 @@ export function pathScreen(root, data, go) {
           { class: 'muted' },
           cur
             ? `Nine steps, in order. You are on step ${steps.indexOf(cur) + 1}. Tap any step to open it.`
-            : 'Every step is done. Work is a choice.'
+            : `Every step is done. ${standing(p, now).line}`
         )
       ),
       road(steps, (s, i) => {

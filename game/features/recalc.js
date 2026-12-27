@@ -13,7 +13,7 @@
                ui.js), dbSheetRc (dbSheet in debts.js). Actions (ACT): rc, rckeep, rcwin, rchold,
                rcspent, rcsafeoff. Menu: "Recalculating: month check".
    DEPENDS ON  core/report.js, core/engine.js, core/recalc.js (the math, a copy of js/math/recalc.js of
-               the main app), screens/ui.js, features/kit.js, features/debts.js (dbPlan, dbLive, dbPay),
+               the main app), screens/ui.js, features/kit.js, core/engine-life.js (dbPlan, dbLive, dbPay),
                features/reveal.js (homeRowAdd), features/exletter.js, core/soon.js (soonPart).
    RULES       The words never blame the player. The game does not say that the player did something
                wrong, or that the player is late. It says "Recalculating", and it shows the new date.

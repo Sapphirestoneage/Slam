@@ -124,26 +124,19 @@ function shapes(c) {
     cost: "Nothing changes, and it's the long road.",
   });
   const M2 = c.take - Math.min(c.spend, Math.max(c.take * 0.5, c.spend * 0.3)),
-    hr = hiRate(c) / 1200;
+    /* the debts get the payments that are inside the spending, as in the plan run (runDebts in engine-life.js) */
+    owed = runDebts(c);
   let inv = c.inv,
-    hi = hiDebt(c),
     m = 0,
     ok = false;
   if (M2 > 0)
     for (m = 0; m <= 300; m++) {
       const left = Math.max(0, d.toRet - m / 12);
-      if (hi <= 0 && inv >= d.fiRet / Math.pow(1 + R, left)) {
+      if (!owed.some(x => x.high && x.left > 0.005) && inv >= d.fiRet / Math.pow(1 + R, left)) {
         ok = true;
         break;
       }
-      let s = M2;
-      if (hi > 0) {
-        hi *= 1 + hr;
-        const u = Math.min(hi, s);
-        hi -= u;
-        s -= u;
-      }
-      inv = inv * (1 + RM) + s;
+      inv = inv * (1 + RM) + Math.min(dbStep(owed, M2, true), c.take);
     }
   out.push({
     id: "sprint",

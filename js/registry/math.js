@@ -15,6 +15,7 @@
 //     {app:name} the app's value for that row (from app[name](rec, c)). f can be a function (rec, c) => template.
 //   fns: the js/math exports this entry is made of ('file.export').
 import { LISTS } from './assumptions.js';
+import { bracket, nyTax, nycTax } from './brackets.js';
 import { MODES } from './couples.js';
 import { DRAFTT, CATEGORIES, myShare, irregularSetAside, estimateVsActual } from '../math/spending.js';
 import { takeHomeFromGross, variableSafeBudget, realHourlyWage, monthlyFrom, defaultFilingStatus, quarterlySetAside } from '../math/income.js';
@@ -67,6 +68,8 @@ import { householdOf, MAX_ADULTS } from './couples.js';
 import { setCatSum, rawChanges, STATUS_LEVEL, WIDTH } from '../sheet/ranges.js';
 import { TYPICAL as TYP, FILL, ANSWERED, farCount } from '../sheet/typical.js';
 import { shiftPnlsOf } from '../math/shiftpnl.js';
+import { lineTagsOf } from '../tags.js';
+import { TG_WHOSE, TG_MATTERS_TOP } from '../math/tags.js';
 
 const sum = (list, f = x => x) => list.reduce((s, x) => s + (f(x) ?? 0), 0);
 const PAYS = { week: 52, '2 weeks': 26, 'twice a month': 24, month: 12 };
@@ -101,7 +104,6 @@ export function changeSlots(m) {
 
 const MONTH_FACTOR = per => `IFERROR(INDEX(Per_month,MATCH(${per},Per_name,0)),1)`;
 const PAYS_A_YEAR = 'IFERROR(INDEX(Per_year,MATCH({payFrequency},Per_name,0)),26)';
-const bracket = (t, table) => `SUMPRODUCT((${t}>${table}_over)*(${t}-${table}_over)*${table}_step)`;
 
 // The income row the metrics worked out for a record (take-home, gross, pretax, Roth), or null.
 const inc = (rec, c) => c.x.income.find(i => i.r.id === rec.id) ?? null;
@@ -126,6 +128,14 @@ const CAT_TYPED = k => `SUMIFS(Spend_amount,Spend_InMath,"<>No",Spend_Kind,"Gut 
 const CAT_SUM = keep => CATEGORIES.filter(keep).map(k => `MAX(${CAT_TYPED(k)},${CAT_LINES(k)})`).join('+');
 // Batch 63 (M9R): the spending total on the lines path with every line at one end of its range (Spend_M21lo, amtLo).
 setCatSum(s => CAT_SUM(k => k !== 'Retirement').replace(/\bSpend_M21\b/g, `Spend_M21${s.toLowerCase()}`).replace(/\bSpend_amount\b/g, `Spend_amt${s}`));
+
+// Tags on Budget lines (M8B): the lines a tag can go on, at your share a month. A payment to a debt or to saving is not
+// a line to tag, so it is left out; debt payments join the needs as one amount (Math_M8B_debt), as on the screen. Blank while no such line has an amount.
+const TAGGED = crit => { const c = `${crit ? `${crit},` : ''}Spend_InMath,"Yes",Spend_Kind,"Budget line",Spend_draftt,"<>Debt",Spend_draftt,"<>Retirement"`; return `IF(COUNTIFS(${c},Spend_amount,"<>")=0,"",SUMIFS(Spend_M21,${c}))`; };
+const PRIORITY = n => `TRIM(MID(SUBSTITUTE(Profile_whatMatters,",",REPT(" ",100)),${(n - 1) * 100 + 1},100))`; // the nth word of the list, which is one cell
+const TAGS = new WeakMap();
+const tagsOf = c => { if (!TAGS.has(c)) TAGS.set(c, lineTagsOf(c.doc, c.m)); return TAGS.get(c); };
+const tagAmt = (c, q, id) => tagsOf(c)[q].rows.find(r => r.id === id)?.amt ?? null;
 
 export const MATH = [
   { id: 'M00', name: 'Units', inputs: 'none', fns: [], unit: 'text',
@@ -157,7 +167,7 @@ export const MATH = [
   // Social Security wage base per person. Rows stack in order (jobs, then 1099, then unemployment; then row order):
   // each row's tax is the return's tax with it minus the tax without it, so the rows add up to the return.
   { id: 'M10', name: 'Federal income tax', inputs: 'gross, before-tax deductions, filing status', unit: 'money', fns: ['income.federalTax', 'income.defaultFilingStatus', 'income.householdTax', 'income.STACK', 'income.noFica', 'income.tipsDeductionOf', 'earnings.reportedTipsYear', 'income.stateTaxLine',
-    'income.filingKey', 'income.kidsOf', 'income.ctcKidsOf', 'income.childTaxCredit', 'income.ctcLineOf', 'income.itemizedLineOf', 'taxcore.byBrackets', 'taxcore.childTaxCredit'], // batch 35: the tips deduction; the state line on Taxes; batch 53: head of household, the children, the Child Tax Credit
+    'income.filingKey', 'income.kidsOf', 'income.ctcKidsOf', 'income.childTaxCredit', 'income.ctcLineOf', 'income.itemizedLineOf', 'taxcore.byBrackets', 'taxcore.childTaxCredit', 'taxcore.takenBack'], // batch 35: the tips deduction; the state line on Taxes; batch 53: head of household, the children, the Child Tax Credit
     cols: [
       { area: 'taxes', key: 'filing', label: 'Filing status used', unit: 'text', f: 'IF({filingStatus}<>"",{filingStatus},IF(OR(LEFT(Profile_mode,7)="Married",AND(Profile_mode="",Profile_household="Couple")),"Married jointly",IF(OR(N(Profile_dependents)>0,Profile_kidAges<>""),"Head of household","Single")))' }, // batch 53: a dependent and no marriage: Head of household
       { area: 'taxes', key: 'joint', label: 'Files jointly', unit: 'text', f: 'IF({@filing}="Married jointly","Yes","No")' },
@@ -223,15 +233,16 @@ export const MATH = [
     cols: [
       { area: 'income', key: 'state', label: 'State and city tax a year', unit: 'money',
         f: () => {
-          const cum = op => `SUMIFS(Income_stateOwn,Income_taxUnit,{@taxUnit},Income_stack,"${op}"&{@stack})`;
-          const on = (x, t, k) => bracket(`MAX(0,${x}-NY_std_${k})`, `${t}_${k}`);
+          // What this row adds: the tax on the return's income up to it, less the tax on the income before it.
+          const adds = (tax, k) => `${tax('{@stateCum}', k)}-${tax('({@stateCum}-{@stateOwn})', k)}`;
           // Batch 58: an adult past the couple (P3 to P7) files a return of their own as Single (QUESTIONS 412), as the app does.
           const own = 'OR({@taxUnit}="P3",{@taxUnit}="P4",{@taxUnit}="P5",{@taxUnit}="P6",{@taxUnit}="P7")';
-          const by = t => `IF(${own},${on(cum('<='), t, 'single')}-${on(cum('<'), t, 'single')},${byStatus(t)})`;
-          const byStatus = t => `IF(Taxes_filing="Married jointly",${on(cum('<='), t, 'joint')}-${on(cum('<'), t, 'joint')},IF(Taxes_filing="Head of household",${on(cum('<='), t, 'head')}-${on(cum('<'), t, 'head')},${on(cum('<='), t, 'single')}-${on(cum('<'), t, 'single')}))`;
-          return `IF({@stack}="","",IF(Profile_state<>"NY",0,${by('NY')}+IF(Profile_nyc="Yes",${by('NYC')},0)))`;
+          const by = tax => `IF(${own},${adds(tax, 'single')},IF(Taxes_filing="Married jointly",${adds(tax, 'joint')},IF(Taxes_filing="Head of household",${adds(tax, 'head')},${adds(tax, 'single')})))`;
+          return `IF({@stack}="","",IF(Profile_state<>"NY",0,${by(nyTax)}+IF(Profile_nyc="Yes",${by(nycTax)},0)))`;
         } },
-      { area: 'income', key: 'stateOwn', label: 'Adds to state taxable income', unit: 'money', f: 'IF({@stack}="","",MAX(0,{@taxedGross}-N({@pretax})))' },
+      // New York starts from federal adjusted gross income, so half of the self-employment tax is off here too.
+      { area: 'income', key: 'stateOwn', label: 'Adds to state taxable income', unit: 'money', f: 'IF({@stack}="","",{@own})' },
+      { area: 'income', key: 'stateCum', label: 'State taxable income on the return, up to this row', unit: 'money', f: 'IF({@stack}="","",SUMIFS(Income_stateOwn,Income_taxUnit,{@taxUnit},Income_stack,"<="&{@stack}))' },
       // Batch 35 (QUESTIONS 305): tips, shifts and house fees (js/math/earnings.js workOf and workCash), so the workbook
       // matches the app. A shift a week is 52 / 12 a month. Paycheck: the Amount is typed, the cash tips ride on top less
       // the tip-out and fees. Shifts: no Amount, the gross is the shifts' pay plus reported tips less the tip-out on them
@@ -387,6 +398,23 @@ export const MATH = [
     label: 'Your share of rent (or the mortgage payment) and utilities over take-home (the reference line is Housing_line)', app: c => c.m.housingPct.value },
   { id: 'M2B', name: 'Accrual spread and prepaid balance', inputs: 'amount, date paid, months covered', unit: 'money', fns: ['spending.prepaidLeft'],
     fromApp: 'needs the date each prepayment was made, kept on the Budget line in SLAM', app: () => null },
+  // Spec F100, F102, F103 (Dec 27 2026): three tags on a Budget line, all optional. They sort the month; they change none of it.
+  { id: 'M8B', name: 'Tags on Budget lines: needs and wants a month, whose value it is, and what each of your priorities gets', inputs: 'M21 each line\'s month (your share), its tags (Need or want, Whose value is this, What it serves), What matters most to you in order, the payment on each debt, M12 take-home; the 50/30/20 lines SplitNeedShare and SplitWantShare', unit: 'money',
+    fns: ['tags.tgOf', 'tags.tgTotals', 'tags.tgDebts', 'tags.tgOfPay', 'tags.tgLeft', 'tags.tgMatters', 'tags.tgTap', 'tags.tgWord', 'tags.tgSame', 'tags.TG_NEED', 'tags.TG_WHOSE', 'tags.TG_MATTERS', 'tags.TG_MATTERS_TOP', 'tags.TG_WORD_MAX', 'tags.TG_QUESTIONS'],
+    parts: [
+      { key: 'tagged', name: 'The lines tagged Need, a month', unit: 'money', sheet: TAGGED('Spend_need,"Need"'), app: c => tagsOf(c).need.rows[0].lines },
+      { key: 'debt', name: 'Payments to debts, a month: the home payment and the payment on every other debt, which are needs', unit: 'money', sheet: `IF(MAX(${CAT_TYPED('Debt')},${CAT_LINES('Debt')})-N(Math_M8B_twice)>0,MAX(${CAT_TYPED('Debt')},${CAT_LINES('Debt')})-N(Math_M8B_twice),"")`, app: c => tagsOf(c).debts },
+      { key: 'twice', name: 'A debt payment that is a Budget line too, a month (taken out, so it counts once)', unit: 'money', fromApp: 'a line that looks like a debt payment is matched by its name (js/math/linked.js), or as the home payment of someone who owns', app: c => tagsOf(c).owed.twice },
+      { key: 'want', name: 'Wants a month (the lines tagged Want)', unit: 'money', sheet: TAGGED('Spend_need,"Want"'), app: c => tagAmt(c, 'need', 'Want') },
+      { key: 'lines', name: 'Every line a tag can go on, a month (debt payments and saving left out)', unit: 'money', sheet: TAGGED(''), app: c => { const T = tagsOf(c); return T.of > T.blank ? T.total - T.loose - (T.debts ?? 0) : null; } },
+      { key: 'none', name: 'Not tagged need or want, a month', unit: 'money', sheet: 'IF(Math_M8B_lines="","",Math_M8B_lines-N(Math_M8B_tagged)-N(Math_M8B_want))', app: c => { const T = tagsOf(c); return T.of > T.blank ? T.need.none.amt ?? 0 : null; } },
+      { key: 'loose', name: 'Typed on a Budget group with no line under it, a month (no tag can reach it)', unit: 'money', fromApp: 'the part of a group\'s typed amount that its lines do not cover, group by group (js/enough.js looseSpendOf)', app: c => tagsOf(c).loose },
+      { key: 'needPay', name: 'Needs over take-home', unit: 'pct', sheet: 'IF(OR(N(Math_M12)=0,Math_M8B="",AND(Math_M8B_tagged="",Math_M8B_want="")),"",Math_M8B/Math_M12)', app: c => tagsOf(c).pay.need ?? null },
+      { key: 'wantPay', name: 'Wants over take-home', unit: 'pct', sheet: 'IF(OR(N(Math_M12)=0,Math_M8B_want=""),"",Math_M8B_want/Math_M12)', app: c => tagsOf(c).pay.want ?? null },
+      ...TG_WHOSE.map(w => ({ key: w.toLowerCase(), name: `Whose value: ${w.toLowerCase()}, a month`, unit: 'money', sheet: TAGGED(`Spend_whose,"${w}"`), app: c => tagAmt(c, 'whose', w) })),
+      ...Array.from({ length: TG_MATTERS_TOP }, (_, i) => ({ key: `p${i + 1}`, name: `Serves number ${i + 1} on What matters most, a month`, unit: 'money', sheet: `IF(${PRIORITY(i + 1)}="","",${TAGGED(`Spend_serves,${PRIORITY(i + 1)}`)})`, app: c => { const T = tagsOf(c); return T.matters[i] == null ? null : tagAmt(c, 'serves', T.matters[i]); } })),
+    ],
+    sheet: 'IF(AND(Math_M8B_tagged="",Math_M8B_debt=""),"",N(Math_M8B_tagged)+N(Math_M8B_debt))', label: 'Needs a month (the lines tagged Need and the payments to debts)', app: c => tagAmt(c, 'need', 'Need') },
 
   // ---------- Debt ----------
   { id: 'M30', name: 'Credit card minimum payment', inputs: 'balance, APR', unit: 'money', fns: ['debt.cardMinimum'],
@@ -581,6 +609,12 @@ export const MATH = [
   { id: 'M8A', name: 'The life simulator: life events (a home, a car, a child, a job change, time off, a move, a wedding, a side hustle, an inheritance), in order, and what each moves the age work can be optional by', inputs: 'the person\'s own taps on Plan › Goals (settings.lifeSim: a kind, years from now, a one-time amount, a change a month, for how long); M9U the lifetime plan, which takes each event as its own scenario blocks (a start age, an end age, what goes out or comes in a year, money once)', unit: 'number',
     fns: ['lifesim.LS_YEARS', 'lifesim.LS_MAX', 'lifesim.LS_KINDS', 'lifesim.LS_DIR_WORDS', 'lifesim.lsKind', 'lifesim.lsDir', 'lifesim.lsNeeds', 'lifesim.lsWhole', 'lifesim.lsOrdered', 'lifesim.lsMove', 'lifesim.lsStep', 'lifesim.lsBlocks', 'lifesim.lsRun', 'lifesim.lsWords'],
     fromApp: 'a what-if on the person\'s own taps, kept apart from the household\'s rows; it runs M9U (a year-by-year walk to the last year of the plan, once for each stopping age) with no event and once more for each event added in order, which a sheet cannot do with named ranges', app: () => null },
+  { id: 'M8C', name: 'Fund first and remove first: your needs, priorities and dated goals in order, and your wants in order', inputs: 'M8B the tags on the Budget lines and What matters most to you; the goals with a date (a milestone\'s amount, date and purpose tag; an event\'s sinking fund); M27 what is left in the month; the order you moved them into (settings.ranked)', unit: 'money',
+    fns: ['ranked.RK_SLOT', 'ranked.rkFund', 'ranked.rkRemove', 'ranked.rkMove', 'ranked.rkKeep', 'ranked.rkCover', 'ranked.rkCoverWords', 'ranked.rkFacts'],
+    fromApp: 'two lists in an order moved by hand on Plan › Goals, which a sheet has no place for; what is in them is on the sheet already (each line\'s month and tags on Money out, M8B by priority, a goal\'s amount and date on Goals and events)', app: () => null },
+  { id: 'M8D', name: 'The best case: what a life with its own cost a month asks of the plan', inputs: 'the person\'s own words and rough cost a month (profile.dreamLife); M9U the lifetime plan on their file (M02 retirement spending is the month it is put next to)', unit: 'number',
+    fns: ['lifechange.lcDream', 'lifechange.lcDreamPicks', 'lifechange.lcDreamWords'],
+    fromApp: 'a what-if: it runs M9U (a year-by-year walk to the last year of the plan, once for each stopping age) on the plan\'s month and on the best case\'s, then looks for the least saving a month that keeps the same age, which a sheet cannot do with named ranges', app: () => null },
   { id: 'M9X', name: 'The FI date stress test: the date at each withdrawal rate and return', inputs: 'M53 the FI date on the plan\'s own path (the debt-first months, the known changes ahead), RetirementSpending, the grid in the reference data (fiStress: withdrawal rates 3.25%, 3.5%, 4%, 4.5%; returns 3%, 5%, 7% after inflation)', unit: 'months',
     fns: ['fi.fiStress', 'destinations.stressOf'],
     fromApp: 'runs the FI date (M53, a month-by-month loop) twelve times, once for each box of the table; the second engine (tools/audit) runs every box again', app: () => null },
@@ -948,8 +982,8 @@ export const MATH = [
       'holidays.shabbatDays', 'holidays.weekdayDays', 'holidays.holidaysInMonth', 'holidays.WEEKDAYS', 'holidays.SHABBAT_SPEND_DAY'],
     fromApp: 'computed from the Hebrew calendar, the tabular Islamic calendar and the Easter formulas (day-level, no table to refresh); holiday blocks re-date themselves each year',
     app: c => holidaysOf(c.doc.profile?.calendars || {}, c.now.getUTCFullYear()).map(d => `${d.name} ${d.start}`).join('; ') || null },
-  // Run CC-1, items 21 and 22 (Nov 28 2026): the coaching fee math, for the coach's first call and the page /coaching/.
-  { id: 'M8M', name: 'The coaching fee: what a first call found (fees above a low-cost line, bonuses, interest saved) added up next to the coach\'s one fee; and one portfolio over 30 years with one flat fee next to a yearly fee on the assets', inputs: 'game, for a coach only: the fee X-ray (mixCalc: the fees a year and the dollars invested), the two bonus moves of the Strategy Engine (stgRank), the debt plan with and without the extra a month (dbPlan), the coach\'s fee (COACH_OFFER.fee of game/data/offer.js, empty until the owner sets it); the page /coaching/: a starting portfolio and a yearly amount picked by a tap (example values), the rules coachYears, coachGrowth and coachAumRate',
+  // Run CC-1, items 21 and 22 (Nov 28 2026): the coaching fee math, for the coach's first call and the fee charts.
+  { id: 'M8M', name: 'The coaching fee: what a first call found (fees above a low-cost line, bonuses, interest saved) added up next to the coach\'s one fee; and one portfolio over 30 years with one flat fee next to a yearly fee on the assets', inputs: 'game, for a coach only: the fee X-ray (mixCalc: the fees a year and the dollars invested), the two bonus moves of the Strategy Engine (stgRank), the debt plan with and without the extra a month (dbPlan), the coach\'s fee (COACH_OFFER.fee of game/data/offer.js, empty until the owner sets it); the fee chart (charts/fee.html): a starting portfolio and an amount added, picked by a tap or a slide (example values), the rules coachYears, coachGrowth and coachAumRate',
     fns: ['coachfee.CO_RULES', 'coachfee.CO_SOURCES', 'coachfee.coFeesAbove', 'coachfee.coPaysForItself', 'coachfee.coFlatVsAum'],
     fromApp: 'a coach-only game sheet and a public page on example values, not on the rows of a household; a sum of parts that were found next to one fee, and a balance grown year by year with a fee taken each year; the second engine (tools/audit) works each case out again', app: () => null },
 ];
@@ -957,6 +991,12 @@ export const MATH = [
 // js/math exports that are not an M formula of their own: how records become formula inputs, account details, and
 // result plumbing. Each says why it has no row of its own.
 export const SUPPORT = {
+  // The chart tools (charts/*.html): pictures of a few taps, apart from the plan, so nothing of them is on the sheet.
+  'charts.chGrow': 'chart tool: a start and a monthly amount, year by year (quick.qcGrow at the monthly rate), beside what was put in', 'charts.chWait': 'chart tool: two chGrow runs, one started later',
+  'charts.chCards': 'chart tool: a card paid down month by month, held to ask.askPayoff by a test; and the balance when the payment does not cover the interest', 'charts.chFree': 'chart tool: months until the invested amount reaches a year of spending over the withdrawal rate',
+  'charts.chFee': 'chart tool: ask.askFee at a return picked on the page', 'charts.chHours': 'chart tool: a price over what an hour really pays (held to solo.realWageOf by a test), and the same price invested', 'charts.chFlow': 'chart tool: take-home less each group of spending',
+  'charts.chDeal': 'market game: a run of years in a row from data/history-returns.json', 'charts.chPlay': 'market game: the amount after each year, in or out', 'charts.chSpread': 'chart tool: all at once against equal parts a year, from every start year in history',
+
   'mostused.mostUsed': 'the six tools the tools page shows under Most used: counts of opens from the database, or the fixed list until there are enough (a page list, not a number of a plan)',
   // Run Not built, groups 1 to 5, Part 4 (M8W): the lists and lines of the frameworks; data, not formulas.
   'frameworks.FW_SWAN_MONTHS': 'M8W: swan months (a list or a line of the frameworks)', 'frameworks.FW_MOUSE': 'M8W: mouse (a list or a line of the frameworks)', 'frameworks.FW_TRUST': 'M8W: trust (a list or a line of the frameworks)', 'frameworks.FW_NEXT_STEP': 'M8W: next step (a list or a line of the frameworks)', 'frameworks.FW_BABY': 'M8W: baby (a list or a line of the frameworks)', 'frameworks.FW_BABY_RULES': 'M8W: baby rules (a list or a line of the frameworks)', 'frameworks.FW_BABY_SOURCE': 'M8W: baby source (a list or a line of the frameworks)', 'frameworks.FW_K25': 'M8W: k25 (a list or a line of the frameworks)', 'frameworks.FW_K25_SOURCE': 'M8W: k25 source (a list or a line of the frameworks)', 'frameworks.FW_WEALTH': 'M8W: wealth (a list or a line of the frameworks)', 'frameworks.FW_BUCKET_YEARS': 'M8W: bucket years (a list or a line of the frameworks)', 'frameworks.FW_BUCKET_KINDS': 'M8W: bucket kinds (a list or a line of the frameworks)', 'frameworks.FW_WEEK': 'M8W: week (a list or a line of the frameworks)', 'frameworks.FW_YMOYL': 'M8W: ymoyl (a list or a line of the frameworks)', 'frameworks.FW_MARKS': 'M8W: marks (a list or a line of the frameworks)', 'frameworks.FW_LOWER': 'M8W: lower (a list or a line of the frameworks)', 'frameworks.FW_RAISE_UPS': 'M8W: raise ups (a list or a line of the frameworks)', 'frameworks.FW_RAISE_IDEAS': 'M8W: raise ideas (a list or a line of the frameworks)', 'frameworks.FW_CUSHION_MONTHS': 'M8W: cushion months (a list or a line of the frameworks)', 'frameworks.FW_FOO_KIND': 'M8W: foo kind (a list or a line of the frameworks)', 'frameworks.FW_WINS': 'M8W: wins (a list or a line of the frameworks)', 'frameworks.FW_WIN_SAVES': 'M8W: win saves (a list or a line of the frameworks)',

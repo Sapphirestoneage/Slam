@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The payoff after the last question: three numbers come in one at a time, then the answer to "Am I okay?".
-import { h, btn, mount } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=0da269b2';
-import { retirement } from '../math/retire.js?v=0da269b2';
-import { candidates } from '../math/moves.js?v=0da269b2';
-import { path, currentStep } from '../math/path.js?v=0da269b2';
-import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=0da269b2';
-import { notCounted } from '../math/waits.js?v=0da269b2';
-import { blanksBar } from './openbars.js?v=0da269b2';
-import { focusAll } from '../math/focus.js?v=0da269b2';
-import * as auth from '../auth.js?v=0da269b2';
-import { money, pct } from '../math/fmt.js?v=0da269b2';
+import { h, btn, mount } from '../ui.js?v=129fdc0f';
+import * as store from '../store.js?v=129fdc0f';
+import { leftOver, netWorth, savingsRate } from '../math/picture.js?v=129fdc0f';
+import { retirement } from '../math/retire.js?v=129fdc0f';
+import { candidates } from '../math/moves.js?v=129fdc0f';
+import { path, currentStep } from '../math/path.js?v=129fdc0f';
+import { safety, firstSnapshot, outlook } from '../math/outlook.js?v=129fdc0f';
+import { notCounted } from '../math/waits.js?v=129fdc0f';
+import { drawTile } from '../math/retired.js?v=129fdc0f';
+import { blanksBar } from './openbars.js?v=129fdc0f';
+import { focusAll } from '../math/focus.js?v=129fdc0f';
+import * as auth from '../auth.js?v=129fdc0f';
+import { money, pct } from '../math/fmt.js?v=129fdc0f';
 
 export function reveal(root, go) {
   const p = store.get(),
@@ -20,7 +21,8 @@ export function reveal(root, go) {
     sr = savingsRate(p),
     ret = retirement(p),
     nc = notCounted(p);
-  const planAge = outlook(p).planAge;
+  const planAge = outlook(p).planAge,
+    draw = drawTile(p); // already retired: what comes out of savings, not an age to get to
   const f = focusAll(p),
     signedIn = !!auth.A.user,
     rw = candidates(p).find(m => m.id === 'runway');
@@ -60,7 +62,7 @@ export function reveal(root, go) {
         'Left over each month',
         nc.total('left', left),
         nc.needs('left')
-          ? nc.say
+          ? nc.why('left')
           : left > 0
             ? 'Yours to put to work'
             : rw
@@ -86,15 +88,21 @@ export function reveal(root, go) {
       stat(
         'Net worth',
         nc.total('nw', nw),
-        nc.say || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
+        nc.why('nw') || (nw < 0 ? 'Zero is your first milestone' : 'What you own minus what you owe'),
         2
       ),
-      stat(
-        'Work optional, if you follow your plan',
-        nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
-        nc.n ? nc.say : planAge ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.` : 'Your moves bring it into view',
-        3
-      ),
+      draw
+        ? stat(draw.label, draw.value, draw.sub, 3)
+        : stat(
+            'Work optional, if you follow your plan',
+            nc.needs('fi') ?? (planAge ? `Age ${Math.round(planAge)}` : 'Not in view yet'),
+            nc.n
+              ? nc.say
+              : planAge
+                ? `Goal: ${money(ret.fi)} invested. ${ret.fiSay}.`
+                : 'Your moves bring it into view',
+            3
+          ),
       (net =>
         net.of
           ? stat(
@@ -112,8 +120,16 @@ export function reveal(root, go) {
       h(
         'div',
         { class: 'rstat', style: 'animation-delay:2.9s' },
-        h('h1', {}, done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
-        cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
+        h(
+          'h1',
+          {},
+          !cur
+            ? 'Every step of the road that applies to you is done.'
+            : done
+              ? `You've already done ${done} of ${steps.length} steps.`
+              : 'Every plan starts at step 1.'
+        ),
+        cur ? h('p', {}, `Next up: ${cur.act[0].toLowerCase()}${cur.act.slice(1)}.`) : null,
         btn(
           'See what to do first',
           () => {

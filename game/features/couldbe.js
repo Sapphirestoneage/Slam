@@ -148,7 +148,7 @@ const CB_QS = [
   {
     id: "spend",
     l: "How much money do you spend in one month?",
-    h: "Count it all: rent, food, bills and fun. Your best guess is fine.",
+    h: "Count it all: rent, food, bills and fun. " + DEBT_IN_SPEND + " Your best guess is fine.",
     y: "Your number is 25 times what you spend in a year.",
     zero: "",
   },
