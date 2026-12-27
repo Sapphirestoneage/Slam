@@ -31,7 +31,7 @@ import { rcRoute, rcTriage, rcRefill, rcSafeLine, rcAudit, rcCoast, RC_ORDER } f
 import { snOutside, snFixCheck, snClimb, SN_RULES } from '../../js/math/sins.js';
 import { Store, newHousehold } from '../../js/records.js';
 import { answer } from '../../js/journey.js';
-import { taxableSocialSecurity, gainsTax, requiredWithdrawal, premiumCredit, yearTax, medicareSurcharge, lifetime, earliestFreedom, worked } from '../../js/math/lifetime.js';
+import { outTax, roomUnderLine, taxableSocialSecurity, gainsTax, requiredWithdrawal, premiumCredit, yearTax, medicareSurcharge, lifetime, earliestFreedom, worked } from '../../js/math/lifetime.js';
 import { JOB_IDS, jobRoles, jobAdmin, jobLiving, jobTaskMonthly, jobWireTimes, jobWirePer, jobCheckNext, jobDateNext, jobCarry, jobHourValue } from '../../js/math/jobs.js';
 import { refiOf, stepladderOf, ladderRate } from '../../js/math/studentloan.js';
 import { fwSwan, fwPeak, fwZeroTax, fwBabySteps, fwWealthStage, fwLifetime, fwStep9, fwWins, FW_WINS, fwLead, fwDtiMonths, fwMonthEnd } from '../../js/math/frameworks.js';
@@ -670,8 +670,10 @@ for (let i = 0; i < N; i++) {
 }
 // What it is / What it could be (js/math/paylayers.js, run A, Nov 27 2026): the two numbers with some things counted, and
 // the year-by-year run of the layer chart (each layer of each year, the gap, the line), its 5-year bars, the first age
-// steady income meets the needs, and the share covered, with some layers switched off. The tax is a made-up table of
-// steps ([from, rate]) so both engines can work it out.
+// steady income meets the needs, and the share covered, with some layers switched off. The tax of ordinary income is a
+// made-up table of steps ([from, rate], the first at 0% stands for the standard deduction) so both engines can work it
+// out; how a year's parts stack (gains, the taxed part of Social Security, the other income, the larger deduction from 65)
+// is outTax of js/math/lifetime.js, and the second engine adds the parts up from the rules (Dec 27 2026).
 for (let i = 0; i < N; i++) {
   const age = whole(20, 68), spend = money(12000, 160000), steps = [[0, 0], [whole(8000, 30000), pick([0.1, 0.12])], [whole(40000, 110000), pick([0.22, 0.24])]];
   const taxOf = x => steps.reduce((t, st, k) => t + Math.max(0, Math.min(x, k + 1 < steps.length ? steps[k + 1][0] : Infinity) - st[0]) * st[1], 0);
@@ -687,10 +689,14 @@ for (let i = 0; i < N; i++) {
     // the tax plan of the years after work (Batch B, phase 2a): traditional money first up to a fill line, the rest moved to Roth
     plan: rnd() < 0.35 ? { fill: pick([steps[1][0], steps[2][0], whole(5000, 90000)]) } : null,
     // payments that end (Batch B, phase 2c): a mortgage that is paid off at an age, sometimes more than the needs
-    ends: rnd() < 0.3 ? [{ year: Math.round(spend * between(0.05, 0.6)), from: whole(age, 80) }] : [] };
+    ends: rnd() < 0.3 ? [{ year: Math.round(spend * between(0.05, 0.6)), from: whole(age, 80) }] : [],
+    // what was paid for the taxable account (left out: no gains are counted), the filing status, the larger deduction from 65
+    // and a flat state tax on ordinary income and gains
+    ...(rnd() < 0.2 ? {} : { basis: Math.round(bal.tax * between(0, 1)) }), filing: pick(['single', 'joint', 'head']), older: pick([0, 2050]), stateRate: pick([0, 0, 0.05]) };
   if (x.draw == null) delete x.draw; // one growth rate for the whole chart (the owner's choice, 2026-11-27): `grow` is used
   if (rnd() < 0.15) { delete x.take; x.draw = x.draw ?? 0.04; } // an older caller: the withdrawal rate is `draw`
-  const p = { ...x, tax: x.taxSteps ? taxOf : null };
+  const T = { key: x.filing, std: steps[1][0], fed: (gross, less) => taxOf(gross - less), state: x.stateRate ? v => v * x.stateRate : null };
+  const p = { ...x, tax: x.taxSteps ? (w, y) => outTax({ ordinary: w, ss: y.ss, gains: y.gains, other: y.other, older: y.age >= 65 ? () => x.older : null }, T).tax : null, room: (line, y) => roomUnderLine(line, y, x.filing) };
   const rows = lyYears(p), cov = lyCoverage(rows);
   add('lyYears', x, { rows: rows.map(r => [r.age, r.line, r.work, r.tax, r.pre, r.roth, r.hsa, r.ss, r.other, r.gap, r.wtax, r.health, r.left, r.conv]), needsAge: lyNeedsAge(rows), share: cov.share, bars: lyBars(rows, 5).map(b => [b.from, b.to, b.line, b.gap, b.inv]) });
   const counted = {}; if (rnd() < 0.6) counted.ss = { share: pick([1, 0.75, 0.5]) }; if (rnd() < 0.4) counted.other = {}; if (rnd() < 0.3) counted.health = {}; if (rnd() < 0.3) counted.wtax = {};

@@ -438,9 +438,13 @@ function cbParams(c, d) {
     /* payments that end (Batch B, phase 2c): the game's own list (endsOf: a mortgage, and what setup noted) */
     ends: endsOf(c).map(e => ({ year: e.amt * 12, from: c.age + e.yrs, k: e.k })),
     health: H.year > 0 ? { year: H.year, until: H.until } : null,
-    tax: typeof retireReady === "function" && retireReady() ? w => cbTaxOn(w, F.filing, c.age, F.state) : null,
+    tax: typeof retireReady === "function" && retireReady() ? (w, y) => cbTaxYear(w, y, F).tax : null,
+    /* how much traditional money fits under a fill line when Social Security is in the same year (core/outtax.js) */
+    room: (line, y) => otRoom(line, y, F.filing),
+    /* what was paid for the taxable account: the rest is growth, and it is taxed when it is sold (takeout.js) */
+    basis: bal.tax * (1 - tkoGain(c).v),
     /* what the tax function stands on, in words: cbLy() tells two inputs apart by it */
-    taxKey: F.filing + "|" + F.state + "|" + c.age,
+    taxKey: F.filing + "|" + F.state,
     off: {
       work: !!off.work,
       tax: !!off.tax,
@@ -464,12 +468,35 @@ function cbFiling(c) {
     st: I && typeof kitState === "function" ? kitState([I.filing, I.state]) : "Guess",
   };
 }
-/* The income tax of a year on money taken out of traditional accounts: the game's tax engine (retireTax), federal
-   and the state when one is picked, with nothing else in the year's income. */
-function cbTaxOn(w, filing, age, state) {
-  if (!(w > 0)) return 0;
-  const T = retireTax(w, 0, filing, state || "", age);
-  return (T.federal || 0) + (T.state || 0);
+/* THE INCOME TAX OF ONE YEAR ON THE WAY OUT, federal and the state when one is picked: on the traditional money w
+   (taken out and moved to Roth), on the gains in what is sold from the taxable account, and on the part of Social
+   Security that is taxed. y: the rest of the year { ss, other, gains, age }. How the parts stack is the web app's own
+   function (core/outtax.js, otOut); the tables of ordinary income are the game's one tax engine (retireTax). From 65
+   the standard deduction is larger, one person's part (OT_REF). Returns { tax, fed, onGains, state, ssTaxed, ordinary }. */
+function cbTaxYear(w, y, F) {
+  y = y || {};
+  return otOut(
+    { ordinary: w, ss: y.ss || 0, gains: y.gains || 0, other: y.other || 0, older: () => cbOlder(y.age, F) },
+    cbTaxTables(F)
+  );
+}
+/* What the standard deduction is larger by at an age. The added deduction of 2025 to 2028 is not counted: it ends. */
+function cbOlder(age, F) {
+  return age >= OT_REF.older.age ? OT_REF.older[F.filing] || 0 : 0;
+}
+/* The tables of one filing status and one state, kept: a target with a tax counted asks for many years. */
+const CB_TT = {};
+function cbTaxTables(F) {
+  const st = F.state || "",
+    k = F.filing + "|" + st;
+  if (!CB_TT[k])
+    CB_TT[k] = {
+      key: F.filing,
+      std: retireTax(0, 0, F.filing, "", 40).std,
+      fed: (gross, off) => retireTax(gross, off, F.filing, "", 40).federal || 0,
+      state: st ? income => retireTax(income, 0, F.filing, st, 40).state || 0 : null,
+    };
+  return CB_TT[k];
 }
 /* What the player counted, as the profile holds it. */
 function cbCountedRaw(c) {
@@ -665,17 +692,19 @@ function cbLayerInfo(c, id) {
       "The 25 times rule does not have this cost. Counting it can raise the number.",
     ];
   } else if (id === "wtax") {
-    covers = "Income tax on the money you take out of a traditional 401(k) or IRA.";
+    covers =
+      "Income tax on the money you take out of a traditional 401(k) or IRA, on the gains you sell, and on part of Social Security.";
     math = [
-      "Each year: the federal tax on the traditional money taken out that year, with the " +
+      "Each year: the federal tax on the traditional money taken out that year, on the gains in what is sold from a taxable account, and on the part of Social Security that is taxed, with the " +
         cbFiling(c).filing +
         " standard deduction (the game's tax engine, 2026 tables).",
+      ...cbTaxRules(c),
       cbFiling(c).state
         ? "State tax (" +
           cbFiling(c).state +
           ") is counted too, from the state's regular income tax table. Many states tax retirement income more lightly: that is not counted."
         : "No state is picked, so no state tax is counted.",
-      "No tax on Social Security and no early-withdrawal charge are counted here.",
+      "No early-withdrawal charge is counted here.",
       "The 25 times rule does not have this cost. Counting it can raise the number.",
     ];
   } else if (id === "needs") {
@@ -692,6 +721,32 @@ function cbLayerInfo(c, id) {
     math = ["Spending less the needs: " + M(K.rows.length ? K.rows[0].wants : 0) + " a year."];
   }
   return { id, name: def.name, what: def.what, cost: !!def.cost, steady: !!def.steady, sum: S, covers, math, K };
+}
+/* The rules for gains, Social Security, the larger deduction from 65 and other income, as lines for Show the math. */
+function cbTaxRules(c) {
+  const F = cbFiling(c),
+    g = tkoGain(c),
+    L = otSsLines[F.filing === "joint" ? "joint" : "single"],
+    B = LY_TAX_REF.zeroGainsTo[F.filing];
+  return [
+    "Gains: only the growth in what you sell is taxed. Today " +
+      Math.round(g.v * 100) +
+      "% of your taxable account counts as growth (" +
+      (g.given ? "your answer" : "SLAM's own guess") +
+      "), and all it grows from now on is growth too. 0% while taxable income is under " +
+      money(B) +
+      ", then 15% and 20%.",
+    "Social Security: none of it is taxed while half of it plus your other income is under " +
+      money(L[0]) +
+      ". Over that, more of it counts as income, up to 85% past " +
+      money(L[1]) +
+      ". These two lines are set in the law and do not rise with prices.",
+    "From " +
+      OT_REF.older.age +
+      " the standard deduction is " +
+      money(OT_REF.older[F.filing]) +
+      " larger, for one person. A pension or rent takes its place in the year's income, and is counted as if its own tax is already paid.",
+  ];
 }
 /* The receipt of a change of the two numbers: { off (dollars off your number), months (sooner) }. */
 function cbReceipt(before, after) {

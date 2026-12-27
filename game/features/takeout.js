@@ -66,6 +66,18 @@ const TKO_PATHS = [
 ];
 const TKO_STATE = { covers: "Covers each year", thin: "Covers, with little left", short: "Short in some years" };
 const TKO_TAX = {};
+/* HOW MUCH OF THE TAXABLE ACCOUNT IS GROWTH (0 to 1): the player's answer, asked on the way "Pay less tax on the way
+   out" (cbtax.js), else SLAM's own guess (data/takeout2026.js, basisShare). One home: c.x.tko.gain. */
+const TKO_GAIN = [
+  [0, "None yet"],
+  [0.25, "About a quarter"],
+  [0.5, "About half"],
+  [0.75, "About three quarters"],
+];
+function tkoGain(c) {
+  const g = kitValue(c, "tko", "gain", 1 - TAKEOUT_2026.early.basisShare);
+  return { v: Math.min(1, Math.max(0, +g.v || 0)), cf: g.cf, given: g.given };
+}
 /* THE NUMBERS OF THE PLAYER that all four answers use. */
 function tkoInputs(c) {
   const d = derive(c),
@@ -91,7 +103,7 @@ function tkoInputs(c) {
     piles: {
       cash: d.cash || 0,
       tax: s.tax,
-      taxBasis: s.tax * E.basisShare,
+      taxBasis: s.tax * (1 - tkoGain(c).v),
       rothBasis: dep,
       rothEarn: Math.max(0, s.roth - dep),
       pre: s.pre + s.hsa,
@@ -651,8 +663,10 @@ function tkoOrderTab(c) {
         kitPct(O.top, 0) +
         " (your tax view), your state at its average share, and 10% extra on pre-tax money and Roth growth before 59 and a half.",
       "Regular accounts: the growth is taken as " +
-        kitPct(1 - TAKEOUT_2026.early.basisShare, 0) +
-        " of the value, and it pays 15% above the 0% room.",
+        kitPct(tkoGain(c).v, 0) +
+        " of the value (" +
+        (tkoGain(c).given ? "your answer" : "SLAM's own guess") +
+        "), and it pays 15% above the 0% room.",
       "A home is not counted. Each kind of money is sorted by the cost of one dollar.",
     ])
   );

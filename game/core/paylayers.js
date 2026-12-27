@@ -5,15 +5,15 @@
                95 (what each year costs, which layer pays for it, and what is not covered yet).
    INPUT       Plain numbers from the caller (features/couldbe.js makes them from the profile). It
                reads no profile and no screen.
-   OUTPUT      24 functions and constants: LY_END, LY_MEDICARE, LY_LAYERS, LY_ACCOUNTS, LY_SPENDING, lyShapeAt, lyShapeBands, 
+   OUTPUT      25 functions and constants: LY_END, LY_MEDICARE, LY_LAYERS, LY_ACCOUNTS, LY_SPENDING, lyShapeAt, lyShapeBands, 
                lySteadyAt, lyHealthAt, lyEndsAt, lyYears, lyBars, lyNeedsAge, lyLayerSum, 
-               lyCoverage, lyLifetime, lyTarget, lyShares, lyPile, lyCounted, lyFlex, lyNumbers, 
-               lyReceipt, lyTaxPlan
+               lyCoverage, lyLifetime, lyTarget, lyShares, lyPaidShare, lyPile, lyCounted, lyFlex, 
+               lyNumbers, lyReceipt, lyTaxPlan
    DEPENDS ON  core/withdraw.js (wayPay: one year on one pile).
    RULES       GENERATED FILE. Do not edit it. It is a copy of js/math/paylayers.js of the main app.
                tools/game_paylayers_build.mjs makes it. Change the source, then run the tool.
                Prettier does not format this file (.prettierignore).
-   SOURCE-HASH  71c661c0763edec2
+   SOURCE-HASH  425ee9984acb97ed
    ========================================================================= */
 // What it is / What it could be (run A, Nov 27 2026): the two numbers of the front door and the layer chart behind
 // them. "What it is" is the standard FI number (a year of spending divided by the withdrawal rate: 25 times at 4%) and
@@ -26,8 +26,11 @@
 // Batch B, phases 2b and 2c: a counted flexible way to take money out (flex: a higher starting rate than the 4% of the
 // standard way, found by the caller from market history) sizes "What it could be" at that rate; a payment that ends
 // (ends: a mortgage that is paid off) lowers the spending of each year from the age it ends.
+// The tax on the way out counts Social Security and gains too (Dec 27 2026): the tax function gets the whole year (the
+// traditional money, the Social Security, the gains on what is sold from the taxable account, the other steady income and
+// the age), so what was paid for the taxable account (basis) is followed year by year, as the web app's lifetime plan does.
 // The layer chart is one year-by-year run from today to 95: what the year costs (needs, wants, health insurance before
-// 65, tax on traditional withdrawals) and what pays for it (work, the four kinds of account, Social Security, other
+// 65, tax on the way out) and what pays for it (work, the four kinds of account, Social Security, other
 // steady income), with what is left over as "not covered yet". In every year the layers plus the gap equal the line.
 // Pure: plain numbers in, plain numbers out, no profile, no screen, today's dollars. The one year on one pile is wayPay
 // of withdraw.js. The game cannot load a module, so tools/game_paylayers_build.mjs writes this file again as a plain
@@ -58,7 +61,7 @@ const LY_SPENDING = [
   { id: 'needs', name: 'Needs', what: 'Food, a place to live, getting around.' },
   { id: 'wants', name: 'Wants', what: 'Everything else you spend on.' },
   { id: 'health', name: 'Health insurance before 65', cost: true, what: 'A plan of your own from the year work stops until Medicare starts at 65.' },
-  { id: 'wtax', name: 'Tax on traditional withdrawals', cost: true, what: 'Income tax on money you take out of a traditional 401(k) or IRA.' },
+  { id: 'wtax', name: 'Tax on the way out', cost: true, what: 'Income tax on traditional money you take out, on the gains you sell, and on part of Social Security.' },
 ];
 const LY_KEYS = ['tax', 'pre', 'roth', 'hsa'];
 const lyNum = v => (Number.isFinite(v) ? v : 0);
@@ -112,19 +115,24 @@ function lyDraw(cap, need, fill = null) {
 // saveTo (shares of `save` by account), grow (growth a year, for the whole chart), draw (growth a year once work has
 // stopped; left out, it is `grow`: the owner's choice of 2026-11-27 is one growth rate for the whole chart), take (the
 // withdrawal rate that sizes the two numbers: 0.04 is 25 times; it is what is taken out, not a growth rate),
-// ss { year, age }, other [{ year, from, to }], health { year, until }, tax (a function: ordinary income of a year to
-// its tax; null: none), off { work, tax, pre, roth, hsa, ss, other } (layers switched off),
+// ss { year, age }, other [{ year, from, to }], health { year, until }, tax (a function of the year's traditional money
+// [taken out and moved to Roth] and of the rest of the year, { ss, other, gains, age }, to the year's tax; null: none),
+// basis (what was paid for the money in the taxable account today, in dollars; left out: no gains are counted),
+// room (a function of the fill line and of the rest of the year to the traditional money that fits under the line; left
+// out: the line itself), off { work, tax, pre, roth, hsa, ss, other } (layers switched off),
 // ends (payments that end: [{ year, from }]; from that age the year's spending is lower by `year`, the needs first),
 // plan (the tax plan for the years after work, or null: { fill }: each year traditional money pays first, up to `fill`
 // dollars of ordinary income; when the year needs less traditional money than that, the rest of the space is moved from
 // traditional to Roth (a conversion: it is taxed as income that year and it is not spending)) }.
 // Returns one row for each age: the parts of the line (needs, wants, health, wtax, line), the layers that pay
 // (work, tax, pre, roth, hsa, inv, ss, other), the gap, what steady income there is (steady, needsMet), conv (what moved
-// from traditional to Roth) and ord (the ordinary income of the year from traditional money: pre + conv).
+// from traditional to Roth), ord (the ordinary income of the year from traditional money: pre + conv), gains (the gain in
+// what was sold from the taxable account), and ssAll and otherAll (the steady income of the year, used or not).
 function lyYears(p) {
   const off = p.off || {}, end = p.end ?? LY_END, share = Math.min(1, Math.max(0, p.needsShare ?? 0));
   const bal = Object.fromEntries(LY_KEYS.map(k => [k, Math.max(0, lyNum((p.bal || {})[k]))]));
   const to = p.saveTo || { pre: 1 }, rows = [];
+  let basis = p.basis == null ? null : Math.min(bal.tax, Math.max(0, lyNum(p.basis)));
   for (let age = p.age; age <= end; age++) {
     const planWork = p.stop == null || age < p.stop, working = planWork && !off.work, f = lyShapeAt(p.shape, age);
     // a payment that has ended comes off the needs first (a home is a need), then off the wants
@@ -132,9 +140,11 @@ function lyYears(p) {
     const needs = Math.max(0, needs0 - less), wants = Math.max(0, wants0 - Math.max(0, less - needs0)), health = lyHealthAt(p, age);
     const S = lySteadyAt(p, age), r = planWork ? lyNum(p.grow) : lyNum(p.draw ?? p.grow);
     const cap = Object.fromEntries(LY_KEYS.map(k => [k, off[k] ? 0 : bal[k] * (1 + r)]));
-    const base = needs + wants + health, fill = !planWork && p.plan && Number.isFinite(p.plan.fill) ? Math.max(0, p.plan.fill) : null;
+    const base = needs + wants + health, line = !planWork && p.plan && Number.isFinite(p.plan.fill) ? Math.max(0, p.plan.fill) : null;
+    // money sold from the taxable account is part what was paid for it and part gain, in proportion
+    const gainShare = basis == null || !(bal.tax > 0) ? 0 : Math.max(0, 1 - basis / (bal.tax * (1 + r)));
     // steady income first (it meets the needs first), then work, then the accounts
-    const pay = wtax => {
+    const pay = (wtax, fill) => {
       let left = base + wtax;
       const ss = Math.min(S.ss, left); left -= ss;
       const other = Math.min(S.other, left); left -= other;
@@ -145,21 +155,24 @@ function lyYears(p) {
       // the rest of the space under the fill line moves from traditional to Roth
       return { ss, other, work, out: rest.out, gap: rest.left, conv: fill == null ? 0 : Math.max(0, Math.min(fill, cap.pre) - rest.out.pre) };
     };
-    // the tax on the traditional money is part of the year's cost, so it is found by going round until it settles
-    let wtax = 0, P = pay(0);
+    // the tax is part of the year's cost, and it depends on what comes out, so both are found by going round until they
+    // settle; so is the room under the fill line, which the taxed part of Social Security uses too
+    let wtax = 0, fill = line, P = pay(0, fill);
     if (typeof p.tax === 'function') for (let i = 0; i < 60; i++) {
-      const t = Math.max(0, lyNum(p.tax(P.out.pre + P.conv)));
-      if (Math.abs(t - wtax) < 1e-7) break;
-      wtax = t; P = pay(wtax);
+      const y = { ss: S.ss, other: S.other, gains: P.out.tax * gainShare, age }, t = Math.max(0, lyNum(p.tax(P.out.pre + P.conv, y)));
+      const room = line == null || typeof p.room !== 'function' ? line : Math.min(line, Math.max(0, lyNum(p.room(line, y))));
+      if (Math.abs(t - wtax) < 1e-7 && (line == null || Math.abs(room - fill) < 1e-7)) break;
+      wtax = t; fill = room; P = pay(wtax, fill);
     }
     for (const k of LY_KEYS) {
       const add = working ? lyNum(p.save) * lyNum(to[k]) : 0;
       bal[k] = off[k] ? bal[k] * (1 + r) + add : wayPay(bal[k], P.out[k] + (k === 'pre' ? P.conv : 0), r, 'end').p + add;
     }
     bal.roth += P.conv;
+    if (basis != null) basis = Math.max(0, basis - P.out.tax * (1 - gainShare)) + (working ? lyNum(p.save) * lyNum(to.tax) : 0);
     const inv = P.out.tax + P.out.pre + P.out.roth + P.out.hsa, steady = S.ss + S.other;
     rows.push({ age, working, planWork, needs, wants, health, wtax, line: base + wtax, work: P.work, tax: P.out.tax, pre: P.out.pre, roth: P.out.roth, hsa: P.out.hsa, inv,
-      ss: P.ss, other: P.other, gap: P.gap < 0.005 ? 0 : P.gap, conv: P.conv, ord: P.out.pre + P.conv, steady, toNeeds: Math.min(P.ss + P.other, needs + health), needsMet: steady > 0 && steady >= needs + health - 0.005,
+      ss: P.ss, other: P.other, gap: P.gap < 0.005 ? 0 : P.gap, conv: P.conv, ord: P.out.pre + P.conv, gains: P.out.tax * gainShare, ssAll: S.ss, otherAll: S.other, steady, toNeeds: Math.min(P.ss + P.other, needs + health), needsMet: steady > 0 && steady >= needs + health - 0.005,
       left: bal.tax + bal.pre + bal.roth + bal.hsa });
   }
   return rows;
@@ -167,7 +180,7 @@ function lyYears(p) {
 // The same rows as bars of `size` years: each number is the average of its years, so the layers plus the gap still
 // equal the line. Each bar: { from, to, n, label, ...the averages }.
 function lyBars(rows, size = 5) {
-  const out = [], sums = ['needs', 'wants', 'health', 'wtax', 'line', 'work', 'tax', 'pre', 'roth', 'hsa', 'inv', 'ss', 'other', 'gap', 'conv', 'ord', 'steady', 'toNeeds'];
+  const out = [], sums = ['needs', 'wants', 'health', 'wtax', 'line', 'work', 'tax', 'pre', 'roth', 'hsa', 'inv', 'ss', 'other', 'gap', 'conv', 'ord', 'gains', 'steady', 'toNeeds'];
   for (let i = 0; i < rows.length; i += size) {
     const g = rows.slice(i, i + size), b = { from: g[0].age, to: g[g.length - 1].age, n: g.length };
     for (const k of sums) b[k] = g.reduce((s, r) => s + r[k], 0) / g.length;
@@ -212,19 +225,20 @@ function lyLifetime(p) {
 // spend / take. The pile on the chart grows faster than that, so it is expected to end higher: that is the cushion.
 // The tax (Batch B, phase 2a): when p.tax is a function, the tax of each year comes from the same year-by-year run as
 // the chart (lyYears): the target is split over the four accounts in the shares they have on the day work stops, the
-// money comes out in the order of the chart (or by p.plan), and each year's tax is on the traditional money of that
-// year. The target and the taxes depend on each other, so they are found by going round until the target settles.
+// money comes out in the order of the chart (or by p.plan), and each year's tax is on the traditional money, the gains
+// and the Social Security of that year. Steady income past the year's spending pays the tax first. The target and the
+// taxes depend on each other, so they are found by going round until the target settles.
 function lyTarget(p, at) {
   const end = p.end ?? LY_END, r = lyNum(p.take ?? p.draw), q = { ...p, stop: at, off: {} };
-  const base = age => { const S = lySteadyAt(q, age); return Math.max(0, Math.max(0, lyNum(p.spend) * lyShapeAt(p.shape, age) - lyEndsAt(p, age)) + lyHealthAt(q, age) - S.ss - S.other); };
+  const need = (age, tax) => { const S = lySteadyAt(q, age); return Math.max(0, Math.max(0, lyNum(p.spend) * lyShapeAt(p.shape, age) - lyEndsAt(p, age)) + lyHealthAt(q, age) + tax - S.ss - S.other); };
   if (!(r > 0)) return null;
-  const worth = taxAt => { let pv = 0, v = 1; for (let age = at; age <= end; age++) { v /= 1 + r; pv += (base(age) + taxAt(age)) * v; } return pv + ((base(end) + taxAt(end)) / r) * v; };
+  const worth = taxAt => { let pv = 0, v = 1; for (let age = at; age <= end; age++) { v /= 1 + r; pv += need(age, taxAt(age)) * v; } return pv + (need(end, taxAt(end)) / r) * v; };
   let T = worth(() => 0);
   if (typeof p.tax !== 'function') return T;
   // an age past the end of the chart: the run is the last year alone
-  const share = lyShares(p, at), from = Math.min(at, end);
+  const share = lyShares(p, at), paid = lyPaidShare(p, at), from = Math.min(at, end);
   for (let i = 0; i < 40; i++) {
-    const rows = lyYears({ ...q, age: from, stop: from, end, workPay: 0, save: 0, grow: r, draw: r, bal: Object.fromEntries(LY_KEYS.map(k => [k, T * share[k]])) });
+    const rows = lyYears({ ...q, age: from, stop: from, end, workPay: 0, save: 0, grow: r, draw: r, bal: Object.fromEntries(LY_KEYS.map(k => [k, T * share[k]])), basis: paid == null ? null : T * share.tax * paid });
     const next = worth(age => rows[age - from].wtax);
     if (Math.abs(next - T) < 0.5) { T = next; break; }
     T = next;
@@ -239,6 +253,14 @@ function lyShares(p, at) {
   let sum = LY_KEYS.reduce((s, k) => s + pile[k], 0);
   if (!(sum > 0)) { for (const k of LY_KEYS) pile[k] = Math.max(0, lyNum(to[k])); sum = LY_KEYS.reduce((s, k) => s + pile[k], 0); }
   return Object.fromEntries(LY_KEYS.map(k => [k, sum > 0 ? pile[k] / sum : k === 'pre' ? 1 : 0]));
+}
+// The part of the taxable account that was paid in, on the day work stops at `at` (0 to 1): the account grows, what was
+// paid in does not, and the yearly saving adds to both. null when the caller gives no basis: no gains are counted.
+function lyPaidShare(p, at) {
+  if (p.basis == null) return null;
+  const to = p.saveTo || { pre: 1 }, n = Math.max(0, at - p.age), add = lyNum(p.save) * lyNum(to.tax), had = Math.max(0, lyNum((p.bal || {}).tax));
+  const worth = lyPile(had, add, lyNum(p.grow), n), paid = Math.min(had, Math.max(0, lyNum(p.basis))) + add * n;
+  return worth > 0 ? Math.min(1, paid / worth) : 1;
 }
 // The investments after n working years: each year the pile grows and the year's saving goes in (the game's grow()).
 function lyPile(inv, save, grow, n) {

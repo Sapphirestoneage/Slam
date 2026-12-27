@@ -41,3 +41,4 @@ game/core/coachfee.js
 game/core/papers.js
 game/core/cliffcore.js
 game/core/citytax.js
+game/core/outtax.js

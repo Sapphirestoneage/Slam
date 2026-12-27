@@ -327,3 +327,46 @@ test('from 65: the extra standard deduction, and the added deduction through 202
   assert.ok(y[2].tax < y[3].tax); near(y[3].tax, y[4].tax, 1, 'level again from 2029');
   assert.equal(fillRoom('deduction', { filingStatus: 'Single' }, ref, 1) - fillRoom('deduction', { filingStatus: 'Single' }, ref), 2050, 'the fill line holds the lasting part only');
 });
+
+// ---------- One year's tax out of its parts, on any tables (Dec 27 2026: the game's tax on gains and on Social Security) ----------
+import { yearTaxOn, outTax, roomUnderLine } from '../js/math/lifetime.js';
+// The federal tables of 2026 for a single person: a $16,100 deduction, 10% to $12,400, 12% to $50,400, 22% to $105,700.
+const single26 = { key: 'single', std: ref.tax.standardDeduction.single, fed: (gross, less) => federalTax({ gross, pretax: less, filingStatus: 'Single' }, ref).value ?? 0, state: null };
+test('the tax of one year on the way out, by hand: traditional money, Social Security and gains', () => {
+  // at 67: 30,000 traditional, 24,000 of Social Security, 5,000 of gains. Half of the benefit plus the rest is 47,000:
+  // 85% of the 13,000 over 34,000 is 11,050, plus 4,500 is 15,550 taxed. 45,550 less 16,100 and 2,050 is 27,400:
+  // 1,240 + 12% of 15,000 = 3,040. The gains end at 32,400, under 49,450: nothing on them.
+  const a = outTax({ ordinary: 30000, ss: 24000, gains: 5000, older: () => 2050 }, single26);
+  near(a.ssTaxed, 15550, 1e-9, 'the taxed part'); near(a.tax, 3040, 1e-9, 'the tax'); assert.equal(a.onGains, 0); assert.equal(a.own, 0); near(a.ordinary, 45550, 1e-9, 'with the taxed part');
+  // with no Social Security the same year owes 10% of 11,850
+  near(outTax({ ordinary: 30000, older: () => 2050 }, single26).tax, 1185, 1e-9, 'traditional money alone');
+  // at 60: 60,000 traditional and 20,000 of gains. 43,900 is taxed: 1,240 + 12% of 31,500 = 5,020. The gains run from
+  // 43,900 to 63,900: 15% of the 14,450 over 49,450 = 2,167.50
+  const b = outTax({ ordinary: 60000, gains: 20000 }, single26);
+  near(b.fed, 5020, 1e-9, 'ordinary'); near(b.onGains, 2167.5, 1e-9, 'gains'); near(b.tax, 7187.5, 1e-9, 'both');
+  // a deduction that ordinary income does not use shelters gains: 70,000 of gains alone, less 16,100, is 53,900: 15% of 4,450
+  near(outTax({ gains: 70000 }, single26).tax, 667.5, 1e-9, 'gains alone');
+  // a state taxes ordinary income and gains, not Social Security
+  near(outTax({ ordinary: 30000, ss: 24000, gains: 5000, older: () => 2050 }, { ...single26, state: v => v * 0.05 }).tax, 3040 + 1750, 1e-9, 'with a state');
+});
+test('other steady income takes its place in the year, and its own tax is not counted twice', () => {
+  // a pension of 20,000 and 20,000 of Social Security at 67: half of the benefit plus the pension is 30,000, so 2,500 is
+  // taxed. 22,500 less 18,150 is 4,350: 435. The pension alone owes 185. The year on the way out adds 250.
+  const a = outTax({ ss: 20000, other: 20000, older: () => 2050 }, single26);
+  near(a.ssTaxed, 2500, 1e-9, 'the taxed part'); near(a.own, 185, 1e-9, 'its own'); near(a.tax, 250, 1e-9, 'what is added');
+  assert.equal(outTax({ other: 20000 }, single26).tax, 0); // nothing comes out: nothing is added
+});
+test('the room under a fill line is smaller when Social Security is taxed in the same year', () => {
+  assert.equal(roomUnderLine(16100), 16100); assert.equal(roomUnderLine(16100, { other: 20000 }), 0); assert.equal(roomUnderLine(50000, { other: 20000 }), 30000);
+  // 24,000 of Social Security: v + half of (v + 12,000 - 25,000) = 16,100, so v = 22,600 / 1.5 = 15,066.67
+  near(roomUnderLine(16100, { ss: 24000 }), 22600 / 1.5, 1e-6, 'one taxed dollar in two');
+  // and to the top of the 12% step (66,500): 85% of 24,000 is taxed, so 46,100 fits
+  near(roomUnderLine(66500, { ss: 24000 }), 66500 - 20400, 1e-6, 'all of the 85%');
+  assert.equal(roomUnderLine(16100, { ss: 24000 }, 'joint'), 16100); // 28,100 is under 32,000: nothing is taxed
+});
+test('the web app\'s year tax is the same function on its own tables', () => {
+  for (const [filingStatus, key] of [['Single', 'single'], ['Married jointly', 'joint'], ['Head of household', 'head']]) for (const ordinary of [0, 9000, 30000, 82000, 260000]) for (const ss of [0, 21000, 48000]) for (const gains of [0, 4000, 90000]) {
+    const T = { key, std: ref.tax.standardDeduction[key], fed: (gross, less) => federalTax({ gross, pretax: less, filingStatus }, ref).value ?? 0, state: null };
+    near(yearTax({ ordinary, ss, gains }, { filingStatus, place: null }, ref), yearTaxOn({ ordinary, ss, gains }, T).tax, 1e-6, `${key} ${ordinary} ${ss} ${gains}`);
+  }
+});

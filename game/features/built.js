@@ -877,16 +877,18 @@ const WB = [
   [
     "see",
     "What it could be, way 3: pay less tax on the way out",
-    "p",
+    "b",
     () =>
       WB_FN("lyTaxPlan") &&
       WB_FN("cbTaxPlan") &&
       WB_FN("cbTaxYears") &&
       WB_FN("cbTaxView") &&
       WB_FN("cbTaxFill") &&
+      WB_FN("cbTaxYear") &&
+      typeof otOut === "function" &&
       WB_HAS("cbtaxdo") &&
       typeof LY_TAX_REF === "object",
-    "Batch B, phase 2a. A way of What it is / What it could be: the tax on traditional money, with a plan for the years after work (bracket filling, Roth conversions, the 0% capital gains zone), year by year, with the account each year draws from. Two taps: how you file and your state. Partly: a player whose money is all in one kind of account sees why there is no drop yet; tax on gains and on Social Security is not counted.",
+    "A way of What it is / What it could be: the tax on the way out, on traditional money, on the gains in what you sell from a taxable account and on the part of Social Security that is taxed, with a plan for the years after work (bracket filling, Roth conversions, the 0% capital gains zone), year by year, with the account each year draws from and what each part of the tax adds up to. Taps: how you file, your state, and how much of your taxable account is growth. A player whose money is all in one kind of account sees why there is no drop.",
     "cb",
   ],
   [

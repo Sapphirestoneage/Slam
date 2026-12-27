@@ -278,7 +278,7 @@ CB_AUTO.on = false;
   chk(
     "a counted cost is named on the screen as the cause, when it is one",
     N.raisedBy.join() === "health,wtax" &&
-      (!N.above || /because you counted health insurance before 65 and tax on traditional withdrawals/.test(h))
+      (!N.above || /because you counted health insurance before 65 and tax on the way out/.test(h))
   );
   cbStore(c).count = { health: {}, wtax: {} };
   N = cbNumbers(c);
@@ -287,7 +287,7 @@ CB_AUTO.on = false;
   chk(
     "only the costs counted: What it could be is above What it is, and the screen says which costs",
     N.above &&
-      /Above What it is, because you counted health insurance before 65 and tax on traditional withdrawals\./.test(h) &&
+      /Above What it is, because you counted health insurance before 65 and tax on the way out\./.test(h) &&
       /more to reach/.test(text(h)),
     [N.is.target, N.could.target]
   );
