@@ -3,9 +3,9 @@
 // of the card are there too). Every one takes the plan and returns the card's numbers by name, ready to show, with
 // a state that picks the card's sentence, and rows of [name, value] when the list depends on the plan.
 // Also here: two extra ratios, the random stress test, and the second engine that checks the main numbers.
-import { RULES } from './rules.js?v=0da269b2';
-import { REF } from './ref.js?v=0da269b2';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=0da269b2';
+import { RULES } from './rules.js?v=faa609b0';
+import { REF } from './ref.js?v=faa609b0';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=faa609b0';
 import {
   rateOf,
   isHeavy,
@@ -16,22 +16,24 @@ import {
   couple,
   SPEND_KEYS,
   blankDebts,
-} from './picture.js?v=0da269b2';
-import { drawOf } from './retire.js?v=0da269b2';
-import { taxes } from './tax.js?v=0da269b2';
-import { kinds } from './later.js?v=0da269b2';
-import { joy, trueWage } from './joy.js?v=0da269b2';
-import { ratios } from './ratios.js?v=0da269b2';
-import { investments } from './keep.js?v=0da269b2';
-import { MONEY } from './sims-money.js?v=0da269b2';
-import { money, pct, num } from './fmt.js?v=0da269b2';
-import { pathView } from './today.js?v=0da269b2';
-import { currentStep } from './path.js?v=0da269b2';
-import { BUDGET } from './budget.js?v=0da269b2';
-import { CHOICES } from './scen.js?v=0da269b2';
-import { HABITS } from './habits.js?v=0da269b2';
-import { wrapped } from './daily.js?v=0da269b2';
-import { twoLines, HEALTH_NUMS } from './after.js?v=0da269b2';
+} from './picture.js?v=faa609b0';
+import { drawOf } from './retire.js?v=faa609b0';
+import { taxes } from './tax.js?v=faa609b0';
+import { kinds } from './later.js?v=faa609b0';
+import { joy, trueWage } from './joy.js?v=faa609b0';
+import { ratios } from './ratios.js?v=faa609b0';
+import { investments } from './keep.js?v=faa609b0';
+import { MONEY } from './sims-money.js?v=faa609b0';
+import { money, pct, num } from './fmt.js?v=faa609b0';
+import { pathView } from './today.js?v=faa609b0';
+import { currentStep } from './path.js?v=faa609b0';
+import { BUDGET } from './budget.js?v=faa609b0';
+import { CHOICES } from './scen.js?v=faa609b0';
+import { HABITS } from './habits.js?v=faa609b0';
+import { wrapped } from './daily.js?v=faa609b0';
+import { twoLines, HEALTH_NUMS } from './after.js?v=faa609b0';
+import { incomeCovers } from './flow.js?v=faa609b0';
+import { retireBlank } from './waits.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -84,10 +86,13 @@ export const CALCS = {
   wrapped, // the year in review (daily.js)
   // Lean to Fat: the sizes of life work could become optional at (later.js works them out).
   fats(p, now) {
-    const k = kinds(p, {}, now);
+    const k = /** @type {any[]} */ (kinds(p, {}, now)),
+      cover = incomeCovers(p),
+      draw = pct1(drawOf(p));
+    if (cover) return { state: 'covered', say: cover.say, draw };
     if (!k) return { state: 'none' };
-    const rows = k.map(x => [x.name, `${money(x.number)}, ${x.age ? `about age ${x.age}` : 'not in view yet'}`]);
-    return { state: 'ok', rows, low: money(k[0].number), high: money(k.at(-1).number), draw: pct1(drawOf(p)) };
+    const rows = k.map(x => [x.name, x.show + (x.to ? '' : `, ${x.age ? `about age ${x.age}` : 'not in view yet'}`)]);
+    return { state: 'ok', rows, low: k.find(x => !x.to).show, high: k.at(-1).show, draw };
   },
   // Two plans from the same numbers: the one that costs the least, and the one that keeps what brings joy.
   twoPlans(p, now) {
@@ -169,16 +174,21 @@ export const CALCS = {
   },
   // The Conscious Spending Plan (Ramit Sethi, I Will Teach You To Be Rich): four buckets as shares of take-home.
   csp(p) {
-    const t = takeHome(p).v,
-      fun = val(p, 'spend_fun') ?? 0,
+    const t = takeHome(p).v;
+    if (!t) return { state: 'none' };
+    // A part of the spending with no name yet is not zero, and neither is a retirement amount nobody gave.
+    if (SPEND_KEYS.some(k => val(p, k) == null))
+      return { state: 'unsplit', bare: true, to: 'q/spend_split?from=plan', go: 'Split it' };
+    const fun = val(p, 'spend_fun'),
       fixed = (spending(p).v ?? 0) - fun + (minimums(p).v ?? 0),
       invest = both(p, 'retire_monthly'),
       save = Math.max(0, leftOver(p).v ?? 0);
-    if (!t) return { state: 'none' };
     return {
       state: 'ok',
-      ...each(money, { take: t, fixedAmt: fixed, investAmt: invest, saveAmt: save, funAmt: fun }),
-      ...each(pct, { fixed: fixed / t, invest: invest / t, save: save / t, fun: fun / t }),
+      ...(retireBlank(p) ? { to: 'q/retire_monthly?from=plan', go: 'Add what goes to retirement' } : {}),
+      invest: retireBlank(p) ? 'Not counted yet' : `${money(invest)}, ${pct(invest / t)}`,
+      ...each(money, { take: t, fixedAmt: fixed, saveAmt: save, funAmt: fun }),
+      ...each(pct, { fixed: fixed / t, save: save / t, fun: fun / t }),
     };
   },
   // The score follows the road (Eli, Dec 12 2026): the step you are on, how far along it you are, and under it the

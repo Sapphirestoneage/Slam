@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The five numbers beside the questions (math/five.js). On a wide screen they stand to the right and fill in with
 // each answer, so a coach on a call sees them move. On a phone they are one slim line under the question.
-import { h, btn, isWide, math } from '../ui.js?v=0da269b2';
-import { five } from '../math/five.js?v=0da269b2';
+import { h, btn, isWide, math } from '../ui.js?v=faa609b0';
+import { five } from '../math/five.js?v=faa609b0';
 
 // The retirement number, once someone asked to see it in a month that comes up short. It rests again on the next visit.
 let shown = false,
@@ -71,7 +71,9 @@ export function fiveBeside(p, go, main) {
         'summary',
         {},
         h('span', {}, `Your numbers so far: ${known} of 5`),
-        gap.value ? h('strong', {}, `${gap.value}${gap.value.endsWith('short') ? '' : ' left'} a month`) : null
+        gap.value && gap.state !== 'typical' // a typical month is not theirs yet: it shows in the list, marked as typical
+          ? h('strong', {}, `${gap.value}${gap.value.endsWith('short') ? '' : ' left'} a month`)
+          : null
       ),
       fiveList(p, go)
     )

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What still waits for a balance. A line on the lists with no number yet is not zero: every ratio and every one of
 // the five numbers (five.js) that reads it says so instead of counting on it.
-import { blankDebts, blankAccounts, soFar, business, leftOver } from './picture.js?v=0da269b2';
-import { nameIn } from './flow.js?v=0da269b2';
-import { money } from './fmt.js?v=0da269b2';
-import { isRetired } from './income.js?v=0da269b2';
+import { blankDebts, blankAccounts, soFar, business, leftOver, val } from './picture.js?v=faa609b0';
+import { nameIn } from './flow.js?v=faa609b0';
+import { money, listed } from './fmt.js?v=faa609b0';
+import { isRetired, blankSources, sourceName } from './income.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What each ratio reads from the lists. A balance not given yet is not zero, so the ratio waits for it instead of
@@ -24,6 +24,9 @@ export function waiting(p) {
   if (blankAccounts(p, ['home']).length) out.push('home');
   return out;
 }
+// What goes to retirement before pay lands, for someone with pay who has not said: a blank, so not a zero.
+/** @param {Plan} p */
+export const retireBlank = p => ['job', 'gigs', 'self'].includes(p.a?.work) && val(p, 'retire_monthly') == null;
 const WAITS_FOR = {
   debt: 'what you owe',
   cash: 'your cash',
@@ -60,20 +63,23 @@ const few = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function notCounted(p) {
   const debts = blankDebts(p),
     accts = blankAccounts(p),
+    pay = blankSources(p), // money coming in with no amount: what is left each month waits for it, and so do the dates
     cash = blankAccounts(p, ['cash']),
-    all = [...debts, ...accts],
+    lists = [...debts, ...accts],
+    all = [...lists, ...pay],
     invested = blankAccounts(p, ['retire', 'invest']),
-    both = [...debts, ...cash],
+    // With nothing owed the debt date needs no month.
+    paid = [...debts, ...cash, ...((p.debts ?? []).length ? pay : [])],
     on = {
       owed: debts,
-      left: debts,
+      left: [...debts, ...pay],
       have: accts,
       cash,
       starter: cash,
-      paid: both,
-      full: both,
+      paid,
+      full: [...debts, ...cash, ...pay],
       invested,
-      nw: all,
+      nw: lists,
       fi: all,
     },
     // What is counted so far, for "at least": the lines that do have an amount.
@@ -85,18 +91,27 @@ export function notCounted(p) {
     },
     of = what => on[what] ?? blankAccounts(p, [what]); // or one bucket by its name
   // Two lines of one name ("Credit card") are told apart the way their list numbers them: #1, #2.
-  const listOf = x => (debts.includes(x) ? 'debts' : 'accounts'),
-    named = x => nameIn(p[listOf(x)], x);
+  const listOf = x => (pay.includes(x) ? 'sources' : debts.includes(x) ? 'debts' : 'accounts'),
+    named = x => (pay.includes(x) ? sourceName(x) : nameIn(p[listOf(x)], x));
+  // "2 debts and 1 income line have no amount yet", or '' for none.
+  const tell = xs =>
+    listed(
+      [
+        [debts, 'debt'],
+        [accts, 'account'],
+        [pay, 'income line'],
+      ]
+        .map(([l, w]) => [/** @type {any[]} */ (l).filter(x => xs.includes(x)).length, w])
+        .filter(([n]) => n)
+        .map(([n, w]) => few(n, w))
+    ) + (xs.length ? ` ${xs.length === 1 ? 'has' : 'have'} no amount yet` : '');
   const needs = what => (of(what).length ? `needs ${few(of(what).length, 'amount')}` : null);
   return {
     n: all.length,
     // One line each, to tap: the list it is on and its id open that line.
     lines: all.map(x => ({ id: x.id, list: listOf(x), label: named(x) })),
-    say: all.length
-      ? [debts.length && few(debts.length, 'debt'), accts.length && few(accts.length, 'account')]
-          .filter(Boolean)
-          .join(' and ') + ` ${all.length === 1 ? 'has' : 'have'} no amount yet`
-      : '',
+    say: tell(all),
+    why: what => tell(of(what)), // the same, only the lines that one number waits for
     needs,
     // A total in words: v when every line is in. With a line missing it is "at least" what is counted so far. Net
     // worth with a blank debt has no floor, so it waits; so does a total with nothing in it, and what is left a month.

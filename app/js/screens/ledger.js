@@ -3,16 +3,16 @@
 // its kind: the bank (from banks that make that kind), a nickname (from that bank's cards), the balance, and for debts
 // the rate (a 0% rate asks about the promo) and the minimum. Every number gets
 // Guess / Close / Exact. The add buttons sit under the list.
-import { h, btn } from '../ui.js?v=0da269b2';
-import * as store from '../store.js?v=0da269b2';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=0da269b2';
-import { reorder } from './jobs.js?v=0da269b2';
-import { itemName } from '../flow.js?v=0da269b2';
-import { money } from '../math/fmt.js?v=0da269b2';
-import { nameIn } from '../math/flow.js?v=0da269b2';
-import { adder } from './ledger-add.js?v=0da269b2';
-import { totalRow } from './total.js?v=0da269b2';
-import { lineEditor, missing } from './ledger-line.js?v=0da269b2';
+import { h, btn } from '../ui.js?v=faa609b0';
+import * as store from '../store.js?v=faa609b0';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=faa609b0';
+import { reorder } from './jobs.js?v=faa609b0';
+import { itemName } from '../flow.js?v=faa609b0';
+import { money } from '../math/fmt.js?v=faa609b0';
+import { nameIn } from '../math/flow.js?v=faa609b0';
+import { adder } from './ledger-add.js?v=faa609b0';
+import { totalRow } from './total.js?v=faa609b0';
+import { lineEditor, missing } from './ledger-line.js?v=faa609b0';
 
 const TOP = {
   debts: ['card', 'student', 'car', 'mortgage'],
@@ -315,8 +315,8 @@ export function ledger(step, p, next, at = null, totalQ = null) {
       return h(
         'p',
         { class: 'tip' },
-        'You own your home. Have a mortgage? Add it below. Its payment is already in Home ' +
-          'spending, so it only counts toward what you owe.'
+        'You own your home. Have a mortgage? Add it below. Its payment is part of Home ' +
+          'spending, so here it only counts toward what you owe.'
       );
     if (!isDebt && !items.some(x => x.kind === 'home'))
       return h('p', { class: 'tip' }, 'You own your home. Add its value below so your net worth is real.');

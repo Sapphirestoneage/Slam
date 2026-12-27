@@ -6,8 +6,8 @@
 //   takeCredit   the person said Yes to one row: only then is it written, as Close (a report lags a statement)
 // The three bureaus print the same things under different labels, so the reader goes by label, not by place on the
 // page. A report it cannot make rows of gives none, and the screen offers the same rows as taps. Pure.
-import { DEBT_KINDS, GONE } from './rules.js?v=0da269b2';
-import { num } from './docpaper.js?v=0da269b2';
+import { DEBT_KINDS, GONE } from './rules.js?v=faa609b0';
+import { num } from './docpaper.js?v=faa609b0';
 
 /** @typedef {import('../types.js').Plan} Plan */
 

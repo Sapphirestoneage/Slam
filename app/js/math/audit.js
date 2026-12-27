@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answers, answered, laterLevels } from '../flow.js?v=0da269b2';
-import { labelOf, MONTHS_FOR } from './flow.js?v=0da269b2';
-import { sourceChecks, sourceName, monthly } from './income.js?v=0da269b2';
-import { GONE, DEBT_KINDS } from './rules.js?v=0da269b2';
-import { REF } from './ref.js?v=0da269b2';
+import { steps, answers, answered, laterLevels, shortOf } from '../flow.js?v=faa609b0';
+import { labelOf, MONTHS_FOR } from './flow.js?v=faa609b0';
+import { sourceChecks, sourceName, monthly } from './income.js?v=faa609b0';
+import { GONE, DEBT_KINDS } from './rules.js?v=faa609b0';
+import { REF } from './ref.js?v=faa609b0';
 import {
   val,
   realDebts,
@@ -19,10 +19,10 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=0da269b2';
-import { GOALS } from './goalplans.js?v=0da269b2';
-import { totals } from './waits.js?v=0da269b2';
-import { money, pct, num } from './fmt.js?v=0da269b2';
+} from './picture.js?v=faa609b0';
+import { GOALS } from './goalplans.js?v=faa609b0';
+import { totals } from './waits.js?v=faa609b0';
+import { money, pct, num } from './fmt.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -222,7 +222,7 @@ export function profile(p, data, now = new Date()) {
       skip = p.st?.[s.key] === 'skip';
     return {
       // Two to four plain words; the question itself shows on Change. A homeowner's home line does not say "Rent".
-      label: s.q.shortBy?.[a[s.q.askKey]] ?? s.q.short ?? s.ask,
+      label: shortOf(s.q, p) ?? s.ask,
       ask: s.ask,
       value: text ?? (skip ? (s.q.alt ?? 'Skipped') : 'Not answered yet'),
       sure: text ? sureOf(p.st?.[s.key]) : null,

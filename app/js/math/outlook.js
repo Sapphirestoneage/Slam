@@ -16,16 +16,16 @@ import {
   spending,
   minimumOf,
   rateOf,
-} from './picture.js?v=0da269b2';
-import { retirement, returnOf, drawOf } from './retire.js?v=0da269b2';
-import { debtPlan } from './moves.js?v=0da269b2';
-import { ladder, nameIn } from './flow.js?v=0da269b2';
-import { forecast } from './forecast.js?v=0da269b2';
-import { taxes } from './tax.js?v=0da269b2';
-import { isRetired } from './income.js?v=0da269b2';
-import { notCounted, gapFirst } from './waits.js?v=0da269b2';
-import { RULES, DEBT_KINDS } from './rules.js?v=0da269b2';
-import { money, pct, months as span, localDay } from './fmt.js?v=0da269b2';
+} from './picture.js?v=faa609b0';
+import { retirement, returnOf, drawOf } from './retire.js?v=faa609b0';
+import { debtPlan } from './moves.js?v=faa609b0';
+import { ladder, nameIn, incomeCovers } from './flow.js?v=faa609b0';
+import { forecast } from './forecast.js?v=faa609b0';
+import { lifePay } from './gaps.js?v=faa609b0';
+import { isRetired } from './income.js?v=faa609b0';
+import { notCounted, gapFirst } from './waits.js?v=faa609b0';
+import { RULES, DEBT_KINDS } from './rules.js?v=faa609b0';
+import { money, pct, months as span, localDay } from './fmt.js?v=faa609b0';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The two debt dates, in months from now (Eli, Dec 12 2026): heavy debt (8% and up) gone, and all debt gone. The plan
@@ -113,19 +113,22 @@ export function growth(p, now = new Date()) {
     vals.push(Math.round(b));
     for (let m = 0; m < 12; m += 1) b = b * G + ret.monthly;
   }
-  const fc = forecast(p, now);
+  const fc = forecast(p, now),
+    cover = incomeCovers(p); // nothing to reach: no line to cross, and no age
   const how =
     `Starts with ${money(ret.invested)} invested. Today\u2019s pace adds ${money(ret.monthly)} a month. Your plan adds ` +
     `what is left over once each step before investing is done. Both grow ${pct(returnOf(p))} a year after inflation. ` +
-    `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
-    `${money(ret.fiHealth)} for health and insurance.`;
+    (cover?.say ??
+      `The FI line is ${money(fc.fi)}: a year of everyday spending after work stops divided by ${pct(drawOf(p))}, plus ` +
+        `${money(ret.fiHealth)} for health and insurance.`);
   return {
     ages,
     vals,
     plan: ages.map((_, i) => fc.vals[i] ?? null),
-    fi: fc.fi,
-    fiAge: ret.fiAge,
-    planAge: fc.fiAge,
+    fi: cover ? null : fc.fi,
+    fiAge: cover ? null : ret.fiAge,
+    planAge: cover ? null : fc.fiAge,
+    say: cover?.say ?? null,
     how,
   };
 }
@@ -193,6 +196,7 @@ export function outlook(p, now = new Date()) {
     debtFree: dd.all,
     onTrack: ret.onTrack,
     heavyFree: dd.heavy,
+    retired: isRetired(p), // work has stopped: no age to compare
   };
 }
 
@@ -245,9 +249,8 @@ export function safety(p) {
     debts = realDebts(p),
     nc = notCounted(p),
     a = p.a ?? {};
-  // A year of pay: before tax when the tax questions are answered, else take-home.
-  const pay = taxes(p)?.gross ?? (takeHome(p).v ?? 0) * 12,
-    need = pay * RULES.lifeTimes;
+  const pay = lifePay(p),
+    need = pay.year * RULES.lifeTimes;
   const items = [
     ['Health coverage', a.health && a.health !== 'idk' ? a.health !== 'none' : null],
     ld.hold
@@ -261,8 +264,8 @@ export function safety(p) {
       : null,
     bucket(p, 'retire') > 0 ? ['Beneficiaries named', a.benef ? a.benef === 'yes' : null] : null,
     // From the protection questions (Level 4). Each shows once it is answered.
-    a.life_amt != null && pay
-      ? [`Life insurance of ${RULES.lifeTimes} times your pay (${money(need)})`, a.life_amt >= need]
+    a.life_amt != null && need
+      ? [`Life insurance of ${RULES.lifeTimes} times your ${pay.name} (${money(need)})`, a.life_amt >= need]
       : null,
     a.disability ? ['Income covered if you cannot work', a.disability === 'yes'] : null,
     a.will ? ['A will, up to date', a.will === 'yes'] : null,
