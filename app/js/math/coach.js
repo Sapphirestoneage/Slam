@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=8b41b3b3';
-import { labelOf } from './flow.js?v=8b41b3b3';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=8b41b3b3';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=8b41b3b3';
-import { thingsToDo } from './todo.js?v=8b41b3b3';
-import { audit, profile, said } from './audit.js?v=8b41b3b3';
-import { sourceName, monthly } from './income.js?v=8b41b3b3';
-import { learned } from './actual.js?v=8b41b3b3';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=8b41b3b3';
-import { brief } from './levels.js?v=8b41b3b3';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=8b41b3b3';
-import { timeOff } from './forecast.js?v=8b41b3b3';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=c7097efe';
+import { labelOf } from './flow.js?v=c7097efe';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=c7097efe';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=c7097efe';
+import { thingsToDo } from './todo.js?v=c7097efe';
+import { audit, profile, said } from './audit.js?v=c7097efe';
+import { sourceName, monthly } from './income.js?v=c7097efe';
+import { learned } from './actual.js?v=c7097efe';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=c7097efe';
+import { brief } from './levels.js?v=c7097efe';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=c7097efe';
+import { timeOff } from './forecast.js?v=c7097efe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.

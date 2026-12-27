@@ -5,17 +5,17 @@
 // What was spent comes from the two places that exist: the bank and card files brought in (math/actual.js keeps each
 // month's totals) and spending logged in the money log (math/keep.js). Nothing here changes how much the plan sets
 // aside. Pure, except coverFrom, which store.change calls.
-import { RULES } from './rules.js?v=8b41b3b3';
-import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=8b41b3b3';
-import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=8b41b3b3';
-import { keyDates } from './outlook.js?v=8b41b3b3';
-import { GROUPS } from './actual.js?v=8b41b3b3';
-import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=8b41b3b3';
-import { retiredDraw } from './flow.js?v=8b41b3b3';
-import { drawOf, returnOf } from './retire.js?v=8b41b3b3';
-import { taxes, taxOn } from './tax.js?v=8b41b3b3';
-import { taxPlace, pileMix } from './later.js?v=8b41b3b3';
-import { timeOff, thisMonth } from './forecast.js?v=8b41b3b3';
+import { RULES } from './rules.js?v=c7097efe';
+import { val, takeHome, spending, minimums, leftOver, SPEND_KEYS } from './picture.js?v=c7097efe';
+import { goalPlans, afterGoals, goalPile } from './goalplans.js?v=c7097efe';
+import { keyDates } from './outlook.js?v=c7097efe';
+import { GROUPS } from './actual.js?v=c7097efe';
+import { money, pct, monthYear, addMonths, localDay } from './fmt.js?v=c7097efe';
+import { retiredDraw } from './flow.js?v=c7097efe';
+import { drawOf, returnOf } from './retire.js?v=c7097efe';
+import { taxes, taxOn } from './tax.js?v=c7097efe';
+import { taxPlace, pileMix } from './later.js?v=c7097efe';
+import { timeOff, thisMonth } from './forecast.js?v=c7097efe';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The catch-all: spending logged with no group lands here, and wants are paid from here.

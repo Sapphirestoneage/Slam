@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A picture of one milestone to share, on the page Share (math/together.js shareCards). No amount and no name is on it.
 // The picture is drawn on this device; it leaves only when the person saves it or picks where to send it.
-import { h, btn, chip, toast } from '../ui.js?v=8b41b3b3';
-import { shareCards } from '../math/together.js?v=8b41b3b3';
+import { h, btn, chip, toast } from '../ui.js?v=c7097efe';
+import { shareCards } from '../math/together.js?v=c7097efe';
 
 const SIDE = 1080; // a square, the size most apps show
 let picked = null;

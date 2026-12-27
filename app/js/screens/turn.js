@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "Turn it", under the growth chart: every version of the plan as a layer (math/layers.js), each a small line chart
 // on one shared scale. Three faces, turned with the arrows: money, life (goals) and both. Closed until tapped.
-import { h, btn, chip, math } from '../ui.js?v=8b41b3b3';
-import { lineChart } from '../chart.js?v=8b41b3b3';
-import { layers } from '../math/layers.js?v=8b41b3b3';
-import { short, money } from '../math/fmt.js?v=8b41b3b3';
+import { h, btn, chip, math } from '../ui.js?v=c7097efe';
+import { lineChart } from '../chart.js?v=c7097efe';
+import { layers } from '../math/layers.js?v=c7097efe';
+import { short, money } from '../math/fmt.js?v=c7097efe';
 
 const FACES = [
   ['Money over time', 'Your invested money by age, on each version of your plan. All on one scale.'],
