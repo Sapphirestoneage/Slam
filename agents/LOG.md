@@ -17,6 +17,14 @@ Next: (the queue line now on top)
 
 ## Entries
 
+### 2026-12-27 scout
+Inside: no builder entry since Dec 26, while about 280 commits and the big launch went to `main` by chat. Line 5 still reads Not yet in the last entry, line 4 cannot be checked (`effort.cjs` counts the old web app), nothing is Blocked. Ready lines 8 and 9 look built already.
+Outside, read today: Boldin, ProjectionLab, Monarch and YNAB release notes, eMoney's Dec 2 release, Kitces for December. Rocket Money: nothing new since its September assistant. FIRE forums: no thread could be opened, so nothing from them was used.
+Dropped, SLAM has it: a read-only shared plan (Boldin, Dec 10), documents read with each value confirmed (eMoney, Dec 2), 2027 limits (ProjectionLab 5.0.1), card interest as its own line (YNAB, Oct 7).
+Added: Ready 11 fund fees by tap (small), Ready 12 Medicare premium tiers (medium); Better, old features 4, money before 59 and a half (small); Better, fast and lean 5, catch this folder up with the launch (small). Big bets: a client's AI assistant reads the plan, read only.
+Panel, in short: the Money Guy Show and Mr. Money Mustache both put fees first; Brad and Jonathan and Mindy Jensen care most about money before 59 and a half; Alexis sees none of it unless it is one tap and folded; Tom wants the Medicare tiers and the AI door, Scott Galloway asks what is left for SLAM when every assistant tracks spending.
+Next: unchanged, item 0 of Ready. The scout would do "catch up with the launch" before anything new; that is Eli's call.
+
 ### 2026-12-26 trim and folders, from a chat with Eli
 Result: on the branch `organize-1`, not on `beta` yet: SLAM-NIGHT-1 was working there
 Before and after: first screen on a slow phone 1.6 to 1.1-1.4 seconds; 314 written-out copies of the same six layout pieces to one each; 136 files in 2 flat folders to 17 folders by subject; 192 pictures of 192 the same

@@ -18,6 +18,8 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 8. Values plan after the financial plan: rank spending by most important, most joy, and most flexible to cut. One screen, taps only. (Line 10. Eli, Dec 25.)
 9. Each goal carries two tags: how fast its cost rises, and how flexible it is. Estimates are fine and are marked as estimates. (Line 10. Eli, Dec 25.)
 10. "What you really need": after the rule-of-thumb number, narrow it to what this person must cover (housing settled means food and transport are left) and show the flexible range. (Line 10. Eli, Dec 25.)
+11. Fund fees by tap: on each investing account, one tap for what it costs a year (index fund, target date fund, an advisor on top, do not know), and the plan shows what the fees take by the age work stops. The fee math is already in the simulator "what a fee costs" (`fees` in `app/js/math/sims-money.js`); reuse it, do not write a second one. Estimates are marked as estimates. Why: the client Eli wants most wants to invest and trusts nobody; today the fee is a number typed into one simulator and no account carries it. (Lines 8, 10. Scout, Dec 27: Boldin shipped fund fee insights on Oct 22, https://www.boldin.com/release-notes.)
+12. Medicare premium tiers by income: the rule table with its source and date, one folded line in the tax view when income two years before 65 or later crosses a tier, and Roth conversions that know where the next tier starts. Shown only to someone near or past 63. It is gap 3 of "Gaps left" in `docs/BENCHMARK.md`; nothing in `app/js` counts it today. Medium: the table and the tax view first, conversions in a second run. (Lines 3, 10. Scout, Dec 27: Boldin shows the income range of each tier since Dec 1, https://www.boldin.com/release-notes; ProjectionLab 4.6 aims its tax strategies at the same cliffs, https://projectionlab.com/changelog.)
 
 ## Better
 
@@ -26,6 +28,7 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 1. Walk every made-up client to the one-page plan and fix the worst thing found. Comes back to the top of this list after it is done. (Lines 1, 2. Eli, Dec 25: "every variation of his clients walked through".)
 2. What is left of the rows marked Rough in `docs/FEATURES.md` (on `beta`), one in a run: goals and life (own amount, odd dates), tuition rows in a bank file, a second adult on the plan, two states, random markets against the history replay, the tax view for a pension. (Lines 3, 8.)
 3. Learn: give the three skills offered something to do or read behind them. The list itself is folded now. (Line 6.)
+4. Money taken from a retirement account before 59 and a half: say what the plan does today for someone who stops work at 50. The age is a rule (`earlyAge` in `app/js/math/rules.js`), but the scout found no place where the 10% extra tax is counted. Either the plan never takes that money early (then say so on the screen, with the bridge it uses), or it does and the 10% is missing (then count it and say the old number was wrong, with the IRS source). (Line 3. Scout, Dec 27: Boldin added this to its projections on Oct 15, https://www.boldin.com/release-notes.)
 
 ### The look (Wednesday, the other weeks)
 
@@ -39,6 +42,7 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 2. Measure the app's first visit again on `beta` (`npm run load`; it was 1.1 seconds to the first tap on Dec 11) and undo what made it slower. (Line 4.)
 3. The app grew from 21,617 to 27,960 lines on `beta` (Eli's ceiling is 30,000). Find the same thing written twice and merge it. (Line 11.)
 4. Rent or buy, retirement and debt math each live in more than one place (the app, the web tools, the game). List the copies, show where their answers differ for the same person, and move one of them to shared math in each run. (Lines 3, 11.)
+5. Catch this folder up with the Dec 27 launch. About 280 commits went to `main` in a week with no entry in `LOG.md`, and `beta` now equals `main`. In one run: move the Ready and Better lines that are built to Done with the proof (the values plan and the cost-rise tag look built: commit 6a65cb4e, `app/js/math/rises.js`), say what item 0 means now that `organize-1` is 4 commits ahead of a `main` that moved on, bring `docs/FEATURES.md` up to date, and write today's numbers as the new starting point: lines of code, seconds to the first screen, the QA.md score of Today. (Lines 11, 12. Scout, Dec 27, from the log.)
 
 ### Safe (Friday, the other weeks)
 
@@ -53,7 +57,7 @@ Each line: what, why (the scorecard line it moves), and where it came from.
 
 ## Big bets, waiting on Eli
 
-(none yet. The idea scout adds here.)
+1. A client's own AI assistant can read their SLAM plan, read only, with their yes each time. Why now: YNAB opened this to ChatGPT, Claude and Gemini on Dec 17 (https://www.ynab.com/release-notes), Monarch on Oct 21 (https://www.monarch.com/whats-new), and Claude has its own bank-linked money dashboard in beta (Kitces, December 2026, https://www.kitces.com/blog/claudes-new-personal-finance-tool-is-an-ai-financial-dashboard-not-a-financial-advisor-for-now-and-more-of-the-latest-in-financial-advisortech-december-2026/). Tracking is turning into something every assistant does; SLAM's part is the plan, the shown math and the coach. Big: a new door into client data, so it needs Eli's yes and a full pass of `SECURITY.md`. A small first step that needs no new door: a "Copy my plan in plain words" button with no account names, to paste anywhere. (Line 10. Scout, Dec 27.)
 
 ## Done
 
