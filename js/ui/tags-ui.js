@@ -35,9 +35,11 @@ function tagControl(ctx, q, value, onChange, { label, key }) {
 }
 
 // ---------- what matters most to you ----------
-export function mattersPicker(ctx) {
+// block: the caret this picker moves into once the list has a word (mattersBlock's id). It opens with it, so the first tap
+// leaves the words where they are.
+export function mattersPicker(ctx, { block = null } = {}) {
   const list = mattersOf(ctx.store.doc), full = list.length >= TG_MATTERS_TOP;
-  const save = next => ctx.store.setDoc('profile', { whatMatters: next });
+  const save = next => { if (block && !list.length) S.openBlock(`matters:${block}`); ctx.store.setDoc('profile', { whatMatters: next }); };
   const words = [...TG_MATTERS, ...list.filter(w => !TG_MATTERS.some(m => tgSame(m, w)))];
   const chip = w => { const i = list.findIndex(m => tgSame(m, w)), on = i >= 0;
     return h('button.pick', { type: 'button', 'aria-pressed': String(on), 'aria-label': on ? `${w}, number ${i + 1}` : w, 'data-focus': `matters:${w}`,
@@ -107,7 +109,7 @@ function tagsBody(app, ctx) {
     h('p.muted.small', { style: { margin: 0 } }, 'Tap what fits and skip the rest. A tag changes none of your numbers: it shows where your money goes, sorted your way.'),
     h('div.row-line', { style: { gap: '8px' } }, S.toggle(TG_QUESTIONS.map(([k, , short]) => [k, short]), q, v => { UI.q = v ?? 'need'; ctx.refresh(); }, { label: 'Which tag' })),
     h('p.small', { style: { margin: 0 } }, `${TIPS[q]}.`),
-    q === 'serves' ? (T.matters.length ? mattersBlock(ctx, 'budget') : mattersPicker(ctx)) : null,
+    q === 'serves' ? (T.matters.length ? mattersBlock(ctx, 'budget') : mattersPicker(ctx, { block: 'budget' })) : null,
     canTag ? totalsOf(ctx, T, q) : null, q === 'need' ? payLine(T) : null, canTag ? [...owedNotes(app, T.owed), apartLine(T)] : null,
     canTag ? h('div.tag-lines', { 'data-q': q }, groups.map(group)) : null,
     h('div.row-line', { style: { gap: '8px' } }, S.button('Rank what to fund and what to remove', { size: 'small', iconName: 'right', tip: 'Plan, Goals: two lists made from these tags', onClick: () => land(app, '#/plan/goals', { focus: 'sec:goals:ranked' }) })),
@@ -115,7 +117,7 @@ function tagsBody(app, ctx) {
       h('span', {}, `Each line's month (your share), added up by its tag${T.debts == null ? '' : `, and your debt payments`}: ${money(T.total)} in all. A line not tagged stays in the total and says so.`),
       T.blank ? h('span', {}, `${lines(T.blank)} with no amount yet: counted apart, never as $0.`) : null,
       T.loose > 0 ? h('span', {}, `${money(T.loose)} is typed on a group itself (${T.looseGroups.map(g => g.name).join(', ')}). Add lines under it to tag them.`) : null,
-      T.debts == null ? null : h('span', {}, `Needs: ${T.need.rows[0].lines == null ? '' : `${money(T.need.rows[0].lines)} of lines tagged Need + `}${money(T.debts)} of debt payments = ${money(T.need.rows[0].amt)}. Debt payments: ${T.owed.rows.map(r => `${r.name} ${money(r.amt)}`).join(', ')}${T.owed.twice > 0 ? `, less ${money(T.owed.twice)} that is a Budget line too` : ''}. Each is the payment you have on Debt, or a card's minimum when you typed none. A card you pay in full is not here: what you put on it is on your Budget already.`),
+      T.debts == null ? null : h('span', {}, `Needs: ${T.need.rows[0].lines == null ? '' : `${money(T.need.rows[0].lines)} of lines tagged Need + `}${money(T.debts)} of debt payments = ${money(T.need.rows[0].amt)}. Debt payments: ${T.owed.rows.map(r => `${r.name} ${money(r.amt)}`).join(', ')}${T.owed.twice > 0 ? `, less ${money(T.owed.twice)} that is a Budget line too` : ''}. Each is the payment you have on Debt, not the minimum: a card you pay more on counts for what you pay. With no payment typed, a card counts at its minimum. A card you pay in full is not here: what you put on it is on your Budget already.`),
       h('span', {}, 'It is the Budget\'s own month. Money saved is not in it: that is not spending.'),
       h('span', {}, 'Needs and wants are the ones of the 50/30/20 budget: Elizabeth Warren and Amelia Warren Tyagi, All Your Worth. It works on take-home pay, and it counts the home payment and minimum debt payments as needs.')), { label: 'Show the math' }));
 }

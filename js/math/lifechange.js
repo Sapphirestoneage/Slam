@@ -68,7 +68,8 @@ function lcKeep(x, ref, age) {
 export function lcDream(x, ref, { cost, retired = false } = {}) {
   const dream = { ...x, spendingAfter: cost * 12 }, a = lcOutcome(x, ref, { retired }), b = lcOutcome(dream, ref, { retired }), at = retired ? x.age : a.age ?? b.age;
   const needed = p => (at == null ? null : lcNeeded(p, ref, at, { mixOf: x })), later = !retired && a.age != null && (b.age == null || b.age > a.age);
-  return { plan: { ...a, monthly: x.spendingAfter / 12, needed: needed(x) }, dream: { ...b, monthly: cost, needed: needed(dream) }, at, gap: cost - x.spendingAfter / 12, later, keep: later ? lcKeep(dream, ref, a.age) : 0,
+  const day = at == null ? null : lifetime({ ...x, retireAge: at }, ref).atStop, have = day ? day.taxable + day.pretax + day.roth : null; // what the plan as it is holds that day (retired: today)
+  return { have, plan: { ...a, monthly: x.spendingAfter / 12, needed: needed(x) }, dream: { ...b, monthly: cost, needed: needed(dream) }, at, gap: cost - x.spendingAfter / 12, later, keep: later ? lcKeep(dream, ref, a.age) : 0,
     retired, today: x.age, eases: lcEases(x), until: lcUntil(x).text };
 }
 // Amounts to tap for that month: a quarter more than the plan counts now, half more, and double, to the nearest $100.
@@ -161,11 +162,29 @@ export function lcPensionWords(E, money, { top = null } = {}) {
   ].filter(Boolean) };
 }
 // Lead: what it does to the age, and to the amount needed at the same age. keep: what would hold the age. gap: the two months side by side.
-export function lcDreamWords(D, money, { top = null } = {}) {
+// month: { left: what is left in the month now (M27, below zero: short; null: not known), counted: the plan already counts
+// what is left as going in }. Said beside what more to save, so the same money is never asked for as if it were free.
+function lcMonthWords(keep, month, up) {
+  const left = month?.left ?? null;
+  if (left == null) return '';
+  if (left <= -0.5) return ` Your month is ${up(-left)} short now, so that is about ${up(Math.ceil(keep / 10) * 10 - left)} a month to find in all.`;
+  if (left < 0.5) return ' Nothing is left in your month now, so all of it is still to find.';
+  if (month.counted) return ` Your plan already counts the ${up(left)} left in your month, so this is on top of that: more coming in or less going out.`;
+  const rest = Math.ceil(keep / 10) * 10 - left;
+  return rest <= 0 ? ` Your month has ${up(left)} left that your plan does not count as saved: that covers it.` : ` Your month has ${up(left)} left that your plan does not count as saved, so about ${up(rest)} is still to find.`;
+}
+// What it takes next to what there is, so an amount is never read as a debt or as all still to come.
+function lcTakes(D, money) {
+  const need = D.dream.needed == null ? 0 : near(D.dream.needed), have = near(D.have ?? 0);
+  if (!need || D.have == null || need === near(D.plan.needed ?? 0)) return ''; // the same as the plan as it is: nothing to add
+  const short = need > have ? `, about ${money(need - have)} short of that` : '';
+  return D.retired ? `. Lasting that long takes about ${money(need)}. You have about ${money(have)}${short}` : `. Stopping at ${D.at} takes about ${money(need)}. Your plan has about ${money(have)} by then${short}`;
+}
+export function lcDreamWords(D, money, { top = null, month: now = null } = {}) {
   const o = { retired: D.retired, today: D.today }, month = `the ${money(D.plan.monthly)} a month your plan counts now`, up = v => money(Math.ceil(v / 10) * 10);
-  return { lead: `At ${money(D.dream.monthly)} a month, ${next(D.dream, D.plan, { than: `on ${month}`, beside: month }, o)}${amount(D.dream, D.plan, money, D.retired)}.`,
+  return { lead: `At ${money(D.dream.monthly)} a month, ${next(D.dream, D.plan, { than: `on ${month}`, beside: month }, o)}${lcTakes(D, money)}.`,
     gap: Math.abs(D.gap) < 1 ? null : `That is ${money(Math.abs(D.gap))} a month ${D.gap > 0 ? 'more' : 'less'} than your plan counts ${D.retired ? 'now' : 'once work stops'}.`,
-    keep: !D.later ? null : D.keep != null ? `To live it from ${D.plan.age}, the age your plan has now: save about ${up(D.keep)} a month more from today until then.`
+    keep: !D.later ? null : D.keep != null ? `To live it from ${D.plan.age}, the age your plan has now: save about ${up(D.keep)} a month more from today until then.${lcMonthWords(D.keep, now, v => money(Math.round(v)))}`
       : D.plan.age <= D.today ? 'Work is optional today on what your plan counts now, so no working year is left before it to save more in. The later age is what this one asks.'
         : `Saving more is not enough on its own to live it from ${D.plan.age}. A later age, a smaller cost or some income after that does it.`,
     basis: lcBasis(D.dream.last, { retired: D.retired, eases: D.eases, top, until: D.until }), math: [

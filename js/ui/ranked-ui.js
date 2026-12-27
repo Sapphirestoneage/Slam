@@ -62,12 +62,12 @@ function mover(ctx, R, id) {
 
 function body(app, ctx) {
   const R = read(ctx), tagLines = () => S.button('Tag your lines', { size: 'small', iconName: 'right', tip: 'Cash flow, Budget: need or want, whose value, what it serves', onClick: () => land(app, '#/cash-flow/budget', { focus: 'sec:budget:tags' }) });
-  if (!R.ready) return h('div.stack', { style: { gap: '12px' } }, h('p.muted', { style: { margin: 0 } }, 'Two short lists in your own order: what to fund first and what to remove first. Start with what matters most to you. Then tag your Budget lines, or give a milestone a date and an amount.'), mattersPicker(ctx), h('div', {}, tagLines()));
+  if (!R.ready) return h('div.stack', { style: { gap: '12px' } }, h('p.muted', { style: { margin: 0 } }, 'Two short lists in your own order: what to fund first and what to remove first. Start with what matters most to you. Then tag your Budget lines, or give a milestone a date and an amount.'), mattersPicker(ctx, { block: 'goals' }), h('div', {}, tagLines()));
   const O = R.remove.out, words = rkCoverWords(R.cover, money), C = R.cover;
   const left = [O.needs ? `${O.needs} ${O.needs === 1 ? 'need' : 'needs'}` : null, O.keep ? `${lines(O.keep)} you marked Keep` : null, O.untagged ? `${lines(O.untagged)} not tagged${O.untaggedAmt != null ? ` (${money(O.untaggedAmt)} a month)` : ''}` : null, O.blank ? `${O.blank} with no amount yet` : null].filter(Boolean);
   return h('div.stack', { style: { gap: '14px' } },
     h('p.muted.small', { style: { margin: 0 } }, 'Made from the tags on your Budget and your goals with a date. Move a row up or down: the order is yours. It changes none of your numbers.'),
-    R.matters.length ? mattersBlock(ctx, 'goals') : mattersPicker(ctx),
+    R.matters.length ? mattersBlock(ctx, 'goals') : mattersPicker(ctx, { block: 'goals' }),
     listOf('fund', 'Fund first', R.fund.rows, { note: fundNote, head: 'Needs a month', move: mover(ctx, R, 'fund') }), owedNotes(app, R.owed),
     words ? h('p.rk-cover', { style: { margin: 0, fontWeight: 600 } }, words) : null,
     R.remove.rows.length ? listOf('remove', 'Remove first', R.remove.rows, { note: r => cutNote(ctx, r), head: 'Frees a month', move: mover(ctx, R, 'remove') }) : h('div.rk-list', {}, h('div.rk-head', {}, h('h3', {}, 'Remove first')), h('p.muted', { style: { margin: 0 } }, 'Nothing yet. A line tagged Want, or marked Try to cut, shows up here with what it frees a month.')),
