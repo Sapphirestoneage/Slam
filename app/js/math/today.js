@@ -211,8 +211,8 @@ export function fourNumbers(p, now = new Date()) {
   const ahead = nc.n ? null : nextStop(p, now);
   const span = m =>
     m < 3 ? `${Math.round((m * 52) / 12)} weeks` : m < 24 ? `${m} months` : `${Math.round(m / 12)} years`;
-  // More goes out than comes in: the minimums are not covered yet, so every debt date waits on that.
-  const short = (left.v ?? 0) < 0 ? ` That counts on closing the ${money(-left.v)} gap first.` : '';
+  // More goes out than comes in: the minimums are not covered yet, so no debt has a date (waits.js gapFirst).
+  const short = debts.length && gapFirst(p) ? `The date comes once the ${money(-left.v)} monthly gap closes` : '';
   return [
     {
       ...free,
@@ -244,20 +244,24 @@ export function fourNumbers(p, now = new Date()) {
           ? house
             ? 'Only the mortgage'
             : 'No debt'
-          : months == null
-            ? 'Not in view'
-            : monthYear(addMonths(now, months))),
+          : short
+            ? 'Not yet'
+            : months == null
+              ? 'Not in view'
+              : monthYear(addMonths(now, months))),
       sub: nc.needs('paid')
         ? nc.why('paid')
         : !debts.length
           ? house
             ? 'Everything else is paid'
             : 'Nothing owed that counts here'
-          : dd.two
-            ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.${short}`
-            : (left.v ?? 0) > 0
-              ? `Following your plan${house ? ', not counting the mortgage' : ''}`
-              : `On minimums for now.${short}`,
+          : short
+            ? short
+            : dd.two
+              ? `Debt at ${pct(RULES.heavyApr)} and up. All ${house ? 'but the mortgage' : 'debt'} gone ${by(dd.rest)}.`
+              : (left.v ?? 0) > 0
+                ? `Following your plan${house ? ', not counting the mortgage' : ''}`
+                : 'On minimums for now.',
       how:
         debts.length && !nc.needs('paid')
           ? (debts.some(isHeavy)

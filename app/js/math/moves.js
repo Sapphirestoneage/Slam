@@ -39,6 +39,7 @@ import {
   accountMoves,
   hsaMove,
   timeOffMove,
+  autopayMove,
 } from './gaps.js?v=0da269b2';
 import { undated } from './waits.js?v=0da269b2';
 export { debtPlan };
@@ -111,13 +112,7 @@ export function candidates(p, now = new Date()) {
   // Paused student loans have no payment to automate yet.
   const due = debts.reduce((s, d) => s + (p.a?.loans_paused === 'yes' && d.kind === 'student' ? 0 : minimumOf(d)), 0),
     home = debts.filter(d => d.kind === 'mortgage').reduce((s, d) => s + minimumOf(d), 0); // the part Home already has
-  if (due > 0 && p.a?.autopay !== 'yes')
-    add({
-      id: 'autopay',
-      title: 'Put every minimum on autopay',
-      why: `${money(due)} a month${home ? `, ${money(home)} of it your mortgage` : ''}. A missed payment costs a fee and hurts your credit.`,
-      date: addDays(now, 7),
-    });
+  if (due > 0 && p.a?.autopay !== 'yes') add(autopayMove(p, due, home, now));
   const buf = hubBuffer(p);
   if (buf.v && buf.short > 0 && !ld.hold && !(left < 0))
     add({

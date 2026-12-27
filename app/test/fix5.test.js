@@ -415,3 +415,24 @@ test('13: a blank income line is named, and no advice to spend less is given bef
   assert.equal(notCounted(p).n, 0);
   assert.equal(FL.incomeCovers(p).left, 1150);
 });
+
+// 14. Short every month (minimums of $1,578.02 on $140 of checking, a gap of $1,518.02): no screen gives a debt date, and
+// nothing puts more on autopay than checking holds.
+test('14: short each month: no date on any screen, and no autopay checking cannot hold', () => {
+  const p = who('negative'),
+    tile = fourNumbers(p, NOW).find(x => /debt/i.test(x.label)),
+    debt = focus(p, NOW, 'debt').line,
+    waits = 'once the $1,518 monthly gap closes';
+  assert.deepEqual([tile.value, tile.sub], ['Not yet', `The date comes ${waits}`]);
+  assert.equal(debt, `Your debt-free date comes ${waits}: for now more goes out than comes in.`);
+  assert.ok(milestones(p, NOW).every(m => m.can == null && m.canText === 'Once your monthly gap closes'));
+  assert.ok(pathView(p, NOW).every(s => !(s.when instanceof Date)));
+  assert.deepEqual(onePage(p, NOW).dates, []);
+  const list = candidates(p, NOW);
+  assert.ok(!list.some(m => m.id === 'autopay'));
+  const hand = list.find(m => m.id === 'autopay-wait');
+  assert.match(hand.why, /^They come to \$1,578 a month and checking holds \$140, so autopay could bounce/);
+  // With enough in checking the task is autopay again. By hand: 1,578.02 fits in 1,600.
+  p.accounts.find(a => a.kind === 'checking').bal = 1600;
+  assert.ok(candidates(p, NOW).some(m => m.id === 'autopay'));
+});

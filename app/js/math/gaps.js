@@ -12,6 +12,7 @@ import {
   payOf,
   netWorth,
   blankDebts,
+  usableCash,
 } from './picture.js?v=0da269b2';
 import { RULES, GONE } from './rules.js?v=0da269b2';
 import { REF } from './ref.js?v=0da269b2';
@@ -178,6 +179,33 @@ export function spareMove(p, ret, spare, now = new Date()) {
         : 'You can invest it, put it toward a goal, or enjoy it. ') +
       'Set it to move by itself on payday.',
     date: addDays(now, 14),
+  };
+}
+
+// Every minimum on autopay, when the account the bills come out of holds a month of them (the hub, else the checking
+// accounts, else all the cash). With less in there autopay can bounce, and the coach's answer is a reminder for each due
+// date until it does not. home: the part of it that is the mortgage.
+/** @param {Plan} p */
+export function autopayMove(p, due, home, now = new Date()) {
+  const mine = (p.accounts ?? []).filter(x => !x.biz && !x.rough && !GONE.includes(x.status)),
+    hub = mine.filter(x => x.role === 'hub'),
+    from = hub.length ? hub : mine.filter(x => x.kind === 'checking'),
+    holds = from.length ? from.reduce((s, x) => (s == null || x.bal == null ? null : s + x.bal), 0) : usableCash(p),
+    ends = 'A missed payment costs a fee and hurts your credit.';
+  if (holds == null || holds >= due)
+    return {
+      id: 'autopay',
+      title: 'Put every minimum on autopay',
+      why: `${money(due)} a month${home ? `, ${money(home)} of it your mortgage` : ''}. ${ends}`,
+      date: addDays(now, 7),
+    };
+  return {
+    id: 'autopay-wait',
+    title: 'Set a reminder for each minimum’s due date',
+    why:
+      `They come to ${money(due)} a month and ${from.length ? 'checking' : 'your cash'} holds ${money(holds)}, so autopay ` +
+      `could bounce and cost a fee. Pay each one when money lands. Autopay is next, once a month of them stays in there.`,
+    date: addDays(now, 7),
   };
 }
 

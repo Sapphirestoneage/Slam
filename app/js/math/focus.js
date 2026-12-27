@@ -2,7 +2,7 @@
 // The answer to "What brought you here today?": one line, from the same math as the rest of the plan, that opens the
 // plan and the reveal. Pure: no screen code here.
 import { leftOver, cushion, bigE, toPay, takeHome, couple } from './picture.js?v=0da269b2';
-import { notCounted } from './waits.js?v=0da269b2';
+import { notCounted, gapFirst } from './waits.js?v=0da269b2';
 import { goalPlan } from './goalplans.js?v=0da269b2';
 import { retirement, paceLine, drawOf } from './retire.js?v=0da269b2';
 import { forecast, timeOff } from './forecast.js?v=0da269b2';
@@ -87,6 +87,11 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
       return say(`${owed ? `You owe ${nc.total('owed', owed)}. ` : ''}Your debt-free date ${nc.needs('paid')}.`);
     }
     if (!debts.length) return say(`You don't owe anything that counts here.${next}`);
+    // A month that is short closes its gap first: until then no debt has a date (waits.js gapFirst).
+    if (gapFirst(p))
+      return say(
+        `Your debt-free date comes once the ${money(-left)} monthly gap closes: for now more goes out than comes in.`
+      );
     const plan = debtPlan(p, now);
     // Your 3 things to do get you there: said only when one of them pays debt down.
     const todo = thingsToDo(p, now);
@@ -99,10 +104,7 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
         : ' Your things to do get you there.'
       : left > 0
         ? ` ${dates} already ${two ? 'count' : 'counts'} your left-over money, after the steps that come first.`
-        : left < 0 && ['job', 'gigs', 'self'].includes(p.a?.work)
-          ? ` ${dates} ${two ? 'count' : 'counts'} on closing the ${money(-left)} gap first: for now the minimums ` +
-            'are more than what comes in.'
-          : ` On minimums for now. ${dates} ${two ? 'move' : 'moves'} up as soon as money is left over.`;
+        : ` On minimums for now. ${dates} ${two ? 'move' : 'moves'} up as soon as money is left over.`;
     if (two)
       return say(
         `${HEAVY_GONE} by ${monthYear(addMonths(now, dd.heavy))}. All debt gone by ` +
