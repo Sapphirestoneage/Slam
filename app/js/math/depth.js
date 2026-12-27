@@ -37,6 +37,7 @@ import { thisMonth } from './forecast.js?v=2290ca62';
 import { incomeCovers } from './flow.js?v=2290ca62';
 import { retireBlank } from './waits.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
+import { notCounted } from './waits.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Several numbers shown the same way: each(money, { cash, owed }) gives { cash: '$900', owed: '$4,000' }.
@@ -111,7 +112,10 @@ export const CALCS = {
       j = joy(p),
       keep = j.ready ? [['Joy first keeps', `${j.most.label}, ${money(j.most.amt)} a month`]] : [],
       trim = j.ready && j.least ? [['Joy first trims first', `${j.least.label}, ${money(j.least.amt)} a month`]] : [];
-    return { state: j.ready ? 'joy' : 'plain', rows: [...o.rows.slice(0, 4), ...keep, ...trim], order: o.line };
+    const wait = notCounted(p).needs('paid'); // a line with no amount: what goes to the debts is not known, so no date is
+    const rows = wait ? [['Debt free', wait]] : o.rows.slice(0, 4),
+      order = wait ? `The dates wait: ${notCounted(p).say}.` : o.line;
+    return { state: j.ready ? 'joy' : 'plain', rows: [...rows, ...keep, ...trim], order };
   },
   // The safety net, with help family could give counted by how sure it is.
   safety(p) {

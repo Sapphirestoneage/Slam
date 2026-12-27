@@ -7,7 +7,7 @@ import { drawOf, returnOf, basics } from './retire.js?v=2290ca62';
 import { moveOut } from './edges.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { forecast } from './forecast.js?v=2290ca62';
-import { gapFirst } from './waits.js?v=2290ca62';
+import { noDate } from './waits.js?v=2290ca62';
 import { money, pct } from './fmt.js?v=2290ca62';
 import { healthPile, healthPlan, fiSay } from './after.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
@@ -74,8 +74,9 @@ export function ownHealth(p, fc, everyday, cover = true) {
 /** @param {Plan} p */
 export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {}, now = new Date()) {
   const run = forecast(p, now),
-    gap = gapFirst(p, now),
-    fc = gap && run ? { ...run, vals: [] } : run, // a month that is short: no kind has an age until the gap closes
+    gap = noDate(p, 'fi', now),
+    // A month that is short, or a line with no amount: no kind has an age until that is settled.
+    fc = gap && run ? { ...run, vals: [], fiAge: null } : run,
     monthly = spending(p).v;
   if (!fc || monthly == null) return null;
   const draw = drawOf(p),
