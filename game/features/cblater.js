@@ -2,7 +2,8 @@
    SLAM the Game: features/cblater.js
    PURPOSE     What it is / What it could be, Batch B phase 2c (Nov 27 2026): the way "Money that shows up
                later". Two things the 25 times rule leaves out: steady income that starts later (a pension,
-               retirement income) and a payment that ends (a home loan that is paid off). The first pays
+               retirement income) and a payment that ends (a home loan that is paid off). And the home itself, when the player
+               plans to sell it one day (cbhome.js). The first pays
                part of each year from the age it starts. The second makes each year cost less from the age
                it ends. Three taps ask for them when the profile has none.
    INPUT       The profile, through features/couldbe.js (cbParams: other, ends) and core/engine.js (passives,
@@ -53,7 +54,8 @@ function cbLaterPlan(c) {
           year: e.year,
           from: e.from,
         }))
-      ),
+      )
+      .concat(typeof cbHomeParts === "function" ? cbHomeParts(c) : []) /* cbhome.js: the home that is sold one day */,
     hasPay = !!(X.home && X.home.pmt > 0),
     asks = CBL_ASKS.filter(id => id !== "homeyrs" || hasPay).map(id => {
       const Q = LIFE.find(q => q.id === id),
@@ -74,8 +76,15 @@ function cbLaterPlan(c) {
   delete cnt.later;
   delete cnt.other;
   delete cnt.ends;
+  delete cnt.home;
   const before = cbLy(p, cnt),
-    add = Object.assign({}, cnt, p.other.length ? { other: {} } : {}, p.ends.length ? { ends: {} } : {}),
+    add = Object.assign(
+      {},
+      cnt,
+      p.other.length ? { other: {} } : {},
+      p.ends.length ? { ends: {} } : {},
+      p.home ? { home: {} } : {}
+    ),
     after = parts.length ? cbLy(p, add) : before;
   return {
     applies: parts.length > 0,
@@ -84,6 +93,7 @@ function cbLaterPlan(c) {
     asks,
     hasIncome: p.other.length > 0,
     hasEnds: p.ends.length > 0,
+    hasHome: !!p.home,
     before,
     after,
     receipt: lyReceipt(before.could, after.could),
@@ -103,6 +113,7 @@ function cbLaterDo(how) {
   s.how = s.how || {};
   delete s.count.other;
   delete s.count.ends;
+  delete s.count.home;
   if (how === "no" || !P.applies) {
     delete s.count.later;
     s.how.later = "no";
@@ -110,6 +121,7 @@ function cbLaterDo(how) {
     s.count.later = {};
     if (P.hasIncome) s.count.other = {};
     if (P.hasEnds) s.count.ends = {};
+    if (P.hasHome) s.count.home = {};
     s.how.later = how === "did" ? "did" : "count";
   }
   save();
@@ -155,7 +167,7 @@ function cbLaterBookRows(c) {
         v: sum("income"),
       },
       { id: "cb_laterend", label: "Payments that end, a year (a home loan that is paid off)", v: sum("ends") },
-    ];
+    ].concat(typeof cbHomeBookRows === "function" ? cbHomeBookRows(c) : []); /* cbhome.js: the sale line by line */
   } catch (e) {
     report(e, "cblater.js: cbLaterBookRows");
     return [];
@@ -174,6 +186,20 @@ function cbLaterInfo(c) {
       auto: null,
     },
   };
+}
+/* One part in words: what shows up, how much, and from what age. */
+function cbLaterPart(x) {
+  return (
+    x.name +
+    ": " +
+    (x.kind === "once"
+      ? "about " + cbM(x.sum) + " to invest, once, at " + x.from
+      : cbM(x.year) +
+        (x.kind === "ends" ? " a year less to pay for" : x.kind === "more" ? " a year more to pay for" : " a year") +
+        ", from age " +
+        x.from) +
+    "."
+  );
 }
 /* THE SCREEN of the way. */
 function cbLaterView() {
@@ -201,11 +227,12 @@ function cbLaterView() {
     `<div class="small">A pension pays part of each year from the day it starts. A home loan that is paid off makes each year cost less. The 25 times rule counts neither.</div>` +
     cbWhyRow("later", "cblater") +
     `<div class="stack" style="gap:8px" data-fid="cblater:asks"><b class="small">Up to four taps</b>${asks}</div>` +
+    (typeof cbHomeTile === "function" ? cbHomeTile(c) : "") /* cbhome.js: what happens to the home itself */ +
     (P.applies
       ? cbFold(
           "plan",
           "What shows up, and when",
-          `<div class="tile small" data-fid="cblater:parts"><div class="row between" style="gap:8px"><b>What shows up, and when</b>${cbI("plan")}</div>${P.parts.map(x => `<div>${esc(x.name)}: ${x.kind === "ends" ? cbM(x.year) + " a year less to pay for, from age " + x.from : cbM(x.year) + " a year, from age " + x.from}.</div>`).join("")}</div>`
+          `<div class="tile small" data-fid="cblater:parts"><div class="row between" style="gap:8px"><b>What shows up, and when</b>${cbI("plan")}</div>${P.parts.map(x => `<div>${esc(cbLaterPart(x))}</div>`).join("")}</div>`
         ) /* cbguide.js: behind one tap (run 14, item 2) */ +
         `<div class="tile cbdrop" data-fid="cb:drop"><div class="row between"><span class="dklabel">The drop for you ${cbI("drop")}</span>${kitPill(P.st)}</div><b class="cbdropn">${esc(cbReceiptWords(P.receipt))}</b><div class="tiny muted">${St.counted ? "With these counted, against not counting them." : "If you count it."}</div></div>` +
         `<div class="stack cbways" style="gap:8px">${btn("count", "Count this")}<div class="cbtwo">${btn("did", "Already doing it")}${btn("no", "Not for me")}</div></div>` +
@@ -222,6 +249,7 @@ function cbLaterView() {
     ) +
     mathBox(
       P.parts
+        .filter(x => x.kind === "ends" || x.kind === "income")
         .map(x =>
           x.kind === "ends"
             ? x.name +
@@ -239,7 +267,9 @@ function cbLaterView() {
           "What it could be: what must be invested the day work stops, so that it pays each year's cost less the steady income you counted, to " +
             LY_END +
             " and beyond.",
-          "Not counted: property tax, insurance and repairs (they stay in your spending), and money from selling the home or moving to a smaller one.",
+          P.hasHome
+            ? "Your home: the sum is worked out line by line under Your home, one day. It comes at the end of the year of that age, and until then the money must last without it."
+            : "Not counted: property tax, insurance and repairs (they stay in your spending), and your home itself until you say under Your home, one day that you sell it.",
           P.st === "Guess" ? "This is a Guess: it stands on ranges you tapped." : "",
         ])
     ) +
@@ -264,7 +294,7 @@ Object.assign(ACT, {
 kitTerms({
   cblater: [
     "Money that shows up later",
-    "What has to go right: the pension is paid as promised, from the age the plan says. The home loan is paid on schedule, and you stay in the home or move to one that costs no more. Property tax, insurance and repairs do not end with the loan: only the loan payment comes off. Backup if it doesn't: get the pension estimate in writing and check the payoff date on a loan statement. Or take this out again with one tap. What it is does not count on it.",
+    "What has to go right: the pension is paid as promised, from the age the plan says. The home loan is paid on schedule, and you stay in the home or move to one that costs no more. Property tax, insurance and repairs do not end with the loan: only the loan payment comes off. A home you plan to sell sells for about what it is worth today, at the age you picked. Backup if it doesn't: get the pension estimate in writing, check the payoff date on a loan statement, and keep the choice to sell later or to stay. Or take this out again with one tap. What it is does not count on it.",
   ],
 });
 cbStepAdd("later", () => cbLaterView(), {

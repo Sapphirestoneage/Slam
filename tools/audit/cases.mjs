@@ -26,6 +26,7 @@ import { spousalExcess } from '../../js/math/socialsecurity.js';
 import { crRoi, crStack, crVestLeft, crRothTrad, crHack, crHop } from '../../js/math/career.js';
 import { tpCost, tpPoints, tpSplit, tpJourney } from '../../js/math/trip.js';
 import { ST_KEYS, stList, stMarkers, stWeave, stCard, stBelow } from '../../js/math/statuses.js';
+import { hsLoanLeft, hsSale } from '../../js/math/homesale.js'; // selling a home later (Dec 27 2026)
 import { lyYears, lyBars, lyNeedsAge, lyNumbers, lyCoverage, lyShapeBands, lyLifetime, lyTaxPlan } from '../../js/math/paylayers.js'; // What it is / What it could be (run A, Nov 27 2026)
 import { rcRoute, rcTriage, rcRefill, rcSafeLine, rcAudit, rcCoast, RC_ORDER } from '../../js/math/recalc.js';
 import { snOutside, snFixCheck, snClimb, SN_RULES } from '../../js/math/sins.js';
@@ -675,6 +676,19 @@ for (let i = 0; i < N; i++) {
 // out; how a year's parts stack (gains, the taxed part of Social Security, the other income, the larger deduction from 65)
 // is outTax of js/math/lifetime.js, and the second engine adds the parts up from the rules (Dec 27 2026).
 for (let i = 0; i < N; i++) {
+  // selling a home later (js/math/homesale.js): the loan that is left, and what the sale leaves; some answers do not fit each other
+  const owed = money(5000, 900000), years = whole(1, 30), r = pick([0, 0.03, 0.055, 0.0718]) / 12, n = years * 12, fit = r ? (owed * r) / (1 - (1 + r) ** -n) : owed / n;
+  const loan = { owed, pay: Math.round(fit * pick([1, 1, 1, 0.9, 1.3])), years }, after = whole(0, 32);
+  add('hsLoanLeft', { ...loan, after }, { left: hsLoanLeft(loan, after) });
+  const x = { value: money(60000, 2500000), sellShare: pick([0.05, 0.06, 0.08]), loan: rnd() < 0.4 ? 0 : money(5000, 900000), paid: rnd() < 0.4 ? null : money(30000, 1500000), free: pick([250000, 500000]), rate: 0.15, next: rnd() < 0.5 ? 0 : money(50000, 1200000), buyShare: 0.03 }, S = hsSale(x);
+  add('hsSale', x, { cost: S.cost, tax: S.tax, keep: S.keep, next: S.next, left: S.left, short: S.short });
+}
+const homeOf = age => {
+  if (rnd() < 0.6) return {};
+  const at = whole(age, 85), sum = rnd() < 0.1 ? 0 : money(4000, 900000), more = rnd() < 0.5 ? 0 : money(6000, 40000), less = rnd() < 0.6 ? 0 : money(1000, 15000);
+  return { home: { at, sum, more, less }, once: sum ? [{ at, sum }] : [], more: more ? [{ from: at, year: more }] : [] };
+};
+for (let i = 0; i < N; i++) {
   const age = whole(20, 68), spend = money(12000, 160000), steps = [[0, 0], [whole(8000, 30000), pick([0.1, 0.12])], [whole(40000, 110000), pick([0.22, 0.24])]];
   const taxOf = x => steps.reduce((t, st, k) => t + Math.max(0, Math.min(x, k + 1 < steps.length ? steps[k + 1][0] : Infinity) - st[0]) * st[1], 0);
   const bal = { tax: rnd() < 0.5 ? 0 : money(100, 600000), pre: rnd() < 0.2 ? 0 : money(100, 1500000), roth: rnd() < 0.5 ? 0 : money(100, 500000), hsa: rnd() < 0.7 ? 0 : money(100, 80000) };
@@ -689,7 +703,9 @@ for (let i = 0; i < N; i++) {
     // the tax plan of the years after work (Batch B, phase 2a): traditional money first up to a fill line, the rest moved to Roth
     plan: rnd() < 0.35 ? { fill: pick([steps[1][0], steps[2][0], whole(5000, 90000)]) } : null,
     // payments that end (Batch B, phase 2c): a mortgage that is paid off at an age, sometimes more than the needs
-    ends: rnd() < 0.3 ? [{ year: Math.round(spend * between(0.05, 0.6)), from: whole(age, 80) }] : [],
+    ends: rnd() < 0.3 ? [{ year: Math.round(spend * between(0.05, 0.6)), from: whole(age, 80), loan: rnd() < 0.6 }] : [],
+    // a home that is sold at an age (Dec 27 2026): a sum that year, sometimes a rent that starts and home costs that stop
+    ...homeOf(age),
     // what was paid for the taxable account (left out: no gains are counted), the filing status, the larger deduction from 65
     // and a flat state tax on ordinary income and gains
     ...(rnd() < 0.2 ? {} : { basis: Math.round(bal.tax * between(0, 1)) }), filing: pick(['single', 'joint', 'head']), older: pick([0, 2050]), stateRate: pick([0, 0, 0.05]) };
@@ -711,6 +727,7 @@ for (let i = 0; i < N; i++) {
   // a flexible way to take money out (phase 2b): its starting rate, sometimes not above the standard rate; and the ends
   if (rnd() < 0.35) counted.flex = { take: pick([0.045, 0.05, 0.052, 0.055, 0.035]) };
   if (rnd() < 0.5) counted.ends = {};
+  if (rnd() < 0.6) counted.home = {};
   const Nn = lyNumbers(p, counted);
   add('lyNumbers', { ...x, counted }, { is: [Nn.is.target, Nn.is.age], could: [Nn.could.target, Nn.could.age], counted: Nn.counted, raisedBy: Nn.raisedBy });
   // the tax plan (Batch B, phase 2a): the fill lines are the steps of the made-up tax table and one more

@@ -854,7 +854,7 @@ const WB = [
   [
     "see",
     "What it is / What it could be: your FI number and the layer chart",
-    "p",
+    "b",
     () =>
       WB_FN("lyYears") &&
       WB_FN("lyNumbers") &&
@@ -871,7 +871,7 @@ const WB = [
       WB_HAS("cb") &&
       WB_HAS("cbcount") &&
       WB_HAS("cbrest"),
-    "The first thing a new player sees: four taps (age, spending, invested, saved a month), then the FI number the standard way, its age, and what the rest of your life costs at today's spending. Two numbers stay on top: What it is and What it could be. The chart shows which layer pays for each year to 95 (work, investments, Social Security, other), what is not covered yet, and the two costs the 25 times rule leaves out. Then two ways to shrink it, each with Count this, Already doing it and Not for me: spending that eases with age (the typical shape of the BLS survey) and Social Security (Not counting on it, Count part of it, Count all of it). The last screen has both numbers, the chart, every way of the flow with where it stands, and the ways on to the rest of setup and Next Steps. Menu: What it is / What it could be.",
+    "The first thing a new player sees: four taps (age, spending, invested, saved a month), then the FI number the standard way, its age, and what the rest of your life costs at today's spending. Two numbers stay on top: What it is and What it could be. The chart shows which layer pays for each year to 95 (work, investments, Social Security, other), what is not covered yet, and the two costs the 25 times rule leaves out. Then two ways to shrink it, each with Count this, Already doing it and Not for me: spending that eases with age (the typical shape of the BLS survey) and Social Security (Not counting on it, Count part of it, Count all of it). Three more ways follow: less tax on the way out, spending that bends when markets fall, and money that shows up later (a pension, a loan that ends, the home). The last screen has both numbers, the chart, every way of the flow with where it stands, and the ways on to the rest of setup and Next Steps. Menu: What it is / What it could be.",
     "cb",
   ],
   [
@@ -908,15 +908,19 @@ const WB = [
   [
     "see",
     "What it could be, way 5: money that shows up later",
-    "p",
+    "b",
     () =>
       WB_FN("lyEndsAt") &&
       WB_FN("cbLaterPlan") &&
       WB_FN("cbLaterSet") &&
       WB_FN("cbLaterView") &&
+      WB_FN("lyOnceAt") &&
+      WB_FN("hsSale") &&
+      WB_FN("cbHomeOf") &&
+      WB_HAS("cbhome") &&
       WB_HAS("cblaterdo") &&
       WB_HAS("cblaterset"),
-    "Batch B, phase 2c. A way of What it is / What it could be: a pension, and a home loan that is paid off. Up to four taps ask for them and write the game's own answers. A pension pays part of each year from the age you tap; a payment that ends makes each year cost less from the age it ends. Partly: the value of the home itself (selling, a smaller home) is not counted.",
+    "A way of What it is / What it could be: a pension, a home loan that is paid off, and the home itself. Up to four taps ask for the first two and write the game's own answers. Your home, one day asks one small question at a time: keep it, sell it and rent, or move to one that costs less, and at what age. What is left after the cost to sell, the loan and the next home goes into the plan that year, and a rent goes on top of each year after. One line says what it covers and what it does not. It moves What it could be, not your retirement number.",
     "cb",
   ],
   [

@@ -436,7 +436,9 @@ function cbParams(c, d) {
       P.pen ? [{ year: P.pen.amt * 12, from: P.pen.age }] : []
     ),
     /* payments that end (Batch B, phase 2c): the game's own list (endsOf: a mortgage, and what setup noted) */
-    ends: endsOf(c).map(e => ({ year: e.amt * 12, from: c.age + e.yrs, k: e.k })),
+    ends: endsOf(c).map(e => ({ year: e.amt * 12, from: c.age + e.yrs, k: e.k, loan: e.k === "Mortgage" })),
+    /* the home that is sold one day (cbhome.js): null until the player says so and the numbers are known */
+    home: typeof cbHomeOf === "function" ? cbHomeOf(c).param : null,
     health: H.year > 0 ? { year: H.year, until: H.until } : null,
     tax: typeof retireReady === "function" && retireReady() ? (w, y) => cbTaxYear(w, y, F).tax : null,
     /* how much traditional money fits under a fill line when Social Security is in the same year (core/outtax.js) */
@@ -556,7 +558,11 @@ function cbChart(c, zoom, o) {
   if (cnt.ss && cnt.ss.share != null && p.ss) p.ss = Object.assign({}, p.ss, { year: p.ss.full * cnt.ss.share });
   /* a payment that ends lowers the line of the chart only when it is counted; a counted flexible rate is the rate
      the words of the cushion name */
-  if (!cnt.ends) p.ends = [];
+  const Q = lyCounted(p, { ends: cnt.ends, home: cnt.home });
+  p.ends = Q.ends;
+  /* a home that is sold: the money that year, and the rent from then on */
+  p.once = Q.once;
+  p.more = Q.more;
   if (cnt.flex && cnt.flex.take > p.take) p.take = cnt.flex.take;
   /* the tax plan (Batch B, phase 2a): the order the money comes out, and what moves to Roth. o.plan: a fill line
      to show before it is counted (null: the plain order). */
@@ -1560,7 +1566,7 @@ function cbReceiptWords(R) {
     m = R.months;
   if (off === 0 && !m) return "No change to the number";
   return (
-    (off >= 0 ? cbM(off) + " off your number" : cbM(-off) + " more on your number") +
+    (off === 0 ? "The same number" : off > 0 ? cbM(off) + " off your number" : cbM(-off) + " more on your number") +
     (m == null
       ? ", and the date is still open"
       : m > 0
@@ -1765,6 +1771,8 @@ function cbScreen() {
   if (w.step === "layer") return cbLayerView();
   if (w.step === "stack" && typeof cbStackView === "function") return cbStackView(); /* cbstack.js */
   if (w.step === "move" && typeof cbMoveView === "function") return cbMoveView(); /* cbmoves.js */
+  if (w.step === "home" && typeof cbHomeScreen === "function")
+    return cbHomeScreen(); /* cbhome.js: a side screen of "later" */
   const st = CB_STEPS.find(s => s.id === w.step) || CB_STEPS[0];
   return st.view();
 }
@@ -1788,7 +1796,7 @@ function cbAt(step) {
   const c = C();
   if (!cbHas(c)) return;
   const s = cbStore(c),
-    at = step === "move" ? "stack" : step === "layer" ? "chart" : step;
+    at = step === "move" ? "stack" : step === "layer" ? "chart" : step === "home" ? "later" : step;
   if (at === "entry" || (s.at === at && (at !== "reveal" || s.rev))) return;
   s.at = at;
   if (at === "reveal" && !s.rev) s.rev = todayISO();
@@ -2154,7 +2162,9 @@ Object.assign(ACT, {
               ? side
                 ? W.step === "move"
                   ? W.from || "stack"
-                  : "chart"
+                  : W.step === "home"
+                    ? "later"
+                    : "chart"
                 : W.step === "reveal" && W.from === "is"
                   ? "is" /* the reveal opened from What it is: Back goes back there (Nov 30 2026) */
                   : cbStepNear(C(), W.step, -1)

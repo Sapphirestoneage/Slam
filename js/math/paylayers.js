@@ -13,6 +13,9 @@
 // The tax on the way out counts Social Security and gains too (Dec 27 2026): the tax function gets the whole year (the
 // traditional money, the Social Security, the gains on what is sold from the taxable account, the other steady income and
 // the age), so what was paid for the taxable account (basis) is followed year by year, as the web app's lifetime plan does.
+// One-time money counts too (Dec 27 2026): a home that is sold at an age (home) brings a sum that year, which goes into the
+// taxable account, and can bring a new cost from that age on (the rent). Until the sum arrives the money must last without
+// it, so the target is never below what the years before the sale need.
 // The layer chart is one year-by-year run from today to 95: what the year costs (needs, wants, health insurance before
 // 65, tax on the way out) and what pays for it (work, the four kinds of account, Social Security, other
 // steady income), with what is left over as "not covered yet". In every year the layers plus the gap equal the line.
@@ -83,6 +86,17 @@ export function lyHealthAt(p, age) {
 export function lyEndsAt(p, age) {
   return (p.ends || []).reduce((s, e) => s + (age >= (e.from ?? Infinity) ? Math.max(0, lyNum(e.year)) : 0), 0);
 }
+// One-time money that arrives in the year of an age, at its end (Dec 27 2026). p.once = [{ at, sum }].
+export function lyOnceAt(p, age) {
+  return (p.once || []).reduce((s, o) => s + (o.at === age ? Math.max(0, lyNum(o.sum)) : 0), 0);
+}
+// A cost that starts: what a year costs more from an age on (the rent after a home is sold). p.more = [{ year, from }].
+export function lyMoreAt(p, age) {
+  return (p.more || []).reduce((s, e) => s + (age >= (e.from ?? Infinity) ? Math.max(0, lyNum(e.year)) : 0), 0);
+}
+// What a working year costs more than today: the costs that started less the payments that ended, never below zero. It
+// comes off the saving of that year. (A payment that ended is not added to the saving: it is left out of the count.)
+const lyExtraAt = (p, age) => Math.max(0, lyMoreAt(p, age) - lyEndsAt(p, age));
 // Take `need` from the accounts, in their order (taxable, traditional, Roth, HSA). cap: what each can pay this year.
 // fill (a number, or null): with a tax plan, traditional money pays first, up to this much in the year; what is still
 // needed then comes from the accounts in their order (traditional again last of the three, past the line).
@@ -106,6 +120,8 @@ function lyDraw(cap, need, fill = null) {
 // room (a function of the fill line and of the rest of the year to the traditional money that fits under the line; left
 // out: the line itself), off { work, tax, pre, roth, hsa, ss, other } (layers switched off),
 // ends (payments that end: [{ year, from }]; from that age the year's spending is lower by `year`, the needs first),
+// once (one-time money: [{ at, sum }]; it goes into the taxable account at the end of the year of that age, and none of it
+// is a gain), more (costs that start: [{ year, from }]; from that age the needs of the year are higher by `year`),
 // plan (the tax plan for the years after work, or null: { fill }: each year traditional money pays first, up to `fill`
 // dollars of ordinary income; when the year needs less traditional money than that, the rest of the space is moved from
 // traditional to Roth (a conversion: it is taxed as income that year and it is not spending)) }.
@@ -122,8 +138,9 @@ export function lyYears(p) {
     const planWork = p.stop == null || age < p.stop, working = planWork && !off.work, f = lyShapeAt(p.shape, age);
     // a payment that has ended comes off the needs first (a home is a need), then off the wants
     const less = lyEndsAt(p, age), needs0 = lyNum(p.spend) * share * f, wants0 = lyNum(p.spend) * (1 - share) * f;
-    const needs = Math.max(0, needs0 - less), wants = Math.max(0, wants0 - Math.max(0, less - needs0)), health = lyHealthAt(p, age);
-    const S = lySteadyAt(p, age), r = planWork ? lyNum(p.grow) : lyNum(p.draw ?? p.grow);
+    const needs = Math.max(0, needs0 - less) + lyMoreAt(p, age), wants = Math.max(0, wants0 - Math.max(0, less - needs0)), health = lyHealthAt(p, age);
+    const S = lySteadyAt(p, age), r = planWork ? lyNum(p.grow) : lyNum(p.draw ?? p.grow), once = lyOnceAt(p, age);
+    if (once > 0) { bal.tax += once / (1 + r); if (basis != null) basis += once; }
     const cap = Object.fromEntries(LY_KEYS.map(k => [k, off[k] ? 0 : bal[k] * (1 + r)]));
     const base = needs + wants + health, line = !planWork && p.plan && Number.isFinite(p.plan.fill) ? Math.max(0, p.plan.fill) : null;
     // money sold from the taxable account is part what was paid for it and part gain, in proportion
@@ -149,15 +166,16 @@ export function lyYears(p) {
       if (Math.abs(t - wtax) < 1e-7 && (line == null || Math.abs(room - fill) < 1e-7)) break;
       wtax = t; fill = room; P = pay(wtax, fill);
     }
+    const saved = working ? Math.max(0, lyNum(p.save) - lyExtraAt(p, age)) : 0;
     for (const k of LY_KEYS) {
-      const add = working ? lyNum(p.save) * lyNum(to[k]) : 0;
+      const add = saved * lyNum(to[k]);
       bal[k] = off[k] ? bal[k] * (1 + r) + add : wayPay(bal[k], P.out[k] + (k === 'pre' ? P.conv : 0), r, 'end').p + add;
     }
     bal.roth += P.conv;
-    if (basis != null) basis = Math.max(0, basis - P.out.tax * (1 - gainShare)) + (working ? lyNum(p.save) * lyNum(to.tax) : 0);
+    if (basis != null) basis = Math.max(0, basis - P.out.tax * (1 - gainShare)) + saved * lyNum(to.tax);
     const inv = P.out.tax + P.out.pre + P.out.roth + P.out.hsa, steady = S.ss + S.other;
     rows.push({ age, working, planWork, needs, wants, health, wtax, line: base + wtax, work: P.work, tax: P.out.tax, pre: P.out.pre, roth: P.out.roth, hsa: P.out.hsa, inv,
-      ss: P.ss, other: P.other, gap: P.gap < 0.005 ? 0 : P.gap, conv: P.conv, ord: P.out.pre + P.conv, gains: P.out.tax * gainShare, ssAll: S.ss, otherAll: S.other, steady, toNeeds: Math.min(P.ss + P.other, needs + health), needsMet: steady > 0 && steady >= needs + health - 0.005,
+      ss: P.ss, other: P.other, gap: P.gap < 0.005 ? 0 : P.gap, conv: P.conv, ord: P.out.pre + P.conv, gains: P.out.tax * gainShare, ssAll: S.ss, otherAll: S.other, once, steady, toNeeds: Math.min(P.ss + P.other, needs + health), needsMet: steady > 0 && steady >= needs + health - 0.005,
       left: bal.tax + bal.pre + bal.roth + bal.hsa });
   }
   return rows;
@@ -213,11 +231,17 @@ export function lyLifetime(p) {
 // money comes out in the order of the chart (or by p.plan), and each year's tax is on the traditional money, the gains
 // and the Social Security of that year. Steady income past the year's spending pays the tax first. The target and the
 // taxes depend on each other, so they are found by going round until the target settles.
+// One-time money that arrives after work stops comes off, counted back from its year. It cannot pay for a year before it:
+// the target is the larger of the whole count and what each stretch of years up to then needs by itself.
 export function lyTarget(p, at) {
   const end = p.end ?? LY_END, r = lyNum(p.take ?? p.draw), q = { ...p, stop: at, off: {} };
-  const need = (age, tax) => { const S = lySteadyAt(q, age); return Math.max(0, Math.max(0, lyNum(p.spend) * lyShapeAt(p.shape, age) - lyEndsAt(p, age)) + lyHealthAt(q, age) + tax - S.ss - S.other); };
+  const need = (age, tax) => { const S = lySteadyAt(q, age); return Math.max(0, Math.max(0, lyNum(p.spend) * lyShapeAt(p.shape, age) - lyEndsAt(p, age)) + lyMoreAt(p, age) + lyHealthAt(q, age) + tax - S.ss - S.other); };
   if (!(r > 0)) return null;
-  const worth = taxAt => { let pv = 0, v = 1; for (let age = at; age <= end; age++) { v /= 1 + r; pv += need(age, taxAt(age)) * v; } return pv + (need(end, taxAt(end)) / r) * v; };
+  const worth = taxAt => {
+    let pv = 0, v = 1, most = 0;
+    for (let age = at; age <= end; age++) { v /= 1 + r; pv += (need(age, taxAt(age)) - lyOnceAt(p, age)) * v; if (pv > most) most = pv; }
+    return Math.max(most, pv + (need(end, taxAt(end)) / r) * v);
+  };
   let T = worth(() => 0);
   if (typeof p.tax !== 'function') return T;
   // an age past the end of the chart: the run is the last year alone
@@ -234,7 +258,7 @@ export function lyTarget(p, at) {
 // the saving until then. With nothing invested and nothing saved: the shares of `saveTo` (all traditional when none).
 export function lyShares(p, at) {
   const to = p.saveTo || { pre: 1 }, n = Math.max(0, at - p.age);
-  const pile = Object.fromEntries(LY_KEYS.map(k => [k, lyPile(Math.max(0, lyNum((p.bal || {})[k])), lyNum(p.save) * lyNum(to[k]), lyNum(p.grow), n)]));
+  const pile = lyHasOnce(p) ? lyPiles(p, n) : Object.fromEntries(LY_KEYS.map(k => [k, lyPile(Math.max(0, lyNum((p.bal || {})[k])), lyNum(p.save) * lyNum(to[k]), lyNum(p.grow), n)]));
   let sum = LY_KEYS.reduce((s, k) => s + pile[k], 0);
   if (!(sum > 0)) { for (const k of LY_KEYS) pile[k] = Math.max(0, lyNum(to[k])); sum = LY_KEYS.reduce((s, k) => s + pile[k], 0); }
   return Object.fromEntries(LY_KEYS.map(k => [k, sum > 0 ? pile[k] / sum : k === 'pre' ? 1 : 0]));
@@ -243,6 +267,7 @@ export function lyShares(p, at) {
 // paid in does not, and the yearly saving adds to both. null when the caller gives no basis: no gains are counted.
 export function lyPaidShare(p, at) {
   if (p.basis == null) return null;
+  if (lyHasOnce(p)) { const w = lyPiles(p, Math.max(0, at - p.age)); return w.tax > 0 ? Math.min(1, w.paid / w.tax) : 1; }
   const to = p.saveTo || { pre: 1 }, n = Math.max(0, at - p.age), add = lyNum(p.save) * lyNum(to.tax), had = Math.max(0, lyNum((p.bal || {}).tax));
   const worth = lyPile(had, add, lyNum(p.grow), n), paid = Math.min(had, Math.max(0, lyNum(p.basis))) + add * n;
   return worth > 0 ? Math.min(1, paid / worth) : 1;
@@ -252,11 +277,29 @@ export function lyPile(inv, save, grow, n) {
   for (let i = 0; i < n; i++) inv = inv * (1 + grow) + save;
   return inv;
 }
+// The same by account, when one-time money or a new cost falls in the working years: { tax, pre, roth, hsa, paid (what was
+// paid in for the taxable account) }. What a year costs more comes off its saving, and past that off the accounts.
+const lyHasOnce = p => (p.once || []).length > 0 || (p.more || []).length > 0;
+export function lyPiles(p, n) {
+  const to = p.saveTo || { pre: 1 }, w = Object.fromEntries(LY_KEYS.map(k => [k, Math.max(0, lyNum((p.bal || {})[k]))]));
+  w.paid = Math.min(w.tax, Math.max(0, lyNum(p.basis)));
+  for (let i = 0; i < n; i++) {
+    const extra = lyExtraAt(p, p.age + i), saved = Math.max(0, lyNum(p.save) - extra), once = lyOnceAt(p, p.age + i);
+    let short = Math.max(0, extra - lyNum(p.save));
+    for (const k of LY_KEYS) w[k] = w[k] * (1 + lyNum(p.grow)) + saved * lyNum(to[k]);
+    w.tax += once; w.paid += once + saved * lyNum(to.tax);
+    for (const k of LY_KEYS) { const v = Math.min(short, w[k]); if (k === 'tax' && w.tax > 0) w.paid *= 1 - v / w.tax; w[k] -= v; short -= v; }
+  }
+  return w;
+}
 // The params of "What it could be": p with only what was counted. counted: { ss: { share }, other, shape: { bands },
 // health, wtax, taxplan: { fill }, flex: { take }, ends }. A layer that is switched off (p.off) is not counted. The tax
 // plan is read only when the tax itself is counted (wtax): a plan for a cost that is not in the number moves nothing.
 // flex (Batch B, phase 2b): a flexible way to take money out starts at the rate `take`; it is read only when it is
 // higher than the rate of the standard way, so it can never raise the number. ends (phase 2c): payments that end.
+// home (Dec 27 2026): the home that is sold. p.home = { at (the age), sum (what is left to invest), more (a new cost a
+// year from then: the rent), less (what the home costs a year today besides the loan, which stops) }. The payment on its
+// loan (an entry of p.ends with loan: true) ends at the sale at the latest, also when `ends` itself is not counted.
 export function lyCounted(p, counted) {
   const c = counted || {}, off = p.off || {};
   return { ...p, off: {},
@@ -264,10 +307,19 @@ export function lyCounted(p, counted) {
     other: c.other && !off.other ? p.other : [],
     shape: c.shape ? c.shape.bands || null : null,
     take: lyFlex(p, c) ?? p.take,
-    ends: c.ends ? p.ends || [] : [],
+    ends: lyHomeEnds(p, c),
+    once: c.home && p.home && p.home.sum > 0 ? [{ at: p.home.at, sum: p.home.sum }] : [],
+    more: c.home && p.home && p.home.more > 0 ? [{ from: p.home.at, year: p.home.more }] : [],
     health: c.health ? p.health : null,
     tax: c.wtax ? p.tax : null,
     plan: c.wtax && c.taxplan && Number.isFinite(c.taxplan.fill) ? { fill: c.taxplan.fill } : null };
+}
+// The payments that end, with the home that is sold: its loan is paid from the sale, and what it costs to own it stops.
+function lyHomeEnds(p, c) {
+  const H = c.home && p.home ? p.home : null, all = p.ends || [];
+  if (!H) return c.ends ? all : [];
+  const loan = all.filter(e => e.loan).map(e => ({ ...e, from: c.ends ? Math.min(e.from, H.at) : H.at }));
+  return [...(c.ends ? all.filter(e => !e.loan) : []), ...loan, ...(H.less > 0 ? [{ year: H.less, from: H.at }] : [])];
 }
 // The starting rate of a counted flexible way, or null when none is counted or it is not above the standard rate.
 export function lyFlex(p, counted) {
@@ -278,12 +330,14 @@ export function lyFlex(p, counted) {
 // is), raisedBy (the costs that are counted) }. age: null when the saving pace does not get there in 80 years.
 export function lyNumbers(p, counted) {
   const inv = LY_KEYS.reduce((s, k) => s + Math.max(0, lyNum((p.bal || {})[k])), 0), r = lyNum(p.take ?? p.draw);
-  const first = target => { for (let n = 0; n <= 80; n++) if (lyPile(inv, lyNum(p.save), lyNum(p.grow), n) >= target(p.age + n)) return n; return null; };
+  const plain = n => lyPile(inv, lyNum(p.save), lyNum(p.grow), n);
+  const first = (target, pile = plain) => { for (let n = 0; n <= 80; n++) if (pile(n) >= target(p.age + n)) return n; return null; };
   const isT = r > 0 ? lyNum(p.spend) / r : null, isN = isT == null ? null : first(() => isT);
   const is = { target: isT, years: isN, age: isN == null ? null : p.age + isN };
-  const c = counted || {}, any = !!((c.ss && p.ss && !(p.off || {}).ss) || (c.other && (p.other || []).length && !(p.off || {}).other) || c.shape || (c.health && p.health) || (c.wtax && p.tax) || lyFlex(p, c) != null || (c.ends && lyEndsAt(p, Infinity) > 0));
+  const c = counted || {}, any = !!((c.ss && p.ss && !(p.off || {}).ss) || (c.other && (p.other || []).length && !(p.off || {}).other) || c.shape || (c.health && p.health) || (c.wtax && p.tax) || lyFlex(p, c) != null || (c.ends && lyEndsAt(p, Infinity) > 0) || (c.home && p.home));
   if (!any || isT == null) return { is, could: { ...is }, counted: false, raisedBy: [] };
-  const q = lyCounted(p, c), n = first(a => lyTarget(q, a));
+  const q = lyCounted(p, c), withOnce = m => { const w = lyPiles(q, m); return w.tax + w.pre + w.roth + w.hsa; };
+  const n = first(a => lyTarget(q, a), lyHasOnce(q) ? withOnce : plain);
   const could = { target: lyTarget(q, n == null ? (is.age ?? p.age) : p.age + n), years: n, age: n == null ? null : p.age + n };
   return { is, could, counted: true, raisedBy: ['health', 'wtax'].filter(k => (k === 'health' ? c.health && p.health : c.wtax && p.tax)) };
 }

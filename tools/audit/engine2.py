@@ -1250,6 +1250,49 @@ def peers_check(fn, x, o, ck):
         ck('the gap', o['gap'], x['rate'] - c, 1e-12)
 
 
+def homesale_check(fn, x, o, ck):
+    """Selling a home later (js/math/homesale.js), another way: the loan is paid month by month at a rate that is found by
+    Newton's steps, and the sale is a purse that is filled and emptied line by line."""
+    if fn == 'hsLoanLeft':
+        n, m = x['years'] * 12, x['after'] * 12
+        if x['pay'] * n <= x['owed']:
+            ck('what is still owed', o['left'], 0.0 if m >= n else x['owed'] - x['owed'] / n * m, 0.05)
+            return
+        def value(r):
+            # what n payments are worth today at the rate r
+            return x['pay'] * n if r < 1e-12 else x['pay'] * (1 - (1 + r) ** -n) / r
+        r = 2.0 * (x['pay'] * n / x['owed'] - 1) / (n + 1)
+        for _ in range(200):
+            d = max(r * 1e-6, 1e-12)
+            slope = (value(r + d) - value(r)) / d
+            step = (value(r) - x['owed']) / slope if slope else 0.0
+            r = min(max(r - step, r / 2), r * 2)
+            if abs(step) < 1e-15:
+                break
+        left = x['owed']
+        for _ in range(min(m, n)):
+            left += left * r - x['pay']
+        ck('what is still owed', o['left'], 0.0 if m >= n else max(0.0, left), 0.5)
+        return
+    purse = x['value']
+    cost = x['value'] * x['sellShare']; purse -= cost
+    gain_most = purse
+    if x['paid'] is None:
+        tax = 0.0 if gain_most <= x['free'] else None
+    else:
+        over = gain_most - x['paid'] - x['free']
+        tax = over * x['rate'] if over > 0 else 0.0
+    ck('the cost to sell', o['cost'], cost)
+    ck('the tax is known or not', o['tax'] is None, tax is None)
+    if tax is not None and o['tax'] is not None:
+        ck('the tax on the gain', o['tax'], tax)
+    purse -= (tax or 0.0) + x['loan']
+    ck('what the sale leaves', o['keep'], purse)
+    buy = x['next'] + x['next'] * x['buyShare']
+    ck('the next home, bought', o['next'], buy)
+    ck('left to invest', o['left'], purse - buy if purse > buy else 0.0)
+    ck('what is missing', o['short'], buy - purse if buy > purse else 0.0)
+
 def layers_check(fn, x, o, ck, law):
     """What it is / What it could be (js/math/paylayers.js): the year-by-year run of the layer chart and the two numbers,
     worked out again. The year is settled by cutting the range of the tax in half until it fits, not by going round.
@@ -1365,12 +1408,19 @@ def layers_check(fn, x, o, ck, law):
             # a payment that has ended (a mortgage that is paid off) comes off the needs first, then off the wants
             less = ends_at(xx.get('ends'), age)
             needs, wants = max(0.0, needs - less), max(0.0, wants - max(0.0, less - needs))
+            # a cost that started (the rent after a home is sold) is a need of its own; one-time money comes at the year's end
+            started, lump = ends_at(xx.get('more'), age), sum(i['sum'] for i in (xx.get('once') or []) if i['at'] == age)
+            needs += started
+            put_in = max(0.0, xx['save'] - max(0.0, started - less)) if working else 0.0
             health = health_at(xx, age, stop)
             ss_all, oth_all = steady_at(xx, age, off)
             r = xx['grow'] if plan_work else (xx['draw'] if xx.get('draw') is not None else xx['grow'])
-            cap = {k: 0.0 if off.get(k) else bal[k] * (1 + r) for k in keys}
+            grown = {k: bal[k] * (1 + r) + (lump if k == 'tax' else 0.0) for k in keys}
+            if paid is not None:
+                paid += lump
+            cap = {k: 0.0 if off.get(k) else grown[k] for k in keys}
             top_line = max(0.0, plan['fill']) if plan and not plan_work else None
-            growth = 0.0 if paid is None or not bal['tax'] > 0 else max(0.0, 1 - paid / (bal['tax'] * (1 + r)))
+            growth = 0.0 if paid is None or not grown['tax'] > 0 else max(0.0, 1 - paid / grown['tax'])
             def pay_with(wtax, fill):
                 left = needs + wants + health + wtax
                 ss = min(ss_all, left); left -= ss
@@ -1424,12 +1474,12 @@ def layers_check(fn, x, o, ck, law):
                         wtax = t
             ss, oth, work, out, gap, conv = pay(wtax)
             for k in keys:
-                add = xx['save'] * (xx['saveTo'].get(k) or 0) if working else 0.0
+                add = put_in * (xx['saveTo'].get(k) or 0)
                 took = out[k] + (conv if k == 'pre' else 0.0)
-                bal[k] = bal[k] * (1 + r) + add if off.get(k) else max(0.0, bal[k] * (1 + r) - took) + add
+                bal[k] = grown[k] + add if off.get(k) else max(0.0, grown[k] - took) + add
             bal['roth'] += conv
             if paid is not None:
-                paid = max(0.0, paid - out['tax'] * (1 - growth)) + (xx['save'] * (xx['saveTo'].get('tax') or 0) if working else 0.0)
+                paid = max(0.0, paid - out['tax'] * (1 - growth)) + put_in * (xx['saveTo'].get('tax') or 0)
             line = needs + wants + health + wtax
             rows.append([age, line, work, out['tax'], out['pre'], out['roth'], out['hsa'], ss, oth, gap, wtax, health, sum(bal.values()), conv])
             steady = ss_all + oth_all
@@ -1455,8 +1505,31 @@ def layers_check(fn, x, o, ck, law):
         if flexed:
             r = flex
         # payments that end (phase 2c)
-        ends = x.get('ends') if c.get('ends') is not None else []
-        def first(target):
+        ends = list(x.get('ends') or []) if c.get('ends') is not None else []
+        # a home that is sold (Dec 27 2026): a sum that year, a cost that starts (the rent), what the home costs that stops,
+        # and no loan payment after the sale, also when the payments that end are not counted
+        home, once, more = x.get('home') if c.get('home') is not None else None, [], []
+        if home:
+            ends = [e for e in ends if not e.get('loan')]
+            for e in x.get('ends') or []:
+                if e.get('loan'):
+                    ends.append({'year': e['year'], 'from': home['at'] if c.get('ends') is None or home['at'] < e['from'] else e['from']})
+            if (home.get('less') or 0) > 0:
+                ends.append({'year': home['less'], 'from': home['at']})
+            if (home.get('sum') or 0) > 0:
+                once = [{'at': home['at'], 'sum': home['sum']}]
+            if (home.get('more') or 0) > 0:
+                more = [{'from': home['at'], 'year': home['more']}]
+        def extra(age):
+            return max(0.0, ends_at(more, age) - ends_at(ends, age))
+        def lump_at(age):
+            return sum(i['sum'] for i in once if i['at'] == age)
+        def pile_home(n):
+            v = inv
+            for age in range(x['age'], x['age'] + n):
+                v = max(0.0, v * (1 + x['grow']) + x['save'] - extra(age) + lump_at(age))
+            return v
+        def first(target, pile=pile):
             for n in range(81):
                 if pile(n) >= target(x['age'] + n):
                     return n
@@ -1467,25 +1540,42 @@ def layers_check(fn, x, o, ck, law):
         bands = (c.get('shape') or {}).get('bands') if c.get('shape') is not None else None
         use_tax = c.get('wtax') is not None and bool(steps)
         any_c = bool(q['ss'] or (c.get('other') is not None and x.get('other') and not off.get('other')) or c.get('shape') is not None or (c.get('health') is not None and x.get('health')) or (c.get('wtax') is not None and steps)
-                     or flexed or (c.get('ends') is not None and ends_at(x.get('ends'), 10 ** 9) > 0))
+                     or flexed or (c.get('ends') is not None and ends_at(x.get('ends'), 10 ** 9) > 0) or home)
         def need(age, stop, tax):
             # steady income past the year's spending pays the tax before the accounts do
             ss, oth = steady_at(q, age, {})
-            return max(0.0, max(0.0, x['spend'] * shape_at(bands, age) - ends_at(ends, age)) + health_at(q, age, stop) + tax - ss - oth)
+            return max(0.0, max(0.0, x['spend'] * shape_at(bands, age) - ends_at(ends, age)) + ends_at(more, age) + health_at(q, age, stop) + tax - ss - oth)
         def target(at):
             def worth(tax_at):
-                pv, v = 0.0, 1.0
-                for age in range(at, 96):
-                    v /= 1 + r
-                    pv += need(age, at, tax_at(age)) * v
-                return pv + need(95, at, tax_at(95)) / r * v
+                # backward from the last year: what must be there at the start of a year so that the year is paid and the
+                # next year has what it needs; never below zero, because money that comes later cannot pay for this year
+                must = need(95, at, tax_at(95)) / r
+                for age in range(95, at - 1, -1):
+                    must = max(0.0, (must + need(age, at, tax_at(age)) - lump_at(age)) / (1 + r))
+                return must
             t_now = worth(lambda age: 0.0)
             if not use_tax:
                 return t_now
             # the share of each account on the day work stops: each grows and gets its part of the saving until then
             n, to = max(0, at - x['age']), x.get('saveTo') or {'pre': 1}
             piles = {k: pile_of(max(0.0, x['bal'].get(k) or 0), x['save'] * (to.get(k) or 0), x['grow'], n) for k in keys}
+            home_paid = None
+            if once or more:
+                # year by year: the sum goes to the taxable account, a new cost comes off the saving and then off the accounts
+                piles = {k: max(0.0, x['bal'].get(k) or 0) for k in keys}
+                home_paid = min(piles['tax'], max(0.0, x.get('basis') or 0.0))
+                for age in range(x['age'], x['age'] + n):
+                    piles = {k: v * (1 + x['grow']) + max(0.0, x['save'] - extra(age)) * (to.get(k) or 0) for k, v in piles.items()}
+                    piles['tax'] += lump_at(age)
+                    home_paid += lump_at(age) + max(0.0, x['save'] - extra(age)) * (to.get('tax') or 0)
+                    lack = max(0.0, extra(age) - x['save'])
+                    for k in keys:
+                        cut = min(lack, piles[k])
+                        if k == 'tax' and piles[k] > 0:
+                            home_paid -= home_paid * cut / piles[k]
+                        piles[k] -= cut; lack -= cut
             tot = sum(piles.values())
+            pile_tax = [piles['tax']]
             if not tot > 0:
                 piles = {k: max(0.0, to.get(k) or 0) for k in keys}; tot = sum(piles.values())
             share = {k: (piles[k] / tot if tot > 0 else (1.0 if k == 'pre' else 0.0)) for k in keys}
@@ -1495,10 +1585,12 @@ def layers_check(fn, x, o, ck, law):
                 had = max(0.0, x['bal'].get('tax') or 0)
                 worth_then = had * (1 + x['grow']) ** n + (put * ((1 + x['grow']) ** n - 1) / x['grow'] if x['grow'] else put * n)
                 paid_part = min(1.0, (min(had, max(0.0, x['basis'])) + put * n) / worth_then) if worth_then > 0 else 1.0
+                if home_paid is not None:
+                    paid_part = min(1.0, home_paid / pile_tax[0]) if pile_tax[0] > 0 else 1.0
             start = min(at, 95)
             for _ in range(40):
                 rows = run({'age': start, 'stop': start, 'off': {}, 'bal': {k: t_now * share[k] for k in keys}, 'spend': x['spend'], 'needsShare': x['needsShare'], 'shape': bands,
-                            'grow': r, 'draw': r, 'workPay': 0.0, 'save': 0.0, 'saveTo': to, 'ss': q['ss'], 'other': q['other'], 'health': q['health'], 'plan': plan, 'ends': ends,
+                            'grow': r, 'draw': r, 'workPay': 0.0, 'save': 0.0, 'saveTo': to, 'ss': q['ss'], 'other': q['other'], 'health': q['health'], 'plan': plan, 'ends': ends, 'once': once, 'more': more,
                             'basis': None if paid_part is None else t_now * share['tax'] * paid_part}, bisect=False)[0]
                 nxt = worth(lambda age: rows[age - start][10])
                 done = abs(nxt - t_now) < 0.5
@@ -1508,7 +1600,7 @@ def layers_check(fn, x, o, ck, law):
             return t_now
         if not any_c:
             return is_t, n_is, any_c, (lambda a: is_t), n_is, None
-        n_c = first(target)
+        n_c = first(target, pile_home if once or more else pile)
         at = x['age'] + n_c if n_c is not None else (x['age'] + n_is if n_is is not None else x['age'])
         return is_t, n_is, any_c, target, n_c, at
     if fn == 'lyYears':
@@ -2526,6 +2618,8 @@ def run(cases, ref, il=None):
             family_check(fn, x, o, ck)
         elif fn in ('qsStats', 'qsCapacity', 'qsFails', 'qsHidden', 'qsRank', 'qsDuel'):
             quest_check(fn, x, o, ck)
+        elif fn in ('hsLoanLeft', 'hsSale'):
+            homesale_check(fn, x, o, ck)
         elif fn in ('lyYears', 'lyNumbers', 'lyShapeBands', 'lyLifetime', 'lyTaxPlan'):
             layers_check(fn, x, o, ck, law)
         elif fn in ('peNetWorth', 'peIncome', 'peSaving'):

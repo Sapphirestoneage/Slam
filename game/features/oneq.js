@@ -100,7 +100,10 @@ function oqAnswers(id, c, title) {
 /* The next question, or the result after the last one (or after the one answer that changed). */
 function oqNext(L, i) {
   const q = W.oq,
-    nx = q.one ? null : L[i + 1];
+    /* the answer can open or close other questions, so the list is asked again */
+    now = oqList(q.id, C()),
+    at = now.findIndex(x => x.k === L[i].k),
+    nx = q.one ? null : now[at < 0 ? i : at + 1];
   W.o.oq = null;
   W.oq = nx ? { id: q.id, k: nx.k } : null;
   save();
