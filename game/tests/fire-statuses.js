@@ -77,17 +77,17 @@
     K0.markers.length >= 2 && K0.markers.every((m, i) => i === 0 || m.months >= K0.markers[i - 1].months),
     JSON.stringify(K0.markers.map(m => [m.key, m.months]))
   );
+  /* 2,000 a month is left (5,000 - 3,000). Until Dec 27 2026 this test had all of it invested from today. That was a
+     second Coast date next to the plan's own on the Map (docs/krug-game-all-1/SITTING-4.md, Re-test, major 1).
+     By hand on the plan: the emergency fund comes first. It has 9,000 of 7 x 3,000 = 21,000, so months 1 to 6 fill it
+     and month 7 is the first that is invested. Each payment is counted back to today, as the Coast number grows too. */
+  const gC = Math.pow(1 + R, 1 / 12),
+    paid = n => (2000 * (Math.pow(gC, -6) - Math.pow(gC, -n))) / (gC - 1),
+    gapC = d0.coastNum - c.inv;
   chk(
-    "the Coast date is the month the saving closes the gap (rcCoast)",
-    by("Coast").months ===
-      rcCoast({
-        invested: c.inv,
-        coast: d0.coastNum,
-        monthly: d0.save / 12,
-        realReturn: R,
-        nowAt: todayISO(),
-        maxMonths: 360,
-      }).months
+    "the Coast date is the month the plan closes the gap, after the emergency fund: 13",
+    by("Coast").months === 13 && paid(12) < gapC && paid(13) >= gapC && goalSim(c).coastAt === 13,
+    by("Coast").months
   );
   chk(
     "the Lean date is the same run of the plan, with only the needs to pay",

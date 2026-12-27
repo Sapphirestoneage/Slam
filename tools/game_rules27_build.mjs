@@ -39,6 +39,7 @@ const READ_SRC = {
   p550: { cite: 'IRS Publication 550 (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p550', checked: READ, standing: true },
   p590b: { cite: 'IRS Publication 590-B (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p590b', checked: READ, standing: true },
   p969: { cite: 'IRS Publication 969 (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p969', checked: READ, standing: true },
+  tc551: { cite: 'IRS Topic no. 551, Standard deduction', url: 'https://www.irs.gov/taxtopics/tc551', checked: READ, standing: true },
   early: { cite: 'IRS, Exceptions to tax on early distributions (page of Nov 13 2026)', url: 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions', checked: READ, standing: true },
   solo: { cite: 'IRS, One-participant 401(k) plans (page of Apr 9 2026)', url: 'https://www.irs.gov/retirement-plans/one-participant-401k-plans', checked: READ, standing: true },
   cashGift: { cite: 'IRS, Working families tax cuts (page of Nov 10 2026), "beginning with tax year 2026"', url: 'https://www.irs.gov/newsroom/working-families-tax-cuts', checked: READ, standing: true },
@@ -77,6 +78,13 @@ const READ_ROWS = {
   matchTo: { v: { single: 35500, joint: 71000, head: 53250 }, src: 'match', sec: 'page 5' },
   matchRate: { v: 50, src: 'match', sec: 'page 18' }, matchUpTo: { v: 2000, src: 'match', sec: 'page 18' },
   matchAge: { v: 18, src: 'match', sec: 'page 6' },
+  matchAddBack: { v: {}, src: 'match', sec: 'Q&A B-3, page 16' }, // pre-tax money into a plan at work and a deducted IRA go back in
+  matchCash: { v: 100, src: 'match', sec: 'Q&A D-2, page 22' }, // a smaller match can be a refund instead
+  matchPlace: { v: {}, src: 'match', sec: 'Q&A D-1, page 22' }, // never straight into a Roth account
+  // the larger standard deduction from 65 (or blind): Rev. Proc. 2026-35, Sec. 3.15(3); the age is in Topic 551
+  stdOlder: { v: { single: 2100, joint: 1700, head: 2100 }, src: 'taxRead', sec: 'Sec. 3.15(3)' }, stdOlderAge: { v: 65, src: 'tc551' },
+  washIra: { v: {}, src: 'p550', sec: 'Wash Sales' }, // the loss is not added to the price when an IRA bought the new one
+  soloPay: { v: 100, src: 'solo' }, // the worker's part: up to 100% of what the business paid you
   // the exceptions that the fourth sitting asked for (docs/krug-game-all-1/SITTING-4.md, Part B)
   hsaPlansYear: { v: 2026, src: 'hsaPlans' }, // "Starting Jan. 1, 2026", bought through an exchange or not
   hsaOtherTax: { v: 20, src: 'p969' }, hsaFreeAge: { v: 65, src: 'p969' },

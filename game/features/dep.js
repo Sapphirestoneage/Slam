@@ -93,6 +93,7 @@ function depVal(c, d, k) {
     if (k === "years") return (m => (m == null ? "" : workOptionalIn(m)))(freeAt(c));
     if (k === "keep") return m(Math.round(c.take - c.spend)) + " a month";
     if (k === "rspend") return m(Math.round(d.fiSpend / 12)) + " a month";
+    if (k === "cushion" && !balKnown(c, "cash")) return BAL_OPEN.toLowerCase();
     if (k === "cushion") return c.spend > 0 ? Math.round((d.cash / c.spend) * 10) / 10 + " months" : "";
   } catch (e) {
     report(e, "dep.js: depVal");

@@ -86,6 +86,8 @@ function ntBody(c, kind) {
   const T = ntCalc(c, kind),
     M = v => money(Math.round(v)),
     gs = T.st === "Guess",
+    /* no cash answer, and the cash would be used: how long it lasts is not known */
+    open = !balKnown(c, "cash") && !T.run.lasts,
     R = T.run,
     name = (NT_KINDS.find(k => k.id === kind) || {}).short || kind;
   if (!R.ready)
@@ -94,16 +96,21 @@ function ntBody(c, kind) {
       `<div class="small">Add your cash and spending in My Money and the answer shows here.</div>`
     );
   const tiles = dkStatRow([
-    dkTile("Your cash lasts", R.lasts ? "Through it" : ntMo(R.runway), { sub: "with " + name, guess: gs }),
-    dkTile("Lowest point", M(Math.max(0, R.lowest)), {
-      sub: !R.lasts
-        ? "the cash runs out in " + dkMonth(Math.floor(R.runway))
-        : R.lowestK
-          ? "in " + dkMonth(R.lowestK)
-          : "today",
+    dkTile("Your cash lasts", open ? BAL_OPEN : R.lasts ? "Through it" : ntMo(R.runway), {
+      sub: "with " + name,
       guess: gs,
     }),
-    dkTile("Plan B", T.B.lasts ? "Through it" : ntMo(T.B.run.runway), {
+    dkTile("Lowest point", open ? BAL_OPEN : M(Math.max(0, R.lowest)), {
+      sub: open
+        ? "your cash is not in yet"
+        : !R.lasts
+          ? "the cash runs out in " + dkMonth(Math.floor(R.runway))
+          : R.lowestK
+            ? "in " + dkMonth(R.lowestK)
+            : "today",
+      guess: gs,
+    }),
+    dkTile("Plan B", open ? BAL_OPEN : T.B.lasts ? "Through it" : ntMo(T.B.run.runway), {
       sub: T.byBasics ? "at the basics" : "trim 20%",
       guess: gs,
     }),
@@ -124,11 +131,11 @@ function ntBody(c, kind) {
   const trips = T.trips
     .map(r => {
       const opts = ((T.nets.trips || []).find(x => x[0] === r.months) || [0, []])[1];
-      return `<div class="tile stack" style="gap:6px"><div class="row between"><b class="small">${r.months} ${r.months === 1 ? "month" : "months"} of the basics left: ${M(r.level)}</b>${dkPill(r.now ? "You are there now" : r.k == null ? "Not reached" : "About " + dkMonth(r.k))}</div><div class="chips">${opts.map(o => `<button class="chip ${r.pick === o ? "on" : ""}" data-a="nttrip" data-k="${kind}|${r.months}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
+      return `<div class="tile stack" style="gap:6px"><div class="row between"><b class="small">${r.months} ${r.months === 1 ? "month" : "months"} of the basics left: ${M(r.level)}</b>${dkPill(open ? BAL_OPEN : r.now ? "You are there now" : r.k == null ? "Not reached" : "About " + dkMonth(r.k))}</div><div class="chips">${opts.map(o => `<button class="chip ${r.pick === o ? "on" : ""}" data-a="nttrip" data-k="${kind}|${r.months}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
     })
     .join("");
   const planB =
-    `<div class="small">${T.byBasics ? "Spend only the basics (" + M(T.planBurn) + " a month) from the start" : "Trim 20% (" + M(T.b.burn - T.planBurn) + " a month) from the start"}: ${T.B.lasts ? "the cash carries you through." : "the cash lasts " + ntMo(T.B.run.runway) + (T.B.more != null && T.B.more > 0.05 ? ", " + ntMo(T.B.more) + " more." : ".")}</div>` +
+    `<div class="small">${T.byBasics ? "Spend only the basics (" + M(T.planBurn) + " a month) from the start" : "Trim 20% (" + M(T.b.burn - T.planBurn) + " a month) from the start"}: ${T.B.lasts ? "the cash carries you through." : open ? "how long the cash lasts is not known yet." : "the cash lasts " + ntMo(T.B.run.runway) + (T.B.more != null && T.B.more > 0.05 ? ", " + ntMo(T.B.more) + " more." : ".")}</div>` +
     ((T.nets.planB || []).length
       ? `<div class="stack" style="gap:4px;margin-top:6px">${T.nets.planB.map(w => `<div class="tiny muted">${esc(w)}</div>`).join("")}</div>`
       : "") +
@@ -198,7 +205,7 @@ function ntLevels(c, T) {
   const rows = L.rows
     .map(
       l =>
-        `<div class="row between" style="gap:8px;padding:6px 0"><span class="small">${esc(l.name)}<div class="tiny muted">${l.burn == null ? "Fill in where your money goes in My Money" : M(l.burn) + " a month"}</div></span><b class="small">${l.burn == null ? "" : l.lasts || l.months == null ? "Through it" : ntMo(l.months)}</b></div>`
+        `<div class="row between" style="gap:8px;padding:6px 0"><span class="small">${esc(l.name)}<div class="tiny muted">${l.burn == null ? "Fill in where your money goes in My Money" : M(l.burn) + " a month"}</div></span><b class="small">${l.burn == null ? "" : l.lasts || l.months == null ? "Through it" : !balKnown(c, "cash") ? BAL_OPEN : ntMo(l.months)}</b></div>`
     )
     .join("");
   const five =

@@ -66,10 +66,11 @@ function qgNums(c, d) {
   return {
     take: c.take,
     spend: c.spend,
-    cash: d.cash,
-    hiDebt: hiDebt(c),
-    inv: c.inv || 0,
-    nw: d.nw,
+    /* a balance with no answer is null: the engine then says what it needs, and scores nothing */
+    cash: balKnown(c, "cash") ? d.cash : null,
+    hiDebt: balKnown(c, "debt") ? hiDebt(c) : null,
+    inv: balKnown(c, "inv") ? c.inv || 0 : null,
+    nw: BAL_KEYS.every(k => balKnown(c, k)) ? d.nw : null,
     fi: d.fi,
     coast: d.coastNum,
     target: d.target,
@@ -82,7 +83,7 @@ function qgNums(c, d) {
     real,
     incomes: c.led ? (c.incs || []).filter(x => x.amt > 0).length : null,
     lowGap: d.lowGap,
-    cushionMonths: c.spend > 0 ? d.cash / c.spend : null,
+    cushionMonths: c.spend > 0 && balKnown(c, "cash") ? d.cash / c.spend : null,
   };
 }
 function qgStats(c) {
@@ -214,11 +215,13 @@ function qgCalls(c) {
       said: ERAS[d.era].n,
       evidence: [
         "Net worth " + money(d.nw),
-        "Cushion " +
-          (c.spend > 0 ? Math.round((d.cash / c.spend) * 10) / 10 : 0) +
-          " months, of " +
-          Math.round(d.target * 10) / 10,
-        "Costly debt " + money(hiDebt(c)),
+        balKnown(c, "cash")
+          ? "Cushion " +
+            (c.spend > 0 ? Math.round((d.cash / c.spend) * 10) / 10 : 0) +
+            " months, of " +
+            Math.round(d.target * 10) / 10
+          : "Cushion: not known yet",
+        balKnown(c, "debt") ? "Costly debt " + money(hiDebt(c)) : "Costly debt: not known yet",
       ],
       change: "The era follows your numbers: bring a number up to date and the call moves with it.",
     });
@@ -304,7 +307,14 @@ function qgAsk(c, kind) {
   const d = derive(c);
   return qsAsk(
     kind,
-    { age: c.age, freeMonths: months, cash: d.cash, spend: c.spend, take: c.take, moves: qgFails(c).moves },
+    {
+      age: c.age,
+      freeMonths: months,
+      cash: balKnown(c, "cash") ? d.cash : null,
+      spend: c.spend,
+      take: c.take,
+      moves: qgFails(c).moves,
+    },
     money
   );
 }

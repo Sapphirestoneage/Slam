@@ -85,10 +85,25 @@ function isEmployee(c) {
    starts from (newChar) are not an answer, and a game with lines but none for cash has no cash answer. A screen that
    shows a balance on its own says "not known yet" when this is false, never zero. */
 function balKnown(c, k) {
-  const rows = k === "cash" ? c.cashes : k === "inv" ? c.invs : c.debts;
+  const rows = k === "cash" ? c.cashes : k === "inv" ? c.invs : c.debts,
+    X = c.x || {},
+    s = X.cb;
   if ((rows || []).length) return true;
+  /* a tap on "I have none" (ask.js) is an answer */
+  if (X.none && X.none[k]) return true;
+  /* the four taps of the opening did not ask about debts, and the rest of setup is not done */
+  if (k === "debt" && s && s.a && !s.setup && !(s.era || []).includes("debts")) return false;
   if (k === "cash") return !c.led && c.months !== newChar().months;
   return k === "inv" ? c.inv !== newChar().inv : c.debt !== newChar().debt;
+}
+/* The words and the button of a balance with no answer, the same on every screen. */
+const BAL_KEYS = ["cash", "inv", "debt"],
+  BAL_OPEN = "Not known yet",
+  BAL_NAME = { cash: "cash", inv: "investments", debt: "debts" };
+/* An amount in words, or the words above when nobody answered it. */
+const balTxt = (c, k, v) => (balKnown(c, k) ? money(v) : BAL_OPEN);
+function balAsk(k) {
+  return `<button class="ghost wide slim" data-a="sharp" data-v="${k}">Put in your ${BAL_NAME[k]}</button>`;
 }
 /* The people who live with the player and share the household (UX pass, item 21): the player, a partner, the
    kids (c.kidCount, 4 means 4 or more) and the roommates (c.roommateCount). taxSide: only the people of one tax

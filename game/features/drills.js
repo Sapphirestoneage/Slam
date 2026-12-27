@@ -45,7 +45,15 @@ function fdList(c, d) {
         : n < 1
           ? "under a month"
           : (n < 10 ? n.toFixed(1) : Math.round(n)) + " months",
+    /* the two drills that stand on your cash: with no cash answer they have no answer either */
+    openCash = !!c.led && !balKnown(c, "cash"),
     add = o => {
+      if (openCash && (o.id === "bill" || o.id === "job"))
+        Object.assign(o, {
+          big: BAL_OPEN,
+          calm: null,
+          line: "Your cash is not in the game yet. Put it in and this drill shows what it covers.",
+        });
       if (!o.real) o.calm = null;
       out.push(o);
     };
@@ -358,6 +366,7 @@ function ldOf(c, d, level) {
     months: need > 0 ? at : null,
     cashMo: need > 0 ? (checking + savings) / need : null,
     real,
+    open: !balKnown(c, "cash"),
     needs: B.needs,
     spend: B.spend,
   };
@@ -380,8 +389,8 @@ function ldSheet() {
     head("Fire drills", "If the pay stopped") +
     `<div class="small muted">Your own money, in the order people reach for it, and how long each part lasts. A plan made on a calm day.</div>
  ${L.canLean ? `<div class="seg" style="align-self:flex-start"><button class="${L.level === "full" ? "on" : ""}" data-a="ldlevel" data-v="full">Spending as now</button><button class="${L.level === "lean" ? "on" : ""}" data-a="ldlevel" data-v="lean">Just the basics</button></div>` : `<div class="tiny muted">Fill in where your money goes in My Money and a "just the basics" view shows up here.</div>`}
- <div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Before anything that costs extra${L.real ? "" : " · <b>Guess</b>"}</div><div class="bignum" data-fid="ld:big">${L.need > 0 ? ldMo(L.months) : "Covered"}</div><div class="small">${L.need > 0 ? "You would need " + money(Math.round(L.need)) + " a month" + (L.other > 0 ? " after the " + money(Math.round(L.other)) + " that keeps coming in" : "") + (typeof unitTxt === "function" && unitTxt(c, L.need) ? ", " + unitTxt(c, L.need) : "") + "." : "What keeps coming in already covers " + (L.level === "lean" ? "the basics" : "your spending") + "."}</div></div>
- <b class="small">In this order</b><div class="stack" style="gap:6px">${L.rungs.length ? L.rungs.map((r, i) => `<div class="tile row between" style="gap:10px;align-items:flex-start"><span style="min-width:0"><b class="small">${i + 1}. ${esc(r.n)} · ${money(Math.round(r.amt))}</b><div class="tiny muted">${esc(r.note)}</div></span><b class="small" style="flex:none;text-align:right">${r.mo == null ? "" : ldMo(r.mo)}${r.to != null ? `<div class="tiny muted">gone by month ${Math.max(1, Math.ceil(r.to))}</div>` : ""}</b></div>`).join("") : `<div class="tile small">Nothing set aside yet. The first $1,000 is the rung that changes this page the most.</div>`}</div>
+ <div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Before anything that costs extra${L.real ? "" : " · <b>Guess</b>"}</div><div class="bignum" data-fid="ld:big">${L.need <= 0 ? "Covered" : L.open && !(L.months > 0) ? BAL_OPEN : ldMo(L.months)}</div>${L.open && L.need > 0 ? `<div class="small">Your cash is not known yet, so it is not counted here.</div>${balAsk("cash")}` : ""}<div class="small">${L.need > 0 ? "You would need " + money(Math.round(L.need)) + " a month" + (L.other > 0 ? " after the " + money(Math.round(L.other)) + " that keeps coming in" : "") + (typeof unitTxt === "function" && unitTxt(c, L.need) ? ", " + unitTxt(c, L.need) : "") + "." : "What keeps coming in already covers " + (L.level === "lean" ? "the basics" : "your spending") + "."}</div></div>
+ <b class="small">In this order</b><div class="stack" style="gap:6px">${L.rungs.length ? L.rungs.map((r, i) => `<div class="tile row between" style="gap:10px;align-items:flex-start"><span style="min-width:0"><b class="small">${i + 1}. ${esc(r.n)} · ${money(Math.round(r.amt))}</b><div class="tiny muted">${esc(r.note)}</div></span><b class="small" style="flex:none;text-align:right">${r.mo == null ? "" : ldMo(r.mo)}${r.to != null ? `<div class="tiny muted">gone by month ${Math.max(1, Math.ceil(r.to))}</div>` : ""}</b></div>`).join("") : L.open ? `<div class="tile small">Your cash is the first rung. It is not known yet.</div>` : `<div class="tile small">Nothing set aside yet. The first $1,000 is the rung that changes this page the most.</div>`}</div>
  <b class="small">After that, the ones that cost extra</b><div class="stack" style="gap:6px">${L.costly.map(r => `<div class="tile" style="border-left:4px solid var(--a3)"><b class="small">${esc(r.n)}${r.amt ? " · " + money(Math.round(r.amt)) : ""}</b><div class="tiny muted">${esc(r.note)}</div></div>`).join("")}</div>
  ${typeof trLadderPart === "function" ? trLadderPart(c, L) : "" /* transit.js: unemployment pay, help from family, the tripwires */}
  ${mathBox([(L.level === "lean" ? "The basics (home, food, getting around, bills): " : "Everything you spend: ") + money(Math.round(L.out)) + " a month.", L.other > 0 ? "Income besides your biggest one, " + money(Math.round(L.other)) + " a month, is assumed to keep coming." : "No other income is counted.", "Each rung's dollars divided by what you would need a month.", "These months count no unemployment pay and no help from family. The card above this one adds them.", "The expensive rungs are listed and never added to the months."]).replace("<summary>Show the math</summary>", "<summary>Show the math of the order</summary>")}

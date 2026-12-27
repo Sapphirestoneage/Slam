@@ -268,7 +268,7 @@
   );
   const src = require("fs").readFileSync(GAME_DIR + "features/levels.js", "utf8");
   chk("no name of a level is written in the screen file", !WEB_LEVELS.some(l => src.indexOf('"' + l.title + '"') >= 0));
-  const row = btRows().find(x => x.n === "The 20 levels");
+  const row = btRows().find(x => x.n === "The 10 levels");
   chk(
     "What's built: the row is built and opens the screen",
     row && row.st === "b" && row.a === "levels",

@@ -123,8 +123,10 @@
   );
   delete ana.x.dplan;
   chk(
-    "the route's Debt Free stop says that its date sends all the money left there; the other stops do not",
-    /if all the money left goes there/.test(spAllIn({ i: 3, m: 32 })) && spAllIn({ i: 1, m: 5 }) === ""
+    "the route's Debt Free stop: the date of the debt plan first, then the what-if with all the money left; no other stop has one",
+    /With all the money left going there/.test(spStopWhen({ i: 3, m: 32, plan: 103 })) &&
+      /at today's payments/.test(spStopWhen({ i: 3, m: 32, plan: 103 })) &&
+      !/all the money left/.test(spStopWhen({ i: 1, m: 5 }))
   );
   play(ben);
   const F = fxRead(ben);
@@ -256,7 +258,7 @@
   /* THE SAVER'S MATCH by hand, IRS Notice 2026-48: 50% to 20,500, none from 35,500 (single); 41,000 and 71,000 (joint).
      Single, 30,000: 50 x 9,500 / 15,000 = 31.67, down to 31; 50 - 31 = 19%, of 2,000 is 380.
      Joint, 63,000: 50 x 22,000 / 30,000 = 36.67, down to 36; 14%, 280. */
-  const M = (income, filing) => prMatch({ known: true, income, filing });
+  const M = (all, filing) => prMatch({ known: true, income: all, all, filing });
   chk("the match, single 30,000: 19%, $380", M(30000, "single").pct === 19 && M(30000, "single").most === 380);
   chk("the match, joint 63,000: 14%, $280", M(63000, "joint").pct === 14 && M(63000, "joint").most === 280);
   chk(

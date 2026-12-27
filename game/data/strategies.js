@@ -394,7 +394,7 @@ const STRATEGIES = [
     effort: 2,
     credit: "Ramit Sethi, I Will Teach You to Be Rich",
     fitChecks: [
-      { id: "bal", q: "A card balance at 8% or more", hard: true, auto: (c, I) => I.bal > 0, no: "There is no card balance at 8% or more to move." },
+      { id: "bal", q: "A card balance at 8% or more", hard: true, auto: (c, I) => (I.bal > 0 ? true : balKnown(c, "debt") ? false : null), no: "There is no card balance at 8% or more to move." },
       STG_CK.credit(670),
       { id: "store", q: "The new card is a true 0% card, not a store card with deferred interest", hard: true, no: "A deferred-interest store card charges all the interest from day one if any balance is left. That is not this move." },
     ],
@@ -574,7 +574,7 @@ const STRATEGIES = [
     risky: true,
     credit: "The Consumer Financial Protection Bureau's guide to consolidation",
     fitChecks: [
-      { id: "bal", q: "Debt at 8% or more", hard: true, auto: (c, I) => I.bal > 0, no: "There is no debt at 8% or more to replace." },
+      { id: "bal", q: "Debt at 8% or more", hard: true, auto: (c, I) => (I.bal > 0 ? true : balKnown(c, "debt") ? false : null), no: "There is no debt at 8% or more to replace." },
       STG_CK.credit(670),
       { id: "stop", q: "The cards stay at zero after the loan pays them", hard: true, no: "A loan plus cards that fill up again is two debts in place of one. Fix the spending gap first." },
     ],

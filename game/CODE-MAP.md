@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 316. Lines: 145,729. Top-level functions: 3674. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 316. Lines: 146,117. Top-level functions: 3680. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -31,13 +31,13 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 17 | `core/withdraw.js` | 357 | 16 | 7 | 0 | The ways to take money out: the list of families and variants, the rule of each one for a year of spending, how the money is held, when the money come... |
 | 18 | `data/worries.js` | 304 | 0 | 0 | 0 | Data only. The worries of "Start from one worry": the groups, and for each worry its words, its first steps, and for some the reasons (why) |
 | 19 | `data/levels.js` | 189 | 0 | 0 | 0 | Data only. The levels of the web app: the number, the name, one line of why, and what each level unlocks |
-| 20 | `data/rules2027.js` | 507 | 0 | 0 | 0 | Data only. The 2027 federal figures that the tax-path chains (features/chains.js) and the strategy library (features/prolib.js) show, each with its so... |
+| 20 | `data/rules2027.js` | 550 | 0 | 0 | 0 | Data only. The 2027 federal figures that the tax-path chains (features/chains.js) and the strategy library (features/prolib.js) show, each with its so... |
 | 21 | `data/limits2026.js` | 19 | 0 | 0 | 0 | Data only. The 2026 limits of the tax-favored accounts, for the two paths (features/paths.js) |
 | 22 | `core/engine.js` | 123 | 0 | 0 | 0 | The start of the engine: the rules of the game as numbers (R, RM) and the eras (ERAS) |
 | 23 | `core/engine-map.js` | 251 | 0 | 0 | 0 | The data of the map: the nodes (each skill and where it sits), the tiers and the bands, the muscles, the nodes of each era, and the regions |
 | 24 | `core/engine-trees.js` | 304 | 0 | 0 | 0 | The data of the map, the second part: the trees (one for each skill group), the chapters, the launch list, the elements, the drives and the identities |
 | 25 | `core/engine-kinds.js` | 175 | 1 | 0 | 0 | The kinds as data: the kinds of debt, income, cash and accounts, the typical numbers, the questions that make a number exact, the spending groups, the... |
-| 26 | `core/engine-profile.js` | 242 | 19 | 0 | 0 | The profile of one player: the era, what is free to spend, the migration of an old save, the debts in step with the balances, how sharp the numbers ar... |
+| 26 | `core/engine-profile.js` | 257 | 20 | 0 | 0 | The profile of one player: the era, what is free to spend, the migration of an old save, the debts in step with the balances, how sharp the numbers ar... |
 | 27 | `core/engine-routines.js` | 227 | 11 | 0 | 0 | What repeats and what flows: the time frames and the schedules of the routines, the rivals and the role model, the seasons of the year, a row of cash ... |
 | 28 | `core/engine-words.js` | 213 | 2 | 0 | 0 | Words as data: how to do each node (NODE_HOW), the nodes that are the same step, and the glossary with the function that finds its terms in a text |
 | 29 | `core/engine-derive.js` | 351 | 23 | 0 | 0 | Dates and growth (todayISO, addDays, periods, grow, yearsTo), a new profile (newChar), and derive(): the function that works out each number of a prof... |
@@ -46,7 +46,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 32 | `core/engine-samples.js` | 165 | 1 | 0 | 0 | The sample characters. All persons are invented |
 | 33 | `core/engine-time.js` | 338 | 12 | 0 | 0 | Version 13: time is the currency |
 | 34 | `core/engine-timecost.js` | 180 | 14 | 0 | 0 | Version 13, the second part: what an hour and a debt cost |
-| 35 | `core/engine-life.js` | 320 | 14 | 0 | 0 | Version 14, the whole life: Social Security, income that does not need work, the FI need, the simulation of the goals (goalSim), survival, the outlook... |
+| 35 | `core/engine-life.js` | 356 | 16 | 0 | 0 | Version 14, the whole life: Social Security, income that does not need work, the FI need, the simulation of the goals (goalSim), survival, the outlook... |
 | 36 | `core/engine-whatif.js` | 299 | 9 | 0 | 0 | Version 14, what if: the moves (a change of income or spending and its result), the mentors, drawdown, taxes, and the bridge to the first account with... |
 | 37 | `core/engine-lifeqs.js` | 362 | 7 | 0 | 0 | Version 14: the life questions (LIFE) and their answers, the tax share of a profile, and the net worth with a home |
 | 38 | `core/engine-shapes.js` | 304 | 2 | 0 | 0 | Version 14: the conditions that come from the life questions, and the shapes (the forms of a household that change the path) |
@@ -98,7 +98,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 84 | `screens/ui-themes.js` | 270 | 8 | 4 | 0 | The themes: a look (colors, type) and a voice (words) for each world, and the functions that read the active theme |
 | 85 | `screens/ui-parts.js` | 311 | 20 | 2 | 0 | The small builders that every screen uses (rows, pills, bars, the math box), and the state changes: the functions that change the profile and save |
 | 86 | `screens/ui-home.js` | 412 | 18 | 23 | 0 | Three tabs: Home (the next step, the panels), the Map (the steps of the path) and Play |
-| 87 | `screens/ui-money.js` | 342 | 11 | 13 | 0 | Two tabs: Money (the ledger, one place for each number) and Me (and More) |
+| 87 | `screens/ui-money.js` | 352 | 11 | 13 | 0 | Two tabs: Money (the ledger, one place for each number) and Me (and More) |
 | 88 | `screens/ui-sheet.js` | 187 | 12 | 3 | 0 | The sheet: how a sheet opens, draws and closes, the heading of a sheet, the info sheet, and the sheets of a map node and of a skill |
 | 89 | `screens/ui-setup.js` | 391 | 11 | 7 | 0 | The sheets that take the first numbers: getting started (setup), the questions that make a number exact (sharpen), and the credit list |
 | 90 | `screens/ui-month.js` | 179 | 6 | 1 | 0 | The month round and the daily check: the sheet of the month, the feeling of the day, and the summary of the moves |
@@ -117,7 +117,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 103 | `screens/ui-time.js` | 185 | 9 | 3 | 0 | Version 13, the start: time is the currency |
 | 104 | `screens/ui-someday.js` | 194 | 9 | 10 | 0 | Version 13: the Someday list. Goals with countdowns |
 | 105 | `screens/ui-timeledger.js` | 149 | 12 | 15 | 0 | Version 13: the time ledger, and the sheet Is it safe to spend this? |
-| 106 | `screens/ui-paygoals.js` | 103 | 5 | 1 | 0 | Version 13: payday with goals. The goals join the split of a paycheck, and the dates move while the player changes the split |
+| 106 | `screens/ui-paygoals.js` | 108 | 5 | 1 | 0 | Version 13: payday with goals. The goals join the split of a paycheck, and the dates move while the player changes the split |
 | 107 | `screens/ui-panels.js` | 366 | 7 | 5 | 0 | Version 13: the panel fixes on Home, Money and Me |
 | 108 | `screens/ui-life.js` | 207 | 9 | 9 | 0 | Version 14: survival, the questions that make the dates exact, the moves and their shapes |
 | 109 | `screens/ui-machine.js` | 242 | 6 | 9 | 0 | Version 14, the second part: the money machine (what pays you against what charges you), growth, drawdown, the tax buckets, the deadlines, and the act... |
@@ -133,14 +133,14 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 119 | `screens/planner.js` | 1,469 | 62 | 19 | 0 | The navigation (a tab bar at the bottom, and a menu for all other screens), the plan (a calendar of money tasks, the tab "Next Steps"), the check-in b... |
 | 120 | `account/cloud.js` | 572 | 23 | 0 | 0 | The game saves itself to the account of the player |
 | 121 | `screens/ux.js` | 955 | 43 | 7 | 0 | The interface rules for a new player: five plain tabs, one clear title on each screen, Guess / Close / Exact, a Back button that works, and Undo in th... |
-| 122 | `core/metrics.js` | 1,872 | 27 | 8 | 0 | Key numbers. Each ratio that this game can calculate, in plain words: the value, the rule of thumb and its source, what moves the value, and if the pl... |
-| 123 | `features/debts.js` | 462 | 20 | 3 | 0 | The debt picture by taps (rate, monthly payment, card limit, how much the debt troubles the player), then three payoff plans side by side |
+| 122 | `core/metrics.js` | 1,898 | 27 | 8 | 0 | Key numbers. Each ratio that this game can calculate, in plain words: the value, the rule of thumb and its source, what moves the value, and if the pl... |
+| 123 | `features/debts.js` | 465 | 20 | 3 | 0 | The debt picture by taps (rate, monthly payment, card limit, how much the debt troubles the player), then three payoff plans side by side |
 | 124 | `features/import.js` | 377 | 10 | 9 | 0 | Fill in the spending from a bank or card statement file |
-| 125 | `features/compare.js` | 200 | 11 | 4 | 0 | Side by side. Screen 1: the plan as it is, next to one or two moves, with the same month-by-month simulation (goalSim) as the other screens |
+| 125 | `features/compare.js` | 200 | 11 | 5 | 0 | Side by side. Screen 1: the plan as it is, next to one or two moves, with the same month-by-month simulation (goalSim) as the other screens |
 | 126 | `features/quick.js` | 531 | 14 | 1 | 0 | Quick math. Small what-if questions: does this car fit, how much home fits, what one dollar becomes, and (run Not built, Part 2) a HYSA switch, all at... |
 | 127 | `features/reveal.js` | 269 | 8 | 1 | 0 | Meet your character. Six cards, one tap each, change the numbers into a person: chapter, era, who the player is with money, the strongest number, and ... |
 | 128 | `features/moneylog.js` | 249 | 11 | 4 | 0 | Two tools. (1) The money log: all logged entries by month, read-only, with a copy as plain text |
-| 129 | `features/drills.js` | 476 | 13 | 8 | 0 | Three tools for hard days. (1) Money fire drills: a money fear, calculated on the numbers of the player, then one small action |
+| 129 | `features/drills.js` | 485 | 13 | 8 | 0 | Three tools for hard days. (1) Money fire drills: a money fear, calculated on the numbers of the player, then one small action |
 | 130 | `features/tour.js` | 202 | 8 | 1 | 0 | The guided tour (run CC-1, item 17, Nov 27 2026) |
 | 131 | `features/gig.js` | 834 | 38 | 16 | 0 | Work for yourself. For income with no tax taken out |
 | 132 | `features/know.js` | 204 | 10 | 4 | 0 | What you already know. Five letters, D.A.I.T.E |
@@ -148,7 +148,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 134 | `features/values.js` | 396 | 16 | 5 | 0 | Is my money going where I want? Three steps, all taps (UX pass, item 28): rank what matters (tap in order, or drag), a "Not important to me" pile and ... |
 | 135 | `features/missions.js` | 361 | 12 | 3 | 0 | The mission board. The same next steps, shown as missions: why now, how long, the reward, and what it opens |
 | 136 | `features/connect.js` | 427 | 19 | 9 | 0 | How it all connects. (1) Links between the 50 skill tracks: what a track works best after, and what it opens, each with the reason |
-| 137 | `features/house.js` | 495 | 15 | 8 | 0 | Our household. For a household that is not one person or one married couple |
+| 137 | `features/house.js` | 521 | 15 | 8 | 0 | Our household. For a household that is not one person or one married couple |
 | 138 | `features/back.js` | 283 | 14 | 2 | 0 | The welcome-back card. On the first look of a new day, one slim row on Home shows what the player did last time, what moved, and where to continue |
 | 139 | `features/lever.js` | 565 | 15 | 6 | 0 | Which lever matters most. Six levers (Earn, Spend, Protect, Grow, Stretch, Keep), each with a price in dollars a year on the numbers of the player |
 | 140 | `features/mult.js` | 426 | 13 | 8 | 0 | The multipliers board. Each multiplier (a match at work, card rewards, bank bonuses, buying ahead, a tax-favored account, a health savings account) ha... |
@@ -158,7 +158,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 144 | `features/session.js` | 167 | 3 | 3 | 0 | Make a first coaching session fast |
 | 145 | `features/ask2.js` | 389 | 9 | 4 | 0 | The same pattern as ask.js for three more places: the details of one debt, the questions of Key numbers, and the questions about the job match and the... |
 | 146 | `features/sign.js` | 250 | 5 | 2 | 0 | Before you sign. The true cost of a new loan, asked one small question at a time, then shown in the terms of the player |
-| 147 | `features/owed.js` | 127 | 4 | 2 | 0 | What each debt costs you: the interest in dollars, and the same amount as months of living costs |
+| 147 | `features/owed.js` | 130 | 4 | 2 | 0 | What each debt costs you: the interest in dollars, and the same amount as months of living costs |
 | 148 | `features/study.js` | 721 | 19 | 4 | 0 | Student loan plans, side by side |
 | 149 | `features/together.js` | 215 | 7 | 3 | 0 | The Money Chart for more than two persons: the player, their person, up to four more persons who answer the same 10 statements on this phone, and othe... |
 | 150 | `features/people.js` | 319 | 7 | 3 | 0 | Your people, one layer at a time |
@@ -176,7 +176,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 162 | `features/ideas5.js` | 1,309 | 2 | 0 | 0 | Famous money ideas 46 to 63: mindset, time, family and giving |
 | 163 | `features/roof.js` | 273 | 7 | 1 | 0 | One list of the famous money ideas that are built in this game |
 | 164 | `features/ideasz.js` | 338 | 7 | 3 | 0 | The last file of the famous money ideas: the glossary of each idea, which ideas fit the player now, and the block on Next Steps |
-| 165 | `features/dep.js` | 256 | 11 | 2 | 0 | What depends on what. Some short chains show how one number feeds the next number |
+| 165 | `features/dep.js` | 257 | 11 | 2 | 0 | What depends on what. Some short chains show how one number feeds the next number |
 | 166 | `features/eras.js` | 1,071 | 25 | 6 | 0 | Steps for the later eras, and the account recommendation |
 | 167 | `features/testkit.js` | 398 | 13 | 8 | 0 | Test with a friend. A think-aloud usability test: one person tries three tasks, and the coach records how each task went with one tap |
 | 168 | `features/thinkaloud.js` | 410 | 21 | 3 | 0 | Think-aloud test mode, the tester drives |
@@ -187,10 +187,10 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 173 | `features/taxview.js` | 380 | 7 | 3 | 0 | The tax view. From pay before taxes, the filing status, the state and the pre-tax contributions: the top federal bracket, the average rate (federal pl... |
 | 174 | `features/citytax.js` | 153 | 7 | 0 | 0 | City income tax in the tax view (batch SLAM-GAME-ALL-1, group 3) |
 | 175 | `features/odds.js` | 460 | 13 | 4 | 0 | Retirement odds. Two answers in plain words: "X out of 100 random markets work" (the Monte Carlo of the retirement engine of Zack Williams, through fe... |
-| 176 | `features/cover.js` | 448 | 7 | 1 | 0 | Insurance needs. In place of the yes / no checks, each kind of cover gets a needs calculation, the gap in dollars, and one next step: disability (abou... |
+| 176 | `features/cover.js` | 455 | 7 | 1 | 0 | Insurance needs. In place of the yes / no checks, each kind of cover gets a needs calculation, the gap in dollars, and one next step: disability (abou... |
 | 177 | `features/mix.js` | 657 | 10 | 0 | 0 | Investment mix and fees, by taps for each investment account: what is inside, and a fee preset, plus an advisor fee |
 | 178 | `features/slept.js` | 117 | 5 | 1 | 0 | While you slept. What the invested money of the player earned per hour, per day, per month and per year, at the return of the plan, next to the real h... |
-| 179 | `features/coast.js` | 399 | 12 | 5 | 0 | Two things about freedom. (1) The FI ratio on Key numbers: what the investments can pay each month, next to what the player spends each month |
+| 179 | `features/coast.js` | 390 | 13 | 5 | 0 | Two things about freedom. (1) The FI ratio on Key numbers: what the investments can pay each month, next to what the player spends each month |
 | 180 | `features/sim.js` | 447 | 20 | 0 | 0 | The simulator engine. One decision with 2 to 4 options |
 | 181 | `features/sims/rentbuy.js` | 398 | 5 | 0 | 0 | Simulator 1: rent or buy. The bank's payment first (principal and interest) |
 | 182 | `features/sims/mortgage.js` | 143 | 2 | 0 | 0 | Simulator 2: pay off the mortgage early, or invest the same money |
@@ -207,31 +207,31 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 193 | `features/paths.js` | 668 | 14 | 3 | 0 | Two paths. Two full plans from the same profile, side by side, and a third that blends them |
 | 194 | `features/plan.js` | 349 | 6 | 4 | 0 | The plan summary. One screen with the 7 steps of the CFP Board's financial planning process as rows (your situation, your goals, where you are headed,... |
 | 195 | `features/ask3.js` | 357 | 12 | 3 | 0 | The Ask front door. One row on Home under the top numbers with four big buttons |
-| 196 | `features/okay.js` | 199 | 9 | 5 | 0 | The question "Am I okay?" and its first answer |
+| 196 | `features/okay.js` | 214 | 9 | 5 | 0 | The question "Am I okay?" and its first answer |
 | 197 | `features/quota.js` | 234 | 11 | 4 | 0 | Extras for people who love spreadsheets |
 | 198 | `data/takeout2026.js` | 122 | 0 | 0 | 0 | Data only. The reference numbers for "Taking money out" (features/takeout.js): the rules for reaching retirement money before age 59 and a half, and t... |
-| 199 | `features/takeout.js` | 1,006 | 21 | 0 | 0 | Taking money out. Four answers on one sheet, each from the numbers the game already has, and a fifth tab, "Compare the ways" (features/ways.js) |
+| 199 | `features/takeout.js` | 1,011 | 21 | 0 | 0 | Taking money out. Four answers on one sheet, each from the numbers the game already has, and a fifth tab, "Compare the ways" (features/ways.js) |
 | 200 | `features/ways.js` | 536 | 21 | 2 | 0 | Compare the ways. The same plan (the money, the spending, the stop age, Social Security) through each way to take money out: the 4% rule and its setti... |
 | 201 | `features/ages.js` | 184 | 7 | 0 | 0 | Two ages, for each person. (1) Work optional: the age when the invested money is enough to live on (the freedom date of the plan) |
 | 202 | `features/stress.js` | 282 | 6 | 1 | 0 | The stress test. One result from two tests of the same plan: the replay of each real start year of US market history, and the 1,000 random markets of ... |
 | 203 | `features/blocks.js` | 319 | 7 | 1 | 0 | Life event blocks that the player stacks: a home, a car, a child, a job change, a sabbatical, a move |
-| 204 | `features/windfall.js` | 431 | 7 | 2 | 0 | The windfall. What to do with a bonus, a gift, a tax refund or other extra money |
+| 204 | `features/windfall.js` | 439 | 7 | 2 | 0 | The windfall. What to do with a bonus, a gift, a tax refund or other extra money |
 | 205 | `data/health2026.js` | 25 | 0 | 0 | 0 | Data only. What health cover costs in 2026 with no job, for the quit fund countdown (features/countdown.js) |
 | 206 | `features/countdown.js` | 433 | 13 | 1 | 0 | Countdowns. One countdown type for each goal on My Goals: a target amount, what is saved for it, and a monthly amount or a date |
 | 207 | `features/offers.js` | 265 | 5 | 1 | 0 | Two job offers side by side. For each offer: the take-home pay from the tax tables, the match, the stock, less the health premiums and the commute |
 | 208 | `features/career.js` | 695 | 16 | 2 | 0 | Career and education. Five tabs on one screen: (1) Pays back: what a course or a degree costs with the time it takes, the raise after tax, the payback... |
-| 209 | `features/trip.js` | 510 | 10 | 2 | 0 | Trips and the journey. Four tabs on one screen: (1) The trip: flights, lodging a night, the days away, food a day, the card's fee on other currencies,... |
+| 209 | `features/trip.js` | 512 | 10 | 2 | 0 | Trips and the journey. Four tabs on one screen: (1) The trip: flights, lodging a night, the days away, food a day, the card's fee on other currencies,... |
 | 210 | `features/family.js` | 516 | 11 | 0 | 0 | Family money (run Not built, groups 1 to 5, Part 8) |
-| 211 | `features/nextacct.js` | 287 | 5 | 1 | 0 | Which account next, up to each limit |
-| 212 | `features/ledger.js` | 378 | 8 | 1 | 0 | The giant ledger and the three statements |
+| 211 | `features/nextacct.js` | 302 | 5 | 1 | 0 | Which account next, up to each limit |
+| 212 | `features/ledger.js` | 392 | 9 | 1 | 0 | The giant ledger and the three statements |
 | 213 | `data/cardtemplate.js` | 307 | 8 | 0 | 0 | The template of one card of the card library |
 | 214 | `data/cards2026.js` | 6,547 | 0 | 24 | 0 | Data only. The card library of the card vault (features/vault.js): 93 cards at 12 US banks |
 | 215 | `features/vault.js` | 1,479 | 43 | 11 | 0 | The card vault ("Is this card right for me?" of the Slam web app, in the game) |
-| 216 | `features/element.js` | 346 | 9 | 5 | 0 | The character reveal after setup, in place of the card "Your character is ready" |
+| 216 | `features/element.js` | 350 | 9 | 5 | 0 | The character reveal after setup, in place of the card "Your character is ready" |
 | 217 | `features/xray.js` | 281 | 4 | 2 | 0 | The product X-ray. One money product that the player pays into each month (insurance that also saves, or an investment with fees), next to the common ... |
 | 218 | `features/invest.js` | 265 | 8 | 2 | 0 | Investing, two sheets (run Finish everything partly built, Part 13) |
-| 219 | `features/transit.js` | 486 | 11 | 9 | 0 | Life Transitions: "Break in case of emergency", on My Goals |
-| 220 | `features/nets.js` | 252 | 9 | 3 | 0 | Safety nets (run Finish everything partly built, Part 15) |
+| 219 | `features/transit.js` | 503 | 11 | 9 | 0 | Life Transitions: "Break in case of emergency", on My Goals |
+| 220 | `features/nets.js` | 259 | 9 | 3 | 0 | Safety nets (run Finish everything partly built, Part 15) |
 | 221 | `data/kidlessons.js` | 345 | 0 | 0 | 0 | Data only. The lessons of Kids mode (features/kids.js): 20 short lessons for a student in a high school personal finance class, and 12 daily lessons f... |
 | 222 | `features/kids.js` | 264 | 11 | 6 | 0 | Kids mode: "Help your kid stress less about money" |
 | 223 | `data/metros.js` | 327 | 0 | 0 | 0 | Data only. Rough housing numbers for 29 US areas and one typical US metro, for the moves that need an area (features/strat.js) |
@@ -246,15 +246,15 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 232 | `features/quizzes.js` | 438 | 20 | 6 | 0 | Quizzes. One sheet draws each quiz skin from its definition: the first screen, one question for each tap, and one result card (a title, two or three l... |
 | 233 | `features/sins.js` | 601 | 30 | 9 | 0 | The money sins read. The quiz (the sins skin of Quizzes) is the first of four sources |
 | 234 | `features/rings.js` | 130 | 8 | 1 | 0 | The Rings theme (run "Money sins", Part 3): dark comedy in a cheeky hell with seven rings, one original ruler for each money sin |
-| 235 | `features/quest.js` | 788 | 29 | 8 | 0 | Quest mode (run Not built, groups 1 to 5, Part 10a) |
+| 235 | `features/quest.js` | 798 | 29 | 8 | 0 | Quest mode (run Not built, groups 1 to 5, Part 10a) |
 | 236 | `features/peers.js` | 206 | 6 | 1 | 0 | You and people like you (run Finish everything partly built, Part 9) |
 | 237 | `data/patchnotes.js` | 722 | 0 | 0 | 0 | The patch notes: what changed, in plain words, for the person who plays |
 | 238 | `data/toollib.js` | 104 | 0 | 2 | 0 | Data only. The standalone tool pages of the web app (the pages at the top of the repository), for the menu group "Tool library" (Batch B, phase 5): th... |
 | 239 | `features/founding.js` | 450 | 25 | 3 | 0 | Three small things for the soft launch |
 | 240 | `features/mycards.js` | 788 | 30 | 5 | 0 | Credit cards as a list of cards, not one balance |
-| 241 | `features/tally.js` | 175 | 8 | 2 | 0 | The dashboard of My Money in the Tally look (UX pass, items 24 to 27): the four key tiles at the top, the big three and where the money goes as the tw... |
-| 242 | `features/look.js` | 639 | 28 | 2 | 0 | The showcase screens of the dashboard look (DESIGN.md, "Reference: Tally"), built from the kit in screens/dash.js: the stat row of Home; the stat row,... |
-| 243 | `features/spiral.js` | 755 | 34 | 8 | 0 | Setup as a spiral of five rounds, in the order of the letters D, A, I, T, E (features/know.js: Debts, Assets, Income, Taxes, Expenses) |
+| 241 | `features/tally.js` | 175 | 8 | 3 | 0 | The dashboard of My Money in the Tally look (UX pass, items 24 to 27): the four key tiles at the top, the big three and where the money goes as the tw... |
+| 242 | `features/look.js` | 640 | 27 | 2 | 0 | The showcase screens of the dashboard look (DESIGN.md, "Reference: Tally"), built from the kit in screens/dash.js: the stat row of Home; the stat row,... |
+| 243 | `features/spiral.js` | 769 | 34 | 8 | 0 | Setup as a spiral of five rounds, in the order of the letters D, A, I, T, E (features/know.js: Debts, Assets, Income, Taxes, Expenses) |
 | 244 | `features/amounts.js` | 1,353 | 30 | 5 | 0 | The amounts inside the setup rounds (UX pass, phase 4) |
 | 245 | `features/jobs.js` | 557 | 25 | 9 | 0 | The Job of Existing (run JOE-1) |
 | 246 | `features/goalwire.js` | 588 | 16 | 3 | 0 | The Job of Existing, feature 4: a goal, its account and its automatic deposit, in one move of three taps |
@@ -274,16 +274,16 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 260 | `features/paysitself.js` | 207 | 5 | 4 | 0 | "Pays for itself", for a coach only (run CC-1, item 21, Nov 28 2026) |
 | 261 | `features/hard.js` | 541 | 15 | 5 | 0 | Hard moments (run Not built, groups 1 to 5, Part 7) |
 | 262 | `features/estate.js` | 495 | 8 | 5 | 0 | Estate and marriage (run Finish everything partly built, Part 11) |
-| 263 | `features/life.js` | 556 | 25 | 6 | 0 | Five play parts (run Not built, groups 1 to 5, Part 10b) |
+| 263 | `features/life.js` | 563 | 25 | 6 | 0 | Five play parts (run Not built, groups 1 to 5, Part 10b) |
 | 264 | `features/hunt.js` | 331 | 8 | 4 | 0 | Two games on real rules (run Not built, groups 1 to 5, Part 10b) |
 | 265 | `features/feel.js` | 532 | 15 | 4 | 0 | Game feel (run Finish everything partly built, Part 20) |
 | 266 | `features/erain.js` | 336 | 18 | 0 | 0 | The 60-second demo "Find your era" (era/index.html, run CC-1, item 7, Nov 27 2026), and the way its answers come into the game |
 | 267 | `features/guild.js` | 264 | 12 | 4 | 0 | People, inside the profiles of this game (run Not built, groups 1 to 5, Part 10b) |
-| 268 | `features/hhold.js` | 822 | 27 | 7 | 0 | Households together (run Finish everything partly built, Part 12) |
+| 268 | `features/hhold.js` | 826 | 27 | 7 | 0 | Households together (run Finish everything partly built, Part 12) |
 | 269 | `features/lockset.js` | 153 | 1 | 2 | 0 | The settings sheet of App lock and passkeys (run Not built, groups 1 to 5, Part 10b): set a PIN by taps (twice, to be sure), add this device's own loc... |
-| 270 | `features/results.js` | 633 | 23 | 6 | 0 | Results first (run Results-first Home, items 1 and 2, from Eli's playtest: "I'm giving a ton of data but getting nothing back") |
+| 270 | `features/results.js` | 637 | 23 | 6 | 0 | Results first (run Results-first Home, items 1 and 2, from Eli's playtest: "I'm giving a ton of data but getting nothing back") |
 | 271 | `features/cbguide.js` | 429 | 15 | 0 | 0 | What it is / What it could be, run 14 (Nov 27 2026): the parts that make each screen of the flow easy to follow |
-| 272 | `features/couldbe.js` | 2,219 | 78 | 11 | 0 | What it is / What it could be (run A, Nov 27 2026): the one opening of a new player |
+| 272 | `features/couldbe.js` | 2,225 | 78 | 11 | 0 | What it is / What it could be (run A, Nov 27 2026): the one opening of a new player |
 | 273 | `features/wants.js` | 185 | 9 | 1 | 0 | What you want (run SLAM-ONBOARD-1, Nov 27 2026): the first screen of a new player, before the four questions of What it is / What it could be |
 | 274 | `features/hello.js` | 191 | 9 | 5 | 0 | Two asks around the first number (Nov 29 2026, the owner: "why isn't it asking for a name and email and other demographic questions") |
 | 275 | `features/track.js` | 319 | 20 | 0 | 0 | One track from Start to a Close plan (Dec 1 2026, the owner: "focus on the one thing that needs to be completed") |
@@ -299,24 +299,24 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 285 | `features/firstweek.js` | 327 | 17 | 2 | 0 | A calmer first week (Batch B, phase 5, Nov 27 2026) |
 | 286 | `features/receipt.js` | 280 | 13 | 2 | 0 | Action receipts and cliffhangers (run Results-first Home, item 3) |
 | 287 | `features/fewer.js` | 335 | 20 | 3 | 0 | Asking fewer questions (run Finish everything partly built, Part 17) |
-| 288 | `features/lifemap.js` | 279 | 11 | 7 | 0 | The life tech tree (run Results-first Home, item 4) |
+| 288 | `features/lifemap.js` | 301 | 11 | 7 | 0 | The life tech tree (run Results-first Home, item 4) |
 | 289 | `features/lifeline.js` | 848 | 18 | 5 | 0 | Your life timeline (run FIRE statuses and the life timeline, Part 2, Eli, 2026-11-27): "a life simulator timeline with different important milestones" |
 | 290 | `features/book.js` | 631 | 20 | 4 | 0 | The spreadsheet of the plan. Each number of the Plan batch, with its formula, in one table that the player can copy into Google Sheets or Excel, or sa... |
 | 291 | `features/questlog.js` | 572 | 31 | 8 | 0 | The Quest Log ("Where am I"). One button, on every tab and on every sheet, opens one sheet that shows where the player is: a Continue card (back to wh... |
 | 292 | `features/fbreport.js` | 266 | 18 | 1 | 0 | Report a bug or idea, from each screen |
 | 293 | `features/gigapps.js` | 347 | 13 | 2 | 0 | Platform P&L: your apps, side by side (run SLAM-GAME-ALL-1, order item 2) |
-| 294 | `features/firedash.js` | 426 | 21 | 11 | 0 | Three screens that came from the web app (run SLAM-GAME-ALL-1, order item 2): the FIRE dashboard (one row for each year to the last year of the plan),... |
+| 294 | `features/firedash.js` | 449 | 22 | 11 | 0 | Three screens that came from the web app (run SLAM-GAME-ALL-1, order item 2): the FIRE dashboard (one row for each year to the last year of the plan),... |
 | 295 | `features/levels.js` | 396 | 15 | 6 | 0 | The levels of the web app, in the game (run SLAM-GAME-ALL-1, order item 2) |
 | 296 | `features/papers.js` | 569 | 23 | 4 | 0 | Read my papers: a pay stub, a W-2, a tax return (run SLAM-GAME-ALL-1, order item 2) |
 | 297 | `features/worry.js` | 164 | 6 | 1 | 0 | Start from one worry (run SLAM-GAME-ALL-1, order item 2) |
 | 298 | `features/twophones.js` | 439 | 13 | 8 | 0 | The screen of "One plan, two phones": each person signs in to their own account, and both change the same plan |
-| 299 | `features/range.js` | 259 | 15 | 2 | 0 | Best case, likely, worst case on any plan (run SLAM-GAME-ALL-1, order item 3) |
+| 299 | `features/range.js` | 263 | 15 | 2 | 0 | Best case, likely, worst case on any plan (run SLAM-GAME-ALL-1, order item 3) |
 | 300 | `features/tradeoff.js` | 240 | 8 | 5 | 0 | The trade-off board (run SLAM-GAME-ALL-1, order item 3) |
 | 301 | `features/unlearn.js` | 230 | 7 | 5 | 0 | Advice that fits you now, and advice to unlearn (run SLAM-GAME-ALL-1, order item 3) |
 | 302 | `features/guesses.js` | 288 | 11 | 8 | 0 | Risk guesses you write down, checked later: luck or skill (run SLAM-GAME-ALL-1, order item 3) |
 | 303 | `features/catch.js` | 335 | 4 | 1 | 0 | Catch cards: the risk behind chasing extra return (run SLAM-GAME-ALL-1, order item 3) |
-| 304 | `features/chains.js` | 525 | 12 | 6 | 0 | Tax-path chains: one move that opens the next (run SLAM-GAME-ALL-1, order item 3) |
-| 305 | `features/prolib.js` | 693 | 12 | 11 | 0 | The strategy library (run SLAM-GAME-ALL-1, order item 7): the bigger tax and account strategies that a planner knows, one card each: what it is, who i... |
+| 304 | `features/chains.js` | 542 | 13 | 6 | 0 | Tax-path chains: one move that opens the next (run SLAM-GAME-ALL-1, order item 3) |
+| 305 | `features/prolib.js` | 707 | 12 | 13 | 0 | The strategy library (run SLAM-GAME-ALL-1, order item 7): the bigger tax and account strategies that a planner knows, one card each: what it is, who i... |
 | 306 | `features/ownowe.js` | 167 | 6 | 1 | 0 | What you own next to what you owe, as one picture (run SLAM-GAME-ALL-1, group 4) |
 | 307 | `features/placescore.js` | 226 | 10 | 2 | 0 | Each place your money sits, 1 to 5 on safety, access and taxes (run SLAM-GAME-ALL-1, group 3) |
 | 308 | `features/mathcheck.js` | 276 | 6 | 3 | 0 | A second engine checks the math inside the game (run SLAM-GAME-ALL-1, group 3) |

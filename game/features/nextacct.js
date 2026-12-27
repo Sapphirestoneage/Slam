@@ -19,6 +19,7 @@
                Pre-tax contributions that come out of the paycheck count as already in the plan at work.
                This is a rule of thumb, not tax advice, and the screen says so.
    ========================================================================= */
+const NXA_CASH = "Your cash is not known yet: this row counts it as nothing";
 const NXA_EXTRA = [0, 100, 250, 500, 1000, 2000];
 /* THE ROWS, in order, before any money is placed. need: dollars to finish a step. cap: dollars a month
    that an account can still take this year. limit: the 2026 limit a year. already: dollars a month that
@@ -29,6 +30,7 @@ function nxaRows(c) {
     lim = LIMITS_2026,
     two = c.rel === "Married",
     cash = B.d.cash || 0,
+    open = k => !balKnown(c, k),
     preGot = knGot(c, "pre"),
     pre = preGot && preGot.v > 0 ? preGot.v : 0,
     rows = [
@@ -37,6 +39,7 @@ function nxaRows(c) {
         n: "The small cushion (your deductibles)",
         term: "nxacush",
         need: Math.max(0, B.starter - cash),
+        ask: open("cash") ? NXA_CASH : null,
       },
       {
         k: "match",
@@ -46,12 +49,13 @@ function nxaRows(c) {
         cap: B.matchNeed,
         off: c.match === "no" ? null : c.match === "yes" ? "You get all of it" : "No match to get",
       },
-      { k: "debt", n: "High-interest debt", term: "nxadebt", need: B.hi },
+      { k: "debt", n: "High-interest debt", term: "nxadebt", need: B.hi, ask: open("debt") ? "Not asked yet" : null },
       {
         k: "cushion2",
         n: "The full cushion",
         term: "nxacush",
         need: Math.max(0, B.target - Math.max(cash, B.starter)),
+        ask: open("cash") ? NXA_CASH : null,
       },
     ],
     hsa = {
@@ -171,13 +175,18 @@ function nxaSheet() {
         right = r.off
           ? esc(r.off)
           : r.step
-            ? r.need <= 0.5
-              ? "Done"
-              : money(Math.round(r.put)) + " this month · " + money(Math.round(r.roomY)) + " to go"
+            ? r.ask
+              ? esc(r.ask) +
+                (r.k === "debt"
+                  ? ""
+                  : ". " + money(Math.round(r.put)) + " this month · " + money(Math.round(r.roomY)) + " to go")
+              : r.need <= 0.5
+                ? "Done"
+                : money(Math.round(r.put)) + " this month · " + money(Math.round(r.roomY)) + " to go"
             : r.limit == null
               ? money(Math.round(r.put)) + " a month · no limit"
               : money(Math.round(r.k === "match" ? r.put * 12 : r.nowY)) + " of " + money(r.limit) + " a year";
-      return `<div class="tile stack nxarow ${isNext ? "kithot" : ""}" style="gap:2px"><div class="row between" style="gap:8px"><b class="small">${esc(r.n)} ${kitInfo(r.term)}</b>${isNext ? `<span class="pill kitst">Next extra dollar</span>` : r.full && !(r.step && r.need > 0.5) ? `<span class="tiny muted">${r.step ? "Done" : "Full"} ✓</span>` : ""}</div><div class="small">${right}</div>${!r.step && r.limit != null && !r.off ? `<div class="tiny muted">Room left this year: ${money(Math.round(r.roomY))}${r.put > 0 ? " · " + money(Math.round(r.put)) + " a month from what you keep" : ""}</div>` : ""}</div>`;
+      return `<div class="tile stack nxarow ${isNext ? "kithot" : ""}" style="gap:2px"><div class="row between" style="gap:8px"><b class="small">${esc(r.n)} ${kitInfo(r.term)}</b>${isNext ? `<span class="pill kitst">Next extra dollar</span>` : r.full && !r.ask && !(r.step && r.need > 0.5) ? `<span class="tiny muted">${r.step ? "Done" : "Full"} ✓</span>` : ""}</div><div class="small">${right}</div>${!r.step && r.limit != null && !r.off ? `<div class="tiny muted">Room left this year: ${money(Math.round(r.roomY))}${r.put > 0 ? " · " + money(Math.round(r.put)) + " a month from what you keep" : ""}</div>` : ""}</div>`;
     };
   let h =
     head("Plan", "Which account next") +
@@ -193,7 +202,13 @@ function nxaSheet() {
       "nxanext"
     ) +
     `<div class="small">${esc(K.line)} <button class="linkish" data-a="acwhy">Why this order</button></div>` +
-    `<div class="row between small"><b>In order, up to each limit ${kitInfo("nxalimit")}</b></div><div class="stack" style="gap:6px">${K.rows.map(row).join("")}</div>`;
+    `<div class="row between small"><b>In order, up to each limit ${kitInfo("nxalimit")}</b></div><div class="stack" style="gap:6px">${K.rows.map(row).join("")}</div>${[
+      "cash",
+      "debt",
+    ]
+      .filter(k => !balKnown(c, k))
+      .map(balAsk)
+      .join("")}`;
   h += kitAsk(
     c,
     "nextacct",

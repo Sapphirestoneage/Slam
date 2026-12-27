@@ -91,6 +91,7 @@ function lsToday(c) {
     cost,
     R,
     A,
+    open: !balKnown(c, "cash"),
     done: st.d === todayISO() && st.id === x.id ? st.way : null,
     n: st.n || 0,
     lv: lsLevel(c, d),
@@ -114,6 +115,12 @@ function lsRun(c) {
     return dkCard(
       "Daily challenge",
       `<div class="small">${esc(T.x.t)}.</div><div class="tiny muted">It needs ${esc(R.needs.join(" and "))} first. A guess is fine.</div><button class="ghost wide slim" data-a="sharp">Add a rough number</button>`
+    );
+  /* the months of cushion are the whole point of the challenge: with no cash answer there is nothing to play with */
+  if (T.open)
+    return dkCard(
+      "Daily challenge",
+      `<div class="small"><b>${esc(T.x.t)}.</b> It costs about ${money(T.cost)}.</div><div class="tiny muted">Your cash is not known yet, so the challenge cannot show what each way leaves. A guess is fine.</div>${balAsk("cash")}`
     );
   const ways = LS_WAYS.concat(T.x.no ? [["no", "Say no this time"]] : []);
   const picked = T.done;

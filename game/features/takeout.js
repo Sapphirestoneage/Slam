@@ -617,12 +617,17 @@ function tkoBook(c) {
 /* ---------- the sheet ---------- */
 function tkoOrderTab(c) {
   const O = tkoOrder(c, tkoInputs(c).spend),
-    P = O.P;
+    P = O.P,
+    open = !balKnown(c, "cash");
   let h =
     kitTile(
       "Reachable today, after tax",
-      money(O.net),
-      money(O.reach) + " in all, less about " + money(O.cost) + " of tax if you took all of it now.",
+      open ? "At least " + money(O.net) : money(O.net),
+      (open ? "Your cash is not known yet, so it is not in here. " : "") +
+        money(O.reach) +
+        " in all, less about " +
+        money(O.cost) +
+        " of tax if you took all of it now.",
       P.st,
       "tko_reach"
     ) +

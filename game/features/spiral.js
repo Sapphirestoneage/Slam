@@ -222,15 +222,21 @@ function spRoute(c, d) {
       m = run(need <= 0 ? 0 : left > 0 ? Math.ceil(need / left) : null);
     } else if (i === 5) m = run(12);
     else {
-      const y =
-        i === 6
-          ? spOnTrackYears(c.inv || 0, d.save, toRet, d.fiRet)
+      /* coast: the one Coast date (cstDate in coast.js) */
+      const y = i === 6 ? spOnTrackYears(c.inv || 0, d.save, toRet, d.fiRet) : null;
+      m =
+        i === 8
+          ? freeAt(c)
           : i === 7
-            ? yearsTo(c.inv || 0, d.save, d.coastNum)
-            : null;
-      m = i === 8 ? freeAt(c) : y == null || cum == null ? null : Math.max(cum, y * 12);
+            ? (cstDate(c, d) || {}).months
+            : y == null || cum == null
+              ? null
+              : Math.max(cum, y * 12);
+      if (m == null) m = null;
     }
-    stops.push({ i, n: ERAS[i].n, p: ERAS[i].p, gate: ERAS[i].gate, m });
+    const s = { i, n: ERAS[i].n, p: ERAS[i].p, gate: ERAS[i].gate, m };
+    if (i === 3) s.plan = (debtDates(c) || { high: m }).high;
+    stops.push(s);
   }
   return { left, stops, era: d.rawEra };
 }
@@ -294,9 +300,17 @@ const spWhen = m =>
     : m <= 0
       ? "now"
       : "about " + rcMonthName(rcAddMonths(rcYm(todayISO()), m)) + " (" + rcSpan(m) + ")";
-/* The stop Debt Free is timed with every dollar left over going to the debt. The debt-free date of Home is at the payments
-   of today (dbMine in debts.js). The stop says which one it is, right next to its date. */
-const spAllIn = s => (s && s.i === 3 && s.m > 0 ? ", if all the money left goes there" : "");
+/* A stop and its date. The stop Debt Free shows the one debt-free date (debtDates in engine-life.js: the debt plan, at
+   today's payments). The sooner month, with all the money left going to the debt, stands next to it as a what-if. */
+const spStopWhen = s =>
+  !s
+    ? ""
+    : s.i !== 3 || s.plan === undefined || !(s.m > 0 || s.plan > 0)
+      ? spWhen(s.m)
+      : (s.plan == null ? "no date at today's payments" : spWhen(s.plan) + " at today's payments") +
+        (s.m > 0 && (s.plan == null || s.m < s.plan)
+          ? ". With all the money left going there: " + spWhen(s.m).replace(/^about /, "")
+          : "");
 /* The first plan, as a route. */
 function spPlan(c) {
   const d = derive(c),
@@ -512,7 +526,7 @@ function spConnect(L, c, d, rt) {
     "Your " +
     money(left) +
     " left each month builds your cushion." +
-    (dest ? " At this pace: " + dest.n + " " + spWhen(dest.m).replace(/ \(.*\)$/, "") + spAllIn(dest) + "." : "")
+    (dest ? " At this pace: " + dest.n + " " + spStopWhen(dest).replace(/ \([^)]*\)/g, "") + "." : "")
   );
 }
 /* The slim route strip: the eras, the marker "you are here", and the next stop. */
@@ -533,7 +547,7 @@ function spRouteStrip(c, d, rt, was) {
     .map((e, i) => `<i class="${i < era ? "done" : i === era ? "here" : ""}"></i>`)
     .join(
       ""
-    )}</div><div class="small">You are here: <b>${esc(spEraName(c, era))}</b>${dest ? `. Next stop: <b>${esc(dest.n)}</b>, ${esc(spWhen(dest.m) + spAllIn(dest))}` : ""}.</div>${movedEra ? `<div class="tiny">You moved from ${esc(spEraName(c, was.era))} to ${esc(spEraName(c, era))}.</div>` : ""}${words ? `<div class="tiny">${esc(words.line)}</div>` : ""}</div>`;
+    )}</div><div class="small">You are here: <b>${esc(spEraName(c, era))}</b>${dest ? `. Next stop: <b>${esc(dest.n)}</b>, ${esc(spStopWhen(dest))}` : ""}.</div>${movedEra ? `<div class="tiny">You moved from ${esc(spEraName(c, was.era))} to ${esc(spEraName(c, era))}.</div>` : ""}${words ? `<div class="tiny">${esc(words.line)}</div>` : ""}</div>`;
 }
 function spRevealSheet(w) {
   const r = w.sp.r,
@@ -655,7 +669,7 @@ function spPlanOpen(c) {
   }
 }
 function spLeg(label, s) {
-  return `<div class="tile spleg"><div class="tiny muted">${label}</div><div class="row between" style="gap:8px"><b>${esc(s.n)}</b><span class="small">${esc(spWhen(s.m) + spAllIn(s))}</span></div><div class="small">${esc(s.gate)}</div></div>`;
+  return `<div class="tile spleg"><div class="tiny muted">${label}</div><div class="row between" style="gap:8px"><b>${esc(s.n)}</b><span class="small">${esc(spStopWhen(s))}</span></div><div class="small">${esc(s.gate)}</div></div>`;
 }
 function spPlanSheet() {
   const c = C(),
@@ -665,7 +679,7 @@ function spPlanSheet() {
      payoff reveal of results.js, collapsed. */
   const route =
     (dest
-      ? `<div class="small"><b>Destination: ${esc(dest.n)}</b>, ${esc(spWhen(dest.m) + spAllIn(dest))}. ${esc(dest.gate)}.</div>`
+      ? `<div class="small"><b>Destination: ${esc(dest.n)}</b>, ${esc(spStopWhen(dest))}. ${esc(dest.gate)}.</div>`
       : `<div class="small"><b>Past every stop</b></div>`) +
     spRouteStrip(c, P.d, P.rt, null).replace("Your route starts here", "Your route") +
     (P.rt.left <= 0

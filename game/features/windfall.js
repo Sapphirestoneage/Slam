@@ -104,7 +104,10 @@ function windCalc(c, over) {
             " (your top federal rate plus your average state rate) until you file.",
       cushion1: n =>
         n > 0
-          ? "Cash is " + money(cash) + ". The small cushion is " + money(B.starter) + ", for one deductible."
+          ? (balKnown(c, "cash") ? "Cash is " + money(cash) : "Your cash is not known yet, so none is counted") +
+            ". The small cushion is " +
+            money(B.starter) +
+            ", for one deductible."
           : "Your cash already covers the small cushion of " + money(B.starter) + ".",
       match: n =>
         n > 0
@@ -123,7 +126,9 @@ function windCalc(c, over) {
       debt: n =>
         n > 0
           ? "High-interest debt of " + money(B.hi) + " at about " + Math.round(B.hiRate) + "% a year."
-          : "No high-interest debt.",
+          : balKnown(c, "debt")
+            ? "No high-interest debt."
+            : "Your debts are not known yet. A card balance would come before the steps after this one.",
       cushion2: n =>
         n > 0
           ? "The full cushion is " + money(Math.round(B.target)) + " (" + B.d.target + " months of spending)."
@@ -299,8 +304,11 @@ function windSheet() {
       guess: S.st === "Guess",
       rows: [
         ["Cash cushion " + kitInfo("wd_cushion1"), money(S.toCash)],
-        ["High-interest debt " + kitInfo("wd_debt"), money(S.toDebt)],
-        ["Interest that stops " + kitInfo("wd_saved"), money(Math.round(S.saved)) + " a year"],
+        ["High-interest debt " + kitInfo("wd_debt"), balTxt(c, "debt", S.toDebt)],
+        [
+          "Interest that stops " + kitInfo("wd_saved"),
+          balKnown(c, "debt") ? money(Math.round(S.saved)) + " a year" : BAL_OPEN,
+        ],
       ],
     },
     {

@@ -104,6 +104,14 @@ function knMetricsFir(c, add) {
     report(e, "coast.js: knMetricsFir");
   }
 }
+/* The Coast date: the plan run month by month (coastAt of goalSim), the same run as the date of the Coast era on the
+   map. The money left fills the emergency fund and pays costly debt first, and only then is invested. */
+function cstDate(c, d, opt) {
+  const K = rcCoast({ invested: c.inv || 0, coast: d.coastNum, nowAt: todayISO() });
+  if (!K || !K.below) return K;
+  const m = goalSim(c, opt).coastAt;
+  return Object.assign(K, m == null ? {} : { months: m, ym: rcAddMonths(rcYm(todayISO()), m) });
+}
 /* The Coast card: is the Coast number reached, is the number real, and did the player close the card. */
 function cstCalc(c, d) {
   d = d || derive(c);
@@ -112,16 +120,7 @@ function cstCalc(c, d) {
     reached = d.coastNum > 0 && d.toRet > 0 && !!d.g[7];
   /* Back under Coast, after the card was closed. Not on a Guess. Closed for one month at a time. */
   const open = !!seen && !reached && d.coastNum > 0 && d.toRet > 0 && st !== "Guess",
-    K = open
-      ? rcCoast({
-          invested: c.inv || 0,
-          coast: d.coastNum,
-          monthly: d.save / 12,
-          realReturn: R,
-          nowAt: todayISO(),
-          maxMonths: Math.round(d.toRet * 12),
-        })
-      : null,
+    K = open ? cstDate(c, d) : null,
     month = rcYm(todayISO());
   return {
     coast: d.coastNum,
@@ -144,7 +143,7 @@ function cstCalc(c, d) {
 }
 /* The FIRE statuses of the player: one list for Home, the route card, the life map and the journey.
    opt (the life timeline, lifeline.js): a what-if of the plan run (goalSim: monthly, once). It moves the dates
-   that come from the plan run (Lean, FI). The Coast date is counted from today's saving, so it stays. */
+   that come from the plan run (Coast, Lean, FI). */
 function stGame(c, d, opt) {
   d = d || derive(c);
   const inv = c.inv || 0,
@@ -164,16 +163,7 @@ function stGame(c, d, opt) {
   } catch (e) {
     report(e, "coast.js: stGame");
   }
-  const K = coastOn
-      ? rcCoast({
-          invested: inv,
-          coast: d.coastNum,
-          monthly: d.save / 12,
-          realReturn: R,
-          nowAt: todayISO(),
-          maxMonths: Math.round(d.toRet * 12),
-        })
-      : null,
+  const K = coastOn ? cstDate(c, d, opt) : null,
     off = ["The game does not work this number out yet"],
     items = [
       {
@@ -184,6 +174,7 @@ function stGame(c, d, opt) {
         math: [
           "Your Coast number for age " + c.ret + ": " + money(Math.round(d.coastNum)) + ".",
           "It is your freedom number at that age, brought back to today at the return of your plan.",
+          "The date is your plan run month by month: the emergency fund and costly debt come first, then the money is invested.",
         ],
       },
       {

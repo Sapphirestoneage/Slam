@@ -202,7 +202,7 @@ function blocksSheet() {
       ["Free to spend " + kitInfo("bl_free"), money(Math.round(free)) + " a month"],
       [
         "Cash cushion " + kitInfo("bl_cushion"),
-        cushion < 0 ? "Not enough cash" : Math.round(cushion * 10) / 10 + " months",
+        !balKnown(c, "cash") ? BAL_OPEN : cushion < 0 ? "Not enough cash" : Math.round(cushion * 10) / 10 + " months",
       ],
       ["Freedom date " + kitInfo("bl_freedom"), fi],
     ],

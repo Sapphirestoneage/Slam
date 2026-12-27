@@ -184,6 +184,21 @@ function knRate(x) {
   }
   return x.rate != null && isFinite(+x.rate) ? +x.rate : null;
 }
+/* The metrics that stand on one balance (they wait for it), and the ones that add several (they say what is missing). */
+const KN_WAIT = {
+    cushion: ["cash"],
+    bige: ["cash"],
+    highdebt: ["debt"],
+    debtload: ["debt"],
+    debtassets: ["debt", "cash"],
+  },
+  KN_PART = {
+    nw: ["cash", "inv", "debt"],
+    paw: ["cash", "inv", "debt"],
+    invshare: ["cash", "inv"],
+    years: ["cash", "inv"],
+    bridge: ["cash", "inv"],
+  };
 function knMetrics(c, d) {
   d = d || derive(c);
   const RW = knRows(c),
@@ -217,6 +232,17 @@ function knMetrics(c, d) {
     if (m.need.length) {
       m.num = null;
       m.val = "?";
+    }
+    /* a balance with no answer is not zero: the metric waits, or it is a Guess that says what is left out */
+    const gap = (KN_WAIT[m.id] || KN_PART[m.id] || []).filter(k => !balKnown(c, k));
+    if (gap.length && KN_WAIT[m.id]) {
+      Object.assign(m, { num: null, val: "?", st: "Guess", zone: null, bar: null, moves: [], lockgo: true });
+      m.locknote = "Your " + gap.map(k => BAL_NAME[k]).join(" and ") + ": not known yet. Not known is not zero.";
+      m.go = ["Put in your " + BAL_NAME[gap[0]], "sharp", gap[0]];
+      m.math = [];
+    } else if (gap.length) {
+      m.st = "Guess";
+      m.math.push("Not in it: your " + gap.map(k => BAL_NAME[k]).join(" and ") + ", not known yet.");
     }
     m.focus = K[m.id] === "work";
     m.fine = K[m.id] === "fine";

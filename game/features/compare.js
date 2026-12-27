@@ -73,7 +73,7 @@ function cpMovesBase(c) {
    .join("")}</div>
  <div class="cpgrid cphead" ${g}>${cols.map(x => `<div class="cpcell"><b class="small">${esc(x.n)}</b></div>`).join("")}</div>
  ${row("Left over each month", x => cpCell(money(x.left), x.id === "now" ? "" : (x.left - cols[0].left >= 0 ? "+" : "-") + money(Math.abs(x.left - cols[0].left)), !same("left") && x.left === bestLeft))}
- ${row("Next era: " + esc(EP(cols[0].e)), x => cpCell(x.nx == null ? "Not yet" : x.nx <= 0 ? "There" : fmtDur(x.nx), x.nx != null && x.nx > 0 ? "Age " + Math.round(c.age + x.nx / 12) : "", !same("nx") && x.nx != null && x.nx === bestNx))}
+ ${row("Next era: " + esc(EP(cols[0].e)) + (cols[0].e === 3 ? " (all the money left to the debt)" : ""), x => cpCell(x.nx == null ? "Not yet" : x.nx <= 0 ? "There" : fmtDur(x.nx), x.nx != null && x.nx > 0 ? "Age " + Math.round(c.age + x.nx / 12) : "", !same("nx") && x.nx != null && x.nx === bestNx))}
  ${row("Work becomes optional", x => cpCell(cpWhen(c, x.free), x.free > 0 ? "in " + fmtDur(x.free) : "", !same("free") && x.free != null && x.free === bestFree))}
  ${ps.map(r => `<div class="tile small"><b>${esc(r.mv.n)}.</b> ${esc(r.mv.d)}</div>`).join("")}
  ${mathBox(["Each column copies your numbers, makes one change, and runs the same month-by-month plan again.", "Investments are assumed to grow 7% a year after inflation. A long-run average, not a promise.", "The outlined box in a row is the soonest date or the most left over. It is not a recommendation: some moves cost more than money."])}

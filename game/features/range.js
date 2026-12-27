@@ -41,7 +41,7 @@ function rgRates(c) {
 function rgLine(c, x, opt, r) {
   const sim = goalSim(x, r === R ? opt : Object.assign({}, opt || {}, { r })),
     O = workOptional(x, r === R ? opt : Object.assign({}, opt || {}, { r }));
-  return { r, mo: O.mo, age: O.age, at: O.at, goalAt: sim.goalAt };
+  return { r, mo: O.mo, age: O.age, at: O.at, need: O.need, goalAt: sim.goalAt };
 }
 /* The one assumption of a line, in plain words. */
 function rgAssume(L, sp) {
@@ -165,7 +165,11 @@ function rgSheet() {
         " higher (" +
         kitPct(S.lines[2].r, 0) +
         "), every year.",
-      "The amount you need for work to be optional is the same on all three lines. Only the speed of growth changes.",
+      "Only the speed of growth is different. The amount you need goes with the age you get there: the closer Social Security or a pension is, the fewer years your invested money pays for alone.",
+      S.lines
+        .filter(L => L.need != null)
+        .map(L => L.name + ": " + money(Math.round(L.need)) + " at " + L.at)
+        .join(". ") + ".",
       "Real years do not grow at one steady speed. For good and hard years in a random order, see Retirement odds.",
     ]) +
     `<button class="ghost wide" data-a="close">Close</button>`

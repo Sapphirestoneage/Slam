@@ -19,12 +19,6 @@
    ========================================================================= */
 
 /* ---------- math ---------- */
-/* True while nobody asked this player about debts: the profile came from the four questions of the opening, the
-   rest of setup is not done, and the demo Find your era did not ask either. */
-function lkDebtOpen(c) {
-  const s = c.x && c.x.cb;
-  return !!(s && s.a && !s.setup && !(s.era || []).includes("debts") && !(c.debts || []).length);
-}
 /* The four numbers of the Home stat row. */
 function lkHome(c, d) {
   const f = freeToSpend(c, d),
@@ -45,14 +39,14 @@ function lkHome(c, d) {
     free: { v: Math.max(0, f.free), real: !!f.real },
     nw: (() => {
       const N = lkNwText(c, d);
-      return { v: d.nw, real: !N.range && N.st !== "Guess", txt: N.txt, st: N.st };
+      return { v: d.nw, real: !N.range && N.st !== "Guess", txt: N.txt, st: N.st, gap: N.gap };
     })(),
     goal,
     hi: !plan
-      ? { none: c.high !== "yes", months: null, guess: true, open: lkDebtOpen(c) }
+      ? { none: c.high !== "yes", months: null, guess: true, open: !balKnown(c, "debt") }
       : !hi.length
         ? /* a player of the opening who was not asked about debts yet: "nothing owed" is a Guess until setup asks */
-          { none: true, guess: lkDebtOpen(c), open: lkDebtOpen(c) }
+          { none: true, guess: !balKnown(c, "debt"), open: !balKnown(c, "debt") }
         : {
             none: false,
             months: hi.some(x => x.off == null) ? null : Math.max(...hi.map(x => x.off)),
@@ -135,7 +129,14 @@ function lkK(v) {
 /* The words: "about $10k to $110k" while it is a range, else the one number. */
 function lkNwText(c, d) {
   const R = lkNwRange(c, d);
+  /* nothing owned and nothing owed is answered: net worth is not known, it is not the guesses of a new game */
+  if (c.led && ["cash", "inv", "debt"].every(k => !balKnown(c, k)))
+    return Object.assign(R, { range: false, st: "Guess", txt: BAL_OPEN, gap: "" });
+  /* a part that nobody answered makes the whole a Guess, and the tile names the part */
+  const miss = c.led ? BAL_KEYS.filter(k => !balKnown(c, k)).map(k => BAL_NAME[k]) : [];
+  if (miss.length) R.st = "Guess";
   return Object.assign(R, {
+    gap: miss.length ? "without your " + miss.join(" and ") : "",
     range: R.lo !== R.hi,
     txt: R.lo !== R.hi ? "about " + lkK(R.lo) + " to " + lkK(R.hi) : money(R.mid),
   });
@@ -361,7 +362,7 @@ function homeStatRow(c, d) {
         move: { k: "hqgoal", to: null },
       }),
       dkTile("Net worth", s.nw.txt, {
-        sub: "own minus owe · " + s.nw.st,
+        sub: "own minus owe · " + s.nw.st + (s.nw.gap ? ", " + s.nw.gap : ""),
         guess: s.nw.st === "Guess",
         act: "lkbrk",
         v: "nw",
@@ -483,9 +484,9 @@ function moneyTabLook(h) {
   const look =
     dkStatRow([
       dkTile("Net worth", m.nwTxt, { guess: g, spark: m.hist.length > 2 ? m.hist : null, act: "lkbrk", v: "nw" }),
-      dkTile("Cash", money(m.cash), { guess: g, act: "lkbrk", v: "cash" }),
-      dkTile("Invested", money(m.inv), { guess: g, act: "lkbrk", v: "inv" }),
-      dkTile("You owe", money(m.debt), { guess: g, act: "lkbrk", v: "debt" }),
+      dkTile("Cash", balTxt(c, "cash", m.cash), { guess: g, act: "lkbrk", v: "cash" }),
+      dkTile("Invested", balTxt(c, "inv", m.inv), { guess: g, act: "lkbrk", v: "inv" }),
+      dkTile("You owe", balTxt(c, "debt", m.debt), { guess: g, act: "lkbrk", v: "debt" }),
     ]) +
     `<div class="dkgrid">` +
     (typeof tlBig3Card === "function" ? tlBig3Card(c) : "") +
