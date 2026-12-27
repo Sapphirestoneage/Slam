@@ -124,6 +124,25 @@ Proven today: Money out, Left over each month, Net worth, The road, One-page pla
 | File links and the join page | The admin's "Add a person" card. `#/join` | Works | `app/test/invite.test.js` (8 tests). `tools/e2e/invite_walk.cjs`. | Not in this batch's usability tests. |
 | The question editor | Admin only. `#/editor` | Works | `app/test/together.test.js`, "the admin's changes are laid over the shipped questions". | Not in this batch's usability tests. |
 
+## Added Dec 27 2026: the big launch
+
+Works: its own tests pass and it opens in the walks. No row here has an independent check of its numbers yet. One tester who built none of it tried the list once (`docs/vision-1/JOINED-TRY.md`).
+
+| Feature | Where | Status | What proves it |
+|---|---|---|---|
+| Now, Could be, Planned | The chips under a number on Today and Plan | Works | `app/test/states.test.js` |
+| What matters to you, and the Values plan | `#/values`, `#/valuesplan` | Works | `app/test/values.test.js`, `app/test/valuesplan.test.js` |
+| Goals after work stops, and a goal's three prices | `#/life` | Works | `app/test/goalmoves.test.js`, `app/test/later.test.js` |
+| How fast a goal costs more | `#/life`, on each goal | Rough | `app/test/rises.test.js`. The figures were read in search results, not on the source pages. |
+| The map | `#/path` | Works | `app/test/map.test.js` |
+| Real life on the life line | `#/life` | Works | `app/test/heartbeat.test.js`. Typical amounts are guesses. |
+| Not sure what you want? | `#/life` | Works | `app/test/suggest.test.js` |
+| Famous advice, sorted for you | `#/skills` | Works | `app/test/advice.test.js` |
+| Learning to spend | `#/later` | Works | `app/test/spendlearn.test.js` |
+| Turn it | `#/charts` | Works | `app/test/layers.test.js` |
+| A coaching session from agenda to wrap-up, and money found | `#/session`, `#/finish` | Works | `app/test/cycle.test.js` |
+| Tax by kind of income | Every page that shows tax | Works | `app/test/moneyin.test.js` |
+
 ## The Rough rows, in one place
 
 1. **Tax view for retired people, very high income, and next year.** A pension is counted as Social Security until it is split out. Next year uses the 2026 rules. Two New York limits are not applied.
