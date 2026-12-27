@@ -54,7 +54,8 @@ function clHouse(c, B) {
       u13: v("clU13", null),
       rent: v("clRent", Math.round(home / 50) * 50),
       util: v("clUtil", 0),
-      nyc: v("clNyc", 0),
+      /* one fact: with no answer here, the city of the tax view */
+      nyc: v("clNyc", typeof ctInputs === "function" && ctInputs(c).city.v === "NYC" ? 1 : 0),
       care: v("clCare", 0),
     },
     state = B.cv.state.v === "other" ? null : B.cv.state.v || null,
@@ -98,8 +99,41 @@ function clHouse(c, B) {
 /* The seam of core/cliffcore.js: the tax on this household's pay with a raise on top, from the game's own tax
    engine. The state's tax counts where the game has that state's table. The Child Tax Credit is not counted. */
 function clTaxOf(H, add) {
-  const X = retireTax(H.gross + (add || 0), 0, H.filing, H.state || "", H.age || 40);
-  return { all: X.federal + X.fica + X.state, ctc: 0, kids: 0, phaseStart: null };
+  const gross = H.gross + (add || 0),
+    X = retireTax(gross, 0, H.filing, H.state || "", H.age || 40),
+    city = clCityTax(H, gross);
+  return { all: X.federal + X.fica + X.state + city, city, ctc: 0, kids: 0, phaseStart: null };
+}
+/* New York City's income tax on a year of pay, for a household that lives in the city: the one function of the
+   tax view (ctStateTax of core/citytax.js, the web app's own, on the city's brackets of the reference data).
+   0 for everyone else: the game has no other city's rate on file. */
+function clCityTax(H, gross) {
+  if (!(H.nyc && H.state === "NY") || typeof ctStateTax !== "function") return 0;
+  return ctStateTax(
+    {
+      gross,
+      pretax: 0,
+      filingStatus: H.filing === "head" ? "Head of household" : H.filing,
+      place: { state: "NY", nyc: true },
+    },
+    CT_REF
+  ).local;
+}
+/* How the tax on the raise counts the household, in words, and where that came from. */
+const CL_FILING = { single: "a single filer", joint: "married, filing together", head: "head of household" };
+function clTaxedAs(c, H) {
+  let given = false;
+  try {
+    given = !!taxvInputs(c).filing.given;
+  } catch (e) {
+    report(e, "cliffmap.js: clTaxedAs");
+  }
+  return {
+    words: CL_FILING[H.filing] || CL_FILING.single,
+    given,
+    /* one adult with children, counted as single: head of household may fit, and the game does not know */
+    maybeHead: H.filing === "single" && H.adults === 1 && H.kids > 0,
+  };
 }
 /* Everything the tab shows. */
 function clRead(c, B) {
@@ -204,6 +238,37 @@ function clStand(G) {
     )
     .join("");
 }
+/* Where the state, the people and the pay of this tab come from, with the tap to change them there, and how the
+   tax on a raise counts the household. */
+function clFromCard(c, G, B) {
+  const H = G.H,
+    T = clTaxedAs(c, H),
+    st = (BH_STATES.find(x => x[0] === B.cv.state.v) || [])[1] || H.state || "Not picked yet",
+    place = st + (H.nyc && H.state === "NY" ? ", New York City" : "");
+  return dkCard(
+    "This tab counts",
+    `<div class="stack" style="gap:4px" data-fid="cl:from">${igRows([
+      ["State", esc(place)],
+      [
+        "People in the home",
+        H.size +
+          " (" +
+          H.adults +
+          (H.adults === 1 ? " adult" : " adults") +
+          (H.kids ? ", " + H.kids + (H.kids === 1 ? " child" : " children") : "") +
+          ")",
+      ],
+      ["Pay before taxes, a year", money(H.gross) + (B.cv.magi.given ? "" : " (a Guess, from your take-home pay)")],
+      ["Taxed as", esc(T.words)],
+    ])}<div class="tiny muted">${
+      T.given
+        ? "How you file comes from Your tax view."
+        : T.maybeHead
+          ? "The game does not know how you file, so the tax here is that of a single filer. One adult with children can often file as head of household, which is taxed less. Set it in Your tax view and this tab follows."
+          : "The game does not know how you file yet. Set it in Your tax view and this tab follows."
+    }</div><div class="row wrap" style="gap:8px"><button class="ghost slim" data-a="bhtab" data-v="cover">Change state, people or pay</button><button class="ghost slim" data-a="taxv">Change how you file</button></div></div>`
+  );
+}
 /* Part of benefitsSheet() in benefits.js: the tab "A raise". */
 function clTab(c, B) {
   const G = clRead(c, B),
@@ -223,6 +288,7 @@ function clTab(c, B) {
         `<div class="tiny muted" style="margin-top:6px">Health coverage for the adults is on the Coverage tab: ${esc(B.cover.on)}. These are the income lines only. Each program decides on your application.</div>`,
       { right: kitPill(B.st.cover) }
     );
+    h += clFromCard(c, G, B);
     h += dkCard(
       "What you get now",
       (taps.length
@@ -234,7 +300,10 @@ function clTab(c, B) {
       R ? "A " + money(G.raise) + " raise" : "A raise",
       (R
         ? dkStatRow([
-            dkTile("After tax", money(Math.round(R.afterTax)), { sub: money(Math.round(R.tax)) + " goes to tax" }),
+            dkTile("After tax", money(Math.round(R.afterTax)), {
+              /* the raise less the rounded amount above, so the two amounts on the tile add to the raise */
+              sub: money(G.raise - Math.round(R.afterTax)) + " goes to tax",
+            }),
             dkTile("Benefits change", R.lostTotal > 0.5 ? "-" + money(Math.round(R.lostTotal)) : money(0), {
               sub: R.lost.length
                 ? R.lost.length + (R.lost.length === 1 ? " line moves" : " lines move")
@@ -264,7 +333,18 @@ function clTab(c, B) {
         ) +
         mathBox([
           "You keep = the raise, less the tax on it, less what each tapped benefit loses in a year.",
-          "The tax is the game's own: federal income tax, Social Security and Medicare, and your state where the game has its table. The Child Tax Credit is not counted: it fades slowly and never ends at once.",
+          "The tax is the game's own: federal income tax, Social Security and Medicare, and your state where the game has its table, counted as " +
+            clTaxedAs(c, G.H).words +
+            ". The Child Tax Credit is not counted: it fades slowly and never ends at once.",
+          G.H.nyc && G.H.state === "NY"
+            ? "New York City's income tax is counted, on the city's brackets of the reference data, the same way as in Your tax view" +
+              (R
+                ? ": " +
+                  money(Math.round(clCityTax(G.H, G.H.gross + G.raise) - clCityTax(G.H, G.H.gross))) +
+                  " of the tax on this raise"
+                : "") +
+              "."
+            : "No city income tax is counted. Only New York City's is on file; another city's rate is in Your tax view and not on this tab.",
           "Food help: the federal lines and amounts for Oct 1 2026 to Sep 30 2027 (USDA, read Nov 6 2026). New York's own line is its 2026 rule, not yet confirmed for 2027. New Jersey's is its Oct 2026 to Sep 2027 rule.",
           "The EITC: the federal table for tax year 2026, and New York's 30% of it.",
           "Child care help: New York's lines for June 1 2026 to May 31 2027. Health coverage: the same chain as the Coverage tab.",

@@ -77,6 +77,13 @@ function nxaRows(c) {
   rows.push({ k: "taxable", n: "A regular investing account", term: "nxatax", limit: null, cap: Infinity });
   return { rows, B, Rc, pre };
 }
+/* The gap to the full emergency fund today: the two cushion steps of the order, added. One function for Home's
+   line of the next dollar, the plan summary and the plan report, so they give one amount. */
+function nxaCushionGap(c) {
+  return nxaRows(c)
+    .rows.filter(r => r.k === "cushion1" || r.k === "cushion2")
+    .reduce((s, r) => s + (r.need || 0), 0);
+}
 /* PLACE THE MONEY. Each row gets dollars in order, up to its need or its room. The next dollar goes to
    the first row that still has room. over.extra adds dollars a month. */
 function nxaCalc(c, over) {

@@ -189,9 +189,78 @@
     xt = retireTax(40000, 0, G2.H.filing, "NY", 30);
   chk(
     "the tax seam: the game's own tax engine, federal and payroll and the state, on the pay with the raise",
-    near(t1.all, xt.federal + xt.fica + xt.state) && near(G2.R.tax, t1.all - t0.all) && t1.all > t0.all,
+    near(t1.all, xt.federal + xt.fica + xt.state + t1.city) && near(G2.R.tax, t1.all - t0.all) && t1.all > t0.all,
     [t0, t1]
   );
+  /* the tester's blocker of sitting 2: New York City's tax is in the tax on the raise, by the tax view's function */
+  {
+    const cityAt = g =>
+        ctStateTax({ gross: g, pretax: 0, filingStatus: G2.H.filing, place: { state: "NY", nyc: true } }, CT_REF).local,
+      cityOnRaise = cityAt(40000) - cityAt(30000),
+      yes = G2.R;
+    chk(
+      "New York City: the city's tax on the raise is counted",
+      cityOnRaise > 300 && near(t1.city - t0.city, cityOnRaise),
+      cityOnRaise
+    );
+    /* by hand, a single filer: New York taxable income goes from 22,000 to 32,000 (standard deduction 8,000) */
+    chk(
+      "by hand: 3,000 at 3.762% and 7,000 at 3.819%",
+      G2.H.filing !== "single" || near(cityOnRaise, 3000 * 0.03762 + 7000 * 0.03819),
+      cityOnRaise
+    );
+    chk(
+      "Show the math names the city tax and its amount",
+      /New York City's income tax is counted/.test(text()) &&
+        text().indexOf(money(Math.round(cityOnRaise)) + " of the tax on this raise") >= 0
+    );
+    set("clNyc", 0);
+    const no = clRead(C(), bhRead(C())).R;
+    chk(
+      "city yes keeps less than city no by the city tax on the raise",
+      near(no.afterTax - yes.afterTax, cityOnRaise) && near(no.tax, yes.tax - cityOnRaise),
+      [no.afterTax, yes.afterTax, cityOnRaise]
+    );
+    chk("with no city: Show the math says that no city tax is counted", /No city income tax is counted/.test(text()));
+    /* with no answer on this tab, the city of the tax view is the answer */
+    const ben = C().x.ben,
+      keep = ben.clNyc;
+    delete ben.clNyc;
+    C().x.taxv = Object.assign(C().x.taxv || {}, { city: { v: "NYC", cf: 2 } });
+    chk("no answer here: the city of the tax view", clRead(C(), bhRead(C())).H.nyc === true);
+    delete C().x.taxv.city;
+    chk("and no city in the tax view: no city", clRead(C(), bhRead(C())).H.nyc === false);
+    ben.clNyc = keep;
+    set("clNyc", 1);
+    /* the tester's majors 11 and 12: the tab says what it counts, and how the household is taxed */
+    drawSheet();
+    chk(
+      "the tab names the state, the people, the pay and the tap to change them",
+      /State New York, New York City/.test(text()) &&
+        /People in the home 3 \(1 adult, 2 children\)/.test(text()) &&
+        /Pay before taxes, a year \$30,000/.test(text()) &&
+        /data-a="bhtab" data-v="cover">Change state, people or pay/.test(ov()) &&
+        /data-a="taxv">Change how you file/.test(ov()),
+      text().slice(0, 1500)
+    );
+    const TA = clTaxedAs(C(), G2.H);
+    chk(
+      "it says how the household is taxed, and when the game does not know",
+      text().indexOf("Taxed as " + TA.words) >= 0 &&
+        (TA.given
+          ? /How you file comes from Your tax view/.test(text())
+          : /The game does not know how you file/.test(text())),
+      TA
+    );
+    C().x.taxv = Object.assign(C().x.taxv || {}, { filing: { v: "head", cf: 2 } });
+    const GH = clRead(C(), bhRead(C()));
+    chk(
+      "head of household from the tax view: the raise is taxed that way, and less than as a single filer",
+      GH.H.filing === "head" && clTaxedAs(C(), GH.H).given && GH.R.tax < yes.tax,
+      [GH.R.tax, yes.tax]
+    );
+    delete C().x.taxv.filing;
+  }
   X("cltog", "snap");
   X("cltog", "eitc");
   X("cltog", "health");

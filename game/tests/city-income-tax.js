@@ -87,7 +87,14 @@
   );
   chk(
     "Show the math: the city's line, and the source of its brackets word for word",
-    text().includes("City tax (New York City): each slice of New York taxable income, " + M(taxable)) &&
+    text().includes(
+      "less New York's standard deduction (" + M(ref.tax.state.NY.standardDeduction.single) + ") = " + M(taxable)
+    ) &&
+      text().includes(
+        "City tax (New York City), each slice of that at the rate of the city's bracket: the first $12,000 at 3.078% = $369; $12,000 to $25,000 at 3.762% = $489"
+      ) &&
+      text().includes("Together " + M(T1.cityTax) + ".") &&
+      text().includes("Federal tax, each slice of taxable income at the rate of its bracket: the first ") &&
       text().includes(ref.tax.local.NYC.source.replace(/\s+/g, " ")),
     text().slice(-1500)
   );
@@ -117,6 +124,43 @@
   chk("pre-tax contributions come off before the city tax", near(T2.cityTax, w2.local) && T2.cityTax < T1.cityTax);
   set("pre", 0);
 
+  {
+    /* the tester's major 17 of sitting 2: the slices on the screen add up to the city tax of the screen */
+    const sl = ctSlices(ref.tax.local.NYC.brackets.single, taxable),
+      sum = ref.tax.local.NYC.brackets.single.reduce(
+        (a, b, i, B) => a + Math.max(0, Math.min(taxable, i + 1 < B.length ? B[i + 1][0] : Infinity) - b[0]) * b[1],
+        0
+      );
+    chk(
+      "the slices are the ones the amount reaches, and add to the city tax",
+      sl.length >= 1 && Math.abs(sum - T1.cityTax) < 0.01,
+      [sl, sum]
+    );
+    chk(
+      "a slice of nothing is not listed",
+      ctSlices(
+        [
+          [0, 0.1],
+          [100, 0.2],
+        ],
+        50
+      ).length === 1 && ctSlices([[0, 0.1]], 0).length === 0
+    );
+    /* the tester's major 15: the take-home pay of these numbers next to the plan's, when they are far apart */
+    const take0 = C().take;
+    C().take = Math.round((T1.net / 12) * 1.2);
+    drawSheet();
+    chk(
+      "more than 5% apart: the tax view says both numbers",
+      /data-fid="tx:gap"/.test(ov()) && text().includes("Your plan uses " + M(C().take) + " a month"),
+      text().slice(0, 600)
+    );
+    C().take = Math.round(T1.net / 12);
+    drawSheet();
+    chk("the same number: no such line", !/data-fid="tx:gap"/.test(ov()));
+    C().take = take0;
+    drawSheet();
+  }
   /* ---- the city with another state ---- */
   set("state", "NJ");
   const T3 = taxvCalc(C());
@@ -125,7 +169,7 @@
     T3.cityTax === 0 &&
       T3.city.wait === "state" &&
       /New York City's tax is for people who live in the city\. Pick NY as your state above/.test(text()) &&
-      /City tax: not counted yet\./.test(text()),
+      /City tax: not counted yet, because New York City's tax is for people whose state is New York\./.test(text()),
     text().slice(0, 900)
   );
 

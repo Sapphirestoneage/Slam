@@ -287,7 +287,7 @@ function crgFiWhy(f) {
   if (!f || f.days != null) return "";
   return f.a == null
     ? "No date yet: your plan as it is today has no freedom date, so there is none for this path to move. A gap between pay and spending gives it one."
-    : "No date yet: with this path's price and its months of lower pay, the plan does not reach a freedom date in the years the game looks at.";
+    : "No date yet: with what this path costs, the plan does not reach a freedom date in the years the game looks at.";
 }
 /* The tab Side by side: three columns, what differs the most for each pair, and the pick of each path. */
 function crgSideView(c) {

@@ -86,7 +86,7 @@
     wrOf(kai).n === 2 && /First steps, 2 of 4 ticked/.test(text()) && /aria-pressed="true"/.test(ov())
   );
   X("wrstep", "0");
-  chk("a second tap unticks", wrOf(kai).n === 1 && !kai.x.worry.done[0]);
+  chk("a second tap unticks", wrOf(kai).n === 1 && !kai.x.worry.by.lostJob[0]);
   chk("a tick changes no number of the plan", JSON.stringify(derive(kai).nw) === before);
   X("wropen");
   chk("the button opens that one screen", W.kind !== "worry" && SH && clean(ov()), W.kind);
@@ -101,6 +101,44 @@
   X("wrpick", "wholeLife");
   h = ov();
   chk("a new worry starts with no ticks", kai.x.worry.id === "wholeLife" && wrOf(kai).n === 0);
+  /* the tester's blocker of sitting 2: the ticks are kept for each worry, not for the last one only */
+  X("wrstep", "1");
+  X("wrother");
+  X("wrgroup", "work");
+  X("wrpick", "lostJob");
+  chk(
+    "back on the first worry: its tick is still there",
+    wrOf(kai).n === 1 && wrOf(kai).done[2] === true,
+    JSON.stringify(kai.x.worry)
+  );
+  X("wrother");
+  X("wrpick", "home");
+  X("wrother");
+  X("wrpick", "wholeLife");
+  chk("and the second worry kept its own, after a look at a third", wrOf(kai).n === 1 && wrOf(kai).done[1] === true);
+  const oldSave = Object.assign(newChar(), { name: "Old", x: { worry: { id: "debt", done: { 0: true, 3: true } } } });
+  chk(
+    "a save from before keeps the ticks of its one worry",
+    wrOf(oldSave).n === 2 && oldSave.x.worry.by.debt[3] === true && !("done" in oldSave.x.worry)
+  );
+  /* the tester's major 10: a worry opens on the part of the sheet that answers it */
+  const lands = id => {
+    X("wrother");
+    X("wrpick", id);
+    X("wropen");
+    const k = [W.kind, W.tab || W.id || ""].join(":");
+    X("worry");
+    return k;
+  };
+  chk("I might lose my job opens If the pay stopped", lands("mightLose") === "ladder:", lands("mightLose"));
+  chk("Someone close to me died opens Hard moments on A death", lands("loss") === "hard:grief", lands("loss"));
+  chk("A breakup or divorce opens Hard moments on Untangle", lands("split") === "hard:untangle");
+  chk("I am getting married opens on Married or partners?", lands("marrying") === "estate:married");
+  chk("A baby is on the way opens the simulator of a child", lands("baby") === "sim:kid", lands("baby"));
+  chk("Someone close to me has debt opens Hard moments on Saying no", lands("theirDebt") === "hard:sayno");
+  X("wrother");
+  X("wrpick", "wholeLife");
+  h = ov();
   chk(
     "a worry with reasons shows them folded",
     /Why this is on the list/.test(h) && /Open: Insurance needs/.test(text())

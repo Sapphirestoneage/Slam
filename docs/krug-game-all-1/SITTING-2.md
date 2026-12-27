@@ -366,3 +366,51 @@ A cell is "pass" or the finding number with its rank. B = blocker, M = major, m 
 - The light look, the keyboard and tab order, a screen reader, and contrast by measure.
 - The game's own 20-second check between two phones was seen to work (11 and 15 seconds); a phone asleep or in the background was not tried.
 - Home's "Free to spend $1,500" did not move when take-home pay went from $5,200 to $4,900 through Read my papers. I could not tell from the screen what the number is made of, so it is a question, not a finding.
+
+## Fixes
+
+Made in sitting 3 of the build, Dec 27 2026. One line per finding. "Listed" means it is not changed yet.
+
+1. Fixed. Ticks are kept per worry (`c.x.worry.by`); an older save keeps its ticks. Tested: tick two on one worry, open another, come back, two are ticked.
+2. Fixed. The tax on the raise counts New York City's tax when the answer is yes, through the tax view's own function (`ctStateTax`). Show the math names the city tax, or says none is counted. Tested: city yes keeps less than city no by the city tax on the raise.
+3. Fixed. The chips stay in view with the answer lit, and a tap changes it (a second tap on the answer takes it away). The plan's own age is one of the chips and is the one lit. Another age asks first: "This changes when your plan stops work, from 62 to 65", with "Change my plan to 65" and "Keep 62". After a change, "Put 62 back" is one tap.
+4. Fixed. With "Yes" for a car the level stays open and asks what the car is worth and what is owed on it (ranges). Done shows "Your full net worth" with its parts: the game's net worth, the home less its loan, the car less its loan. The game's own net worth on the other screens does not change, and the level says so.
+5. Fixed. "Answer it" opens "Money in, in a low month" with its ranges.
+6. Fixed. When the money gets there after the age tapped, the level says the age the money gets there, how long after, and that the two are different things (when the plan stops work, and when the money is there), with a button to Your two ages. It also says a new stop age moves the date, because the amount needed depends on it.
+7. Fixed. A screen opened from a level has "Back to Your level": one tap, over every question passed.
+8. Fixed. Before Keep, a line says what Keep does. After Keep, a note says where the numbers went, with "Open Your tax view". The tax view starts from the kept stub's top line times its pays in a year and says so. A kept paper has "Open" to read it again.
+9. Fixed. A pay stub asks "First: how often are you paid?" and shows no result, no gap and no Keep before the tap. No rhythm is assumed.
+10. Fixed. Each worry opens its own place: job loss opens If the pay stopped; getting married opens "Married or partners?"; a breakup, a debt of someone close and a death open their own part of Hard moments; a baby opens the child question of the life plan.
+11. Fixed. The raise tab has a card "This tab counts": state, people in the home, pay before taxes, taxed as, with buttons to change them where they are asked.
+12. Fixed. The tab says how the household is taxed. It follows the filing answer of the tax view (head of household when the game knows it), else it says "a single filer" and where to set it.
+13. Fixed. A tripwire is named for what it counts ("Cash for 3 months of the basics"). When the card counts spending as now, a line on the card gives both sizes of a month and the same cash in each.
+14. Fixed. The card has its own Menu row next to Break in case of emergency, which has a button to the card. "laid off", "lost my job", "unemployment" and "job loss" find both.
+15. Fixed. Pay before taxes is one fact: the raise tab reads the tax view's number. The tax view shows a tile when its take-home pay and the plan's are more than 5% apart, with both numbers.
+16. Fixed. One function gives the gap to the full emergency fund (`nxaCushionGap`). Home's line gave the gap after this month's money; it gives the gap today now, the same as the report.
+17. Fixed. Show the math lists each slice with its rate and its cutoffs, for the city and for the federal line, and the New York standard deduction. The state line is listed: its slices are not on the screen yet.
+18. Fixed. The paper is white with background graphics on (the screen's dark scheme was painting the margin). The years table runs over the page break with its header on both pages.
+19. Listed. No line says that leaving worked.
+20. Listed. The Home note is plain words with a button.
+21. Listed. A used link gives its reason after the tap.
+22. Fixed. The sentence no longer names months of lower pay.
+23. Listed. "Open" as the state of a level.
+24. Listed. The unlocks are names, not taps.
+25. Listed. The strip "What this answer moved" stays through later taps.
+26. Listed. Two sheets open scrolled part way down.
+27. Partly. The line reads "3 of 10 levels done. Next: ..." and has a space before "See the full map". The whole card is still the tap.
+28. Listed. Your two ages shows the stop age as a Guess.
+29. Fixed. The count is of the lines the list shows.
+30. Listed. One line for a broken file and for a host with no PDF reader.
+31. Fixed. Text that is not an amount gets its own line: it is not an amount, and it is not kept.
+32. Partly. The kept day reads "Dec 27 2026". Listed: an undo button for the two Use taps.
+33. Partly. "w2", "paystub" and "upload" find it. Listed: its place in the menu.
+34. Partly. "worried" finds it. Listed: a step that names a tool does not open it; "This app" is the web app's wording, kept as it is there.
+35. Listed. The third tile alone on a second row at 390.
+36. Fixed. The two amounts on the tile add to the raise.
+37. Fixed. The line about growth is left out on the levels, the papers, the raise and coverage tabs, the pay stopped card, the worries, the tax view and Your apps.
+38. Fixed. The lower one is "Show the math of the order".
+39. Partly. "(with severance)" shows only with severance. A Guess that comes from My Money says so. "You are going to be okay" is gone. Listed: "Your rep", "DRAFTT", "FAT", "The Rule of 5".
+40. Partly. Ohio with New York City says why: the city's tax is for people whose state is New York. Listed: a box to type another city's rate.
+41. Listed. The builder's notes under the answer and in the math.
+
+The tester's question, Home's "Free to spend": not a fault. Free to spend is the part of the plan's spending that is not bills. When take-home pay drops and spending stays, what goes to goals drops, and Free to spend stays until pay is under spending.

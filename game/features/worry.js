@@ -4,8 +4,8 @@
                that is on their mind. The game opens the one screen that answers it, and shows the first
                steps to tick off. The worries, their words and their steps are the web app's
                (data/worries.js, a copy of js/worries.js).
-   INPUT       The profile: c.x.worry = { id, done: { "<step number>": true } }. Old saves have none of
-               it. The open sheet (W.kind): worry, with W.g (the open group).
+   INPUT       The profile: c.x.worry = { id, by: { "<worry id>": { "<step number>": true } } }: the ticks
+               are kept for each worry. Old saves have none of it, or one worry with "done". The open sheet (W.kind): worry, with W.g (the open group).
    OUTPUT      Functions: wrGo, wrOf, wrSheet. Actions (ACT): worry, wrgroup, wrpick, wrstep, wropen,
                wrother. Menu: "Start from one worry".
    DEPENDS ON  data/worries.js (WEB_WORRIES, WEB_WORRY_GROUPS: made by tools/game_worries_build.mjs),
@@ -14,21 +14,22 @@
                one; the test fails when one is missing or when its screen does not exist. The steps are
                education, in the web app's words. A tick on a step changes no number of the plan.
    ========================================================================= */
-/* The one screen of the game for each worry: [action, the name on the button]. */
+/* The one screen of the game for each worry: [action, the name on the button, the part of that screen to open on
+   (a tab or a simulator; left out: the screen's own start)]. */
 const WR_GO = {
   lostJob: ["ladder", "If the pay stopped: what to use first"],
-  mightLose: ["stress", "Stress test"],
+  mightLose: ["ladder", "If the pay stopped: what to use first"],
   quit: ["career", "Career and education"],
   raise: ["offers", "Two job offers"],
   uneven: ["months", "Money calendar"],
   movingIn: ["fair", "Sharing costs fairly"],
-  marrying: ["estate", "Estate and marriage"],
+  marrying: ["estate", "Estate and marriage: married or partners?", "married"],
   fights: ["hhx", "Households together"],
-  split: ["hard", "Hard moments"],
-  baby: ["blocks", "Life event blocks"],
+  split: ["hard", "Hard moments: untangle shared money", "untangle"],
+  baby: ["simopen", "Simulator: a child", "kid"],
   parent: ["family", "Family money"],
-  theirDebt: ["sign", "Before you sign a loan"],
-  loss: ["hard", "Hard moments"],
+  theirDebt: ["hard", "Hard moments: saying no, or what you could give", "sayno"],
+  loss: ["hard", "Hard moments: a death", "grief"],
   advisor: ["mix", "Investment mix and fees"],
   wholeLife: ["cover", "Insurance needs"],
   home: ["sims", "Simulators: rent or buy"],
@@ -46,14 +47,26 @@ const WR_GO = {
 /* Where one worry leads: { a (the action), n (the name) }, or null when the game has no such screen. */
 function wrGo(id) {
   const g = WR_GO[id];
-  return g && typeof ACT[g[0]] === "function" ? { a: g[0], n: g[1] } : null;
+  return g && typeof ACT[g[0]] === "function" ? { a: g[0], n: g[1], v: g[2] || "" } : null;
 }
 /* The worry the player picked, with its steps and how many are ticked. null when none is picked. */
+/* The ticks of the worry that is picked, kept for each worry: s.by = { "<worry id>": { "<step>": true } }. A save
+   from before Dec 27 2026 has s.done for its one worry: it moves into s.by. */
+function wrTicks(s) {
+  s.by = s.by || {};
+  if (s.done) {
+    if (s.id && !s.by[s.id]) s.by[s.id] = s.done;
+    delete s.done;
+  }
+  s.by[s.id] = s.by[s.id] || {};
+  return s.by[s.id];
+}
 function wrOf(c) {
   const s = (c.x && c.x.worry) || null,
     w = s ? WEB_WORRIES.find(x => x.id === s.id) : null;
   if (!w) return null;
-  const done = w.steps.map((_, i) => !!(s.done && s.done[i]));
+  const T = wrTicks(s),
+    done = w.steps.map((_, i) => !!T[i]);
   return { w, go: wrGo(w.id), done, n: done.filter(Boolean).length, total: w.steps.length };
 }
 
@@ -114,7 +127,10 @@ Object.assign(ACT, {
     const c = C();
     if (!WEB_WORRIES.some(x => x.id === t.dataset.v)) return;
     c.x = c.x || {};
-    if (!c.x.worry || c.x.worry.id !== t.dataset.v) c.x.worry = { id: t.dataset.v, done: {} };
+    c.x.worry = c.x.worry || { id: null, by: {} };
+    if (c.x.worry.id) wrTicks(c.x.worry); /* an old save: its ticks move to their worry before the pick changes */
+    c.x.worry.id = t.dataset.v;
+    wrTicks(c.x.worry);
     W.pick = false;
     save();
     drawSheet();
@@ -123,22 +139,23 @@ Object.assign(ACT, {
     const c = C(),
       s = c.x && c.x.worry;
     if (!s) return;
-    s.done = s.done || {};
-    if (s.done[t.dataset.v]) delete s.done[t.dataset.v];
-    else s.done[t.dataset.v] = true;
+    const T = wrTicks(s);
+    if (T[t.dataset.v]) delete T[t.dataset.v];
+    else T[t.dataset.v] = true;
     save();
     drawSheet();
   },
   wropen: () => {
     const S = wrOf(C());
     if (!S || !S.go) return;
-    ACT[S.go.a]({ dataset: { a: S.go.a, v: "" } });
+    ACT[S.go.a]({ dataset: { a: S.go.a, v: S.go.v } });
   },
   wrother: () => {
     W.pick = true;
     drawSheet();
   },
 });
+if (typeof MENU_WORDS !== "undefined") MENU_WORDS.worry = "worried worry scared afraid stress anxious what do i do";
 kitMenu("Start from one worry", "worry", "Tap what is on your mind. One screen answers it.", "okay");
 if (typeof MENU_GROUPS !== "undefined") {
   const grp = MENU_GROUPS.find(x => x[0] === "money");

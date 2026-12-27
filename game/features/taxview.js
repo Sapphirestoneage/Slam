@@ -34,9 +34,16 @@ function taxvInputs(c) {
     gross0 = Math.round(((c.take || 0) * 12) / (tp ? 1 - Math.min(0.6, tp / 100) : KN_NET) / 1000) * 1000,
     kin = (c.x && c.x.kin) || {},
     pre0 = kin.pre && kin.pre.v != null ? kin.pre.v : 0;
+  /* papers.js: with no answer here, the top line of the pay stub the player kept, times its pays in a year. It
+     counts as the player's own number: the tap Keep says so before it is tapped. */
+  let gross = kitValue(c, "taxv", "gross", gross0);
+  if (!gross.given && typeof ppKeptGross === "function") {
+    const k = ppKeptGross(c);
+    if (k) gross = { v: k.v, cf: 2, given: true, from: "stub", per: k.per, one: k.gross };
+  }
   return {
     filing: kitValue(c, "taxv", "filing", filing0),
-    gross: kitValue(c, "taxv", "gross", gross0),
+    gross,
     pre: kitValue(c, "taxv", "pre", pre0),
     state: kitValue(c, "taxv", "state", ""),
   };
@@ -95,6 +102,14 @@ function taxvCalc(c, over) {
 }
 /* Part of knNet() in metrics.js. When the player gave pay before taxes here, the share of pay that lands
    comes from the tax tables, not from the 80% default. Pre-tax contributions count as kept pay. */
+/* The take-home pay of these numbers next to the take-home pay the plan uses, when the two are more than 5%
+   apart (the same line as Read my papers). "" when they agree, or when pay before taxes is still the game's guess. */
+function taxvPlanGap(c, T) {
+  const mine = Math.round(T.net / 12),
+    plan = Math.round(c.take || 0);
+  if (!T.given || !(plan > 0) || Math.abs(mine - plan) / plan <= 0.05) return "";
+  return `<div class="tile small" data-fid="tx:gap">Your plan uses <b>${money(plan)} a month</b> of take-home pay. These numbers come to ${money(mine)}: ${money(Math.abs(mine - plan))} ${mine < plan ? "less" : "more"}. The plan keeps its own number until you change it. If a pay stub shows ${money(plan)}, look at pay before taxes and pre-tax money here; if this view is nearer, change the line in My Money.<div class="row" style="margin-top:6px"><button class="ghost slim" data-a="tab" data-v="money">Open My Money</button></div></div>`;
+}
 function taxvNetShare(c) {
   try {
     const I = taxvInputs(c);
@@ -221,7 +236,20 @@ function taxvSheet() {
       "Pay before taxes, a year",
       TAXV_PAY.map(v => [v, money(v)]),
       I.gross.v,
-      { typed: true, term: "gross", help: "The top line of a pay stub, times the paychecks in a year." }
+      {
+        typed: true,
+        term: "gross",
+        help:
+          I.gross.from === "stub"
+            ? "From the pay stub you kept in Read my papers: " +
+              money(I.gross.one) +
+              " x " +
+              I.gross.per +
+              " pays = " +
+              money(I.gross.v) +
+              " a year. Tap or type another number to change it."
+            : "The top line of a pay stub, times the paychecks in a year.",
+      }
     ) +
     kitAsk(
       c,
@@ -245,6 +273,7 @@ function taxvSheet() {
     `<div class="grid2">${kitTile("Top federal bracket", P(T.top), "the rate on your last dollar", T.st, "bracket")}${kitTile("Average rate", P(T.avg), (T.cityTax > 0 ? "federal, state and city" : "federal plus state") + ", of all your pay", T.st, "avgrate")}${kitTile("Room left in this bracket", T.room == null ? "Top bracket" : money(T.room), T.room == null ? "no higher bracket" : "before the rate goes up", T.st)}${kitTile("Room for 0% long-term gains", money(T.gainsRoom), "of taxable income", T.st, "gains0")}</div>` +
     `<div class="tile small kitlean"><b>${esc(lean)}</b> ${kitPill(T.st)}</div>` +
     `<div class="tile small">Take-home from these numbers: <b>${money(Math.round(T.net / 12))} a month</b>. ${T.state ? (T.stateTax > 0 ? "State tax in it: " + money(Math.round(T.stateTax)) + " a year." : T.state + " has no state income tax on pay.") : "No state picked, so no state tax is in it."}${typeof ctLine === "function" ? esc(ctLine(T)) : ""} ${kitPill(T.st)}</div>` +
+    taxvPlanGap(c, T) +
     (T.given
       ? `<div class="tiny muted">Your key numbers now use this view for pay before taxes, not the 80% default.</div>`
       : `<div class="tiny muted">Tap your pay before taxes and your key numbers use this view in place of the 80% default.</div>`) +
@@ -258,7 +287,15 @@ function taxvSheet() {
         " standard deduction = " +
         money(T.taxable) +
         ".",
-      "Federal tax: each slice of taxable income times the rate of its bracket = " + money(Math.round(T.federal)) + ".",
+      "Federal tax, each slice of taxable income at the rate of its bracket: " +
+        (typeof ctSlices === "function" && T.taxable > 0
+          ? ctSlices(
+              retireTax(0, 0, T.filing, "", c.age).brackets /* retire.js: the engine's federal table for this filing */,
+              T.taxable
+            ).join("; ") + ". Together "
+          : "") +
+        money(Math.round(T.federal)) +
+        ".",
       T.state
         ? "State tax (" +
           T.state +

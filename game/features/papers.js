@@ -8,7 +8,8 @@
                open sheet (W.kind): papers, with W.pk (the paper), W.o (the typed lines, as pp_<id>),
                W.per (pays a year), W.res (what was read: { kind, lines, from, year }), W.msg.
    OUTPUT      Functions: ppKinds, ppLines, ppTyped, ppPicture, ppPlan, ppGaps, ppUse, ppFile,
-               ppSheet. Actions (ACT): papers, pppick, ppper, ppread, ppclear, ppkeep, ppdrop, ppusetake,
+               ppSheet. ppKeptGross (read by taxvInputs in taxview.js). Actions (ACT): papers, pppick, ppper, ppread, ppclear, ppkeep,
+               ppopen, ppdrop, ppusetake,
                ppusetax. Menu: "Read my papers".
    DEPENDS ON  core/papers.js (PAPERS, PAPERS_REF: the reader and the math of the web app, made by
                tools/game_papers_build.mjs; do not write them here), core/engine.js, core/metrics.js
@@ -265,6 +266,49 @@ function ppUseView(c, res, per) {
       : "")
   );
 }
+/* A kept day in the words of the reports: "2026-12-27" is "Dec 27 2026". */
+function ppDay(isoDay) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(isoDay || ""));
+  return m && typeof DK_MON !== "undefined" ? DK_MON[+m[2] - 1] + " " + +m[3] + " " + m[1] : String(isoDay || "");
+}
+/* A year of pay before taxes from the pay stub that was kept: the top line times the pays in a year, by the web
+   app's own picture. null with no kept stub. taxvInputs() of taxview.js reads it. */
+function ppKeptGross(c) {
+  const P = c.x && c.x.papers && c.x.papers.stub;
+  if (!P || !P.per) return null;
+  const S = PAPERS.stubPicture(P.lines, P.per);
+  return S.grossYear > 0 ? { v: Math.round(S.grossYear), per: P.per, gross: P.lines.gross } : null;
+}
+/* What the tap Keep does, said before the tap. */
+function ppKeepWhat(res, per) {
+  if (res.kind !== "stub")
+    return "Keep puts these numbers in your saved game, so this sheet can show them again and hold your next paper against them. It changes no number of your plan.";
+  const S = PAPERS.stubPicture(res.lines, per);
+  return (
+    "Keep puts these numbers in your saved game, so this sheet can show them again." +
+    (S.grossYear > 0
+      ? " Your tax view then starts from this stub's pay before taxes, " +
+        ppM(S.grossYear) +
+        " a year, in place of asking for it. You can tap another number there."
+      : "")
+  );
+}
+/* After Keep: where the numbers went. */
+function ppKeptWhere(c, res) {
+  const g = res.kind === "stub" ? ppKeptGross(c) : null;
+  return (
+    "Kept. The numbers are in your saved game. They are listed under Kept in your game on this sheet, with Open to read them again." +
+    (g
+      ? " Your tax view now starts from " +
+        ppM(g.v) +
+        " a year before taxes (" +
+        ppM(g.gross) +
+        " x " +
+        g.per +
+        " pays)."
+      : "")
+  );
+}
 function ppKept(c) {
   const P = (c.x && c.x.papers) || {},
     names = { stub: "A pay stub", w2: "A W-2", ret: "A tax return" },
@@ -272,7 +316,7 @@ function ppKept(c) {
   if (!rows.length) return "";
   return dkCard(
     "Kept in your game",
-    `<div class="stack" style="gap:6px">${rows.map(k => `<div class="row between small" style="gap:8px;flex-wrap:wrap"><span>${names[k]}${P[k].year ? ", " + P[k].year : ""} · ${Object.keys(P[k].lines).length} numbers, kept ${esc(P[k].at)}</span><button class="ghost slim" data-a="ppdrop" data-v="${k}">Remove</button></div>`).join("")}</div><div class="tiny muted">Numbers only. They are in your saved game, so a coach you share with can see them.</div>`
+    `<div class="stack" style="gap:6px">${rows.map(k => `<div class="row between small" style="gap:8px;flex-wrap:wrap"><span>${names[k]}${P[k].year ? ", " + P[k].year : ""} · ${ppLines(k === "ret" ? "return" : k).filter(l => P[k].lines[l.id] != null).length} numbers, kept ${esc(ppDay(P[k].at))}</span><span class="row" style="gap:6px"><button class="ghost slim" data-a="ppopen" data-v="${k}">Open</button><button class="ghost slim" data-a="ppdrop" data-v="${k}">Remove</button></span></div>`).join("")}</div><div class="tiny muted">Numbers only. They are in your saved game, so a coach you share with can see them.</div>`
   );
 }
 function ppSheet() {
@@ -281,20 +325,25 @@ function ppSheet() {
     kinds = ppKinds(),
     K = kinds.find(x => x.k === w.pk) || null,
     res = w.res,
-    per = w.per || 26;
+    /* a pay stub has no result until the player says how often it is paid: no rhythm is assumed */
+    per = w.per || null,
+    wait = !!(res && res.kind === "stub" && !per);
   let b =
     head("Menu", "Read my papers") +
     `<div class="small muted">A pay stub, a W-2 or a tax return, in plain numbers, next to your plan. The file is read on this phone and never sent anywhere. Nothing is kept until you tap Keep.</div>`;
   if (res) {
     const RK = kinds.find(x => x.k === res.kind),
-      n = Object.keys(res.lines).length;
+      /* the count is of the lines the list under it shows */
+      n = ppLines(res.kind).filter(l => res.lines[l.id] != null).length;
     b +=
-      `<div class="tile small" data-fid="pp:read"><b>${esc(RK.n)}${res.year ? ", " + res.year : ""}</b>: ${n} ${n === 1 ? "number" : "numbers"} ${res.from === "file" ? "read from the file" : "typed"}.${res.from === "file" ? " Check them against the paper: a reader can miss a line." : ""}</div>` +
+      `<div class="tile small" data-fid="pp:read"><b>${esc(RK.n)}${res.year ? ", " + res.year : ""}</b>: ${n} ${n === 1 ? "number" : "numbers"} ${res.from === "file" ? "read from the file" : res.from === "kept" ? "kept in your game" : "typed"}.${res.from === "file" ? " Check them against the paper: a reader can miss a line." : ""}</div>` +
       (res.kind === "stub"
-        ? `<div class="stack" style="gap:4px"><b class="small">How often you are paid</b><div class="chips">${PP_PER.map(p => `<button class="chip sm ${per === p[0] ? "on" : ""}" data-a="ppper" data-v="${p[0]}" aria-pressed="${per === p[0]}">${p[1]}</button>`).join("")}</div></div>`
+        ? `<div class="stack" style="gap:4px" data-fid="pp:per"><b class="small">${wait ? "First: how often are you paid?" : "How often you are paid"}</b><div class="chips">${PP_PER.map(p => `<button class="chip sm ${per === p[0] ? "on" : ""}" data-a="ppper" data-v="${p[0]}" aria-pressed="${per === p[0]}">${p[1]}</button>`).join("")}</div>${wait ? `<div class="tiny muted">The stub does not say it in a way the game can read, and the same stub is a different month at each one. The pay dates on the stub show it: two a month, or one every 14 days.</div>` : ""}</div>`
         : "") +
-      dkCard("What it shows", ppPictureView(c, res, per)) +
-      dkCard("Next to your plan", ppGapsView(c, res, per) + ppUseView(c, res, per)) +
+      (wait
+        ? ""
+        : dkCard("What it shows", ppPictureView(c, res, per)) +
+          dkCard("Next to your plan", ppGapsView(c, res, per) + ppUseView(c, res, per))) +
       `<details class="math"><summary>The lines that were read</summary><div class="stack" style="gap:2px;padding:8px 10px">${ppLines(
         res.kind
       )
@@ -304,7 +353,11 @@ function ppSheet() {
             `<div class="row between small" style="gap:8px"><span>${esc(l.label)}</span><b>${money(res.lines[l.id])}</b></div>`
         )
         .join("")}</div></details>` +
-      `<div class="row wrap" style="gap:8px"><button class="primary slim" data-a="ppkeep">${w.kept ? "Kept ✓" : "Keep these numbers"}</button><button class="ghost slim" data-a="ppclear">Read another paper</button></div>` +
+      (wait || w.kept ? "" : `<div class="tiny muted" data-fid="pp:keepwhat">${esc(ppKeepWhat(res, per))}</div>`) +
+      `<div class="row wrap" style="gap:8px">${wait ? "" : `<button class="primary slim" data-a="ppkeep">${w.kept ? "Kept ✓" : "Keep these numbers"}</button>`}<button class="ghost slim" data-a="ppclear">Read another paper</button></div>` +
+      (w.kept
+        ? `<div class="tile stack small" style="gap:6px" role="status" data-fid="pp:keptnote"><div>${esc(ppKeptWhere(c, res))}</div>${res.kind === "stub" ? `<div class="row"><button class="ghost slim" data-a="taxv">Open Your tax view</button></div>` : ""}</div>`
+        : "") +
       (w.msg ? `<div class="small" role="status" data-fid="pp:msg">${esc(w.msg)}</div>` : "") +
       mathBox([
         "A month = one pay x the pays in a year / 12",
@@ -375,7 +428,7 @@ kitTerms({
 });
 Object.assign(ACT, {
   papers: () => {
-    W = { kind: "papers", o: {}, pk: null, per: 26, res: null, msg: "" };
+    W = { kind: "papers", o: {}, pk: null, per: null, res: null, msg: "" };
     sheet(ppSheet);
   },
   pppick: t => {
@@ -390,41 +443,66 @@ Object.assign(ACT, {
   },
   ppread: () => {
     const lines = ppTyped(W.pk, W.o),
+      /* a box with something typed that is not an amount: said by name, and nothing of it is kept */
+      notNum = ppLines(W.pk || "").filter(
+        l => String((W.o || {})["pp_" + l.id] || "").trim() !== "" && lines[l.id] == null
+      ),
       need = W.pk === "stub" ? ["gross", "net"] : W.pk === "w2" ? ["wages"] : ["agi", "totalTax"],
       miss = need.filter(k => lines[k] == null);
     W.msg = !W.pk
       ? "Tap which paper it is first."
-      : miss.length
-        ? "Type " +
-          miss
-            .map(k =>
-              ppLines(W.pk)
-                .find(l => l.id === k)
-                .label.toLowerCase()
-            )
-            .join(" and ") +
-          " first."
-        : W.pk === "stub" && lines.net > lines.gross
-          ? "Net pay is more than gross pay. Check the two numbers."
-          : "";
+      : notNum.length
+        ? "What is typed for " +
+          notNum[0].label.toLowerCase() +
+          " is not an amount of money. Type digits only, like 52000. It is not kept."
+        : miss.length
+          ? "Type " +
+            miss
+              .map(k =>
+                ppLines(W.pk)
+                  .find(l => l.id === k)
+                  .label.toLowerCase()
+              )
+              .join(" and ") +
+            " first."
+          : W.pk === "stub" && lines.net > lines.gross
+            ? "Net pay is more than gross pay. Check the two numbers."
+            : "";
     if (W.msg) return drawSheet();
     W.res = { kind: W.pk, lines, from: "typed", year: null };
     W.kept = false;
     drawSheet();
   },
   ppclear: () => {
-    W = { kind: "papers", o: {}, pk: null, per: W.per || 26, res: null, msg: "" };
+    W = { kind: "papers", o: {}, pk: null, per: null, res: null, msg: "" };
+    drawSheet();
+  },
+  /* a kept paper, opened again: its numbers, with the rhythm it was kept with */
+  ppopen: t => {
+    const c = C(),
+      k = t.dataset.v,
+      P = c.x && c.x.papers && c.x.papers[k];
+    if (!P) return;
+    W = {
+      kind: "papers",
+      o: {},
+      pk: null,
+      per: P.per || null,
+      res: { kind: k === "ret" ? "return" : k, lines: P.lines, from: "kept", year: P.year },
+      kept: true,
+      msg: "",
+    };
     drawSheet();
   },
   ppkeep: () => {
     const c = C(),
       r = W.res;
-    if (!r) return;
+    if (!r || (r.kind === "stub" && !W.per)) return;
     c.x = c.x || {};
     c.x.papers = c.x.papers || {};
     c.x.papers[r.kind === "return" ? "ret" : r.kind] = {
       lines: r.lines,
-      per: r.kind === "stub" ? W.per || 26 : null,
+      per: r.kind === "stub" ? W.per : null,
       year: r.year,
       at: todayISO(),
     };
@@ -440,7 +518,7 @@ Object.assign(ACT, {
   },
   ppusetake: () => {
     const c = C(),
-      U = ppUse(c, W.res, W.per || 26);
+      U = ppUse(c, W.res, W.per);
     if (!U || U.take == null) return;
     const pr = D.realm,
       was = c.incs[0].amt;
@@ -459,7 +537,7 @@ Object.assign(ACT, {
   },
   ppusetax: () => {
     const c = C(),
-      U = ppUse(c, W.res, W.per || 26);
+      U = ppUse(c, W.res, W.per);
     if (!U || U.tax == null) return;
     c.x = c.x || {};
     c.x.taxPct = U.tax; /* the same change as the tax question of Key numbers (ACT.knans) */
@@ -481,6 +559,8 @@ if (typeof document !== "undefined" && document.addEventListener)
     fr.onload = () => ppFile(fr.result);
     fr.readAsArrayBuffer(el.files[0]);
   });
+if (typeof MENU_WORDS !== "undefined")
+  MENU_WORDS.papers = "w2 w-2 paystub pay stub paycheck upload pdf 1040 tax return";
 kitMenu("Read my papers", "papers", "A pay stub, a W-2 or a tax return, next to your plan", "import2");
 if (typeof MENU_GROUPS !== "undefined") {
   const grp = MENU_GROUPS.find(x => x[0] === "money");

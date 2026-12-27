@@ -108,26 +108,126 @@
     text().slice(0, 600)
   );
   chk("the car is asked by a tap, here", /data-a="wltap" data-k="car" data-v="yes"/.test(h));
+  /* the tester's major 4: a car you have is done only with its worth and what is owed */
+  X("wltap", "yes", "car", { t: "s" });
+  h = ov();
+  chk(
+    "a car: the level stays open and asks what it is worth and what is owed",
+    wlv("own").state === "open" &&
+      /data-k="carVal"/.test(h) &&
+      /data-k="carOwe"/.test(h) &&
+      /Still open here: about what the car is worth; what is still owed on the car\./.test(text()),
+    text().slice(0, 900)
+  );
+  chk("the answer given stays in view, lit", /class="chip sm on" data-a="wltap" data-k="car" data-v="yes"/.test(h));
+  chk("no full net worth before the level is done", wlFullWorth(kai) === null && !/data-fid="wl:worth"/.test(h));
+  X("wltap", "15000", "carVal", { t: "n" });
+  X("wltap", "5000", "carOwe", { t: "n" });
+  const FW = wlFullWorth(kai);
+  chk(
+    "with both: done, and the full net worth is the game's net worth and the car less what is owed",
+    wlv("own").state === "done" && FW.full === derive(kai).nw + 15000 - 5000 && FW.hasCar && !FW.hasHome,
+    FW
+  );
+  X("wlopen", "own");
+  chk(
+    "the level shows the number it unlocks, and that the car is a Guess",
+    /data-fid="wl:worth"/.test(ov()) && text().includes(money(FW.full)) && /so this is a Guess/.test(text()),
+    text().slice(0, 900)
+  );
+  chk("the game's own net worth did not move", derive(kai).nw === FW.nw);
   X("wltap", "no", "car", { t: "s" });
-  chk("a tap keeps the answer, and the level is done", kai.x.wl.car.v === "no" && wlv("own").state === "done");
+  chk(
+    "a tap keeps the answer, and the level is done",
+    kai.x.wl.car.v === "no" && wlv("own").state === "done" && wlFullWorth(kai).car === 0
+  );
+  X("wltap", "no", "car", { t: "s" });
+  chk("a second tap on the answer takes it away", !kai.x.wl.car && wlv("own").state === "open");
+  X("wltap", "no", "car", { t: "s" });
   X("wlopen", "safety");
   h = ov();
   chk(
     "the safety net: the lowest month opens its own screen, health cover is a tap",
-    /data-a="wlgo" data-k="sharp" data-v="take"/.test(h) && /data-k="health" data-v="market"/.test(h)
+    /data-a="wlgo" data-k="rowedit" data-v="0" data-ak="low"/.test(h) && /data-k="health" data-v="market"/.test(h)
   );
+  /* the tester's major 5 of sitting 2: Answer it opens the question of a low month, with its ranges */
+  X("wlgo", "0", "rowedit", { ak: "low" });
+  chk(
+    "Answer it opens Money in, in a low month, with ranges to tap",
+    /in a low month/i.test(text()) && /\$1,500 to \$2,500/.test(text()) && clean(ov()),
+    text().slice(0, 400)
+  );
+  chk("one tap goes back to Your level", /data-a="wlback"/.test(ov()));
+  X("wlback");
+  chk("and lands on the levels", W.kind === "levels", W.kind);
+  X("wlopen", "safety");
   X("wltap", "market", "health", { t: "s" });
   kai.sharp.low = true;
   chk("both known: the safety net is done", wlv("safety").state === "done");
   X("wlopen", "finish");
   h = ov();
-  chk("the finish line says which age the plan uses today", /Your plan uses age 60 today/.test(text()));
+  chk("the finish line says which age the plan uses today", /Your plan stops work at 60 today/.test(text()));
+  chk(
+    "the plan's own age is the answer that is lit",
+    /class="chip sm on" data-a="wltap" data-k="ret" data-v="60"/.test(h)
+  );
   chk(
     "no age at or under the player's age is offered",
     !/data-k="ret" data-v="(30|25)"/.test(h) && /data-k="ret" data-v="45"/.test(h)
   );
+  /* the tester's major 3: another age asks first, and says what changes; nothing changes until the yes */
   X("wltap", "55", "ret", { t: "n" });
-  chk("the age tap changes the age of the plan, as Assumptions does", kai.ret === 55 && wlv("finish").state === "done");
+  chk(
+    "another age changes nothing yet, and the sheet says what it would change",
+    kai.ret === 60 &&
+      wlv("finish").state === "open" &&
+      /This changes when your plan stops work, from 60 to 55\./.test(text())
+  );
+  X("wlretno");
+  chk("Keep 60: nothing changed", kai.ret === 60 && !/data-fid="wl:retask"/.test(ov()));
+  X("wltap", "60", "ret", { t: "n" });
+  chk(
+    "a tap on the plan's own age keeps it as the answer",
+    kai.ret === 60 && wlv("finish").state === "done" && kai.x.wl.ret.v === 60
+  );
+  X("wltap", "55", "ret", { t: "n" });
+  X("wlretyes");
+  chk("the yes changes the age of the plan, as Assumptions does", kai.ret === 55 && wlv("finish").state === "done");
+  h = ov();
+  chk(
+    "after the change: the new age is lit, and the earlier age is one tap away",
+    /class="chip sm on" data-a="wltap" data-k="ret" data-v="55"/.test(h) &&
+      /It was 60\./.test(text()) &&
+      /data-a="wlretback"/.test(h)
+  );
+  X("wlretback");
+  chk("Put 60 back puts it back", kai.ret === 60 && !/data-fid="wl:retwas"/.test(ov()));
+  /* an age of the plan that is not one of the six is one of the answers too */
+  kai.ret = 62;
+  chk(
+    "the plan's own age is among the answers when it is not one of the six",
+    wlFacts(kai, "finish").facts[0].opts.some(o => o[0] === 62) && wlFacts(kai, "finish").facts[0].cur === 62
+  );
+  kai.ret = 60;
+  X("wltap", "55", "ret", { t: "n" });
+  X("wlretyes");
+  /* the tester's major 6: when the money gets there after the age tapped, the level says so and why */
+  {
+    const F = wlFinish(kai);
+    chk("the age the money gets there is the one of Your two ages", F.opt === agesOptional(kai) && F.ret === 55);
+    drawSheet();
+    chk(
+      "money later than the age tapped: the level says both, in words",
+      !F.late || (/data-fid="wl:retlate"/.test(ov()) && /after the age you tapped/.test(text())),
+      F
+    );
+    const inv0 = kai.inv;
+    kai.inv = 9000000;
+    drawSheet();
+    chk("money there already: no such line", !wlFinish(kai).late && !/data-fid="wl:retlate"/.test(ov()));
+    kai.inv = inv0;
+    drawSheet();
+  }
   X("wltap", "x", "nokey", { t: "s" });
   chk("a tap with a key that is not of this screen keeps nothing", kai.x.wl.nokey === undefined);
   kitStore(kai, "taxv").filing = { v: "single", cf: 2 };
@@ -155,7 +255,7 @@
   const card = rsRouteCard(kai, derive(kai));
   chk(
     "the card You are here has the level next to the era",
-    /data-fid="rs:level">Level 10 of 10</.test(card),
+    /data-fid="rs:level">10 of 10 levels done</.test(card),
     card.slice(-300)
   );
   const B = wlBook(kai),

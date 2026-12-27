@@ -96,6 +96,21 @@
   type({ gross: "$2,000.00", net: "1,500", fedTax: "200", ssTax: "124", medTax: "29", k401: "100" });
   X("ppread");
   h = ov();
+  /* the tester's major 9 of sitting 2: no result on an assumed rhythm */
+  chk(
+    "a stub asks how often you are paid first, and shows no result before the tap",
+    W.per === null &&
+      /First: how often are you paid\?/.test(text()) &&
+      !/Lands, a month/.test(text()) &&
+      !/Nothing here is far from your plan/.test(text()) &&
+      !/data-a="ppkeep"/.test(h) &&
+      !/class="chip sm on" data-a="ppper"/.test(h),
+    text().slice(0, 500)
+  );
+  X("ppkeep");
+  chk("and Keep keeps nothing before the tap", !(kai.x && kai.x.papers));
+  X("ppper", "26");
+  h = ov();
   const P = ppPicture(kai, W.res, 26);
   chk(
     "the stub by hand: 2,000 every 2 weeks is 4,333 a month before taxes",
@@ -149,12 +164,57 @@
       /^\d{4}-\d\d-\d\d$/.test(kai.x.papers.stub.at) &&
       /Kept ✓/.test(text())
   );
+  /* the tester's major 8: after Keep the sheet says where the numbers went, and the tax view uses them */
+  chk(
+    "after Keep: where the numbers went, in words",
+    /data-fid="pp:keptnote"/.test(ov()) &&
+      /They are listed under Kept in your game on this sheet, with Open to read them again\./.test(text()) &&
+      /Your tax view now starts from \$52,000 a year before taxes \(\$2,000 x 26 pays\)/.test(text()),
+    text().slice(-900)
+  );
+  {
+    const KG = ppKeptGross(kai),
+      TI = taxvInputs(kai);
+    chk("the kept stub's year of pay: 2,000 x 26", KG.v === 52000 && KG.per === 26);
+    chk(
+      "the tax view starts from it and counts it as your number",
+      TI.gross.v === 52000 && TI.gross.given && TI.gross.from === "stub"
+    );
+    X("taxv");
+    chk(
+      "the tax view says where the number came from, and does not ask for it",
+      /From the pay stub you kept in Read my papers: \$2,000 x 26 pays = \$52,000 a year/.test(text()),
+      text().slice(0, 700)
+    );
+    kitStore(kai, "taxv").gross = { v: 60000, cf: 2 };
+    chk("an answer in the tax view stays the answer", taxvInputs(kai).gross.v === 60000 && !taxvInputs(kai).gross.from);
+    delete kitStore(kai, "taxv").gross;
+    X("papers");
+    X("ppopen", "stub");
+    chk(
+      "Open shows the kept paper again, with its numbers and its rhythm",
+      W.res &&
+        W.res.from === "kept" &&
+        W.per === 26 &&
+        /kept in your game/.test(text()) &&
+        /\$4,333/.test(text()) &&
+        clean(ov()),
+      text().slice(0, 500)
+    );
+    chk(
+      "the day it was kept reads as a date in words",
+      /kept [A-Z][a-z]{2} \d{1,2} \d{4}/.test((X("ppclear"), text())),
+      text().slice(-400)
+    );
+  }
 
   /* ---- a W-2 next to the kept stub ---- */
   X("ppclear");
   chk(
     "the kept paper is listed, with Remove",
-    /Kept in your game/.test(text()) && /data-a="ppdrop" data-v="stub"/.test(ov())
+    /Kept in your game/.test(text()) &&
+      /data-a="ppdrop" data-v="stub"/.test(ov()) &&
+      /data-a="ppopen" data-v="stub"/.test(ov())
   );
   X("pppick", "w2");
   type({ wages: "40000", fedTax: "4000", medWages: "42000", k401: "2000" });
@@ -213,6 +273,39 @@
     rd.kind === "stub" && rd.lines.gross === 2000 && rd.lines.net === 1500 && rd.lines.fedTax === 200,
     JSON.stringify(rd.lines)
   );
+  /* ---- the tester's minors 29, 31 and 33 of sitting 2 ---- */
+  {
+    X("papers");
+    X("pppick", "w2");
+    W.o = { pp_wages: "000-00-0000" };
+    X("ppread");
+    const t = ov()
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+    chk(
+      "typed text that is not an amount: said by name, nothing read",
+      !W.res && /is not an amount of money/.test(t) && /box 1/i.test(t),
+      t.slice(-300)
+    );
+    W.o = { pp_wages: "52,000" };
+    W.res = null;
+    X("ppread");
+    W.res.lines.extra1 = 5;
+    drawSheet();
+    const t2 = ov()
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+    chk(
+      "the count is of the lines shown",
+      /A W-2 : 1 number typed/.test(t2) || /A W-2: 1 number typed/.test(t2),
+      t2.slice(0, 400)
+    );
+    chk(
+      "find words: w2, paystub, upload",
+      ["w2", "paystub", "upload"].every(w => MENU_WORDS.papers.includes(w))
+    );
+    chk("find word: worried", MENU_WORDS.worry.includes("worried"));
+  }
   const realPdf = PAPERS.pdfPages;
   PAPERS.pdfPages = () => Promise.resolve(pages);
   X("papers");

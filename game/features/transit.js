@@ -80,9 +80,13 @@ const TR_QUICK = [
 ];
 /* The tripwires: a cash level in months of basic costs, and the plan B choices for it. */
 const TR_TRIP = [
-  [3, "3 months of cash left", ["Cut to the basics", "Start quick income", "Widen the job search"]],
-  [2, "2 months of cash left", ["Take a bridge job", "Ask family for the help", "Call lenders for hardship plans"]],
-  [1, "1 month of cash left", ["Share housing or move", "Take any job", "Sell one big thing"]],
+  [3, "Cash for 3 months of the basics", ["Cut to the basics", "Start quick income", "Widen the job search"]],
+  [
+    2,
+    "Cash for 2 months of the basics",
+    ["Take a bridge job", "Ask family for the help", "Call lenders for hardship plans"],
+  ],
+  [1, "Cash for 1 month of the basics", ["Share housing or move", "Take any job", "Sell one big thing"]],
 ];
 /* The four slots: [id, plain word, game word, the cards]. One card runs in each slot. */
 const TR_SLOTS = [
@@ -158,6 +162,7 @@ function trCalc(c, o) {
     left,
     short: Math.max(0, -left),
     covered: gap <= 0 || left >= 0,
+    real,
     st: !real ? "Guess" : kitState([months, level, ui, fam, quick]),
     g,
   };
@@ -171,6 +176,19 @@ function trTrips(c, T) {
     return { k: t[0], n: t[1], opts: t[2], level, at, now: T.cash <= level, pick: trX(c).trip[t[0]] || null };
   });
 }
+/* One way of counting on the card: the months above count a month at what the card is set to (spending as now,
+   or the basics). A tripwire always counts a month at the basics. When the two differ, the card says so, with
+   the same cash in both sizes of a month. */
+function trTripSizes(T) {
+  const differ = T.basic > 0 && T.need > 0 && Math.abs(T.basic - T.need) > 0.5;
+  return { differ, basic: T.basic, need: T.need, tripAtNeed: differ ? (3 * T.basic) / T.need : 3 };
+}
+function trTripNote(T) {
+  const S = trTripSizes(T),
+    M = v => money(Math.round(v));
+  if (!S.differ) return "";
+  return `<div class="banner small" data-fid="ld:sizes">Two sizes of a month are on this card. The months above count ${M(S.need)} a month, your spending as now. A tripwire counts ${M(S.basic)} a month, the basics, because by then spending is down to the basics. So ${M(3 * S.basic)} is 3 months of the basics, and ${trMo(S.tripAtNeed)} at spending as now.</div>`;
+}
 /* Part of ldSheet() in drills.js ("If the pay stopped: what to use first"): the same ladder with unemployment pay
    and help from family counted, and the tripwires. The answers are the ones of this sheet (c.x.tr), so the two
    sheets cannot disagree. L: what ldOf returned (its level is used). */
@@ -183,7 +201,7 @@ function trLadderPart(c, L) {
   return (
     `<div class="card stack" style="gap:8px" data-fid="ld:help"><b class="small">With unemployment pay and help from family</b>` +
     (any
-      ? `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Your cash lasts${T.st === "Guess" ? " · <b>Guess</b>" : ""}</div><div class="bignum" data-fid="ld:helpbig">${T.gap > 0 ? trMo(T.runway) : "The whole time"}</div><div class="small">${T.gap > 0 ? "The gap is " + M(T.gap) + " a month, paid from " + M(T.cash) + " of cash" + (T.sev > 0 ? " (with the severance)" : "") + "." : "The money coming in covers " + (T.level === "lean" ? "the basics" : "your spending") + ", so the cash is not used."}</div></div>` +
+      ? `<div class="tile stack" style="gap:4px;text-align:center"><div class="tiny muted">Your cash lasts${T.st === "Guess" ? " · <b>Guess</b>" : ""}</div>${T.st === "Guess" && !T.real ? `<div class="tiny muted" data-fid="ld:whyguess">A Guess because your cash or your spending in My Money is still a guess, not because of the numbers you tapped here.</div>` : ""}<div class="bignum" data-fid="ld:helpbig">${T.gap > 0 ? trMo(T.runway) : "The whole time"}</div><div class="small">${T.gap > 0 ? "The gap is " + M(T.gap) + " a month, paid from " + M(T.cash) + " of cash" + (T.sev > 0 ? " (with the severance)" : "") + "." : "The money coming in covers " + (T.level === "lean" ? "the basics" : "your spending") + ", so the cash is not used."}</div></div>` +
         `<div class="small">Money in each month: unemployment pay ${M(T.ui)}` +
         (T.fam > 0 ? ` + help from family ${M(T.famCount)} (${pct}% of ${M(T.fam)} is counted)` : "") +
         (T.quick > 0 ? ` + quick income ${M(T.quick)}` : "") +
@@ -195,6 +213,7 @@ function trLadderPart(c, L) {
     }) +
     kitAsk(c, "tr", "fam", "Help from family a month", TR_FAM, 0, { typed: true }) +
     `<b class="small">Tripwires</b><div class="tiny muted">A cash level where you switch to plan B, decided on a calm day.</div>` +
+    trTripNote(T) +
     R.map(
       r =>
         `<div class="tile stack" style="gap:2px;width:100%;box-sizing:border-box" data-fid="ld:trip"><div class="row between" style="gap:8px"><b class="small">${esc(r.n)}: ${M(r.level)}</b><span class="tiny muted" style="text-align:right">${r.now ? "You are there now" : r.at == null ? "Not reached" : "About month " + Math.max(1, Math.ceil(r.at))}</span></div><div class="tiny muted">${r.pick ? "Your plan B: " + esc(r.pick) + "." : "No plan B picked yet."}</div></div>`
@@ -269,6 +288,7 @@ function trSheet() {
   const top =
     head("My Goals", "Break in case of emergency") +
     `<div class="small muted">A layoff, from the last paycheck to the next job. This turns the fear into a number.</div>` +
+    `<button class="ghost slim" data-a="ladder" data-fid="tr:toladder" style="align-self:flex-start;min-height:44px">What would I use first? Your money in order</button>` +
     kinds +
     `<div class="grid2">${kitTile("Your cash lasts", T.runway == null ? "The whole time" : trMo(T.runway), T.runway == null ? "money in covers the costs" : "at a gap of " + M(T.gap) + " a month", T.st, "tr_gap")}${kitTile(T.covered ? "Left after " + T.months + " months" : "Short after " + T.months + " months", M(T.covered ? Math.max(0, T.left) : T.short), "the dip costs " + M(T.dip), T.st, "tr_dip")}</div>` +
     (gs ? `<div class="tiny muted">Some numbers are typical values, so this is a Guess. Tap yours below.</div>` : "") +
@@ -313,7 +333,7 @@ function trSheet() {
         "The dip: " + M(T.gap) + " × " + T.months + " months = " + M(T.dip) + ".",
         "Cash: " +
           M(T.cash) +
-          " (with severance). " +
+          (T.sev > 0 ? " (with the severance). " : " (no severance counted). ") +
           (T.gap > 0
             ? "It lasts " + M(T.cash) + " ÷ " + M(T.gap) + " = " + trMo(T.runway) + "."
             : "The gap is $0, so the cash is not used."),
@@ -401,7 +421,23 @@ kitScreen(
   "A layoff as a number: what the months cost and how long your cash lasts.",
   "Then the tripwires, family help, quick income, and a short plan."
 );
-kitMenu("Break in case of emergency", "transit", "If the pay stopped: the number, the tripwires, the plan", "safe");
+kitMenu("Break in case of emergency", "transit", "A layoff: the number, the tripwires, the plan", "safe");
+/* the card of drills.js has its own Menu row, next to this one, and its own find words */
+kitMenu(
+  "If the pay stopped: what to use first",
+  "ladder",
+  "Your own money in order, and how long each part lasts",
+  "transit"
+);
+if (typeof MENU_GROUPS !== "undefined") {
+  const grp = MENU_GROUPS.find(x => x[3].indexOf("transit") >= 0);
+  if (grp && grp[3].indexOf("ladder") < 0) grp[3].splice(grp[3].indexOf("transit") + 1, 0, "ladder");
+}
+if (typeof MENU_WORDS !== "undefined") {
+  MENU_WORDS.ladder = "laid off layoff lost my job job loss unemployment fired no paycheck severance";
+  MENU_WORDS.transit =
+    (MENU_WORDS.transit ? MENU_WORDS.transit + " " : "") + "laid off layoff lost my job job loss unemployment";
+}
 Object.assign(ACT, {
   transit: () => {
     W = { kind: "transit", tab: "dip", o: {} };

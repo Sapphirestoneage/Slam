@@ -110,7 +110,9 @@ function bhRead(c) {
     ),
     coIn = v("commute"),
     commuter = bpCommuter({ monthly: coIn.v, rate }, Rr),
-    gross = Math.round((knNet(c).gross * 12) / 1000) * 1000,
+    /* pay before taxes is one fact: the number of the tax view (its own answer, or its guess from the take-home
+       pay). Before Dec 27 2026 this line worked it back a second way and the two could differ. */
+    gross = typeof taxvInputs === "function" ? taxvInputs(c).gross.v : Math.round((knNet(c).gross * 12) / 1000) * 1000,
     cv = {
       state: bhVal(c, "state", null),
       size: bhVal(c, "size", hhSize(c, true)),

@@ -128,7 +128,8 @@ function summaryGaps(c) {
   } catch (e) {
     report(e, "plan.js: summaryGaps (debt)");
   }
-  const cushGap = Math.max(0, d.target * sp - d.cash);
+  /* nextacct.js: the same gap as Home's line of the next dollar */
+  const cushGap = typeof nxaCushionGap === "function" ? nxaCushionGap(c) : Math.max(0, d.target * sp - d.cash);
   if (cushGap > 1)
     add({
       area: "Cushion",

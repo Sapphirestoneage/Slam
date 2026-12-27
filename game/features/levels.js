@@ -6,10 +6,12 @@
                from the game's own facts. A level that the game has no fact for asks its one tap here.
    INPUT       The profile: the answers the game already has (c.led, c.placed, c.spends, c.debts,
                c.invs, c.sharp, c.hrs, c.x.home, the tax view's filing answer), and c.x.wl = the taps of
-               this screen, as { v, cf }: car, health, ret, ahead. Old saves have none of it. The open
+               this screen, as { v, cf }: car, carVal, carOwe, health, ret, retWas (the plan's age before a
+               change made here), ahead. Old saves have none of it. The open
                sheet (W.kind): levels.
    OUTPUT      Functions: wlFacts, wlList, wlOf, wlSheet, wlBook. A part of rsRouteCard() in results.js:
-               rsRouteLevel. Actions (ACT): levels, wlopen, wlgo, wltap. Menu: "Your level".
+               rsRouteLevel. rsRouteLevel. A part of nvRowTidy() in tidy.js: wlBackRow. Actions (ACT): levels, wlopen, wlgo, wltap, wlback,
+               wlretyes, wlretno, wlretback. Menu: "Your level".
    DEPENDS ON  data/levels.js (WEB_LEVELS, WEB_LEVELS_BETWEEN, WEB_LEVEL_FIRST: made by
                tools/game_levels_build.mjs), core/engine.js, screens/ui.js, features/kit.js,
                features/debts.js (dbRate, dbPay), features/book.js (BOOK_PARTS).
@@ -28,6 +30,20 @@ const LV_HEALTH = [
 const LV_CAR = [
   ["yes", "Yes"],
   ["no", "No"],
+];
+/* A car as a range: the middle of the range is the number kept. It is a Guess. */
+const LV_CARVAL = [
+  [3000, "Under $5,000"],
+  [7500, "$5,000 to $10,000"],
+  [15000, "$10,000 to $20,000"],
+  [30000, "$20,000 to $40,000"],
+  [50000, "Over $40,000"],
+];
+const LV_CAROWE = [
+  [0, "Nothing, or it is in my debts"],
+  [5000, "Under $10,000"],
+  [15000, "$10,000 to $20,000"],
+  [30000, "Over $20,000"],
 ];
 const LV_AHEAD = [
   [1, "Next month"],
@@ -83,26 +99,88 @@ function wlFacts(c, id) {
   else if (id === "own") {
     add("Whether you rent or own your home", c.placed, { a: "know" });
     if (c.home === "Owning") add("What the home is worth", c.x && c.x.home && c.x.home.val > 0, { a: "life" });
-    add("Whether you have a car", wlTap(c, "car") != null, { tap: "car", q: "Do you have a car?", opts: LV_CAR });
+    add("Whether you have a car", wlTap(c, "car") != null, {
+      tap: "car",
+      q: "Do you have a car?",
+      opts: LV_CAR,
+      cur: wlTap(c, "car"),
+    });
+    /* a car you have is a fact of this level only with what it is worth and what is owed on it */
+    if (wlTap(c, "car") === "yes") {
+      add("About what the car is worth", wlTap(c, "carVal") != null, {
+        tap: "carVal",
+        q: "About what is the car worth today?",
+        opts: LV_CARVAL,
+        cur: wlTap(c, "carVal"),
+        help: "What it would sell for, not what it cost.",
+      });
+      add("What is still owed on the car", wlTap(c, "carOwe") != null, {
+        tap: "carOwe",
+        q: "What is still owed on it?",
+        opts: LV_CAROWE,
+        cur: wlTap(c, "carOwe"),
+        help: "A car loan that is already in your debts is counted there: tap the first answer.",
+      });
+    }
   } else if (id === "taxes") add("How you file your taxes", kitValue(c, "taxv", "filing", null).given, { a: "taxv" });
   else if (id === "safety") {
-    add("Your lowest normal month of pay", sharp.low, { a: "sharp", av: "take" });
-    add("Your health cover", wlTap(c, "health") != null, { tap: "health", q: "Your health cover", opts: LV_HEALTH });
-  } else if (id === "finish")
+    /* the row "In a low month" of My Money asks exactly this, with its ranges */
+    add("Your lowest normal month of pay", sharp.low, { a: "rowedit", ak: "low", av: "0" });
+    add("Your health cover", wlTap(c, "health") != null, {
+      tap: "health",
+      q: "Your health cover",
+      opts: LV_HEALTH,
+      cur: wlTap(c, "health"),
+    });
+  } else if (id === "finish") {
+    /* the plan's own age is always one of the answers, and it is the one that is lit */
+    const ages = [45, 50, 55, 60, 65, 70].filter(a => a > (c.age || 0));
+    if (c.ret > (c.age || 0) && ages.indexOf(c.ret) < 0) ages.push(c.ret);
+    ages.sort((a, b) => a - b);
     add("The latest age you want work to be optional", wlTap(c, "ret") != null, {
       tap: "ret",
       q: "The latest you want work to be optional",
-      opts: [45, 50, 55, 60, 65, 70].filter(a => a > (c.age || 0)).map(a => [a, "Age " + a]),
-      help: "Your plan uses age " + c.ret + " today. A tap here changes the age in your plan.",
+      opts: ages.map(a => [a, "Age " + a]),
+      cur: c.ret,
+      help:
+        "Your plan stops work at " +
+        c.ret +
+        " today. Tap " +
+        c.ret +
+        " to keep it. Another age asks you first, because it changes your plan.",
     });
-  else if (id === "ahead")
+  } else if (id === "ahead")
     add("When you expect the next job to start", wlTap(c, "ahead") != null, {
       tap: "ahead",
       q: "When do you expect to start?",
       opts: LV_AHEAD,
+      cur: wlTap(c, "ahead"),
       help: "A guess is fine. It is kept as a note, and it does not change your plan.",
     });
   return { facts: F, skip };
+}
+/* What level 7 unlocks, "your full net worth": the game's net worth (cash, investments, debts) with the home and
+   the car the player gave here. The game's own net worth stays as it is on every other screen. null until the
+   level is done. */
+function wlFullWorth(c) {
+  const f = wlFacts(c, "own");
+  if (f.skip || f.facts.some(x => !x.ok)) return null;
+  const d = derive(c),
+    H = (c.home === "Owning" && c.x && c.x.home) || null,
+    home = H ? (H.val || 0) - (H.bal || 0) : 0,
+    car = wlTap(c, "car") === "yes" ? (wlTap(c, "carVal") || 0) - (wlTap(c, "carOwe") || 0) : 0;
+  return { nw: d.nw, home, hasHome: !!H, car, hasCar: wlTap(c, "car") === "yes", full: d.nw + home + car };
+}
+/* The age tapped on level 10 next to the age the plan's money gets there (Your two ages). late: the money gets
+   there after the age tapped. */
+function wlFinish(c) {
+  const opt = typeof agesOptional === "function" ? agesOptional(c) : null;
+  return {
+    ret: c.ret,
+    opt,
+    late: opt != null && opt > c.ret + 1 / 24,
+    months: opt == null ? null : Math.round((opt - c.ret) * 12),
+  };
 }
 /* The levels for this person, in the web app's order, each with its state: done, skip (nothing to answer) or
    open. Level 1 is the five questions. */
@@ -151,21 +229,66 @@ function wlWord(l) {
 }
 /* One fact of an open level: a button to the screen that answers it, or the one tap, here. */
 function wlFactRow(c, l, f) {
-  if (f.ok) return `<div class="row between small" style="gap:8px"><span>✓ ${esc(f.t)}</span></div>`;
+  /* a fact answered by a tap here keeps its answers in view, the one given lit, so it can be changed */
   if (f.tap)
-    return `<div class="stack" style="gap:4px" data-fid="wl:tap"><b class="small">${esc(f.q)}</b><div class="chips">${f.opts
+    return `<div class="stack" style="gap:4px" data-fid="wl:tap"><b class="small">${f.ok ? "✓ " : ""}${esc(f.q)}</b><div class="chips">${f.opts
       .map(
         o =>
-          `<button class="chip sm" data-a="wltap" data-k="${f.tap}" data-v="${esc(String(o[0]))}" data-t="${typeof o[0] === "number" ? "n" : "s"}">${esc(o[1])}</button>`
+          `<button class="chip sm ${f.cur === o[0] ? "on" : ""}" data-a="wltap" data-k="${f.tap}" data-v="${esc(String(o[0]))}" data-t="${typeof o[0] === "number" ? "n" : "s"}" aria-pressed="${f.cur === o[0]}">${esc(o[1])}</button>`
       )
-      .join("")}</div>${f.help ? `<div class="tiny muted">${esc(f.help)}</div>` : ""}</div>`;
-  return `<button class="rowbtn" data-a="wlgo" data-k="${f.a}" data-v="${f.av || ""}" style="gap:8px"><span style="min-width:0">○ ${esc(f.t)}</span><span class="pill" style="flex:none">Answer it <i class=chev aria-hidden=true></i></span></button>`;
+      .join(
+        ""
+      )}</div>${f.help ? `<div class="tiny muted">${esc(f.help)}</div>` : ""}${f.tap === "ret" ? wlRetPart(c) : ""}</div>`;
+  if (f.ok) return `<div class="row between small" style="gap:8px"><span>✓ ${esc(f.t)}</span></div>`;
+  return `<button class="rowbtn" data-a="wlgo" data-k="${f.a}" data-v="${f.av || ""}" data-ak="${f.ak || ""}" style="gap:8px"><span style="min-width:0">○ ${esc(f.t)}</span><span class="pill" style="flex:none">Answer it <i class=chev aria-hidden=true></i></span></button>`;
+}
+/* Under the ages of level 10: the question before the plan changes, the way to put the earlier age back, and the
+   age the money gets there when that is after the age tapped. */
+function wlRetPart(c) {
+  const ask = W && W.retAsk,
+    was = wlTap(c, "retWas"),
+    F = wlFinish(c);
+  let h = "";
+  if (ask && ask !== c.ret)
+    h += `<div class="banner small stack" style="gap:6px" data-fid="wl:retask"><div>This changes when your plan stops work, from ${c.ret} to ${ask}. Every date in your plan follows.</div><div class="row wrap" style="gap:8px"><button class="primary slim" data-a="wlretyes">Change my plan to ${ask}</button><button class="ghost slim" data-a="wlretno">Keep ${c.ret}</button></div></div>`;
+  else if (was != null && was !== c.ret)
+    h += `<div class="small" data-fid="wl:retwas">Your plan stops work at ${c.ret} now. It was ${was}. <button class="ghost slim" data-a="wlretback" style="min-height:44px">Put ${was} back</button></div>`;
+  if (wlTap(c, "ret") != null && F.late)
+    h += `<div class="small" data-fid="wl:retlate">On your numbers today, work is optional at about ${Math.round(F.opt * 10) / 10}: ${fmtDur(F.months)} after the age you tapped. The age you tapped is when the plan stops work. The date on your screens is when the money gets there. The amount you need depends on the stop age, so a new stop age moves that date too.</div><button class="ghost slim" data-a="ages" style="align-self:flex-start">Open Your two ages</button>`;
+  return h;
+}
+/* Under level 7 when it is done: the number it unlocks, with its parts. */
+function wlWorthPart(c) {
+  const F = wlFullWorth(c);
+  if (!F) return "";
+  return `<div class="tile stack" style="gap:3px" data-fid="wl:worth"><div class="row between small" style="gap:8px"><b>Your full net worth</b><b>${money(Math.round(F.full))}</b></div>${igRows(
+    [
+      ["Cash, investments and debts (the game's net worth)", money(Math.round(F.nw))],
+      F.hasHome ? ["Your home, less what is owed on it", money(Math.round(F.home))] : null,
+      F.hasCar ? ["Your car, less what is owed on it", money(Math.round(F.car))] : null,
+    ]
+  )}<div class="tiny muted">${F.hasCar ? "The car is a range you tapped, so this is a Guess. " : ""}Home and the other screens keep the game's net worth: money you can use. A home and a car are counted only here.</div></div>`;
+}
+/* Part of nvRowTidy() in tidy.js: one tap back to Your level from a screen that a level opened, however many
+   questions were passed on the way. */
+function wlBackRow() {
+  if (typeof NVX === "undefined" || !W || W.kind === "levels") return "";
+  const at = NVX.st.map(x => x.W && x.W.kind).lastIndexOf("levels");
+  if (at < 0 || at >= NVX.st.length - 1) return "";
+  return `<button class="ghost slim" data-a="wlback" data-fid="wl:back" style="align-self:flex-start;min-height:44px">Back to Your level</button>`;
 }
 function wlRow(c, l, on) {
   const done = l.state !== "open";
   return `<div class="tile stack" style="gap:6px" data-fid="wl:row"><button class="kwhead" data-a="wlopen" data-v="${l.id}" aria-expanded="${on}"><span class="kwbadge ${done ? "done" : ""}">${l.n}</span><span style="min-width:0;flex:1;text-align:left"><b>${esc(l.title)}</b><span class="tiny muted" style="display:block">${esc(l.why)}</span></span><span class="pill ${done ? "okp" : ""}" style="flex:none">${wlWord(l)}</span></button>${
     on
-      ? `<div class="stack" style="gap:6px"><div class="tiny muted">${done ? "Unlocked" : "Unlocks"}: ${l.unlocks.map(u => esc(u.charAt(0).toUpperCase() + u.slice(1))).join(" · ")}</div>${l.note ? `<div class="small">${esc(l.note)}</div>` : l.facts.map(f => wlFactRow(c, l, f)).join("")}</div>`
+      ? `<div class="stack" style="gap:6px"><div class="tiny muted">${done ? "Unlocked" : "Unlocks"}: ${l.unlocks.map(u => esc(u.charAt(0).toUpperCase() + u.slice(1))).join(" · ")}</div>${l.note ? `<div class="small">${esc(l.note)}</div>` : l.facts.map(f => wlFactRow(c, l, f)).join("")}${l.id === "own" && done ? wlWorthPart(c) : ""}${
+          !done && l.facts.some(f => f.ok)
+            ? `<div class="tiny muted">Still open here: ${l.facts
+                .filter(f => !f.ok)
+                .map(f => esc(f.t.charAt(0).toLowerCase() + f.t.slice(1)))
+                .join("; ")}.</div>`
+            : ""
+        }</div>`
       : ""
   }</div>`;
 }
@@ -186,7 +309,7 @@ function wlSheet() {
 /* Part of rsRouteCard() in results.js: one line with the level, next to the era on the card "You are here". */
 function rsRouteLevel(c) {
   const S = wlOf(c);
-  return `<span class="tiny muted" data-fid="rs:level">Level ${S.done} of ${S.total}${S.next ? ". Next: " + esc(S.next.title) : ""}</span>`;
+  return `<span class="tiny muted" data-fid="rs:level">${S.done} of ${S.total} levels done${S.next ? ". Next: " + esc(S.next.title) : ""}</span> `;
 }
 Object.assign(ACT, {
   levels: () => {
@@ -203,15 +326,63 @@ Object.assign(ACT, {
     const a = t.dataset.k,
       v = t.dataset.v;
     if (typeof ACT[a] !== "function") return;
-    ACT[a]({ dataset: { a, v, k: v } });
+    ACT[a]({ dataset: { a, v, k: t.dataset.ak || v } });
+  },
+  /* one tap back to Your level, over every question passed since a level opened another screen */
+  wlback: () => {
+    const at = NVX.st.map(x => x.W && x.W.kind).lastIndexOf("levels");
+    if (at < 0) return ACT.levels();
+    while (NVX.st.length > at + 2) NVX.st.pop();
+    ACT.navback();
+  },
+  wlretyes: () => {
+    const c = C(),
+      v = W && W.retAsk;
+    if (!v || !(v > (c.age || 0))) return;
+    const S = kitStore(c, "wl");
+    if (!S.retWas) S.retWas = { v: c.ret, cf: 2 };
+    S.ret = { v, cf: 2 };
+    c.ret = v; /* the same change as Assumptions, "The age work is optional" */
+    W.retAsk = null;
+    save();
+    D = derive(c);
+    drawSheet();
+  },
+  wlretno: () => {
+    W.retAsk = null;
+    drawSheet();
+  },
+  wlretback: () => {
+    const c = C(),
+      S = kitStore(c, "wl"),
+      was = S.retWas && S.retWas.v;
+    if (!(was > (c.age || 0))) return;
+    c.ret = was;
+    S.ret = { v: was, cf: 2 };
+    delete S.retWas;
+    save();
+    D = derive(c);
+    drawSheet();
   },
   wltap: t => {
     const c = C(),
       k = t.dataset.k,
       v = t.dataset.t === "n" ? +t.dataset.v : t.dataset.v;
-    if (["car", "health", "ret", "ahead"].indexOf(k) < 0) return;
-    kitStore(c, "wl")[k] = { v, cf: 2 };
-    if (k === "ret" && v > (c.age || 0)) c.ret = v; /* the same change as Assumptions, "The age work is optional" */
+    if (["car", "carVal", "carOwe", "health", "ret", "ahead"].indexOf(k) < 0) return;
+    if (k === "ret") {
+      /* the plan's own age: kept as the answer, nothing changes. Another age: the sheet asks first (wlretyes). */
+      if (!(v > (c.age || 0))) return;
+      if (v !== c.ret) {
+        W.retAsk = v;
+        drawSheet();
+        return;
+      }
+      W.retAsk = null;
+    }
+    const S = kitStore(c, "wl");
+    /* a second tap on the answer given takes it away (not for the age: the plan always has one) */
+    if (k !== "ret" && S[k] && S[k].v === v) delete S[k];
+    else S[k] = { v, cf: k === "carVal" || k === "carOwe" ? 1 : 2 };
     save();
     D = derive(c);
     drawSheet();

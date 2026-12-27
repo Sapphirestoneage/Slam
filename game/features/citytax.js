@@ -76,21 +76,48 @@ function ctLine(T) {
   const K = T.city;
   if (!K.kind) return "";
   if (K.wait === "rate") return " City tax: tap your city's rate above, and it is counted.";
-  if (K.wait === "state") return " City tax: not counted yet.";
+  if (K.wait === "state")
+    return " City tax: not counted yet, because New York City's tax is for people whose state is New York.";
   return " City tax in it: " + money(Math.round(K.tax)) + " a year.";
+}
+/* The slices of a bracket table that an amount reaches, as words: "the first $12,000 at 3.078% = $369". The
+   rates and the cutoffs are read from the table, so the screen can be redone on a calculator. B: [[start, rate]]. */
+function ctSlices(B, taxable) {
+  const out = [];
+  B.forEach((b, i) => {
+    if (taxable <= b[0]) return;
+    const end = i + 1 < B.length ? Math.min(taxable, B[i + 1][0]) : taxable,
+      part = end - b[0];
+    out.push(
+      (i === 0 ? "the first " + money(Math.round(part)) : money(b[0]) + " to " + money(Math.round(end))) +
+        " at " +
+        Math.round(b[1] * 100000) / 1000 +
+        "% = " +
+        money(Math.round(part * b[1]))
+    );
+  });
+  return out;
 }
 /* Part of taxvSheet(): the lines of Show the math. */
 function ctMath(T) {
   const K = T.city;
-  if (K.kind === "NYC" && !K.wait)
+  if (K.kind === "NYC" && !K.wait) {
+    const key = T.filing === "joint" ? "joint" : T.filing === "head" ? "head" : "single",
+      NY = CT_REF.tax.state.NY;
     return [
-      "City tax (New York City): each slice of New York taxable income, " +
+      "New York taxable income: pay before taxes, less pre-tax money, less New York's standard deduction (" +
+        money(NY.standardDeduction[key]) +
+        ") = " +
         money(Math.round(K.taxable)) +
-        ", times the rate of the city's bracket = " +
+        ".",
+      "City tax (New York City), each slice of that at the rate of the city's bracket: " +
+        ctSlices(CT_REF.tax.local.NYC.brackets[key], K.taxable).join("; ") +
+        ". Together " +
         money(Math.round(K.tax)) +
         ".",
       "Source of the city's brackets: " + CT_REF.tax.local.NYC.source,
     ];
+  }
   if (K.kind === "own" && !K.wait)
     return [
       "City tax: your own rate, " +

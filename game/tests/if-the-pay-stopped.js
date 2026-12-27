@@ -178,6 +178,57 @@
     !/\u2014|NaN|undefined|\bgood\b|\bbad\b|warning|danger/i.test(text()),
     text().match(/\u2014|NaN|undefined|\bgood\b|\bbad\b|warning|danger/i)
   );
+  /* ---- the tester's majors 13 and 14 of sitting 2 ---- */
+  {
+    const c9 = C(),
+      T9 = trCalc(c9, { level: "full" }),
+      S9 = trTripSizes(T9),
+      R9 = trTrips(c9, T9);
+    X("ladder");
+    chk(
+      "a tripwire is named for what it counts: months of the basics",
+      R9[0].n === "Cash for 3 months of the basics" && Math.abs(R9[0].level - 3 * T9.basic) < 1e-6
+    );
+    chk(
+      "two sizes of a month on the card: the card says so, with both amounts",
+      !S9.differ ||
+        (/data-fid="ld:sizes"/.test(ov()) &&
+          text().includes(money(Math.round(S9.need)) + " a month, your spending as now") &&
+          text().includes(money(Math.round(S9.basic)) + " a month, the basics") &&
+          Math.abs(S9.tripAtNeed - (3 * T9.basic) / T9.need) < 1e-9),
+      S9
+    );
+    X("ldlevel", "lean");
+    chk("on Just the basics there is one size, and no such line", !/data-fid="ld:sizes"/.test(ov()));
+    X("ldlevel", "full");
+    chk(
+      "the two folded rows of math have two names",
+      (ov().match(/<summary>Show the math<\/summary>/g) || []).length === 1 && /Show the math of the order/.test(ov())
+    );
+    chk("no line about growth on a card that uses none", !/Assumes \d/.test(text()));
+    const mrow = MENU.find(m => m[1] === "ladder");
+    chk(
+      "the card has its own Menu row, in the group of Break in case of emergency",
+      !!mrow &&
+        /^If the pay stopped/.test(mrow[0]) &&
+        MENU_GROUPS.some(g => g[3].indexOf("ladder") === g[3].indexOf("transit") + 1)
+    );
+    chk(
+      "the other row no longer carries the card's words",
+      !/If the pay stopped/.test(MENU.find(m => m[1] === "transit")[3])
+    );
+    chk(
+      "find words: laid off, lost my job, unemployment, job loss",
+      ["laid off", "lost my job", "unemployment", "job loss"].every(w => MENU_WORDS.ladder.includes(w))
+    );
+    X("transit");
+    chk("Break in case of emergency has a way to the card", /data-a="ladder" data-fid="tr:toladder"/.test(ov()));
+    chk(
+      "no severance: the math does not say with severance",
+      T9.sev > 0 || !/with the severance|with severance\)/.test(text())
+    );
+    X("ladder");
+  }
   const row = WB.find(r => r[1] === "If the pay stopped: what to use first");
   chk(
     "What's built: the row is built, and its probe finds the parts",

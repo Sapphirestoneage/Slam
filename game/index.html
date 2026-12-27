@@ -489,6 +489,8 @@ body.welcome .topbar,body.welcome:not(:has(#ov .overlay)) nav.tabs{display:none}
 .frontgrid{gap:8px}
 button.frontbtn{min-height:64px;text-align:left;font-size:15px;line-height:1.25;border:2px solid var(--teal);background:var(--panel2);border-radius:12px;padding:10px 12px}
 @media print{nav.tabs,.topbar,.nvhead,.overlay>.sheet>.row:first-child,button{display:none!important}.overlay{position:static;background:none}.sheet{max-height:none;border:0}body{background:#fff;color:#000}.summarypage .card,.summarypage .tile{border:1px solid #888;background:#fff;color:#000}body.printsheet #app,.seg,.gfrip,.rp-sheetrow,#uxsaved{display:none!important}.overlay,.sheet{background:#fff!important;color:#000!important}.sheet>h2{color:#000!important;margin:0 0 8px}.overlay,.sheet{display:block!important;position:static!important;width:auto!important;max-width:none!important;overflow:visible!important;padding:0!important;margin:0!important;box-shadow:none!important;transform:none!important;animation:none!important}.summarypage,.summarypage *{background:#fff!important;color:#000!important;box-shadow:none!important}.summarypage .card{break-inside:avoid;margin:0 0 8px}.summarypage .fxyears{break-inside:auto}.summarypage tr{break-inside:avoid}.summarypage .dkstats{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.summarypage .dktile{border:1px solid #888}}
+/* on paper the whole sheet of paper is white, with "background graphics" on too: the dark came from color-scheme:dark, which paints the paper's margin; the years table flows over pages with its header on each */
+@media print{:root{color-scheme:light!important}html,body{background:#fff!important;height:auto!important}.summarypage .fxyears>div{overflow:visible!important}.summarypage thead{display:table-header-group}}
 @page{margin:12mm}
 /* the Galaxy (features/stars.js): one canvas, a slim panel, the key */
 .galaxy{display:block;width:100%;height:min(92vw,62vh,560px);border-radius:14px;border:1px solid var(--line);background:#070b1c;touch-action:none;cursor:grab}
@@ -847,7 +849,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/quick.js?v=8123454d"></script>
 <script src="features/reveal.js?v=d566dc5f"></script>
 <script src="features/moneylog.js?v=8ce666a3"></script>
-<script src="features/drills.js?v=64fb277f"></script>
+<script src="features/drills.js?v=e9d8e774"></script>
 <script src="features/tour.js?v=6ead36a0"></script>
 <script src="features/gig.js?v=c3c501c3"></script>
 <script src="features/know.js?v=a3812f85"></script>
@@ -872,7 +874,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/fold.js?v=a1a46dd8"></script>
 <script src="screens/nav.js?v=4af42b85"></script>
 <script src="features/home.js?v=6abaee87"></script>
-<script src="screens/tidy.js?v=9480b21d"></script>
+<script src="screens/tidy.js?v=e18d6865"></script>
 <script src="account/addon.js?v=f124bf50"></script>
 <script src="features/fork.js?v=577d0d3d"></script>
 <script src="features/csp.js?v=13fbfc02"></script>
@@ -888,11 +890,11 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/testkit.js?v=d960b46f"></script>
 <script src="features/thinkaloud.js?v=9e0f770c"></script>
 <script src="features/kit.js?v=7b0b035e"></script>
-<script src="features/assume.js?v=b9fec340"></script>
+<script src="features/assume.js?v=7a2c3856"></script>
 <script src="features/cofill.js?v=481c42f3"></script>
 <script src="features/retire.js?v=711b04be"></script>
-<script src="features/taxview.js?v=a4bd0734"></script>
-<script src="features/citytax.js?v=5b403cc6"></script>
+<script src="features/taxview.js?v=8ae0042d"></script>
+<script src="features/citytax.js?v=6219bae7"></script>
 <script src="features/odds.js?v=4930434c"></script>
 <script src="features/cover.js?v=81ca5d9d"></script>
 <script src="features/mix.js?v=eb0c8a71"></script>
@@ -912,7 +914,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/sims/spend.js?v=40d260f5"></script>
 <script src="features/sims/stop.js?v=fb5751f6"></script>
 <script src="features/paths.js?v=ae406757"></script>
-<script src="features/plan.js?v=6a9a66e9"></script>
+<script src="features/plan.js?v=5138669d"></script>
 <script src="features/ask3.js?v=c5de5303"></script>
 <script src="features/okay.js?v=40bb2349"></script>
 <script src="features/quota.js?v=8912307a"></script>
@@ -926,10 +928,10 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="data/health2026.js?v=77e413f9"></script>
 <script src="features/countdown.js?v=1258ccee"></script>
 <script src="features/offers.js?v=7dfb9a2c"></script>
-<script src="features/career.js?v=d941e299"></script>
+<script src="features/career.js?v=395b685d"></script>
 <script src="features/trip.js?v=95106e87"></script>
 <script src="features/family.js?v=4898d525"></script>
-<script src="features/nextacct.js?v=34d838ed"></script>
+<script src="features/nextacct.js?v=d4a561f4"></script>
 <script src="features/ledger.js?v=e80edc0b"></script>
 <script src="data/cardtemplate.js?v=43e535a3"></script>
 <script src="data/cards2026.js?v=bd65802c"></script>
@@ -937,7 +939,7 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/element.js?v=0a2ae034"></script>
 <script src="features/xray.js?v=bf512a9b"></script>
 <script src="features/invest.js?v=6de310ad"></script>
-<script src="features/transit.js?v=f7ed6f53"></script>
+<script src="features/transit.js?v=1b8586fc"></script>
 <script src="features/nets.js?v=d02fdff1"></script>
 <script src="data/kidlessons.js?v=bdd65180"></script>
 <script src="features/kids.js?v=6cf5b438"></script>
@@ -967,14 +969,14 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/goalwire.js?v=d0120f35"></script>
 <script src="features/careq.js?v=b1f864d7"></script>
 <script src="features/rolemap.js?v=fa2f4f88"></script>
-<script src="features/canon.js?v=0f874027"></script>
+<script src="features/canon.js?v=fa2d98b1"></script>
 <script src="features/enough.js?v=8c38fb32"></script>
 <script src="features/meters.js?v=1d34c4fe"></script>
 <script src="features/exercises.js?v=6f57d65f"></script>
 <script src="features/joy.js?v=1ee7adf7"></script>
 <script src="features/giving.js?v=c5077a7b"></script>
-<script src="features/benefits.js?v=ca74173a"></script>
-<script src="features/cliffmap.js?v=cd0d4898"></script>
+<script src="features/benefits.js?v=ad9dc346"></script>
+<script src="features/cliffmap.js?v=d5144014"></script>
 <script src="features/ratios.js?v=b6220bca"></script>
 <script src="features/cjcheck.js?v=23d40b16"></script>
 <script src="features/graduate.js?v=c160d527"></script>
@@ -1013,9 +1015,9 @@ body:has(.hlonb) .sheet [data-fid="cb:nav"],body:has(.hlonb) .sheet [data-fid="c
 <script src="features/fbreport.js?v=63caf988"></script>
 <script src="features/gigapps.js?v=771ee9b1"></script>
 <script src="features/firedash.js?v=7043f4e9"></script>
-<script src="features/levels.js?v=c2b32672"></script>
-<script src="features/papers.js?v=4a3dccc2"></script>
-<script src="features/worry.js?v=7c9cc679"></script>
+<script src="features/levels.js?v=47f5f932"></script>
+<script src="features/papers.js?v=be2c8f23"></script>
+<script src="features/worry.js?v=079078c5"></script>
 <script src="features/twophones.js?v=7af71a2a"></script>
 <script src="features/range.js?v=241760d0"></script>
 <script src="features/tradeoff.js?v=bee9e882"></script>

@@ -77,7 +77,9 @@ function fwNextDollarLine(c) {
   if (!S.row) return null;
   const r = S.row,
     m = S.K.rows.find(x => x.k === "match"),
-    left = r.step ? r.need - r.put : r.cap === Infinity ? null : r.cap - r.put;
+    /* a step that needs an amount: the whole gap today, the same amount as the plan report and the summary
+       (nxaCushionGap of nextacct.js for the cushion). This month's money has not gone in yet. */
+    left = r.step ? r.need : r.cap === Infinity ? null : r.cap - r.put;
   return fwNextDollar({
     kind: r.k,
     left,
