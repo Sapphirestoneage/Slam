@@ -259,7 +259,7 @@ test('with coach view off, no page, data file, skill or quiz uses a coach word o
     return out;
   };
   const said = x => words(x).find(t => COACH.test(t));
-  for (const f of ['questions', 'glossary', 'decks', 'sims'])
+  for (const f of ['questions', 'glossary', 'decks', 'sims', 'suggest', 'advice', 'heartbeat'])
     assert.equal(said(JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'))), undefined, f);
   assert.equal(said([HAVE, JOBS, BUCKETS, CAME_FOR]), undefined);
   // What the app borrows: the skill tree of the game and the quizzes (their code comments are not read by anyone).
@@ -306,6 +306,7 @@ test('with coach view off, no page, data file, skill or quiz uses a coach word o
     [
       ['Quiet Quitting FI', 'Any job will do'],
       ['Coast FI', 'Saving can stop'],
+      ['Financial independence', 'Work optional'], // KRUG 17: the event has one name, under the step's own
     ]
   );
 });

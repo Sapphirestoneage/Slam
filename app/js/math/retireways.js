@@ -1,15 +1,16 @@
 // The ways to take money out that the retirement engine knows, with its settings for each, and the plan as the
 // plain facts the adapter starts from. This file does not call the engine (js/math/retireplan.js is the one
 // adapter that does).
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=9604142e';
-import { couple, both, takeHome, val } from './picture.js?v=9604142e';
-import { basics, monthlyFor } from './retire.js?v=9604142e';
-import { isRetired } from './income.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { socialSecurity, payFacts } from './social.js?v=9604142e';
-import { healthChoices } from './later.js?v=9604142e';
-import { money } from './fmt.js?v=9604142e';
-import { medicareMonth, onTop, pensionAt } from './after.js?v=9604142e';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=5f77c53c';
+import { couple, both, takeHome, val } from './picture.js?v=5f77c53c';
+import { basics, monthlyFor } from './retire.js?v=5f77c53c';
+import { isRetired } from './income.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { socialSecurity, payFacts } from './social.js?v=5f77c53c';
+import { healthChoices } from './later.js?v=5f77c53c';
+import { money } from './fmt.js?v=5f77c53c';
+import { medicareMonth, onTop, pensionAt } from './after.js?v=5f77c53c';
+import { afterGoals, goalYears } from './goalplans.js?v=5f77c53c';
 
 // The ways to take money out: id, name, one plain line. The first is the one the plan uses.
 export const WAYS = [
@@ -131,7 +132,10 @@ export function factsOf(p, x = {}, now = new Date()) {
     // What goes in each year until work stops: [pre-tax, tax-free, regular account]. The match is pre-tax.
     add: { pre: put * (1 - rothShare), free: put * rothShare, taxable: (p.a?.adj_invest ?? 0) * 12 + extra },
     match: both(p, 'match_amt') * 12,
-    spend: x.spend ?? b.s * 12,
+    // Everyday spending, with the saved life changes that last for good (the forecast's own count).
+    spend: x.spend ?? b.s * 12 + (fc?.more ?? 0) * b.W,
+    // Goals after work stops: [[from age, to age, a year, name]] (math/goalplans.js).
+    goals: goalYears(afterGoals(p), stop),
     // Health: your own cover until Medicare, then Medicare premiums and out-of-pocket costs for each person.
     cover: Number(healthChoices(p, stop)?.[1]?.[0] ?? 0) * 12,
     medicare: medicareMonth(p) * 12 * onTop(p, stop).length,

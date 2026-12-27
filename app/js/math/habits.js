@@ -11,11 +11,11 @@ import {
   isHeavy,
   rateOf,
   val,
-} from './picture.js?v=9604142e';
-import { wantKeys } from './rules.js?v=9604142e';
-import { moneyFlow, ladder, labelOf } from './flow.js?v=9604142e';
-import { paydays, PERS } from './keep.js?v=9604142e';
-import { money, num, dayMonth, monthYear, localDay } from './fmt.js?v=9604142e';
+} from './picture.js?v=5f77c53c';
+import { wantKeys } from './rules.js?v=5f77c53c';
+import { moneyFlow, ladder, labelOf } from './flow.js?v=5f77c53c';
+import { paydays, PERS } from './keep.js?v=5f77c53c';
+import { money, num, dayMonth, monthYear, localDay } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Where the next spare dollar goes, in words: the starter emergency fund, then high-interest debt, then the full fund,
@@ -68,6 +68,7 @@ export const HABITS = {
       rows: [
         ['1. Comes in', t == null ? 'Not known yet' : `${money(t)} a month`],
         ['2. Goes out', left == null || t == null ? 'Not known yet' : `${money(t - left)} a month`],
+        ...(left == null ? [['3. To keep next month', 'Waits for what comes in and goes out']] : []),
         ...(then
           ? [
               [
@@ -78,10 +79,20 @@ export const HABITS = {
           : []),
       ],
       taps: [
-        {
-          ...{ set: 'reflect', k: 'save', label: '3. How much would you like to keep next month?', on: mine.save },
-          opts: sizes.map(v => [v, v ? money(v) : 'Nothing yet']),
-        },
+        // The sizes to tap are parts of what is left over, so they wait until that is known.
+        ...(left == null
+          ? []
+          : [
+              {
+                ...{
+                  set: 'reflect',
+                  k: 'save',
+                  label: '3. How much would you like to keep next month?',
+                  on: mine.save,
+                },
+                opts: sizes.map(v => [v, v ? money(v) : 'Nothing yet']),
+              },
+            ]),
         {
           set: 'reflect',
           k: 'better',

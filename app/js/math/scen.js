@@ -2,21 +2,25 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=9604142e';
-import { returnOf, drawOf } from './retire.js?v=9604142e';
-import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=9604142e';
-import { EFFECTS } from './sims.js?v=9604142e';
-import { monthOf, forecast } from './forecast.js?v=9604142e';
-import { milestones } from './life.js?v=9604142e';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=9604142e';
-import { trueWage } from './joy.js?v=9604142e';
-import { GROUPS } from './actual.js?v=9604142e';
-import { ladder } from './flow.js?v=9604142e';
-import { money, pct, num, months } from './fmt.js?v=9604142e';
+import { whatIf, outlook } from './outlook.js?v=5f77c53c';
+import { returnOf, drawOf } from './retire.js?v=5f77c53c';
+import { RULES, ACCOUNT_KINDS, GONE } from './rules.js?v=5f77c53c';
+import { EFFECTS } from './sims.js?v=5f77c53c';
+import { monthOf, forecast } from './forecast.js?v=5f77c53c';
+import { milestones } from './life.js?v=5f77c53c';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=5f77c53c';
+import { trueWage } from './joy.js?v=5f77c53c';
+import { GROUPS } from './actual.js?v=5f77c53c';
+import { ladder } from './flow.js?v=5f77c53c';
+import { money, pct, num, months } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];
 const empty = s => !s || (!Object.keys(s.w ?? {}).length && !(s.stretches ?? []).length);
+
+// The open Sim: the first of Sim 1, 2 and 3 that holds something. null: nothing is being tried on.
+/** @param {Plan} p */
+export const openSim = p => SLOTS.map((name, i) => ({ name, i, s: p.scen?.[i] })).find(x => !empty(x.s)) ?? null;
 
 // The plan a sim stands for: Main with the sim's life changes and slider choices on top.
 /** @param {Plan} p */
@@ -41,10 +45,10 @@ const atOnce = (p, s, now) =>
     .reduce((t, e) => t + (e.after ? 0 : (e.income ?? 0) - (e.spend ?? 0)), 0);
 
 // What a sim holds, in words.
-const what = s =>
+export const what = s =>
   [
     s.w.spend ? `Spend ${money(s.w.spend)} less a month` : null,
-    s.w.earn ? `Earn ${money(s.w.earn)} more a month` : null,
+    s.w.earn ? `Earn ${money(Math.abs(s.w.earn))} ${s.w.earn < 0 ? 'less' : 'more'} a month` : null,
     s.w.stop != null ? `Work optional at ${s.w.stop}` : null,
     s.w.realReturn != null ? `${pct(s.w.realReturn)} return` : null,
     s.w.withdrawal != null ? `${pct(s.w.withdrawal, 1)} withdrawal` : null,

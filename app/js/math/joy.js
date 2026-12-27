@@ -3,14 +3,14 @@
 // share of the money next to its share of the joy, joy per $100, the hours of work it costs, and joy per hour of
 // work. The sums are the shared core's own functions (shared/enough.js). No verdict on what anyone enjoys: a line with no tap is left
 // out, never counted as no joy. Also the fulfillment curve and the Enough number (enough, at the end). Pure.
-import { SIM, RULES } from './rules.js?v=9604142e';
-import { val, takeHome, payOf, couple, hasPay } from './picture.js?v=9604142e';
-import { taxes, taxFacts, grossFor } from './tax.js?v=9604142e';
-import { GROUPS, repeatsOf, learned } from './actual.js?v=9604142e';
-import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { retirement } from './retire.js?v=9604142e';
-import { money, pct, num } from './fmt.js?v=9604142e';
+import { SIM, RULES } from './rules.js?v=5f77c53c';
+import { val, takeHome, payOf, couple, hasPay } from './picture.js?v=5f77c53c';
+import { taxes, taxFacts, grossFor } from './tax.js?v=5f77c53c';
+import { GROUPS, repeatsOf, learned } from './actual.js?v=5f77c53c';
+import { enJoy, enCurve, enEnough, EN_CURVE } from './shared/enough.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { retirement } from './retire.js?v=5f77c53c';
+import { money, pct, num } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const JOYS = [1, 2, 3, 4, 5]; // 1: none. 5: love it.
@@ -200,7 +200,7 @@ export function enough(p, now = new Date()) {
     age: at < 0 ? null : fc.ages[at],
     how:
       `Each line sits on the step you tapped. The meter is the placed money that is not past enough, over all the ` +
-      `placed money. The Enough number is your FI number times ${pct(share)}: the share of all your spending that ` +
+      `placed money. The Enough number is your retirement number times ${pct(share)}: the share of all your spending that ` +
       `is not past enough. Lines with no tap count as still adding to your life.`,
   };
 }

@@ -6,7 +6,7 @@ export const UNKNOWN = 'not known yet';
 export const money = n => {
   if (n == null || !Number.isFinite(n)) return UNKNOWN;
   const s = '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
-  return n < 0 ? '-' + s : s;
+  return n <= -0.5 ? '-' + s : s; // a hair under zero is $0, never -$0
 };
 // Money for a chart's axis: $870k, $2.5M.
 // Dollars with cents, for a pay stub line: $1,234.50.
@@ -14,6 +14,7 @@ export const cents = n =>
   `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const short = v =>
   Math.abs(v) >= 1e6 ? `$${num(v / 1e6)}M` : Math.abs(v) >= 1e3 ? `$${Math.round(v / 1e3)}k` : money(v);
+export const cap = s => s[0].toUpperCase() + s.slice(1); // a capital first letter
 export const pct = (n, d = 0) => (n == null ? UNKNOWN : (n * 100).toFixed(d) + '%');
 export const num = (n, d = 1) => (n == null ? UNKNOWN : Number(n.toFixed(d)).toLocaleString('en-US'));
 

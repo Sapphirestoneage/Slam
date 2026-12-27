@@ -2,20 +2,21 @@
 // Retirement: the FI number, when you get there at today's pace, Coast FI, and what a month it takes to be on track.
 // All in today's dollars with a return already after inflation (rules.js). Same formulas as fiNumber, fiDate, coastFi
 // and solveMonthlySaving in js/math/fi.js (checked in app/test/parity.test.js).
-import { RETIRE_SPEND, RULES } from './rules.js?v=9604142e';
-import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=9604142e';
-import { money, pct, num } from './fmt.js?v=9604142e';
-import { moveOut } from './edges.js?v=9604142e';
-import { fiSay, healthPile } from './after.js?v=9604142e';
+import { RETIRE_SPEND, RULES } from './rules.js?v=5f77c53c';
+import { val, bucket, both, spending, blankDebts, blankAccounts, needsSay } from './picture.js?v=5f77c53c';
+import { money, pct, num } from './fmt.js?v=5f77c53c';
+import { moveOut } from './edges.js?v=5f77c53c';
+import { fiSay, healthPile } from './after.js?v=5f77c53c';
+import { afterGoals, goalPile } from './goalplans.js?v=5f77c53c';
 // forecast.js imports this file too: each uses the other only inside a function, never while loading.
-import { forecast } from './forecast.js?v=9604142e';
+import { forecast } from './forecast.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The return and withdrawal rate: the person's own choice from What if (p.assume), else the house defaults.
 /** @param {Plan} p */
 export const returnOf = p => p?.assume?.realReturn ?? RULES.realReturn;
 /** @param {Plan} p */
-export const drawOf = p => p?.assume?.withdrawal ?? RULES.withdrawal;
+export const drawOf = p => p?.assume?.withdrawal || RULES.withdrawal; // 0 is no rate: the house rate stands
 const g = (r = RULES.realReturn) => (1 + r) ** (1 / 12);
 
 // Months until invested reaches target: each month it grows, then the month's investing goes in.
@@ -103,8 +104,11 @@ export function retirement(p, now = new Date()) {
     return { v: null, how: blank ? `${needsSay(blank)}.` : 'Needs age, spending and what you have invested.' };
   const { age, s, invested, monthly, stop, R, W } = b,
     hp = fc.hp,
-    fiEveryday = (s * 12) / W,
-    fi = Math.max(0, fiEveryday + hp.v);
+    // One run for the number and its age: the forecast, with the saved life changes in it. A change in spending
+    // that lasts for good is everyday life too; goals after work stops are their own part.
+    fiEveryday = (s * 12) / W + fc.more,
+    later = afterGoals(p),
+    fi = fc.fi;
   const n = monthsTo(invested, monthly, fi, R);
   const fiAge = n == null ? null : age + n / 12;
   const yearsLeft = Math.max(0, stop - age);
@@ -112,7 +116,13 @@ export function retirement(p, now = new Date()) {
   // Quitting FI are about the age the person wants, so they use the number for that age: someone who really stops
   // at 45 buys their own cover from 45. Coast FI is about the usual age, 65, so it uses the number for 65 and the
   // years until then. The main FI number and "work optional" stay on the age the plan really reaches.
-  const numberAt = at => Math.max(0, fiEveryday + healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v),
+  const numberAt = at =>
+      Math.max(
+        0,
+        fiEveryday +
+          healthPile(p, { draw: W, grow: R, at: Math.max(age, at) }).v +
+          goalPile(later, Math.max(age, at), R)
+      ),
     fiStop = numberAt(stop),
     coastAge = RULES.retireAge,
     coastFi = numberAt(coastAge),
@@ -124,17 +134,24 @@ export function retirement(p, now = new Date()) {
     // At least one full year in: with nothing invested the step is not done, however small the number works out.
     quiet = Math.max(minYear, quietNeed(p, fiStop, yearsLeft));
   const how = [
-    `FI number: ${money(s * 12)} a year` +
+    `Your retirement number: ${money(s * 12)} a year` +
       (p.a?.ret_spend && p.a.ret_spend !== 'same' ? ' (what you said you\u2019ll spend once work is optional)' : '') +
       ' ' +
-      `/ ${pct(W)} = ${money(fiEveryday)} for everyday life, plus ${money(hp.health)} for health and insurance` +
-      `${hp.income > 0 ? `, less ${money(hp.income)} covered by ${hp.incomeName}` : ''} = ` +
+      `/ ${pct(W)} = ${money((s * 12) / W)}` +
+      (fc.more ? `, with ${money(fc.more)} more for the life changes you saved that last,` : '') +
+      ` for everyday life, plus ${money(hp.health)} for health and insurance` +
+      `${hp.income > 0 ? `, less ${money(hp.income)} covered by ${hp.incomeName}` : ''}` +
+      (fc.goals ? `, plus ${money(fc.goals)} for ${later.map(x => x.name).join(' and ')} after work stops` : '') +
+      ' = ' +
       `${money(fi)}. ${hp.how}`,
-    `Starting at ${money(invested)}, adding ${money(monthly)} a month (your part plus any ` +
-      `match) and growing ${pct(R)} a year after inflation, ` +
+    `At today's pace alone (starting at ${money(invested)}, adding ${money(monthly)} a month, your part plus any ` +
+      `match, and growing ${pct(R)} a year after inflation), ` +
       (n == null
         ? 'it does not get there within 70 years.'
-        : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`),
+        : `you get there in ${num(n / 12)} years, at about age ${Math.round(fiAge)}.`) +
+      (fc.fiAge
+        ? ` Following the whole plan, with what is left over going down the path: about age ${Math.round(fc.fiAge)}.`
+        : ''),
     `Saving can stop: the number for stopping at ${coastAge} is ${money(coastFi)}. ${money(coastFi)} / (1 + ${pct(R)}) for ` +
       `each of the ${num(coastYears)} years to ${coastAge} = ${money(coast)}.`,
     `To stop at ${stop}: the number for stopping at ${stop} is ${money(fiStop)} (your own cover is counted from ` +
@@ -151,7 +168,8 @@ export function retirement(p, now = new Date()) {
     fiEveryday,
     fiHealth: hp.health,
     fiIncome: hp.income,
-    fiSay: fiSay(fiEveryday, hp.health, hp.income, hp.incomeName),
+    fiGoals: fc.goals,
+    fiSay: fiSay(fiEveryday, hp.health, hp.income, hp.incomeName, fc.goals),
     planAge: fc.fiAge,
     fiStop,
     coastFi,

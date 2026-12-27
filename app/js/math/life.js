@@ -2,13 +2,15 @@
 // The life view (ticket 24): every milestone with two dates. Can is when the numbers say it is possible; Want is
 // when the person would like it. When Want is sooner, the gap is said in plain words, with the one change that
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
-import { money, addMonths, monthYear } from './fmt.js?v=9604142e';
-import { val, leftOver, netWorth, toPay, spending, minimums } from './picture.js?v=9604142e';
-import { goalPlans } from './goalplans.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { debtPlan } from './moves.js?v=9604142e';
-import { pathView } from './today.js?v=9604142e';
-import { guesses } from './sharpen.js?v=9604142e';
+import { money, addMonths, monthYear, months as span } from './fmt.js?v=5f77c53c';
+import { val, leftOver, netWorth, toPay, spending, minimums } from './picture.js?v=5f77c53c';
+import { goalPlans } from './goalplans.js?v=5f77c53c';
+import { forecast, worthAt } from './forecast.js?v=5f77c53c';
+import { debtPlan } from './moves.js?v=5f77c53c';
+import { pathView } from './today.js?v=5f77c53c';
+import { breakMonth } from './sims.js?v=5f77c53c';
+import { eventCost } from './map.js?v=5f77c53c';
+import { guesses } from './sharpen.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const VIEWS = ['Timeline', 'List', 'Road'];
@@ -36,20 +38,14 @@ function wantMonths(p, w, now) {
   if (month) return Math.max(0, (Number(month[1]) - now.getFullYear()) * 12 + Number(month[2]) - 1 - now.getMonth());
   return null;
 }
-// The goals in rank order (p.life.rank holds the ids; a goal not in it yet comes after, in the order added).
+// The goals in rank order (p.life.rank holds the ids; a goal not in it yet comes after: what the person said is firm,
+// then what matters most to them, then the order added). The order is goalPlans' own (math/goalplans.js).
 /** @param {Plan} p */
-export function rankedGoals(p, now = new Date()) {
-  const rank = p.life?.rank ?? [],
-    at = g => (rank.includes(g.id) ? rank.indexOf(g.id) : rank.length);
-  return goalPlans(p, now)
-    .map((g, i) => ({ g, i }))
-    .sort((a, b) => at(a.g) - at(b.g) || a.i - b.i)
-    .map(x => x.g);
-}
+export const rankedGoals = (p, now = new Date()) => goalPlans(p, now).sort((a, b) => a.rank - b.rank);
 
 // When each milestone can happen, in months from now (null: not in view). The steps of the road that are still
 // ahead; net worth at zero (only when it is below zero now) and at $100,000; halfway to debt-free and debt-free
-// (only with debt); and each goal, funded one after the other in rank order from what is left over each month.
+// (only with debt); and each goal, funded in rank order from what is left over each month.
 /** @param {Plan} p */
 function cans(p, now) {
   /** @type {any[]} */
@@ -66,9 +62,7 @@ function cans(p, now) {
   }
   const owed = plan.owed ?? [0];
   if (fc && nw != null) {
-    // Net worth month by month: today's, plus what cash and investments grow by, plus what the debts come down by.
-    const worth = m => nw + fc.liquid[m] - fc.liquid[0] + owed[0] - owed[Math.min(m, owed.length - 1)],
-      first = mark => fc.liquid.findIndex((_, m) => worth(m) >= mark);
+    const first = mark => fc.liquid.findIndex((_, m) => worthAt(nw, fc, owed, m) >= mark);
     for (const [id, mark, label] of [
       ['nw0', 0, 'Net worth reaches zero'],
       ['nw100', 100000, 'Net worth reaches $100,000'],
@@ -81,17 +75,9 @@ function cans(p, now) {
     out.push({ id: 'half', label: 'Halfway to debt-free', kind: 'debt', can: half > 0 ? half : null });
     out.push({ id: 'debtfree', label: 'All debt gone', kind: 'debt', can: plan.months });
   }
-  let t = 0;
-  for (const g of rankedGoals(p, now)) {
-    t = left > 0 && t != null ? t + Math.ceil(g.cost / left) : null;
-    out.push({
-      id: g.id,
-      label: `Money for ${g.name}: ${money(g.cost)}`,
-      kind: 'goal',
-      can: t,
-      when: `y${g.months / 12}`,
-    });
-  }
+  // Each goal: the month goalPlans says it can be ready, the same answer its card gives.
+  for (const g of rankedGoals(p, now))
+    out.push({ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, kind: 'goal', can: g.can, when: g.when });
   return out;
 }
 
@@ -102,7 +88,6 @@ export function dateWords(m, rough, now = new Date()) {
   const d = addMonths(now, m);
   return rough ? `Around ${['early', 'mid', 'late'][Math.floor(d.getMonth() / 4)]} ${d.getFullYear()}` : monthYear(d);
 }
-const span = n => (n === 1 ? '1 month' : `${n} months`);
 const EXTRA = [50, 100, 150, 250, 500];
 
 // Every milestone, soonest first: Can and Want in words, the gap, and the one change that closes it most.
@@ -173,7 +158,7 @@ export function rankCost(p, rank, now = new Date()) {
 /** @param {Plan} p */
 export function lifeMarks(p, now = new Date()) {
   const age = val(p, 'age'),
-    out = spending(p).v == null || minimums(p).v == null ? null : spending(p).v + minimums(p).v,
+    known = spending(p).v != null && minimums(p).v != null,
     mark = (id, label, note, can) => ({
       ...{ id, label, note, kind: 'life', can },
       age: age == null ? null : Math.round(age + can / 12),
@@ -184,12 +169,17 @@ export function lifeMarks(p, now = new Date()) {
     .flatMap(s => {
       const [y, m] = s.start.split('-').map(Number),
         at = (y - now.getFullYear()) * 12 + m - 1 - now.getMonth(),
-        x = /** @type {any} */ (s.x);
-      if (s.sim !== 'break') return [mark(s.id, s.title, 'Counted in your dates.', at)];
-      const cost =
-          out == null
-            ? 'What it costs needs your spending and every debt.'
-            : `It costs about ${money(out * x.months)}, with no pay coming in.`,
+        x = /** @type {any} */ (s.x),
+        first = eventCost(p, s);
+      if (s.sim !== 'break') {
+        const note = `${first ? `About ${money(first)} in its first year. ` : ''}Counted in your dates.`;
+        return [mark(s.id, s.title, note, at)];
+      }
+      const { stays, out } = breakMonth(p, x),
+        cost = !known
+          ? 'What it costs needs your spending and every debt.'
+          : `It costs about ${money(out * x.months)}, with ` +
+            (stays > 0 ? `the ${money(stays)} a month of the other pay still coming in.` : 'no pay coming in.'),
         pay = x.back ? `At ${x.back > 0 ? 'more' : 'less'} pay than today.` : 'At the same pay.';
       return [
         mark(s.id, s.title, `${span(x.months)} off. ${cost}`, at),

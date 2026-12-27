@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // After work stops: the plan replayed through every stretch of market history, with Social Security and health
 // insurance counted. Tap a choice and it redraws. The choices are remembered (p.later); nothing else changes.
-import { h, btn, chip, rail, mount, math } from '../ui.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { terms } from '../terms.js?v=9604142e';
-import { lineChart } from '../chart.js?v=9604142e';
+import { h, btn, chip, rail, mount, math } from '../ui.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { terms } from '../terms.js?v=5f77c53c';
+import { lineChart } from '../chart.js?v=5f77c53c';
 import {
   afterWork,
   claimTable,
@@ -16,18 +16,18 @@ import {
   PARTS,
   CARES,
   FATS,
-} from '../math/later.js?v=9604142e';
-import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=9604142e';
-import { CLAIMS, SCENES } from '../math/social.js?v=9604142e';
-import { WITHDRAWALS } from '../math/outlook.js?v=9604142e';
-import { RULES } from '../math/rules.js?v=9604142e';
-import { short, money, pct } from '../math/fmt.js?v=9604142e';
+} from '../math/later.js?v=5f77c53c';
+import { notCounted, stopChips, keep, loadQuestions } from './later-top.js?v=5f77c53c';
+import { CLAIMS, SCENES } from '../math/social.js?v=5f77c53c';
+import { WITHDRAWALS } from '../math/outlook.js?v=5f77c53c';
+import { RULES } from '../math/rules.js?v=5f77c53c';
+import { short, money, pct } from '../math/fmt.js?v=5f77c53c';
 
 let HISTORY = null;
-const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=9604142e')).json());
+const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=5f77c53c')).json());
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
-export { markets } from './markets.js?v=9604142e';
+export { markets } from './markets.js?v=5f77c53c';
 
 export async function later(root, go, now = new Date()) {
   const history = await loadHistory(),
@@ -60,7 +60,7 @@ export async function later(root, go, now = new Date()) {
           r.retired
             ? `Starting today with the ${money(r.start)} you have invested, with ${money(r.comes)} a year coming in ` +
                 `and ${money(r.spend)} a year going out. `
-            : `Starting with ${money(r.start)} at ${r.stop} (your FI number for stopping then), spending ` +
+            : `Starting with ${money(r.start)} at ${r.stop} (your retirement number for stopping then), spending ` +
                 `${money(r.spend)} a year. `,
           all
             ? `Even the hardest start, ${r.worst.year}, made it.`
@@ -183,7 +183,7 @@ export async function later(root, go, now = new Date()) {
           {},
           first?.retired
             ? 'History is one test. Random markets is another: the same money and income in 1,000 made-up markets.'
-            : 'This page asks: would your FI number last? Random markets asks another question: would the money ' +
+            : 'This page asks: would your retirement number last? Random markets asks another question: would the money ' +
                 'your plan has by then last, in 1,000 made-up markets? The two start from different amounts, so ' +
                 'their counts can differ.'
         ),

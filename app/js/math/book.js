@@ -4,7 +4,7 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys } from './rules.js?v=9604142e';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, needKeys, ownNeeds } from './rules.js?v=5f77c53c';
 import {
   val,
   both,
@@ -15,17 +15,17 @@ import {
   realDebts,
   bareDebts,
   business,
-} from './picture.js?v=9604142e';
-import { moveOut } from './edges.js?v=9604142e';
-import { healthPile } from './after.js?v=9604142e';
-import { returnOf, drawOf } from './retire.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { ownHealth } from './later.js?v=9604142e';
-import { taxes } from './tax.js?v=9604142e';
-import { learned, GROUPS } from './actual.js?v=9604142e';
-import { joy } from './joy.js?v=9604142e';
-import { itemName } from '../flow.js?v=9604142e';
-import { labelOf } from './flow.js?v=9604142e';
+} from './picture.js?v=5f77c53c';
+import { moveOut } from './edges.js?v=5f77c53c';
+import { healthPile } from './after.js?v=5f77c53c';
+import { returnOf, drawOf } from './retire.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { ownHealth } from './later.js?v=5f77c53c';
+import { taxes } from './tax.js?v=5f77c53c';
+import { learned, GROUPS } from './actual.js?v=5f77c53c';
+import { joy } from './joy.js?v=5f77c53c';
+import { itemName } from '../flow.js?v=5f77c53c';
+import { labelOf } from './flow.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -237,9 +237,9 @@ export function book(p, { test = null } = {}, now = new Date()) {
   calc(
     'lean',
     'Lean FI number',
-    `MAX(0,(${['0', ...needKeys(p).map(k => at[k])].slice(p.needs ? 0 : 1).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth})`,
+    `MAX(0,(${['0', ...needKeys(p).map(k => at[k])].slice(ownNeeds(p) ? 0 : 1).join('+')})*12*${at.factor}/${at.draw}+${at.leanhealth})`,
     Math.max(0, leanDay + healthOf(leanDay)),
-    `${p.needs ? 'The groups you tapped as needs' : 'Home, food, getting around and bills'} only, ` +
+    `${ownNeeds(p) ? 'The groups you tapped as needs' : 'Home, food, getting around and bills'} only, ` +
       'plus health and insurance for the age Lean FI is reached'
   );
   calc(

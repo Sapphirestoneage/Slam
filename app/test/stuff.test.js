@@ -254,7 +254,9 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
   // One guess in the plan: every Can date is a rough window, never a month.
   let list = milestones(p, NOW);
   const by = id => list.find(m => m.id === id);
-  assert.equal(by('g1').canText, 'Around early 2027');
+  // KRUG 2: goalPlans is the one source. Left over 3,250 - 2,150 - 60 = 1,040. The 24% card ($2,000) comes first
+  // and is gone in 2 months; its $60 is freed, so 1,100 a month. The trip: 3,000 / 1,100 = 3 months, so month 5, May.
+  assert.equal(by('g1').canText, 'Around mid 2027');
   // Soonest first. Net worth is above zero, so "reaches zero" is not a milestone; $100,000 is.
   assert.deepEqual(
     list.map(m => m.can),
@@ -276,10 +278,11 @@ test('the life view: Can and Want for each milestone, the gap with one way to cl
     ['g2', 'g1']
   );
   list = milestones(p, NOW);
-  assert.equal(by('g2').canText, 'Jun 2027');
+  // The car first: 2 + 6,000 / 1,100 (6 months) = month 8, Aug. Then the trip: 8 + 3 = month 11, 8 past its Mar.
+  assert.equal(by('g2').canText, 'Aug 2027');
   assert.equal(by('g1').wantText, 'Mar 2027');
-  assert.equal(by('g1').gapLine, 'You want this 6 months sooner than your current pace.');
-  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 6 months back\.$/);
+  assert.equal(by('g1').gapLine, 'You want this 8 months sooner than your current pace.');
+  assert.match(by('g1').fix, /^Putting \$\d+ more a month toward it gets you (all|\d+) of those 8 months back\.$/);
   assert.equal(by('fi').wantText, 'Dec 2036');
   assert.ok(by('fi').gap > 0);
   // The FI number counts health and insurance too, so work is optional at 55 (it was 52 on everyday spending alone).
@@ -332,6 +335,8 @@ test('work optional is the same age from every source, for every client', async 
     { partGraph } = await import('../js/math/five.js'),
     { pathView } = await import('../js/math/today.js'),
     { focus } = await import('../js/math/focus.js'),
+    { threeStates } = await import('../js/math/states.js'),
+    { goalMoves } = await import('../js/math/goalmoves.js'),
     now = new Date(2026, 11, 26),
     num = (s, re) => (s?.match(re) ? Number(s.match(re)[1]) : null);
   const stated = {};
@@ -355,6 +360,29 @@ test('work optional is the same age from every source, for every client', async 
         Today: num(JSON.stringify(focus(p, now)), /optional around age (\d+)/),
         'key dates': fi?.m == null ? null : Math.round(p.a.age + fi.m / 12),
       };
+    // The chips under the headline and a goal card's "what it moves" start from the same age (KRUG 1).
+    const chips = threeStates(p, 'future', now);
+    said['the lit chip'] = num(chips[chips.shown]?.say, /age (\d+)$/);
+    if (!chips.wait) assert.equal(chips.shown, 'now', `${id}: nothing saved ahead, so the headline is today's plan`);
+    // The same plan with a goal and a saved raise: the headline is the plan as saved, so Planned is the lit chip,
+    // and it and the goal's card both state that plan's age.
+    const q = structuredClone(p);
+    q.goals = [...(q.goals ?? []), { id: 'gx', kind: 'car', cost: 8000, when: 'y3' }];
+    q.stretches = [{ id: 'r1', sim: 'job', x: { pay: 300, match: 0 }, start: '2027-06', title: 'A raise' }];
+    const later = threeStates(q, 'future', now),
+      lit = later.planned?.same ? later.now : later.planned,
+      wantQ = outlook(q, now).planAge == null ? null : Math.round(outlook(q, now).planAge);
+    if (!later.wait) assert.equal(later.shown, 'planned', id);
+    for (const [where, age] of [
+      ['the Planned chip', num(lit?.say, /age (\d+)$/)],
+      ['a goal card', num(goalMoves(q, 'gx', now)?.say, /^Work optional: age (\d+)/)],
+    ]) {
+      if (age == null) continue;
+      stated[where] = (stated[where] ?? 0) + 1;
+      assert.equal(age, wantQ, `${id}: ${where} says ${age}, the plan with a goal and a raise says ${wantQ}`);
+    }
+    // No age in view on the plan: the card leads with that, never with the age it would be without the goal.
+    if (wantQ == null) assert.doesNotMatch(goalMoves(q, 'gx', now)?.say ?? '', /^Work optional: age/, id);
     for (const [where, age] of Object.entries(said)) {
       if (age == null) continue;
       stated[where] = (stated[where] ?? 0) + 1;
@@ -365,6 +393,8 @@ test('work optional is the same age from every source, for every client', async 
     if (pace) assert.notEqual(pace.value, rows.find(r => r.label === 'Work optional').value, id);
   }
   // Each source was really read: it stated an age for most of the clients.
+  for (const where of ['the lit chip', 'the Planned chip', 'a goal card'])
+    assert.ok(stated[where] >= 12, `${where}: ${JSON.stringify(stated)}`);
   for (const where of ['Show the math', 'one-page plan', 'five numbers', 'road', 'key dates'])
     assert.ok(stated[where] >= 15, `${where} stated an age for only ${stated[where] ?? 0} clients`);
   assert.ok(stated.Today >= 1 && stated['one-page bottom line'] >= 1, JSON.stringify(stated));

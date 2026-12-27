@@ -2,8 +2,8 @@
 // The lines behind the "your stuff" tabs of the plan (ticket 28): what comes in, what goes out, what you have, and
 // the main numbers with their math. Each gives rows a screen shows as they are: a label, an amount, and where a tap
 // on Change goes.
-import { money, pct, num, mo } from './fmt.js?v=9604142e';
-import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=9604142e';
+import { money, pct, mo } from './fmt.js?v=5f77c53c';
+import { GONE, ACCOUNT_KINDS, PAYS_A_MONTH } from './rules.js?v=5f77c53c';
 import {
   val,
   couple,
@@ -16,14 +16,14 @@ import {
   bigE,
   savingsRate,
   business,
-} from './picture.js?v=9604142e';
-import { sources, sourceName, monthly } from './income.js?v=9604142e';
-import { fill, fillSay, TOTAL } from './guess.js?v=9604142e';
-import { GROUPS } from './actual.js?v=9604142e';
-import { nameIn } from './flow.js?v=9604142e';
-import { notCounted } from './waits.js?v=9604142e';
-import { retirement } from './retire.js?v=9604142e';
-import { taxes, setAside } from './tax.js?v=9604142e';
+} from './picture.js?v=5f77c53c';
+import { sources, sourceName, monthly } from './income.js?v=5f77c53c';
+import { fill, fillSay, TOTAL } from './guess.js?v=5f77c53c';
+import { GROUPS } from './actual.js?v=5f77c53c';
+import { nameIn } from './flow.js?v=5f77c53c';
+import { notCounted } from './waits.js?v=5f77c53c';
+import { retirement } from './retire.js?v=5f77c53c';
+import { taxes, setAside } from './tax.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const EVERY = { week: 'a week', two_weeks: 'every two weeks', twice: 'twice a month', month: 'a month' };
@@ -144,16 +144,21 @@ export function allMath(p) {
     tax = taxes(p),
     big = bigE(p);
   // With a line blank, a number that waits for it stays on the page and says what it needs.
+  // key: the number's name in math/states.js, where it has a Now, a Could be and a Planned.
   const nc = notCounted(p),
-    row = (label, x, show = money) =>
-      x?.v != null ? { label, value: show(x.v), how: x.how } : nc.n ? { label, value: 'Not yet', how: x.how } : null;
+    row = (label, x, show = money, key = null) =>
+      x?.v != null
+        ? { label, value: show(x.v), how: x.how, key }
+        : nc.n
+          ? { label, value: 'Not yet', how: x.how, key }
+          : null;
   return [
-    row('Comes in each month', takeHome(p)),
-    row('Goes out each month', spending(p)),
+    row('Comes in each month', takeHome(p), money, 'income'),
+    row('Goes out each month', spending(p), money, 'spending'),
     row('Debt minimums each month', minimums(p)),
-    row('Left over each month', leftOver(p)),
-    row('Net worth', netWorth(p)),
-    row('Emergency fund', cushion(p), mo),
+    row('Left over each month', leftOver(p), money, 'gap'),
+    row('Net worth', netWorth(p), money, 'worth'),
+    row('Emergency fund', cushion(p), mo, 'cushion'),
     row('Full emergency fund', big),
     row('Savings rate', savingsRate(p), () => savingsRate(p).say),
     tax

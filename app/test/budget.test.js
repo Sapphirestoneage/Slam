@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 37,500 lines;
+// Keeps the app small, clean and easy to read. The app's own code (scripts, page, styles) stays under 40,000 lines;
 // no script passes 400 lines; no line of a script passes 140 characters; README.md names every script; no em dashes;
 // no red. Tests and data files (JSON) do not count toward the size, and data files may not hold code.
 import test from 'node:test';
@@ -15,7 +15,9 @@ const ROOT = new URL('..', import.meta.url).pathname;
 // 33,500 on Dec 26 2026 for SLAM-NIGHT-1 (Eli: "raise the limit"): blank balances, 2027 tax numbers, wording.
 // 36,000 the same day: Eli raised it and asked for a trim too (branch organize-1).
 // 37,500 on Dec 27 2026 for the rest of the app backlog (SLAM-APP-ALL-1). Asked of Eli, who said yes.
-const BUDGET = 37_500,
+// 36,500 the same day on vision-1, for SLAM-VISION-1 merged with SLAM-NIGHT-1 (Eli: yes, raise the limit).
+// 40,000 on Dec 27 2026: vision-1 and beta joined so everything can go live (Eli). Neither limit above held both.
+const BUDGET = 40_000,
   PER_FILE = 400,
   PER_LINE = 140;
 const walk = dir =>

@@ -2,15 +2,15 @@
 // Ways to budget, as deck cards (data/decks.json, deck "budget"): every dollar a job, needs / wants / saved beside
 // your own split, the mid-month check, what each repeating bill costs in days of work, and your money dials. Each
 // reads numbers the plan already has; depth.js adds these to its calculators. Pure.
-import { RULES, isNeed, needKeys } from './rules.js?v=9604142e';
-import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=9604142e';
-import { GROUPS, repeatsOf } from './actual.js?v=9604142e';
-import { candidates } from './moves.js?v=9604142e';
-import { safeToSpend } from './safe.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { goalPlans } from './goalplans.js?v=9604142e';
-import { joyLines } from './joy.js?v=9604142e';
-import { money, pct, num } from './fmt.js?v=9604142e';
+import { RULES, isNeed, needKeys, ownNeeds } from './rules.js?v=5f77c53c';
+import { val, both, spending, takeHome, leftOver, minimums } from './picture.js?v=5f77c53c';
+import { GROUPS, repeatsOf } from './actual.js?v=5f77c53c';
+import { candidates } from './moves.js?v=5f77c53c';
+import { safeToSpend } from './safe.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { goalPlans } from './goalplans.js?v=5f77c53c';
+import { joyLines } from './joy.js?v=5f77c53c';
+import { money, pct, num } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Your own split, when you set one on the card (kept in p.quotes), else the 50/30/20 guide.
@@ -96,7 +96,7 @@ export const BUDGET = {
   // Needs, wants and saved as shares of what comes in, beside a split: 50/30/20 until you set your own. Needs: home,
   // food, getting around, bills and debt payments. Saved: what is left over plus what goes to retirement from pay
   // (added to what comes in too). Wants: the rest of what is spent. In a month that is short they add to over 100%.
-  // A tap moves a whole group from one side to the other (p.needs).
+  // A tap moves a whole group from one side to the other (p.needs); What matters to you sets where it starts.
   split(p) {
     const t = takeHome(p).v,
       left = leftOver(p).v;
@@ -120,7 +120,7 @@ export const BUDGET = {
         row('Saved', saved, 1 - g.needs - g.wants),
       ],
       all: money(all),
-      which: p.needs
+      which: ownNeeds(p)
         ? `the groups you tapped as a need (${needKeys(p).length} of ${GROUPS.length}) and debt payments`
         : 'home, food, getting around, bills and debt payments, as the 50/30/20 guide counts them',
       taps: GROUPS.filter(([k]) => val(p, k) != null).map(([k, name]) => ({

@@ -2,19 +2,19 @@
 // One line of a list (a debt or an account): its header, and when open, its fields. The essentials come first (the
 // balance, and the rate for a debt); everything else sits under "More". lineEditor(page) gets the list page's shared
 // state and returns item(x), the function that draws one line.
-import { h, btn, chip, status } from '../ui.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { DEBT_KINDS, STATUSES, GONE } from '../math/rules.js?v=9604142e';
-import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=9604142e';
-import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=9604142e';
-import { itemName } from '../flow.js?v=9604142e';
-import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=9604142e';
-import { money } from '../math/fmt.js?v=9604142e';
-import { whoseTaps } from '../math/income.js?v=9604142e';
-import { homeAmounts } from '../math/homes.js?v=9604142e';
+import { h, btn, chip, status } from '../ui.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { STATUSES, GONE } from '../math/rules.js?v=5f77c53c';
+import { INST_BY_KIND, CARD_NAMES } from '../lists.js?v=5f77c53c';
+import { hasJobs, jobName, jobPicker, applyJob } from './jobs.js?v=5f77c53c';
+import { itemName } from '../flow.js?v=5f77c53c';
+import { minimumOf, rateOf, rateAssumed, isFederal } from '../math/picture.js?v=5f77c53c';
+import { money } from '../math/fmt.js?v=5f77c53c';
+import { whoseTaps } from '../math/income.js?v=5f77c53c';
+import { homeAmounts } from '../math/homes.js?v=5f77c53c';
 
-import { field, fieldPickers } from './ledger-fields.js?v=9604142e';
-import { missing } from '../math/gather.js?v=9604142e';
+import { field, fieldPickers } from './ledger-fields.js?v=5f77c53c';
+import { missing } from '../math/gather.js?v=5f77c53c';
 
 // Amounts to tap for a balance. A home and its mortgage get amounts their own size (math/homes.js).
 const BAL = { debts: [500, 2000, 5000, 10000, 25000], accounts: [0, 500, 2000, 10000, 50000] };

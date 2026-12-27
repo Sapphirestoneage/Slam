@@ -2,17 +2,15 @@
 // A live call with a client (SLAM-LIVECALL-1): what changed in the plan during the call, the recap to send, the
 // what-if next to the real plan, the gentle way in when the big numbers are far off, and the one-page summary to
 // print. Pure: it takes plans and returns numbers and words.
-import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=9604142e';
-import { goalPlans } from './goalplans.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { retirement } from './retire.js?v=9604142e';
-import { debtPlan } from './moves.js?v=9604142e';
-import { path, currentStep } from './path.js?v=9604142e';
-import { thingsToDo } from './todo.js?v=9604142e';
-import { fourNumbers } from './today.js?v=9604142e';
-import { keyDates, pickedSay } from './outlook.js?v=9604142e';
-import { labelOf } from './flow.js?v=9604142e';
-import { money, monthYear, addMonths } from './fmt.js?v=9604142e';
+import { netWorth, leftOver, littleE, bigE, toPay, isHeavy } from './picture.js?v=5f77c53c';
+import { forecast, worthAt } from './forecast.js?v=5f77c53c';
+import { retirement } from './retire.js?v=5f77c53c';
+import { debtPlan } from './moves.js?v=5f77c53c';
+import { path, currentStep } from './path.js?v=5f77c53c';
+import { thingsToDo } from './todo.js?v=5f77c53c';
+import { pickedSay } from './outlook.js?v=5f77c53c';
+import { labelOf } from './flow.js?v=5f77c53c';
+import { money, monthYear, addMonths } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The FI number is far off when the plan gets there in more than this many years (Eli, SLAM-LIVECALL-1).
@@ -118,12 +116,7 @@ export function netWorthPath(p, now = new Date(), years = [0, 5, 10, 20]) {
     fc = forecast(p, now),
     owed = debtPlan(p, now).owed;
   if (nw == null || !fc) return null;
-  return years.map(y => {
-    const m = y * 12,
-      liquid = fc.liquid[Math.min(m, fc.liquid.length - 1)] - fc.liquid[0],
-      paid = owed[0] - owed[Math.min(m, owed.length - 1)];
-    return { years: y, v: Math.round(nw + liquid + paid) };
-  });
+  return years.map(y => ({ years: y, v: Math.round(worthAt(nw, fc, owed, y * 12)) }));
 }
 
 // The real plan and a what-if side by side: the FI date, the money left each month, and net worth along the way.

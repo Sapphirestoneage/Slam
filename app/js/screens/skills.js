@@ -1,12 +1,55 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Skills: the game's skill tree, shown for the step you are on. Loads the tree's one data file only when opened.
-import { localDay } from '../math/fmt.js?v=9604142e';
-import { h, btn, rail, mount, loadGlobal, loading } from '../ui.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { level, skillsFor } from '../math/levels.js?v=9604142e';
-import { terms } from '../terms.js?v=9604142e';
+import { localDay } from '../math/fmt.js?v=5f77c53c';
+import { h, btn, rail, mount, math, loadGlobal, loading } from '../ui.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { level, skillsFor } from '../math/levels.js?v=5f77c53c';
+import { terms } from '../terms.js?v=5f77c53c';
+import { readings } from '../math/advice.js?v=5f77c53c';
 
 export const loadTree = () => loadGlobal('../game/data/skills.js', 'SKILLS');
+// The advice translator: the famous rules of the game's list, each read for this plan (math/advice.js). The game's
+// file is a classic script, so its names are globals once it is in. Fetched when the fold is first opened.
+/* global FW_UNLEARN, FW_ORDER, FW_STEP_HEAD, fwTranslate */
+function adviceFold(p) {
+  const body = h('div', {});
+  const fill = async () => {
+    const get = f => fetch(f).then(r => r.json()),
+      [who, hist] = await Promise.all([
+        get('data/advice.json'),
+        get('data/history.json'),
+        loadGlobal('../game/core/frameworks.js', 'FW_ORDER'),
+      ]),
+      fw = { order: FW_ORDER, heads: FW_STEP_HEAD, translate: fwTranslate },
+      t = readings(p, FW_UNLEARN, who.rules, fw, new Date(), hist);
+    const rule = r =>
+      h(
+        'li',
+        { class: 'vs' },
+        h('strong', {}, `\u201c${r.advice}\u201d`),
+        h('small', {}, r.from ? `Often heard from ${r.from}. ` : '', r.who),
+        h('p', { class: 'small' }, r.why)
+      );
+    const group = ([kind, name]) => {
+      const mine = t.rows.filter(r => r.kind === kind);
+      return mine.length
+        ? [h('div', { class: 'label' }, `${name} (${mine.length})`), h('ul', { class: 'list' }, mine.map(rule))]
+        : [];
+    };
+    body.replaceChildren(
+      h('p', {}, t.wait ?? `Where this plan is: ${t.head}.`),
+      ...Object.entries(who.readings).flatMap(group),
+      math(t.how)
+    );
+  };
+  return h(
+    'details',
+    { class: 'card fold', ontoggle: e => e.target === e.currentTarget && e.target.open && !body.firstChild && fill() },
+    h('summary', {}, 'Famous money rules, read for your plan'),
+    h('p', { class: 'muted small' }, 'Most money advice fits one stage of life and not another.'),
+    body
+  );
+}
 
 // What stays over a redraw: which groups are open, where the page was, and the skill just ticked (to take it back).
 const open = new Set(),
@@ -89,6 +132,7 @@ export async function skills(root, go) {
           skillsFor(store.get(), S).map(s => row(s, again))
         )
       ),
+      adviceFold(store.get()),
       // The whole tree waits behind one tap, so the page is the three that matter now.
       h(
         'details',

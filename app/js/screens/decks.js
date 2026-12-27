@@ -2,26 +2,28 @@
 // Decks on screen (gates, life events, drills, checks: data/decks.json, filled in by math/decks.js), the library
 // that lists every calculator and deck in its group, the card of Main and the sims, and the levers for a goal.
 // Nothing here calculates.
-import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { terms } from '../terms.js?v=9604142e';
-import { deck, eventOf, tick, quote, choose } from '../math/decks.js?v=9604142e';
-import { toolsFor } from '../math/levels.js?v=9604142e';
-import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=9604142e';
-import { monthOf } from '../math/forecast.js?v=9604142e';
-import { compare } from './outlook.js?v=9604142e';
+import { h, btn, chip, rail, mount, math, back, loadSims, toast } from '../ui.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { terms } from '../terms.js?v=5f77c53c';
+import { deck, eventOf, tick, quote, choose, shown } from '../math/decks.js?v=5f77c53c';
+import { toolsFor } from '../math/levels.js?v=5f77c53c';
+import { SLOTS, scens, tryIn, promote, levers } from '../math/scen.js?v=5f77c53c';
+import { monthOf } from '../math/forecast.js?v=5f77c53c';
+import { compare } from './outlook.js?v=5f77c53c';
+import { logSpend } from './keep.js?v=5f77c53c';
 
 let DECKS = null;
-export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=9604142e')).json());
+export const loadDecks = async () => (DECKS ??= await (await fetch('data/decks.json?v=5f77c53c')).json());
 const quiet = (fn, again) => {
   store.change(fn, null, true, false);
   again();
 };
-// A link out of the app (an older SLAM tool) is a real link; a place in the app is a button.
+// A link out of the app (an older SLAM tool) is a real link; a place in the app is a button ('log': the money log).
+const reach = to => (to === 'log' ? logSpend(store.get(), goTo) : goTo(to));
 const door = (to, kids, cls) =>
   to.startsWith('../')
     ? h('a', { class: cls, href: to, target: '_blank', rel: 'noopener' }, kids)
-    : h('button', { type: 'button', class: cls, onclick: () => goTo(to) }, kids);
+    : h('button', { type: 'button', class: cls, onclick: () => reach(to) }, kids);
 let goTo = () => {};
 
 // The amounts in a list of rows as bars, so the sizes can be seen. Rows that are not money are left out.
@@ -202,7 +204,7 @@ const card = (c, again, now, only = false) =>
 export async function deckScreen(root, go, data, id, now = new Date()) {
   const all = await loadDecks(),
     d = all.decks.find(x => x.id === id);
-  if (!d) return go('calc');
+  if (!d || !shown(store.get(), d)) return go('calc');
   goTo = go;
   const f = deck(store.get(), d, data, now, all),
     // A tap redraws the page where it is: it never jumps to the top.
@@ -256,7 +258,7 @@ export async function library(go) {
   const pick = (to, title, sub) => door(to, [h('span', {}, title), h('small', {}, sub)], 'chip');
   const every = [
     ...sims.map(s => [s.group, `sims/${s.id}`, s.title, s.sub]),
-    ...all.decks.map(d => [d.group, `deck/${d.id}`, d.title, d.sub]),
+    ...all.decks.filter(d => shown(store.get(), d)).map(d => [d.group, `deck/${d.id}`, d.title, d.sub]),
     ...all.links,
   ];
   const fit = toolsFor(store.get())
@@ -267,7 +269,7 @@ export async function library(go) {
       ? h(
           'section',
           { class: 'card' },
-          h('h2', {}, 'Good ones for you right now'),
+          h('h2', {}, 'Ones that fit you right now'),
           h(
             'div',
             { class: 'simlist' },

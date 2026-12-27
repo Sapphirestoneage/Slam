@@ -128,3 +128,26 @@ test('guesses make a range; exact numbers close it', () => {
   const r = rangeFor(p, fiAt, NOW);
   assert.ok(r.low < r.base && r.high > r.base);
 });
+
+// KRUG 23. A break from work for a couple stops one pay, by one tap. $3,300 every two weeks is 3,300 x 26 / 12 =
+// $7,150 a month; $2,200 is $4,767; both are $11,917.
+test('a break for a couple stops the pay that was tapped, and both with no tap; one person has nothing to tap', async () => {
+  const { CLIENTS } = await import('./clients.js'),
+    { breakWho, runSim } = await import('../js/math/sims.js'),
+    p = structuredClone(CLIENTS.find(c => c.id === 'couple-kids').plan),
+    off = who => Math.round(-EFFECTS.break(p, { months: 6, back: 0, who })[0].income);
+  assert.deepEqual([off('me'), off('partner'), off('both'), off(undefined)], [7150, 4767, 11917, 11917]);
+  assert.deepEqual(
+    breakWho(p).map(c => c[0]),
+    ['me', 'partner', 'both']
+  );
+  // The cost of the time off: spending and minimums (7,400 + 290) less the pay that keeps coming (4,767) = 2,923 a
+  // month, times 6 = 17,540 (17,538 before the cents are rounded).
+  const sim = sims.find(s => s.id === 'break'),
+    r = runSim(p, sim, { months: 6, back: 0, who: 'me' });
+  assert.match(r.line, /^6 months off costs \$17,5\d\d,/);
+  assert.match(r.how, /\$2,923 a month of spending and minimums, after the \$4,767 a month that still comes in/);
+  const one = structuredClone(CLIENTS.find(c => c.id === 'cards').plan);
+  assert.deepEqual(breakWho(one), []);
+  assert.match(runSim(one, sim, { months: 6, back: 0 }).how, /with no pay/);
+});

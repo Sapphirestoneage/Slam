@@ -2,25 +2,29 @@
 // The pages behind the tabs of the L (ticket 28). "Your stuff": Money in, Money out, What you owe, What you have,
 // Goals and life. "Things to do": Calculators, Charts, Show the math, Share. Each page is a few cards made from
 // what the math returns (js/math/stuff.js) and from the cards the plan already has.
-import { h, btn, rail, mount, math, status, back } from '../ui.js?v=9604142e';
-import { library, leversCard, loadDecks } from './decks.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { peopleCard, linkCard } from './together.js?v=9604142e';
-import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=9604142e';
-import { leftOver } from '../math/picture.js?v=9604142e';
-import { money } from '../math/fmt.js?v=9604142e';
-import { trueWage } from '../math/joy.js?v=9604142e';
-import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=9604142e';
-import { goalsCard } from './goals.js?v=9604142e';
-import { lifeView } from './life.js?v=9604142e';
-import { lifeCard } from './outlook.js?v=9604142e';
-import { overTime } from './charts.js?v=9604142e';
-import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=9604142e';
-import { setup } from './setup.js?v=9604142e';
-import { wholeList } from './plan.js?v=9604142e';
-import { accountCard } from './account.js?v=9604142e';
-import { mileCard } from './milecard.js?v=9604142e';
-import { shareNote } from './kept.js?v=9604142e';
+import { h, btn, rail, mount, math, status, back } from '../ui.js?v=5f77c53c';
+import { library, leversCard, loadDecks } from './decks.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { peopleCard, linkCard } from './together.js?v=5f77c53c';
+import { moneyIn, moneyOut, have, allMath } from '../math/stuff.js?v=5f77c53c';
+import { leftOver } from '../math/picture.js?v=5f77c53c';
+import { money } from '../math/fmt.js?v=5f77c53c';
+import { statesOf } from './states.js?v=5f77c53c';
+import { floorCard } from './values.js?v=5f77c53c';
+import { five } from '../math/five.js?v=5f77c53c';
+import { placeBlanks } from './openbars.js?v=5f77c53c';
+import { trueWage } from '../math/joy.js?v=5f77c53c';
+import { debtCard, flowCard, taxCard, bizCard, edgeCard } from './plan-cards.js?v=5f77c53c';
+import { goalsCard } from './goals.js?v=5f77c53c';
+import { lifeView } from './life.js?v=5f77c53c';
+import { lifeCard } from './outlook.js?v=5f77c53c';
+import { overTime } from './charts.js?v=5f77c53c';
+import { tasksCard, calendarCard, passCard, leftCard } from './keep.js?v=5f77c53c';
+import { setup } from './setup.js?v=5f77c53c';
+import { wholeList } from './plan.js?v=5f77c53c';
+import { accountCard } from './account.js?v=5f77c53c';
+import { mileCard } from './milecard.js?v=5f77c53c';
+import { shareNote } from './kept.js?v=5f77c53c';
 
 // One line of a list: the name, a small line under it, the amount, and Change when there is somewhere to go.
 const row = go => x =>
@@ -31,18 +35,19 @@ const row = go => x =>
     h('span', { class: 'amt' }, x.v == null ? 'Not yet' : money(x.v), status(x.st)),
     x.to ? btn('Change', () => go(x.to), 'ghost small', { 'aria-label': `Change: ${x.label}` }) : null
   );
-// The total of a page: its name, the amount, and the math behind it.
-const total = (label, x, sub) =>
+// The total of a page: its name, the amount (or its words, x.value), and the math behind it.
+const total = (label, x, sub, states = null) =>
   h(
     'section',
     { class: 'card total' },
     h('div', { class: 'label' }, label),
-    h('div', { class: 'big' }, x.v == null ? 'Not yet' : money(x.v)),
+    h('div', { class: 'big' }, x.value ?? (x.v == null ? 'Not yet' : money(x.v))),
     sub ? h('p', { class: 'muted small' }, sub) : null,
+    states,
     math(x.how)
   );
 const list = (rows, go) => h('ul', { class: 'list' }, rows.map(row(go)));
-const link = (label, sub, to, go) =>
+export const link = (label, sub, to, go) =>
   h(
     'section',
     { class: 'card slim' },
@@ -74,11 +79,17 @@ function wageCard(p, go) {
       );
 }
 
+// The retirement number as the five numbers show it, with its Now, Could be and Planned. Nothing while it waits.
+function futureCard(p) {
+  const x = five(p).find(r => r.id === 'future');
+  return x.state === 'wait' || x.rest ? null : total(x.label, x, x.sub, statesOf(p)('future'));
+}
+
 const PAGES = {
   in: (p, go) => {
     const m = moneyIn(p);
     return [
-      total('Comes in each month, after tax', m.total, m.rough),
+      total('Comes in each month, after tax', m.total, m.rough, statesOf(p)('income')),
       h(
         'section',
         { class: 'card' },
@@ -90,15 +101,17 @@ const PAGES = {
     ];
   },
   out: (p, go, again) => {
-    const m = moneyOut(p);
+    const m = moneyOut(p),
+      st = statesOf(p);
     return [
-      total('Goes out each month', m.total, m.rough),
+      total('Goes out each month', m.total, m.rough, st('spending')),
       h(
         'section',
         { class: 'card' },
         list([...m.rows, { label: 'Debt minimums', sub: 'On top of the total above', v: m.min.v, to: 'owe' }], go)
       ),
-      total('Left over each month', m.left),
+      total('Left over each month', m.left, null, st('gap')),
+      floorCard(p),
       leftCard(p, go, again),
       passCard(p, go),
       flowCard(p),
@@ -111,7 +124,7 @@ const PAGES = {
   have: (p, go) => {
     const m = have(p);
     return [
-      total('Net worth', m.total, `What you have (${m.owned}) minus what you owe`),
+      total('Net worth', m.total, `What you have (${m.owned}) minus what you owe`, statesOf(p)('worth')),
       m.groups.map(g =>
         h('section', { class: 'card' }, h('div', { class: 'label' }, `${g.name} · ${g.sum}`), list(g.rows, go))
       ),
@@ -122,22 +135,26 @@ const PAGES = {
   },
   life: async (p, go, redraw) => [
     lifeView(p, go, redraw),
+    futureCard(p),
     goalsCard(p, go, redraw),
     leversCard(p, await loadDecks(), redraw),
     lifeCard(p, go),
     edgeCard(p, go),
   ],
   charts: p => [overTime(p)],
-  math: p =>
-    allMath(p).map(x =>
+  math: p => {
+    const st = statesOf(p);
+    return allMath(p).map(x =>
       h(
         'section',
         { class: 'card' },
         h('div', { class: 'label' }, x.label),
         h('strong', {}, x.value),
+        x.key ? st(x.key) : null,
         h('p', {}, x.how)
       )
-    ),
+    );
+  },
   tasks: async (p, go, again) => [
     ...wholeList(p, go, new Date(), again),
     tasksCard(p, await setup()),
@@ -170,7 +187,8 @@ export const SECTIONS = {
 export async function section(root, go, id) {
   const p = store.get(),
     [title, sub] = SECTIONS[id];
-  const parts = await PAGES[id](p, go, () => section(root, go, id));
+  // A redraw in place keeps the bar of blank lines (openbars.js).
+  const parts = await PAGES[id](p, go, () => section(root, go, id).then(() => placeBlanks(root, go, id)));
   // The pages of My money and of Plan open from a list, so each has a way back to it.
   const up = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'tasks'].includes(id)
     ? btn('\u2190 Back', back, 'ghost small')

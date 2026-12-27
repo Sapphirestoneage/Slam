@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
-import { RULES, needKeys, RETIRE_SPEND } from './rules.js?v=9604142e';
-import { val, spending } from './picture.js?v=9604142e';
-import { drawOf, returnOf, basics } from './retire.js?v=9604142e';
-import { isRetired } from './income.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { money, pct } from './fmt.js?v=9604142e';
-import { healthPile, healthPlan, fiSay } from './after.js?v=9604142e';
+import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=5f77c53c';
+import { val, spending } from './picture.js?v=5f77c53c';
+import { drawOf, returnOf, basics } from './retire.js?v=5f77c53c';
+import { isRetired } from './income.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { money, pct } from './fmt.js?v=5f77c53c';
+import { healthPile, healthPlan, fiSay } from './after.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The needs: spending never eases below these, and Lean FI is these alone.
@@ -93,8 +93,8 @@ export function kinds(p, { part = 1000, fat = RULES.fatFi, covered = false } = {
       'lean',
       'Lean FI',
       lean,
-      p.needs
-        ? 'Your needs only: the groups you tapped as a need on Needs, wants, saved.'
+      ownNeeds(p)
+        ? 'Your needs only: the groups you tapped as a need.'
         : 'Your needs only: home, food, getting around, bills.',
       side(ownHealth(p, fc, lean), Math.min)
     ),

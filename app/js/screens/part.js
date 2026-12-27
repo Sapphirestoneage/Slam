@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The end of a part of the questions: one graph to stop and talk about, then on. After the last of the four, the plan
 // is ready, and what is left only makes it sharper. The numbers come from math/five.js.
-import { h, btn, bar, mount, math, isWide } from '../ui.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { nextOpen, steps } from '../flow.js?v=9604142e';
-import { partGraph } from '../math/five.js?v=9604142e';
-import { lineChart, flowChart } from '../chart.js?v=9604142e';
-import { growthChart, debtChart } from './charts.js?v=9604142e';
-import { fiveBeside } from './five.js?v=9604142e';
-import { short, money, localDay } from '../math/fmt.js?v=9604142e';
+import { h, btn, bar, mount, math, isWide } from '../ui.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { nextOpen, steps } from '../flow.js?v=5f77c53c';
+import { partGraph } from '../math/five.js?v=5f77c53c';
+import { lineChart, flowChart } from '../chart.js?v=5f77c53c';
+import { growthChart, growthMarks, debtChart } from './charts.js?v=5f77c53c';
+import { fiveBeside } from './five.js?v=5f77c53c';
+import { short, money, localDay } from '../math/fmt.js?v=5f77c53c';
 
 const DRAW = {
   spend: ({ flow: f }) => [
@@ -31,7 +31,7 @@ const DRAW = {
       tip: i => `Month ${c.months[i]}: ${money(c.vals[i])}`,
     }),
   debt: ({ debt: d }, now) => [debtChart(d, now), math(d.how)],
-  future: ({ growth: g }) => [growthChart(g), math(g.how)],
+  future: ({ growth: g }) => [growthChart(g), growthMarks(g), math(g.how)],
 };
 
 export function partScreen(root, data, go, part, now = new Date()) {

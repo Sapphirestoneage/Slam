@@ -2,15 +2,17 @@
 // Decks: cards that come from data/decks.json (gates, life events, fire drills, checks, exercises, credits). This
 // file fills a deck in from the plan: which cards show, the words with the person's own numbers in them, what is
 // ticked, and each typical number (grey until the person's real one replaces it). Pure, except tick and quote.
-import { holds } from '../flow.js?v=9604142e';
-import { said } from './audit.js?v=9604142e';
-import { RULES } from './rules.js?v=9604142e';
-import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=9604142e';
-import { retirement } from './retire.js?v=9604142e';
-import { trueWage } from './joy.js?v=9604142e';
-import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=9604142e';
-import { totals } from './waits.js?v=9604142e';
-import { CALCS, familyHelp } from './depth.js?v=9604142e';
+import { holds } from '../flow.js?v=5f77c53c';
+import { said } from './audit.js?v=5f77c53c';
+import { RULES } from './rules.js?v=5f77c53c';
+import { val, spending, takeHome, usableCash, netWorth, leftOver, minimums } from './picture.js?v=5f77c53c';
+import { retirement } from './retire.js?v=5f77c53c';
+import { trueWage } from './joy.js?v=5f77c53c';
+import { money, pct, num, UNKNOWN, localDay } from './fmt.js?v=5f77c53c';
+import { totals } from './waits.js?v=5f77c53c';
+import { CALCS, familyHelp } from './depth.js?v=5f77c53c';
+import { learnsToSpend } from './spendlearn.js?v=5f77c53c';
+import { rmdAge } from './taxrules.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHOW = { money, pct: v => pct(v, 2), share: v => pct(v), n: v => num(v, 1) };
@@ -38,9 +40,14 @@ export function numbers(p) {
     fi: money(retirement(p).fi),
     fisay: retirement(p).fiSay ?? '',
     age: String(val(p, 'age') ?? UNKNOWN),
+    rmdage: val(p, 'age') == null ? UNKNOWN : String(rmdAge(new Date().getFullYear() - val(p, 'age'))),
     stop: String(val(p, 'retire_age') ?? RULES.retireAge),
   };
 }
+
+// A deck marked "only": "nearStop" (Learning to spend) shows within five years of work stopping, and after.
+/** @param {Plan} p */
+export const shown = (p, d) => d.only !== 'nearStop' || learnsToSpend(p);
 
 // One typical number of a card. A profile rule can move it (a[0]: when, a[1]: by how much, a[2]: why); the
 // person's own number (a real quote, kept in p.quotes) replaces it.

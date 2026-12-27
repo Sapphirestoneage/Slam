@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=9604142e';
-import { forecast } from './forecast.js?v=9604142e';
-import { outlook, debtDates } from './outlook.js?v=9604142e';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=9604142e';
-import { littleE, bigE, leftOver, spending, minimums, toPay, isHeavy, val, netWorth } from './picture.js?v=9604142e';
-import { notCounted } from './waits.js?v=9604142e';
-import { ladder, retiredDraw } from './flow.js?v=9604142e';
-import { safeToSpend, nextGoal } from './safe.js?v=9604142e';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=9604142e';
-import { candidates, debtPlan } from './moves.js?v=9604142e';
-import { DEBT_KINDS, RULES } from './rules.js?v=9604142e';
-import { drawTile } from './retired.js?v=9604142e';
-import { netWorthPath } from './live.js?v=9604142e';
+import { path, currentStep } from './path.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { outlook, debtDates } from './outlook.js?v=5f77c53c';
+import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=5f77c53c';
+import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth } from './picture.js?v=5f77c53c';
+import { notCounted } from './waits.js?v=5f77c53c';
+import { ladder, retiredDraw } from './flow.js?v=5f77c53c';
+import { safeToSpend, nextGoal } from './safe.js?v=5f77c53c';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=5f77c53c';
+import { candidates } from './moves.js?v=5f77c53c';
+import { DEBT_KINDS, RULES } from './rules.js?v=5f77c53c';
+import { drawTile } from './retired.js?v=5f77c53c';
+import { netWorthPath } from './live.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What is already true once a step is done. The answer on Today is the line of the last step you finished.
@@ -201,7 +201,7 @@ export function fourNumbers(p, now = new Date()) {
     {
       ...free,
       sub: !safe ? 'What comes in, less what goes out' : safe.of === 0 ? 'The month is short right now' : safe.sub,
-      tone: (left.v ?? 0) > 0 ? 'good' : 'warn',
+      tone: (left.v ?? 0) > 0 || retiredDraw(p)?.ok ? 'good' : 'warn', // living on savings inside the draw rate is not short
     },
     {
       label: 'Net worth',

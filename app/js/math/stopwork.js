@@ -2,18 +2,20 @@
 // Once work stops, as the one-page plan says it: seven slim lines, each a value and its math in words. Every number
 // is read from the math the rest of the app uses (retire.js, later.js, after.js, social.js, tax.js, taxview.js); what
 // is new here is only the amount needed after tax, the conversion ladder and the guardrails in dollars. Pure.
-import { RULES, SIM } from './rules.js?v=9604142e';
-import { PAY } from './payref.js?v=9604142e';
-import { val, couple, takeHome } from './picture.js?v=9604142e';
-import { retirement, basics } from './retire.js?v=9604142e';
-import { isRetired } from './income.js?v=9604142e';
-import { taxes, taxOn, taxFacts } from './tax.js?v=9604142e';
-import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=9604142e';
-import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=9604142e';
-import { socialSecurity } from './social.js?v=9604142e';
-import { premiumCredit } from './taxview.js?v=9604142e';
-import { needsOf } from './fi.js?v=9604142e';
-import { money, pct, num } from './fmt.js?v=9604142e';
+import { RULES, SIM } from './rules.js?v=5f77c53c';
+import { PAY } from './payref.js?v=5f77c53c';
+import { val, couple, takeHome } from './picture.js?v=5f77c53c';
+import { retirement, basics } from './retire.js?v=5f77c53c';
+import { forecast } from './forecast.js?v=5f77c53c';
+import { afterGoals, goalYears } from './goalplans.js?v=5f77c53c';
+import { isRetired } from './income.js?v=5f77c53c';
+import { taxes, taxOn, taxFacts } from './tax.js?v=5f77c53c';
+import { pileMix, taxPlace, drawTax, healthChoices } from './later.js?v=5f77c53c';
+import { healthPile, twoLines, benchmarkAt, pensionAt, lifeIncome, medicareAt } from './after.js?v=5f77c53c';
+import { socialSecurity } from './social.js?v=5f77c53c';
+import { premiumCredit } from './taxview.js?v=5f77c53c';
+import { needsOf } from './fi.js?v=5f77c53c';
+import { money, pct, num } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age retirement accounts open with no extra tax, and the years a converted amount waits (RULES, IRS Pub. 590-B).
@@ -74,6 +76,10 @@ export function afterLines(p, now = new Date()) {
     age = Math.round(b.age),
     stop = retired ? age : Math.max(age, Math.round(ret.planAge ?? ret.stop)),
     pile = retired ? b.invested : ret.fi,
+    // A month of everyday spending with the saved life changes that last, and what goals take in the first year: the
+    // same year After work stops counts (later.js).
+    month = b.s + ((forecast(p, now)?.more ?? 0) * b.W) / 12,
+    goal0 = goalYears(afterGoals(p), stop).reduce((n, [from, , amt]) => n + (from <= stop ? amt : 0), 0),
     // Filing status and state are enough to tax what comes out, with or without pay today.
     t = taxes(p) ?? (p.a?.filing && p.a?.state ? { filing: p.a.filing, facts: taxFacts(p) } : null),
     then = taxPlace(p, t, stop, now),
@@ -90,7 +96,7 @@ export function afterLines(p, now = new Date()) {
       // The first year after work stops, before that income has all started: the year After work stops shows.
       [ben0, pen0] = [ss ? ss.at(stop) * 12 : 0, pensionAt(p, stop)],
       care0 = (Number(healthChoices(p, stop)[1][0]) + medicareAt(p, stop)) * 12,
-      first = then ? drawTax(then, mix, b.s * 12 + care0 - ben0 - pen0, 0, ben0, pen0) : 0,
+      first = then ? drawTax(then, mix, month * 12 + care0 + goal0 - ben0 - pen0, 0, ben0, pen0) : 0,
       full = life.reduce((n, x) => n + x.full, 0),
       fade = x => x.name === 'your pension' && p.a?.pension_cola !== 'yes',
       said = life
@@ -208,7 +214,7 @@ export function afterLines(p, now = new Date()) {
         `${tl.rows.map(r => r.join(': ')).join('. ')}.`,
     });
   if (!retired) {
-    const spend = b.s * 12,
+    const spend = month * 12,
       lad = rothLadder({ stop, spend, pre: mix.pre * pile, taxable: mix.taxable * pile, then });
     if (lad)
       rows.push({
@@ -275,7 +281,7 @@ export function afterLines(p, now = new Date()) {
   }
   // Already retired: the guardrails work on what is taken from savings, spending less what comes in.
   const comes = retired ? (takeHome(p).v ?? 0) : 0,
-    out = Math.max(0, b.s - comes),
+    out = Math.max(0, month - comes),
     g = guardrails({ pile, month: out, floor: Math.max(0, needsOf(p) - comes) }),
     verb = retired ? 'take' : 'spend';
   if (retired && !out)
@@ -284,7 +290,7 @@ export function afterLines(p, now = new Date()) {
       label: 'Guardrails',
       value: 'Nothing comes out of savings now',
       how:
-        `${money(comes)} a month comes in and ${money(b.s)} goes out, so the ${money(pile)} you have invested is not ` +
+        `${money(comes)} a month comes in and ${money(month)} goes out, so the ${money(pile)} you have invested is not ` +
         'drawn on. Guardrails start once spending passes what comes in.',
     });
   else if (g)
@@ -294,7 +300,7 @@ export function afterLines(p, now = new Date()) {
       value: `${money(g.less)} to ${money(g.more)} a month${retired ? ' from savings' : ''}`,
       how:
         `Start with ${money(pile)}, ${retired ? 'what you have invested' : 'the amount this plan needs'}, and ${money(out)} ` +
-        `a month ${retired ? `from it (the ${money(b.s)} you spend less the ${money(comes)} that comes in)` : 'of everyday spending'}` +
+        `a month ${retired ? `from it (the ${money(month)} you spend less the ${money(comes)} that comes in)` : 'of everyday spending'}` +
         `. If the money falls below ${money(g.low)}, the share taken is ${pct(RULES.guardBand)} higher than planned: ` +
         `${verb} ${pct(RULES.guardStep)} less, ${money(g.less)} a month` +
         (g.less > out * (1 - RULES.guardStep) + 1 ? ' (never below your needs)' : '') +

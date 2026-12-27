@@ -15,15 +15,15 @@ import {
   both,
   realDebts,
   mineToPay,
-} from './picture.js?v=9604142e';
-import { untilKnown } from './waits.js?v=9604142e';
-import { DEBT_KINDS, wantKeys } from './rules.js?v=9604142e';
-import { isRetired } from './income.js?v=9604142e';
-import { retiredRows } from './retired.js?v=9604142e';
-import { unnamed } from './gaps.js?v=9604142e';
-import { retirement } from './retire.js?v=9604142e';
-import { taxes } from './tax.js?v=9604142e';
-import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=9604142e';
+} from './picture.js?v=5f77c53c';
+import { untilKnown } from './waits.js?v=5f77c53c';
+import { DEBT_KINDS, wantKeys, ownNeeds } from './rules.js?v=5f77c53c';
+import { isRetired } from './income.js?v=5f77c53c';
+import { retiredRows } from './retired.js?v=5f77c53c';
+import { unnamed } from './gaps.js?v=5f77c53c';
+import { retirement } from './retire.js?v=5f77c53c';
+import { taxes } from './tax.js?v=5f77c53c';
+import { money, pct, num, UNKNOWN, mo } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Fidelity's savings-by-age guideline (times salary), filled in between the points.
@@ -227,7 +227,7 @@ function allRatios(p, mode) {
   const s = spending(p).v,
     wants = wantKeys(p).map(k => val(p, k)),
     fun = wants.includes(null) ? null : wants.reduce((x, v) => x + v, 0),
-    own = !!p.needs, // some groups were moved by tap (rules.js)
+    own = ownNeeds(p), // some groups were moved by tap (rules.js)
     // Part of a rough total has no name yet: it cannot be called a need or a want.
     needs = s == null || fun == null || unnamed(p) > s * 0.05 ? null : s - fun + (debtPay ?? 0),
     cash = usableCash(p),

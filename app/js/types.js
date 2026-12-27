@@ -94,6 +94,8 @@
  * @property {string} kind 'job', 'gig', 'biz', 'unemp', 'family', 'school' or 'other' (math/income.js).
  * @property {number} [amt] The amount, after taxes, each time it comes.
  * @property {string} [per] How often it comes: 'week', 'two_weeks', 'month' or 'year'. Month when missing.
+ * @property {string} [until] The month it ends ('2027-06'), kept when an end is picked.
+ * @property {string} [goes] Temporary money, where it goes: 'debt', 'efund', 'goal', 'invest' or 'spend' (math/income.js).
  * @property {string} [ends] How long it keeps coming: 'm1', 'm3', 'm6', 'm12', 'unsure', or 'on' for no end in sight.
  * @property {boolean} [varies] It changes from month to month: amt is a typical month.
  * @property {string} [who] Whose it is: 'me' or 'partner'. Me when missing.
@@ -124,9 +126,12 @@
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.
  * @property {object[]} [history] A snapshot at each check-in: the date and the main numbers then.
- * @property {{ wants?: Record<string, string>, rank?: string[], view?: string }} [life] The life view: when the person
- *   wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like '2028-06'), the goals in rank
- *   order, and the view last picked.
+ * @property {{ wants?: Record<string, string>, rank?: string[], view?: string, ways?: Record<string, string>,
+ *   real?: boolean, tags?: Record<string, string> }} [life]
+ *   The life view: when the person wants each milestone (by id: 'asap', 'y1', 'y2', 'y5', 'age:40' or a month like
+ *   '2028-06'), the goals in rank order, the view last picked, and the way to each stop picked on the map (by the id
+ *   of a goal or a life change: 'lean', 'usual' or 'comfortable'; usual when left out);
+ *   real: the life line shows Real life; tags: what each goal does for the person, by goal id ('adds' or 'frees').
  * @property {Record<string, string>} [filled] What someone else entered (a coach, or a file started for the person), by
  *   question id or "debts:<id>": 'ask' until the person says it is right, then 'yes'.
  * @property {{id: string, name: string, email?: string}[]} [people] The people on the plan beyond the person and a partner.
@@ -160,10 +165,13 @@
  * @property {string} [gsheet] The id of the Google Sheet this plan was sent to, in your own Drive (screens/gsheet.js).
  * @property {{at: string, days: string[]}} [careful] A careful month: the day it started and the days ticked.
  * @property {Record<string, string>} [needs] Spending groups moved by tap: 'need' or 'want', by group. A group not here is
- *   what the 50/30/20 guide says (isNeed in math/rules.js).
+ *   what `values.groups` says of it, else the 50/30/20 guide (isNeed in math/rules.js).
  * @property {Record<string, {answers: object, title: string}>} [quiz] Each finished quiz, by quiz id.
  * @property {Later} [later] The choices on "After work stops".
- * @property {{id: string, kind: string, cost: number, when: string}[]} [goals] Goals beyond the first one.
+ * @property {{id: string, kind: string, cost: number, when: string, repeat?: number, name?: string}[]} [goals] Goals
+ *   beyond the first one (name: its own name, when the travel agent suggested it). when: 'y1', 'y2', 'y3' or 'y5'
+ *   (years from now), 'age:70' (at that age), or with no date 'before' or 'after' work stops. repeat: for a goal
+ *   after work stops, how many years in a row it is spent (1 when left out).
  * @property {Record<string, Month>} [months] What bank files showed, by month ('2026-11'). At most 24.
  * @property {Record<string, {g: string, m: Record<string, number>}>} [seen] DEVICE ONLY unless shared. What each place
  *   got each month, by place name. Not saved to the account unless sharePlaces is on.
@@ -171,6 +179,11 @@
  * @property {{amount: number, every: string|null}} [paySeen] The paycheck the files showed.
  * @property {string} [learnedAt] When a file was last added.
  * @property {Record<string, number>} [joy] Joy taps, 1 to 5, by spending group or 'place:name' (those stay on the device).
+ * @property {{pairs?: Record<string, string>, groups?: Record<string, string>, goals?: Record<string, {price?: string,
+ *   date?: string}>, ideal?: string[], trim?: number, done?: boolean, no?: string[]}} [values] What matters to you: the
+ *   area picked in each pair ('home|fun': 'home'), each spending group as 'fixed', 'trim' or 'drop', each goal firm or
+ *   flexible on price and on date, the picks for the ideal life, the person's own trim share, done once they tapped
+ *   Done, and no: the travel agent's suggestions marked "Not for me" (ids of data/suggest.json).
  * @property {Record<string, string>} [curve] The step each line sits on, by group or 'place:name': 'survival',
  *   'comforts', 'luxuries' or 'past'.
  * @property {boolean} [share] Share the plan with the coach. On unless turned off.

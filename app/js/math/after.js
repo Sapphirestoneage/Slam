@@ -4,11 +4,11 @@
 // cover before Medicare, then Medicare's premiums and what you pay out of pocket, each person.
 // Long-term care late in life is a what-if. Each health number starts typical, with its year; the person's own
 // number (kept in p.quotes) replaces it. Pure.
-import { REF } from './ref.js?v=9604142e';
-import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=9604142e';
-import { val, couple, spending, takeHome } from './picture.js?v=9604142e';
-import { isRetired } from './income.js?v=9604142e';
-import { money, pct, short, num } from './fmt.js?v=9604142e';
+import { REF } from './ref.js?v=5f77c53c';
+import { RULES, RETIRE_SPEND, SIM } from './rules.js?v=5f77c53c';
+import { val, couple, spending, takeHome } from './picture.js?v=5f77c53c';
+import { isRetired } from './income.js?v=5f77c53c';
+import { money, pct, short, num } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const LATER = REF.health.later,
@@ -71,6 +71,20 @@ export const everydayPart = age => (RULES.phases.find(x => age >= x.from && age 
 /** @param {Plan} p */
 export const ownCover = (p, stop) =>
   p.later?.health ?? (p.a?.health === 'market' ? 0 : Math.round(benchmarkAt(p, stop)));
+
+// What a month of health insurance costs when work stops: the choices, with the benchmark plan for their state and
+// age second (the default). Someone who already buys their own has it in their spending, so the default is nothing.
+/** @param {Plan} p */
+export function healthChoices(p, stop = val(p, 'age') ?? 40) {
+  const bench = Math.round(benchmarkAt(p, stop)),
+    own = p.a?.health === 'market';
+  const list = [
+    [0, 'Already in my spending'],
+    [bench, `${money(bench)} (benchmark plan at ${Math.round(stop)})`],
+    ...[1.5, 2].map(k => Math.round((bench * k) / 50) * 50).map(v => [v, money(v)]),
+  ];
+  return own ? [list[1], list[0], ...list.slice(2)] : list;
+}
 
 // A pension that someone still working expects (pension, pension_amt, pension_age, pension_cola): a year of it when
 // you are yourAge, in today's dollars. Nothing before its start age. One that does not rise with prices buys less
@@ -226,9 +240,11 @@ export const coveredSay = (stop, spend, draw, h) => ({
 });
 // The FI number in words, as its two parts (Eli's example: "$1.1M for everyday life, plus $240k for health").
 // income: what money that comes for life takes off (Social Security, or what a retired person gets now).
-export const fiSay = (everyday, health, income = 0, name = 'Social Security') =>
+// goals: what the goals after work stops add (math/goalplans.js).
+export const fiSay = (everyday, health, income = 0, name = 'Social Security', goals = 0) =>
   `${short(everyday)} for everyday life${health > 0.5 ? `, plus ${short(health)} for health` : ', health costs in it'}` +
-  (income > 0 ? `, less ${short(income)} covered by ${name}` : '');
+  (income > 0 ? `, less ${short(income)} covered by ${name}` : '') +
+  (goals > 0 ? `, plus ${short(goals)} for goals after work stops` : '');
 
 // The two lines, stretch by stretch, from the age work stops to the age the plan runs to. A new stretch starts
 // where either line changes: at 75 and 85, and when each person reaches Medicare.

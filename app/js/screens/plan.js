@@ -3,31 +3,35 @@
 // they are on the road, the next things to do, and four numbers. Then a few two-minute jobs. Everything else is one
 // tap away in the tabs of the L. On a wide screen the same parts sit side by side.
 // Views never calculate: every number here comes from math/.
-import { gather } from '../math/gather.js?v=9604142e';
-import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=9604142e';
-import { openBar, roughBar, blanksBar } from './openbars.js?v=9604142e';
-import * as store from '../store.js?v=9604142e';
-import { terms } from '../terms.js?v=9604142e';
-import { answers, stillOpen } from '../flow.js?v=9604142e';
-import { guesses } from '../math/sharpen.js?v=9604142e';
-import { returnOf, drawOf } from '../math/retire.js?v=9604142e';
-import { standing, fourNumbers, pathView } from '../math/today.js?v=9604142e';
-import { numberFor } from '../math/moves.js?v=9604142e';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=9604142e';
-import { focusAll } from '../math/focus.js?v=9604142e';
-import { checkinCard } from './recur.js?v=9604142e';
-import { audit } from '../math/audit.js?v=9604142e';
-import { road } from './road.js?v=9604142e';
-import { todoBox, sessionCard } from './setup.js?v=9604142e';
-import { upToCard, logSpend } from './keep.js?v=9604142e';
-import { calLink, sharpenCard } from './outlook.js?v=9604142e';
-import * as auth from '../auth.js?v=9604142e';
-import { pct, dayMonth } from '../math/fmt.js?v=9604142e';
-import { lead } from '../math/live.js?v=9604142e';
-import { checkin } from '../math/outlook.js?v=9604142e';
-import { pieces } from '../math/onepage.js?v=9604142e';
-import { run } from '../math/daily.js?v=9604142e';
-import { gentleHero, bigNumbers } from './livecall.js?v=9604142e';
+import { gather } from '../math/gather.js?v=5f77c53c';
+import { h, btn, tile, rail, mount, isWide, toast } from '../ui.js?v=5f77c53c';
+import { openBar, roughBar, blanksBar } from './openbars.js?v=5f77c53c';
+import * as store from '../store.js?v=5f77c53c';
+import { terms } from '../terms.js?v=5f77c53c';
+import { answers, stillOpen } from '../flow.js?v=5f77c53c';
+import { guesses } from '../math/sharpen.js?v=5f77c53c';
+import { returnOf, drawOf } from '../math/retire.js?v=5f77c53c';
+import { standing, fourNumbers, pathView } from '../math/today.js?v=5f77c53c';
+import { numberFor } from '../math/moves.js?v=5f77c53c';
+import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=5f77c53c';
+import { focusAll } from '../math/focus.js?v=5f77c53c';
+import { checkinCard } from './recur.js?v=5f77c53c';
+import { audit } from '../math/audit.js?v=5f77c53c';
+import { road } from './road.js?v=5f77c53c';
+import { todoBox, sessionCard } from './setup.js?v=5f77c53c';
+import { upToCard, logSpend } from './keep.js?v=5f77c53c';
+import { calLink, sharpenCard } from './outlook.js?v=5f77c53c';
+import * as auth from '../auth.js?v=5f77c53c';
+import { pct, dayMonth } from '../math/fmt.js?v=5f77c53c';
+import { lead } from '../math/live.js?v=5f77c53c';
+import { checkin } from '../math/outlook.js?v=5f77c53c';
+import { pieces } from '../math/onepage.js?v=5f77c53c';
+import { run } from '../math/daily.js?v=5f77c53c';
+import { gentleHero, bigNumbers } from './livecall.js?v=5f77c53c';
+import { valuesProgress } from '../math/values.js?v=5f77c53c';
+import { learnsToSpend } from '../math/spendlearn.js?v=5f77c53c';
+import { openSim } from '../math/scen.js?v=5f77c53c';
+import { statesOf } from './states.js?v=5f77c53c';
 
 export function sureness(p, data) {
   const typed = answers(p, data)
@@ -233,7 +237,7 @@ function stepBar(p, st, go, now) {
 }
 
 // The four numbers of the plan page (ticket 21). 2 by 2 on a phone, 4 across on the desk.
-const tiles = (p, now, go) =>
+const tiles = (p, now, go) => [
   h(
     'section',
     { class: 'tiles four' },
@@ -248,7 +252,12 @@ const tiles = (p, now, go) =>
         n.log ? btn('Log a spend', () => logSpend(p, go), 'ghost small') : null
       )
     )
-  );
+  ),
+  // Now, Planned, Could be for what is left each month: one row, once a life change or a Sim is there to compare.
+  (p.stretches ?? []).length || openSim(p)
+    ? h('section', { class: 'card' }, h('strong', {}, 'Left over each month'), statesOf(p, now)('gap'))
+    : null,
+];
 
 // What your coach asked you to do before next time. It loads after the screen is up, and stays empty (and takes
 // no room) when there is none, when signed out, or while a coach is looking at a client's plan.
@@ -283,6 +292,7 @@ function coachCard() {
 // Small jobs that keep the plan true. Each is one slim row with one button.
 function jobs(p, data, go, now) {
   const need = gather(p),
+    vp = valuesProgress(p),
     first = audit(p, data, now).todo.find(i => i.first); // the one check the headline number rests on
   const row = (title, sub, label, to, kind = 'ghost') =>
     h(
@@ -301,6 +311,12 @@ function jobs(p, data, go, now) {
     checkin(p, now).due ? checkinCard(p, go, now) : null,
     need.got < need.of ? row('What to gather', `${need.got} of ${need.of} in`, 'Open', 'gather') : null,
     sharpenCard(p, data, go, now, true),
+    // What matters to you: offered here until Done, never in the way of anything.
+    vp.done
+      ? null
+      : row('What matters to you', vp.started ? `${vp.line} so far` : 'About two minutes of taps', 'Open', 'values'),
+    // Within five years of work stopping, or past it: the spend deck is one tap from Today.
+    learnsToSpend(p) ? row('Learning to spend', 'Practice spends from your safe amount', 'Open', 'deck/spend') : null,
     auth.A.user ? null : row('Save your plan', 'Right now it lives only in this browser.', 'Save', 'signin', 'primary')
   );
 }

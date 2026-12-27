@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=9604142e';
+import { PLACES, placeOf } from './places.js?v=5f77c53c';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -24,6 +24,15 @@ export const chip = (label, sub, on, onclick) =>
     { class: `chip${on ? ' on' : ''}`, type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick },
     h('span', {}, label),
     sub ? h('small', {}, sub) : null
+  );
+// A row of taps with its name for a screen reader, and a list of lines [label, value].
+export const taps = (label, kids, cls = 'wrap') =>
+  h('div', { class: `chips ${cls}`, role: 'group', 'aria-label': label }, kids);
+export const stmt = lines =>
+  h(
+    'ul',
+    { class: 'list stmt' },
+    lines.map(([label, v]) => h('li', {}, h('span', {}, label), h('strong', {}, v)))
   );
 
 // The "i": a round button that opens one plain line under the title.
@@ -111,7 +120,11 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=9604142e')).json()).sims);
+let BEATS = null;
+let AGENT = null;
+export const loadSuggest = async () => (AGENT ??= await (await fetch('data/suggest.json?v=5f77c53c')).json());
+export const loadBeats = async () => (BEATS ??= await (await fetch('data/heartbeat.json?v=5f77c53c')).json());
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=5f77c53c')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {

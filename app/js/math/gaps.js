@@ -2,24 +2,15 @@
 // Things to do that come from a gap a planner would point at: tax nobody takes out, spending with no name on it, a
 // move out that would leave the month short, too little insurance, papers not signed, and money left over with no
 // job. moves.js puts them in the list beside the steps of the road. Pure.
-import {
-  val,
-  takeHome,
-  leftOver,
-  spending,
-  couple,
-  SPEND_KEYS,
-  payOf,
-  netWorth,
-  blankDebts,
-} from './picture.js?v=9604142e';
-import { RULES, GONE } from './rules.js?v=9604142e';
-import { REF } from './ref.js?v=9604142e';
-import { TOTAL, fill } from './guess.js?v=9604142e';
-import { afterMove } from './edges.js?v=9604142e';
-import { isRetired } from './income.js?v=9604142e';
-import { taxes, setAside } from './tax.js?v=9604142e';
-import { money, pct, addDays } from './fmt.js?v=9604142e';
+import { val, takeHome, leftOver, spending, couple, SPEND_KEYS, netWorth, blankDebts } from './picture.js?v=5f77c53c';
+import { RULES, GONE } from './rules.js?v=5f77c53c';
+import { hsaLimit } from './accounts.js?v=5f77c53c';
+import { REF } from './ref.js?v=5f77c53c';
+import { TOTAL, fill } from './guess.js?v=5f77c53c';
+import { afterMove } from './edges.js?v=5f77c53c';
+import { isRetired } from './income.js?v=5f77c53c';
+import { taxes, setAside } from './tax.js?v=5f77c53c';
+import { money, pct, addDays } from './fmt.js?v=5f77c53c';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const has = (v, x) => [].concat(v ?? []).includes(x);
@@ -208,7 +199,7 @@ export function goalWhy(g, left) {
     .filter(Boolean)
     .join(' and ');
   return (
-    `${money(g.cost)} by ${g.by}: that's ${g.months} months.${got ? ` Counted already: ${got}.` : ''} ` +
+    `${money(g.price)} by ${g.by}: that's ${g.months} months.${got ? ` Counted already: ${got}.` : ''} ` +
     (!g.monthly
       ? 'That covers it. '
       : g.starts
@@ -284,9 +275,7 @@ export function hsaMove(p, waits, now = new Date()) {
   const a = p.a ?? {},
     age = val(p, 'age');
   if (a.hsa_ok !== 'yes' || age == null || age >= 65 || a.work === 'retired' || blankDebts(p).length) return null;
-  const family = a.couple === 'yes' || [].concat(a.dependents ?? []).includes('kids'),
-    L = REF.limits.hsa,
-    most = (family ? L.family : L.self) + (age >= 55 ? L.catchUp55 : 0),
+  const { family, most } = hsaLimit(p),
     put = val(p, 'hsa_put'),
     ded = val(p, 'deductible');
   return {

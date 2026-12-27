@@ -30,6 +30,12 @@ export const RULES = {
   guardBand: 0.2,
   guardStep: 0.1,
   flexCut: 0.1, // "Ease off": spend 10% less in a year that follows a down year.
+  // Learning to spend (js/math/spendlearn.js): shown from five years before work stops (Eli's brief, Dec 26 2026).
+  // Practice spends are these shares of the safe amount, none over practiceCap of a month's spending. Guess: SLAM's
+  // own, set Dec 26 2026.
+  spendNear: 5,
+  practiceShares: [0.1, 0.25, 0.5],
+  practiceCap: 0.1,
   // What comes out of a regular investing account is part growth (taxed) and part your own money back. Half and
   // half is a middle guess.
   gainShare: 0.5,
@@ -49,6 +55,10 @@ export const RULES = {
   offerShare: 0.1, // more than 10%.
   // Joy per dollar (js/math/joy.js).
   joyBills: 12, // up to 12 repeating bills from the bank files can be rated.
+  // What matters to you (js/math/values.js): a spending group marked "Could trim" comes down by a quarter for the
+  // real floor. The same share SLAM's gap lever trims a line by (rules.gapTrimLine in js/registry/assumptions.js,
+  // Batch 12 item 5, Nov 5 2026). A guess until the person picks their own (p.values.trim).
+  valuesTrim: 0.25,
   // Protection (the safety net). Life insurance: 10 times a year of pay, a common planner rule of thumb.
   lifeTimes: 10,
   // Help family could give in an emergency is a promise, not cash in hand, so it counts by how sure it is: in full,
@@ -159,10 +169,15 @@ export const PAYS_A_MONTH = { week: 52 / 12, two_weeks: 26 / 12, twice: 2, month
 // (Eli, Dec 5 2026), plus bills (Dec 8 2026): the phone, power and internet do not stop in a bad market, and a
 // floor without them makes the stress test look safer than it is. Fun and everything else is the part that eases.
 export const NEEDS = ['spend_home', 'spend_food', 'spend_move', 'spend_bills'];
-// The person's own taps (p.needs, on the card Needs, wants, saved) move a whole group from one side to the other. Every
-// place that splits needs from wants reads these two, so a tap changes them together.
+// The person's own taps (p.needs, on the card Needs, wants, saved) move a whole group from one side to the other. With no
+// tap there, what they said on What matters to you stands (Fixed is a need, Could drop is a want), so nobody is asked
+// twice. Every place that splits needs from wants reads these two, so a tap changes them together.
+const SAID = { fixed: 'need', drop: 'want' };
 const GROUP_KEYS = [...NEEDS, 'spend_fun'];
-export const isNeed = (p, k) => (p.needs?.[k] ?? (NEEDS.includes(k) ? 'need' : 'want')) === 'need';
+export const isNeed = (p, k) =>
+  (p.needs?.[k] ?? SAID[p.values?.groups?.[k]] ?? (NEEDS.includes(k) ? 'need' : 'want')) === 'need';
+// Some group was moved or marked by the person's own tap, for the words beside the number.
+export const ownNeeds = p => !!p.needs || Object.values(p.values?.groups ?? {}).some(t => SAID[t]);
 export const needKeys = p => GROUP_KEYS.filter(k => isNeed(p, k));
 export const wantKeys = p => GROUP_KEYS.filter(k => !isNeed(p, k));
 
@@ -182,4 +197,43 @@ export const SIM = {
   inflation: 0.02, // Eli's planning number, added to the after-inflation return when a loan's rate is in play
   sideTax: 0.25, // set aside from side income for tax (self-employment 15.3% plus income tax, rounded)
   workHours: (40 * 52) / 12, // a full-time month
+};
+
+// Three ways to a stop on the map (js/math/map.js): each a share of the stop's usual price (or of a monthly amount).
+// EVERY SHARE IS A GUESS, SLAM's own, set Dec 26 2026: no public table splits the price of a goal into three
+// levels. A quarter under and over is the step SLAM trims a spending line by (valuesTrim above).
+const OWN = 'SLAM\u2019s own guess';
+const way = (id, name, share, say) => ({ id, name, share, say, source: OWN, date: '2026-12-26', guess: true });
+export const WAYS = [
+  way('lean', 'Lean', 0.75, 'The plain version: a quarter under the usual price'),
+  way('usual', 'Usual', 1, 'The price you gave'),
+  way('comfortable', 'Comfortable', 1.25, 'With room to spare: a quarter over the usual price'),
+];
+
+// Skills that lower a goal's price (js/math/goalplans.js): for each kind of goal, skills of the skill tree
+// (game/data/skills.js, by id) with the share of the price each could take off, low to high. EVERY ROW IS A GUESS,
+// read Dec 26 2026: no public table gives a saving as a share of a goal's price. Where a public source shows the
+// saving is real it is named, and the share is still SLAM's reading of it.
+const skillRow = (skill, low, high, source = OWN) => ({ skill, low, high, source, date: '2026-12-26', guess: true });
+// Every education credit you qualify for.
+const credits = skillRow(
+  'tax-strategy:4',
+  0.03,
+  0.1,
+  `${OWN}, from IRS Publication 970: the American Opportunity credit is up to $2,500 a year for each student`
+);
+export const GOAL_SKILLS = {
+  travel: [
+    skillRow('credit-cards:7', 0.03, 0.1), // a signup bonus
+    skillRow('credit-cards:10', 0.15, 0.4), // a big trip on points
+    skillRow('deals-smart-buying:5', 0.1, 0.25), // in its cheap season
+  ],
+  // A score of 740 (lower loan fees), then comparing mortgage offers (lower closing costs): both SLAM's own guess.
+  home: [skillRow('credit-cards:2', 0.01, 0.03), skillRow('real-estate:1', 0.02, 0.05)],
+  car: [skillRow('deals-smart-buying:8', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
+  wedding: [skillRow('deals-smart-buying:17', 0.1, 0.25), skillRow('deals-smart-buying:7', 0.02, 0.08)],
+  baby: [skillRow('deals-smart-buying:3', 0.05, 0.15), skillRow('insurance-protection:1', 0.03, 0.1)],
+  school: [credits, skillRow('deals-smart-buying:3', 0.01, 0.03)], // used books and gear
+  tuition: [skillRow('family-generational-wealth:5', 0.02, 0.08), credits], // a 529 plan and its state tax break
+  // 'other' has none: a deductible, a gift or a fund is not a price a skill lowers.
 };

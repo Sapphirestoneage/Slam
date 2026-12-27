@@ -113,6 +113,9 @@ The parts you will meet most:
 | `js/lists.js` | Tap lists: banks, card names, rate chips. |
 | `data/questions.json` | Every question, as data. |
 | `data/sims.json` | Every simulator's title and inputs, as data. |
+| `data/suggest.json` | The travel agent's suggestions: each with its conditions, the life areas it serves, a typical cost (a guess, with its source) and the kind of goal it becomes. |
+| `data/advice.json` | Who each famous money rule was written for, by the rule's id in the game's list. SLAM's own reading. |
+| `data/heartbeat.json` | Typical bumps by age for the Real life view of the life line: each row a guess, with the public table to check it against. |
 | `data/history.json` | Each year's market return after inflation since 1871. Written by `node tools/app_reference.cjs`. |
 | `data/places.json` | Words in a bank description and the spending group they point to. Written by the same tool. |
 
@@ -131,6 +134,8 @@ The parts you will meet most:
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
 | `js/math/shared/enough.js` | Shared core (a copy, do not edit): joy per dollar, the fulfillment curve, the Enough number. |
+| `js/math/heartbeat.js` | Life as a heartbeat: what the smooth life line leaves out in the next ten years. Saved life changes, one-time spends, incomes that stop, and the typical bumps by age (`data/heartbeat.json`, every row a guess until checked against the table it names). A picture only, until the person asks for the bumps to count as one life change. |
+| `js/math/map.js` | The map: the road as layers of data. Four sections over the nine steps (done, here, ahead), each step's numbers, math and the questions that feed it, the stops (goals) and saved life changes between the steps, a life change as a step back with the month cash and investments are back to where they were, three ways to a stop (Lean, Usual, Comfortable: `WAYS` in `rules.js`, each a guess) with price and date, and `moved`: what changed between two maps, in words. |
 | `js/math/today.js` | What Today and the Path screen show: the one-line answer, and each step's share, date or age. |
 | `js/math/moves.js` | The next 3 moves, each with a date. |
 | `js/math/checks.js` | The moves from the three quick checks at the start. "I don't know" becomes one thing to find out. |
@@ -140,7 +145,12 @@ The parts you will meet most:
 | `js/math/qr.js` | A QR code for a short link, made here so no link is sent to another service: bytes only, sizes 1 to 6. |
 | `js/math/life.js` | The life view: each milestone's Can and Want dates, the gap and the one change that closes it most, goals in rank order, net worth marks. |
 | `js/math/gaps.js` | Things to do that come from a gap: tax nobody takes out, spending with no name on it, a move out that leaves the month short, life insurance and papers, money with no job. |
-| `js/math/goalplans.js` | Goals with a cost and a date as a monthly amount, after what others cover and cash above the cushion. |
+| `js/math/goalplans.js` | Goals with a cost and a date, on both sides of work stopping. Before: a monthly amount, after what others cover and cash above the cushion. After: a spend at an age from the retirement money, and what that adds to the retirement number. Also a goal's three prices: full, with the skills you have, with the skills you could learn (the map is `GOAL_SKILLS` in `rules.js`, every row a guess). |
+| `js/math/suggest.js` | The travel agent: three stops to suggest on Goals from `data/suggest.json` (each row has conditions: age, step of the path, kids, partner, renter or owner, retired), ranked by what matters to the person, each with what it would move. Every cost is a guess. |
+| `js/math/advice.js` | The advice translator in the app: each famous money rule of the game's list (`game/core/frameworks.js`, the one copy) read for this plan as fits you now, no longer fits (unlearn now), for later, already passed, or written for a different life, with one line of why. Who each rule was written for is `data/advice.json`. |
+| `js/math/layers.js` | "Turn it" on the growth chart: the plan as layers (Main, each Sim that holds something, and every goal and life change priced Lean, Usual and Comfortable), each the growth chart's own run on that version, with the goals by age added up for the life face and the joy figure the taps give. A plan with a blank balance has none. |
+| `js/math/spendlearn.js` | Learning to spend, for a plan within five years of work stopping or past it: who it shows for, three practice spends sized from the safe amount and held inside one guardrail step, and the meter (the share of the month's safe amount already spent, from the money log; with nothing logged it says what it needs). The cards are the deck `spend` in `data/decks.json`. |
+| `js/math/goalmoves.js` | What a goal moves: the age work is optional and the retirement number, with the goal and without it (the plan run twice). |
 | `js/math/retired.js` | Already retired: the share taken from savings, in place of the rows about saving up. |
 | `js/math/onepage.js` | The one-page plan: its numbers, rows and dates, in the words of someone who never opened the app. |
 | `js/math/pieces.js` | The checklist of what a planner would ask for, each piece with the question that adds it. |
@@ -203,6 +213,9 @@ The parts you will meet most:
 | `js/math/decks.js` | Decks of cards from `data/decks.json` (gates, life events, drills, checks, exercises, credits): which cards show, the words filled with the person's numbers, ticks, and each typical number until a real one replaces it. |
 | `js/math/depth.js` | The deeper looks a deck card shows: Lean to Fat, two plans, the safety net with family help, bracket room, go-go spending, two ages, the oxygen mask rule, the Conscious Spending Plan, the score, the investment X-ray, Return on Hassle, and the second engine. Also four extra ratios. |
 | `js/math/scen.js` | Experiments: Main and Sim 1, 2, 3 (what each tries on, and promoting one to Main), and the levers for a goal. |
+| `js/math/states.js` | Three states for every main number: Now (the saved answers), Planned (with the saved life changes) and Could be (with the open Sim), each in words, with one sentence that says how and for which month. A number that waits, waits in all three. |
+| `js/math/values.js` | What matters to you: the weights of the six life areas from the pairs, the real floor (spending if what could be trimmed or dropped was), the month beside the weights, and the order of goals nobody ranked by hand. |
+| `js/math/valuelist.js` | The six life areas, the ten pairs, where each line of the month counts, the area each kind of goal leans on, and the ideal-life picks. Data only. |
 | `js/math/keep.js` | Between sessions: the money log (in, out, moved, from where to where; balances follow), the investments statement, "Here's where you're up to", the cash flow calendar, the budget passes and the "Still true?" premises. |
 | `js/math/live.js` | A live call: what changed during the call, the recap, the what-if next to the real plan and the gentle way in when the big numbers are far off. |
 | `js/math/fmt.js` | Words for numbers: `money(1200)` gives `$1,200`. |
@@ -213,9 +226,11 @@ The parts you will meet most:
 |------|---------------|
 | `js/screens/start.js` | The front door. |
 | `js/screens/amount.js` | One amount: ranges to tap beside a box to type the exact number. |
-| `js/screens/ask.js` | One question per screen. |
+| `js/screens/ask.js` | One question per screen. `askIn` puts the same question inside a box of another screen (the map). |
 | `js/screens/life.js` | The life view in three views (Timeline, List, Road), the taps for a Want date, and ranking the goals by dragging. |
-| `js/screens/road.js` | The road as a graphic: nine steps in a line with "you are here". Beside it, SPARKS and the giving switch. |
+| `js/screens/road.js` | The top layer of the map: the four sections over the nine steps in a line, with "you are here". Beside it, SPARKS and the giving switch. |
+| `js/screens/map.js` | The map on the Path tab: one layered flow chart that never leaves the page. Sections open to steps, a step to its numbers, then its details, then the question itself, each inside its box. "Recalculating" and what moved after a change, with a short list of it. |
+| `js/screens/stops.js` | The stops on the map: a goal or a saved life change as a box between two steps, a step back with the month you recover, three ways there to tap, and the plus that adds a goal or a life change in place. |
 | `js/screens/together.js` | A plan with other people in it: the people on the plan, the share link and its read-only page, the coach's progress list, the admin's question editor. |
 | `js/screens/invite.js` | File links: the admin's "Add a person" card (copy the link, text it, show its QR code, new link, cancel link) and the join page the link opens. |
 | `js/screens/editor.js` | The admin's question editor: wording, help, typical value, when a question shows, order by dragging, a new question, and history with Undo. |
@@ -241,17 +256,19 @@ The parts you will meet most:
 | `js/screens/jobs.js` | The job of each account (main hub, backup) and the Reorder view. |
 | `js/screens/ledger-add.js` | The foot of a list page: add lines by kind, and the way on (never held back by a blank). |
 | `js/screens/five.js` | The five numbers on screen: beside the question on a wide screen, one slim line under it on a phone, and on the call page. |
+| `js/screens/states.js` | Now, Could be, Planned as three small chips under a number. A tap opens how each was read. |
 | `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
 | `js/screens/openbars.js` | The slim lines on Today: questions still open or skipped, numbers that are still guesses, and (also on the reveal, the one-page plan and the ratios) debts and accounts with no amount, one tap each. |
-| `js/screens/path.js` | The Path tab: the nine steps, each holding its own details, and the rest of the plan in folds. |
+| `js/screens/path.js` | The Path tab: the lit path, the map, the cards each step holds in its details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
 | `js/screens/outlook.js` | The What if sliders, the life view, Level 2 "Sharpen your plan". |
 | `js/screens/charts.js` | The Charts page: growth, where your money goes, the milestone timeline and debt payoff, one at a time, each with its math. |
+| `js/screens/turn.js` | "Turn it", under the growth chart: the layers as small charts on one scale, with three faces (money over time, life over time, both) turned by the arrows. |
 | `js/screens/setup.js` | On Today: to-dos the person or their coach added (an account in three stages, waiting on something with a day to check back), the later list, and the session checklist with its Answered and Solid bars. |
 | `js/screens/recur.js` | The monthly check-in with the audit, and the simulators. |
-| `js/screens/skills.js` | The Learn tab: the skill tree. |
+| `js/screens/skills.js` | The Learn tab: the skill tree, and the fold "Famous money rules, read for your plan" (the advice translator). |
 | `js/screens/more.js` | All ratios, the quizzes, the card vault. |
 | `js/screens/paycheck.js` | My paycheck: one paycheck rebuilt line by line, and the compare with the real stub. |
 | `js/screens/paycheck-year.js` | My paycheck, the year: the refund or amount to pay (the Tax view's own number), the W-2 boxes, the boxes for a year that is not all this paycheck, and the card for a person with no employer. |
@@ -264,7 +281,7 @@ The parts you will meet most:
 | `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. |
 | `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
-| `js/screens/goals.js` | Goals on the plan, and three taps to add one. |
+| `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
@@ -274,6 +291,7 @@ The parts you will meet most:
 | `js/screens/gsheet.js` | On Export, the plan as a Google Sheet in your own Drive. Drawn only while the switch in `js/sheet/google-config.js` is on (it is off). |
 | `js/screens/export.js` | Export and import: the .xlsx with live formulas for Excel or Google Sheets, bringing a changed file back, a CSV file, text to paste, print. |
 | `js/screens/joy.js` | Joy per dollar: one tap for each part of the spending. |
+| `js/screens/values.js` | What matters to you (`#/values`): the pairs, each spending group as Fixed, Could trim or Could drop, each goal firm or flexible, the ideal life. Also the two cards it feeds: the month beside what matters (Joy per dollar) and the real floor (Money out), and its row on Today. |
 | `js/screens/account.js` | The row at the foot of Profile that opens Settings, the Settings screen (who is signed in, the coach switch, Sign out), sign-in, and the coach's list of clients. |
 | `js/screens/kept.js` | What is kept and how to clear it: the row at the foot of Profile, the card on Settings with Start over, and who can see the plan on Share when nobody is signed in. |
 | `js/screens/profile.js` | The Profile tab: every answer in its group, each with a Change button, and things to check. |
@@ -328,7 +346,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 37,500 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 40,000 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class
