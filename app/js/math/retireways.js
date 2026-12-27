@@ -1,15 +1,15 @@
 // The ways to take money out that the retirement engine knows, with its settings for each, and the plan as the
 // plain facts the adapter starts from. This file does not call the engine (js/math/retireplan.js is the one
 // adapter that does).
-import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=731f788f';
-import { couple, both, takeHome, val } from './picture.js?v=731f788f';
-import { basics, monthlyFor } from './retire.js?v=731f788f';
-import { isRetired } from './income.js?v=731f788f';
-import { forecast } from './forecast.js?v=731f788f';
-import { socialSecurity, payFacts } from './social.js?v=731f788f';
-import { healthChoices } from './later.js?v=731f788f';
-import { money } from './fmt.js?v=731f788f';
-import { medicareMonth, pensionAt } from './after.js?v=731f788f';
+import { RULES, ACCOUNT_KINDS, SIM } from './rules.js?v=96840cdc';
+import { couple, both, takeHome, val } from './picture.js?v=96840cdc';
+import { basics, monthlyFor } from './retire.js?v=96840cdc';
+import { isRetired } from './income.js?v=96840cdc';
+import { forecast } from './forecast.js?v=96840cdc';
+import { socialSecurity, payFacts } from './social.js?v=96840cdc';
+import { healthChoices } from './later.js?v=96840cdc';
+import { money } from './fmt.js?v=96840cdc';
+import { medicareMonth, onTop, pensionAt } from './after.js?v=96840cdc';
 
 // The ways to take money out: id, name, one plain line. The first is the one the plan uses.
 export const WAYS = [
@@ -108,8 +108,7 @@ export function factsOf(p, x = {}, now = new Date()) {
   // Money with no account behind it (a typed total) counts as pre-tax, the most common kind.
   const listed = have.pre + have.free + have.taxable;
   if (b.invested > listed) have.pre += b.invested - listed;
-  const people = couple(p) ? 2 : 1,
-    // The plan's own forecast invests what is left over once debts and cash goals are done. The same pace goes in
+  const // The plan's own forecast invests what is left over once debts and cash goals are done. The same pace goes in
     // here, so both answers are about one plan: the money the forecast has at the stop age, as an even amount a
     // month. What is over the retirement money from pay goes to a regular investing account.
     onPace = x.monthly == null && fc ? fc.vals[stop - age] : null,
@@ -135,7 +134,7 @@ export function factsOf(p, x = {}, now = new Date()) {
     spend: x.spend ?? b.s * 12,
     // Health: your own cover until Medicare, then Medicare premiums and out-of-pocket costs for each person.
     cover: Number(healthChoices(p, stop)?.[1]?.[0] ?? 0) * 12,
-    medicare: medicareMonth(p) * 12 * people,
+    medicare: medicareMonth(p) * 12 * onTop(p, stop).length,
     benefit: ss ? ss.people.reduce((sum, who) => sum + who.full + (who.topUp ?? 0), 0) : 0,
     claim,
     // A pension the person typed in, as the engine takes an income: before tax, from its start age. One with no

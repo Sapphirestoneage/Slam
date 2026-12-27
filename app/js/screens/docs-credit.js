@@ -3,13 +3,13 @@
 // row for each debt: who it is with, the balance, the limit, the payment. Each row is matched to a debt of the plan
 // or offered as a new one, and nothing is in the plan before its row gets a Yes. A report that gives no rows, or
 // one the person would sooner not load, has the same rows as taps.
-import { h, btn, chip } from '../ui.js?v=731f788f';
-import * as store from '../store.js?v=731f788f';
-import { linesOf } from '../math/docread.js?v=731f788f';
-import { readCredit, matchCredit, takeCredit } from '../math/doccredit.js?v=731f788f';
-import { DEBT_KINDS, GONE } from '../math/rules.js?v=731f788f';
-import { itemName } from '../flow.js?v=731f788f';
-import { money, typed } from '../math/fmt.js?v=731f788f';
+import { h, btn, chip } from '../ui.js?v=96840cdc';
+import * as store from '../store.js?v=96840cdc';
+import { linesOf } from '../math/docread.js?v=96840cdc';
+import { readCredit, matchCredit, takeCredit } from '../math/doccredit.js?v=96840cdc';
+import { DEBT_KINDS, GONE } from '../math/rules.js?v=96840cdc';
+import { itemName } from '../flow.js?v=96840cdc';
+import { money, typed } from '../math/fmt.js?v=96840cdc';
 
 const KINDS = ['card', 'student', 'car', 'mortgage', 'personal', 'other'],
   NONE = 'We could not make rows from this file. Add each debt on it by taps here.';
@@ -20,7 +20,7 @@ async function pickedFile(file, draw) {
   Object.assign(s, { note: 'Reading it on this device...', rows: [] });
   draw();
   try {
-    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=731f788f'),
+    const { pdfPages } = await import('../../../js/import/pdf-text.js?v=96840cdc'),
       rows = readCredit(linesOf(await pdfPages(await file.arrayBuffer(), { max: 60 })));
     s.rows = matchCredit(store.get(), rows);
     s.note = rows.length ? `${rows.length} debts read. Nothing is in your plan until you tap Yes on it.` : NONE;

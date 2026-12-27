@@ -2,9 +2,9 @@
 // Bring your documents: the numbers of one paper, checked against each other (gross pay minus what comes out is the take-home pay, a
 // statement's start plus in minus out is its end, the boxes of a W-2 follow from each other). numberChecks marks the values that break a
 // check, with the reason; inOrder gives the fields of a paper top to bottom. The same checks run on a picture and on a call. Pure.
-import { FIELDS } from './doclist.js?v=731f788f';
-import { REF } from './ref.js?v=731f788f';
-import { cents, pct } from './fmt.js?v=731f788f';
+import { FIELDS } from './doclist.js?v=96840cdc';
+import { REF } from './ref.js?v=96840cdc';
+import { cents, pct } from './fmt.js?v=96840cdc';
 
 const T = REF.tax,
   SS = T.socialSecurityRate,

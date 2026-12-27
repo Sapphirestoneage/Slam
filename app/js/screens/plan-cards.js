@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The cards of the plan screen below the moves: debts, where the money goes, the business, and what to make
 // exact. Each takes the plan (p) and returns one card. The math comes from js/math.
-import { h, btn, math } from '../ui.js?v=731f788f';
-import { edgeLines } from '../math/edges.js?v=731f788f';
-import { terms } from '../terms.js?v=731f788f';
-import * as store from '../store.js?v=731f788f';
-import { answers, debtName, itemName } from '../flow.js?v=731f788f';
-import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=731f788f';
+import { h, btn, math } from '../ui.js?v=96840cdc';
+import { edgeLines } from '../math/edges.js?v=96840cdc';
+import { terms } from '../terms.js?v=96840cdc';
+import * as store from '../store.js?v=96840cdc';
+import { answers, debtName, itemName } from '../flow.js?v=96840cdc';
+import { DEBT_KINDS, ACCOUNT_KINDS } from '../math/rules.js?v=96840cdc';
 import {
   business,
   annualFees,
@@ -18,14 +18,14 @@ import {
   rateAssumed,
   minimumOf,
   isHeavy,
-} from '../math/picture.js?v=731f788f';
-import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=731f788f';
-import { rankGuesses } from '../math/sharpen.js?v=731f788f';
-import { notCounted } from '../math/waits.js?v=731f788f';
-import { debtPlan } from '../math/moves.js?v=731f788f';
-import { taxes } from '../math/tax.js?v=731f788f';
-import { rothLean, nextDollar } from '../math/accounts.js?v=731f788f';
-import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=731f788f';
+} from '../math/picture.js?v=96840cdc';
+import { moneyFlow, hubBuffer, labelOf, ladder } from '../math/flow.js?v=96840cdc';
+import { rankGuesses } from '../math/sharpen.js?v=96840cdc';
+import { notCounted } from '../math/waits.js?v=96840cdc';
+import { debtPlan } from '../math/moves.js?v=96840cdc';
+import { taxes } from '../math/tax.js?v=96840cdc';
+import { rothLean, nextDollar } from '../math/accounts.js?v=96840cdc';
+import { money, pct, monthYear, addMonths } from '../math/fmt.js?v=96840cdc';
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 

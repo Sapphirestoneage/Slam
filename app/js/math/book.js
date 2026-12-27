@@ -4,7 +4,7 @@
 // the app. What a spreadsheet cannot follow (the month-by-month forecast, the replay of market history, the tax
 // tables) is carried as a value with a note that says so. Returns plain data for the one export engine both apps
 // share (js/sheet/planbook.js): { at, fire, rows, tabs }. Pure.
-import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=731f788f';
+import { RULES, RETIRE_SPEND, ACCOUNT_KINDS, DEBT_KINDS, GONE, NEEDS } from './rules.js?v=96840cdc';
 import {
   val,
   both,
@@ -15,17 +15,17 @@ import {
   realDebts,
   bareDebts,
   business,
-} from './picture.js?v=731f788f';
-import { moveOut } from './edges.js?v=731f788f';
-import { healthPile } from './after.js?v=731f788f';
-import { returnOf, drawOf } from './retire.js?v=731f788f';
-import { forecast } from './forecast.js?v=731f788f';
-import { ownHealth } from './later.js?v=731f788f';
-import { taxes } from './tax.js?v=731f788f';
-import { learned, GROUPS } from './actual.js?v=731f788f';
-import { joy } from './joy.js?v=731f788f';
-import { itemName } from '../flow.js?v=731f788f';
-import { labelOf } from './flow.js?v=731f788f';
+} from './picture.js?v=96840cdc';
+import { moveOut } from './edges.js?v=96840cdc';
+import { healthPile } from './after.js?v=96840cdc';
+import { returnOf, drawOf } from './retire.js?v=96840cdc';
+import { forecast } from './forecast.js?v=96840cdc';
+import { ownHealth } from './later.js?v=96840cdc';
+import { taxes } from './tax.js?v=96840cdc';
+import { learned, GROUPS } from './actual.js?v=96840cdc';
+import { joy } from './joy.js?v=96840cdc';
+import { itemName } from '../flow.js?v=96840cdc';
+import { labelOf } from './flow.js?v=96840cdc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const METHOD = { steady: ['fixed_real', 'The same every year'], guard: ['guardrails', 'Guardrails'] };
@@ -173,7 +173,7 @@ export function book(p, { test = null } = {}, now = new Date()) {
   const hp = fc?.hp ?? healthPile(p, { draw, grow, at: Math.max(age, RULES.medicareAge) }),
     fi = draw ? Math.max(0, after / draw + hp.v) : 0,
     M = RULES.medicareAge,
-    gap = hp.people > 1 ? (val(p, 'p_age') ?? age) - age : 0;
+    gap = hp.ages.some(a => a !== hp.at) ? (val(p, 'p_age') ?? age) - age : 0;
   carried(
     'planage',
     'The age your plan gets you there',
@@ -196,9 +196,10 @@ export function book(p, { test = null } = {}, now = new Date()) {
   calc(
     'fihealth',
     'The part of the FI number for health and insurance',
-    `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage})` +
-      (hp.people > 1 ? `+${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}-${at.gap})` : '') +
-      `+${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
+    // Nobody is left out but a retired person already on Medicare: those costs are in their spending.
+    hp.ages
+      .map(a => `${at.medyear}/${at.draw}/(1+${at.grow})^MAX(0,${M}-${at.planage}${a === hp.at ? '' : `-${at.gap}`})+`)
+      .join('') + `${at.coveryear}*MAX(0,${M}-${at.planage}${gap ? `-MIN(0,${at.gap})` : ''})`,
     hp.health,
     `From ${M}: a year of it over the share you take, marked down for the years it grows until ${M}. ` +
       `Before ${M}: your own cover, each year marked down for the years it waits`

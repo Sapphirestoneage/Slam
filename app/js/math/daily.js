@@ -2,9 +2,9 @@
 // Two small things a day (backlog BL.13), and the year in review (Wrapped). Pure. Nothing new is stored: the days
 // the person came by are read from what the plan already dates (answers, skills, moves, the money log, check-ins).
 // The count is a fact with no pressure in it: a day missed is never named, and nothing is ever lost.
-import { askNext } from './coach.js?v=731f788f';
-import { progress } from './progress.js?v=731f788f';
-import { money, monthYear, localDay } from './fmt.js?v=731f788f';
+import { askNext } from './coach.js?v=96840cdc';
+import { progress } from './progress.js?v=96840cdc';
+import { money, monthYear, localDay } from './fmt.js?v=96840cdc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const DAILY = 2; // how many a day
@@ -20,14 +20,19 @@ export function days(p, now = new Date()) {
 }
 
 // Days in a row up to today (or up to yesterday, when today has nothing yet), this month's days, and the words.
-// did: how many things carry today's date (answers, skills, moves). Today is done at two of them.
+// did: how many things carry today's date (answers, skills, moves). Today is done at two of them. One question with
+// several lines (What is in place) is one thing, however many answers it keeps: data.questions says which.
 /** @param {Plan} p */
-export function run(p, now = new Date()) {
+export function run(p, now = new Date(), data = null) {
   const set = days(p, now),
     d = new Date(now.getFullYear(), now.getMonth(), now.getDate()),
     today = set.has(localDay(d)),
-    marks = [...Object.values(p.when ?? {}), ...Object.values(p.skills ?? {}), ...(p.log ?? []).map(x => x.at)],
-    did = marks.filter(s => dayOf(s) === localDay(now)).length;
+    isToday = s => dayOf(s) === localDay(now),
+    lines = q => [...(q.of ?? []), ...(q.parts ?? []), q.into],
+    asked = k => (data?.questions ?? []).find(q => lines(q).includes(k))?.id ?? k,
+    answers = Object.keys(p.when ?? {}).filter(k => isToday(p.when[k])),
+    others = [...Object.values(p.skills ?? {}), ...(p.log ?? []).map(x => x.at)].filter(isToday),
+    did = new Set(answers.map(asked)).size + others.length;
   if (!today) d.setDate(d.getDate() - 1);
   let n = 0;
   for (; set.has(localDay(d)); d.setDate(d.getDate() - 1)) n++;

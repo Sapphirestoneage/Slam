@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Turns data/questions.json and the plan into the list of screens to ask, in order. Pure: no screen code here.
 // A question shows when its "if" holds. A question with "each": "debt" becomes one screen per debt.
-import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=731f788f';
-import { SPEND_KEYS } from './math/picture.js?v=731f788f';
-import { REF } from './math/ref.js?v=731f788f';
-import { varies } from './math/edges.js?v=731f788f';
-import { nameIn } from './math/flow.js?v=731f788f';
+import { DEBT_KINDS, ACCOUNT_KINDS, PAYS_A_MONTH, GONE } from './math/rules.js?v=96840cdc';
+import { SPEND_KEYS } from './math/picture.js?v=96840cdc';
+import { REF } from './math/ref.js?v=96840cdc';
+import { varies } from './math/edges.js?v=96840cdc';
+import { nameIn } from './math/flow.js?v=96840cdc';
+import { isRetired } from './math/income.js?v=96840cdc';
 /** @typedef {import('./types.js').Plan} Plan */
 
 const live = xs => (xs || []).filter(x => !GONE.includes(x.status));
@@ -25,6 +26,7 @@ export function holds(cond, p) {
   // Spending is asked as one total, unless the groups under it were already being filled in one by one.
   if (op === 'whole')
     return typeof p.a.spend_total === 'number' || !SPEND_KEYS.slice(1).some(k => typeof p.a[k] === 'number');
+  if (op === 'working') return !isRetired(p); // asked of someone who has not stopped work
   if (op === 'skipped') return p.st?.[key] === 'skip' && p.a[key] == null;
   const v = p.a[key];
   if (op === 'told') return v !== undefined && v !== null; // only once it has an answer: never asked on the way in

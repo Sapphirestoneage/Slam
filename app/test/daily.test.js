@@ -154,6 +154,11 @@ test('minors 9, 15: done is two things today, and a day after today is not a day
   assert.equal(run(one, NOW).note, 'One done today. One more if you like.');
   const both = base({ when: { age: '2026-12-26', pay: '2026-12-26' } });
   assert.equal(run(both, NOW).note, 'Today is done. These are here if you want more.');
+  // Sitting 3, minor 5: one question with several lines is one thing done, not one for each line.
+  const lines = base({ when: { benef: '2026-12-26', will: '2026-12-26', proxy: '2026-12-26' } });
+  assert.deepEqual([run(lines, NOW, data).did, run(lines, NOW, data).done], [1, false]);
+  const two = base({ when: { ...lines.when, age: '2026-12-26' } });
+  assert.deepEqual([run(two, NOW, data).did, run(two, NOW, data).done], [2, true]);
 });
 
 test('N10: on January 3 the year has nothing yet, so the last twelve months are shown and named', () => {

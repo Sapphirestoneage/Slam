@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped } from '../flow.js?v=731f788f';
-import { labelOf } from './flow.js?v=731f788f';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=731f788f';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=731f788f';
-import { thingsToDo } from './todo.js?v=731f788f';
-import { audit, profile, said } from './audit.js?v=731f788f';
-import { sourceName, monthly } from './income.js?v=731f788f';
-import { learned } from './actual.js?v=731f788f';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=731f788f';
-import { brief } from './levels.js?v=731f788f';
-import { money, pct, monthYear, addMonths } from './fmt.js?v=731f788f';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds } from '../flow.js?v=96840cdc';
+import { labelOf } from './flow.js?v=96840cdc';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=96840cdc';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=96840cdc';
+import { thingsToDo } from './todo.js?v=96840cdc';
+import { audit, profile, said } from './audit.js?v=96840cdc';
+import { sourceName, monthly } from './income.js?v=96840cdc';
+import { learned } from './actual.js?v=96840cdc';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=96840cdc';
+import { brief } from './levels.js?v=96840cdc';
+import { money, pct, monthYear, addMonths } from './fmt.js?v=96840cdc';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // What to talk about, most pressing first. Each item: { id, title, detail }.
@@ -191,8 +191,10 @@ export function askNext(p, data, now = new Date(), n = 5) {
   const level = laterLevels(data).find(l => steps(p, data, l).some(s => !answered(s, p))),
     sharpen = level ? steps(p, data, level).filter(s => !answered(s, p)) : [],
     more = sharpen.map(s => ask(s, `Level ${level}: makes the plan more exact`));
+  // Never a question the plan no longer asks this person (its own condition, flow.js holds).
+  const asks = x => holds(data.questions.find(q => `q/${q.id}` === key(x))?.if, p);
   const key = x => x.to.split('?')[0]; // a question waits once, under its first reason
   return [...open, ...checks, ...aside, ...more]
-    .filter((x, i, all) => all.findIndex(y => key(y) === key(x)) === i)
+    .filter((x, i, all) => asks(x) && all.findIndex(y => key(y) === key(x)) === i)
     .slice(0, n);
 }
