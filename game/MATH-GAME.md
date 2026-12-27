@@ -53,7 +53,7 @@ All money is in today's dollars, a month, unless the line says a year. `c` is on
 | Saved a year | (take-home - spending) x 12, never below 0 | `d.save` |
 | Savings rate | (take-home - spending) / take-home | `d.rate` |
 | FI number, plain | spending x 12 / 4% (25 times a year of spending) | `d.fiBase` |
-| FI number to stop today | the spending that Social Security and a pension never cover x 12 / 4%, plus the bridge years before each one starts, as an annuity at 4%, plus each expense that ends (for example a mortgage) for its years left | `fiNeed(c, c.age)`, `d.fi` |
+| FI number to stop today | each year on its own: spending that year (an expense that ends, for example a mortgage, counts until it ends) less what is paid that year by Social Security, a pension or other income without work, never below 0, x 12. Each stretch of years is brought back to today at 4%, and the last one is paid for good (x 25) | `fiYears()`, `fiNeed(c, c.age)`, `d.fi` |
 | Years to FI | the first whole year n in which invested x 1.07^n + saved a year x (1.07^n - 1) / 0.07 reaches the FI number of age + n | `yearsToFi()`, `d.yrs` |
 | FI number on the FI date | `fiNeed(c, FI age)` | `d.fiAt` |
 | Coast FI number | the FI number at the stop age / 1.07^(years to the stop age) | `d.coastNum` |

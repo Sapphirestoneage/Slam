@@ -3,7 +3,7 @@
    PURPOSE     Version 14, the whole life: Social Security, income that does not need work,
                the FI need, the simulation of the goals (goalSim), survival, the outlook of
                the debts, and what a goal needs.
-   OUTPUT      11 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiNeed,
+   OUTPUT      12 functions. Names: SS_YEAR, ownTake, ssEst, passives, endsOf, fiYears, fiNeed,
                hiRate, goalSim, survival, debtOutlook, monthsUntil, goalNeed.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
                core/engine.js until 2026-12-11: the browser loads it right after, in the old
@@ -50,23 +50,42 @@ function endsOf(c) {
   if (X.home && X.home.pmt > 0 && X.home.yrs > 0) o.push({ k: "Mortgage", amt: X.home.pmt, yrs: X.home.yrs });
   return o;
 }
-/* how much invested makes work optional at a given age: spending, minus what will pay you anyway, plus the years you must bridge */
-function fiNeed(c, age, opt) {
+/* THE YEARS OF LIFE AFTER WORK, from `age` on, cut where a payment starts or ends: [{ n0, n1 (years after `age`; n1 is
+   Infinity for the last one), spend, pays (what comes in with no work), gap }], a month, in today's dollars. gap is
+   spending less what is paid IN THOSE YEARS, never below zero: a dollar is counted one time, however many payments
+   there are. opt: monthly (more spending), passive (more income that comes in with no work). */
+function fiYears(c, age, opt) {
   opt = opt || {};
   const p = passives(c),
-    ends = endsOf(c),
     y = Math.max(0, age - c.age),
-    base = c.spend + (opt.monthly || 0) + (c.home === "With family" ? c.moveOut || 0 : 0);
-  const late = Math.max(0, base - ends.reduce((a, e) => a + e.amt, 0)),
-    P = p.now + p.ss + (p.pen ? p.pen.amt : 0) + (opt.passive || 0);
-  let need = (Math.max(0, late - P) * 12) / SWR;
-  const pv = n => (n <= 0 ? 0 : (1 - Math.pow(1 + SWR, -n)) / SWR);
-  if (p.ss > 0) need += pv(67 - age) * Math.min(p.ss, late) * 12;
-  if (p.pen) need += pv(p.pen.age - age) * Math.min(p.pen.amt, late) * 12;
-  ends.forEach(e => {
-    need += pv(e.yrs - y) * e.amt * 12;
+    base = c.spend + (opt.monthly || 0) + (c.home === "With family" ? c.moveOut || 0 : 0),
+    all = endsOf(c),
+    late = Math.max(0, base - all.reduce((a, e) => a + e.amt, 0)),
+    ends = all.map(e => ({ n: e.yrs - y, amt: e.amt })).filter(e => e.n > 0),
+    starts = []
+      .concat(p.ss > 0 ? [{ n: 67 - age, amt: p.ss }] : [])
+      .concat(p.pen ? [{ n: p.pen.age - age, amt: p.pen.amt }] : []),
+    cuts = [0]
+      .concat(
+        ends.map(e => e.n),
+        starts.map(s => s.n)
+      )
+      .filter((n, i, L) => n >= 0 && L.indexOf(n) === i)
+      .sort((a, b) => a - b);
+  return cuts.map((n0, i) => {
+    const spend = late + ends.reduce((a, e) => a + (n0 < e.n ? e.amt : 0), 0),
+      pays = p.now + (opt.passive || 0) + starts.reduce((a, s) => a + (n0 >= s.n ? s.amt : 0), 0);
+    return { n0, n1: i + 1 < cuts.length ? cuts[i + 1] : Infinity, spend, pays, gap: Math.max(0, spend - pays) };
   });
-  return need;
+}
+/* How much invested makes work optional at a given age: the gap of each year (fiYears), brought back to that age at the
+   rate of the plan (SWR), and the last gap paid for good. With one payment that starts later, or none, this is spending
+   less that payment, times 25, plus the years to fill before it starts. More income, or an earlier start, can only lower
+   it. Until Dec 27 2026 the years before Social Security and before a pension were each filled on their own, so a larger
+   pension could raise the number. */
+function fiNeed(c, age, opt) {
+  const worth = n => (n === Infinity ? 1 : 1 - Math.pow(1 + SWR, -n)) / SWR;
+  return fiYears(c, age, opt).reduce((a, s) => a + s.gap * 12 * (worth(s.n1) - worth(s.n0)), 0);
 }
 function hiRate(c) {
   if (!c.led) return debtRateGuess({ high: true }); /* the one guess for heavy debt (debtRate) */
