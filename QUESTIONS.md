@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 818. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 819. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (121)
+### December 2026: open (122)
 
 | # | What it is about |
 |---|---|
+| [818](docs/questions/2026-12.md#q818) | SLAM-GAME-ALL-1, sitting 3 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [817](docs/questions/2026-12.md#q817) | SLAM-GAME-ALL-1, sittings 1 and 2 of the game (Dec 27 2026): what I chose, for your yes or no. |
 | [816](docs/questions/2026-12.md#q816) | From SLAM-APP-ALL-1, sitting 3 (the web app's rows, Dec 27): nine choices to confirm. (a) The Life Pyramid lens starts e |
 | [815](docs/questions/2026-12.md#q815) | The app fix round after the second tester's report (Dec 26): five choices to confirm. (a) A retired person who is alread |
