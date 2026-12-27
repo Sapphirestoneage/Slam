@@ -208,7 +208,7 @@ export const CALCS = {
       of: steps.length,
       next: at + 1,
       share: cur?.share == null ? null : pct(cur.share),
-      act: (cur?.act ?? '') + (cur?.share == null && cur?.figure ? ` (${cur.figure})` : ''),
+      act: (cur?.said ?? cur?.act ?? '') + (cur?.share == null && cur?.figure ? ` (${cur.figure})` : ''),
       hold: hold.length
         ? 'The rows are the measures holding you at this step.'
         : 'Every measure tied to this step is in its range, so from here it is time and keeping at it.',

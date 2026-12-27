@@ -69,13 +69,13 @@ export function focus(p, now = new Date(), why = wants(p)[0]) {
     off = timeOff(p, now), // a pay that stopped this month: what is said about now counts without it
     nowLeft = leftOver(off?.plan ?? p).v,
     cu = cushion(p).v,
-    step = currentStep(path(p)),
+    step = currentStep(path(p, now)),
     nc = notCounted(p),
     first = nextMoves(p, now, 1)[0];
   const next = off?.short
     ? ` Next: cover the months until pay is back in ${off.back}.`
     : step
-      ? ` Next: ${step.act[0].toLowerCase()}${step.act.slice(1)}.`
+      ? ` Next: ${(step.said ?? step.act).replace(/^./, c => c.toLowerCase())}.`
       : '';
   // head: the one sentence that answers it (the plan page leads with it). rest: what follows. more: what follows
   // without the "Next: ..." sentence, for Today, where the step of the road is named right under it.

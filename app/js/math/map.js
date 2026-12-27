@@ -50,8 +50,8 @@ export function topLayer(view) {
 // Which blank lines a step waits for (math/waits.js), so each can be opened on its own line.
 const LIST_OF = { littlee: 'accounts', bige: 'accounts', heavy: 'debts' };
 
-// The math behind a step, in one sentence, from the function that owns the number. ret(): the sentence the four
-// last steps share. The match has none.
+// The math behind a step, in one sentence, from the function that owns the number. ret(): what the four last steps
+// share (math/retire.js). The two whose amount goes up each year say that first. The match has none.
 const HOWS = {
   cover: (p, now) => leftOver(thisMonth(p, now)).how,
   littlee: p =>
@@ -62,7 +62,13 @@ const HOWS = {
     'the highest rate first.',
   bige: p => bigE(p).how,
 };
-const howOf = (p, s, ret, now) => (s.id === 'match' ? '' : (HOWS[s.id]?.(p, now) ?? ret()));
+const howOf = (p, s, ret, now) => {
+  if (s.id === 'match') return '';
+  const own = HOWS[s.id]?.(p, now);
+  if (own != null) return own;
+  const { how, [`${s.id}How`]: first } = ret();
+  return first ? `${first} ${how.replace(` ${first}`, '')}` : how;
+};
 
 // A date as months from now and in words, for a step: null when it has no date.
 const until = (d, now) => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
@@ -181,9 +187,9 @@ export function map(p, now = new Date(), data = null) {
     between = [...goals.filter(g => g.side === 'before').map(stopOf), ...lifeEvents(p, now)].sort(
       (a, b) => (a.m ?? Infinity) - (b.m ?? Infinity)
     );
-  // The sentence of the four last steps (math/retire.js): worked out once, when first asked for.
+  // The four last steps share one sum: worked out once, when first asked for.
   let said = null;
-  const retHow = () => (said ??= retirement(p, now).how);
+  const retHow = () => (said ??= retirement(p, now));
   const steps = view.map((s, i) => {
     const lit = s.state === 'done' ? 'done' : s === cur ? 'here' : 'ahead',
       // data.feeds: the questions whose answers feed each step. Only the ones this person is asked show.
@@ -202,7 +208,7 @@ export function map(p, now = new Date(), data = null) {
       m: lit === 'done' ? -1 : monthsOf(p, s, now),
       numbers: [
         s.have != null && s.need > 0 ? { label: 'So far', value: money(s.have) } : null,
-        s.have != null && s.need > 0 ? { label: 'Target', value: money(s.need) } : null,
+        s.have != null && s.need > 0 ? { label: s.today ? 'Enough today' : 'Target', value: money(s.need) } : null,
         s.figure && !(s.have != null && s.need > 0) ? { label: 'Where it stands', value: s.figure } : null,
         { label: 'When', value: s.whenText || 'No date yet' },
       ].filter(Boolean),
@@ -229,7 +235,7 @@ export function map(p, now = new Date(), data = null) {
     sections,
     here: cur?.id ?? null,
     line: cur
-      ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.act}.`
+      ? `You are on step ${view.indexOf(cur) + 1} of ${view.length}: ${cur.said ?? cur.act}.`
       : 'Every step is done. Work is a choice.',
     // Goals after work stops come after the last step: the retirement money pays them.
     after: goals.filter(g => g.side === 'after').map(stopOf),

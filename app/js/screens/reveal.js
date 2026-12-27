@@ -117,7 +117,7 @@ export function reveal(root, go) {
         'div',
         { class: 'rstat', style: 'animation-delay:2.9s' },
         h('h1', {}, done ? `You've already done ${done} of ${steps.length} steps.` : 'Every plan starts at step 1.'),
-        cur ? h('p', {}, `Next up: ${cur.act.toLowerCase()}.`) : null,
+        cur ? h('p', {}, `Next up: ${(cur.said ?? cur.act).toLowerCase()}.`) : null,
         btn(
           'See what to do first',
           () => {

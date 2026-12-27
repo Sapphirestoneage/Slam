@@ -12,13 +12,17 @@ import { money } from './fmt.js?v=5b3d6728';
 import { soloWork, isRetired } from './income.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
 
+// The age `m` months from now, to the year.
 /** @param {Plan} p */
-export function path(p) {
+const ageIn = (p, m) => Math.round(Number(val(p, 'age')) + m / 12);
+
+/** @param {Plan} p */
+export function path(p, now = new Date()) {
   const le = littleE(p),
     ld = ladder(p),
     left = leftOver(p).v,
     be = bigE(p),
-    ret = retirement(p);
+    ret = retirement(p, now);
   const debts = toPay(p),
     heavy = debts.filter(isHeavy);
   const known = v => v !== null && v !== undefined;
@@ -31,6 +35,14 @@ export function path(p) {
     lives = retiredDraw(p)?.ok && !(left > 0),
     last = 'What you take from your savings each month is small enough to last.';
   const n = v => money(v ?? 0);
+  // The two amounts that go up each year are named as they stand on their own day (retire.js), so the amount and the
+  // date beside it are one pair; with no day in view no amount is named. said: the same with its age in it, for a
+  // sentence with no date beside it.
+  const moving = (by, so) => {
+    const act = age => (by ? `Invest ${n(by.v)}${age}, so ${so}` : `Invest enough that ${so}`);
+    return { act: act(''), said: act(by?.m ? ` by about age ${ageIn(p, by.m)}` : '') };
+  };
+  /** @type {any[]} */
   const steps = [
     retired && !(left > 0)
       ? {
@@ -122,7 +134,7 @@ export function path(p) {
     },
     {
       id: 'quiet',
-      act: ret.quiet == null ? 'Invest enough that any job will do' : `Invest ${n(ret.quiet)}, so any job will do`,
+      ...moving(ret.quietBy, 'any job will do'),
       name: 'Quiet Quitting FI',
       sub: 'Any job will do',
       get: 'From here, just a full Roth IRA each year still gets you there. Any job will do.',
@@ -130,7 +142,7 @@ export function path(p) {
     },
     {
       id: 'coast',
-      act: ret.coast == null ? 'Invest enough that saving can stop' : `Invest ${n(ret.coast)}, so saving can stop`,
+      ...moving(ret.coastBy, 'saving can stop'),
       name: 'Coast FI',
       sub: 'Saving can stop',
       get: 'You could stop saving for retirement completely and still get there.',
@@ -169,9 +181,9 @@ export const currentStep = steps =>
 // counts as money going out (spending in picture.js).
 /** @param {Plan} p */
 export function beside(p, now = new Date()) {
-  const steps = path(p),
+  const steps = path(p, now),
     done = id => steps.find(s => s.id === id)?.done === true,
-    ret = retirement(p, now),
+    by = retirement(p, now).coastBy,
     year = now.getFullYear(),
     // Each person's limit for the year: more from 50 (the IRS catch-up).
     iraFor = a => RULES.iraLimit + ((a ?? 0) >= 50 ? REF.limits.ira.catchUp50 : 0),
@@ -188,8 +200,8 @@ export function beside(p, now = new Date()) {
       line: open
         ? 'Open. What you have invested gets you to FI without adding more, so your time can go to what you want ' +
           'to build. One check each year keeps it true.'
-        : `Opens once saving can stop${ret.coast ? `: ${money(ret.coast)} invested` : ''}. From there your money gets to FI ` +
-          'without adding more, so your time can go to what you want to build.',
+        : `Opens once saving can stop${by ? `: ${money(by.v)} invested, about age ${ageIn(p, by.m)}` : ''}. From there ` +
+          'your money gets to FI without adding more, so your time can go to what you want to build.',
     },
     giving: {
       can: done('heavy'),

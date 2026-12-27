@@ -19,6 +19,7 @@ import { retirement } from '../js/math/retire.js';
 import { afterWork } from '../js/math/later.js';
 import { runSim } from '../js/math/sims.js';
 import { deck } from '../js/math/decks.js';
+import { money } from '../js/math/fmt.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))),
   all = read('decks'),
@@ -116,15 +117,16 @@ test('6: extra on a debt or invest: only a month with money over is told to inve
 
 test('7: the amount to invest and its date are the same number', () => {
   const p = who('cards'),
-    fc = forecast(p, NOW);
+    fc = forecast(p, NOW),
+    r = retirement(p, NOW);
   for (const id of ['quiet', 'coast']) {
     const m = milestones(p, NOW).find(x => x.id === id),
-      [then, now] = m.label.match(/\$[\d,]+/g).map(s => +s.replace(/\D/g, '')),
-      i = fc.ages.findIndex(a => a >= p.a.age + m.can / 12 - 0.01);
-    assert.equal(now, Math.round(retirement(p, NOW)[id]), id);
-    assert.ok(then > now, id);
-    // What is invested by that date covers the amount named, and a year before it did not.
-    assert.ok(fc.vals[i] >= then - 1 && fc.vals[i - 1] < then, id);
+      [then, ...more] = m.label.match(/\$[\d,]+/g).map(s => +s.replace(/\D/g, ''));
+    // One amount beside the date. Today's smaller one is in the math (laststeps.test.js has both sums by hand).
+    assert.deepEqual(more, [], id);
+    assert.ok(then > r[id] && r[`${id}How`].includes(money(r[id])), id);
+    // What is invested that month covers the amount named, and the month before it did not.
+    assert.ok(fc.inv[m.can] >= then - 1 && fc.inv[m.can - 1] < then, id);
   }
 });
 

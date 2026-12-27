@@ -75,7 +75,7 @@ export function recapText(p, { changed = [], steps = [], name = '' } = {}, now =
 /** @param {Plan} p */
 export function nextMilestone(p, now = new Date()) {
   const off = timeOff(p, now),
-    step = currentStep(path(p))?.id,
+    step = currentStep(path(p, now))?.id,
     heavy = toPay(p).filter(isHeavy),
     plan = debtPlan(p, now),
     first = plan.debts

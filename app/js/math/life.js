@@ -51,10 +51,7 @@ function cans(p, now) {
   const until = d => (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth();
   for (const s of pathView(p, now)) {
     const m = s.when ? until(s.when) : s.age != null && age != null ? Math.round((s.age - age) * 12) : null;
-    // An amount that grows with age is named as it stands on its date, with today's beside it.
-    const label =
-      s.then > s.need ? `${s.act.replace(money(s.need), `${money(s.then)} by then`)} (${money(s.need)} today)` : s.act;
-    if (m > 0 || s.gap) out.push({ id: s.id, label, kind: 'road', can: m });
+    if (m > 0 || s.gap) out.push({ id: s.id, label: s.act, kind: 'road', can: m });
   }
   const owed = plan.owed ?? [0];
   if (fc && nw != null) {

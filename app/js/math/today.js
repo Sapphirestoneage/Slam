@@ -4,8 +4,8 @@
 import { path, currentStep } from './path.js?v=5b3d6728';
 import { forecast, timeOff } from './forecast.js?v=5b3d6728';
 import { outlook, debtDates } from './outlook.js?v=5b3d6728';
-import { retirement, coastNeed, quietNeed, quietYear } from './retire.js?v=5b3d6728';
-import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth } from './picture.js?v=5b3d6728';
+import { retirement } from './retire.js?v=5b3d6728';
+import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth, val } from './picture.js?v=5b3d6728';
 import { notCounted, gapFirst } from './waits.js?v=5b3d6728';
 import { ladder, retiredDraw } from './flow.js?v=5b3d6728';
 import { safeToSpend, nextGoal } from './safe.js?v=5b3d6728';
@@ -33,12 +33,12 @@ export const HAVE = {
 // The answer to "Am I okay?" in one line, and where you are on the path.
 /** @param {Plan} p */
 export function standing(p, now = new Date()) {
-  const steps = path(p),
+  const steps = path(p, now),
     cur = currentStep(steps),
     at = cur ? steps.indexOf(cur) + 1 : steps.length,
     before = (cur ? steps.slice(0, at - 1) : steps).filter(s => s.state === 'done').pop();
   const line = before ? HAVE[before.id] : cur ? firstLine(p, cur, now) : HAVE.fi;
-  return { steps, cur, at, of: steps.length, line, next: cur ? cur.act : 'Every step is done' };
+  return { steps, cur, at, of: steps.length, line, next: cur ? (cur.said ?? cur.act) : 'Every step is done' };
 }
 
 // Before the first step is done there is nothing to point to yet, so the answer is the plain fact of this month:
@@ -66,7 +66,7 @@ const STATE_WORD = {
 // words for it), when (a date) or age, and whenText (what the row says).
 /** @param {Plan} p */
 export function pathView(p, now = new Date()) {
-  const steps = path(p),
+  const steps = path(p, now),
     fc = forecast(p, now),
     ret = retirement(p, now),
     look = outlook(p, now),
@@ -81,14 +81,14 @@ export function pathView(p, now = new Date()) {
     gap = gapFirst(p, now),
     READS = { littlee: 'starter', heavy: 'paid', bige: 'full', invest: 'invested', quiet: 'fi', coast: 'fi', fi: 'fi' };
   const inMonths = m => (m == null ? null : addMonths(now, m));
-  const yearsLeft = age => Math.max(0, ret.stop - age);
-  // Quiet Quitting and Coast FI are numbers that move with your age: the first year the plan reaches them, and the
-  // number at that age (then).
-  // Never later than FI itself: once work is optional, the steps before it are behind you.
-  const ageWhen = need => {
-    const i = fc ? fc.ages.findIndex((age, k) => fc.vals[k] >= need(age)) : -1;
-    return i < 0 ? {} : { age: Math.min(fc.ages[i], fc.fiAge ?? Infinity), then: need(fc.ages[i]) };
-  };
+  // Quiet Quitting and Coast FI go up each year: the amount on the day this plan has it, with that day (retire.js). With
+  // no day in view, what it takes today, and it says so.
+  const onItsDay = (by, today) =>
+    !ret.fi
+      ? {}
+      : by
+        ? { have: ret.invested, need: by.v, age: Number(val(p, 'age')) + by.m / 12 }
+        : { have: ret.invested, need: today, today: true, figure: `${money(ret.invested)} of ${money(today)} today` };
   const more = {
     cover: {
       figure:
@@ -108,21 +108,8 @@ export function pathView(p, now = new Date()) {
     invest: !ret.need // nothing more is needed each month: no figure
       ? {}
       : { have: ret.monthly, need: ret.need, figure: `${money(ret.monthly)} of ${money(ret.need)} a month` },
-    // Quiet Quitting FI is measured to the age the person wants, Coast FI to 65, each on the number for that age.
-    quiet: ret.fi
-      ? {
-          have: ret.invested,
-          need: ret.quiet,
-          ...ageWhen(a => Math.max(quietYear(p), quietNeed(p, ret.fiStop, yearsLeft(a)))),
-        }
-      : {},
-    coast: ret.fi
-      ? {
-          have: ret.invested,
-          need: ret.coast,
-          ...ageWhen(a => coastNeed(p, ret.coastFi, Math.max(0, ret.coastAge - a))),
-        }
-      : {},
+    quiet: onItsDay(ret.quietBy, ret.quiet),
+    coast: onItsDay(ret.coastBy, ret.coast),
     fi: ret.fi ? { have: ret.invested, need: ret.fi, age: fc?.fiAge ?? null } : {},
   };
   // A month that is short comes first (waits.js): the next two steps say so, and the ones behind them have no date.
@@ -135,24 +122,21 @@ export function pathView(p, now = new Date()) {
       x = wait
         ? { figure: got.figure?.startsWith('at least') ? got.figure : null }
         : gap
-          ? { ...got, when: null, age: null, then: null }
+          ? { ...got, when: null, age: null }
           : got,
       filling = x.have != null && x.need > 0;
     return {
       ...s,
       have: x.have ?? null,
       need: x.need ?? null,
+      today: !!x.today, // need is what it takes today: the step has no day of its own yet
       share: filling ? Math.max(0, Math.min(1, x.have / x.need)) : null,
       figure:
         s.state === 'skip'
           ? null
-          : (x.figure ??
-            (filling && s.state !== 'done'
-              ? `${money(x.have)} of ${money(x.need)}${x.then > x.need ? ` today, ${money(x.then)} by then` : ''}`
-              : null)),
+          : (x.figure ?? (filling && s.state !== 'done' ? `${money(x.have)} of ${money(x.need)}` : null)),
       when: dated ? (x.when ?? null) : null,
       age: dated ? (x.age ?? null) : null,
-      then: x.then ?? null,
       gap: first,
       waits: wait,
       whenText:
