@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One question per screen, drawn from data/questions.json. Tap a chip and it moves on; type a number if you know it.
-import { h, btn, chip, bar, mount, toast } from '../ui.js?v=24316785';
-import * as store from '../store.js?v=24316785';
+import { h, btn, chip, bar, mount, toast } from '../ui.js?v=fdb502f6';
+import * as store from '../store.js?v=fdb502f6';
 import {
   steps,
   nextOpen,
@@ -13,17 +13,18 @@ import {
   levelOf,
   answered,
   holds,
-} from '../flow.js?v=24316785';
-import { ledger } from './ledger.js?v=24316785';
-import { sharpened } from './outlook.js?v=24316785';
-import { amount } from './amount.js?v=24316785';
-import { totalLink } from './total.js?v=24316785';
-import { sourceList } from './sources.js?v=24316785';
-import { group, split, pad } from './roads.js?v=24316785';
-import { fiveBeside } from './five.js?v=24316785';
-import { PARTS, partGraph } from '../math/five.js?v=24316785';
-import { typicalOf } from '../math/rough.js?v=24316785';
-import { terms } from '../terms.js?v=24316785';
+  inPassMode,
+} from '../flow.js?v=fdb502f6';
+import { ledger } from './ledger.js?v=fdb502f6';
+import { sharpened } from './outlook.js?v=fdb502f6';
+import { amount } from './amount.js?v=fdb502f6';
+import { totalLink } from './total.js?v=fdb502f6';
+import { sourceList } from './sources.js?v=fdb502f6';
+import { group, split, pad, rates } from './roads.js?v=fdb502f6';
+import { fiveBeside } from './five.js?v=fdb502f6';
+import { PARTS, partGraph } from '../math/five.js?v=fdb502f6';
+import { typicalOf } from '../math/rough.js?v=fdb502f6';
+import { terms } from '../terms.js?v=fdb502f6';
 
 // After "I did this": the line that asks for the new number, so the plan stays true.
 export const CATCH = {
@@ -100,6 +101,9 @@ export function ask(root, data, key, go, from, catchLine, at = null, homeName = 
     }
     const n = nextOpen(store.get(), data, key),
       now = store.get();
+    // The end of a pass: what it gave you, once (screens/pass.js).
+    if (inPassMode(now) && /^p\d$/.test(step.round) && n?.round !== step.round && !now.saw?.[step.round])
+      return go(`pass/${step.round}`);
     // The end of a part: its graph, once (screens/part.js). Not for one open question picked once the plan is showing.
     if (
       !(from === 'open' && now.revealed) &&
@@ -169,7 +173,7 @@ export function ask(root, data, key, go, from, catchLine, at = null, homeName = 
         tq && ['amount', 'sources'].includes(step.q.type) ? totalLink(step, tq, p, go) : null,
         // Every question can wait: a skipped one is a gap in the plan, never an error (SLAM-LIVECALL-1). One link, the
         // same words, under the answers of every kind of question. Today lists it as skipped until it is answered.
-        btn('Skip for now', setAside, 'link'),
+        btn(inPassMode(p) && level === 1 ? "I don't know. Park it and keep going" : 'Skip for now', setAside, 'link'),
         h(
           'p',
           { class: 'foot' },
@@ -217,7 +221,14 @@ function answers(step, p, data, done, next, at, sharpening) {
     ? ledger(step, p, next, at, tq)
     : step.q.type === 'sources'
       ? sourceList(step, p, next, at)
-      : { pick, multi, amount, rate: amount, group, split, pad }[step.q.type](step, p, done, next, sharpening, data);
+      : { pick, multi, amount, rate: amount, group, split, pad, rates }[step.q.type](
+          step,
+          p,
+          done,
+          next,
+          sharpening,
+          data
+        );
 }
 // One question inside a box of another screen (the map): the same parts as the screen above, with no bar and no
 // way on. after(): what the box does once the answer is saved. null when this person is not asked the question.

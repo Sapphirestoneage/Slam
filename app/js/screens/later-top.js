@@ -2,21 +2,21 @@
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
 // that fix it right there (nobody is sent away and left on another page), and the ages work could stop. Goals and life
 // takes the age the person said from here too: one question, one answer.
-import { h, btn, chip } from '../ui.js?v=24316785';
-import * as store from '../store.js?v=24316785';
-import { facts } from './tax-fields.js?v=24316785';
-import { field } from './ledger-fields.js?v=24316785';
-import { amount } from './amount.js?v=24316785';
-import { askIn } from './ask.js?v=24316785';
-import { testNeeds } from '../math/fi.js?v=24316785';
-import { money } from '../math/fmt.js?v=24316785';
-import { notCounted as waitsFor } from '../math/waits.js?v=24316785';
+import { h, btn, chip } from '../ui.js?v=fdb502f6';
+import * as store from '../store.js?v=fdb502f6';
+import { facts } from './tax-fields.js?v=fdb502f6';
+import { field } from './ledger-fields.js?v=fdb502f6';
+import { amount } from './amount.js?v=fdb502f6';
+import { askIn } from './ask.js?v=fdb502f6';
+import { testNeeds } from '../math/fi.js?v=fdb502f6';
+import { money } from '../math/fmt.js?v=fdb502f6';
+import { notCounted as waitsFor } from '../math/waits.js?v=fdb502f6';
 
 let DATA = null,
   HISTORY = null,
   tapsOpen = false;
-export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=24316785')).json());
-export const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=24316785')).json());
+export const loadQuestions = async () => (DATA ??= await (await fetch('data/questions.json?v=fdb502f6')).json());
+export const loadHistory = async () => (HISTORY ??= await (await fetch('data/history.json?v=fdb502f6')).json());
 
 // Someone short each month has no plan to test yet: the gap comes first, with one tap to it (math/waits.js gapNote).
 export const gapCard = (note, go) =>

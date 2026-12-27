@@ -96,6 +96,70 @@
       "back": "in"
     }
   ],
+  "passes": [
+    {
+      "id": "p1",
+      "title": "Pass 1: What you have",
+      "short": "Tap it",
+      "ask": [
+        "why",
+        "age",
+        "work",
+        "work_main",
+        "school_done",
+        "school_covers",
+        "couple",
+        "p_work",
+        "accounts",
+        "debts",
+        "checks"
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Pass 2: Rough numbers",
+      "short": "Guess it",
+      "ask": [
+        "pay_every",
+        "in_total",
+        "pay_amt",
+        "between_in",
+        "p_pay_every",
+        "p_pay_amt",
+        "p_between_in",
+        "sources",
+        "spend_total",
+        "spend_home",
+        "spend_food",
+        "spend_move",
+        "spend_bills",
+        "spend_fun",
+        "have_total",
+        "owe_total",
+        "home_loan_in"
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Pass 3: What changes the plan",
+      "short": "Sharpen it",
+      "ask": [
+        "tax_aside",
+        "slow_month",
+        "between_for",
+        "next_when",
+        "next_pay",
+        "balances",
+        "rates",
+        "loans_paused",
+        "spend_split",
+        "match",
+        "retire_monthly",
+        "dependents",
+        "retire_age"
+      ]
+    }
+  ],
   "questions": [
     {
       "id": "why",
@@ -1360,6 +1424,19 @@
       "total": "owe_total"
     },
     {
+      "id": "rates",
+      "short": "Interest rates",
+      "round": "debt",
+      "type": "rates",
+      "if": [
+        "debts",
+        "rates"
+      ],
+      "ask": "About what rate does each one charge?",
+      "sub": "Tap the closest. The rate decides which debt goes first.",
+      "i": "Not sure is fine: the typical rate for that kind of debt stands in, and the statement goes on the homework list."
+    },
+    {
       "id": "loans_paused",
       "short": "Student loans paused",
       "round": "debt",
@@ -2351,7 +2428,10 @@
     {
       "id": "save_now",
       "short": "Put away monthly",
-      "if": ["work", "working"],
+      "if": [
+        "work",
+        "working"
+      ],
       "level": 2,
       "round": "sharpen",
       "type": "amount",

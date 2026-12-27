@@ -3,8 +3,8 @@
 // Medicare tax on it and is kept here as take-home. Unemployment, a stipend and "something else" are taxed as income with no
 // payroll tax (IRS Publication 525). Social Security is taxed by its own rule (Publication 915). Family help and a
 // scholarship are not income at all. Pure.
-import { val, takeHome, payOf, couple, spending } from './picture.js?v=24316785';
-import { sources, monthly, isRetired, MONTHS_FOR } from './income.js?v=24316785';
+import { val, takeHome, payOf, couple, spending } from './picture.js?v=fdb502f6';
+import { sources, monthly, isRetired, MONTHS_FOR } from './income.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const isFree = s => s.kind === 'family' || (s.kind === 'school' && s.sub === 'grant');

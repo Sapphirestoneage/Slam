@@ -2,18 +2,18 @@
 // Experiments. Main is the saved plan. A sim (Sim 1, 2, 3 in p.scen) is Main plus what was tried on: slider
 // choices (w) and life changes (stretches). Nothing in a sim touches Main until it is promoted. Also here: the
 // levers for a goal (what each one buys in time). Pure, except tryIn and promote.
-import { whatIf, outlook } from './outlook.js?v=24316785';
-import { returnOf, drawOf } from './retire.js?v=24316785';
-import { RULES } from './rules.js?v=24316785';
-import { EFFECTS, once } from './sims.js?v=24316785';
-import { monthOf, forecast, timeOff } from './forecast.js?v=24316785';
-import { milestones } from './life.js?v=24316785';
-import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=24316785';
-import { trueWage } from './joy.js?v=24316785';
-import { GROUPS } from './actual.js?v=24316785';
-import { ladder, retiredDraw } from './flow.js?v=24316785';
-import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=24316785';
-import { isRetired } from './income.js?v=24316785';
+import { whatIf, outlook } from './outlook.js?v=fdb502f6';
+import { returnOf, drawOf } from './retire.js?v=fdb502f6';
+import { RULES } from './rules.js?v=fdb502f6';
+import { EFFECTS, once } from './sims.js?v=fdb502f6';
+import { monthOf, forecast, timeOff } from './forecast.js?v=fdb502f6';
+import { milestones } from './life.js?v=fdb502f6';
+import { realDebts, rateOf, isHeavy, blankDebts, usableCash, leftOver, val } from './picture.js?v=fdb502f6';
+import { trueWage } from './joy.js?v=fdb502f6';
+import { GROUPS } from './actual.js?v=fdb502f6';
+import { ladder, retiredDraw } from './flow.js?v=fdb502f6';
+import { money, pct, num, months, mo, monthYear, addMonths } from './fmt.js?v=fdb502f6';
+import { isRetired } from './income.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const SLOTS = ['Sim 1', 'Sim 2', 'Sim 3'];

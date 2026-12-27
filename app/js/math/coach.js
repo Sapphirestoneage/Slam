@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // For a coach and a client in a session: the agenda the plan itself suggests, a recap to send after, and the
 // whole plan as a sheet (CSV, opens in Google Sheets or Excel). Built from the same math the client sees. Pure.
-import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=24316785';
-import { labelOf, incomeCovers, retiredDraw } from './flow.js?v=24316785';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=24316785';
-import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=24316785';
-import { thingsToDo } from './todo.js?v=24316785';
-import { audit, profile, said } from './audit.js?v=24316785';
-import { sourceName, monthly, isRetired } from './income.js?v=24316785';
-import { learned } from './actual.js?v=24316785';
-import { safety, checkin, outlook, feelCheck } from './outlook.js?v=24316785';
-import { brief } from './levels.js?v=24316785';
-import { money, pct, monthYear, addMonths, localDay, dayYear } from './fmt.js?v=24316785';
-import { timeOff } from './forecast.js?v=24316785';
-import { gapFirst, notCounted } from './waits.js?v=24316785';
-import { gather } from './gather.js?v=24316785';
-import { worthOf, rides, keyOf } from './worth.js?v=24316785';
-import { found } from './found.js?v=24316785';
+import { steps, answers, laterLevels, itemName, answered, skipped, holds, shortOf } from '../flow.js?v=fdb502f6';
+import { labelOf, incomeCovers, retiredDraw } from './flow.js?v=fdb502f6';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=fdb502f6';
+import { takeHome, spending, leftOver, netWorth, savingsRate, rateOf, minimumOf } from './picture.js?v=fdb502f6';
+import { thingsToDo } from './todo.js?v=fdb502f6';
+import { audit, profile, said } from './audit.js?v=fdb502f6';
+import { sourceName, monthly, isRetired } from './income.js?v=fdb502f6';
+import { learned } from './actual.js?v=fdb502f6';
+import { safety, checkin, outlook, feelCheck } from './outlook.js?v=fdb502f6';
+import { brief } from './levels.js?v=fdb502f6';
+import { money, pct, monthYear, addMonths, localDay, dayYear } from './fmt.js?v=fdb502f6';
+import { timeOff } from './forecast.js?v=fdb502f6';
+import { gapFirst, notCounted } from './waits.js?v=fdb502f6';
+import { gather } from './gather.js?v=fdb502f6';
+import { worthOf, rides, keyOf } from './worth.js?v=fdb502f6';
+import { found } from './found.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The age work becomes optional, for a coach. null for someone retired: work has stopped.

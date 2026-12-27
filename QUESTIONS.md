@@ -30,17 +30,18 @@ Next in line, left off the 15: should the game get the part-time pay taps and th
 
 ## New
 
-A new question goes here, as one numbered paragraph. The next number is 835. Then run `node tools/questions.mjs`:
+A new question goes here, as one numbered paragraph. The next number is 836. Then run `node tools/questions.mjs`:
 it files the paragraph under its month and adds its line below.
 
 ## All questions, one line each
 
 Newest month first. The number opens the full text.
 
-### December 2026: open (138)
+### December 2026: open (139)
 
 | # | What it is about |
 |---|---|
+| [835](docs/questions/2026-12.md#q835) | Three-pass onboarding (Dec 27 2026, built on beta, off by default): what is still yours to choose. |
 | [834](docs/questions/2026-12.md#q834) | Web app, tags and ranked lists (Dec 27 2026, built): what is still yours to choose. |
 | [833](docs/questions/2026-12.md#q833) | The game (Dec 27 2026, built): what is still yours to choose. |
 | [832](docs/questions/2026-12.md#q832) | SLAM app, the client cycle for a coach (Dec 27 2026, built): what is still yours to choose. |

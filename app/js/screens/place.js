@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The page of one of the five places (places.js): its screens as a list of rows. A whole row is the target. On My
 // money each row carries its number, so the page is also the picture at a glance.
-import { h, btn, rail, mount } from '../ui.js?v=24316785';
-import * as store from '../store.js?v=24316785';
-import { PLACES } from '../places.js?v=24316785';
-import { moneyIn, moneyOut } from '../math/stuff.js?v=24316785';
-import { totals } from '../math/waits.js?v=24316785';
-import { money } from '../math/fmt.js?v=24316785';
+import { h, btn, rail, mount } from '../ui.js?v=fdb502f6';
+import * as store from '../store.js?v=fdb502f6';
+import { PLACES } from '../places.js?v=fdb502f6';
+import { moneyIn, moneyOut } from '../math/stuff.js?v=fdb502f6';
+import { totals } from '../math/waits.js?v=fdb502f6';
+import { money } from '../math/fmt.js?v=fdb502f6';
 
 // The number beside a My money row: what the math says, or nothing when there is none yet.
 function amounts(p) {

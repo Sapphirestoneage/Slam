@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Time off from work, saved in the plan or tried out: which pay stops, what a month of it costs, what it does to the months
 // ahead (sims.js EFFECTS) and its simulator. What the plan looks like in such a month is forecast.js timeOff. Pure.
-import { usableCash, bucket, takeHome, spending, minimums, couple, payOf } from './picture.js?v=24316785';
-import { sources, monthly } from './income.js?v=24316785';
-import { retirement } from './retire.js?v=24316785';
-import { drawTax } from './debt.js?v=24316785';
-import { putsIn } from './forecast.js?v=24316785';
-import { once, shift, most } from './sims.js?v=24316785'; // each uses the other only inside a function
-import { simWaits } from './waits.js?v=24316785';
-import { money } from './fmt.js?v=24316785';
+import { usableCash, bucket, takeHome, spending, minimums, couple, payOf } from './picture.js?v=fdb502f6';
+import { sources, monthly } from './income.js?v=fdb502f6';
+import { retirement } from './retire.js?v=fdb502f6';
+import { drawTax } from './debt.js?v=fdb502f6';
+import { putsIn } from './forecast.js?v=fdb502f6';
+import { once, shift, most } from './sims.js?v=fdb502f6'; // each uses the other only inside a function
+import { simWaits } from './waits.js?v=fdb502f6';
+import { money } from './fmt.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // It stops pay for work: a job, gigs, a side business, work-study, an assistantship, and unemployment, which asks that you

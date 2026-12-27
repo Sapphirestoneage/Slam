@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The statements (net worth, monthly cash flow, investments, the money log, key dates) and "which date do you want to
 // be more sure about?", which ranks the guesses that move that date. Numbers come from math/; this file only lays them out.
-import { h, btn, chip, bar, back, mount, math } from '../ui.js?v=24316785';
-import * as store from '../store.js?v=24316785';
-import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=24316785';
+import { h, btn, chip, bar, back, mount, math } from '../ui.js?v=fdb502f6';
+import * as store from '../store.js?v=fdb502f6';
+import { ACCOUNT_KINDS, GONE } from '../math/rules.js?v=fdb502f6';
 import {
   takeHome,
   leftOver,
@@ -14,16 +14,16 @@ import {
   soFar,
   business,
   couple,
-} from '../math/picture.js?v=24316785';
-import { payRows } from '../math/tax.js?v=24316785';
-import { keyDates } from '../math/outlook.js?v=24316785';
-import { notCounted } from '../math/waits.js?v=24316785';
-import { rankFor } from '../math/sharpen.js?v=24316785';
-import { answers } from '../flow.js?v=24316785';
-import { labelOf, nameIn } from '../math/flow.js?v=24316785';
-import { money, monthYear, addMonths } from '../math/fmt.js?v=24316785';
-import { logCard, investCard } from './keep.js?v=24316785';
-import { timeOff } from '../math/forecast.js?v=24316785';
+} from '../math/picture.js?v=fdb502f6';
+import { payRows } from '../math/tax.js?v=fdb502f6';
+import { keyDates } from '../math/outlook.js?v=fdb502f6';
+import { notCounted } from '../math/waits.js?v=fdb502f6';
+import { rankFor } from '../math/sharpen.js?v=fdb502f6';
+import { answers } from '../flow.js?v=fdb502f6';
+import { labelOf, nameIn } from '../math/flow.js?v=fdb502f6';
+import { money, monthYear, addMonths } from '../math/fmt.js?v=fdb502f6';
+import { logCard, investCard } from './keep.js?v=fdb502f6';
+import { timeOff } from '../math/forecast.js?v=fdb502f6';
 
 const line = (label, amt, cls = '') => h('li', { class: cls }, h('span', {}, label), h('strong', {}, money(amt)));
 let picked = null;

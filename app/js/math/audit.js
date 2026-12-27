@@ -2,11 +2,11 @@
 // The audit: is every number in the plan still true? Each number has an age (the day it last changed) and a sureness
 // (Guess, Close, Exact). Balances go stale after about a month, pay and spending after six, the rest after a year.
 // The Profile page reads from here too: every answer in its group. Pure.
-import { steps, answers, answered, laterLevels, shortOf } from '../flow.js?v=24316785';
-import { labelOf, MONTHS_FOR } from './flow.js?v=24316785';
-import { sourceChecks, sourceName, monthly } from './income.js?v=24316785';
-import { GONE, DEBT_KINDS } from './rules.js?v=24316785';
-import { REF } from './ref.js?v=24316785';
+import { steps, answers, answered, laterLevels, shortOf } from '../flow.js?v=fdb502f6';
+import { labelOf, MONTHS_FOR } from './flow.js?v=fdb502f6';
+import { sourceChecks, sourceName, monthly } from './income.js?v=fdb502f6';
+import { GONE, DEBT_KINDS } from './rules.js?v=fdb502f6';
+import { REF } from './ref.js?v=fdb502f6';
 import {
   spending,
   afterRate,
@@ -16,10 +16,10 @@ import {
   promoLeft,
   takeHome,
   business,
-} from './picture.js?v=24316785';
-import { GOALS } from './goalplans.js?v=24316785';
-import { totals } from './waits.js?v=24316785';
-import { money, pct, num } from './fmt.js?v=24316785';
+} from './picture.js?v=fdb502f6';
+import { GOALS } from './goalplans.js?v=fdb502f6';
+import { totals } from './waits.js?v=fdb502f6';
+import { money, pct, num } from './fmt.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 export const STALE = { balance: 35, flow: 180, other: 365 };
@@ -302,7 +302,7 @@ export function profile(p, data, now = new Date()) {
         PLACE[s.key] ??
         (PAY.test(s.key) ? 'tax' : LATER.test(s.key) ? 'later' : /^goal_|^save_now$/.test(s.key) ? 'goals' : null);
       // A round added later with no place of its own lands in Protection and papers, so nothing told is left off.
-      (rows[g ?? BY_ROUND[s.round] ?? s.round] ?? rows.safe).push(fromQ(s));
+      (rows[g ?? BY_ROUND[s.part ?? s.round] ?? s.part ?? s.round] ?? rows.safe).push(fromQ(s));
       continue;
     }
     if (s.q.fill) continue; // the amounts visit of the same list: its lines are already on the page

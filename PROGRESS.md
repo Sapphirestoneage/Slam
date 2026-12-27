@@ -21,7 +21,10 @@
   counts for good. Hand sums: `game/tests/debt-payment-in-spending.js`. What it could be does not count these payments: it
   counts only what the player taps. The release step of the big launch stopped on a test file whose name ended with
   `-test.js`; it has a new name (`money-numbers-by-hand.js`).
-- **Next:** nothing is started. What testers left is in `docs/vision-1/JOINED-TRY.md` and questions 830 to 834. SLAM-GAME-ALL-1
+- **Dec 27 2026, on beta, not live: three-pass onboarding.** A switch on the plan (`p.way`) sorts the same questions into three
+  passes (`passes` in `app/data/questions.json`), with a page at the end of each and one new question, the rate of each debt.
+  Off, nothing changes. Walk: `node tools/e2e/passes_walk.cjs`. Question 835.
+- **Next:** nothing else is started. What testers left is in `docs/vision-1/JOINED-TRY.md` and questions 830 to 834. SLAM-GAME-ALL-1
   has these rows left: the community cost-of-living planner, 11 strategies that wait for a source, and savings rate by age.
 
 ## SLAM-APP-ALL-1 checklist (started Dec 27 2026)

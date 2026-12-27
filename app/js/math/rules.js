@@ -158,6 +158,7 @@ export const STATUSES = {
   ],
 };
 export const GONE = ['paid', 'closed'];
+export const NO_RATE = ['medical', 'bnpl', 'family']; // kinds of debt that charge no interest
 
 // Jobs a line can have (Eli, Dec 2 2026). One main hub and one main card at most. The list order is the ranking.
 export const JOBS = {

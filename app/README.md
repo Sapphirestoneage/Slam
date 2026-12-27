@@ -131,6 +131,7 @@ The parts you will meet most:
 | `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
 | `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. A month that is short comes first (`gapFirst`): `gapNote` is what After work stops and Random markets say then. |
 | `js/math/five.js` | The five numbers beside the questions (left each month, cushion, high-interest debt, retirement number, net worth), each typical, rough, solid or waiting, and the graph that closes each part of the questions. |
+| `js/math/passes.js` | The end of each of the three passes: everything there is on one page, the guess at what is left each month, the homework, and where each pass stands. |
 | `js/math/path.js` | The SLAM path: the steps in order, and which one you are on. “Any job will do” and “Saving can stop” stand in the order this plan reaches them. |
 | `js/math/shared/taxcore.js` | Shared core (a copy, do not edit): tax by brackets, the Child Tax Credit, the earned income credit. |
 | `js/math/shared/socialsecurity.js` | Shared core (a copy, do not edit): Social Security's own rules. |
@@ -267,6 +268,7 @@ The parts you will meet most:
 | `js/screens/ledger-add.js` | The foot of a list page: add lines by kind, and the way on (never held back by a blank). |
 | `js/screens/five.js` | The five numbers on screen: beside the question on a wide screen, one slim line under it on a phone, and on the call page. |
 | `js/screens/states.js` | Now, Could be, Planned as three small chips under a number. A tap opens how each was read. |
+| `js/screens/pass.js` | Three-pass onboarding (`p.way`, `passes` in `data/questions.json`): the switch on On a call, the link `#/three` that turns it on, and the page at the end of each pass. |
 | `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |

@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Three screens of road 2 ("from your papers"), each one question of data/questions.json drawn by screens/ask.js:
+// Four screens of road 2 ("from your papers"), each one question of data/questions.json drawn by screens/ask.js:
 //   group  several short questions on one screen, one row of taps each (the three quick checks, what is in place)
 //   split  the rough total for spending as its groups, typical amounts in grey that add up to it (math/guess.js)
+//   rates  the rate of each debt that charges one (asked in the three passes alone)
 //   pad    one balance at a time over every account and debt that has none, on the "Read it to me" number pad
-import { h, btn, chip } from '../ui.js?v=24316785';
-import * as store from '../store.js?v=24316785';
-import { terms } from '../terms.js?v=24316785';
-import { shortOf } from '../flow.js?v=24316785';
-import { money, typed } from '../math/fmt.js?v=24316785';
-import { splitOf } from '../math/guess.js?v=24316785';
-import { labelOf } from '../math/flow.js?v=24316785';
-import { GONE } from '../math/rules.js?v=24316785';
-import { tapKey, keyPad } from './docs-call.js?v=24316785';
+import { h, btn, chip } from '../ui.js?v=fdb502f6';
+import * as store from '../store.js?v=fdb502f6';
+import { terms } from '../terms.js?v=fdb502f6';
+import { shortOf, noRateYet } from '../flow.js?v=fdb502f6';
+import { money, typed, pct } from '../math/fmt.js?v=fdb502f6';
+import { splitOf } from '../math/guess.js?v=fdb502f6';
+import { labelOf } from '../math/flow.js?v=fdb502f6';
+import { RATE_CHIPS, RATE_DEFAULT } from '../lists.js?v=fdb502f6';
+import { GONE } from '../math/rules.js?v=fdb502f6';
+import { tapKey, keyPad } from './docs-call.js?v=fdb502f6';
 
 const UNSURE = ['idk', 'unsure'];
 const has = (p, k) => p.a[k] != null || p.st?.[k] === 'skip';
@@ -168,6 +170,65 @@ export function pad(step, p, done, next) {
     wrap.replaceChildren(box);
     // The pad takes the keyboard, so digits and Enter work without a tap on it first.
     if (wrap.isConnected) box.focus({ preventScroll: true });
+  };
+  draw();
+  return wrap;
+}
+
+// Pass 3 of the three passes: the rate of each debt that charges one, as taps. "Not sure" leaves the typical rate
+// standing in (picture.js rateOf), and the statement stays on the list of what to gather.
+export function rates(step, p, done, next) {
+  const ids = noRateYet(p).map(d => d.id),
+    unsure = new Set(),
+    wrap = h('div', { class: 'qrows' });
+  const draw = () => {
+    const mine = store.get().debts.filter(d => ids.includes(d.id)),
+      wait = mine.filter(d => !d.promo && !d.pif && typeof d.rate !== 'number' && !unsure.has(d.id)).length;
+    const set = (d, to) => {
+      unsure.delete(d.id);
+      store.change(
+        pp => {
+          const y = pp.debts.find(x => x.id === d.id);
+          delete y.rate;
+          delete y.promo;
+          delete y.pif;
+          Object.assign(y, to);
+          if (to.rate != null) y.st = { ...(y.st || {}), rate: 'guess' };
+        },
+        `Rate of ${labelOf(d)}`,
+        true
+      );
+      if (!Object.keys(to).length) unsure.add(d.id);
+      draw();
+    };
+    wrap.replaceChildren(
+      ...mine.map(d =>
+        h(
+          'section',
+          { class: 'qrow' },
+          h('h2', {}, labelOf(d)),
+          h(
+            'div',
+            { class: 'chips wrap' },
+            d.kind === 'card' ? chip('Paid in full each month', null, !!d.pif, () => set(d, { pif: true })) : null,
+            chip('0% for now', null, !!d.promo, () => set(d, { promo: true, rate: 0 })),
+            (RATE_CHIPS[d.kind] ?? RATE_DEFAULT).map(r =>
+              chip(pct(r), null, !d.promo && d.rate === r, () => set(d, { rate: r }))
+            ),
+            chip('Not sure', null, unsure.has(d.id), () => set(d, {}))
+          )
+        )
+      ),
+      btn(
+        'Next',
+        () => {
+          store.change(pp => void (pp.a.rates_done = true), null, true, false);
+          next();
+        },
+        'primary wide',
+        { disabled: wait ? true : null }
+      )
+    );
   };
   draw();
   return wrap;

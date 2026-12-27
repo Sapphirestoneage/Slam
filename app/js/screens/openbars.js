@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The slim lines about what the plan does not know yet: questions still open or skipped, numbers that are still
 // guesses, and lines of the lists with no amount. Each is one sentence and the buttons that fix it.
-import { h, btn } from '../ui.js?v=24316785';
-import { stillOpen, shortOf } from '../flow.js?v=24316785';
-import { roughLine } from '../math/rough.js?v=24316785';
-import { labelOf } from '../math/flow.js?v=24316785';
-import { notCounted } from '../math/waits.js?v=24316785';
-import * as store from '../store.js?v=24316785';
+import { h, btn } from '../ui.js?v=fdb502f6';
+import { stillOpen, shortOf } from '../flow.js?v=fdb502f6';
+import { roughLine } from '../math/rough.js?v=fdb502f6';
+import { labelOf } from '../math/flow.js?v=fdb502f6';
+import { notCounted } from '../math/waits.js?v=fdb502f6';
+import * as store from '../store.js?v=fdb502f6';
 
 // Jumped ahead of the questions, or skipped some: one line that says how many are open, the way back to where the
 // person left off, and one button for each area with something open or skipped. Gone once all are answered.
@@ -81,7 +81,7 @@ export function placeBlanks(root, go, route) {
   const p = store.get(),
     main = root.querySelector('main');
   if (!main || !(p.started || p.revealed) || root.querySelector('.blanksbar')) return;
-  if (/^(q\/|start|signin|settings|coach|editor|join|s\/|glossary)/.test(route)) return;
+  if (/^(q\/|pass\/|start|signin|settings|coach|editor|join|s\/|glossary)/.test(route)) return;
   // The page's name: its title, or the one in the top bar when the page has no title of its own.
   const h1 = main.querySelector('h1'),
     name = h1?.firstChild?.textContent || root.querySelector('header.bar strong')?.textContent || '',

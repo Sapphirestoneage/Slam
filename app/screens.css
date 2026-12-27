@@ -2231,3 +2231,11 @@ input.amtbox {
   display: grid;
   gap: 6px;
 }
+
+/* The three passes (screens/pass.js): the switch on On a call. */
+.passcard {
+  margin-bottom: 12px;
+}
+.passcard .taprow {
+  border: 0;
+}

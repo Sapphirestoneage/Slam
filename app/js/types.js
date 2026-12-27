@@ -122,6 +122,8 @@
  * @property {Record<string, string>} [when] The day each answer last changed, by question id. For the audit.
  * @property {string[]} [days] Every day an answer or a balance was given or changed (store.js). For the days count.
  * @property {boolean} [revealed] The plan has been shown once: the menu is open from then on.
+ * @property {string} [way] How the questions are asked: 'three' for the three passes (data.passes). Left out: the usual way.
+ * @property {string} [guessed] The three passes: what the person guessed is left each month, before they saw it (math/passes.js).
  * @property {Record<string, string>} [saw] The graph at the end of a part of the questions, by part: the day it was shown.
  * @property {string} [mode] Which benchmarks the ratios use: 'traditional' or 'fire'.
  * @property {{v: number, at: string}[]} [feels] Each answer to "How do you feel about money?", 1 to 5, with its date.

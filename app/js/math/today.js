@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the Today and Path screens show: the short answer to "Am I okay?", and each step of the path with how far
 // along it is and when it is expected. Pure: the screens only draw what this returns.
-import { path, currentStep } from './path.js?v=24316785';
-import { forecast, timeOff } from './forecast.js?v=24316785';
-import { outlook, debtDates } from './outlook.js?v=24316785';
-import { retirement } from './retire.js?v=24316785';
-import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth, val } from './picture.js?v=24316785';
-import { notCounted, gapFirst, retireBlank, DATE_READS } from './waits.js?v=24316785';
-import { ladder, retiredDraw, incomeCovers } from './flow.js?v=24316785';
-import { safeToSpend, nextGoal } from './safe.js?v=24316785';
-import { addMonths, monthYear, money, pct } from './fmt.js?v=24316785';
-import { candidates } from './moves.js?v=24316785';
-import { DEBT_KINDS, RULES } from './rules.js?v=24316785';
-import { drawTile } from './retired.js?v=24316785';
-import { netWorthPath } from './live.js?v=24316785';
+import { path, currentStep } from './path.js?v=fdb502f6';
+import { forecast, timeOff } from './forecast.js?v=fdb502f6';
+import { outlook, debtDates } from './outlook.js?v=fdb502f6';
+import { retirement } from './retire.js?v=fdb502f6';
+import { littleE, bigE, leftOver, minimums, toPay, isHeavy, netWorth, val } from './picture.js?v=fdb502f6';
+import { notCounted, gapFirst, retireBlank, DATE_READS } from './waits.js?v=fdb502f6';
+import { ladder, retiredDraw, incomeCovers } from './flow.js?v=fdb502f6';
+import { safeToSpend, nextGoal } from './safe.js?v=fdb502f6';
+import { addMonths, monthYear, money, pct } from './fmt.js?v=fdb502f6';
+import { candidates } from './moves.js?v=fdb502f6';
+import { DEBT_KINDS, RULES } from './rules.js?v=fdb502f6';
+import { drawTile } from './retired.js?v=fdb502f6';
+import { netWorthPath } from './live.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 const SHORT = 'The month is short right now';

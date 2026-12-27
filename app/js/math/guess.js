@@ -2,10 +2,10 @@
 // One rough total, and the real lines under it. The guess stays the total until the lines fill it: guess $2,500 with
 // rent $1,400 and food $500 is "$1,900 identified, $600 not yet accounted for". When the lines pass the guess, the
 // lines win and the overage shows. The same rule for money in, money out, what you owe and the cash you have.
-import { money, pct } from './fmt.js?v=24316785';
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE, RULES, levelPayment } from './rules.js?v=24316785';
+import { money, pct } from './fmt.js?v=fdb502f6';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, RULES, levelPayment } from './rules.js?v=fdb502f6';
 // picture.js reads this file too: each uses the other only inside a function, never while loading.
-import { minimumOf } from './picture.js?v=24316785';
+import { minimumOf } from './picture.js?v=fdb502f6';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // The answer that holds each rough total, by what it is the total of.

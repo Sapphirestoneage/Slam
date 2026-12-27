@@ -16,7 +16,7 @@ export const PLACES = [
     icon: 'M3 7h18v12H3zM3 11h18M16 15h2',
     says: 'The one place your numbers are changed. Everything else is worked out from here.',
     lines: [
-      ['call', 'On a call: what to ask next'],
+      ['call', 'On a call: what to ask next', 'What to ask next, and the switch for three-pass onboarding.'],
       ['gather', 'What to gather'],
       ['docs', 'Bring your documents'],
       ['in', 'Money in'],

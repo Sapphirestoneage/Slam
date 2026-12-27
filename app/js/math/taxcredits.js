@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The credits, one function each: children, earned income, care, education, saving, and the premium credit for a
 // marketplace health plan. The amounts come from ref.js and payref.js. Used by tax.js and stopwork.js. Pure.
-import { REF } from './ref.js?v=24316785';
-import { PAY } from './payref.js?v=24316785';
-import { childTaxCredit, eitcOf } from './shared/taxcore.js?v=24316785';
+import { REF } from './ref.js?v=fdb502f6';
+import { PAY } from './payref.js?v=fdb502f6';
+import { childTaxCredit, eitcOf } from './shared/taxcore.js?v=fdb502f6';
 
 // The Child Tax Credit and the earned income credit come from the shared core (shared/taxcore.js): one function each
 // for the web app, the game and this app. These lines only hand them this app's numbers (t: the year's tax rules).

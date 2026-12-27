@@ -10,18 +10,17 @@
 //   find  where to get it                       to    the screen that takes it in
 //   auto  true when the plan already holds what the paper gives: the line ticks itself, nobody has to
 //   done  auto, or the person tapped "I have it"        na  the person tapped "Not for me"
-import { ACCOUNT_KINDS, DEBT_KINDS, GONE } from './rules.js?v=24316785';
-import { couple, SPEND_KEYS } from './picture.js?v=24316785';
-import { itemName } from '../flow.js?v=24316785';
-import { money } from './fmt.js?v=24316785';
-import { INST_BY_KIND } from '../lists.js?v=24316785';
-import { GROUPS, cardOf } from './doclist.js?v=24316785';
-import { rankGuesses } from './sharpen.js?v=24316785';
-import { TOTAL } from './guess.js?v=24316785';
+import { ACCOUNT_KINDS, DEBT_KINDS, GONE, NO_RATE } from './rules.js?v=fdb502f6';
+import { couple, SPEND_KEYS } from './picture.js?v=fdb502f6';
+import { itemName } from '../flow.js?v=fdb502f6';
+import { money } from './fmt.js?v=fdb502f6';
+import { INST_BY_KIND } from '../lists.js?v=fdb502f6';
+import { GROUPS, cardOf } from './doclist.js?v=fdb502f6';
+import { rankGuesses } from './sharpen.js?v=fdb502f6';
+import { TOTAL } from './guess.js?v=fdb502f6';
 
 /** @typedef {import('../types.js').Plan} Plan */
 
-const NO_RATE = ['medical', 'bnpl', 'family']; // kinds of debt that charge no interest
 // What a line still needs, ranked. now: only the balance (the plan can't guess it). later: everything with a fair
 // stand-in (a blank rate uses the typical one, a blank minimum is estimated) plus bank and fee. Paid off or closed:
 // nothing. A $0 balance needs no rate or minimum at all.
