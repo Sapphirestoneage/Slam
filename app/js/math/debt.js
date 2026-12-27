@@ -2,7 +2,7 @@
 // Debt payoff, highest rate first (avalanche). Each month: interest goes on, each debt gets its own payment, then the
 // extra (plus any payment freed by a debt already gone) goes to the first debt in line. Same method as payoffPlan in
 // js/math/debt.js (checked in app/test/parity.test.js).
-import { RULES } from './rules.js?v=2290ca62';
+import { RULES, GONE } from './rules.js?v=2290ca62';
 import {
   minimumOf,
   rateOf,
@@ -13,10 +13,12 @@ import {
   isHeavy,
   blankDebts,
   leftOver,
+  takeHome,
+  cashInterest,
   val,
 } from './picture.js?v=2290ca62';
 import { money } from './fmt.js?v=2290ca62';
-import { ladder, retiredDraw } from './flow.js?v=2290ca62';
+import { ladder, retiredDraw, hubBuffer } from './flow.js?v=2290ca62';
 // forecast.js reads this file too: each uses the other only inside a function, never while loading.
 import { walk, lifeChanges, timeOff } from './forecast.js?v=2290ca62';
 import { notCounted } from './waits.js?v=2290ca62';
@@ -139,6 +141,33 @@ export function cashToDebt(p, first = null, name = '') {
       : `You hold ${money(Math.floor(ld.over))} in cash above your full emergency fund, and this debt costs more than ` +
         'cash earns. It comes before moving cash to a savings account. ',
   };
+}
+
+// Cash resting at under 1% that can move to high-yield savings: less what has to stay in checking (the hub's month of
+// bills, or a month of what goes out) and less the cash that goes on high-interest debt first, in hundreds. One figure
+// for the thing to do, its dollar tag (worth.js) and the chores card (depth.js).
+//   rate   the rate typed on their own high-yield account less what the cash earns now, else the usual gap (rules.js)
+//   year   what the move adds in a year. A month that is short draws the cash down, so each month only what is still
+//          there earns. Someone retired who lives on what is invested leaves it where it is.
+/** @param {Plan} p */
+export function restingCash(p, now = new Date()) {
+  const { low, lowRate } = cashInterest(p),
+    left = leftOver(p).v,
+    off = timeOff(p, now),
+    buf = hubBuffer(p),
+    keep = buf.v ?? (left == null ? 0 : takeHome(p).v - left),
+    more = buf.hub ? Math.max(0, keep - (buf.hub.bal ?? 0)) : keep,
+    v = Math.max(0, Math.floor((low - more - (cashToDebt(p)?.v ?? 0)) / 100) * 100),
+    own = (p.accounts ?? []).find(x => x.kind === 'hysa' && !x.biz && !GONE.includes(x.status)) ?? null,
+    rate = own?.apy != null ? own.apy - lowRate : RULES.hassle.yieldGap,
+    drain = m => (off && m < off.months ? off.short : retiredDraw(p)?.ok ? 0 : Math.max(0, -(left ?? 0)));
+  let there = v,
+    sum = 0;
+  for (let m = 0; m < 12; m += 1) {
+    sum += there;
+    there = Math.max(0, there - drain(m));
+  }
+  return { v, low: v ? low : null, keep, own, rate, year: (sum / 12) * rate, drained: there < v };
 }
 
 // What money out of investments can cost on top, said and not counted.

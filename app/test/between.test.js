@@ -399,6 +399,7 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   assert.deepEqual(of('results'), [
     'path',
     'progress',
+    'finish',
     'onepage',
     'valuesplan',
     'tasks',

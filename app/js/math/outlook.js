@@ -384,7 +384,8 @@ export function checkin(p, now = new Date()) {
     last = h[h.length - 1],
     prev = h[h.length - 2],
     days = last ? Math.floor((now.getTime() - new Date(last.at).getTime()) / 864e5) : null;
-  const by = k => last[k] - prev[k],
+  // An amount missing at either check-in has no change (null): a blank is never a zero to count from.
+  const by = k => (last[k] == null || prev[k] == null ? null : last[k] - prev[k]),
     moved = last && prev ? { since: prev.at, nw: by('nw'), owe: by('owe'), cash: by('cash'), inv: by('inv') } : null;
   return { count: h.length, days, due: days == null || days >= 30, moved, history: h };
 }

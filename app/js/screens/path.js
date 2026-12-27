@@ -16,7 +16,7 @@ import { safety } from '../math/outlook.js?v=2290ca62';
 import { sharpenCard } from './outlook.js?v=2290ca62';
 import { overTime } from './charts.js?v=2290ca62';
 import { taxCard, debtCard, flowCard, bizCard, sharpen } from './plan-cards.js?v=2290ca62';
-import { moveCard } from './plan.js?v=2290ca62';
+import { moveCard } from './movecard.js?v=2290ca62';
 import { money, pct } from '../math/fmt.js?v=2290ca62';
 
 export function pathScreen(root, data, go) {

@@ -8,6 +8,8 @@
 import { h, btn, rail, mount, toast } from '../ui.js?v=2290ca62';
 import * as store from '../store.js?v=2290ca62';
 import { gatherRanked, gatherText, STATUS } from '../math/gather.js?v=2290ca62';
+import { gatherWorth } from '../math/worth.js?v=2290ca62';
+import { sizeLine } from './movecard.js?v=2290ca62';
 
 // Tick a line by hand, or take the tick back (how: 'have', 'na' or null).
 const mark = (id, how, again) => {
@@ -70,7 +72,8 @@ export function gatherCard(go) {
 function gatherScreen(root, go) {
   const again = () => gatherScreen(root, go),
     g = gatherRanked(store.get()),
-    open = g.items.filter(i => !i.done && !i.na),
+    // Each open paper with the dollars that ride on it (math/worth.js), beside what it can move.
+    open = gatherWorth(store.get(), g.items).filter(i => !i.done && !i.na),
     done = g.items.filter(i => i.done),
     na = g.items.filter(i => i.na);
   const quietFrom = open.length - g.barely; // the open items from here down barely move the plan
@@ -107,8 +110,8 @@ function gatherScreen(root, go) {
       h(
         'p',
         { class: 'muted small' },
-        'The most useful ones are first. We never ask for a bank login or a password: you sign in yourself, ' +
-          'then bring back a picture, a file or the number.'
+        'The most useful ones are first. The dollars are what changes in your plan if that number is 25% off. ' +
+          'We never ask for a bank login or a password: you sign in yourself, then bring back a picture, a file or the number.'
       ),
       btn('Bring your documents: let a file fill the numbers in', () => go('docs'), 'ghost small'),
       open.length ? btn('Copy the list as a message', copyList, 'ghost small') : null,
@@ -118,6 +121,7 @@ function gatherScreen(root, go) {
           'section',
           { class: 'card need' },
           h('strong', {}, i.what, ' ', i.status ? h('span', { class: `pill ${PILL[i.status]}` }, i.status) : null),
+          sizeLine({}, i.tag),
           h('p', {}, i.needs?.length ? `Still needed: ${i.needs.join(', ')}.` : i.why),
           h('p', { class: 'muted small' }, i.worth),
           h('details', { class: 'where' }, h('summary', {}, 'Where to find it'), h('p', { class: 'muted' }, i.find)),

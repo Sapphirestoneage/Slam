@@ -85,12 +85,19 @@ test('what a line is worth: the most plan-moving first, and a count of those tha
   assert.equal(r.items[0].id, 'debt:c1');
   assert.match(r.items[0].worth, /^Not counted yet/);
   // With a rough total standing in for it, the dates can be worked out, and the loan's guess is what moves them.
+  // Spending is told too here, or the bank statements would come first: what is left each month waits for them.
   const rough = base();
   rough.a.owe_total = 21000;
+  rough.a.spend_total = 3000;
   settle(rough);
   const top = gatherRanked(rough, now).items[0];
   assert.equal(top.id, 'debt:s1');
   assert.match(top.worth, /debt-free date/);
+  // No spending told at all: the bank statements come right after the line with no balance, never "a guess is fine".
+  assert.equal(r.items[1].id, 'bank');
+  assert.match(r.items[1].worth, /^Not counted yet: what is left each month waits for it\.$/);
+  // The match page is never "it barely moves your plan" beside its dollars: it can come first on the road.
+  assert.equal(r.items.find(i => i.id === 'match').worth, 'It says how much to put in at work to get all of it.');
   for (let i = 1; i < r.items.length; i++) assert.ok(r.items[i - 1].score >= r.items[i].score);
   assert.equal(r.barely, r.items.filter(i => i.score === 0 && !i.done && !i.na).length);
   assert.ok(r.barely > 0 && r.barely < r.items.length);

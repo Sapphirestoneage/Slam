@@ -29,7 +29,7 @@ export function guesses(p) {
   return out;
 }
 
-const setOn = (q, g, f) => {
+export const setOn = (q, g, f) => {
   if (g.path[0] === 'a') q.a[g.path[1]] = q.a[g.path[1]] * f || (f > 1 ? 1 : 0);
   else {
     const x = q[g.path[0]].find(y => y.id === g.path[1]);

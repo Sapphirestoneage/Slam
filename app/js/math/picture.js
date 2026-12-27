@@ -383,13 +383,14 @@ export function cashInterest(p) {
     x =>
       !x.biz && !GONE.includes(x.status) && (ACCOUNT_KINDS[x.kind] ?? {}).bucket === 'cash' && typeof x.bal === 'number'
   );
-  const year = xs.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
-    low = xs
-      .filter(x => (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01 && x.role !== 'hub')
-      .reduce((s, x) => s + x.bal, 0);
+  const earns = list => list.reduce((s, x) => s + x.bal * (x.apy ?? 0), 0),
+    year = earns(xs),
+    under = xs.filter(x => (x.apy ?? (x.kind === 'hysa' ? 1 : 0)) < 0.01 && x.role !== 'hub'),
+    low = under.reduce((s, x) => s + x.bal, 0);
   return {
     v: year,
     low,
+    lowRate: low ? earns(under) / low : 0, // what that cash earns now
     how:
       `${xs.map(x => `${money(x.bal)} x ${((x.apy ?? 0) * 100).toFixed(2)}%`).join(' + ') || 'No cash accounts'} ` +
       `= ${money(year)} a year.`,

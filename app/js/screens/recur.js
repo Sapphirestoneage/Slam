@@ -21,6 +21,8 @@ import { library, scenCard, tryRow, graph, deckCard } from './decks.js?v=2290ca6
 import { stillCard } from './keep.js?v=2290ca62';
 
 const signed = v => (Math.round(v) === 0 ? 'the same' : `${v > 0 ? 'up' : 'down'} ${money(Math.abs(v))}`);
+// One change since the check-in before. An amount missing then or now has no change to show.
+const say = (name, v) => (v == null ? `${name} waits for an amount.` : `${name} is ${signed(v)}.`);
 const day = iso => dayMonth(new Date(`${iso}T12:00:00`));
 
 // On the plan: one slim line that says when the next check-in is.
@@ -113,7 +115,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
   };
   const m = c.moved,
     L = level(p),
-    hist = c.history,
+    hist = c.history.filter(s => s.nw != null), // a check-in with an amount missing has no point on the line
     au = audit(p, data, now);
   mount(
     root,
@@ -131,8 +133,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
             h(
               'p',
               { class: 'lead' },
-              `Net worth is ${signed(m.nw)}. Debt is ${signed(m.owe)}. Cash is ${signed(m.cash)}. ` +
-                `Invested is ${signed(m.inv)}.`
+              [say('Net worth', m.nw), say('Debt', m.owe), say('Cash', m.cash), say('Invested', m.inv)].join(' ')
             ),
             h(
               'p',
@@ -149,7 +150,7 @@ export function checkinScreen(root, go, data, now = new Date()) {
             lineChart({
               title: 'Net worth at each check-in',
               xs: hist.map((_, i) => i),
-              ys: hist.map(s => s.nw ?? 0),
+              ys: hist.map(s => s.nw),
               xLabel: i => day(hist[i].at),
               yLabel: money,
               tip: i => `${day(hist[i].at)}: ${money(hist[i].nw)}`,

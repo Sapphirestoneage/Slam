@@ -10,8 +10,7 @@ import { arrived } from './places.js?v=2290ca62';
 import { steps, nextOpen } from './flow.js?v=2290ca62';
 import * as live from './live.js?v=2290ca62';
 
-// Each screen is fetched the first time it is opened, so a first visit downloads Start and little else. Once the
-// first screen is up, the rest are fetched in the background (warm, below), so no later tap has to wait.
+// A screen's file is fetched when first opened; once the first screen is up, the rest follow in the background (warm).
 const S = {
   start: () => import('./screens/start.js?v=2290ca62'),
   place: () => import('./screens/place.js?v=2290ca62'),
@@ -20,6 +19,7 @@ const S = {
   docs: () => import('./screens/docs.js?v=2290ca62'),
   progress: () => import('./screens/progress.js?v=2290ca62'),
   daily: () => import('./screens/daily.js?v=2290ca62'),
+  finish: () => import('./screens/finish.js?v=2290ca62'),
   paycheck: () => import('./screens/paycheck.js?v=2290ca62'),
   taxview: () => import('./screens/taxview.js?v=2290ca62'),
   statements: () => import('./screens/statements.js?v=2290ca62'),
@@ -53,17 +53,8 @@ const S = {
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
 // Screens whose file, address and drawing function share one name.
-const HERE = ['call', 'gather', 'docs', 'progress', 'daily', 'paycheck', 'taxview', 'values', 'valuesplan'];
+const HERE = ['call', 'gather', 'docs', 'progress', 'finish', 'daily', 'paycheck', 'taxview', 'values', 'valuesplan'];
 const root = document.getElementById('app');
-// After "I did this": the line that asks for the new number, so the plan stays true.
-const CATCH = {
-  littlee: 'Nice. You moved money into savings. Update the balance so the plan can see it.',
-  bige: 'Nice. Your emergency fund grew. Update the balance so the plan can see it.',
-  heavy: 'Noted. Every spare dollar goes to this debt. Update what is left when it changes, so the dates move.',
-  invest: 'Nice. Update how much goes to retirement each month.',
-  freeup: 'Nice. Update your Fun and everything else number to what it is now.',
-  any: 'Nice. Update this answer so your plan stays true.',
-};
 let data = null,
   viewing = null,
   callStart = null; // the client's plan as it was when the coach opened it: the recap says what changed since
@@ -90,9 +81,9 @@ async function screen(route, qs, p) {
     return () => draw(m);
   };
   if (route.startsWith('q/')) {
-    const note = from === 'done' ? CATCH[qs.get('m')] || CATCH.any : null;
+    const note = m => (from === 'done' ? m.CATCH[qs.get('m')] || m.CATCH.any : null);
     return open('ask', m =>
-      m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note, qs.get('open'), qs.get('name'))
+      m.ask(root, data, decodeURIComponent(route.slice(2)), go, from, note(m), qs.get('open'), qs.get('name'))
     );
   }
   if (route.startsWith('see/') && p.started) return open('part', m => m.partScreen(root, data, go, part));
@@ -154,7 +145,7 @@ async function screen(route, qs, p) {
       });
     });
   if (route === 'session' && viewing && store.peeking())
-    return open('session', m => m.session(root, go, data, viewing));
+    return open('session', m => m.session(root, go, data, { ...viewing, before: callStart }));
   if (route === 'plan' && (p.started || store.peeking()))
     return open('plan', m => {
       m.plan(root, data, go);
@@ -170,7 +161,10 @@ async function screen(route, qs, p) {
               { class: 'row callbar' },
               live.modeSwitch(),
               btn('One-page plan', () => go('onepage'), 'ghost small'),
-              btn('End call', () => go('endcall'), 'primary small'),
+              // One ending: a session that is on ends on its own page, with its recap.
+              p.session
+                ? btn('Back to the session', () => go('session'), 'primary small')
+                : btn('End call', () => go('endcall'), 'primary small'),
               btn('Back to my clients', () => go('coach'), 'ghost small coachonly')
             )
           )

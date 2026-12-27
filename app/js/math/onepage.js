@@ -23,7 +23,7 @@ import { valuesLine } from './valuesplan.js?v=2290ca62';
 import { rankedGoals } from './life.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { DEBT_KINDS } from './rules.js?v=2290ca62';
-import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=2290ca62';
+import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed, plain } from './fmt.js?v=2290ca62';
 export { pieces };
 /** @typedef {import('../types.js').Plan} Plan */
 
@@ -40,16 +40,6 @@ const HOME = { rent: 'rents', own: 'owns a home', free: 'lives with family' };
 // A cautious return beside the plan's own: two points lower. If the plan holds there too, it is a sturdy one.
 const CAREFUL = 0.02;
 const list = v => [].concat(v ?? []);
-
-// The app's own names in the words of someone who has never opened it: the page is often read by a parent, a partner
-// or another adviser.
-const PLAIN = [
-  [/^Work optional \(FI\)$/, 'Work optional'],
-  [/^High-interest debt \(8% and up\) gone$/, 'High-interest debt gone'],
-  [/^Not yet accounted for paid off$/, 'The rest of what you owe paid off'],
-  [/your retirement number/, 'the amount you need'],
-];
-export const plain = s => PLAIN.reduce((t, [a, b]) => t.replace(a, b), s);
 
 // ---- The parts of the page ----
 /** @param {Plan} p */

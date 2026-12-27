@@ -68,21 +68,21 @@ test('one plan by hand: both tests start with $1,019,910 at 54, and the years be
     /^Start at 54 with \$1,019,910 \(your retirement number for stopping then\), as After work stops/
   );
 
-  // From today: $1,105.73 a month for 27 years at the plan's 7%. 1.07^27 = 6.21387 and 1.07^(1/12) - 1 = 0.00565415, so
-  // $1,105.73 x 5.21387 / 0.00565415 = $1,019,630, what the plan has at 54.
-  near((today.add.taxable + today.match) / 12, 1105.73, 0.01);
-  near(today.plan, 1019630);
-  // The middle one of the 1,000 markets has $661,771 at 54. At 4.26% a year: 1.0425938^27 = 3.08396, 1.0425938^(1/12) - 1
-  // = 0.00348202, and $1,105.73 x 2.08396 / 0.00348202 = $661,771.
+  // From today: $1,105.16 a month (the trip is counted at its price in two years, $3,030: laststeps.test.js) for 27 years at the plan's 7%. 1.07^27 = 6.21387 and 1.07^(1/12) - 1 = 0.00565415, so
+  // $1,105.16 x 5.21387 / 0.00565415 = $1,019,109, what the plan has at 54.
+  near((today.add.taxable + today.match) / 12, 1105.164, 0.01);
+  near(today.plan, 1019109, 2);
+  // The middle one of the 1,000 markets has $661,431 at 54, in step with what goes in (661,771 x 1,105.16 / 1,105.73). At 4.26% a year: 1.0425938^27 = 3.08396, 1.0425938^(1/12) - 1
+  // = 0.00348202, and $1,105.16 x 2.08396 / 0.00348202 = $661,431.
   const soon = runPlan(E, today);
-  assert.deepEqual([soon.of100, soon.atStop], [46, 661771]);
-  near(growthOf(0, 1105.7312, 27, 661771), 0.0426, 0.0001);
+  assert.deepEqual([soon.of100, soon.atStop], [46, 661431]);
+  near(growthOf(0, 1105.1641, 27, 661431), 0.0426, 0.0001);
   assert.equal(
     beforeSay(today, soon),
     'Your plan counts on 7% a year after inflation, every year. In the middle one of these markets the same money grew ' +
       'about 4.3% a year, so it has less at 54.'
   );
-  assert.match(soon.how, /^Start today with \$0, add \$1,106 a month \(the pace of your plan\) and stop work at 54\./);
+  assert.match(soon.how, /^Start today with \$0, add \$1,105 a month \(the pace of your plan\) and stop work at 54\./);
   assert.equal(beforeSay(f, made), '', 'at the stop age there are no years before it');
 });
 
@@ -114,18 +114,18 @@ test('every made-up client, at every age on offer: the two tests start from the 
 });
 
 test('another age than the one the plan gets there: the page says what the plan has by then', () => {
-  // The plan at 60: $1,656,000 to the nearest $1,000. At 45: $440,000, less than the $1,003,562 the number takes.
+  // The plan at 60: $1,656,000 to the nearest $1,000. At 45: $439,000, less than the $1,003,562 the number takes.
   const fc = forecast(starter(), NOW),
     late = both(starter(), { stop: 60 }).words,
     p = starter({ retire_age: 45 }),
     early = both(p, { stop: 45 });
-  near(fc.vals[33], 1656358, 1);
+  near(fc.vals[33], 1655573, 1);
   assert.deepEqual([late.less, late.say], [false, 'Your plan has more by then: about $1,656,000.']);
   near(early.replay.start, 1003562);
-  near(forecast(p, NOW).vals[18], 439696, 1);
+  near(forecast(p, NOW).vals[18], 439412, 2);
   assert.deepEqual(
     [early.words.less, early.words.say],
-    [true, 'Your plan has about $440,000 by then, so this tests that amount and not yet your plan.']
+    [true, 'Your plan has about $439,000 by then, so this tests that amount and not yet your plan.']
   );
   // A size picked to try is not called the retirement number: $32,400 / 5.2% = $623,077, and health on top.
   const tried = both(starter(), { draw: 0.052 });

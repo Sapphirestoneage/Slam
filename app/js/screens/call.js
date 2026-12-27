@@ -38,11 +38,14 @@ export function call(root, go, data, now = new Date()) {
       h('section', { class: 'card five across', 'aria-label': 'The five numbers' }, fiveList(p, go)),
       left.length ? h('p', { class: 'muted' }, left.join(', ') + '.') : null,
       h('h2', {}, 'Ask next'),
+      asks.some(x => x.worth)
+        ? h('p', { class: 'muted small' }, 'The dollars are what changes in the plan if that number is 25% off.')
+        : null,
       asks.length
         ? h(
             'ul',
             { class: 'list' },
-            asks.map(x => row(x.label, x.why, null, 'Ask', x.to, go))
+            asks.map(x => row(x.label, [x.why, x.worth?.line].filter(Boolean).join(' \u00b7 '), null, 'Ask', x.to, go))
           )
         : h('p', { class: 'muted' }, 'Nothing is open. Every answer is in.'),
       h('h2', {}, 'What they told you'),

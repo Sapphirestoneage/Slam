@@ -25,6 +25,16 @@ import { PARTS, partGraph } from '../math/five.js?v=2290ca62';
 import { typicalOf } from '../math/rough.js?v=2290ca62';
 import { terms } from '../terms.js?v=2290ca62';
 
+// After "I did this": the line that asks for the new number, so the plan stays true.
+export const CATCH = {
+  littlee: 'Nice. You moved money into savings. Update the balance so the plan can see it.',
+  bige: 'Nice. Your emergency fund grew. Update the balance so the plan can see it.',
+  heavy: 'Noted. Every spare dollar goes to this debt. Update what is left when it changes, so the dates move.',
+  invest: 'Nice. Update how much goes to retirement each month.',
+  freeup: 'Nice. Update your Fun and everything else number to what it is now.',
+  any: 'Nice. Update this answer so your plan stays true.',
+};
+
 // What the question before this one showed, for this plan: "about N left" never goes up (flow.js leftShown). Kept in
 // this browser too (two counts and the question's key, nothing of the plan), so a reload keeps the count.
 const LEFT = 'slam_left';

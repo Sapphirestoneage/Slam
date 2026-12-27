@@ -6,18 +6,9 @@
 import { RULES } from './rules.js?v=2290ca62';
 import { REF } from './ref.js?v=2290ca62';
 import { val, spending, takeHome, usableCash, netWorth, leftOver, realDebts, minimums } from './picture.js?v=2290ca62';
-import {
-  rateOf,
-  isHeavy,
-  littleE,
-  cashInterest,
-  annualFees,
-  both,
-  couple,
-  SPEND_KEYS,
-  blankDebts,
-} from './picture.js?v=2290ca62';
+import { rateOf, isHeavy, littleE, annualFees, both, couple, SPEND_KEYS, blankDebts } from './picture.js?v=2290ca62';
 import { drawOf } from './retire.js?v=2290ca62';
+import { restingCash } from './debt.js?v=2290ca62';
 import { practice, meter } from './spendlearn.js?v=2290ca62';
 import { taxes } from './tax.js?v=2290ca62';
 import { kinds } from './later.js?v=2290ca62';
@@ -245,7 +236,8 @@ export const CALCS = {
     return { state: 'ok', rows, top: top.name, share: pct(top.share), fee: money(inv.total * 0.01), sum: inv.how };
   },
   // Return on Hassle: what each chore saves a year, for each hour it takes. The best hour comes first.
-  hassle(p) {
+  hassle(p, now) {
+    const rest = restingCash(p, now); // the same figure as the thing to do and its dollar tag
     // Cards charging 8% or more today: a balance still on a 0% offer has nothing to call about or move yet.
     const cards = realDebts(p).filter(d => d.kind === 'card' && isHeavy(d) && rateOf(d) >= RULES.heavyApr),
       owed = cards.reduce((s, d) => s + d.bal, 0),
@@ -254,7 +246,7 @@ export const CALCS = {
       moved = cards.reduce((s, d) => s + d.bal * Math.max(0, rateOf(d) - H.transferFee), 0),
       job = (name, v, hrs) => ({ name, v, hrs, hour: v / hrs }),
       jobs = [
-        job('Move resting cash to a high-yield savings account', cashInterest(p).low * H.yieldGap, 1),
+        job('Move resting cash to a high-yield savings account', rest.year, 1),
         job('Call and ask for a lower card rate', owed * H.rateCut, 0.5),
         job('Move a card balance to a 0% offer', moved, 2),
         job('Downgrade or close a card with a yearly fee', annualFees(p).total, 0.5),
@@ -264,7 +256,7 @@ export const CALCS = {
       time = j => (j.hrs === 1 ? '1 hour' : `${j.hrs} hours`),
       rows = jobs.map(j => [j.name, `${money(j.v)} a year for about ${time(j)}: ${money(j.hour)} an hour`]);
     if (!jobs.length) return { state: 'none' };
-    const rules = each(pct1, { gap: H.yieldGap, cut: H.rateCut, fee: H.transferFee });
+    const rules = each(pct1, { gap: rest.rate, cut: H.rateCut, fee: H.transferFee });
     return { state: 'ok', rows, best: jobs[0].name.toLowerCase(), hour: money(jobs[0].hour), ...rules };
   },
   // A second engine: the main numbers worked out again in the plainest way, next to the plan's own.

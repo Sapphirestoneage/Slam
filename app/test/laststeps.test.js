@@ -47,14 +47,15 @@ test('client by hand, month by month: the amount on the day the plan has it, bes
   // $1,900 x 26 / 12 = $4,116.67 a month comes in. $2,700 goes out, the card takes $154.17 and the loan $275, so
   // $987.50 is left.
   //   Months 0 to 4: the card is paid off. Its $154.17 then joins in: $1,141.67 a month.
-  //   Months 5 to 20: $170 a month to the trip and $971.67 to the emergency fund. $1,800 + 16 x $971.67 = $17,346.67,
+  //   The trip costs $3,094 today and 3,094 x (1.0142 / 1.0252)^2 = $3,030 in two years (math/rises.js): 19 months, so $160.
+  //   Months 5 to 20: $160 a month to the trip and $981.67 to the emergency fund. $1,800 + 16 x $981.67 = $17,506.67,
   //   past the $16,897.50 it needs.
-  //   From month 21 the rest is invested: $971.67 twice, $1,107.67 the month the trip is done, then $1,141.67 a month,
+  //   From month 21 the rest is invested: $981.67 twice, $991.67 the month the trip is done (its last $150), then $1,141.67 a month,
   //   growing 7% a year, 1.07^(1/12) = 1.005654 a month.
   const G = 1.07 ** (1 / 12),
     have = [0];
   for (let m = 0; m < 121; m += 1) {
-    const put = m < 21 ? 0 : m < 23 ? 11850 / 12 + 1850 / 12 - 170 : m === 23 ? 13700 / 12 - 34 : 13700 / 12;
+    const put = m < 21 ? 0 : m < 23 ? 11850 / 12 + 1850 / 12 - 160 : m === 23 ? 13700 / 12 - 150 : 13700 / 12;
     have.push((have[m] + put) * G);
   }
   const p = starter(),
@@ -63,26 +64,26 @@ test('client by hand, month by month: the amount on the day the plan has it, bes
   have.forEach((v, m) => near(fc.inv[m], v, 0.01));
   assert.deepEqual(
     [22, 24, 60, 81, 115].map(m => Math.round(have[m])),
-    [977, 3085, 49476, 81219, 141288]
+    [987, 2988, 49358, 81086, 141127]
   );
 
   // Any job will do, by 60: the number for stopping at 60 is $1,003,406. Today, 33 years to go: 1.07^33 = 9.32534, and
   // $7,500 a year grows to $7,500 x 8.32534 / 0.07 = $892,001. ($1,003,406 - $892,001) / 9.32534 = $11,947.
   // Month 80 (33.67, 26.33 years to go): 1.07^26.33 = 5.93984, $7,500 a year is $529,268, so it takes $79,823. The plan
-  // has $79,621: not yet. Month 81 (33.75, 26.25 years): 1.07^26.25 = 5.90643, $525,689, so $80,881. It has $81,219.
+  // has $79,488: not yet. Month 81 (33.75, 26.25 years): 1.07^26.25 = 5.90643, $525,689, so $80,881. It has $81,086.
   near(r.fiStop, 1003406);
   near(r.quiet, 11947);
-  near(have[80], 79621);
+  near(have[80], 79488);
   assert.ok(have[80] < 79823);
   assert.equal(r.quietBy.m, 81);
   near(r.quietBy.v, 80881);
-  near(r.quietBy.have, 81219);
+  near(r.quietBy.have, 81086);
   // Saving can stop, at 65: $963,867. Today, 38 years to go: / 1.07^38 (13.07927) = $73,694. Month 114 (28.5 years):
-  // / 6.87761 = $140,146, and the plan has $139,352: not yet. Month 115 (36.58, 28.42 years): / 6.83894 = $140,938. It
-  // has $141,288.
+  // / 6.87761 = $140,146, and the plan has $139,192: not yet. Month 115 (36.58, 28.42 years): / 6.83894 = $140,938. It
+  // has $141,127.
   near(r.coastFi, 963867);
   near(r.coast, 73694);
-  near(have[114], 139352);
+  near(have[114], 139192);
   assert.equal(r.coastBy.m, 115);
   near(r.coastBy.v, 140938);
 

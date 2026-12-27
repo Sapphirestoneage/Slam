@@ -126,7 +126,7 @@ The parts you will meet most:
 |------|-------------------|
 | `js/math/rules.js` | Every assumption in one place, with its source. Change a number here and every screen follows. |
 | `js/math/picture.js` | Where you stand: take-home, spending, left over, net worth, cushion, big e. |
-| `js/math/debt.js` | Debt payoff month by month, highest rate first. |
+| `js/math/debt.js` | Debt payoff month by month, highest rate first, and the cash that can move to high-yield savings (restingCash). |
 | `js/math/retire.js` | The FI number, the age you reach it, Coast FI and Quiet Quitting FI: what each takes today, and what it takes the month the plan gets there. |
 | `js/math/rough.js` | Typical numbers that stand in, greyed, until each answer is in. |
 | `js/math/waits.js` | What still waits for a balance: a blank line is never counted as zero. `notCounted` names the blank debts and accounts, says a total as "at least", and says "needs N amounts" where a date would be. A month that is short comes first (`gapFirst`): `gapNote` is what After work stops and Random markets say then. |
@@ -206,6 +206,10 @@ The parts you will meet most:
 | `js/math/sims.js` | The simulators of the What if place, with the ones of `sims-money.js`. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
 | `js/math/timeoff.js` | Time off from work: it stops pay for work (a job, gigs, a side business) and nothing else, whose pay stops, what a month of it costs, and its simulator. What the plan looks like in such a month is `timeOff` in `forecast.js`. |
+| `js/math/worth.js` | What a thing is worth in dollars: a thing to do (a year, once, what it protects, what a year of it grows to), the dollars that ride on a guess, and on each paper to gather. |
+| `js/math/found.js` | Money found: the list of dollars the work brought in or saved, its first-year total, and that total next to what the coaching cost. |
+| `js/math/stage.js` | Where one client is in the work, from the plan itself: the seven stages, the one thing in the way, how long the plan has been quiet, and the kind of session that fits. |
+| `js/math/finish.js` | The wrap-up: then and now, how money feels, the money found, what is going right, the next three things, and the two messages a coach sends after. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
 | `js/math/bookin.js` | The spreadsheet, out and back: the row names in the file, the copy for Google Sheets, each difference in a changed file, and bringing the ticked ones in. |
@@ -264,6 +268,7 @@ The parts you will meet most:
 | `js/screens/part.js` | The end of a part of the questions: its graph, once, then on. |
 | `js/screens/reveal.js` | The reveal after the last question. |
 | `js/screens/plan.js` | Today (the route is still `plan`): the answer, your next move, four numbers, two-minute jobs. On a wide screen, the desk. |
+| `js/screens/movecard.js` | One thing to do, on Today, Tasks and the Path: by when, how long it takes, what it is worth in dollars, why, and the three answers to it. |
 | `js/screens/openbars.js` | The slim lines on Today: questions still open or skipped, numbers that are still guesses, and (also on the reveal, the one-page plan and the ratios) debts and accounts with no amount, one tap each. |
 | `js/screens/path.js` | The Path tab: the lit path, the map, the cards each step holds in its details, and the rest of the plan in folds. |
 | `js/screens/plan-cards.js` | The cards the Path and the desk are built from: debts, ratios, taxes, money flow, what to make exact. |
@@ -288,6 +293,7 @@ The parts you will meet most:
 | `js/screens/goals.js` | Goals on the plan, before and after work stops: each with one price and the way picked, what it moves, three ways there to tap (the map shows the same row), the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |
 | `js/screens/goalrank.js` | Rank your goals: the one place their order is changed by hand, on Goals and life under the line that says what sets it. |
 | `js/screens/rises.js` | What a goal or a spending group costs later, in one line with the pace to tap: on each goal's card and on the values plan. |
+| `js/screens/finish.js` | The wrap-up page (`#/finish`), and the card of money found with the taps that add a line or set what the coaching cost. |
 | `js/screens/session.js` | A coach's session with one client: agenda, homework, notes, what to send after. |
 | `js/screens/onepage.js` | The one-page plan as a sheet of paper, to print or save as a PDF, with what is missing one tap away. Also one row that opens: does this spending match your values. |
 | `js/screens/livecall.js` | On a live call: the what-if sandbox side by side with the real plan, End call and its recap, the gentle way in on Today. |
@@ -353,7 +359,7 @@ token to `tokens.css` and use `var(--name)`. To see what a change did, take pict
 
 ## 9. The rules (the tests enforce them)
 
-- The app's own code stays under 41,500 lines. No script is over 400 lines. No line is over 140 characters.
+- The app's own code stays under 42,600 lines. No script is over 400 lines. No line is over 140 characters.
 - This page names every script. Add a row in section 7 when you add a file.
 - Math lives in `js/math/` with a test. Screens never calculate.
 - A color is written once, in `tokens.css`. Every class in a style sheet is one the code names (a rule for a class

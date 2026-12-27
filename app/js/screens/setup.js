@@ -189,7 +189,7 @@ export function sessionCard(p, data, go, again) {
   return h(
     'details',
     { class: 'card fold', open: true },
-    h('summary', {}, `Session 1 with your coach: ${c.n} of ${c.items.length}`),
+    h('summary', {}, `Session ${p.session.n ?? 1}, ${c.name.toLowerCase()}: ${c.n} of ${c.items.length}`),
     h(
       'ul',
       { class: 'list' },

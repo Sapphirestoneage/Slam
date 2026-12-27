@@ -12,15 +12,15 @@ import { answers, stillOpen } from '../flow.js?v=2290ca62';
 import { guesses } from '../math/sharpen.js?v=2290ca62';
 import { returnOf, drawOf } from '../math/retire.js?v=2290ca62';
 import { standing, fourNumbers, pathView } from '../math/today.js?v=2290ca62';
-import { numberFor } from '../math/moves.js?v=2290ca62';
-import { thingsToDo, keepDoing, setAsideList, sized } from '../math/todo.js?v=2290ca62';
+import { thingsToDo, keepDoing, setAsideList } from '../math/todo.js?v=2290ca62';
 import { focusAll } from '../math/focus.js?v=2290ca62';
 import { checkinCard } from './recur.js?v=2290ca62';
 import { audit } from '../math/audit.js?v=2290ca62';
 import { road } from './road.js?v=2290ca62';
 import { todoBox, sessionCard } from './setup.js?v=2290ca62';
 import { upToCard, logSpend } from './keep.js?v=2290ca62';
-import { calLink, sharpenCard } from './outlook.js?v=2290ca62';
+import { sharpenCard } from './outlook.js?v=2290ca62';
+import { moveCard } from './movecard.js?v=2290ca62';
 import * as auth from '../auth.js?v=2290ca62';
 import { pct, dayMonth } from '../math/fmt.js?v=2290ca62';
 import { lead } from '../math/live.js?v=2290ca62';
@@ -347,7 +347,6 @@ function pageRow(p, row) {
   );
 }
 
-// One move: what to do, by when, why, and the three answers to it.
 // Ranking the wants happens here, after the first plan, when each one shows what it would take.
 function rank(came, i, again) {
   const order = came.map(x => x.why);
@@ -357,43 +356,4 @@ function rank(came, i, again) {
     pp.a.why_ranked = true;
   }, 'Your order is saved');
   again();
-}
-
-const SAID = { done: 'Done', na: 'Not for me', later: 'Not now, back in a month' };
-export function moveCard(m, i, go) {
-  const mark = how => {
-    store.change(pp => {
-      pp.done[m.id] = how;
-      pp.log.push({ at: new Date().toISOString(), move: m.id, how });
-    }, `${SAID[how]}: ${m.title}`);
-    const k = how === 'done' && numberFor(store.get(), m.id);
-    go(k ? `q/${k}?from=done&m=${m.id}` : 'plan');
-  };
-  return h(
-    'li',
-    { class: `move${i === 0 ? ' first' : ''}` },
-    h(
-      'div',
-      { class: 'mhead' },
-      h('strong', {}, m.title),
-      h('small', { class: 'muted when' }, m.when ?? sized(m).when) // the Road hands in a bare move: the same words
-    ),
-    m.sizeName ? h('div', { class: 'label size' }, m.sizeName) : null,
-    h('p', {}, terms(m.why)),
-    m.id === 'payday'
-      ? h(
-          'div',
-          { class: 'row' },
-          btn('Update balances', () => go('checkin'), 'primary small'),
-          btn('Log what I moved', () => go('statements'), 'ghost small')
-        )
-      : h(
-          'div',
-          { class: 'row' },
-          btn(m.did ?? 'I did this', () => mark('done'), 'primary small'),
-          calLink(m),
-          btn('Not now', () => mark('later'), 'ghost small'),
-          btn('Not for me', () => mark('na'), 'ghost small')
-        )
-  );
 }
