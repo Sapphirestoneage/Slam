@@ -166,6 +166,7 @@ test('the real domain is named in the config and the docs only; everything else 
   // What may hold it. The config; then files that a tool writes from the config, or that this test holds to it:
   const WRITTEN = [/^[a-z0-9-]+\.html$/, /^sitemap\.xml$/, /^data\/site\/mail\.json$/, // tools/site_pages.mjs, tools/mail_content.mjs (their --check runs in the tests)
     /^CNAME$/, /^game\/data\/qr\.js$/, /^game\/era\/print\.html$/, // the host's own file; tools/qr_slam.py and tools/qr_era.py (printed QR codes)
+    /^charts\/[a-z]+\.html$/, /^tools\/ghl\/tools-page\.html$/, // tools/viz_pages.mjs; the block pasted on the other website, which has to name this one
     /^game\/index\.html$/, /^supabase\/functions\/mail\/index\.ts$/]; // the game's link preview; the function's stand-in for its SITE_ORIGIN setting
   assert.deepEqual(named.filter(f => f !== 'js/site/config.js' && !WRITTEN.some(w => w.test(f))), [], 'a file names the real domain: use SITE.PUBLIC_URL for print, the page\'s own address on screen');
   // And each of those holds the address of the config, not another one.
@@ -173,10 +174,11 @@ test('the real domain is named in the config and the docs only; everything else 
   assert.ok(readFileSync(new URL('game/data/qr.js', ROOT), 'utf8').includes(`window.QR_URL = "${SITE.PUBLIC_URL}/game/";`));
   assert.ok(readFileSync(new URL('game/era/print.html', ROOT), 'utf8').includes(`${host}/find-your-era.html<`));
   assert.ok(readFileSync(new URL('supabase/functions/mail/index.ts', ROOT), 'utf8').includes(`env("SITE_ORIGIN") || "${SITE.PUBLIC_URL}"`));
+  assert.ok(readFileSync(new URL('tools/ghl/tools-page.html', ROOT), 'utf8').includes(`var HOME = '${SITE.PUBLIC_URL}'`));
   for (const m of readFileSync(new URL('game/index.html', ROOT), 'utf8').matchAll(/https:\/\/[a-z.]*stresslessaboutmoney\.com/g)) assert.equal(m[0], SITE.PUBLIC_URL);
   // On a screen, links are built from the address the page is open at: no script reads PUBLIC_URL but the writers.
   const readers = files.filter(f => /\.(js|mjs|cjs)$/.test(f) && !/(^|\/)tests?\//.test(f) && readFileSync(new URL(f, ROOT), 'utf8').includes('PUBLIC_URL'));
-  assert.deepEqual(readers.sort(), ['js/site/config.js', 'tools/mail_content.mjs', 'tools/site_pages.mjs']);
+  assert.deepEqual(readers.sort(), ['js/site/config.js', 'tools/mail_content.mjs', 'tools/site_pages.mjs', 'tools/viz_pages.mjs']);
 });
 
 test('the mail function: with no email key every send branch answers not_set_up before it reads or writes anything', () => {

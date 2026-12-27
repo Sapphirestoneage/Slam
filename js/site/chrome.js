@@ -3,6 +3,7 @@
 // and a Back link where a page has one. Back goes back to where the person came
 // from when that was a page of this site, and to the home page when it was not (a shared link, a search result),
 // so Back never leaves the site and never does nothing. Without this file the button is a plain link home.
+import './embed.js';
 
 // Where Back goes: 'back' (the browser's own step back) or 'home'. A pure function, so a test can ask it.
 export function backTarget(referrer, origin, steps) {
