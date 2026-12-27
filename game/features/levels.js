@@ -14,7 +14,7 @@
                wlretyes, wlretno, wlretback. Menu: "Your level".
    DEPENDS ON  data/levels.js (WEB_LEVELS, WEB_LEVELS_BETWEEN, WEB_LEVEL_FIRST: made by
                tools/game_levels_build.mjs), core/engine.js, screens/ui.js, features/kit.js,
-               features/debts.js (dbRate, dbPay), features/book.js (BOOK_PARTS).
+               core/engine-life.js (dbRate, dbPay), features/book.js (BOOK_PARTS).
    RULES       A level is done when each of its facts is known, as in "What you already know": a zero
                that the player gave is a known fact. A level with nothing to answer (no debt, nothing
                invested) counts as done and says why. Nothing is locked: the levels can be done in any

@@ -9,7 +9,7 @@
                screens/ui.js, features/look.js, features/couldbe.js.
                tools/game_era_build.mjs makes it. Change the source, then run the tool.
                The game does not load this file. Prettier does not format it (.prettierignore).
-   SOURCE-HASH  0512d24625afd569
+   SOURCE-HASH  291924cf567417ad
    ========================================================================= */
 /* The demo has no saved game. The money words read G for the switch "Rough numbers". */
 const G = null;
@@ -98,7 +98,7 @@ const CB_QS = [
   {
     id: "spend",
     l: "How much money do you spend in one month?",
-    h: "Count it all: rent, food, bills and fun. Your best guess is fine.",
+    h: "Count it all: rent, food, bills and fun. " + DEBT_IN_SPEND + " Your best guess is fine.",
     y: "Your number is 25 times what you spend in a year.",
     zero: "",
   },

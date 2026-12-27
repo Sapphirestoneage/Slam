@@ -1425,6 +1425,7 @@ function knMetrics(c, d) {
               "Kept each year: " + money(d.save),
               "Freedom number: " + money(d.fi),
               "Your plan is run month by month: the emergency fund, high-interest debt and goals are paid first, then the money is invested.",
+              runDebtWords(c),
             ],
       go: ["Take the chance test", "chance", ""],
     });

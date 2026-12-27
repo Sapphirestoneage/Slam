@@ -16,7 +16,8 @@
                lifemap.js). Actions (ACT): lifeline, llopen, lladd, llkind, llwhen, llline, llmove, llret,
                llcount, llplan, llkeep, llundo, llgone, llputback, llname. Menu: "Your life timeline".
    DEPENDS ON  core/engine.js (derive, goalSim, passives, endsOf), screens/ui.js (freeAt, money, mathBox, head,
-               ib), features/coast.js (stGame), features/debts.js (dbLive, dbPlan, dbStatus),
+               ib), features/coast.js (stGame), core/engine-life.js (dbLive, dbMine, runDebtWords),
+               features/debts.js (dbStatus), features/lifemap.js (ltSoon),
                features/sim.js (SIMS, simInputs, simRaw), features/couldbe.js (cbCounted),
                core/paylayers.js (LY_SHAPE_REF, LY_MEDICARE), features/assume.js (asVal),
                features/kit.js, screens/dash.js (dkMonth, dkTile, dkStatRow, dkCaption), core/recalc.js (rcSpan).
@@ -190,7 +191,9 @@ function llMarks(c, w) {
   } catch (e) {
     report(e, "lifeline.js: llMarks");
   }
-  const run = "The date is your plan run month by month, the same run as your FI date.",
+  const run = ["The date is your plan run month by month, the same run as your FI date.", runDebtWords(c2)]
+      .filter(Boolean)
+      .join(" "),
     add = m => out.push(m),
     /* a marker at a number of months from today */
     atMonths = (m, months) =>
@@ -222,7 +225,7 @@ function llMarks(c, w) {
     year: yr,
     when: String(yr),
   });
-  /* the end of the debt plan (debts.js): the player's own order and extra */
+  /* the end of the debt plan (dbMine): the player's own order and extra */
   const L = typeof dbLive === "function" ? dbLive(c2) : [];
   if (L.length) {
     const P = (c2.x && c2.x.dplan) || {},
@@ -240,6 +243,7 @@ function llMarks(c, w) {
             (P.extra ? " (" + money(P.extra) + " extra a month)" : "") +
             ".",
           plan.months != null ? "It pays the last debt in " + plan.months + " months." : "",
+          ltSoon(eraDates(c2, d, sim)) /* lifemap.js */,
         ],
       };
     add(

@@ -4,7 +4,7 @@
                number for a first call: the fees the fee X-ray found, the bonuses open to this client,
                and the interest the debt plan saves, added up next to the one fee of the coach.
    INPUT       The profile of the open game. mixCalc (features/mix.js: the fee X-ray), stgRank
-               (features/strat.js: the moves "bank" and "welcome"), dbLive and dbPlan (features/debts.js),
+               (features/strat.js: the moves "bank" and "welcome"), dbLive and dbPlan (core/engine-life.js),
                c.x.dplan (the extra a month and the order of the debt plan). COACH_OFFER.fee
                (data/offer.js: null until the owner sets it). The open sheet (W.kind): pfi.
    OUTPUT      Math: pfiCan, pfiParts, pfiRead. Views: pfiSheet. Parts of functions in other files:

@@ -59,7 +59,9 @@ All money is in today's dollars, a month, unless the line says a year. `c` is on
 | Coast FI number | the FI number at the stop age / 1.07^(years to the stop age) | `d.coastNum` |
 | Quiet Quitting FI | invested plus only $7,500 a year until the stop age reaches the FI number at the stop age | `d.qq` |
 | Free to spend this month | when take-home covers spending: the flexible part of spending; else take-home - bills | `freeToSpend()` |
-| Free of costly debt | the month the last debt at 8% or more ends, highest rate first, at today's payments | `lkHome()` in `features/look.js`, `dbPlan()` in `features/debts.js` |
+| Free of costly debt | the month the last debt at 8% or more ends, in the order of the player's debt plan (highest rate first when none is kept), at today's payments | `lkHome()` in `features/look.js`, `dbMine()` in `core/engine-life.js` |
+| The plan run | month by month for up to 50 years. What is paid on debts now is a part of spending, so each debt gets its interest and its payment every month. Of the money left (take-home less spending, and the payments of the debts that are gone): goals on the path take their share, then the first $1,000, the debts at 8% or more, the full emergency fund, then it is invested. A plan with one total for what is owed counts the smallest card payment on it: the interest plus 1%, at least $25, never more than fun and everything else | `goalSim()`, `runDebts()`, `dbStep()` in `core/engine-life.js` |
+| Work optional | the first month of the plan run in which the emergency fund is full, no debt at 8% or more is left, and the money invested reaches the FI number of that age | `workOptional()` in `core/engine-life.js` |
 | Era | the last gate passed in order: little e, the match, no heavy debt, big e, the tax step, Quiet Quitting FI, Coast FI, FI | `d.g`, `d.era` |
 
 ## The worked example

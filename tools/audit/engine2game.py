@@ -12,6 +12,9 @@ from what the game says on screen and from the sources, not copied from the game
   from data/reference-2026.json (the game keeps its own copies in code);
 - the IRA limit a year of saving (grow()) is read from the same file;
 - a debt's rate is one rule everywhere: the rate typed in, else the middle of the band tapped, else a guess by kind;
+- what is paid on debts now is a part of the spending: in the plan run each debt gets its payment every month, and the
+  payment of a debt that is gone goes to the next one while a debt at 8% or more is open, then it is money left (Dec 27
+  2026: until then the run left the payments out and the debt was paid from the money left alone);
 - a level payment is the amount whose discounted sum is the balance (a sum, where the game uses the closed form);
 - years to FI are found from the closed formula with logarithms, where the game steps year by year.
 """
@@ -210,19 +213,69 @@ def debt_plan(debts, order, extra):
 def hi_rate(p):
     t = sum(d['amt'] for d in p.high_debts)
     if not t:
-        return 22
+        return 20  # the guess for a heavy debt with no rate (debt_rate)
     return max(8, min(400, sum(d['amt'] * debt_rate(d) for d in p.high_debts) / t))
 
 
+class Owing:
+    """What a player owes while the plan runs: the debts of the profile, and money borrowed when none is left."""
+
+    def __init__(self, p, x):
+        order = (p.X.get('dplan') or {}).get('order') or 'avalanche'
+        self.debts = [[d['amt'], debt_rate(d) / 1200, debt_payment(d), d['high']] for d in x['debts'] if d['amt'] > 0]
+        first = (lambda d: (d[0], -d[1])) if order == 'snowball' else (lambda d: (-d[1], d[0]))
+        self.debts.sort(key=first)  # both sorts are stable: a tie keeps the order of the list
+        self.borrowed, self.rate = 0.0, hi_rate(p) / 1200
+
+    def heavy(self):
+        return self.borrowed + sum(d[0] for d in self.debts if d[3])
+
+    def month(self):
+        """A month goes by: interest, then each payment. Returns what no debt needed."""
+        spare = sum(d[2] for d in self.debts if d[0] <= 0.005)
+        self.borrowed *= 1 + self.rate
+        for d in self.debts:
+            if d[0] > 0.005:
+                due = d[0] * (1 + d[1])
+                d[0], spare = max(0.0, due - d[2]), spare + max(0.0, d[2] - due)
+        while spare > 0 and self.heavy() > 0.005:
+            if self.borrowed > 0.005:
+                spare = self.take_off(None, spare)
+                continue
+            spare = self.take_off(next(d for d in self.debts if d[0] > 0.005), spare)
+        return spare
+
+    def take_off(self, debt, money):
+        """Money onto one debt (None: what was borrowed). Returns what is over."""
+        owed = self.borrowed if debt is None else debt[0]
+        paid = min(owed, money)
+        if debt is None:
+            self.borrowed = owed - paid if owed - paid > 1e-9 else 0.0
+        else:
+            debt[0] = owed - paid if owed - paid > 1e-9 else 0.0
+        return money - paid
+
+    def pay_heavy(self, money):
+        """The money left goes to what was borrowed, then to the heavy debts in the player's order."""
+        money = self.take_off(None, money)
+        for d in self.debts:
+            if d[3]:
+                money = self.take_off(d, money)
+        return money
+
+
 def goal_sim(p, x, opt):
-    """Month by month: goals take their share, then the cushion, the heavy debt, the full cushion, then investing."""
+    """Month by month for 50 years: every debt gets its payment out of the spending; of the money left the goals take
+    their share, then the cushion, the heavy debt, the full cushion, then investing. No early stop: a run that the game
+    ends early must have nothing left to happen."""
     X = p.X
     keep = 1 if opt.get('keep') is None else opt['keep']
     spend0 = p.spend + (opt.get('monthly') or 0)
     M = (p.take - spend0) * keep
     share = opt['share'] if opt.get('share') is not None else (0.5 if x.get('goalShare') is None else x['goalShare'])
-    cash, inv, hi, owe, era, runway = x['cash'], p.inv, sum(d['amt'] for d in p.high_debts), opt.get('once') or 0, x['era'], None
-    hr = hi_rate(p) / 1200
+    cash, inv, owe, era, runway = x['cash'], p.inv, opt.get('once') or 0, x['era'], None
+    debts = Owing(p, x)
+    debt_at = 0 if debts.heavy() <= 0.5 else None
     lim = X['limit'] * 0.9 if (X.get('limit') or 0) > 0 else math.inf
     goals = [g for g in (x.get('goals') or []) if not g.get('done') and (g.get('era') is not None or opt.get('all'))]
     gs = sorted([{'id': g['id'], 'era': x['era'] if g.get('era') is None else g['era'], 'need': max(0, g['cost'] - (g.get('fund') or 0)), 'i': i} for i, g in enumerate(goals)], key=lambda g: (g['era'], g['i']))
@@ -239,7 +292,7 @@ def goal_sim(p, x, opt):
         left = max(0, to_ret - m / 12)
         # still working past the age picked to stop: the need is the one of the age reached by then
         stop_need = need_ret if left > 0 else p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)
-        gates = [cash >= first, True, hi <= 0.5, cash >= target - 0.5, True,
+        gates = [cash >= first, True, debts.heavy() <= 0.5, cash >= target - 0.5, True,
                  fv(inv, p.law.ira, jsround(left)) >= stop_need,
                  inv >= stop_need / (1 + GROW) ** left,
                  inv >= p.fi_need(p.age + m / 12, opt.get('monthly') or 0, opt.get('passive') or 0)]
@@ -254,11 +307,9 @@ def goal_sim(p, x, opt):
     for k in range(era + 1, e0 + 1):
         era_at[k] = 0
     era = max(era, e0)
-    last_end = max([yrs * 12 for _, yrs in p.ends], default=0)
     for m in range(1, 601):
-        s = M + sum(a for a, yrs in p.ends if m > yrs * 12) * keep
-        if hi > 0:
-            hi *= 1 + hr
+        freed = min(debts.month(), max(0, spend0))  # it comes out of the spending, so it is never more than that
+        s = M + (sum(a for a, yrs in p.ends if m > yrs * 12) + freed) * keep
         if s < 0:
             if p.retired:
                 inv += s
@@ -268,13 +319,13 @@ def goal_sim(p, x, opt):
             else:
                 cash += s
             if cash < 0:
-                hi -= cash
+                debts.borrowed -= cash
                 cash = 0
             if runway is None and cash <= 0:
                 runway = m
+            if debt_at is None and debts.heavy() <= 0.5:
+                debt_at = m
             inv *= 1 + MONTH
-            if m > last_end and (runway is not None or m > 240):
-                break
             continue
         if owe > 0:
             u = min(owe, s)
@@ -295,11 +346,12 @@ def goal_sim(p, x, opt):
         rest += pot
         for want in ('first', 'debt', 'target'):
             if want == 'debt':
-                u = min(hi, rest)
-                hi -= u
-            else:
-                u = min(max(0, (first if want == 'first' else target) - cash), rest)
-                cash += u
+                rest = debts.pay_heavy(rest)
+                if debt_at is None and debts.heavy() <= 0.5:
+                    debt_at = m
+                continue
+            u = min(max(0, (first if want == 'first' else target) - cash), rest)
+            cash += u
             rest -= u
         inv = inv * (1 + MONTH) + rest
         e = chain(m)
@@ -309,9 +361,7 @@ def goal_sim(p, x, opt):
             era = e
         if era >= 8 and all(g['need'] <= 0 for g in gs):
             break
-        if s == 0 and inv <= 0 and owe <= 0 and m > last_end:
-            break
-    return {'M': M, 'eraAt': era_at, 'goalAt': goal_at, 'share': share, 'runway': runway}
+    return {'M': M, 'eraAt': era_at, 'goalAt': goal_at, 'share': share, 'runway': runway, 'debtAt': debt_at}
 
 
 def cash_calendar(p, x):
@@ -454,7 +504,10 @@ def game_check(fn, x, o, ck, law):
     elif fn == 'gGoalSim':
         S = goal_sim(p, x, x['opt'])
         ck('left a month', o['M'], S['M']); ck('share to goals', o['share'], S['share'], 1e-9)
-        ck('runway month', o['runway'], S['runway'], 0)
+        # when the cash lasts more than 20 years and nothing moves any more, the game stops looking for its last month
+        if o['runway'] is not None or not (S['runway'] or 0) > 240:
+            ck('runway month', o['runway'], S['runway'], 0)
+        ck('month no debt at 8% or more is left', o['debtAt'], S['debtAt'], 0)
         for k in set(o['eraAt']) | {str(k) for k in S['eraAt']}:
             ck(f'era {k} month', o['eraAt'].get(k), S['eraAt'].get(int(k)), 0)
         for k in set(o['goalAt']) | set(S['goalAt']):

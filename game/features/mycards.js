@@ -15,8 +15,8 @@
                The open sheet (W.kind): cards (the list), cardadd (add or change one card).
    OUTPUT      cardIs, cardSync, cardName, rowName, rowNameEd, debtName, cardEndOf, cardMath, cardState, cardsBook,
                cardsSheet, cardAddSheet. Parts of functions in other files: syncDebt (cardSync),
-               rowEdit (rowEditCard), rowaddk (rowAddCard), ledRowBase (debtName), dbPlan in
-               debts.js (debtName, cardEndOf). Actions (ACT): cards, cdopen, cdadd, cdedit, cddel,
+               rowEdit (rowEditCard), rowaddk (rowAddCard), ledRowBase (debtName), dbRows in
+               engine-life.js (debtName, cardEndOf). Actions (ACT): cards, cdopen, cdadd, cdedit, cddel,
                cdiss, cdvault, cdfull, cdbal, cdbaluse, cdrate, cdrateuse, cdend, cdmonth, cdafter,
                cdrough, cdroughuse, cdback, cddone, cdname, cdnamek, cdnameuse, cdsort, rownick.
                Every money line can get the player's own name (x.nick); the card list can be sorted.

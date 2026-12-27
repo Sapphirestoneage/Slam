@@ -19,12 +19,15 @@ const whenMonth = at => {
 };
 function eraWhen(c, d, sim, e) {
   if (e <= d.era) return "You're here";
-  const at = eraDates(c, d, sim).at[e];
-  return at == null
-    ? "Not on the calendar yet"
-    : at <= 0
-      ? "Ready when its steps are done"
-      : "About " + fmtDur(at) + " away";
+  const T = eraDates(c, d, sim),
+    at = T.at[e],
+    when = at == null ? "" : at <= 0 ? "Ready when its steps are done" : "About " + fmtDur(at) + " away";
+  /* the debt-free date is the one of the debt plan; the eras after it count on the sooner one */
+  return e === 3 && T.soon != null
+    ? (when ? when + " at today's payments" : "No date at today's payments") +
+        ". With all the money left going there: " +
+        (T.soon <= 0 ? "now" : fmtDur(T.soon))
+    : when || "Not on the calendar yet";
 }
 function goalInfo(c, d, g, sim, simAll) {
   const placed = g.era != null,
@@ -54,7 +57,7 @@ function goalsCard(c, d, sec) {
       `<div class="row between small"><span>${eraN(e)}</span><b class="${real ? "" : "guess"}" style="text-align:right" data-fid="e:${e}">${eraWhen(c, d, sim, e)}</b></div>`
     );
   return `<div class="card" ${sec || ""}><div class="row between"><h3>Someday list</h3>${ib("term:goals")}</div>${gs.length ? `<div class="tiny muted">Every money choice moves these dates.</div><div class="${sec === "open" && typeof goalCardLook === "function" ? "dkgoals" : "stack"}" style="margin-top:6px">${typeof grRows === "function" ? grRows(c, gs, row) : gs.map(row).join("")}</div>` : `<div class="small muted">A trip, a home, a wedding, quitting your job. Add one and the game shows how far away it is.</div>`}<button class="${gs.length ? "ghost" : "primary"} wide" style="margin-top:8px" data-a="gadd">+ Add a goal</button>
- ${eras.length ? `<details style="margin-top:8px"><summary>When each era arrives</summary><div class="inner stack">${eras.join("")}<div class="tiny muted">At today's pace${real ? "" : ", from guesses"}. It moves every time your numbers do.</div>${gs.some(g => g.era != null) ? `<div class="small" style="margin-top:4px">Share of your leftover money that goes to goals</div><div class="chips">${[25, 50, 75, 100].map(p => `<button class="chip ${sh === p ? "on" : ""}" data-a="gshare" data-v="${p}">${p}%</button>`).join("")}</div>` : ""}${mathBox(["Money left over each month: " + money(sim.M) + " (what comes in minus what goes out).", "It goes to your first $1,000, then debt charging 8% or more, then your full emergency fund, then investing.", "Goals you've placed take " + sh + "% of it once their era arrives. The rest keeps following the eras.", "Debt is counted at its own rate (20% a year when the rate is not in yet) and investments at 7% a year after inflation. Those are long-run averages, not promises."])}</div></details>` : ""}</div>`;
+ ${eras.length ? `<details style="margin-top:8px"><summary>When each era arrives</summary><div class="inner stack">${eras.join("")}<div class="tiny muted">At today's pace${real ? "" : ", from guesses"}. It moves every time your numbers do.</div>${gs.some(g => g.era != null) ? `<div class="small" style="margin-top:4px">Share of your leftover money that goes to goals</div><div class="chips">${[25, 50, 75, 100].map(p => `<button class="chip ${sh === p ? "on" : ""}" data-a="gshare" data-v="${p}">${p}%</button>`).join("")}</div>` : ""}${mathBox(["Money left over each month: " + money(sim.M) + " (what comes in minus what goes out).", "It goes to your first $1,000, then debt charging 8% or more, then your full emergency fund, then investing.", runDebtWords(c), "Goals you've placed take " + sh + "% of it once their era arrives. The rest keeps following the eras.", "Debt is counted at its own rate (20% a year when the rate is not in yet) and investments at 7% a year after inflation. Those are long-run averages, not promises."])}</div></details>` : ""}</div>`;
 }
 function eraPick(c, d, g, act) {
   const hint = Math.max(d.era, Math.min(8, goalEraHint(g.k))),

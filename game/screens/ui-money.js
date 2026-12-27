@@ -206,7 +206,7 @@ function moneyTabBase() {
            : "")
      )
      .join("");
- })()}${c.home === "With family" ? `<button class="rowbtn" data-a="rowedit" data-k="moveOut" data-v="0"><span>Extra it would cost to move out<div class="tiny muted">Keeps your freedom number honest</div></span><span class="row"><b>${money(c.moveOut)}</b><span class="caret"><i class=chev aria-hidden=true></i></span></span></button>` : ""}</div><div class="tiny muted" style="margin-top:6px">Left over each month: ${money(c.take - c.spend)}</div></div>`,
+ })()}${c.home === "With family" ? `<button class="rowbtn" data-a="rowedit" data-k="moveOut" data-v="0"><span>Extra it would cost to move out<div class="tiny muted">Keeps your freedom number honest</div></span><span class="row"><b>${money(c.moveOut)}</b><span class="caret"><i class=chev aria-hidden=true></i></span></span></button>` : ""}</div><div class="tiny muted" style="margin-top:6px">Left over each month: ${money(c.take - c.spend)}${runDebts(c).length ? ". What you pay on debts now is part of what goes out." : ""}</div></div>`,
    ["Left each month: " + money(c.take) + " in − " + money(c.spend) + " out = " + money(c.take - c.spend) + "."]
  )}
  ${S("machine", "⚙️", "Your money machine", "What your money earns you, against what your debts cost you.", "", machineCard(c, d) + (typeof bossCard === "function" ? bossCard(c) : ""))}

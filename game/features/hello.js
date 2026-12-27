@@ -111,6 +111,7 @@ function hlMath(c) {
             ? `Invested ${$(c.inv)}: that already covers it.`
             : `Your plan, month by month: ${$(d.save)} a year is kept. It fills the emergency fund, then clears high-interest debt and pays for your goals, then it is invested. With the ${$(c.inv)} invested today, growing 7% a year after inflation, it reaches the FI number of that age in ${durS(O.mo)}: about age ${O.at}${Math.round(O.need) !== Math.round(d.fi) ? ", when the number is " + $(O.need) : ""}.`
           : `At ${$(d.save)} a year saved, the invested money does not reach the FI number yet. Each move on your list changes that.`,
+        runDebtWords(c),
         "Numbers you tapped as a range use the middle of the range, and stay a Guess until you change them.",
       ].filter(Boolean);
     return `<details class="math" data-fid="hl:math"><summary>Show the math</summary><div class="inner tiny stack" style="gap:4px">${L.map(x => `<div>${esc(x)}</div>`).join("")}<a class="door-link" href="${HL_MATH_URL}" target="_blank" rel="noopener">Every formula, with its source</a></div></details>`;

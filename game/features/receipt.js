@@ -16,7 +16,7 @@
                lines at the top of a sheet when an answer moved a number.
    DEPENDS ON  core/engine.js (derive, ERAS, eraSteps), screens/ui.js (freeAt, celebrate, signed, money,
                mathBox), core/metrics.js (knMetrics), core/frameworks.js (fwLead), features/results.js
-               (rsFire, rsDebtFree, rsNextWin), features/debts.js (dbLive), features/kit.js (kitDays),
+               (rsFire, rsDebtFree, rsNextWin), core/engine-life.js (dbLive), features/kit.js (kitDays),
                screens/dash.js (dkMonth).
    RULES       Every number comes from an existing engine. No verdict words. A later date is "Recalculating
                route" with the new date. The animation runs only when the player has not asked for less

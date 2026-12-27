@@ -11,7 +11,7 @@
                dkCaption, dkMonth, dkSlices (the slices of a donut), dkSec (a section
                that starts closed), timeMoneyDial, tmdSet, tmdText, tmdDebtSpec, tmdGoalSpec, goalFwd,
                goalExtraFor. Actions (ACT): tmdmark. A listener for the input event of a dial track.
-   DEPENDS ON  screens/ui.js (money, esc), features/debts.js (dbPlan, dbExtraFor: called by a dial at run
+   DEPENDS ON  screens/ui.js (money, esc), core/engine-life.js (dbPlan), features/debts.js (dbExtraFor: called by a dial at run
                time), core/engine.js (todayISO, parseISO).
    RULES       A slider is only for a what-if. Every what-if slider is a Time-Money dial with snap marks.
                A mark out of reach stays, faded, with the trade-off in one line. Never a flat no.
