@@ -117,8 +117,7 @@ export const nav = { who: () => ({}) };
 const goTo = to => {
   location.hash = `#/${to}`;
 };
-// Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
-export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
+export { back } from './places.js?v=5b3d6728';
 let SIMS = null;
 let BEATS = null;
 let AGENT = null;

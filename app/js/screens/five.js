@@ -2,7 +2,7 @@
 // The five numbers beside the questions (math/five.js). On a wide screen they stand to the right and fill in with
 // each answer, so a coach on a call sees them move. On a phone they are one slim line under the question.
 import { h, btn, isWide, math } from '../ui.js?v=5b3d6728';
-import { five } from '../math/five.js?v=5b3d6728';
+import { five, soFar } from '../math/five.js?v=5b3d6728';
 import { openSim } from '../math/scen.js?v=5b3d6728';
 import { statesOf } from './states.js?v=5b3d6728';
 
@@ -58,10 +58,7 @@ export function fiveList(p, go, now = new Date()) {
 // The question with the five numbers beside it (wide) or under it (a phone). With no plan to show, just the question.
 export function fiveBeside(p, go, main) {
   if (!p) return main;
-  const xs = five(p),
-    gap = xs[0],
-    // Shown and really theirs: a typical number does not count as in.
-    known = xs.filter(x => ['solid', 'rough'].includes(x.state)).length;
+  const gap = five(p)[0];
   if (isWide())
     return h(
       'div',
@@ -76,7 +73,7 @@ export function fiveBeside(p, go, main) {
       h(
         'summary',
         {},
-        h('span', {}, `Your numbers so far: ${known} of 5`),
+        h('span', {}, soFar(p)),
         gap.value ? h('strong', {}, `${gap.value}${gap.value.endsWith('short') ? '' : ' left'} a month`) : null
       ),
       fiveList(p, go)

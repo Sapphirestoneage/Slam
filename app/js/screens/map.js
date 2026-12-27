@@ -137,6 +137,7 @@ export function mapView(p, data, go, again, parts = {}) {
           h('p', { class: 'muted' }, s.get),
           s.share == null ? null : bar(s.share),
           stmt(s.numbers.map(n => [n.label, n.value])),
+          s.whenWhy ? h('p', { class: 'muted small' }, s.whenWhy) : null,
           s.lit === 'here' ? parts.move?.() : null,
           box(`det:${s.id}`, 'fold mdet', 'Details', () => [math(s.how), parts.inside?.(s) ?? [], questions(s)])
         ),

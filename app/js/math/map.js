@@ -191,7 +191,8 @@ export function map(p, now = new Date(), data = null) {
       asks = (data?.feeds?.[s.id] ?? [])
         .map(key => every.find(x => x.key === key))
         .filter(Boolean)
-        .map(x => ({ key: x.key, ask: x.ask, answered: answered(x, p), at: null }));
+        // A list with a line on it has an answer, also when nobody tapped "Done" there.
+        .map(x => ({ key: x.key, ask: x.ask, answered: answered(x, p) || !!p[x.q?.list ?? x.key]?.length, at: null }));
     // A step that waits for a blank balance: each blank line is a question of its own, opened on that line. The step
     // you are on waits too when its number is not known because a line it reads is blank (state "unknown").
     const waiting = s.waits || (lit === 'here' && s.state === 'unknown'),

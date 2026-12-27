@@ -17,7 +17,7 @@ import { paceLine } from '../js/math/retire.js';
 import { rankGuesses } from '../js/math/sharpen.js';
 import { audit, profile } from '../js/math/audit.js';
 import { MENU } from '../js/ui.js';
-import { PLACES, placeOf } from '../js/places.js';
+import { PLACES, placeOf, arrived, back } from '../js/places.js';
 import { steps, answers, laterLevels, weekChipsOf, perOf } from '../js/flow.js';
 
 const NOW = new Date(2026, 11, 12);
@@ -423,4 +423,43 @@ test('12. the five places are the whole layout: every screen is in exactly one o
   // Every simulator has a group, so each one lands under Calculators.
   const sims = JSON.parse(readFileSync(new URL('../data/sims.json', import.meta.url), 'utf8')).sims;
   assert.ok(sims.length && sims.every(s => s.group && s.title && s.id));
+});
+
+// The browser in small: the pages opened, one after another, and the one on screen.
+test('Back goes to the screen a page was opened from, never into a question that already handed you back', () => {
+  const pages = [];
+  let at = -1;
+  const open = (...routes) =>
+    routes.forEach(r => {
+      pages.length = at + 1;
+      pages.push(r);
+      at += 1;
+      arrived(r);
+    });
+  globalThis.history = {
+    get length() {
+      return pages.length;
+    },
+    back: () => arrived(pages[(at -= 1)]),
+  };
+  globalThis.location = {
+    set hash(to) {
+      open(to.replace('#/', ''));
+    },
+  };
+  const backTo = () => (back(), pages[at]);
+  try {
+    // The one-page plan from the map; then the same with a question answered there on the way.
+    open('plan', 'path', 'onepage');
+    assert.equal(backTo(), 'path');
+    open('onepage', 'q/filing', 'onepage');
+    assert.equal(backTo(), 'path');
+    // Statements from Goals and life, itself opened from Today: two taps on Back walk the same way out.
+    open('plan', 'life', 'statements', 'q/home', 'statements');
+    assert.equal(backTo(), 'life');
+    assert.equal(backTo(), 'plan');
+  } finally {
+    delete globalThis.history;
+    delete globalThis.location;
+  }
 });

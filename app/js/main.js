@@ -5,6 +5,7 @@ import { setGlossary } from './terms.js?v=5b3d6728';
 import { withDevice } from './math/actual.js?v=5b3d6728';
 import * as auth from './auth.js?v=5b3d6728';
 import { h, btn, toast, say, historyBar, WIDE, nav } from './ui.js?v=5b3d6728';
+import { arrived } from './places.js?v=5b3d6728';
 import { steps, nextOpen } from './flow.js?v=5b3d6728';
 import * as live from './live.js?v=5b3d6728';
 
@@ -196,6 +197,7 @@ async function render() {
   setTimeout(refreshBar);
   const [route, query] = location.hash.replace(/^#\/?/, '').split('?');
   const qs = new URLSearchParams(query || '');
+  if (route) arrived(route); // Back (places.js) returns to the screen this one was opened from
   const p = store.get();
   if (STEPS.test(route)) auth.step(route.startsWith('q/') ? `q:${route.slice(2)}` : route);
   let draw;

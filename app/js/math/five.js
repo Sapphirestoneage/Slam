@@ -143,6 +143,19 @@ export function five(p, now = new Date()) {
   return out.map(x => ({ label: NAMES[x.id], ...x }));
 }
 
+// The five in one line, under a question on a phone: how many are in (shown, and really theirs: a typical number does not
+// count), and how many wait for an amount. A debt with no amount takes back "left each month", so the line says why.
+/** @param {Plan} p */
+export function soFar(p, now = new Date()) {
+  const xs = five(p, now),
+    needs = notCounted(p).needs('nw'),
+    held = needs ? xs.filter(x => x.state === 'wait' && /^needs/i.test(x.sub)).length : 0;
+  return (
+    `Your numbers so far: ${xs.filter(x => ['solid', 'rough'].includes(x.state)).length} of ${xs.length}` +
+    (held ? `. ${held} more ${held === 1 ? needs : needs.replace('needs', 'need')}` : '')
+  );
+}
+
 // The retirement number: what it takes (once age and spending are in), then how far along (once the balances are),
 // then the age the plan gets there (once what goes in each month is). It rests behind a tap while a month comes up
 // short: the month comes first (Eli, Dec 25 2026).

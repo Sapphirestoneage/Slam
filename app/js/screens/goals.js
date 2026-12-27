@@ -227,9 +227,15 @@ export function goalForm(p, done, kind = null) {
     'primary wide'
   );
   // "Another age": typed. The button wakes as the age is typed; the rest of the form follows when the box is left.
-  const AGE = { class: 'num', inputmode: 'numeric', placeholder: 'Age', 'aria-label': 'At what age' },
+  const AGE = { type: 'text', class: 'num', inputmode: 'numeric' },
     typed = e => ((draft.age = parseInt(e.target.value, 10) || null), (add.disabled = !ready())),
-    ageBox = () => h('input', { ...AGE, value: draft.age ?? '', oninput: typed, onchange: again });
+    ageBox = () =>
+      h(
+        'label',
+        {},
+        h('span', { class: 'label' }, 'At what age'),
+        h('input', { ...AGE, value: draft.age ?? '', oninput: typed, onchange: again })
+      );
   const fields = () => {
     const after = goalWhen(p, whenOf())?.side === 'after';
     add.disabled = !ready();

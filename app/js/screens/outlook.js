@@ -154,14 +154,14 @@ export function sharpened(p, now = new Date()) {
 }
 
 // Life ahead: the changes saved into the plan (a kid, a break, a move). Each covers its own stretch of months and
-// is counted in the forecast. Added from the What if tab.
-export function lifeCard(p, go) {
+// is counted in the forecast. Added from the What if tab. again: draws the page anew, so Remove leaves you on it.
+export function lifeCard(p, go, again) {
   const list = p.stretches ?? [];
   const remove = s => () => {
     store.change(pp => {
       pp.stretches = (pp.stretches ?? []).filter(x => x.id !== s.id);
     }, `Removed from your plan: ${s.title}`);
-    go('plan');
+    again();
   };
   const starts = s => monthYear(new Date(`${s.start}-15T12:00:00`));
   return h(

@@ -138,7 +138,7 @@ const PAGES = {
     futureCard(p),
     goalsCard(p, go, redraw),
     leversCard(p, await loadDecks(), redraw),
-    lifeCard(p, go),
+    lifeCard(p, go, redraw),
     edgeCard(p, go),
   ],
   charts: p => [overTime(p)],
