@@ -193,7 +193,8 @@ function spFifty(c) {
 /* The route: each era not reached yet, in order, with the months to reach it from today (null: no date on
    today's numbers). The money left each month goes to one stop at a time: the $1,000 cushion, the match, the
    debt at 8% or more, the full emergency fund, a year of filling the tax-friendly accounts. The later eras
-   (on track, coast, work optional) come from the money invested and the money saved a year. */
+   (on track, coast) come from the money invested and the money saved a year. Work optional is freeAt(): the one
+   date of every screen (engine-life.js). */
 function spRoute(c, d) {
   d = d || derive(c);
   const left = Math.round((c.take || 0) - (c.spend || 0)),
@@ -226,8 +227,8 @@ function spRoute(c, d) {
           ? spOnTrackYears(c.inv || 0, d.save, toRet, d.fiRet)
           : i === 7
             ? yearsTo(c.inv || 0, d.save, d.coastNum)
-            : yearsToFi(c, c.inv || 0, d.save, c.age);
-      m = y == null || cum == null ? null : Math.max(cum, y * 12);
+            : null;
+      m = i === 8 ? freeAt(c) : y == null || cum == null ? null : Math.max(cum, y * 12);
     }
     stops.push({ i, n: ERAS[i].n, p: ERAS[i].p, gate: ERAS[i].gate, m });
   }

@@ -7,8 +7,9 @@
                sec } } }. v is a number, or one number for each filing status (single, joint, head).
    DEPENDS ON  Nothing.
    RULES       GENERATED FILE. Do not edit it. The source is data/reference-2026.json of the main SLAM app
-               (rules2027, limits2027). To change a figure, change the reference with its source, then run:
-               node tools/game_rules27_build.mjs. The tests fail when this copy is stale. Prettier does
+               (rules2027, limits2027), and READ_ROWS of the tool for the rows of the library that the
+               reference does not hold. A source with standing: true is a page that is not for one tax year.
+               To change a figure, change it there with its source, then run: node tools/game_rules27_build.mjs. The tests fail when this copy is stale. Prettier does
                not format this file (.prettierignore).
    ========================================================================= */
 const TAX27 = {
@@ -29,6 +30,63 @@ const TAX27 = {
    "cite": "IRS Notice 2026-66",
    "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
    "checked": "2026-12-26"
+  },
+  "limitsRead": {
+   "cite": "IRS Notice 2026-66",
+   "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+   "checked": "2026-12-27"
+  },
+  "taxRead": {
+   "cite": "IRS Rev. Proc. 2026-35",
+   "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+   "checked": "2026-12-27"
+  },
+  "hsa": {
+   "cite": "IRS Rev. Proc. 2026-24",
+   "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf",
+   "checked": "2026-12-27"
+  },
+  "tc409": {
+   "cite": "IRS Topic no. 409, Capital gains and losses (page of Nov 9 2026)",
+   "url": "https://www.irs.gov/taxtopics/tc409",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "p550": {
+   "cite": "IRS Publication 550 (page of Apr 30 2026)",
+   "url": "https://www.irs.gov/publications/p550",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "p590b": {
+   "cite": "IRS Publication 590-B (page of Apr 30 2026)",
+   "url": "https://www.irs.gov/publications/p590b",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "p969": {
+   "cite": "IRS Publication 969 (page of Apr 30 2026)",
+   "url": "https://www.irs.gov/publications/p969",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "early": {
+   "cite": "IRS, Exceptions to tax on early distributions (page of Nov 13 2026)",
+   "url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "solo": {
+   "cite": "IRS, One-participant 401(k) plans (page of Apr 9 2026)",
+   "url": "https://www.irs.gov/retirement-plans/one-participant-401k-plans",
+   "checked": "2026-12-27",
+   "standing": true
+  },
+  "cashGift": {
+   "cite": "IRS, Working families tax cuts (page of Nov 10 2026), \"beginning with tax year 2026\"",
+   "url": "https://www.irs.gov/newsroom/working-families-tax-cuts",
+   "checked": "2026-12-27",
+   "standing": true
   }
  },
  "rows": {
@@ -186,6 +244,133 @@ const TAX27 = {
    },
    "src": "tax",
    "sec": "Sec. 3.06"
+  },
+  "twelveTo": {
+   "v": {
+    "single": 52025,
+    "joint": 104050,
+    "head": 69650
+   },
+   "src": "tax",
+   "sec": "Sec. 3.01"
+  },
+  "planTotal": {
+   "v": 75000,
+   "src": "limitsRead"
+  },
+  "rothCatchUpWage": {
+   "v": 155000,
+   "src": "limitsRead"
+  },
+  "spouseDeductFrom": {
+   "v": 250000,
+   "src": "limitsRead"
+  },
+  "spouseDeductTo": {
+   "v": 260000,
+   "src": "limitsRead"
+  },
+  "qcdMost": {
+   "v": 114000,
+   "src": "limitsRead"
+  },
+  "fsaMost": {
+   "v": 3500,
+   "src": "taxRead",
+   "sec": "Sec. 3.16"
+  },
+  "fsaCarry": {
+   "v": 700,
+   "src": "taxRead",
+   "sec": "Sec. 3.16"
+  },
+  "schoolHelp": {
+   "v": 5400,
+   "src": "taxRead",
+   "sec": "Sec. 3.17"
+  },
+  "transitMonth": {
+   "v": 350,
+   "src": "taxRead",
+   "sec": "Sec. 3.18"
+  },
+  "parkingMonth": {
+   "v": 350,
+   "src": "taxRead",
+   "sec": "Sec. 3.18"
+  },
+  "giftYear": {
+   "v": 20000,
+   "src": "taxRead",
+   "sec": "Sec. 3.46"
+  },
+  "hsaSelf": {
+   "v": 4500,
+   "src": "hsa",
+   "sec": "Sec. 3.01(1)"
+  },
+  "hsaFamily": {
+   "v": 9000,
+   "src": "hsa",
+   "sec": "Sec. 3.01(1)"
+  },
+  "hsaDeductSelf": {
+   "v": 1750,
+   "src": "hsa",
+   "sec": "Sec. 3.01(3)"
+  },
+  "hsaDeductFamily": {
+   "v": 3500,
+   "src": "hsa",
+   "sec": "Sec. 3.01(3)"
+  },
+  "hsaOlder": {
+   "v": 1000,
+   "src": "p969"
+  },
+  "hsaOlderAge": {
+   "v": 55,
+   "src": "p969"
+  },
+  "lossMost": {
+   "v": 3000,
+   "src": "tc409"
+  },
+  "washDays": {
+   "v": 30,
+   "src": "p550"
+  },
+  "convertYears": {
+   "v": 5,
+   "src": "p590b"
+  },
+  "freeAge": {
+   "v": 59.5,
+   "src": "p590b"
+  },
+  "earlyTax": {
+   "v": 10,
+   "src": "p590b"
+  },
+  "qcdAge": {
+   "v": 70.5,
+   "src": "p590b"
+  },
+  "leaveAge": {
+   "v": 55,
+   "src": "early"
+  },
+  "soloShare": {
+   "v": 25,
+   "src": "solo"
+  },
+  "cashGift": {
+   "v": {
+    "single": 1000,
+    "joint": 2000,
+    "head": 1000
+   },
+   "src": "cashGift"
   }
  }
 };

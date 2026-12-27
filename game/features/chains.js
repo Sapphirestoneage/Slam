@@ -49,7 +49,8 @@ function txcSource(id) {
     "). Checked " +
     txcDay(s.checked) +
     (s.again ? ", and read again on irs.gov on " + txcDay(s.again) : "") +
-    "."
+    "." +
+    (s.standing ? " A standing rule on that page, not a figure for one tax year." : "")
   );
 }
 /* THE CHAINS. A link: move, know (the rule, with figures read by f), opens, follow, keep, rows (the rows of

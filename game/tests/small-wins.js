@@ -119,7 +119,9 @@
   );
   chk(
     "nothing done: 0 of 5, and the amount is not known yet, not $0",
-    /0 of 5 done in this batch\./.test(text()) && /Saved a month: not known yet ?\./.test(text()) && !/\$0\b/.test(text())
+    /0 of 5 done in this batch\./.test(text()) &&
+      /Saved a month: not known yet ?\./.test(text()) &&
+      !/\$0\b/.test(text())
   );
   chk(
     "the top amount is read from the list of Quick wins",

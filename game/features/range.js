@@ -17,7 +17,11 @@
                are not a forecast, and the words say so. A number that comes from a guess stays a Guess.
    ========================================================================= */
 const RG_SPREADS = [1, 2, 3, 4],
-  RG_NAMES = { low: "Lower growth", mid: "Your plan", high: "Higher growth" };
+  RG_NAMES = {
+    low: "Lower growth: the worst case",
+    mid: "Your plan: the likely case",
+    high: "Higher growth: the best case",
+  };
 /* The points between the lines that the player picked. Old saves: 2. */
 function rgSpread(c) {
   const s = c.x && c.x.rg && c.x.rg.sp;
@@ -36,8 +40,8 @@ function rgRates(c) {
    mo: the months until work is optional (0: it is now; null: not in the 50 years the plan runs). */
 function rgLine(c, x, opt, r) {
   const sim = goalSim(x, r === R ? opt : Object.assign({}, opt || {}, { r })),
-    mo = derive(x).era >= 8 ? 0 : sim.eraAt[8];
-  return { r, mo: mo == null ? null : mo, age: mo == null ? null : c.age + mo / 12, goalAt: sim.goalAt };
+    O = workOptional(x, r === R ? opt : Object.assign({}, opt || {}, { r }));
+  return { r, mo: O.mo, age: O.age, at: O.at, goalAt: sim.goalAt };
 }
 /* The one assumption of a line, in plain words. */
 function rgAssume(L, sp) {
@@ -54,7 +58,7 @@ function rgAssume(L, sp) {
 }
 /* When work is optional on a line, in words. */
 function rgWhen(L) {
-  return L.mo == null ? "Not in 50 years" : L.mo <= 0 ? "Now" : "About age " + Math.round(L.age);
+  return L.mo == null ? "Not in 50 years" : L.mo <= 0 ? "Now" : "About age " + L.at;
 }
 function rgSet(c, x, opt) {
   const sp = rgSpread(c),
@@ -130,7 +134,7 @@ function rgSheet() {
       ? `<div class="card stack" style="gap:6px" data-fid="rg:goals"><h3>Your goals on the three lines</h3>${
           differ.length
             ? igRows(differ.map(g => [esc(g.n), g.at.map(v => (v == null ? "not yet" : durS(v))).join(" · ")])) +
-              `<div class="tiny muted">In the order lower, your plan, higher.</div>`
+              `<div class="tiny muted">In the order worst, likely, best.</div>`
             : ""
         }${
           differ.length < S.goals.length
@@ -145,7 +149,7 @@ function rgSheet() {
               m =>
                 `<button class="rowbtn ${W.mv === m.id ? "sel" : ""}" data-a="rgmove" data-v="${m.id}" aria-expanded="${W.mv === m.id}"><span style="min-width:0"><b>${esc(m.n)}</b><div class="tiny muted">${m.lines.map(L => esc(L.when)).join(" · ")}</div></span><span class="caret"><i class=chev aria-hidden=true></i></span></button>${open && open.id === m.id ? `<div class="crside3">${rgCols(open)}</div>` : ""}`
             )
-            .join("") + `<div class="tiny muted">In the order lower, your plan, higher.</div>`
+            .join("") + `<div class="tiny muted">In the order worst, likely, best.</div>`
         : `<div class="small muted">No What if fits your situation yet.</div>`
     }<button class="ghost slim" data-a="moves">Open What if</button></div>` +
     mathBox([

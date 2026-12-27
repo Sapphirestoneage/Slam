@@ -64,7 +64,8 @@
       trdMoney({ dm: -200, free: -30, on: null, nx: null, gl: null })[0][2] === "$200 less" &&
       /later$/.test(trdMoney({ dm: -200, free: -30, on: null, nx: null, gl: null })[1][2]) &&
       /^On the calendar/.test(trdMoney({ dm: 50, free: null, on: 120, nx: null, gl: { n: "A trip", on: 3 } })[1][2]) &&
-      trdMoney({ dm: 50, free: null, on: 120, nx: null, gl: { n: "A trip", on: 3 } })[2][2] === "A trip: on the calendar"
+      trdMoney({ dm: 50, free: null, on: 120, nx: null, gl: { n: "A trip", on: 3 } })[2][2] ===
+        "A trip: on the calendar"
   );
   chk(
     "nothing tapped yet",
@@ -193,6 +194,10 @@
     "What's built: the row is built and opens the screen",
     row && row.st === "b" && row.a === "tboard",
     row && row.st
+  );
+  chk(
+    "Find a tool: tradeoff as one word finds it, and trade-off too",
+    ["tradeoff", "trade-off", "trade off"].every(w => menuFind(w, MENU).some(m => m[1] === "tboard"))
   );
   X("close");
 

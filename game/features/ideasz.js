@@ -147,7 +147,7 @@ function oxyMask(c, d) {
     real = !!c.led && isSharp(c, "take") && isSharp(c, "spend"),
     age = c.age || 0,
     ret = c.ret || 60,
-    at = d.yrs == null ? null : age + d.yrs,
+    at = workOptional(c).age,
     plan = real && at != null && at <= ret;
   let sim = null,
     fid = false;

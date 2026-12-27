@@ -236,3 +236,4 @@ if (typeof MENU_GROUPS !== "undefined") {
   if (grp && grp[3].indexOf("tboard") < 0)
     grp[3].splice(grp[3].indexOf(grp[3].indexOf("range") >= 0 ? "range" : "moves") + 1, 0, "tboard");
 }
+if (typeof MENU_WORDS !== "undefined") MENU_WORDS.tboard = "tradeoff trade off tradeoffs compare sides";

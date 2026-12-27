@@ -100,6 +100,10 @@
     junk(h)
   );
   chk(
+    "the three words of the title are on the three cards",
+    /the worst case/.test(h) && /the likely case/.test(h) && /the best case/.test(h)
+  );
+  chk(
     "the three ages are on the sheet",
     P.lines.every(L => text().indexOf(L.when) >= 0)
   );

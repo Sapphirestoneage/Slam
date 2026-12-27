@@ -55,16 +55,17 @@ function mauCalc(c) {
       tag: e.tag || null,
       yearsAgo: (e.ago || 0) + Math.max(0, daysBetween(e.d || t, t)) / 365,
     }));
+  const free8 = freeAt(c); /* the one date work is optional (engine-life.js) */
   const X = rcAudit({
     events,
     realReturn: r,
-    years: d.yrs === null || d.yrs === undefined ? null : d.yrs,
+    years: free8 === null ? null : free8 / 12,
     perDay: left > 0 ? (left * 12) / 365 : null,
     hourly: wage > 0 ? wage : null,
     yearIncome: c.take > 0 ? c.take * 12 : null,
   });
   X.r = r;
-  X.years = d.yrs === null || d.yrs === undefined ? null : d.yrs;
+  X.years = free8 === null ? null : Math.round(free8 / 1.2) / 10;
   X.left = left;
   return X;
 }

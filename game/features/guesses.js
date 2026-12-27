@@ -9,10 +9,10 @@
                ("skill", "luck", "both" or none) }] }. Old saves have none of it. The open sheet
                (W.kind): guesses, with W.o.gu_t (the typed words), W.p, W.days, W.msg.
    OUTPUT      Functions: guList, guDue, guRecord, guSheet, guBook. A part of a function in another file:
-               homeGuessRow (home in ui-home.js). Actions (ACT): guesses, gup, gudays, guadd, guout,
+               homeGuessNote (homeQuadTop in ux.js). Actions (ACT): guesses, gup, gudays, guadd, guout,
                gulater, guwhy, gudrop. Menu: "Risk guesses".
    DEPENDS ON  core/engine.js (todayISO, addDays, daysBetween), screens/ui.js (head, mathBox),
-               screens/planner.js (MENU), features/kit.js, features/reveal.js (homeRowAdd),
+               screens/planner.js (MENU), features/kit.js, screens/ux.js (homeQuadTop),
                features/book.js (BOOK_PARTS).
    RULES       The record counts and nothing else: so many happened of so many checked, at each level. It
                gives no score and no verdict, and it says that a few guesses tell little. "Luck or skill"
@@ -144,20 +144,18 @@ function guSheet() {
     `<button class="ghost wide" data-a="close">Close</button>`
   );
 }
-/* Part of home() in ui-home.js. One row on Home when the day of a guess has come. */
-function homeGuessRow(h) {
+/* Part of homeQuadTop() in ux.js. One row on the first view of Home when the day of a guess has come: right under the
+   four top numbers, and only until the player answers (sitting 3, major 6: under "See all of Home" nobody saw it). */
+function homeGuessNote() {
   try {
     const c = C();
-    if (!c || G.demo || typeof homeRowAdd !== "function") return h;
+    if (!c || G.demo) return "";
     const due = guDue(c);
-    if (!due.length) return h;
-    return homeRowAdd(
-      h,
-      `<button class="rowbtn homerow" data-a="guesses" data-fid="gu:home"><span style="min-width:0"><b>${due.length === 1 ? "A guess you wrote down has reached its day" : due.length + " guesses you wrote down have reached their day"}</b><div class="tiny muted">"${esc(due[0].t)}"</div></span><span class="pill" style="flex:none">What happened?</span></button>`
-    );
+    if (!due.length) return "";
+    return `<button class="rowbtn homerow rskeep" data-a="guesses" data-fid="gu:home"><span style="min-width:0"><b>${due.length === 1 ? "A guess you wrote down has reached its day" : due.length + " guesses you wrote down have reached their day"}</b><div class="tiny muted">"${esc(due[0].t)}"</div></span><span class="pill" style="flex:none">What happened?</span></button>`;
   } catch (e) {
-    report(e, "guesses.js: homeGuessRow");
-    return h;
+    report(e, "guesses.js: homeGuessNote");
+    return "";
   }
 }
 /* The rows of the spreadsheet of the plan: the counts of the record. */
@@ -283,5 +281,7 @@ if (typeof MENU_GROUPS !== "undefined") {
   if (grp && grp[3].indexOf("guesses") < 0)
     grp[3].splice(grp[3].indexOf("tboard") >= 0 ? grp[3].indexOf("tboard") + 1 : grp[3].length, 0, "guesses");
 }
+/* The sheet uses neither rate of the engine. */
+if (typeof AS_NO_RATES !== "undefined") AS_NO_RATES.guesses = true;
 if (typeof MENU_WORDS !== "undefined")
   MENU_WORDS.guesses = "guess prediction bet forecast luck skill risk journal decision";

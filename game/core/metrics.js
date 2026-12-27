@@ -187,6 +187,7 @@ function knRate(x) {
 function knMetrics(c, d) {
   d = d || derive(c);
   const RW = knRows(c),
+    free = workOptional(c) /* engine-life.js: the one date work is optional */,
     sum = a => a.reduce((t, r) => t + (+r.amt || 0), 0),
     take = c.take || 0,
     spend = c.spend || 0,
@@ -1361,8 +1362,8 @@ function knMetrics(c, d) {
           ? null
           : p >= 1
             ? ["There", "good"]
-            : d.yrs != null
-              ? ["About " + Math.round(d.yrs) + " years at today's pace", "none"]
+            : free.mo != null
+              ? ["About " + durS(free.mo) + " at today's pace", "none"]
               : ["Not moving yet", "none"],
       bar: p == null ? null : { p: p * 100, marks: [] },
       rule: [
@@ -1378,22 +1379,27 @@ function knMetrics(c, d) {
     });
   }
   {
-    const y = d.yrs;
+    const y = free.yrs;
     add({
       id: "yearsfi",
       g: "free",
       n: "Years to freedom",
       what: "How long until work is optional, at today's pace.",
       num: y,
-      val: y == null ? "?" : Math.round(y) + " yrs",
+      val: y == null ? "?" : y > 0 && y < 1 ? "Under 1 yr" : Math.round(y) + " yrs",
       st: knSt(incs, RW.sp, invs),
-      zone: y == null ? null : y <= 0 ? ["There", "good"] : ["Around age " + Math.round(d.etaAge), "none"],
+      zone: y == null ? null : y <= 0 ? ["There", "good"] : ["Around age " + free.at, "none"],
       bar: null,
       rule: ["It depends almost entirely on your savings rate. See Savings rate."],
       math:
         y == null
           ? []
-          : ["Invested: " + money(c.inv), "Added each year: " + money(d.save), "Freedom number: " + money(d.fi)],
+          : [
+              "Invested: " + money(c.inv),
+              "Kept each year: " + money(d.save),
+              "Freedom number: " + money(d.fi),
+              "Your plan is run month by month: the emergency fund, high-interest debt and goals are paid first, then the money is invested.",
+            ],
       go: ["Take the chance test", "chance", ""],
     });
     if (y == null) {

@@ -95,12 +95,17 @@
     { d: "2026-06-05", nw: 30000 },
   ];
   const RB = rbData(a);
-  chk("the first branch is the plan's own date", RB.branches[0].yrs === d.yrs);
+  chk("the first branch is the plan's own date", RB.branches[0].mo === freeAt(a) && RB.trunk.mo === freeAt(a));
   chk(
-    "$100 more a month is yearsToFi with 1,200 more a year (the FI number of each year's age, Nov 29 2026)",
-    RB.branches[1].yrs === yearsToFi(a, a.inv, d.save + 1200, a.age)
+    "$100 more a month is the same month-by-month run with $100 more left each month (one date on every screen, Dec 27 2026)",
+    RB.branches[1].mo === goalSim(a, { flows: [{ at: 0, monthly: 100 }] }).eraAt[8] &&
+      RB.branches[1].mo < RB.branches[0].mo
   );
-  chk("a year with no saving is one year later", d.yrs == null || RB.branches[3].yrs === d.yrs + 1);
+  chk(
+    "a year with no saving is later, by a year at most",
+    RB.branches[3].mo > RB.branches[0].mo && RB.branches[3].mo - RB.branches[0].mo <= 12,
+    RB.branches[3].mo - RB.branches[0].mo
+  );
   X("roots");
   chk("roots and branches draw clean", clean(ov()) && ov().includes("Branches") && ov().includes("Roots"), junk(ov()));
 

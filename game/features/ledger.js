@@ -186,6 +186,7 @@ function ledgSheet() {
         N.st,
         "lg_networth"
       ) +
+      (typeof ledgSheetOwnOwe === "function" ? ledgSheetOwnOwe() : "") /* ownowe.js: the two stacks */ +
       ledgGroup("Cash you can reach", money(N.cash), N.reach.map(row), "lg_reach", true, N.st === "Guess") +
       (N.held.length ? ledgGroup("Cash set aside", money(N.heldSum), N.held.map(row), "lg_held", false, false) : "") +
       ledgGroup("Investments", money(N.inv), N.invs.map(row), "lg_invest", false, !isSharp(c, "inv")) +

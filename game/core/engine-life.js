@@ -202,6 +202,22 @@ function goalSim(c, opt) {
   }
   return { M, eraAt, goalAt, share, runway };
 }
+/* THE ONE DATE WORK IS OPTIONAL. Each screen that names this age, date or number of years reads it here (or from
+   freeAt(), which is this function's mo). It is the plan run month by month: the emergency fund, the high-interest
+   debt and the goals come first, then the money is invested. The simple count d.yrs of derive() leaves those out, so
+   it lands sooner: no screen shows it as the date (docs/krug-app-all-1/SITTING-3.md, major 5).
+   { mo: months from today (0: now; null: not on the calendar), yrs, age (exact), at: the age as every screen writes
+   it (rounded to the nearest year), need: the money that covers life at that age }. opt: as for goalSim. */
+function workOptional(c, opt) {
+  const mo = derive(c).era >= 8 ? 0 : goalSim(c, opt).eraAt[8];
+  if (mo == null) return { mo: null, yrs: null, age: null, at: null, need: null };
+  const age = c.age + mo / 12;
+  return { mo, yrs: mo / 12, age, at: Math.round(age), need: fiNeed(c, age, opt) };
+}
+/* The time until work is optional, in words: "Now", "34.4 years", "7 months", or "Not on the calendar yet". */
+function workOptionalIn(mo) {
+  return mo == null ? "Not on the calendar yet" : mo <= 0 ? "Now" : durS(mo);
+}
 /* when nothing is left over */
 function survival(c, d) {
   const M = c.take - c.spend;

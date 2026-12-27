@@ -7,7 +7,8 @@
 //   a step that starts with js: runs that script in the page (to fill a screen with sample answers), then draws the sheet
 //   a step that starts with file: gives that file to the file button on the screen (file:/tmp/stub.pdf)
 //   a step that starts with see: brings that part of the sheet into view and saves a picture (see:[data-fid="fx:own"])
-//   the step pdf prints the open sheet the way its print button does (Letter paper), and says how many pages
+//   the step pdf prints the open sheet the way its print button does (Letter paper), and says how many pages;
+//   menupdf prints it from the browser's own menu, with no tap on the button
 // The person on screen is a made-up one (Kai, 30). Prints the page errors, and how far the page runs off the side.
 const fs = require('fs');
 const path = require('path');
@@ -49,11 +50,12 @@ const STUB = `(function () {
     const steps = [[act, val]].concat(more.map(m => m.split(':')));
     for (let i = 0; i < steps.length; i++) {
       const [a, v] = steps[i];
-      if (a === 'pdf') {
-        // the open sheet as the print button sends it: print media, Letter paper, saved as a PDF and as a picture
-        await page.evaluate(() => { window.print = () => {}; ACT.summaryprint(); });
+      if (a === 'pdf' || a === 'menupdf') {
+        // the open sheet as the print button sends it: print media, Letter paper, saved as a PDF and as a picture.
+        // menupdf: the browser's own print menu, with no tap on the button
+        await page.evaluate(tap => { window.print = () => {}; if (tap) ACT.summaryprint(); }, a === 'pdf');
         await page.emulateMedia({ media: 'print' });
-        const file = path.join(out, `print-${w}.pdf`);
+        const file = path.join(out, `${a === 'pdf' ? 'print' : 'menuprint'}-${w}.pdf`);
         await page.pdf({ path: file, format: 'Letter', printBackground: true });
         await page.screenshot({ path: path.join(out, `print-${w}-full.png`), fullPage: true });
         const pages = (fs.readFileSync(file, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;

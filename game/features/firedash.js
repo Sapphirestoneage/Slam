@@ -48,7 +48,8 @@ function fxRead(c) {
     x = fxInput(c, d),
     rows = fireSheetRows(x),
     fi = rows.length ? rows[0].fiNumber : null,
-    iStop = rows.findIndex(r => r.age >= x.stopAge);
+    iStop = rows.findIndex(r => r.age >= x.stopAge),
+    O = workOptional(c); /* the one date of every screen (engine-life.js) */
   return {
     x,
     rows,
@@ -57,7 +58,7 @@ function fxRead(c) {
     cross: rows.find(r => r.pctToFi != null && r.pctToFi >= 1) || null,
     stop: iStop > 0 ? rows[iStop - 1] : null,
     dry: rows.find(r => r.age >= x.stopAge && r.balance <= 0.5) || null,
-    own: { fi: d.fi, age: d.etaAge, fiAt: d.fiAt },
+    own: { fi: d.fi, age: O.age, at: O.at, fiAt: O.need },
   };
 }
 /* Why the game's own FI age and the plain rows differ, as facts read from the engine (nothing is worked out here).
@@ -66,7 +67,7 @@ function fxRead(c) {
    no FI age. */
 function fxWhy(c, F) {
   if (F.own.age == null || !(F.fi > 0)) return null;
-  const age = Math.round(F.own.age),
+  const age = F.own.at,
     p = passives(c),
     ends = endsOf(c),
     counts = [];
@@ -89,7 +90,7 @@ function fxNow(c, d) {
     debtTotal: Math.round(c.debt || 0),
     surplus: (c.take || 0) - (c.spend || 0),
     savingsRate: d.rate,
-    monthsToFi: d.yrs == null || !(d.fi > 0) ? null : Math.round(d.yrs * 12),
+    monthsToFi: !(d.fi > 0) ? null : (m => (m == null ? null : Math.round(m)))(freeAt(c)),
   };
 }
 function fxOpenMark(c, today) {
@@ -181,7 +182,7 @@ const fxPct = v => (v == null ? "Not yet" : Math.round(v * 100) + "%");
 /* The first thing on the sheet and on the report: the game's own FI age and FI number. */
 function fxOwnTiles(F) {
   return dkStatRow([
-    dkTile("FI age", F.own.age == null ? "Not yet" : "About " + Math.round(F.own.age), {
+    dkTile("FI age", F.own.at == null ? "Not yet" : "About " + F.own.at, {
       sub: "the game's own plan, at this pace",
     }),
     dkTile("FI number", money(Math.round(F.own.fi)), { sub: "the game's own, to stop work today" }),
@@ -307,7 +308,7 @@ function fxReport(c) {
     `<div class="card stack" style="gap:6px"><h3>Where you stand</h3>${dkStatRow([
       dkTile("Net worth", money(Math.round(d.nw)), { sub: "own minus owe" }),
       dkTile("Savings rate", Math.round(d.rate * 100) + "%", { sub: "of take-home pay" }),
-      dkTile("FI age", d.etaAge == null ? "Not yet" : "About " + Math.round(d.etaAge), { sub: "the game's own plan" }),
+      dkTile("FI age", F.own.at == null ? "Not yet" : "About " + F.own.at, { sub: "the game's own plan" }),
       dkTile("FI number", money(Math.round(d.fi)), { sub: "the game's own, to stop work today" }),
     ])}</div>` +
     `<div class="card stack" style="gap:6px"><h3>${S.moved ? "What moved since you opened the game today" : "Your numbers today"}</h3>${S.recap.takeaways.length ? `<ol class="small" style="margin:0;padding-left:20px">${S.recap.takeaways.map(t => `<li>${esc(t.text)}</li>`).join("")}</ol>` : `<div class="small">No number moved since you opened the game today.</div>`}</div>` +

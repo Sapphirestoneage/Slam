@@ -95,7 +95,7 @@ function mtSimpleOf(c) {
   const d = derive(c);
   return Object.assign(cmSimpleCurve({ savingsRate: d.rate > 0 ? d.rate : null, realReturn: R, withdrawalRate: SWR }), {
     st: mtSt(c, true),
-    own: d.yrs,
+    own: freeAt(c),
   });
 }
 function mtHandOf(c) {
@@ -317,7 +317,7 @@ function mtSimpleSheet() {
       dkTile("At " + mtPc(S.next.rate), mtYr(S.next.years), {
         sub: S.gain != null ? (Math.round(S.gain * 10) / 10).toFixed(1) + " years sooner" : "the next step",
       }),
-      dkTile("On your own numbers", S.own == null ? "No date yet" : S.own + " years", {
+      dkTile("On your own numbers", S.own == null ? "No date yet" : workOptionalIn(S.own), {
         sub: "with what you have invested",
       }),
     ]) +

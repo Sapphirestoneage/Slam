@@ -469,6 +469,7 @@ function planTab() {
   /* strat.js: the section "Moves to try". With no strat.js, the place mark is taken out. */
   h = typeof planTabStrat === "function" ? planTabStrat(h) : h.replace("<!--moveshere-->", "");
   if (typeof planTabPeriod === "function") h = planTabPeriod(h); /* look.js: the pay period */
+  if (typeof planTabWip === "function") h = planTabWip(h); /* wipboard.js: the way to the card board */
   return h;
 }
 function planTabMain() {

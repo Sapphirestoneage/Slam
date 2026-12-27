@@ -27,7 +27,7 @@
       match: "yes",
       spends: [{ k: "Home", amt: 3600, s: true }],
       cashes: [{ k: "Checking", amt: 5400, s: true }],
-      debts: [{ k: "Credit card", amt: 9000, apr: 24, min: 220, high: true, s: true }],
+      debts: [{ k: "Credit card", amt: 9000, apr: 24, rate: 24, min: 220, high: true, s: true }],
     });
   G.demo = false;
   G.chars.push(kai);
@@ -112,7 +112,10 @@
     "a rule with a step where it stops fitting says so",
     (h.match(/<b>To unlearn at:<\/b>/g) || []).length === U.rows.filter(r => r.stops.length).length
   );
-  chk("the rule of this step is marked on its own card", (h.match(/data-fid="ul:nowline"/g) || []).length === 1);
+  chk(
+    "each rule that stops fitting at this step is marked on its own card",
+    (h.match(/data-fid="ul:nowline"/g) || []).length === 3 && U.unlearns.length === 3
+  );
   chk(
     "the eleven steps in order, with the player's marked",
     /The 11 steps in order/.test(text()) && /Pay off high-interest debt \(you are here\)/.test(text())
@@ -144,6 +147,58 @@
   X("ulmine", "no-such-rule");
   chk("a rule that is not on the list keeps nothing", Object.keys(kai.x.ul).length === 1);
   chk("a tap changes no number of the plan", kai.take === 4200 && kai.spend === 3600 && kai.ret === 60);
+
+  /* ---- several rules stop fitting at one step (sitting 3, minors 21 and 22) ---- */
+  const hand = FW_UNLEARN.filter(e => e.showAt.includes("3")).map(e => e.id);
+  U = ulOf(kai);
+  h = ov();
+  chk(
+    "by hand: three rules stop fitting at Pay off high-interest debt, and the top shows each one",
+    hand.length === 3 &&
+      hand.every(id => U.unlearns.some(r => r.id === id) && h.includes('data-unlearn="' + id + '"')) &&
+      /3 rules stop fitting at your step\./.test(text()),
+    hand.join()
+  );
+  X("ulmine", "renting-is-throwing-money-away");
+  U = ulOf(kai);
+  h = ov();
+  chk(
+    "following one of them says so on its card, at the top and in the count",
+    /You follow it, and it stops fitting at the step you are on\./.test(text(h)) &&
+      U.unlearns[0].id === "renting-is-throwing-money-away" &&
+      /\(you follow this\)/.test(text(h)) &&
+      /1 stops fitting at the step you are on\./.test(text(h)),
+    text(h).slice(0, 1200)
+  );
+  X("ulmine", "renting-is-throwing-money-away");
+  chk(
+    "the words that are changed are in the list",
+    Object.keys(UL_OWN).every(id => FW_UNLEARN.find(e => e.id === id).line.includes(UL_OWN[id][0]))
+  );
+  chk(
+    "the player's own rate, 24%, and no 25%",
+    U.rows.find(r => r.id === "die-with-zero").line.includes("With a debt at 24%") &&
+      U.rows.find(r => r.id === "save-a-thousand-first").line.includes("the 24% that debt charges") &&
+      !/25%/.test(JSON.stringify(U.rows)),
+    JSON.stringify(U.rows).match(/.{40}25%/)
+  );
+  kai.debts[0].rate = null;
+  const Un = ulOf(kai);
+  chk(
+    "no rate given: words, and no number",
+    ulRate(kai) === null &&
+      !/(?!8%)\b\d+%/.test(
+        Un.rows.find(r => r.id === "die-with-zero").line + Un.rows.find(r => r.id === "save-a-thousand-first").line
+      )
+  );
+  kai.debts[0].rate = 24;
+  chk(
+    "each other % in a line is a rule of the plan, not an example of a person",
+    FW_UNLEARN.every(e =>
+      (ulLine(kai, e).match(/[\d.]+( to \d+)?%/g) || []).every(x => ["24%", "50 to 100%", "8%"].includes(x))
+    ),
+    FW_UNLEARN.map(e => ulLine(kai, e).match(/[\d.]+( to \d+)?%/g)).join()
+  );
 
   /* ---- the step moves, the rule to unlearn follows ---- */
   kai.debts = [];

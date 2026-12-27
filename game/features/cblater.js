@@ -26,6 +26,8 @@
    ========================================================================= */
 /* The questions of this way, by their id in LIFE (core/engine.js). */
 const CBL_ASKS = ["pension", "homepmt", "homeyrs"];
+/* The ages a pension can start at. 65 stands until the player taps one. */
+const CBL_PEN_AGES = [55, 60, 62, 65, 67, 70];
 /* THE PLAN for this player: parts ([{ id, name, year, from, kind: income or ends }]), applies (there is at least
    one part), the two numbers without the way and with it, the receipt, and the questions with their answers:
    asks ([{ id, q, h, opts: [{ i, label, on }] }]). */
@@ -59,6 +61,14 @@ function cbLaterPlan(c) {
       if (id === "homepmt") opts.unshift({ i: -1, label: "No home loan", on: done[id] === "No home loan" });
       return { id, q: Q.q, h: Q.h || "", opts };
     });
+  /* with a pension: the age it starts, kept in its one home, c.x.pen.age */
+  if (X.pen && X.pen.amt > 0)
+    asks.splice(1, 0, {
+      id: "penage",
+      q: "What age does the pension start?",
+      h: "The yearly pension estimate shows it. Many plans pay less each month when it starts early: use the amount for the age you tap.",
+      opts: CBL_PEN_AGES.map((a, i) => ({ i, label: String(a), on: done.penage != null && +X.pen.age === a })),
+    });
   delete cnt.later;
   delete cnt.other;
   delete cnt.ends;
@@ -80,7 +90,7 @@ function cbLaterPlan(c) {
 }
 /* The reason the way is not offered, in the player's words. */
 function cbLaterWhy() {
-  return "Your numbers have no pension and no payment with an end date yet. Three taps on this screen add them.";
+  return "Your numbers have no pension and no payment with an end date yet. A few taps on this screen add them.";
 }
 /* The answer of the player. how: count (Count this), did (Already doing it: counted too), no (Not for me). The math
    reads other (steady income) and ends (payments that end): each is counted when the profile has one. */
@@ -108,8 +118,17 @@ function cbLaterDo(how) {
 function cbLaterSet(id, i) {
   const c = C(),
     s = cbStore(c);
-  if (!CBL_ASKS.includes(id)) return;
+  if (!CBL_ASKS.includes(id) && id !== "penage") return;
   c.x = c.x || {};
+  if (id === "penage") {
+    if (!(c.x.pen && c.x.pen.amt > 0) || !CBL_PEN_AGES[i]) return;
+    c.x.pen.age = CBL_PEN_AGES[i];
+    c.x.done = c.x.done || {};
+    c.x.done.penage = String(c.x.pen.age);
+    if (s.count.later) cbLaterDo((s.how || {}).later || "count");
+    save();
+    return;
+  }
   if (id !== "pension") c.x.home = Object.assign({ val: 0, bal: 0, pmt: 0, yrs: 0 }, c.x.home);
   if (id === "homepmt" && i < 0) {
     c.x.done = c.x.done || {};
@@ -179,7 +198,7 @@ function cbLaterView() {
     cbTop(c) +
     `<div class="small">A pension pays part of each year from the day it starts. A home loan that is paid off makes each year cost less. The 25 times rule counts neither.</div>` +
     cbWhyRow("later", "cblater") +
-    `<div class="stack" style="gap:8px" data-fid="cblater:asks"><b class="small">Up to three taps</b>${asks}</div>` +
+    `<div class="stack" style="gap:8px" data-fid="cblater:asks"><b class="small">Up to four taps</b>${asks}</div>` +
     (P.applies
       ? cbFold(
           "plan",
@@ -209,7 +228,9 @@ function cbLaterView() {
             : x.name + ": " + cbM(x.year) + " a year from age " + x.from + ". It pays your needs first, then wants."
         )
         .concat([
-          "A pension starts at 65 here, until the rest of setup has your own age for it.",
+          (c.x && c.x.done && c.x.done.penage) || !(c.x && c.x.pen && c.x.pen.amt > 0)
+            ? ""
+            : "The pension starts at " + c.x.pen.age + " here until you tap its age.",
           "What it could be: what must be invested the day work stops, so that it pays each year's cost less the steady income you counted, to " +
             LY_END +
             " and beyond.",

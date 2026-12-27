@@ -233,7 +233,7 @@ igAdd({
       cap: "Where your next dollar goes says where you are. " + T.now.length + " fit now.",
       html:
         (T.unlearn
-          ? `<div class="banner small"><b>To unlearn now: "${esc(T.unlearn.advice)}"</b><div class="tiny">${esc(T.unlearn.line)}</div></div>`
+          ? `<div class="banner small"><b>To unlearn now: "${esc(T.unlearn.advice)}"</b><div class="tiny">${esc(typeof ulLine === "function" ? ulLine(x.c, T.unlearn) : T.unlearn.line)}</div></div>`
           : "") +
         list("Fits you now", T.now) +
         list("Fit you before", T.before) +

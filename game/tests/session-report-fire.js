@@ -85,7 +85,7 @@
   );
   chk(
     "the game's own FI number and age are carried beside the rows",
-    F.own.fi === derive(kai).fi && F.own.age === derive(kai).etaAge
+    F.own.fi === derive(kai).fi && F.own.age === kai.age + freeAt(kai) / 12 && F.own.at === Math.round(F.own.age)
   );
   const poor = Object.assign(newChar(), {
     age: 58,
@@ -144,10 +144,10 @@
     );
     chk(
       "why the two differ: the number the game needs at its own FI age, and what the plain rows hold at that age, both from the engine",
-      Y.age === Math.round(d.etaAge) &&
-        Y.need === d.fiAt &&
+      Y.age === workOptional(kai).at &&
+        Y.need === fiNeed(kai, kai.age + freeAt(kai) / 12) &&
         Y.row.age === Y.age &&
-        h.includes(money(Math.round(d.fiAt)) + " at " + Y.age) &&
+        h.includes(money(Math.round(Y.need)) + " at " + Y.age) &&
         h.includes("At " + Y.age + " these rows hold " + money(Math.round(Y.row.balance)) + "."),
       JSON.stringify([Y.age, Y.need, Y.counts])
     );
@@ -352,7 +352,10 @@
       return (
         /body\.printsheet #app[^{]*\{display:none!important\}/.test(css) &&
         /\.summarypage,\.summarypage \*\{background:#fff!important;color:#000!important/.test(css) &&
-        /classList\.toggle\("printsheet"/.test(src)
+        /classList\.toggle\("printsheet"/.test(src) &&
+        /* from the browser's own menu, with no tap on the button (sitting 3, minor 25), and nothing left on after */
+        /@media print\{body:has\(\.sheet \.summarypage\) #app\{display:none!important\}\}/.test(css) &&
+        /afterprint[^\n]*classList\.remove\("printsheet"\)/.test(src)
       );
     })()
   );

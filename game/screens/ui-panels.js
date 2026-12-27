@@ -10,10 +10,7 @@
    ========================================================================= */
 /* ---- panel fixes on Home, Money and Me ---- */
 function freeAt(c, opt) {
-  const d = derive(c);
-  if (d.era >= 8) return 0;
-  const at = goalSim(c, opt).eraAt[8];
-  return at == null ? null : at;
+  return workOptional(c, opt).mo; /* engine-life.js: the one date work is optional */
 }
 function leverCard(c, d) {
   const cn = constraint(c, d);

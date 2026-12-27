@@ -44,7 +44,7 @@ function rcgNow(c, d) {
   return {
     df: plan ? plan.months : null,
     open: L.length > 0,
-    fi: d.yrs === null || d.yrs === undefined ? null : Math.round(d.yrs * 12),
+    fi: (m => (m === null ? null : Math.round(m)))(freeAt(c)),
     cash: d.cash,
     order,
     extra,
@@ -55,7 +55,12 @@ function rcgBase(c, d) {
   const S = rcgStore(c);
   if (!S.base) {
     const n = rcgNow(c, d);
-    S.base = { at: todayISO(), df: n.df, fi: n.fi, cash: n.cash };
+    S.base = { at: todayISO(), df: n.df, fi: n.fi, cash: n.cash, by: "plan" };
+  } else if (S.base.by !== "plan") {
+    /* a plan kept before Dec 27 2026 has the FI date by the simple yearly count. The date is now the month-by-month
+       plan of every other screen: take today's once, so the change of method does not read as a move of the player. */
+    if (S.base.fi != null) S.base.fi = rcgNow(c, d).fi;
+    S.base.by = "plan";
   }
   return S.base;
 }
@@ -345,7 +350,7 @@ Object.assign(ACT, {
   rckeep: () => {
     const c = C(),
       n = rcgNow(c, derive(c));
-    rcgStore(c).base = { at: todayISO(), df: n.df, fi: n.fi, cash: n.cash };
+    rcgStore(c).base = { at: todayISO(), df: n.df, fi: n.fi, cash: n.cash, by: "plan" };
     save();
     if (W && W.kind === "rc") drawSheet();
     else render();
@@ -359,7 +364,7 @@ Object.assign(ACT, {
       w = X.cards.filter(k => k.words.win);
     if (!w.length) return;
     const n = rcgNow(c, d);
-    rcgStore(c).base = { at: todayISO(), df: n.df, fi: n.fi, cash: n.cash };
+    rcgStore(c).base = { at: todayISO(), df: n.df, fi: n.fi, cash: n.cash, by: "plan" };
     save();
     celebrate(
       w[0].words.head,

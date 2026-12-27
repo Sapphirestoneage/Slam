@@ -1,6 +1,6 @@
 /* ============================================================================
    SLAM the Game, test: tests/stars.js
-   PURPOSE     Examine the Galaxy: 25 constellations and 625 stars, the distance from FI by level, the state
+   PURPOSE     Examine the Galaxy: 50 constellations and 750 stars, the distance from FI by level, the state
                of a star (it follows the status of the skill), the next star, the lanes (they come from the
                real links of connect.js and from the text of the skills), the gateway stars, the headline,
                the panel of a star, "Do this" (it opens a real screen), the fly to a lane, and the two
@@ -38,10 +38,13 @@
     L = starsLayout(),
     T = Object.keys(SKILLS);
   /* ---------- the places ---------- */
-  chk("25 constellations and 625 stars", L.trees.length === 25 && L.list.length === 625);
+  chk(
+    "50 constellations and 750 stars: 25 of 25 steps, 25 of 5 steps",
+    L.trees.length === 50 && L.list.length === 25 * 25 + 25 * 5
+  );
   chk(
     "one star for each skill, and each id is a real skill",
-    L.list.every(s => skillOf(s.id) && L.by[s.id] === s) && new Set(L.list.map(s => s.id)).size === 625
+    L.list.every(s => skillOf(s.id) && L.by[s.id] === s) && new Set(L.list.map(s => s.id)).size === 750
   );
   chk(
     "the player moves outward: each next skill of a track is farther from the middle",
@@ -51,21 +54,21 @@
     })
   );
   chk(
-    "the band of a star is its level, 5 stars for each level",
-    L.list.every(s => s.band === Math.floor(s.i / 5)) && L.by["main-path:24"].band === 4
+    "the band of a star is its level: 5 stars for each level, 1 in a short track",
+    L.list.every(s => s.band === (SKILLS_SHORT[s.t] ? s.i : Math.floor(s.i / 5))) && L.by["main-path:24"].band === 4
   );
   chk(
     "each track is a spiral arm: it turns as it goes out",
     T.every(t => {
       const a = L.by[t + ":0"],
-        b = L.by[t + ":24"],
+        b = L.by[t + ":" + (treeSize(t) - 1)],
         turn = Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y);
       return Math.abs(Math.abs(turn) - STARS_TWIST) < 0.35;
     })
   );
   chk(
     "no two stars are in the same place",
-    new Set(L.list.map(s => s.x.toFixed(3) + "," + s.y.toFixed(3))).size === 625
+    new Set(L.list.map(s => s.x.toFixed(3) + "," + s.y.toFixed(3))).size === 750
   );
   /* ---------- the state follows the skill status ---------- */
   const nx = starsNext(c, D);
@@ -96,12 +99,12 @@
     "the headline: lit stars over the stars that apply",
     N.lit === T.reduce((s, t) => s + treeDone(c, t), 0) &&
       N.na === 1 &&
-      N.of === 624 &&
-      N.pct === Math.round((N.lit / 624) * 100)
+      N.of === 749 &&
+      N.pct === Math.round((N.lit / 749) * 100)
   );
   chk(
     "the count of each constellation is the count of the skill list",
-    N.rows.length === 25 && N.rows.every(r => r.done === treeDone(c, r.t) && r.size === treeSize(r.t))
+    N.rows.length === 50 && N.rows.every(r => r.done === treeDone(c, r.t) && r.size === treeSize(r.t))
   );
   /* ---------- the lanes come from real links ---------- */
   const lanes = starsLanes(),
@@ -148,11 +151,11 @@
     W.kind === "galaxy" &&
       ov().includes(N.pct + "% of the galaxy lit") &&
       (ov().match(/<canvas/g) || []).length === 1 &&
-      (ov().match(/data-a="starcenter"/g) || []).length === 25 &&
+      (ov().match(/data-a="starcenter"/g) || []).length === 50 &&
       clean(ov()),
     junk(ov())
   );
-  chk("one canvas, not 625 elements", ov().length < 30000 && !ov().includes('data-a="skill"'));
+  chk("one canvas, not 750 elements", ov().length < 30000 && !ov().includes('data-a="skill"'));
   X("navback");
   chk("Back returns to the Quest Log", W && W.kind === "quest");
   X("galaxy");

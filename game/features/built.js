@@ -196,7 +196,14 @@ const WB = [
     "Run CC-1, item 17. A small card names one place of Home in one line, and that place pulses. While the tour runs it is the only pulse. Home offers it one time, and the menu row Take the tour starts it again.",
     "tour",
   ],
-  ["in", "60-second find-your-era demo", "n", null, "Not built.", null],
+  [
+    "in",
+    "60-second find-your-era demo",
+    "b",
+    () => WB_FN("erIn") && WB_FN("erResult") && WB_FN("erNext"),
+    'The page game/era/. The row "Find your era in 60 seconds" below says what it does.',
+    null,
+  ],
   [
     "in",
     "Time to the first number, for the admin",
@@ -575,7 +582,14 @@ const WB = [
     "Inside the multipliers board, with the finish line taxed and tax-free.",
     "mult",
   ],
-  ["plan", "Investments scored 1 to 5 on safety, access and taxes", "n", null, "Not built.", null],
+  [
+    "plan",
+    "Investments scored 1 to 5 on safety, access and taxes",
+    "b",
+    () => WB_HAS("places") && WB_FN("psOf") && typeof PS_SCALE !== "undefined",
+    "Menu, Safety, access and taxes. Each place your money sits, 1 to 5 on three things, each with its reason and what the account suits. The numbers are about the kind of account, made by hand from its rules, not about the player. There is no total. What is not answered yet has no number.",
+    "places",
+  ],
   [
     "plan",
     "One-way door notes on moves that are hard to undo",
@@ -900,7 +914,7 @@ const WB = [
       WB_FN("cbLaterView") &&
       WB_HAS("cblaterdo") &&
       WB_HAS("cblaterset"),
-    "Batch B, phase 2c. A way of What it is / What it could be: a pension, and a home loan that is paid off. Up to three taps ask for them and write the game's own answers. A pension pays part of each year from 65; a payment that ends makes each year cost less from the age it ends. Partly: the pension starts at 65 until setup has your own age, and the value of the home itself (selling, a smaller home) is not counted.",
+    "Batch B, phase 2c. A way of What it is / What it could be: a pension, and a home loan that is paid off. Up to four taps ask for them and write the game's own answers. A pension pays part of each year from the age you tap; a payment that ends makes each year cost less from the age it ends. Partly: the value of the home itself (selling, a smaller home) is not counted.",
     "cb",
   ],
   [
@@ -1061,10 +1075,10 @@ const WB = [
   [
     "plan",
     "A second engine checking the math inside the game",
-    "n",
-    null,
-    "Not built in the game. The math is checked by a second engine outside it before each release.",
-    null,
+    "b",
+    () => WB_HAS("mathcheck") && WB_FN("vfyOf") && WB_FN("vfyPhases") && WB_FN("vfyReplay"),
+    "Menu, Check the math twice. Net worth, the retirement number, the coast number, the payoff of high-interest debt and the time until work is optional are worked out a second way with the player's own numbers. Both answers show side by side. What the second way cannot check is named with the reason. It checks the math, not the future.",
+    "mathcheck",
   ],
   ["feel", "Ten eras, from Digging Out to Legacy", "b", () => Array.isArray(ERAS) && ERAS.length === 10, "", null],
   [
@@ -1072,16 +1086,19 @@ const WB = [
     "Galaxy: the skills as a star map",
     "b",
     () => WB_HAS("galaxy") && WB_FN("starsLayout") && WB_FN("starsLanes") && WB_FN("drawSheetStars"),
-    "25 constellations that spiral out from you to the FI ring, 625 stars on one canvas. Bright is done, the next one pulses, gateway stars have a ring, and a tap on a star gives a button that opens its screen. The list stays the default.",
+    "50 constellations that spiral out from you to the FI ring, 750 stars on one canvas. Bright is done, the next one pulses, gateway stars have a ring, and a tap on a star gives a button that opens its screen. The list stays the default.",
     "galaxy",
   ],
   [
     "feel",
     "Skill trees",
-    "p",
-    () => !!window.SKILLS && Object.keys(window.SKILLS).length > 0,
-    () => Object.keys(window.SKILLS || {}).length + " trees so far. About 50 were talked about.",
-    null,
+    "b",
+    () =>
+      Object.keys(window.SKILLS || {}).length >= 50 && Object.keys(SKILLS_SHORT).length === 25 && WB_FN("treeShort"),
+    () =>
+      Object.keys(window.SKILLS || {}).length +
+      " trees with plain names. The first 25 have 25 steps each. The other 25 are short, with one step for each level, and each step opens the screen that does it. A short tree joins your path when you put it in focus.",
+    "galaxy",
   ],
   [
     "feel",
@@ -1091,7 +1108,7 @@ const WB = [
     () => {
       const k = cxCoverage();
       return (
-        CX_E.length + " links between the 25 tracks. " + k.n + " of " + k.tot + " skills open a screen that helps."
+        CX_E.length + " links between the 50 tracks. " + k.n + " of " + k.tot + " skills open a screen that helps."
       );
     },
     "connect",
@@ -1678,10 +1695,19 @@ const WB = [
   [
     "plan",
     "The pro-tier strategy library",
-    "n",
-    null,
-    "Drafted as notes. The figures need a fresh check before anything ships.",
-    null,
+    "b",
+    () =>
+      WB_HAS("prolib") &&
+      WB_FN("prOf") &&
+      typeof PR_LIST !== "undefined" &&
+      PR_LIST.every(s => s.rows.every(r => txcSource(r))),
+    () =>
+      "Menu, Strategy library (in Plans and what-ifs). " +
+      PR_LIST.length +
+      " bigger tax and account strategies: who each one fits, who it does not, the 2027 rule, the steps, what to watch, and the source of each figure with the day it was checked. " +
+      PR_WAIT.length +
+      " more wait, by name, with what is not checked yet. It is open to everyone: there is no paid tier.",
+    "prolib",
   ],
   [
     "plan",
@@ -1703,7 +1729,7 @@ const WB = [
     "plan",
     "Risk guesses you write down, checked later: luck or skill",
     "b",
-    () => WB_HAS("guesses") && WB_FN("guRecord") && WB_FN("guDue") && WB_FN("homeGuessRow"),
+    () => WB_HAS("guesses") && WB_FN("guRecord") && WB_FN("guDue") && WB_FN("homeGuessNote"),
     "Menu, Risk guesses (in Plans and what-ifs). Write a guess in your own words, say how sure you are (5 to 9 times of 10) and pick a day to check. On that day Home has one row and the sheet asks what happened. The record counts, for each level of how sure, how many happened of how many checked. Luck or skill on one guess is your own tap. No score.",
     "guesses",
   ],
@@ -1763,7 +1789,14 @@ const WB = [
     "Menu, Money weather (in My money), or the card on Home. Six lines about the last two weeks, three answers each, by taps (the web app's own lines). After four answers: one of four words, Clear skies to Rough weather today, with what the clouds are made of in your own answers. Three numbers of your game sit next to the feeling. Each day's reading is kept. It describes and does not judge.",
     "weather",
   ],
-  ["see", "What you own next to what you owe, as a picture", "n", null, "Not built.", null],
+  [
+    "see",
+    "What you own next to what you owe, as a picture",
+    "b",
+    () => WB_HAS("ownowe") && WB_FN("ooOf") && WB_FN("ooPicture") && WB_FN("ledgSheetOwnOwe"),
+    "Menu, Own next to owe, or the button in the ledger. Two stacks on one scale: each account and the home on the left, each debt and the home loan on the right, with every number in words under it. The home counts here and not in the net worth of the other screens, and the screen says so.",
+    "ownowe",
+  ],
   [
     "feel",
     "The first $1,000 bonus hunt",
@@ -1956,8 +1989,22 @@ const WB = [
     "A guild member who finished a whole skill track can offer to be asked about it. The others see who to ask on that track's steps and in the money date.",
     "guild",
   ],
-  ["slam", "A coach's session agenda and checklist", "n", null, "Not built. The coach view shows each person.", null],
-  ["slam", "A board of cards with a limit on how many are in play", "n", null, "Not built. Parked for later.", null],
+  [
+    "slam",
+    "A coach's session agenda and checklist",
+    "b",
+    () => WB_HAS("agenda") && WB_FN("agOf") && WB_FN("coachSheetAgenda"),
+    "Coach view, Open agenda next to each person, or Menu, Session agenda. An agenda for the next session, filled from that person's game, in the usual order of a coaching session: check in, look back, make one number real, one focus, one next step. A checklist of six lines to tick during the session. It ends with one agreed step and the date of the next session, and each closed session is kept. How money felt shows only when the player turned on Show diary to coach.",
+    "agenda",
+  ],
+  [
+    "slam",
+    "A board of cards with a limit on how many are in play",
+    "b",
+    () => WB_HAS("wipboard") && WB_FN("wipOf") && WB_FN("wipMove") && WB_FN("planTabWip"),
+    "Next Steps, The card board (or Menu, My money). The steps of Next Steps as cards in columns: In play, To do, Waiting on someone, Done. The player sets how many can be in play at one time (1 to 4, 3 to start). At the limit a new card moves in only after one is finished or put back. The cards are the steps of Next Steps, not a copy, so a move on one screen shows on the other.",
+    "wipboard",
+  ],
   [
     "slam",
     "Three career paths side by side",

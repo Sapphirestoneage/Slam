@@ -111,9 +111,7 @@
   chk("the form is empty again", !W.p && !W.days && !W.o.gu_t);
   chk(
     "before its day: nothing is asked, on the sheet or on Home",
-    guDue(kai).length === 0 &&
-      !/data-fid="gu:due"/.test(h) &&
-      !/data-fid="gu:home"/.test(homeGuessRow("<!--homerows-->"))
+    guDue(kai).length === 0 && !/data-fid="gu:due"/.test(h) && !/data-fid="gu:home"/.test(homeGuessNote())
   );
   X("guout", "yes", String(g.id));
   chk("an answer before the day is not taken", !guList(kai)[0].out);
@@ -123,7 +121,7 @@
   kai.x.gu.list[0].due = addDays(today, -1);
   kai.x.gu.list[0].made = addDays(today, -92);
   chk("on its day the guess is due", guDue(kai).length === 1);
-  const row = homeGuessRow("<!--homerows-->");
+  const row = homeGuessNote();
   chk(
     "Home has one row, with the player's words as text",
     /data-fid="gu:home"/.test(row) &&
@@ -131,7 +129,7 @@
       !/<b>\$500<\/b>/.test(row)
   );
   G.demo = true;
-  chk("the sample game has no such row", !/gu:home/.test(homeGuessRow("<!--homerows-->")));
+  chk("the sample game has no such row", !/gu:home/.test(homeGuessNote()));
   G.demo = false;
   X("guesses");
   h = ov();
@@ -252,12 +250,28 @@
   G.chars.push(kai);
   G.active = G.chars.length - 1;
   D = derive(kai);
+  const more0 = HOME_MORE;
+  HOME_MORE = false; /* the short Home: what a player sees first */
   const h = home();
   chk(
     "Home, as it is drawn, has the row of the guess that is due",
     /data-fid="gu:home"/.test(h) && /Rent goes up at renewal/.test(h),
     h.length
   );
+  chk(
+    "on the first view: above Your next win and above See all of Home, and one time only",
+    HOME_MORE === false &&
+      h.indexOf('data-fid="gu:home"') < h.indexOf("rswin") &&
+      h.indexOf('data-fid="gu:home"') < h.indexOf('data-a="homemore"') &&
+      h.split('data-fid="gu:home"').length === 2,
+    [HOME_MORE, h.indexOf('data-fid="gu:home"'), h.indexOf("rswin"), h.indexOf('data-a="homemore"')].join()
+  );
+  kai.x.gu.list[0].out = "yes";
+  chk("answered: the row is gone", !/data-fid="gu:home"/.test(home()));
+  HOME_MORE = more0;
+  X("guesses");
+  chk("Show the math names no growth rate: this sheet uses none", !/growth a year/.test(ov()));
+  closeSheet();
   G.chars.length = n0;
   G.active = act0;
   G.demo = demo0;

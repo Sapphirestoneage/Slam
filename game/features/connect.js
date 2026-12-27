@@ -1,6 +1,6 @@
 /* ============================================================================
    SLAM the Game: features/connect.js
-   PURPOSE     How it all connects. (1) Links between the 25 skill tracks: what a track works best
+   PURPOSE     How it all connects. (1) Links between the 50 skill tracks: what a track works best
                after, and what it opens, each with the reason. (2) Links from a skill to the screen of
                this game that does it. (3) A picture with the track of the player in the middle, and a
                plain list of all tracks with the same links. (4) When a completed skill takes a track to
@@ -55,8 +55,36 @@ const CX_E = [
   ],
   ["pre-retirement-design", "the-long-game", "A good first year of freedom sets up the next thirty."],
   ["family-generational-wealth", "the-long-game", "What outlasts you is the last move of the game."],
+  /* the way to each short tree of data/skills2.js */
+  ["debt-leverage", "student-loans", "Once every debt is on one list, the student loans get their own plan."],
+  ["debt-leverage", "borrowing-well", "After paying debt off you know what to ask before the next loan."],
+  ["insurance-protection", "health-cover", "Health cover is the insurance you use most."],
+  ["insurance-protection", "wills-and-papers", "A policy pays the person who is named on it, so the papers come next."],
+  ["storms-windfalls", "job-loss-plan", "A lost job is the storm most people meet first."],
+  ["financial-ops-tooling", "bills-and-dates", "With your accounts in order, each bill can find its day."],
+  ["money-psychology", "spending-on-purpose", "When you know what pulls you to spend, you can choose it."],
+  ["money-psychology", "money-as-a-couple", "Knowing your own money story makes the talk for two easier."],
+  ["side-hustles", "uneven-income", "Work on your own brings good months and slow ones."],
+  ["portfolio-design", "fund-costs", "Once you know what you own, look at what it costs."],
+  ["portfolio-design", "calm-investing", "A mix you chose on purpose is easier to keep in a fall."],
+  ["main-path", "work-optional-date", "Once you invest each month, there is a date to look at."],
+  ["income-career", "paycheck-taxes", "The bigger the paycheck, the more its lines matter."],
+  ["income-career", "benefits-at-work", "Benefits are the part of your pay that is easy to miss."],
+  ["income-career", "job-offers", "When you know what you are worth, you can read an offer."],
+  ["tax-strategy", "roth-or-traditional", "Knowing your bracket answers most of this question."],
+  ["tax-strategy", "health-accounts", "This is one more account where the tax is lower."],
+  ["knowledge", "school-and-training", "Learning on your own shows you whether to pay for a class."],
+  ["family-generational-wealth", "kids-and-money", "What you pass on starts with what they learn."],
+  ["deals-smart-buying", "bank-bonuses", "A bank bonus is a deal on the money you already keep."],
+  ["deals-smart-buying", "travel-for-less", "The same habits work on a trip."],
+  ["deals-smart-buying", "cars-and-getting-around", "A car is one of the biggest things you will ever shop for."],
+  ["cash-safety-net", "renting-well", "A cushion gives you a deposit, and a choice when the lease ends."],
+  ["geo-arbitrage-location", "first-home", "Where you want to live comes before what you buy."],
+  ["social-capital", "giving-well", "The people around you show you where help is needed."],
 ];
 const CX_LV1 = 5;
+/* The number of steps in the first level of a track: 5 of 25, or 1 of the 5 of a short tree. */
+const cxLv1 = t => Math.min(CX_LV1, Math.ceil(treeSize(t) / 5));
 function cxNeeds(t) {
   return CX_E.filter(e => e[1] === t);
 }
@@ -64,7 +92,7 @@ function cxOpens(t) {
   return CX_E.filter(e => e[0] === t);
 }
 function cxStarted(c, t) {
-  return treeDone(c, t) >= Math.min(CX_LV1, treeSize(t));
+  return treeDone(c, t) >= cxLv1(t);
 }
 function cxReady(c, t) {
   return cxNeeds(t).every(e => cxStarted(c, e[0]));
@@ -153,6 +181,8 @@ const CX_ROUTES = [
 function cxLink(t, i) {
   const s = SKILLS[t] && SKILLS[t].skills[i];
   if (!s) return null;
+  /* a step of data/skills2.js names its own screen */
+  if (s[6]) return typeof ACT[s[6][0]] === "function" ? { a: s[6][0], v: s[6][1], l: s[6][2] } : null;
   const txt = s[0] + " " + s[1];
   for (const r of CX_ROUTES) {
     if (r[0].test(r[4] ? s[0] : txt) && typeof ACT[r[1]] === "function") return { a: r[1], v: r[2], l: r[3] };
@@ -377,7 +407,7 @@ function homeConnectRow(h) {
 Object.assign(GLOSS, {
   track: [
     "Track",
-    "One line of skills, from first step to mastery, like Debt payoff or Investing step by step. There are 25. Each has 25 skills in 5 levels.",
+    "One line of skills, from first step to mastery, like Debt payoff or Investing step by step. There are 50. The first 25 have 25 skills each, and the other 25 are short: one step for each of the 5 levels.",
   ],
   worksbest: [
     "Works best after",

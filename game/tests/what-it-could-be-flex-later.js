@@ -196,6 +196,16 @@ CB_AUTO.on = false;
       passives(c).pen.amt === 2000 &&
       cbParams(c).other.some(o => o.year === 24000 && o.from === 65)
   );
+  chk(
+    "the pension opens the question of its age, and 65 is not marked as the player's answer",
+    /data-k="penage"/.test(ov()) && c.x.done.penage == null && /starts at 65 here until you tap its age/.test(ov())
+  );
+  X("cblaterset", "", "", { k: "penage", i: CBL_PEN_AGES.indexOf(60) });
+  chk(
+    "one tap on 60: the pension pays from 60, in its one home and in the math",
+    c.x.pen.age === 60 && c.x.pen.amt === 2000 && cbParams(c).other.some(o => o.year === 24000 && o.from === 60)
+  );
+  X("cblaterset", "", "", { k: "penage", i: CBL_PEN_AGES.indexOf(65) });
   X("cblaterset", "", "", { k: "homepmt", i: 0 });
   h = ov();
   chk("a home loan payment opens the question of its years", c.x.home.pmt === 1000 && /data-k="homeyrs"/.test(h));

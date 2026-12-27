@@ -25,6 +25,46 @@ const SEEN = {
   k401: 25500, k401CatchUp: 8500, k401CatchUpHigher: 11750, k401CatchUpHigherFrom: 60, k401CatchUpHigherTo: 63,
   ira: 7500, iraCatchUp: 1100, rothSingleFrom: 158000, rothSingleTo: 173000, rothJointFrom: 250000, rothJointTo: 260000,
 };
+// READ ON IRS.GOV ON DEC 27 2026, for the strategy library (game/features/prolib.js). data/reference-2026.json does not
+// hold these rows, so they are written here, once, each with its document, its section and the day it was opened on the
+// build machine. The first group is for tax year 2027 by name. The second group is a standing rule on an IRS page that
+// is not for one tax year: its source says so ("standing"). When the reference gets one of these rows, read it from
+// there and take it out of here.
+const READ = '2026-12-27';
+const READ_SRC = {
+  limitsRead: { cite: 'IRS Notice 2026-66', url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf', checked: READ },
+  taxRead: { cite: 'IRS Rev. Proc. 2026-35', url: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf', checked: READ },
+  hsa: { cite: 'IRS Rev. Proc. 2026-24', url: 'https://www.irs.gov/pub/irs-drop/rp-26-24.pdf', checked: READ },
+  tc409: { cite: 'IRS Topic no. 409, Capital gains and losses (page of Nov 9 2026)', url: 'https://www.irs.gov/taxtopics/tc409', checked: READ, standing: true },
+  p550: { cite: 'IRS Publication 550 (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p550', checked: READ, standing: true },
+  p590b: { cite: 'IRS Publication 590-B (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p590b', checked: READ, standing: true },
+  p969: { cite: 'IRS Publication 969 (page of Apr 30 2026)', url: 'https://www.irs.gov/publications/p969', checked: READ, standing: true },
+  early: { cite: 'IRS, Exceptions to tax on early distributions (page of Nov 13 2026)', url: 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions', checked: READ, standing: true },
+  solo: { cite: 'IRS, One-participant 401(k) plans (page of Apr 9 2026)', url: 'https://www.irs.gov/retirement-plans/one-participant-401k-plans', checked: READ, standing: true },
+  cashGift: { cite: 'IRS, Working families tax cuts (page of Nov 10 2026), "beginning with tax year 2026"', url: 'https://www.irs.gov/newsroom/working-families-tax-cuts', checked: READ, standing: true },
+};
+const READ_ROWS = {
+  // Notice 2026-66
+  planTotal: { v: 75000, src: 'limitsRead' }, // section 415(c)(1)(A): all money into one plan in the year
+  rothCatchUpWage: { v: 155000, src: 'limitsRead' }, // section 414(v)(7)(A): pay of 2026, for catch-ups of 2027
+  spouseDeductFrom: { v: 250000, src: 'limitsRead' }, spouseDeductTo: { v: 260000, src: 'limitsRead' }, // section 219(g)(7)(A)
+  qcdMost: { v: 114000, src: 'limitsRead' }, // section 408(d)(8)(A)
+  // Rev. Proc. 2026-35
+  fsaMost: { v: 3500, src: 'taxRead', sec: 'Sec. 3.16' }, fsaCarry: { v: 700, src: 'taxRead', sec: 'Sec. 3.16' },
+  schoolHelp: { v: 5400, src: 'taxRead', sec: 'Sec. 3.17' },
+  transitMonth: { v: 350, src: 'taxRead', sec: 'Sec. 3.18' }, parkingMonth: { v: 350, src: 'taxRead', sec: 'Sec. 3.18' },
+  giftYear: { v: 20000, src: 'taxRead', sec: 'Sec. 3.46' },
+  // Rev. Proc. 2026-24
+  hsaSelf: { v: 4500, src: 'hsa', sec: 'Sec. 3.01(1)' }, hsaFamily: { v: 9000, src: 'hsa', sec: 'Sec. 3.01(1)' },
+  hsaDeductSelf: { v: 1750, src: 'hsa', sec: 'Sec. 3.01(3)' }, hsaDeductFamily: { v: 3500, src: 'hsa', sec: 'Sec. 3.01(3)' },
+  // standing rules
+  hsaOlder: { v: 1000, src: 'p969' }, hsaOlderAge: { v: 55, src: 'p969' },
+  lossMost: { v: 3000, src: 'tc409' }, washDays: { v: 30, src: 'p550' },
+  convertYears: { v: 5, src: 'p590b' }, freeAge: { v: 59.5, src: 'p590b' }, earlyTax: { v: 10, src: 'p590b' }, qcdAge: { v: 70.5, src: 'p590b' },
+  leaveAge: { v: 55, src: 'early' },
+  soloShare: { v: 25, src: 'solo' },
+  cashGift: { v: { single: 1000, joint: 2000, head: 1000 }, src: 'cashGift' },
+};
 const HEAD = `/* ============================================================================
    SLAM the Game: data/rules2027.js
    PURPOSE     Data only. The 2027 federal figures that the tax-path chains (features/chains.js) and the
@@ -34,8 +74,9 @@ const HEAD = `/* ===============================================================
                sec } } }. v is a number, or one number for each filing status (single, joint, head).
    DEPENDS ON  Nothing.
    RULES       GENERATED FILE. Do not edit it. The source is data/reference-2026.json of the main SLAM app
-               (rules2027, limits2027). To change a figure, change the reference with its source, then run:
-               node tools/game_rules27_build.mjs. The tests fail when this copy is stale. Prettier does
+               (rules2027, limits2027), and READ_ROWS of the tool for the rows of the library that the
+               reference does not hold. A source with standing: true is a page that is not for one tax year.
+               To change a figure, change it there with its source, then run: node tools/game_rules27_build.mjs. The tests fail when this copy is stale. Prettier does
                not format this file (.prettierignore).
    ========================================================================= */
 `;
@@ -102,6 +143,12 @@ export function built() {
     eitcEndsOther: { v: { one: num(e[1][5], 'eitc'), two: num(e[2][5], 'eitc'), three: num(e[3][5], 'eitc') }, src: 'tax', sec: sec(T, 'the earned income credit') },
     eitcEndsJoint: { v: { one: num(e[1][6], 'eitc'), two: num(e[2][6], 'eitc'), three: num(e[3][6], 'eitc') }, src: 'tax', sec: sec(T, 'the earned income credit') },
   };
+  // the top of the 10% and of the 12% band of taxable income, from the brackets of the reference
+  const top = i => by(Object.fromEntries(['single', 'joint', 'head'].map(k => [k, R.brackets[k][i] && R.brackets[k][i][0]])), 'brackets');
+  if (['single', 'joint', 'head'].some(k => R.brackets[k][1][1] !== 0.12 || R.brackets[k][2][1] !== 0.22)) fail('the second and third brackets are no longer 12% and 22%.');
+  rows.twelveTo = { v: top(2), src: 'tax', sec: sec(T, 'the tax rate tables') };
+  for (const k of Object.keys(READ_ROWS)) if (rows[k]) fail(`${k} is in the reference and in READ_ROWS.`); else rows[k] = READ_ROWS[k];
+  Object.assign(src, READ_SRC);
   return `${HEAD}const TAX27 = ${JSON.stringify({ year: 2027, src, rows }, null, 1)};\n`;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -21,10 +21,7 @@
    ========================================================================= */
 /* The age when work is optional: now, when the era says so, else the month from the plan engine. */
 function agesOptional(c) {
-  const d = derive(c);
-  if (d.era >= 8) return c.age;
-  const m = goalSim(c).eraAt[8];
-  return m == null ? null : c.age + m / 12;
+  return workOptional(c).age;
 }
 /* The first stop age, at or after the optional age, when one path covers each year to 59 and a half. */
 function agesReach(c, optional) {

@@ -46,7 +46,6 @@ function home() {
   if (back) h = homeBackRow(h, back.c, back.w); /* back.js: the welcome-back row */
   if (typeof homeAddonAsk === "function") homeAddonAsk(); /* addon.js: ask about an add-on that waits */
   if (typeof homeForkRow === "function") h = homeForkRow(h); /* fork.js: the row for the fork check */
-  if (typeof homeGuessRow === "function") h = homeGuessRow(h); /* guesses.js: a guess whose day has come */
   if (typeof homeAccountLine === "function") h = homeAccountLine(h); /* eras.js: the account recommendation */
   if (typeof homeNextDollar === "function")
     h = homeNextDollar(h); /* canon.js: the one line of the next dollar, at the top */
@@ -292,7 +291,7 @@ function treeView() {
     z = treeSize(t),
     per = z / 5,
     nxt = nextSkill(c, t);
-  let h = `<div class="card stack"><div><h3>${esc(trackN(t))}</h3><div class="small muted">${TREE_ONE[t] || ""} ${dn} of ${z} done.</div></div><div class="small"><b>When it fits:</b> ${TREES[t].best}</div>
+  let h = `<div class="card stack"><div><h3>${esc(trackN(t))}</h3><div class="small muted">${TREE_ONE[t] || ""} ${dn} of ${z} done.</div></div><div class="small"><b>When it fits:</b> ${TREES[t].best}</div>${treeShort(t) ? `<div class="tiny muted">A short track: one step for each level, each with the screen that does it. It does not count in your area level.</div>` : ""}
   ${g ? `<div class="banner small"><b>Not the best time yet.</b> ${g.why}<br><b>How to open it:</b> ${g.route}<div class="tiny muted">You can still look and learn. The game won't stop you.</div></div>` : ""}
   ${dn >= z ? `<span class="pill buff">Finished. It stays finished.</span>` : planted ? `<div class="row between"><span class="pill info">In your focus</span><button class="ghost slim" data-a="wither" data-v="${t}">Pause</button></div>` : `<button class="${g ? "ghost" : "primary"}" data-a="plant" data-v="${t}">Focus on this track</button><div class="tiny muted">${c.garden.length >= c.slots ? "Your focus is full. Adding this is a lot at once." : "Tracks in focus move up your path."}</div>`}</div>`;
   for (let b = 0; b < 5; b++) {

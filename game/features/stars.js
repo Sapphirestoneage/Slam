@@ -1,7 +1,7 @@
 /* ============================================================================
    SLAM the Game: features/stars.js
-   PURPOSE     The Galaxy. A second view of the 25 skill tracks: 25 spiral arms (constellations) from "You" in the middle out to the FI ring,
-               625 stars, one star for each skill. A star is bright (done), dim (not yet), pulsing (the
+   PURPOSE     The Galaxy. A second view of the 50 skill tracks: 50 spiral arms (constellations) from "You" in the middle out to the FI ring,
+               750 stars, one star for each skill. A star is bright (done), dim (not yet), pulsing (the
                next one, the same pick as Continue) or greyed (does not apply). A gateway star (its
                lanes reach 2 or more other tracks) has a ring. Lanes are the links of connect.js plus
                the links found in the text of a skill. A tap on a star opens a slim panel with a button
@@ -16,7 +16,7 @@
                questSheetStars (questSheet in questlog.js). Menu: "Galaxy".
    DEPENDS ON  core/report.js, core/engine.js, screens/ui.js, features/connect.js, features/kit.js.
                USES LATER, behind a typeof test: features/questlog.js (questContinue).
-   RULES       One canvas, not 625 elements: the stars of one state are one path. The still picture is
+   RULES       One canvas, not 750 elements: the stars of one state are one path. The still picture is
                kept, and only the ring of the next star moves. No red. A lane does not lock a track.
                Distance from the middle is the level: level 1 is next to "You", and level 5 ends at the FI ring.
                The player moves outward.
@@ -72,6 +72,10 @@ const STARS_WORDS = {
 };
 function starsTrees() {
   return Object.keys(SKILLS);
+}
+/* The number of all skills. */
+function starsAll() {
+  return starsTrees().reduce((a, t) => a + treeSize(t), 0);
 }
 /* A fixed small number from a text, so the picture is the same each time. */
 function starsHash(s) {
@@ -138,7 +142,7 @@ function starsTextLinks() {
 function starsLanes() {
   if (STARS.lanes) return STARS.lanes;
   const L = CX_E.filter(e => SKILLS[e[0]] && SKILLS[e[1]]).map(e => ({
-    from: e[0] + ":" + (Math.min(CX_LV1, treeSize(e[0])) - 1),
+    from: e[0] + ":" + (cxLv1(e[0]) - 1),
     to: e[1] + ":0",
     why: e[2],
     src: "connect",
@@ -655,7 +659,7 @@ function starsSheet() {
     head("Skills", "Galaxy") +
     `<div class="tile stack" style="gap:2px;text-align:center"><div class="bignum">${N.pct}% of the galaxy lit ${kitInfo("galaxy")}</div><div class="small muted">${N.lit} of ${N.of} stars${N.na ? " · " + N.na + " do not apply to you" : ""}</div></div>` +
     `<div class="row wrap" style="gap:6px"><button class="ghost slim" data-a="starzoom" data-v="in" aria-label="Zoom in">Zoom in +</button><button class="ghost slim" data-a="starzoom" data-v="out" aria-label="Zoom out">Zoom out −</button><button class="ghost slim" data-a="starzoom" data-v="reset">Whole galaxy</button>${next ? `<button class="ghost slim" data-a="starnext">Find my next star</button>` : ""}</div>` +
-    `<canvas id="galaxy" class="galaxy" role="img" aria-label="The galaxy: 25 spiral arms from you in the middle out to FI at the rim. ${N.lit} of ${N.of} stars are lit. The list under the picture has the same counts."></canvas>` +
+    `<canvas id="galaxy" class="galaxy" role="img" aria-label="The galaxy: ${N.rows.length} spiral arms from you in the middle out to FI at the rim. ${N.lit} of ${N.of} stars are lit. The list under the picture has the same counts."></canvas>` +
     `<div class="tiny muted">Tap a star. Drag to move. Pinch to zoom. Tap a constellation two times to center it.</div>` +
     (sel ? starsPanel(c, sel, next) : "") +
     `<div class="row wrap tiny muted starkey" style="gap:10px"><span><i class="sk done"></i>Done</span><span><i class="sk dim"></i>Not yet</span><span><i class="sk next"></i>Next</span><span><i class="sk na"></i>Does not apply</span><span><i class="sk gate"></i>Gateway ${kitInfo("gateway")}</span></div>` +
@@ -674,7 +678,7 @@ function mapTabStars(h) {
     /<h1>Skills<\/h1>/,
     m =>
       m +
-      `<button class="ghost wide galaxybtn" data-a="galaxy">See it as a galaxy <i class=chev aria-hidden=true></i></button><div class="tiny muted" style="text-align:center">The same 625 skills as stars that spiral out to FI.</div>`
+      `<button class="ghost wide galaxybtn" data-a="galaxy">See it as a galaxy <i class=chev aria-hidden=true></i></button><div class="tiny muted" style="text-align:center">The same ${starsAll()} skills as stars that spiral out to FI.</div>`
   );
 }
 /* Part of questSheet() in questlog.js. Adds the button "Galaxy" to the Quest Log. */
@@ -687,7 +691,11 @@ function questSheetStars(h) {
 kitTerms({
   galaxy: [
     "The galaxy",
-    "All 625 skills as stars: 25 constellations that spiral out from you in the middle to the FI ring (financial independence) at the rim. A star lights up when you finish its skill. Level 1 is next to you, and level 5 ends at the ring.",
+    "All " +
+      starsAll() +
+      " skills as stars: " +
+      starsTrees().length +
+      " constellations that spiral out from you in the middle to the FI ring (financial independence) at the rim. A star lights up when you finish its skill. Level 1 is next to you, and level 5 ends at the ring.",
   ],
   gateway: [
     "Gateway star",
@@ -697,7 +705,7 @@ kitTerms({
 kitScreen(
   "galaxy",
   "Galaxy",
-  "Your 625 skills as stars in 25 spiral arms, from you out to FI.",
+  "Your " + starsAll() + " skills as stars in " + starsTrees().length + " spiral arms, from you out to FI.",
   "Tap a star to see what it is, when it is done, and the screen that does it."
 );
 Object.assign(ACT, {
@@ -754,4 +762,4 @@ Object.assign(ACT, {
     drawSheet();
   },
 });
-kitMenu("Galaxy", "galaxy", "Your skills as 625 stars that spiral out to FI", "connect");
+kitMenu("Galaxy", "galaxy", "Your skills as " + starsAll() + " stars that spiral out to FI", "connect");
