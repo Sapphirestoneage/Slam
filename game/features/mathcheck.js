@@ -5,11 +5,11 @@
                two answers are shown side by side: where they agree, where they are apart, and what the second
                way cannot check.
    INPUT       The profile: c. The open sheet (W.kind): mathcheck.
-   OUTPUT      Functions: vfyReplay, vfyFv, vfyPhases, vfyDebtMonths, vfyOf, vfySheet. Action (ACT): mathcheck. Menu: "Check
-               the math twice".
+   OUTPUT      Functions: vfyReplay, vfyFv, vfyEnds, vfyPhases, vfyDebtMonths, vfyOf, vfySheet. Action (ACT):
+               mathcheck. Menu: "Check the math twice".
    DEPENDS ON  core/engine.js (R, RM, SWR), core/engine-derive.js (derive), core/engine-life.js (fiNeed,
-               passives, endsOf, goalSim, hiDebt, hiRate), features/debts.js (dbLive, dbRate, dbPay, dbMine,
-               dbPace), core/report.js, features/kit.js.
+               passives, endsOf, runDebts, dbLive, dbRate, dbPay, dbMine), features/debts.js (dbPace),
+               core/report.js, features/kit.js.
    RULES       The second way never calls the function that it checks. Where the game steps month by month or
                year by year, the second way uses one closed formula. Where the game uses a formula, the second
                way steps year by year. Both ways have the same inputs and the same rules (4% a year, 7%
@@ -53,8 +53,16 @@ function vfyFv(start, add, rate, n) {
   const f = Math.pow(1 + rate, n);
   return start * f + (rate ? (add * (f - 1)) / rate : add * n);
 }
-/* The months until work is optional: one formula for each part of the plan, then the parts added. It covers a plan
-   with money left each month, no open goal and no payment that ends. null: the second way cannot check this plan. */
+/* The months until a debt is gone at one payment, in one formula: -ln(1 - rate x owed / payment) / ln(1 + rate). r is
+   the rate of a month. null: the payment does not end it. */
+function vfyEnds(left, r, pay) {
+  if (!(pay > left * r)) return null;
+  return r > 0 ? -Math.log(1 - (left * r) / pay) / Math.log(1 + r) : left / pay;
+}
+/* The months until work is optional: one formula for each stretch until something changes (the first cash is there, a
+   debt is gone, the emergency fund is full), then the stretches added. What is owed and what is paid on it now are read
+   where the plan run reads them (runDebts in engine-life.js); nothing of the run itself is. It covers a plan with money
+   left each month, no open goal and no payment that ends. null: the second way cannot check this plan. */
 function vfyPhases(c) {
   const d = derive(c),
     X = c.x || {},
@@ -64,27 +72,53 @@ function vfyPhases(c) {
   const lim = X.limit > 0 ? X.limit * 0.9 : Infinity,
     first = Math.min(1000, lim),
     target = Math.min(d.target * c.spend, lim),
-    hr = hiRate(c) / 1200,
-    a = Math.max(0, first - d.cash) / M,
-    hi = hiDebt(c) * Math.pow(1 + hr, a);
-  if (hi > 0 && hi * hr >= M) return null;
-  const b = hi > 0 ? -Math.log(1 - (hi * hr) / M) / Math.log(1 + hr) : 0,
-    e = Math.max(0, target - Math.max(d.cash, first)) / M,
-    wait = a + b + e,
-    has = t => vfyFv(c.inv * Math.pow(1 + RM, Math.min(t, wait)), M, RM, Math.max(0, t - wait));
-  let lo = wait,
-    top = 600;
-  if (has(top) < fiNeed(c, c.age + top / 12)) return { mo: null };
-  for (let i = 0; i < 60; i++) {
-    const mid = (lo + top) / 2;
-    if (has(mid) >= fiNeed(c, c.age + mid / 12)) top = mid;
-    else lo = mid;
+    need = m => fiNeed(c, c.age + m / 12);
+  let rows = runDebts(c).map(x => ({ left: x.left, r: x.apr / 12, p: x.pay, high: x.high })),
+    free = 0 /* the payments of the debts that are gone */,
+    cash = d.cash,
+    inv = c.inv,
+    t = 0;
+  while (t < 600) {
+    const costly = rows.some(x => x.high),
+      left = M + (costly ? 0 : Math.min(free, c.spend)),
+      /* where the money left goes: cash up to a mark, the debt, or investing */
+      mark = cash < first ? first : !costly && cash < target ? target : null,
+      fill = mark == null ? null : (mark - cash) / left,
+      invest = mark == null && !costly,
+      ends = [600 - t],
+      from = t;
+    rows.forEach(x => (x.pay = x.p));
+    if (costly) rows[0].pay += free;
+    if (costly && mark == null) rows.find(x => x.high).pay += left;
+    rows.forEach(x => {
+      x.n = vfyEnds(x.left, x.r, x.pay);
+      if (x.n != null) ends.push(x.n);
+    });
+    if (fill != null) ends.push(fill);
+    const n = Math.min(...ends),
+      has = m => vfyFv(inv, invest ? left : 0, RM, m);
+    if (invest && has(n) >= need(from + n)) {
+      let lo = 0,
+        top = n;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + top) / 2;
+        if (has(mid) >= need(from + mid)) top = mid;
+        else lo = mid;
+      }
+      return { mo: from + top };
+    }
+    inv = has(n);
+    if (fill != null) cash = n < fill ? cash + left * n : mark;
+    rows.forEach(x => (x.left = Math.max(0, vfyFv(x.left, -x.pay, x.r, n))));
+    free += rows.filter(x => x.n != null && x.n <= n).reduce((a, x) => a + x.p, 0);
+    rows = rows.filter(x => !(x.n != null && x.n <= n));
+    t += n;
   }
-  return { mo: top, a, b, e };
+  return { mo: null };
 }
 /* The months until every debt is gone, by the debt plan the player kept: not month by month, but one formula for each
-   stretch until the next debt ends. A debt at its payment p and monthly rate r is gone after -ln(1 - r x owed / p) /
-   ln(1 + r) months. The payment of a debt that ended goes to the first debt in the order. null: it does not end. */
+   stretch until the next debt ends (vfyEnds). The payment of a debt that ended goes to the first debt in the order.
+   null: it does not end. */
 function vfyDebtMonths(c) {
   const P = (c.x && c.x.dplan) || {},
     rows = dbLive(c).map(o => ({ left: o.x.amt, r: dbRate(o.x).v / 1200, p: dbPay(o.x).v, id: o.i })),
@@ -97,14 +131,7 @@ function vfyDebtMonths(c) {
     let first = null;
     rows.forEach((x, i) => {
       const pay = x.p + (i === 0 ? pool : 0),
-        t =
-          x.r > 0
-            ? pay > x.left * x.r
-              ? -Math.log(1 - (x.left * x.r) / pay) / Math.log(1 + x.r)
-              : null
-            : pay > 0
-              ? x.left / pay
-              : null;
+        t = vfyEnds(x.left, x.r, pay);
       x.pay = pay;
       if (t != null && (first == null || t < first.t)) first = { t, i };
     });
@@ -212,7 +239,7 @@ function vfyOf(c) {
       "mo",
       3,
       "Your plan, month by month.",
-      "A formula for each part: the first cash, the debt, the emergency fund, then investing. Added up."
+      "A formula for each part: the first cash, each debt until it is gone, the emergency fund, then investing. Added up."
     );
   else if (O.mo !== 0)
     skip.push({

@@ -66,6 +66,16 @@ function ltHeadStart(c, d) {
     ],
   };
 }
+/* The plan run sends all the money left to the debt at 8% or more, and the eras after it count on that month (eraDates
+   in engine-life.js). It stands next to the date of the debt plan, so no era seems to come before the one in front of
+   it. "" when the run is not sooner. T: what eraDates() gives. */
+function ltSoon(T) {
+  return !T || T.soon == null
+    ? ""
+    : "With all the money left going there, it is gone " +
+        (T.soon <= 0 ? "now" : dkMonth(T.soon)) +
+        ". The eras after it count on that.";
+}
 /* The whole map: the ruler from 15 to FI, and one column for each era. */
 function ltMap(c, d) {
   d = d || derive(c);
@@ -99,14 +109,17 @@ function ltMap(c, d) {
         note:
           i === 7 && DT && DT.reached
             ? "Your Coast number is reached already. This era opens when your cushion is full."
-            : i === 3 && DT && at != null && at > 0
-              ? "This is the date of your debt plan, " +
-                dbPace(c) +
-                "." +
-                (DT.more
-                  ? " Your last debt, at under 8%, ends " + dkMonth(DT.more) + ": that is your debt-free date."
-                  : "")
+            : i === 3 && DT
+              ? (at != null && at > 0
+                  ? "This is the date of your debt plan, " +
+                    dbPace(c) +
+                    "." +
+                    (DT.more
+                      ? " Your last debt, at under 8%, ends " + dkMonth(DT.more) + ": that is your debt-free date."
+                      : "")
+                  : "") + (DT.soon != null ? " " + ltSoon(DT) : "")
               : "",
+        soonAge: i === 3 && DT && DT.soon != null ? Math.round(age + DT.soon / 12) : null,
         coast: i === 7 && !!DT && DT.reached,
         age: i <= d.era || at == null ? null : Math.round(age + at / 12),
         steps,
@@ -184,7 +197,8 @@ function ltEra(c, d, i) {
       e.months != null && e.months > 0
         ? i === 3
           ? "The date: each debt at its payment, with interest added each month, until the last one at 8% or more reaches $0. The eras after it are on your plan run, which puts all the money left toward that debt first."
-          : "The date: your plan run month by month (the same run as the FI date), the first month this era's gate is met."
+          : "The date: your plan run month by month (the same run as the FI date), the first month this era's gate is met. " +
+            runDebtWords(c)
         : "",
       gap != null && gap > 0 && e.st !== "done" && e.st !== "here"
         ? "To go: the gate less what you have now, " + money(gap) + "."
@@ -222,7 +236,9 @@ function ltColHtml(e) {
         : e.coast
           ? "Coast number reached"
           : e.age != null
-            ? "About age " + e.age
+            ? "About age " +
+              e.age +
+              (e.soonAge != null && e.soonAge < e.age ? ", or " + e.soonAge + " with all the money left" : "")
             : e.st === "current"
               ? "Unlocking now"
               : "Later";

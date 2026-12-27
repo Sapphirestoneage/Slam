@@ -21,7 +21,7 @@
    DEPENDS ON  core/engine.js (applyTypical, derive, ERAS, yearsTo), core/recalc.js (rcRoute, rcWords),
                core/metrics.js (knSt, knNet), screens/ui.js, screens/smart.js (SM_ORDER, smQs, smAns,
                smTaxApply), features/know.js (KW_AREAS), features/kit.js (whereFromText, kitPill),
-               features/look.js (lkRowRange, lkNwRange, lkK), features/debts.js (dbPlan),
+               features/look.js (lkRowRange, lkNwRange, lkK), core/engine-life.js (goalSim, debtDates),
                features/element.js (elOf, EL_SIDES, elStore).
    RULES       The numbers of a round come from a copy of the answers with the typical numbers filled in, so
                each one is a Guess until the player makes it real. No verdict words: the coaching summary
@@ -192,35 +192,33 @@ function spFifty(c) {
 }
 /* The route: each era not reached yet, in order, with the months to reach it from today (null: no date on
    today's numbers). The money left each month goes to one stop at a time: the $1,000 cushion, the match, the
-   debt at 8% or more, the full emergency fund, a year of filling the tax-friendly accounts. The later eras
+   debt at 8% or more, the full emergency fund, a year of filling the tax-friendly accounts. The cushion, the debt and
+   the fund are dates of the plan run (goalSim in engine-life.js), so the Map names the same months. The later eras
    (on track, coast) come from the money invested and the money saved a year. Work optional is freeAt(): the one
    date of every screen (engine-life.js). */
 function spRoute(c, d) {
   d = d || derive(c);
   const left = Math.round((c.take || 0) - (c.spend || 0)),
     toRet = Math.max(0, c.ret - c.age),
+    sim = goalSim(c),
     stops = [];
   let cum = 0;
   const run = mm => {
-    if (cum == null || mm == null) cum = null;
-    else cum += mm;
-    return cum;
-  };
+      if (cum == null || mm == null) cum = null;
+      else cum += mm;
+      return cum;
+    },
+    /* the month the plan run gets there, never before the stop in front of it */
+    at = i => {
+      cum = sim.eraAt[i] == null ? null : Math.max(cum || 0, sim.eraAt[i]);
+      return cum;
+    };
   for (let i = Math.max(1, d.rawEra + 1); i <= 8; i++) {
     if (d.g[i]) continue;
     let m = null;
-    if (i === 1) {
-      const need = Math.max(0, 1000 - d.cash);
-      m = run(need <= 0 ? 0 : left > 0 ? Math.ceil(need / left) : null);
-    } else if (i === 2) m = run(1);
-    else if (i === 3) {
-      const hi = (c.debts || []).filter(x => x.high && x.amt > 0);
-      const p = hi.length && left > 0 ? dbPlan(Object.assign({}, c, { debts: hi }), "avalanche", left) : null;
-      m = run(!hi.length ? 0 : p ? p.months : null);
-    } else if (i === 4) {
-      const need = Math.max(0, d.target * (c.spend || 0) - Math.max(d.cash, 1000));
-      m = run(need <= 0 ? 0 : left > 0 ? Math.ceil(need / left) : null);
-    } else if (i === 5) m = run(12);
+    if (i === 1 || i === 3 || i === 4) m = at(i);
+    else if (i === 2) m = run(1);
+    else if (i === 5) m = run(12);
     else {
       /* coast: the one Coast date (cstDate in coast.js) */
       const y = i === 6 ? spOnTrackYears(c.inv || 0, d.save, toRet, d.fiRet) : null;
@@ -693,8 +691,9 @@ function spPlanSheet() {
     mathBox([
       "Each date: the money left each month (take-home pay less spending) goes to one stop at a time, in the order of the route.",
       "$1,000 cushion: what is missing ÷ the money left each month.",
-      "Costly debt: the payoff order with the highest rate first, with the money left each month on top of the payments.",
-      "Full emergency fund: (your age ÷ 5) months of spending, less the cash you have, ÷ the money left each month.",
+      "Costly debt: each debt at its payment, with the money left each month on top, in the order of your debt plan.",
+      "Full emergency fund: (your age ÷ 5) months of spending, less the cash you have, from the money left each month and the payments of the debts that are gone.",
+      runDebtWords(c),
       "It depends on: each Guess or Close number at the low and the high end of its range, read as your money a year from now (net worth + 12 × money left each month). The ones that move it most come first, until they cover 80% of what could move. For each, the date with the number a fifth smaller and a fifth bigger.",
     ]);
   /* results.js: the payoff reveal (the lead number, the five result cards, "Start my first win") */

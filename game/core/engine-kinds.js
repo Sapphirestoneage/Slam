@@ -5,8 +5,8 @@
                split of a paycheck, the protection questions, the payoff methods, and the
                catch of each node.
    OUTPUT      1 functions. Names: DEBT_KINDS, INC_KINDS, CASH_K, ACCT_KINDS, TYP, NOT_SURE,
-               COVER, SHARP_Q, SHARP_FIND, rsum, SPEND_K, SPEND_ONE, SPLIT, PROT_Q, and 6
-               more.
+               COVER, SHARP_Q, SHARP_FIND, rsum, SPEND_K, DEBT_IN_SPEND, SPEND_ONE, SPLIT, PROT_Q,
+               and 6 more.
    DEPENDS ON  core/engine.js and the files before it. This file was a part of
                core/engine.js until 2026-12-11: the browser loads it right after, in the old
                order, so each name is found as before.
@@ -83,12 +83,16 @@ const SHARP_FIND = {
 };
 const rsum = a => a.reduce((x, y) => x + y.amt, 0);
 const SPEND_K = ["Home", "Food", "Getting around", "Bills and subscriptions", "Fun and everything else"];
+/* THE RULE FOR WHAT A PLAYER PAYS ON DEBTS: it is inside the spending. The plan run (runDebts in engine-life.js) and
+   the month check (rcgBills in features/recalc.js) stand on it, so each question about spending says it. */
+const DEBT_IN_SPEND = "Count what you pay on debts now.";
 const SPEND_ONE = {
   Home: "Rent or what you pay at home, plus utilities.",
   Food: "Groceries and eating out.",
   "Getting around": "Car payment, gas, car insurance, transit, rides.",
   "Bills and subscriptions": "Phone, internet, streaming, other insurance, memberships.",
-  "Fun and everything else": "Going out, shopping, hobbies, gifts, the rest.",
+  "Fun and everything else":
+    "Going out, shopping, hobbies, gifts, the rest. " + DEBT_IN_SPEND + " A car payment goes under Getting around.",
 };
 const SPLIT = [0.4, 0.2, 0.15, 0.1, 0.15],
   SPLIT_FAM = [0.15, 0.2, 0.25, 0.15, 0.25];

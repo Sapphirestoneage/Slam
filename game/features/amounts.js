@@ -159,6 +159,13 @@ const AM_RNG = {
     ["$300 to $500", 300, 500],
     ["$500+", 500, 800],
   ],
+  dpay: [
+    ["Nothing", 0, 0],
+    ["Under $100", 0, 100],
+    ["$100 to $300", 100, 300],
+    ["$300 to $600", 300, 600],
+    ["$600+", 600, 1000],
+  ],
   fun: [
     ["Under $100", 0, 100],
     ["$100 to $300", 100, 300],
@@ -285,11 +292,12 @@ const AM_GROUPS = [
   [
     "Fun and everything else",
     "🎉",
-    "The rest",
+    "The rest. " + DEBT_IN_SPEND,
     [
       ["Going out and hobbies", "fun"],
       ["Shopping", "fun"],
       ["Gifts and other", "s50"],
+      ["Card and loan payments (not the car)", "dpay"],
     ],
   ],
 ];

@@ -715,6 +715,13 @@ const PATCH_NOTES = [
       "Cleaner questions, easier-to-read text, and moves ranked by how much they help for the effort they take.",
     ],
   },
+  {
+    d: "2026-12-27",
+    t: "Debt payments count, so your dates come sooner",
+    l: [
+      "What you pay on debts now is part of what you spend. Your plan gives each debt that payment every month, and when a debt is gone, its payment is money left. With debt, your dates come sooner.",
+    ],
+  },
 ];
 /* The web app reads this file as a module (js/ui/whatsnew-ui.js). A module keeps its names to itself, thus
    the list is also put on the global object. */

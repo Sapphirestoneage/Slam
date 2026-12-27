@@ -181,12 +181,21 @@
   (async () => {
     const s1 = await fbSendNow({ type: "bug", note: "first" }, net(404, { code: "PGRST205" }));
     chk(
-      "before the database file has run, a report stays on the device",
+      "when the table does not answer, a report stays on the device",
       s1 === "wait" && rpPending(rpLoad(LS)).length === 1 && rpLoad(LS)[0].state === "saved"
     );
     chk(
       "and the sheet says so honestly",
       RP_SAID.saved.startsWith("Saved on this device") && !/sent/i.test(RP_SAID.saved.split(".")[0])
+    );
+    /* the table is live (read Dec 27 2026): no words say that a report waits for the owner or for an inbox */
+    const wbRow = n => WB.find(x => x[1].startsWith(n));
+    chk(
+      "the words give the real reason, a connection, and no row waits for the owner to run a file",
+      /the next time SLAM opens with a connection/.test(RP_SAID.saved) &&
+        ["Report a bug or idea", "Founding Testers"].every(
+          n => wbRow(n)[2] === "b" && !/until|waits|database file/i.test(wbRow(n)[4])
+        )
     );
     go("me");
     chk(
@@ -534,7 +543,7 @@
     const wb = WB.find(r => /Report a bug or idea/.test(r[1]));
     chk(
       "What's built has the row, and its probe passes",
-      !!wb && wb[2] === "p" && typeof wb[3] === "function" && wb[3]() === true
+      !!wb && wb[2] === "b" && typeof wb[3] === "function" && wb[3]() === true
     );
     const said = [
       RP_CSS,
