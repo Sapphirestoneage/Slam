@@ -658,7 +658,7 @@ The test names each one. It fails if one of them starts to agree and the list is
 
 **Documents.**
 
-- The document reader reads text PDFs and CSV files only. It does not read photos or scans yet.
+- The document reader reads text PDFs, CSV files and photos. On a rough photo it misses about a third of the values, and marks the ones it is not sure of "Check this one" (`docs/PHOTO-PROOF.md`). It does not read 1099 forms.
 
 **Questions this pack raised.**
 
@@ -686,14 +686,14 @@ This appendix is a compact copy of `docs/BENCHMARK.md` (written 2026-12-26). Tha
 
 The SLAM column was filled by reading the code on branch `beta` on 2026-12-26.
 
-Count: 108 rows. 50 "has it". 35 "has it differently". 23 "missing".
+Count: 108 rows. 51 "has it". 35 "has it differently". 22 "missing".
 
 ### Gaps left
 
 Most useful first. Copied from `docs/BENCHMARK.md`.
 
 1. **Next year's tax rules.** The tax view's next year uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest, marked row by row. There is no choice of future tax law. Still needs the income lines of the Saver's Match, the 2027 state numbers, the 2027 limit on state and local tax, the care and education credits and the premium credit's 2027 poverty lines.
-2. **Photos and scans.** The document reader takes text PDFs and CSV only. No 1099. Later (`SPEC-DRIFT.md` F042, Parked).
+2. **1099 forms.** The document reader takes a text PDF, a CSV or a photo of a pay stub, a W-2, a tax return or a statement. It has no 1099.
 3. **Medicare premium tiers by income.** Not counted, in the tax view or with Roth conversions.
 4. **Amount to pay during the year to avoid a penalty.** The paycheck page gives the refund or the amount owed only.
 5. **States other than New York.** One rate stands in for the state's brackets.
@@ -731,8 +731,8 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Input: income | One-time money coming in (a windfall, an inheritance) | missing | Later: `SPEC-DRIFT.md` F210 (expected inheritance). |
 | Input: taxes | Filing status | has it | `filing` in `app/data/questions.json`; `app/js/math/tax.js`. |
 | Input: taxes | State of residence, for state tax | has it differently | Gap: New York (state and city) by its own brackets and credits. Any other state by one rate. `app/js/math/statetax.js`. |
-| Input: taxes | Bring in a federal return (Form 1040) as a PDF | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. No scans yet. `app/js/math/docread.js`, screen `#/docs`. In the build now (not in the tree on 2026-12-26). |
-| Input: taxes | Bring in a W-2, a 1099 or a pay stub | has it differently | Gap: pay stub and W-2 as text PDFs only, no 1099 and no photo. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Input: taxes | Bring in a federal return (Form 1040) as a PDF | has it differently | On purpose: the browser reads a text PDF, nothing is uploaded, and the person confirms every value. A photo of a pay stub, a W-2 or a statement is read on the device as well (`app/js/math/photoread.js`). `app/js/math/docread.js`, screen `#/docs`. |
+| Input: taxes | Bring in a W-2, a 1099 or a pay stub | has it differently | Gap: a pay stub and a W-2 as a text PDF or a photo, but no 1099. `app/js/math/docread.js`, `app/js/math/photoread.js`. |
 | Input: taxes | Deductions: the standard amount or an itemized list | has it | `app/js/math/tax.js` takes the larger one; `app/js/math/taxview.js` shows which. `SPEC-DRIFT.md` F039 still lists this as not built. |
 | Input: taxes | Choice of which future tax law to assume | missing | Gap: no choice of tax law. Next year in the tax view uses the 2027 figures that are in the data (3.9) and the 2026 rule for the rest. |
 | Input: spending | Living costs as one total | has it | `spend_total`; `app/js/math/guess.js`. |
@@ -778,7 +778,7 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Output: net worth and cash flow | Budget next to real spending | has it | From the money log and bank files: `app/js/math/safe.js`, `app/js/math/actual.js`. |
 | Output: net worth and cash flow | Debt payoff schedule | has it | Month by month: `app/js/math/debt.js`; chart in `app/js/screens/charts.js`. |
 | Output: tax | The year's tax in the order of Form 1040 | has it | `app/js/math/taxview.js`, screen `#/taxview`. From the plan's own numbers, each line with its math. |
-| Output: tax | Reads an uploaded return, including scans | has it differently | On purpose: text PDFs only, read in the browser. No server and no AI calls in this run, so no scan reading. `app/js/math/docread.js`. In the build now (not in the tree on 2026-12-26). |
+| Output: tax | Reads an uploaded return, including scans | has it differently | On purpose: a text PDF is read in the browser, and a photo is read on the device. No server and no AI calls. The person confirms every value. `app/js/math/docread.js`, `app/js/math/photoread.js`. |
 | Output: tax | Room left in the tax bracket | has it | `app/js/math/taxview.js`; "bracket room" in `app/js/math/depth.js`. |
 | Output: tax | Marginal rate and effective rate | has it | `app/js/math/taxview.js`. |
 | Output: tax | What Roth conversions change, year by year | has it | The same plan with and without conversions: `tryConversions` in `app/js/math/retireplan.js`. The screen is in the build now. |
@@ -817,7 +817,7 @@ Not planned: a place that stores documents. A document is read in the browser an
 | Output: documents | Reads estate documents | missing | Gap. |
 | Output: documents | Reads pay stubs | has it differently | Gap: a pay stub as a text PDF only (`app/js/math/docread.js`, in the build now (not in the tree on 2026-12-26)). A stub can also be typed in on `#/paycheck`. |
 | Output: documents | Leaves out Social Security and account numbers when it reads | has it differently | On purpose: nothing leaves the browser, so no server sees these numbers. Not checked here: whether `app/js/math/docread.js` drops them from what the plan keeps. |
-| Output: documents | A phone photo as the source | missing | Later: a later batch. `SPEC-DRIFT.md` F042 lists the pay stub or 1040 reader as Parked. |
+| Output: documents | A phone photo as the source | has it | Read on the device and never uploaded. `app/js/math/photoread.js`, `docs/PHOTO-PROOF.md`. |
 | Output: documents | The client can add documents alone | has it | The person adds files in their own browser: `app/js/screens/actual.js`, and screen `#/docs`. |
 | Output: linked data | Bank and investment accounts linked for live balances | has it differently | Gap: the person brings in bank and card files by hand (`app/js/math/actual.js`, `app/js/math/bankfile.js`). No live link. |
 | Output: linked data | Insurance carriers linked | missing | Gap. |

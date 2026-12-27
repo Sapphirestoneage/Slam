@@ -191,7 +191,7 @@ The parts you will meet most:
 | `js/math/payyear.js` | Which paycheck stands for which year: no employer (nothing to rebuild), one job of a bigger year, or the whole year. Also one paycheck as the rebuilder takes it. |
 | `js/math/taxview.js` | The tax view: a year in Form 1040 order from the plan's own numbers, this year and next, with marginal rate, effective rate and room left in the bracket. Also the premium credit and the required withdrawal. |
 | `js/math/outlook.js` | Key dates, the chart curves, What if, the safety net, the monthly check-in. |
-| `js/math/sims.js` | The twelve simulators. |
+| `js/math/sims.js` | The simulators of the What if place, with the ones of `sims-money.js`. |
 | `js/math/sims-money.js` | More simulators: which debt first, what a fee costs, student loan plans, refinancing. |
 | `js/math/coach.js` | For a coaching session: the agenda the plan suggests, a recap to send, the plan as a sheet. |
 | `js/math/book.js` | The plan as a spreadsheet: each number as a value or a live formula, for the shared .xlsx writer. |
