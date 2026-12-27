@@ -15,6 +15,7 @@ The Supabase project is `twuxggigsfsdczsyvupk`. Every address below opens it dir
 | 3. Passkeys | `PASSKEY_READY` in `game/account/lock.js` | Turn passkeys on in Supabase, if your project offers them | 10 minutes |
 | 4. Guilds between accounts | none (the game checks for the tables) | Done: applied Dec 26 2026 | none |
 | 5 and 7. One plan, two phones, and cancelling its invite link | none (the game checks for the tables) | Two database files to run, or your yes for Claude to run them | 5 minutes, then a try on two phones |
+| The public site waits for the tests | none | GitHub, Settings, Pages, Branch: change `main` to `release`. The steps are at the top of `docs/RELEASE.md` | 1 minute |
 | 6. The Google Sheets link (web app) | `GOOGLE_SHEETS` in `js/sheet/google-config.js` (`on: false`, `clientId: ''`) | A Google Cloud project, the Drive API switched on, one OAuth client id | 20 minutes, then a test with one sheet |
 
 ---

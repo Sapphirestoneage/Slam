@@ -159,7 +159,8 @@ test('the twelve first tips: plain words, 2 to 4 short sentences, each ending wi
 // SLAM-INVITE-4
 test('the real domain is named in the config and the docs only; everything else is written from the config', () => {
   const { execFileSync } = require('node:child_process');
-  const files = execFileSync('git', ['ls-files'], { cwd: new URL('.', ROOT), maxBuffer: 1 << 26 }).toString().split('\n').filter(f => /\.(js|mjs|cjs|ts|py|html|css|json|xml|sql|jsonc|toml)$/.test(f) || f === 'CNAME');
+  // game-next/ is on the branch release only: the test build, a copy of game/ (tools/promote.sh). game/ itself is read.
+  const files = execFileSync('git', ['ls-files'], { cwd: new URL('.', ROOT), maxBuffer: 1 << 26 }).toString().split('\n').filter(f => !f.startsWith('game-next/')).filter(f => /\.(js|mjs|cjs|ts|py|html|css|json|xml|sql|jsonc|toml)$/.test(f) || f === 'CNAME');
   assert.ok(files.length > 1500);
   const host = new URL(SITE.PUBLIC_URL).host, named = files.filter(f => existsSync(new URL(f, ROOT)) && readFileSync(new URL(f, ROOT), 'utf8').includes(host));
   // What may hold it. The config; then files that a tool writes from the config, or that this test holds to it:
