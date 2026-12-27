@@ -135,7 +135,7 @@ export function path(p, now = new Date()) {
     },
     {
       id: 'quiet',
-      ...moving(ret.quietBy, 'any job will do'),
+      ...moving(!retired && ret.quietBy, 'any job will do'),
       name: 'Quiet Quitting FI',
       sub: 'Any job will do',
       needs: retired ? null : `${byAge(ret.stop ?? RULES.retireAge)}, with a job that covers the bills and a Roth IRA`,
@@ -144,7 +144,7 @@ export function path(p, now = new Date()) {
     },
     {
       id: 'coast',
-      ...moving(ret.coastBy, 'saving can stop'),
+      ...moving(!retired && ret.coastBy, 'saving can stop'),
       name: 'Coast FI',
       sub: 'Saving can stop',
       needs: retired ? null : `${byAge(RULES.retireAge)}, with no more saving`,
