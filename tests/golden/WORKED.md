@@ -105,6 +105,10 @@ investing. Reached in month 244: **20.33 years** (age 46.3). Health for stopping
 **FI number $767,749.** Coast: (570,000 + 153,867) / 1.07^39 = **$51,724**. Quiet Quitting FI: **$7,500** (floor).
 Lean FI **$673,623** (app $712,758 with bills, J2). Fat FI **$1,063,382**.
 
+**Return on Hassle.** (Rule of Dec 27 2026.) Cash at under 1%: 6,000 less 1,900 that goes out in a month = $4,100. Each month
+$166.67 of it is spent: over 12 months 12 x 4,100 - 166.67 x 66 = 38,200, / 12 = 3,183.33 on average, x 3.5% = $111.42 for 1
+hour: **$111.42 an hour**.
+
 ---
 
 ## C. 22, lives with parents, gig work paid weekly, no debt, small Roth
@@ -132,6 +136,9 @@ given. 30 hours a week, 4 hours of driving between gigs, $120 a month of work co
 month 170: **14.17 years** (age 36.2). Health for stopping at 36.2: $165,337. **FI number $411,337.**
 Coast: (246,000 + 153,867) / 1.07^43 = **$21,798**. Quiet Quitting FI **$7,500**. Lean **$288,627** (app $315,670,
 J2). Fat **$542,779**.
+
+**Return on Hassle.** (Rule of Dec 27 2026.) Cash at under 1%: 900 less 820 that goes out in a month = $80, under a whole
+hundred, so there is nothing to move: **none**.
 
 ---
 
@@ -161,7 +168,8 @@ and $60,000, HSA $9,000, home worth $520,000. Deductible $3,000. Health through 
 **312 months, $354,252.20 interest.** Avalanche (all $3,830 extra): car (5.9%) first, gone month 4, then the
 mortgage, gone month 71: **71 months, $71,217.88**. Snowball gives the same order and the same answer here.
 
-**Return on Hassle.** $24,000 of cash at under 1% x 3.5% = $840 for 1 hour: **$840 an hour**.
+**Return on Hassle.** (Rule of Dec 27 2026: a month of what goes out stays in checking.) $24,000 of cash at under 1%
+less 6,750 spending and 420 car = $16,830, so $16,800 moves. x 3.5% = $588 for 1 hour: **$588 an hour**.
 
 **FI numbers.** Everyday 6,750 x 300 = $2,025,000. The forecast: $3,830 fills big e, then is invested with the $2,250
 from pay and match each month. Reached in month 185: **15.42 years** (age 49.4). Health for two, stopping at 49.4
@@ -200,7 +208,7 @@ heavy) keeps its $240 minimum: gone month 120. **120 months, $6,664.55.** Avalan
 month 2, loan month 14: **14 months, $876.61**. Snowball: same order, same answer.
 
 **Return on Hassle.** Call about the 22% card: 2,500 x 3% / 0.5 = $150 an hour. Move it to 0%: 2,500 x 19% / 2 =
-$237.50 an hour. Cash at under 1%: 6,500 x 3.5% = $227.50 an hour. Best: **$237.50 an hour**.
+$237.50 an hour. The cash goes to that card first (rule of Dec 27 2026). Best: **$237.50 an hour**.
 
 **FI numbers.** Everyday 6,350 x 300 = $1,905,000. Reached in month 380: **31.67 years**. Health: $189,456.
 **FI number $2,094,456.** Coast **$180,224**. Quiet Quitting FI: (2,058,867 - 7,500 x (1.07^36 - 1) / 0.07) / 1.07^36
@@ -233,6 +241,9 @@ stopping at 41.1: $180,515. **FI number $1,380,515.** Today's pace ($2,450 a mon
 Coast: (1,200,000 + 153,867) / 1.07^34 = **$135,684** (F has $125,000: $10,684 to go).
 Quiet Quitting FI: floor of one year, 7,500 + 6,000 = **$13,500**. Lean **$1,076,973** (app $1,181,973, J2).
 Fat **$1,993,623**.
+
+**Return on Hassle.** (Rule of Dec 27 2026.) Cash at under 1%: 9,000 less 4,000 that goes out in a month = $5,000. Their own
+high-yield account pays 4.2%: $210 for 1 hour: **$210 an hour**.
 
 ---
 

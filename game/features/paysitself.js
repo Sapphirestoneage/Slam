@@ -156,9 +156,9 @@ function pfiNum(v) {
 }
 /* The fee as words: whole dollars, with the cents only when there are some. */
 function pfiWords(n) {
-  return Number.isInteger(n)
-    ? money(n)
-    : "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const c = Math.round(n * 100),
+    left = c % 100;
+  return money(Math.floor(c / 100)) + (left && !roughOn() ? "." + String(left).padStart(2, "0") : "");
 }
 /* The fee that this browser keeps, or null. */
 function pfiFee() {
