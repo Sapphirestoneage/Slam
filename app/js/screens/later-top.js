@@ -8,6 +8,7 @@ import { facts } from './tax-fields.js?v=5b3d6728';
 import { field } from './ledger-fields.js?v=5b3d6728';
 import { amount } from './amount.js?v=5b3d6728';
 import { askIn } from './ask.js?v=5b3d6728';
+import { testNeeds } from '../math/fi.js?v=5b3d6728';
 import { money } from '../math/fmt.js?v=5b3d6728';
 
 let DATA = null,
@@ -25,6 +26,17 @@ export const gapCard = (note, go) =>
     h('p', {}, note.line),
     btn('See where the month goes', () => go('out'), 'primary')
   );
+
+// Nothing to test yet: only what is missing, each with the tap that answers it (math/fi.js testNeeds).
+export const needsCard = (p, go, page) => {
+  const n = testNeeds(p);
+  return h(
+    'section',
+    { class: 'card' },
+    h('p', {}, n.say),
+    n.asks.map(([label, id]) => btn(label, () => go(`q/${id}?from=${page}`), 'ghost small'))
+  );
+};
 
 // The choices of After work stops are kept in p.later; Random markets reads the stop age from there too.
 export const keep = x =>
@@ -65,7 +77,9 @@ function benefitBox(p, data, redraw, label) {
 // taps add, in words. retired: nothing is missing for someone whose income is what comes in now.
 export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
   const a = p.a ?? {},
-    parts = [];
+    parts = [],
+    guess = [],
+    card = (title, list) => (list.length ? h('section', { class: 'card' }, h('h2', {}, title), list) : null);
   if (!retired && !ss && !off)
     parts.push(
       h(
@@ -76,7 +90,7 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
       )
     );
   else if (ss?.estimated)
-    parts.push(
+    guess.push(
       h(
         'div',
         {},
@@ -105,7 +119,8 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
     if (tapsOpen) show();
     parts.push(h('div', {}, h('p', {}, tax), tapsOpen ? null : open, box));
   }
-  return parts.length ? h('section', { class: 'card' }, h('h2', {}, 'Not counted yet'), parts) : null;
+  // Social Security worked out from pay is in the plan: it stands apart from what is missing.
+  return [card('Not counted yet', parts), card('Counted, from an estimate', guess)];
 }
 
 // The question "When would you like work to be optional?", opened in a box of the page. Its one answer (retire_age) is

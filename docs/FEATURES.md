@@ -337,7 +337,7 @@ Main features first: the first questions, the reveal, Today. Then: After work st
 
 3. The reveal. Check: "Left over each month $2,983". "Savings rate 58%". "Net worth $948,000". "Age 67". "Goal: $1,143,867 invested."
 4. Today. Check: "Step 5 of 9: Build your big cushion to $40,260". "Your next thing to do": "Move $36,700 into a high-yield savings account". The tile "Debt-free date" reads "Only the mortgage".
-5. Plan, After work stops. At the top is a card "Not counted yet". It says Social Security is an estimate from your take-home pay.
+5. Plan, After work stops. Near the top is a card "Counted, from an estimate". It says Social Security is an estimate from your take-home pay.
 6. Tap "Add the number from my statement". Type 2700.
 7. Check the row "The age work stops". It reads: "Your plan gets there at 62. You said 66."
 8. With 62 picked, check: "The money lasted in 120 of 120 stretches of history." "Starting with $604,366 at 62".

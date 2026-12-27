@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
 import { afterWork, MIXES } from '../js/math/later.js';
-import { stopAges, startWords } from '../js/math/fi.js';
+import { stopAges, startWords, testNeeds } from '../js/math/fi.js';
 import { gapNote } from '../js/math/waits.js';
 import { isRetired } from '../js/math/income.js';
 import { forecast } from '../js/math/forecast.js';
@@ -187,6 +187,30 @@ test('short each month: both pages say that the gap comes first, with the amount
       page
     );
   assert.match(text('../js/screens/later-top.js'), /btn\('See where the month goes', \(\) => go\('out'\)/);
+});
+
+test('with an answer missing both pages ask for that answer, and not for one the plan has', () => {
+  // Two debts and three accounts with no amount. The age and the spending are in.
+  const p = plan('blanks');
+  assert.equal(afterWork(p, history, {}, NOW), null);
+  assert.deepEqual(testNeeds(p), { say: 'This page needs the 5 amounts still blank.', asks: [] });
+  delete p.a.age;
+  assert.deepEqual(testNeeds(p), {
+    say: 'This page needs your age and the 5 amounts still blank.',
+    asks: [['Add my age', 'age']],
+  });
+  // Nothing answered: all three, each with its own question.
+  const none = { a: {}, st: {}, debts: [], accounts: [] };
+  assert.equal(testNeeds(none).say, 'This page needs your age, what goes out each month and what you have invested.');
+  assert.deepEqual(
+    testNeeds(none).asks.map(a => a[1]),
+    ['age', 'spend_total', 'accounts']
+  );
+  // Stopped work with nothing invested: nothing is missing, and there is no money to test.
+  const r = plan('retired', { accounts_done: true });
+  r.accounts = [];
+  assert.equal(afterWork(r, history, {}, NOW), null);
+  assert.equal(testNeeds(r).say, 'Nothing is invested yet, so there is no money to test.');
 });
 
 test('hard years are "a bad stretch of years" on both pages', () => {

@@ -22,7 +22,7 @@ import { fromStop, totalOf, beforeSay, harderSay, leftOut } from '../math/retire
 import { stopAges, startWords } from '../math/fi.js?v=5b3d6728';
 import { afterWork } from '../math/later.js?v=5b3d6728';
 import { gapNote } from '../math/waits.js?v=5b3d6728';
-import { notCounted, stopChips, gapCard, keep, loadQuestions, loadHistory } from './later-top.js?v=5b3d6728';
+import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=5b3d6728';
 import { money, short, pct } from '../math/fmt.js?v=5b3d6728';
 
 const loadEngine = () => loadGlobal('../game/vendor/retire-engine.js', 'RetireEngine');
@@ -107,10 +107,7 @@ export async function markets(root, go, now = new Date()) {
   if (gap) return top.replaceChildren(gapCard(gap, go));
   if (covered)
     return top.replaceChildren(h('section', { class: 'card big' }, h('h2', {}, replay.say), math(replay.how)));
-  if (!f) {
-    top.replaceChildren(h('p', { class: 'muted' }, 'This needs your age, spending and what you have invested.'));
-    return;
-  }
+  if (!f) return top.replaceChildren(needsCard(p, go, 'markets'));
   let E;
   try {
     E = await loadEngine();

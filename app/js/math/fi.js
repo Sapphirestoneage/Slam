@@ -2,12 +2,12 @@
 // The kinds of FI (Lean, Barista, FI, Fat), each with the age the plan's forecast reaches it, and the ages work
 // could stop that the two tests offer (After work stops, Random markets). Pure.
 import { RULES, needKeys, ownNeeds, RETIRE_SPEND } from './rules.js?v=5b3d6728';
-import { val, spending } from './picture.js?v=5b3d6728';
+import { val, spending, invested, blankAccounts } from './picture.js?v=5b3d6728';
 import { drawOf, returnOf, basics } from './retire.js?v=5b3d6728';
 import { moveOut } from './edges.js?v=5b3d6728';
 import { isRetired } from './income.js?v=5b3d6728';
 import { forecast } from './forecast.js?v=5b3d6728';
-import { gapFirst } from './waits.js?v=5b3d6728';
+import { gapFirst, notCounted } from './waits.js?v=5b3d6728';
 import { money, pct } from './fmt.js?v=5b3d6728';
 import { healthPile, healthPlan, fiSay } from './after.js?v=5b3d6728';
 /** @typedef {import('../types.js').Plan} Plan */
@@ -43,6 +43,28 @@ export function stopAges(p, now = new Date()) {
         ? `Your plan gets there at ${plan}. You said ${said}.`
         : null,
   };
+}
+
+// What both tests need before there is a plan to run, and only that. asks: the questions still open, as [button,
+// question]. A line with no amount has its own button in the bar at the top of the page (math/waits.js notCounted).
+/** @param {Plan} p */
+export function testNeeds(p) {
+  const { n } = notCounted(p),
+    noList = invested(p) == null && !blankAccounts(p, ['retire', 'invest']).length,
+    open = [
+      val(p, 'age') == null && ['your age', 'Add my age', 'age'],
+      spending(p).v == null && ['what goes out each month', 'Add what goes out', 'spend_total'],
+      noList && ['what you have invested', 'Add what I have', 'accounts'],
+    ].filter(Boolean),
+    words = open.map(x => x[0]);
+  if (n) words.push(n === 1 ? 'the amount still blank' : `the ${n} amounts still blank`);
+  const last = words.pop();
+  return last
+    ? {
+        say: `This page needs ${words.length ? `${words.join(', ')} and ` : ''}${last}.`,
+        asks: open.map(x => x.slice(1)),
+      }
+    : { say: 'Nothing is invested yet, so there is no money to test.', asks: [['Add what I have', 'accounts']] };
 }
 
 // THE START OF BOTH TESTS (After work stops and Random markets) in words, for the replay r (math/later.js afterWork).

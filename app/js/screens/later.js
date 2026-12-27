@@ -17,12 +17,13 @@ import {
   CARES,
   FATS,
 } from '../math/later.js?v=5b3d6728';
-import { notCounted, stopChips, gapCard, keep, loadQuestions, loadHistory } from './later-top.js?v=5b3d6728';
+import { notCounted, stopChips, gapCard, needsCard, keep, loadQuestions, loadHistory } from './later-top.js?v=5b3d6728';
 import { CLAIMS, SCENES } from '../math/social.js?v=5b3d6728';
 import { WITHDRAWALS } from '../math/outlook.js?v=5b3d6728';
 import { RULES } from '../math/rules.js?v=5b3d6728';
 import { startWords } from '../math/fi.js?v=5b3d6728';
 import { gapNote } from '../math/waits.js?v=5b3d6728';
+import { isRetired } from '../math/income.js?v=5b3d6728';
 import { short, money, pct, cap } from '../math/fmt.js?v=5b3d6728';
 
 // Random markets (screens/markets.js) opens through this module: main.js has one line for both pages.
@@ -42,10 +43,7 @@ export async function later(root, go, now = new Date()) {
   const draw = () => {
     if (gap) return out.replaceChildren(gapCard(gap, go));
     const r = afterWork(p, history, x, now);
-    if (!r)
-      return out.replaceChildren(
-        h('p', { class: 'muted' }, 'This needs your age, spending and what you have invested.')
-      );
+    if (!r) return out.replaceChildren(needsCard(p, go, 'later'));
     if (r.covered) return out.replaceChildren(h('section', { class: 'card big' }, h('h2', {}, r.say), math(r.how)));
     const all = r.lasted === r.runs,
       from = startWords(p, r, now),
@@ -289,12 +287,14 @@ function claimCard(rows, on) {
   );
 }
 
-// The kinds of FI, smallest number first, each with the age the plan reaches it. Fat FI is theirs to set.
+// The kinds of FI, smallest number first, each with the age the plan reaches it. Fat FI is theirs to set. Not for
+// someone who has stopped work, or while an answer is missing: there is no age to reach.
 function kindsCard(p, x, now) {
-  const box = h('section', { class: 'card' });
+  if (isRetired(p)) return null;
+  const box = h('section', { class: 'card' }),
+    all = () => kinds(p, { part: x.part || 1000, fat: x.fat, covered: !!x.partCover }, now);
   const draw = () => {
-    const list = kinds(p, { part: x.part || 1000, fat: x.fat, covered: !!x.partCover }, now);
-    if (!list) return box.replaceChildren();
+    const list = all();
     box.replaceChildren(
       h('h2', {}, 'The kinds of FI'),
       h(
@@ -343,6 +343,7 @@ function kindsCard(p, x, now) {
       )
     );
   };
+  if (!all()) return null;
   draw();
   return box;
 }

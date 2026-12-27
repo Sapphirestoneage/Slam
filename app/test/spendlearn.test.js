@@ -53,8 +53,24 @@ test('practice spends by hand: shares of the safe amount, none past 10% of a mon
   assert.deepEqual([old.safe, old.sizes], ['$867', [87, 217, 250]]);
   assert.match(old.math, /\$260,000 invested x 4\.0% \/ 12\) = \$867\./);
   // A retired couple: $1,100 for fun, nothing from savings yet, 810,000 x 0.04 / 12 = $2,700: $3,800.
-  // 10% = $380. 25% = $950 and 50% = $1,900 are both held at 10% of $4,500 = $450.
-  assert.deepEqual(practice(plan('retired-couple')).sizes, [380, 450, 450]);
+  // 25% = $950 and 50% = $1,900 are both past the cap of 10% of $4,500 = $450, so the medium one and the large one were
+  // one amount ($380, $450, $450). The large one is $450 and the other two are sized from it, in the same proportions:
+  // 25% / 50% = half of $450 = $225, 10% / 50% = a fifth of $450 = $90.
+  const pair = practice(plan('retired-couple'));
+  assert.deepEqual(pair.sizes, [90, 225, 450]);
+  assert.deepEqual(
+    pair.rows.map(r => r[0]),
+    [
+      'A small one: 20% of the large one',
+      'A medium one: 50% of the large one',
+      'A large one: 50% of the safe amount, held at 10% of a month\u2019s spending',
+    ]
+  );
+  // Three practice spends are three amounts, small to large, for everyone the deck shows for.
+  for (const c of CLIENTS) {
+    const { sizes } = practice(c.plan);
+    if (sizes) assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2], `${c.id}: ${sizes}`);
+  }
   // No spending groups yet: it says what it needs.
   assert.equal(practice(plan('unsure')).state, 'none');
 });
