@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 298. Lines: 139,123. Top-level functions: 3538. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 299. Lines: 139,419. Top-level functions: 3549. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -93,7 +93,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 79 | `screens/ui.js` | 94 | 5 | 0 | 0 | The base of the interface: the saved game (G), load() and save(), the active profile C(), and the words for money (money, signed, esc, nice) |
 | 80 | `screens/ui-themes.js` | 270 | 8 | 4 | 0 | The themes: a look (colors, type) and a voice (words) for each world, and the functions that read the active theme |
 | 81 | `screens/ui-parts.js` | 311 | 20 | 2 | 0 | The small builders that every screen uses (rows, pills, bars, the math box), and the state changes: the functions that change the profile and save |
-| 82 | `screens/ui-home.js` | 412 | 18 | 22 | 0 | Three tabs: Home (the next step, the panels), the Map (the steps of the path) and Play |
+| 82 | `screens/ui-home.js` | 413 | 18 | 22 | 0 | Three tabs: Home (the next step, the panels), the Map (the steps of the path) and Play |
 | 83 | `screens/ui-money.js` | 342 | 11 | 13 | 0 | Two tabs: Money (the ledger, one place for each number) and Me (and More) |
 | 84 | `screens/ui-sheet.js` | 183 | 12 | 3 | 0 | The sheet: how a sheet opens, draws and closes, the heading of a sheet, the info sheet, and the sheets of a map node and of a skill |
 | 85 | `screens/ui-setup.js` | 391 | 11 | 7 | 0 | The sheets that take the first numbers: getting started (setup), the questions that make a number exact (sharpen), and the credit list |
@@ -309,7 +309,8 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 295 | `features/range.js` | 255 | 15 | 2 | 0 | Best case, likely, worst case on any plan (run SLAM-GAME-ALL-1, order item 3) |
 | 296 | `features/tradeoff.js` | 239 | 8 | 5 | 0 | The trade-off board (run SLAM-GAME-ALL-1, order item 3) |
 | 297 | `features/unlearn.js` | 184 | 5 | 3 | 0 | Advice that fits you now, and advice to unlearn (run SLAM-GAME-ALL-1, order item 3) |
-| 298 | `features/built.js` | 2,360 | 4 | 62 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
+| 298 | `features/guesses.js` | 288 | 11 | 8 | 0 | Risk guesses you write down, checked later: luck or skill (run SLAM-GAME-ALL-1, order item 3) |
+| 299 | `features/built.js` | 2,367 | 4 | 63 | 0 | What's built. One list of all features of this game: built, partly built, or not built |
 
 "Hidden errors" is the number of `catch` blocks that are empty. An empty block drops the error with no record.
 
@@ -327,7 +328,7 @@ No rows.
 
 ### Actions (ACT) that are set in more than one place
 
-`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1206 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
+`ACT[name]` runs when the player taps a button with `data-a="name"`. 36 of 1214 actions are set in more than one place. The last place wins. Most later places keep the earlier action, call it, and add to it. To read one action, read all places in its row, in order.
 
 | Action | Set in (load order) | Places |
 |--------|---------------------|-------:|

@@ -1692,7 +1692,14 @@ const WB = [
     "Menu, Start from one worry. Tap the one thing on your mind (work, people or money: 26 worries, the web app's own list and words). The game opens the one screen that answers it and shows a few first steps to tick off. A tick changes no number of your plan.",
     "worry",
   ],
-  ["plan", "Risk guesses you write down, checked later: luck or skill", "n", null, "Not built.", null],
+  [
+    "plan",
+    "Risk guesses you write down, checked later: luck or skill",
+    "b",
+    () => WB_HAS("guesses") && WB_FN("guRecord") && WB_FN("guDue") && WB_FN("homeGuessRow"),
+    "Menu, Risk guesses (in Plans and what-ifs). Write a guess in your own words, say how sure you are (5 to 9 times of 10) and pick a day to check. On that day Home has one row and the sheet asks what happened. The record counts, for each level of how sure, how many happened of how many checked. Luck or skill on one guess is your own tap. No score.",
+    "guesses",
+  ],
   [
     "plan",
     "Mistake audit (opt-in): what a past money event cost, then and over time",

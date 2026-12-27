@@ -46,6 +46,7 @@ function home() {
   if (back) h = homeBackRow(h, back.c, back.w); /* back.js: the welcome-back row */
   if (typeof homeAddonAsk === "function") homeAddonAsk(); /* addon.js: ask about an add-on that waits */
   if (typeof homeForkRow === "function") h = homeForkRow(h); /* fork.js: the row for the fork check */
+  if (typeof homeGuessRow === "function") h = homeGuessRow(h); /* guesses.js: a guess whose day has come */
   if (typeof homeAccountLine === "function") h = homeAccountLine(h); /* eras.js: the account recommendation */
   if (typeof homeNextDollar === "function")
     h = homeNextDollar(h); /* canon.js: the one line of the next dollar, at the top */
