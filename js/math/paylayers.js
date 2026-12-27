@@ -161,7 +161,7 @@ export function lyYears(p) {
     // settle; so is the room under the fill line, which the taxed part of Social Security uses too
     let wtax = 0, fill = line, P = pay(0, fill);
     if (typeof p.tax === 'function') for (let i = 0; i < 60; i++) {
-      const y = { ss: S.ss, other: S.other, gains: P.out.tax * gainShare, age }, t = Math.max(0, lyNum(p.tax(P.out.pre + P.conv, y)));
+      const y = { ss: S.ss, other: S.other, gains: P.out.tax * gainShare, pre: P.out.pre, age }, t = Math.max(0, lyNum(p.tax(P.out.pre + P.conv, y)));
       const room = line == null || typeof p.room !== 'function' ? line : Math.min(line, Math.max(0, lyNum(p.room(line, y))));
       if (Math.abs(t - wtax) < 1e-7 && (line == null || Math.abs(room - fill) < 1e-7)) break;
       wtax = t; fill = room; P = pay(wtax, fill);

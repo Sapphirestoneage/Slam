@@ -302,3 +302,10 @@ test('the target pays the tax out of steady income that is left over first', () 
   // 30,000 of spending: 6,000 short and 3,000 of tax, so 9,000 a year for good
   near(lyTarget({ ...p, spend: 30000 }, 67), 9000 / 0.04, 0.6);
 });
+
+test('the tax of a year is told what was taken out, apart from what moved to Roth', () => {
+  const seen = [];
+  const rows = lyYears(mixed({ plan: { fill: 16000 }, tax: (w, y) => { seen.push({ w, ...y }); return y.pre * 0.1; } }));
+  assert.ok(rows.every(r => Math.abs(r.wtax - r.pre * 0.1) < 0.01), 'the tax follows the money taken out only');
+  assert.ok(seen.every(y => y.pre <= y.w + 1e-9 && Number.isFinite(y.age)));
+});

@@ -188,8 +188,8 @@
   chk("nothing owed is an answer: the loan is not asked further", oqNow().x.k === "rent" && cbHomeOf(c).owed === 0);
   tap(/1,500/);
   chk(
-    "the rent is counted in full until the player says what the home costs now",
-    cbHomeOf(c).param.more === 18000 && cbHomeOf(c).param.less === 0 && !cbHomeOf(c).runKnown
+    "nothing is counted until the player says what the home costs now, and that is the one thing named",
+    cbHomeOf(c).param === null && cbHomeOf(c).missing.length === 1 && !cbHomeOf(c).runKnown
   );
   tap(/^\$500$/);
   X("oqclose");

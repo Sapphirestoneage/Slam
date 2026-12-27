@@ -329,7 +329,7 @@ test('from 65: the extra standard deduction, and the added deduction through 202
 });
 
 // ---------- One year's tax out of its parts, on any tables (Dec 27 2026: the game's tax on gains and on Social Security) ----------
-import { yearTaxOn, outTax, roomUnderLine } from '../js/math/lifetime.js';
+import { yearTaxOn, outTax, roomUnderLine, earlyCharge } from '../js/math/lifetime.js';
 // The federal tables of 2026 for a single person: a $16,100 deduction, 10% to $12,400, 12% to $50,400, 22% to $105,700.
 const single26 = { key: 'single', std: ref.tax.standardDeduction.single, fed: (gross, less) => federalTax({ gross, pretax: less, filingStatus: 'Single' }, ref).value ?? 0, state: null };
 test('the tax of one year on the way out, by hand: traditional money, Social Security and gains', () => {
@@ -369,4 +369,13 @@ test('the web app\'s year tax is the same function on its own tables', () => {
     const T = { key, std: ref.tax.standardDeduction[key], fed: (gross, less) => federalTax({ gross, pretax: less, filingStatus }, ref).value ?? 0, state: null };
     near(yearTax({ ordinary, ss, gains }, { filingStatus, place: null }, ref), yearTaxOn({ ordinary, ss, gains }, T).tax, 1e-6, `${key} ${ordinary} ${ss} ${gains}`);
   }
+});
+
+// 10% of 32,200 taken out is 3,220 a year; from 54 to 59 and a half that is 5.5 years: 17,710 (Dec 27 2026).
+test('the extra tax before 59 and a half: a share of what is taken, half of it in the year of 59', () => {
+  near(earlyCharge(32200, 54, 0.1, 59.5), 3220, 1e-9, 'a full year');
+  near(earlyCharge(32200, 59, 0.1, 59.5), 1610, 1e-9, 'half a year');
+  assert.equal(earlyCharge(32200, 60, 0.1, 59.5), 0);
+  assert.equal(earlyCharge(null, 54, 0.1, 59.5), 0);
+  near([54, 55, 56, 57, 58, 59, 60].reduce((t, a) => t + earlyCharge(32200, a, 0.1, 59.5), 0), 17710, 1e-9, 'all of it');
 });

@@ -10,9 +10,10 @@
 // game/tests/tax-on-gains-and-social-security.js runs the check.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { RULES } from '../js/registry/assumptions.js';
 
 const at = p => new URL(`../${p}`, import.meta.url), FILE = 'js/math/lifetime.js';
-const NAMES = ['SS_THRESHOLDS', 'taxableSocialSecurity', 'GAIN_BANDS', 'gainsTax', 'yearTaxOn', 'outTax', 'roomUnderLine'];
+const NAMES = ['SS_THRESHOLDS', 'taxableSocialSecurity', 'GAIN_BANDS', 'gainsTax', 'yearTaxOn', 'outTax', 'earlyCharge', 'roomUnderLine'];
 // One declaration, from its first line to the line that closes it, with the comment lines right above it.
 function cut(src, name) {
   const lines = src.split('\n');
@@ -38,7 +39,8 @@ export function built() {
                It reads no profile.
    OUTPUT      OT_REF, otSsLines (SS_THRESHOLDS: the two lines of the Social Security rule by filing
                status), otTaxedSs (taxableSocialSecurity: the taxed part of a year of Social Security),
-               otOut (outTax: the tax of a year and its parts) and otRoom (roomUnderLine: how much
+               otOut (outTax: the tax of a year and its parts), otEarly (earlyCharge: the 10% on
+               traditional money taken before 59 and a half) and otRoom (roomUnderLine: how much
                traditional money fits under a fill line in a year with Social Security).
    DEPENDS ON  Nothing.
    RULES       GENERATED FILE. Do not edit it. The parts are cut, word for word, from
@@ -46,17 +48,19 @@ export function built() {
                node tools/game_outtax_build.mjs. The tests fail when this copy is stale. Prettier does
                not format this file (.prettierignore).
    ========================================================================= */
-/* From data/reference-2026.json (tax.seniorExtra): what the standard deduction is larger by from this age, a person. */
-const OT_REF = ${JSON.stringify({ older: { single: E.single, joint: E.married, head: E.single, age: E.age, source: E.source } })};
+/* From data/reference-2026.json (tax.seniorExtra): what the standard deduction is larger by from this age, a person.
+   early, from RULES in js/registry/assumptions.js: the extra tax on traditional money taken out before this age. */
+const OT_REF = ${JSON.stringify({ older: { single: E.single, joint: E.married, head: E.single, age: E.age, source: E.source }, early: { rate: RULES.earlyPenalty, age: RULES.penaltyAge, source: 'IRS Topic 558, additional tax on early distributions' } })};
 /* One global scope in the game: the short names of the source stay inside one function. */
 const {
   SS_THRESHOLDS: otSsLines,
   taxableSocialSecurity: otTaxedSs,
   outTax: otOut,
+  earlyCharge: otEarly,
   roomUnderLine: otRoom,
 } = (() => {
 ${inner}
-return { SS_THRESHOLDS, taxableSocialSecurity, outTax, roomUnderLine };
+return { SS_THRESHOLDS, taxableSocialSecurity, outTax, earlyCharge, roomUnderLine };
 })();
 `;
 }

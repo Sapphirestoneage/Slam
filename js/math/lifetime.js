@@ -109,6 +109,12 @@ export function outTax({ ordinary = 0, ss = 0, gains = 0, other = 0, older = nul
   const all = yearTaxOn({ ordinary: ordinary + other, ss, gains, older }, T), own = other > 0 ? yearTaxOn({ ordinary: other, older }, T).tax : 0;
   return { ...all, own, tax: Math.max(0, all.tax - own) };
 }
+// THE EXTRA TAX FOR TAKING IT EARLY: a share (rate) of the traditional money that is taken out and spent before the age
+// `until` (59 and a half). A year that starts at 59 is early for half of it. Money moved to a Roth account is not taken
+// out, so the caller leaves it out. The exceptions of the rule are not in it: they need an answer from the player.
+export function earlyCharge(taken, age, rate, until) {
+  return Math.max(0, taken || 0) * rate * Math.min(1, Math.max(0, until - age));
+}
 // How much can come out of a traditional account under a fill line (dollars of ordinary income a year) when Social
 // Security and other income are in the same year: a dollar taken out can make up to 85 cents more of the Social Security
 // taxed, and that uses the line too. Found by cutting the range in half. With neither, it is the line itself.

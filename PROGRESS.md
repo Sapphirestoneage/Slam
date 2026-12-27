@@ -204,6 +204,10 @@ minors: the cut word in the sheet header at 390, the count of a Menu group, Home
 sign-up screen, the cut invite link in its box, a year column in the FIRE table, "x 29.8 years" in the math line of
 Pays back, the title of the sheet "Working for yourself".
 
+### The seven wrong money numbers of the play test (Dec 27 2026): fixed
+
+- [x] A paid-off debt is money left (with one question when the game cannot know), the payment for all cards and loans is used, a move's result follows each answer at once, the 10% extra tax before 59 and a half is counted and said, each date has the amount it waits for, selling and renting waits for what the home costs, and setup names the home loan and does not add the quick total again. Hand sums: `game/tests/money-numbers-after-play-test.js`.
+
 ### 1. Own accounts, then one plan two people edit from their own phones
 
 - [x] Each person signs in to their own account (was n, now b): an invite link that works one time gives a person of the game their own sign-in; a game with no account works as before. `account/duo.js`, `features/twophones.js`, `tests/one-plan-two-phones.js`. Waits for the owner or the lead: the database file `supabase/migrations/20261227100000_together_plans.sql` (ELI-TODO.md, section 5); until then the screen says that it waits.

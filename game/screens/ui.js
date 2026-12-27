@@ -68,6 +68,7 @@ function save() {
   if (typeof saveFlash === "function") saveFlash(); /* ux.js: show "Saved" for a moment */
 }
 function saveQuiet() {
+  dbWatch(C()); /* engine-life.js: the payment of a debt that is gone, when the spending changed after it */
   if (typeof saveStamp === "function") saveStamp(); /* cloud.js: record the time of the save */
   saveBase();
   if (typeof clQueue === "function") clQueue(); /* cloud.js: send the game to the account a moment later */
