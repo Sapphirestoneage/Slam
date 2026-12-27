@@ -278,7 +278,7 @@ The parts you will meet most:
 | `js/screens/decks.js` | A deck on screen, the library of every calculator and deck in its eight groups, the card of Main and the sims, and the levers for a goal. |
 | `js/screens/keep.js` | On Statements: the money log and the investments statement. On Today: "Here's where you're up to". On Tasks: what to do by when, and the cash flow calendar. On Money out: the budget passes. At a check-in: "Still true?". |
 | `js/screens/later.js` | After work stops: the test against history, with its choices. |
-| `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. |
+| `js/screens/later-top.js` | The top of After work stops and Random markets: what is not counted yet with the taps that fix it in place, and the ages work could stop. The age you said opens its own question here and on Goals and life: one answer, `retire_age`. |
 | `js/screens/markets.js` | Random markets (`#/markets`): "X of 100 work" in 1,000 made-up markets, other ways to take money out, Roth conversions, required withdrawals, the one change to 90 of 100. |
 | `js/screens/actual.js` | Add bank or card files, see what the plan has learned, bring it up to date. |
 | `js/screens/goals.js` | Goals on the plan, before and after work stops: each with what it moves, its three prices, the skills to tick and (a trip) the way to the card fit. A few taps add one. "Not sure what you want?" opens the travel agent's three suggestions (Add, Not for me). |

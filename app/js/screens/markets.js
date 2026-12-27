@@ -61,7 +61,11 @@ export async function markets(root, go, now = new Date()) {
       { class: 'plan markets' },
       btn('\u2190 Back to After work stops', () => go('later'), 'ghost small'),
       h('h1', {}, 'Random markets'),
-      h('p', { class: 'muted' }, 'Your plan, run through 1,000 made-up markets. Nothing here changes your plan.'),
+      h(
+        'p',
+        { class: 'muted' },
+        'Your plan, run through 1,000 made-up markets. The choices are for trying: your plan stays as it is.'
+      ),
       f
         ? notCounted(p, data, again, {
             ss: f.benefit > 0 && { v: f.benefit, estimated: f.estimated, claim: f.claim },
@@ -72,10 +76,15 @@ export async function markets(root, go, now = new Date()) {
           })
         : null,
       f
-        ? stopChips(ages, f.stop, a => {
-            keep({ ...(store.get().later ?? {}), stop: a });
-            again();
-          })
+        ? stopChips(
+            ages,
+            f.stop,
+            a => {
+              keep({ ...(store.get().later ?? {}), stop: a });
+              again();
+            },
+            again
+          )
         : null,
       top,
       rest

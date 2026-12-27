@@ -18,6 +18,7 @@ import { realLife, BUMPS } from '../math/heartbeat.js?v=5b3d6728';
 import { pathView } from '../math/today.js?v=5b3d6728';
 import { road } from './road.js?v=5b3d6728';
 import { reorder } from './jobs.js?v=5b3d6728';
+import { askAge } from './later-top.js?v=5b3d6728';
 
 const setLife = (change, label) =>
   store.change(pp => {
@@ -66,8 +67,18 @@ export function lifeView(p, go, again) {
       m.wantText ? h('span', {}, h('small', { class: 'muted' }, 'Want'), h('strong', {}, m.wantText)) : null
     );
   const gap = m => (m.gapLine ? h('p', { class: 'gap' }, m.gapLine, ' ', h('span', { class: 'muted' }, m.fix)) : null);
-  // Picking a Want date: all taps, or a month.
+  // Picking a Want date: all taps, or a month. When work is optional is a question of its own: it opens here.
   const want = m => {
+    if (m.id === 'fi') {
+      const box = h('div', {}),
+        fill = e => e.target.open && askAge(box, again);
+      return h(
+        'details',
+        { class: 'math', ontoggle: fill },
+        h('summary', {}, m.wantText ? 'Change when you want it' : 'When do you want it?'),
+        box
+      );
+    }
     const set = v => () => {
       setLife(l => ((l.wants ??= {})[m.id] = v), `When you want it: ${m.label}`);
       again();
@@ -87,11 +98,16 @@ export function lifeView(p, go, again) {
       )
     );
   };
-  const needs = m => (m.needs ? h('small', { class: 'muted' }, `You get there ${m.needs}.`) : null);
   const item = m =>
     m.kind === 'life'
       ? h('li', { class: 'ms' }, h('strong', {}, `${m.canText}: ${m.label}`), h('small', { class: 'muted' }, m.note))
-      : h('li', { class: `ms ${m.kind}` }, h('strong', {}, m.label), needs(m), dates(m), leaves(m), gap(m), want(m));
+      : h(
+          'li',
+          { class: `ms ${m.kind}` },
+          h('strong', {}, m.label),
+          m.note ? h('small', { class: 'muted' }, m.note) : null,
+          ...[dates, leaves, gap, want].map(part => part(m))
+        );
 
   // Smooth: the milestones alone. Real life: also what the smooth line leaves out (math/heartbeat.js). A picture
   // only, until the person asks for the bumps to count: then they are one life change, like any other.

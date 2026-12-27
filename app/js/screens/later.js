@@ -157,7 +157,7 @@ export async function later(root, go, now = new Date()) {
       h(
         'p',
         { class: 'muted' },
-        'Your plan, replayed through every market since 1871. Nothing here changes your plan.'
+        'Your plan, replayed through every market since 1871. The choices are for trying: your plan stays as it is.'
       ),
       first
         ? notCounted(p, data, again, {
@@ -168,11 +168,16 @@ export async function later(root, go, now = new Date()) {
           })
         : null,
       first
-        ? stopChips(ages, first.stop, a => {
-            x.stop = a;
-            keep(x);
-            again();
-          })
+        ? stopChips(
+            ages,
+            first.stop,
+            a => {
+              x.stop = a;
+              keep(x);
+              again();
+            },
+            again
+          )
         : null,
       out,
       h(

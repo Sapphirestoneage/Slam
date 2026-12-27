@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What After work stops and Random markets share at the top of the page: what is not counted yet, with the taps
-// that fix it right there (nobody is sent away and left on another page), and the ages work could stop.
+// that fix it right there (nobody is sent away and left on another page), and the ages work could stop. Goals and life
+// takes the age the person said from here too: one question, one answer.
 import { h, btn, chip } from '../ui.js?v=5b3d6728';
 import * as store from '../store.js?v=5b3d6728';
 import { facts } from './tax-fields.js?v=5b3d6728';
 import { field } from './ledger-fields.js?v=5b3d6728';
 import { amount } from './amount.js?v=5b3d6728';
+import { askIn } from './ask.js?v=5b3d6728';
 import { money } from '../math/fmt.js?v=5b3d6728';
 
 let DATA = null,
@@ -94,18 +96,31 @@ export function notCounted(p, data, redraw, { ss, off, retired, tax }) {
   return parts.length ? h('section', { class: 'card' }, h('h2', {}, 'Not counted yet'), parts) : null;
 }
 
-// The ages work could stop, as chips. ages: what math/fi.js stopAges returns. on: the age the page uses.
-export const stopChips = (ages, on, pick) =>
-  ages
-    ? h(
-        'div',
-        { class: 'pre' },
-        h('div', { class: 'label' }, 'The age work stops'),
-        h(
-          'div',
-          { class: 'chips wrap' },
-          ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))
-        ),
-        ages.say ? h('small', { class: 'muted' }, ages.say) : null
-      )
-    : null;
+// The question "When would you like work to be optional?", opened in a box of the page. Its one answer (retire_age) is
+// what Goals and life, these two pages, the road and the one-page plan all read.
+export const askAge = async (box, redraw) =>
+  box.replaceChildren(askIn(await loadQuestions(), 'retire_age', redraw) ?? '');
+
+// The ages work could stop, as chips: a tap tries one. ages: what math/fi.js stopAges returns. on: the age the page
+// uses. redraw: the age the person said was changed, which moves the whole plan.
+export function stopChips(ages, on, pick, redraw) {
+  if (!ages) return null;
+  const box = h('div', {}),
+    open = btn(
+      ages.said == null ? 'Pick the age I want' : 'Change the age I said',
+      () => (open.remove(), askAge(box, redraw)),
+      'ghost small'
+    );
+  return h(
+    'div',
+    { class: 'pre' },
+    h('div', { class: 'label' }, 'The age work stops'),
+    h(
+      'div',
+      { class: 'chips wrap' },
+      ages.list.map(([a, label]) => chip(label, null, a === on, () => pick(a)))
+    ),
+    ages.say ? h('small', { class: 'muted' }, ages.say) : null,
+    h('div', {}, open, box)
+  );
+}

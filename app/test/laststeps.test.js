@@ -13,7 +13,9 @@ import { map, topLayer } from '../js/math/map.js';
 import { shareView } from '../js/math/together.js';
 import { ratios } from '../js/math/ratios.js';
 import { notCounted, gapFirst } from '../js/math/waits.js';
-import { isRetired } from '../js/math/income.js';
+import { isRetired, settleIncome } from '../js/math/income.js';
+import { stopAges } from '../js/math/fi.js';
+import { onePage } from '../js/math/onepage.js';
 import { money } from '../js/math/fmt.js';
 
 const NOW = new Date('2026-12-27T12:00:00'),
@@ -198,7 +200,7 @@ test('steps 7 and 8 stand in the order this plan reaches them, each with what it
     ]
   );
   // Goals and life says it too, on the line of each.
-  assert.equal(by(milestones(at(45), NOW), 'coast').needs, 'by 65, with no more saving');
+  assert.equal(by(milestones(at(45), NOW), 'coast').note, 'You get there by 65, with no more saving.');
 });
 
 test('every made-up client, whatever age they want: no date on the road goes back as you read down', () => {
@@ -228,4 +230,39 @@ test('every made-up client, whatever age they want: no date on the road goes bac
       );
     }
   assert.ok(turned > 10, `${turned} turned round`);
+});
+
+test('when work is optional is one answer: Goals and life, After work stops, the one-page plan and the road say one age', () => {
+  const ages = p => ({
+    life: by(milestones(p, NOW), 'fi').wantText,
+    tests: stopAges(p, NOW).said,
+    page: onePage(p, NOW).retire.find(r => /^You asked|^To stop/.test(r[0]))[0],
+    road: by(onMap(p), 'quiet').needs.slice(0, 5),
+  });
+  // 27 in Dec 2026, so 60 is 33 years on: Dec 2059. This plan gets there at 54, sooner than asked.
+  const p = starter();
+  assert.deepEqual(ages(p), { life: 'At 60, Dec 2059', tests: 60, page: 'You asked for 60.', road: 'by 60' });
+  // Changed on any of them it is the same answer. 45 is 18 years on, sooner than the plan's 54: the gap is said.
+  p.a.retire_age = 45;
+  assert.deepEqual(ages(p), { life: 'At 45, Dec 2044', tests: 45, page: 'To stop at 45', road: 'by 45' });
+  assert.match(by(milestones(p, NOW), 'fi').gapLine, /^You want this 9 years/);
+  // Never said: no Want is made up.
+  delete p.a.retire_age;
+  assert.equal(by(milestones(p, NOW), 'fi').wantText, null);
+
+  // A date kept apart on Goals and life before this rule: an age already said stands, and with none said the date
+  // becomes the age (27 + 5 = 32). Either way there is one left, and the Want of a goal is not touched.
+  const old = (fi, said) => {
+    const q = starter();
+    q.a.retire_age = said;
+    q.life = { wants: { fi, trip: 'y1' } };
+    return settleIncome(q);
+  };
+  assert.equal(old('y5', 60).a.retire_age, 60);
+  assert.equal(old('y5').a.retire_age, 32);
+  assert.equal(old('age:50').a.retire_age, 50);
+  assert.equal(old(`${new Date().getFullYear() + 10}-06`).a.retire_age, 37);
+  assert.equal(old('asap').a.retire_age, undefined);
+  assert.deepEqual(old('y5').life.wants, { trip: 'y1' });
+  assert.equal(old('y5').st.retire_age, 'guess');
 });
