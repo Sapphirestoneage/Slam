@@ -313,7 +313,7 @@ export function candidates(p, now = new Date()) {
   const ret = retirement(p, now);
   // The same dollar is never sent to two places: investing waits for the heavy debt and big e, and what goals take
   // each month comes off first.
-  const aside = goals.reduce((s, g) => s + (g.starts === 0 ? g.monthly : 0), 0),
+  const aside = goals.reduce((s, g) => s + (g.starts === 0 ? g.put : 0), 0),
     waits = heavy.length > 0 || ld.bige.gap > 0,
     free = !spare ? 0 : waits ? spare + heavy.reduce((s, d) => s + minimumOf(d), 0) : Math.max(0, spare - aside),
     more = Math.min(waits ? Infinity : up25(ret.gap ?? 0), Math.floor(free / 25) * 25),

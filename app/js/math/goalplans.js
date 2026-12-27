@@ -148,9 +148,10 @@ const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
 // The goals before work stops, each as a monthly amount from the month the plan has money for goals (starts) to the month
 // it is wanted, and `at` is the one date every screen shows: the month its money is in place. Money goes in rank order
 // (p.life.rank, then math/values.js goalLean), and a goal that does not fit (fits: false) takes what is free, so its date
-// comes later. runs: what goes in, as [from, to, a month]; put: that amount in the first of those months. each: the
-// monthly amount in words, with its date (a late goal takes a different amount as money frees up, so it is about). waits: an
-// amount on the lists is missing, so nothing is dated. undated: the words where a date would stand (null: it has one).
+// comes later. runs: what goes in, as [from, to, a month]. put: the one monthly amount every page shows, what really goes
+// in from the month it starts (starts, 0: now), the same as the goal calendar; putSay: that in words; each: with its month.
+// monthly: what the date wanted would take, for the math. waits: an amount on the lists is missing, so nothing is dated.
+// undated: the words where a date would stand (null: it has one).
 /** @param {Plan} p @returns {any[]} */
 export function goalPlans(p, now = new Date()) {
   const list = dated(p).filter(g => g.side === 'before');
@@ -168,8 +169,7 @@ export function goalPlans(p, now = new Date()) {
     gap = gapFirst(p, now),
     path = walk(p, { changes: lifeChanges(p, now), debts, heavyGone }),
     open = path.open.map((v, m) => (m < heavyGone || waits || gap ? 0 : Math.max(0, v))),
-    from = open.findIndex(v => v > 0),
-    starts = from < 0 ? null : from;
+    free = open.findIndex(v => v > 0); // the first month with money for goals
   // Cash above a full cushion counts toward the first goal, then the next, unless time off needs it before then.
   const ld = ladder(p);
   let own = waits || gap || ld.hold || !ld.bige.done ? 0 : Math.max(0, ld.cash - ld.buffer.have - ld.bige.need);
@@ -196,11 +196,19 @@ export function goalPlans(p, now = new Date()) {
     }
     own -= mine;
     if (asap) monthly = Math.round(runs[0]?.[2] ?? monthly);
-    const fits = at != null && (asap || at <= months),
+    // The first amount that goes in more than once: what the goal before it left in one month is not the amount.
+    const main = runs.find(([a, b]) => b - a > 1) ?? runs[0],
+      starts = !rest && !waits ? 0 : runs[0]?.[0] ? main[0] : (runs[0]?.[0] ?? null),
+      later = runs.slice(runs.indexOf(main) + 1, -1), // up to the last month, which takes what is left
+      // At first: more goes in as debts end, or less while a goal ahead of it is paid.
+      putSay =
+        `${money(main?.[2] ?? 0)} a month` + (later.some(r => Math.abs(r[2] - main[2]) >= 1) ? ' at first' : ''),
+      from = starts > 0 ? monthYear(addMonths(now, starts)) : null,
+      want = monthYear(addMonths(now, months)),
+      fits = at != null && (asap || at <= months),
       by =
         monthYear(addMonths(now, at ?? months)) +
-        (g.past ? ' (the age you picked has passed: counted within a year)' : ''),
-      from = starts > 0 ? monthYear(addMonths(now, starts)) : null;
+        (g.past ? ' (the age you picked has passed: counted within a year)' : '');
     // The goal in one sentence, the same on the goals card and in the list of things to do.
     const say = waits
       ? `It ${waits} first, and high-interest debt is paid before it.`
@@ -209,19 +217,18 @@ export function goalPlans(p, now = new Date()) {
         : !rest
           ? 'That covers it.'
           : (from
-              ? `It starts in ${from}: your starter emergency fund, high-interest debt and any time off come first. `
+              ? `It starts in ${from}: your starter emergency fund, high-interest debt` +
+                `${runs[0][0] > free ? ', any time off and the goals ranked before it' : ' and any time off'} come first. `
               : '') +
             (fits
               ? 'It fits in what is left over.'
-              : `That is more than what is free each month, so your plan has it in place by ${by}. A lower cost or more left ` +
-                'over brings it closer.');
+              : `To have it by ${want} takes more than what is free each month, so your plan has it in place by ${by}. ` +
+                'A lower cost or more left over brings it closer.');
     return {
       ...{ ...core(g), when: g.when, months, monthly, mine, at, runs, waits, rank },
-      starts: rest > 0 || waits ? starts : 0,
-      ...{ by, fits, say, put: Math.round(fits ? monthly : (runs[0]?.[2] ?? 0)) },
+      ...{ starts, by, want, fits, say, put: Math.round(main?.[2] ?? 0) },
+      ...{ putSay, each: putSay + (from ? `${/first$/.test(putSay) ? ',' : ''} from ${from}` : '') },
       undated: at == null ? (waits ?? gap ?? 'no date in view yet') : null,
-      want: monthYear(addMonths(now, months)),
-      each: `${fits ? '' : 'about '}${money(fits || !runs.length ? monthly : rest / (runs.at(-1)[1] - runs[0][0]))} a month`,
     };
   });
   return list.map(g => done.find(x => x.id === g.id));
@@ -304,8 +311,11 @@ export function goalMonths(p, now = new Date()) {
     help = goals.reduce((s, g) => s + g.help, 0);
   // From the first month something goes in or is due: the months before that are said in one line, not as empty rows.
   const from = rows.findIndex(r => r.total > 0 || r.due),
-    shown = rows.slice(Math.max(0, from));
+    shown = rows.slice(Math.max(0, from)),
+    first = rows.findIndex(r => r.total > 0);
   return {
+    // What the goals take together the first month something goes in.
+    together: first < 0 ? null : `${money(rows[first].total)} a month at first${first ? `, from ${rows[first].month}` : ''}`,
     // A page is twelve months; the last page holds what is left.
     pages: Array.from({ length: Math.ceil(shown.length / 12) }, (_, i) => shown.slice(i * 12, i * 12 + 12)),
     note: [

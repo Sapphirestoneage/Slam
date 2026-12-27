@@ -78,7 +78,8 @@ export function goalMoves(p, id, now = new Date()) {
     short: short.filter(Boolean).join(', '),
     say:
       g.fits === false && !dAge
-        ? `This would not fit yet: it needs ${money(g.monthly)} a month until ${g.want}. ${g.say}`
+        ? // With no amount going in yet, what it asks is the only one to name.
+          `This would not fit yet${g.at == null ? `: it needs ${money(g.monthly)} a month until ${g.want}` : ''}. ${g.say}`
         : !dAge && !dFi
           ? 'Moves nothing you can see: the age work is optional and the retirement number stay where they are.'
           : `Work optional: ${dAge ? `${moved}${m ? ' than without it' : ''}` : 'the same age'}. ` +

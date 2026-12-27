@@ -5,8 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENTS } from './clients.js';
-import { everyGoal } from '../js/math/goalplans.js';
+import { everyGoal, goalPlans, goalMonths } from '../js/math/goalplans.js';
 import { milestones } from '../js/math/life.js';
+import { candidates } from '../js/math/moves.js';
+import { focus } from '../js/math/focus.js';
+import { threeStates } from '../js/math/states.js';
 import { map } from '../js/math/map.js';
 import { onePage } from '../js/math/onepage.js';
 
@@ -36,7 +39,7 @@ const pages = p => {
   return {
     list: [dollars(list.label), list.note],
     map: [dollars(stop.say), stop.priceSay],
-    sheet: [sheet.cost, sheet.from],
+    sheet: [sheet.cost, sheet.note || null],
   };
 };
 
@@ -75,6 +78,82 @@ test('every client: a goal on either side of work stopping has one price, and a 
       for (const g of everyGoal(p, NOW).filter(x => ['g', 'late'].includes(x.id))) {
         assert.equal(g.price, Math.round(g.cost * { lean: 0.75, usual: 1, comfortable: 1.25 }[way]), c.id);
         assert.equal(g.priceSay == null, way === 'usual', c.id);
+      }
+    }
+});
+
+// Two paychecks: $7,150 and $2,850 a month, $10,000 in. $6,000 goes out and there is no debt: $4,000 is left. The first
+// pay stops for six months from this month, and the other $2,850 is less than what goes out, so nothing is set aside
+// until Jun 2027. $30,000 by Dec 2027 is six months of $5,000, and only $4,000 is free. So $4,000 goes in from Jun 2027:
+// 30,000 / 4,000 = 7.5, eight months (seven of $4,000 and one of $2,000), in place by Feb 2028.
+const away = () => {
+  const p = plan({
+    goals: [{ id: 'g', kind: 'tuition', cost: 30000, when: 'y1' }],
+    stretches: [{ id: 's', sim: 'break', title: 'Time off', x: { who: 'me', months: 6, back: 0 }, start: '2026-12' }],
+  });
+  Object.assign(p.a, { couple: 'yes', p_age: 30, p_work: 'job', p_pay_every: 'month', p_pay_amt: 2850, pay_amt: 7150 });
+  Object.assign(p.a, { spend_home: 4500, retire_monthly: 0, why: ['goal'] });
+  // Six months of $6,000 is the full emergency fund, and six months of the $3,150 that is missing.
+  p.accounts[0].bal = 36000 + 6 * 3150;
+  return p;
+};
+
+test('during time off, a goal has one monthly amount on Today, the one-page plan and its card, with the month it starts', () => {
+  const p = away(),
+    [g] = goalPlans(p, NOW),
+    sheet = onePage(p, NOW),
+    step = candidates(p, NOW).find(m => m.id === 'g'),
+    first = goalMonths(p, NOW).pages[0][0];
+  assert.deepEqual([g.put, g.starts, g.at, g.by, g.fits], [4000, 6, 14, 'Feb 2028', false]);
+  assert.equal(g.each, '$4,000 a month from Jun 2027');
+  // Today said $5,000 a month by Dec 2027, and the one-page plan about $3,333 a month under a step of another amount.
+  assert.match(focus(p, NOW, 'goal').line, /^The kids\u2019 tuition: once pay is back, \$4,000 a month from Jun 2027 gets you \$30,000 by Feb 2028\. It starts in Jun 2027: /);
+  assert.equal(step.title, 'Set aside $4,000 a month for the kids\u2019 tuition');
+  assert.equal(sheet.then.find(t => /tuition/.test(t.title)).when, 'Starts Jun 2027');
+  assert.deepEqual(
+    sheet.goals.map(x => [x.month, x.by, x.note]),
+    [['$4,000 a month from Jun 2027', 'Feb 2028', 'Wanted by Dec 2027.']]
+  );
+  assert.equal(threeStates(p, 'goal:g', NOW).planned.say, '$4,000 a month by Feb 2028, later than Dec 2027');
+  assert.deepEqual([first.month, first.total], ['Jun 2027', 4000]);
+  // Without time off the same line has no month in it: it starts now. The cash above the full fund (54,900 - 36,000 =
+  // 18,900) counts toward it, and 11,100 / 12 = 925, up to the next ten: $930.
+  const q = { ...away(), stretches: [] };
+  assert.match(focus(q, NOW, 'goal').line, /^The kids\u2019 tuition: \$930 a month gets you \$30,000 by Dec 2027\. It fits/);
+  // No page names what the date wanted would take, or an average.
+  const said = JSON.stringify([focus(p, NOW, 'goal'), sheet.goals, sheet.then, sheet.steps, g.say, g.each, step]);
+  assert.doesNotMatch(said, /\$5,000 a month|\$3,7\d\d a month|about \$/);
+  assert.match(card, /\$\{g\.putSay\}, in its own savings account/);
+});
+
+// $4,000 is free from Jun 2027. The tuition ranks first and takes all of it until Feb 2028, when $2,000 is left over in
+// its last month (Jan 2028). The trip, $6,000 by Dec 2028, takes 6,000 / 11 free months = 545.45, so $550, from Jan 2028.
+test('a goal that waits for the one ranked before it starts the month its own money starts', () => {
+  const p = away();
+  p.goals.push({ id: 'g2', kind: 'travel', cost: 6000, when: 'y2' });
+  p.life = { rank: ['g', 'g2'] };
+  const trip = goalPlans(p, NOW)[1];
+  assert.deepEqual([trip.put, trip.starts, trip.each], [550, 13, '$550 a month from Jan 2028']);
+  assert.match(trip.say, /^It starts in Jan 2028: .*any time off and the goals ranked before it come first\. It fits/);
+  assert.match(goalPlans(p, NOW)[0].say, /high-interest debt and any time off come first/);
+  assert.equal(goalMonths(p, NOW).together, '$4,000 a month at first, from Jun 2027');
+});
+
+test('every client, with a goal and time off: the amount named is what the goal calendar puts in that month', () => {
+  for (const c of CLIENTS)
+    for (const start of ['2026-12', '2027-06', null]) {
+      const p = structuredClone(c.plan);
+      p.goals = [
+        { id: 'g', kind: 'car', cost: 20000, when: 'y2' },
+        { id: 'h', kind: 'travel', cost: 9000, when: 'y1' },
+      ];
+      if (start) p.stretches = [{ id: 's', sim: 'break', title: 'Time off', x: { months: 6, back: 0 }, start }];
+      const all = goalMonths(p, NOW).pages.flat();
+      for (const g of goalPlans(p, NOW).filter(x => x.at != null && x.monthly)) {
+        const month = /from (\w+ \d+)$/.exec(g.each)?.[1] ?? 'Dec 2026',
+          row = all.find(r => r.month === month);
+        assert.ok(row?.what.includes(`$${g.put.toLocaleString('en-US')} for ${g.name}`), `${c.id} ${start}: ${g.each}, ${row?.what}`);
+        assert.ok(g.put > 0, c.id);
       }
     }
 });

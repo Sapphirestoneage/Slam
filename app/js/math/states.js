@@ -119,7 +119,7 @@ const goalSay = id => (s, now) => {
   if (later) return `${money(later.net)} at ${later.by}, from the retirement money`;
   if (!g) return null;
   if (g.at == null) return g.waits ? null : cap(g.undated);
-  return `${g.each} by ${g.by}, ${g.fits ? 'fits' : `later than ${g.want}`}`;
+  return `${g.putSay} by ${g.by}, ${g.fits ? 'fits' : `later than ${g.want}`}`;
 };
 const TAIL = {
   cushion: ' Cash is today\u2019s. The months are counted on what goes out in that month.',

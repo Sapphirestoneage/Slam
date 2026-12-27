@@ -109,7 +109,7 @@ function bottomLine(p, now) {
   else if (left > 0 && be.v != null && cu != null && cu < be.monthsOf)
     out.push(`It fills your emergency fund first: ${num(cu)} of ${num(be.monthsOf)} months are there now.`);
   const set = goalPlans(p, now).filter(g => g.monthly && g.starts === 0 && g.fits),
-    sum = set.reduce((s, g) => s + g.monthly, 0);
+    sum = set.reduce((s, g) => s + g.put, 0);
   if (left > 0 && sum) out.push(`${money(sum)} a month is set aside for ${set.map(g => g.name).join(' and ')}.`);
   if (nc.n) return out.join(' ');
   if (ret.planAge != null && (left >= 0 || off))
@@ -348,10 +348,9 @@ export function onePage(p, now = new Date()) {
     goals: goalPlans(p, now).map(g => ({
       name: g.name.replace(/^(a|the|your) /, '').replace(/^./, c => c.toUpperCase()),
       cost: money(g.price),
-      from: g.priceSay,
       by: g.at == null ? null : g.by,
       month: g.at == null ? cap(g.undated) : g.monthly ? g.each : 'Covered',
-      fits: g.fits,
+      note: [g.priceSay, !g.fits && `Wanted by ${g.want}.`].filter(Boolean).join(' '),
     })),
     protect: net.items.map(i => ({
       label: plain(i.label),

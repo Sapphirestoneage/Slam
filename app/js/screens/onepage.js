@@ -76,11 +76,7 @@ export function sheet(o, name, go = null) {
           ? block(
               'Goals',
               rows(
-                o.goals.map(g => [
-                  `${g.name}: ${g.cost}${g.by ? ` by ${g.by}` : ''}`,
-                  g.fits ? g.month : `${g.month}, more than is free now`,
-                  g.from,
-                ])
+                o.goals.map(g => [`${g.name}: ${g.cost}${g.by ? ` by ${g.by}` : ''}`, g.month, g.note])
               )
             )
           : null

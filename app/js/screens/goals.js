@@ -115,9 +115,8 @@ function prices(p, g, go, redraw) {
 }
 
 // The goal calendar, closed: twelve months at a time, what to set aside for which goal and the month each is paid.
-function monthsFold(p) {
-  const { pages, note, how } = goalMonths(p),
-    box = h('div');
+function monthsFold({ pages, note, how }) {
+  const box = h('div');
   const show = i =>
     box.replaceChildren(
       pages.length > 1
@@ -251,6 +250,7 @@ export function goalForm(p, done, kind = null) {
 export function goalsCard(p, go, redraw) {
   const list = everyGoal(p),
     dated = list.filter(g => g.side === 'before'),
+    months = goalMonths(p),
     st = statesOf(p),
     // A link that names a goal (life?goal=tuition, from a deck card) lands on the open form with that goal picked.
     want = /[?&]goal=(\w+)/.exec(location.hash)?.[1],
@@ -272,8 +272,8 @@ export function goalsCard(p, go, redraw) {
           g.side === 'after'
             ? `After work stops${g.years > 1 ? `, each year for ${g.years} years` : ''}: from your retirement money`
             : [
-                g.at != null && g.monthly ? `${cap(g.each)}, in its own savings account.` : '',
-                g.fits ? '' : `Wanted by ${g.want}.`,
+                g.at != null && g.monthly ? `${g.putSay}, in its own savings account.` : '',
+                g.at == null ? `Wanted by ${g.want}.` : '',
                 g.say,
               ].join(' '),
           firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
@@ -328,17 +328,17 @@ export function goalsCard(p, go, redraw) {
           list.map(g => goalRow(g))
         )
       : null,
-    dated.length > 1 && dated.every(g => g.at != null)
+    dated.length > 1 && dated.every(g => g.at != null) && months.together
       ? h(
           'p',
           { class: 'muted small' },
-          `Together: ${money(dated.reduce((n, g) => n + g.monthly, 0))} a month. `,
+          `Together: ${months.together}. `,
           dated.every(g => g.fits)
             ? 'Every date fits.'
-            : 'That is more than what is free each month, so a date comes later. Rank them under List above.'
+            : 'A goal that takes more than what is free gets a later date. Rank them under List above.'
         )
       : null,
-    monthsFold(p),
+    monthsFold(months),
     btn('Add a goal', () => form.classList.toggle('hide'), 'ghost small'),
     form,
     agent(p, redraw)
