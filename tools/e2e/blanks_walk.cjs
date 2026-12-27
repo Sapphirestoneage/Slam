@@ -34,6 +34,18 @@ const STANDS = /RETIREMENT NUMBER\s+\$[\d.,]+[kM]?/gi;
 // Never right on the blank plan, whatever the twins show.
 const NEVER = [/\$\?|(?:^|[\s:])\?(?:[\s.,]|$)|at least \?/, /NaN|undefined|Infinity|\[object/, /\d+ of 100 work/, /Debt free by|debt-free by [A-Z]/];
 
+// A page is read once its text has stopped changing. On a busy machine a fixed wait read one twin half drawn, and a
+// line all three show ("The usual guideline is 20% or more") then looked like a blank read as zero.
+const settled = async page => {
+  let last = null, same = 0;
+  for (let i = 0; i < 60 && same < 2; i += 1) {
+    const now = await page.evaluate(() => document.body.innerText);
+    same = now === last && now.trim() ? same + 1 : 0;
+    last = now;
+    if (same < 2) await page.waitForTimeout(80);
+  }
+};
+
 async function read(browser, BASE, plan, width, routes, ways = false) {
   const ctx = await browser.newContext({ viewport: { width, height: 844 } }), page = await ctx.newPage(), texts = {}, errors = [], back0 = {};
   page.on('pageerror', e => errors.push(e.message));
@@ -43,6 +55,7 @@ async function read(browser, BASE, plan, width, routes, ways = false) {
     await page.goto(`${BASE}/app/#/${r}`);
     await page.waitForSelector('main', { timeout: 8000 });
     await page.waitForTimeout(ONLY ? 1500 : 200); // one address alone opens cold: its data is still on the way
+    await settled(page);
     for (let round = 0; round < 3; round += 1) {
       const n = await page.evaluate(() => {
         const closed = [...document.querySelectorAll('#app details:not([open])')];
@@ -52,6 +65,7 @@ async function read(browser, BASE, plan, width, routes, ways = false) {
       if (!n) break;
       await page.waitForTimeout(120);
     }
+    await settled(page);
     texts[r] = (await page.evaluate(() => `${location.hash}\n${document.body.innerText}`)).replace(STANDS, 'RETIREMENT NUMBER');
   }
   // A way back: from every address that shows the blank-lines bar, the first chip opens the line, the page says
