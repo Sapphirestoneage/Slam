@@ -50,7 +50,7 @@ export function mattersPicker(ctx) {
       list.length ? h('span.muted.small', { role: 'status' }, `${list.length} picked. Tap one again to take it off.`) : null));
 }
 // The same list behind one small caret, wherever a line asks what it serves.
-export const mattersBlock = (ctx, id) => S.moreBlock(`matters:${id}`, () => mattersPicker(ctx), { label: mattersOf(ctx.store.doc).length ? 'Change the list' : 'Pick what matters to you' });
+export const mattersBlock = (ctx, id) => S.moreBlock(`matters:${id}`, () => mattersPicker(ctx), { label: mattersOf(ctx.store.doc).length ? 'Change what matters most' : 'Pick what matters most' });
 
 // ---------- one line's tags, in its Details ----------
 export function lineTags(ctx, r, up) {
