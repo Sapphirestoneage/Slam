@@ -453,3 +453,5 @@ Dec 26 2026, by the builder, in `app/` only. Tests named are in `app/test`.
 - **M14, the rest, fixed.** The bills card's math says months.
 - **Minors fixed.** 1 (the tax sentence names the amount that comes out), 2 (a tapped pension age is exact, not a guess), 4, 6, 8, 9 ("One done today. One more if you like."), 11 (the two soft-push lines are gone), 14 (a retired person is not asked about spending once work is optional), 15 (a date after today is not a day), 16 ("1 day", "1 answer"), 17 (the month that moved most, up or down).
 - **Not fixed.** Minors 3, 5, 10, 12, 13, the second half of 17 (the bars repeat the two labels), bill names cut at 28 letters, and sitting 1's leftovers. The number a retired person "needs" still counts Medicare as its own part (question 815a).
+
+Later on Dec 27: the lines for N2, N11, N12, N14 and N15 above describe parts of Plan, Goals that are now off on the screen (the switch `js/ui/plan-projection.js`): they were drawn from the projection M9P, which no screen may read until it agrees with the lifetime engine (`test/audit.test.js`). The math fixes and their tests stay. N13 (itemizing) and the Export link are not affected.

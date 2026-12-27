@@ -7,7 +7,6 @@
 import { h } from './dom.js';
 import * as S from './staples.js';
 import { money } from '../format.js';
-import { project } from '../math/projection.js';
 import { LS_KINDS, LS_YEARS, LS_MAX, LS_DIR_WORDS, lsKind, lsOrdered, lsMove, lsStep, lsRun, lsWords } from '../math/lifesim.js';
 
 export const lifeSimOf = doc => (Array.isArray(doc.settings?.lifeSim?.blocks) ? doc.settings.lifeSim.blocks : []);
@@ -39,7 +38,9 @@ function blockCard(ctx, b, row, at, n) {
       row?.parts?.length ? h('span.muted.small', {}, `${row.parts.join('. ')}.`) : null));
 }
 
-export function lifeSimSection(ctx) {
+// project: the engine's walk, handed in by the caller (js/ui/plan-projection.js: off since Dec 27 2026, so Plan does
+// not draw this section). This file imports no engine.
+export function lifeSimSection(ctx, project) {
   const blocks = lifeSimOf(ctx.store.doc), n = blocks.length;
   return S.sec('goals:lifesim', { title: 'Life simulator', area: 'goals', summary: n ? `${n} ${n === 1 ? 'event' : 'events'} tried` : 'Pick life events and see the date work is optional move' }, () => {
     let R = null;

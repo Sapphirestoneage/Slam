@@ -16,11 +16,12 @@ export const pensionMonth = (x, age, o) => pensionYear(x, age, o) / 12;
 // What the plan's answers say (doc.assumptions), with the inflation the plan uses.
 export const pensionOf = (a = {}, inflation = 0) => ({ monthly: a.pensionMonthly ?? null, startAge: a.pensionStartAge ?? null, rises: a.pensionRises === 'Yes' || a.pensionRises === true, inflation });
 // Plain words and the math, for Plan. money: a formatter.
-export function pensionWords(x, money, { defaultAge = 65, toAge = 95 } = {}) {
+// counted: false when no screen number counts it yet (the switch js/ui/plan-projection.js): the line then says so.
+export function pensionWords(x, money, { defaultAge = 65, toAge = 95, counted = true } = {}) {
   if (!pensionOn(x)) return null;
   const from = x.startAge ?? defaultAge, first = pensionYear(x, from, { defaultAge }), last = pensionYear(x, toAge, { defaultAge }), pct = `${+(x.inflation * 100).toFixed(1)}%`;
   return { from, first, last,
-    text: `Your pension: ${money(x.monthly)} a month from ${from}, ${money(first)} a year. It is counted as income for life from that age.`,
+    text: `Your pension: ${money(x.monthly)} a month from ${from}, ${money(first)} a year. ${counted ? 'It is counted as income for life from that age.' : 'It is income for life from that age.'}`,
     math: [`${money(x.monthly)} a month x 12 = ${money(first)} a year, from age ${from}. Nothing before then.`,
       x.rises ? 'It rises with prices, so it buys the same every year.'
         : `It does not rise with prices, so each year it buys less: at ${pct} a year, by ${toAge} it buys what ${money(Math.round(last))} a year buys today.`,

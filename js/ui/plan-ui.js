@@ -8,7 +8,7 @@ import { goalsCompletion } from '../completion.js';
 import { h, clear, icon } from './dom.js';
 import { simpleMath } from '../math/simple.js';
 import * as S from './staples.js';
-import { ssChoices, ssChoiceWords, pensionChange, pensionChangeWords } from '../math/projection.js'; // spec F222: the row says what the answer changes
+import { planEngine } from './plan-projection.js'; // the switch (off): the parts of this screen that were drawn from the projection M9P
 import { pensionOf, pensionWords } from '../math/pension.js'; // spec F209
 import { lifeSimSection } from './lifesim-ui.js'; // spec F233 and F210: the life simulator
 import { enoughSection } from './enough-ui.js';
@@ -180,12 +180,15 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
         S.toggle([50, 100, 250, 500].map(v => [v, `at least $${v}`]), a.materialFloor ?? RULES.materialFloor, v => setA({ materialFloor: v }), { label: 'Worth doing: never under' }),
         h('span.muted.small', {}, 'A fix counts when it saves more a year than this much of your time is worth')),
       h('div.preset-row', {}, h('span.label', {}, 'Social Security'), S.tapPick(['Full scheduled', 'Reduced %', 'None'], a.socialSecurity ?? 'Full scheduled', v => setA({ socialSecurity: v }), { label: 'Social Security', clearable: false }),
-        a.socialSecurity ? null : h('span.tag.plain.ss-default', {}, 'Full scheduled is used until you pick'), // tester's N11: the chip of what the math uses is lit
-        ref.socialSecurity?.trustFund ? h('span.muted.small', {}, `Full scheduled: benefits as the law sets them. Reduced: ${Math.round(ref.socialSecurity.trustFund.payable * 100)}% of them from ${ref.socialSecurity.trustFund.year}, the Trustees' 2026 estimate if nothing changes. None: left out of your plan.`) : null),
+        a.socialSecurity ? null : h('span.tag.plain.ss-default', {}, planEngine() ? 'Full scheduled is used until you pick' : 'Full scheduled, until you pick'), // tester's N11: the chip of what the math uses is lit
+        ref.socialSecurity?.trustFund ? h('span.muted.small', {}, `Full scheduled: benefits as the law sets them. Reduced: ${Math.round(ref.socialSecurity.trustFund.payable * 100)}% of them from ${ref.socialSecurity.trustFund.year}, the Trustees' 2026 estimate if nothing changes. None: left out.`) : null),
       // Spec F222 (tester's finding B1): what the answer changes, said on the row. The one engine (M9P) run for each answer.
-      (() => { let C = null; try { C = ssChoices(ctx.store.doc, ref, { now: ctx.now(), m }); } catch { C = null; }
+      // Off since Dec 27 2026 (js/ui/plan-projection.js): until then the row keeps the answer and says it is not counted yet.
+      (() => { const E = planEngine();
+        if (!E) return h('div.muted.small.ss-card-note', {}, 'Your answer is kept. The date at the top does not count Social Security yet.');
+        let C = null; try { C = E.ssChoices(ctx.store.doc, ref, { now: ctx.now(), m }); } catch { C = null; }
         if (!C?.ready) return null;
-        const W = ssChoiceWords(C, v => money(Math.round(v)));
+        const W = E.ssChoiceWords(C, v => money(Math.round(v)));
         return h('div.nudge.ss-changes', { 'aria-live': 'polite' }, h('strong', {}, W.lead), h('div.muted.small.ss-card-note', {}, 'The date at the top does not count these benefits yet.'),
           S.moreBlock('goals:ss:each', () => h('div.stack.small', { style: { gap: '4px' } }, W.rows.map(r => h('span', { style: r.picked ? { fontWeight: 700 } : null }, r.text)), W.math.map(t => h('span.muted', {}, t))), { label: 'All three answers, and the math' })); })(),
       // Spec F209: a pension the client expects. Their own number from the pension statement; the projection counts it
@@ -194,10 +197,11 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
         h('span.muted.small', {}, 'from age'), S.textInput(a.pensionStartAge ?? null, v => setA({ pensionStartAge: v === null || !Number.isFinite(Number(v)) ? null : Number(v) }), { hint: String(ref.defaults.retireAge), width: 70, label: 'Pension start age' }),
         h('span.muted.small', {}, 'Rises with prices?'), S.tapPick(['Yes', 'No'], a.pensionRises ?? null, v => setA({ pensionRises: v }), { label: 'Does the pension rise with prices?' }),
         h('span.muted.small', {}, 'A month, from your pension statement. No or no answer on prices: it stays the same, so it buys less each year. Blank: no pension.')),
-      (() => { const w = pensionWords(pensionOf(a, a.inflation ?? ref.presets.inflation.default), v => money(Math.round(v)), { defaultAge: ref.defaults.retireAge, toAge: a.lifeExpectancy ?? ref.defaults.lifeExpectancy }); if (!w) return null;
+      (() => { const w = pensionWords(pensionOf(a, a.inflation ?? ref.presets.inflation.default), v => money(Math.round(v)), { defaultAge: ref.defaults.retireAge, toAge: a.lifeExpectancy ?? ref.defaults.lifeExpectancy, counted: !!planEngine() }); if (!w) return null;
         // Tester's N12: the pension's own line. What it changes, next to the same plan without it (the one engine, run twice).
-        let ch = null; try { ch = pensionChangeWords(pensionChange(ctx.store.doc, ref, { now: ctx.now(), m }), v => money(Math.round(v))); } catch { ch = null; }
-        return h('div.nudge.pension-line', { 'aria-live': 'polite' }, w.text, ch ? h('strong.pension-change', { style: { display: 'block', marginTop: '4px' } }, ch.text) : null, ch ? h('div.muted.small', {}, 'The date at the top does not count the pension yet.') : null,
+        const E = planEngine(); // off: the line says what the pension is, and that the date does not count it yet
+        let ch = null; try { ch = E ? E.pensionChangeWords(E.pensionChange(ctx.store.doc, ref, { now: ctx.now(), m }), v => money(Math.round(v))) : null; } catch { ch = null; }
+        return h('div.nudge.pension-line', { 'aria-live': 'polite' }, w.text, ch ? h('strong.pension-change', { style: { display: 'block', marginTop: '4px' } }, ch.text) : null, h('div.muted.small', {}, 'The date at the top does not count the pension yet.'),
           S.moreBlock('goals:pension:math', () => h('div.stack.small', { style: { gap: '4px' } }, w.math.map(t => h('span', {}, t)),
             ch ? h('span', {}, 'What it changes: the whole plan walked month by month twice, with your Social Security answer, once without the pension and once with it. A year of it divided by the share taken out each year comes off the amount needed, never more than your spending, and the years before it starts are added back.') : null), { label: 'Show the math' })); })(),
       // Batch 48 (QUESTIONS 357, 360): the Lender's view reads this client's mortgage rate and taxes-and-insurance share.
@@ -212,8 +216,8 @@ function goalsTop(app, ctx, { reveal = false } = {}) {
   const dests = destinationSections(ctx, m, gate); // run of Nov 25 2026: the destination views, the stress table, the pod
   const enough = enoughSection(ctx); // run Not built, groups 1 to 5, Part 3: Enough and room for error (Housel)
   const curve = curveSection(ctx), rich = richSection(ctx); // run Finish everything partly built, Part 8: the fulfillment curve, the rich-life list
-  const sim = lifeSimSection(ctx); // spec F233: scenario blocks, on the year-by-year engine
-  return reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens];
+  const simEngine = planEngine(), sim = simEngine ? lifeSimSection(ctx, simEngine.project) : null; // spec F233: scenario blocks. Off with the switch (js/ui/plan-projection.js)
+  return (reveal ? [revealCard(app, ctx, m), deals, fiSec, fiLadder, sim, enough, curve, rich, ...dests, lens] : [fiSec, deals, fiLadder, sim, enough, curve, rich, ...dests, lens]).filter(Boolean);
 }
 
 // Batch 15, items 6 and 13: the known changes ahead, one line each ("Benefits end Jan 2027: your month changes by

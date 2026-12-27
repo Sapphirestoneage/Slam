@@ -4,6 +4,14 @@ Status: core built, Batch 50 (`js/math/projection.js`, M9P); Social Security, ea
 slow-go and no-go spending and the FI test net of guaranteed income, Batch 56 (`js/math/socialsecurity.js`, M9J). Math
 only: no screen reads it yet, so no number a client has seen moves. Designed in Batch 17. Phase 5 (ROADMAP.md).
 
+## Dec 27 2026: back to math only
+
+SLAM-APP-ALL-1 wired three parts of Plan, Goals to this engine (what each Social Security answer changes, what a
+pension changes, the Life simulator). The house rule in `test/audit.test.js` keeps this engine off screens until it
+agrees with the lifetime engine to the dollar (`tools/audit`), and the full `npm test` caught it. The three parts are
+behind one switch, `js/ui/plan-projection.js`, which is off; the math and its tests stay. The file says the two ways
+to turn it on.
+
 ## As built (Batch 56)
 
 - **Social Security** (`js/math/socialsecurity.js`, M9J). Each person's benefit at full retirement age (the PIA): the

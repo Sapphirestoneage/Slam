@@ -138,3 +138,15 @@ test('N2, the rule itself by hand: for the same month, more income never needs m
   for (const flat of [false, true]) for (const from of [0, 30, 119, 120, 300]) { let last = Infinity;
     for (const p of [0, 100, 500, 1000, 2000, 3600, 4000, 9000, 50000]) { const n = need(p, flat, from); assert.ok(n <= last + 1e-6 && n <= 1080000 && n >= 0, `flat ${flat}, from ${from}, $${p}: ${n} after ${last}`); last = n; } }
 });
+
+test('the switch is off: no screen file reads the projection, the Plan parts wait for an engine handed in, and the pension line does not say it is counted', async () => {
+  const { PLAN_PROJECTION, planEngine } = await import('../js/ui/plan-projection.js');
+  assert.equal(PLAN_PROJECTION.on, false); assert.equal(planEngine(), null);
+  const { readFileSync } = await import('node:fs'); const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  for (const f of ['js/ui/plan-ui.js', 'js/ui/lifesim-ui.js', 'js/ui/plan-projection.js']) assert.ok(!/^import[^\n]*math\/projection\.js/m.test(read(f)), f);
+  assert.match(read('js/ui/plan-ui.js'), /planEngine\(\)/);
+  const { pensionWords, pensionOf } = await import('../js/math/pension.js');
+  const x = pensionOf({ pensionMonthly: 1000, pensionStartAge: 65 }, 0.03), usd = v => `$${Math.round(v).toLocaleString('en-US')}`;
+  assert.match(pensionWords(x, usd, { counted: false }).text, /^Your pension: \$1,000 a month from 65, \$12,000 a year\. It is income for life from that age\.$/);
+  assert.match(pensionWords(x, usd).text, /It is counted as income for life from that age\.$/);
+});
