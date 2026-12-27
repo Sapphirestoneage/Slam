@@ -1244,6 +1244,15 @@ input.count {
   padding: 8px 0;
   min-height: 44px;
 }
+/* Three short choices in one row, on a phone too: the pace of a price, the order of the values plan. */
+.chips.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.chips.three .chip {
+  padding: 8px 10px;
+}
 .chips.steps4 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1539,6 +1548,30 @@ input.count {
   color: var(--paper-muted);
   font-size: 0.75rem;
 }
+/* "Does this spending match your values?": a row that opens on screen, one line on paper. */
+.valrow {
+  margin: 0 0 14px;
+}
+div.valrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+details.valrow > .btn {
+  margin-top: 8px;
+}
+.valrow > summary::after,
+.valrow .math summary {
+  color: var(--paper-sap);
+}
+.valrow .math p {
+  color: var(--paper-muted);
+}
+.onpaper {
+  display: none;
+}
 @media (min-width: 760px) {
   .sheet {
     padding: 28px;
@@ -1591,8 +1624,9 @@ input.count {
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
   }
-  .sblock {
-    margin-bottom: 8px;
+  /* Two names, so the 18px that .plan gives every section does not win on paper: the page has to stay one sheet. */
+  .sheet .sblock {
+    margin: 0 0 8px;
   }
   .srows li {
     padding: 1.5px 0;
@@ -1603,6 +1637,9 @@ input.count {
     border: 0;
     padding: 0;
     font-size: 7.5pt;
+  }
+  .onpaper {
+    display: block;
   }
   .sblock:has(.smath) h2,
   .srows.smath {
@@ -2093,6 +2130,10 @@ main.progress .amt small {
 }
 .values .chips .pill {
   align-self: center;
+}
+/* "Skip this pair" and "Next part" side by side, with room between. */
+.values details.card > .btn {
+  margin: 8px 8px 0 0;
 }
 
 /* ==== charts.js ====

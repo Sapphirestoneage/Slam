@@ -251,7 +251,10 @@ export function goalMove(g, now = new Date()) {
           ? `Set aside ${money(g.put)} a month for ${g.name}`
           : `Keep ${money(g.mine)} aside for ${g.name}`,
     why:
-      `${money(g.price)} by ${g.want}: that's ${g.months} ${g.months === 1 ? 'month' : 'months'}.` +
+      `${money(g.price)} by ${g.want}` +
+      // Priced at its date (math/rises.js), so the price today stands beside it.
+      (g.price !== g.rise.today ? ` (${money(g.rise.today)} today)` : '') +
+      `: that's ${g.months} ${g.months === 1 ? 'month' : 'months'}.` +
       `${got ? ` Counted already: ${got}.` : ''} ${g.say} Keep it in its own savings account so it doesn't get spent.`,
     date: g.at == null ? null : g.starts ? addMonths(now, g.starts) : addDays(now, 14),
     waits: g.starts !== 0,

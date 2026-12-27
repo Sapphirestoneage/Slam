@@ -7,7 +7,8 @@ import { weights, nextPair, pairKey, realFloor, match, goalLean, valuesProgress 
 import { valuesSaid, firmSay, orderSay } from '../js/math/values.js';
 import { AREAS, PAIRS, COUNTS_AS, GOAL_AREA, IDEAL, tagsFor } from '../js/math/valuelist.js';
 import { GOALS } from '../js/math/goalplans.js';
-import { rankedGoals } from '../js/math/life.js';
+import { rankedGoals, goalsInOrder } from '../js/math/life.js';
+import { onePage } from '../js/math/onepage.js';
 import { RULES } from '../js/math/rules.js';
 
 const plan = id => structuredClone(CLIENTS.find(c => c.id === id).plan);
@@ -221,17 +222,59 @@ test('what Done says: the top two areas, the real floor, the goals in their orde
   // All ten pairs (TEN, worked above): Home 0.8 and Fun 0.6 are the two heaviest.
   p.values = { pairs: said(TEN), goals: { trip: { date: 'firm', price: 'flex' }, car: { price: 'firm' } } };
   const [top, order] = valuesSaid(p, ['Trip', 'Car']);
-  assert.equal(top[0], 'What matters most now: Home and Fun. Joy per dollar sets your month beside it.');
-  assert.deepEqual([top[1], order[1]], ['joy', 'life']);
+  assert.equal(top[0], 'What matters most now: Home and Fun. Your values plan puts your spending in that order.');
+  assert.deepEqual([top[1], order[1]], ['valuesplan', 'life']);
   assert.equal(firmSay(p, 'trip'), 'Price flexible, date firm');
   assert.equal(firmSay(p, 'car'), 'Price firm');
   assert.match(orderSay(p, p.goals), /^What you said matters sets the order of your goals/);
   // Ranked by hand: the hand order is the order, so the line goes.
   p.life = { rank: ['car', 'trip'] };
   assert.equal(orderSay(p, p.goals), '');
+  // Done then says the goals stay where the person put them.
+  assert.equal(
+    valuesSaid(p, ['Car', 'Trip'])[1][0],
+    'Your goals stay in the order you ranked: Car, Trip. Goals and life shows it.'
+  );
   // The floor is said only once a group was sorted, and it is the floor Money out shows. Cards, as worked above:
   // 3,540 - 163 (food) - 70 (bills) - 700 (fun) = 2,607.
   const q = plan('cards');
   q.values = { groups: { spend_home: 'fixed', spend_food: 'trim', spend_bills: 'trim', spend_fun: 'drop' } };
   assert.deepEqual(valuesSaid(q, []), [['Your real floor is $2,607 a month. Money out shows it.', 'out']]);
+});
+
+// One order, one home. The two lists of goals and the one-page plan read goalsInOrder, and the words that send you to
+// Rank your goals stand right above it.
+test('one order of goals: both screens and the one-page plan read it, and the ranking is where the words say', async () => {
+  const NOW = new Date(2026, 11, 15),
+    p = plan('home-buyer');
+  p.goals = [
+    { id: 'trip', kind: 'travel', cost: 4000, when: 'y2' },
+    { id: 'late', kind: 'travel', cost: 5000, when: 'age:80' },
+    { id: 'car', kind: 'car', cost: 9000, when: 'y3' },
+  ];
+  const order = () => goalsInOrder(p, NOW).map(g => g.id),
+    sheet = () => onePage(p, NOW).goals.map(g => g.name);
+  // Nothing said: as they were added, and the one after work stops comes last.
+  assert.deepEqual(order(), ['goal', 'trip', 'car', 'late']);
+  assert.deepEqual(sheet(), ['Home', 'Trip', 'Car']);
+  // The car is firm on price and date: firm comes before any weight, and every list follows.
+  p.values = { goals: { car: { price: 'firm', date: 'firm' } } };
+  assert.deepEqual(order().slice(0, 1), ['car']);
+  assert.equal(sheet()[0], 'Car');
+  // Ranked by hand: that order, everywhere.
+  p.life = { rank: ['trip', 'goal', 'car'] };
+  assert.deepEqual(order(), ['trip', 'goal', 'car', 'late']);
+  assert.deepEqual(sheet(), ['Trip', 'Home', 'Car']);
+  // The control: only on the goals card, in the source right after the line that names it. No other screen ranks.
+  const { readFileSync, readdirSync } = await import('node:fs'),
+    dir = new URL('../js/screens/', import.meta.url),
+    code = readdirSync(dir)
+      .filter(f => f.endsWith('.js'))
+      .map(f => [f, readFileSync(new URL(f, dir), 'utf8')]),
+    draws = code.filter(([, s]) => /rankGoals\(p/.test(s) && !/export function rankGoals/.test(s)).map(([f]) => f);
+  assert.deepEqual(draws, ['goals.js']);
+  const card = code.find(([f]) => f === 'goals.js')[1],
+    [says, control, list] = ['orderSay(p, dated) &&', 'rankGoals(p, redraw)', 'goalRow(g)'].map(t => card.indexOf(t));
+  assert.ok(says > 0 && says < control && control < list, `${says} ${control} ${list}`);
+  assert.doesNotMatch(card, /under List/);
 });

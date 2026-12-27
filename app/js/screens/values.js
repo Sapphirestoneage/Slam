@@ -5,10 +5,11 @@
 import { h, btn, chip, taps, stmt, rail, mount, math, status, back } from '../ui.js?v=2290ca62';
 import * as store from '../store.js?v=2290ca62';
 import { weights, nextPair, pairKey, realFloor, match, trimRate, valuesSaid } from '../math/values.js?v=2290ca62';
-import { rankedGoals } from '../math/life.js?v=2290ca62';
+import { noGroups } from '../math/valuesplan.js?v=2290ca62';
+import { rankedGoals, goalsInOrder } from '../math/life.js?v=2290ca62';
 import { AREAS, tagsFor, FIRM, TRIMS, IDEAL } from '../math/valuelist.js?v=2290ca62';
-import { everyGoal } from '../math/goalplans.js?v=2290ca62';
 import { money, pct, cap } from '../math/fmt.js?v=2290ca62';
+import { stay } from './rises.js?v=2290ca62';
 
 const area = id => AREAS.find(a => a[0] === id);
 // Two bars for one area: its share of the month, and its weight. Same colors for every area: nothing is marked.
@@ -74,16 +75,18 @@ export function floorCard(p, set = null) {
 
 let at = null, // the part that is open: 0 pairs, 1 spending, 2 goals, 3 ideal life
   said = false; // Done was tapped: what the taps changed shows in its place
+// Which part is open when the screen is drawn next: a link that needs one answer lands on the part that asks it.
+export const openPart = i => void (at = i);
 export function values(root, go) {
   const p = store.get(),
     v = p.values ?? {},
     w = weights(p),
     pair = nextPair(p),
-    goals = everyGoal(p),
+    goals = goalsInOrder(p),
     floor = realFloor(p);
   const set = fn => {
     store.change(pp => void fn((pp.values ??= {})), null, true, false);
-    values(root, go);
+    stay(() => values(root, go));
   };
   at ??= pair ? 0 : 1;
   const part = (i, title, sub, ...kids) =>
@@ -129,7 +132,7 @@ export function values(root, go) {
     return h(
       'li',
       { class: 'vs' },
-      h('strong', {}, `${cap(g.name)}: ${money(g.cost)}${g.at === null ? '' : ` by ${g.by}`}`),
+      h('strong', {}, `${cap(g.name)}: ${money(g.price)}${g.at === null ? '' : ` by ${g.by}`}`),
       ['price', 'date'].map(k => [h('div', { class: 'label' }, `The ${k}`), firm(k)])
     );
   };
@@ -145,6 +148,10 @@ export function values(root, go) {
       )
     ),
     home = btn('Back to Today', () => ((said = false), go('plan')), 'primary wide');
+  // A part with nothing to sort yet says why, with one tap to it.
+  const spent = floor.parts.filter(x => x.was > 0),
+    split = noGroups(p),
+    first = (say, label, to) => [h('p', { class: 'muted' }, say), btn(label, () => go(to), 'ghost small')];
   const ideal = v.ideal ?? [],
     flip = id => set(x => (x.ideal = ideal.includes(id) ? ideal.filter(i => i !== id) : [...ideal, id]));
   mount(
@@ -164,20 +171,19 @@ export function values(root, go) {
       part(
         1,
         'What your spending could give',
-        `${floor.parts.filter(x => x.tag).length} of ${floor.parts.filter(x => x.was > 0).length}`,
-        h('ul', { class: 'list' }, floor.parts.filter(x => x.was > 0).map(group)),
+        spent.length ? `${spent.filter(x => x.tag).length} of ${spent.length}` : 'needs your spending by group',
+        spent.length
+          ? h('ul', { class: 'list' }, spent.map(group))
+          : first(split.say, split.label, `${split.to}?from=values`),
         floorCard(p, set)
       ),
       part(
         2,
         'How firm each goal is',
-        `${goals.filter(g => v.goals?.[g.id]).length} of ${goals.length}`,
+        goals.length ? `${goals.filter(g => v.goals?.[g.id]).length} of ${goals.length}` : 'no goal yet',
         goals.length
           ? h('ul', { class: 'list' }, goals.map(goal))
-          : [
-              h('p', { class: 'muted' }, 'No goal with a cost and a date yet.'),
-              btn('Add a goal', () => go('life'), 'ghost small'),
-            ]
+          : first('No goal with a cost and a date yet.', 'Add a goal', 'life')
       ),
       part(
         3,

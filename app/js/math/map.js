@@ -89,6 +89,8 @@ const stopOf = (p, now) => g => ({
   side: g.side,
   tag: g.tag,
   priceSay: g.priceSay,
+  // Why the price is not the one typed: what such a price does by the goal's date (math/rises.js).
+  rise: g.price === g.rise.today ? null : g.rise.short,
   say:
     g.side === 'after'
       ? `${money(g.price - g.help)} at ${g.by}, ${paidFrom(p, now)}`

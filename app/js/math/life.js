@@ -4,7 +4,7 @@
 // closes it most. Goals are ranked: the rank decides which goal gets spare money first. Pure.
 import { money, cap, addMonths, monthYear, months as span } from './fmt.js?v=2290ca62';
 import { val, netWorth, toPay, spending, minimums, leftOver, bucket, usableCash } from './picture.js?v=2290ca62';
-import { goalPlans, wantMonths } from './goalplans.js?v=2290ca62';
+import { goalPlans, afterGoals, wantMonths } from './goalplans.js?v=2290ca62';
 import { forecast, worthAt } from './forecast.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { debtPlan } from './moves.js?v=2290ca62';
@@ -36,6 +36,10 @@ export const wantTaps = p => {
 // then what matters most to them, then the order added). The order is goalPlans' own (math/goalplans.js).
 /** @param {Plan} p */
 export const rankedGoals = (p, now = new Date()) => goalPlans(p, now).sort((a, b) => a.rank - b.rank);
+// Every goal in the one order each screen lists them in: the ranked ones, then those after work stops (paid at their
+// age from the retirement money, so they wait for no other goal).
+/** @param {Plan} p */
+export const goalsInOrder = (p, now = new Date()) => [...rankedGoals(p, now), ...afterGoals(p)];
 
 // When each milestone can happen, in months from now (null: not in view). The steps of the road that are still
 // ahead; net worth at zero (only when it is below zero now) and at $100,000; halfway to debt-free and debt-free
@@ -71,7 +75,8 @@ function cans(p, now) {
   }
   for (const g of rankedGoals(p, now))
     out.push({
-      ...{ id: g.id, label: `Money for ${g.name}: ${money(g.price)}`, note: g.priceSay },
+      ...{ id: g.id, label: `Money for ${g.name}: ${money(g.price)}` },
+      note: [g.priceSay, g.price !== g.rise.today && g.rise.short].filter(Boolean).join(' ') || null,
       ...{ kind: 'goal', can: g.at, when: g.when },
     });
   // A line it reads has no amount yet, or the month is short: that is what each one says in place of a date.

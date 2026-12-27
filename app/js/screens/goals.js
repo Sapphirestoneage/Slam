@@ -3,16 +3,7 @@
 // when). The first goal comes from the sharpening questions; the others are kept in p.goals.
 import { h, btn, chip, taps, stmt, math, status, loadSuggest } from '../ui.js?v=2290ca62';
 import * as store from '../store.js?v=2290ca62';
-import {
-  everyGoal,
-  goalMonths,
-  goalWhen,
-  paidFrom,
-  whenChoices,
-  skillPrices,
-  GOALS,
-  TAGS,
-} from '../math/goalplans.js?v=2290ca62';
+import { goalMonths, goalWhen, paidFrom, whenChoices, skillPrices, GOALS, TAGS } from '../math/goalplans.js?v=2290ca62';
 import { suggest } from '../math/suggest.js?v=2290ca62';
 import { goalMoves } from '../math/goalmoves.js?v=2290ca62';
 import { stopWays } from '../math/map.js?v=2290ca62';
@@ -20,6 +11,9 @@ import { firmSay, orderSay } from '../math/values.js?v=2290ca62';
 import { money, pct, cap, localDay } from '../math/fmt.js?v=2290ca62';
 import { loadTree } from './skills.js?v=2290ca62';
 import { statesOf } from './states.js?v=2290ca62';
+import { riseBlock } from './rises.js?v=2290ca62';
+import { rankGoals } from './goalrank.js?v=2290ca62';
+import { goalsInOrder } from '../math/life.js?v=2290ca62';
 
 const COSTS = [3000, 8000, 15000, 30000, 60000, 100000].map(v => [v, money(v)]),
   KINDS = Object.entries(GOALS).map(([k, v]) => [k, cap(v)]),
@@ -255,7 +249,7 @@ export function goalForm(p, done, kind = null) {
 }
 
 export function goalsCard(p, go, redraw) {
-  const list = everyGoal(p),
+  const list = goalsInOrder(p),
     dated = list.filter(g => g.side === 'before'),
     months = goalMonths(p),
     st = statesOf(p),
@@ -285,6 +279,7 @@ export function goalsCard(p, go, redraw) {
               ].join(' '),
           firmSay(p, g.id) && ` \u00b7 ${firmSay(p, g.id)}`
         ),
+        riseBlock(g.id, g.name, g.rise, redraw), // what it costs at its date, and the pace to tap
         st(`goal:${g.id}`),
         movesLine(moves),
         ways(p, { id: g.id, name: cap(g.name) }, redraw),
@@ -327,7 +322,8 @@ export function goalsCard(p, go, redraw) {
     'section',
     { class: 'card' },
     h('h2', {}, list.length ? 'Your goals' : 'Something big coming up?'),
-    orderSay(p, list) && h('p', { class: 'muted small' }, orderSay(p, list)),
+    orderSay(p, dated) && h('p', { class: 'muted small' }, orderSay(p, dated)),
+    rankGoals(p, redraw),
     list.length
       ? h(
           'ul',
@@ -342,7 +338,7 @@ export function goalsCard(p, go, redraw) {
           `Together: ${months.together}. `,
           dated.every(g => g.fits)
             ? 'Every date fits.'
-            : 'A goal that takes more than what is free gets a later date. Rank them under List above.'
+            : 'A goal that takes more than what is free gets a later date. Rank your goals, above, says which goes first.'
         )
       : null,
     monthsFold(months),

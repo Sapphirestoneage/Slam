@@ -23,7 +23,9 @@ const NOW = new Date(2026, 11, 15, 12),
   });
 
 test('the goal calendar: two goals month by month, a smaller last month, and the month each is due', () => {
-  // A car, $8,000 in a year: 8,000 / 12 = 666.67, so $670. A trip, $5,000 in two years: 208.33, so $210.
+  // Each at its date (math/rises.js, worked in rises.test.js): a car's price falls 1.229% a year next to other prices, a
+  // trip's 1.073%. A car, $8,000 in a year: 8,000 x 0.98771 = 7,901.67, so $7,900. 7,900 / 12 = 658.33, so $660.
+  // A trip, $5,000 in two years: 5,000 x 0.97866 = 4,893.28, so $4,890. 4,890 / 24 = 203.75, so $210.
   const p = plan(
     {},
     {
@@ -36,7 +38,7 @@ test('the goal calendar: two goals month by month, a smaller last month, and the
   assert.deepEqual(
     goalPlans(p, NOW).map(g => [g.monthly, g.mine]),
     [
-      [670, 0],
+      [660, 0],
       [210, 0],
     ]
   );
@@ -46,16 +48,17 @@ test('the goal calendar: two goals month by month, a smaller last month, and the
     pages.map(x => x.length),
     [12, 12, 1]
   );
-  assert.equal(all[0].total, 880);
-  assert.equal(all[0].what, '$670 for a car. $210 for the trip');
-  // Eleven months of 670 is 7,370, so the twelfth is 630: with the trip's 210 that month is 840 and 10,520 is in place.
-  assert.deepEqual([all[11].total, all[11].saved], [840, 10520]);
+  assert.equal(all[0].total, 870);
+  assert.equal(all[0].what, '$660 for a car. $210 for the trip');
+  // Eleven months of 660 is 7,260, so the twelfth is 640: with the trip's 210 that month is 850, and 7,900 + 12 x 210 =
+  // 10,420 is in place.
+  assert.deepEqual([all[11].total, all[11].saved], [850, 10420]);
   assert.deepEqual([all[12].total, all[12].due, all[12].saved], [210, true, 2730]);
-  assert.match(all[12].what, /A car: \$8,000 is due$/);
-  assert.equal(all[23].total, 170, '23 months of 210 is 4,830; the last is 170');
+  assert.match(all[12].what, /A car: \$7,900 is due$/);
+  assert.equal(all[23].total, 60, '23 months of 210 is 4,830; the last is 60');
   assert.equal(
     all.reduce((s, r) => s + r.total, 0),
-    13000
+    12790 // 7,900 + 4,890
   );
   assert.deepEqual(
     goalMonths(plan(), NOW)
@@ -67,7 +70,7 @@ test('the goal calendar: two goals month by month, a smaller last month, and the
 
 test('the goal calendar never saves past a cost, for every client', () => {
   for (const { id, plan: p } of CLIENTS) {
-    const cost = goalPlans(p, NOW).reduce((s, g) => s + g.cost, 0);
+    const cost = goalPlans(p, NOW).reduce((s, g) => s + g.price, 0);
     for (const r of goalMonths(p, NOW).pages.flat()) assert.ok(r.saved <= cost + 0.01 && r.total >= 0, id);
   }
 });

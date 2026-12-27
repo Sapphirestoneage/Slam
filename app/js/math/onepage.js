@@ -19,6 +19,8 @@ import { pieces } from './pieces.js?v=2290ca62';
 import { sized } from './todo.js?v=2290ca62';
 import { unnamed, cashCovers } from './gaps.js?v=2290ca62';
 import { afterLines } from './stopwork.js?v=2290ca62';
+import { valuesLine } from './valuesplan.js?v=2290ca62';
+import { rankedGoals } from './life.js?v=2290ca62';
 import { isRetired } from './income.js?v=2290ca62';
 import { DEBT_KINDS } from './rules.js?v=2290ca62';
 import { money, pct, num, monthYear, addMonths, UNKNOWN, mo, cap, listed } from './fmt.js?v=2290ca62';
@@ -362,13 +364,14 @@ export function onePage(p, now = new Date()) {
     steps: (start.length || then.length ? start : [sized(payday(now), now)]).map(m => ({
       title: plain(m.title),
       when: m.when,
-      why: plain(m.why),
+      // The small print says a goal is priced at its date, so a step leaves today's price out: it keeps to one line.
+      why: plain(m.why).replace(/ \(\$[\d,]+ today\)/, ''),
     })),
     then: then.map(m => ({ title: plain(m.title).replace(/^Then (.)/, (_, c) => c.toUpperCase()), when: m.when })),
     month: month(away?.plan ?? p, !!off),
     worth: worth(p),
     health: health(p, off),
-    goals: goalPlans(p, now).map(g => ({
+    goals: rankedGoals(p, now).map(g => ({
       name: g.name.replace(/^(a|the|your) /, '').replace(/^./, c => c.toUpperCase()),
       cost: money(g.price),
       by: g.at == null ? null : g.by,
@@ -386,12 +389,18 @@ export function onePage(p, now = new Date()) {
     // guardrails. Each a slim line with its math (math/stopwork.js). null until the plan has its number.
     after: afterLines(p, now),
     tax: tax(p),
+    // "Does this spending match your values?": two lines, or the one tap to start. No piece of the plan waits for it.
+    values: valuesLine(p),
     dates: dates(p, now).slice(0, 7),
     pieces: got,
     have: got.filter(x => x.ok).length,
     of: got.length,
     fine:
-      `In today’s dollars. Investments are assumed to grow ${pct(returnOf(p))} a year after inflation, and ${pct(drawOf(p), 1)} ` +
+      'In today\u2019s dollars. ' +
+      (goalPlans(p, now).some(g => g.price !== g.rise.today)
+        ? 'A goal is priced at its date, by how such prices have moved. '
+        : '') +
+      `Investments are assumed to grow ${pct(returnOf(p))} a year after inflation, and ${pct(drawOf(p), 1)} ` +
       'a year is taken out once work stops. Real returns will differ. Education and coaching, not investment, tax or legal advice.',
   };
 }

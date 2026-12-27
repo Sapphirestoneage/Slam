@@ -49,6 +49,7 @@ export function stopBox(x, ctx, note = null) {
         note,
         h('p', {}, x.say),
         x.priceSay ? h('p', { class: 'muted small' }, x.priceSay) : null,
+        x.rise ? h('p', { class: 'muted small' }, x.rise) : null,
         event ? math(x.how) : null,
         event ? null : movesLine(goalMoves(p, x.id, now)),
         ways(p, x, () => changed(`stop:${x.id}`), now),

@@ -136,21 +136,23 @@ test('M4 and minor 17: a goal after work stops leaves savings at its age, in the
   const q = structuredClone(p);
   q.goals = [{ id: 'big', kind: 'car', cost: 150000, when: 'y1' }];
   assert.equal(lifeEvents(p, NOW)[0].say, 'Your money lasts to about Nov 2037 (without it: past the years in view).');
-  // By hand: after the car about 314,000 - 150,000 - 12 x 3,400 + growth = 135,000 is left at 79, and $3,400 a
+  // The car at its date: 150,000 x 0.98771 = 148,156 (math/rises.js), so $148,160.
+  // By hand: after the car about 314,000 - 148,160 - 12 x 3,400 + growth = 137,000 is left at 79, and $3,400 a
   // month comes out: about 4 more years, so early 2032.
   assert.match(lifeEvents(q, NOW)[0].say, /^Your money lasts to about \w+ 203[12] /);
-  // Two years on the two runs are apart by the car and a year of what it would have earned: between 150,000 (all
-  // from cash) and 150,000 x 1.07 = 160,500 (all from investments).
+  // Two years on the two runs are apart by the car and a year of what it would have earned: between 148,160 (all
+  // from cash) and 148,160 x 1.07 = 158,531 (all from investments).
   const apart = forecast(p, NOW).liquid[24] - forecast(q, NOW).liquid[24];
-  assert.ok(apart >= 150000 && apart <= 160500, String(apart));
-  // Minor 17. Still working: the freelancer (34) gets there at 73. A $30,000 trip at 70 is paid at 70, from
+  assert.ok(apart >= 148160 && apart <= 158531.2, String(apart));
+  // Minor 17. Still working: the freelancer (34) gets there at 73. A $30,000 trip at 70 (36 years on, of which 20 are
+  // counted: 30,000 x 0.98927^20 = 30,000 x 0.80594 = 24,178, so $24,180) is paid at 70, from
   // savings, and the number for stopping at 73 no longer holds it (it used to hold it in full and never pay it).
   const f = plan('freelancer'),
     g = { ...plan('freelancer'), goals: [{ id: 'x', kind: 'travel', cost: 30000, when: 'age:70' }] },
     at71 = (71 - 34) * 12,
     [a, b] = [forecast(f, NOW), forecast(g, NOW)];
   assert.ok(a.fiAge > 70 && b.fiAge >= a.fiAge);
-  assert.ok(a.liquid[at71] - b.liquid[at71] >= 30000, String(a.liquid[at71] - b.liquid[at71]));
+  assert.ok(a.liquid[at71] - b.liquid[at71] >= 24180, String(a.liquid[at71] - b.liquid[at71]));
   assert.equal(b.goals, 0);
   assert.equal(b.fi, a.fi);
 });
@@ -337,9 +339,10 @@ test('minors 4 to 8: answers that are not numbers, months and dates that are not
 });
 
 test('minors 11, 14 and 16, and the two sources that were not the source', () => {
-  // home-buyer: a $150,000 home with $100,000 from family: $50,000 leaves the plan.
+  // home-buyer: a $150,000 home, in a year 150,000 x 1.01638 = 152,456.86 (math/rises.js), so $152,460, with $100,000
+  // from family: $52,460 leaves the plan.
   const beat = realLife(plan('home-buyer'), data('heartbeat').bumps, NOW).beats.find(b => b.kind === 'spend');
-  assert.equal(beat.text, '$50,000 leaves at once');
+  assert.equal(beat.text, '$52,460 leaves at once');
   // A refund larger than the month's spending, and a log line that is no number: 0%, never -36% or NaN%.
   for (const amt of [-250, NaN]) {
     const p = plan('near-retired');

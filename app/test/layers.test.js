@@ -43,19 +43,22 @@ test('a new plan with no goal and no Sim has one layer, Main, and it is the grow
 });
 
 test('two goals: the life line adds up their prices by hand, at 75, 100 and 125 percent', () => {
+  // Prices at their dates (math/rises.js). The car in 3 years, x 0.98771^3 = 0.96358: 30,000 is 28,907.31, so $28,910;
+  // Lean 22,500 is $21,680; Comfortable 37,500 is $36,130. The trip at 70, x 0.98927^20 = 0.80594: 20,000 is $16,120,
+  // Lean 15,000 is $12,090, Comfortable 25,000 is $20,150. Together: 45,030, 33,770 and 56,280.
   // The client is 28. The car is wanted in 3 years and paid when its money is in place (one date on every screen): the
-  // cards are gone in month 13, then $887 a month. $30,000 takes 34 months: month 47, age 32. Lean, $22,500: 26 months,
-  // month 39, age 31. Comfortable, $37,500: 43 months, month 56, age 33. The trip is at 70: $20,000, 75% and 125% of it.
+  // cards are gone in month 13, then $887 a month. $28,910 takes 33 months: month 46, age 32. Lean, $21,680: 25 months,
+  // month 38, age 31. Comfortable, $36,130: 41 months, month 54, age 33 (32.5, rounded).
   const p = twoGoals(plan('cards')),
     L = layers(p, NOW),
     at = (name, age) => by(L, name).life[age - L.ages[0]];
   assert.deepEqual(names(L), ['Main', 'Lean', 'Usual', 'Comfortable']);
   assert.equal(L.ages[0], 28);
   for (const [name, car, both, when] of [
-    ['Main', 30000, 50000, 32],
-    ['Usual', 30000, 50000, 32],
-    ['Lean', 22500, 37500, 31],
-    ['Comfortable', 37500, 62500, 33],
+    ['Main', 28910, 45030, 32],
+    ['Usual', 28910, 45030, 32],
+    ['Lean', 21680, 33770, 31],
+    ['Comfortable', 36130, 56280, 33],
   ]) {
     assert.equal(at(name, when - 1), 0, name);
     assert.equal(at(name, when), car, name);
@@ -70,11 +73,11 @@ test('two goals: the life line adds up their prices by hand, at 75, 100 and 125 
       ]
     );
   }
-  assert.equal(L.lifeTop, 62500);
+  assert.equal(L.lifeTop, 56280);
   // Nobody picked a way, so Usual is Main. Main is still the line the growth chart draws.
   assert.deepEqual(by(L, 'Usual').vals, by(L, 'Main').vals);
   sameLine(by(L, 'Main'), L, growth(p, NOW));
-  assert.match(by(L, 'Lean').lifeSay, /^Goals: 1\. A car, age 31: \$22,500\. 2\. The trip, age 70: \$15,000\.$/);
+  assert.match(by(L, 'Lean').lifeSay, /^Goals: 1\. A car, age 31: \$21,680\. 2\. The trip, age 70: \$12,090\.$/);
   // The saved plan is not touched, and each way is on every goal.
   assert.equal(p.life, undefined);
   assert.deepEqual(

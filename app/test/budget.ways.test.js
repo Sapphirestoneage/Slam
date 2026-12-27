@@ -166,12 +166,14 @@ test('fix round: no room is said for what it is, room that is a goal\u2019s mone
   // More goes out than comes in: 5,200 in, 5,400 out with the card minimum.
   assert.equal(BUDGET.more(plan({ spend_home: 4000 }), MID).state, 'short');
   assert.match(card(plan({ spend_home: 4000 }), 'more').text, /^No room: more goes out than comes in/);
-  // The couple with $2,000 a month set aside for tuition: the room is more than what is left after it.
+  // The couple's tuition: $24,000 a year from now, priced at its date (math/rises.js: college 3.29% a year beside 2.52%
+  // for all prices, so 0.751% more): 24,000 x 1.00751 = 24,180. Over 12 months 2,015, up to the next ten: $2,020 a month
+  // set aside. The room is more than what is left after it.
   const ck = CLIENTS.find(c => c.id === 'couple-kids').plan,
     m = BUDGET.more(ck, MID);
   assert.equal(m.state, 'goal');
-  assert.equal(m.aside, '$2,000');
-  assert.match(card(ck, 'more').text, /But \$2,000 of that is money your plan sets aside each month for /);
+  assert.equal(m.aside, '$2,020');
+  assert.match(card(ck, 'more').text, /But \$2,020 of that is money your plan sets aside each month for /);
   assert.equal(card(ck, 'more').to, undefined, 'no button to a slider that can only spend less');
   // Past the age: the plan's own age is never shown as the same number as the age it is later than.
   const late = BUDGET.more(plan({ retire_age: 35 }), MID);

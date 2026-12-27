@@ -13,7 +13,7 @@ const OUT = process.env.WALK_OUT || null, ONLY = process.argv[2];
 const sims = require('../../app/data/sims.json').sims.map(s => `sims/${s.id}`);
 const ROUTES = ['plan', 'reveal', 'onepage', 'path', 'in', 'out', 'owe', 'have', 'life', 'ratios', 'tasks', 'charts', 'math', 'statements',
   'later', 'markets', 'whatif', 'profile', 'money', 'results', 'try', 'me', 'call', 'gather', 'docs', 'progress', 'share', 'calc',
-  'cards', 'checkin', 'export', 'joy', 'values', 'skills', 'sims', 'glossary', 'paycheck', 'taxview', 'actual', 'q/debts', 'q/accounts',
+  'cards', 'checkin', 'export', 'joy', 'values', 'valuesplan', 'skills', 'sims', 'glossary', 'paycheck', 'taxview', 'actual', 'q/debts', 'q/accounts',
   'see/have', 'see/owe', 'see/future', ...sims];
 // The amounts the filled twin gets. None is a round match for a number the blank plan may rightly show.
 const FILL = { 'd-card-blank': 2000, 'd-student-blank': 10000, 'a-checking-blank': 400, 'a-savings-blank': 300, 'a-k401-blank': 10000 };

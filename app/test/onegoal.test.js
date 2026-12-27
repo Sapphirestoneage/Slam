@@ -45,24 +45,29 @@ const pages = p => {
 
 // The trip is $3,000. Buying in the cheap season takes 17.5% off (the middle of 10% to 25%): 3,000 x 0.825 = $2,475.
 // Comfortable is 125% of that: 3,093.75, so $3,094. Lean is 75%: 1,856.25, so $1,856.
+// Each is then the price in two years, x (1.0142 / 1.0252)^2 = 0.97866 (math/rises.js), to the nearest $10: 2,935.97,
+// 2,422.17, 3,027.96, 1,816.39 and 2,201.98. The goal list says the price today as well.
 test('the card, the List, the map and the one-page plan show one price, and say which way was picked', () => {
   const skills = { 'deals-smart-buying:5': '2026-12-20' },
-    full = 'The full price is $3,000.';
-  for (const [top, price, say] of [
-    [{}, '$3,000', null],
-    [{ skills }, '$2,475', `The Usual way, with the skills you have. ${full}`],
+    full = 'The full price is $3,000.',
+    slower = 'Flights and hotels have gone up more slowly than other prices since 2006.';
+  for (const [top, price, today, say] of [
+    [{}, '$2,940', '$3,000', null],
+    [{ skills }, '$2,420', '$2,475', `The Usual way, with the skills you have. ${full}`],
     [
       { skills, life: { ways: { g: 'comfortable' } } },
+      '$3,030',
       '$3,094',
       `The Comfortable way, with the skills you have. ${full}`,
     ],
-    [{ skills, life: { ways: { g: 'lean' } } }, '$1,856', `The Lean way, with the skills you have. ${full}`],
-    [{ life: { ways: { g: 'lean' } } }, '$2,250', `The Lean way. ${full}`],
+    [{ skills, life: { ways: { g: 'lean' } } }, '$1,820', '$1,856', `The Lean way, with the skills you have. ${full}`],
+    [{ life: { ways: { g: 'lean' } } }, '$2,200', '$2,250', `The Lean way. ${full}`],
   ]) {
     const p = plan(top),
       g = everyGoal(p, NOW)[0];
     assert.deepEqual([`$${g.price.toLocaleString('en-US')}`, g.priceSay], [price, say]);
-    assert.deepEqual(pages(p), { list: [price, say], map: [price, say], sheet: [price, say] });
+    const note = `${say ? `${say} ` : ''}${today} at today’s price. ${slower}`;
+    assert.deepEqual(pages(p), { list: [price, note], map: [price, say], sheet: [price, say] });
   }
   // The card reads the same two (its title was the full price), and offers the three ways the map does.
   assert.match(card, /money\(g\.price\)/);
@@ -80,7 +85,7 @@ test('every client: a goal on either side of work stopping has one price, and a 
       ];
       p.life = { ...p.life, ways: { g: way, late: way } };
       for (const g of everyGoal(p, NOW).filter(x => ['g', 'late'].includes(x.id))) {
-        assert.equal(g.price, Math.round(g.cost * { lean: 0.75, usual: 1, comfortable: 1.25 }[way]), c.id);
+        assert.equal(g.rise.today, Math.round(g.cost * { lean: 0.75, usual: 1, comfortable: 1.25 }[way]), c.id);
         assert.equal(g.priceSay == null, way === 'usual', c.id);
       }
     }
@@ -89,7 +94,8 @@ test('every client: a goal on either side of work stopping has one price, and a 
 // Two paychecks: $7,150 and $2,850 a month, $10,000 in. $6,000 goes out and there is no debt: $4,000 is left. The first
 // pay stops for six months from this month, and the other $2,850 is less than what goes out, so nothing is set aside
 // until Jun 2027. $30,000 by Dec 2027 is six months of $5,000, and only $4,000 is free. So $4,000 goes in from Jun 2027:
-// 30,000 / 4,000 = 7.5, eight months (seven of $4,000 and one of $2,000), in place by Feb 2028.
+// a year from now it costs 30,000 x 1.0329 / 1.0252 = 30,225, so $30,230 (math/rises.js), and 30,230 / 4,000 = 7.56: eight
+// months (seven of $4,000 and one of $2,230), in place by Feb 2028.
 const away = () => {
   const p = plan({
     goals: [{ id: 'g', kind: 'tuition', cost: 30000, when: 'y1' }],
@@ -113,7 +119,7 @@ test('during time off, a goal has one monthly amount on Today, the one-page plan
   // Today said $5,000 a month by Dec 2027, and the one-page plan about $3,333 a month under a step of another amount.
   assert.match(
     focus(p, NOW, 'goal').line,
-    /^The kids\u2019 tuition: once pay is back, \$4,000 a month from Jun 2027 gets you \$30,000 by Feb 2028\. It starts in Jun 2027: /
+    /^The kids\u2019 tuition: once pay is back, \$4,000 a month from Jun 2027 gets you \$30,230 by Feb 2028\. It starts in Jun 2027: /
   );
   assert.equal(step.title, 'Set aside $4,000 a month for the kids\u2019 tuition');
   assert.equal(sheet.then.find(t => /tuition/.test(t.title)).when, 'Starts Jun 2027');
@@ -124,11 +130,11 @@ test('during time off, a goal has one monthly amount on Today, the one-page plan
   assert.equal(threeStates(p, 'goal:g', NOW).planned.say, '$4,000 a month by Feb 2028, later than Dec 2027');
   assert.deepEqual([first.month, first.total], ['Jun 2027', 4000]);
   // Without time off the same line has no month in it: it starts now. The cash above the full fund (54,900 - 36,000 =
-  // 18,900) counts toward it, and 11,100 / 12 = 925, up to the next ten: $930.
+  // 18,900) counts toward it, and 11,330 / 12 = 944.17, up to the next ten: $950.
   const q = { ...away(), stretches: [] };
   assert.match(
     focus(q, NOW, 'goal').line,
-    /^The kids\u2019 tuition: \$930 a month gets you \$30,000 by Dec 2027\. It fits/
+    /^The kids\u2019 tuition: \$950 a month gets you \$30,230 by Dec 2027\. It fits/
   );
   // No page names what the date wanted would take, or an average.
   const said = JSON.stringify([focus(p, NOW, 'goal'), sheet.goals, sheet.then, sheet.steps, g.say, g.each, step]);
@@ -136,14 +142,15 @@ test('during time off, a goal has one monthly amount on Today, the one-page plan
   assert.match(card, /\$\{g\.putSay\}, in its own savings account/);
 });
 
-// $4,000 is free from Jun 2027. The tuition ranks first and takes all of it until Feb 2028, when $2,000 is left over in
-// its last month (Jan 2028). The trip, $6,000 by Dec 2028, takes 6,000 / 11 free months = 545.45, so $550, from Jan 2028.
+// $4,000 is free from Jun 2027. The tuition ranks first and takes all of it until Feb 2028, when $1,770 is left over in
+// its last month (Jan 2028). The trip, $6,000 today and 6,000 x 0.97866 = $5,870 by Dec 2028, takes 5,870 / 11 free months =
+// 533.64, so $540, from Jan 2028.
 test('a goal that waits for the one ranked before it starts the month its own money starts', () => {
   const p = away();
   p.goals.push({ id: 'g2', kind: 'travel', cost: 6000, when: 'y2' });
   p.life = { rank: ['g', 'g2'] };
   const trip = goalPlans(p, NOW)[1];
-  assert.deepEqual([trip.put, trip.starts, trip.each], [550, 13, '$550 a month from Jan 2028']);
+  assert.deepEqual([trip.put, trip.starts, trip.each], [540, 13, '$540 a month from Jan 2028']);
   assert.match(trip.say, /^It starts in Jan 2028: .*any time off and the goals ranked before it come first\. It fits/);
   assert.match(goalPlans(p, NOW)[0].say, /high-interest debt and any time off come first/);
   assert.equal(goalMonths(p, NOW).together, '$4,000 a month at first, from Jun 2027');

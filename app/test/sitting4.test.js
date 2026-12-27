@@ -104,12 +104,13 @@ test('M1: a short month is never told to keep or invest', () => {
 
 test('M2, M3, M4: the days money moves follow the plan, carry both paychecks, and are no dead end', () => {
   const p = who('couple-kids');
-  // $4,227 left over: $2,000 to tuition as the plan asks, the rest to the full emergency fund.
+  // Tuition in a year: 24,000 x 1.00751 = 24,180.26 (math/rises.js), so 24,180 / 12 = 2,015, to the next $10: $2,020.
+  // $4,227 left over: $2,020 to tuition as the plan asks, the rest, $2,207, to the full emergency fund.
   assert.deepEqual(
     placesNow(p, NOW).map(x => [x.to, Math.round(x.amt)]),
     [
-      ['the kids\u2019 tuition', 2000],
-      ['your full emergency fund', 2227],
+      ['the kids\u2019 tuition', 2020],
+      ['your full emergency fund', 2207],
     ]
   );
   assert.deepEqual(

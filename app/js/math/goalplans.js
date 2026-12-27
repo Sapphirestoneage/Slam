@@ -13,6 +13,7 @@ import { isRetired } from './income.js?v=2290ca62';
 import { RULES, GOAL_SKILLS, WAYS } from './rules.js?v=2290ca62';
 import { money, pct, monthYear, addMonths } from './fmt.js?v=2290ca62';
 import { goalLean } from './values.js?v=2290ca62';
+import { goalPrice } from './rises.js?v=2290ca62';
 /** @typedef {import('../types.js').Plan} Plan */
 
 // Level 2: one goal (a home, a wedding...) as a monthly amount.
@@ -119,19 +120,21 @@ export function whenChoices(p) {
 // Every goal with a cost and a date: the one from the sharpening questions, then any added on the plan
 // (p.goals: [{ id, kind, cost, when, repeat }]), each with its side.
 /** @param {Plan} p */
-const dated = p =>
+const dated = (p, now = new Date()) =>
   /** @type {any[]} */ ([
     { id: 'goal', kind: p.a?.goal_kind, cost: val(p, 'goal_amt'), when: p.a?.goal_when, help: val(p, 'goal_help') },
     ...(p.goals ?? []),
   ])
     .filter(g => GOALS[g.kind] && g.cost != null && goalWhen(p, g.when))
     .map(g => {
-      // usual: what the goal costs with the skills the person has. price: that, the way picked on the map.
+      // usual: what the goal costs with the skills the person has. price: that, the way picked on the map, at the
+      // goal's date (rise: how fast such a price goes up next to other prices, math/rises.js).
       const usual = skillPrices(p, g).have,
         way = wayOf(p, g.id),
-        price = Math.round(usual * way.share);
+        rise = goalPrice(p, g, Math.round(usual * way.share), now),
+        price = rise.v;
       const tag = TAGS.find(([k]) => k === p.life?.tags?.[g.id])?.[1] ?? null;
-      return { ...g, usual, way: way.id, tag, price, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
+      return { ...g, usual, way: way.id, tag, price, rise, help: Math.min(price, g.help ?? 0), ...goalWhen(p, g.when) };
     });
 // The line beside a goal's price, the same on every page: the way picked and the full price it comes from. null: nothing
 // was picked and no skill takes anything off, so the price is the full price.
@@ -141,9 +144,9 @@ const priceSay = ({ way, usual, cost }) =>
     : `The ${WAYS.find(w => w.id === way).name} way${usual < cost ? ', with the skills you have' : ''}. ` +
       `The full price is ${money(cost)}.`;
 // What both sides of work stopping say about a goal.
-const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
+const core = ({ id, kind, name, side, cost, price, rise, usual, way, tag, help }) => {
   name ??= GOALS[kind]; // a goal the travel agent suggested (math/suggest.js) keeps its own name
-  return { id, kind, name, side, cost, price, usual, way, tag, help, priceSay: priceSay({ way, usual, cost }) };
+  return { id, kind, name, side, cost, price, rise, usual, way, tag, help, priceSay: priceSay({ way, usual, cost }) };
 };
 // The goals before work stops, each as a monthly amount from the month the plan has money for goals (starts) to the month
 // it is wanted, and `at` is the one date every screen shows: the month its money is in place. Money goes in rank order
@@ -154,7 +157,7 @@ const core = ({ id, kind, name, side, cost, price, usual, way, tag, help }) => {
 // undated: the words where a date would stand (null: it has one).
 /** @param {Plan} p @returns {any[]} */
 export function goalPlans(p, now = new Date()) {
-  const list = dated(p).filter(g => g.side === 'before');
+  const list = dated(p, now).filter(g => g.side === 'before');
   if (!list.length) return [];
   const rank = p.life?.rank ?? [],
     at = g => (rank.includes(g.id) ? rank.indexOf(g.id) : rank.length),
@@ -334,8 +337,8 @@ export function goalMonths(p, now = new Date()) {
       .filter(Boolean)
       .join(' '),
     how:
-      'Each goal: its cost, less what others cover and what you already have, over the months with money free until its ' +
-      'date, rounded up to $10. The starter emergency fund and high-interest debt go first, and a month of time off puts ' +
+      'Each goal: what it costs at its date, less what others cover and what you already have, over the months with money ' +
+      'free until then, rounded up to $10. The starter emergency fund and high-interest debt go first, and a month of time off puts ' +
       'nothing in. When that is more than what is left over, the goal takes what is free and its date comes later. Close, ' +
       'not exact: a goal\u2019s date is the year you tapped, counted from today.',
   };

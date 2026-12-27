@@ -10,7 +10,6 @@ import { money, pct, num } from './fmt.js?v=2290ca62';
 
 /** @param {string[]} pair */
 export const pairKey = pair => pair.join('|');
-const nameOf = Object.fromEntries(AREAS.map(([id, name]) => [id, name]));
 
 // The next pair to ask, or null when all ten have an answer.
 /** @param {Plan} p */
@@ -43,6 +42,14 @@ export function weights(p) {
       'after a few taps.',
   };
 }
+
+// The one or two areas that matter most: picked at least once, the heaviest first.
+/** @param {Plan} p */
+export const topAreas = p =>
+  weights(p)
+    .rows.filter(r => r.wins > 0)
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 2);
 
 // How much "Could trim" trims: the person's own share (0 to 100%), else the house guess.
 /** @param {Plan} p */
@@ -98,8 +105,8 @@ const lineAmounts = p => ({
   save: val(p, 'save_now') ?? 0,
 });
 
-// For each area, its share of the month beside its weight: two numbers side by side, no verdict. ready: there is
-// money to share out and at least one pair has an answer.
+// For each area, its share of the month beside its weight: two numbers side by side, no verdict. ready: at least one
+// pair has an answer, and a spending group has an amount (with one total, only what is put away could be shared out).
 /** @param {Plan} p */
 export function match(p) {
   const amt = lineAmounts(p),
@@ -109,7 +116,7 @@ export function match(p) {
     for (const [area, part] of Object.entries(shares)) sums[area] += (amt[line] ?? 0) * part;
   const total = Object.values(sums).reduce((t, x) => t + x, 0);
   return {
-    ready: total > 0 && w.answered > 0,
+    ready: w.answered > 0 && GROUPS.some(([k]) => amt[k] > 0),
     total,
     rows: w.rows.map(r => ({
       id: r.id,
@@ -139,19 +146,22 @@ export function goalLean(p, g) {
 }
 
 // What the taps changed, said when Done is tapped: [words, the screen that shows it]. order: the names of the goals
-// in their order now (math/life.js rankedGoals).
+// in their order now (math/life.js rankedGoals). A rank made by hand on Goals and life stays, and the line says so.
 /** @param {Plan} p @param {string[]} order */
 export function valuesSaid(p, order) {
-  const w = weights(p),
-    top = [...w.rows]
-      .sort((a, b) => b.w - a.w)
-      .slice(0, 2)
-      .map(r => r.name),
+  const top = topAreas(p).map(r => r.name),
     f = realFloor(p);
   return [
-    w.answered && [`What matters most now: ${top.join(' and ')}. Joy per dollar sets your month beside it.`, 'joy'],
+    top.length && [
+      `What matters most now: ${top.join(' and ')}. Your values plan puts your spending in that order.`,
+      'valuesplan',
+    ],
     f.said && f.v != null && [`Your real floor is ${money(f.v)} a month. Money out shows it.`, 'out'],
-    order.length > 1 && [`Your goals are now in this order: ${order.join(', ')}. Goals and life shows it.`, 'life'],
+    order.length > 1 && [
+      `Your goals ${p.life?.rank?.length ? 'stay in the order you ranked' : 'are now in this order'}: ` +
+        `${order.join(', ')}. Goals and life shows it.`,
+      'life',
+    ],
   ].filter(Boolean);
 }
 // A goal's Firm or Flexible in words, for its card ("Price firm, date flexible"). '' until one is said.
@@ -163,7 +173,7 @@ export const firmSay = (p, id) => {
 // One line for Goals and life while what the person said, not a rank made by hand, sets the order of the goals.
 export const orderSay = (p, goals) =>
   goals.some(g => !(p.life?.rank ?? []).includes(g.id) && goalLean(p, g) > 0)
-    ? 'What you said matters sets the order of your goals: firm ones first. Rank your goals, below, changes it.'
+    ? 'What you said matters sets the order of your goals: firm ones first. Rank your goals, just below, changes it.'
     : '';
 
 // Where the taps stand, for the row on Today and the top of the screen.
@@ -176,9 +186,6 @@ export function valuesProgress(p) {
     started: pairs + groups + (v.ideal ?? []).length > 0,
     done: !!v.done,
     line: `${pairs} of ${PAIRS.length} pairs, ${groups} of ${GROUPS.length} spending groups`,
-    top: [...weights(p).rows]
-      .sort((a, b) => b.w - a.w)
-      .slice(0, 2)
-      .map(r => nameOf[r.id]),
+    top: topAreas(p).map(r => r.name),
   };
 }

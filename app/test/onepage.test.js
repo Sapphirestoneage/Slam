@@ -118,14 +118,16 @@ test('a home with help: the gift and the cash above the cushion come off before 
   const g = goalPlans(get('home-buyer'), NOW)[0];
   assert.equal(g.help, 100000);
   assert.ok(g.mine > 0 && g.fits);
-  assert.ok(Math.abs(g.monthly * 12 - (150000 - g.help - g.mine)) < 130);
+  // The home in a year: 150,000 x 1.01638 = 152,456.86 (math/rises.js), so $152,460.
+  assert.ok(Math.abs(g.monthly * 12 - (152460 - g.help - g.mine)) < 130);
   assert.equal(goalPlans(get('home-buyer', { goal_help: 0 }), NOW)[0].fits, false);
 });
 
 test('a goal waits for the high-interest debt', () => {
   const g = goalPlans(get('cards', { goal_kind: 'travel', goal_amt: 6000, goal_when: 'y2' }), NOW)[0];
   assert.ok(g.starts > 0 && g.starts < 24);
-  assert.equal(g.monthly, Math.ceil(6000 / (24 - g.starts) / 10) * 10);
+  // The trip in two years: 6,000 x 0.98927^2 = 5,871.94 (math/rises.js), so $5,870.
+  assert.equal(g.monthly, Math.ceil(5870 / (24 - g.starts) / 10) * 10);
 });
 
 test('retired: no retirement date and no saving-up measures, but the share taken from savings', () => {

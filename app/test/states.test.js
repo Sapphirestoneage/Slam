@@ -84,7 +84,9 @@ test('a goal: its monthly amount, and whether it still fits once the saved chang
   const p = plan('single-parent');
   p.goals = [{ id: 'g1', kind: 'car', cost: 12000, when: 'y2' }];
   const base = threeStates(p, 'goal:g1', now);
-  assert.match(base.now.say, /^\$580 a month by Dec 2028, fits$/);
+  // The car in two years: 12,000 x 0.98771^2 = 11,706.82 (math/rises.js), so $11,710. Money is free for it from month 3:
+  // 11,710 / 21 = 557.62, to the next $10: $560.
+  assert.match(base.now.say, /^\$560 a month by Dec 2028, fits$/);
   // Left over is $755. A saved change that takes $700 a month leaves $55 (and what the
   // debts free as they end), so the goal no longer fits and its date moves.
   p.stretches = [{ ...car, x: { how: 'monthly', amount: 700 } }];

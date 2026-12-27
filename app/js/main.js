@@ -28,6 +28,7 @@ const S = {
   export: () => import('./screens/export.js?v=2290ca62'),
   joy: () => import('./screens/joy.js?v=2290ca62'),
   values: () => import('./screens/values.js?v=2290ca62'),
+  valuesplan: () => import('./screens/valuesplan.js?v=2290ca62'),
   actual: () => import('./screens/actual.js?v=2290ca62'),
   skills: () => import('./screens/skills.js?v=2290ca62'),
   recur: () => import('./screens/recur.js?v=2290ca62'),
@@ -52,7 +53,7 @@ const S = {
 // The pages behind the tabs of the L (the screens are in screens/sections.js).
 const SECTIONS = ['in', 'out', 'owe', 'have', 'life', 'charts', 'math', 'share', 'calc', 'tasks'];
 // Screens whose file, address and drawing function share one name.
-const HERE = ['call', 'gather', 'docs', 'progress', 'daily', 'paycheck', 'taxview', 'values'];
+const HERE = ['call', 'gather', 'docs', 'progress', 'daily', 'paycheck', 'taxview', 'values', 'valuesplan'];
 const root = document.getElementById('app');
 // After "I did this": the line that asks for the new number, so the plan stays true.
 const CATCH = {
