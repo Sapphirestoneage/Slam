@@ -169,3 +169,5 @@ Kept by `tools/backlog.py` when it rebuilds this file. Add each to the spec's Fe
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Kakeibo, the four questions of the month, a closed card at the monthly check-in (`app/js/math/habits.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: A careful month (the Uber Frugal Month idea), thirty days with one tick a day (`app/js/math/habits.js`).
 - Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: Automation map, the days your money moves, from Where your money goes on Money out (`app/js/math/habits.js`).
+- Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: BL.9, the goal calendar by month, a fold under Your goals (`goalMonths` in `app/js/math/goalplans.js`).
+- Dec 27 2026 (SLAM-APP-ALL-1, sitting 4), SLAM app: HSA as a retirement account, a move on Tasks (`hsaMove` in `app/js/math/gaps.js`; IRS Publication 969).
