@@ -22,6 +22,7 @@ import { statusOf } from '../records.js';
 import { taxTypeOf } from '../math/income.js';
 import { isCategoryRecord } from '../math/spending.js';
 import { LEVELS } from '../registry/program.js';
+import { bracket, nyTax, nycTax } from '../registry/brackets.js';
 
 const isBlank = v => v === null || v === undefined || v === '';
 const str = v => `"${String(v).replace(/"/g, '""')}"`;
@@ -42,8 +43,6 @@ export const WIDTH = (kind, L) => ({
 }[kind]);
 export const LEVEL_WORD = L => `IF(${L}="","",IF(${L}>=100,"Know it",IF(${L}>=75,"Worked out",IF(${L}>=50,"Roughly",IF(${L}>=25,"Guess","Not in yet")))))`;
 
-// A bracket table's tax on t (the same SUMPRODUCT the Income tab uses).
-const bracket = (t, table) => `SUMPRODUCT((${t}>${table}_over)*(${t}-${table}_over)*${table}_step)`;
 // Elementwise MIN(x, cap) inside SUMPRODUCT (MIN would add the whole array up).
 const mn = (x, cap) => `((${x})+${cap}-ABS((${x})-${cap}))/2`;
 
@@ -184,7 +183,7 @@ export function widenRows(c) {
         cells[`dG${s}`] = { f: `IF(${gross},${dG},0)` };
         d[s].dTh = `IF(${gross},{col:dTax${s}},IF(${paid}="",0,N(${paid})*(${f(s)}-1)))`;
         d[s].dIn = `IF(${gross},({col:dG${s}}*N(${A('pct')})+IF(OR(${A('matchPct')}="",${A('matchCapPct')}=""),0,MIN(N(${A('pct')}),${A('matchCapPct')})*${A('matchPct')}*{col:dG${s}}))/12,0)`;
-        cells[`dTax${s}`] = { f: takeHomeMoves(k, `{col:dG${s}}`) };
+        Object.assign(cells, takeHomeMoves(k, s));
       }
     } else if (k.id === 'spending') {
       for (const s of ['Lo', 'Hi']) {
@@ -244,8 +243,10 @@ export function setCatSum(fn) { CAT_SUM_AT = fn; }
 // less the household's tax again on the new gross (federal on the row's return, Social Security to the wage base for
 // the row's person, Medicare and the extra Medicare, New York and the city). Exact when the row is the last on its
 // return that is worked out from a gross; a take-home typed on a later row keeps its typed amount.
-function takeHomeMoves(k, dG) {
-  const id = k.rec.id;
+// The return's income before and after and the state's part are cells of their own, so no formula grows past what a
+// spreadsheet reads. s: which end, Lo or Hi.
+function takeHomeMoves(k, s) {
+  const id = k.rec.id, dG = `{col:dG${s}}`;
   const A = col => of('Income', col, id);
   const tt = A('taxType'), p = A('taxPerson'), u = A('taxUnit'), st = A('stack'), pct = `N(${A('pct')})`;
   const m = `IF(${tt}="1099",2,1)`;
@@ -260,14 +261,17 @@ function takeHomeMoves(k, dG) {
   const med = `${dFb}*Medicare_rate*${m}+(MAX(0,${T}+${dFb}-${thr})-MAX(0,${T}-${thr}))*Medicare_addl`;
   const seHalf = `IF(${tt}="1099",(${ssRow}+${dFb}*Medicare_rate*2)/2,0)`;
   const dOwn = `(${dG}-${dG}*${pct}-${seHalf}-${later(true)}/2)`;
-  const O = `SUMIFS(Income_own,Income_taxUnit,${u})`;
-  const fedBy = (std, t) => `${bracket(`MAX(0,${O}+${dOwn}-${std})`, t)}-${bracket(`MAX(0,${O}-${std})`, t)}`;
-  const fed = `IF(Taxes_joint="Yes",${fedBy('StdDed_joint', 'Fed_joint')},IF(Taxes_filing="Head of household",${fedBy('StdDed_head', 'Fed_head')},${fedBy('StdDed_single', 'Fed_single')}))`;
-  const SO = `SUMIFS(Income_stateOwn,Income_taxUnit,${u})`, dSo = `(${dG}-${dG}*${pct})`;
-  const on = (x, t, kk) => bracket(`MAX(0,${x}-NY_std_${kk})`, `${t}_${kk}`);
-  const stBy = t => `IF(Taxes_filing="Married jointly",${on(`${SO}+${dSo}`, t, 'joint')}-${on(SO, t, 'joint')},IF(Taxes_filing="Head of household",${on(`${SO}+${dSo}`, t, 'head')}-${on(SO, t, 'head')},${on(`${SO}+${dSo}`, t, 'single')}-${on(SO, t, 'single')}))`;
-  const state = `IF(Profile_state<>"NY",0,${stBy('NY')}+IF(Profile_nyc="Yes",${stBy('NYC')},0))`;
-  return `IF(${dG}=0,0,(${dG}-${dG}*${pct}-(${fed})-(${ssRow}+${later(false)})-(${med})-(${state}))/12)`;
+  // The return's income before the standard deduction, today and with the change: federal and New York tax both read it.
+  const O = `{col:oNow${s}}`, N = `{col:oNew${s}}`;
+  const byFiling = on => `IF(Taxes_filing="Married jointly",${on('joint')},IF(Taxes_filing="Head of household",${on('head')},${on('single')}))`;
+  const moves = tax => byFiling(kk => `${tax(N, kk)}-${tax(O, kk)}`);
+  const fed = byFiling(kk => `${bracket(`MAX(0,${N}-StdDed_${kk})`, `Fed_${kk}`)}-${bracket(`MAX(0,${O}-StdDed_${kk})`, `Fed_${kk}`)}`);
+  return {
+    [`oNow${s}`]: { f: `SUMIFS(Income_own,Income_taxUnit,${u})` },
+    [`oNew${s}`]: { f: `${O}+${dOwn}` },
+    [`dSt${s}`]: { f: `IF(OR(${dG}=0,Profile_state<>"NY"),0,${moves(nyTax)}+IF(Profile_nyc="Yes",${moves(nycTax)},0))` },
+    [`dTax${s}`]: { f: `IF(${dG}=0,0,(${dG}-${dG}*${pct}-(${fed})-(${ssRow}+${later(false)})-(${med})-{col:dSt${s}})/12)` },
+  };
 }
 
 // The report: the block and the rows behind it.
@@ -286,7 +290,8 @@ export const widenColumns = (n = 0) => [
     const at = s === 'Lo' ? 'at its low' : 'at its high';
     return [
       { key: `dSpend${s}`, label: `Spending moves, ${at}`, unit: 'money', group: true }, { key: `spend${s}`, label: `Spending, ${at}`, unit: 'money', group: true },
-      { key: `dG${s}`, label: `Gross a year moves, ${at}`, unit: 'money', group: true }, { key: `dTax${s}`, label: `Take-home after tax moves, ${at} (a gross or a payout)`, unit: 'money', group: true },
+      { key: `dG${s}`, label: `Gross a year moves, ${at}`, unit: 'money', group: true }, { key: `oNow${s}`, label: `Income on the tax return, today (${at})`, unit: 'money', group: true }, { key: `oNew${s}`, label: `Income on the tax return, ${at}`, unit: 'money', group: true },
+      { key: `dSt${s}`, label: `State and city tax a year moves, ${at}`, unit: 'money', group: true }, { key: `dTax${s}`, label: `Take-home after tax moves, ${at} (a gross or a payout)`, unit: 'money', group: true },
       { key: `dTh${s}`, label: `Take-home moves, ${at}`, unit: 'money', group: true }, { key: `dIn${s}`, label: `401(k), HSA and match move, ${at}`, unit: 'money', group: true },
       { key: `dOut${s}`, label: `Debt payments outside spending move, ${at}`, unit: 'money', group: true }, { key: `dNw${s}`, label: `Net worth moves, ${at}`, unit: 'money', group: true },
       { key: `dCash${s}`, label: `Cash moves, ${at}`, unit: 'money', group: true }, { key: `dInv${s}`, label: `Invested moves, ${at}`, unit: 'money', group: true },

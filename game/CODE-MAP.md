@@ -2,7 +2,7 @@
 
 This file is generated. Do not edit it. Run `python3 tools/game_codemap.py`.
 
-Date: 2026-12-27. Files: 316. Lines: 146,276. Top-level functions: 3686. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
+Date: 2026-12-27. Files: 316. Lines: 146,295. Top-level functions: 3687. Replaced functions: 0, in 0 places. Functions with two declarations: 0. Hidden errors: 0.
 
 ## 1. Files in load order
 
@@ -77,7 +77,7 @@ Bundles from outside the game, loaded first and not examined here: `vendor/supab
 | 63 | `core/askrank.js` | 83 | 5 | 1 | 0 | Asking fewer questions (run Finish everything partly built, Part 17): the cost of not knowing in dollars (your money a year from now at both ends of a... |
 | 64 | `core/benefitsplan.js` | 214 | 14 | 1 | 0 | The math of Benefits and health (run Finish everything partly built, Part 10): the benefits optimizer (HSA, dependent care FSA, ESPP, commuter), the h... |
 | 65 | `core/cliffcore.js` | 184 | 10 | 1 | 0 | The math of the benefits cliff map: food help (SNAP), the earned income credit (EITC), child care help (New York's CCAP), the children's coverage in N... |
-| 66 | `core/citytax.js` | 42 | 1 | 1 | 0 | City income tax for the tax view: New York City's tax on New York taxable income, from the city's own brackets in the reference data |
+| 66 | `core/citytax.js` | 61 | 2 | 1 | 0 | City income tax for the tax view: New York City's tax on New York taxable income, from the city's own brackets in the reference data |
 | 67 | `core/weathercore.js` | 54 | 1 | 0 | 0 | The Money Weather of the web app: six statements about the last two weeks, three answers for each, and the score that gives one of four levels (Clear,... |
 | 68 | `core/lenscore.js` | 106 | 1 | 0 | 0 | The Life Pyramid lens of the web app: five levels of needs, the level where a spending category starts, and the month's spending on each level as a sh... |
 | 69 | `core/exercises.js` | 286 | 4 | 0 | 0 | The list of the Exercises screen (run Finish everything partly built, Part 7, Money psychology): ten money exercises and three prompts for life after ... |

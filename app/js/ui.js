@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The UI kit: every screen is built from these few parts, so there is one button, one chip, one "i", one card.
-import { PLACES, placeOf } from './places.js?v=90ae650d';
-import { keepSpot } from './still.js?v=90ae650d';
+import { PLACES, placeOf } from './places.js?v=129fdc0f';
+import { keepSpot } from './still.js?v=129fdc0f';
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -112,7 +112,7 @@ const goTo = to => {
 // Back from a screen opened out of the menu: to where the person was, or Today when there is nowhere to go back to.
 export const back = () => (history.length > 1 ? history.back() : goTo('plan'));
 let SIMS = null;
-export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=90ae650d')).json()).sims);
+export const loadSims = async () => (SIMS ??= (await (await fetch('data/sims.json?v=129fdc0f')).json()).sims);
 // The parts of the L. side: Today, "your stuff", then More and the coach's group, closed until tapped. todo: "things
 // to do", the arm along the bottom. leave(to): what a tap on a line does.
 function menuParts(leave) {

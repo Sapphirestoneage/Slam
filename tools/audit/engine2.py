@@ -24,6 +24,7 @@ IRS_PRINTED = {
     'joint': [(24800, 2480), (100800, 11600), (211400, 35932), (403550, 82048), (512450, 116896), (768700, 206583.50)],
     'head': [(17700, 1770), (67450, 7740), (105700, 16155), (201750, 39207), (256200, 56631), (640600, 191171)],
 }
+NY_LINE = 107650                                                       # NY Tax Law 601(d), Form IT-201-I for 2026
 SS_LINES = {'single': (25000, 34000), 'joint': (32000, 44000)}           # 26 U.S.C. 86, not indexed
 GAIN_LINES = {'single': (49450, 545500), 'joint': (98900, 613700), 'head': (66200, 579600)}  # Rev. Proc. 2025-32
 UNIFORM = dict(zip(range(73, 101), [26.5, 25.5, 24.6, 23.7, 22.9, 22.0, 21.1, 20.2, 19.4, 18.5, 17.7, 16.8, 16.0, 15.2, 14.4,
@@ -75,14 +76,36 @@ class Law:
         if not place or not place.get('state') or place['state'] not in self.t.get('state', {}):
             return 0.0, 0.0
         st, k = self.t['state'][place['state']], key_of(status)
-        taxable = max(0.0, gross - pretax - st['standardDeduction'][k])
+        agi = gross - pretax
+        taxable = max(0.0, agi - st['standardDeduction'][k])
         city = stepped(taxable, self.t['local']['NYC']['brackets'][k])[0] if place.get('nyc') else 0.0
-        return stepped(taxable, st['brackets'][k])[0], city
+        return self.new_york(taxable, agi, k), city
+
+    def new_york(self, taxable, agi, k):
+        """New York State's tax with the tax computation worksheets of Form IT-201-I, written from the worksheets and not
+        from SLAM's code. The worksheet goes by the bracket taxable income ends in. In the lowest one the whole of it moves
+        to a flat rate; in each higher one the benefits already used up below it are owed in full (the recapture base) and
+        the benefit of its own bracket comes in, both over 50,000 of New York adjusted gross income."""
+        rows = self.t['state']['NY']['brackets'][k]
+        table = stepped(taxable, rows)[0]
+        if agi <= NY_LINE:
+            return table
+        first = max(i for i, (start, _) in enumerate(rows) if start <= NY_LINE)
+        here = max(first, max(i for i, (start, _) in enumerate(rows) if i == 0 or taxable > start))
+        phase = lambda line: min(50000.0, max(0.0, agi - line)) / 50000.0
+        flat = rows[first][1]
+        if here == first:
+            return table + (flat * taxable - table) * phase(NY_LINE)
+        top = rows[first + 1][0]
+        base = flat * top - stepped(top, rows)[0]                    # the first worksheet's benefit, all of it
+        for i in range(first + 1, here):                             # and that of each bracket passed on the way
+            base += (rows[i][1] - rows[i - 1][1]) * rows[i][0]
+        return table + base + (rows[here][1] - rows[here - 1][1]) * rows[here][0] * phase(rows[here][0])
 
     def take_home(self, gross, pretax=0, roth=0, status='Single', self_employed=False, place=None):
         pay, _, _, half = self.payroll(gross, status, self_employed)
         fed = self.federal(gross, pretax, status, half)[0]
-        st, city = self.state(gross, pretax, status, place)
+        st, city = self.state(gross, pretax + half, status, place)     # New York starts from federal adjusted gross income
         return gross - fed - pay - st - city - pretax - roth
 
     # ----- the free years -----
@@ -981,12 +1004,9 @@ def gig_check(fn, x, o, ck, law):
         fed = stepped(max(0.0, job_in + x['profit'] - half - std), br)[0] - stepped(max(0.0, job_in - std), br)[0]
         st = 0.0
         if x['place']:
-            S = t['state']['NY']
-            s_in = lambda g: max(0.0, g - S['standardDeduction'][k])
-            st = stepped(s_in(job_in + x['profit']), S['brackets'][k])[0] - stepped(s_in(job_in), S['brackets'][k])[0]
-            if x['place'] == 'nyc':
-                C = t['local']['NYC']['brackets'][k]
-                st += stepped(s_in(job_in + x['profit']), C)[0] - stepped(s_in(job_in), C)[0]
+            with_it = law.state(job_in + x['profit'] - half, 0, x['filingStatus'], places[x['place']])
+            without = law.state(job_in, 0, x['filingStatus'], places[x['place']])
+            st = sum(with_it) - sum(without)
         total = fed + ss + med + extra + st
         ck('self-employment tax', o['se'], ss + med + extra); ck('the year', o['yearly'], total); ck('a share of each dollar', o['rate'], total / x['profit'], 1e-9)
         ck('to move so far', o['toMove'], max(0.0, x['earned'] * total / x['profit'] - x['set']) if x['earned'] is not None else None, 0.01)

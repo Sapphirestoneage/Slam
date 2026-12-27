@@ -59,7 +59,7 @@ test('taxOn matches the older income math, for each filing status and place', ()
             pay = fica({ gross, filingStatus, selfEmployed }, reference),
             half = selfEmployed ? pay.deductibleHalf : 0,
             fed = federalTax({ gross, pretax, filingStatus, selfEmployedHalf: half }, reference),
-            st = stateTax({ gross, pretax, filingStatus, place: PLACE[place] }, reference),
+            st = stateTax({ gross, pretax: pretax + half, filingStatus, place: PLACE[place] }, reference),
             got = taxOn({ gross, pretax, filing, place, selfEmployed }),
             tag = `${filing} ${place} ${gross} ${selfEmployed}`;
           // With high state tax the itemized list beats the standard deduction, and the tax is lower than the older math.
@@ -68,15 +68,29 @@ test('taxOn matches the older income math, for each filing status and place', ()
             assert.ok(got.federalBefore < fed.value, `itemized or business ${tag}`);
           else near(got.federalBefore, fed.value, `federal ${tag}`);
           near(got.payroll, pay.value, `payroll ${tag}`);
-          // New York now has rules the older math does not (test/proof.test.js checks them against an independent
-          // answer): the take-back of low rates, the city school tax credits, the self-employed deduction.
-          if (place === 'none') near(got.stateBefore, st.state + st.local, `state ${tag}`);
-          else
-            assert.ok(
-              Math.abs(got.stateBefore - st.state - st.local) < 0.25 * (st.state + st.local) + 200,
-              `state ${tag}`
-            );
+          near(got.parts.stateTax, st.state, `state ${tag}`);
+          // The city: the older math leaves out the school tax credits.
+          near(got.parts.cityTax + (got.parts.stateCredits?.school ?? 0), st.local, `city ${tag}`);
         }
+});
+
+// New York takes the gain from its lower rates back over 107,650 of income (Form IT-201-I for 2026, the tax
+// computation worksheets). Each number is worked by hand; test/nytax.test.js has the form's own dollar amounts.
+test('New York at higher income: step by step, and by the 2027 rates for next year', () => {
+  const ny = (gross, more = {}) => taxOn({ gross, place: 'NY', ...more }).parts.stateTax;
+  // Single, 107,650: 99,650 taxed. 4,190.10 at 80,650, then 19,000 at 5.9%. Nothing taken back yet.
+  near(ny(107650), 5311.1, 'at the line');
+  // 132,650: 124,650 taxed. 4,190.10 + 2,596 + half of 568.25.
+  near(ny(132650), 7070.225, 'half way');
+  // 240,400: 232,400 taxed. 12,140.35 + 1,164.50 + 568.25 + half of 2,046.30.
+  near(ny(240400), 14896.25, 'half way through the second step');
+  // Joint, 300,000: two steps are in, so 5.9% of all 283,950.
+  near(ny(300000, { filing: 'joint' }), 16753.05, 'joint');
+  // A long list of deductions: 160,000 of income, 60,000 of it taxed, all at the flat 5.9%.
+  near(ny(160000, { propertyTax: 60000, giving: 40000 }), 3540, 'under the bracket of the flat rate');
+  // Next year: each of the five lower rates is a tenth of a point lower, so 0.1% of the 124,650 less. The step is the
+  // same 568.25: every rate under it moved together.
+  near(ny(132650, { rulesYear: 2027 }), 7070.225 - 124.65, 'next year');
 });
 
 test('grossFor finds the pay that leaves this take-home', () => {

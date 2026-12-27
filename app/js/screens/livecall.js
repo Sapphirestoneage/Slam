@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // On a live call (SLAM-LIVECALL-1): the what-if sandbox next to the real plan, the recap at the end of the call, the
 // one-page summary to print or save as a PDF, and the gentle way in on Today. The numbers come from math/live.js.
-import { h, btn, chip, bar, rail, mount, toast } from '../ui.js?v=90ae650d';
-import * as store from '../store.js?v=90ae650d';
-import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=90ae650d';
-import { RETURNS, WITHDRAWALS } from '../math/outlook.js?v=90ae650d';
-import { returnOf, drawOf } from '../math/retire.js?v=90ae650d';
-import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=90ae650d';
-import { tryRow } from './decks.js?v=90ae650d';
-import { money } from '../math/fmt.js?v=90ae650d';
+import { h, btn, chip, bar, rail, mount, toast } from '../ui.js?v=129fdc0f';
+import * as store from '../store.js?v=129fdc0f';
+import { simPlan, tryIn, promote, keepSays } from '../math/scen.js?v=129fdc0f';
+import { RETURNS, WITHDRAWALS } from '../math/outlook.js?v=129fdc0f';
+import { returnOf, drawOf } from '../math/retire.js?v=129fdc0f';
+import { sideBySide, changes, suggestedSteps, recapText } from '../math/live.js?v=129fdc0f';
+import { tryRow } from './decks.js?v=129fdc0f';
+import { money } from '../math/fmt.js?v=129fdc0f';
 
 // ---- What-if ----
 // A copy of the plan to try things on. Nothing reaches the real plan until "Keep this".
