@@ -1556,7 +1556,7 @@ div.valrow {
   justify-content: space-between;
   gap: 6px 12px;
 }
-.valrow > .btn {
+details.valrow > .btn {
   margin-top: 8px;
 }
 .valrow > summary::after,
