@@ -541,7 +541,7 @@ async function cpClick(t) {
     }
     const r = await CP.sb.rpc("coach_listing", { show: a === "liston", name: nm || null });
     CP.msg = r.error
-      ? "That did not save. It waits for the database file of 2026-12-13."
+      ? "That did not save. Try again."
       : a === "liston"
         ? "You are on the list as " + nm + "."
         : "You are off the list.";

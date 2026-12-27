@@ -133,7 +133,7 @@ function cpkSheet() {
     head("Your account", "Pick your coach") +
     `<div class="small muted">A coach you pick sees your game only while "Share with my coach" is on. You can leave a coach at any time.</div>` +
     (CPK.wait
-      ? `<div class="tile small">This step waits for one change to the database. An invite link from your coach works now.</div>`
+      ? `<div class="tile small">Picking a coach from a list isn't on yet. An invite link from your coach works now.</div>`
       : CPK.list === null
         ? `<div class="small muted">Looking for coaches…</div>`
         : (P.mine.length ? P.mine.map(x => row(x, true)).join("") : "") +
@@ -165,11 +165,14 @@ async function cpkDo(fn, id, msg) {
   }
   await cpkLoad();
 }
-/* On the coach page: the switch "Let players pick you", with the name that players see. */
+/* On the coach page: the switch "Let players pick you", with the name that players see. RO_LIST_OFF: what the coach
+   reads while the list is not on (the database file 20261213160000_pick_your_coach.sql has not run). */
+const RO_LIST_OFF =
+  "Picking a coach from a list isn't on yet. Eli's to-do list, part 8, has the step that turns it on. Your invite link works now.";
 /* NO CALLER IN THIS REPOSITORY. Keep this function: account/coachpage.js calls it on coach.html, which the map does not read. */
 function roListingHTML(L) {
   if (!L || L.wait)
-    return `<details class="card"><summary>Let players pick you</summary><div class="inner"><p class="muted">This part waits for the database file of 2026-12-13 (supabase/migrations).</p></div></details>`;
+    return `<details class="card"><summary>Let players pick you</summary><div class="inner"><p class="muted">${RO_LIST_OFF}</p></div></details>`;
   return `<details class="card"${L.open ? " open" : ""}><summary>Let players pick you${L.listed ? ` <span class="pill">On</span>` : ""}</summary><div class="inner"><p class="muted">Off by default. When it is on, a player sees this name in the game under My account, then Pick your coach. Players never see your email.</p><label for="lname">The name players see</label><input id="lname" type="text" maxlength="60" value="${String(L.display || "").replace(/[&<>"]/g, "")}"><div class="row"><button class="${L.listed ? "" : "primary"}" data-a="liston">${L.listed ? "Save the name" : "Show me on the list"}</button>${L.listed ? `<button data-a="listoff">Take me off the list</button>` : ""}</div></div></details>`;
 }
 if (typeof kitScreen === "function")

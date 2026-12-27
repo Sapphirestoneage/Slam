@@ -371,8 +371,8 @@ it? Today each person can only leave by themselves.
 
 Written Dec 27 2026. You asked for this on Dec 13 2026 ("Both": the invite link, and a step in the game). The screens
 are live in the game: **Your account, Pick your coach** for a player, and **Let players pick you** on the coach page.
-Until the file is run, the player's screen says "This step waits for one change to the database. An invite link from
-your coach works now", and yours says that it waits for this file. The invite link works as before.
+Until the file is run, the player's screen says "Picking a coach from a list isn't on yet. An invite link from your
+coach works now", and yours names this step. The invite link works as before.
 
 The file: `supabase/migrations/20261213160000_pick_your_coach.sql`. It is **not applied** (read from the live database
 on Dec 27 2026). It needs your yes because it touches a table that exists:

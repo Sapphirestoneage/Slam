@@ -73,8 +73,9 @@
     DB.fail = true;
     await cpkLoad();
     chk(
-      "before the database file has run, the sheet says so, and names the invite link",
-      ov().includes("waits for one change to the database") && ov().includes("invite link")
+      "while the list is not on, the player reads that in plain words, with what works now",
+      ov().includes("Picking a coach from a list isn't on yet. An invite link from your coach works now.") &&
+        !/database/i.test(ov())
     );
     closeSheet();
     /* the coach page */
@@ -89,8 +90,14 @@
         roListingHTML({ listed: true, display: "Coach Cal" }).includes('value="Coach Cal"')
     );
     chk(
-      "before the database file has run, the switch says so",
-      roListingHTML({ wait: true }).includes("waits for the database file")
+      "while the list is not on, the coach reads that, where the step is, and what works now",
+      roListingHTML({ wait: true }).includes(
+        "Picking a coach from a list isn't on yet. Eli's to-do list, part 8, has the step that turns it on. Your invite link works now."
+      ) && !/database/i.test(roListingHTML({ wait: true }))
+    );
+    chk(
+      "the to-do list has that step in part 8",
+      /^## 8\. Pick your coach/m.test(require("fs").readFileSync(GAME_DIR + "../ELI-TODO.md", "utf8"))
     );
     const src = require("fs").readFileSync(
       GAME_DIR + "../supabase/migrations/20261213160000_pick_your_coach.sql",
