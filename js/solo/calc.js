@@ -122,7 +122,8 @@ function calcPageWith(id, spec, site) {
     };
     const shown = () => { const V = values(); return spec.fields.filter(f => !f.when || f.when(V)); }; // when: a field that only shows for some answers (roommates: the third room)
     let card = answerCard();
-    const set = f => (v, typing) => { put(f, v); if (!typing) return api.render(); api.save(); const fresh = answerCard({ [f.key]: v }); if (card && fresh) { card.replaceWith(fresh); card = fresh; } spec.typed?.(api); };
+    const set = f => (v, typing) => { put(f, v); if (!typing) return api.render(); api.save(); for (const c of document.getElementById(`f_${f.key}`)?.closest('.st-field')?.querySelectorAll('.st-chip[data-v]') ?? []) c.setAttribute('aria-pressed', String(+c.dataset.v === v)); // the lit chip follows what is typed
+      const fresh = answerCard({ [f.key]: v }); if (card && fresh) { card.replaceWith(fresh); card = fresh; } spec.typed?.(api); };
     const lab = f => (typeof f.label === 'function' ? f.label(values()) : f.label);
     // The yearly rise of a cost box: folded, grey as typical until tapped, the source under the box.
     const pc1 = v => `${+(v * 100).toFixed(1)}%`;

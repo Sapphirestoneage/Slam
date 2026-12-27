@@ -304,3 +304,10 @@ li { margin-bottom: 6px; }
 .sk-scale { display: flex; justify-content: space-between; }
 .sk-acts { margin-top: 8px; flex-wrap: wrap; gap: 8px; }
 #stackit .st-chips { margin-top: 8px; }
+
+/* A tool shown inside another website (js/site/embed.js): only the tool, no bars, no footer, no scroll of its own. */
+[data-embed] .si-top, [data-embed] .si-strip, [data-embed] .si-foot { display: none; }
+[data-embed], [data-embed] body { background: #080d3f; }
+[data-embed] body { overflow: hidden; }
+[data-embed] main { margin: 0 auto; min-height: 0; border: 0; }
+[data-embed] #ladder, [data-embed] #stackit { display: none; } /* the answer, then what next: the rest is on the full site */

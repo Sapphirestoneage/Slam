@@ -1,0 +1,70 @@
+<!-- Free calculators for stresslessaboutmoney.com. One GoHighLevel Custom Code element. Everything is scoped inside .slamt.
+     The calculators run on play.stresslessaboutmoney.com (js/site/embed.js), so a fix there shows here with nothing to paste again.
+     To open on one tool, link to this page with its name: /tools#credit-card-payoff -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300..600&family=Schibsted+Grotesk:wght@400..700&display=swap");
+.slamt{--night:#080d3f;--sapphire:#2238b8;--deep:#182a92;--pale:#c3cbf2;--rose:#eab9d2;font:400 17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;background:var(--night);color:#fff;text-align:left;overflow-x:clip}
+.slamt *{box-sizing:border-box;margin:0;min-width:0}
+.slamt .w{max-width:1180px;margin:0 auto;padding:64px 28px 72px}
+.slamt h1,.slamt h2{font-family:"Source Serif 4",Georgia,serif;font-weight:350;letter-spacing:-.018em;line-height:1.08;color:#fff;text-wrap:balance}
+.slamt h1{font-size:clamp(36px,5vw,60px)}.slamt h2{font-size:clamp(28px,3.4vw,40px)}
+.slamt .sub{color:var(--pale);font-size:19px;max-width:54ch;margin-top:16px}
+.slamt .cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;margin-top:44px;align-items:start}
+.slamt h3{font:600 15px/1.3 "Schibsted Grotesk",system-ui,sans-serif;color:var(--pale);margin:0 0 8px}
+.slamt .g{margin-bottom:22px}
+.slamt .g button{display:block;width:100%;min-height:46px;margin-bottom:8px;padding:10px 14px;border:1.5px solid #5468cf;border-radius:6px;background:#111a5c;color:#fff;font:500 16px/1.3 "Schibsted Grotesk",system-ui,sans-serif;text-align:left;cursor:pointer}
+.slamt .g button:hover{background:var(--sapphire)}
+.slamt .g button[aria-pressed=true]{background:#fff;color:var(--night);border-color:#fff}
+.slamt .pick{display:none}
+.slamt .pick label{display:block;font-weight:600;margin-bottom:8px}
+.slamt .pick select{width:100%;min-height:54px;padding:10px 14px;border:2px solid #fff;border-radius:6px;background:#fff;color:var(--night);font:600 17px/1.3 "Schibsted Grotesk",system-ui,sans-serif}
+.slamt iframe{display:block;width:100%;height:1100px;border:0;border-radius:14px;background:transparent;color-scheme:normal}
+.slamt .fine{color:var(--pale);font-size:15px;margin-top:14px}.slamt .fine a{color:#fff}
+.slamt .ask{margin-top:44px;padding:36px 32px;border-radius:14px;background:var(--sapphire)}
+.slamt .ask p{margin-top:12px;font-size:18px;max-width:52ch}
+.slamt .btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;margin-top:24px;padding:14px 28px;border-radius:6px;background:#fff;color:var(--night);font-weight:600;text-decoration:none;text-align:center}
+.slamt .btn:hover{background:var(--rose)}
+.slamt :focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+@media(max-width:860px){.slamt .w{padding:44px 14px 52px}.slamt .cols{grid-template-columns:minmax(0,1fr);gap:20px;margin-top:28px}.slamt .list{display:none}.slamt .pick{display:block}.slamt .ask{padding:28px 20px}}
+</style>
+<div class="slamt" id="slam-tools"><div class="w">
+<h1>Get a straight answer about your money</h1>
+<p class="sub">Free calculators for the questions I hear most. Rough numbers are fine, and there’s no sign-up.</p>
+<div class="cols">
+<div><div class="pick"><label for="slamt-pick">Pick your question</label><select id="slamt-pick"><optgroup label="Debt"><option value="credit-card-payoff">How fast can I get out of card debt?</option><option value="pay-off-debt-or-invest">Pay off debt or invest?</option></optgroup><optgroup label="Everyday money"><option value="where-does-my-money-go">Where does my money go?</option><option value="guilt-free-spending">How much can I spend guilt-free?</option><option value="real-hourly-wage">How many hours of my life does this cost?</option><option value="raise-or-bonus">What should I do with a raise or bonus?</option></optgroup><optgroup label="Safety net"><option value="emergency-fund-size">How big should my emergency fund be?</option><option value="lose-my-job">What if I lose my job?</option></optgroup><optgroup label="Big buys"><option value="can-i-afford-this-apartment">Can I afford this apartment?</option><option value="how-much-car">How much car fits my pay?</option></optgroup><optgroup label="Your future"><option value="401k-match">Am I missing free 401(k) money?</option><option value="am-i-behind-for-my-age">Am I behind for my age?</option><option value="100-a-month">What does $100 a month turn into?</option><option value="on-track-to-retire">Am I on track to retire?</option><option value="fire-number">What’s my FIRE number?</option></optgroup></select></div>
+<nav class="list" aria-label="Calculators">
+<div class="g"><h3>Debt</h3><button type="button" data-p="credit-card-payoff" aria-pressed="false">How fast can I get out of card debt?</button><button type="button" data-p="pay-off-debt-or-invest" aria-pressed="false">Pay off debt or invest?</button></div>
+<div class="g"><h3>Everyday money</h3><button type="button" data-p="where-does-my-money-go" aria-pressed="false">Where does my money go?</button><button type="button" data-p="guilt-free-spending" aria-pressed="false">How much can I spend guilt-free?</button><button type="button" data-p="real-hourly-wage" aria-pressed="false">How many hours of my life does this cost?</button><button type="button" data-p="raise-or-bonus" aria-pressed="false">What should I do with a raise or bonus?</button></div>
+<div class="g"><h3>Safety net</h3><button type="button" data-p="emergency-fund-size" aria-pressed="false">How big should my emergency fund be?</button><button type="button" data-p="lose-my-job" aria-pressed="false">What if I lose my job?</button></div>
+<div class="g"><h3>Big buys</h3><button type="button" data-p="can-i-afford-this-apartment" aria-pressed="false">Can I afford this apartment?</button><button type="button" data-p="how-much-car" aria-pressed="false">How much car fits my pay?</button></div>
+<div class="g"><h3>Your future</h3><button type="button" data-p="401k-match" aria-pressed="false">Am I missing free 401(k) money?</button><button type="button" data-p="am-i-behind-for-my-age" aria-pressed="false">Am I behind for my age?</button><button type="button" data-p="100-a-month" aria-pressed="false">What does $100 a month turn into?</button><button type="button" data-p="on-track-to-retire" aria-pressed="false">Am I on track to retire?</button><button type="button" data-p="fire-number" aria-pressed="false">What’s my FIRE number?</button></div>
+</nav></div>
+<div class="show"><iframe id="slamt-frame" title="Calculator" scrolling="no"></iframe>
+<p class="fine">For learning, not investment advice. <a href="https://play.stresslessaboutmoney.com/library.html" target="_blank" rel="noopener">See every tool</a></p>
+<div class="ask"><h2>Want help acting on that number?</h2><p>Bring it to a free 45-minute call. We’ll look at your real numbers and find your next move.</p><a class="btn" href="https://stresslessaboutmoney.com/book">Book your free call</a></div></div>
+</div></div></div>
+<script>
+(function () {
+  var HOME = 'https://play.stresslessaboutmoney.com';
+  var box = document.getElementById('slam-tools'), frame = document.getElementById('slamt-frame'), pick = document.getElementById('slamt-pick');
+  var buttons = [].slice.call(box.querySelectorAll('[data-p]'));
+  function mark(p) {
+    buttons.forEach(function (b) { var on = b.dataset.p === p; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) { frame.title = b.textContent; pick.value = p; } });
+  }
+  function known(p) { return buttons.some(function (b) { return b.dataset.p === p; }); }
+  function toTop() { if (frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: 'start' }); }
+  function open(p) { mark(p); now = p; frame.src = HOME + '/' + p + '.html?embed=1'; toTop(); }
+  var now = '';
+  buttons.forEach(function (b) { b.addEventListener('click', function () { open(b.dataset.p); }); });
+  pick.addEventListener('change', function () { open(pick.value); });
+  addEventListener('message', function (e) {
+    if (e.origin !== HOME || e.source !== frame.contentWindow || !e.data || e.data.slam !== 'size') return;
+    frame.style.height = Math.max(200, Math.min(8000, +e.data.height || 0)) + 'px';
+    var p = String(e.data.page).replace('.html', '');
+    if (p !== now) { now = p; mark(p); toTop(); }
+  });
+  addEventListener('hashchange', function () { var p = location.hash.slice(1); if (known(p)) open(p); });
+  var first = location.hash.slice(1);
+  open(known(first) ? first : 'where-does-my-money-go');
+})();
+</script>
